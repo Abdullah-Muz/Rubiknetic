@@ -77,10 +77,12 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     if differs and status != "INVALID":
         status = "RERUN_REQUIRED"                    # the record's labels and the logged poses contradict each other
     unresolved = list(primary.get("unresolved") or [])
-    rerun, rerun_statement = None, None
+    rerun, rerun_statement, rerun_interruptions = None, None, None
     if rerun_out is not None:
         import g6_rerun as RR
-        X.verdict_refusal(Path(rerun_out), None, preg)          # draft v3.1: an interrupted re-run without evidence is not opened
+        rr = X.verdict_refusal(Path(rerun_out), None, preg)     # an interrupted re-run without evidence is not opened
+        rerun_interruptions = rr.report(X._begun_and_records(Path(rerun_out), X.json.loads((Path(rerun_out) / X.R4.MANIFEST).read_text(
+            encoding="utf-8")))[1]) if not isinstance(rr, X._NoRule) else None     # review B7
         rerun = RR.compare_runs(out, rerun_out, reg, root, attempt_registry=preg,
                                 **{k: v for k, v in primary_kw.items() if k in INTEGRITY_KW})
         if rerun["status"] == "NOT_REPRODUCED":
@@ -119,6 +121,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "rerun_reattempt_statement": None if not (rerun or {}).get("reattempt") else rerun["reattempt"]["statement"],
             "rescore_independence": RESCORE_INDEPENDENCE, "uncovered_by_rescore": list(UNCOVERED_BY_RESCORE),
             "interruptions": primary.get("interruptions"),     # draft v3.1: every interrupted attempt, never dropped
+            "rerun_interruptions": rerun_interruptions,
             "pose_log": {"required": PR.required(reg), "not_solved": {"/".join(k): x for k, x in sorted(pose.items())},
                          "contradictions": differs},
             "unresolved": unresolved, "final": not unresolved}
@@ -144,7 +147,7 @@ def main(argv=None) -> int:
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
     keys = ("label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
             "rerun_status", "rerun_statement", "registry_problems", "rerun_substitution_statement", "rerun_reattempt_statement",
-            "interruptions", "pose_log", "unresolved", "final")
+            "interruptions", "rerun_interruptions", "pose_log", "unresolved", "final")
     print(json.dumps({k: v.get(k) for k in keys}, indent=1, default=str))
     st = v["combined_status"]
     return 4 if st in ("INVALID", "RERUN_REQUIRED") else 1 if st == "INCOMPLETE" else 0

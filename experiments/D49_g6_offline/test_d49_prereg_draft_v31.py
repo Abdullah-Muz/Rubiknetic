@@ -69,7 +69,7 @@ def test_go_rule_tables():
     poor = [100 * GO.pass_probability(plan, 0.04, e) for e in (0, 0.25, 0.5, 1)]
     mid = [GO.pass_probability(plan, 0.02, e) for e in (0, 1)]
     r = row("**Go rule: 6 short + 1 long**")
-    assert nums(r[1]) == [round(min(stop)), round(max(stop))] == [5, 8] and nums(r[2]) == [round(min(poor)), round(max(poor))] == [1, 5]
+    assert nums(r[1]) == [round(min(stop)), round(max(stop))] == [5, 9] and nums(r[2]) == [round(min(poor)), round(max(poor))] == [1, 4]
     assert 0.35 <= min(mid) and max(mid) <= 0.55
     assert nums(r[3]) == [round(hours(6, 1, v)) for v in (QUIET, SLOW)]
     for m, d in ((3, 0), (5, 1), (6, 1)):
@@ -90,7 +90,10 @@ def test_reliability_rows():
 def test_the_text_and_the_code_state_the_same_rules():
     assert (IN.START_FREE_GB, IN.START_STABLE_S, IN.PAUSE_BELOW_GB, IN.STOP_BELOW_GB, IN.SAMPLE_S, IN.MAX_ATTEMPTS) == (
         6.0, 600, 2.0, 1.0, 30, 2)
-    assert "at least 6 GB available, stable for 10 minutes" in DOC and "every 30 s" in DOC and "Below 2 GB" in DOC
+    assert "at least 6 GB available, stable for 10 minutes" in DOC and "every 30 s, every 5 s below 3 GB" in DOC and "Below 2 GB" in DOC
+    assert (IN.FAST_BELOW_GB, IN.FAST_S, IN.WINDOW_S, IN.OWN_LEAK_FACTOR, IN.PAUSE_MAX_S) == (3.0, 5, 60.0, 1.5, 6 * 3600)
+    assert (GO.PLANNED_SOLVES, GO.MIN_OPS) == (7, 200) and "at least 200 operations" in DOC and "all seven solves" in DOC.replace("\n", " ")
+    assert round(100 * (GO.pass_probability([50] * 6 + [99], 0.01, 1.0) - GO.pass_probability([50] * 6 + [99], 0.01, 1.0, min_ops=300))) > 35
     for reason in ("start_not_read", "start_reading_illegal"):
         assert reason in CS.FAILED_REASONS and reason in DOC
     line = (HERE / "g6_exec.py").read_text(encoding="utf-8")

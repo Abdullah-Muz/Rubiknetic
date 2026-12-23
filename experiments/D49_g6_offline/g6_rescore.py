@@ -938,9 +938,9 @@ def stage_of(t) -> str:
 
 def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pose: dict | None = None, registry=None) -> dict:  # noqa: E501
     """Independent re-score of a G6 run folder against the registered trials document (path or dict)."""
-    out = Path(out)
-    probs: list[str] = []
+    out, probs = Path(out), []
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
+    if _no_evidence(out, reg): return {"label": LABEL, "status": "INVALID", "trials": {}, "problems": [f"records not opened, evidence needed: {_no_evidence(out, reg)}"]}  # noqa: E501,E701
     rtr = reg.get("trials") if isinstance(reg, dict) else None
     if not isinstance(rtr, list) or not rtr or not all(isinstance(t, dict) for t in rtr):
         return {"label": LABEL, "status": "INVALID", "problems": ["registered trials list unreadable or empty"]}
@@ -1227,19 +1227,22 @@ def _with_pose(s: dict, text: str | None) -> dict:
 
 
 def _outside_cause(f: dict) -> bool:
-    """Draft v3.1 §5.4, written again here: is an interruption proven to come from outside by the facts of its evidence file?"""
-    a, b = f["begun"], f["now"]
-    if f["python_error"] or f["verdict_was_run"]:
+    """Draft v3.1 §5.4 as revised, written again here: do the facts the live runner logged show an outside cause?"""
+    if f["python_error"] or f["verdict_was_run"] or not f["seen_by_runner"] or f["exit_signal"] in (3, 4, 5, 6, 7, 8, 11, 31):
         return False
-    if None not in (f["own_peak_gb"], f["planned_peak_gb"]) and f["own_peak_gb"] / f["planned_peak_gb"] > 1.5:
+    plan, own = f["planned_peak_gb"], f["own_peak_gb"]
+    if plan is not None and own is not None and own / plan > 1.5:
         return False
     free = [x for x in f["free_log_gb"] if x is not None]
-    lowest = min(free, default=99.0)
-    if a["boot_id"] != b["boot_id"]:
-        return True
     if f["runner_stop"]:
-        return lowest < 1.0 or (len(free) == 10 and max(free) < 6.0)
-    return bool(f["killed"]) and b["oom_kill"] > a["oom_kill"] and lowest < 2.0
+        return bool(free) and free[-1] < 1.0 or f["paused_s"] >= 6 * 3600
+    minute = f["window"]
+    if f["begun"]["boot_id"] != f["now"]["boot_id"] or not f["killed"] or f["exit_signal"] != 9 or not minute or plan is None:
+        return False
+    before = [x["oom_kill"] for x in minute if x["oom_kill"] is not None]
+    last = minute[-1]["free_gb"]
+    return (last is not None and last < 2.0 and bool(before) and f["now"]["oom_kill"] > min(before)
+            and any(x["own_gb"] is not None for x in minute))
 
 
 def _interruptions(out: Path, man: dict, reg: dict, registry, begun: list, starts: list, recs: set, keys: set) -> dict:
@@ -1253,8 +1256,15 @@ def _interruptions(out: Path, man: dict, reg: dict, registry, begun: list, start
     mine = [x for x in _jsonl(Path(registry), "attempt registry", p) if isinstance(x, dict) and aid and x.get("of_attempt") == aid]
     side = out.with_name(out.name + "_interruptions")
     tries = {k: [b for b in begun if (b.get("exp"), b.get("tid")) == k] for k in keys}
-    proof: dict = {}
+    saw = {(x.get("exp"), x.get("tid"), x.get("attempt")): x for x in mine if x.get("kind") == "run_ended"}
+    # the memory file: every hash logged at the end of a solve must be found at its place
+    mem = (side / "memory.jsonl").read_bytes().splitlines(keepends=True) if (side / "memory.jsonl").exists() else []
     for x in mine:
+        if x.get("kind") in ("run_memory", "run_ended") and x.get("n_lines"):
+            if x["n_lines"] > len(mem) or _sha(b"".join(mem[:x["n_lines"]])) != x.get("file_sha256"):
+                p.append(f"interruption rule: the memory file is missing or not what was logged when {x.get('tid')} ended")
+    proof: dict = {}
+    for i, x in enumerate(mine):
         if x.get("kind") != "run_interruption":
             continue
         k, n = (x.get("exp"), x.get("tid")), x.get("attempt")
@@ -1264,8 +1274,11 @@ def _interruptions(out: Path, man: dict, reg: dict, registry, begun: list, start
             line = tries[k][n - 1]
             same = [ev["exp"], ev["tid"], ev["attempt"], ev["start"], ev["begun"], ev["of_attempt"]] == [
                 k[0], k[1], n, line["start"], line["machine"], aid]
+            seen = saw.get((k[0], k[1], n))
+            fits = (seen is None and not ev["seen_by_runner"]) or seen is not None and all(
+                ev[q] == v for q, v in seen["facts"].items()) and ev["now"] == seen["now"]
             outside = _outside_cause(ev)
-            if _sha(raw) != x.get("evidence_sha256") or not same or not ev["sources"] or (k, n) in proof or n < 1:
+            if _sha(raw) != x.get("evidence_sha256") or not same or not fits or not ev["sources"] or (k, n) in proof or n < 1:
                 p.append(f"interruption rule: evidence of {k[1]} attempt {n} was altered, doubled or belongs to another attempt")
         except (OSError, ValueError, KeyError, IndexError, TypeError):
             p.append(f"interruption rule: evidence of {k[1]} attempt {n} is missing or unreadable")
@@ -1275,12 +1288,17 @@ def _interruptions(out: Path, man: dict, reg: dict, registry, begun: list, start
         want = "restart" if outside and n == 1 else "failed"
         if x.get("decision") != want:
             p.append(f"interruption rule: the decision for {k[1]} attempt {n} should be {want!r}")
-        if not outside and len(starts) > line["start"]:
-            p.append(f"interruption rule: a start follows the unproven interruption of {k[1]} attempt {n}")
+        if len(tries[k]) > n and not any(y.get("kind") == "run_begun" and (y.get("exp"), y.get("tid")) == k for y in mine[i + 1:]):
+            p.append(f"interruption rule: evidence of {k[1]} attempt {n} was written after the restart")
         proof[(k, n)] = want
         rows.append([str(k[1]), n, x.get("cause"), x.get("decision")])
     for k, t in tries.items():
-        logged = [x.get("start") for x in mine if x.get("kind") == "run_begun" and (x.get("exp"), x.get("tid")) == k]
+        logged: list = []
+        for x in mine:
+            if (x.get("exp"), x.get("tid")) == k and x.get("kind") == "run_begun":
+                logged.append(x.get("start"))
+            elif (x.get("exp"), x.get("tid")) == k and x.get("kind") == "run_not_begun":
+                logged = logged[:-1] if logged and logged[-1] == x.get("start") else logged + ["?"]
         if logged != [b.get("start") for b in t]:
             p.append(f"interruption rule: attempts of {k[1]} differ between BEGUN.txt and the attempt registry")
         need = len(t) - (1 if k in recs else 0)
@@ -1290,6 +1308,22 @@ def _interruptions(out: Path, man: dict, reg: dict, registry, begun: list, start
         elif len(t) == 2 and proof[(k, 1)] != "restart":
             p.append(f"interruption rule: {k[1]} was started again without a proven outside cause")
     open_ = keys - recs
-    unproven = any(r[2] != "external" for r in rows)
     lost = {k for (k, _n), want in proof.items() if want == "failed"}
-    return {"problems": p, "ended": unproven or (bool(open_) and open_ <= lost), "attempts": sorted(rows)}
+    return {"problems": p, "ended": bool(open_) and open_ <= lost, "attempts": sorted(rows)}
+
+
+def _no_evidence(out: Path, reg) -> list[str]:
+    """Review B6: names of begun solves with neither a record nor an evidence file, seen from file names only. While there are any,
+    nothing of the run is scored."""
+    try:
+        man = json.loads((out / "MANIFEST.json").read_text(encoding="utf-8"))
+        if not any((d.get("config") or {}).get("interruption_rule") == "v3.1" for d in (man, reg) if isinstance(d, dict)):
+            return []
+        tries: dict = {}
+        for x in _jsonl(out / "BEGUN.txt", "BEGUN.txt", []):
+            tries[(x.get("exp"), x.get("tid"))] = tries.get((x.get("exp"), x.get("tid")), 0) + 1
+    except (OSError, ValueError, AttributeError):
+        return []
+    side = out.with_name(out.name + "_interruptions")
+    return [f"{k[1]} attempt {n}" for k, m in tries.items() for n in range(1, m + 1)
+            if not (n == m and (out / str(k[0]) / f"{k[1]}.json").is_file()) and not (side / f"{k[0]}__{k[1]}__attempt{n}.json").is_file()]

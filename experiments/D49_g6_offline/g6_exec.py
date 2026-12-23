@@ -419,7 +419,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         start_k = len(starts) + 1
     est = info["estimates"]
     cap_h = float(cfg["compute_cap_h"])
-    comp = list(R4.records_wall_s(out, manifest)) if not first else [0.0, 0]
+    comp = without_pauses(list(R4.records_wall_s(out, manifest)), out, doc, reg_path) if not first else [0.0, 0]
     todo_keys = startable([t for t in doc["trials"] if not R4.record_path(out, R4.key_of(t)).exists()], out, doc, reg_path)
     if todo_keys:                                     # refused before a start is used (no STARTS line)
         nt = todo_keys[0]
@@ -494,12 +494,12 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         if attempt_id is not None:                    # review F1 / REVIEW2 C1: every run's record SHA-256s, outside
             GI.log_record(reg_path, GI.R10_RECORD if log_events else GI.RUN_RECORD, attempt_id, out, R4._now(),
                           exp=key[0], tid=key[1], start=start_k, record_sha256=led["sha256"], arrays=led["arrays"])
-        written += 1
+        written += 1; pause = rule.recorded(key, start_k)  # noqa: E702
         log(f"RECORD {key[0]}/{key[1]} void={bool(rec.get('void'))} safe_stop={rec.get('safe_stop')} "
             f"exception={bool(rec.get('harness_exception'))}")
         w = rec.get("wall_s")
         if isinstance(w, (int, float)) and not isinstance(w, bool):
-            comp[0], comp[1] = comp[0] + float(w), comp[1] + 1
+            comp[0], comp[1] = comp[0] + float(w) - pause, comp[1] + 1       # review C4: logged pauses are not machine time used
         log("COMPUTE " + compute_line(comp[0], comp[1], cap_h))
         if (rec.get("g6") or {}).get("over_per_solve_wall_cap"):
             log(f"PER-SOLVE CAP {key[0]}/{key[1]}: wall {w:.0f} s > per_solve_wall_cap_h {cfg['per_solve_wall_cap_h']} h "
@@ -1089,7 +1089,7 @@ def resume_rule_problems(out: Path, doc: dict, reg_path: Path, starts: list[dict
     begun, records = _begun_and_records(out, doc)
     aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
     lines = GI.read_registry(Path(reg_path))
-    return probs + IN.problems(out, begun, records, lines, aid, len(starts)) + IN.not_resumable(lines, aid)
+    return probs + IN.problems(out, begun, records, lines, aid, len(starts))
 
 
 def startable(trials: list[dict], out: Path, doc: dict, reg_path: Path) -> list[dict]:
@@ -1111,8 +1111,14 @@ class RunRule:
     def __init__(self, out, doc, reg_path, attempt_id, est, mem_available, clock, sleep, log):
         self.on, self.out, self.doc, self.reg, self.aid = IN.required(doc), Path(out), doc, Path(reg_path), attempt_id
         self.planned = {tid: trial_peak_mib(e) / 1024 for tid, e in est.items()}
-        self.watch = IN.MemoryWatch(out, mem_available=mem_available, clock=clock, log=log, pids=lambda: [
-            p.pid for p in multiprocessing.active_children()]) if self.on else _NoWatch()
+        self.workers: dict = {}                       # {pid: process} of this solve, kept to read how the worker ended
+        self.begun = {}
+        self.watch = IN.MemoryWatch(out, mem_available=mem_available, clock=clock, log=log, pids=self._pids,
+                                    alive=lambda: self._append(IN.RUN_ALIVE, **self.begun)) if self.on else _NoWatch()
+
+    def _pids(self) -> list[int]:
+        self.workers.update({p.pid: p for p in multiprocessing.active_children()})
+        return [pid for pid, p in self.workers.items() if p.is_alive()]
 
     def _append(self, kind: str, **fields) -> dict:
         return GI.log_interruption(self.reg, kind, self.aid, self.out, R4._now(), **fields)
@@ -1123,9 +1129,19 @@ class RunRule:
         k = R4.key_of(j)
         n = 1 + sum(1 for x in GI.begun_lines(self.out) if (x.get("exp"), x.get("tid")) == k)
         machine = {"machine": IN.snapshot()}          # unreadable: the start fails here, before the solve is begun
-        self._append(IN.RUN_BEGUN, exp=k[0], tid=k[1], attempt=n, start=start_k)
+        self.begun, self.workers = {"exp": k[0], "tid": k[1], "attempt": n, "start": start_k}, {}
+        self._append(IN.RUN_BEGUN, **self.begun)
         self.watch.begin(k[0], k[1], n)
         return machine
+
+    def recorded(self, key: tuple, start_k: int) -> float:
+        """After a solve's record is written: the memory file is closed for it and its last hash logged. Returns the pause (s)."""
+        if not self.on or (self.begun.get("exp"), self.begun.get("tid")) != key:
+            return 0.0
+        self.watch.end("record")
+        a = self.watch.anchor()
+        self._append(IN.RUN_MEMORY, **self.begun, **a)
+        return a["paused_s"]
 
     def wait(self, cj: dict, label: str, *, mem_available, log, poll_s, max_s, sleep, clock):
         if not self.on:
@@ -1140,23 +1156,52 @@ class RunRule:
     def wait_for(self, futures: set) -> set:
         if not self.on:
             return futures_wait(futures, return_when=FIRST_COMPLETED)[0]
-        while True:                                   # one memory reading every SAMPLE_S seconds while the solve runs
-            done = futures_wait(futures, return_when=FIRST_COMPLETED, timeout=IN.SAMPLE_S)[0]
+        self._pids()                                  # the worker is known from its first moment
+        while True:                                   # one memory reading per interval (30 s, 5 s when memory is short)
+            done = futures_wait(futures, return_when=FIRST_COMPLETED, timeout=self.watch.interval())[0]
             if done:
                 return done
             self.watch.tick()
 
+    def worker_exit(self) -> tuple[int | None, int | None]:
+        """(signal, exit code) of the worker that ended abnormally; the runner is its parent and can read it."""
+        for p in self.workers.values():
+            p.join(timeout=5)
+            c = p.exitcode
+            if c:                                     # negative: ended by that signal; positive: left with an exit code
+                return (-c, None) if c < 0 else (None, c)
+        return None, None
+
     def interrupted(self, e: BaseException) -> str:
-        """Settles the attempt that ``e`` ended: evidence file and registry line. Returns the message of ``Interrupted``."""
+        """Settles the attempt that ``e`` ended. What the runner saw goes into the registry FIRST (review A3), then the evidence file is
+        written. Returns the message of ``Interrupted``."""
         text = f"{type(e).__name__}: {e}"
         if not self.on:
             return text
         from concurrent.futures.process import BrokenProcessPool
         killed = isinstance(e, BrokenProcessPool)
+        sig, code = self.worker_exit() if killed else (None, None)
+        error = f"the worker left with exit code {code}" if code else None if killed else text
         begun, records = _begun_and_records(self.out, self.doc)
-        ev = IN.settle(self.out, begun, records, GI.read_registry(self.reg), self.aid, self._append, killed=killed,
-                       runner_stop=self.watch.stopped, python_error=None if killed else text, planned_gb=self.planned)
+        k = (self.begun.get("exp"), self.begun.get("tid"))
+        if k not in records:
+            facts = {**self.watch.facts(), "killed": killed, "exit_signal": sig, "python_error": error,
+                     "planned_peak_gb": self.planned.get(k[1]),
+                     "verdict_was_run": IN.was_opened(self.out, GI.read_registry(self.reg), self.aid)}
+            try:
+                self.watch.end(error or "worker gone", sig)
+            except OSError:
+                pass                                  # disk full: the registry line below still says what happened
+            self._append(IN.RUN_ENDED, **self.begun, facts=facts, now=IN.snapshot(), **self.watch.anchor())
+        ev = IN.settle(self.out, begun, records, GI.read_registry(self.reg), self.aid, self._append, planned_gb=self.planned)
         return "; ".join([text] + [x["statement"] for x in ev])
+
+
+def without_pauses(comp: list, out: Path, doc: dict, reg_path: Path) -> list:
+    """Compute used so far [s, records] without the logged pauses (review C4)."""
+    if not IN.required(doc):
+        return comp
+    return [max(0.0, comp[0] - IN.paused_s(GI.read_registry(Path(reg_path)), _run_attempt_id(out)[0])), *comp[1:]]
 
 
 class _NoRule:
@@ -1185,7 +1230,7 @@ class VerdictRule:
 
 def verdict_refusal(out: Path, trials, attempt_registry=None, plan_root: Path = REPO):
     """Before a verdict opens any record: a run with an interrupted attempt and no evidence file is refused, records unopened.
-    The rule counts as on if the registered list OR the run's manifest asks for it."""
+    The rule counts as on if the registered list OR the run's manifest asks for it. On an unfinished run the opening is logged."""
     out = Path(out)
     try:
         man = json.loads((out / R4.MANIFEST).read_text(encoding="utf-8"))
@@ -1195,26 +1240,32 @@ def verdict_refusal(out: Path, trials, attempt_registry=None, plan_root: Path = 
         registry = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(plan_root)
         begun, records = _begun_and_records(out, man)
         aid = _run_attempt_id(out)[0]
-        open_ = IN.unsettled(begun, records, GI.read_registry(registry), aid)
+        lines = GI.read_registry(registry)
+        open_ = IN.unsettled(begun, records, lines, aid)
         rule = VerdictRule(out, registry)
-        rule._trials()
+        rest = set(rule._trials()) - records
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return _NoRule()                              # unreadable run: the integrity check makes it INVALID
     if open_:
         raise Refusal("no verdict, records not opened: " + "; ".join(
             f"{k[1]} attempt {n} was interrupted and has no evidence file" for k, n, _x in open_)
             + ". Write it first: g6_exec.py interruption --out DIR --trials FILE")
-    IN.mark_opened(out)
+    if rest and not IN.ended(lines, aid, rest) and aid is not None:
+        IN.mark_opened(out, lambda kind, **f: GI.log_interruption(registry, kind, aid, out, R4._now(), **f))
+        rule = VerdictRule(out, registry)
     return rule
 
 
 def write_evidence(out: Path, doc: dict, reg_path: Path, find_workers=R4.leftover_workers) -> list[dict]:
-    """The evidence for a run whose runner is gone (crash of the runner, restart of the machine)."""
+    """The evidence for a run whose runner is gone (crash of the runner, restart of the machine). What the runner had logged before it
+    went is used; without that the cause is unproven and the solve is failed."""
     if not IN.required(doc):
         raise Refusal("this trial list has no interruption rule")
-    left = find_workers(Path(out))
+    left = [w.get("pid") for w in find_workers(Path(out))]
     if left:
-        raise Refusal(f"a worker of this run is still alive ({[w.get('pid') for w in left]}): the run has not ended")
+        raise Refusal(f"a worker of this run is still alive (process {left}), perhaps halted by a memory pause: it can never finish, "
+                      f"because its runner is gone. End it with: kill -KILL {' '.join(str(p) for p in left)} ; then repeat this "
+                      "command. The solve is failed either way")
     begun, records = _begun_and_records(out, doc)
     aid, reg = _run_attempt_id(out)[0], Path(reg_path)
     if aid is None:
@@ -1222,8 +1273,12 @@ def write_evidence(out: Path, doc: dict, reg_path: Path, find_workers=R4.leftove
     probs = GI.registry_problems(reg)
     if probs:
         raise Refusal("attempt registry: " + "; ".join(probs))
-    return IN.settle(Path(out), begun, records, GI.read_registry(reg), aid, lambda kind, **f: GI.log_interruption(
-        reg, kind, aid, Path(out), R4._now(), **f), killed=True)
+    lines = GI.read_registry(reg)
+
+    def append(kind, **f):
+        return GI.log_interruption(reg, kind, aid, Path(out), R4._now(), **f)
+    IN.void_begins(Path(out), begun, records, lines, aid, append)
+    return IN.settle(Path(out), begun, records, lines, aid, append)
 
 
 def parse_with_interruption(ap, sub, argv):

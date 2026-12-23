@@ -4,6 +4,8 @@
 `g6-offline-tools`. It replaces draft v3 as the working draft; v3 and v2 stay unchanged. It answers the closure review
 `REVIEW_DRAFT_v3_CLOSURE.md` (answers one by one: `RESPONSE_REVIEW_DRAFT_v3_CLOSURE.md`). No PR3 result was known or used. Nothing was simulated,
 compiled or rendered for this text. **After this version the plan is closed until PR3's outcome is known.**
+**Revision r2 (2026-12-23), after the code review `REVIEW_V31_CODE.md`:** only §5.3 (a minimum for the go rule), §5.4 (what proves an outside crash), §6.2 (pauses) and §6.3
+(readings) changed, and the rows that repeat them.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -26,7 +28,7 @@ decision log after PR3, not in force before that.** **[OPEN V3-n]** = still open
 | D1 | the re-run keeps the pose log on; one extra run tests the log itself | §4.3 |
 | D2, N1 | a wrong camera reading is a counted failure, never refused, redrawn or dropped; leaks closed; no reset between reading and tour | §3 |
 | D3 | gate item 5 only after **all** registered solves of the stage | §3.1 |
-| D4 | new rule before the long solves; it stops a good robot in at most 8 % and lets a poor one through in at most 5 % of cases | §5.3 |
+| D4 | new rule before the long solves; it stops a good robot in at most 9 % and lets a poor one through in at most 4 % of cases | §5.3 |
 | D5, N2 | a missing or incomplete pose log = not solved; the run can still become final | §4.3 |
 | D6 | memory checked before and during a solve; one restart after a proven outside crash | §5.4, §6.3 |
 | D7 | caps that fit; draws of the two long plans named | §4.1, §6.2 |
@@ -211,36 +213,50 @@ Pass criteria as v2 §5.1, plus the pose log. Failure reasons and verdict states
 |---|---|---|---|---|---|---|
 | Failures allowed | 2 | 3 | 4 | 5 | 6 | 7 |
 
-The limit is the smallest number that a robot failing 1 % of its operations keeps with at least 90 % (`g6_go_rule.py`). **No go = no stage R under this plan.** Stage S alone may still be run
+The limit is the smallest number that a robot failing 1 % of its operations keeps with at least 90 % (`g6_go_rule.py`). **Minimum:** all seven solves
+have a record, and together they began at least 200 operations. A failed solve without a failed operation, and a crash of our own program, count as one failure each. A solve without a record is
+replaced by another preparation solve and reported. **No go = no stage R under this plan.** Stage S alone may still be run
 as a narrower result; that is fixed here, not decided after seeing the numbers.
 
 **How good is the rule?** (`INFERENCE`: operations fail independently. The range covers all cases from "no failure ends a solve" to "every failure ends it".)
 
 | | Good robot (1 %) wrongly stopped | Poor robot (4 %) let through | Machine time, quiet / 1.9 times slower |
 |---|---|---|---|
-| **Go rule: 6 short + 1 long** | **5 to 8 %** | **1 to 5 %** | 26 h / 49 h |
+| **Go rule: 6 short + 1 long** | **5 to 9 %** | **1 to 4 %** | 26 h / 49 h |
 | v3: 1 pass in 3 long solves | 25 % | 5 % | up to 19 / 37 h |
 | 1 pass in 5 long solves | 10.0 % | 8.4 % | up to 32 / 61 h |
 | 1 pass in 6 long solves | 6.3 % | 10.0 % | up to 39 / 73 h |
 
 - **One rule can do both within the time budget,** because it counts operations and not whole solves. The six short solves are needed anyway.
 - With the 10-failure stop on top, a good robot is stopped in at most about 9 % of cases. If cameras also misread one start in five, this rises to about 11 %.
+- **Why 200 and not 300 operations** (the review proposed 300): if every failure ends its solve, a good robot has fewer than 300 operations in 47 % of cases and would be stopped for
+  that alone. With 200 it is stopped in 9 % in all.
+- If failures cluster in some solves, the review's simulation gives 9 % for the good robot and 8 % for the poor one.
 - **Weak point:** it assumes that a long solve fails at the same rate per operation as a short one. One long solve can show only a gross difference. A robot between the two (2 %) passes in
   about 4 of 10 cases.
 
 ### 5.4 Interrupted solves [TAKEN V3-14]
 
-Written before any G6 run, after the PR3 crash.
+Written before any G6 run, after the PR3 crash; revised after the code review.
 
-1. **A solve interrupted from outside may be started again once, from its beginning,** and only with proof. Proof is one of: the machine or WSL was restarted; the runner stopped its own
-   solve because memory was low, with the reading logged; the process was killed, the system's counter of out-of-memory kills rose, and low memory was logged just before.
-2. **No proof, or an own fault** (error message, more than 1.5 times the planned memory): failed solve, no second start.
-3. **A second interruption of the same solve:** failed solve, whatever the cause.
-4. **The interrupted attempt is never dropped.** The report lists every attempt with time, cause and proof. A solve that passes on the restart counts in k, not in k₁, and cannot carry item 4.
-5. Nobody looks at the interrupted tour to decide. Only facts about the machine count. Whether that attempt had already failed is unknown, and the report says so.
-6. After an outside crash the next start waits for the memory condition of §6.3. A whole run still has at most six starts (G-23).
+1. **What counts as an outside crash.** Only what the runner itself saw and logged when the solve ended. Either
+   - the runner ended the solve itself, and its last reading was below 1 GB, or the solve had been paused for 6 hours; or
+   - the worker process ended by signal 9 (the kill signal), not sent by the runner, **and in the last logged minute** the system's counter of memory kills rose, the last reading was below
+     2 GB, and our worker, swap included, was not larger than 1.5 times its plan.
+2. **This is an inference and every report says so:** that our worker was the victim follows from signal, time and size, not from the kernel's own record. This is enough for registered solves.
+3. **Our own fault:** any other crash signal (for example a segmentation fault), an exit code, an error message, or too much memory.
+4. **Unproven:** everything else. That includes a runner that was killed too, and **every restart of the machine or of WSL**. A deliberate restart during a solve is our own interruption. The program
+   cannot tell it from an accidental one, so both fail the solve.
+5. **Consequence.** Outside crash: the solve starts again **once**, from its beginning. Own fault, unproven, or a second interruption: **that solve is failed** and never begun again. **The other
+   solves go on in every case.**
+6. **The interrupted attempt is never dropped.** The report lists every attempt with time, cause and sources. A solve that passes on the restart counts in k, not in k₁, and cannot carry item 4.
+7. Nobody looks at the interrupted tour to decide. Whether that attempt had already failed is unknown, and the report says so. A verdict on an unfinished run is logged; evidence after that proves nothing.
+8. After an outside crash the next start waits for the memory condition of §6.3. A whole run still has at most six starts (G-23).
 
-Code: `g6_interruptions.py`, tested, **not wired into the runner yet**. Today a resume would restart every unfinished trial, up to six times. Until this is wired, no G6 run may be resumed.
+**Why the run goes on after a crash of our own.** Ending it is not needed for honesty: the number of registered solves is fixed, the solve counts as failed, and the code cannot be changed (its hash is
+pinned). Ending it would only turn unrelated solves into failures and waste up to 16 days of machine time. If our own crashes repeat, the limit of six starts ends the run.
+
+Code: `g6_interruptions.py`, wired into the runner, the integrity check, the verdict and the re-scorer. **Every resume is still refused (`RESUME_ENABLED = False`)** until the conditions of the review are met.
 
 ## 6. Machine time
 
@@ -280,6 +296,7 @@ moves for the second view; waiting for memory; restarts.
 
 - A slow machine must not turn into failed solves. Block cap = number of trials × (solve + compiling) at 1.9 times slower: **71 h for stage S, 418 h for stage R**, to be recomputed from measured times.
 - S1 part 2 and L together 60 h (G-11): they need 43 h at 1.9 times slower. **P: 20 h.** Compile caps: 9 CPU-h for S1, 9 for preparation, 40 for the registered plans.
+- Logged memory pauses do not count against a cap.
 - If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time".
 - Time limit inside one solve: flag only during preparation; decided before the freeze (G-32).
 
@@ -293,8 +310,8 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | When | Rule |
 |---|---|
 | **Before** a solve | at least 6 GB available, stable for 10 minutes (as for PR3's start 3). Otherwise wait, up to 6 hours |
-| **During** a solve, every 30 s | reading logged. Below 2 GB: the solve is paused; simulated time stands still and nothing is lost. It goes on when 6 GB are free again |
-| Below 1 GB, or paused for 6 hours | the runner ends its own solve in an orderly way before the system kills it. This is a proven outside interruption (§5.4) |
+| **During** a solve, every 30 s, every 5 s below 3 GB | one line logged: available memory, free swap, the counter of memory kills, and the size of our worker with swap. The lines are chained by hash, and the last hash goes into the attempt registry when the solve ends. Below 2 GB: the solve is paused; simulated time stands still and nothing is lost. It goes on when 6 GB are free again |
+| Below 1 GB, or paused for 6 hours | the runner ends its own solve before the system does. This counts as an outside crash (§5.4) |
 
 `INFERENCE`: a long solve needs 1.0 to 1.5 GB. Pausing stops only our own growth; if the other program takes everything within seconds, the system may still kill us.
 `ASSUMPTION`: a pause does not change the result. No criterion uses wall time.
@@ -337,14 +354,14 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | **V3-11** | PR3 fails or is abandoned | open; recommended: nothing runs, G4's scope is decided first |
 | **V3-12** | G4's cube states are labels: accept with one sentence, or add the log to `run.py` | open; recommended: the sentence. **Before the G4 freeze** |
 | **V3-13** | item 5 only after all registered solves of its stage | taken, to be logged |
-| **V3-14** | memory rule and one restart after a proven outside crash | taken, to be logged. The numbers 6, 2 and 1 GB are my proposal |
+| **V3-14** | memory rule; one restart after an outside crash as defined in §5.4; a restart of WSL fails the solve; the proof is an inference and is named so | taken, to be logged. The numbers 6, 3, 2 and 1 GB are my proposal |
 
 **Waiting for others, as in v2 §9:** G-9, G-33, G-32, W-1 to W-3, and one approval row for each machine run.
 
 ## 10. Still to be built or shown
 
-1. **Before the first preparation solve:** wire §5.4 and the memory check into `g6_exec.py`; the S1 launcher guard; run the old D49 and D53 test suites with today's changes.
-2. **First machine runs:** the pose log against a real tour (names, joint addresses, bit identity).
+1. **Before the first preparation solve:** a check of the revised code by the reviewer; then `RESUME_ENABLED`. The wiring, the S1 launcher guard and the old test suites are done.
+2. **First machine runs, after PR3:** the pose log against a real tour (names, joint addresses, bit identity), and a paused tour against the same tour without a pause, bit for bit.
 3. **Before the freeze:** k₁, passes over started trials, the 10-failure stop.
 4. **Route:** the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record against
    reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).

@@ -262,6 +262,24 @@ def check_run(out: Path) -> dict:
             "all_agree": bool(res) and all(v["status"] == "AGREES" for v in res.values())}
 
 
+def unproven_attempts(out: Path) -> list[str]:
+    """Begun solves of a run under the interruption rule that have neither a record nor an evidence file (names only)."""
+    out, tries = Path(out), {}
+    try:
+        man = json.loads((out / "MANIFEST.json").read_text(encoding="utf-8"))
+        if (man.get("config") or {}).get("interruption_rule") != "v3.1":
+            return []
+        for raw in (out / "BEGUN.txt").read_text(encoding="utf-8").splitlines():
+            x = json.loads(raw)
+            tries[(x["exp"], x["tid"])] = tries.get((x["exp"], x["tid"]), 0) + 1
+    except (OSError, ValueError, KeyError, AttributeError):
+        return []
+    side = out.with_name(out.name + "_interruptions")
+    return [f"{k[1]} attempt {n}" for k, m in tries.items() for n in range(1, m + 1)
+            if not (n == m and (out / k[0] / f"{k[1]}.json").is_file())
+            and not (side / f"{k[0]}__{k[1]}__attempt{n}.json").is_file()]
+
+
 def required(doc) -> bool:
     cfg = doc.get("config") if isinstance(doc, dict) else None
     return isinstance(cfg, dict) and cfg.get("pose_log") is True
@@ -319,6 +337,10 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--neutral", type=Path, default=None)
     a = ap.parse_args(argv)
+    for d in (a.out, a.neutral):                      # review B6: an interrupted run without evidence is not opened
+        if d is not None and unproven_attempts(d):
+            print(f"REFUSED: records of {d} not opened, evidence needed for {unproven_attempts(d)}", file=sys.stderr)
+            return 2
     v = check_run(a.out) if a.neutral is None else neutral(a.out, a.neutral)
     print(json.dumps(v, indent=1))
     return 0 if v.get("all_agree", v.get("identical")) else 4

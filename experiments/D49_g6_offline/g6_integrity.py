@@ -1011,9 +1011,9 @@ def registry_problems(path: Path) -> list[str]:
 
 # ---- draft v3.1: memory and restart rule (g6_interruptions.py) ---------------------------------------------------------
 def log_interruption(path: Path, kind: str, attempt_id, folder: Path, time: str, **fields) -> dict:
-    """One RUN_BEGUN or RUN_INTERRUPTION line in the attempt registry, hash-chained; never counted as a run attempt."""
+    """One line of the interruption rule (``g6_interruptions.KINDS``) in the attempt registry, hash-chained; never counted as a run attempt."""
     import g6_interruptions as IN
-    if kind not in (IN.RUN_BEGUN, IN.RUN_INTERRUPTION):
+    if kind not in IN.KINDS:
         raise ValueError(f"unknown interruption event kind {kind!r}")
     if attempt_id is None:
         raise ValueError("an interruption line needs the run's attempt id")

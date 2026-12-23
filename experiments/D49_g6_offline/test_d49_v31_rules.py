@@ -148,7 +148,24 @@ def test_go_rule_meets_both_targets_in_the_planned_preparation():
         assert 1 - GO.pass_probability(lengths, 0.01, ends) <= 0.10
         assert GO.pass_probability(lengths, 0.04, ends) <= 0.05
     assert [GO.allowed_failures(n) for n in (100, 150, 200, 300, 350, 399)] == [2, 3, 4, 5, 6, 7]
-    assert GO.go(399, 7) and not GO.go(399, 8) and not GO.go(0, 0)
+    assert GO.go(399, 7) and not GO.go(399, 8) and not GO.go(0, 0) and not GO.go(199, 0) and GO.go(200, 4)
+
+
+def test_a_minimum_of_300_operations_would_stop_good_robots():
+    lengths = [50] * 6 + [99]
+    assert 1 - GO.pass_probability(lengths, 0.01, 1.0, min_ops=300) > 0.45
+    assert round(100 * (1 - GO.pass_probability(lengths, 0.01, 1.0))) == 9 and round(100 * GO.pass_probability(lengths, 0.04, 1.0)) == 4
+
+
+def test_the_decision_needs_seven_records():
+    ok = {"record": True, "ops": 57, "failed_ops": 0, "solved": True, "own_crash": False}
+    lost = {"record": False, "ops": 0, "failed_ops": 0, "solved": False, "own_crash": True}
+    assert GO.decide([ok] * 7)["go"]
+    assert not GO.decide([lost] * 6 + [{**ok, "ops": 50}])["go"]                 # six crashes and one clean short solve
+    assert not GO.decide([ok] * 6)["go"] and not GO.decide([{**ok, "ops": 20}] * 7)["go"]
+    r = GO.decide([ok] * 7 + [lost] + [{**ok, "solved": False}])
+    assert r["failures"] == 2 and r["without_record"] == 1 and r["go"]         # a crash of ours, and a failed solve without a failed step
+    assert not GO.decide([{**ok, "failed_ops": 2}] * 7)["go"]
 
 
 def test_one_passing_long_solve_in_m_attempts():
@@ -159,21 +176,49 @@ def test_one_passing_long_solve_in_m_attempts():
 
 
 # ---- D6: interruptions ------------------------------------------------------------------------------------------------
-BEGUN = {"boot_id": "a", "oom_kill": 3, "free_gb": 9.0}
+BEGUN = {"boot_id": "a", "oom_kill": 3, "free_gb": 9.0, "swap_free_gb": 4.0}
+
+
+def seen(*free, oom=(), signal=9, own=0.8, **kw):
+    """What a living runner logs: ``free`` = the readings of the last minute; ``oom`` = the kill counter at each of them."""
+    oom = oom or [3] * len(free)
+    return {"seen_by_runner": True, "killed": True, "exit_signal": signal, "free_log_gb": list(free), "own_peak_gb": own,
+            "planned_peak_gb": 1.1, "paused_s": 0.0, "window": [
+                {"age_s": 5.0 * (len(free) - i), "free_gb": x, "swap_free_gb": 2.0, "oom_kill": c, "own_gb": own, "act": "run"}
+                for i, (x, c) in enumerate(zip(free, oom))], **kw}
+
+
+KILLS = {**BEGUN, "oom_kill": 9}
 
 
 @pytest.mark.parametrize("now,kw,want", [
-    ({**BEGUN, "oom_kill": 9}, dict(killed=True, free_log_gb=[2.6, 1.1, 0.34]), "external"),       # as PR3, 23 December
-    ({**BEGUN, "boot_id": "b"}, dict(), "external"),
-    (BEGUN, dict(runner_stop=True, free_log_gb=[1.8, 0.9]), "external"),
-    (BEGUN, dict(runner_stop=True, free_log_gb=[5.0]), "unproven"),
-    ({**BEGUN, "oom_kill": 9}, dict(killed=True, free_log_gb=[8.0]), "unproven"),
-    (BEGUN, dict(killed=True, free_log_gb=[0.5]), "unproven"),
-    ({**BEGUN, "oom_kill": 9}, dict(killed=True, free_log_gb=[0.5], own_peak_gb=2.5, planned_peak_gb=1.3), "internal"),
-    ({**BEGUN, "boot_id": "b"}, dict(python_error=True), "internal"),
+    (KILLS, seen(1.2, 0.8, 0.34), "external"),                                  # PR3, 23 December: 1.2 to 0.34 GB in two minutes
+    (KILLS, seen(1.2, 0.8, 0.34, oom=(9, 9, 9)), "unproven"),                   # the counter rose earlier
+    (KILLS, seen(1.2, 1.9, 2.0), "unproven"),                                   # not low at the last reading
+    (KILLS, seen(), "unproven"),                                                # no reading in the last minute
+    (KILLS, seen(1.2, None), "unproven"),
+    (KILLS, seen(1.2, 0.34, own=None), "unproven"),                             # size of our worker unknown
+    (KILLS, seen(1.2, 0.34, own=2.5), "internal"),                              # our own leak
+    (KILLS, seen(1.2, 0.34, signal=11), "internal"),
+    (KILLS, seen(1.2, 0.34, signal=6), "internal"),
+    (KILLS, seen(1.2, 0.34, signal=15), "unproven"),                            # ended by somebody
+    (KILLS, seen(1.2, 0.34, signal=None), "unproven"),
+    (KILLS, seen(1.2, 0.34, python_error="MemoryError: ours"), "internal"),
+    (KILLS, seen(1.2, 0.34, verdict_was_run=True), "unproven"),
+    (BEGUN, seen(1.2, 0.34), "unproven"),                                       # killed, but the system killed nobody
+    ({**KILLS, "boot_id": "b"}, seen(1.2, 0.34), "unproven"),
+    ({**BEGUN, "boot_id": "b"}, dict(), "unproven"),                            # a restarted machine proves nothing
+    (KILLS, dict(killed=True, free_log_gb=[1.2, 0.3]), "unproven"),             # nobody saw it: only the file
+    (BEGUN, seen(1.8, 0.9, runner_stop=True), "external"),
+    (BEGUN, seen(0.9, 1.8, runner_stop=True), "unproven"),
+    (BEGUN, {**seen(3.0, 3.0, runner_stop=True), "paused_s": 21600.0}, "external"),
+    (BEGUN, {**seen(3.0, 3.0, runner_stop=True), "paused_s": 21599.0}, "unproven"),
 ])
-def test_only_a_proven_outside_cause_counts(now, kw, want):
+def test_only_what_the_runner_saw_in_the_last_minute_counts(now, kw, want):
+    import g6_rescore as RS
     assert IN.cause(BEGUN, now, **kw)[0] == want
+    f = {**dict.fromkeys(IN.FACTS), "seen_by_runner": False, "runner_stop": False, "killed": False, "free_log_gb": [], **kw}
+    assert RS._outside_cause({**f, "begun": BEGUN, "now": now}) is (want == "external")      # the second implementation
 
 
 def test_one_restart_and_never_a_silent_one():
@@ -186,9 +231,14 @@ def test_one_restart_and_never_a_silent_one():
 def test_snapshot_reads_plain_files(tmp_path):
     (tmp_path / "sys/kernel/random").mkdir(parents=True)
     (tmp_path / "sys/kernel/random/boot_id").write_text("abc\n")
-    (tmp_path / "vmstat").write_text("nr_free_pages 5\noom_kill 9\n")
-    (tmp_path / "meminfo").write_text("MemTotal: 1 kB\nMemAvailable: 6291456 kB\n")
-    assert IN.snapshot(tmp_path) == {"boot_id": "abc", "oom_kill": 9, "free_gb": 6.0}
+    (tmp_path / "vmstat").write_text("nr_free_pages 2093137\noom_kill 9\n")
+    (tmp_path / "meminfo").write_text("MemTotal:       15179052 kB\nMemAvailable:    6291456 kB\nSwapFree:        4116496 kB\n")
+    assert IN.snapshot(tmp_path) == {"boot_id": "abc", "oom_kill": 9, "free_gb": 6.0, "swap_free_gb": 3.926}
+    (tmp_path / "7").mkdir()
+    (tmp_path / "7/status").write_text("Name:\tpython\nState:\tT (stopped)\nVmSize:\t 3145728 kB\nVmRSS:\t  524288 kB\nVmSwap:\t  262144 kB\n")
+    assert IN.own_state([7, 8], tmp_path) == {"size_gb": 3.0, "rss_gb": 0.5, "swap_gb": 0.25} and IN.own_memory_gb([7], tmp_path) == 0.75
+    (tmp_path / "7/status").write_text("Name:\tpython\nState:\tZ (zombie)\n")
+    assert IN.own_memory_gb([7], tmp_path) is None
 
 
 def test_the_planning_counts_are_the_longest_planned_solves():

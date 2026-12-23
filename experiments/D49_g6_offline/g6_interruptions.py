@@ -1,29 +1,32 @@
-"""Memory and restart rule of the G6 runner (draft v3.1 §5.4, §6.3; UNSCORED; PROPOSAL; NOT IN FORCE). Standard library only.
+"""Memory and restart rule of the G6 runner (draft v3.1 §5.4, §6.3, as revised after REVIEW_V31_CODE.md; UNSCORED; PROPOSAL; NOT IN
+FORCE). Standard library only. On for a list whose config says ``interruption_rule: "v3.1"``.
 
-In force for a list whose config says ``interruption_rule: "v3.1"``. A real start needs that entry (``real_start``), and without
-it the runner refuses every resume (``g6_exec.resume_rule_problems``).
+MEMORY. Before a solve: ``START_FREE_GB`` available without a break for ``START_STABLE_S``. During it one reading every ``SAMPLE_S``
+seconds, every ``FAST_S`` seconds below ``FAST_BELOW_GB``: available memory, free swap, the system's counter of memory kills, boot id, and
+the worker's size, resident and swapped memory. Each reading is one line of ``memory.jsonl``, chained by SHA-256; the last hash goes
+into the attempt registry when a solve ends. Below ``PAUSE_BELOW_GB`` the worker is halted, at ``START_FREE_GB`` it goes on; below
+``STOP_BELOW_GB``, or after ``PAUSE_MAX_S`` of pause, the runner ends its own solve.
 
-MEMORY. Before a solve: ``START_FREE_GB`` available without a break for ``START_STABLE_S``. During it, every ``SAMPLE_S`` seconds: one
-line in the memory log; below ``PAUSE_BELOW_GB`` the worker is halted (SIGSTOP) and goes on (SIGCONT) once ``START_FREE_GB`` is
-free again; below ``STOP_BELOW_GB``, or halted for ``PAUSE_MAX_S``, the runner ends its own solve (SIGKILL).
+WHAT PROVES AN OUTSIDE CRASH (``cause``). Only what the RUNNER ITSELF saw, from its own memory and not from the file, logged in the
+registry (``run_ended``) before anything else is written:
+  * the runner ended the solve itself, and its last reading was below ``STOP_BELOW_GB`` or the pause had reached its limit; or
+  * the worker ended by signal 9, not sent by the runner, AND within the last ``WINDOW_S`` seconds the counter of memory kills
+    rose, the last reading was below ``PAUSE_BELOW_GB``, and our worker was not larger than planned.
+A worker that ends by a crash signal, an exit code or an exception broke by itself ("internal"). Everything else is "unproven": also a
+runner that died too, and also a restart of the machine or of WSL, because nobody can tell from inside whether it was deliberate.
+WORDING. That our worker was the victim of the memory kill is an INFERENCE from signal, time and size: the kernel's own line needs
+administrator rights. ``INFERENCE_NOTE`` is part of every report.
 
-RESTART. A solve interrupted from outside may be started again ONCE, from its beginning, and only with an evidence file. The file
-names every source, is written before a verdict opens the run's records, and its SHA-256 is logged in the hash-chained attempt
-registry. ``cause`` decides from machine facts only, never from the tour. "internal" or "unproven": the solve is failed and the run is
-not resumed. A second interruption of one solve: failed, not started again. Every attempt stays in BEGUN.txt, in the registry
-and in every report. ``problems`` is checked by the runner before a resume and by the verdict; the re-scorer has its own
-copy of the rule.
+CONSEQUENCE. External: the solve starts again ONCE, from its beginning. Internal, unproven, or a second interruption: that solve is
+failed and is not started again. The run goes on in every case; every attempt stays in BEGUN.txt, the registry and every report.
 
-PAUSE AND PHYSICS (code reading; the bitwise proof is due AFTER PR3). The pause is not a step of the controller: the operating
-system halts the whole worker process, wherever it is, also inside mj_step, and later continues with the next machine
-instruction; memory and registers are kept. A pause could change a result only if the stepping code read the wall clock. It does
-not: on the 41 controller paths every ``time.perf_counter`` / ``time.sleep`` sits in the outer ``main`` / ``run`` functions and only fills
-``wall_s`` fields or slows a viewer (seq_tour.py:1295, 1302; two_arm.py:853, 908, 983; handoff.py:771, 778); controllers and
-monitors use ``d.time`` and step counts, noise comes from seeded generators, and the runner's timers live in the parent.
-``wall_s`` contains the pause, so the compute cap counts it.
+PAUSE AND PHYSICS (code reading; the bitwise proof is due AFTER PR3). The operating system halts the whole worker, wherever it is, also
+inside mj_step, and later continues with the next machine instruction. Only code that reads the wall clock could notice.
+``seq_tour.run`` and what it calls read none (test); MuJoCo's compiled code was not read. Logged pauses are not counted against the
+compute cap.
 
-LIMITS. The files cannot show whether a person looked at a record by hand; the evidence file can only state that no verdict had been run.
-Someone who restarts WSL on purpose produces "external" evidence. Memory taken within one sample interval is not seen.
+LIMITS. The files cannot show whether a person opened a record by hand. The registry and its heads file can be rewritten together.
+A runner that is killed together with its worker leaves no proof: the solve is failed even if the cause was outside.
 """
 from __future__ import annotations
 
@@ -38,16 +41,25 @@ from pathlib import Path
 RULE = "v3.1"
 START_FREE_GB, START_STABLE_S = 6.0, 600               # before a solve: this much free for this long (as PR3 start 3)
 PAUSE_BELOW_GB, STOP_BELOW_GB, SAMPLE_S = 2.0, 1.0, 30  # during a solve
+FAST_BELOW_GB, FAST_S = 3.0, 5
 PAUSE_MAX_S = 6 * 3600.0
-LOW_LOG_N = 10                                          # readings kept as evidence: ten times 30 s = five minutes
-OWN_LEAK_FACTOR = 1.5                                   # our own memory above this multiple of the plan: our fault
+WINDOW_S = 60.0                                         # the proof covers the last logged minute before the worker's end
+LOW_LOG_N = 10                                          # readings shown in the evidence
+OWN_LEAK_FACTOR = 1.5                                   # our own memory (with swap) above this multiple of the plan: our fault
 MAX_ATTEMPTS = 2                                        # the first and one restart
-RUN_BEGUN, RUN_INTERRUPTION = "run_begun", "run_interruption"      # attempt-registry lines (never counted as run attempts)
-SCHEMA = "g6-interruption-v1"
+# attempt-registry lines (never counted as run attempts)
+RUN_BEGUN, RUN_ALIVE, RUN_ENDED = "run_begun", "run_alive", "run_ended"
+RUN_INTERRUPTION, RUN_NOT_BEGUN = "run_interruption", "run_not_begun"
+RUN_MEMORY, RUN_OPENED = "run_memory", "run_opened"
+KINDS = (RUN_BEGUN, RUN_ALIVE, RUN_ENDED, RUN_INTERRUPTION, RUN_NOT_BEGUN, RUN_MEMORY, RUN_OPENED)
+SCHEMA = "g6-interruption-v2"
 MEMORY_LOG, OPENED_LOG = "memory.jsonl", "opened.jsonl"
-FACTS = ("begun", "now", "runner_stop", "killed", "python_error", "free_log_gb", "own_peak_gb", "planned_peak_gb",
-         "verdict_was_run")
-PROC = Path("/proc")
+FACTS = ("seen_by_runner", "runner_stop", "killed", "exit_signal", "python_error", "free_log_gb", "window", "paused_s",
+         "own_peak_gb", "planned_peak_gb", "verdict_was_run")
+CRASH_SIGNALS = (3, 4, 5, 6, 7, 8, 11, 31)              # a program that broke by itself (segmentation fault, abort, bus error, ...)
+INFERENCE_NOTE = ("'External' after a kill is an inference: that our worker was the victim follows from signal 9, the time and its "
+                  "normal size, not from the kernel's own record.")
+PROC, OWN_PROC = Path("/proc"), Path("/proc")
 
 
 def required(doc) -> bool:
@@ -65,18 +77,30 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _append(path: Path, obj: dict) -> None:
+def _sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def _write(path: Path, raw: bytes, mode: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(obj, sort_keys=True) + "\n")
+    with open(path, mode) as f:
+        f.write(raw)
         f.flush()
         os.fsync(f.fileno())
 
 
+def _append(path: Path, obj: dict) -> None:
+    _write(Path(path), (json.dumps(obj, sort_keys=True) + "\n").encode(), "ab")
+
+
+def _raw_lines(path: Path) -> list[bytes]:
+    return path.read_bytes().splitlines(keepends=True) if path.exists() else []
+
+
 def _lines(path: Path) -> list[dict]:
-    """Every line that parses; a line cut by a crash is dropped (it can only remove evidence, never add any)."""
+    """Every line that parses."""
     out = []
-    for raw in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+    for raw in _raw_lines(Path(path)):
         try:
             x = json.loads(raw)
         except ValueError:
@@ -87,33 +111,54 @@ def _lines(path: Path) -> list[dict]:
 
 
 # ---- machine facts --------------------------------------------------------------------------------------------------------
+def _table(path: Path) -> dict:
+    """``name:  123 kB`` (meminfo, status) or ``name 123`` (vmstat) as {name: first value}."""
+    out = {}
+    for x in path.read_text().splitlines():
+        w = x.replace(":", " ", 1).split()
+        if len(w) >= 2:
+            out[w[0]] = w[1]
+    return out
+
+
 def snapshot(proc: Path | None = None) -> dict:
-    """Machine facts stored when a solve begins and again after an interruption (no privileges needed)."""
+    """Machine facts (no privileges needed). ``swap_free_gb`` is None if the system has no swap line."""
     proc = Path(proc or PROC)
-    vm = dict(x.split()[:2] for x in (proc / "vmstat").read_text().splitlines() if x.strip())
-    mem = dict(x.split(":", 1) for x in (proc / "meminfo").read_text().splitlines() if ":" in x)
-    return {"boot_id": (proc / "sys/kernel/random/boot_id").read_text().strip(), "oom_kill": int(vm["oom_kill"]),
-            "free_gb": round(int(mem["MemAvailable"].split()[0]) / 1024 ** 2, 3)}
+    mem = _table(proc / "meminfo")
+    swap = mem.get("SwapFree")
+    return {"boot_id": (proc / "sys/kernel/random/boot_id").read_text().strip(), "oom_kill": int(_table(proc / "vmstat")["oom_kill"]),
+            "free_gb": round(int(mem["MemAvailable"]) / 1024 ** 2, 3),
+            "swap_free_gb": None if swap is None else round(int(swap) / 1024 ** 2, 3)}
+
+
+def own_state(pids, proc: Path | None = None) -> dict:
+    """Size, resident and swapped memory of our worker processes, summed, in GB (None: no readable process)."""
+    tot = {"VmSize": 0, "VmRSS": 0, "VmSwap": 0}
+    seen = False
+    for p in pids:
+        try:
+            t = _table(Path(proc or OWN_PROC) / str(p) / "status")
+            if "VmRSS" in t:                           # a process that has ended (zombie) has no such line
+                seen = True
+                for k in tot:
+                    tot[k] += int(t.get(k, 0))
+        except (OSError, ValueError):
+            pass
+    return {n: round(tot[k] / 1024 ** 2, 3) if seen else None
+            for n, k in (("size_gb", "VmSize"), ("rss_gb", "VmRSS"), ("swap_gb", "VmSwap"))}
 
 
 def own_memory_gb(pids, proc: Path | None = None) -> float | None:
-    """Resident memory of our worker processes."""
-    total, seen = 0, False
-    for p in pids:
-        try:
-            for x in (Path(proc or PROC) / str(p) / "status").read_text().splitlines():
-                if x.startswith("VmRSS:"):
-                    total, seen = total + int(x.split()[1]), True
-        except (OSError, ValueError, IndexError):
-            pass
-    return round(total / 1024 ** 2, 3) if seen else None
+    """Resident plus swapped memory of our worker processes (review A4: a leak can sit in swap)."""
+    s = own_state(pids, proc)
+    return None if s["rss_gb"] is None else round(s["rss_gb"] + s["swap_gb"], 3)
 
 
 def during_solve(free_gb: float) -> str:
     return "stop" if free_gb < STOP_BELOW_GB else "pause" if free_gb < PAUSE_BELOW_GB else "run"
 
 
-def wait_stable(need_gb: float, *, mem_available, sleep=None, clock=None, log=print, poll_s: float = SAMPLE_S,
+def wait_stable(need_gb: float, *, mem_available, sleep=None, clock=None, log=print, poll_s: float = 30,
                 max_s: float = PAUSE_MAX_S) -> tuple[dict | None, str | None]:
     """(what is stored as ``mem_wait``, None) once ``need_gb`` was free at every reading for ``START_STABLE_S``; (None, reason) after
     ``max_s``. An unreadable value counts as too little."""
@@ -128,22 +173,53 @@ def wait_stable(need_gb: float, *, mem_available, sleep=None, clock=None, log=pr
             return {"threshold_gb": need_gb, "waited_s": round(t - t0, 3), "poll_s": poll_s, "max_s": max_s,
                     "stable_s": START_STABLE_S, "polls": polls}, None
         if t - t0 >= max_s:
-            return None, f"less than {need_gb} GB free without a break of {START_STABLE_S} s for {t - t0:.0f} s (last reading {free})"
+            return None, (f"less than {need_gb} GB free without a break of {START_STABLE_S} s for {t - t0:.0f} s (last reading "
+                          f"{free})")
         if len(polls) == 1 or not ok:
             log(f"MEMORY waiting for {need_gb} GB free over {START_STABLE_S} s; now {free} GB, waited {t - t0:.0f} s")
         sleep(poll_s)
 
 
 class MemoryWatch:
-    """The check during a solve; ``tick`` is called by the runner every ``SAMPLE_S`` seconds while a solve runs."""
+    """The check during a solve. ``readings`` is the runner's own memory of what it saw; the file is its copy for the reader."""
 
-    def __init__(self, out: Path, *, mem_available, pids, clock=None, kill=None, log=print):
+    def __init__(self, out: Path, *, mem_available, pids, clock=None, kill=None, log=print, alive=None):
         self.path, self.mem, self.pids = folder(out) / MEMORY_LOG, mem_available, pids
-        self.clock, self.kill, self.log = clock or time.monotonic, kill or os.kill, log
-        self.who, self.paused_at, self.stopped = {}, None, False
+        self.clock, self.kill, self.log, self.alive = clock or time.monotonic, kill or os.kill, log, alive or (lambda: None)
+        self.who, self.readings, self.paused_at, self.pause_sum, self.stopped, self.free = {}, [], None, 0.0, False, None
+        self.n_lines, self.chain = None, hashlib.sha256()      # over every byte of the file so far
 
+    # ---- the chained file
+    def _log(self, line: dict) -> None:
+        if self.n_lines is None:                      # continue an existing file; a line cut by a crash is closed, not repaired
+            raw = _raw_lines(self.path)
+            if raw and not raw[-1].endswith(b"\n"):
+                _write(self.path, b"\n", "ab")
+                raw[-1] += b"\n"
+            self.n_lines = len(raw)
+            self.chain.update(b"".join(raw))
+        raw = (json.dumps({**line, "prev_sha256": self.chain.hexdigest()}, sort_keys=True) + "\n").encode()
+        _write(self.path, raw, "ab")
+        self.n_lines += 1
+        self.chain.update(raw)
+
+    def anchor(self) -> dict:
+        return {"n_lines": self.n_lines or 0, "file_sha256": self.chain.hexdigest(), "paused_s": round(self.total_pause(), 3)}
+
+    def total_pause(self) -> float:
+        return self.pause_sum + (self.clock() - self.paused_at if self.paused_at is not None else 0.0)
+
+    # ---- one solve
     def begin(self, exp, tid, attempt) -> None:
-        self.who, self.paused_at, self.stopped = {"exp": exp, "tid": tid, "attempt": attempt}, None, False
+        self.who = {"exp": exp, "tid": tid, "attempt": attempt}
+        self.readings, self.paused_at, self.pause_sum, self.stopped, self.free = [], None, 0.0, False, None
+        self._log({"time": _now(), **self.who, "act": "begin"})
+
+    def end(self, how: str, exit_signal=None) -> None:
+        self._log({"time": _now(), **self.who, "act": "end", "how": how, "exit_signal": exit_signal})
+
+    def interval(self) -> float:
+        return min(FAST_S, SAMPLE_S) if self.free is not None and self.free < FAST_BELOW_GB else SAMPLE_S
 
     def _send(self, sig) -> None:
         for p in self.pids():
@@ -154,6 +230,7 @@ class MemoryWatch:
 
     def tick(self) -> str:
         free, act = self.mem(), "run"
+        self.free = free if free is not None else self.free
         if free is not None:
             act = during_solve(free)
         if self.paused_at is not None and act != "stop":
@@ -161,7 +238,18 @@ class MemoryWatch:
                 act = "stop"
             else:
                 act = "resume" if free is not None and free >= START_FREE_GB else "paused"
-        _append(self.path, {"time": _now(), **self.who, "free_gb": free, "own_gb": own_memory_gb(self.pids()), "act": act})
+        pids = list(self.pids())
+        own = own_state(pids)
+        try:
+            m = snapshot()
+        except (OSError, ValueError, KeyError):
+            m = {"boot_id": None, "oom_kill": None, "swap_free_gb": None}
+        r = {"free_gb": free, "swap_free_gb": m["swap_free_gb"], "oom_kill": m["oom_kill"], "boot_id": m["boot_id"], "pids": pids, **own,
+             "own_gb": None if own["rss_gb"] is None else round(own["rss_gb"] + own["swap_gb"], 3), "act": act}
+        if not self.readings:
+            self.alive()                              # registry line: this attempt did run (it cannot be declared "never begun")
+        self.readings.append({**r, "t": self.clock()})
+        self._log({"time": _now(), **self.who, **r})
         if act == "pause":
             self._send(signal.SIGSTOP)
             self.paused_at = self.clock()
@@ -178,33 +266,60 @@ class MemoryWatch:
         """Continue a halted worker (also before the pool is closed, which would wait for it forever)."""
         if self.paused_at is not None:
             self._send(signal.SIGCONT)
+            self.pause_sum += self.clock() - self.paused_at
             self.paused_at = None
+
+    def facts(self) -> dict:
+        """What the runner saw, for ``cause``: the last readings, and those of the last logged minute with their age."""
+        end = self.clock()
+        own = [r["own_gb"] for r in self.readings if r["own_gb"] is not None]
+        return {"seen_by_runner": True, "runner_stop": self.stopped, "free_log_gb": [r["free_gb"] for r in self.readings][-LOW_LOG_N:],
+                "window": [{"age_s": round(end - r["t"], 1),
+                            **{k: r[k] for k in ("free_gb", "swap_free_gb", "oom_kill", "own_gb", "act")}}
+                           for r in self.readings if end - r["t"] <= WINDOW_S],
+                "paused_s": round(self.total_pause(), 1), "own_peak_gb": max(own) if own else None}
 
 
 # ---- the rule ---------------------------------------------------------------------------------------------------------------
-def cause(begun: dict, now: dict, *, runner_stop: bool = False, killed: bool = False, python_error=None,
-          free_log_gb: list | None = None, own_peak_gb: float | None = None, planned_peak_gb: float | None = None,
-          verdict_was_run: bool = False) -> tuple:
-    """("external" | "internal" | "unproven", reason). ``killed``: the worker ended by a signal, or runner and worker are gone without
-    an end line; ``python_error``: the exception it left; ``free_log_gb``: the last ``LOW_LOG_N`` readings of this attempt."""
+def cause(begun: dict, now: dict, *, runner_stop: bool = False, killed: bool = False, python_error=None, free_log_gb=None,
+          own_peak_gb=None, planned_peak_gb=None, verdict_was_run: bool = False, seen_by_runner: bool = False, exit_signal=None,
+          window=None, paused_s=None) -> tuple:
+    """("external" | "internal" | "unproven", reason)."""
     if own_peak_gb is not None and planned_peak_gb is not None and own_peak_gb > OWN_LEAK_FACTOR * planned_peak_gb:
         return "internal", "our own solve used more than 1.5 times its planned memory"
     if python_error:
         return "internal", "the solve ended with an error of its own"
+    if exit_signal in CRASH_SIGNALS:
+        return "internal", f"our own program broke (signal {exit_signal})"
     if verdict_was_run:
         return "unproven", "a verdict had opened this run's records before the evidence was written"
-    if begun["boot_id"] != now["boot_id"]:
-        return "external", "the machine or WSL was restarted"
-    log = [x for x in free_log_gb or [] if x is not None]
     if runner_stop:
-        if any(x < STOP_BELOW_GB for x in log):
-            return "external", "the runner stopped its own solve at low memory, reading logged"
-        if len(log) == LOW_LOG_N and all(x < START_FREE_GB for x in log):
-            return "external", "the runner ended a solve that had been halted for the longest time allowed, readings logged"
-        return "unproven", "the runner stopped the solve, but no low reading was logged"
-    if killed and now["oom_kill"] > begun["oom_kill"] and any(x < PAUSE_BELOW_GB for x in log):
-        return "external", "killed, the system's out-of-memory counter rose, and free memory was low before"
-    return "unproven", "no proof of an outside cause"
+        read = [x for x in free_log_gb or [] if x is not None]
+        if read and read[-1] < STOP_BELOW_GB:
+            return "external", "the runner ended its own solve at low memory, last reading logged"
+        if paused_s is not None:
+            long = paused_s >= PAUSE_MAX_S
+        else:                                         # no pause length given: a full set of readings, none high enough to go on
+            long = len(free_log_gb or []) == LOW_LOG_N and len(read) > LOW_LOG_N // 2 and all(x < START_FREE_GB for x in read)
+        return ("external", "the runner ended a solve that had been halted for the longest time allowed") if long else (
+            "unproven", "the runner ended the solve, but its last reading was not low")
+    if begun.get("boot_id") != now.get("boot_id"):
+        return "unproven", "the machine or WSL was restarted; it cannot be told whether on purpose"
+    if not seen_by_runner:
+        return "unproven", "the runner was gone too and saw nothing"
+    if not killed or exit_signal != 9:
+        return "unproven", f"the worker did not end by the kill signal 9 (signal: {exit_signal})"
+    w = window or []
+    counts = [x["oom_kill"] for x in w if x["oom_kill"] is not None]
+    size = [x["own_gb"] for x in w if x["own_gb"] is not None]
+    if not w or w[-1]["free_gb"] is None or w[-1]["free_gb"] >= PAUSE_BELOW_GB:
+        return "unproven", "free memory was not low at the last reading before the end"
+    if not counts or now["oom_kill"] <= min(counts):
+        return "unproven", "the system's counter of memory kills did not rise in the last logged minute"
+    if not size or planned_peak_gb is None:
+        return "unproven", "the size of our own worker in the last logged minute is not known"
+    return "external", ("killed by signal 9 in a minute in which memory was low and the counter of memory kills rose; our size was "
+                        "normal")
 
 
 def next_step(attempts: list[tuple]) -> tuple[str, str]:
@@ -224,8 +339,8 @@ def _key(x: dict) -> tuple:
     return x.get("exp"), x.get("tid")
 
 
-def _of(lines: list[dict], attempt_id, kind: str) -> list[dict]:
-    return [x for x in lines if x.get("kind") == kind and attempt_id is not None and x.get("of_attempt") == attempt_id]
+def _of(lines: list[dict], attempt_id, *kinds: str) -> list[dict]:
+    return [x for x in lines if x.get("kind") in kinds and attempt_id is not None and x.get("of_attempt") == attempt_id]
 
 
 def _attempts(begun: list[dict]) -> dict:
@@ -233,6 +348,40 @@ def _attempts(begun: list[dict]) -> dict:
     for x in begun:
         out.setdefault(_key(x), []).append(x)
     return out
+
+
+def _registered_begins(lines: list[dict], attempt_id) -> dict:
+    """{key: starts} of the ``run_begun`` lines, without those declared "not begun" (``void_begins``)."""
+    out: dict = {}
+    for x in _of(lines, attempt_id, RUN_BEGUN, RUN_NOT_BEGUN):
+        s = out.setdefault(_key(x), [])
+        if x["kind"] == RUN_BEGUN:
+            s.append(x.get("start"))
+        elif s and s[-1] == x.get("start"):
+            s.pop()
+        else:
+            s.append(("not begun?", x.get("start")))   # a declaration that fits nothing never matches BEGUN.txt
+    return out
+
+
+def void_begins(out: Path, begun: list[dict], records: set, lines: list[dict], attempt_id, append) -> list[dict]:
+    """Review C1: the runner died after the registry line and before the BEGUN line, so nothing was simulated. Allowed only for the
+    LAST begin of the run, without any trace of the solve: no reading, no end, no record, no file."""
+    mine = _of(lines, attempt_id, *KINDS)
+    begins = [x for x in mine if x["kind"] == RUN_BEGUN]
+    if not begins:
+        return []
+    x = begins[-1]
+    k, after = _key(x), mine[mine.index(x) + 1:]
+    files = [f for f in Path(out).glob(f"{k[0]}/*") if f.name.lstrip(".").startswith(f"{k[1]}.")]
+    mem = [m for m in _lines(folder(out) / MEMORY_LOG)
+           if _key(m) == k and m.get("attempt") == x.get("attempt") and m.get("act") != "begin"]
+    starts = [b.get("start") for b in begun if _key(b) == k]
+    if x.get("start") in starts or [y for y in after if _key(y) == k] or files or mem or k in records:
+        return []
+    lines.append(append(RUN_NOT_BEGUN, exp=k[0], tid=k[1], attempt=x.get("attempt"), start=x.get("start"),
+                        reason="the runner died before the solve was begun: no reading, no end, no file"))
+    return [lines[-1]]
 
 
 def unsettled(begun: list[dict], records: set, lines: list[dict], attempt_id) -> list[tuple]:
@@ -246,59 +395,94 @@ def unsettled(begun: list[dict], records: set, lines: list[dict], attempt_id) ->
     return res
 
 
-def settle(out: Path, begun: list[dict], records: set, lines: list[dict], attempt_id, append, *, runner_stop=False,
-           killed=False, python_error=None, planned_gb: dict | None = None, now: dict | None = None) -> list[dict]:
-    """Writes one evidence file (never overwritten) and one registry line (``append(kind, **fields)``) for every unsettled
-    attempt. Returns the evidence."""
+def _ended(lines: list[dict], attempt_id, k: tuple, n: int) -> dict | None:
+    return next((x for x in _of(lines, attempt_id, RUN_ENDED) if _key(x) == k and x.get("attempt") == n), None)
+
+
+def was_opened(out: Path, lines: list[dict], attempt_id) -> bool:
+    return bool(_of(lines, attempt_id, RUN_OPENED)) or bool(_lines(folder(out) / OPENED_LOG))
+
+
+def settle(out: Path, begun: list[dict], records: set, lines: list[dict], attempt_id, append, *,
+           planned_gb: dict | None = None) -> list[dict]:
+    """Writes one evidence file (never overwritten) and one registry line (``append(kind, **fields)``) for every unsettled attempt. The
+    facts are those of the runner's own ``run_ended`` line; without one the runner was gone and nothing is proven."""
     d, done = folder(out), []
     for k, n, line in unsettled(begun, records, lines, attempt_id):
-        mem = [x for x in _lines(d / MEMORY_LOG) if _key(x) == k and x.get("attempt") == n]
-        own = [x["own_gb"] for x in mem if x.get("own_gb") is not None]
-        facts = {"begun": line.get("machine"), "now": now or snapshot(), "runner_stop": bool(runner_stop), "killed": bool(killed),
-                 "python_error": python_error, "free_log_gb": [x.get("free_gb") for x in mem][-LOW_LOG_N:],
-                 "own_peak_gb": max(own) if own else None, "planned_peak_gb": (planned_gb or {}).get(k[1]),
-                 "verdict_was_run": bool(_lines(d / OPENED_LOG))}
-        what, why = cause(**facts)
+        end = _ended(lines, attempt_id, k, n)
+        if end is not None:
+            facts, now = {q: end["facts"].get(q) for q in FACTS}, end["now"]
+        else:
+            facts = {**dict.fromkeys(FACTS), "seen_by_runner": False, "runner_stop": False, "killed": False,
+                     "free_log_gb": [x.get("free_gb") for x in _lines(d / MEMORY_LOG)
+                                     if _key(x) == k and x.get("attempt") == n and "free_gb" in x][-LOW_LOG_N:],
+                     "planned_peak_gb": (planned_gb or {}).get(k[1]), "verdict_was_run": was_opened(out, lines, attempt_id)}
+            now = snapshot()
+        what, why = cause(line.get("machine") or {}, now, **facts)
         earlier = [(x.get("cause"), x.get("reason")) for x in _of(lines, attempt_id, RUN_INTERRUPTION) if _key(x) == k]
         step, text = next_step(earlier + [(what, why)])
+        seen = end is not None
         ev = {"schema": SCHEMA, "of_attempt": attempt_id, "exp": k[0], "tid": k[1], "attempt": n, "start": line.get("start"),
-              "begun_at": line.get("time"), "written": _now(), **facts, "cause": what, "reason": why, "decision": step,
-              "statement": text, "sources": [
-                  {"source": "/proc/sys/kernel/random/boot_id, /proc/vmstat (oom_kill), /proc/meminfo", "read": "at the solve's "
-                   "begin (BEGUN.txt) and when this file was written"},
-                  {"source": f"{d.name}/{MEMORY_LOG}", "read": f"readings of this attempt: {len(mem)}, last {LOW_LOG_N} kept"},
-                  {"source": "the G6 runner", "read": "how the worker ended" if runner_stop or python_error or killed is True
-                   else "called after runner and worker had gone"}],
-              "records_opened": "a verdict had been run on this folder" if facts["verdict_was_run"] else
-              "no verdict had been run on this folder when this file was written"}
+              "begun_at": line.get("time"), "written": _now(), "begun": line.get("machine"), "now": now, **facts,
+              "cause": what, "reason": why, "decision": step, "statement": text, "note": INFERENCE_NOTE,
+              "sources": [
+                  {"source": "/proc/sys/kernel/random/boot_id, /proc/vmstat (oom_kill), /proc/meminfo",
+                   "read": "when the solve began (BEGUN.txt), at every reading, and at its end"},
+                  {"source": "the G6 runner" if seen else "no witness",
+                   "read": "exit signal of the worker, its size and the last readings, logged in the attempt registry (run_ended)"
+                   if seen else "runner and worker were gone; the memory file alone proves nothing"},
+                  {"source": f"{d.name}/{MEMORY_LOG}", "read": "copy of the readings, for the reader"}],
+              "records_opened": "a verdict had been run on this unfinished run" if facts["verdict_was_run"] else
+              "no verdict had been run on this unfinished run when the solve ended"}
         name = f"{k[0]}__{k[1]}__attempt{n}.json"
         data = json.dumps(ev, indent=1, sort_keys=True).encode()
-        d.mkdir(parents=True, exist_ok=True)
-        with open(d / name, "xb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
+        _write(d / name, data, "xb")
         lines.append(append(RUN_INTERRUPTION, exp=k[0], tid=k[1], attempt=n, start=line.get("start"), file=name,
-                            evidence_sha256=hashlib.sha256(data).hexdigest(), cause=what, reason=why, decision=step))
+                            evidence_sha256=_sha(data), cause=what, reason=why, decision=step))
         done.append(ev)
     return done
 
 
+def memory_problems(out: Path, lines: list[dict], attempt_id) -> list[str]:
+    """The memory file: there once a solve has ended, its chain unbroken, and equal to every hash logged when a solve ended."""
+    anchors = _of(lines, attempt_id, RUN_MEMORY, RUN_ENDED)
+    raw, p, h, upto = _raw_lines(folder(out) / MEMORY_LOG), [], hashlib.sha256(), [""]
+    if not raw:
+        return [f"{MEMORY_LOG} is missing although solves ended"] if anchors else []
+    for n, x in enumerate(raw, 1):
+        try:
+            given = json.loads(x).get("prev_sha256")
+        except (ValueError, AttributeError):          # a line cut by a crash: the next line's hash covers it
+            given = h.hexdigest()
+        if given != h.hexdigest():
+            p.append(f"{MEMORY_LOG} line {n}: chain broken (a line before it was changed, added or removed)")
+            break
+        h.update(x)
+        upto.append(h.hexdigest())
+    for a in anchors:
+        n = a.get("n_lines") or 0
+        if n and (n >= len(upto) or upto[n] != a.get("file_sha256")):
+            p.append(f"{MEMORY_LOG} differs from the hash logged when {a.get('tid')} ended")
+    return p
+
+
 def problems(out: Path, begun: list[dict], records: set, lines: list[dict], attempt_id, n_starts: int) -> list[str]:
-    """Everything that must never lead to a pass: a missing or altered attempt or evidence file, a cause that its own facts do not
-    give, a restart without proof, a third attempt, a start after an interruption that ends the run."""
-    p, d = [], folder(out)
-    by, logged = _attempts(begun), _attempts(_of(lines, attempt_id, RUN_BEGUN))
+    """Everything that must never lead to a pass: a missing or altered attempt, reading or evidence file, a cause that its own facts
+    do not give, a restart without proof or before the evidence, a third attempt."""
+    p, d = memory_problems(out, lines, attempt_id), folder(out)
+    by, logged = _attempts(begun), _registered_begins(lines, attempt_id)
     for k in sorted(set(by) | set(logged), key=str):
-        a, b = [x.get("start") for x in by.get(k, [])], [x.get("start") for x in logged.get(k, [])]
+        a, b = [x.get("start") for x in by.get(k, [])], logged.get(k, [])
         if a != b:
-            p.append(f"{k}: attempts in BEGUN.txt (starts {a}) differ from the attempt registry (starts {b}): an attempt is missing or was "
-                     "altered")
+            p.append(f"{k}: attempts in BEGUN.txt (starts {a}) differ from the attempt registry (starts {b}): an attempt is missing or "
+                     "was altered (if the runner died just before the solve began: g6_exec.py interruption --out DIR --trials FILE)")
     for (k, n, x) in unsettled(begun, records, lines, attempt_id):
-        p.append(f"{k} attempt {n} (start {x.get('start')}) ended without a record and has no evidence file: the run cannot be resumed or "
-                 "judged. Write it with: g6_exec.py interruption --out DIR --trials FILE")
+        p.append(f"{k} attempt {n} (start {x.get('start')}) ended without a record and has no evidence file: the run cannot be resumed "
+                 "or judged. Write it with: g6_exec.py interruption --out DIR --trials FILE")
     ev_by: dict = {}
-    for x in _of(lines, attempt_id, RUN_INTERRUPTION):
+    for i, x in enumerate(lines):
+        if x not in _of([x], attempt_id, RUN_INTERRUPTION):
+            continue
         k, n = _key(x), x.get("attempt")
         tag = f"{k} attempt {n}"
         if n in ev_by.setdefault(k, {}):
@@ -311,25 +495,28 @@ def problems(out: Path, begun: list[dict], records: set, lines: list[dict], atte
             continue
         if n == len(xs) and k in records:
             p.append(f"{tag}: evidence says interrupted, but this attempt has a record")
-        f = d / str(x.get("file"))
+        if len(xs) > n and not [y for y in _of(lines[i + 1:], attempt_id, RUN_BEGUN) if _key(y) == k]:
+            p.append(f"{tag}: the evidence was written after the solve had been started again")
         try:
-            data = f.read_bytes()
+            data = (d / str(x.get("file"))).read_bytes()
             ev = json.loads(data)
-            again = cause(**{q: ev[q] for q in FACTS})
+            again = cause(ev["begun"] or {}, ev["now"], **{q: ev[q] for q in FACTS})
         except (OSError, ValueError, KeyError, TypeError) as e:
             p.append(f"{tag}: evidence file {x.get('file')} is missing or unreadable ({type(e).__name__})")
             continue
-        if hashlib.sha256(data).hexdigest() != x.get("evidence_sha256"):
+        if _sha(data) != x.get("evidence_sha256"):
             p.append(f"{tag}: evidence file differs from its SHA-256 in the attempt registry")
         want = {"of_attempt": attempt_id, "exp": k[0], "tid": k[1], "attempt": n, "start": xs[n - 1].get("start"),
                 "begun": xs[n - 1].get("machine")}
         p += [f"{tag}: evidence {q} does not match BEGUN.txt or the run" for q, v in want.items() if ev.get(q) != v]
+        end = _ended(lines, attempt_id, k, n)
+        if (end is None and ev["seen_by_runner"]) or end is not None and (
+                {q: end["facts"].get(q) for q in FACTS} != {q: ev[q] for q in FACTS} or end.get("now") != ev["now"]):
+            p.append(f"{tag}: the evidence is not what the runner logged when the solve ended")
         if not ev.get("sources"):
             p.append(f"{tag}: the evidence names no source")
         if again != (ev.get("cause"), ev.get("reason")) or again != (x.get("cause"), x.get("reason")):
             p.append(f"{tag}: the stated cause is not what the recorded facts give ({again[0]})")
-        if again[0] != "external" and n_starts > (xs[n - 1].get("start") or 0):
-            p.append(f"{tag}: the run was started again although the cause is {again[0]} ({again[1]})")
     for k, xs in by.items():
         if len(xs) > MAX_ATTEMPTS:
             p.append(f"{k}: {len(xs)} attempts, at most {MAX_ATTEMPTS} are allowed")
@@ -343,28 +530,42 @@ def problems(out: Path, begun: list[dict], records: set, lines: list[dict], atte
     return p
 
 
-def not_resumable(lines: list[dict], attempt_id) -> list[str]:
-    """An interruption that is not proven to come from outside ends the run."""
-    return [f"{_key(x)} attempt {x.get('attempt')}: {x.get('cause')} ({x.get('reason')}): the run is not resumed; its other solves count as "
-            "failures once the run is judged" for x in _of(lines, attempt_id, RUN_INTERRUPTION) if x.get("cause") != "external"]
-
-
 def failed_for_good(lines: list[dict], attempt_id) -> set:
     return {_key(x) for x in _of(lines, attempt_id, RUN_INTERRUPTION) if x.get("decision") != "restart"}
 
 
 def ended(lines: list[dict], attempt_id, without_record: set) -> bool:
-    """No further start can add a record: the run is not resumable, or every solve without a record has failed for good."""
-    return bool(not_resumable(lines, attempt_id)) or bool(without_record) and without_record <= failed_for_good(lines, attempt_id)
+    """No further start can add a record: every solve without a record has failed for good."""
+    return bool(without_record) and without_record <= failed_for_good(lines, attempt_id)
 
 
-def mark_opened(out: Path) -> None:
-    """A verdict is about to open the records; evidence written later proves nothing."""
+def paused_s(lines: list[dict], attempt_id) -> float:
+    """Logged pauses of the recorded solves (review C4: not counted against the compute cap)."""
+    return sum(float(x.get("paused_s") or 0.0) for x in _of(lines, attempt_id, RUN_MEMORY))
+
+
+def mark_opened(out: Path, append=None) -> None:
+    """A verdict is about to open the records of an unfinished run; evidence written later proves nothing. The mark is a registry line,
+    so deleting the file changes nothing (review B3)."""
+    if append is not None:
+        append(RUN_OPENED, by="g6_exec.run_verdict")
     _append(folder(out) / OPENED_LOG, {"time": _now(), "by": "g6_exec.run_verdict"})
 
 
+def _longest_gap_s(mem: list[dict]) -> float:
+    """Between two neighbouring lines of one attempt."""
+    gap = 0.0
+    for a, b in zip(mem, mem[1:]):
+        if b.get("act") != "begin":
+            try:
+                gap = max(gap, (datetime.fromisoformat(b["time"]) - datetime.fromisoformat(a["time"])).total_seconds())
+            except (KeyError, ValueError, TypeError):
+                pass
+    return gap
+
+
 def report(out: Path, begun: list[dict], records: set, lines: list[dict], attempt_id) -> dict:
-    """Part of every verdict: each interrupted attempt with time, cause and sources, and the pauses."""
+    """Part of every verdict: each interrupted attempt with time, cause and sources, the pauses, and gaps in the readings."""
     rows = []
     for x in _of(lines, attempt_id, RUN_INTERRUPTION):
         try:
@@ -373,13 +574,16 @@ def report(out: Path, begun: list[dict], records: set, lines: list[dict], attemp
             ev = {}
         rows.append({**{q: x.get(q) for q in ("exp", "tid", "attempt", "start", "cause", "reason", "decision", "file",
                                              "evidence_sha256")}, "begun_at": ev.get("begun_at"), "written": ev.get("written"),
-                     "sources": [s.get("source") for s in ev.get("sources") or []]})
+                     "exit_signal": ev.get("exit_signal"), "sources": [s.get("source") for s in ev.get("sources") or []]})
     again = sorted(str(k[1]) for k, xs in _attempts(begun).items() if len(xs) > 1 and k in records)
     mem = _lines(folder(out) / MEMORY_LOG)
+    reads = [x for x in mem if "free_gb" in x]
     return {"rule": RULE, "attempts": rows, "records_from_a_restart": again,
-            "pauses": sum(1 for x in mem if x.get("act") == "pause"), "memory_readings": len(mem),
-            "lowest_free_gb": min((x["free_gb"] for x in mem if x.get("free_gb") is not None), default=None),
+            "declared_not_begun": [x.get("tid") for x in _of(lines, attempt_id, RUN_NOT_BEGUN)],
+            "pauses": sum(1 for x in mem if x.get("act") == "pause"), "paused_s": round(paused_s(lines, attempt_id), 1),
+            "memory_readings": len(reads), "longest_gap_between_readings_s": _longest_gap_s(mem),
+            "lowest_free_gb": min((x["free_gb"] for x in reads if x["free_gb"] is not None), default=None), "note": INFERENCE_NOTE,
             "statement": f"{len(rows)} interrupted attempt(s): "
                          + ("; ".join(f"{r['tid']} attempt {r['attempt']}: {r['cause']}, {r['decision']}" for r in rows) or "none")
                          + f". Solves whose record comes from a restart: {again or 'none'}. Whether an interrupted attempt had "
-                           "already failed is unknown."}
+                           f"already failed is unknown. {INFERENCE_NOTE}"}
