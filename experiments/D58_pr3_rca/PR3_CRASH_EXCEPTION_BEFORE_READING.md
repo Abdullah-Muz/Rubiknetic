@@ -63,3 +63,11 @@ Additions after this commit (cause, start 3 time):
   reconciled 0; workers stopped 0"), with 10.5 GB available. A first attempt (window opened 01:26Z) started nothing: the
   assistant's own wrapper check matched a test file name of another project; `run.py` was not called and no start was used.
   No PR3 record has been opened.
+- 2026-12-23 04:3xZ, written BEFORE anyone opened the copy of `/var/log/kern.log` that the user made at 04:29Z (its size,
+  1,805,727 bytes, is all that was looked at). Rule for item 4, times within 5 minutes either side of 00:57:19Z:
+  **external confirmed**: a "Killed process" line with name python, total-vm between 900,000 and 1,500,000 kB,
+  oom_score_adj 0 if printed, anon-rss (plus known swap) not above 1.5 GB, other processes holding most of the memory, and
+  no python crash line. **internal**: such a line with more than 1.5 GB, or a python crash line. **unconfirmed**: anything
+  else, including kills of helper processes only. Basis, `FACT`: start 3's tour worker had VmSize 1,127,680 kB, VmPeak
+  1,173,212 kB, RssAnon 603,308 kB and oom_score_adj 0 at 04:25:54Z; a runaway helper killed later had total-vm 128,788 kB and
+  oom_score_adj 1000. PR3 ledger lines at this time: 2.
