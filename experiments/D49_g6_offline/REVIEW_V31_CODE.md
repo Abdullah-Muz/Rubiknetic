@@ -130,3 +130,83 @@ No third full review is needed for the first line: a check that the tests flip a
 ## 8. Not checked
 
 The author's 764 tests; the S1 launcher beyond reading; a real tour, pause or memory kill; a real restart of WSL; whether `memory.events` works here; the camera module beyond reading.
+
+## Closure check (of `362df4f7`, added 2026-12-23, about 05:50Z)
+
+The text above is unchanged. Same limits; at least 9430 MB available before each run. **Result: READY. All findings are closed. For preparation solves `RESUME_ENABLED` may be switched on after the
+bitwise pause test and a decision-log row.**
+
+### Findings
+
+| Finding | State | My evidence |
+|---|---|---|
+| A1 own crash read as outside | CLOSED | eight kinds of ending tried with real processes in the worst minute; none reads "external" (below) |
+| A2 proof not tied to the time | CLOSED | with the runner's *own* readings: recovered memory, or a counter that rose two minutes earlier: "unproven"; the honest case: "external" |
+| A3, A4, B2, B3, B5, C2 | CLOSED | code read; my tests pass |
+| B1 made-up readings | CLOSED | also when the line is added while the runner is alive |
+| B4 | CLOSED | a changed or deleted log voids the run; the report shows the longest gap |
+| B6, B7, C4, C5, C6 | CLOSED | code read; the author's tests |
+| C1 | CLOSED | only the last begin, and only without any trace |
+| G1 | CLOSED | seven records and 200 operations; the rule is still applied by no program |
+| Clock test, pool tests | CLOSED | `seq_tour.run` may contain no clock call; both pool tests are in the suite |
+
+**Were my attacks weakened? No.** The file differs from mine only in the 13 marks, their helper, the introduction and one import path. Shared helpers changed: `outside()` now feeds the runner's own watch, as in a real
+run. Because hand-written log lines no longer count, two of my tests (A2, B1) now pass without reaching the new time rule, so I tested that rule separately. The old copy in `review_tests/` should be
+deleted: its strict marks now make it fail.
+
+### The seven files
+
+| File | Result | | File | Result |
+|---|---|---|---|---|
+| runner | 9 passed | | c13_probe | 11 passed |
+| docs_consistency | 14 passed, 1 skipped | | s1p2_compile | 19 passed |
+| d53_findings | 9 passed | | compile | 13 passed, 2 skipped |
+| seed_audit | 17 passed, 1 skipped | | **together** | **92 passed, 4 skipped, 0 failed** |
+
+My attack file: 17 passed. The skips are the known ones (they read PR2 files or need the whole folder).
+
+### G1: 200 or 300 operations?
+
+**The author is right.** Own simulation, 60,000 draws, real spread of solve lengths:
+
+| Share of failures that end a solve | Good robot stopped: 200 / 300 | Poor robot passes: 200 / 300 |
+|---|---|---|
+| none | 6.0 / 6.0 % | 0.8 / 0.8 % |
+| one in four (as in PR2) | 7.1 / 10.4 % | 1.3 / 1.0 % |
+| all | **8.6 / 47.1 %** | **4.2 / 0.2 %** |
+
+The 47 % is the extreme case, but 300 misses the 10 % target already at one in four. My number was a mistake.
+
+### Is it honest to go on after a crash of our own?
+
+**Yes.** N is fixed, the solve is a failure and never begins again, the code hash is checked at every start, and every attempt is in the report. `FACT` (my test): two own crashes in three solves give 3 in N and both as failed.
+Two additions (`PROPOSAL`):
+- the report's first line gives the number of own and unproven crashes; two or more flag the run for review;
+- if the solve chosen for the reproducibility re-run is the one that crashed, the run can never become final while G-24 (iv) b is off. Decide that rule before the registered runs.
+
+### Does the G6 code see an own crash in every form?
+
+**Yes, because it does not read the kernel log.** The runner reads from the operating system how its worker ended. `FACT`, real processes, with low memory and a rising kill counter:
+
+| Ending | Result | | Ending | Result |
+|---|---|---|---|---|
+| segmentation fault, sent or real (null pointer) | internal, 11 | | program calls `exit(1)` (as I expect of a fatal MuJoCo error) | internal |
+| abort, sent or real | internal, 6 | | exit code 0 without a result | unproven |
+| signal 15 | unproven | | signal 24 (time limit) | unproven |
+
+All eight fail the solve. WSL's `CaptureCrash` wrote its dump and the runner still saw the right signal. **Low:** "unproven" endings other than signal 9 are also our own program's. For the go rule they should count as a failure, not be
+replaced by another solve. **Limit:** a `kill -9` by hand in the same minute as another project's memory kill still reads "external". State it.
+
+### `RESUME_ENABLED`
+
+For preparation solves: **yes**, after (1) the bitwise pause test on a real tour, after PR3, and (2) a decision-log row. The seven tests named in §6 now pass. For registered solves: also G-24 (iv) b decided and the go rule applied by a program.
+
+### Side effect of my tests: please read
+
+`FACT`: WSL writes a crash dump for every real crash signal to `C:\Users\abdul\AppData\Local\Temp\wsl-crashes`. The file name holds the time, the process number and the signal, and no administrator rights are needed. My tests made **six** of
+the ten files there (05:44:28Z to 05:45:46Z) and `INFERENCE`, by time, the three from 04:38Z to 04:42Z. The one at 04:58Z probably comes from the author's run of the same test.
+- **These are not crashes of PR3 or of other projects.** `docs/REVIEW_CRASH_RULES_2026-12-23.md` (branch `g4-post-pr3-plan`) calls such python crashes "other work"; at least part of them came from these tests.
+- `INFERENCE`: the folder seems to keep ten files, so my crashes may have pushed out older dumps. The oldest is now from 04:38Z. A dump from PR3's crash at 00:57Z, if there ever was one, would be gone; that none is there now proves nothing.
+- `PROPOSAL`: do not run `test_d49_review_v31_code.py` while PR3 runs (test A1 crashes a real process), or replace its segmentation fault by a made-up signal. Copy the folder's file list into the PR3 evidence now.
+
+**Not checked:** a real tour, pause or memory kill; the author's other 22 files; the kernel log.
