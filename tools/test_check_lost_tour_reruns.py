@@ -1,6 +1,5 @@
 """Tests of tools/check_lost_tour_reruns.py on fabricated results folders (no simulation, no real record).
-Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened. UNTESTED when committed (laptop on
-battery, no Python run allowed)."""
+Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened. Run 2026-12-23: 8 passed."""
 from __future__ import annotations
 
 import hashlib

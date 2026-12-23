@@ -1,6 +1,6 @@
 """Tests of tools/scored_ledger_beacon.sh with a local bare repository as the remote (no network, no simulation).
-Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened. UNTESTED when committed (laptop on
-battery, no test run allowed). Needs bash, git and sha256sum (WSL)."""
+Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened. Run 2026-12-23: 4 passed (a local
+throwaway remote only). Needs bash, git and sha256sum (WSL)."""
 from __future__ import annotations
 
 import os

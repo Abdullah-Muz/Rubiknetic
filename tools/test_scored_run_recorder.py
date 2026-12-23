@@ -1,7 +1,7 @@
 """Tests of tools/scored_run_recorder.py on fabricated /proc folders and a fake dmesg (no simulation, no real /proc
 values judged). Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened; revised the same day
-after the review (docs/REVIEW_CRASH_RULES_2026-12-23.md). UNTESTED in the revised form (laptop on battery, no Python
-run allowed when written): run before relying on it, FREEZE_COMMIT_EDITS.md section 2.10."""
+after the review (docs/REVIEW_CRASH_RULES_2026-12-23.md). Run 2026-12-23 after the revision: 22
+passed (FREEZE_COMMIT_EDITS.md section 2.10)."""
 from __future__ import annotations
 
 import hashlib

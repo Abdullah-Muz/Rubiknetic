@@ -3,8 +3,8 @@
 Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened, after the independent review
 (docs/REVIEW_CRASH_RULES_2026-12-23.md on g4-post-pr3-plan, finding 6): neither verdict.py nor verify_g4.py notices a
 missing re-run of a lost tour, because verdict.py holds the verdict pending only for the registered re-run keys. Run
-this BEFORE the first verdict after the run has stopped; exit 0 is required. UNTESTED when committed (laptop on
-battery, no Python run allowed): FREEZE_COMMIT_EDITS.md section 2.10 lists the test command.
+this BEFORE the first verdict after the run has stopped; exit 0 is required. Tested 2026-12-23
+(tools/test_check_lost_tour_reruns.py, 8 passed; FREEZE_COMMIT_EDITS.md section 2.10).
 
 Reads only: RESULTS/MANIFEST.json (the trial order and its SHA-256), RESULTS/STARTS.txt (each start's `present`
 list), RESULTS/LEDGER.txt (the records at the end), the last line of each LOGS/start<k>.log ("start<k> exit N", by

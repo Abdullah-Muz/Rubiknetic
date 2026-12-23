@@ -1,7 +1,7 @@
 #!/bin/bash
 # Ledger beacon for the G4 scored run (crash-prep section 3.1; review of the crash rules, finding 7; PROPOSAL; not a
-# frozen path). Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened. UNTESTED when committed
-# (laptop on battery, no test run allowed); test: tools/test_scored_ledger_beacon.py (FREEZE_COMMIT_EDITS.md 2.10).
+# frozen path). Written 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened.
+# Test: tools/test_scored_ledger_beacon.py, 4 passed 2026-12-23 (FREEZE_COMMIT_EDITS.md 2.10).
 #
 # Why: the STARTS.txt hash chain does not show a cut end (integrity.py:144), so deleting the last record and its
 # ledger line before the next start would not be visible. This pushes, after every change, the line counts and

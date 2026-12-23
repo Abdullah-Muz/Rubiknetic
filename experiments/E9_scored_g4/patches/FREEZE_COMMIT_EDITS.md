@@ -349,18 +349,22 @@ until a stop file after the last re-run), 13 (gap and line count in the restart 
 line marked), 14 (§5.6), 15 (corrected below), 16 (corrected below), 17 (any path in the repository refused); RW8
 names `final_observed_state` in the reviewer's plain wording.
 
-**UNTESTED** (written on battery; no Python or test run was allowed). Run, one at a time, in WSL at the repository
-root with the project venv (`$P = /home/fwdev/.venvs/rubiknetic/bin/python`), before anyone relies on these files:
+**Tested** (written on battery, run 2026-12-23 05:35-05:39Z on mains; `FACT`): one at a time, in WSL at the
+repository root with the project venv (`$P = /home/fwdev/.venvs/rubiknetic/bin/python`), `nice -n 10`, at least
+6000 MB available; nothing needed a fix:
 ```bash
-$P -B -m pytest -q -p no:cacheprovider tools/test_scored_run_recorder.py
-$P -B -m pytest -q -p no:cacheprovider tools/test_check_lost_tour_reruns.py
-$P -B -m pytest -q -p no:cacheprovider tools/test_scored_ledger_beacon.py      # needs bash, git, sha256sum
+$P -B -m pytest -q -p no:cacheprovider tools/test_scored_run_recorder.py                # 22 passed (maxrss 35 MB)
+$P -B -m pytest -q -p no:cacheprovider tools/test_check_lost_tour_reruns.py             # 8 passed
+$P -B -m pytest -q -p no:cacheprovider tools/test_scored_ledger_beacon.py      # 4 passed; local throwaway remote only
 # on g4-post-pr3-plan: the V8 tests (CaptureCrash case added)
-$P -B -m pytest -q -p no:cacheprovider tools/test_post_pr3.py -k "v8 and not walk"
-$P -B experiments/D58_pr3_rca/tools/v8.py check-cause experiments/D58_pr3_rca/PR3_V8_CAUSE.json   # must still read "external confirmed"
+$P -B -m pytest -q -p no:cacheprovider tools/test_post_pr3.py -k "v8 and not walk"      # 98 passed
+$P -B experiments/D58_pr3_rca/tools/v8.py check-cause experiments/D58_pr3_rca/PR3_V8_CAUSE.json   # "external confirmed", pid 4980, 00:57:11Z, 623.7 MB: unchanged
 ```
-and once by hand: the recorder against the real `/proc` for one minute during a short dummy job (does it list the
-right worker and not Python's resource tracker?), and `fill_check.py` with the three new markers left in (exit 1).
+The recorder read the real `/proc` for 60 s (2 samples, written to a scratch file outside the repository; PR3's start 3
+was running): it listed the one PR3 worker (VmSize 1,175,044 kB, own memory 664,320 kB, oom_score_adj 0) and the runner,
+not the resource tracker; MemTotal, swap, `oom_kill` 9, boot id and disk free were read; 6 kernel lines already in the
+buffer (WSL `CaptureCrash` lines among them) were recorded with `in_buffer_at_start`. Not run: `fill_check.py` with the
+three new markers left in (its "no ⟦ left" rule is generic; `INFERENCE`: exit 1).
 
 | What | File | SHA-256 | Where, when |
 |---|---|---|---|

@@ -2,8 +2,8 @@
 
 Written 2026-12-23 after PR3's start 2 was ended by another job's memory use, while PR3's start 3 ran, before any PR3
 record was opened; revised the same day after the independent review (docs/REVIEW_CRASH_RULES_2026-12-23.md on
-g4-post-pr3-plan, findings 1, 2, 7-9, 11-13, 17). UNTESTED in its revised form: written while the laptop ran on
-battery, when no Python run was allowed; the test commands are in FREEZE_COMMIT_EDITS.md section 2.10. Not a frozen
+g4-post-pr3-plan, findings 1, 2, 7-9, 11-13, 17). Tested 2026-12-23 after the revision (tools/test_scored_run_recorder.py,
+22 passed; 60 s on the real /proc; FREEZE_COMMIT_EDITS.md section 2.10). Not a frozen
 path, never imported by the runner, the verdict or any test of them.
 
 While the scored run and its §7.6 re-runs go on it appends one JSON line per event to a file OUTSIDE the repository:
