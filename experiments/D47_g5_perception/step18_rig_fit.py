@@ -305,20 +305,27 @@ def edge_response(images, cams, grippers, Rgt, tgt, design, cfg: RigConfig, h: f
 
 def pose_shifts(fit: dict) -> np.ndarray:
     """(K, 3) mm: by how much the cube of each pose, taken alone with the fitted cameras, sits off its common place in the gripper. A cube
-    that slipped, or a wrongly recorded gripper pose, shows here although the common fit hides it."""
+    that slipped, or a wrongly recorded gripper pose, shows here although the common fit hides it. NaN: too few edges fit in that pose."""
     n = 9 * len(fit["cams"])
     r = 1.0 if fit.get("response") is None else float(np.mean(fit["response"]))
     S = np.diag([1.0] * 3 + [30.0] * 3)                                   # 1 mm ~ 1/30 rad at the cube's corner
     out = []
     for H, g in zip(fit["Hk"][:, n:n + 6, n:n + 6], fit["gk"][:, n:n + 6]):
         A = S @ H @ S
+        if np.linalg.eigvalsh(A)[0] < 1e-6 * max(np.trace(A), 1e-3):
+            out.append(np.full(3, np.nan))
+            continue
         out.append((S @ np.linalg.solve(A + 1e-6 * np.trace(A) * np.eye(6), S @ g))[:3] / r)
     return 1e3 * np.array(out)
 
 
 def largest_step(x: np.ndarray, side: int = 4) -> float:
-    """Largest distance between the medians of the poses before and after any point of the sequence."""
-    return max(float(np.linalg.norm(np.median(x[:k], 0) - np.median(x[k:], 0))) for k in range(side, len(x) - side + 1))
+    """Largest distance between the medians of the poses before and after any point of the sequence; poses without a value left out."""
+    x = x[np.isfinite(x).all(1)]
+    if len(x) < 2 * side:
+        return float("inf")
+    return max(float(np.linalg.norm(np.median(x[:k], 0) - np.median(x[k:], 0)))
+               for k in range(side, len(x) - side + 1))
 
 
 def leave_one_out_sd(fit: dict, design: CubeDesign, R_ref, t_ref) -> dict:
@@ -432,8 +439,8 @@ def calibrate(inp: dict, design: CubeDesign, colours: dict, cfg: RigConfig = Rig
     t_ref = np.mean([Rg @ f["t_gt"] + tg for Rg, tg in grippers], 0)
     sd = leave_one_out_sd(f, design, grippers[0][0] @ f["R_gt"], t_ref)
     ps = pose_shifts(f)
-    single, step = float(np.sort(np.linalg.norm(ps, axis=1))[-2]), largest_step(ps)
-    diag.update(pose_mm=round(single, 3), step_mm=round(step, 3), response=None if f["response"] is None else f["response"].round(3).tolist())
+    single, step = float(np.sort(np.nan_to_num(np.linalg.norm(ps, axis=1), nan=np.inf))[-2]), largest_step(ps)
+    diag.update(pose_mm=round(min(single, 99.0), 3), step_mm=round(min(step, 99.0), 3), response=None if f["response"] is None else f["response"].round(3).tolist())
     dt = 1e3 * float(np.linalg.norm(f["t_gt"] - np.asarray(inp["t_gt0"])))
     dr = float(np.degrees(np.arccos(np.clip((np.trace(f["R_gt"] @ np.asarray(inp["R_gt0"]).T) - 1) / 2, -1, 1))))
     diag.update(rms_px=round(f["rms_px"], 4), share=med.round(3).tolist(), bad_images=int(bad.sum()), usable=usable.tolist(),

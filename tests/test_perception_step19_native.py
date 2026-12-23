@@ -126,6 +126,14 @@ def test_pose_shifts_show_a_slip_and_a_wrong_gripper_pose(exact):
     assert q.argmax() == 5 and q[5] > 0.5 and q[5] > 2 * np.sort(q)[-2]          # with 14 poses the cameras take up a part of the 1 mm
 
 
+def test_a_pose_without_edges_is_unknown_not_a_crash():
+    H, g = np.zeros((9, 42, 42)), np.zeros((9, 42))
+    H[:8] = np.eye(42) * 1e6
+    x = RF.pose_shifts({"cams": [None] * 4, "Hk": H, "gk": g})
+    assert np.isnan(x[8]).all() and np.allclose(x[:8], 0) and RF.largest_step(x) == 0
+    assert RF.largest_step(np.full((9, 3), np.nan)) == float("inf")
+
+
 def test_limits_on_pose_shifts_refuse():
     src = Path(RF.__file__).read_text(encoding="utf-8")
     assert "single > cfg.max_pose_mm" in src and "step > cfg.max_step_mm" in src
