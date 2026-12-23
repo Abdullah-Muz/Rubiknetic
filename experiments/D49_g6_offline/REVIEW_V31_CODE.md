@@ -302,3 +302,74 @@ A set abandoned after a bad start is limited to one, needs a code change, and is
 - **Low, with a way out:** a freeze switch flipped between two preparation runs also makes the earlier run INVALID. Setting it back restores it and hides nothing. This should be written down.
 
 **A documented way out that hides nothing** exists for a repair (`--new-set`) and for a third set (a decision of the user). It is missing for Z1 and Y2.
+
+## Last closure check of `g6_go.py` (`fdb4076c..09ed5730`, 2026-12-23)
+
+By my own cases (`review_tests/test_review_go3.py`, with a small made-up git repository and server), and by reading. `FACT` = shown by a test or read in the code. No test that crashes a process was run; nothing
+under `pilot_r3/run` or `logs` was read; `main` was not touched; `RESUME_ENABLED` is still `False`.
+
+**The simplification is right and most of it holds.** Two gaps can still change a go / no-go answer (H1, H2), and the written order of work does not pass the program (P1).
+
+### Findings, ranked
+
+| Id | Severity | Finding (`FACT`) | Smallest repair (`PROPOSAL`) |
+|---|---|---|---|
+| **H1** | High | **A bad run can still be hidden.** The list is announced and pushed, the run goes badly, its registry lines are not yet committed. The operator restores the pushed registry (`git checkout`), withdraws the list as a "typo" and runs other seeds. Result: "go", no failure, no crash. Only the withdrawal is shown, with the made-up reason | Every solve that was ever announced must be run in the set, with the same seed, or the user's row says why not. The same seed gives the same solve, so nothing is gained by hiding it |
+| **P1** | High | **The planned order is refused.** Draft §10 has first machine runs (step 2), *then* `RESUME_ENABLED`, then the review, then the preparation set. But the program counts every such run as a preparation solve ("more records than planned"), and after the switch it refuses further lists as "not the code of the first run". `--new-set` refuses too, because a switch is no repair. Only a row of the user helps, and it uses up the second set | An announcement may say "machine check": allowed only before the first preparation solve, shown in the report, never counted, its seeds never used again |
+| **H2** | Medium | **The user's approval after a "stop" can be avoided.** The operator looks at a complete bad set, does not write the decision, and starts a "repair". The set is then called "abandoned" and no approval is asked. It is reported, with its failures | Simpler than today: *every* second set after a repair needs the user's row |
+| **S1** | Medium | **One slip blocks for good.** If a damaged registry is committed once (a merge mark, a shortened file) and then put right, every later start is refused, because the bad version stays in the history. The README's way back (`git checkout`) works only before the commit | A row of the user that names the bad commit; the program skips that one version and prints the row |
+| **P2** | Medium | **`PLANNED` is not complete.** These edits are still foreseen later and would void a good "go": more files on the pinned list (v2 §10, item 7), the G4 scope words in the report text (item 9), the status of the registered seeds in `seed_audit.py`, and, if chosen, a time limit inside a solve (G-32) or another retry budget (G-9) | Add them to `PLANNED` or decide them before the first preparation solve |
+| **S2** | Low | If somebody else has pushed to the branch, the start says that the history "cannot be read". The README names the network. The way back is `git pull` | One line in the table |
+
+### 1. Your first question: both directions
+
+- **Deleted, hidden, relabelled:** a set that was committed can no longer be removed or shortened, a run without an announcement does not count, and an announcement made after the run is refused. **What is left is H1.**
+- **Comment-only change:** closed. Comments and introductions buy nothing. An empty statement (`pass`) in the named function still does (`FACT`); it is shown with its function, and the program cannot judge it.
+- **Honest order, starting at the preparation set:** passes. Announce, commit, push, run, twice; "go"; the freeze switches flipped; the scored list accepted; still set 1. **The order from draft §10, step 2, does not pass (P1).**
+- Y1 to Y4 as I tested them, and Z1 in its main part: closed. My four tests were not weakened (only the marks, their helper, the introduction and one path changed).
+
+### 2. Small honest mistakes
+
+| Mistake | Blocks for good? | Way back |
+|---|---|---|
+| typo in an announced list | no | withdraw with a reason, announce again; disclosed |
+| failed push, no network | no | start refused until the push works (tested) |
+| laptop sleeps | no (read, not run) | the solve goes on; the gap is in the report. If WSL restarts, that solve fails and the run goes on |
+| announced, never started | no | withdraw; disclosed |
+| a run or its files damaged | no | the user's row; the whole set is reported |
+| code edited between two runs of a set | no | set it back, or a new set |
+| **damaged registry committed** | **yes** | **none (S1)** |
+| **one test run too many in set 1** | the set, yes | only the user's row (P1) |
+
+### 3. Draft and program
+
+They agree on the numbers, the hold, the lengths, the announcement and push, the comparison at a scored start, the camera set, the two-set limit and the printed chances. They differ in four places:
+1. Draft §10: machine runs are "not counted as preparation solves". The program counts them (P1).
+2. Draft §5.3: a new set after a "stop" needs the user. The program asks only if the "stop" was written down (H2).
+3. The README and the program let an undecided set end by the user's row without a repair, and let a list be withdrawn. Draft §5.3 mentions neither.
+4. Draft §10 says that everything planned is in `PLANNED`. It is not (P2).
+
+### 4. What it still trusts
+
+None of these needs more machinery, except where a finding above says so.
+- **`PLANNED`:** somebody writes `True`. Only the reviewer checks that the change is built and tested.
+- **The user's row:** the program looks for the words "preparation set 2 approved" in a committed row. A row that ends in "REFUSED" passes (`FACT`), and so would one written by the assistant under P-214. **The rule should say that P-214 does not cover it.**
+- **The reason** of a withdrawal, the named defect, record and function, and that a "camera" change concerns the camera.
+- **Solves run with other software**, or by calling the program's functions directly without the real start.
+- **The server:** nobody rewrites the pushed branch. The registry is compared; its heads file is not.
+- The run folders' own files, as before: registry, heads and folders rewritten together are not found.
+- The simulator's own poses, and that a solve with the same seed repeats exactly (untested at full length).
+
+### Tests, exact counts
+
+One process at a time, at least 10,040 MB available. `test_d49_go.py` 34 passed; `test_d49_review_go.py` and `test_d49_review_go2.py` 17 passed; `test_d49_prereg_draft_v31.py` 8 passed. Together **59 passed, 0 failed**.
+Mine: `test_review_go3.py`, 10 tests: **5 passed, 5 strict expected failures** (P1 twice, H1, H2, S1), each failing at its stated point. The tests use two solves of six turns with lowered planned numbers and replayed D10 tours.
+
+### Not checked
+
+A real start; the real GitHub server from WSL; a real laptop sleep; seven real records; the planned code, because none of it exists; the author's other test files; `test_d49_review_v31_code.py`, by order; PR3.
+
+### Verdict: **READY WITH CHANGES**
+
+Nothing can start today: all five planned changes are missing, and the program refuses the first set. So these repairs are not urgent, but **H1, P1, H2 and S1 must be done before the first list is announced**. H1, H2 and S1 are one rule each; H2 makes the program
+simpler. P2 and S2 are additions to a list and a table. A check that my five tests then pass is enough; no further full review is needed.
