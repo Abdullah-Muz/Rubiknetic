@@ -163,3 +163,32 @@ terminal and an accidental Ctrl-C, end 60 hours of work as NOT PASSED. C3 says o
 
 E4A/E7A, the beacon against GitHub, the recorder over hours, the other 97 V8 tests. Deviation: I listed WSL processes and their marker variable, PR3's worker included.
 At that time another job of this project was running beside PR3 (parent pid 3013884, spawned workers); I did not look into it.
+
+---
+
+## Last look (added 2026-12-23; the text above is unchanged)
+
+Only the open points: `g4-freeze-r3` `1c6555a4..e01518be`, `g4-post-pr3-plan` `69d70dce..8420ec1a`. MuJoCo blocked, one Python process, no real process was crashed (all
+crash lines were made-up text), nothing under `pilot_r3/run/` or `logs/` read.
+
+### Verdict: READY. Every open point is closed.
+
+| Point | State | Own evidence (my earlier failing cases, run again) |
+|---|---|---|
+| 1 and N1 whose crash | **CLOSED** | RW7: a `CaptureCrash` line counts only if its pid was listed for this run. Made-up lines: the run's worker and its re-run worker are marked as the run's; another job's worker and an unknown pid are not |
+| 6 and N3 missed lost tour | **CLOSED** | Refused start, `MEMWAIT` stop, crash: both lost tours are named, with the right logs. A log missing: exit 2. With the real `selfcheck.py`: missing 1, aborted 1, done 0 |
+| 11 write errors | **CLOSED** | Partial write, then recovery: the next start works and counts one broken piece. Half last line: new part. An edited line is still refused |
+| 13 and N4 gaps, kill flag | **CLOSED** | A kill with its line is not flagged; a kill without one is, also just after a kill with a line. A cut end shows in the line count, as stated |
+| N2 re-run crash | **CLOSED** | RW7 states it: inside means G4 is not passed, said in the report beside the tool's output; "not shown" counts toward the same one per run |
+| N5 other jobs' workers | **CLOSED** | only markers that name this run's results or `selfcheck_runs` are listed |
+| Question 2, where to look | **CLOSED** | RW7 and the runbook name `dmesg` and the system log, and say that `kern.log` never has these lines |
+| Question 3, plain words | **CLOSED** | C3 and the runbook say that two harmless stops end the run as NOT PASSED |
+| Question 4, beacon | **CLOSED** | see below |
+
+**Nothing reopened.** Finding 2 (restart) and finding 17 (paths) pass again. RW7 and RW8 in either order give `a65d45ed` and change the candidate only. The author's tests: 25, 10 and
+6 passed. One small loss: if reading `dmesg` raises a `MemoryError`, that cycle's memory sample is no longer written, only the error. The next cycle has one again.
+
+**Is anything about results still visible early?** Not through the beacon: it pushes every 3 hours whatever happened, always the same commit text, and a line that
+nobody can read without the secret. One other place remains: the recorder's own file shows when each tour's worker starts and ends, so tour lengths can be read from
+it. It stays outside the repository, and the class follows fixed rules, so it cannot change a verdict. When a class is committed during the run, push only the
+lines around the stop, not the whole file.
