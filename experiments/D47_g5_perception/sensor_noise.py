@@ -78,6 +78,11 @@ ASSUMPTIONS = (
     "PRNU at pessimistic and stress are judgement ranges, not measured values.",
     "A-N7 colour: per-channel quantum efficiency relative to green from the FLIR colour column, white balance applied "
     "digitally after the photosite; Bayer RGGB + bilinear demosaic where enabled (no other ISP processing).",
+    "A-N8 (D59 W-9, 2026-12-22; off by default) white-balance error: a digital gain per channel after the photosite; a full pixel is "
+    "clipped first and multiplied then, so a gain below 1 gives a tinted grey below 255.",
+    "A-N9 (D59 W-9; off by default) corner darkening: light factor 1 / (1 + a r^2)^2 (cos^4-like) around ``vignette_centre``, the same "
+    "for all colours, applied to the light before photon noise and after the blur. Pixels already clipped in the render stay clipped "
+    "(A-N3), so a clipped corner is not darkened.",
 )
 
 
@@ -93,6 +98,15 @@ class SensorConfig:
     dark_offset_dn: float = 0.0     # uncorrected mean dark signal (black level) in output DN
     blur_px: float = 0.0            # Gaussian PSF sigma (px); 0 = none
     bayer: bool = False             # RGGB mosaic + bilinear demosaic
+    wb_error: tuple = (1.0, 1.0, 1.0)   # (R, G, B) applied / correct white-balance gain (A-N8); 1 = no error
+    corner_darkening: float = 0.0   # share of the light missing in the image corner (A-N9); 0 = none
+    vignette_centre: tuple | None = None    # (x, y) in px; None = image centre
+
+    def __post_init__(self):
+        if len(self.wb_error) != 3 or not all(0.0 < g < 10.0 for g in self.wb_error):
+            raise ValueError("wb_error needs three positive gains")
+        if not 0.0 <= self.corner_darkening < 1.0:
+            raise ValueError("corner_darkening must be in [0, 1)")
 
     @property
     def n_fs(self) -> float:
@@ -142,6 +156,16 @@ def demosaic_bilinear(mosaic: np.ndarray, masks: np.ndarray) -> np.ndarray:
     return out
 
 
+def light_factor(cfg: SensorConfig, h: int, w: int) -> np.ndarray:
+    """(h, w) share of the light that reaches each pixel (A-N9). The farthest image corner gets 1 - corner_darkening."""
+    cx, cy = cfg.vignette_centre if cfg.vignette_centre is not None else ((w - 1) / 2.0, (h - 1) / 2.0)
+    y, x = np.mgrid[0:h, 0:w]
+    r2 = (x - cx) ** 2 + (y - cy) ** 2
+    far = max((u - cx) ** 2 + (v - cy) ** 2 for u in (0, w - 1) for v in (0, h - 1))
+    a = ((1.0 - cfg.corner_darkening) ** -0.5 - 1.0) / far
+    return 1.0 / (1.0 + a * r2) ** 2
+
+
 def pattern_maps(cfg: SensorConfig, shape: tuple, rng: np.random.Generator) -> dict:
     """Fixed-pattern maps of one camera: PRNU gain (relative) and DSNU offset (e-) per photosite and channel."""
     return {"prnu": rng.standard_normal(shape) * cfg.prnu, "dsnu": rng.standard_normal(shape) * cfg.dsnu_e}
@@ -160,6 +184,8 @@ def apply(img: np.ndarray, cfg: SensorConfig | None, rng_frame: np.random.Genera
     h, w, _ = m.shape
     qe = np.array(cfg.qe_rel, float)
     lam = m / 255.0 * cfg.n_fs * qe[None, None, :]                    # mean signal electrons per channel
+    if cfg.corner_darkening > 0:                                      # A-N9
+        lam = lam * light_factor(cfg, h, w)[..., None]
     if pattern is not None:
         lam = lam * (1.0 + pattern["prnu"])
     lam = np.clip(lam, 0.0, None)
@@ -170,6 +196,8 @@ def apply(img: np.ndarray, cfg: SensorConfig | None, rng_frame: np.random.Genera
     n = np.minimum(n, cfg.full_scale_e)                               # photosite well capacity
     y = n * (255.0 / cfg.n_fs) / qe[None, None, :]                    # DN, white balanced
     y = np.where(m >= 255.0, np.maximum(y, 255.0), y)                 # A-N3: a clipped render stays at full scale
+    if tuple(cfg.wb_error) != (1.0, 1.0, 1.0):                        # A-N8
+        y = np.minimum(y, 255.0) * np.array(cfg.wb_error, float)[None, None, :]
     if cfg.bayer:
         masks = bayer_masks(h, w)
         y = demosaic_bilinear((y * masks).sum(-1), masks)
