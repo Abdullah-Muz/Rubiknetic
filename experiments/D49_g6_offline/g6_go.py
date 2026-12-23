@@ -72,7 +72,7 @@ PLANNED = {
     "camera route: pause, reading, second plan, record bound to its reading": False,
     "g6_compile.py, s1_compile.sh, run_logged.sh on the pinned list (v2 §10 item 7)": True,
     "G4 scope words and signed-off thresholds in every verdict (v2 §10 item 9)": False,
-    "status of the registered seeds in seed_audit.py": False,
+    "status of the registered seeds in seed_audit.py": True,
     "time limit inside a solve: decided, and built if wanted (G-32)": False,
     "retry budget per solve: decided, and built if changed (G-9)": False,
 }

@@ -335,7 +335,7 @@ def test_check_without_branch_scan_is_never_clean_when_required(tmp_path):
 def test_free_blocks_see_seed_blocks_on_other_branches(tmp_path, monkeypatch):
     """SEED-1 root cause: `free` read only this checkout; a block used on another branch looked free. (The G6
     development rows of D53 T-5 are taken out of the registry here: the test is about branch hits only.)"""
-    monkeypatch.setattr(SA, "REGISTRY", tuple(e for e in SA.REGISTRY if "D53 T-5" not in e.source))
+    monkeypatch.setattr(SA, "REGISTRY", tuple(e for e in SA.REGISTRY if not e.block.startswith(SA.G6_BLOCK_PREFIX)))
     r = _two_branch_repo(tmp_path)
     inv = {"hits": []}
     assert {"seeds": [52000, 52999], "draws": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)

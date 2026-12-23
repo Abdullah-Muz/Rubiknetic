@@ -127,6 +127,18 @@ class Entry:
 
 
 G6_BLOCK_PREFIX = "G6-"
+# Draft v3.1 §10 item 1: the status of these rows is final. It says who holds the numbers, not that a run may use them. A run is opened by its
+# decision-log row and, if registered, by the list named by its SHA-256. So no edit here is needed at the freeze; one would change the pinned code
+# and void the preparation solves.
+G6_HELD = ("G6 block 52000-52999 (G-7, P-215: draw = seed + 700000 + 1000 r, r <= 5): {}. Held for G6; this status is not edited at the freeze, and "
+           "it approves no run; scrambles unseen until a run is approved")
+
+
+def _g6_block(lo: int, hi: int, tag: str, what: str) -> tuple:
+    src = "P-215 (G-7); draft v2 §3.4; draft v3.1 V3-10"
+    return (Entry(lo, hi, "seed", "reserved", G6_HELD.format(what), src, block=tag),
+            *(Entry(lo + 700000 + 1000 * r, hi + 700000 + 1000 * r, "draw", "reserved", f"r = {r} images; " + G6_HELD.format(what), src, block=tag)
+              for r in range(6)))
 
 
 REGISTRY: tuple[Entry, ...] = (
@@ -188,6 +200,8 @@ REGISTRY: tuple[Entry, ...] = (
     Entry(880000, 880999, "draw", "used", "D49 unit tests and probes (symbolic only)", "D49 README"),
     Entry(938000, 938009, "draw", "used", "S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw)", "D49 s0_dryrun/specs"),
     *(Entry(752000 + 1000 * r, 752099 + 1000 * r, "draw", "reserved", f"r = {r} images of the G6 development sub-block 52000-52099 (G-7, P-215: draw = seed + 700000 + 1000 r; random_scramble(L, draw), L = 10 for S1 Part 2 (S1-1); scrambles unseen until a run is approved)", "P-215 (G-7); G6_RECOMMENDATIONS_2026-12-22.md G-7; D53 T-5", block="G6-dev-52000") for r in range(6)),
+    *_g6_block(52100, 52199, "G6-pilot-52100", "more preparation solves"),
+    *_g6_block(52200, 52999, "G6-registered-52200", "registered solves of stages S and R"),
     Entry(900000, 900399, "draw", "used", "G6 draft smoke probes; facelet-test draws", "G6 draft §10; ROADMAP brief #35"),
 )
 

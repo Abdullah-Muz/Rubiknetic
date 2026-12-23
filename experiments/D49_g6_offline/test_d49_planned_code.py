@@ -15,8 +15,10 @@ import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
 import g6_go as GO  # noqa: E402
 import g6_integrity as GI  # noqa: E402
+import g6_pipeline as P  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_verdict as V  # noqa: E402
+import seed_audit as SA  # noqa: E402
 from rubiknetic.g6 import recolour as RCL  # noqa: E402
 from rubiknetic.g6 import stats  # noqa: E402
 from test_d49_go import good  # noqa: E402
@@ -281,3 +283,17 @@ def test_a_run_is_invalid_when_the_launcher_changed_after_its_start(case, monkey
     monkeypatch.setattr(T, "CODE", {**code, THREE[1]: "2" * 64})
     v = case.verdict()
     assert v["combined_status"] == "INVALID" and "s1_compile.sh" in str(v["primary"]["integrity_problems"])
+
+
+# ---- the seed rows --------------------------------------------------------------------------------------------------------------------------
+def test_the_whole_g6_block_is_held_and_its_status_needs_no_edit_at_the_freeze():
+    rows = [e for e in SA.REGISTRY if e.block.startswith(SA.G6_BLOCK_PREFIX)]
+    assert {e.block: [(e.lo, e.hi)] for e in rows if e.space == "seed"} == {"G6-dev-52000": [(52000, 52099)], "G6-pilot-52100": [(52100, 52199)], "G6-registered-52200": [(52200, 52999)]}
+    assert {e.status for e in rows} == {"reserved"}
+    for s in (52000, 52099, 52100, 52199, 52200, 52999):                    # every seed and each of its six draws is held once, by one block
+        (tag,) = SA.own_block_tags(s)
+        for r in range(6):
+            assert [e.block for e in SA.REGISTRY if e.space == "draw" and e.lo <= s + 700000 + 1000 * r <= e.hi] == [tag], (s, r)
+            assert P.draw_collisions([s + 700000 + 1000 * r], trial_seed=s) == []      # a list may use its own draws, whatever the status ...
+    assert P.draw_collisions([752200], trial_seed=52100) and P.draw_collisions([752100], trial_seed=52200) and P.draw_collisions([752200])   # ... others not
+    assert all("approves no run" in e.use for e in rows if e.block != "G6-dev-52000")

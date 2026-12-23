@@ -396,7 +396,7 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | **V3-7** | drop S2, 2 long plans in S1 (changes G-13, P-215) | open; recommended: yes. Before S1 |
 | **V3-8** | switch on G-24 (iv) b | open; recommended: yes. Before the freeze |
 | **V3-9** | 10 short and 30 long registered solves | open; confirm with measured times. Before the freeze |
-| **V3-10** | reserve seeds 52100-52999 | open; recommended: now |
+| **V3-10** | reserve seeds 52100-52999 | open; recommended: now. Entered as "reserved" on this branch, which only blocks other uses |
 | **V3-11** | PR3 fails or is abandoned | open; recommended: nothing runs, G4's scope is decided first |
 | **V3-12** | G4's cube states are labels: accept with one sentence, or add the log to `run.py` | open; recommended: the sentence. **Before the G4 freeze** |
 | **V3-13** | item 5 only after all registered solves of its stage | taken, to be logged |
@@ -422,7 +422,9 @@ In this order:
    - three more files on the pinned list (v2 §10, item 7), `g6_compile.py`, `s1_compile.sh` and `run_logged.sh`: **built**. Every manifest now holds their SHA-256, and a run whose files differ is INVALID.
      In a shell file even a changed comment counts as a change (the stricter reading). No compile was started
    - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9)
-   - the status of the registered seeds in `seed_audit.py`
+   - the status of the registered seeds in `seed_audit.py`: **built**. Seeds 52100-52199 (more preparation solves) and 52200-52999 (registered solves) and their draws are entered as "reserved", and this
+     status is final: it says who holds the numbers and approves no run (the stricter reading). A run is opened by its decision-log row and its registered list, so nothing in this file changes at the
+     freeze. Only the older rows for 52000-52099 still need "approved-unused" with a decision number, because the list builder asks for it: **before the first preparation list**
    - two decisions, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9)
    - the camera route: the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record
      against reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).
