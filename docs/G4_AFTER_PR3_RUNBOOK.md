@@ -331,15 +331,25 @@ and every later file list, the names carry this suffix (`pr3_pilot_final_v8_read
    kernel-log lines and where they came from, never a typed status, size or share (`tools/v8.py` refuses unknown keys
    and reads process name, size and time from the raw lines itself). Steps (U, with administrator rights where marked;
    nothing here reads PR3's records or logs):
-   a. Raw lines of every out-of-memory event and every crash line, as printed (WSL keeps the kernel log in `dmesg`;
-      `/var/log/kern.log` exists only if rsyslog runs):
+   a0. Preferred: U copies `/var/log/kern.log` (e.g. `sudo cp /var/log/kern.log /mnt/c/dev/v8_kern.log`; never into
+      the repository) and step c uses `--kern-log /mnt/c/dev/v8_kern.log` instead of `--lines`: the tool copies only
+      the out-of-memory events whose "Killed process" line falls within 5 minutes of 00:57:19Z (each with its process
+      table) and the crash lines in that window, masks the host name, and copies nothing else (the repository is
+      public; the log holds unrelated information). The syslog prefix gives the time with its own offset (the copy of
+      2026-12-23 prints -08:00 although the shell shows EST: the offset is parsed, never assumed) and needs no clock
+      correction; the classic prefix ("Dec 22 19:57:02") has none and needs `--local-offset` with the zone the log
+      was written in; steps a and b are then not needed. `dmesg` (a, b) is the fallback only: its live log starts
+      after the event here.
+   a. Otherwise, raw lines of every out-of-memory event and every crash line, as printed (WSL keeps the kernel log in
+      `dmesg`; `/var/log/kern.log` exists only if rsyslog runs):
       `sudo dmesg -T | sed -n '/invoked oom-killer/,/Killed process/p' > /mnt/c/dev/v8_kernel_lines.txt` (each event
       with its process table) and
-      `sudo dmesg -T | grep -nE 'segfault|traps:|general protection' >> /mnt/c/dev/v8_kernel_lines.txt`.
-      With rsyslog: `sudo grep -nE 'oom-kill|Killed process|segfault|traps:|general protection' /var/log/kern.log`,
+      `sudo dmesg -T | grep -E 'segfault|traps:|general protection' >> /mnt/c/dev/v8_kernel_lines.txt`.
+      With rsyslog: `sudo grep -E 'oom-kill|Killed process|segfault|traps:|general protection' /var/log/kern.log`
+      (no `-n`: the time must stand at the start of each line; an "NNN:" prefix is accepted, any other is refused),
       then the process table above the matching kill. If neither holds 00:57Z (WSL restarted), the cause stays
       unconfirmed.
-   b. Clock correction (`dmesg -T` prints local time from a clock that drifts, about 21 minutes slow here): write a
+   b. Clock correction, `dmesg` only (`dmesg -T` prints local time from a clock that drifts, about 21 minutes slow here): write a
       mark at a known time, `echo "V8 clock mark $(date -u +%FT%TZ)" | sudo tee /dev/kmsg`, then `sudo dmesg -T |
       tail -1`; the offset is the printed time minus the UTC time in the mark, in seconds (local time included; for
       19:36 printed at 00:57Z it is -1260 - 5 h = -19260). State how it was found in `--clock-basis`.
@@ -360,17 +370,22 @@ and every later file list, the names carry this suffix (`pr3_pilot_final_v8_read
    confirmation: a cause still "unconfirmed" when start 3 ends stays UNDECIDABLE and U decides (an interpretation of
    item 4; a strict reading would give V2's FAIL). Criteria (the user's, 2026-12-23), within 5 minutes either side of
    00:57:19Z after the stated clock correction:
-   * **internal**: a python process killed for lack of memory with more than 1.5 GB (anon-rss plus its swapped pages
-     from the process table, when logged), or a python crash line (segfault, traps:, general protection);
-   * **external confirmed**: a python process killed for lack of memory with any smaller size (part of the worker may
-     have been in swap; anon-rss alone counts without the table), no python crash line, and other processes held most
-     of the memory: from the kernel's process table logged with that kill (rss plus swapents of every row), otherwise
-     from the main session's measurements before the crash, cited as such (00:49:04Z: 422 `polypanda_v43train` helpers,
+   a worker-size line is a "Killed process" line of a python with total-vm at least 900,000 kB and oom_score_adj 0
+   when printed (`FACT`, main session 04:25:54Z: start 3's tour worker VmSize 1,127,680 kB, RssAnon 603,308 kB,
+   oom_score_adj 0; a helper of the other project killed later: total-vm 128,788 kB, anon-rss 420 kB, oom_score_adj
+   1000);
+   * **internal**: a worker-size line with more than 1.5 GB (anon-rss plus its swapped pages from the process table,
+     when logged), or a python crash line (segfault, traps:, general protection);
+   * **external confirmed**: a worker-size line with total-vm at most 1,500,000 kB and at most 1.5 GB (any smaller
+     anon-rss: part of the worker may have been in swap), no python crash line, and other processes held most of the
+     memory (from the kernel's process table logged with that kill, rss plus swapents of every row, otherwise from
+     the main session's measurements before the crash, cited as such (00:49:04Z: 422 `polypanda_v43train` helpers,
      summed RSS 19,550 MB with shared pages counted repeatedly, PR3's worker 662 MB; 00:52:10Z: 561 helpers, 343 MB
      available, 2,578 MB swap free). The table lists names only (mostly `python`); the link to the other project rests
-     on the count of 561 helpers at 00:52:10Z;
-   * **unconfirmed**: anything else (no python kill in the window, only other programs killed, the table showing the
-     victim holding most).
+     on the count of 561 helpers at 00:52:10Z); several such lines: the one nearest before 00:57:19Z is used and all
+     are listed;
+   * **unconfirmed**: anything else: kills of helper-size processes only (the output says "only helper-size
+     processes killed"), no kill in the window, a python of another size, the table showing the victim holding most.
    Crash words count only in raw kernel lines, never in notes. Match by name, size and time, never by process number:
    the kernel's numbering differs from the distribution's, so 2679074 will not appear.
 3. `bash $PP --name pr3_pilot_final_v8` → STOP `reading`. The output shows the D36 report's own kill-and-resume FAIL

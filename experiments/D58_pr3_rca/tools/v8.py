@@ -41,20 +41,33 @@ refused (an unknown key). Written by `write-cause`, checked by `check-cause` (ru
                   "clock_offset_s": <printed time minus UTC, in seconds>, "clock_basis": "<how it was found>",
                   "lines": ["<raw lines, as printed>"]},
    "notes": ["<free text, never judged>"]}
-`classify` (the user's criteria, 2026-12-23): within WINDOW_S of the crash, after the stated clock correction,
-  internal           a python process killed for lack of memory with more than INSIDE_MB (anon-rss plus its swapents
-                     from the logged process table), or a python crash line (segfault, traps:, general protection);
-  external confirmed a python process killed for lack of memory (any smaller size: part of the worker may have been in
-                     swap), no python crash line, and other processes held most of the memory: from the kernel's
-                     process table logged with that kill (rss plus swapents), else from the main session's measurements
-                     before the crash (MEASURED, cited as such);
-  unconfirmed        anything else.
+`classify` (the user's criteria, 2026-12-23, fixed before anyone read kern.log for the crash time): within WINDOW_S of
+the crash, after the stated clock correction, a worker-size line is a "Killed process" line of a python with total-vm
+900,000-1,500,000 kB and oom_score_adj 0 when printed (the rule in the exception file, 39721c3b) (PR3's tour worker measured VmSize 1,127,680 kB, oom_score_adj 0; the
+other project's helpers about 128,788 kB, oom_score_adj 1000);
+  internal           a worker-size line (as in external confirmed, total-vm 900,000-1,500,000 kB) with more than
+                     INSIDE_MB (anon-rss plus its swapents from the logged process table; arithmetically it cannot occur,
+                     since memory plus swap stays within total-vm), or a python crash line (segfault, traps:, general
+                     protection) in the window whose process fits PR3's worker (same pid as a matching kill, or a table row
+                     of a python with total-vm in range and oom_score_adj 0); any other python crash line is printed
+                     and reads "unconfirmed" (closure check 2, B2). A larger python is "unconfirmed", as the rule is
+                     written (39721c3b);
+  external confirmed a worker-size line with total-vm at most 1,500,000 kB and at most INSIDE_MB (any smaller size: part
+                     of the worker may have been in swap), no python crash line, and other processes held most of the
+                     memory: from the kernel's process table logged with that kill (rss plus swapents), else from the
+                     main session's measurements before the crash (MEASURED, cited as such); several such lines: the
+                     one nearest before 00:57:19Z is used and all are listed;
+  unconfirmed        anything else, including kills of helper-size processes only ("only helper-size processes
+                     killed").
 Crash words count only in raw kernel lines, never in notes. Windows line ends are accepted everywhere.
 
   python -B v8.py check-cause FILE      prints the reading of FILE (exit 0 external confirmed, 1 unconfirmed,
                                         2 internal, 3 unusable); uses nothing from PR3
-  python -B v8.py write-cause --lines RAW --clock-offset-s N --clock-basis TEXT --source TEXT --command TEXT
-                              --read-by WHO [--ledger LEDGER.txt] [--note TEXT] --out FILE
+  python -B v8.py write-cause (--kern-log COPY_OF_KERN_LOG [--local-offset -05:00] | --lines RAW --clock-offset-s N
+                              --clock-basis TEXT --source TEXT) --command TEXT --read-by WHO [--ledger LEDGER.txt]
+                              [--note TEXT] --out FILE
+                                        with --kern-log only the window's out-of-memory events (with their process
+                                        tables) and crash lines are copied, the host name masked (extract_kern_log)
                                         writes FILE (never overwrites; never under pilot_r2/ or pilot_r3/; counts the
                                         ledger's lines without reading their content), then prints check-cause
 """
@@ -83,7 +96,13 @@ MEASURED_MB = {"others": 19550, "pr3_worker": 662}
 KEYS = {"ruling", "event", "written_utc", "read_by", "ledger_lines_when_written", "kernel_log", "notes"}
 KL_KEYS = {"source", "command", "clock_offset_s", "clock_basis", "lines"}
 CRASH_RE = re.compile(r"segfault|traps:|general protection", re.I)
-KILL_RE = re.compile(r"Killed process (\d+) \(([^)]*)\).*?anon-rss:\s*(\d+)\s*kB")
+KILL_RE = re.compile(r"Killed process (\d+) \(([^)]*)\)(?:.*?total-vm:\s*(\d+)\s*kB)?.*?anon-rss:\s*(\d+)\s*kB"
+                     r"(?:.*?oom_score_adj:\s*(-?\d+))?")
+IDENTITY = ("The kernel log shows that a python process of the worker's size was killed for lack of memory at the time "
+            "of the crash. That it was PR3's worker is an inference from name, size and time. The process number cannot "
+            "be matched, and other projects on this machine run python processes of the same size. The main session "
+            "measured PR3's worker at 00:49:04Z: 622 MB of its own memory (FACT, cited).")
+WORKER_VM_KB = (900_000, 1_500_000)     # PR3's tour worker: VmSize 1,127,680 kB, VmPeak 1,173,212 kB (04:25:54Z, FACT)
 TIME_RE = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"
 MONTHS = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
 D36_FAIL_NOTE = ("the D36 report's own kill-and-resume check stays FAIL (round2.py, unchanged): "
@@ -166,7 +185,7 @@ def load_cause(path) -> tuple[dict | None, str]:
 def line_time(x: str) -> dt.datetime | None:
     """The time printed at the start of a kernel-log line, as UTC if a zone is printed, else as printed (ISO 8601,
     `dmesg -T` '[Tue Dec 23 00:57:02 2026]', or syslog 'Dec 23 00:57:02')."""
-    x = x.rstrip("\r")
+    x = re.sub(r"^\d+[:-](?=\d{4}-|\w{3} |\[)", "", x.rstrip("\r"))       # a "NNN:" prefix of grep -n
     m = re.match(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:[.,]\d+)?(Z|[+-]\d\d:?\d\d)?", x)
     if m:
         t = dt.datetime.fromisoformat(f"{m[1]}T{m[2]}")
@@ -188,7 +207,7 @@ def classify(d: dict) -> dict:
     kl = d["kernel_log"]
     off = dt.timedelta(seconds=kl["clock_offset_s"])
     crash = _utc(CRASH_UTC)
-    kills, crashes, table, cols = [], [], None, None
+    kills, crashes, table, cols, untimed, rows_seen = [], [], None, None, [], {}
     for x in (str(y).rstrip("\r\n") for y in kl["lines"]):
         t = line_time(x)
         tu = None if t is None else t - off
@@ -200,14 +219,21 @@ def classify(d: dict) -> dict:
         r = re.search(r"\[\s*(\d+)\]\s+(.*)$", x)
         if r and cols and table is not None and len(r[2].split()) == len(cols):
             table[r[1]] = dict(zip(cols, r[2].split()))
+            rows_seen[r[1]] = table[r[1]]
             continue
         k = KILL_RE.search(x)
+        if (k or CRASH_RE.search(x)) and t is None:              # review B1: e.g. a line number in front
+            untimed.append(x)
         if k:
             row = (table or {}).get(k[1])
             swap_kb = 4 * int(row["swapents"]) if row and str(row.get("swapents", "")).isdigit() else None
-            kills.append({"pid": k[1], "name": k[2], "anon_rss_kb": int(k[3]), "swap_kb": swap_kb,
-                          "size_mb": round((int(k[3]) + (swap_kb or 0)) / 1024, 1), "time_utc": tu and _z(tu),
-                          "near": near, "line": x, "table": dict(table or {})})
+            vm, adj = (int(k[3]) if k[3] else None), (int(k[5]) if k[5] is not None else None)
+            kills.append({"pid": k[1], "name": k[2], "total_vm_kb": vm, "anon_rss_kb": int(k[4]),
+                          "oom_score_adj": adj, "swap_kb": swap_kb,
+                          "size_mb": round((int(k[4]) + (swap_kb or 0)) / 1024, 1), "time_utc": tu and _z(tu),
+                          "near": near, "line": x, "table": dict(table or {}),
+                          "matches": (near and "python" in k[2].lower() and vm is not None
+                                      and WORKER_VM_KB[0] <= vm <= WORKER_VM_KB[1] and adj in (None, 0))})
             table, cols = None, None
         elif CRASH_RE.search(x) and "python" in x.lower() and near:
             crashes.append(x)
@@ -215,29 +241,68 @@ def classify(d: dict) -> dict:
            "clock_offset_s": kl["clock_offset_s"],
            "kills": [{k: v for k, v in x.items() if k != "table"} for x in kills],
            "python_crash_lines": crashes, "victim": None, "shares": None}
-    py = [x for x in kills if x["near"] and "python" in x["name"].lower()]
-    big = [x for x in py if x["size_mb"] > INSIDE_MB]
-    if big or crashes:
+    near = [x for x in kills if x["near"]]
+    big = [x for x in near if x["matches"] and x["size_mb"] > INSIDE_MB]     # rule: "such a line with more than 1.5 GB"
+    py = [x for x in near if x["matches"] and x["size_mb"] <= INSIDE_MB]
+    out["matching_kills"] = [{k: v for k, v in x.items() if k != "table"} for x in big + py]
+    if untimed:
+        out.update(status="unconfirmed", reason=(f"{len(untimed)} kill or crash line(s) without a readable time at the "
+                                                 f"start (copy the lines as printed, without line numbers): "
+                                                 f"{untimed[0][:120]}"))
+        return out
+    # review B2: a crash line reads "internal" only if its process fits PR3's worker (name python, total-vm in range,
+    # oom_score_adj 0 in a logged process table, or a matching kill of the same pid); otherwise it is printed and the
+    # cause stays unconfirmed (the rule's "external confirmed" needs no python crash line)
+    def fits(pid):
+        r = rows_seen.get(pid)
+        if any(x["pid"] == pid for x in big + py):
+            return True
+        return bool(r) and "python" in r.get("name", "").lower() and str(r.get("total_vm", "")).isdigit() and \
+            WORKER_VM_KB[0] <= 4 * int(r["total_vm"]) <= WORKER_VM_KB[1] and r.get("oom_score_adj", "0") == "0"
+    tied = [c for c in crashes if any(fits(m) for m in re.findall(r"\[(\d+)\]|pid[ =:]+(\d+)", c) for m in m if m)]
+    if big or tied:
         out.update(status="internal", reason=(
             f"a python process of {big[0]['size_mb']} MB (> {INSIDE_MB} MB) was killed at {big[0]['time_utc']}"
-            if big else f"a python crash line stands at that time: {crashes[0][:160]}"))
+            if big else f"a python crash line of a process of PR3's worker size stands at that time: {tied[0][:160]}"))
+        return out
+    if crashes:
+        out.update(status="unconfirmed", reason=(
+            f"{len(crashes)} python crash line(s) in the window, not tied to a process of PR3's worker size (printed, "
+            f"not decisive; the rule's 'external confirmed' needs none): {crashes[0][:160]}"
+            + (f"; matching kill(s): {[x['pid'] + ' ' + x['time_utc'] for x in py]}" if py else "")))
         return out
     if not py:
-        seen = [f"{x['name']} {x['time_utc']}" for x in kills]
+        seen = [f"{x['name']} total-vm {x['total_vm_kb']} kB oom_score_adj {x['oom_score_adj']} at {x['time_utc']}"
+                for x in near]
+        why = ("no process killed for lack of memory" if not near else
+               "only helper-size processes killed" if not any(
+                   "python" in x["name"].lower() and (x["total_vm_kb"] or 0) >= WORKER_VM_KB[0] for x in near) else
+               "no python kill of PR3's worker size")
         out.update(status="unconfirmed", reason=(
-            f"no python process killed for lack of memory within {WINDOW_S} s of {CRASH_UTC} after the clock "
-            f"correction ({kl['clock_offset_s']} s); kills read: {seen or 'none'}"))
+            f"{why} within {WINDOW_S} s of {CRASH_UTC} after the clock correction ({kl['clock_offset_s']} s): no "
+            f"'Killed process' line of a python with total-vm {WORKER_VM_KB[0]}-{WORKER_VM_KB[1]} kB and "
+            f"oom_score_adj 0 (PR3's worker); kills in the window: {seen or 'none'}"))
         return out
-    v = min(py, key=lambda x: abs((_utc(x["time_utc"]) - crash).total_seconds()))
-    out["victim"] = {k: v[k] for k in ("pid", "name", "anon_rss_kb", "swap_kb", "size_mb", "time_utc", "line")}
+    before = [x for x in py if _utc(x["time_utc"]) <= crash]      # several: the one nearest before the crash
+    v = (max(before, key=lambda x: x["time_utc"]) if before else
+         min(py, key=lambda x: abs((_utc(x["time_utc"]) - crash).total_seconds())))
+    out["victim"] = {k: v[k] for k in ("pid", "name", "total_vm_kb", "anon_rss_kb", "oom_score_adj", "swap_kb",
+                                       "size_mb", "time_utc", "line")}
     tab = v["table"]
     rows = [r for r in tab.values() if str(r.get("rss", "")).isdigit() and str(r.get("swapents", "")).isdigit()]
     if rows and v["pid"] in tab:
         tot = sum(4 * (int(r["rss"]) + int(r["swapents"])) for r in rows) / 1024
         vr = tab[v["pid"]]
         vic = 4 * (int(vr["rss"]) + int(vr["swapents"])) / 1024
+        anon = "rss_anon" if str(vr.get("rss_anon", "")).isdigit() else "rss"
+        own = {p: 4 * (int(r[anon]) + int(r["swapents"])) / 1024 for p, r in tab.items()
+               if "python" in r.get("name", "").lower() and str(r.get(anon, "")).isdigit()
+               and str(r.get("swapents", "")).isdigit()}
+        nxt = max((m for p, m in own.items() if p != v["pid"]), default=None)
         out["shares"] = {"source": "the kernel's process table logged with that kill (rss + swapents)",
                          "total_mb": round(tot, 1), "victim_mb": round(vic, 1),
+                         "victim_own_mb": round(own.get(v["pid"], 0), 1), "own_basis": f"{anon} + swapents",
+                         "next_largest_python_mb": None if nxt is None else round(nxt, 1),
                          "victim_pct": round(100 * vic / tot, 1) if tot else None,
                          "others_pct": round(100 * (tot - vic) / tot, 1) if tot else None}
         if not tot or (tot - vic) <= tot / 2:
@@ -248,10 +313,16 @@ def classify(d: dict) -> dict:
         out["shares"] = {"source": MEASURED, "others_mb": MEASURED_MB["others"],
                          "pr3_worker_mb": MEASURED_MB["pr3_worker"]}
     out.update(status="external confirmed", reason=(
-        f"python process {v['name']} (pid {v['pid']} in the kernel's numbering) killed for lack of memory at "
+        f"python process {v['name']} (pid {v['pid']} in the kernel's numbering, total-vm {v['total_vm_kb']} kB, "
+        f"oom_score_adj {v['oom_score_adj']}) killed for lack of memory at "
         f"{v['time_utc']} with {v['size_mb']} MB (anon-rss" + (" + swap" if v["swap_kb"] is not None else
                                                               "; swap not logged") +
-        f"); no python crash line; other processes held most of the memory ({out['shares']['source']})"))
+        f"); no python crash line; other processes held most of the memory ({out['shares']['source']})"
+        + (f"; {len(py)} matching lines, the one nearest before the crash used" if len(py) > 1 else "")
+        + ". " + IDENTITY + (f" In the kernel's table the victim has {out['shares']['victim_own_mb']} MB of its own "
+                             f"({out['shares']['own_basis']}); the next largest python process has "
+                             f"{out['shares']['next_largest_python_mb']} MB." if "victim_own_mb" in out["shares"] else
+                             " No process table was logged with that kill, so the doubt is larger.")))
     return out
 
 
@@ -458,13 +529,62 @@ def check_cause(path) -> tuple[int, str]:
         return 3, f"unusable: {why}"
     c = classify(d)
     lines = [f"window (UTC, after the clock correction {c['clock_offset_s']} s): {c['window']}"]
-    lines += [f"kill read: {k['name']} pid {k['pid']} at {k['time_utc']} anon-rss {k['anon_rss_kb']} kB swap "
-              f"{k['swap_kb']} kB -> {k['size_mb']} MB{' (in the window)' if k['near'] else ''}" for k in c["kills"]]
+    lines += [f"kill read: {k['name']} pid {k['pid']} at {k['time_utc']} total-vm {k['total_vm_kb']} kB anon-rss "
+              f"{k['anon_rss_kb']} kB swap {k['swap_kb']} kB oom_score_adj {k['oom_score_adj']} -> {k['size_mb']} MB"
+              f"{' (in the window)' if k['near'] else ''}{' (matches the rule)' if k['matches'] else ''}"
+              for k in c["kills"]]
     lines += [f"python crash line in the window: {x[:160]}" for x in c["python_crash_lines"]]
     if c["shares"]:
         lines.append(f"shares: {c['shares']}")
     lines.append(f"{c['status']}: {c['reason']}")
     return {"external confirmed": 0, "unconfirmed": 1, "internal": 2}[c["status"]], "\n".join(lines)
+
+
+def _offset_s(s: str) -> int:
+    m = re.fullmatch(r"([+-])(\d\d):?(\d\d)", s or "")
+    if not m:
+        raise ValueError(f"--local-offset {s!r} is not like -05:00")
+    return (1 if m[1] == "+" else -1) * (int(m[2]) * 3600 + int(m[3]) * 60)
+
+
+def extract_kern_log(path, local_offset: str | None) -> tuple[list[str], int, str]:
+    """From a copy of /var/log/kern.log: only the out-of-memory events whose "Killed process" line falls in the window
+    (each from its "invoked oom-killer" line, with its process table, to that line) and the crash-word lines in the
+    window, with the host name masked; nothing else is copied (the repository is public). The syslog prefix gives the
+    time: an ISO 8601 prefix with its zone (Ubuntu's default) needs no correction; the classic prefix ('Dec 22
+    19:57:02', local time) needs --local-offset (-05:00 here). Returns (lines, clock_offset_s, clock_basis)."""
+    raw = Path(path).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    iso = [x for x in raw if re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:[.,]\d+)?(?:Z|[+-]\d\d:?\d\d) ", x)]
+    if iso:
+        off, basis = 0, "syslog ISO 8601 prefix with its zone (UTC after conversion; no correction)"
+    elif local_offset:
+        off = _offset_s(local_offset)
+        basis = f"syslog classic prefix in local time, UTC{local_offset} (printed time minus UTC = {off} s)"
+    else:
+        raise ValueError("the classic syslog prefix carries no zone: give --local-offset (e.g. -05:00)")
+    crash = _utc(CRASH_UTC)
+
+    def near(x):
+        tt = line_time(x)
+        return tt is not None and abs((tt - dt.timedelta(seconds=off) - crash).total_seconds()) <= WINDOW_S
+
+    def mask(x):
+        return re.sub(r"^(\S+ |\w{3} +\d+ \d\d:\d\d:\d\d )(\S+)( kernel:)", r"\1<host>\3", x)
+    keep, block = [], None
+    for x in raw:
+        if "invoked oom-killer" in x:
+            block = [x]
+            continue
+        if block is not None:
+            block.append(x)
+            if KILL_RE.search(x):
+                if near(x):
+                    keep += block
+                block = None
+            continue
+        if near(x) and (CRASH_RE.search(x) or KILL_RE.search(x)):
+            keep.append(x)
+    return [mask(x) for x in keep if x.strip()], off, basis
 
 
 def write_cause(a) -> int:
@@ -476,15 +596,28 @@ def write_cause(a) -> int:
         print(f"REFUSED: {out} exists (never overwritten; a correction is a new commit of an edited file)",
               file=sys.stderr)
         return 2
-    raw = Path(a.lines).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    if a.kern_log:
+        try:
+            raw, off, basis = extract_kern_log(a.kern_log, a.local_offset)
+        except ValueError as e:
+            print(f"REFUSED: {e}", file=sys.stderr)
+            return 2
+        source = a.source or ("a copy of /var/log/kern.log: only the window's out-of-memory events with their process "
+                              "tables and crash lines, host name masked")
+    else:
+        if a.clock_offset_s is None or not a.clock_basis:
+            print("REFUSED: --lines needs --clock-offset-s and --clock-basis", file=sys.stderr)
+            return 2
+        raw = Path(a.lines).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+        off, basis, source = a.clock_offset_s, a.clock_basis, a.source
     n = None
     if a.ledger:                                        # the line count only; no line is parsed or shown
         n = sum(1 for x in Path(a.ledger).read_bytes().split(b"\n") if x.strip())
     d = {"ruling": "V8", "event": EVENT,
          "written_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "read_by": a.read_by,
          "ledger_lines_when_written": n,
-         "kernel_log": {"source": a.source, "command": a.command, "clock_offset_s": a.clock_offset_s,
-                        "clock_basis": a.clock_basis, "lines": [x for x in raw if x.strip()]},
+         "kernel_log": {"source": source, "command": a.command, "clock_offset_s": off,
+                        "clock_basis": basis, "lines": [x for x in raw if x.strip()]},
          "notes": list(a.note or [])}
     out.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"written {out}")
@@ -500,12 +633,26 @@ def main(argv: list[str]) -> int:
         return rc
     if argv and argv[0] == "write-cause":
         ap = argparse.ArgumentParser(prog="v8.py write-cause")
-        for k in ("--lines", "--clock-basis", "--source", "--command", "--read-by", "--out"):
+        src = ap.add_mutually_exclusive_group(required=True)
+        src.add_argument("--lines")
+        src.add_argument("--kern-log")
+        for k in ("--command", "--read-by", "--out"):
             ap.add_argument(k, required=True)
-        ap.add_argument("--clock-offset-s", type=float, required=True)
+        ap.add_argument("--source")
+        ap.add_argument("--clock-basis")
+        ap.add_argument("--clock-offset-s", type=float)
+        ap.add_argument("--local-offset")
         ap.add_argument("--ledger")
         ap.add_argument("--note", action="append")
-        return write_cause(ap.parse_args(argv[1:]))
+        rest, i = [], 1                                  # "--local-offset -05:00": the value starts with "-"
+        while i < len(argv):
+            if argv[i] in ("--local-offset", "--clock-offset-s") and i + 1 < len(argv):
+                rest.append(f"{argv[i]}={argv[i + 1]}")
+                i += 2
+            else:
+                rest.append(argv[i])
+                i += 1
+        return write_cause(ap.parse_args(rest))
     print(__doc__)
     return 2
 

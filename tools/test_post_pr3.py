@@ -1379,3 +1379,161 @@ def test_v8_walk_dead_start3_has_a_documented_route_never_pass(env):            
     assert any("V8 does not cover this; back to the user" in n for n in c["reading_notes"])
     (env["repo"] / PILOT / "logs" / "start3.log").write_text("start3 exit 0\n")
     assert run(env, "--run-ended", "--name", "x2").returncode == 2
+
+
+# ---- the worker-size rule (coordinator, 2026-12-23, fixed before anyone read kern.log for the crash time) -------------
+# FACT (main session, 04:25:54Z, /proc status of start 3's tour worker): python, VmSize 1,127,680 kB, RssAnon 603,308 kB,
+# oom_score_adj 0; a helper of the other project killed later: total-vm 128,788 kB, anon-rss 420 kB, oom_score_adj 1000.
+HELPER = dict(name="python", total_vm=128788, anon_kb=420, adj=1000, pid=99001)
+
+
+@pytest.mark.parametrize("how,status,word", [
+    ("only a helper killed", "unconfirmed", "only helper-size processes killed"),
+    ("python with total-vm 800,000 kB", "unconfirmed", "only helper-size processes killed"),
+    ("worker size but oom_score_adj 1000", "unconfirmed", "no python kill of PR3's worker size"),
+    ("python with total-vm 1.6 GB, anon 0.6 GB", "unconfirmed", "no python kill of PR3's worker size"),
+    ("no kill at all in the window", "unconfirmed", "no process killed for lack of memory"),
+    ("oom_score_adj not printed", "external confirmed", "oom_score_adj None"),
+    ("the measured worker", "external confirmed", "total-vm 1127680 kB"),
+    ("a helper, then the worker", "external confirmed", "total-vm 1127680 kB"),
+    ("two worker-size lines", "external confirmed", "2 matching lines, the one nearest before the crash used"),
+    ("worker size above 1.5 GB", "internal", "> 1536 MB"),
+])
+def test_v8_worker_size_rule(how, status, word):
+    K = FX.kern
+    lines = {
+        "only a helper killed": K(**HELPER),
+        "python with total-vm 800,000 kB": K(total_vm=800_000, anon_kb=500_000),
+        "worker size but oom_score_adj 1000": K(adj=1000),
+        "python with total-vm 1.6 GB, anon 0.6 GB": K(total_vm=1_600_000),
+        "no kill at all in the window": K(t="23:00:00"),
+        "oom_score_adj not printed": K(adj=None),
+        "the measured worker": K(total_vm=1_127_680, anon_kb=603_308),
+        "a helper, then the worker": K(t="00:35:00", **HELPER) + K(total_vm=1_127_680, anon_kb=603_308),
+        "two worker-size lines": K(t="00:34:00", pid=81001) + K(t="00:37:00", pid=81002),
+        "worker size above 1.5 GB": K(anon_kb=1_700_000),
+    }[how]
+    c = V8.classify(FX.cause_doc(lines))
+    assert c["status"] == status and word in c["reason"], c["reason"]
+    if how == "two worker-size lines":
+        assert c["victim"]["pid"] == "81001" and c["victim"]["time_utc"] == "2026-12-23T00:55:00Z"
+        assert len(c["matching_kills"]) == 2
+    if how == "a helper, then the worker":
+        assert c["victim"]["pid"] == "81234" and len(c["kills"]) == 2
+
+
+def test_v8_helper_only_reads_cause_not_confirmed_never_pass(tmp_path, honest):
+    out = _status(tmp_path, honest, FX.cause_doc(FX.kern(**HELPER)))
+    assert out["mechanical_outcome"] == "UNDECIDABLE" and out["v8"]["decision"] == "CAUSE_NOT_CONFIRMED"
+    assert "only helper-size processes killed" in out["v8"]["text"]
+
+
+# ---- write-cause --kern-log: a copy of /var/log/kern.log; only the window's events are copied ----------------------
+def _kern_log(prefix):
+    """A kern.log with unrelated lines around one PR3 worker kill at 19:57:02 local (-05:00) = 00:57:02Z."""
+    def ln(t, text):
+        return f"{prefix(t)} myhost kernel: {text}"
+    tab = ["[  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj "
+           "name"] + [f"[  {70000 + i}]  1000 {70000 + i} 750000 250000 249900 100 0 1835008 2000 1000 python"
+                      for i in range(20)] + ["[  81234]  1000 81234 281920 150827 150727 100 0 1835008 0 0 python3"]
+    out = [ln("18:00:00", "usb 1-1: new device serial SECRET-SERIAL-123"),
+           ln("19:56:00", "wlan0: associated with HomeNetwork-XYZ"),
+           ln("19:57:01", "python invoked oom-killer: gfp_mask=0x140cca, order=0, oom_score_adj=1000"),
+           ln("19:57:01", "Mem-Info:")] + [ln("19:57:01", x) for x in tab] + [
+           ln("19:57:02", "oom-kill:constraint=CONSTRAINT_NONE,task=python3,pid=81234,uid=1000"),
+           ln("19:57:02", "Out of memory: Killed process 81234 (python3) total-vm:1127680kB, anon-rss:603308kB, "
+                          "file-rss:0kB, shmem-rss:0kB, UID:1000 pgtables:1800kB oom_score_adj:0"),
+           ln("19:57:03", "oom_reaper: reaped process 81234 (python3), now anon-rss:0kB"),
+           ln("19:58:00", "eth0: link up, user abdul-laptop"),
+           ln("21:00:00", "python invoked oom-killer: gfp_mask=0x140cca"),
+           ln("21:00:00", "Out of memory: Killed process 99001 (python) total-vm:128788kB, anon-rss:420kB, "
+                          "oom_score_adj:1000")]
+    return "\r\n".join(out) + "\r\n"                                         # Windows line ends accepted
+
+
+@pytest.mark.parametrize("fmt", ["iso", "classic"])
+def test_v8_write_cause_from_a_kern_log_copies_only_the_window_event(tmp_path, fmt):
+    pre = ((lambda t: f"2026-12-22T{t}.123456-05:00") if fmt == "iso" else (lambda t: f"Dec 22 {t}"))
+    src = tmp_path / "kern.log"
+    src.write_bytes(_kern_log(pre).encode())
+    out = tmp_path / "PR3_V8_CAUSE.json"
+    args = ["write-cause", "--kern-log", str(src), "--command", "sudo cp /var/log/kern.log", "--read-by", "the user",
+            "--out", str(out)]
+    if fmt == "classic":
+        r = _v8py(*args)
+        assert r.returncode == 2 and "--local-offset" in r.stderr and not out.exists()
+        args += ["--local-offset", "-05:00"]
+    r = _v8py(*args)
+    assert r.returncode == 0 and "external confirmed:" in r.stdout, r.stdout + r.stderr
+    d = json.loads(out.read_text(encoding="utf-8"))
+    lines = d["kernel_log"]["lines"]
+    text = json.dumps(d)
+    for gone in ("SECRET-SERIAL", "HomeNetwork", "abdul-laptop", "myhost", "oom_reaper", "99001", "21:00:00"):
+        assert gone not in text, gone
+    assert len(lines) == 2 + 22 + 2 and all("<host> kernel:" in x for x in lines)
+    assert d["kernel_log"]["clock_offset_s"] == (0 if fmt == "iso" else -18000)
+    assert d["kernel_log"]["source"].startswith("a copy of /var/log/kern.log")
+    c = V8.classify(d)
+    assert c["victim"]["time_utc"] == "2026-12-23T00:57:02Z" and c["victim"]["total_vm_kb"] == 1127680
+    assert c["shares"]["source"].startswith("the kernel's process table")
+
+
+def test_v8_iso_and_classic_prefixes_parse():
+    assert V8.line_time("2026-12-22T19:57:02.123456-05:00 h kernel: x").isoformat() == "2026-12-23T00:57:02"
+    assert V8.line_time("2026-12-23T00:57:02Z h kernel: x").isoformat() == "2026-12-23T00:57:02"
+    assert V8.line_time("Dec 22 19:57:02 h kernel: x").isoformat() == "2026-12-22T19:57:02"
+    assert V8.line_time("[Mon Dec 22 19:36:01 2026] x").isoformat() == "2026-12-22T19:36:01"
+
+
+# ---- closure check 2 (f2db81b4): B1 line numbers, B2 crash lines of other processes, B4 the prefix's own offset ----
+def test_v8_b1_grep_n_prefix_is_read_and_an_unreadable_time_refused():
+    lines = [f"{i + 100}:{x}" for i, x in enumerate(FX.kern())]
+    c = V8.classify(FX.cause_doc(lines))
+    assert c["status"] == "external confirmed", c["reason"]
+    c = V8.classify(FX.cause_doc(FX.kern() + ["kern.log: python3[81234]: segfault at 0 ip 0 sp 0 error 4"]))
+    assert c["status"] == "unconfirmed" and "without a readable time" in c["reason"]
+
+
+@pytest.mark.parametrize("extra,status,word", [
+    ("[Tue Dec 23 00:36:02 2026] python3[81234]: segfault at 0 ip 0 sp 0 error 4", "internal", "worker size"),
+    ("[Tue Dec 23 00:36:02 2026] python3[70001]: segfault at 0 ip 0 sp 0 error 4", "unconfirmed",
+     "not tied to a process of PR3's worker size"),
+    ("[Tue Dec 23 00:36:02 2026] python[5555]: segfault at 0 ip 0 sp 0 error 4", "unconfirmed", "printed, not decisive"),
+])
+def test_v8_b2_a_crash_line_decides_only_for_a_worker_size_process(extra, status, word):
+    c = V8.classify(FX.cause_doc(FX.kern(extra=[extra])))
+    assert c["status"] == status and word in c["reason"], c["reason"]
+
+
+def test_v8_b2_a_large_python_of_another_program_is_listed_not_internal():
+    lines = FX.kern(t="00:35:00", pid=70500, anon_kb=5_000_000, total_vm=5_600_000) + FX.kern()
+    c = V8.classify(FX.cause_doc(lines))
+    assert c["status"] == "external confirmed" and len(c["kills"]) == 2 and c["victim"]["pid"] == "81234"
+
+
+def test_v8_identity_wording_and_own_memory_from_the_table():
+    c = V8.classify(FX.cause_doc(FX.kern(victim_swapents=1000)))
+    assert c["status"] == "external confirmed"
+    for w in ("a python process of the worker's size was killed for lack of memory at the time of the crash",
+              "That it was PR3's worker is an inference from name, size and time", "622 MB",
+              "next largest python process has"):
+        assert w in c["reason"], w
+    assert c["shares"]["own_basis"] == "rss_anon + swapents"
+    c = V8.classify(FX.cause_doc(FX.kern(table=False)))
+    assert "No process table was logged with that kill, so the doubt is larger" in c["reason"]
+
+
+def test_v8_b4_kern_log_with_minus_eight_hours_needs_no_correction(tmp_path):
+    src = tmp_path / "kern.log"
+    src.write_bytes(_kern_log(lambda t: f"2026-12-22T{t}.642138-08:00").encode())   # 19:57 at -08:00 = 03:57Z
+    out = tmp_path / "c.json"
+    r = _v8py("write-cause", "--kern-log", str(src), "--command", "cp", "--read-by", "u", "--out", str(out))
+    assert r.returncode == 1 and "no process killed for lack of memory" in r.stdout, r.stdout + r.stderr
+    assert json.loads(out.read_text(encoding="utf-8"))["kernel_log"]["lines"] == []
+    src.write_bytes(_kern_log(lambda t: f"2026-12-22T{int(t[:2]) - 3:02d}{t[2:]}.642138-08:00").encode())
+    out2 = tmp_path / "c2.json"
+    r = _v8py("write-cause", "--kern-log", str(src), "--command", "cp", "--read-by", "u", "--out", str(out2))
+    assert r.returncode == 0 and "external confirmed" in r.stdout, r.stdout + r.stderr
+    d = json.loads(out2.read_text(encoding="utf-8"))
+    assert d["kernel_log"]["clock_offset_s"] == 0 and "SECRET-SERIAL" not in json.dumps(d)
+    assert V8.classify(d)["victim"]["time_utc"] == "2026-12-23T00:57:02Z"

@@ -138,20 +138,24 @@ def row(pid, rss, swapents=0, name="python3", t="00:36:01"):
             f"{name}")
 
 
-def kill_line(pid=81234, name="python3", anon_kb=641234, t="00:36:01"):
-    return (f"[Tue Dec 23 {t} 2026] Out of memory: Killed process {pid} ({name}) total-vm:2101234kB, "
-            f"anon-rss:{anon_kb}kB, file-rss:0kB, shmem-rss:0kB, UID:1000 pgtables:1800kB oom_score_adj:0")
+def kill_line(pid=81234, name="python3", anon_kb=641234, t="00:36:01", total_vm=None, adj=0):
+    # worker size by default (PR3's worker: VmSize 1,127,680 kB); larger anon-rss keeps total-vm in the rule's range so
+    # that the rule's (arithmetically impossible) "more than 1.5 GB" branch can be tested as written
+    vm = total_vm if total_vm is not None else 1127680 if anon_kb < 1_000_000 else 1_400_000
+    return (f"[Tue Dec 23 {t} 2026] Out of memory: Killed process {pid} ({name}) total-vm:{vm}kB, "
+            f"anon-rss:{anon_kb}kB, file-rss:0kB, shmem-rss:0kB, UID:1000 pgtables:1800kB"
+            + ("" if adj is None else f" oom_score_adj:{adj}"))
 
 
 def kern(anon_kb=641234, name="python3", t="00:36:01", table=True, victim_swapents=0, others=20, other_rss=250000,
-         extra=()):
+         extra=(), total_vm=None, adj=0, pid=81234):
     """An OOM event: the process table (others x other_rss pages of helpers, plus the victim), then the kill line."""
     lines = [f"[Tue Dec 23 {t} 2026] polypanda invoked oom-killer: gfp_mask=0x140cca, order=0, oom_score_adj=0"]
     if table:
         lines += [HEADER] + [row(70000 + i, other_rss, 2000, "python", t) for i in range(others)]
-        lines.append(row(81234, anon_kb // 4, victim_swapents, name, t))
-    lines.append(f"[Tue Dec 23 {t} 2026] oom-kill:constraint=CONSTRAINT_NONE,task={name},pid=81234,uid=1000")
-    lines.append(kill_line(81234, name, anon_kb, t))
+        lines.append(row(pid, anon_kb // 4, victim_swapents, name, t))
+    lines.append(f"[Tue Dec 23 {t} 2026] oom-kill:constraint=CONSTRAINT_NONE,task={name},pid={pid},uid=1000")
+    lines.append(kill_line(pid, name, anon_kb, t, total_vm, adj))
     return lines + list(extra)
 
 
