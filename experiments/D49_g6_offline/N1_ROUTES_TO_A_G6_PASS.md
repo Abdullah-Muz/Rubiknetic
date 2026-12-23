@@ -1,6 +1,6 @@
 # N1: three routes to a G6 result, and which of them can close the gate
 
-2026-12-22. UNSCORED; PROPOSAL; the user decides (draft v3, U-1). Answers finding N1 of `REVIEW_DRAFT_v2_INDEPENDENT.md`. Code was
+2026-12-22. UNSCORED; PROPOSAL; the user decides (draft v3, V3-1). Answers finding N1 of `REVIEW_DRAFT_v2_INDEPENDENT.md`. Code was
 read; nothing was simulated or rendered.
 
 ## Answer

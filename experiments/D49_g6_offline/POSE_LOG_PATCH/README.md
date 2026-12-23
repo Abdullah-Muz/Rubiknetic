@@ -85,10 +85,10 @@ source still reads the cube at the seven expected places.
 
 ## To do when it is applied
 
-1. Decision-log row (draft v3, U-6), then `git apply POSE_LOG_PATCH/0001_piece_pose_log.patch`.
+1. Decision-log row (draft v3, V3-2), then `git apply POSE_LOG_PATCH/0001_piece_pose_log.patch`.
 2. Wire the result into the combined verdict. Proposed: a tour that is not AGREES gives RERUN_REQUIRED, as every other disagreement
    between the scorers; after a check of the cause the user decides. Not in the patch, because the consequence is a decision.
 3. First real use, S1 part 2: re-run one solve with the log **off** and compare `tr` and all signal arrays bit for bit. This tests
    repeatability and the recorder in one run. If they differ, one more re-run with the log on tells the two causes apart.
 
-SHA-256 of the patch (LF line ends): `fbfbbbf2f197a1491dcdc17b8a468fc5960aa364ae7991c1b29d62ef90ab4e19`.
+SHA-256 of the patch (LF line ends): `9b10b4726c79a4dee7ccce43c6db0697aa0bfa6b2f088ac3840d1a907b8e4473`.

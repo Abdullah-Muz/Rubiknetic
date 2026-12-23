@@ -30,7 +30,7 @@ index 0000000..8eea7e1
 +ABSENT (no pose log); NO_TOUR (void start or harness exception: a failed trial anyway). What it cannot see: a pose log
 +and a record rewritten together consistently, and an error in the simulator's own poses.
 +
-+What follows from DIFFERS / NOT_CHECKABLE / ABSENT in the combined verdict is a user decision (draft v3, U-6); this
++What follows from DIFFERS / NOT_CHECKABLE / ABSENT in the combined verdict is a user decision (draft v3, V3-2); this
 +module only reports. It is not wired into ``g6_combined``.
 +
 +Usage: python experiments/D49_g6_offline/g6_pose_rescore.py --out RUN_FOLDER     (exit 0: every tour AGREES, else 4)
