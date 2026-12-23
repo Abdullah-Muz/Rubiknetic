@@ -940,7 +940,7 @@ What is fixed in advance (`d58:` §2-§4; `INFERENCE` meanings as D58 states the
 | `min_free_mem_gb` re-derived from max(PR2, PR3) peak RSS (P-212 (5); a change goes into the freeze commit, P-217 (3)) | ⟦PR3⟧ | D36 report |
 | Wall-clock figures (contended, P-218) | ⟦PR3: measured under contention⟧ | D36 report |
 | Independent re-judge agreement | ⟦PR3: n of 10 tours agree⟧ | `verify_g4.py` output, committed |
-| D58 readings F1-F6 (set reading) and P1-P7 outcomes | ⟦PR3⟧ | `experiments/D58_pr3_rca/results/pr3_readings.json` |
+| D58 readings F1-F6 (set reading) and P1-P7 outcomes | ⟦PR3⟧ | `experiments/D58_pr3_rca/results/pr3_pilot_final_readings.json` |
 | Statement that the PR3 design was chosen after PR2 (P-210) and the PREREG/`scored_list.py` hold contradiction (P-211 (e)) | stated in 4.4.7 | – |
 
 > **⟦PR3: if PASS⟧** the P-201 (3) order with "PR2" read as "PR3" (P-212 (6)): merges, freeze, D-3 fault smoke tours,
@@ -1427,6 +1427,33 @@ would change one of these, and in which direction.
 | 4.7, 8 (verifiers), 9 | the verify_g4 run on the scored G4 folder; verifiers for G5 and G6; decisions G7-4, G7-5, G7-9; the release decisions D1-D9 and the P-213 artifact release (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
 | 5 (A8-A14) | G5/G6-era runs or G4 scored data; decisions G7-1, G7-2 |
 | 10.2 (G4-G6 rows) | G4-G6 results and a re-run of the novelty-search queries |
+
+### A.1 The 23 PR3 placeholders: what fills each one, and from which file
+
+Added 2026-12-23, before any PR3 result was known; no placeholder was filled. File names are those the after-PR3 tools of branch `g4-post-pr3-plan` write for the
+report name `pr3_pilot_final` (a second walk uses `pr3_pilot_final_2`). **R** = `experiments/D36_pilot_report/results/`, **L** = `experiments/E9_scored_g4/pilot_r3/logs/`,
+**D** = `experiments/D58_pr3_rca/results/`, **row** = the decision-log row that records the PR3 result. Fill only from committed files, and only after the row exists.
+
+| Place | No. | What fills it | From |
+|---|---|---|---|
+| 1 Summary, "PR3 result" | 1 | the accepted outcome, tours passed, the V8 sentence | row |
+| 2.3, "Pending" | 1 | the accepted outcome | row |
+| 4.4.7, launch | 1 | launch commit and time | **L** `HEAD_at_launch.txt`, start logs |
+| 4.4.9, run state | 1 | run state; records and ledger lines; end of start 3 | **R** `pr3_pilot_final.md`; **L** log of start 3 |
+| 4.4.9, exception V8 | 1 | yes or no, with the reason | **R** `pr3_pilot_final_pr3_check.json` (entry `v8`); the row for V8 |
+| 4.4.9, tours passed | 1 | n of 10 | **R** `pr3_pilot_final.json`, compared with `pr3_pilot_final_rejudge.json` |
+| 4.4.9, verdict | 2 | PASS, FAIL, INCOMPLETE or UNDECIDABLE as accepted; the row's number | **R** `pr3_pilot_final_pr3_check.json`; row |
+| 4.4.9, kill-and-resume, D8 | 1 | both results; under V8 also the unchanged D36 result | **R** `pr3_pilot_final.md`, `pr3_pilot_final_pr3_check.json` |
+| 4.4.9, failing tours; turns and core rotation; per-operation failures | 3 | the values; for the last one name the exposure (with or without t0) | **R** `pr3_pilot_final.md` and `.json` |
+| 4.4.9, `min_free_mem_gb` | 1 | the derived value and whether it differs from 2.0 | **R** `pr3_pilot_final_mem_threshold.json` (the table names the D36 report) |
+| 4.4.9, wall clock | 1 | wall times, with "measured under contention" | **R** `pr3_pilot_final.md` |
+| 4.4.9, re-judge | 1 | n of 10 tours agree | **R** `pr3_pilot_final_rejudge.json`, `_rejudge.txt` |
+| 4.4.9, D58 readings | 1 | F1-F6 and P1-P7, both the plain and the ruled reading | **D** `pr3_pilot_final_readings.json`, `pr3_pilot_final_readings_ruled.json` |
+| 4.4.9, "if PASS" and "if FAIL or INCOMPLETE" | 2 | keep the sentence that applies, delete the other | row |
+| 4.4.9.2, text FAIL | 2 | the tours or checks that failed; tour or run check | **R** `pr3_pilot_final.md`, `pr3_pilot_final_pr3_check.json` (only if this text is chosen) |
+| 4.4.9.2, text UNDECIDABLE | 1 | the reason printed by the tools | **R** `pr3_pilot_final_pr3_check.json` (`undecidable_why`; only if this text is chosen) |
+| 4.4.10, step 4 | 1 | numbers of the result row and of the V8 row | `docs/DECISION_LOG.md` |
+| 6.4, last lines | 1 | the outcome; after a FAIL it joins the list | row |
 
 Not done here: no edit to the cited write-ups, `docs/VALIDATION_PLAN.md`, `docs/DECISION_LOG.md` or the
 specification; no simulation. The 2026-12-22 revision's numbers are checked in appendix B; text kept from 2026-12-19/20
