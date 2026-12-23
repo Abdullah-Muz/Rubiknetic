@@ -48,3 +48,12 @@ This is built as the default. An option `ok_clears_flag` lets an `OK` from other
 - `FACT`: `build_schedule(plan, start_belief=SOLVED)` uses a solved start if none is given. This is the default that must not be reached.
 - `FACT`: D54 checks "O-points" only. After a turn the next one can already lie in another grasp, so rule 2 may need an extra check point.
 - `FACT`: step 18 on this branch already has `perception/slip.py`, which mixes the single-step test with a pending rule of its own.
+
+## Outcome (2026-12-23)
+
+- `FACT` (static count, `results/confirm_points.json`, eight compiled plans): 56 of 141 check points in arm A's grasps where a flag can appear
+  have no later O-point in the same grasp; 8 of them are the last point of the tour. Extra points cover the other 48.
+- Added during the work: rule S4. A flag at the last check point cannot be settled and ends in SAFE_STOP. Without it the tour would have
+  ended as CONFIRMED with a flag pending.
+- **Known limit, kept from D54 and shown by a test:** a partly read state that fits no single wrong turn counts as an abstention, so the next
+  turn is not blocked if the belief was confirmed before.
