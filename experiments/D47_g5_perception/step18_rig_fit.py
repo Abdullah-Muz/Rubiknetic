@@ -447,6 +447,7 @@ def calibrate(inp: dict, design: CubeDesign, colours: dict, cfg: RigConfig = Rig
                 n_points=int(info[..., 1].sum()), sd_per_camera=sd["per_camera"], sd_cube_mm=round(sd["cube_mm"], 4),
                 target_from_nominal=[round(dt, 3), round(dr, 3)], rejected_cams=[c.to_dict() for c in f["cams"]],
                 # for the report only (STEP20): not used by any test below
+                rms_px_unrounded=float(f["rms_px"]),
                 target={"R": f["R_gt"].tolist(), "t": f["t_gt"].tolist()}, pose_shift_mm=ps.round(4).tolist(), image_share=share.round(3).tolist(),
                 image_shift_px=info[..., 2].round(3).tolist())
     if not f["rms_px"] <= cfg.max_rms_px:

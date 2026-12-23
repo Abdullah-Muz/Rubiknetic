@@ -166,6 +166,15 @@ def edge_scatter(inp: dict, cube_poses: list, lab: list[Camera], cfg) -> list[di
 
 
 # ------------------------------------------------------------------------------------------- score
+def camera_errors(e: Camera, c: Camera) -> list[float]:
+    """[deg across the axis, deg roll, mm, px, % focal length] without any rounding."""
+    B, Be = (np.stack([x.right, x.up, x.forward], 1) for x in (c, e))
+    M = B.T @ Be
+    axis = np.degrees(np.arctan2(np.linalg.norm(np.cross(c.forward, e.forward)), c.forward @ e.forward))
+    return [float(axis), abs(float(np.degrees(np.arctan2(M[1, 0] - M[0, 1], M[0, 0] + M[1, 1])))), 1e3 * float(np.linalg.norm(e.pos - c.pos)),
+            float(np.hypot(e.cx - c.cx, e.cy - c.cy)), 100 * abs(float(e.f / c.f - 1))]
+
+
 def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.GAIN) -> dict:
     parts = final_parts(out)
     path = out / f"step18_s1_R1_p{'+'.join(map(str, parts))}_{level}.json"
@@ -194,11 +203,12 @@ def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.
         r.update(good=None, meaning=meaning(res["status"], None))
         return r
     cams = [Camera.from_dict(c) for c in cams]
-    e = R.errors(cams, lab)
-    v = dict(zip(("across_axis_deg", "roll_deg", "position_mm", "principal_point_px", "focal_pct"), np.max(e["per_camera"], 0).tolist()))
-    v.update(cube_mm=e["cube_mm"], edge_residual_px=g["rms_px"])
+    per = np.array([camera_errors(a, b) for a, b in zip(cams, lab)])
+    v = dict(zip(("across_axis_deg", "roll_deg", "position_mm", "principal_point_px", "focal_pct"), per.max(0).tolist()))
+    v.update(cube_mm=max(1e3 * R.S17.cube_shift_by_calibration(cams, lab, R.SY.R_CUBE0, R.SY.T0 + o)[0] for o in R.RF.CHECK_OFFSETS),
+             edge_residual_px=g.get("rms_px_unrounded", g["rms_px"]))
     sh = np.array([[sticker_shift(a, b, *P) for P in poses] for a, b in zip(cams, lab)])                  # (camera, pose, 2)
-    v.update(sticker_mean_shift_px=round(float(sh[..., 0].max()), 3), sticker_residual_px=round(float(sh[..., 1].max()), 3))
+    v.update(sticker_mean_shift_px=float(sh[..., 0].max()), sticker_residual_px=float(sh[..., 1].max()))
     sil, acc = [], [([], []) for _ in lab]
     for n, p in enumerate(parts):
         f = out / f"step18_R1_p{p}_robot_labels.npz"
@@ -217,15 +227,18 @@ def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.
                     acc[i][1].append(w)
     if acc is not None:
         sil = [percentile(np.concatenate(x), np.concatenate(w), 99) for x, w in acc]
-    v["silhouette_p99_px"] = None if not sil or None in sil else round(max(sil), 3)
+    v["silhouette_p99_px"] = None if not sil or None in sil else max(sil)
     inside = {k: None if v[k] is None else bool(v[k] <= lim) for k, lim in LINES.items()}
     good = None if None in inside.values() and False not in inside.values() else all(inside.values())
-    r.update(values=v, inside=inside, good=good, meaning=meaning(res["status"], good), per_camera=e["per_camera"], silhouette_p99_per_camera=sil,
+    # compared without rounding (STEP20 section 9.7); "values" is for reading
+    r.update(values={k: None if x is None else round(x, 4) for k, x in v.items()}, inside=inside, good=good, meaning=meaning(res["status"], good), per_camera=per.round(4).tolist(),
+             silhouette_p99_per_camera=[None if x is None else round(x, 3) for x in sil],
              sticker_shift_per_camera=sh.max(1).round(3).tolist())
     sd = np.array(g["sd_per_camera"], float)
-    z = np.array(e["per_camera"]) / np.maximum(sd, 1e-9)
+    z = per / np.maximum(sd, 1e-9)
     r["errors_in_sd"] = {"per_camera": z.round(2).tolist(), "of": int(z.size), "beyond_2": int((z > 2).sum()), "beyond_3": int((z > 3).sum())}
     Rf, tf = np.array(g["target"]["R"]), np.array(g["target"]["t"])
+    r["code"], r["pictures_sha256"] = res.get("code"), res.get("pictures_sha256")
     r["cube_in_gripper_error"] = {"mm": round(1e3 * float(np.linalg.norm(tf - grip[1])), 4), "deg": round(R.S17.angle(Rf @ grip[0].T), 4)}
     import step19_accept as AC
     inp = PI.load("R1", parts, level, exposure, out)

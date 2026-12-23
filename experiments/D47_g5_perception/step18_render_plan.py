@@ -6,6 +6,8 @@ Random stream of every draw: ``default_rng([47, seed, 18, R, ...])``. Seeds: the
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -16,14 +18,15 @@ import numpy as np
 SEEDS = tuple(range(34722, 34740))              # registered, never rendered before; the only seeds this module may use
 CAMS = ("cam0", "cam1", "cam2", "cam3")
 MAX_PER_PROCESS = 160
-LIMITS = {"R1": 320, "R2": 480, "R3": 288, "R4": 640}
-TOTAL_LIMIT = 1728                              # 1568 + set B of R1 (STEP20)
+LIMITS = {"T": 4, "R1": 320, "R2": 480, "R3": 288, "R4": 640}
+TOTAL_LIMIT = 1732                              # 1568 + set B of R1 + one trial state (STEP20)
 S_PER_RENDER = (0.94, 1.21)                     # measured in earlier steps
 S1_EXPOSURE = 0.4                               # one fixed exposure (STEP19): metering would need the calibration that S1 makes
 N_POSES, MOVE_M, TILT_DEG, CANDIDATES = 40, 0.12, 35.0, 30
 RIG_MOVE_DEG, RIG_MOVE_REL = 1.5, 0.015         # below the 2-5 deg and 2-5 % reserved for S8a
 R1_SEEDS = (34722, 34726)                       # set A; set B, rendered only if A is refused (STEP20_R1_PROTOCOL.md)
-PARTS = {"R1": 2, "R2": 3, "R3": 2, "R4": 4}
+TRIAL_SEED = 34727                              # one state outside both sets, never fitted, never scored (STEP20 section 9.2)
+PARTS = {"T": 1, "R1": 2, "R2": 3, "R3": 2, "R4": 4}
 ARM_B = ("B_grasp_open", "B_away", "B_mid")     # the three development postures
 MAIN_REPO = Path("/mnt/c/dev/Rubiknetic")       # its branch main holds the decision log
 MEM_MIN_GB = 6.0
@@ -98,9 +101,9 @@ def plan(r: str) -> list[dict]:
     """One entry per image set of four cameras. ``frames`` are upper bounds for R3 and R4: the exposed frame is
     left out when the metering frame is not over-exposed."""
     out = []
-    if r in ("R1", "R2"):
-        for g, seed in enumerate(R1_SEEDS if r == "R1" else SEEDS[1:4]):
-            for k in range(N_POSES):
+    if r in ("T", "R1", "R2"):
+        for g, seed in enumerate({"T": (TRIAL_SEED,), "R1": R1_SEEDS, "R2": SEEDS[1:4]}[r]):
+            for k in range(1 if r == "T" else N_POSES):
                 out.append({"id": f"{r}/{g}/{k}", "part": g, "seed": seed, "rig": g, "pose": k, "state": "solved", "arm_B": "B_away",
                             "frames": [(c, f"e{S1_EXPOSURE}") for c in CAMS]})
     elif r == "R3":
@@ -145,6 +148,33 @@ def check(plans: dict[str, list[dict]]) -> dict:
     if sum(n.values()) > TOTAL_LIMIT:
         raise ValueError("total")
     return n
+
+
+# ------------------------------------------------------------------------------------------------- log
+class RenderLog:
+    """One line per start, picture and stop of a part. A repeated start must give the same pictures as the earlier ones."""
+
+    def __init__(self, path: Path):
+        self.path, self.seen, self.n = path, {}, 0
+        starts = 0
+        for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+            x = json.loads(line)
+            starts += "start" in x
+            if "picture" in x:
+                self.seen[x["picture"]] = x["sha256"]
+        self.write(start=starts + 1)
+
+    def write(self, **x) -> None:
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(x) + "\n")
+
+    def picture(self, im: np.ndarray) -> None:
+        h = hashlib.sha256(np.ascontiguousarray(im).tobytes()).hexdigest()
+        if self.seen.get(self.n, h) != h:
+            raise SystemExit(f"picture {self.n} differs from the one of an earlier start of this part")
+        if self.n not in self.seen:
+            self.write(picture=self.n, sha256=h)
+        self.n += 1
 
 
 # ------------------------------------------------------------------------------------------------- guard

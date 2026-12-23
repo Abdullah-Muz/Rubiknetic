@@ -10,7 +10,7 @@ AV=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
 S=$1; shift
 if [ "$S" = pytest ]; then
   [ $# -ge 1 ] || { echo "name the test files"; exit 2; }
-  exec env OMP_NUM_THREADS=1 PYTHONPATH=src nice -n 15 timeout 595 /home/fwdev/.venvs/rubiknetic/bin/python -B -c \
+  exec env OMP_NUM_THREADS=1 LP_NUM_THREADS=1 MUJOCO_GL=egl PYTHONPATH=src nice -n 15 timeout 595 /home/fwdev/.venvs/rubiknetic/bin/python -B -c \
     "import sys; sys.modules['mujoco'] = None; import pytest; sys.exit(pytest.main(sys.argv[1:]))" -q -p no:cacheprovider "$@"
 fi
-exec env OMP_NUM_THREADS=1 PYTHONPATH=src nice -n 15 timeout 595 /home/fwdev/.venvs/rubiknetic/bin/python -B "experiments/D47_g5_perception/$S" "$@"
+exec env OMP_NUM_THREADS=1 LP_NUM_THREADS=1 MUJOCO_GL=egl PYTHONPATH=src nice -n 15 timeout 595 /home/fwdev/.venvs/rubiknetic/bin/python -B "experiments/D47_g5_perception/$S" "$@"

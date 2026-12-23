@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import subprocess
 import sys
@@ -89,13 +90,119 @@ def test_set_b_is_rendered_only_after_a_refusal(tmp_path):
 def test_calibration_file_for_r3_must_be_r1_nominal(tmp_path):
     import render_step18 as RS
     good = {"made_by": "step18_rig_fit", "settings": "d3", "status": "CALIBRATED", "run": "R1", "parts": [0], "level": "nominal", "cams": [c.to_dict() for c in CAMS]}
-    f = tmp_path / "c.json"
+    f, sc = tmp_path / "c.json", tmp_path / "score.json"
+
+    def scored(**kw):
+        sc.write_text(json.dumps({"d3": "CALIBRATED", "good": True, "level": "nominal", "decides": True, "s1_file_sha256": hashlib.sha256(f.read_bytes()).hexdigest(), **kw}))
     f.write_text(json.dumps(good))
-    assert len(RS.load_s1_calibration(str(f))) == 4
+    with pytest.raises(SystemExit, match="scored good"):                 # no score yet
+        RS.load_s1_calibration(str(f), sc)
+    scored()
+    assert len(RS.load_s1_calibration(str(f), sc)) == 4
+    for bad in ({"good": False}, {"good": None}, {"d3": "NOT_CALIBRATED"}, {"level": "none"}, {"decides": False}):
+        scored(**bad)
+        with pytest.raises(SystemExit, match="scored good"):
+            RS.load_s1_calibration(str(f), sc)
+    scored(s1_file_sha256="0" * 64)
+    with pytest.raises(SystemExit, match="not the calibration file"):
+        RS.load_s1_calibration(str(f), sc)
     for change in ({"run": "R2"}, {"level": "none"}, {"parts": [1]}, {"settings": "d2"}, {"status": "NOT_CALIBRATED"}):
         f.write_text(json.dumps({**good, **change}))
-        with pytest.raises(SystemExit):
-            RS.load_s1_calibration(str(f))
+        scored()
+        with pytest.raises(SystemExit, match="S1|unmoved"):
+            RS.load_s1_calibration(str(f), sc)
+
+
+@pytest.mark.parametrize("run", ["R2", "R3", "R4"])
+def test_r2_to_r4_do_not_render_without_a_good_score(run, monkeypatch, tmp_path):
+    import render_step18 as RS
+    monkeypatch.setattr(P, "refusals", lambda: [])                       # even if everything else allows it
+    assert not RS.SCORE.exists()
+    with pytest.raises(SystemExit, match="scored good"):
+        RS.render(run, 0, None)
+    assert sys.modules.get("mujoco") is None
+
+
+# ------------------------------------------------------------------------------------------- one verdict, repeats, trial
+def test_a_verdict_cannot_be_repeated_even_if_its_file_is_gone(tmp_path):
+    S1.note(tmp_path, start=True, run="R1", parts=[0], level="nominal")
+    S1.allowed(tmp_path, "R1", [0], "nominal")                           # a start that stopped without a result may be repeated
+    S1.note(tmp_path, no_valid_pictures={}, run="R1", parts=[0], level="nominal")
+    S1.allowed(tmp_path, "R1", [0], "nominal")
+    S1.note(tmp_path, verdict="NOT_CALIBRATED", run="R1", parts=[0], level="nominal")
+    with pytest.raises(SystemExit, match="once"):
+        S1.allowed(tmp_path, "R1", [0], "nominal")
+    S1.allowed(tmp_path, "R1", [0], "none")
+
+
+def test_bad_pictures_give_no_verdict(tmp_path):
+    a = make_set(tmp_path, 0, small=(480, 640, 3), n=1)
+    f = PI.load("R1", [0], "none", 0.4, tmp_path, n_poses=1)["facts"]["0"]
+    assert f["problems"] == [] and f["pictures"] == 4 and f["sha256"] == hashlib.sha256(a.tobytes()).hexdigest()
+    b = a.copy()
+    b[1], b[2] = 0, b[0]
+    np.savez_compressed(tmp_path / "step18_R1_p0_images.npz", rgb=b)
+    p = " ".join(PI.load("R1", [0], "none", 0.4, tmp_path, n_poses=1)["facts"]["0"]["problems"])
+    assert "picture 1 is black" in p and "picture 2 is the same as picture 0" in p
+    make_set(tmp_path, 0)                                                # 40 poses, but tiny pictures: the program stops without a verdict
+    r = subprocess.run([sys.executable, "-B", "-c", f"import sys; sys.path[:0] = [{str(D47)!r}, {str(ROOT / 'src')!r}]; from pathlib import Path; "
+                        f"import step18_s1_from_renders as S; S.main(['R1', '0'], Path({str(tmp_path)!r}))"], capture_output=True, text=True)
+    assert r.returncode != 0 and "NO VALID PICTURES, this is not a verdict" in r.stderr, r.stderr[-800:]
+    assert not S1.result_path(tmp_path, "R1", [0], "nominal").exists() and not [x for x in S1.ledger(tmp_path) if "verdict" in x]
+    S1.allowed(tmp_path, "R1", [0], "nominal")
+
+
+def test_a_repeated_part_must_give_the_same_pictures(tmp_path):
+    f, a, b = tmp_path / "log.txt", np.zeros((2, 2, 3), np.uint8), np.ones((2, 2, 3), np.uint8)
+    x = P.RenderLog(f)
+    x.picture(a)
+    x.picture(b)
+    x.write(stopped="another runner")
+    y = P.RenderLog(f)
+    y.picture(a)
+    with pytest.raises(SystemExit, match="differs"):
+        y.picture(a)
+    lines = [json.loads(v) for v in f.read_text().splitlines()]
+    assert [v["start"] for v in lines if "start" in v] == [1, 2] and sum("picture" in v for v in lines) == 2
+
+
+def test_trial_state_is_outside_both_sets_and_cannot_be_fitted(tmp_path):
+    (x,) = P.plan("T")
+    assert x["seed"] == 34727 and x["seed"] not in P.R1_SEEDS and len(x["frames"]) == 4
+    reach = json.loads((D47 / "results_step19_reach.json").read_text())["poses"]
+    a = P.arm_target(34727, "R1", 0, reach["T/34727"][0]["attempt"])[0]
+    used = [P.arm_target(s, "R1", k, v["attempt"])[0] for s in P.R1_SEEDS for k, v in enumerate(reach[f"R1/{s}"])]
+    assert len(used) == 80 and np.linalg.norm(np.array(used) - a, axis=1).min() > 1e-3
+    with pytest.raises(SystemExit):
+        S1.allowed(tmp_path, "T", [0], "nominal")
+
+
+@pytest.mark.parametrize("spoil", [None, "flip", "shift", "black"])
+def test_trial_check_accepts_a_right_picture_and_refuses_wrong_ones(tmp_path, spoil):
+    import step20_made_up as M
+    import step20_trial_check as TC
+    M.make(tmp_path, 0, "T", 1)
+    f = tmp_path / "step18_T_p0_images.npz"
+    a = np.load(f)["rgb"]
+    a = {None: a, "flip": a[:, ::-1], "shift": np.roll(a, 1, 2), "black": a // 60}[spoil]
+    np.savez_compressed(f, rgb=a)
+    r = TC.check(tmp_path)
+    assert r["ok"] is (spoil is None), r
+    assert (tmp_path / "step18_T_p0_cam3.png").read_bytes()[:4] == b"\x89PNG"
+
+
+def test_code_state_names_the_commit_and_changed_files():
+    import step20_code_state as CS
+    c = CS.code_state()
+    assert len(c["commit"]) == 40 and c["files"] > 5 and c["clean"] == (not c["differs"])
+    assert CS.blob(b"a\r\nb\n") == CS.blob(b"a\nb\n") == "422c2b7ab3b3c668038da977e4e93a5fc623169c"
+
+
+def test_values_are_compared_unrounded():
+    from dataclasses import replace as rp
+    c = CAMS[0]
+    e = SC.camera_errors(rp(c, pos=c.pos + 1.0000004e-3 * c.right), c)
+    assert e[2] > SC.LINES["position_mm"] and round(e[2], 4) == 1.0
 
 
 # ------------------------------------------------------------------------------------------- no way from the labels to the fit

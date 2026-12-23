@@ -3,14 +3,17 @@
 Kinematics only (mj_forward, never mj_step). The lists come from ``step18_render_plan.py``. Refuses, at the start
 and before every state, unless the decision log on main closes PR3, no runner of this project is alive and 6 GB are available. One process renders one part (at most 160).
 
+  python render_step18.py T --check                        READY, or the reasons why not; MuJoCo is not imported
   python render_step18.py all --dry-run                    lists every state, seed, camera and frame; MuJoCo is not imported
+  python render_step18.py T --part 0                       trial: one state, never fitted or scored (STEP20 section 9.2)
   python render_step18.py R1|R2 --part P                   S1 target set (R2: three moved rigs)
   python render_step18.py R3|R4 --part P --calibration F   pose test / slip pairs; F = calibration made by step18_s1_from_renders.py
 
 Outputs in out/: step18_<R>_p<P>_images.npz (not committed), ..._inputs.json (estimator side) and ..._labels.json (scoring side:
 true cube pose matrix, camera poses and intrinsics, cube-in-gripper transform). Inputs name the cameras cam0-cam3 only.
 R1 and R2 also write ..._robot_labels.npz (scoring side: the drawn robot shapes and their world pose in every state, for the silhouette line).
-R1 part 0 is set A, part 1 is set B; B is rendered only after d3 refused A (STEP20_R1_PROTOCOL.md).
+R1 part 0 is set A, part 1 is set B; B is rendered only after d3 refused A (STEP20_R1_PROTOCOL.md). R2 to R4 need a good R1 score.
+..._render_log.txt keeps every start, picture checksum and stop; a repeated part must give the same pictures.
 Run in WSL from the worktree root with LP_NUM_THREADS=1 MUJOCO_GL=egl OMP_NUM_THREADS=1 PYTHONPATH=src.
 """
 from __future__ import annotations
@@ -28,8 +31,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import step18_render_plan as P  # noqa: E402
+import step20_code_state as CS  # noqa: E402
 
-RUNS = ("R1", "R2", "R3", "R4")
+RUNS = ("T", "R1", "R2", "R3", "R4")
+SCORE = HERE / "results_step20_r1_score_nominal.json"
 
 
 def dry_run(runs) -> dict:
@@ -48,8 +53,16 @@ def dry_run(runs) -> dict:
     return out
 
 
-def load_s1_calibration(path: str | None):
-    """The camera file made from images. The simulator's design file is refused."""
+def good_r1(score: Path = SCORE) -> dict:
+    """The R1 score, or SystemExit unless d3 accepted and every line was met."""
+    r = json.loads(score.read_text(encoding="utf-8")) if score.exists() else {}
+    if r.get("d3") != "CALIBRATED" or r.get("good") is not True or r.get("level") != "nominal" or r.get("decides") is not True:
+        raise SystemExit("R2 to R4 need an R1 that was accepted and scored good at the nominal sensor")
+    return r
+
+
+def load_s1_calibration(path: str | None, score: Path = SCORE):
+    """The camera file made from images, if it is the one that was scored good. The simulator's design file is refused."""
     if not path:
         raise SystemExit("R3 and R4 need --calibration with a file made by stage S1")
     d = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -57,6 +70,8 @@ def load_s1_calibration(path: str | None):
         raise SystemExit("not a valid stage S1 calibration file")
     if d.get("run") != "R1" or d.get("level") != "nominal" or d.get("parts") not in ([0], [0, 1]) or d.get("settings") != "d3":
         raise SystemExit("R3 and R4 use the unmoved rig: only an R1 result at the nominal sensor with settings d3 is accepted")
+    if good_r1(score).get("s1_file_sha256") != hashlib.sha256(Path(path).read_bytes()).hexdigest():
+        raise SystemExit("this is not the calibration file that was scored")
     from rubiknetic.perception.camera import Camera
     return [Camera.from_dict(c) for c in d["cams"]]
 
@@ -70,6 +85,8 @@ def set_b_allowed(out: Path = HERE / "out") -> None:
 def render(run: str, part: int, calibration: str | None) -> None:
     if run == "R1" and part == 1:
         set_b_allowed()
+    if run in ("R2", "R3", "R4"):
+        good_r1()
     why = P.refusals()
     if why:
         raise SystemExit("REFUSED: " + "; ".join(why))
@@ -81,7 +98,21 @@ def render(run: str, part: int, calibration: str | None) -> None:
     if stem.with_name(stem.name + "_inputs.json").exists():
         raise SystemExit("this part exists already")
     est_cams = load_s1_calibration(calibration) if run in ("R3", "R4") else None
+    log = P.RenderLog(stem.with_name(stem.name + "_render_log.txt"))
+    try:
+        code = CS.code_state()
+        log.write(commit=code["commit"], clean=code["clean"])
+        if not code["clean"]:
+            raise SystemExit(f"no render with uncommitted code: {code['differs']}")
+        _render(run, part, items, stem, est_cams, log)
+    except BaseException as e:
+        log.write(stopped=f"{type(e).__name__}: {e}"[:300])
+        raise
+    log.write(finished=log.n)
 
+
+def _render(run: str, part: int, items: list[dict], stem: Path, est_cams, log) -> None:
+    target_set, stream = run in ("T", "R1", "R2"), "R1" if run == "T" else run       # T: a pose of the R1 kind
     os.environ.setdefault("MUJOCO_GL", "egl")
     import mujoco
 
@@ -169,7 +200,7 @@ def render(run: str, part: int, calibration: str | None) -> None:
         """Joint angles of arm A for pose k: the draw found by step19_arm.py, or the first later draw without contact."""
         known = plan["poses"][f"{run}/{seed}"][k]
         for a in range(known["attempt"], P.CANDIDATES):
-            dc, dR = P.arm_target(seed, run, k, a)
+            dc, dR = P.arm_target(seed, stream, k, a)
             q = place(dR @ Rg0, C0 + dc + dR @ (pg0 - C0), [known["q"], ik0["A"]["q"]])
             if q is not None:
                 return q, a
@@ -200,6 +231,7 @@ def render(run: str, part: int, calibration: str | None) -> None:
         ren.update_scene(d, camera=cam)
         images.append(ren.render().copy())
         expose(1.0)
+        log.picture(images[-1])
         return len(images) - 1
 
     rots = P.lattice_rotations()
@@ -214,10 +246,10 @@ def render(run: str, part: int, calibration: str | None) -> None:
                 raise SystemExit(f"STOPPED before {x['id']} after {len(images)} renders, nothing saved: " + "; ".join(why))
             time.sleep(30)
         seed, qa, attempt = x["seed"], None, 0
-        if run in ("R1", "R2"):
+        if target_set:
             qa, attempt = reach(seed, x["pose"])
             cube, O = GeometricCube(), np.eye(3)
-            off = P.grip_offset(P.R1_SEEDS[0] if run == "R1" else seed, run)     # one grasp per rig; sets A and B of R1 share it
+            off = P.grip_offset(P.R1_SEEDS[0] if run == "R1" else seed, stream)     # one grasp per rig; sets A and B of R1 share it
         else:
             cube, O = GeometricCube().apply_all(list(random_scramble(25, seed))), rots[x["orientation"]]
             off = P.grip_offset(seed, run, x["view"]) if run == "R3" else P.grip_offset(seed, run, x["k"])
@@ -240,12 +272,12 @@ def render(run: str, part: int, calibration: str | None) -> None:
         mujoco.mj_forward(m, d)
         ta, tb, tc = RP.labels_from_cubies(m, d, design.pitch), RP.labels_from_stickers(m, d, design), FL.from_geometric(cube)
         assert ta == tb == tc, "label routes disagree"
-        if run in ("R1", "R2"):
+        if target_set:
             shape_pos.append(d.geom_xpos[fk.geoms].copy())
             shape_mat.append(d.geom_xmat[fk.geoms].reshape(-1, 3, 3).copy())
         rows, ex = {}, {}
         for i, c in enumerate(P.CAMS):
-            if run in ("R1", "R2"):
+            if target_set:
                 rows[c] = {f"e{P.S1_EXPOSURE}": shoot(i, P.S1_EXPOSURE)}
                 ex[c] = [P.S1_EXPOSURE]
             else:
@@ -288,10 +320,15 @@ def main(argv=None) -> None:
     ap.add_argument("--part", type=int)
     ap.add_argument("--calibration")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--check", action="store_true", help="only say whether rendering is allowed now")
     a = ap.parse_args(argv)
     if a.dry_run:
         dry_run(RUNS if a.run == "all" else (a.run,))
         return
+    if a.check:
+        why = P.refusals()
+        print("READY" if not why else "NOT READY: " + "; ".join(why))
+        raise SystemExit(1 if why else 0)
     if a.run == "all" or a.part is None:
         raise SystemExit("render one run and one part per process")
     render(a.run, a.part, a.calibration)

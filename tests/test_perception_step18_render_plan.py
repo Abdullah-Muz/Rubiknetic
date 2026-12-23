@@ -15,12 +15,12 @@ D47 = ROOT / "experiments" / "D47_g5_perception"
 sys.path.insert(0, str(D47))
 import step18_render_plan as P  # noqa: E402
 
-ALL = ("R1", "R2", "R3", "R4")
+ALL = ("T", "R1", "R2", "R3", "R4")
 
 
 def test_counts_match_the_protocol():
     n = P.check({r: P.plan(r) for r in ALL})
-    assert n == {"R1": 320, "R2": 480, "R3": 288, "R4": 640} and sum(n.values()) == 1728
+    assert n == {"T": 4, "R1": 320, "R2": 480, "R3": 288, "R4": 640} and sum(n.values()) == 1732
 
 
 def test_only_development_seeds():
@@ -70,9 +70,9 @@ def test_dry_run_lists_everything_without_mujoco():
     assert r.returncode == 0, r.stderr
     lines = r.stdout.strip().splitlines()
     end = json.loads(lines[-1])
-    assert len(lines) - 1 == 80 + 120 + 36 + 80
-    assert sum(ln.count(":e0") + ln.count(":exposed") + ln.count(":meter") for ln in lines[:-1]) == end["total_at_most"] == 1728
-    assert end["seeds"] == list(P.SEEDS) and not end["mujoco_imported"] and end["processes"] == 11
+    assert len(lines) - 1 == 1 + 80 + 120 + 36 + 80
+    assert sum(ln.count(":e0") + ln.count(":exposed") + ln.count(":meter") for ln in lines[:-1]) == end["total_at_most"] == 1732
+    assert end["seeds"] == list(P.SEEDS) and not end["mujoco_imported"] and end["processes"] == 12
 
 
 P207 = "| P-207 | **PR2 (round-2 pre-freeze pilot) result recorded: FAIL, 7 of 10.** run state COMPLETE. | **APPROVED (USER DECISION 2026-12-20)** |"

@@ -151,12 +151,12 @@ def main() -> None:
     rng = np.random.default_rng([47, 19, 1])
     seeds = [qA] + [np.clip(rng.uniform(-2.5, 2.5, 7), arm.lim[:, 0] + 0.1, arm.lim[:, 1] - 0.1) for _ in range(40)]
     out = {"status": "UNSCORED DEVELOPMENT (D47 step 19); kinematics without MuJoCo, contact coarse", "poses": {}, "carries": {}, "sets": {}}
-    for r, rigs in (("R1", P.R1_SEEDS), ("R2", P.SEEDS[1:4])):
+    for r, rigs in (("R1", P.R1_SEEDS), ("R2", P.SEEDS[1:4]), ("T", (P.TRIAL_SEED,))):
         for seed in rigs:
             rows, dropped, dc_, w_, last = [], {}, [], [], qA
-            for k in range(P.N_POSES):
+            for k in range(1 if r == "T" else P.N_POSES):
                 for a in range(P.CANDIDATES):
-                    dc, dR = P.arm_target(seed, r, k, a)
+                    dc, dR = P.arm_target(seed, "R1" if r == "T" else r, k, a)
                     s, why = solve(arm, dR @ R0, C0 + dc + dR @ (t0 - C0), [last, *seeds[:6]], bp)
                     if s:
                         break

@@ -155,3 +155,4 @@ The text above is unchanged. It has to be read with these corrections.
 4. **The start value was tested on easy pictures only:** cut-outs centred on the true place of the cube, with a flat background and plain fingers, without robot, table or shadows. R1 is the first test on full rendered pictures.
 5. "Good" in section 6 means the six lines of the protocol. The plan also asks for the sticker shift and the robot silhouette. Those were not measured; `step20_score_r1.py` measures them for R1.
 6. **An error that all poses share can pass.** With arm positions 0.2 % too long, 3 of 4 bad calibrations were accepted (reviewer). See `STEP20_R1_PROTOCOL.md` section 7.
+7. Section 3 gives R1 160 renders. Since step 20, R1 is up to 320 (set A, and set B if A is refused) and one trial state has 4: `STEP20_R1_PROTOCOL.md`.
