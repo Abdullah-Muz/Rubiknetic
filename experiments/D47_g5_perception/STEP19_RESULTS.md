@@ -142,3 +142,16 @@ upper bound for a reported number were changed.
 
 R1 can be rendered once PR3 is closed in the decision log. It is the first real test of S1. Expect a refusal more often than the synthetic 1 in 15, and name
 a second set of poses beforehand.
+
+## Note of 2026-12-23, after the independent review (`d3faf9d3`)
+
+The text above is unchanged. It has to be read with these corrections.
+
+1. **"0 of 78 bad rigs accepted" covers more than R1 can use.** 30 of the 78 are narrow sets of 20 poses, which R1 does not have. Without them it is **0 of 48, at most 6.1 %** (one-sided 95 %).
+2. **d3 refused every disturbed rig that gave a result: 110 of 110,** good or bad. The test shows that d3 notices these disturbances. It does not show that d3 tells a fit just outside the lines from one just inside.
+   "No bad rig lay close to the limit" is true for the uncertainty only. In error, six bad rigs were within 20 % of a line.
+3. **No acceptance or refusal rate may be claimed for rendered images.** "28 of 30" and "1 in 15" hold for the synthetic pictures only. With edges as sparse and noisy as on the saved renders, the reviewer saw d3 refuse 4 of 5 good
+   rigs. A refusal of R1 is the likely outcome. The sentence "The figures of §6 may not carry over" is too weak: they do not carry over.
+4. **The start value was tested on easy pictures only:** cut-outs centred on the true place of the cube, with a flat background and plain fingers, without robot, table or shadows. R1 is the first test on full rendered pictures.
+5. "Good" in section 6 means the six lines of the protocol. The plan also asks for the sticker shift and the robot silhouette. Those were not measured; `step20_score_r1.py` measures them for R1.
+6. **An error that all poses share can pass.** With arm positions 0.2 % too long, 3 of 4 bad calibrations were accepted (reviewer). See `STEP20_R1_PROTOCOL.md` section 7.
