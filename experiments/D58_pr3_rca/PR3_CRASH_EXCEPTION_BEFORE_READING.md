@@ -87,3 +87,9 @@ Additions after this commit (cause, start 3 time):
      (1,165,072 kB), after PR3's start 2 had already ended.
   6. The helpers belong to `polypanda_v43train` by command line (561 counted at 00:52:10Z). This project's agents added load
      until about 00:50Z (about 0.6 GB).
+- 2026-12-23 04:5xZ, correction to `PR3_V8_CAUSE.json` (`356b4a7b`; the file itself stays unchanged so that its commit time
+  stands): its `command` text says that every "Killed process" line of 16h and 17h (-08:00) was kept. Three later ones, at
+  01:03:03Z, 01:08:23Z and 01:11:05Z, are not in the file. They lie outside the window and change nothing. Found by the independent
+  reviewer (closure check 3, `4a103e54`, READY), who compared all 727 lines with the log copy. The same check adds an
+  `INFERENCE` on identity: two processes matching PR3's main process and its helper in size are in every table up to the
+  kill at 00:57:11Z and gone from the next one.
