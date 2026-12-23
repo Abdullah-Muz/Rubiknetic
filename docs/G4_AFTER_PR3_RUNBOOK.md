@@ -751,7 +751,7 @@ repository, add it as `--own` too. `INFERENCE`: `seed_search.py` never reads `pi
 the block.
 
 **P14a Scored-run evidence recorder** (added 2026-12-23 while PR3's start 3 ran, before any PR3 record was opened;
-`PROPOSAL`, rows C5/C9 of `FREEZE_COMMIT_EDITS.md` 2.10 on `g4-freeze-r3`; rule 5 of
+`PROPOSAL`, rows C5/C9 of `FREEZE_COMMIT_EDITS.md` 2.10 on `g4-freeze-r3` `28ed6a96`; rule 5 of
 `docs/G4_SCORED_RUN_CRASH_PREP.md` on `g7-stranger-test`). `tools/scored_run_recorder.py` reaches `main` in its own
 commit after P1 and before P13 (it is not a frozen path and not in the freeze commit). **U starts it** in a second
 terminal of U's own WSL (not a Claude Code background shell), after the dry run and **before** the first
