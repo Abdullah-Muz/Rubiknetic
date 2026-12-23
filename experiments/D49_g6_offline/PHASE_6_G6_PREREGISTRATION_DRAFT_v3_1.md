@@ -200,7 +200,8 @@ Pass criteria as v2 §5.1, plus the pose log. Failure reasons and verdict states
 ### 5.2 Which trials count [OPEN V3-6]
 
 - **k of N per stage, never pooled.** N is the number of registered trials. A trial that fails, leaves no record or never starts is a failure (G-27).
-- k₁ (passes on the first attempt) stands beside k, both with their interval. Item 4 may be claimed only from a first attempt.
+- k₁ (passes on the first attempt) stands beside k, both with their interval. Item 4 may be claimed only from a first attempt. **Built:** both scorers count the attempts of each solve and must agree; the
+  report names the solves in k₁. N is the same for both.
 - A later block with new seeds is reported together with every earlier block. All preparation solves are reported with their number of passes.
 - Rule G-24 (iv) b (substitute for a re-run trial without a record): built, reviewed twice, switched off (`g6_rerun.py:110`). Recommended: on **[OPEN V3-8]**, before the freeze.
 
@@ -406,8 +407,9 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 
 In this order:
 
-1. **Finish all planned code.** The list is `PLANNED` in `g6_go.py`; none of it is built today:
-   - k₁ (passes on a first attempt) beside k, and passes over started trials
+1. **Finish all planned code.** The list is `PLANNED` in `g6_go.py`. "True" there means built and tested, not reviewed. Built are the items marked so:
+   - k₁ (passes on a first attempt) beside k: **built**
+   - passes over started trials
    - the stop of stage R after 10 failures
    - the corrected wording in `recolour.py`
    - three more files on the pinned list (v2 §10, item 7)

@@ -490,7 +490,7 @@ def aggregate(results: list[dict], n_registered: int | None = None, skipped: lis
     out["failed_tids"] = [r.get("tid") for r in results if not r["pass"]] + counted
     if len(per_stage) == 1:                       # one stage: its k/N, intervals and rates are the run's
         only = next(iter(per_stage.values()))
-        for key in ("solve_success", "per_op", "recolouring"):
+        for key in ("solve_success", "per_op", "recolouring", "first_attempt"):
             if key in only:
                 out[key] = only[key]
         if incomplete:
@@ -505,6 +505,15 @@ INCOMPLETE_NOTE = ("INCOMPLETE: the run can still resume; no solve-level rate, i
                    "over the trials that happen to have records (review IR-8)")
 POOLED_NOTE = ("never: k/N, intervals, per-op rates and colour-solved counts are reported per stage only "
                "(per_stage; draft v1 §5.4 / §6.1, review IR-3)")
+
+
+FIRST_ATTEMPT_NOTE = ("k1: solves that passed on their first attempt. A solve that passed after a restart counts in k, not in k1, and only a solve "
+                      "in k1 may carry gate item 4 (draft v3.1 §5.2, §5.4)")
+
+
+def _interval(k: int, n: int, conf: float) -> dict:
+    lo, hi = stats.clopper_pearson(k, n, conf)
+    return {"point": k / n, f"cp{int(conf * 100)}_two_sided": [lo, hi], f"lower_one_sided_{int(conf * 100)}": stats.lower_bound(k, n, conf)}
 
 
 def _stage_block(results: list[dict], counted: list, no_record_s: list, never_s: list, conf: float,
@@ -524,13 +533,16 @@ def _stage_block(results: list[dict], counted: list, no_record_s: list, never_s:
                                                        if r["pass"] and not (r.get("colour") or {}).get(
                                                            "colour_solved")],
                         "method_sentence": RCL.REPORT_WORDING["method_sentence"]}
+    if all("attempts" in r for r in results):         # draft v3.1 §5.2: k1 beside k; absent where the attempts are not known
+        first = [r.get("tid") for r in results if r["pass"] and r["attempts"] == 1]
+        b["first_attempt"] = {"k1": len(first), "of": n, "tids": first, "note": FIRST_ATTEMPT_NOTE}
     if incomplete:
         b["note"] = INCOMPLETE_NOTE
         return b
     if n:
-        lo, hi = stats.clopper_pearson(k, n, conf)
-        b["solve_success"] = {"point": k / n, f"cp{int(conf * 100)}_two_sided": [lo, hi],
-                              f"lower_one_sided_{int(conf * 100)}": stats.lower_bound(k, n, conf)}
+        b["solve_success"] = _interval(k, n, conf)
+        if "first_attempt" in b:
+            b["first_attempt"]["interval"] = _interval(len(first), n, conf)
     tot = {kd: {"exposed": 0, "failed": 0} for kd in KINDS}
     for r in results:
         for kd, v in r["exposures"].items():

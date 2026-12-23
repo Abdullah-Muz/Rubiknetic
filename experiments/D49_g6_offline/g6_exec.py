@@ -643,7 +643,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                 never.append(t.get("tid"))
                 per[t.get("tid")] = {"status": "NOT_STARTED", "stage": V.stage_of(t)}
             continue
-        r = PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k))
+        r = {**PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k)), "attempts": att.get(k, 0)}
         results.append(r)
         g6r = RSN.g6_reason(recs[k], r)
         per[t["tid"]] = {"pass": r["pass"], "stage": V.stage_of(t), "first_failed_op": r["first_failed_op"],

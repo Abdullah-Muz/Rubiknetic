@@ -26,7 +26,7 @@
  "combined_status": "REPORTED",
  "scorers_agree": true,
  "disagreements": [],
- "fields_compared": 40,
+ "fields_compared": 45,
  "comparison_notes": [],
  "primary": {
   "integrity_status": null,

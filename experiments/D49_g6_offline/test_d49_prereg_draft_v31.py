@@ -103,7 +103,8 @@ def test_the_text_and_the_code_state_the_same_rules():
     assert all(f"`{s}`" in flat for names in g6_go.SWITCHES.values() for s in names) and sum(map(len, g6_go.SWITCHES.values())) == 5
     assert all(w in flat for w in ("set 1 is complete but has no result", "without a repair", "not running list", "G-32", "G-9", "`seed_audit.py`", "item 7", "item 9"))
     assert "up to about 8 % over two sets" in DOC and "up to about 8 %" in GO.TWO_SETS_NOTE
-    assert not any(g6_go.PLANNED.values()) and "none of it is built today" in DOC      # change both in the commit that builds one
+    built = DOC.split("1. **Finish all planned code.**", 1)[1].split("2. **Machine checks", 1)[0].count(": **built**")
+    assert built == sum(g6_go.PLANNED.values())                          # the draft and the list name the same number of built items
     line = (HERE / "g6_exec.py").read_text(encoding="utf-8")
     assert "the runner refuses an uncompiled trial" in line             # a camera list cannot be started today
 

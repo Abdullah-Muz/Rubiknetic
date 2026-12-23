@@ -1090,7 +1090,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
         k_s = sum(bool(per[t].get("pass_in_scope")) for t in rec_t)
         inc = bool(nr_s or nv_s) and not run_ended
         b = {"n": n_s, "k_in_scope": k_s, "colour_solved": sum(bool(per[t].get("colour_solved")) for t in rec_t),
-             "status": "INVALID" if probs else ("INCOMPLETE" if inc else "REPORTED")}
+             "status": "INVALID" if probs else ("INCOMPLETE" if inc else "REPORTED")}; _attempt_counts(b, rec_t, per, begun, n_s, conf)  # noqa: E702
         if b["status"] == "REPORTED" and n_s:            # no interval while INCOMPLETE (review IR-8) or INVALID
             lo, hi = cp_two_sided(k_s, n_s, conf)
             b["interval_in_scope"] = {"point": k_s / n_s, "two_sided": [lo, hi],
@@ -1103,7 +1103,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
            "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
     if len(per_stage) == 1:
         only = next(iter(per_stage.values()))
-        res.update(k_in_scope=only["k_in_scope"], colour_solved=only["colour_solved"])
+        res.update({q: only[q] for q in ("k_in_scope", "colour_solved", "k1_in_scope")})
         if "interval_in_scope" in only:
             res["interval_in_scope"] = only["interval_in_scope"]
     else:
@@ -1180,23 +1180,23 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
     check("stages", sorted(pps), sorted(qps))
     ok_t = {tid for tid in set(pt) & set(qt) if (qt[tid].get("status") == "RECORD" and tid not in failed)}
 
-    def rate(prefix, ss, k_s, n_s, want):
+    def rate(prefix, ss, k_s, n_s, want, name="solve_success"):
         if not want:                                  # INCOMPLETE / no trial: no rate may be reported (IR-8)
-            check(f"{prefix}solve_success.absent", ss is None, True)
+            check(f"{prefix}{name}.absent", ss is None, True)
             return
         lo, hi = cp_two_sided(k_s, n_s, conf)
         lb = cp_lower_one_sided(k_s, n_s, conf)
         c = int(conf * 100)
         if not isinstance(ss, dict):
-            dis.append(f"{prefix}solve_success: missing in the primary")
+            dis.append(f"{prefix}{name}: missing in the primary")
             return
         pp = ss.get(f"cp{c}_two_sided") or [None, None]
-        check(f"{prefix}solve_success.point", ss.get("point"), k_s / n_s,
+        check(f"{prefix}{name}.point", ss.get("point"), k_s / n_s,
               ok=_num(ss.get("point")) and abs(ss["point"] - k_s / n_s) <= TOL)
-        check(f"{prefix}solve_success.two_sided", pp, [lo, hi],
+        check(f"{prefix}{name}.two_sided", pp, [lo, hi],
               ok=all(_num(a) for a in pp) and abs(pp[0] - lo) <= TOL and abs(pp[1] - hi) <= TOL)
         pl = ss.get(f"lower_one_sided_{c}")
-        check(f"{prefix}solve_success.lower_one_sided", pl, lb, ok=_num(pl) and abs(pl - lb) <= TOL)
+        check(f"{prefix}{name}.lower_one_sided", pl, lb, ok=_num(pl) and abs(pl - lb) <= TOL)
 
     for st in sorted(set(pps) & set(qps)):
         P, Q = pps[st] or {}, qps[st] or {}
@@ -1206,12 +1206,17 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
         check(f"[{st}].k_success", P.get("k_success"), k_s)
         check(f"[{st}].colour_solved", (P.get("recolouring") or {}).get("colour_solved"), Q.get("colour_solved"))
         rate(f"[{st}].", P.get("solve_success"), k_s, Q.get("n"), Q.get("status") == "REPORTED" and bool(Q.get("n")))
+        first = sorted(tid for tid in ok_t if qt[tid].get("stage") == st and qt[tid].get("attempts") == 1)       # draft v3.1 §5.2
+        F1 = P.get("first_attempt") or {}
+        check(f"[{st}].k1", (F1.get("k1"), F1.get("of"), sorted(F1.get("tids") or [])), (len(first), Q.get("n"), first))
+        rate(f"[{st}].", F1.get("interval"), len(first), Q.get("n"), Q.get("status") == "REPORTED" and bool(Q.get("n")), "first_attempt.interval")
     if len(qps) == 1:                                 # one stage: the run-level fields are that stage's
         check("k_success", pa.get("k_success"), k_exp)
         check("colour_solved", (pa.get("recolouring") or {}).get("colour_solved"), rs.get("colour_solved"))
         rate("", pa.get("solve_success"), k_exp, n, rs.get("status") == "REPORTED" and bool(n))
+        check("k1 at run level", pa.get("first_attempt"), next(iter(pps.values()), {}).get("first_attempt"))
     else:                                             # several stages: nothing pooled may appear
-        check("pooled k/N absent", [x for x in ("k_success", "solve_success", "per_op") if x in pa], [])
+        check("pooled k/N absent", [x for x in ("k_success", "solve_success", "per_op", "first_attempt") if x in pa], [])
     agree = not dis
     return {"combined_status": pst if agree else "RERUN_REQUIRED", "agree": agree, "disagreements": dis,
             "notes": notes, "compared": compared, "primary_status": pst, "rescore_status": qst}
@@ -1327,3 +1332,14 @@ def _no_evidence(out: Path, reg) -> list[str]:
     side = out.with_name(out.name + "_interruptions")
     return [f"{k[1]} attempt {n}" for k, m in tries.items() for n in range(1, m + 1)
             if not (n == m and (out / str(k[0]) / f"{k[1]}.json").is_file()) and not (side / f"{k[0]}__{k[1]}__attempt{n}.json").is_file()]
+
+
+def _attempt_counts(b: dict, rec_t: list, per: dict, begun: list, n_s: int, conf: float) -> None:
+    """Draft v3.1 §5.2, counted here from BEGUN.txt alone: how often each solve was begun, and the passes on the first attempt."""
+    for t in rec_t:
+        per[t]["attempts"] = sum(1 for x in begun if x.get("tid") == t)
+    b["k1_in_scope"] = sum(1 for t in rec_t if per[t].get("pass_in_scope") and per[t]["attempts"] == 1)
+    if b["status"] == "REPORTED" and n_s:
+        lo, hi = cp_two_sided(b["k1_in_scope"], n_s, conf)
+        b["k1_interval_in_scope"] = {"point": b["k1_in_scope"] / n_s, "two_sided": [lo, hi],
+                                     "lower_one_sided": cp_lower_one_sided(b["k1_in_scope"], n_s, conf)}
