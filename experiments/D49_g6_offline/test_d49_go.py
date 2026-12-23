@@ -305,6 +305,11 @@ def test_a_run_is_announced_committed_and_pushed_before_it_starts(prep, monkeypa
     assert "not announced" in GO.announced_problems(other, prep.reg)[0]
     with pytest.raises(GO.Refused, match="cannot be withdrawn"):
         GO.withdraw(prep.reg, doc, "we did not like it", "now")
+    changed = json.loads(json.dumps(other))
+    changed["trials"][0]["plan_sha256"] = "1" * 64
+    changed["config"]["compute_cap_h"] = 97.0
+    with pytest.raises(GO.Refused, match="another solution or plan"):         # review R1
+        GO.announce(prep.reg, changed, "now")
     prep.run_list(b)                                           # the same solve in a corrected list
     r = prep.go()
     assert r["decision"] == "go" and [(x["withdrawn"], x["excused_by_row"], x["solves"][0]["begun"]) for x in r["announced"]] == [
@@ -330,6 +335,9 @@ def test_a_solve_that_was_announced_and_never_run_blocks_the_decision(prep, caps
         GO.withdraw(prep.reg, lost, "the seed was never reserved", "now", FakeGit(), "P-300")
     GO.withdraw(prep.reg, lost, "the seed was never reserved", "now", row, "P-300")
     r = prep.go()
+    other = json.loads(json.dumps(lost))
+    other["trials"][0]["solution"] = "R U"
+    assert GO.announce(prep.reg, other, "now")                 # the row of the user allows it
     GO.print_result(r)
     out = capsys.readouterr().out
     assert r["decision"] == "go" and f"{prep.tids[c]}: never run. WITHDRAWN: the seed was never reserved (user's row: P-300)" in out
@@ -340,6 +348,12 @@ def test_a_solve_that_was_announced_and_never_run_blocks_the_decision(prep, caps
     prep.run_list(c, compute_cap_h=97.0)
     r = prep.go()
     assert r["solves_begun"] == 3 and r["decision"] != "open" and all(s["begun"] for x in r["announced"] for s in x["solves"])
+
+
+def test_a_run_counts_for_its_announcement_only_with_the_same_solution_and_plan():
+    line = {"kind": GO.ANNOUNCE, "list_sha256": "x", "solves": [["e", "t", 1, 2, "R U", "p", "s"]]}
+    s = {"seed": 1, "draw_seed": 2, "solution": "R U", "plan_sha256": "p", "record": False}
+    assert [GO.announced([line], [{**s, **kw}])[0]["solves"][0]["begun"] for kw in ({}, {"solution": "U R"}, {"plan_sha256": "q"})] == [True, False, False]
 
 
 def test_machine_checks_come_first_are_shown_and_never_counted(prep, monkeypatch, capsys):

@@ -8,7 +8,8 @@ compiled or rendered for this text. **After this version the plan is closed unti
 (readings) changed, and the rows that repeat them. **Revision r3 (2026-12-23), after the review of `g6_go.py`:** §5.3 (sets, one registry, what counts as a failure), §5.5 (a crash
 of the re-run), and rows V3-15 to V3-17. **Revision r4 (2026-12-23), after the closure check of `g6_go.py`:** §5.3 (order of work, sets, announcement), rows V3-15, V3-18 and
 V3-19, and the order in §10. **Revision r5 (2026-12-23), after the last closure check:** §5.3 (machine checks, nothing announced is left out, every further set needs the user, the
-user's row), rows V3-15, V3-18 to V3-20, and §10. The plan is otherwise closed.
+user's row), rows V3-15, V3-18 to V3-20, and §10. **Revision r6 (2026-12-23), after the check of these repairs:** §5.3 only (the same solution, plan and
+scramble; one folder and one branch). The plan is otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -239,7 +240,7 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 - **Order of work [TAKEN V3-18].** All planned code is finished first, the camera route included (§10, step 1). Only then is the first preparation solve run, on that final code. The program refuses the
   first set while a planned change is missing.
 - **Machine checks [TAKEN V3-18].** The first machine runs (§10, step 2) test the machine, not the robot. Each is announced as a machine check, before the first preparation list. They are no evidence: the
-  report shows them and their crashes, the go rule never counts them, and their seeds are never used again. They do not use up a set.
+  report shows them and their crashes, the go rule never counts them, and neither their seeds nor their scrambles are used again, whatever the seed. They do not use up a set.
 - **Repairs and sets [TAKEN V3-15].** A set is seven solves on one code. A repair of the code ends the set, decided or not, and starts a new one with new seeds. The text of a repair names the defect, the
   record that showed it, and the changed function; a changed comment is no repair.
   **Every further set needs the user's row (below), whatever ended the one before:** a repair, a "stop", or a set that was given up. The row quotes the SHA-256 of the result if there is one. If the set had all
@@ -248,9 +249,10 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 - **The user's row [TAKEN V3-20].** It is the user's own explicit yes to that one set. The standing approval (P-214) does not count. The committed row must contain the words "explicit yes of the user to
   preparation set 2, not under P-214" (with the number of the set), and its last cell must read "APPROVED (USER DECISION yyyy-mm-dd)". The program checks both. The last row about a set counts, so a later no
   ends an earlier yes. Any other status, for example REFUSED, is a no.
-- **Nothing announced is left out [TAKEN V3-19].** Every announced preparation solve must be run with its own seeds. A list may be withdrawn with a reason before it starts, for example because of a wrong
+- **Nothing announced is left out [TAKEN V3-19].** Every announced preparation solve must be run with its own seeds, solution and plan. The announcement
+  stores the solution and the SHA-256 of the plan; the program refuses a later list that changes them. A list may be withdrawn with a reason before it starts, for example because of a wrong
   setting, but its solves must then be run in a corrected list. Until then each missing solve counts as a failure and the program gives no decision. The only other way is a row of the user for "not running
-  list" with the first 12 characters of the list's SHA-256. The same seed gives the same solve (`ASSUMPTION` until a full solve was repeated), so hiding a bad run gains nothing. If a wrong seed was announced
+  list" with the first 12 characters of the list's SHA-256. The same seed, solution and plan give the same solve (`ASSUMPTION` until a full solve was repeated), so hiding a bad run gains nothing. If a wrong seed was announced
   and is run after all, the set has one solve more, and it counts. The report shows every announced solve and what became of it.
 - **The final camera code gets its own set [TAKEN V3-18].** If the camera code changes once more after a "go" (for example at the end of G5), seven new solves are run on it. This does not count as a repair,
   is possible once, needs its own "go", and needs no row of the user.
@@ -259,6 +261,7 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 - **One registry, seen from outside [TAKEN V3-19].** Only the attempt registry of the repository counts. The list of a run, with every solve in it, is written into the registry before the run. The registry is
   then committed and pushed. The start refuses if the server does not hold the same registry; the push is the outside record. Every entry that was ever committed must still be there, in
   its place. If a damaged version was committed (a merge mark, a torn line), the good version is committed again. Only lines that are no entries may disappear; they stay in the history and are shown in the report.
+  **G6 is run from one folder and one branch only.** If two copies both add entries and push them, the start is refused for good, because one of them would have to lose entries.
 - **Short and long** are read from the turns of the solve (8 to 10, 16 to 30), not from its label. A scored start compares every program file that runs in a solve (the frozen controller included), the robot and magnet files, settings and hold with the
   result; only comments and the switches of the freeze may differ. A
   registered solve without "go" must be a ten-move scramble.

@@ -8,13 +8,13 @@
 
 ORDER OF WORK. All planned code (``PLANNED``), then the machine checks, then ``RESUME_ENABLED``, the reviewer's check, the preparation solves on that
 code, the go rule, the freeze. A machine check is announced as one, before the first preparation list. It is not evidence: it is shown, never
-counted, and its seeds are never used again. The switches of the freeze (``SWITCHES``) and comments are not a change of the code.
+counted, and its seeds and scrambles are never used again. The switches of the freeze (``SWITCHES``) and comments are not a change of the code.
 
 ONE REGISTRY, SEEN FROM OUTSIDE. Only the repository's attempt registry (``registry_of_record``) counts. Every run is announced in it before it
 starts, and every start needs the whole registry committed AND pushed (``history_problems``): the push is the outside record. Every entry
 that was ever committed must still be there, in its place. Only a line that is no entry (a merge mark, a torn line) may go; the report shows it.
 
-NOTHING ANNOUNCED IS LEFT OUT. Every announced preparation solve must be begun with its own seeds, also after a withdrawal. Until then each
+NOTHING ANNOUNCED IS LEFT OUT. Every announced preparation solve must be begun with its own seeds, solution and plan, also after a withdrawal. Until then each
 missing one counts as a failure and there is no decision. Only a row of the user excuses a list ("not running list ...").
 
 SETS. A set is seven preparation solves on one code: an announcement on other code is refused. Every further set needs a row of the user, whatever
@@ -189,9 +189,17 @@ def preparation_runs(lines: list[dict]) -> list[dict]:
             and x.get("kind") != "rerun_reattempt"]
 
 
-def _key(s) -> tuple:
-    """The seeds of a solve: the same pair is the same solve."""
-    return (s["seed"], s["draw_seed"])
+SAME = ("seed", "draw_seed", "solution", "plan_sha256")     # the same solve: same seeds, same solution, same plan (review R1)
+
+
+def _key(s: dict) -> tuple:
+    return tuple(s.get(f) for f in SAME)
+
+
+def _scramble(t: dict) -> str:
+    """The scrambled cube itself, whatever the seed (review R2)."""
+    x = t.get("scramble")
+    return _sha(json.dumps(x.get("cubie", x) if isinstance(x, dict) else x, sort_keys=True).encode())
 
 
 def announced(lines: list[dict], solves: list[dict]) -> list[dict]:
@@ -204,9 +212,9 @@ def announced(lines: list[dict], solves: list[dict]) -> list[dict]:
         later = next((y for y in lines[i + 1:] if y.get("kind") in (ANNOUNCE, WITHDRAW) and y.get("list_sha256") == x["list_sha256"]), {})
         a = {"list_sha256": x["list_sha256"], "mode": x.get("mode"), "machine_check": x.get("machine_check") is True, "solves": [],
              "withdrawn": later.get("reason"), "excused_by_row": later.get("decision_row"), "line": i}
-        for _exp, tid, *key in x["solves"]:
+        for _exp, tid, *key, _scr in x["solves"]:
             s = begun.get(tuple(key))
-            a["solves"].append({"tid": tid, "seed": key[0], "draw_seed": key[1], "begun": s is not None, "what": (
+            a["solves"].append({"tid": tid, **dict(zip(SAME, key)), "begun": s is not None, "what": (
                 f"{'solved' if s['solved'] else 'not solved'}, {s['failed_ops']} of {s['ops']} operations failed" if s["record"] else "begun, no record")
                 if s else "in a started run, not read" if x["list_sha256"] in ran and not a["withdrawn"] else "never run"})
         out.append(a)
@@ -247,7 +255,7 @@ def earlier_set(s: dict, then: dict) -> dict:
                 if _sha(data) != x.get("record_sha256"):
                     raise ValueError("altered")
                 e = V.evaluate_solve(json.loads(data), man.get(k))
-                solves.append({"tid": k[1], "seed": man[k]["seed"], "draw_seed": man[k]["draw_seed"], "record": True, "solved": bool(e["pass"]), "ops": sum(y["exposed"] for y in e["exposures"].values()),
+                solves.append({"tid": k[1], **dict(zip(SAME, _key(man[k]))), "record": True, "solved": bool(e["pass"]), "ops": sum(y["exposed"] for y in e["exposures"].values()),
                                "failed_ops": sum(y["failed"] for y in e["exposures"].values())})
             except (OSError, ValueError, KeyError, TypeError) as err:
                 unread.append(f"{k[1]}: {type(err).__name__}")
@@ -323,8 +331,14 @@ def announce(reg_path: Path, doc: dict, time: str, machine_check: bool = False) 
     checks = [x for x in old if x.get("machine_check")]
     if machine_check and (doc.get("mode") != "smoke" or len(old) > len(checks)):
         raise Refused("a machine check is possible only before the first preparation list, and never for a scored list")
-    if not machine_check and {s[2] for x in checks for s in x["solves"]} & {t.get("seed") for t in doc["trials"]}:
-        raise Refused("a seed of a machine check is never used again")
+    if not machine_check and any(t.get("seed") == s[2] or t.get("draw_seed") == s[3] or _scramble(t) == s[-1]
+                                 for x in checks for s in x["solves"] for t in doc["trials"]):
+        raise Refused("the seed, the draw or the scramble of a machine check is never used again")
+    if any(_key(t)[:2] == tuple(s[2:4]) and _key(t) != tuple(s[2:-1]) for a in sets(lines)[-1]["lines"] if a in old and a not in checks and not any(
+            w.get("kind") == WITHDRAW and w.get("decision_row") and w["list_sha256"] == a["list_sha256"] for w in lines)
+           for s in a["solves"] for t in doc["trials"]):
+        raise Refused("a solve that was announced before has another solution or plan here; it must be run as announced, or the user's row excuses the "
+                      "first list (--withdraw LIST --decision P-NNN)")
     code = code_hash()
     if doc.get("mode") == "smoke":
         ss = sets(lines)
@@ -337,7 +351,7 @@ def announce(reg_path: Path, doc: dict, time: str, machine_check: bool = False) 
                           "is needed (--new-set)")
     return GI._append_registry(reg_path, {"seq": len(lines) + 1, "kind": ANNOUNCE, "list_sha256": sha, "mode": doc.get("mode"), "time": time,
                                           "machine_check": machine_check, "code": code, "exact_code": exact_code(),
-                                          "solves": [[t.get("exp"), t.get("tid"), t.get("seed"), t.get("draw_seed")] for t in doc["trials"]]})
+                                          "solves": [[t.get("exp"), t.get("tid"), *_key(t), _scramble(t)] for t in doc["trials"]]})
 
 
 def withdraw(reg_path: Path, doc: dict, reason: str, time: str, git=None, decision: str | None = None) -> dict:
@@ -492,7 +506,8 @@ def _solves(doc: dict, run: dict, reg_path: Path, base: Path, lines: list[dict],
         k, p, rec = (t["exp"], t["tid"]), v["primary"]["trials"][t["tid"]], None
         if p.get("status") == "NOT_STARTED":
             continue
-        s = {"run": aid, "exp": k[0], "tid": k[1], "seed": t["seed"], "draw_seed": t["draw_seed"], "label": V.stage_of(t), "hold": t["hold"],
+        s = {"run": aid, "exp": k[0], "tid": k[1], "seed": t["seed"], "draw_seed": t["draw_seed"], "solution": t.get("solution"),
+             "plan_sha256": t.get("plan_sha256"), "label": V.stage_of(t), "hold": t["hold"],
              "record": "pass" in p, "record_sha256": None, "ops": 0, "failed_ops": 0, "solved": False, "not_outside": False}
         if s["record"]:
             data = (out / k[0] / f"{k[1]}.json").read_bytes()

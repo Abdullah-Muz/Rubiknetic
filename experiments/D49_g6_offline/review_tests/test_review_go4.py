@@ -31,7 +31,6 @@ def one(prep, i, **trial):
     return d
 
 
-@open_("R1")
 def test_R1_a_corrected_list_cannot_change_the_solution_of_an_announced_solve(prep):
     """Announced, run badly, registry taken back, withdrawn, announced again: same seeds, another solution and plan. That is another solve."""
     first = one(prep, 0)
@@ -41,7 +40,6 @@ def test_R1_a_corrected_list_cannot_change_the_solution_of_an_announced_solve(pr
         GO.announce(prep.reg, one(prep, 0, solution="R U F R U F", plan_sha256="1" * 64, plan_spec_sha256="2" * 64), "now")
 
 
-@open_("R2")
 def test_R2_the_scramble_of_a_machine_check_is_never_used_again(prep):
     """The seed is blocked, the scramble is not: another seed with another offset gives the same draw."""
     t = prep.full["trials"][0]

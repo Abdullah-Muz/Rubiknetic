@@ -137,3 +137,12 @@ on purpose. That the same seed gives the same solve was not yet shown for a full
 
 Tests on this version, one file at a time, 0 failed: go 39, review_go3 8 (2 expected failures), review_go2 4, review_go 13, prereg_draft_v31 8, docs_consistency 14 (1 skipped), v31_rules 43, exec 17, integrity 61, futility 21,
 interruptions 36, D53 executor 30. `review_v31_code` was not run, by order. Not repeated: the re-run files and the older files that do not touch the go rule. `RESUME_ENABLED` is still `False`.
+
+## After the check of these repairs (2026-12-23)
+
+- **R1:** the announcement stores the solution and the plan's SHA-256. A later list that changes them is refused, unless the user's row excuses the first list. A run counts for its announcement only if they are the same.
+- **R2:** a machine check blocks its seed, its draw and the scrambled cube itself, whatever the seed.
+- Draft §5.3 and README: G6 is run from one folder and one branch only.
+- `review_tests/test_review_go4.py`: only the two marks were removed.
+
+Tests on this version, one file at a time, 0 failed: review_go4 5, go 40, review_go3 10, review_go2 4, review_go 13, prereg_draft_v31 8, docs_consistency 14 (1 skipped), D53 executor 30. `review_v31_code` was not run, by order.

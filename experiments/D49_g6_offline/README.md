@@ -1443,7 +1443,8 @@ No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3
   refuses missing, altered, unregistered, repeated or extra ones, another hold, and runs that differ in code or settings. It prints the earlier set, the crashes, the counts and "go" or "stop", and writes one result
   file per set beside the registry. A scored list must name that file's SHA-256; the start compares code, settings and hold.
 - **Before a run:** `g6_go.py --announce LIST` writes the list into the registry. Commit the registry and its heads file (`experiments/D49_g6_offline/results/`) and push. The start refuses otherwise.
-- **The first machine runs:** `g6_go.py --announce LIST --machine-check`, before the first preparation list. Shown, never counted, their seeds are never used again.
+- **The first machine runs:** `g6_go.py --announce LIST --machine-check`, before the first preparation list. Shown, never counted; their seeds and scrambles are never used again.
+- **Run G6 from one folder and one branch only.** Two copies that both add entries and push them block the start for good.
 - **After a repair:** `g6_go.py --new-set` with the defect, the record and the changed function. **Every further set needs a row of the user.** Only the final camera code does not: `g6_go.py --new-set --camera`,
   once, after a "go".
 - **The user's row** in the committed decision log is his own yes. The assistant never writes it under P-214. The program looks for these words and this last cell:
@@ -1466,8 +1467,9 @@ No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3
 | not the beginning of the present file | commit the last good registry again (`git checkout COMMIT -- FILES`) and push. A committed damaged version does no harm then: only lines that are no entries may be missing. If real entries were lost, there is no way back | the damaged lines, in every report |
 | this list is not announced | `g6_go.py --announce LIST`, push | the list and its solves |
 | the code has changed since this list was announced; not that of the first run | file edited by mistake: set it back (a freeze switch or a comment does not matter). List not started yet: `--withdraw LIST --reason "..."`, then announce it again, push. After a repair: `--new-set` | the withdrawal with its reason, or the repair |
-| announced and never run; "no decision yet" | run these solves with their own seeds, in the same list or in a corrected one. If they shall not be run: a row of the user with "explicit yes of the user to not running list" and the first 12 characters, then `--withdraw LIST --reason "..." --decision P-NNN` | every announced solve, the reason, the row |
-| a machine check is possible only before the first preparation list; its seed is never used again | use another seed, or run the solve as a preparation solve | the machine checks |
+| announced and never run; "no decision yet" | run these solves with their own seeds, solution and plan, in the same list or in a corrected one. If they shall not be run: a row of the user with "explicit yes of the user to not running list" and the first 12 characters, then `--withdraw LIST --reason "..." --decision P-NNN` | every announced solve, the reason, the row |
+| a solve announced before has another solution or plan here | announce it with the first solution and plan. If they were wrong: the user's row for the first list, as above | both lists, the row |
+| a machine check is possible only before the first preparation list; its seed, draw or scramble is never used again | use another draw, or run the solve as a preparation solve | the machine checks |
 | announced in an earlier set | `--withdraw LIST --reason "..."`, then announce it again, push | the withdrawal with its reason |
 | a list is missing, given twice, or belongs to no run of the set | give `--trials` exactly the lists of all runs of the current set | nothing new |
 | another attempt registry is refused | leave the option out: the program finds the registry itself | nothing |
