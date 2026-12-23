@@ -105,11 +105,28 @@ def not_of_record(reg_path: Path) -> list[str]:
 
 
 def repo_git():
-    """git for the repository (git.exe for a Windows worktree), as the start path uses it."""
+    """Read-only git for the repository: git, or git.exe if this folder was made by Windows git. Written here because D49 never imports D53."""
+    import shutil
+    import subprocess
+
     import g6_integrity as GI
-    sys.path.insert(0, str(GI.REPO / "experiments" / "D53_g6_s1_tools"))
-    import d53_common
-    return d53_common.auto_git(GI.REPO)[0]
+
+    def runner(exe, root):
+        def run(*args):
+            r = subprocess.run([exe, "--no-optional-locks", "-c", "safe.directory=*", "-C", str(root), *args], capture_output=True, text=True)
+            if r.returncode:
+                raise RuntimeError(f"git {' '.join(args[:3])}: exit {r.returncode}: {r.stderr.strip()[:300]}")
+            return r.stdout
+        return run
+    git = runner("git", GI.REPO)
+    try:
+        git("rev-parse", "--verify", "HEAD")
+    except RuntimeError:
+        if not (shutil.which("git.exe") and shutil.which("wslpath")):
+            raise
+        git = runner("git.exe", subprocess.run(["wslpath", "-w", str(GI.REPO)], capture_output=True, text=True).stdout.strip())
+        git("rev-parse", "--verify", "HEAD")
+    return git
 
 
 def history_problems(reg_path: Path, git, pushed: bool = True, damaged: list | None = None) -> list[str]:
