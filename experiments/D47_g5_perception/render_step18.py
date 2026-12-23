@@ -1,7 +1,7 @@
-"""D47 step 18 renders R1-R4 (DEVELOPMENT; UNSCORED). WRITTEN BUT NOT RUN on 2026-12-22: the rendering part has never been executed.
+"""D47 step 18 renders R1-R4, changed in step 19 (DEVELOPMENT; UNSCORED). WRITTEN BUT NOT RUN: the rendering part was never executed.
 
-Kinematics only (mj_forward, never mj_step). The lists come from ``step18_render_plan.py``. Refuses to start if PR3 is unfinished,
-another process of this project has MuJoCo loaded, or less than 5 GB is available. One process renders one part (at most 160).
+Kinematics only (mj_forward, never mj_step). The lists come from ``step18_render_plan.py``. Refuses, at the start
+and before every state, unless the decision log on main closes PR3, no runner of this project is alive and 6 GB are available. One process renders one part (at most 160).
 
   python render_step18.py all --dry-run                    lists every state, seed, camera and frame; MuJoCo is not imported
   python render_step18.py R1|R2 --part P                   S1 target set (R2: three moved rigs)
@@ -98,8 +98,8 @@ def render(run: str, part: int, calibration: str | None) -> None:
     ARM = RP.TA.bm.ARM_JOINTS
     base = m.body("xarm_gripper_base_link").id
     lo, hi = m.jnt_range[[m.joint(j).id for j in ARM]].T
-    a_root, b_root = m.body("link_base").id, m.body("B_link_base").id
-    cube_root = m.body("core").id
+    a_root, cube_root = m.body("link_base").id, m.body("core").id
+    fingers = {m.body(f"{x}_{y}").id for x in ("left", "right") for y in ("finger", "outer_knuckle", "inner_knuckle")}
     light0 = (m.light_diffuse.copy(), m.light_specular.copy(), m.light_ambient.copy(), m.vis.headlight.diffuse.copy(),
               m.vis.headlight.ambient.copy(), m.vis.headlight.specular.copy())
 
@@ -120,14 +120,17 @@ def render(run: str, part: int, calibration: str | None) -> None:
         return js
 
     def robot_contacts() -> set:
-        """Contacting body pairs with arm A and anything but the cube."""
+        """Contacting body pairs with arm A or the cube; the cube against itself and against the fingers that hold it is left out."""
         out = set()
         for i in range(d.ncon):
             b = [int(m.geom_bodyid[g]) for g in (d.contact[i].geom1, d.contact[i].geom2)]
             roots = [int(m.body_rootid[x]) for x in b]
-            if a_root in roots and cube_root not in roots:
+            held = cube_root in roots and (roots[0] == roots[1] or fingers & set(b))
+            if (a_root in roots or cube_root in roots) and not held:
                 out.add(tuple(sorted(b)))
         return out
+
+    js_a = lambda js: [js[j] for j in ARM]  # noqa: E731
 
     pose_robot(joints("B_away"))
     d.qpos[core_adr:core_adr + 3] = C0
@@ -136,21 +139,35 @@ def render(run: str, part: int, calibration: str | None) -> None:
     contacts0 = robot_contacts()
     Rg0, pg0 = d.xmat[base].reshape(3, 3).copy(), d.xpos[base].copy()
 
+    plan = json.loads((HERE / "results_step19_reach.json").read_text(encoding="utf-8"))
+    hold = float(np.linalg.norm(C0 - pg0))
+
+    def place(R, t, seeds):
+        """Joint angles of arm A for a gripper pose, or None if it is not reached or touches something."""
+        q, ep, er = RP.TA.LY.ik(m, d_ik, "xarm_gripper_base_link", t, R, [np.array(s) for s in seeds])
+        if ep > 1e-5 or er > 1e-3 or np.degrees(np.minimum(q - lo, hi - q).min()) < 2.0:
+            return None
+        pose_robot(joints("B_away", q))
+        d.qpos[core_adr:core_adr + 3] = t + R @ Rg0.T @ (C0 - pg0)
+        d.qpos[core_adr + 3:core_adr + 7] = RP.quat(R @ Rg0.T @ R_nom)
+        mujoco.mj_forward(m, d)
+        return q if robot_contacts() <= contacts0 else None
+
     def reach(seed: int, k: int):
-        """Joint angles of arm A for the first reachable, contact-free draw of pose k."""
-        for a in range(P.CANDIDATES):
+        """Joint angles of arm A for pose k: the draw found by step19_arm.py, or the first later draw without contact."""
+        known = plan["poses"][f"{run}/{seed}"][k]
+        for a in range(known["attempt"], P.CANDIDATES):
             dc, dR = P.arm_target(seed, run, k, a)
-            c = C0 + dc
-            q, ep, er = RP.TA.LY.ik(m, d_ik, "xarm_gripper_base_link", c + dR @ (pg0 - C0), dR @ Rg0, [np.array(ik0["A"]["q"])])
-            if ep > 1e-5 or er > 1e-3 or np.degrees(np.minimum(q - lo, hi - q).min()) < 2.0:
-                continue
-            pose_robot(joints("B_away", q))
-            d.qpos[core_adr:core_adr + 3] = c
-            d.qpos[core_adr + 3:core_adr + 7] = RP.quat(dR @ R_nom)
-            mujoco.mj_forward(m, d)
-            if robot_contacts() <= contacts0:
+            q = place(dR @ Rg0, C0 + dc + dR @ (pg0 - C0), [known["q"], ik0["A"]["q"]])
+            if q is not None:
                 return q, a
         raise RuntimeError(f"pose {k}: no reachable draw in {P.CANDIDATES}")
+
+    def carry_grasp(name: str):
+        q = place(*P.grasp_pose(name, C0, hold), [plan["carries"][name]["q"]])
+        if q is None:
+            raise RuntimeError(f"grasp {name} is not reached without contact")
+        return q
 
     move = P.rig_move(items[0]["seed"]) if run == "R2" else np.zeros((4, 3))
     cams = [free_camera(P.CAMS[i], RP.LOOKAT, RP.DIST * (1 + move[i, 2]), az + move[i, 0], el + move[i, 1], RP.W, RP.H, fovy)
@@ -162,8 +179,6 @@ def render(run: str, part: int, calibration: str | None) -> None:
     def shoot(i: int, e: float) -> int:
         if len(images) >= limit:
             raise RuntimeError("render budget exceeded")
-        while P.available_gb() < P.MEM_MIN_GB:
-            time.sleep(30)
         cp = free_camera_params(cams[i].pos, cams[i].pos + 0.4 * cams[i].forward)
         cam = mujoco.MjvCamera()
         cam.type = mujoco.mjtCamera.mjCAMERA_FREE
@@ -178,6 +193,13 @@ def render(run: str, part: int, calibration: str | None) -> None:
     rots = P.lattice_rotations()
     inputs, labels = [], []
     for x in items:
+        for wait in range(21):                                           # at most 10 minutes for memory; anything else stops at once
+            why = P.refusals()
+            if not why:
+                break
+            if wait == 20 or any("GB available" not in w for w in why):
+                raise SystemExit(f"STOPPED before {x['id']} after {len(images)} renders, nothing saved: " + "; ".join(why))
+            time.sleep(30)
         seed, qa, attempt = x["seed"], None, 0
         if run in ("R1", "R2"):
             qa, attempt = reach(seed, x["pose"])
@@ -190,8 +212,8 @@ def render(run: str, part: int, calibration: str | None) -> None:
                 if x["check"] == 1:
                     s = P.slip(seed, x["k"], x["kind"])
                     off = (off[0] + s[0], s[1] @ off[1])
-                if x["check"] == 1 and x["gripper_moves"]:
-                    qa, attempt = reach(seed, x["k"])
+                if x["carry_deg"]:
+                    qa = carry_grasp(x["grasp"])
         js = joints(x["arm_B"], qa)
         pose_robot(js)
         mujoco.mj_forward(m, d)
@@ -208,8 +230,8 @@ def render(run: str, part: int, calibration: str | None) -> None:
         rows, ex = {}, {}
         for i, c in enumerate(P.CAMS):
             if run in ("R1", "R2"):
-                rows[c] = {f"e{e}": shoot(i, e) for e in P.S1_EXPOSURES}
-                ex[c] = list(P.S1_EXPOSURES)
+                rows[c] = {f"e{P.S1_EXPOSURE}": shoot(i, P.S1_EXPOSURE)}
+                ex[c] = [P.S1_EXPOSURE]
             else:
                 r0 = shoot(i, 1.0)
                 e, _ = X.choose_exposure(images[r0], est_cams[i], design, R_cmd, t_cmd, model, 1.0)
@@ -220,8 +242,8 @@ def render(run: str, part: int, calibration: str | None) -> None:
                        **{k: x[k] for k in ("pose", "view", "pair", "check") if k in x}})
         labels.append({**{k: v for k, v in x.items() if k != "frames"}, "attempt": attempt, "truth_facelets": "".join(ta),
                        "cube_pose": {"R": R_true.tolist(), "t": t_true.tolist()},
-                       "cube_in_gripper": {"R": (Rg.T @ R_true).tolist(), "t": (Rg.T @ (t_true - pg)).tolist()},
-                       "gripper_moved": bool(qa is not None)})
+                       "joints_A": js_a(js), "cube_in_gripper": {"R": (Rg.T @ R_true).tolist(), "t": (Rg.T @ (t_true - pg)).tolist()},
+                       "arm_moved": bool(qa is not None)})
         print(x["id"], "renders", len(images), flush=True)
     ren.close()
     img = np.stack(images)

@@ -2,8 +2,7 @@
 Reads out/step18_<R>_p<P>_images.npz and _inputs.json only (the step-17 guard blocks labels, the design calibration and MuJoCo) and
 writes out/step18_s1_<R>_p<P>.json, which render_step18.py accepts with --calibration if the status is CALIBRATED.
 
-Frame per image: the full exposure, unless more than 1 % of the pixels around the coloured stickers are saturated; then the 0.6
-exposure. Usage: python step18_s1_from_renders.py R1 0 [none|nominal]"""
+One frame per image (fixed exposure, STEP19). Usage: python step18_s1_from_renders.py R1 0 [none|nominal]"""
 from __future__ import annotations
 
 import json
@@ -12,17 +11,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-
-
-def pick(full, short, regions, clip: int = 250, share: float = 0.01):
-    import numpy as np
-    b = np.concatenate([v for v in regions.values()]) if regions else np.zeros((0, 3))
-    if not len(b):
-        return full
-    m = np.median(b[:, :2], 0)
-    x0, y0 = (int(max(v - 50, 0)) for v in m)
-    box = full[y0:y0 + 100, x0:x0 + 100].max(2)
-    return short if (box >= clip).mean() > share else full
 
 
 def main() -> None:
@@ -42,15 +30,13 @@ def main() -> None:
     for s in d["states"]:
         row = []
         for i, r in enumerate(s["rows"].values()):
-            f = []
-            for j, k in enumerate(r.values()):
-                im = rgb[k]
-                if level != "none":
-                    cfg = SN.LEVELS[level]
-                    im = SN.apply(im, cfg, np.random.default_rng([47, 18, 30, int(run[1]), part, s["pose"], i, j]),
-                                  SN.pattern_maps(cfg, im.shape, np.random.default_rng([47, 18, 31, int(run[1]), part, i])))
-                f.append(im)
-            row.append(pick(*f, RF.colour_regions(f[0], S.COLOURS)))
+            (k,) = r.values()
+            im = rgb[k]
+            if level != "none":
+                cfg = SN.LEVELS[level]
+                im = SN.apply(im, cfg, np.random.default_rng([47, 18, 30, int(run[1]), part, s["pose"], i]),
+                              SN.pattern_maps(cfg, im.shape, np.random.default_rng([47, 18, 31, int(run[1]), part, i])))
+            row.append(im)
         images.append(row)
         grippers.append((np.array(s["gripper_pose"]["R"]), np.array(s["gripper_pose"]["t"])))
     n = d["nominal_cube_in_gripper"]

@@ -1,4 +1,4 @@
-"""D47 step 18 (DEVELOPMENT, UNSCORED): render lists, dry run and refusals of R1-R4. Nothing is rendered; MuJoCo is never imported."""
+"""D47 steps 18 and 19 (DEVELOPMENT, UNSCORED): render lists, dry run and refusals of R1-R4. Nothing is rendered; MuJoCo is never imported."""
 from __future__ import annotations
 
 import ast
@@ -32,7 +32,7 @@ def test_only_development_seeds():
 
 
 def test_check_refuses_a_bad_list():
-    for change in ({"seed": 55000}, {"frames": [("cam4", "e1.0")]}, {"frames": [("cam0", "e1.0")] * 9}, {"part": 7}):
+    for change in ({"seed": 55000}, {"frames": [("cam4", "e0.4")]}, {"frames": [("cam0", "e0.4")] * 9}, {"part": 7}):
         p = P.plan("R1")
         p[0] = {**p[0], **change}
         with pytest.raises(ValueError):
@@ -41,21 +41,24 @@ def test_check_refuses_a_bad_list():
 
 def test_draws_stay_in_the_protocol_ranges():
     ang = lambda R: np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))  # noqa: E731
-    for k in range(20):
+    assert len(P.plan("R1")) == 40 and {f for x in P.plan("R1") + P.plan("R2") for _, f in x["frames"]} == {f"e{P.S1_EXPOSURE}"}
+    for k in range(40):
         for a in range(P.CANDIDATES):
             t, R = P.arm_target(34722, "R1", k, a)
-            assert np.abs(t).max() <= 0.06 and ang(R) <= 25.001
+            assert np.abs(t).max() <= 0.12 and ang(R) <= 35.001
     for s in P.SEEDS[1:4]:
         assert (np.abs(P.rig_move(s)) <= [1.5, 1.5, 0.015]).all()
     pairs = {x["pair"]: x for x in P.plan("R4")}
-    kinds = [x["kind"] for x in pairs.values()]
-    assert kinds.count("allowed") == 20 and kinds.count("harmful_move") == 10 and kinds.count("harmful_turn") == 10
-    for kind in ("allowed", "harmful"):
-        assert sum(x["gripper_moves"] for x in pairs.values() if x["kind"].startswith(kind)) == 10
+    kind = lambda x: x["kind"].split("_")[0]  # noqa: E731
+    count = {(c, k): sum(x["carry_deg"] == c and kind(x) == k for x in pairs.values()) for c in (0, 120, 180) for k in ("none", "allowed", "harmful")}
+    assert count == {(0, "none"): 0, (0, "allowed"): 8, (0, "harmful"): 8, **{(c, k): 4 for c in (120, 180) for k in ("none", "allowed", "harmful")}}
+    for x in P.plan("R4"):
+        a, b = (P.grasp_pose(n, np.zeros(3), 0.17)[0] for n in P.CARRY.get(x["carry_deg"], (x["grasp"],) * 2))
+        assert abs(ang(b @ a.T) - x["carry_deg"]) < 1e-6 and np.linalg.det(a) > 0.99
     for x in pairs.values():
         t, R = P.slip(x["seed"], x["k"], x["kind"])
         mm, deg = 1e3 * np.linalg.norm(t), ang(R)
-        assert (mm <= 1.0001 and deg <= 2.0001) if x["kind"] == "allowed" else (2 <= mm <= 4 or 4 <= deg <= 8)
+        assert {"none": mm == 0 and deg < 1e-6, "allowed": mm <= 1.0001 and deg <= 2.0001, "harmful": 2 <= mm <= 4 or 4 <= deg <= 8}[kind(x)]
     assert len({(x["seed"], x["k"]) for x in pairs.values()}) == 40
 
 
@@ -67,39 +70,94 @@ def test_dry_run_lists_everything_without_mujoco():
     assert r.returncode == 0, r.stderr
     lines = r.stdout.strip().splitlines()
     end = json.loads(lines[-1])
-    assert len(lines) - 1 == 20 + 60 + 36 + 80
-    assert sum(ln.count(":e") + ln.count(":meter") for ln in lines[:-1]) == end["total_at_most"] == 1568
+    assert len(lines) - 1 == 40 + 120 + 36 + 80
+    assert sum(ln.count(":e0") + ln.count(":exposed") + ln.count(":meter") for ln in lines[:-1]) == end["total_at_most"] == 1568
     assert end["seeds"] == list(P.SEEDS) and not end["mujoco_imported"] and end["processes"] == 10
 
 
-def _proc(tmp, pid, cmd, maps):
-    d = tmp / str(pid)
+P207 = "| P-207 | **PR2 (round-2 pre-freeze pilot) result recorded: FAIL, 7 of 10.** run state COMPLETE. | **APPROVED (USER DECISION 2026-12-20)** |"
+CLOSED = "| P-230 | **PR3 (round-3 pre-freeze pilot) result recorded: PASS, 10 of 10.** Text, run state COMPLETE. | **APPROVED (USER DECISION 2026-12-24)** |"
+
+
+@pytest.mark.parametrize("row,want", [
+    (P207, None), (CLOSED, "P-230"), (CLOSED.replace("PASS, 10 of 10", "FAIL, 9 of 10"), "P-230"),
+    (CLOSED.replace("run state COMPLETE", "run state INCOMPLETE"), None),
+    (CLOSED.replace("run state COMPLETE", "run state INCOMPLETE, abandoned by the user, pilot closed"), "P-230"),
+    (CLOSED.replace("**APPROVED (USER DECISION 2026-12-24)**", "DRAFT"), None),
+    (CLOSED.replace("| P-230 |", "| P-2xx |"), None),
+    ("| P-218 | **PR3 runs alongside the user's other project** PR2 result recorded, run state COMPLETE | **APPROVED (USER)** |", None),
+    ("| P-212 | **G4 round 3 (PR3) design fixed before compile** the PR3 result recorded later, pilot closed | **APPROVED (USER)** |", None), ("", None)])
+def test_only_an_approved_closing_row_opens_the_guard(row, want):
+    assert P.pr3_closing_row("# log\n\n| ID | Text | Status |\n|---|---|---|\n" + P207 + "\n" + row + "\n") == want
+
+
+def test_the_row_must_be_committed_on_main(tmp_path):
+    git = lambda *a: subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=x", "-c", "user.email=x@x", *a], check=True, capture_output=True)  # noqa: E731
+    git("init", "-b", "main")
+    (tmp_path / "docs").mkdir()
+    log = tmp_path / "docs" / "DECISION_LOG.md"
+    log.write_text(P207)
+    git("add", "-A")
+    git("commit", "-m", "a")
+    log.write_text(P207 + "\n" + CLOSED)                                 # written, not committed
+    assert P.pr3_closing_row(P.main_decision_log(tmp_path)) is None
+    git("checkout", "-b", "other")
+    git("commit", "-am", "b")                                            # committed on another branch
+    assert P.pr3_closing_row(P.main_decision_log(tmp_path)) is None
+    git("branch", "-f", "main", "other")
+    assert P.pr3_closing_row(P.main_decision_log(tmp_path)) == "P-230"
+    assert P.main_decision_log(tmp_path / "docs" / "nothing") == ""
+
+
+def _proc(proc, pid, cmd, cwd="/tmp", ppid=1):
+    d = proc / str(pid)
     d.mkdir(parents=True)
-    (d / "cmdline").write_bytes(cmd.replace(" ", "\0").encode())
-    if maps is not None:
-        (d / "maps").write_text(maps)
+    (d / "cmdline").write_bytes("\0".join(cmd).encode() + b"\0")
+    (d / "stat").write_text(f"{pid} (x) S {ppid} 0")
+    if cwd:
+        (d / "cwd").symlink_to(cwd)
 
 
 def test_refusals(tmp_path):
-    done, mem = tmp_path / "PILOT_DONE", tmp_path / "meminfo"
+    mem, proc = tmp_path / "meminfo", tmp_path / "proc"
     mem.write_text("MemAvailable: 9000000 kB\n")
-    proc = tmp_path / "proc"
     proc.mkdir()
-    assert any("PR3" in w for w in P.refusals(done, proc, mem))
-    done.write_text("")
-    assert P.refusals(done, proc, mem) == []
-    _proc(proc, 11, "/home/x/polypanda/python train.py", "libmujoco.so")          # the user's other project
-    _proc(proc, 12, "/home/x/rubiknetic/bin/python tests.py", "libc.so")          # ours, without MuJoCo
-    assert P.refusals(done, proc, mem) == []
-    _proc(proc, 13, "/home/x/rubiknetic/bin/python run.py", "libmujoco.so.3")
-    assert any("another MuJoCo job" in w for w in P.refusals(done, proc, mem))
-    mem.write_text("MemAvailable: 3000000 kB\n")
-    assert any("GB available" in w for w in P.refusals(done, proc, mem))
+    ask = lambda log=CLOSED: P.refusals(tmp_path, proc, mem, log)  # noqa: E731
+    (tmp_path / "PILOT_DONE").write_text("")                             # an end marker opens nothing
+    assert any("not closed" in w for w in ask(P207)) and any("not closed" in w for w in P.refusals(tmp_path, proc, mem))
+    assert ask() == []
+    _proc(proc, 11, ["/home/x/polypanda/.venv/bin/python", "train.py"], "/home/x/polypanda")
+    _proc(proc, 12, ["bash", "-c", "while pgrep -f D47/evaluate.py; do sleep 9; done"], "/mnt/c/dev/Rubiknetic")     # a stale watcher
+    assert ask() == []
+    mem.write_text("MemAvailable: 5900000 kB\n")
+    assert len(ask()) == 1 and "GB available" in ask()[0]
+
+
+@pytest.mark.parametrize("cmd,cwd", [
+    (["/home/x/.venvs/rubiknetic/bin/python", "-u", "experiments/E9_scored_g4/run.py"], "/tmp"),     # a runner, MuJoCo loaded or not
+    (["python3", "run.py"], "/mnt/c/dev/Rubiknetic"),
+    (["bash", "run_pilot.sh"], "/mnt/c/dev/Rubiknetic/experiments"),                                 # between two processes
+    (["bash", "-c", "cd /mnt/c/dev/Rubiknetic; sleep 60; exec python run.py"], "/"),
+    (["nohup", "/home/x/.venvs/rubiknetic/bin/python", "x.py"], "/")])
+def test_any_live_runner_refuses(tmp_path, cmd, cwd):
+    _proc(tmp_path, 13, cmd, cwd)
+    assert len(P.live_runners(tmp_path)) == 1
+
+
+def test_own_parents_are_no_other_runner(tmp_path):
+    _proc(tmp_path, 20, ["bash", "/mnt/c/dev/Rubiknetic/step18_run.sh"])
+    _proc(tmp_path, 21, ["/home/x/.venvs/rubiknetic/bin/python", "render_step18.py"], ppid=20)
+    assert P.live_runners(tmp_path, me=21) == [] and len(P.live_runners(tmp_path, me=99)) == 2
+
+
+def test_no_end_marker_and_no_pilot_folder_is_read():
+    src = (D47 / "step18_render_plan.py").read_text(encoding="utf-8")
+    assert "PILOT_DONE" not in src and "E9_scored_g4" not in src
 
 
 def test_render_stops_before_mujoco_when_refused(monkeypatch):
     import render_step18 as R
-    monkeypatch.setattr(P, "refusals", lambda: ["PR3 is not finished"])
+    monkeypatch.setattr(P, "refusals", lambda: ["PR3 is not closed"])
     with pytest.raises(SystemExit, match="REFUSED"):
         R.render("R1", 0, None)
     assert sys.modules.get("mujoco") is None

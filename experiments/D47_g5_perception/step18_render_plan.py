@@ -1,12 +1,14 @@
-"""D47 step 18 (DEVELOPMENT; UNSCORED): the lists of states, seeds, cameras and renders for R1-R4 of STEP17_PROTOCOL.md section 7,
-with the additions of STEP18_PROTOCOL.md section 4, and the check whether rendering is allowed now. numpy only; this module never
-imports MuJoCo. ``render_step18.py`` renders from exactly these lists.
+"""D47 step 18, changed in step 19 (DEVELOPMENT; UNSCORED): the lists of states, seeds, cameras and renders for R1-R4
+(STEP17_PROTOCOL.md section 7, STEP18_PROTOCOL.md section 4, STEP19_PROTOCOL.md sections 1 and 3) and the check whether rendering is
+allowed now. numpy only; this module never imports MuJoCo. ``render_step18.py`` renders from exactly these lists.
 
 Random stream of every draw: ``default_rng([47, seed, 18, R, ...])``. Seeds: the G5 development block 34722-34739 only.
 """
 from __future__ import annotations
 
 import os
+import re
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -17,13 +19,16 @@ MAX_PER_PROCESS = 160
 LIMITS = {"R1": 160, "R2": 480, "R3": 288, "R4": 640}
 TOTAL_LIMIT = 1568
 S_PER_RENDER = (0.94, 1.21)                     # measured in earlier steps
-S1_EXPOSURES = (1.0, 0.6)                       # fixed: metering would need the calibration that S1 makes
-N_POSES, MOVE_M, TILT_DEG, CANDIDATES = 20, 0.06, 25.0, 10
+S1_EXPOSURE = 0.4                               # one fixed exposure (STEP19): metering would need the calibration that S1 makes
+N_POSES, MOVE_M, TILT_DEG, CANDIDATES = 40, 0.12, 35.0, 30
 RIG_MOVE_DEG, RIG_MOVE_REL = 1.5, 0.015         # below the 2-5 deg and 2-5 % reserved for S8a
 PARTS = {"R1": 1, "R2": 3, "R3": 2, "R4": 4}
 ARM_B = ("B_grasp_open", "B_away", "B_mid")     # the three development postures
-PR3_DONE = Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/PILOT_DONE")
-MEM_MIN_GB = 5.0
+MAIN_REPO = Path("/mnt/c/dev/Rubiknetic")       # its branch main holds the decision log
+MEM_MIN_GB = 6.0
+# arm A's grasps before and after a carry, as (n, y): gripper axis = -n, pad normal = y (COAX grasps of the compiled plans)
+GRASPS = {"n-y:y+z": ((0, -1, 0), (0, 0, 1)), "n-x:y+y": ((-1, 0, 0), (0, 1, 0)), "n+z:y-y": ((0, 0, 1), (0, -1, 0))}
+CARRY = {120: ("n-y:y+z", "n-x:y+y"), 180: ("n-y:y+z", "n+z:y-y")}
 
 
 def rng_for(seed: int, r: str, *key: int):
@@ -76,21 +81,27 @@ def slip(seed: int, k: int, kind: str) -> tuple[np.ndarray, np.ndarray]:
     g = rng_for(seed, "R4", 4, k)
     v = g.normal(size=3)
     v /= np.linalg.norm(v)
-    mm, deg = {"allowed": (g.uniform(0, 1), g.uniform(0, 2)), "harmful_move": (g.uniform(2, 4), g.uniform(0, 2)),
+    mm, deg = {"none": (0.0, 0.0), "allowed": (g.uniform(0, 1), g.uniform(0, 2)), "harmful_move": (g.uniform(2, 4), g.uniform(0, 2)),
                "harmful_turn": (g.uniform(0, 1), g.uniform(4, 8))}[kind]
     return v * mm * 1e-3, rotation(g, float(deg))
 
 
+def grasp_pose(name: str, centre, hold: float) -> tuple[np.ndarray, np.ndarray]:
+    """Gripper pose of a grasp of ``GRASPS`` with the cube centre ``hold`` metres along the gripper axis."""
+    n, y = (np.array(v, float) for v in GRASPS[name])
+    return np.stack([np.cross(y, -n), y, -n], 1), np.asarray(centre, float) + hold * n
+
+
 # ------------------------------------------------------------------------------------------------- lists
 def plan(r: str) -> list[dict]:
-    """One entry per image set of four cameras x two frames. ``frames`` are upper bounds for R3 and R4: the exposed frame is
+    """One entry per image set of four cameras. ``frames`` are upper bounds for R3 and R4: the exposed frame is
     left out when the metering frame is not over-exposed."""
     out = []
     if r in ("R1", "R2"):
         for g, seed in enumerate(SEEDS[:1] if r == "R1" else SEEDS[1:4]):
             for k in range(N_POSES):
                 out.append({"id": f"{r}/{g}/{k}", "part": g, "seed": seed, "rig": g, "pose": k, "state": "solved", "arm_B": "B_away",
-                            "frames": [(c, f"e{e}") for e in S1_EXPOSURES for c in CAMS]})
+                            "frames": [(c, f"e{S1_EXPOSURE}") for c in CAMS]})
     elif r == "R3":
         for i, seed in enumerate(SEEDS):
             o = rng_for(seed, r, 0).choice(24, 2, replace=False)
@@ -99,12 +110,15 @@ def plan(r: str) -> list[dict]:
                             "orientation": int(o[v]), "arm_B": ARM_B[i % 3],
                             "frames": [(c, f) for f in ("meter", "exposed") for c in CAMS]})
     elif r == "R4":
-        for i in range(40):
+        kinds = ["allowed", "harmful_move", "allowed", "harmful_turn"] * 4 + [
+            "none", "allowed", "harmful_move", "none", "allowed", "harmful_turn", "none", "allowed", "harmful_turn", "none", "allowed",
+            "harmful_move"] * 2
+        for i, kind in enumerate(kinds):
             seed, k = SEEDS[i % len(SEEDS)], i // len(SEEDS)
-            kind = "allowed" if i % 2 == 0 else ("harmful_move" if i % 8 in (1, 3) else "harmful_turn")
+            carry = 0 if i < 16 else (120 if (i - 16) // 3 % 2 == 0 else 180)
             for c in (0, 1):
-                out.append({"id": f"R4/{i}/{c}", "part": i // 10, "seed": seed, "pair": i, "k": k, "check": c, "kind": kind,
-                            "gripper_moves": i % 4 >= 2, "state": f"scramble25({seed})",
+                out.append({"id": f"R4/{i}/{c}", "part": i // 10, "seed": seed, "pair": i, "k": k, "check": c, "kind": kind, "carry_deg": carry,
+                            "grasp": CARRY[carry][c] if carry else "n-x:y+y", "state": f"scramble25({seed})",
                             "orientation": int(rng_for(seed, r, 0, k).integers(24)), "arm_B": "B_away",
                             "frames": [(x, f) for f in ("meter", "exposed") for x in CAMS]})
     else:
@@ -133,30 +147,65 @@ def check(plans: dict[str, list[dict]]) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------- guard
-def other_mujoco_jobs(proc: Path = Path("/proc"), me: int | None = None) -> list[str]:
-    """Other processes of this project that have MuJoCo loaded. A project process that cannot be inspected counts too."""
-    me, out = me or os.getpid(), []
+def pr3_closing_row(log: str) -> str | None:
+    """Number of the decision-log row that closes PR3, or None. It must say in its title that the PR3 result is recorded (form of P-207),
+    in its text that the run state is COMPLETE or that the pilot is closed, and carry a user approval as status."""
+    for line in log.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if len(cells) < 3 or not re.fullmatch(r"P-\d+", cells[0]):
+            continue
+        title = re.match(r"\*\*(.+?)\*\*", cells[1])
+        text = " ".join(cells[1:-1])
+        if (title and re.match(r".*\bPR3\b.*result recorded", title[1]) and re.match(r"\**APPROVED \(USER", cells[-1])
+                and re.search(r"\brun state COMPLETE\b|\bpilot (is )?closed\b", text)):
+            return cells[0]
+    return None
+
+
+def main_decision_log(repo: Path) -> str:
+    """The decision log as committed on the branch main; empty if it cannot be read."""
+    r = subprocess.run(["git", "-C", str(repo), "show", "main:docs/DECISION_LOG.md"], capture_output=True, text=True, encoding="utf-8")
+    return r.stdout if r.returncode == 0 else ""
+
+
+def _ancestors(proc: Path, pid: int) -> set[int]:
+    out = set()
+    while pid > 0 and pid not in out:
+        out.add(pid)
+        try:
+            pid = int((proc / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()[1])
+        except (OSError, IndexError, ValueError):
+            break
+    return out
+
+
+def live_runners(proc: Path = Path("/proc"), me: int | None = None) -> list[str]:
+    """Processes of this project that run Python (with or without MuJoCo) or a launcher script, except this one and its parents. One that
+    cannot be inspected counts as alive. A pilot between two tours still has its launcher or its main process."""
+    mine, out = _ancestors(proc, me or os.getpid()), []
     for d in proc.iterdir():
-        if not d.name.isdigit() or int(d.name) == me:
+        if not d.name.isdigit() or int(d.name) in mine:
             continue
         try:
-            cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
-        except OSError:
-            continue                                                     # gone
-        try:
-            where = os.readlink(d / "cwd")
-        except OSError:
-            where = ""
-        if "rubiknetic" not in (cmd + " " + where).lower() or "python" not in cmd.lower():
-            continue
-        try:
-            maps = (d / "maps").read_text(errors="replace")
+            argv = (d / "cmdline").read_bytes().decode(errors="replace").split("\0")
         except FileNotFoundError:
-            continue
+            continue                                                     # gone
         except OSError:
             out.append(f"{d.name}: cannot be inspected")
             continue
-        if "mujoco" in maps.lower():
+        cmd, name = " ".join(argv).strip(), argv[0].rsplit("/", 1)[-1]
+        python = name.startswith("python") or any(a.rsplit("/", 1)[-1].startswith("python") for a in argv[1:3])
+        shell = name in ("bash", "sh", "dash", "nohup", "setsid", "timeout", "nice")
+        launcher = shell and (any(a.endswith(".sh") for a in argv[1:]) or ("-c" in argv and re.search(r"run\.py|run_pilot|pilot_r", cmd)))
+        if not cmd or not (python or launcher):
+            continue
+        try:
+            where = os.readlink(d / "cwd")
+        except FileNotFoundError:
+            where = ""
+        except OSError:
+            where = "" if any(a.startswith("/") for a in argv[1:]) else "rubiknetic?"     # hidden and no path to judge by
+        if "rubiknetic" in (cmd + " " + where).lower():
             out.append(f"{d.name}: {cmd[:120]}")
     return out
 
@@ -168,12 +217,13 @@ def available_gb(meminfo: Path = Path("/proc/meminfo")) -> float:
     return 0.0
 
 
-def refusals(done: Path = PR3_DONE, proc: Path = Path("/proc"), meminfo: Path = Path("/proc/meminfo")) -> list[str]:
-    """Reasons not to render now; empty = allowed. Only the existence of the PR3 end marker is looked at."""
+def refusals(repo: Path = MAIN_REPO, proc: Path = Path("/proc"), meminfo: Path = Path("/proc/meminfo"), log: str | None = None) -> list[str]:
+    """Reasons not to render now; empty = allowed. Nothing in a pilot folder is looked at; its end marker proves nothing (it was once
+    written by a start that crashed)."""
     out = []
-    if not os.path.exists(done):
-        out.append("PR3 is not finished (no PILOT_DONE)")
-    out += ["another MuJoCo job of this project runs: " + j for j in other_mujoco_jobs(proc)]
+    if not pr3_closing_row(main_decision_log(repo) if log is None else log):
+        out.append("PR3 is not closed: no approved row in the decision log on main records its result")
+    out += ["a runner of this project is alive: " + j for j in live_runners(proc)]
     if available_gb(meminfo) < MEM_MIN_GB:
         out.append(f"less than {MEM_MIN_GB} GB available")
     return out
