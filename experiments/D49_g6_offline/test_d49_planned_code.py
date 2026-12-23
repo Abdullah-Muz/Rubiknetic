@@ -16,6 +16,7 @@ import g6_fake_executor as F  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_verdict as V  # noqa: E402
+from rubiknetic.g6 import recolour as RCL  # noqa: E402
 from rubiknetic.g6 import stats  # noqa: E402
 from test_d49_go import good  # noqa: E402
 import test_d49_interruptions as T  # noqa: E402
@@ -235,3 +236,15 @@ def test_the_stop_also_holds_in_the_real_start_mode_with_a_worker_process(stage_
         X.execute(c.out, doc, info, "c+smoke", T.ENV, "c", executor=F.FakeExecutor(c.src), code=T.CODE, log=said.append, in_process=False, check_git=False,
                   mem_available=lambda: 10.0, find_workers=lambda o: [], attempt_registry=c.reg)
     assert stops(c) == [X.STAGE_R_STOP] and any("STAGE R STOPPED" in x for x in said) and len(GI.begun_lines(c.out)) == 3
+
+
+# ---- wording: the executor never receives X ----------------------------------------------------------------------------------------------
+def test_the_wording_says_what_the_code_does():
+    import re
+    w = RCL.REPORT_WORDING["gate_status"]
+    assert "the executor never receives X" in w and "executor receives X" not in w and "does NOT meet the VALIDATION_PLAN G6 gate" in w
+    j = {k: k for k in ("exp", "tid", "seed", "hold", "plan", "plan_path", "plan_sha256", "scramble", "solution", "draw_seed", "g6_block", "recolouring")}
+    assert set(X.executor_view(j)) == {"exp", "tid", "seed", "hold", "plan", "plan_path", "plan_sha256"}
+    tour = (GI.REPO / "experiments/D28_g4_planner/seq_tour.py").read_text(encoding="utf-8")
+    assert not re.search(r"scramble|recolour|[\"']g6[\"']", tour)           # the plan file holds a note with X; the tour program never reads it
+    assert set(re.findall(r"\bplan(?:\.get\(|\[)\"(\w+)\"", tour)) <= {"fail", "ops", "meta"}

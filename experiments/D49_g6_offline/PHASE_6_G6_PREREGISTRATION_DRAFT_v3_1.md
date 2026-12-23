@@ -149,7 +149,8 @@ simulator; the full test needs the real executor. The reading and planning proce
 
 ### 3.5 Wording
 
-Without cameras v2 §3.5 stays mandatory, with one correction: the runtime never receives X. For this route (`PROPOSAL`): "In simulation, two arms solved k of N
+Without cameras v2 §3.5 stays mandatory, with one correction, now in `recolour.py`: "X is used beforehand to compute the plan; the executor never receives X. It gets the compiled plan and
+simulator-truth state." `FACT` (read): the plan file also holds X as a note on its origin. The executor opens that file but reads only its operations and header. For this route (`PROPOSAL`): "In simulation, two arms solved k of N
 registered random scrambles by contact. The scramble was shown by sticker colours at set-up, not made by the robots. Cameras read the cube at the start and at the end.
 The clock stood still while the plan was computed." Every claim also carries "(c1 one-layer receives only, narrowed after PR2)" (P-211 (b)).
 
@@ -376,7 +377,7 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 
 ## 8. Corrections to v2 and v3
 
-1. The executor never receives X; v2 §3.5 and `recolour.py:66` say it does. To be corrected with the new wording.
+1. The executor never receives X; v2 §3.5 says it does. `recolour.py` said so too and is corrected.
 2. `s1_compile.sh:64` checks the PR2 marker file. It must check the G4 sign-off. Until then the launcher is not used.
 3. v2 §7.6 cites `g6_rerun.py:91` and `:92`; correct are 97 and 98.
 4. v3 §4.3 made the only re-run without the pose log; that would have voided the run. v3 §5.3's S3b rule is replaced. v3 §3 ticked item 5 after 10 of 30 solves.
@@ -417,7 +418,7 @@ In this order:
    - k₁ (passes on a first attempt) beside k: **built**
    - passes over started trials beside k of N: **built**
    - the stop of stage R after 10 failures: **built**
-   - the corrected wording in `recolour.py`
+   - the corrected wording in `recolour.py`: **built**
    - three more files on the pinned list (v2 §10, item 7)
    - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9)
    - the status of the registered seeds in `seed_audit.py`

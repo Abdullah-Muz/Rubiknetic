@@ -63,8 +63,8 @@ REPORT_WORDING = {
     # decision G-31 (DECIDED, P-202, 2026-12-19): stated in every G6 document and report; VALIDATION_PLAN unchanged
     "gate_status": (
         "This design does NOT meet the VALIDATION_PLAN G6 gate as written (decision G-31, P-202). Item 2 (\"system "
-        "observes\") is not met: no scrambled cube is observed; the executor receives X and its solution with "
-        "simulator-truth state. The Pass line (\"independently verified solved states\") is not met literally: the "
+        "observes\") is not met: no scrambled cube is observed. X is used beforehand to compute the plan; the executor "
+        "never receives X. It gets the compiled plan and simulator-truth state. The Pass line (\"independently verified solved states\") is not met literally: the "
         "physical cube ends at X^-1 and is verified by the simulator's own oracle and a second scorer by the same "
         "team. A result is evidence towards items 1, 3, 4 and 5, reported as \"colour-solved (recoloured start)\"; "
         "G6 cannot be signed off on this design alone. The gate text is amended only if the user later asks."),
