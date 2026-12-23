@@ -1,0 +1,182 @@
+# Independent review of the V8 tools (commits `e21d6b90`..`9e4db9b9`, branch `g4-post-pr3-plan`)
+
+Written 2026-12-23 while PR3's start 3 was running. No file under the main checkout's `pilot_r3/run/` or `pilot_r3/logs/`
+was listed or read. All cases use fabricated folders. MuJoCo was blocked. Labels: `FACT`, `INFERENCE`, `PROPOSAL`.
+
+## Verdict: READY WITH CHANGES
+
+`FACT`: with an honest cause file and untouched logs, the code waives exactly the two named items. A failing tour, a
+fourth start, a missing or repeated tour, a scorer disagreement, a changed manifest commit, a running start 3 and a
+start 3 with a nonzero exit code never read PASS.
+`FACT`: a PASS that is no longer justified can still be reached (H1), and one realistic end of start 3 has no way
+forward (H2). Changes 1-6 in section 9 should be made before the walk is used.
+
+## 1. Findings
+
+### High
+
+- **H1. A PASS survives a cause that is later found internal.** `tools/post_pr3.sh:334` keeps an existing check file, and
+  line 218 trusts its `mechanical_outcome`. `FACT` (my walk test): after a WAIVED PASS I changed the cause file to
+  `internal`. The same call still printed PASS / WAIVED, and `--from merge2 --outcome PASS` reached the merge STOP. With
+  the cause file deleted, `--from commit` and `--from merge2` also went on, and the commit STOP no longer asked for the
+  cause file or the V8 row. V8 item 4 says that V8 lapses in this case. Only `fill_brief.py` re-derives the decision, and
+  it compares the decision, not the evidence. The check file stores no hash of the cause file.
+- **H2. If start 3 dies without an exit line, no tool can go on.** This covers a killed terminal, a reboot or a WSL
+  shutdown. `FACT` (my walk test): the plain call refuses ("start 3 is still running ... Wait"), `--declare-ended` refuses
+  ("PILOT_DONE exists: the run ended normally", `post_pr3.sh:181`), and `--run-ended` refuses (line 196). Both messages are
+  wrong for this case. List F step 1 names no next action. It is safe (no PASS), but PR3 could not even be reported as
+  failed or incomplete (P-193 (e)), and it invites writing the exit line by hand.
+
+### Medium
+
+- **M1. V8 item 1 ("unchanged code at the launch commit") is not checked for start 3.** `v8.py:96-98` looks only at the
+  start numbers. `FACT`: fabricated reports in which start 3 ran at another HEAD, or listed a changed frozen path, read
+  PASS. V4 checks only the manifest commit, which start 1 wrote. `verify_g4.py` only prints a note for another HEAD. The
+  runner refuses changed frozen paths, artifacts and trials at a resume (`run.py:800-817`), so this is a missing second
+  check, not a known fault of this run.
+- **M2. "The two recorded tours stay as they are" is not checked.** `FACT`: a report with s28164 recorded by start 3
+  read PASS. The runner is again the only guard.
+- **M3. The cause file proves little.** `FACT`: all of these read PASS with status "external confirmed": evidence
+  "segfault in libmujoco.so; no out-of-memory kill at that time"; evidence "not checked yet"; an event text naming PR2's
+  start 2 on the same day; no `written_utc`; a `written_utc` before the crash; the key `status` given twice (first
+  "internal"). A program cannot judge free text, but it can ask for fixed fields (section 6).
+- **M4. The cause may be judged after the result is known.** List F step 3 lets U confirm the cause later and repeat the
+  walk, when 10 of 10 may already be known. Nothing requires the cause to be settled first, although it does not depend
+  on any record. `PROPOSAL`: read the kernel log and commit the cause file on this branch now, before start 3 ends.
+- **M5. List F step 4 fails as written.** `FACT` (run): `$W/tools/compute_cap_projection.py --pilot PR3` takes the
+  worktree as its repository (line 133), finds no `PILOT_DONE` there and exits 2 with "PR3 has not ended". It needs
+  `--repo /mnt/c/dev/Rubiknetic`.
+- **M6. V8 is missing from some outputs, and some text contradicts it.** `FACT`: on a waived PASS, the `reading` STOP
+  still says that PASS means "kill-and-resume PASS" and that a manual resume "cannot give PASS" (`post_pr3.sh:366`, `371`).
+  The verify step expects "start2 exit 0, STARTS 2 lines" (line 256). The `merge2` STOP does not mention V8 or the D36
+  FAIL; nor, as read, do the later STOPs, the ruled readings file or the drafted README line for a PASS ("passed 10 of
+  10", runbook line 1021). V8 item 8 asks for the disclosure in every report.
+
+### Low
+
+- **L1.** `FACT`: an orphaned worker whose parent is a live process other than pid 1 (for example `systemd --user`) is
+  not seen (`run_ended.py:316-324`). `INFERENCE`: unlikely here, since orphaned WSL relay processes were seen under pid 1.
+- **L2.** `FACT`: with `start3.log` absent but three lines in `STARTS.txt`, the ended test says "ended". W2 then blocks
+  PASS. Comparing the two would close it.
+- **L3.** `FACT`: if `start3.log` holds "start3 exit 3" and then "start3 exit 0", or a second BrokenProcessPool line and
+  exit 0, the result is PASS. The runner does not write such a log by itself.
+- **L4.** The refusal for a live process prints only its pid. A viewer such as `less pilot_r3/trials.json` also counts.
+  The operator is not told how to tell a runner, a leftover worker and a viewer apart, or what to do.
+- **L5.** `experiments/D58_pr3_rca/` does not exist in the main checkout; step 2 must create it. A cause file saved by
+  PowerShell 5.1 with a byte-order mark is refused (UNDECIDABLE), which is safe but should be stated.
+- **L6.** List A step 3a names files without the `_v8` suffix; list F does not correct this.
+
+## 2. Does the code implement V8? (question 1)
+
+| V8 item | Code | Result |
+|---|---|---|
+| 1 one resume, same trials and code, two tours kept | W2 (starts exactly 1-3) | count exact; code and kept tours unchecked (M1, M2): looser |
+| 2 exactly two items waived | W1, W3 | exact |
+| 3 everything else stands | W5, V1, V3, V4 | exact |
+| 4 cause confirmed external | W6 | status only (M3); not rechecked (H1) |
+| 5 no second event | W2, W4 | exact (see below) |
+| 6 nothing opened before the end | `pilot_ended` | exact, but no way out in H2 |
+| 7 UNDECIDABLE until reviewed | none | the tool already gives PASS; only the label "PROPOSAL" holds it back |
+| 8 disclosure in every report | brief, rows | incomplete (M6) |
+
+- **Start 3 must exit 0: right.** `INFERENCE`: it follows from item 5 (another unplanned exit is a second event), not from
+  item 2. `run.py` ends normally whatever the tours' results, so the condition does not punish a failing tour. The code
+  labels it as an inference; the exception file and the V8 row should say it too.
+- **Cause not confirmed reads UNDECIDABLE.** Item 4 says the exception "holds only if" the cause is confirmed, so a
+  strict reader would say V2 applies (FAIL). The tool's choice is softer. It never gives PASS, but the row should name it
+  as an interpretation and set a time limit.
+- A `start4.log` from a start that was refused and ran nothing also ends V8. That is stricter than the text; the runbook
+  states it ("start logs exactly 1-3").
+
+## 3. Is the D36 FAIL visible, and is the disclosure right? (question 3)
+
+`FACT`: the check file, the `reading` output and the brief show the D36 FAIL beside the waiver. The gaps are in M6.
+The disclosure text matches the exception file, with these corrections (`PROPOSAL`):
+- "added about 0.6 GB ... at the time": the source says about 0.6 GB when stopped at about 00:50Z, seven minutes before
+  the kill, after running in the hour before. Say that.
+- Add that V2, which rules out this exact case, was itself written after launch and before the crash; that the tools were
+  changed after the crash; and that PR3 ran beside the other project by choice (P-218).
+- Say what the claim "no record had been opened" rests on: the project's own statement and commit times. Lines of
+  `start2.log` were read, and that log's `RECORD` lines can carry a tour's stop reason. The exception file says the lines
+  that were read named no outcome; an outsider cannot check this.
+
+## 4. The ended test (question 4)
+
+| Case | Tool | Is the operator told what to do? |
+|---|---|---|
+| start 3 killed, no exit line | refuses, says "still running" | no (H2) |
+| laptop reboots | the same | no (H2) |
+| stale worker of PR3 | refuses, prints the pid | no (L4) |
+| another project's worker or `run.py` | not counted by the ended test; `post_pr3.sh` refuses any `run.py` | yes, the line is printed |
+
+## 5. List F as the operator (question 5)
+
+Step 1: correct path and quoting; only the H2 and L4 gaps. Step 2: the folder is missing (L5); the file format is clear.
+Step 3: works on a fabricated repository, with contradicting text (M6). Step 4: fails as written (M5). Step 5: the order is
+right. `FACT`: no step writes under `pilot_r3/`, and `main` is committed to only after the ended test passes. The one
+earlier write to the main checkout is the untracked cause file, also after step 1.
+
+## 6. What counts as an external cause (question 6)
+
+**Read this first.** `FACT`: the Ubuntu distribution runs in its own process-id namespace (`pid:[4026532216]`; the
+kernel's first one is `4026531836`). `INFERENCE`: the kernel log prints process ids of the first namespace, so the
+worker will probably **not** appear as 2679074. A missing 2679074 proves nothing. Match on the name (python), the user id,
+the memory size and the time, and allow for the kernel clock, which the exception file says is about 21 minutes slow.
+
+- **(a) The log names PR3's worker as killed for lack of memory.** This supports an external cause; it does not speak
+  against one. `INFERENCE`: the kernel tends to kill the largest process, and one normal worker is larger than each of
+  561 small helpers. The size decides. At about 0.6-0.7 GB, normal for a tour: "external confirmed". At several GB, the
+  simulation itself was using too much: "internal".
+- **(b) The log names only other processes.** The memory shortage is shown, the worker's death is not. Look for a
+  crash line for python at that time. With one: "internal". Without one: "unconfirmed".
+- **(c) Nothing at that time.** First check that the log covers the time and that all nine counted kills (`oom_kill` 9,
+  still 9 at 03:00Z) are found. If they all lie elsewhere, the memory explanation has failed: "unconfirmed", or
+  "internal" if there is a crash line. It is never "external confirmed".
+
+The evidence already in the exception file (low memory five minutes before, nine kills since boot, an abrupt end) is
+circumstantial. A crash inside the simulation library would give the same BrokenProcessPool line. `PROPOSAL`: that
+evidence alone should stay "unconfirmed".
+
+**Fairness.** `INFERENCE`: the project's agents (about 0.6 GB) and the worker (0.6-0.7 GB) together held about 7 % of
+the 18.5 GB of memory and swap. They made the shortage come somewhat sooner. The growing number of helpers (422 to 561 in
+about three minutes) drove it. "External to the simulation" is fair; "nothing to do with this project" is not.
+
+The cause file does not capture this. `PROPOSAL`, required fields: the quoted log line, its time and the clock offset,
+the victim's name and memory size, how it was matched to the worker, the number of kills found out of nine, the project's
+own share, who read the log, and when.
+
+## 7. The strongest objection (question 7)
+
+"You wrote down that a manual resume can never pass. Hours later it happened to you, and you changed the rule for your
+own run. You decide yourselves whether the cause was external, your own jobs were using memory too, and only your word
+says that nobody had looked."
+
+`INFERENCE`: the exception is defensible as an **unscored pilot** result if the cause is settled from the kernel log
+before any record is opened and every statement of the pass carries the exception. The bar for the tours did not move:
+all 10 must still pass. It is not defensible on the present circumstantial evidence, or if the cause is confirmed only
+after a 10 of 10 is known. "Passed 10 of 10" without the exception would mislead.
+
+## 8. What was run
+
+One Python process at a time, `nice -n 10`, at least 9963 MB available before each run.
+- My reading and ended cases (real `report.py` section b and `round2.py` on fabricated folders): 59 cases, 44 as I required, 15 DIFF
+  (reading 49: 37 and 12; ended test 10: 7 and 3).
+  Of the DIFF cases, 12 are a PASS that my requirement did not allow (M1-M3, L3; "s28165 recorded by start 2" belongs to
+  M2). The other three are L1, L2 and L4.
+- My walk cases (`post_pr3.sh` on the author's fabricated repository): 4 ran to the end; they record behaviour (H1, H2, M6).
+- The author's seven test files with MuJoCo blocked: exit 0, no failure, 123 s, 66 MB.
+- List F step 4's command, against the worktree only: exit 2 (M5).
+
+Not checked: `/var/log/kern.log` (needs administrator rights); the real logs and records; the real `report.py` and
+`verify_g4.py` on a complete three-start run; a real reboot; the brief on a waived report, beyond the author's tests.
+
+## 9. Changes asked for (`PROPOSAL`)
+
+1. H1: store the cause file's SHA-256 in the check file, and re-derive the V8 decision at every later step; refuse on any
+   difference or if the file is missing.
+2. H2: allow `--declare-ended` when `PILOT_DONE` exists but the highest start log has no exit line and no runner is alive.
+   Such a run never reads PASS (V5). Correct both messages, and add the case to list F.
+3. M1, M2: require start 3's HEAD to be the launch commit with a clean frozen tree, and s28163 / s28164 from starts 1 / 2.
+4. M3, M4: the fields of section 6, no repeated keys, a time after the crash; commit the file before start 3 ends.
+5. M5: add `--repo /mnt/c/dev/Rubiknetic` to list F step 4.
+6. M6: V8 in the `reading`, `verify`, `merge2` and `freeze` texts, the ruled readings and the README line.
