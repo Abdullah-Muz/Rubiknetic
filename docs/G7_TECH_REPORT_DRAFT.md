@@ -1,5 +1,16 @@
 # Rubiknetic technical report (G7 skeleton): contact-driven Rubik's cube manipulation by two simulated arms
 
+> **Revision 2026-12-23 (sceptical read-through; no simulation; PR3 still running, no result known).** Changed:
+> - section 1 has a table of all results, negative ones included;
+> - the failed cube mechanisms before M7 are stated (4.1, 6.2); earlier versions named only M5, in passing;
+> - two fixes were called unmerged although they are on `main` (4.4.1, 4.4.5); corrected;
+> - only two of the three false-alarm stops of the first pilot were replayed (4.4.2); corrected;
+> - PR3's crash, the exception granted for it and one text per possible outcome (4.4.9.1, 4.4.9.2);
+> - G5 and G6 rewritten in plain words (4.5, 4.6); G5's failed calibration steps are in 6.6;
+> - what a public clone does and does not reproduce (section 8).
+>
+> The revision note of 2026-12-22 below is kept; where it conflicts with this one, this one is newer.
+
 > **Revision 2026-12-22 (branch `g7-techreport-update`, from `main` `b2aaa95`, fast-forwarded to `main` `49cac47`).**
 > Updated for decision-log rows P-207 to P-218 (`docs/DECISION_LOG.md:286-297`): the PR2 FAIL is recorded (P-207);
 > round 3 (PR3, c1 one-layer receives only, chosen post hoc and disclosed) is approved (P-208 to P-212) and was
@@ -28,7 +39,8 @@
 > - G4 is **not scored and not passed**. Round 2 (PR2) failed 7 of 10 (P-207). Round 3 (PR3: 10 fresh tours, c1 only,
 >   10 of 10 to pass) is the last pre-freeze round (P-209 to P-212). **PR3 is running**: launch inputs committed in
 >   `612fa6c` (P-218 (3)); launched 2026-12-22T17:16:02Z at `main` `49cac47` (launch time as reported by the
->   coordinator; the launch logs are not read here). PR3's result is a blank placeholder (4.4.9).
+>   coordinator; the launch logs are not read here). **It was interrupted once and resumed by hand under an exception
+>   to its own rules, granted after launch** (4.4.9.1). PR3's result is a blank placeholder (4.4.9).
 > - G5, G6 and G7: development work only, no pre-registration in force, nothing scored (4.5 to 4.7).
 >
 > **Status (2026-12-20, kept as written):**
@@ -51,9 +63,25 @@
 
 ## 1. Summary
 
-**What was shown (`FACT`, simulation only):**
+**All results at a glance** (`FACT`; simulation only; "scored" means pre-registered and judged once):
+
+| Item | Scored? | Result | Where |
+|---|---|---|---|
+| Cube mechanisms M1, M4, M5 | yes | **not passed** (M4 123/204, M5 203/204); M2 has no valid scored run | 4.1 |
+| Cube mechanism M7 (G1) | yes | passed, 204/204 | 4.1 |
+| Two arms turn the U layer (G2) | yes | passed, 128/128, from one grasp | 4.2 |
+| Learned residual control (G3) | no | **no gain over the classical controller**; closed as neutral, not passed | 4.3 |
+| First multi-move pilot, D10 (G4) | no | **failed, 2 of 6 tours** | 4.4.2 |
+| Second multi-move pilot, PR2 (G4) | no | **failed, 7 of 10 tours** (10 needed); cause not established | 4.4.3, 4.4.4 |
+| Third pilot, PR3 (G4) | no | running; narrowed to c1 receives **after** PR2's results; crashed once and resumed under an exception | 4.4.7, 4.4.9 |
+| Camera calibration from images, step 17 (G5) | no | **failed**: cube position 0.8-0.9 mm off, limit 0.7 mm | 4.5, 6.6 |
+| Camera calibration, step 18 (G5; made-up data) | no | **failed: 0 of 10 rigs accepted** | 4.5, 6.6 |
+| Complete cube solve (G6) | no | **never attempted** | 4.6 |
+
+**Results per gate (`FACT`, simulation only):**
 - **G1, cube mechanism M7:** 204/204 pre-registered trials passed (`experiments/E7_scored_m7/G1_REPORT_M7.md:29`;
   `docs/writeup/G1_G2_DRAFT.md:237`); signed off PASS by the user on 2026-11-26 (`docs/DECISION_LOG.md:174`, P-95).
+  M7 was the fourth mechanism to complete a scored battery; the first three did not pass (4.1).
 - **G2, two xArm7 arms turn the U layer:** 128/128 scored trials passed, including 100 turn trials with 360 moves
   (`experiments/E8_scored_g2/G2_REPORT.md:25`, `:86`; `docs/writeup/G1_G2_DRAFT.md:274`, `:281`); signed off PASS on
   2026-11-28 (`docs/DECISION_LOG.md:223`, P-144).
@@ -69,8 +97,11 @@
   (4.4.4). The scope decision was taken (P-208 to P-212): a third and last pre-freeze round, PR3, with c1 one-layer
   receives only, PR2's controller unchanged, 10 fresh tours, 10 of 10 to pass. The c1 restriction was chosen after
   PR2's results were seen and is disclosed as post hoc (P-211 (d), 4.4.7). PR3's readings were stated before any PR3
-  record existed (4.4.8). PR3 was launched on 2026-12-22 and is running; **PR3 result: ⟦PR3: outcome⟧** (4.4.9). See section 4.4.
-- **G5, G6, G7:** development only; no pre-registration in force; nothing scored (sections 4.5-4.7).
+  record existed (4.4.8). PR3 was launched on 2026-12-22 and is running. A worker process was killed from outside during
+  the third tour; one resume by hand was allowed under an exception written after launch (4.4.9.1).
+  **PR3 result: ⟦PR3: outcome⟧** (4.4.9). See section 4.4.
+- **G5, G6, G7:** development only; no pre-registration in force; nothing scored (sections 4.5-4.7). Both G5
+  calibration tests so far missed their targets (6.6).
 
 **What was not shown (`FACT` unless marked):** no real robot or cube was used and nothing claims sim-to-real transfer
 (`docs/writeup/G1_G2_DRAFT.md:3-6`); the G2 turns are U-family turns from one grasp (`docs/writeup/G1_G2_DRAFT.md:33-34`);
@@ -180,6 +211,20 @@ the 60 s rests; 0 integrity violations, 0 missing records (`:243-245`).
 | Rest rotation, 0-10 s | 0.0035° | 0.5° | `docs/writeup/G1_G2_DRAFT.md:252` |
 | Turner torque | 0.191 N·m | clip 1.0 N·m | `docs/writeup/G1_G2_DRAFT.md:253` |
 
+**Earlier mechanisms did not pass** (`FACT`, `docs/DECISION_LOG.md`, G1 row of the gate table, P-37, P-51). M7's pass
+came after these attempts, each on its own seeds:
+
+| Mechanism | Scored result | Why |
+|---|---|---|
+| M1 | not passed | small excesses in sequences (38/40), and numerical failures in the E1-6 cases |
+| M2 | no valid scored run | the first run was invalid; the fresh run was never made |
+| M4 (0.2 mm gap) | not passed, 123/204 | other layers drifted more than 1° in 73 trials |
+| M5 (0.05 mm gap) | not passed, 203/204 | one rest rotated 0.560° against a limit of 0.5°; no rerun was allowed |
+
+M7 added rounded edges and the NoSlip setting after unscored tests on the earlier designs (6.2). `INFERENCE`: M7's seeds
+were fresh, so its 204/204 is not a selected result. But the design was tuned with the same kind of trial, and four scored
+attempts stand behind one pass.
+
 Reported beyond the verdict: without magnets the long sequences fail (E1-3 11/22, E1-4 22/40, E1-5s 8/20); at a
 0.1 mm gap sexy6 failed; at 0.75 ms both sequences failed on penetration (`docs/writeup/G1_G2_DRAFT.md:258-261`;
 `experiments/E7_scored_m7/G1_REPORT_M7.md:116`). Ablation view: section 5.
@@ -228,14 +273,15 @@ offset check at 3.23 mm > 3 mm with its moves passing (`docs/writeup/G1_G2_DRAFT
 - **Start rule B1c instead of RL** (P-162/P-163): paired 38/38 vs B0 33/38 on fresh seeds, exact McNemar p = 0.0625
   (`docs/DECISION_LOG.md:242`; `experiments/G7_ablations/EXISTING_EVIDENCE.md:94`).
 - **No room for RL** (P-164-P-166): B1c 0/58 failures on S (two-sided 95 % upper bound 6.2 %,
-  `experiments/G7_ablations/EXISTING_EVIDENCE.md:47`); the stress-region gates failed at 80 N (B1c 23/37 = 0.62 > 0.50)
+  `experiments/G7_ablations/EXISTING_EVIDENCE.md:47`; 38 of the 58 episodes are in a committed result file, the 20
+  development episodes only in a committed report); the stress-region gates failed at 80 N (B1c 23/37 = 0.62 > 0.50)
   and at 57 N (3/32 = 0.094 < 0.10) (`docs/DECISION_LOG.md:244-245`). B1c failure rate by force 40 N 0/12, 57 N 3/32,
   80 N 29/49 (`docs/DECISION_LOG.md:245`).
 - **Closure:** "CLOSED: NEUTRAL COMPARISON ... not a checklist PASS" (`docs/G7_PLAN_DRAFT.md:32-33`, quoting P-166);
   P-168 R-1 counts G3 as evaluated (neutral), the VALIDATION_PLAN G3 checklist stays unticked and RL moves into G4 with
   a qualification screen (`docs/DECISION_LOG.md:247`).
 - **Records-only re-check** (`tools/verify_g3.py`, 2026-12-19; `FACT` from its run on the committed records,
-  `docs/REPRODUCE.md:147-171`, `:488-508`): exit 0; all 53 documented numbers reproduced, none failed. The tool
+  `docs/REPRODUCE.md` §0.3 and §4.3): exit 0; all 53 documented numbers reproduced, none failed. The tool
   shares no code with the original G3 analysis and recounts from the per-episode records in `experiments/G3_env/`:
   B0 24/33 with the same 7 void starts in every arm (`b0_rate/results/`); pilot 1 12/33 at 30k and 7/33 at 50k, 0 fixed,
   12 and 17 broken, McNemar p 4.9e-4 and 1.5e-5 (`train/pilot1/eval_sac30k/`, `eval_sac50k/`); pilot 2 checkpoints
@@ -383,11 +429,12 @@ reading only (`:3-9`).
 - It shares no judging code with `criteria.py`, `verdict.py` or `integrity.py` (`:4-11`).
 - It re-implements §5.1-§5.5 and §8 from the candidate text, plus the run-level checks (`:13-49`).
 - Its result on the D10 records is in 4.4.2.
-- Since then, an independent review of the reason-mapping patch has found three pre-existing disagreements (F1-F3)
-  between `verify_g4.py` and `criteria.py`. They are being fixed on branch `g7-verify-fixes`
-  (`main:docs/DECISION_LOG.md:285`, P-206).
-- `INFERENCE`: until those fixes land and are re-run, the 6-of-6 agreement below holds for the D10 records only. It
-  is not a general equivalence of the two scorers.
+- An independent review (by an AI assistant) of the reason-mapping patch found three disagreements (F1-F3) between
+  `verify_g4.py` and `criteria.py` (`main:docs/DECISION_LOG.md:285`, P-206). They were fixed and merged before the PR2
+  re-judge (merge `d802c64`, on `main`).
+- With the fixes, the two scorers agree on 6 of 6 D10 tours and 10 of 10 PR2 tours (4.4.2, 4.4.3).
+  `INFERENCE`: this is agreement on 16 pilot tours, not a general equivalence of the two scorers. No runner record of a
+  fault tour exists yet to compare them on.
 
 #### 4.4.2 Round-1 pre-freeze pilot D10 (UNSCORED smoke; negative feasibility result; `FACT`, P-193, `docs/DECISION_LOG.md:272`)
 
@@ -407,8 +454,10 @@ Six smoke tours on seeds 28145-28150, run code `e3fa63b`, records `e522e44`. Run
 **RCA (D40, read-only; P-193):**
 1. *The three A7d stops were false positives.* B held the cube, at about 19 N per pad. In the A-from-above
    receive, A's opening pads still pressed about 3 N at the separation point and dragged the cube up into B.
-   - The D41 replays were bit-identical to the records.
-   - In them, A's tangential pad force explains 104-105 % of the dip (`docs/DECISION_LOG.md:277`, P-198).
+   - Two of the three stops were replayed (s28148, s28150), bit-identical to the records. In them, A's tangential pad
+     force explains 104-105 % of the dip (`docs/DECISION_LOG.md:277`, P-198).
+   - The third stop (s28147) was not replayed. Only a normal release of that tour was, for comparison
+     (`experiments/D41_rca_replay/README.md:82-84`). That it had the same cause is an `INFERENCE` from its record.
 2. *The carry loss was a compiler defect.* A 2π joint-3 wrap mismatch was executed with no start-continuity check
    and no speed limit: 360° in 0.167 s. About 13 % of compiled plans contained the mismatch.
 
@@ -429,7 +478,7 @@ P-193 states that no physics, magnet, grasp or threshold change occurred.
 The `main` README summarises the same result and causes in plain language (`main:README.md:162-183`).
 
 **Records-only re-judge of the D10 development records** (`tools/verify_g4.py`, 2026-12-19). `FACT` from its run
-(`docs/REPRODUCE.md:202-228`, `:597-620`). **D10 development records only; scored G4 not yet run; a smoke run is never
+(`docs/REPRODUCE.md` §0.3 and §4.4). **D10 development records only; scored G4 not yet run; a smoke run is never
 a G4 verdict.**
 - Exit 0. On the six D10 records (`experiments/E9_scored_g4/pilot_d10/run/results/`) the run-level checks are OK,
   including the kill-and-resume evidence (one orphan logged and reconciled at start 2).
@@ -443,7 +492,7 @@ a G4 verdict.**
 - D8 pose change: 60 handoffs within 1 mm / 2°, maximum 0.330 mm / 0.534°, as P-193.
 - Agreement with criteria.py's output on the same records, run in a separate process: 6 of 6 tours agree on
   pass/fail, reason, first failing criterion and the set of failing criterion ids.
-- Not re-implemented (`docs/REPRODUCE.md:622-629`):
+- Not re-implemented (`docs/REPRODUCE.md` §4.4, limits):
   - P4 carry-loss samples, the I1 witness, carry displacement (report only) and the §7.6 re-run;
   - fault-tour checks, which have no runner fault record to run on yet.
 
@@ -753,8 +802,7 @@ pre-registration (`rca10:docs/G4_SCOPE_DECISION_BRIEF_FILLED.md:72-78`, `:238-24
   start 1, after `run.py`'s deliberate `os._exit(3)` stop:
   - an idle spawn worker and the resource_tracker survived as orphans holding the `tee` pipe;
   - the launcher hung for **2 h 20 min**.
-  - The fix (`run_logged`) is on that branch, which is not merged into `main`. P-201 (1) plans to merge the branch
-    after PR2 (`main:docs/DECISION_LOG.md:280`).
+  - The fix (`run_logged`) was merged into `main` after PR2 and before PR3 was compiled (merge `3aedaf7`, P-212 (3)).
   - Effect on the records (`FACT`, `d36:62-79`, `:253-263`): start 1 wrote exactly one record (s28151) and exited 3;
     start 2 reconciled it with an equal SHA and did not re-run it; all ten kill-and-resume checks pass and the
     ledger has no problems. `INFERENCE`: the stall delayed start 2 but left no trace in the records; the report does
@@ -825,9 +873,11 @@ force (P-209 to P-212) followed the independent review of the round-3 proposal
   (`experiments/E9_scored_g4/pilot_r3/plan_check.json`) passes 10 of 10 (0 failing); the plans hold **33 E_z
   A-to-B releases of 82 A-to-B handoffs** (reported from plan content before any tour ran, as P-212 (2) requires);
   the trial list (`pilot_r3/trials.json`) is s28163-s28172, label PR3, hold c1, unscored, draws 528163-528172.
-- **Launched 2026-12-22T17:16:02Z at `main` `49cac47`; running.** The launch time and commit are as reported by the
-  coordinator; this report has not read `pilot_r3/logs/` (where `HEAD_at_launch.txt` is kept), so they are not
-  checked here. ⟦PR3: confirm launch commit and time from the committed logs after `PILOT_DONE`⟧.
+- **Launched 2026-12-22T17:16:02Z at `main` `49cac47`; interrupted once, resumed by hand, running** (4.4.9.1). The launch
+  time and commit are as reported by the coordinator; this report has not read `pilot_r3/logs/` (where
+  `HEAD_at_launch.txt` is kept), so they are not checked here. ⟦PR3: confirm launch commit and time from the committed
+  logs after PR3 has ended⟧. The file `PILOT_DONE` does not show that PR3 has ended: it was already written when the
+  interrupted start stopped.
 - **Concurrency** (P-218, `docs/DECISION_LOG.md:297`): PR3 may run while another project's MuJoCo processes run
   (an exception to P-201 (3) for PR3 only); no other Rubiknetic MuJoCo job runs during PR3. P-218 records as
   `INFERENCE` that a concurrent job changes wall-clock time and memory pressure, not simulated results, so PR3
@@ -878,7 +928,8 @@ What is fixed in advance (`d58:` §2-§4; `INFERENCE` meanings as D58 states the
 
 | Item | Value | Source to cite |
 |---|---|---|
-| Run state; records / ledgered; `PILOT_DONE` time | ⟦PR3: run state⟧ | D36 `pr3_pilot_final.md` |
+| Run state; records / ledgered; end of start 3 | ⟦PR3: run state⟧ | D36 `pr3_pilot_final.md` |
+| Exception V8: did its conditions hold to the end? | ⟦PR3: yes / no, and why⟧ | the V8 check output, committed; decision-log row |
 | Tours passed (10 of 10 needed) | ⟦PR3: n of 10⟧ | D36 report; `verify_g4.py` re-judge |
 | P-200 (1)-style verdict (P-212 (2)), as accepted or corrected by the user | ⟦PR3: PASS / FAIL / INCOMPLETE⟧ | decision-log row ⟦PR3: P-2xx⟧ |
 | Kill-and-resume check; D8 gate | ⟦PR3⟧ | D36 report |
@@ -897,59 +948,185 @@ What is fixed in advance (`d58:` §2-§4; `INFERENCE` meanings as D58 states the
 > fourth round (P-209, P-210 (2)); PR3 is kept as a negative result with PR2 and D10; RCA from the records with the D58
 > readings as stated; the scope returns to the user.
 
+##### 4.4.9.1 The crash during PR3 and the exception granted for it (written before any PR3 result; must stay in every version)
+
+Sources: `experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md` and `PR3_V8_CAUSE.json` in the same folder, and
+`docs/REVIEW_V8_TOOLS_2026-12-23.md`, all on the public branch `g4-post-pr3-plan` (`8a616fc`). The ruling, called V8, is to be
+copied into the decision log when PR3 has ended.
+
+**What happened** (`FACT` from those files):
+- PR3's second start ended at 2026-12-23T00:57:19Z, during the third tour. The runner reported that a worker process had
+  been "terminated abruptly".
+- The machine's memory was used up. Hundreds of small helper processes of another project on the same machine were
+  running. PR3 ran beside that project by choice (P-218).
+- This project's own agents had also been running jobs in the hour before, about 0.6 GB when they were stopped at about
+  00:50Z.
+
+**The exception.** The rules for PR3 included one, called V2, that said: after an unplanned interruption and a resume by
+hand, PR3 cannot pass. It spelled out a condition fixed before launch (P-212 (2): a failed kill-and-resume check fails PR3). V2
+itself was written on 2026-12-22 at 17:44Z (`f526cb5`), 28 minutes after launch and about seven hours before the crash. After the crash the project owner chose, from three options, to continue and still allow a pass:
+- one resume by hand (start 3) is allowed, with the same trial list and the same code. The interrupted tour runs again from
+  its beginning, and the tours already recorded stay as they are;
+- two items of the kill-and-resume check are waived for this event only: that no third start exists, and that start 2
+  ended normally;
+- everything else stands: all 10 tours must pass with zero tolerance, both scorers must agree, and there is no fourth
+  round;
+- it holds only if the cause lies outside the simulation, and it covers no second event.
+
+**This loosens a rule after launch.** It is not a clarification. The tools that check it were also changed after the crash.
+The project states that nobody had opened a PR3 record, trace or tour result when it was decided. Some lines of the start's
+log had been read; the project says they named no result. An outside reader cannot check either statement.
+
+**The strongest objection**, in the reviewer's words (section 7 of the review; the reviewer is an AI assistant):
+
+> "You wrote down that a manual resume can never pass. Hours later it happened to you, and you changed the rule for your
+> own run. You decide yourselves whether the cause was external, your own jobs were using memory too, and only your word
+> says that nobody had looked."
+
+What can be said in reply (`INFERENCE`): the bar for the tours did not move, the exception was written down before any
+result was read, and the evidence on the cause can be checked in the committed file. The objection is not removed by this. The
+review calls the exception defensible for an **unscored pilot**, if the cause is settled from the kernel log before any
+record is opened and if every statement of a pass carries the exception. It says that "passed 10 of 10" without the
+exception would mislead. This report follows that.
+
+**Evidence on the cause** (`FACT` from the kernel log, unless marked). The rule for reading the log was committed at
+04:29:58Z; the log copy was opened at 04:30:10Z.
+- At 00:57:11Z, eight seconds before start 2 ended, the kernel killed a python process because memory had run out. Free swap
+  was zero.
+- That process held 623 MB of its own. PR3's worker had been measured at 622 MB eight minutes earlier. The next largest
+  python process held 407 MB.
+- 709 small python processes held 88 % of the listed memory, the killed process about 3 %.
+- There is no python crash line in the log around that time.
+- `INFERENCE`: the killed process was PR3's worker, and the shortage came from outside the simulation. The committed reading
+  is "external confirmed".
+
+**Limits of this evidence:**
+- The kernel log names no project. The link to PR3 rests on name, size and time, and the link to the other project on a
+  count of its processes five minutes before.
+- The project wrote the rule for reading the log, and the project read the log. The copy existed before the rule was
+  committed, though it had not been opened, by the project's own account.
+- The committed file holds selected lines, with the host name masked. Its description says that all kills of two hours
+  are in it; three later ones are missing. They lie outside the time window and change nothing; the correction is
+  recorded.
+- The project's own jobs made the shortage come somewhat sooner. "Outside the simulation" is fair; "nothing to do with this
+  project" is not.
+- Whether the interruption could change a tour's result was not tested for this event. The interrupted tour starts again
+  from its beginning. In PR2 a resume left the recorded tour untouched (4.4.3); no tour was run twice to compare.
+
+##### 4.4.9.2 Text for each possible outcome (**NOT CHOSEN YET**: exactly one will be kept, the other three deleted, after the owner has accepted the reading)
+
+> **[NOT CHOSEN] PASS.** PR3 met its rule: all ten tours passed, with c1 one-layer receives only. It did so **under an
+> exception to its own rules**. A worker process was killed from outside during the third tour, and one resume by hand was
+> allowed. The rules in force at the time said that such a run could not pass; that rule was loosened after launch and
+> after the crash, and, by the project's account, before any result was seen (4.4.9.1). Under the original rule this run
+> would have failed its kill-and-resume check. PR3 is an unscored pilot. It allows the project to freeze the code and
+> start the scored run. It is not a G4 pass, it says nothing about two-layer receives, and it does not explain PR2's
+> failures. The c1 restriction was chosen after PR2's results were seen.
+
+> **[NOT CHOSEN] FAIL.** PR3 did not meet its rule. ⟦PR3: which tours or which checks failed⟧. Every pre-freeze pilot of G4
+> has now failed: D10, PR2 and PR3. No fourth round is allowed (P-209, P-210), and the next step is a scope decision by the
+> project owner. The narrowing to c1 receives, chosen after PR2, did not lead to a pilot that passed. The run also crashed
+> once and was resumed under an exception (4.4.9.1). ⟦PR3: state whether the failure lies in a tour or in the run check; if
+> only the run check failed, say so, and do not present the tours as a pass⟧. PR3 is kept as a negative result.
+
+> **[NOT CHOSEN] UNDECIDABLE.** The run ended, but the rules give neither PASS nor FAIL. ⟦PR3: the reason printed by the
+> tools: for example the two scorers disagree, or the conditions of the exception could not be shown to hold⟧. **This is not
+> a pass and will not be reported as one.** The tour results are published with the reason. The project owner decides what
+> follows, and that decision is made with the results known, which this report will say.
+
+> **[NOT CHOSEN] INCOMPLETE.** PR3 did not finish: not all ten tours have a record. The exception covered one interruption
+> only and does not cover another. PR3 therefore cannot pass on this basis. The tours that did finish are reported, but they
+> are not a result for the ten, and no pass rate is drawn from them. No fourth round is allowed (P-210). The project owner
+> decides whether the run is abandoned; this report will state that decision and what was known when it was made.
+
 #### 4.4.10 What is pending, in order (`FACT` from P-207 to P-218, `docs/DECISION_LOG.md:286-297`)
 
 1. ~~PR2 `PILOT_DONE`, its D36 report, the P-200 verdict.~~ Done: committed in `c1a0584`, FAIL recorded as P-207.
 2. ~~The RCA re-run on all tours and the scoring of T1-T7.~~ Done at `baeb035` on `g4-pr2-rca` (4.4.4).
 3. ~~The scope decision.~~ Taken: P-208 to P-212 (4.4.6, 4.4.7).
 4. PR3: ~~compile, plan gate, trial list and launch inputs~~ (done, `612fa6c`); launched 2026-12-22T17:16:02Z at
-   `49cac47`, **running**; then `PILOT_DONE`, D36 report, `post_pr3.sh` reading, the user's acceptance, decision-log
-   row (⟦PR3⟧).
+   `49cac47`, interrupted at 2026-12-23T00:57:19Z, resumed by hand (start 3), **running**; then the end of start 3, D36
+   report, `post_pr3.sh` reading, the user's acceptance, decision-log rows for the result and for exception V8 (⟦PR3⟧).
 5. The replays (deferred until after PR3, P-209).
 6. Only if PR3 passes: merges, freeze (revision 3 rewritten to c1 only, P-211 (e)), D-3 fault smoke tours, D45
    stage 0, scored run, G4 report and sign-off.
 
 **Not done here:** no G4 claim; no PR3 file opened; nothing under `pilot_r2/` or `pilot_r3/` written.
 
-### 4.5 G5: camera-derived estimation and recovery (development only; UNSCORED; no pre-registration in force)
+### 4.5 G5: seeing the cube with cameras (development only; UNSCORED; no pre-registration in force)
 
-Gate text `docs/VALIDATION_PLAN.md:84-93`; the validation plan's status line says "G5, G6, G7 not started"
-(`docs/VALIDATION_PLAN.md:3`). On `main`: two unscored preparatory studies (camera placement D21, colour reader D27)
-and a G5 plan draft (`experiments/PHASE_5_G5_PLAN_DRAFT.md`); no camera feeds any controller (`README.md:216-222`).
-On development branches, not merged and unscored: the cube-state estimator work D47 on `g5-perception-kickoff` (tip
-`879329a`, 2026-12-22: step 15b PARTIAL under protocol `3f7b8ff`, "final check NOT run"); the S2/S8 scored-test
-infrastructure D52 on `g5-s2-harness` (`dcdc86e`, "DRAFT; NOT IN FORCE"); and the S3 motion rules D54 on
-`g5-s3-motion` (`89799a9`, "DRAFT; UNSCORED; SYNTHETIC"). `INFERENCE`: nothing in G5 is a result yet; the G5 claim
-audit row (10.2) stays open. ⟦G5: pre-registration, scored run, report⟧.
+Gate text: `docs/VALIDATION_PLAN.md:84-93`. **No G5 trial has been scored. No camera has ever controlled anything here.** All
+cameras are simulated. The work is on public development branches, not on `main`, except two early studies
+(camera placement D21, colour reader D27).
 
-### 4.6 G6: integrated full-cube solves (development only; UNSCORED; no pre-registration in force)
+**What exists** (`FACT`; UNSCORED):
+- *A reader for the cube's colours* (D47, branch `g5-perception-kickoff`, `6847a83`; README, step 14). It was tested on images
+  from the simulator, and it answers "unknown" when unsure. Two views combined read 22 of 22 states without image noise,
+  and 63 of 66 with a realistic noise model. One view with that noise read only 25 of 78. With the harsher noise setting
+  nothing was read (0 of 66). The 66 and 78 are the same 22 and 26 states with three noise draws each, not separate states.
+- It has reported no wrong cube state so far. It has read single stickers wrongly in some tests; those states were
+  reported as unknown.
+- *Camera calibration from saved images* (step 17): **failed.** The cube's position comes out 0.8 to 0.9 mm wrong; the limit is
+  0.7 mm (6.6).
+- *Draft plans and test tools* for the scored run. The plan is not in force.
 
-Gate text `docs/VALIDATION_PLAN.md:94-103`. No solve has run (`README.md:224-225`). Offline tools (scramble-to-plan
-pipeline, judging code, attempt registry, reproducibility checks) are on development branch `g6-offline-tools`; at its
-tip `5275f9b` (2026-12-22) the draft pre-registration is v2.1
-(`experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v2.md`) and the recommendations file
-`G6_RECOMMENDATIONS_2026-12-22.md` was adopted for the draft by P-215 (`docs/DECISION_LOG.md:294`, under the standing
-approval P-214): c1 hold for every solve (U-2); quote the one-sided bound first, then both priors' 90 % ranges, never a
-single figure (U-3); stage S1 with L_s = 10 and N = 3, stopping above 4.53 % (3 × 4/265, PR2's per-operation rate with
-t0); seed block 52000-52999 (offset 700000); at most 5 redraws, stop above 5 %; 9 CPU-h / 60 machine-h with self-stop;
-G6 uses none of 28151-28199. Items waiting on PR3 stay open, and "nothing runs under G6 before a G4 pass and freeze"
-(P-215). Related development branches: `g6-s1-tools` (`4beb9ef`, D53) and `g6-scaling-bench` (`310604b`, D55). G6
-compute per solve is an estimate, not a measurement (section 7). ⟦G6: pre-registration in force, scored solves,
-report⟧.
+**What was tested on made-up data only.** It shows how the code behaves on its own assumptions, not that it works on images:
+- the second calibration method and the slip alarm (step 18). The calibration **failed: 0 of 10 made-up camera rigs were
+  accepted**. The slip alarm met its targets, with mild noise (6.6);
+- the rules for reading during motion (D54, branch `g5-s3-motion`, `89799a9`);
+- the closed loop: planning from a reading, watching for errors, judging the result (D59, branch `g5-plan-from-camera`,
+  `b6ff3d0`). Its own README says that all readings and tours in it are made up;
+- the scored-test tools (D52, branch `g5-s2-harness`, `dcdc86e`).
+
+**What has never been run:** the new images that both calibration steps need; a robot planning from a camera reading;
+detecting and recovering from an error by camera; any scored G5 test; anything with a real camera.
+
+`INFERENCE`: the colour reader is promising on simulated images. Measuring where the cube is, which the robot also needs,
+does not meet its target yet. ⟦G5: pre-registration, scored run, report⟧.
+
+### 4.6 G6: solving a whole cube (development only; UNSCORED; no pre-registration in force)
+
+Gate text: `docs/VALIDATION_PLAN.md:94-103`. **No solve has been attempted, not even in simulation.** The work is on branch
+`g6-offline-tools` (`4dbce03`); related branches are `g6-s1-tools` and `g6-scaling-bench`.
+
+**What exists** (`FACT`; UNSCORED):
+- programs that turn a scramble into moves and moves into a robot plan, run a list of solves, judge them, and keep a
+  register of every attempt;
+- a draft plan, version 3.1, not in force. A review by an AI assistant found the newest code "ready with changes"; its
+  function to resume an interrupted run stays switched off;
+- the draft designs up to version 2 could **not** have met the gate: the robot never looked at the cube
+  (`N1_ROUTES_TO_A_G6_PASS.md`). Version 3.1 shows the scramble to cameras, so it has to wait for G5.
+
+**What was tested on made-up data only:** everything that runs, interrupts, resumes or judges a solve. The tests use a
+stand-in for the robot, invented crashes and invented memory values.
+
+**What has never been run:** a compile of a full solve, any solve or part of one, the memory needed for one (an
+estimate), and the benchmark for running several solves at once (D55, branch `g6-scaling-bench`, `310604b`: "never run for
+real").
+
+**What the estimates say** (`INFERENCE`, not results): at PR2's failure rate per operation, a ten-move solve would succeed
+about 46 % of the time and a random full scramble about 22 % (`STATUS.md`, nineteenth session). An 80 % success rate would
+need an operation failure rate 3 to 6 times lower. The whole plan would take about 11 machine-days, or 21 on a busy machine
+(draft v3.1, §0).
+
+Order fixed by decision P-215 (`docs/DECISION_LOG.md:294`): nothing runs under G6 before a G4 pass and freeze. The values
+adopted by P-215 belong to draft v2.1; the later changes of v3.1 are not in the decision log yet. ⟦G6: pre-registration in
+force, scored solves, report⟧.
 
 ### 4.7 G7: evaluation and release (development only; no release, tag or upload)
 
 The G7 plan is a draft with open decisions G7-1 to G7-9 (`docs/G7_PLAN_DRAFT.md:149-157` on `main`); this report is its
-skeleton (§6 of that plan). The records-only re-checks `tools/verify_g1.py` to `tools/verify_g4.py` exist (section 8);
-the verify_g4 fixes F1-F3 were merged before the PR2 re-judge (`d802c64`), and `g7-repro-guide` was merged into
-`main` before the PR3 compile (`5d1ad16`, P-212 (3)). P-213 (`docs/DECISION_LOG.md:292`) approved in principle that the
-35 git-ignored files a public clone lacks (34 UFACTORY robot-model files under BSD-3-Clause, 1 magnet table generated
-by this project) ship as a separate release asset with their licence notices, never committed (proposal `242c6f9`);
-until then a fresh public clone reads the PR2 run-level verdict as INVALID (artifacts absent) while the per-tour 7/10
-reproduces (REPRODUCE.md §0.6). Release drafts (bundle README, checklist, notices, dry run) are on `g7-repro-guide` at
-`66ea534` (2026-12-22, `PROPOSAL`; nothing released, tagged or uploaded). The release channel, the `verdict.py` skip
-patch and checks V1/V2 are not approved (P-213 (2)). ⟦G7: release decisions D1-D9, clean-machine test, ablation
-decision G7-1⟧.
+skeleton (§6 of that plan). What is left, in plain words and in order, is in `docs/G7_WHAT_IS_LEFT.md`.
+- The records-only re-checks `tools/verify_g1.py` to `tools/verify_g4.py` exist and are on `main` (section 8).
+- P-213 (`docs/DECISION_LOG.md:292`) approved in principle that the 35 git-ignored files a public clone lacks (34 UFACTORY
+  robot-model files under BSD-3-Clause, 1 magnet table generated by this project) ship as a separate release asset with
+  their licence notices, never committed (proposal `242c6f9`). The bundle is not built. Release drafts are on branch
+  `g7-repro-guide` at `66ea534` (`PROPOSAL`).
+- The release channel, the `verdict.py` skip patch and checks V1/V2 are not approved (P-213 (2)).
+- The documented commands were tried in a fresh public clone on 2026-12-23 (branch `g7-stranger-test`,
+  `docs/STRANGER_TEST_2026-12-22.md`); the outcome is in section 8.
+
+⟦G7: release decisions D1-D9, clean-machine test, ablation decision G7-1⟧.
 
 ---
 
@@ -991,7 +1168,8 @@ added, and the preliminary tests were re-run with magnets, 144/144 passing (`doc
 ### 6.2 Post-hoc choices and fragilities (G1)
 The no-magnet, gap and timestep results of section 4.1; the cube's settings were chosen with magnets on
 (`experiments/G7_ablations/EXISTING_EVIDENCE.md:145-147`); rounded edges were chosen after rehearsal results
-(`docs/G7_PLAN_DRAFT.md:80`).
+(`docs/G7_PLAN_DRAFT.md:80`). Three earlier mechanisms did not pass their scored batteries, and a fourth has no valid one
+(4.1). M7 was designed after seeing how they failed.
 
 ### 6.3 G3: RL did not beat the classical controller
 Section 4.3. Two single-seed pilots made B0 worse (7/33) or did not match it (22/33), fixing no B0 failure
@@ -1007,6 +1185,8 @@ there):
 - T1-T7 held or were undecidable, without power to separate the leading causes; no cause is established (4.4.4);
 - the c1-only round 3 is a post-hoc scope narrowing, disclosed as such (P-211 (d), 4.4.7); a PR3 pass would not
   cover straddle receives. ⟦PR3: outcome; if FAIL, it joins this list⟧;
+- PR3 crashed once and goes on under an exception that loosened its rules after launch (4.4.9.1). This stays in the list
+  whatever the outcome;
 - the first PR2 RCA's withdrawn correlation evidence;
 - the 2 h 20 min launcher stall;
 - the D36 carry-slip section that did not run (re-measured on development branch `g4-carry-path-fix` `72c9527`: 0
@@ -1025,6 +1205,37 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
   (`docs/writeup/G1_G2_DRAFT.md:472-474`).
 - Second-host bit identity of re-simulation: not tested (decision G7-9 open, `docs/G7_PLAN_DRAFT.md:155`).
 
+### 6.6 G5: both calibration steps missed their targets
+UNSCORED development; branch `g5-perception-kickoff`, folder `experiments/D47_g5_perception/`. The targets were written and
+pushed before the code.
+
+**Step 17: calibration and cube position from saved simulator images** (`STEP17_RESULTS.md`, `8fcdc5c`). The deciding case
+failed.
+
+| Target (deciding case) | Limit | Without noise | With realistic noise |
+|---|---|---|---|
+| Calibration error at the cube | 0.35 mm | **0.81 mm** | **3.80 mm** |
+| Scenes with the cube offset, placed within 0.7 mm | 9 of 10 | **0 of 10** | **0 of 10** |
+| All scenes placed within 0.7 mm | 40 of 44 | **0 of 44** | **0 of 44** |
+
+- The error is nearly the same in every scene. The cause given is the calibration reference: with a single grasp, an error
+  in the assumed cube position goes into the cameras.
+- A second case, which uses all scenes, did much better (44 of 44). It does not count: most of its calibration scenes
+  sit exactly at the commanded pose, which no real set would.
+
+**Step 18: a second method, on made-up data** (`STEP18_RESULTS.md`, `321cccd`; only the colour detector was tested on saved
+simulator images).
+- **0 of 10 camera rigs were accepted** with the planned set of 20 poses. Three gave no start value and seven were refused
+  because the cameras were too uncertain.
+- A larger set of 40 wider poses worked better: 5 of 5 rigs inside the limits, 3 of 5 accepted. It was added after the
+  tuning runs, so it is not a test of the plan.
+- The colour detector found the right colour in 87 % of cases without noise and 86 % with it; the target was 95 %.
+- The method's own error estimate is too low, for a reason that is not known. In 47 of 140 cases the error was more than
+  three times the estimate.
+- One earlier setting accepted two made-up rigs with a camera just outside the 1 mm limit (1.03 and 1.04 mm).
+
+`INFERENCE`: until new images exist and a calibration passes, G5 cannot start its scored run.
+
 ---
 
 ## 7. Compute and CPU throughput (`FACT` from the cited files; CPU-only, no CUDA dependency: `docs/G7_PLAN_DRAFT.md:48`)
@@ -1040,7 +1251,7 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
 | G3 SAC training | 0.829 transitions/s (pilot 2), about 12.9 h for 50k steps | `docs/writeup/G3_DRAFT.md:236`, `:400` |
 | G4 six-move tour | RTF 0.082-0.085 quiet, 0.055-0.058 busy | `docs/G7_PLAN_DRAFT.md:102` |
 | Full solve (G6), estimate | about 1,930 simulated s, 6.4 h quiet / 9.4 h busy, 1.0-1.5 GB | `docs/G7_PLAN_DRAFT.md:103` (estimate, not a measurement on a solve) |
-| Verdict re-checks | verify_g1 85.7 s, 2,031 MB; verify_g2 14.7 s, 120 MB; verify_g3 (G3 closure numbers) 7.0-12.3 s, 19 MB; verify_g4 (D10 records, about 100 MB read) 2.6 s, 50 MB | `docs/REPRODUCE.md:97`, `:115`, `:147`, `:202-204` |
+| Verdict re-checks | verify_g1 85.7 s, 2,031 MB; verify_g2 14.7 s, 120 MB; verify_g3 (G3 closure numbers) 7.0-12.3 s, 19 MB; verify_g4 (D10 records, about 100 MB read) 2.6 s, 50 MB | `docs/REPRODUCE.md` §0.3 |
 
 - `INFERENCE` (G1 report): the magnet force law costs about 40 % while turning (`docs/writeup/G1_G2_DRAFT.md:266`).
 - Scaling disagreement of about 3× between records (D48 D-1) is unresolved (`docs/G7_PLAN_DRAFT.md:88`, `:153`).
@@ -1050,20 +1261,31 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
 
 ## 8. Reproduction
 
-- Environment: MuJoCo 4.0.1, Python 3.12.3, NumPy 2.5.4, SciPy 1.18.1, WSL Ubuntu 24.04 (`docs/writeup/G1_G2_DRAFT.md:460-464`);
-  reader's guide and lock: `docs/REPRODUCE.md` §0-§1 (`docs/REPRODUCE.md:22-313`).
-- Verdict re-checks from committed records without simulation: `tools/verify_g1.py`, `tools/verify_g2.py --no-artifacts`
-  (`docs/REPRODUCE.md:75-131`); G3 closure numbers: `tools/verify_g3.py` (`docs/REPRODUCE.md:132-176`, §4.3 at
-  `:451-508`); the slim archive keeps every verify_g3 input (`docs/REPRODUCE.md:216-230`).
-- Generated inputs not in git (robot MJCF from BSD-3 sources, magnet tables) and how the runners treat committed
-  results: `docs/writeup/G1_G2_DRAFT.md:466-494`.
+**What a reader can do today with a public clone and no simulation** (`FACT`; tried on 2026-12-23 in a fresh public clone of
+`main` `49cac47` on the project's own machine; branch `g7-stranger-test`, `docs/STRANGER_TEST_2026-12-22.md` §2.2):
+
+| Step | Result |
+|---|---|
+| Create the environment from the lock file | works |
+| Re-check G3's closing numbers (`tools/verify_g3.py`) | reproduced |
+| Re-judge both G4 pilots (`tools/verify_g4.py`) | 2/6 and 7/10 reproduced; the two scorers agree on every tour |
+| Run-level verdict of PR2 | "INVALID" on a clone, because 35 input files are not public; 7/10 per tour without that check |
+| The number check of this report's 2026-12-22 revision | 51 checks, 0 mismatches |
+| Re-check G1 (`tools/verify_g1.py`) and G2 (`tools/verify_g2.py --no-artifacts`) | **not tried in the clone.** Last recorded passes 2026-12-19, in a tree with only the public files |
+| Rebuild the RL-qualification ledger (D31) | one entry differs on a clone: it needs plan files that are not public |
+
+**What a reader cannot do:** run any robot simulation, or complete the input check of G2, without the 35 files. They can be
+rebuilt in principle. That has never been shown.
+
+- Environment: MuJoCo 4.0.1, Python 3.12.3, NumPy 2.5.4, SciPy 1.18.1, WSL Ubuntu 24.04
+  (`docs/writeup/G1_G2_DRAFT.md:460-464`). Reader's guide: `docs/REPRODUCE.md` §0; tools and limits §4; known gaps §8.
+- Generated inputs not in git, and how the runners treat committed results: `docs/writeup/G1_G2_DRAFT.md:466-494`.
 - Scored commands, G1 frozen at `2708ba4` and G2 at `5aab69d`: `docs/writeup/G1_G2_DRAFT.md:496-500`.
-- Gaps that block a clean-machine reproduction: `docs/REPRODUCE.md:642` onward; clean-environment test is open
-  (decision G7-5, `docs/G7_PLAN_DRAFT.md:151`).
-- G4 tour records: `tools/verify_g4.py` (`docs/REPRODUCE.md:183-228`, §4.4 at `:562-629`); written and run on the D10
-  development records only; the scored G4 run does not exist yet.
-- **PLACEHOLDER:** one verifier per later scored gate (G5, G6; decision G7-4, `docs/G7_PLAN_DRAFT.md:150`), and the
-  verify_g4 run on the scored G4 folder once it exists.
+- Not tested: a second machine (decisions G7-5, G7-9, `docs/G7_PLAN_DRAFT.md:149-157`).
+- Some evidence in this report is only on public development branches: the PR2 carry-slip re-measurement
+  (`g4-carry-path-fix`), the pre-stated PR3 readings and the crash exception (`g4-post-pr3-plan`), and all of G5 and G6.
+- **PLACEHOLDER:** one verifier per later scored gate (G5, G6; decision G7-4), and the `verify_g4.py` run on the scored G4
+  folder once it exists.
 
 ## 9. Licences and naming
 > **PLACEHOLDER.** From `docs/THIRD_PARTY_LICENSES.md` and `docs/RELEASE_READINESS_2026-12-18.md` §1 (inventory and
@@ -1160,10 +1382,12 @@ Current conclusions in short: G1 and G2 passed (simulation only); G3 is a neutra
 two failed pre-freeze pilots and no established cause; G5-G7 are development only. Each item below names evidence that
 would change one of these, and in which direction.
 
-1. **PR3's result.** A PASS (10 of 10, run state COMPLETE, kill-and-resume and D8 not failing; P-212 (2)) would let
+1. **PR3's result.** A PASS (10 of 10, run state COMPLETE, D8 not failing, kill-and-resume check not failing except the two
+   items waived after the crash; P-212 (2), 4.4.9.1) would let
    G4 proceed to the freeze and scored run for c1 receives only; it would not by itself be a G4 pass. A FAIL or
    INCOMPLETE ends the pre-freeze rounds (no fourth round, P-209, P-210 (2)); G4 then returns to the user as a scope
-   decision, with D10, PR2 and PR3 kept as negative results.
+   decision, with D10, PR2 and PR3 kept as negative results. Evidence that the crash came from the simulation itself would
+   end the exception, and PR3 could then not pass.
 2. **How PR3 failures read under D58** (4.4.8). F6 EXPLAINED_BY_PR2_MECHANISMS keeps the PR2 picture (cause 1, cause
    5, and the A2 offset tail) for c1. NONE, DRIFT_WITHOUT_CORE, A2_WIDE_BASELINE or OUTSIDE_PR2_MECHANISMS would show
    a failure class the PR2 RCA does not explain at c1. P3 FALSIFIED weakens cause 1 as the general driver; P4
@@ -1195,7 +1419,7 @@ would change one of these, and in which direction.
 
 | Section | Waits for |
 |---|---|
-| 1, 2.3, 4.4.7 (launch details), 4.4.9, 4.4.10, 6.4 (marked **`⟦PR3: …⟧`**) | PR3 to finish (running since 2026-12-22T17:16:02Z); the committed launch logs (to confirm launch commit and time), the PR3 records and D36 `pr3_pilot_final` report, `tools/post_pr3.sh` and the `verify_g4.py` re-judge, the D58 checker output, the user's acceptance and its decision-log row (P-212 (5)) |
+| 1, 2.3, 4.4.7 (launch details), 4.4.9, 4.4.10, 6.4 (marked **`⟦PR3: …⟧`**) | PR3 to finish (launched 2026-12-22T17:16:02Z, resumed by hand after the crash of 2026-12-23); the choice of one text in 4.4.9.2 and the decision-log row for exception V8; the committed launch logs (to confirm launch commit and time), the PR3 records and D36 `pr3_pilot_final` report, `tools/post_pr3.sh` and the `verify_g4.py` re-judge, the D58 checker output, the user's acceptance and its decision-log row (P-212 (5)) |
 | 4.4.4 (replays) | the replays, deferred until after PR3 (P-209) |
 | 3 (G4 additions), 4.4 (scored), 7 (G4) | only on a PR3 pass: revision 3 rewritten to c1 only (P-211 (e)), freeze, scored run, G4 report and sign-off |
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
@@ -1258,6 +1482,12 @@ JSON records `experiments/E9_scored_g4/pilot_r2/run/results/PR2/s281{51..60}.jso
 | B50-B51 | P-217 (`SC1_01`, `SC1_02`, nothing applied now); P-218 (`612fa6c`, 10/10 at `12eb1ab`, 33 E_z, contention, `min_free_mem_gb` 2.0); rows at `docs/DECISION_LOG.md:296-297` | DL | text |
 | – | 29 cited commits exist (`b2aaa95`, `49cac47`, `612fa6c`, `589f52c`, `12eb1ab`, `4516bd3`, `c1a0584`, `b5c5f14`, `7ad1507`, `3aedaf7`, `14eef7a`, `5d1ad16`, `b1f8d20`, `d802c64`, `5275f9b`, `4beb9ef`, `310604b`, `879329a`, `3f7b8ff`, `dcdc86e`, `89799a9`, `242c6f9`, `66ea534`, `4b0270a`, `d028661`, `7ab9143`, `0f71be6`, `9ebb7fb`, `baeb035`) | `git cat-file -t` (Windows git) | checked |
 | – | PR3 launch 2026-12-22T17:16:02Z at `49cac47` | coordinator's message; `pilot_r3/logs/` not read | **not checked** (placeholder to confirm) |
+
+**Added on 2026-12-23** (`FACT`: read by hand from the committed files named in the text; not covered by the checker): the
+earlier G1 mechanisms (`docs/DECISION_LOG.md`, G1 gate row, P-37, P-51); the crash facts, times and memory figures (4.4.9.1,
+branch `g4-post-pr3-plan` `8a616fc`); the G5 figures (4.5, 6.6; `6847a83`); the G6 figures (4.6; `4dbce03`); the clone results
+(section 8; branch `g7-stranger-test` `d97d76f`). The checker was run again after this revision: exit 0, 51 checks, 0
+mismatches. It re-checks the numbers of 2026-12-22 against their sources; it does not read the new text.
 
 Disclosed about the checker (`FACT`): the first run gave 5 mismatches, all in the checker, none in the report. The
 operation exposure first omitted the stopped operation of s28153 (264 instead of D36's attempted count + t0 = 265),
