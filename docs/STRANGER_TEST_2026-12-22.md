@@ -152,7 +152,7 @@ Problems in the report (`FACT` unless marked):
 
 New text, not a result: the "Reproduce the verdicts" section and a note above the "Watch it" command.
 
-## 5. Integration rehearsal
+## 4. Integration rehearsal
 
 `PROPOSAL`: order and timing only. **These merges happen after a G4 freeze, not now.** The rehearsal was made in the
 scratch clone's object store with `git merge-tree`, without a working tree. No test was run on the merged result.
@@ -175,7 +175,7 @@ Order: `g7-repro-guide` (`66ea534`), `g7-techreport-update` (`e1ebe86`), `g6-s1-
 `g6-s1-tools` is fully contained in `g6-offline-tools`, so merging the second alone gives the same files (`INFERENCE`:
 the merge base of the two is the tip of the first).
 
-## 6. Gap list for G7
+## 5. Gap list for G7
 
 "Agent" work is offline work; times are estimates (`INFERENCE`) unless a record is named.
 
