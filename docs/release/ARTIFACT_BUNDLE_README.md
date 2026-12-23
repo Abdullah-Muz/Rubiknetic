@@ -1,6 +1,6 @@
-# Rubiknetic PR2 artifact bundle: README (DRAFT, not released)
+# The package with the 35 missing files: README (DRAFT, not released)
 
-> **Status: DRAFT, 2026-12-22, branch `g7-repro-guide`. Not a release, not legal advice, not a G7 pass.**
+> **Status: DRAFT, 2026-12-22, updated 2026-12-23, branch `g7-repro-guide`. Not a release, not legal advice, not a G7 pass.** User page: [`PACKAGE_HOWTO.md`](PACKAGE_HOWTO.md).
 > P-213 (2) (user, 2026-12-20) approved *in principle* that the 35 git-ignored files a public clone lacks ship as a
 > separate release asset with their licence notices and are never committed. P-213 did **not** approve: the release
 > channel, the +3 mm pad-value check, the V1/V2 checks, or the `verdict.py` skip patch. No bundle has been built
@@ -86,55 +86,41 @@ Paths are repository-relative, so the two top-level folders drop straight into a
   are values, not STEP geometry. Whether shipping the +3 mm value is acceptable is an open user decision (P-213,
   checklist U-R5).
 
-## 3. Building the bundle (maintainer; `PROPOSAL`, only after the checklist decisions)
+### 2.5 Which files are upstream's and which are ours (`FACT` unless marked; checked 2026-12-23)
 
-```bash
-# WSL, project venv; the source root is a working folder whose 35 files match the run manifest (read only)
-PY=~/.venvs/rubiknetic/bin/python
-REL=<RELEASE_COMMIT>                      # the commit to be tagged
-$PY -B tools/build_artifact_bundle.py --repo <MAIN_TREE> --manifest-rev $REL --tracked-rev $REL \
-    --source-root <MAIN_TREE> --list                                   # dry run: expect 35 OK, exit 0
-$PY -B tools/build_artifact_bundle.py --repo <MAIN_TREE> --manifest-rev $REL --tracked-rev $REL \
-    --source-root <MAIN_TREE> --write --out <OUTSIDE_ANY_GIT_TREE>/rubiknetic-pr2-artifacts-<VERSION>
-# deterministic archive (GNU tar); the date is the tag date, not the build time
-cd <OUTSIDE_ANY_GIT_TREE>
-tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='<TAG_DATE> 00:00:00Z' --format=gnu \
-    -cf - rubiknetic-pr2-artifacts-<VERSION> | gzip -n -9 > rubiknetic-pr2-artifacts-<VERSION>.tar.gz
-sha256sum rubiknetic-pr2-artifacts-<VERSION>.tar.gz > rubiknetic-pr2-artifacts-<VERSION>.tar.gz.sha256
-```
+| Files | Status | How it was checked |
+|---|---|---|
+| 9 Menagerie `.stl` | **exactly upstream** | git object ids of the files on disk equal the tree of commit `370c4396…`; the GitHub API gives the same tree id for `ufactory_xarm7/assets` (`9455399b…`) |
+| 16 xarm_ros2 `.stl` and `.obj` | **exactly upstream** | the same for commit `ac736c92…`, tree `xarm_description/meshes/xarm7_1305` (`b6c009b7…`) |
+| 7 `g2_meshes/*_g2.stl` | **modified by us:** converted from upstream `.dae` files to `.stl`. The `.dae` files are exactly upstream (tree `f4c2a020…`, same check) | `SOURCES.md` and the conversion script; the conversion was not repeated |
+| `xarm7_g2_1305+.xml` | **modified by us:** Menagerie's `xarm7.xml` with other joint force limits, arm meshes, gripper, opening (85 mm) and finger pads (+3 mm); listed in the file's header | read; the build was not repeated |
+| `xarm7_g2_1305+_gripper_calibration.json` | **ours,** 16 numbers computed from that model | as above |
+| magnet table `.npz` | **ours alone,** computed from generic magnet data (4 x 2 mm, N35); no GrabCAD value enters (`near_field_tables()`, read) | the table was not computed again |
 
-The tool refuses `--out`/`--json` inside any git working tree and refuses a non-empty `--out`. The archive name, the
-format (`.tar.gz` here; `.zip` is the alternative) and the channel are user decisions (U-R1, U-R7). The archive holds
-one top-level folder, `rubiknetic-pr2-artifacts-<VERSION>/`.
+`tools/artifact_bundle_files.json` marks each file as `upstream`, `modified` or `own` and gives the upstream object id. None of the 35 comes from GrabCAD.
 
-## 4. Unpacking into a clone (reader; `PROPOSAL`, not yet exercised)
+**Licence points that could not be confirmed (open):**
+1. **xarm_ros2 (16 files, and the 7 made from it).** The licence file at the root of the repository is BSD-3-Clause (fetched today, equal to our copy). But the package that holds the meshes says
+   `<license>TODO: License declaration</license>` (`xarm_description/package.xml`), and the ReadMe names no licence. That the root licence covers the meshes is an `INFERENCE`. A question to UFACTORY would settle it.
+2. **The +3 mm value** was measured on a UFACTORY STEP file without a licence ("All Rights Reserved" on the download page). That a single number may be published is an `INFERENCE`. User decision U-R5.
+3. No lawyer has read any of this.
 
-```bash
-C=/path/to/Rubiknetic                      # a clone at the release tag
-A=rubiknetic-pr2-artifacts-<VERSION>.tar.gz
-sha256sum -c $A.sha256                     # 1. the archive is the published one
-S=$(mktemp -d) && tar -xzf $A -C $S        # 2. unpack into an empty staging folder, not into the clone
-B=$S/rubiknetic-pr2-artifacts-<VERSION>
-python3 -I - $B <<'PY'                     # 3. every file against BUNDLE_MANIFEST.json
-import hashlib, json, pathlib, sys
-b = pathlib.Path(sys.argv[1]); m = json.loads((b / "BUNDLE_MANIFEST.json").read_text(encoding="utf-8"))
-bad = [f["path"] for f in m["files"] if hashlib.sha256((b / f["path"]).read_bytes()).hexdigest() != f["sha256"]]
-print(len(m["files"]), "files listed;", len(bad), "mismatched", bad)
-PY
-python3 -I - $B $C <<'PY'                  # 4. independent check against the run manifest committed in the clone
-import hashlib, json, pathlib, sys
-b, c = map(pathlib.Path, sys.argv[1:3])
-run = json.loads((c / "experiments/E9_scored_g4/pilot_r2/run/results/MANIFEST.json").read_text(encoding="utf-8"))
-mine = [p for p in run["artifacts"] if (b / p).is_file()]
-bad = [p for p in mine if hashlib.sha256((b / p).read_bytes()).hexdigest() != run["artifacts"][p]]
-print(len(mine), "run-manifest artifacts in the bundle (expect 35);", len(bad), "mismatched", bad)
-PY
-cp -a $B/third_party_cad $B/experiments $C/    # 5. copy only the two data folders (merges into the clone)
-git -C $C status --porcelain                   # 6. expect no output: all 35 paths are git-ignored
-```
+## 3. Building the package (maintainer; after the checklist decisions)
 
-Then, to check the verdict (records only, no simulation; this is validation V1, which needs the user's approval
-before it is run and recorded):
+Steps and what to look at: [`PACKAGE_HOWTO.md`](PACKAGE_HOWTO.md). `tools/build_artifact_bundle.py` packs the 35 files of `tools/artifact_bundle_files.json`, one by one, no wildcards.
+
+- **It refuses** a file that is not on the list; a listed file that is tracked in git; STEP and GrabCAD material by name **and by content** (SHA-256 of the known files); any size or checksum that
+  differs from the list, the scored G2 run manifest or the two G4 pilot manifests; a changed licence file; a file that contains a local path or the builder's user name.
+- **Output:** `rubiknetic-artifacts-<VERSION>.tar.gz` and `.sha256`, only in a folder outside every git tree, never over an existing file. Sorted, times = release commit, owner 0/0, no names.
+  The same commit, version and Python/zlib give the same bytes.
+
+## 4. Installing into a clone (reader)
+
+`python3 tools/install_artifact_bundle.py <archive>`; `--check` only reports. Standard library only, no network. It trusts the checksums in the reader's own clone, not those in the archive; it
+refuses links, unsafe paths and unknown files; if one file in the clone differs, it installs nothing. The four BSD licence files land beside the files they cover. Keep the archive: it holds the
+notes that must go with any copy you pass on (BSD-3-Clause, condition 2).
+
+Then, to check the verdict (records only, no simulation; validation V1, needs the user's approval before it is run and recorded):
 
 ```bash
 PY=~/.venvs/rubiknetic/bin/python          # the project venv, as in ../REPRODUCE.md §0.6
@@ -143,46 +129,14 @@ $PY -B $T/verify_g4.py --repo $C --results $C/experiments/E9_scored_g4/pilot_r2/
     --trials $C/experiments/E9_scored_g4/pilot_r2/trials.json --require-artifacts   # expected: exit 0
 ```
 
-`$T` is the tool folder of `../REPRODUCE.md` §0.6. The licence files land beside the files they cover. The four
-top-level bundle files stay in the staging folder; keep them with any copy you pass on (BSD-3-Clause condition 2).
+`$C` is the clone, `$T` the tool folder of `../REPRODUCE.md` §0.6.
 
-## 5. Checksum manifest formats
+## 5. Checksums
 
-### 5.1 `BUNDLE_MANIFEST.json` (`FACT` from `tools/build_artifact_bundle.py` `write_bundle()`)
-
-UTF-8 JSON, LF line endings, `indent=1`, keys sorted, one trailing newline:
-
-```json
-{
- "files": [
-  {"group": "<menagerie|xarm_ros2|g2_meshes|generated|tables|licence|notice>",
-   "path": "<bundle-relative path, '/' separators>", "sha256": "<64 lower-case hex>", "size": <bytes>}
- ],
- "groups": {"<group>": {"licence": "<licence statement>", "source": "<origin URL and commit, or generator>"}},
- "manifest": "<where the run manifest was read, e.g. git <rev>:experiments/E9_scored_g4/pilot_r2/run/results/MANIFEST.json>",
- "manifest_commit": "<the run's commit field>",
- "manifest_sha256": "<SHA-256 of the run manifest bytes>",
- "tool": "tools/build_artifact_bundle.py",
- "tracked_rev_sha": "<full commit the tracked-file list came from>"
-}
-```
-
-- `files` is sorted by `path` and lists 42 entries: the 35 artifacts, the 6 licence/notice files of §2.2 and
-  `BUNDLE_NOTICE.txt`. It does not list `BUNDLE_MANIFEST.json` itself.
-- Each copy is re-hashed after it is written; the tool stops if a copy differs from the source hash.
-- `manifest_sha256` ties the bundle to one run manifest (PR2 today: `25eba31415bdb4cd…`). For a release the full value
-  is the one `git show <tag>:experiments/E9_scored_g4/pilot_r2/run/results/MANIFEST.json | sha256sum` prints.
-
-### 5.2 Archive checksum file
-
-`<archive>.sha256` is one line in `sha256sum` text format: 64 lower-case hex digits, two spaces, the archive file name,
-LF. Verify with `sha256sum -c <archive>.sha256`. It protects `BUNDLE_MANIFEST.json`, which cannot list itself.
-
-### 5.3 The run manifest is the reference
-
-The bundle's own manifest is a convenience. The authority for each artifact's hash is the committed run manifest,
-which a reader gets from git, not from the bundle (step 4 of §4). A bundle whose files match `BUNDLE_MANIFEST.json`
-but not the run manifest must not be used.
+- `BUNDLE_MANIFEST.json` in the archive: JSON, sorted keys. `files` lists 42 entries (35 files, 6 licence and notice files, `BUNDLE_NOTICE.txt`) with `path`, `size`, `sha256`, `group`; then `groups` (licence and source),
+  `version`, `manifest` and `manifest_sha256` (the scored G2 run manifest), `manifest_commit`, `tracked_rev_sha`, `tool`. It is information only.
+- `<archive>.sha256`: one line for `sha256sum -c`.
+- **The authority** is the run manifest in git. The list, the builder and the installer are all compared with it.
 
 ## 6. Licence notices
 
@@ -268,31 +222,33 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 6.3 `BUNDLE_NOTICE.txt` (`FACT`: the text `tools/build_artifact_bundle.py` writes today, `NOTICE_TEXT`)
+### 6.3 `BUNDLE_NOTICE.txt` (`FACT`: the text the builder writes)
 
 ```text
-Rubiknetic PR2 artifact bundle (local; PROPOSAL, not a release)
+Rubiknetic <VERSION>: robot model and magnet table (35 files that the public repository does not contain)
 
-These files are the git-ignored inputs listed in a Rubiknetic run manifest. Unpack at the root of a clone.
+Install them into a clone with tools/install_artifact_bundle.py of the same release. They are optional: the committed
+results can be checked without them.
 
-- third_party_cad/robot/src/menagerie/ufactory_xarm7/: unchanged files from MuJoCo Menagerie
+- third_party_cad/robot/src/menagerie/ufactory_xarm7/ (9 files): unchanged files from MuJoCo Menagerie
   (https://github.com/google-deepmind/mujoco_menagerie, ufactory_xarm7/), BSD-3-Clause,
   Copyright (c) 2018, UFACTORY Inc. Licence: third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE.
-- third_party_cad/robot/src/xarm_ros2/: unchanged files from UFACTORY xarm_ros2
+- third_party_cad/robot/src/xarm_ros2/ (16 files): unchanged files from UFACTORY xarm_ros2
   (https://github.com/xArm-Developer/xarm_ros2, xarm_description/), BSD-3-Clause,
   Copyright (c) 2018, UFACTORY Inc. Licence: third_party_cad/robot/src/xarm_ros2/LICENSE.
-- third_party_cad/robot/g2_meshes/ and third_party_cad/robot/generated/: files derived from the two sources above by
-  experiments/P2_robot_model/convert_g2_meshes.py and build_model.py (modified versions). The same BSD-3-Clause
-  licence applies; copies are in each folder (LICENSE).
-- experiments/*/tables/*.npz: generated by Rubiknetic code; Apache License 2.0 (LICENSE, NOTICE of the repository).
+- third_party_cad/robot/g2_meshes/ (7 files) and third_party_cad/robot/generated/ (2 files): MODIFIED VERSIONS, made by
+  Rubiknetic from the two sources above with experiments/P2_robot_model/convert_g2_meshes.py and build_model.py. The
+  same BSD-3-Clause licence applies; a copy is in each folder (LICENSE).
+- experiments/D8_alignment/results/tables/ (1 file): computed by Rubiknetic code; Apache License 2.0
+  (REPOSITORY_LICENSE, REPOSITORY_NOTICE).
 
-No UFACTORY STEP file, nothing derived from STEP geometry, and no GrabCAD material is included.
+No UFACTORY STEP file, no shape taken from one, and no GrabCAD material is included. Two lengths in the generated robot
+model come from UFACTORY documents: the outer finger pads are 3 mm longer than in MuJoCo Menagerie (measured on
+UFACTORY's published G2 STEP file), and the gripper opens 85 mm (G2 user manual).
 Neither UFACTORY nor Google DeepMind endorses this project. BUNDLE_MANIFEST.json lists every file with its SHA-256.
 ```
 
-`PROPOSAL` (checklist U-R6): before a release `--write`, the first line "(local; PROPOSAL, not a release)" is replaced
-by the release name and version, and the user approves the final text. That is a one-line change to
-`NOTICE_TEXT`, committed before the bundle is built, so the text in the bundle is the text at the tag.
+The user approves this text before a release (checklist U-R6).
 
 ## 7. The project-generated magnet table: Apache-2.0
 
@@ -309,10 +265,7 @@ by the release name and version, and the user approves the final text. That is a
 
 ## 8. Limits of this draft
 
-- `--write` has never been run on the real files; the archive commands of §3 and the reader steps of §4 have not been
-  exercised. Sizes and hashes in §2 come from the 2026-12-22 dry run, which read the files in place.
-- The compressed size is unknown.
-- Upstream pages were not re-fetched for this draft (the URLs to check are in the proposal §6).
-- The bundle covers PR2's manifest only. A PR3 (or scored G4) manifest needs its own dry run with
-  `--manifest <that MANIFEST.json>`; if it lists other git-ignored files, the bundle and this README change
-  (`../REPRODUCE.md` §0.7).
+- The builder and the installer have run on made-up files only (78 tests). For the real files there is the dry run of 2026-12-23: 35 of 35 correct, nothing written. The packed size is unknown.
+- V1 (section 4) and V2 (rebuilding the 10 files we made and comparing them) have not been run.
+- The upstream checks of the proposal's section 6 were made on 2026-12-23, except the GrabCAD page, which the package does not need. Neither upstream repository has a `.gitattributes` file at its root.
+- A later run manifest (PR3, scored G4) that lists other git-ignored files needs a new list and a new package.

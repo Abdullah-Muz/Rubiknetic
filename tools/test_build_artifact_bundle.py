@@ -1,7 +1,7 @@
 """Tests of tools/build_artifact_bundle.py on tiny synthetic git repositories (no MuJoCo, no network).
 
-Only the dry run and the refusal paths are exercised: no test copies a bundle, and no real third-party or
-project-generated artifact is read (the classification of the 35 real PR2 paths is checked from the path list in
+Archives are built from made-up files only. No real third-party or
+project-generated artifact is read (the 35 real paths are checked from the committed lists, among them
 docs/G7_ARTIFACT_DISTRIBUTION_PROPOSAL.md, Appendix A; the files themselves are not opened). Everything is written
 inside pytest's tmp_path. Run (WSL or any shell with git, repository root):
   python -B -m pytest -q -p no:cacheprovider tools/test_build_artifact_bundle.py
@@ -53,7 +53,7 @@ def _tree(root: Path) -> set[str]:
 
 
 @pytest.fixture()
-def env(tmp_path):
+def env(tmp_path, monkeypatch):
     """A synthetic repository: LICENSE, NOTICE and one manifest artifact tracked; a table untracked (git-ignored)."""
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -68,7 +68,7 @@ def env(tmp_path):
     _write(repo, TABLE, table)
     out = tmp_path / "outside"
     out.mkdir()
-    return {"tmp": tmp_path, "repo": repo, "out": out, "table_sha": _sha(table)}
+    return {"tmp": tmp_path, "repo": repo, "out": out, "table_sha": _sha(table), "mp": monkeypatch}
 
 
 def _manifest(env, arts: dict) -> Path:
@@ -77,7 +77,13 @@ def _manifest(env, arts: dict) -> Path:
     return p
 
 
-def _run(env, man: Path, *extra: str) -> int:
+def _run(env, man: Path, *extra: str, listed: dict | None = None) -> int:
+    """The tool with a file list that matches the made-up manifest (or with ``listed``)."""
+    if listed is None:
+        arts = json.loads(man.read_text(encoding="utf-8"))["artifacts"]
+        listed = {r: {"path": r, "sha256": h, "group": M.classify(r)["group"]} for r, h in arts.items()
+                  if M.classify(r)["rule"] == "ALLOW"}
+    env["mp"].setattr(M, "load_file_list", lambda: listed)
     return M.main(["--repo", str(env["repo"]), "--manifest", str(man), "--source-root", str(env["repo"]), *extra])
 
 
@@ -241,16 +247,59 @@ def test_outputs_inside_a_git_tree_refused(env, capsys, flag):
     assert not (env["repo"] / "sub").exists()
 
 
-def test_non_empty_out_refused_before_copying(env, capsys):
-    out = env["out"] / "bundle"
+def test_existing_archive_refused(env, capsys):
+    out = env["out"] / "pkg"
     out.mkdir()
-    (out / "keep.txt").write_text("x", encoding="utf-8")
-    assert _run(env, _manifest(env, {TABLE: env["table_sha"]}), "--write", "--out", str(out)) == 1
-    assert "exists and is not empty" in capsys.readouterr().err
-    assert sorted(p.name for p in out.iterdir()) == ["keep.txt"]
+    (out / "rubiknetic-artifacts-v0.0.1.tar.gz").write_text("x", encoding="utf-8")
+    assert _run(env, _manifest(env, {TABLE: env["table_sha"]}), "--write", "--version", "v0.0.1", "--out", str(out)) == 1
+    assert "exists already" in capsys.readouterr().err
+    assert [p.name for p in out.iterdir()] == ["rubiknetic-artifacts-v0.0.1.tar.gz"]
 
 
 def test_git_failure_reported_as_exit_2(env, capsys):
     rc = M.main(["--repo", str(env["repo"]), "--manifest", str(_manifest(env, {})), "--tracked-rev", "no-such-rev"])
     assert rc == 2
     assert "git failed" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- the explicit list
+
+def test_the_committed_list_is_the_35_files_of_the_scored_run():
+    listed = M.load_file_list()
+    assert list(listed) == sorted(_appendix_paths())
+    for rel in (M.MANIFEST_REL, *M.CROSS_MANIFESTS):
+        if rel in M.CROSS_MANIFESTS and not (REPO_ROOT / rel).exists():
+            continue                                  # a branch older than that pilot; the dry run reads main
+        arts = json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))["artifacts"]
+        assert {r: arts[r] for r in listed} == {r: f["sha256"] for r, f in listed.items()}, rel
+    kinds: dict[str, int] = {}
+    for r, f in listed.items():
+        kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
+        assert M.classify(r)["group"] == f["group"] and f["sha256"] not in M.DENY_SHA256
+        assert ("git_blob" in f) == (f["kind"] == "upstream")
+    assert kinds == {"upstream": 25, "modified": 9, "own": 1}
+    assert sum(f["size"] for f in listed.values()) == 8_730_218
+    lic = json.loads(M.LIST_FILE.read_text(encoding="utf-8"))["licences"]
+    known = {p: s for g in M.GROUPS for p, s in g["licence_files"] if s}
+    assert {f["path"]: f["sha256"] for f in lic} == known
+
+
+@pytest.mark.parametrize("bad", ["third_party_cad/robot/*", "a/../b.stl", "/abs/x.stl", "a\\b.stl"])
+def test_wildcards_and_odd_paths_in_the_list_are_refused(tmp_path, monkeypatch, bad):
+    p = tmp_path / "list.json"
+    p.write_text(json.dumps({"files": [{"path": bad}]}), encoding="utf-8")
+    monkeypatch.setattr(M, "LIST_FILE", p)
+    with pytest.raises(M.Refused):
+        M.load_file_list()
+
+
+def test_file_not_on_the_list_refused(env, capsys):
+    assert _run(env, _manifest(env, {TABLE: env["table_sha"]}), listed={}) == 2
+    assert f"NOT_ON_LIST: {TABLE}" in capsys.readouterr().out
+
+
+def test_listed_file_that_is_tracked_or_not_in_the_manifest_refused(env, capsys):
+    e = {"sha256": _sha(b"{}\n"), "group": "tables"}
+    assert _run(env, _manifest(env, {}), listed={TRACKED_ART: e}) == 2
+    out = capsys.readouterr().out
+    assert f"TRACKED in git, must never be committed: {TRACKED_ART}" in out and f"NOT_IN_MANIFEST: {TRACKED_ART}" in out

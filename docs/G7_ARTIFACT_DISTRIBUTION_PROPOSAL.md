@@ -205,6 +205,9 @@ patched copies).
 
 ## 6. Web checks needed (`UNVERIFIED`; not fetched)
 
+> Update 2026-12-23: done for the two robot sources (all 25 files equal upstream, both licence files equal; no `.gitattributes`). Still open: whether the root licence
+> covers `xarm_description/`, and the GrabCAD page. See `release/ARTIFACT_BUNDLE_README.md` §2.5. The tool changed that day too: it now writes the archive itself (section 5 is history).
+
 - https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/370c43965323c0944b433b202aac5058b5f907a9/ufactory_xarm7/assets/link1.stl
   (and the other 8 `assets/*.stl`): bytes equal to the manifest (Appendix A).
 - https://raw.githubusercontent.com/xArm-Developer/xarm_ros2/ac736c92b02de7ca7e0be6f737d77d46707464d8/xarm_description/meshes/xarm7_1305/visual/link1.stl
