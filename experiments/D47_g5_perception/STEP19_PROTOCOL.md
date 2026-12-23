@@ -74,3 +74,18 @@ Fact to explain: 47 of 140 (narrow) and 32 of 160 (wide) camera errors are beyon
 ## 6. Reporting
 
 `STEP19_RESULTS.md`, small `results_step19_*.json`, tests in `tests/test_perception_step19_*.py`. Missed lines and aborted runs are listed.
+
+## 7. Addendum of 2026-12-23, written before any final seed was run
+
+**No final result was known.** `results_step19_accept_d3.json` holds tuning seeds only (10-15, 44-52). Approved by the coordinator.
+
+- **30 more disturbed rigs, seeds 390-419** (same three kinds in turn). Reason: 19 of 33 disturbed tuning rigs were bad with a result, so the planned 90
+  would give about 52, and §5 needs 59. The final set is now 30 ordinary and 120 disturbed rigs.
+- If fewer than 59 bad rigs with a result still come out, that is reported and no more is claimed than the count supports. **There is no third batch.**
+- Settings d3 (`58ec9a63`) are not changed by anything that follows, part 4 included.
+- Also reported: refused rigs that were disturbed but good, as a cost.
+
+**New finder on saved images (part 4, before the final rigs).** The four step-8 states of §2, nominal sensor, at the label pose; the metered frames and
+the software-scaled 0.4 frames, contrast limit 0.12 x exposure. Compared with the step-17 finder on the same frames. Nothing is tuned on them.
+Lines: spread (robust s.d.) at most half of the old finder's; mean distance within ±0.1 px; at least 0.8 times the share of edges that the old
+finder finds. If a line is missed, the synthetic results of §5 may not carry over to rendered images, and the report says so.
