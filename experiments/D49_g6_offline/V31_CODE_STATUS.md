@@ -42,3 +42,46 @@ A list without the rule is never resumed. A scored list without the rule or with
 
 `s1_compile.sh` no longer looks at any `PILOT_DONE` file. It needs a committed decision-log row with "G4 signed off" and "freeze commit" plus the full hash, and that commit must
 exist. It refuses if any G4 or G6 runner is alive, also a left-over worker that is known only by its environment marker (the same in `s1p2_compile.sh`).
+
+## Test results on this code (2026-12-22/23, WSL, MuJoCo blocked, one file at a time)
+
+**All 48 files ran: 764 passed, 5 skipped, 7 expected failures, 0 failed.** No file loads MuJoCo, so none was left out for that reason.
+
+| Older D49 files | passed | | Older D49 files | passed |
+|---|---|---|---|---|
+| dry_verdict | 1 | | g4_reason_mapping | 43 |
+| stats | 3 | | record_order | 9 |
+| frozen_guard | 3 | | prereg_draft | 14 |
+| s0 | 4 | | review2_changes | 20 |
+| ledger | 6 | | s1_compile (changed) | 39 |
+| c1_only_planning | 8 | | verdict | 20 |
+| reliability_update | 7 | | c13_probe | 11 |
+| reliability_c1 | 6 | | seed_audit | 17, 1 skipped |
+| reasons | 23 | | compile | 13, 2 skipped |
+| stage_solve | 10 | | review_g24_ivb | 12, 3 expected failures |
+| reliability_update_final | 7 | | review2_g24_ivb | 17, 4 expected failures |
+| cost_choice | 11 | | rerun_no_record_b | 20 |
+| cube | 13 | | rescore | 31 |
+| adapter_contract | 7 | | exec | 17 |
+| runner | 9 | | integrity | 61 |
+| draws | 12 | | rerun | 39 |
+| pipeline | 13, 1 skipped | | docs_consistency | 14, 1 skipped |
+| recolour | 9 | | futility | 21 |
+| d53_findings | 9 | | **37 files** | **579** |
+
+| D53 files | passed | | Files for v3 and v3.1 | passed |
+|---|---|---|---|---|
+| contract_check | 5 | | pose_log | 29 |
+| registry | 6 | | v31_rules | 28 |
+| trial_list | 12 | | interruptions | 23 |
+| freeze_pin | 16 | | prereg_draft_v3 | 9 |
+| s1p2_compile | 19 | | prereg_draft_v31 | 8 |
+| executor | 30 | | **5 files** | **97** |
+| **6 files** | **88** | | | |
+
+- **The older tests run with one switch** (`conftest.py`): `RESUME_WITHOUT_RULE = True`. They resume lists that have no interruption rule, which the runner now refuses. The tests of the
+  rule itself run without the switch.
+- First runs that failed, all repaired: 2 tests in `s1_compile` and 1 in `pose_log` (old expectations), 2 in `executor` (my new start check came before the freeze check; the
+  order in `real_start.py` was changed).
+- `s1_trial_list.py` now writes both settings into the list for S1 part 2. Without them no real start would be possible.
+- The 5 skipped tests are switched off by design: 3 read PR2 plans, 1 is slow, 1 needs the whole folder in one run.
