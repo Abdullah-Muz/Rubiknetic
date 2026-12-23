@@ -50,3 +50,12 @@ process running; the frozen paths unchanged since `49cac47f`.
 
 ---
 Additions after this commit (cause, start 3 time):
+- 2026-12-23 01:30Z (before start 3 and before any record was opened). `FACT`: WSL answered again at 01:24Z with 13.5 GB
+  available and 0 runaway processes; `oom_kill` in `/proc/vmstat` is 9 since boot. The kernel's live log starts after the
+  event (its clock runs about 21 minutes slow, estimated from process ids and start times), so the kill of the PR3 worker
+  (pid 2679074) is not visible there. `/var/log/kern.log` covers the time but needs administrator rights; the user is asked
+  to read it. Until then the cause rests on item 4's "other evidence": memory nearly exhausted by another project five minutes
+  before, nine out-of-memory kills, and an abrupt end of the worker without a Python error. Start 3 is launched on that basis;
+  V8 lapses if the log says otherwise.
+- Start 3 uses the command of the runbook, section 3.0, after 10 minutes with at least 6 GB available. `PILOT_DONE` already
+  exists from start 2, so it does NOT show that PR3 has ended while start 3 runs; `start3 exit N` in `start3.log` does.
