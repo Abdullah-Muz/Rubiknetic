@@ -10,50 +10,67 @@ diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_
  
  - Fault definitions as `STEP4_FAULT_BLOCK_PROPOSAL.md` §3 and P-181 Q3, with A7d in place of A7e (P-182) and TF5's
    expected decision as restated in §4.1 (P-184). Faults are on controller targets or parameters only, never on cube
-@@ -1254,10 +1254,37 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
+@@ -1254,10 +1254,53 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
    - Recorded per record (`FACT`, `run.py`): load average and free memory at the tour's start, peak RSS of the worker,
      and `mem_wait`.
    - Interruptions caused by memory pressure, including Claude Code's background-shell memory reaper stopping a run,
 -    are handled by the rules above (resume, at most 6 starts); a tour lost this way is re-run, never scored as failed.
 +    are handled by the rules above (resume, at most 6 starts) and by the cause rules below; a tour lost this way is
-+    re-run, never scored as failed.
++    re-run, never scored as failed. Exception, unchanged: after the first control step an error that is neither
++    `MemoryError` nor `OSError` is a failing record (above). A broken line in `STARTS.txt` or `LEDGER.txt` stays
++    INVALID (§7.4); there is no repair.
    - **Limitation (stated with any result):** the run shares CPU and memory with unrelated jobs. `INFERENCE`: this can
      change wall time, real-time factor (G4-7) and the number of interruptions; the physics is single-process and
      deterministic per seed, which §7.6's bitwise re-run tests.
 +- **Cause of an interruption (decided before the freeze, ⟦FILL: crash rules row⟧; written after PR3's start 2 was
-+  ended by another job's memory use, `PR3_CRASH_EXCEPTION_BEFORE_READING.md`):** each interruption is classed before
-+  the resume, from the evidence only: the recorder's file (written outside the results folder while the run goes on,
-+  ⟦FILL: recorder commit⟧), the kernel messages, and the start log with its `RECORD` lines removed. No record and no
-+  per-tour result is read for it. The class, with its evidence, is committed before the resume.
-+  - *Outside*: the evidence shows that the worker, the runner or the machine was ended from outside (an out-of-memory
-+    kill of the worker while it held at most 1.5 GB of its own memory, resident plus swap, with other processes
-+    holding most of the memory; a restart; a power loss; WSL shut down), and no python crash line (segfault, traps:,
-+    general protection) of the run's processes. The run is then **always** resumed, within the 6 starts, whatever
-+    has been recorded so far: there is no choice, so no result can influence it (rule 1).
-+  - *Inside*: a python crash line of the run's worker or runner, or the worker above 1.5 GB of its own memory when
-+    it was ended. The run is then stopped, and the stop is stated with `--run-stopped abandoned` (NOT PASSED by F2,
-+    §6) (rule 2).
-+  - *Not shown*: anything else. The run is resumed once, and the lost tour is marked "cause not shown" in the report.
-+    If the same tour is lost again without an outside cause being shown, rule 2 applies (rule 3).
++  ended by another job's memory use, `PR3_CRASH_EXCEPTION_BEFORE_READING.md`).** Every start that ends without
++  `exit 0` is classed by the assistant before any resume, from the evidence only: the recorder's file (written
++  outside the results folder while the run and the §7.6 re-runs go on, ⟦FILL: recorder commit⟧), the kernel messages,
++  and the start log without its `RECORD`, `COMPUTE`, `STOP-AND-REPORT` and `REPORT-AND-CONTINUE` lines. No record
++  and no per-tour result is read for it. The class and its evidence are committed and pushed from a separate
++  worktree (branch `g4-scored-evidence`, never the main checkout) before the resume; a second reviewer checks it
++  later. The kernel's process ids differ from those seen inside WSL, so the link to the run's processes rests on name,
++  size and the time the line was seen, and the text says so.
++  - *Outside*: an out-of-memory kill of the worker or the runner while it held at most 1.5 GB of its own memory
++    (resident plus swap), with other processes holding most of the memory; a `MemoryError` or a full disk while the
++    recorder shows less than `min_free_mem_gb` available or under 1 GB free on the results' disk; a restart of WSL or
++    of the machine, or a power loss (a new boot id in the recorder's file); and in every case no python crash line of
++    the run (`segfault`, `traps:`, `general protection`, or WSL's `CaptureCrash … executable: …python…, signal: N`).
++    The run is then **always** resumed, within the 6 starts, whatever has been recorded so far: there is no choice,
++    so no result can influence it (rule 1).
++  - *Inside*: a python crash line of the run, or the worker above 1.5 GB of its own memory when it was ended. The run
++    is then stopped, and the stop is stated with `--run-stopped abandoned`. Plainly: **one crash of our own code
++    ends the scored run as NOT PASSED** (F2, §5.6), where it was a resumable interruption before (rule 2).
++  - *Not shown*: anything else, including Ctrl-C, a closed terminal and a kill by a person, which are never
++    "outside". The run may be resumed after **one** such interruption **per run**, and the lost tour is marked "cause
++    not shown" in the report. A second "not shown" interruption anywhere in the run applies rule 2: counted per run,
++    not per tour, so that a fault of our own that comes and goes cannot hit different tours and still end in PASS
++    (rule 3).
++  - A `MEMWAIT` stop (the runner gave up waiting for memory before a tour; its log says "low memory before tour")
++    loses no tour and is resumed like rule 1.
 +  - **Every tour lost in flight is re-run once after the scored run** by §7.6's procedure and compared bit by bit
-+    with its record, besides 33000 and 33001 (rule 4). A tour is lost in flight when an interruption ended a start
++    with its record, besides 33000 and 33001 (rule 4). A tour is lost in flight when a start ended without `exit 0`
 +    after the tour had been handed to the worker and before its record was written: the first trial in list order
-+    without a record when that start ended, unless the start's log shows that it ended in a `MEMWAIT` stop (no tour
-+    running). These re-runs are made before those of 33000 and 33001, so that the verdict of record (F3) reads them:
-+    `verdict.py` reads every attempt in the §7.6 folder for this manifest, and a non-identical one makes the run
-+    INVALID, as for the registered keys. `FACT` (`verdict.py`, `main` `49cac47`): the verdict is held pending only
-+    for the registered keys, so it does not notice a missing re-run of a lost tour; the order above and the report
-+    (each lost tour with its re-run file) cover that. Their wall time is reported; like the §7.6 re-runs, it is not
-+    in `compute_line`.
-+  - The report lists every interruption with its class, its evidence, the tour lost and its re-run.
++    without a record when that start ended (the next start's `present` list), unless that start ended in a `MEMWAIT`
++    stop. If it is 33000 or 33001, one re-run serves both rules (a second is refused). After an inside stop the lost
++    tour has no record and is not re-run. These re-runs are made before those of 33000 and 33001. A re-run attempt
++    that is itself lost is classed by the same rules and, unless inside, made again (`selfcheck.py` allows a new
++    attempt for a key without a result and lists the aborted one). Before the first verdict after the stop,
++    `tools/check_lost_tour_reruns.py` (not frozen, ⟦FILL: recorder commit⟧) must exit 0: every lost tour has an
++    identical result for this manifest. `FACT` (`verdict.py`, `main` `49cac47`): the verdict is held pending only for
++    the registered keys, so it does not notice a missing re-run of a lost tour, but it reads every attempt and a
++    non-identical one makes the run INVALID. Cost (`INFERENCE`, PR2's walls): about 2.4 h per lost tour, at most
++    about 17 h for five; not in `compute_line`, reported.
++  - The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost.
  - **Launch procedure (P-186 (5)):** the D10 pilot and the scored run are started in the foreground of the user's own
    WSL terminal (Ubuntu-24.04, `~/.venvs/rubiknetic`, repository `/mnt/c/dev/Rubiknetic`), not from a Claude Code
    background shell and not detached with `setsid`/`nohup` (`docs/REPRODUCE.md` §2.2). `FACT`: Claude Code's
-@@ -1364,6 +1391,7 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in
+@@ -1364,6 +1407,8 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in
    with an append-only, hash-chained `SELFCHECK_RUNS.txt`; a second attempt for a key that has a result is refused; the
    verdict reads every attempt there; a non-identical result or an unreconciled folder is INVALID and clears the
    input, so that INVALID can be final; `--selfcheck` files become a cross-check only.
-+- Every tour lost in flight (§7.3, rule 4) is re-run the same way, before 33000 and 33001.
++- Every tour lost in flight (§7.3, rule 4) is re-run the same way, before 33000 and 33001;
++  `tools/check_lost_tour_reruns.py` checks that none is missing before the first verdict after the stop.
  - **Seed guard (P-187 N-R3-3 a):** scored seeds are in no development range, so `seq_tour` admits them only inside a
    runner worker. `--as-runner-worker` sets the worker marker `RUNNER_ENV` to the scratch path for that one worker and
    passes only that trial's seed. **Disclosed:** `seq_tour.py:74`'s comment says only `run.py` sets the marker; the

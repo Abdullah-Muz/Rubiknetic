@@ -23,7 +23,7 @@ only.
 | D-3, D45 | after M2, **before S** (section 5) | none (run only) |
 | RW | any time after M2, on a review branch in its own worktree that already carries S, SC1b and FC (section 2.0) | the PREREG rewrite P1-P13 and the copy over the draft (2.8), reviewed until ACCEPTABLE AS IS; never on `main` |
 | RW4 | review branch, first round after RB, only if row 4b is approved | `RW4A` (cap stays 120 h) or `RW4B` (new value) on the candidate (section 2.9) |
-| RW7, RW8 | review branch, first round after RB, after RW4 if any; RW7 only if rows C1-C4 are approved | `RW7` (crash rules 1-4) and `RW8` (limitation 18) on the candidate (section 2.10) |
+| RW7, RW8 | review branch, first round after RB, after RW4 if any; RW7 only if rows C1-C4 and C6 are approved | `RW7` (crash rules 1-4) and `RW8` (limitation 18) on the candidate (section 2.10) |
 | S | freeze STOP | `apply_freeze_patches.sh --check --selfcheck-key PR3/s<N>`, then the same without `--check` (stages) |
 | SC1b | after S, staged with it (P-217 (2); `APPLY_ORDER_VARIANT_B.md` row SC1b) | `SC1_02` (section 2.5) |
 | FC | after SC1b, staged with it | `FC1`, `FC2`, then `FC3` (section 2.7) |
@@ -337,44 +337,75 @@ verdict pending only for the registered re-run keys (`SL.rerun_keys`), so it doe
 lost tour; and it reads every attempt in the §7.6 folder for the manifest, so a non-identical re-run of a lost tour
 makes the run INVALID.
 
-| What | File (`freeze_commit/`) | SHA-256 | Where, when |
+**Revision after the independent review** (`docs/REVIEW_CRASH_RULES_2026-12-23.md`, `g4-post-pr3-plan` `f5c458b5`,
+READY WITH CHANGES, 17 findings; written 2026-12-23 while PR3's start 3 ran, no PR3 record opened). Every finding was
+checked and taken: 1 (CaptureCrash in RW7, the recorder and `v8.py`), 2 (boot id), 3 (one "not shown" per run), 4
+(runner kill, MemoryError or full disk with low memory or disk in the recorder's file, restart, Ctrl-C, MEMWAIT
+named), 5 (the failing-record exception and INVALID log lines stated), 6 (`tools/check_lost_tour_reruns.py`), 7 (the
+ledger beacon; the ten largest other processes; a Windows-side heartbeat), 8 (`MemTotal`, largest others, disk free),
+9 (kernel ids and stamps: lines placed by the time seen; test ids differ), 10 (`COMPUTE`, `STOP-AND-REPORT`,
+`REPORT-AND-CONTINUE` lines filtered too), 11 (errors caught; a half line starts a new part), 12 (the recorder runs
+until a stop file after the last re-run), 13 (gap and line count in the restart line; `oom_kill` rising without a
+line marked), 14 (§5.6), 15 (corrected below), 16 (corrected below), 17 (any path in the repository refused); RW8
+names `final_observed_state` in the reviewer's plain wording.
+
+**UNTESTED** (written on battery; no Python or test run was allowed). Run, one at a time, in WSL at the repository
+root with the project venv (`$P = /home/fwdev/.venvs/rubiknetic/bin/python`), before anyone relies on these files:
+```bash
+$P -B -m pytest -q -p no:cacheprovider tools/test_scored_run_recorder.py
+$P -B -m pytest -q -p no:cacheprovider tools/test_check_lost_tour_reruns.py
+$P -B -m pytest -q -p no:cacheprovider tools/test_scored_ledger_beacon.py      # needs bash, git, sha256sum
+# on g4-post-pr3-plan: the V8 tests (CaptureCrash case added)
+$P -B -m pytest -q -p no:cacheprovider tools/test_post_pr3.py -k "v8 and not walk"
+$P -B experiments/D58_pr3_rca/tools/v8.py check-cause experiments/D58_pr3_rca/PR3_V8_CAUSE.json   # must still read "external confirmed"
+```
+and once by hand: the recorder against the real `/proc` for one minute during a short dummy job (does it list the
+right worker and not Python's resource tracker?), and `fill_check.py` with the three new markers left in (exit 1).
+
+| What | File | SHA-256 | Where, when |
 |---|---|---|---|
-| Rules 1-4: §7.3 new bullet, §7.3 memory bullet, §4 row G4-8, §7.6 one line | `RW7_prereg_crash_rules_1_to_4.patch` (candidate only; +30/-2 lines) | `53561b915afcf1e90b27be9c3c9f0fc0b7df422d7d31db6c9ae2254501d468ed` | review branch, first round after RB, after RW4A/RW4B if row 4b is approved, only if rows C1-C4 are approved; reaches the draft by the 2.8 copy |
-| Limitation 18 (§12) | `RW8_prereg_limitation_18_stored_state.patch` (candidate only; +5 lines) | `684dcfbe6b09e13d1dc79f0560afa8b64fb78765549647d3b5c6440968f3fcd2` | same round, independent of RW7 (row C8) |
+| Rules 1-4: §7.3 new bullet, §7.3 memory bullet, §4 row G4-8, §7.6 two lines | `freeze_commit/RW7_prereg_crash_rules_1_to_4.patch` (candidate only; +47/-2 lines) | `f47ba78982be035fd53a88d85eb81307b225f49b2555706cce4c10056d1dfa7a` | review branch, first round after RB, after RW4A/RW4B if row 4b is approved, only if rows C1-C4 and C6 are approved; reaches the draft by the 2.8 copy |
+| Limitation 18 (§12) | `freeze_commit/RW8_prereg_limitation_18_stored_state.patch` (candidate only; +5 lines) | `2a78aa98fdd7a50eb5dbd08cc7c3b20f45c1c94c549338a90d6a957b21831732` | same round, independent of RW7 (row C8) |
 
-`FACT` (2026-12-23, scratch copy outside the repository): the post-series candidate was rebuilt from `g4-freeze-r3`'s
-candidate plus `g4-freeze-prep`'s change to it and the candidate hunks of 01R, 04, 05 and 09; its blob is `17ff6ac8`,
-the base named in RW4A. The first, combined version of the two patches applied to it (`bc7879bb`), to it after RW4A (`ee86440d`) and to it after RW4B filled with
-150.0 (`9e413820`), and reverses cleanly. Split afterwards so that the limitation does not depend on rules 1-4: RW7
-alone gives `aa815224`, RW8 alone `a483e749`, both in either order `de86013b`, after RW4A `845dc399`, after RW4B
-(150.0) `8595c7a8`; reversing RW8, RW7 and RW4B gives `17ff6ac8` again. Both change only the candidate, so 3a's "the
-branch changed only the two PREREG files" still holds; the final tree differs by them only in the candidate's lines
-and, through the 2.8 copy, the same lines of the draft. They add `⟦FILL: crash rules row⟧` and `⟦FILL: recorder
-commit⟧` (RW7) and `⟦FILL: stored-state row⟧` (RW8), filled with the 2.6 items; `fill_check.py` exits 1 while any is
-left. Applied before S they would make S refuse, like P9 (2.0).
+`FACT` (2026-12-23, git only, scratch copy outside the repository): the post-series candidate was rebuilt from
+`g4-freeze-r3`'s candidate plus `g4-freeze-prep`'s change to it and the candidate hunks of 01R, 04, 05 and 09; its
+blob is `17ff6ac8`, the base named in RW4A (the reviewer rebuilt the same blob from git objects). The revised RW7
+alone gives `825938aa`, RW8 alone `ab12e969`, both in either order `0e66c184`, after RW4A `97a85573`, after RW4B
+(filled with 150.0) `05be88b6`; reversing RW8, RW7 and RW4B gives `17ff6ac8` again. Both change only the candidate, so
+3a's "the branch changed only the two PREREG files" still holds; the final tree differs by them only in the
+candidate's lines and, through the 2.8 copy, the same lines of the draft. They add `⟦FILL: crash rules row⟧` and
+`⟦FILL: recorder commit⟧` (twice) (RW7) and `⟦FILL: stored-state row⟧` (RW8), filled with the 2.6 items;
+`fill_check.py` exits 1 while any is left. Order (finding 15, corrected): `FACT` (git): RW7 also applies to the
+pre-series candidate and all four series patches that touch the candidate still apply after it; RW8 does not apply
+before S. Neither is meant for that order: both go on the review branch after RB.
 
-The recorder (rule 5) is `tools/scored_run_recorder.py` with `tools/test_scored_run_recorder.py` (17 tests on
-fabricated `/proc` folders). It is not a frozen path and not in `FREEZE_ADD`: it reaches `main` in its own commit
-after M2 and before the freeze (its commit fills `⟦FILL: recorder commit⟧`), never in the freeze commit. Who starts
-it and when: runbook (`docs/G4_AFTER_PR3_RUNBOOK.md` on `g4-post-pr3-plan`, section "Scored-run evidence recorder").
+The tools, none a frozen path, none in `FREEZE_ADD`, none imported by the runner, the verdict or their tests; they are
+committed on `g4-freeze-r3`, so they reach `main` with this branch's merge (finding 16: not "in their own commit");
+that merge commit fills `⟦FILL: recorder commit⟧`:
+- `tools/scored_run_recorder.py` (rule 5; test `tools/test_scored_run_recorder.py`, 22 cases with the parametrised ones);
+- `tools/check_lost_tour_reruns.py` (rule 4's missing check; test `tools/test_check_lost_tour_reruns.py`);
+- `tools/scored_ledger_beacon.sh` (pushes the line counts and SHA-256 of `STARTS.txt` and `LEDGER.txt` after every
+  change, from a separate worktree on branch `g4-scored-evidence`, and keeps a Windows-side heartbeat; test
+  `tools/test_scored_ledger_beacon.py`).
+Who starts them and when: runbook P14a and P15 (`docs/G4_AFTER_PR3_RUNBOOK.md` on `g4-post-pr3-plan`).
 
 **Draft DECISION_LOG rows** (numbers at writing; "U" = needs the user's approval because it changes something already
 approved; "P-214" = covered by the standing approval, recorded only):
 
 | Row | Content | Approval |
 |---|---|---|
-| C1 | Rule 1: an interruption classed *outside* (an out-of-memory kill of the worker at most 1.5 GB of its own memory with other processes holding most of the memory, a restart, a power loss, WSL shut down; no python crash line) is always resumed within the 6 starts | **U**: replaces the user's free choice after reading the last start log (P-188 O-2; launcher rule 7) by a fixed rule |
-| C2 | Rule 2: a python crash line of the run's processes or a worker above 1.5 GB → stop, `--run-stopped abandoned` (NOT PASSED by F2) | **U**: today such a loss is an interruption, resumed up to 6 starts and "never scored as failed" (CAND §7.3, P-185/P-186 text); the 1.5 GB line is new |
-| C3 | Rule 3: cause not shown → one resume, the tour marked "cause not shown"; lost again without an outside cause → rule 2 | **U**: lowers the resume cap (P-183, §7.3 "at most 5 resumes") for this case |
-| C4 | Rule 4: every tour lost in flight is re-run after the scored run by §7.6's procedure, before 33000 and 33001, bit by bit; non-identical → INVALID | **U**: widens §7.6 (P-187 #12 a, two pre-listed trials) and adds an INVALID path |
-| C5 | Rule 5: the evidence recorder runs during the whole scored run (this section) | P-214 |
-| C6 | Rule 6: the cause is classed before each resume from the evidence only (start log without `RECORD` lines), committed, reviewed later | **U**: changes how P-188 O-2's "after reading the last start log" is done (the log is read without its tour lines) |
-| C7 | Rule 7: always disclosed in the G4 report: starts, each lost tour, cause with evidence, time lost, our own jobs then, who decided, whether results had been seen | P-214 (adds disclosure only) |
-| C8 | Limitation 18: the final cube state of a scored tour is one stored reading; the piece poses are not saved, so a reader cannot recompute it (G6 closure review §2 (d); its response accepts "one sentence in G4's limits") | P-214 (decision already taken under it; recorded with the freeze rows) |
-| C9 | The recorder's code, location, start rule and its commit on `main` after M2 | P-214 |
+| C1 | Rule 1: an interruption classed *outside* (an out-of-memory kill of the worker or the runner at most 1.5 GB of its own memory with other processes holding most of the memory; a `MemoryError` or full disk with less than `min_free_mem_gb` available or under 1 GB disk in the recorder's file; a restart or power loss, a new boot id; and no python crash line, `CaptureCrash` included) is always resumed within the 6 starts. A `MEMWAIT` stop is resumed likewise | **U**: replaces the user's free choice after reading the last start log (P-188 O-2; launcher rule 7) by a fixed rule |
+| C2 | Rule 2: a python crash line of the run (`segfault`, `traps:`, `general protection`, WSL `CaptureCrash`) or a worker above 1.5 GB → stop, `--run-stopped abandoned`. **Plainly: one crash of our own code ends the scored run as NOT PASSED** (F2, §5.6), where today it is a resumable interruption | **U**: today such a loss is an interruption, resumed up to 6 starts and "never scored as failed" (CAND §7.3); the 1.5 GB line is new |
+| C3 | Rule 3: cause not shown (including Ctrl-C, a closed terminal, a kill by a person) → the run may be resumed after one such interruption **per run**; a second anywhere → rule 2. Per run, not per tour: otherwise a fault of our own that comes and goes could hit different tours and still end in PASS | **U**: lowers the resume cap (P-183, §7.3 "at most 5 resumes") for this case |
+| C4 | Rule 4: every tour lost in flight is re-run after the scored run by §7.6's procedure, before 33000 and 33001, bit by bit; non-identical → INVALID; a lost re-run attempt is classed by the same rules and made again unless inside; `tools/check_lost_tour_reruns.py` exit 0 before the first verdict after the stop. Cost (`INFERENCE`, PR2's walls): about 2.4 h per lost tour, at most about 17 h for five, besides 5-7 h for 33000/33001; the lost attempts cost up to the same again | **U**: widens §7.6 (P-187 #12 a, two pre-listed trials) and adds an INVALID path |
+| C5 | Rule 5: evidence during the whole run and its re-runs: the recorder (memory, swap, `oom_kill`, boot id, disk, workers, ten largest others by name, kernel OOM and crash lines) in WSL, and the ledger beacon with its Windows-side heartbeat; both started by the user before the first start, stopped by a stop file after the last re-run | P-214 (adds evidence only) |
+| C6 | Rule 6: the assistant classes the cause before each resume from the evidence only (the start log without `RECORD`, `COMPUTE`, `STOP-AND-REPORT` and `REPORT-AND-CONTINUE` lines), commits and pushes the class from the `g4-scored-evidence` worktree, never the main checkout; a second reviewer checks it later | **U**: changes how P-188 O-2's "after reading the last start log" is done |
+| C7 | Rule 7: always disclosed in the G4 report: starts, each lost tour with its class, evidence and re-run, time lost, our own jobs then, who decided, whether results had been seen | P-214 (adds disclosure only) |
+| C8 | Limitation 18 (RW8): "The final cube state of each scored tour is one reading stored by the simulation (`final_observed_state`). The positions of the pieces are not saved, so a reader can check it only by running the tour again." (G6 closure review §2 (d); its response accepts "one sentence in G4's limits") | P-214 (decision already taken under it; recorded with the freeze rows) |
+| C9 | The three tools above, their start rules, and their arrival on `main` with this branch | P-214 |
 
 Not changed: the 2.0 GB memory threshold (prep doc section 3: kept), no repair rule for broken `STARTS.txt` /
-`LEDGER.txt` lines (prep doc: INVALID is reported), no change to `run.py` or any frozen file.
+`LEDGER.txt` lines (INVALID is reported; RW7 now says so), no change to `run.py` or any frozen file.
 
 ## 3. R3: E4A and E7A (commit E, before the scored compile)
 

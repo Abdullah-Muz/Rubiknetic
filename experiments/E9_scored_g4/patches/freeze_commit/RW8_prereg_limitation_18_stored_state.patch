@@ -1,15 +1,15 @@
 diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
 --- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
 +++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
-@@ -2017,6 +2045,11 @@ any round-2 record; §0.12, §0.17):**
+@@ -2017,6 +2017,11 @@ any round-2 record; §0.12, §0.17):**
  17. **Fault paths at the frozen code** (P-188 D-3 a; O-8 (2) a, ⟦FILL: DECISION_LOG row⟧; P-210 (3), P-211 (a)): the
      pre-freeze D-3 fault smoke ran one tour per fault, on B's c1 hold, at the code to be frozen before the scored
      run; every scored fault tour also uses c1 (c1 one-layer receives only, narrowed after PR2).
-+18. **The cube state of a scored tour is a stored reading** (⟦FILL: stored-state row⟧; decided under P-214 after the
-+    G6 closure review, `experiments/D49_g6_offline/REVIEW_DRAFT_v3_CLOSURE.md` §2 (d)): the final cube state of each
-+    scored tour is one stored reading (`observed_state`, from the simulation's state oracle, which the controller
-+    does not use); the piece poses are not saved, so a reader cannot recompute it from the records, only re-run the
-+    tour (§7.6).
++18. **The final cube state is a stored reading** (⟦FILL: stored-state row⟧; decided under P-214 after the G6 closure
++    review, `experiments/D49_g6_offline/REVIEW_DRAFT_v3_CLOSURE.md` §2 (d)): the final cube state of each scored tour
++    is one reading stored by the simulation (`final_observed_state`, from the state oracle, which the controller does
++    not use). The positions of the pieces are not saved, so a reader can check it only by running the tour again
++    (§7.6).
  
  ## Appendix A. Failure-reason table (P-187 #8 a; order P-188 F-order a; FRP Q2; report only)
  The runner records `OTHER` for a harness exception or a void start (with the traceback or `void_reasons`). For every
