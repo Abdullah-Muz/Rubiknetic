@@ -9,6 +9,9 @@
 #     --run-ended the main tree's experiments/D36_pilot_report/results/pr3_run_ended.json, valid for this run
 #     (run_ended.py: row in docs/DECISION_LOG.md, launch commit and time, no start since it was declared) and only
 #     while PILOT_DONE is absent;
+#   * a PILOT_DONE that does not prove the end (ruling V8, added 2026-12-23 after start 2 was killed and before any
+#     PR3 record was opened): run_ended.py --pilot-ended also needs the "start<k> exit N" line in the highest start
+#     log and no runner process (run_pilot.sh, run.py of pilot_r3, their spawn workers, orphans in the repo) in /proc;
 #   * a missing D36 report, or an output that exists (outputs are never overwritten).
 # Outputs (per report name, so a second walk such as pr3_pilot_final_2 gets its own; finding 11):
 #   experiments/D58_pr3_rca/results/<name>_readings.json        the checker's output, unchanged
@@ -18,7 +21,8 @@
 #        [--run-ended] [--trials s28163,...]     (--trials only for a record the checker cannot read; state the
 #                                                 omitted tours; apply_rulings.py treats them as missing records)
 # Exit 0 both written; 2 refused (nothing run); 1 a tool failed (its output, if any, is kept).
-# Tests: D58R_TEST=1 with D58R_REPO (a synthetic repository; the real one is refused), D58R_PY, D58R_PS, D58R_OUT
+# Tests: D58R_TEST=1 with D58R_REPO (a synthetic repository; the real one is refused), D58R_PY, D58R_PS, D58R_OUT,
+# D58R_PROC (a fabricated /proc folder)
 # (tools/test_readings_pr3.py).
 {
 REAL_REPO=/mnt/c/dev/Rubiknetic
@@ -28,9 +32,10 @@ die() { echo "REFUSED: $*" >&2; exit 2; }
 if [ "${D58R_TEST:-0}" = 1 ]; then
   REPO=${D58R_REPO:?D58R_REPO is required in test mode}
   [ "$(readlink -f "$REPO")" = "$(readlink -f "$REAL_REPO" 2> /dev/null || echo none)" ] && die "test mode on the real repository"
-  PY=${D58R_PY:?}; PSCMD=${D58R_PS:?}; OUTD=${D58R_OUT:?}
+  PY=${D58R_PY:?}; PSCMD=${D58R_PS:?}; OUTD=${D58R_OUT:?}; PROCDIR=${D58R_PROC:?}
 else
   REPO=$REAL_REPO; PY=/home/fwdev/.venvs/rubiknetic/bin/python; PSCMD="ps -eo pid,ppid,args"; OUTD=$D58/results
+  PROCDIR=/proc
 fi
 NAME=pr3_pilot_final; RUN_ENDED=0; TRIALS=
 while [ $# -gt 0 ]; do
@@ -38,7 +43,7 @@ while [ $# -gt 0 ]; do
     --name) [ $# -ge 2 ] || die "--name needs a value"; NAME=$2; shift 2;;
     --run-ended) RUN_ENDED=1; shift;;
     --trials) [ $# -ge 2 ] || die "--trials needs a value"; TRIALS=$2; shift 2;;
-    -h|--help) sed -n '2,23p' "$0"; exit 0;;
+    -h|--help) sed -n '2,27p' "$0"; exit 0;;
     *) die "unknown argument $1";;
   esac
 done
@@ -60,6 +65,8 @@ if [ "$RUN_ENDED" = 1 ]; then
   MARK=$ENDED
 else
   [ -e "$DONE" ] || die "$DONE does not exist: PR3 has not ended (a run declared ended: --run-ended)"
+  "$PY" -B "$HERE/run_ended.py" --pilot-ended "$L" --proc "$PROCDIR" >&2 \
+    || die "PILOT_DONE exists but PR3 has not ended (ruling V8: PILOT_DONE stays from an earlier start); nothing opened"
   MARK=$DONE
 fi
 REPORT=experiments/D36_pilot_report/results/$NAME.json

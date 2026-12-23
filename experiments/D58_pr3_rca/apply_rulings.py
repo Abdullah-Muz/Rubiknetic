@@ -79,6 +79,7 @@ ND_SET = "NOT_DECIDABLE_FROM_RECORDS"
 PR3_DONE = Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs/PILOT_DONE")       # main tree; fixed
 PR3_ENDED = Path("/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json")  # main tree; fixed
 PS_CMD = ["ps", "-eo", "pid,ppid,args"]
+PROC = "/proc"            # ruling V8 (added 2026-12-23 after start 2 was killed, before any PR3 record was opened)
 LIVE_RE = r"(^|[ /])run\.py( |$)|seq_tour|run_pilot\.sh"
 
 
@@ -338,6 +339,9 @@ def guard(rd: dict, records: Path, flag: bool, pilot_done: Path | None, C) -> bo
         if str(pd) == str(PR3_DONE):
             if not pd.exists():
                 raise Refused(f"refused: {pd} does not exist; PR3 has not ended (G3)")
+            ok, why = _run_ended().pilot_ended(pd.parent, PROC)      # ruling V8: PILOT_DONE alone is no proof
+            if not ok:
+                raise Refused(f"refused: {pd} exists but PR3 has not ended (ruling V8): {why}")
         else:
             RE = _run_ended()
             try:

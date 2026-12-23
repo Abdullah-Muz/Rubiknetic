@@ -28,7 +28,13 @@ PR3_IDS = [f"s{s}" for s in range(28163, 28173)]
 PR2_SIX = [f"s{s}" for s in range(28151, 28157)]
 D10_IDS = [f"s{s}" for s in range(28145, 28151)]
 ENV_KEYS = ("D58_PILOT", "D58_TRIALS", "D58_RESULTS", "D58_OUT", "D58_PILOT_DONE", "D58_D10", "D58_HISTORY_ROOTS",
-            "D58_G2", "D58_RUN_ENDED")
+            "D58_G2", "D58_RUN_ENDED", "D58_PROC")
+
+
+def ended_logs(logs: Path) -> None:
+    """Ruling V8: PR3 has ended only with the highest start log's exit line (and no runner in the fake /proc)."""
+    (logs / "start1.log").write_text("start1 exit 3\n")
+    (logs / "start2.log").write_text("start2 exit 0\n")
 
 
 def load(name: str):
@@ -142,6 +148,8 @@ def world(tmp_path, clean_env):
     clean_env.setenv("D58_D10", str(d10))
     clean_env.setenv("D58_HISTORY_ROOTS", str(hist))
     clean_env.setenv("D58_G2", str(g2))
+    (tmp_path / "proc").mkdir()                                       # ruling V8: a fabricated, empty /proc
+    clean_env.setenv("D58_PROC", str(tmp_path / "proc"))
     return {"tmp": tmp_path, "pr3": pr3, "pr2": pr2, "d10": d10, "env": clean_env,
             "marker3": e9 / "pilot_r3" / "logs" / "PILOT_DONE"}
 
@@ -182,12 +190,14 @@ def test_pr3_marker_is_the_fixed_pilot_r3_marker(clean_env):
 def test_pr3_refused_without_marker(world):
     C = load("pilot_cfg")
     env = {"D58_PILOT": "PR3", "D58_RESULTS": str(world["pr3"]), "D58_OUT": str(world["tmp"] / "o"),
-           "D58_PILOT_DONE": str(world["tmp"] / "plans" / "s28163_plan.json")}     # an existing file: ignored
+           "D58_PILOT_DONE": str(world["tmp"] / "plans" / "s28163_plan.json"),     # an existing file: ignored
+           "D58_PROC": str(world["tmp"] / "proc")}
     with pytest.raises(SystemExit) as e:
         C.resolve(env)
     assert e.value.code == 2
     world["marker3"].parent.mkdir(parents=True)
     world["marker3"].write_text("")
+    ended_logs(world["marker3"].parent)
     assert C.resolve(env).trials == PR3_IDS
 
 
@@ -250,6 +260,7 @@ def test_script_refuses_at_import(world):
 def test_pr3_pipeline_synthetic(world):
     world["marker3"].parent.mkdir(parents=True)
     world["marker3"].write_text("")
+    ended_logs(world["marker3"].parent)
     before = snapshot(world["tmp"] / "repo" / "experiments" / "E9")
     world["env"].setenv("D58_PILOT", "PR3")
     world["env"].setenv("D58_RESULTS", str(world["pr3"]))
@@ -297,12 +308,15 @@ def test_pr2_pipeline_synthetic(world):
 def sh(tmp_path):
     log = tmp_path / "py.log"
     fake = tmp_path / "fakepy"
-    fake.write_text('#!/bin/bash\necho "$D58_PILOT|$D58_TRIALS|$D58_RESULTS|$D58_OUT|$*" >> "$FAKE_LOG"\nexit 0\n')
+    fake.write_text('#!/bin/bash\ncase "$*" in *"--pilot-ended /mnt/c/dev/Rubiknetic/"*) exit 3;;'   # never the real logs
+                    ' *--pilot-ended*) exec ' + sys.executable + ' "$@";; esac\n'
+                    'echo "$D58_PILOT|$D58_TRIALS|$D58_RESULTS|$D58_OUT|$*" >> "$FAKE_LOG"\nexit 0\n')
     fake.chmod(0o755)
     ps = tmp_path / "ps.txt"
     ps.write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
     env = {k: v for k, v in os.environ.items() if k not in ENV_KEYS}
-    env.update(D58_PY=str(fake), D58_PS=f"cat {ps}", FAKE_LOG=str(log))
+    (tmp_path / "proc").mkdir()                                       # ruling V8: a fabricated, empty /proc
+    env.update(D58_PY=str(fake), D58_PS=f"cat {ps}", FAKE_LOG=str(log), D58_PROC=str(tmp_path / "proc"))
     res = tmp_path / "E9" / "pilot_r3" / "run" / "results" / "PR3"
     res.mkdir(parents=True)
     return {"tmp": tmp_path, "log": log, "env": env, "ps": ps, "res": res,
@@ -336,6 +350,7 @@ def test_sh_pr3_default_folder_refused_now_or_runs_nothing_early(sh):
 def test_sh_pr3_with_marker_runs_six_scripts(sh):
     sh["marker"].parent.mkdir(parents=True)
     sh["marker"].write_text("")
+    ended_logs(sh["marker"].parent)
     r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]) + "/", "--out", str(sh["tmp"] / "o"))
     assert r.returncode == 0, r.stderr
     c = calls(sh)
@@ -347,6 +362,7 @@ def test_sh_pr3_with_marker_runs_six_scripts(sh):
 def test_sh_pr3_refused_while_pilot_runs(sh):
     sh["marker"].parent.mkdir(parents=True)
     sh["marker"].write_text("")
+    ended_logs(sh["marker"].parent)
     sh["ps"].write_text("PID PPID COMMAND\n1 0 /sbin/init\n7 1 bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh\n")
     r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / "o"))
     assert r.returncode == 2 and "alive" in r.stderr and calls(sh) == []
@@ -430,6 +446,7 @@ def test_sh_refuses_when_ps_fails_or_prints_nothing(sh):
     """Second review, finding 8: a failed ps is never read as "nothing running"."""
     sh["marker"].parent.mkdir(parents=True)
     sh["marker"].write_text("DONE\n")
+    ended_logs(sh["marker"].parent)
     for ps in ("false", "true"):
         r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / f"o_{ps}"), D58_PS=ps)
         assert r.returncode == 2 and "process list could not be read" in r.stderr and not calls(sh)
@@ -447,3 +464,43 @@ def test_sh_pr3_run_ended_declaration_is_validated_first(sh):
     r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / "o2"),
                D58_RUN_ENDED=str(sh["tmp"] / "decl.json"), D58_PY=str(fail))
     assert r.returncode == 2 and "not a valid declaration" in r.stderr and not (sh["tmp"] / "o2").exists()
+
+
+# ---- ruling V8 (added 2026-12-23 after PR3's start 2 was killed and before any PR3 record was opened) -------------
+def test_sh_v8_pilot_done_while_start3_runs_or_a_runner_lives_is_refused(sh):
+    logs = sh["marker"].parent
+    logs.mkdir(parents=True)
+    sh["marker"].write_text("DONE\n")
+    ended_logs(logs)
+    (logs / "start2.log").write_text("INTERRUPTED after 17170 s: BrokenProcessPool: x\nstart2 exit 3\n")
+    (logs / "start3.log").write_text("start 3 commit 49cac47f\n")
+    r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / "o"))
+    assert r.returncode == 2 and "start3.log has no 'start3 exit N' line" in r.stderr and calls(sh) == []
+    (logs / "start3.log").write_text("start 3\nstart3 exit 0\n")
+    d = sh["tmp"] / "proc" / "55"
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"python\0-u\0experiments/E9_scored_g4/run.py\0smoke\0--trials\0"
+                                b"experiments/E9_scored_g4/pilot_r3/trials.json\0")
+    (d / "stat").write_text("55 (python) S 1 55 55 0\n")
+    r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / "o2"))
+    assert r.returncode == 2 and "runner processes are alive" in r.stderr and calls(sh) == []
+    (d / "cmdline").unlink()
+    (d / "stat").unlink()
+    d.rmdir()
+    r = run_sh(sh, "--pilot", "PR3", "--results", str(sh["res"]), "--out", str(sh["tmp"] / "o3"))
+    assert r.returncode == 0, r.stderr
+
+
+def test_cfg_v8_pilot_done_while_start3_runs_is_refused(world):
+    C = load("pilot_cfg")
+    world["marker3"].parent.mkdir(parents=True)
+    world["marker3"].write_text("")
+    ended_logs(world["marker3"].parent)
+    (world["marker3"].parent / "start3.log").write_text("start 3\n")
+    env = {"D58_PILOT": "PR3", "D58_RESULTS": str(world["pr3"]), "D58_OUT": str(world["tmp"] / "o"),
+           "D58_PROC": str(world["tmp"] / "proc")}
+    with pytest.raises(SystemExit) as e:
+        C.resolve(env)
+    assert e.value.code == 2
+    (world["marker3"].parent / "start3.log").write_text("start 3\nstart3 exit 0\n")
+    assert C.resolve(env).trials == PR3_IDS

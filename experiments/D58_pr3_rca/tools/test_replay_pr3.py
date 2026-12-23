@@ -40,7 +40,8 @@ def w(tmp_path, monkeypatch):
     (tmp_path / "main" / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n| P-230 | concurrent |\n")
     # guard: the D41 loader must never run in these tests
     monkeypatch.setattr(RP, "execute", lambda a, info: pytest.fail("execute() reached"))
-    return {"tmp": tmp_path, "code": code, "records": records, "ps": ps,
+    (tmp_path / "proc").mkdir()                                        # a fabricated, empty /proc (ruling V8)
+    return {"tmp": tmp_path, "code": code, "records": records, "ps": ps, "proc": tmp_path / "proc",
             "marker": tmp_path / "main" / "experiments" / "E9_scored_g4" / "pilot_r3" / "logs" / "PILOT_DONE"}
 
 
@@ -51,7 +52,7 @@ def args(w, *extra, seed="28165", plan=PLAN, window=("--window-phase", "TA_t8"),
 
 
 def run(w, argv, capsys):
-    rc = RP.main(argv, ps_cmd=("cat", str(w["ps"])))
+    rc = RP.main(argv, ps_cmd=("cat", str(w["ps"])), proc=str(w["proc"]))
     o = capsys.readouterr()
     return rc, o.out, o.err
 
@@ -132,16 +133,14 @@ def test_execute_refused_without_marker(w, capsys):
 
 
 def test_execute_refused_while_pilot_runs(w, capsys):
-    w["marker"].parent.mkdir(parents=True)
-    w["marker"].write_text("DONE\n")
+    _done(w)
     w["ps"].write_text("PID PPID COMMAND\n9 1 python -B run.py --pilot PR3\n")
     rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
     assert rc == 2 and "alive" in err
 
 
 def test_execute_refused_on_commit_mismatch_and_missing_files(w, capsys):
-    w["marker"].parent.mkdir(parents=True)
-    w["marker"].write_text("DONE\n")
+    _done(w)
     rc, _, err = run(w, args(w, "--execute"), capsys)
     assert rc == 2 and "--blobs" in err
     (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"launch_utc x\nhead {'b' * 40}\n")
@@ -162,8 +161,11 @@ def test_dry_run_imports_no_simulation_module():
 # ---- review finding 14 and the run-ended route (finding 8); added 2026-12-22 after PR3 launched, before any PR3
 # record was read
 def _done(w):
+    """PR3 ended: PILOT_DONE, the highest start log with its exit line (ruling V8), no runner in the fake /proc."""
     w["marker"].parent.mkdir(parents=True, exist_ok=True)
     w["marker"].write_text("DONE\n")
+    (w["marker"].parent / "start1.log").write_text("start1 exit 3\n")
+    (w["marker"].parent / "start2.log").write_text("start2 exit 0\n")
 
 
 def test_execute_refused_without_head_file_or_on_any_differing_head(w, capsys):
@@ -228,5 +230,30 @@ def test_execute_accepts_a_valid_run_ended_declaration(w, capsys):
 def test_execute_refused_when_ps_fails(w, capsys):
     _done(w)
     (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\n")
-    rc = RP.main(args(w, "--execute", "--blobs", str(w["ps"])), ps_cmd=("false",))
+    rc = RP.main(args(w, "--execute", "--blobs", str(w["ps"])), ps_cmd=("false",), proc=str(w["proc"]))
     assert rc == 2 and "process list could not be read" in capsys.readouterr().err          # second review, finding 8
+
+
+# ---- ruling V8 (added 2026-12-23 after PR3's start 2 was killed and before any PR3 record was opened): PILOT_DONE
+# from start 2 stays while the manual resume (start 3) runs; --execute needs the ended test too.
+def test_v8_execute_refused_while_start3_runs_or_a_runner_lives(w, capsys):
+    _done(w)
+    (w["marker"].parent / "HEAD_at_launch.txt").write_text(f"head {COMMIT}\n")
+    (w["marker"].parent / "start2.log").write_text("INTERRUPTED after 17170 s: BrokenProcessPool: x\nstart2 exit 3\n")
+    (w["marker"].parent / "start3.log").write_text("start 3 commit 49cac47f\n")
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "has not ended (ruling V8)" in err and "start3.log has no 'start3 exit N' line" in err
+    (w["marker"].parent / "start3.log").write_text("start 3\nstart3 exit 0\n")
+    d = w["proc"] / "77"
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"python\0-c\0from multiprocessing.spawn import spawn_main\0")
+    (d / "stat").write_text("77 (python) S 1 77 77 0\n")
+    (d / "cwd").symlink_to(w["tmp"] / "main")                     # an orphan worker in the repository
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "runner processes are alive" in err and "'77'" in err
+    (d / "cwd").unlink()
+    (d / "cwd").symlink_to(w["tmp"])                              # not this repository: not a PR3 worker
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"])), capsys)
+    assert rc == 2 and "D41_rca_replay/replay.py not found" in err                # past every ended check
+    rc, _, err = run(w, args(w, "--execute", "--blobs", str(w["ps"]), "--run-ended", "x.json"), capsys)
+    assert rc == 2 and "drop --run-ended" in err

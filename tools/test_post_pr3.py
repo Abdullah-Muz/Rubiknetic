@@ -143,11 +143,13 @@ def env(tmp_path):
     ps = tmp_path / "ps.sh"
     ps.write_text("#!/bin/bash\necho '  PID  PPID COMMAND'\ncat \"$PP_PS_EXTRA\" 2> /dev/null\nexit 0\n")
     ps.chmod(0o755)
+    (tmp_path / "proc").mkdir()                                  # ruling V8: a fabricated, empty /proc
     fake = tmp_path / "report.json"
     fake.write_text(json.dumps(report(commit=head + "+smoke")))
     e = {k: v for k, v in os.environ.items() if not k.startswith("PP_")}
     e.update(GIT_ENV, POST_PR3_TEST="1", PP_REPO=str(repo), PP_P=sys.executable, PP_PS=str(ps),
-             PP_CALLS=str(tmp_path / "calls.jsonl"), PP_FAKE_REPORT=str(fake), PP_PS_EXTRA=str(tmp_path / "ps_extra.txt"))
+             PP_CALLS=str(tmp_path / "calls.jsonl"), PP_FAKE_REPORT=str(fake), PP_PS_EXTRA=str(tmp_path / "ps_extra.txt"),
+             PP_PROC=str(tmp_path / "proc"))
     return {"repo": repo, "env": e, "tmp": tmp_path, "fake": fake, "head": head}
 
 
@@ -838,3 +840,196 @@ def test_postmerge_stops_when_freeze_groups_list_fails(env):
 def test_commit_stop_names_rulings_v1_to_v7():
     src = (Path(__file__).with_name("post_pr3.sh")).read_text(encoding="utf-8")
     assert "the rulings V1-V7, R1-R7 and A1-A5" in src and "V1-V6" not in src
+
+
+# ---- ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md): tests added 2026-12-23 after PR3's start 2 was killed
+# (00:57:19Z) and before any PR3 record was opened. Fabricated reports and folders only. The kill-and-resume section is
+# the REAL round2.kill_resume_check on a synthetic section b; tools/v8.py is the one implementation.
+V8_WAIVED = ["one scripted resume only (no start k >= 3)", "start 2 ended with exit 0"]
+BPP = "INTERRUPTED after 17170 s: BrokenProcessPool: A process in the process pool was terminated abruptly"
+
+
+def v8_report(start1_exit=3, start2_exit=3, start3_exit=0, start4=False, bpp=True, fail=(), d8="PASS", commit=None,
+              files=None):
+    """The V8 case: start 1 planned stop, start 2 killed (exit 3, BrokenProcessPool), start 3 the one resume."""
+    ks = [1, 2, 3] + ([4] if start4 else [])
+    lf = files if files is not None else (
+        [{"file": "start1.log", "exit": start1_exit, "records": [], "interrupted": ["INTERRUPTED stop-after 1"]},
+         {"file": "start2.log", "exit": start2_exit, "records": [], "interrupted": [BPP] if bpp else []},
+         {"file": "start3.log", "exit": start3_exit, "records": [], "interrupted": []}]
+        + ([{"file": "start4.log", "exit": 0, "records": [], "interrupted": []}] if start4 else []))
+    starts = [{"k": 1}, {"k": 2, "reconciled": [{"key": KEY1}]}] + [{"k": k} for k in ks[2:]]
+    b = {"applicable": True, "starts": starts, "logs": {"files": lf},
+         "interrupted_trials": [{"reconciled_at_start": 2, "re_run_on_resume": False, "RECORD_log_lines": [],
+                                 "record_start_k": 1, "ledger_sha_equals_reconciled_sha": True, "ledger_line": "x",
+                                 "orphans_of_this_key": [], "resume_todo_line": {"todo": 9, "of": 10}}]}
+    items = [{"id": "PR3/s28163", "key": KEY1, "record": {"start_k": 1}}] + [
+        {"id": f"PR3/s{s}", "key": f"PR3/s{s}/0", "record": {"start_k": 2 if s == 28164 else 3}} for s in SEEDS[1:]]
+    krc = R2.kill_resume_check(b, items, True)
+    r = report(fail=fail, d8=d8, commit=commit, kr=krc["overall"], kr_checks=krc["checks"])
+    r["b_kill_resume"] = b
+    return r
+
+
+def cause(tmp_path, status="external confirmed", evidence=("kern.log 2026-12-23T00:57: Out of memory: Killed "
+                                                         "process (python) of polypanda_v43train",),
+          event="PR3 start 2 killed 2026-12-23T00:57:19Z", ruling="V8", where=None):
+    p = where or tmp_path / "PR3_V8_CAUSE.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"ruling": ruling, "event": event, "status": status, "evidence": list(evidence),
+                             "written_utc": "2026-12-23T10:00:00Z"}))
+    return p
+
+
+def v8_read(rep, c, ended=None):
+    return LIB.reading(rep, trials(), "AGREE", True, launch_commit="L", ended=ended,
+                       v8_cause=None if c is None else str(c))
+
+
+def test_v8_premise_the_real_round2_fails_exactly_the_two_items():
+    r = v8_report(commit="L+smoke")
+    kr = r["h_round2"]["kill_resume_check"]
+    assert kr["overall"] == "FAIL"
+    assert sorted(c["check"] for c in kr["checks"] if c["state"] == "FAIL") == sorted(V8_WAIVED)
+    assert all(c["state"] == "PASS" for c in kr["checks"] if c["check"] not in V8_WAIVED)
+
+
+def test_v8_all_conditions_and_confirmed_external_cause_read_pass_with_the_d36_fail_beside(tmp_path):
+    c = v8_read(v8_report(commit="L+smoke"), cause(tmp_path))
+    assert c["mechanical_outcome"] == "PASS", c["undecidable_why"]
+    assert c["fields"]["5_kill_resume_check"] == "FAIL"                      # the D36 report's own FAIL stays
+    assert c["fields"]["5v8_kill_resume_after_v8"].startswith("D36 report: FAIL (unchanged); V8 WAIVED")
+    assert c["v8"]["decision"] == "WAIVED" and c["v8"]["waived"] == V8_WAIVED
+    assert c["v8"]["d36_kill_resume_overall"] == "FAIL" and "stays FAIL" in c["v8"]["d36_note"]
+    assert any("waived" in n and "stays FAIL" in n for n in c["reading_notes"])
+
+
+@pytest.mark.parametrize("how", ["no file given", "file absent", "unconfirmed", "empty evidence", "no event",
+                                 "not V8", "not JSON", "unknown status", "under pilot_r3"])
+def test_v8_cause_not_confirmed_is_undecidable_never_pass(tmp_path, how):
+    c = {"no file given": None, "file absent": tmp_path / "absent.json",
+         "unconfirmed": lambda: cause(tmp_path, status="unconfirmed", evidence=()),
+         "empty evidence": lambda: cause(tmp_path, evidence=()),
+         "no event": lambda: cause(tmp_path, event="a crash"),
+         "not V8": lambda: cause(tmp_path, ruling="V9"),
+         "not JSON": lambda: (tmp_path / "x.json").write_text("{external confirmed") and tmp_path / "x.json",
+         "unknown status": lambda: cause(tmp_path, status="external"),
+         "under pilot_r3": lambda: cause(tmp_path, where=tmp_path / "pilot_r3" / "c.json")}[how]
+    c = c() if callable(c) else c
+    out = v8_read(v8_report(commit="L+smoke"), c)
+    assert out["mechanical_outcome"] == "UNDECIDABLE" and out["v8"]["decision"] == "CAUSE_NOT_CONFIRMED"
+    assert any(w.startswith("V8: cause not confirmed") for w in out["undecidable_why"])
+    assert out["fields"]["5_kill_resume_check"] == "FAIL"
+
+
+def test_v8_internal_cause_v2_applies_fail(tmp_path):
+    out = v8_read(v8_report(commit="L+smoke"), cause(tmp_path, status="internal", evidence=("our job leaked",)))
+    assert out["mechanical_outcome"] == "FAIL" and out["v8"]["decision"] == "INTERNAL_V2"
+    assert any("V2 applies" in n for n in out["reading_notes"])
+
+
+@pytest.mark.parametrize("kw,why", [
+    ({"start4": True}, "W2"),                                    # a start 4: V8 does not apply
+    ({"bpp": False}, "W3: no INTERRUPTED line"),                 # no BrokenProcessPool line
+    ({"start2_exit": 1}, "W3: start 2 exit 1"),                  # start 2 exited otherwise
+    ({"start2_exit": 0}, "W1"),                                  # only the start-k item fails: not the V8 pattern
+    ({"start1_exit": 0}, "W1"),                                  # another kill-and-resume item FAILs
+    ({"start1_exit": None}, "W1"),                               # another item PENDING
+    ({"start3_exit": 3}, "W4: start 3 exit 3"),                  # the resume did not finish cleanly
+    ({"start3_exit": None}, "W4"),
+    ({"fail": (28166,)}, "W5"),                                  # V7: a failing tour fails PR3 whatever V8 says
+    ({"fail": (28165,)}, "W5"),                                  # the re-run tour itself fails
+    ({"d8": "FAIL"}, "W5"),
+    ({"files": [{"file": "start1.log", "exit": 3}, {"file": "start2.log", "exit": 3, "interrupted": [BPP]}]}, "W2"),
+])
+def test_v8_any_deviation_or_failing_item_keeps_fail_even_with_a_confirmed_cause(tmp_path, kw, why):
+    out = v8_read(v8_report(commit="L+smoke", **kw), cause(tmp_path))
+    assert out["mechanical_outcome"] == "FAIL", (kw, out["undecidable_why"], out["v8"])
+    assert out["v8"]["decision"] == "NOT_APPLICABLE" and any(p.startswith(why) for p in out["v8"]["pattern_fails"])
+    assert out["fields"]["5_kill_resume_check"] == "FAIL"
+
+
+@pytest.mark.parametrize("kw", [{"fail": (28166,)}, {"start4": True}, {"start2_exit": 1}])
+def test_v8_unconfirmed_cause_with_another_deviation_is_fail_not_undecidable(kw):
+    out = v8_read(v8_report(commit="L+smoke", **kw), None)
+    assert out["mechanical_outcome"] == "FAIL" and out["v8"]["decision"] == "NOT_APPLICABLE"
+
+
+def test_v8_never_turns_a_kill_resume_pass_or_pending_into_anything_else(tmp_path):
+    out = v8_read(report(commit="L+smoke"), cause(tmp_path))                  # kr PASS: V8 not consulted
+    assert out["mechanical_outcome"] == "PASS" and out["v8"] is None
+    assert out["fields"]["5v8_kill_resume_after_v8"] is None
+    rep = report(commit="L+smoke", kr="PENDING", kr_checks=[{"check": V8_WAIVED[0], "state": "PENDING", "detail": ""}])
+    out = v8_read(rep, cause(tmp_path))
+    assert out["mechanical_outcome"] == "UNDECIDABLE" and out["v8"] is None   # V6 as before
+
+
+def test_v8_tampered_check_names_or_extra_fail_items_are_not_waived(tmp_path):
+    rep = v8_report(commit="L+smoke")
+    rep["h_round2"]["kill_resume_check"]["checks"].append({"check": "ledger SHA equals the reconciled SHA",
+                                                          "state": "FAIL", "detail": "x"})
+    assert v8_read(rep, cause(tmp_path))["mechanical_outcome"] == "FAIL"
+    rep = v8_report(commit="L+smoke")
+    for x in rep["h_round2"]["kill_resume_check"]["checks"]:
+        if x["check"] == V8_WAIVED[1]:
+            x["check"] = "start 2 ended with exit 0 (or 3)"
+    assert v8_read(rep, cause(tmp_path))["mechanical_outcome"] == "FAIL"
+
+
+def test_v8_declared_run_still_never_reads_pass(tmp_path):
+    out = v8_read(v8_report(commit="L+smoke"), cause(tmp_path), ended={"row": "P-219", "declared_utc": "x"})
+    assert out["mechanical_outcome"] == "UNDECIDABLE" and any(w.startswith("V5") for w in out["undecidable_why"])
+
+
+# ---- the walk: PILOT_DONE is no proof of the end (ruling V8) ------------------------------------------------------
+def _v8_logs(env, start3="start 3\nstart3 exit 0\n"):
+    logs = env["repo"] / PILOT / "logs"
+    (logs / "start2.log").write_text(BPP + "\nstart2 exit 3\n")
+    if start3 is not None:
+        (logs / "start3.log").write_text(start3)
+    return logs
+
+
+@linux
+def test_v8_walk_refuses_while_start3_runs_although_pilot_done_exists(env):
+    _v8_logs(env, start3="start 3 commit 49cac47f 8 of 10 trials to run\n")
+    r = run(env)
+    assert r.returncode == 2 and "PILOT_DONE exists but PR3 has not ended" in r.stderr
+    assert "start3.log has no 'start3 exit N' line" in r.stderr
+    assert not (env["repo"] / D36 / "results" / "pr3_pilot_final.json").exists()
+
+
+@linux
+@pytest.mark.parametrize("cmd,ppid,cwd", [
+    ("bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh", 1, False),
+    ("python -c from multiprocessing.spawn import spawn_main", 1, True),           # an orphan spawn worker
+])
+def test_v8_walk_refuses_with_a_live_runner_or_orphan_worker(env, cmd, ppid, cwd):
+    _v8_logs(env)
+    d = env["tmp"] / "proc" / "4242"
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"\0".join(x.encode() for x in cmd.split()) + b"\0")
+    (d / "stat").write_text(f"4242 (x) S {ppid} 4242 4242 0\n")
+    if cwd:
+        (d / "cwd").symlink_to(env["repo"])
+    r = run(env)
+    assert r.returncode == 2 and "runner processes are alive" in r.stderr and "4242" in r.stderr
+
+
+@linux
+def test_v8_walk_reads_pass_only_with_the_confirmed_cause_and_shows_the_d36_fail(env):
+    _v8_logs(env)
+    env["fake"].write_text(json.dumps(v8_report(commit=env["head"] + "+smoke")))
+    r = run(env)
+    assert r.returncode == 10 and "mechanical PR3 reading: UNDECIDABLE" in r.stdout, r.stdout + r.stderr
+    assert "D36 kill-and-resume check: FAIL" in r.stdout and "V8 decision: CAUSE_NOT_CONFIRMED" in r.stdout
+    assert "V8: cause not confirmed" in json.dumps(check(env)["undecidable_why"])
+    cause(env["tmp"], where=env["repo"] / "experiments/D58_pr3_rca/PR3_V8_CAUSE.json")
+    r = run(env, "--name", "pr3_pilot_final_v8")
+    assert r.returncode == 10 and "mechanical PR3 reading: PASS" in r.stdout, r.stdout + r.stderr
+    assert "D36 kill-and-resume check: FAIL (the D36 report, unchanged)" in r.stdout and "V8 decision: WAIVED" in r.stdout
+    c = check(env, "pr3_pilot_final_v8")
+    assert c["fields"]["5_kill_resume_check"] == "FAIL" and c["v8"]["decision"] == "WAIVED"
+    env["fake"].write_text(json.dumps(v8_report(commit=env["head"] + "+smoke", fail=(28165,))))
+    r = run(env, "--name", "pr3_pilot_final_v8b")
+    assert r.returncode == 10 and "mechanical PR3 reading: FAIL" in r.stdout, r.stdout + r.stderr  # V7

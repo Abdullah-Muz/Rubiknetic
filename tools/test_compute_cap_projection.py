@@ -14,6 +14,15 @@ spec.loader.exec_module(CCP)
 REPO = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def fake_proc(tmp_path, monkeypatch):
+    """Ruling V8: the runner-process check reads a fabricated, empty /proc (never the machine's)."""
+    p = tmp_path / "proc"
+    p.mkdir()
+    monkeypatch.setattr(CCP, "PROC", str(p))
+    return p
+
+
 def test_committed_pr2_records_reproduce_the_review_figures(capsys):
     assert CCP.main(["--pilot", "PR2", "--repo", str(REPO)]) == 0
     out = dict(ln.split(": ", 1) for ln in capsys.readouterr().out.splitlines())
@@ -25,7 +34,8 @@ def test_committed_pr2_records_reproduce_the_review_figures(capsys):
     assert out["keep_120"] == "True" and out["cap_h"] == "120.0"
 
 
-def _pr3(tmp_path, wall_s=8697.7, done=True, seeds=range(28163, 28173), exp="PR3", stopped=()):
+def _pr3(tmp_path, wall_s=8697.7, done=True, seeds=range(28163, 28173), exp="PR3", stopped=(), start_k_28165=3,
+         start3_exit=True):
     repo = tmp_path / "repo"
     d = repo / "experiments/E9_scored_g4/pilot_r3"
     rd = d / "run/results/PR3"
@@ -33,9 +43,13 @@ def _pr3(tmp_path, wall_s=8697.7, done=True, seeds=range(28163, 28173), exp="PR3
     (d / "logs").mkdir()
     if done:
         (d / "logs/PILOT_DONE").write_text("")
+    (d / "logs/start1.log").write_text("start1 exit 3\n")                    # the V8 case: start 2 killed, start 3
+    (d / "logs/start2.log").write_text("INTERRUPTED after 17170 s: BrokenProcessPool: x\nstart2 exit 3\n")
+    (d / "logs/start3.log").write_text("start 3\n" + ("start3 exit 0\n" if start3_exit else ""))
     for s in seeds:
         stop = s in stopped
-        rec = {"experiment": exp, "trial_id": f"s{s}", "wall_s": wall_s, "ops": [{}] * 30,
+        k = 1 if s == 28163 else 2 if s == 28164 else start_k_28165 if s == 28165 else 3
+        rec = {"experiment": exp, "trial_id": f"s{s}", "wall_s": wall_s, "ops": [{}] * 30, "start_k": k,
                "ops_completed": 11 if stop else 30, "safe_stop": {"op": 11} if stop else None}
         (rd / f"s{s}.json").write_text(json.dumps(rec))
     return repo
@@ -100,3 +114,37 @@ def test_the_unrounded_total_is_printed_and_decides(tmp_path):
         lo, hi = (m_h, hi) if t < 99.996 else (lo, m_h)
     res = CCP.projection([lo * 3600] * 10)
     assert res["total_with_d10_h"][1] == 100.0 and res["total_high_unrounded_h"] < 100.0 and res["keep_120"] is True
+
+
+# ---- ruling V8 (added 2026-12-23 after PR3's start 2 was killed and before any PR3 record was opened) -------------
+def test_v8_pilot_done_from_start2_while_start3_runs_is_refused(tmp_path, capsys):
+    repo = _pr3(tmp_path, start3_exit=False)
+    assert CCP.main(["--pilot", "PR3", "--repo", str(repo)]) == 2
+    err = capsys.readouterr().err
+    assert "has not ended (ruling V8)" in err and "start3.log has no 'start3 exit N' line" in err
+
+
+def test_v8_live_runner_is_refused(tmp_path, capsys, fake_proc):
+    repo = _pr3(tmp_path)
+    d = fake_proc / "88"
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"bash\0experiments/E9_scored_g4/pilot_r3/run_pilot.sh\0")
+    (d / "stat").write_text("88 (bash) S 1 88 88 0\n")
+    assert CCP.main(["--pilot", "PR3", "--repo", str(repo)]) == 2
+    assert "runner processes are alive" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("k", [None, 1, 2])
+def test_v8_s28165_must_be_the_rerun(tmp_path, capsys, k):
+    assert CCP.main(["--pilot", "PR3", "--repo", str(_pr3(tmp_path, start_k_28165=k))]) == 2
+    assert "s28165.json: start_k" in capsys.readouterr().err
+
+
+def test_v8_lost_attempt_is_not_counted_and_said(tmp_path, capsys):
+    j = tmp_path / "proj.json"
+    assert CCP.main(["--pilot", "PR3", "--repo", str(_pr3(tmp_path)), "--json", str(j)]) == 0
+    res = json.loads(j.read_text())
+    assert res["n_full_tours"] == 10                    # ten records, ten walls: the lost attempt has none
+    assert "first attempt lost when start 2 was killed" in res["lost_attempts"]["s28165"]
+    assert "is not counted" in res["lost_attempts"]["s28165"]
+    assert "lost_attempts" in capsys.readouterr().out

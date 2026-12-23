@@ -209,7 +209,7 @@ about the tooling only.
 
 | # | Step | Who | Command | Machine time (source) | Precondition | Stop condition | Rows |
 |---|---|---|---|---|---|---|---|
-| S0 | PR3 has ended: `PILOT_DONE`, no process, start logs end `start1 exit 3` / `start2 exit 0` | C (read-only) | `ls experiments/E9_scored_g4/pilot_r3/logs/; ps -eo pid,etime,args \| grep -E 'run.py\|run_pilot.sh\|seq_tour' \| grep -v grep` (every tool that opens records repeats this check itself: `post_pr3.sh`, `readings_pr3.sh`, `apply_rulings.py`, `run_offline.sh`, `replay_pr3.py`) | seconds | the launcher has exited | a process still running: wait; `PILOT_DONE` absent: PR3 not ended | P-188 O-2; P-212 (2) |
+| S0 | PR3 has ended: `PILOT_DONE`, no process, start logs end `start1 exit 3` / `start2 exit 0` (after the 2026-12-23 crash: list F; `PILOT_DONE` alone is no proof, ruling V8) | C (read-only) | `ls experiments/E9_scored_g4/pilot_r3/logs/; ps -eo pid,etime,args \| grep -E 'run.py\|run_pilot.sh\|seq_tour' \| grep -v grep` (every tool that opens records repeats this check itself: `post_pr3.sh`, `readings_pr3.sh`, `apply_rulings.py`, `run_offline.sh`, `replay_pr3.py`) | seconds | the launcher has exited | a process still running: wait; `PILOT_DONE` absent: PR3 not ended | P-188 O-2; P-212 (2) |
 | S1 | verify, report (`pr3_pilot_final`), rejudge (`verify_g4.py` against `g4_criteria_dump.py`) | C | `bash $PP` | report 45-203 s on ten PR2-shaped records (`FACT`, freeze rehearsal §3, cited in `G4_SCORED_RUN_READINESS.md`); re-judge minutes | S0 | rejudge disagreement → STOP `rejudge` (U decides; the script never resolves it) | P-212 (5); P-207 precedent (independent re-judge) |
 | S2 | **STOP `reading`**: mechanical PASS / FAIL / INCOMPLETE / UNDECIDABLE in `experiments/D36_pilot_report/results/pr3_pilot_final_pr3_check.json` (UNDECIDABLE also under rulings V1, V3, V4) | **U** accepts or corrects | (printed by S1) | – | S1 | UNDECIDABLE: only the `commit` STOP follows (`--outcome UNDECIDABLE`); back to U | P-212 (2), (5); P-210 (1), (2); P-200 (1) rule; P-202 (1) |
 | S3 | derive: `min_free_mem_gb` (section 4), selfcheck key (lowest-seed PR3 ledger line, `PR3/s<N>`), `fill_rev3_pilot.py` into new files | C | `bash $PP --from derive --name pr3_pilot_final --outcome <PASS\|FAIL\|INCOMPLETE>` | seconds | S2 accepted | INCOMPLETE: STOP `derive` (resume or abandonment, with V2; section 3.0) | P-212 (5); P-186 (2) |
@@ -295,6 +295,61 @@ FAIL, list B), or `kill_resume 0` at launch):
 2. Otherwise: `bash $PP --from commit --name pr3_pilot_final --outcome UNDECIDABLE` → STOP `commit` (the end of the
    walk); commit; the row states `undecidable_why` and U's decision. Readings (F4) may be run and quoted; the brief
    generator refuses UNDECIDABLE, so the brief is written by hand and labelled so. What follows is U's decision.
+
+**F. The 2026-12-23 crash and ruling V8** (`experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md`; this list
+was written on 2026-12-23 after PR3's start 2 was killed at 00:57:19Z and before any PR3 record was opened; the tools
+it names were changed in the same commit and are under independent review, `PROPOSAL` until then). Start 2 wrote
+`PILOT_DONE` when it was killed (`run_pilot.sh` writes it after every start), so `PILOT_DONE` does NOT mean that PR3
+has ended. Every tool that took it as the end (`post_pr3.sh` and `post_pr3_lib.py`, `readings_pr3.sh`,
+`apply_rulings.py`, `run_offline.sh` and `pilot_cfg.py`, `replay_pr3.py`, `fill_brief.py`,
+`tools/compute_cap_projection.py`) now also requires `run_ended.pilot_ended`: the highest `start<k>.log` has its own
+`start<k> exit N` line and no runner process is alive (`run_pilot.sh` or `run.py` of `pilot_r3`, their
+`multiprocessing` spawn / resource_tracker children, or such a child orphaned with the repository as its working
+directory). The new name for this walk is **`pr3_pilot_final_v8`** (no earlier walk output exists; a second walk takes
+`pr3_pilot_final_v8_2`).
+1. Ended test (C, read-only; it reads only the start logs' exit lines and `/proc`): `$P -B
+   $W/experiments/D58_pr3_rca/tools/run_ended.py --pilot-ended /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs`.
+   Exit 0 prints "PR3 ended: ..."; exit 3 prints what is missing: PR3 has not ended, nothing is opened, nothing is
+   written by hand. A start 4 (another unplanned stop): report to U; V8 does not cover it (V8 item 5).
+2. Cause file (C writes it from U's reading of the evidence, e.g. `/var/log/kern.log`; outside `pilot_r3/`), in the
+   main tree, uncommitted until step 5: `experiments/D58_pr3_rca/PR3_V8_CAUSE.json` =
+   `{"ruling": "V8", "event": "PR3 start 2 killed 2026-12-23T00:57:19Z", "status": "external confirmed" | "unconfirmed"
+   | "internal", "evidence": ["<source>: <what it shows>", ...], "written_utc": "<time>"}` (`evidence` non-empty unless
+   `unconfirmed`). No file is read as "unconfirmed".
+3. `bash $PP --name pr3_pilot_final_v8` → STOP `reading`. The output shows the D36 report's own kill-and-resume FAIL
+   ("D36 kill-and-resume check: FAIL (the D36 report, unchanged)") and the V8 decision of `tools/v8.py` beside it
+   (`v8` and `5v8_kill_resume_after_v8` in `$R/pr3_pilot_final_v8_pr3_check.json`):
+   * WAIVED (all of: start 2 exit 3 with the BrokenProcessPool line; start logs exactly 1-3 and STARTS 1-3; start 1
+     exit 3, start 3 exit 0; the two named items the only FAIL items, every other item PASS; every other reading item
+     passes; cause "external confirmed" with evidence) → reading PASS: list A with `--name pr3_pilot_final_v8` in every
+     `post_pr3.sh` call, `readings_pr3.sh --name pr3_pilot_final_v8`, and `fill_brief.py --pilot PR3
+     $R/pr3_pilot_final_v8.json --check $R/pr3_pilot_final_v8_pr3_check.json --outcome PASS` (the brief re-derives the
+     V8 decision from the same cause file and refuses a check file that disagrees).
+   * CAUSE_NOT_CONFIRMED → UNDECIDABLE ("V8: cause not confirmed"): list E with `--name pr3_pilot_final_v8`. If the cause
+     is confirmed later, U updates the cause file and the walk is repeated as `pr3_pilot_final_v8_2` (outputs are never
+     overwritten).
+   * INTERNAL_V2 (cause internal) or NOT_APPLICABLE (any deviation, a start 4, a failing tour: V7) → FAIL: list B with
+     `--name pr3_pilot_final_v8`.
+4. Cap projection (P12): `$P -B $W/tools/compute_cap_projection.py --pilot PR3 --json <outside pilot_r3>`; its
+   `lost_attempts` line says that s28165's first attempt is not counted (it has no record and no wall time; the s28165
+   record must come from start k >= 3).
+5. Commit STOP (`--from commit --name pr3_pilot_final_v8 --outcome <...>`): also commit the cause file. The V8
+   decision-log row (`docs/ROWS_AFTER_PR3_DRAFT.md` section 2, "PR3 crash exception (ruling V8)") goes into
+   `docs/DECISION_LOG.md` in that commit, after PR3 has ended (step 1), directly after the rulings row and before the
+   PR3 result row, with the V8 disclosure row (section 6). `main` is not changed before then. The brief and every PR3
+   report carry the disclosure (`fill_brief.py` section 4 writes it): the crash, the exception, that it loosens a rule
+   after launch, that it was decided before any result was seen, and that this project's agents added about 0.6 GB.
+
+Branches with the same "`PILOT_DONE` means ended" assumption, NOT changed here (listed for their owners; `FACT`, `git
+grep` of the remote branches, 2026-12-23): (1) `g4-pr2-rca` `tools/after_pilot_queue.sh` (and its test): reads "a launch in `pilot_r3/logs` and
+no `PILOT_DONE` there" as "PR3 is running"; since start 2 wrote `PILOT_DONE` it would read PR3 as ended while start 3
+runs and could start its queued MuJoCo jobs beside it. (2) `g5-perception-kickoff` and `g5-plan-from-camera`
+`experiments/D47_g5_perception/step18_render_plan.py` (and `tests/test_perception_step18_render_plan.py`): `PR3_DONE =
+.../pilot_r3/PILOT_DONE` (not even `logs/`) decides "PR3 is not finished". (3) `main` `tools/post_pr3.sh` (an older copy;
+the runbook runs this branch's copy by path) refuses only on a missing `PILOT_DONE` and the ps check. Not consumers:
+`main`/`g4-round3-kit` `pilot_r3/run_pilot.sh`, `dryrun/dryrun.sh`, `test_kit.py` (they write the marker);
+`g7-techreport-update` and `g6-offline-tools` name PR2's marker only. Until their owners add the ended test, none of
+them may be run on PR3 before list F step 1 passes.
 
 ---
 

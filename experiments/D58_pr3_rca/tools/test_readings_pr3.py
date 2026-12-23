@@ -30,6 +30,10 @@ def k(tmp_path):
     logs.mkdir(parents=True)
     (logs / "PILOT_DONE").write_text("DONE\n")
     (logs / "HEAD_at_launch.txt").write_text("launch_utc 2026-12-22T17:16:02Z\nhead abc1234\n")
+    (logs / "start1.log").write_text("start 1\nstart1 exit 3\n")
+    (logs / "start2.log").write_text("start 2\nstart2 exit 0\n")
+    proc = tmp_path / "proc"
+    proc.mkdir()
     (repo / "docs").mkdir()
     (repo / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n")
     res = repo / "experiments" / "D36_pilot_report" / "results"
@@ -44,8 +48,9 @@ def k(tmp_path):
     ps.write_text("PID PPID COMMAND\n1 0 /sbin/init\n")
     env = {k: v for k, v in os.environ.items() if not k.startswith("D58R_")}
     env.update(D58R_TEST="1", D58R_REPO=str(repo), D58R_PY=str(fake), D58R_PS=f"cat {ps}",
-               D58R_OUT=str(tmp_path / "out"))
-    return {"tmp": tmp_path, "repo": repo, "logs": logs, "log": log, "ps": ps, "env": env, "out": tmp_path / "out"}
+               D58R_OUT=str(tmp_path / "out"), D58R_PROC=str(proc))
+    return {"tmp": tmp_path, "repo": repo, "logs": logs, "log": log, "ps": ps, "env": env, "out": tmp_path / "out",
+            "proc": proc}
 
 
 def run(k, *args, **extra):
@@ -57,11 +62,17 @@ def calls(k):
     return k["log"].read_text().splitlines() if k["log"].exists() else []
 
 
+def tool_calls(k):
+    """The checker and apply_rulings.py calls (the ended test, run_ended.py --pilot-ended, is left out)."""
+    return [c for c in calls(k) if "--pilot-ended" not in c]
+
+
 @linux
 def test_runs_the_checker_then_apply_rulings_with_the_pilot_done_marker(k):
     r = run(k)
     assert r.returncode == 0, r.stderr
-    c = calls(k)
+    assert "run_ended.py --pilot-ended" in calls(k)[0]              # ruling V8: the ended test comes first
+    c = tool_calls(k)
     done = k["logs"] / "PILOT_DONE"
     assert len(c) == 2 and "check_pr3_readings.py --pr3-results-exist --pilot-done " + str(done) in c[0]
     assert c[0].endswith(f"--out {k['out']}/pr3_pilot_final_readings.json")
@@ -75,7 +86,7 @@ def test_second_walk_gets_its_own_names_and_trials_pass_through(k):
     (k["repo"] / "experiments" / "D36_pilot_report" / "results" / "pr3_pilot_final_2.json").write_text("{}")
     r = run(k, "--name", "pr3_pilot_final_2", "--trials", "s28163,s28164")
     assert r.returncode == 0, r.stderr
-    c = calls(k)
+    c = tool_calls(k)
     assert "--trials s28163,s28164" in c[0] and "pr3_pilot_final_2_readings.json" in c[0]
     assert "results/pr3_pilot_final_2.json" in c[1]
 
@@ -132,3 +143,64 @@ def test_markers_and_outputs(k):
 def test_test_mode_refuses_the_real_repository(k):
     r = run(k, D58R_REPO="/mnt/c/dev/Rubiknetic")
     assert r.returncode == 2 and "real repository" in r.stderr and not calls(k)
+
+
+# ---- ruling V8: PILOT_DONE is not proof of the end (added 2026-12-23 after PR3's start 2 was killed and before any
+# PR3 record was opened). run_pilot.sh writes PILOT_DONE after every start; start 2's stays while start 3 runs.
+def fake_proc(proc, pid, cmd, ppid=1, cwd=None):
+    d = proc / str(pid)
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"\0".join(x.encode() for x in cmd.split()) + b"\0")
+    (d / "stat").write_text(f"{pid} (python) S {ppid} {pid} {pid} 0 -1\n")
+    if cwd is not None:
+        (d / "cwd").symlink_to(cwd)
+
+
+@linux
+def test_v8_start3_without_its_exit_line_is_refused(k):
+    (k["logs"] / "start2.log").write_text("INTERRUPTED after 17170 s: BrokenProcessPool: x\nstart2 exit 3\n")
+    (k["logs"] / "start3.log").write_text("start 3 commit 49cac47f 8 of 10 trials to run\n")
+    r = run(k)
+    assert r.returncode == 2 and "start3.log has no 'start3 exit N' line" in r.stderr and not tool_calls(k)
+    (k["logs"] / "start3.log").write_text("start 3\nstart3 exit 0\n")
+    r = run(k)
+    assert r.returncode == 0 and len(tool_calls(k)) == 2, r.stderr
+
+
+@linux
+def test_v8_exit_line_of_a_lower_start_or_another_start_does_not_count(k):
+    (k["logs"] / "start3.log").write_text("start2 exit 0\nstart30 exit 0\n")      # not start3's own line
+    r = run(k)
+    assert r.returncode == 2 and "start3.log has no 'start3 exit N' line" in r.stderr and not tool_calls(k)
+
+
+@linux
+@pytest.mark.parametrize("pid,cmd,ppid,cwd_repo", [
+    (40, "bash experiments/E9_scored_g4/pilot_r3/run_pilot.sh", 1, False),
+    (41, "/x/python -u experiments/E9_scored_g4/run.py smoke --trials experiments/E9_scored_g4/pilot_r3/trials.json",
+     1, False),
+    (42, "/x/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5)", 1, True),   # orphan
+    (43, "/x/python -c from multiprocessing.resource_tracker import main;main(4)", 999, True),              # orphan
+])
+def test_v8_live_runner_or_orphan_worker_is_refused(k, pid, cmd, ppid, cwd_repo):
+    fake_proc(k["proc"], pid, cmd, ppid, k["repo"] if cwd_repo else None)
+    r = run(k)
+    assert r.returncode == 2 and f"runner processes are alive" in r.stderr and f"'{pid}'" in r.stderr
+    assert not tool_calls(k)
+
+
+@linux
+def test_v8_child_of_a_runner_counts_and_foreign_workers_do_not(k):
+    fake_proc(k["proc"], 50, "/x/python -c from multiprocessing.spawn import spawn_main", 1, k["tmp"])  # other cwd
+    fake_proc(k["proc"], 51, "/x/python other_project/train.py", 1, k["repo"])
+    assert run(k).returncode == 0                                               # neither is a PR3 runner
+    fake_proc(k["proc"], 52, "bash /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/run_pilot.sh", 1)
+    fake_proc(k["proc"], 53, "/x/python -c from multiprocessing.spawn import spawn_main", 52, k["tmp"])
+    r = run(k)
+    assert r.returncode == 2 and "['52', '53']" in r.stderr
+
+
+@linux
+def test_v8_unreadable_process_folder_is_refused(k):
+    r = run(k, D58R_PROC=str(k["tmp"] / "no_such_proc"))
+    assert r.returncode == 2 and "cannot be listed" in r.stderr and not tool_calls(k)

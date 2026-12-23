@@ -786,6 +786,23 @@ PR3_OUTCOMES = ("PASS", "FAIL", "INCOMPLETE")
 # was read): the run-ended declaration for an interrupted or abandoned run (no PILOT_DONE; tools/run_ended.py),
 # the record folder the readings must come from, and apply_rulings.py's output quoted beside the checker's
 PR3_ENDED = Path("/mnt/c/dev/Rubiknetic/experiments/D36_pilot_report/results/pr3_run_ended.json")   # main tree
+# ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md; added 2026-12-23 after PR3's start 2 was killed at 00:57:19Z and
+# before any PR3 record was opened): PILOT_DONE alone is no proof of the end (run_ended.pilot_ended, PROC), and the
+# kill-and-resume waiver is decided by tools/v8.py from the cause file below (main tree; fixed)
+PR3_PROC = "/proc"
+PR3_V8_CAUSE = Path("/mnt/c/dev/Rubiknetic/experiments/D58_pr3_rca/PR3_V8_CAUSE.json")
+V8_DISCLOSURE = (
+    "PR3 was interrupted by an unplanned stop (`FACT`, PR3_CRASH_EXCEPTION_BEFORE_READING.md): start 2 ended at "
+    "2026-12-23T00:57:19Z during tour 3, with \"BrokenProcessPool: A process in the process pool was terminated "
+    "abruptly\" and exit 3; 2 of 10 tours had a record; s28165's first attempt was lost and was re-run from its "
+    "beginning in start 3, the one manual resume (from about 01:52Z). The likely cause was memory exhaustion by "
+    "another project on the same machine (polypanda_v43train, 561 runaway helper processes); this project's own "
+    "agents added about 0.6 GB of resident memory at the time. The user approved an exception, ruling V8, which "
+    "loosens a rule after launch (V2: a start k >= 3 or start 2 not exiting 0 fails PR3): exactly two kill-and-resume "
+    "items (\"one scripted resume only (no start k >= 3)\", \"start 2 ended with exit 0\") are waived in this "
+    "project's own reading, only if the cause is confirmed external, nothing else deviates and every other item "
+    "passes; the D36 report's own FAIL of that check is unchanged and is shown beside the waiver. V8 was decided "
+    "before any PR3 result was seen (no record had been opened).")
 PR3_RECORDS = {"experiments/E9_scored_g4/pilot_r3/run/results/PR3",
                "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/run/results/PR3"}
 APPLY_RULINGS = HERE.parent / "apply_rulings.py"
@@ -971,6 +988,11 @@ def run_ended_or_refuse() -> tuple[str, str | None]:
     """PILOT_DONE (existence only), or for an interrupted or abandoned run the declaration (review finding 8), checked
     against the main tree's pilot_r3/logs (second review, finding 2). Returns (text, declaration row or None)."""
     if PR3_PILOT_DONE.exists():
+        sys.path.insert(0, str(HERE))
+        import run_ended
+        ok, why = run_ended.pilot_ended(PR3_PILOT_DONE.parent, PR3_PROC)      # ruling V8
+        if not ok:
+            raise Refused(f"{PR3_PILOT_DONE} exists but PR3 has not ended (ruling V8; nothing opened): {why}")
         return f"`PILOT_DONE` present", None
     sys.path.insert(0, str(HERE))
     import run_ended
@@ -983,8 +1005,34 @@ def run_ended_or_refuse() -> tuple[str, str | None]:
             f"({d.get('declared_utc')}); ruling V5: a declared run never reads PASS", d["row"])
 
 
-def own_reading(st: str, P: dict | None) -> str:
-    return "INCOMPLETE" if st != "COMPLETE" else P["verdict"]
+def own_reading(st: str, P: dict | None, v8: dict | None = None) -> str:
+    if st != "COMPLETE":
+        return "INCOMPLETE"
+    if v8 is not None and v8["decision"] == "WAIVED":
+        return "PASS"
+    if v8 is not None and v8["decision"] == "CAUSE_NOT_CONFIRMED":
+        return "UNDECIDABLE"
+    return P["verdict"]
+
+
+def v8_assess(r: dict, P: dict | None) -> dict | None:
+    """Ruling V8 through tools/v8.py (the implementation post_pr3_lib.reading uses), for a COMPLETE run whose D36
+    kill-and-resume check is FAIL; every other P-200 (1) row must hold (W5)."""
+    if P is None or P["kr"] != "FAIL":
+        return None
+    sys.path.insert(0, str(HERE))
+    import v8
+    return v8.assess(r, PR3_V8_CAUSE, all(ok for k, ok in P["rows"].items() if k != 5))
+
+
+def check_v8(chk: dict, v8d: dict | None) -> None:
+    """The check file's V8 decision must be this tool's (same report, same cause file)."""
+    c = chk.get("v8")
+    mine = None if v8d is None else v8d["decision"]
+    theirs = None if not isinstance(c, dict) else c.get("decision")
+    if mine != theirs:
+        raise Refused(f"the check file's V8 decision {theirs!r} is not this tool's {mine!r} (ruling V8; same report "
+                      f"and cause file {PR3_V8_CAUSE} expected)")
 
 
 def triggers_table(outcome: str) -> list[str]:
@@ -1147,7 +1195,8 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov, ru=None) -> str:
          f"carried by P-212 (2)).", "",
          f"**What happened.** {T['n_pass']} of {n_reg} tours passed ({T['n_fail']} failed, "
          f"{T['n_tours'] - T['n_pass'] - T['n_fail']} not evaluated, {n_reg - T['n_tours']} without a record); run "
-         f"state {st}; kill-and-resume {kr}; D8 {d8}. Mechanical reading **{chk['mechanical_outcome']}**, accepted as "
+         f"state {st}; kill-and-resume {kr} in the D36 report"
+         + (f" (ruling V8: {prov['v8']['decision']})" if prov.get("v8") else "") + f"; D8 {d8}. Mechanical reading **{chk['mechanical_outcome']}**, accepted as "
          f"**{outcome}**" + (f"; failing tours {', '.join(failing)}" if failing else "")
          + (f"; registered tours without a record {', '.join(prov['missing'])}" if prov.get("missing") else "")
          + ".", "",
@@ -1178,7 +1227,10 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov, ru=None) -> str:
           f"- P-200 (1) rows: 1 run state {st}; 2 smoke verdict {smoke}; 3 every per-trial pass: "
           f"{P['rows'][3] if P else 'not read (INCOMPLETE)'}; 4 counting all {cnt.get('n_pass')} pass "
           f"/ {cnt.get('n_fail')} fail / {cnt.get('n_not_evaluated', 0)} not evaluated of {cnt.get('n_tours')}; "
-          f"5 kill-and-resume {kr}; 6 D8 {d8}; 7 n_rca_required {n_rca} (a finding, not a pass condition). "
+          f"5 kill-and-resume {kr} (D36 report, unchanged)"
+          + (f", after ruling V8 {prov['v8']['decision']}" + (f" (waived: {'; '.join(prov['v8']['waived'])})"
+             if prov["v8"]["waived"] else "") if prov.get("v8") else "")
+          + f"; 6 D8 {d8}; 7 n_rca_required {n_rca} (a finding, not a pass condition). "
           f"`PILOT_DONE` written {done} (report). Independent re-judge: {chk.get('independent_rejudge')}."
           + (f" Kill-and-resume checks not decided (ruling V7: a failing tour makes PR3 FAIL whatever they read): "
              f"{'; '.join(map(str, chk['kill_resume_pending']))}." if chk.get("kill_resume_pending") else "")]
@@ -1197,6 +1249,9 @@ def render_pr3(r, rows, C, P, st, outcome, chk, rd, prov, ru=None) -> str:
                   "waiting for them (gap G-12)." + (" For INCOMPLETE, this applies only after abandonment."
                                                     if outcome == "INCOMPLETE" else ""), ""]
     L += ["## 4. Disclosures (every PR3 report states them)", "",
+          "- " + V8_DISCLOSURE + (f" V8 in this brief: {prov['v8']['text']}" if prov.get("v8") else
+                                   " V8 was not needed in this reading (the D36 kill-and-resume check is not FAIL "
+                                   "or the run is not COMPLETE)."),
           "- The c1 restriction was chosen after all 10 PR2 records, the D51 root-cause analysis and the interim view "
           "at 6 of 10 (P-203) had been read (P-210; P-211 (d)). PR2's c1 tours are not pooled with PR3.",
           "- No PR3 tour is excluded, re-classified or re-judged by turn type, edge, hold, offset or any other subset "
@@ -1234,7 +1289,9 @@ def main_pr3(a) -> int:
         failing = sorted(x["id"] for x in rows if x["pass"] is not True)
         missing = report_missing(r)
         chk = load_json(a.check, "PR3 check")
-        check_check_file(chk, a.outcome, own_reading(st, P), failing, missing, ended_row)
+        v8d = v8_assess(r, P)                                                         # ruling V8
+        check_check_file(chk, a.outcome, own_reading(st, P, v8d), failing, missing, ended_row)
+        check_v8(chk, v8d)
         rd = ru = None
         omitted = []
         if a.readings is not None:
@@ -1246,7 +1303,7 @@ def main_pr3(a) -> int:
                 "report": str(a.report), "report_sha": sha256(a.report), "check": str(a.check),
                 "check_sha": sha256(a.check), "readings": str(a.readings) if rd else None,
                 "readings_sha": sha256(a.readings) if rd else None, "rulings": str(a.rulings) if rd else None,
-                "rulings_sha": sha256(a.rulings) if rd else None, "ended": ended, "missing": missing}
+                "rulings_sha": sha256(a.rulings) if rd else None, "ended": ended, "missing": missing, "v8": v8d}
         text = render_pr3(r, rows, C, P, st, a.outcome, chk, rd, prov, ru)
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)

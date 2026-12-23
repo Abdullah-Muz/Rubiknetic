@@ -266,6 +266,10 @@ def pr3set(tmp_path, monkeypatch):
     done.parent.mkdir(parents=True)
     done.write_text("synthetic\n")
     (done.parent / "HEAD_at_launch.txt").write_text("launch_utc 2026-12-22T17:16:02Z\nhead abc1234\n")
+    (done.parent / "start1.log").write_text("start1 exit 3\n")                     # ruling V8: the ended test
+    (done.parent / "start2.log").write_text("start2 exit 0\n")
+    (tmp_path / "proc").mkdir()
+    monkeypatch.setattr(AR, "PROC", str(tmp_path / "proc"))
     (repo / "docs").mkdir()
     (repo / "docs" / "DECISION_LOG.md").write_text("| P-219 | ended |\n")
     ended = repo / "experiments" / "D36_pilot_report" / "results" / "pr3_run_ended.json"
@@ -364,3 +368,23 @@ def test_fixed_files_unchanged():
     assert hashlib.sha256((HERE / "check_pr3_readings.py").read_bytes()).hexdigest() == AR.CHECKER_SHA
     src = (HERE / "apply_rulings.py").read_text(encoding="utf-8")
     assert "import mujoco" not in src
+
+
+def test_guard_v8_pilot_done_from_an_earlier_start_is_no_proof(pr3set, capsys):
+    """Ruling V8 (added 2026-12-23 after PR3's start 2 was killed, before any PR3 record was opened): PILOT_DONE of
+    start 2 stays while start 3 runs; the highest start log needs its exit line and no runner may be alive."""
+    logs = pr3set["done"].parent
+    (logs / "start3.log").write_text("start 3 commit 49cac47f\n")
+    assert ar(pr3set, "--pr3-results-exist") == 2
+    err = capsys.readouterr().err
+    assert "has not ended (ruling V8)" in err and "start3.log has no 'start3 exit N' line" in err
+    (logs / "start3.log").write_text("start 3\nstart3 exit 0\n")
+    d = pr3set["tmp"] / "proc" / "61"
+    d.mkdir()
+    (d / "cmdline").write_bytes(b"bash\0experiments/E9_scored_g4/pilot_r3/run_pilot.sh\0")
+    (d / "stat").write_text("61 (bash) S 1 61 61 0\n")
+    assert ar(pr3set, "--pr3-results-exist") == 2 and "runner processes are alive" in capsys.readouterr().err
+    (d / "cmdline").unlink()
+    (d / "stat").unlink()
+    d.rmdir()
+    assert ar(pr3set, "--pr3-results-exist") == 0 and not (pr3set["tmp"] / "ru.json").read_text() == ""

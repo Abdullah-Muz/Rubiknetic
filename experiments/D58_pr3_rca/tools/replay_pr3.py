@@ -20,6 +20,8 @@ PILOT_COMMIT and PRESETS are pointed at PR3 and main() is called with --preset <
 --execute (not run so far) additionally needs, else it refuses (exit 2) before D41 is loaded:
   * the PR3 marker <records>/../../../logs/PILOT_DONE (pilot_r3/logs/PILOT_DONE; existence only), or for an
     interrupted or abandoned run --run-ended <declaration of tools/post_pr3.sh --declare-ended> (run_ended.py);
+    PILOT_DONE alone is no proof (ruling V8, added 2026-12-23 after start 2 was killed and before any PR3 record was
+    opened): run_ended.pilot_ended also needs the highest start log's "start<k> exit N" line and no runner in /proc;
   * no live MuJoCo job of this project (run.py, run_pilot.sh, seq_tour, a replay, render or compile script) and no
     other process whose command line names mujoco or polypanda, unless --allow-concurrent P-<row> names the
     decision row that allows one (P-218 covered PR3 only); review finding 14;
@@ -169,10 +171,18 @@ def plan_run(a) -> dict:
             "out_folder": str(out / tag)}
 
 
-def execute_checks(a, info: dict, ps_cmd: list[str]) -> None:
+def execute_checks(a, info: dict, ps_cmd: list[str], proc="/proc") -> None:
     """The extra refusals of --execute (before D41 is loaded)."""
     marker = Path(info["marker"])
-    if not marker.exists():
+    if marker.exists():                               # ruling V8: PILOT_DONE stays from an earlier start
+        if a.run_ended:
+            raise Refused(f"--run-ended given but {marker} exists: drop --run-ended")
+        sys.path.insert(0, str(HERE))
+        import run_ended
+        ok, why = run_ended.pilot_ended(marker.parent, proc)
+        if not ok:
+            raise Refused(f"{marker} exists but PR3 has not ended (ruling V8): {why}")
+    else:
         if not a.run_ended:
             raise Refused(f"{marker} does not exist: PR3 has not ended (an interrupted or abandoned run: --run-ended)")
         sys.path.insert(0, str(HERE))
@@ -275,12 +285,12 @@ def parser() -> argparse.ArgumentParser:
     return ap
 
 
-def main(argv=None, ps_cmd=("ps", "-eo", "pid,ppid,args")) -> int:
+def main(argv=None, ps_cmd=("ps", "-eo", "pid,ppid,args"), proc="/proc") -> int:
     a = parser().parse_args(argv)
     try:
         info = plan_run(a)
         if a.execute:
-            execute_checks(a, info, list(ps_cmd))
+            execute_checks(a, info, list(ps_cmd), proc)
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2

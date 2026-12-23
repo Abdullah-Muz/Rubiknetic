@@ -16,6 +16,10 @@ edited). D51 hard-wires the PR2 record folder, the PR2 trial ids and the label "
   D58_RUN_ENDED    PR3 only (review finding 8; added 2026-12-22 after PR3 launched, before any PR3 record was read):
                    a run-ended declaration written by tools/post_pr3.sh --declare-ended (run_ended.py checks it),
                    accepted in place of a missing PR3 PILOT_DONE for an interrupted or abandoned run
+  D58_PROC         PR3 only (ruling V8; added 2026-12-23 after PR3's start 2 was killed, before any PR3 record was
+                   opened): the /proc folder of the runner-process check (default /proc; tests: a fabricated one).
+                   A PR3 PILOT_DONE that exists is no proof alone: run_ended.pilot_ended also needs the highest
+                   start log's "start<k> exit N" line and no runner process (PILOT_DONE stays after a manual resume)
   D58_D10, D58_HISTORY_ROOTS (os.pathsep-separated), D58_G2   test overrides of the D10 records, the development
                    history roots and the G2 scored records (defaults: exactly D51's inputs)
 
@@ -140,6 +144,12 @@ def resolve(env: dict | None = None) -> Config:
                 raise Refused(f"trial(s) {need}: {marker} does not exist and D58_RUN_ENDED is not valid: {e}")
             print(run_ended.describe(d, decl), file=sys.stderr)
             marker = Path(decl)
+        elif label == "PR3":                          # ruling V8 (2026-12-23): PILOT_DONE alone is no proof
+            sys.path.insert(0, str(HERE))
+            import run_ended
+            ok, why = run_ended.pilot_ended(marker.parent, env.get("D58_PROC") or "/proc")
+            if not ok:
+                raise Refused(f"trial(s) {need}: {marker} exists but PR3 has not ended (ruling V8): {why}")
     hist = env.get("D58_HISTORY_ROOTS")
     roots = ([Path(x) for x in hist.split(os.pathsep) if x] if hist else
              [WT / "experiments/D26_handoff_pilot", WT / "experiments/D28_g4_planner", D10_DIR])

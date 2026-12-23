@@ -80,10 +80,12 @@ if [ "$TEST" = 1 ]; then
     && { echo "REFUSED: test mode on the real repository" >&2; exit 2; }
   P=${PP_P:?PP_P is required in test mode}
   PSCMD=${PP_PS:-ps -eo pid,ppid,args}
+  PROCDIR=${PP_PROC:?PP_PROC (a fabricated /proc folder) is required in test mode}
 else
   REPO=$REAL_REPO
   P=/home/fwdev/.venvs/rubiknetic/bin/python
   PSCMD="ps -eo pid,ppid,args"
+  PROCDIR=/proc
 fi
 export OMP_NUM_THREADS=1
 G="git --no-optional-locks"
@@ -95,6 +97,7 @@ TRIALS=$PILOT/trials.json
 D36=experiments/D36_pilot_report
 PR2_REPORT=$D36/results/pr2_pilot_final.json            # P-207 (peak RSS 727 MB), for the max(PR2, PR3) memory rule
 ENDED_FILE=$D36/results/pr3_run_ended.json            # review finding 8: the declaration of an end without PILOT_DONE
+V8_CAUSE=experiments/D58_pr3_rca/PR3_V8_CAUSE.json     # ruling V8: the cause file (status "external confirmed" needed)
 FROM=verify; OUTCOME=; NAME=pr3_pilot_final; LIST=0; ABANDON_ROW=; RUN_ENDED=0; DECLARE_ROW=
 usage() { echo "usage: $0 [--from STEP] [--outcome PASS|FAIL|INCOMPLETE|UNDECIDABLE] [--name REPORT_NAME] [--abandon-row P-<n>] [--run-ended] [--declare-ended P-<n>] [--list]" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -191,6 +194,10 @@ add --run-ended to every later call. Never write PILOT_DONE by hand."
   ENDED_BY="$ENDED_FILE ($ENDED_MSG)"
 elif [ "$RUN_ENDED" = 1 ]; then
   die "--run-ended given but $LOGS/PILOT_DONE exists: the run ended normally; drop --run-ended"
+else       # ruling V8: run_pilot.sh writes PILOT_DONE after every start, so after a manual resume it is no proof
+  ENDED_MSG=$($LIB pilot-ended "$LOGS" "$PROCDIR") || die "PILOT_DONE exists but PR3 has not ended (see above; V8:
+PILOT_DONE stays from start 2 while a manual resume runs). Wait for 'start<k> exit N' in the highest start log."
+  ENDED_BY="$LOGS/PILOT_DONE ($ENDED_MSG)"
 fi
 [ -f "$TRIALS" ] || die "$TRIALS is missing"
 LAUNCH_COMMIT=$($LIB launch-commit "$LOGS") || die "cannot read the PR3 launch commit from $LOGS/HEAD_at_launch.txt"
@@ -329,6 +336,7 @@ if run_from reading; then
     KR_ARG=; [ "$KILL_RESUME" = 1 ] || KR_ARG=--no-kill-resume       # second review, finding 9: UNDECIDABLE
     ENDED_ARG=; [ "$RUN_ENDED" = 1 ] && ENDED_ARG="--run-ended $ENDED_FILE"   # ruling V5
     $LIB reading "$REPORT" "$TRIALS" "$REJ_JSON" "$CHECK" --launch-commit "$LAUNCH_COMMIT" $KR_ARG $ENDED_ARG \
+      --v8-cause "$V8_CAUSE" \
       || fail "the PR3 reading failed"
   fi
   $P -B -c "import json, sys; d = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -340,7 +348,11 @@ print('independent re-judge:', d.get('independent_rejudge'))
 print('kill-and-resume checks not decided (V6/V7):', d.get('kill_resume_pending') or 'none')
 print('notes:', d.get('reading_notes') or 'none')
 print('tours failing under both scorers:', d.get('failing_under_both_scorers') or 'none')
-print('run ended by:', d['fields'].get('15_run_ended_by'))" "$CHECK" || fail "cannot print $CHECK"
+print('run ended by:', d['fields'].get('15_run_ended_by'))
+v8 = d.get('v8')
+if v8:
+    print('D36 kill-and-resume check:', v8.get('d36_kill_resume_overall'), '(the D36 report, unchanged)')
+    print('V8 decision:', v8.get('decision'), '-', v8.get('text'))" "$CHECK" || fail "cannot print $CHECK"
   MECH=$($P -B -c "import json, sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['mechanical_outcome'])" "$CHECK")
   UNKNOWN=$($P -B -c "import json, sys; print(' '.join(json.load(open(sys.argv[1], encoding='utf-8')).get('findings_unknown', [])))" "$CHECK")
   UNKNOWN_TEXT=
@@ -424,6 +436,9 @@ row states the undecidable_why of $CHECK and the user's decision. The walk ends 
   esac
   [ "$RUN_ENDED" = 1 ] && COMMIT_NOTE="$COMMIT_NOTE
 The run ended without PILOT_DONE: also commit $ENDED_FILE and cite its row."
+  [ -f "$V8_CAUSE" ] && COMMIT_NOTE="$COMMIT_NOTE
+Ruling V8: also commit $V8_CAUSE, and put the V8 row (docs/ROWS_AFTER_PR3_DRAFT.md section 2) into
+docs/DECISION_LOG.md after the rulings row and before the PR3 result row, with the V8 disclosure row (section 6)."
   stop commit "commit the PR3 records/logs/report and approve the PR3 DECISION_LOG row" <<EOF
 One commit, explicit git add list, logs force-added, "UNSCORED smoke", counts from the reading: $RESULTS, $LOGS
 (force-add), $D36/results/$NAME.{json,md}, and this walk's outputs:

@@ -22,6 +22,8 @@ Ruling V5 (PR3_RULINGS_BEFORE_READING.md, addendum 2): a declared run never read
 Tests only: LOGS defaults to the main tree's pilot_r3/logs (DEFAULT_LOGS); tests pass a synthetic folder.
 
   python -B run_ended.py FILE [LOGS]    exit 0 and one line if FILE is a valid PR3 declaration, else exit 2
+  python -B run_ended.py --pilot-ended LOGS [--proc DIR]
+                                        exit 0 if PR3 has ended with PILOT_DONE present (pilot_ended), else 3
 """
 from __future__ import annotations
 
@@ -126,7 +128,94 @@ def describe(d: dict, path) -> str:
     return f"PR3 ended without PILOT_DONE: declaration {path} under {d['row']} ({d.get('declared_utc')})"
 
 
+# ---- "ended" test for a PILOT_DONE that exists (ruling V8; written 2026-12-23 after PR3's start 2 was killed and before
+# any PR3 record was opened). run_pilot.sh writes PILOT_DONE after EVERY start, whatever its exit code, so after an
+# unplanned stop and a manual resume (start 3) PILOT_DONE exists while the run is still alive. PR3 has ended only if
+# ALL hold: PILOT_DONE exists; the highest start log start<k>.log has its "start<k> exit N" line (run_pilot.sh writes
+# it last); and no runner process is alive (`runner_pids`). Every tool that took PILOT_DONE as proof of the end calls
+# this (post_pr3.sh through post_pr3_lib.py, readings_pr3.sh, replay_pr3.py, fill_brief.py,
+# tools/compute_cap_projection.py).
+RUNNER_MARKS = ("pilot_r3/run_pilot.sh", "pilot_r3/trials.json")
+SPAWN_MARKS = ("multiprocessing.spawn", "multiprocessing.resource_tracker")
+EXIT_RE = r"start(\d+) exit (-?\d+)\s*"
+
+
+def _cmd(proc: Path, pid: str) -> str | None:
+    try:
+        return (proc / pid / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace").strip()
+    except OSError:
+        return None
+
+
+def _ppid(proc: Path, pid: str) -> str | None:
+    try:
+        return (proc / pid / "stat").read_text(encoding="utf-8", errors="replace").rsplit(")", 1)[1].split()[1]
+    except (OSError, IndexError):
+        return None
+
+
+def _cwd(proc: Path, pid: str) -> str | None:
+    try:
+        return str((proc / pid / "cwd").resolve(strict=True))
+    except (OSError, RuntimeError):
+        return None
+
+
+def runner_pids(proc, repo) -> list[str]:
+    """PR3 runner processes alive in PROC (a /proc folder; tests pass a fabricated one): run_pilot.sh of pilot_r3, a
+    run.py naming pilot_r3's trial list, and their multiprocessing spawn / resource_tracker children; such a child
+    also counts when its parent is gone (an orphan: parent pid 0 or 1, or a parent not in PROC) and its working
+    directory is REPO. A process whose command line cannot be read is not this user's and is skipped. Raises
+    NotDeclared if PROC cannot be listed (nothing is assumed)."""
+    P = Path(proc)
+    try:
+        pids = [p.name for p in P.iterdir() if p.name.isdigit()]
+    except OSError as e:
+        raise NotDeclared(f"the process folder {P} cannot be listed ({e}): nothing is assumed") from e
+    cmds = {pid: _cmd(P, pid) for pid in pids}
+    runners = {pid for pid, c in cmds.items() if c and any(m in c for m in RUNNER_MARKS)}
+    repo_s = str(Path(repo).resolve())
+    out = set(runners)
+    for pid, c in cmds.items():
+        if not c or not any(m in c for m in SPAWN_MARKS):
+            continue
+        pp = _ppid(P, pid)
+        if pp in runners:
+            out.add(pid)
+        elif (pp is None or pp in ("0", "1") or pp not in cmds) and _cwd(P, pid) == repo_s:
+            out.add(pid)
+    return sorted(out, key=int)
+
+
+def pilot_ended(logs, proc="/proc") -> tuple[bool, str]:
+    """(True, why) iff PR3 has ended with PILOT_DONE present (see above); else (False, the first unmet condition)."""
+    L = Path(logs)
+    if not (L / "PILOT_DONE").exists():
+        return False, f"{L}/PILOT_DONE does not exist"
+    logs_k = sorted((int(m.group(1)), p) for p in L.glob("start*.log")
+                    if (m := re.fullmatch(r"start(\d+)\.log", p.name)))
+    if not logs_k:
+        return False, f"{L} has no start<k>.log"
+    k, top = logs_k[-1]
+    lines = top.read_text(encoding="utf-8", errors="replace").splitlines()
+    ex = [m for x in lines if (m := re.fullmatch(EXIT_RE, x.strip())) and int(m.group(1)) == k]
+    if not ex:
+        return False, (f"{top.name} has no 'start{k} exit N' line: start {k} is still running (PILOT_DONE stays from "
+                       f"an earlier start after a manual resume)")
+    try:
+        alive = runner_pids(proc, L.resolve().parents[3])
+    except NotDeclared as e:
+        return False, str(e)
+    if alive:
+        return False, f"PR3 runner processes are alive in {proc}: {alive}"
+    return True, f"PILOT_DONE present, {top.name} ends with 'start{k} exit {ex[-1].group(2)}', no runner process alive"
+
+
 if __name__ == "__main__":
+    if len(sys.argv) in (3, 5) and sys.argv[1] == "--pilot-ended" and (len(sys.argv) == 3 or sys.argv[3] == "--proc"):
+        ok, why = pilot_ended(sys.argv[2], sys.argv[4] if len(sys.argv) == 5 else "/proc")
+        print(("PR3 ended: " if ok else "NOT ENDED: ") + why, file=sys.stdout if ok else sys.stderr)
+        sys.exit(0 if ok else 3)
     if len(sys.argv) not in (2, 3):
         print("usage: run_ended.py FILE [LOGS]", file=sys.stderr)
         sys.exit(2)

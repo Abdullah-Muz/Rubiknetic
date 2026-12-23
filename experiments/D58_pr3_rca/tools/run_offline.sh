@@ -20,6 +20,9 @@
 #   A record folder with no pilot_r2/pilot_r3 component (synthetic tests) is guarded by $D58_PILOT_DONE instead.
 #   PR3 interrupted or abandoned (no PILOT_DONE; review finding 8, added after PR3 launched and before any PR3 record
 #   was read): D58_RUN_ENDED=<declaration written by tools/post_pr3.sh --declare-ended> is accepted in its place.
+#   PR3 with PILOT_DONE (ruling V8, added 2026-12-23 after start 2 was killed, before any PR3 record was opened): the
+#   highest start log must have its "start<k> exit N" line and no runner may be alive (run_ended.py --pilot-ended;
+#   D58_PROC replaces /proc in tests).
 #   One missing record or a harness-exception record stops the tables (extract_tables.py raises): run again with
 #   an explicit TRIALS list without those tours and a NEW --out, and state the omitted tours (review finding 11).
 # Exit codes: 0 done; 2 refused; anything else: an analysis script failed (its name is printed before it runs).
@@ -85,6 +88,9 @@ if [ -n "$NEED" ]; then
   if [ ! -e "$MARKER" ]; then
     [ "$PILOT" = PR3 ] && [ -n "${D58_RUN_ENDED:-}" ] || die "trial(s)$NEED: $MARKER does not exist ($PILOT has not ended)"
     "$PY" -B "$HERE/run_ended.py" "$D58_RUN_ENDED" "$(dirname "$MARKER")" >&2 || die "trial(s)$NEED: $MARKER does not exist and D58_RUN_ENDED is not a valid declaration"
+  elif [ "$PILOT" = PR3 ]; then     # ruling V8 (2026-12-23): PILOT_DONE stays after a manual resume; no proof alone
+    "$PY" -B "$HERE/run_ended.py" --pilot-ended "$(dirname "$MARKER")" --proc "${D58_PROC:-/proc}" >&2 \
+      || die "trial(s)$NEED: $MARKER exists but PR3 has not ended (ruling V8; see above)"
   fi
   PSOUT=$($PSCMD) && [ -n "$PSOUT" ] || die "the process list could not be read ($PSCMD); nothing opened"   # review 2, finding 8
   RUNNING=$(printf '%s\n' "$PSOUT" | D58_RE='(^|[ /])run\.py( |$)|run_pilot\.sh' awk 'NR > 1 && $0 ~ ENVIRON["D58_RE"]')

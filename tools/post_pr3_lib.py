@@ -8,8 +8,11 @@ Subcommands (exit 0 ok, 2 refused / input problem):
   rejudge-compare VTXT RC_V DUMP RC_D REPORT OUT
                                        verify_g4.py output vs criteria.py (g4_criteria_dump.py) vs the D36 report's
                                        per-trial pass_ (post_pr2.sh A3b, unchanged rule); writes OUT
-  reading REPORT TRIALS REJUDGE OUT --launch-commit SHA [--no-kill-resume] [--run-ended FILE]
+  reading REPORT TRIALS REJUDGE OUT --launch-commit SHA [--no-kill-resume] [--run-ended FILE] [--v8-cause FILE]
                                        the mechanical PR3 reading (below); writes OUT
+  pilot-ended LOGS PROC                exit 0 iff PR3 has ended with PILOT_DONE present: PILOT_DONE, the highest
+                                       start<k>.log has its "start<k> exit N" line, no runner process in PROC
+                                       (run_ended.py pilot_ended; ruling V8: PILOT_DONE stays after a manual resume)
   mem-threshold REPORT PR2_REPORT OUT  P-186 (2) rule on max(PR2, PR3) peak RSS (P-212 (5)); writes OUT
   declare-ended LOGS ROW OUT           the explicit route for a PR3 run that ended WITHOUT PILOT_DONE (interrupted or
                                        abandoned; experiments/D58_pr3_rca/tools/run_ended.py): refuses if
@@ -46,6 +49,12 @@ open point; V7 (addendum 3, d5193258): if a tour with a record also fails, the r
 tour to pass), the pending checks still named (kill_resume_pending, reading_notes); V1, V3, V4 keep priority (checked
 first), V5 only blocks PASS; finding 9, kill_resume 0 at
 launch is UNDECIDABLE; finding 6, with V1 the tours failing under both scorers are listed (failing_under_both_scorers).
+Ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md; implemented 2026-12-23 after start 2 was killed and before any PR3
+record was opened; PROPOSAL until reviewed): when the D36 kill-and-resume check is FAIL, experiments/D58_pr3_rca/tools/
+v8.py decides: WAIVED (exactly the two named items, one further start k = 3, start 2 exit 3 with BrokenProcessPool,
+every other item PASS, cause file "external confirmed") reads PASS; the same with the cause not confirmed (no file,
+"unconfirmed") reads UNDECIDABLE "V8: cause not confirmed"; an internal cause or any other deviation leaves V2: FAIL.
+The D36 FAIL stays in field 5_kill_resume_check; 5v8_kill_resume_after_v8 and "v8" give the V8 decision beside it.
 """
 from __future__ import annotations
 
@@ -220,8 +229,19 @@ def _both_fail(rejudge: dict | None) -> list[str]:
                   and v.get("criteria_py") is False)
 
 
+def _v8():
+    """experiments/D58_pr3_rca/tools/v8.py of THIS tree (ruling V8, the one implementation)."""
+    import importlib.util
+    p = Path(__file__).resolve().parent.parent / "experiments" / "D58_pr3_rca" / "tools" / "v8.py"
+    spec = importlib.util.spec_from_file_location("d58_v8", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_resume: bool = True,
-            launch_commit: str | None = None, ended: dict | None = None, rejudge: dict | None = None) -> dict:
+            launch_commit: str | None = None, ended: dict | None = None, rejudge: dict | None = None,
+            v8_cause: str | None = None) -> dict:
     errs = sorted(k for k, v in report.items() if isinstance(v, dict) and "error" in v)
     a, h = report.get("a_verdict_criteria", {}), report.get("h_round2", {})
     ts = trials.get("trials") or []
@@ -286,7 +306,7 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
     if not kill_resume:                                                           # second review, finding 9
         why.append("kill_resume 0 in HEAD_at_launch.txt: P-212 (2) repeats the planned stop and resume, so PR3 is "
                    "not read without it (second review, finding 9)")
-    pending, notes = [], []
+    pending, notes, v8 = [], [], None
     if why:
         out = "UNDECIDABLE"
     elif f["1_run_state"] != "COMPLETE":
@@ -296,10 +316,21 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
         ids = sorted(str(x.get("id")) for x in rows)
         n = len(ts)
         kr = f["5_kill_resume_check"]
-        ok = (st == "PASS" and ids == want and all(x.get("pass_") is True for x in rows)
-              and c["n_pass"] == c["n_tours"] == n and c["n_fail"] == 0 and c["n_not_evaluated"] == 0
-              and kr == "PASS" and f["6_d8_gate"] == "PASS")
+        others = (st == "PASS" and ids == want and all(x.get("pass_") is True for x in rows)
+                  and c["n_pass"] == c["n_tours"] == n and c["n_fail"] == 0 and c["n_not_evaluated"] == 0
+                  and f["6_d8_gate"] == "PASS")
+        ok = others and kr == "PASS"
         out = "PASS" if ok else "FAIL"
+        if kr == "FAIL":                                                          # ruling V8 (item 2)
+            v8 = _v8().assess(report, v8_cause, others)
+            if v8["decision"] == "WAIVED":
+                out = "PASS"
+                notes.append(v8["text"])
+            elif v8["decision"] == "CAUSE_NOT_CONFIRMED":
+                why.append(v8["text"])
+                out = "UNDECIDABLE"
+            else:                                                                 # V2 stands: FAIL
+                notes.append(v8["text"])
         if kr not in ("PASS", "FAIL"):                                            # V6 / V7: neither PASS nor FAIL
             pending = _kr_pending(h)
             failing_present = [x.get("id") for x in rows if x.get("present") is not False
@@ -329,8 +360,12 @@ def reading(report: dict, trials: dict, rejudge_status: str = "NOT RUN", kill_re
                        "cannot give PASS; V5 (a declared run never reads PASS) and V6 (a PENDING kill-and-resume "
                        "check is UNDECIDABLE; a FAIL still fails PR3) of addendum 2 (00780704); V7 (a failing tour "
                        "with a PENDING check is FAIL) of addendum 3 (d5193258); V4 exact and "
-                       "kill_resume 0 UNDECIDABLE after the second review (findings 7, 9)",
-            "fields": f, "mechanical_outcome": out, "undecidable_why": why, "failing_trials": failing,
+                       "kill_resume 0 UNDECIDABLE after the second review (findings 7, 9); V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md item 2, after start 2 was killed; experiments/D58_pr3_rca/tools/v8.py): exactly two kill-and-resume items waived only with a confirmed external cause, the D36 FAIL kept beside it",
+            "fields": {**f, "5v8_kill_resume_after_v8": (
+                None if v8 is None else
+                f"D36 report: {f['5_kill_resume_check']} (unchanged); V8 {v8['decision']}"
+                + (f", items waived: {v8['waived']}" if v8["waived"] else ""))},
+            "v8": v8, "mechanical_outcome": out, "undecidable_why": why, "failing_trials": failing,
             "missing_trials": missing, "kill_resume_pending": pending, "reading_notes": notes,
             "failing_under_both_scorers": both_fail,
             "findings_unknown": unknown, "independent_rejudge": rejudge_status,
@@ -390,13 +425,15 @@ def check_ended(path: str, logs: str) -> dict:
 
 # ---- CLI -------------------------------------------------------------------------------------------------------------
 def _reading_opts(rest: list[str]) -> dict | None:
-    o = {"kill_resume": True, "run_ended": None}
+    o = {"kill_resume": True, "run_ended": None, "v8_cause": None}
     i = 0
     while i < len(rest):
         if rest[i] == "--no-kill-resume" and o["kill_resume"]:
             o["kill_resume"], i = False, i + 1
         elif rest[i] == "--run-ended" and i + 1 < len(rest) and o["run_ended"] is None:
             o["run_ended"], i = rest[i + 1], i + 2
+        elif rest[i] == "--v8-cause" and i + 1 < len(rest) and o["v8_cause"] is None:
+            o["v8_cause"], i = rest[i + 1], i + 2
         else:
             return None
     return o
@@ -423,12 +460,18 @@ def main(argv: list[str]) -> int:
             rj = _load(a[2]) if os.path.isfile(a[2]) else None
             ended = _load(o["run_ended"]) if o["run_ended"] else None   # validated by check-ended in post_pr3.sh
             _write_new(a[3], reading(_load(a[0]), _load(a[1]), rj["status"] if rj else "NOT RUN",
-                                     kill_resume=o["kill_resume"], launch_commit=a[5], ended=ended, rejudge=rj))
+                                     kill_resume=o["kill_resume"], launch_commit=a[5], ended=ended, rejudge=rj,
+                                     v8_cause=o["v8_cause"]))
         elif cmd == "declare-ended" and len(a) == 3:
             import datetime as _dt
             _write_new(a[2], declare_ended(a[0], a[1],
                                            _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
             print(f"written {a[2]}")
+        elif cmd == "pilot-ended" and len(a) == 2:
+            ok, why = _run_ended().pilot_ended(a[0], a[1])
+            if not ok:
+                raise Refused(f"PR3 has not ended: {why}")
+            print(f"PR3 ended: {why}")
         elif cmd == "check-ended" and len(a) == 2:
             d = check_ended(a[0], a[1])
             print(f"run ended without PILOT_DONE, declared {d['declared_utc']} under {d['row']}")
