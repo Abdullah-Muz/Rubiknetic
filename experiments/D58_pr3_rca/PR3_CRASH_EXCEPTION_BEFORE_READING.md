@@ -59,3 +59,7 @@ Additions after this commit (cause, start 3 time):
   V8 lapses if the log says otherwise.
 - Start 3 uses the command of the runbook, section 3.0, after 10 minutes with at least 6 GB available. `PILOT_DONE` already
   exists from start 2, so it does NOT show that PR3 has ended while start 3 runs; `start3 exit N` in `start3.log` does.
+- 2026-12-23 01:54Z. `FACT`: start 3 began at about 01:52Z at `49cac47f` ("8 of 10 trials to run; orphans moved 0; ledger lines
+  reconciled 0; workers stopped 0"), with 10.5 GB available. A first attempt (window opened 01:26Z) started nothing: the
+  assistant's own wrapper check matched a test file name of another project; `run.py` was not called and no start was used.
+  No PR3 record has been opened.
