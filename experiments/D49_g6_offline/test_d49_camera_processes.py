@@ -1,4 +1,4 @@
-"""Worker and runner of a camera solve as REAL PROCESSES (review of the camera route, question 3, cases (a) to (e)). SKIPPED BY DEFAULT and never run so far
+"""Worker and runner of a camera solve as REAL PROCESSES (review of the camera route, question 3, cases (a) to (e); case (f) from the review of the repairs). SKIPPED BY DEFAULT and never run so far
 (2026-12-24): it needs up to three Python processes at a time (this one, the runner, its worker) and sends real signals to processes it started itself.
 
   RUBIKNETIC_REAL_PROCESSES=1 python -B -m pytest -p no:cacheprovider -o addopts="" experiments/D49_g6_offline/test_d49_camera_processes.py
@@ -61,7 +61,13 @@ def job(j: dict, executor):
             if path.name == "ask_1.json":
                 os.kill(os.getpid(), signal.SIGKILL)
         CR.write_new = dying
-    return X.run_job(j, executor)
+    key, rec, arrays = X.run_job(j, executor)
+    if o.get("runner_dies_while_the_result_returns") and j["start_k"] == 1:
+        folder = Path(j["camera"]["out"]).parent
+        (folder / "returning").write_text("1")
+        until(lambda: (folder / "died").exists())                                # now nobody reads the result, and it is far larger than a pipe holds
+        arrays = {**arrays, "signals": os.urandom(4_000_000)}
+    return key, rec, arrays
 
 
 def start(folder: Path, in_process: bool = False) -> int:
@@ -96,6 +102,14 @@ def main(what: str, folder: str) -> int:
             time.sleep(o.get("answer_after_s", 0.0))
         write(path, raw)
     CR.write_new = answer
+    serve = CR.serve
+
+    def look(d, append):                                                         # called in the runner's waiting loop
+        if o.get("runner_dies_while_the_result_returns") and (folder / "returning").exists() and not (folder / "died").exists():
+            (folder / "died").write_text("1")
+            os.kill(os.getpid(), signal.SIGKILL)
+        serve(d, append)
+    CR.serve = look
     try:
         if what == "start":
             start(folder)
@@ -239,12 +253,40 @@ def test_d_a_worker_that_is_halted_longer_than_its_patience_goes_on(runs):
     assert r.verdict()["passed"] == [FIRST, SECOND]
 
 
+@real
+def test_f_the_runner_dies_while_a_worker_returns_a_large_result(runs):
+    """The tour is over, its result does not fit into the pipe, and nobody reads it. `INFERENCE`: the worker hangs then. It must not be lost from sight: the evidence
+    command names it and refuses until it is ended. The solve has failed; no half result is ever taken for a record."""
+    r = runs(runner_dies_while_the_result_returns=True)
+    rc, text = r.run("start")
+    assert rc == -signal.SIGKILL, text
+    assert (r.d / "START.json").exists() and not (r.folder / "run" / "G6fake" / f"{FIRST}.json").exists()
+    time.sleep(3.0)
+    left = workers(r.folder)
+    if left:                                                                     # it hangs: the way out that the program itself names
+        rc, text = r.run("evidence")
+        assert rc == X.EXIT_REFUSED and "kill -KILL" in text and any(str(p) in text for p in left), text
+        for pid in left:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        until(lambda: not workers(r.folder))
+    rc, text = r.run("evidence")
+    assert rc == 0, text
+    rc, text = r.run("start")
+    assert rc == 0, text
+    v = r.verdict()
+    assert v["status"] == "REPORTED" and v["passed"] == [SECOND] and v["attempts"] == [[FIRST, "unproven", "failed"]], v
+
+
 # ---- by default: the set-up alone, in one process ------------------------------------------------------------------------------------------------
 def test_the_set_up_of_these_cases_works_in_one_process(tmp_path, monkeypatch):
     monkeypatch.setattr(CR, "ANSWER_S", 60.0)                                    # restored afterwards, like the next one
     monkeypatch.setattr(CR, "POLL_S", 0.05)
     monkeypatch.setattr(CS, "PLANNING_COUNTS", dict(CS.PLANNING_COUNTS))
     monkeypatch.setattr(CR, "write_new", CR.write_new)
+    monkeypatch.setattr(CR, "serve", CR.serve)
     monkeypatch.setattr(X, "RESUME_ENABLED", True)
     assert start(tmp_path, in_process=True) == 2
     assert verdict(tmp_path) == {"status": "REPORTED", "passed": [FIRST, SECOND], "problems": [], "attempts": []}
