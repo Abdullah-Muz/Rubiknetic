@@ -1,0 +1,266 @@
+"""Check the PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md (section 4.4.9 and the short statements elsewhere).
+
+Plain Python, standard library only; no simulation; reads files, writes nothing but stdout.
+Each check computes a value from its source, builds the exact words from it and looks for them in the report. At the end
+every number in the result section 4.4.9 (up to 4.4.9.1) that no check covers is listed.
+
+Usage: python3 -I verify_pr3_numbers_2026-12-24.py REPORT_REPO PR3_REPO CAUSE_REPO > out.md
+  REPORT_REPO  checkout that holds the report
+  PR3_REPO     checkout that holds the PR3 records, logs and D36 report (pr3_pilot_final_v8*)
+  CAUSE_REPO   checkout of g4-post-pr3-plan (PR3_CRASH_EXCEPTION_BEFORE_READING.md, PR3_V8_CAUSE.json)
+Exit 0 = every check found its words and no number is left uncovered; 1 otherwise.
+"""
+import datetime as dt
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+
+REP, PR3, CAU = (os.path.abspath(a) for a in sys.argv[1:4])
+D36 = PR3 + "/experiments/D36_pilot_report/results/pr3_pilot_final_v8"
+RUN = PR3 + "/experiments/E9_scored_g4/pilot_r3"
+REC = RUN + "/run/results/PR3"
+used = {}
+
+
+def rd(path):
+    with open(path, "rb") as fh:
+        b = fh.read()
+    used[path] = hashlib.sha256(b).hexdigest()
+    return b.decode("utf-8")
+
+
+report = rd(REP + "/docs/G7_TECH_REPORT_DRAFT.md")
+norm = lambda s: re.sub(r"\s+", " ", re.sub(r"\n> ?", "\n", s))
+i = report.index("#### 4.4.9 PR3 result")
+sec = norm(report[i:report.index("##### 4.4.9.1 ")])
+whole = norm(report)
+left = sec
+rows, bad = [], 0
+
+
+def say(what, ok, source, where="4.4.9"):
+    global bad
+    bad += not ok
+    rows.append((what, where, "OK" if ok else "MISMATCH", source))
+
+
+def words(text, source, everywhere=False):
+    """The exact words, built from computed values, must stand in the report; they then count as covered."""
+    global left
+    text = norm(text)
+    say(text, text in (whole if everywhere else sec), source, "report" if everywhere else "4.4.9")
+    if not everywhere:
+        left = left.replace(text, " ~ ")
+
+
+md = rd(D36 + ".md")
+js = json.loads(rd(D36 + ".json"))
+chk = json.loads(rd(D36 + "_pr3_check.json"))
+rej = json.loads(rd(D36 + "_rejudge.json"))
+rejt = rd(D36 + "_rejudge.txt")
+dump = json.loads(rd(D36 + "_criteria_dump.json"))
+crit = rd(PR3 + "/experiments/E9_scored_g4/criteria.py")
+head = rd(RUN + "/logs/HEAD_at_launch.txt")
+s2, s3 = rd(RUN + "/logs/start2.log"), rd(RUN + "/logs/start3.log")
+exc = norm(rd(CAU + "/experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md"))
+cause_b = rd(CAU + "/experiments/D58_pr3_rca/PR3_V8_CAUSE.json")
+F = chk["fields"]
+recs = {}
+for f in sorted(glob.glob(REC + "/s*.json")):
+    recs[os.path.basename(f)[:-5]] = json.loads(rd(f))
+
+
+def lim(name):
+    return float(re.search(rf"^{name} = ([0-9.]+)", crit, re.M).group(1))
+
+
+def utc(s):
+    return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+# launch and end
+launch = re.search(r"launch_utc (\S+)", head).group(1)
+commit = re.search(r"head (\S+)", head).group(1)
+end3 = chk["v8"]["start3_end_utc"]
+words(f"launched {launch} at `main` `{commit[:7]}` and ended {end3}", "HEAD_at_launch.txt; _pr3_check.json", True)
+words(f"Launched {launch} at `main` `{commit[:7]}`; interrupted once, resumed by hand, ended {end3}", "same", True)
+m = re.search(r"\*\*Run state: (\w+)\*\* \((\d+) of (\d+) records, all ledgered", md)
+exit3 = re.search(r"start3 exit (\d+)", s3).group(1)
+words(f"{m.group(1)}; {m.group(2)} records, all {m.group(3)} ledgered; start 3 ended {end3}, exit {exit3}",
+      "D36 .md; start3.log; _pr3_check.json")
+
+# outcome
+n, ok = len(recs), sum(1 for v in dump.values() if v["pass"])
+say(f"mechanical outcome PASS, V8 WAIVED, status not a decision; {ok} of {n} pass",
+    chk["mechanical_outcome"] == "PASS" and chk["v8"]["decision"] == "WAIVED" and "not a decision" in chk["status"]
+    and F["4_counting_all"] == {"n_tours": 10, "n_pass": 10, "n_fail": 0, "n_not_evaluated": 0} and n == ok == 10,
+    "_pr3_check.json; _criteria_dump.json; records")
+words(f"PASS, {ok} of {n} tours, only under exception V8", "_criteria_dump.json; _pr3_check.json")
+words(f"| Tours passed (10 of 10 needed) | {ok} of {n} |", "_criteria_dump.json")
+say("cause 'external confirmed'", chk["v8"]["cause_status"] == "external confirmed" and "external confirmed" in sec,
+    "_pr3_check.json")
+say("seeds 28163-28172, all c1, unscored", sorted(r["seed"] for r in recs.values()) == list(range(28163, 28173))
+    and {r["hold"] for r in recs.values()} == {"c1"} and not any(r["scored"] for r in recs.values()), "records")
+agree = sum(1 for v in rej["per_tour"].values() if v["verify_g4"] and v["criteria_py"] and v["d36_report"])
+say("re-judge AGREE, git check skipped", rej["status"] == "AGREE" and "SKIPPED (--skip-git-check)" in rejt, "_rejudge")
+words(f"{agree} of {rej['n_tours']} tours agree", "_rejudge.json")
+
+# kill-and-resume, D8
+kr = re.findall(r"^  - (PASS|FAIL): ", md, re.M)
+words(f"kill-and-resume **FAIL** in {kr.count('FAIL')} of {len(kr)} items", "D36 .md section h")
+for w in chk["v8"]["waived"]:
+    words(f'"{w}"', "_pr3_check.json v8.waived")
+say("exactly the two failed items are waived", len(chk["v8"]["waived"]) == kr.count("FAIL") == 2
+    and chk["v8"]["d36_kill_resume_overall"] == "FAIL", "D36 .md; _pr3_check.json")
+d8 = re.search(r"PASS\*\* over (\d+) judged handoffs in 10 records .*?max ([\d.]+) mm / ([\d.]+) deg", md)
+words(f"D8 PASS, {d8.group(1)} handoffs judged, largest change {d8.group(2)} mm and {d8.group(3)}°", "D36 .md")
+
+# tours, turns, operations
+s = json.loads(re.search(r"- summary: `(\{\"n_records\".*?\})`", md).group(1))
+words(f"none; {s['n_safe_stop']} safe stops, {s['n_void']} void tours, {s['n_harness_exception']} exceptions inside a tour",
+      "D36 .md section g")
+turns = [(t, k, v["move"]) for t, r in recs.items() for k, v in r["turn_logs"].items()]
+
+
+def top(key):
+    return sorted(((abs(mv[key]), t, k) for t, k, mv in turns), reverse=True)
+
+
+core = top("core_rot_deg")
+over = sum(1 for c in core if c[0] > lim("CORE_ROT_MOVE_MAX_DEG"))
+match = sum(1 for *_, mv in turns if mv["ok_oracle"])
+words(f"{match} of {len(turns)}; {core[0][0]:.2f}° ({core[0][1]}, {core[0][2]}); {over} |", "records (recomputed)")
+say("D36 gives the same: 60 turns, 60 match", (s["turns"], s["turns_state_match"]) == (len(turns), match) == (60, 60),
+    "D36 .md section g")
+op = {k: tuple(map(int, re.search(rf"\b{k} (\d+)/(\d+) \[", md).groups()))
+      for k in ("b_receive", "a_receive", "turn", "carry", "all", "handoff")}
+f = lambda k: f"{op[k][0]}/{op[k][1]}"
+words(f"{op['all'][0]} of {op['all'][1]}: receives by B {f('b_receive')}, receives by A {f('a_receive')}, turns "
+      f"{f('turn')}, carries {f('carry')}. With the {n} t0 grasps: {op['all'][0]} of {op['all'][1] + n}", "D36 .md section h")
+say("operations in the records add up", sum(r["ops_completed"] for r in recs.values()) == op["all"][1]
+    and op["all"][1] == sum(op[k][1] for k in ("b_receive", "a_receive", "turn", "carry"))
+    and op["handoff"][1] == int(d8.group(1)), "records; D36 .md")
+c = json.loads(re.search(r"- summary: `(\{\"n_carries\".*?\})`", md).group(1))
+words(f"{c['n_static_over_trigger']} of {c['n_carries']} over {lim('CARRY_RCA_TRIGGER_MM'):.2f} mm; largest "
+      f"{c['static_after_carry_max_mm']:.3f} mm", "D36 .md section e; criteria.py")
+ez = re.search(r"E_z executed (\d+) of (\d+) planned; C2c \{'releases': (\d+)", md).groups()
+words(f"{ez[1]} E_z A-to-B releases of {ez[2]} (known before the run); all {ez[0]} carried out", "D36 .md section h")
+
+# memory, wall time
+peak = max(r["peak_rss_mb"] for r in recs.values())
+g = re.search(r"scored min_free_mem_gb .*?: ([\d.]+) GB\*\*", md).group(1)
+words(f"PR3's largest memory was {peak:.0f} MB, and the D36 report gives {g} GB for PR3 alone", "records; D36 .md section c")
+say("threshold rule", float(g) == max(2.0, -(-1.5 * peak / 1024 // 0.5) * 0.5), "max(2.0, 1.5 P up to 0.5), recomputed")
+w = [r["wall_s"] / 3600 for r in recs.values()]
+words(f"{sum(w):.2f} h for the ten tours, {min(w):.2f} to {max(w):.2f} h each", "records")
+cnt = int(re.search(r"written this start in (\d+) s", s3).group(1))
+st = re.search(r"\| 3 \| (\S+) \| 49cac47f43", md).group(1)
+el = int((utc(end3) - utc(st)).total_seconds())
+words(f"Start 3 counted {cnt:,} s, but {el:,} s passed between its start and its end", "start3.log; D36 .md; _pr3_check.json")
+a, b = "2026-12-23T06:28:29Z", "2026-12-23T16:48:44Z"
+sb = int((utc(b) - utc(a)).total_seconds())
+say("standby times stand in the exception file", "06:28:29Z" in exc and "16:48:44Z" in exc and sb < el - cnt + 60, "exception file")
+words(f"on 2026-12-23 (06:28:29Z to 16:48:44Z, {sb:,} s)", "exception file; difference recomputed")
+
+# disclosure
+v = chk["v8"]["cause_classification"]
+sh, vic = v["shares"], v["victim"]
+stop = re.search(r"start 2 ended at (\S+?) during tour 3", exc).group(1)
+exit2 = re.search(r"start2 exit (\d+)", s2).group(1)
+words(f"On 2026-12-23 at {stop[11:]} a worker process ended abruptly during the third tour (exit code {exit2})", "exception file; start2.log")
+gap = int((utc(stop) - utc(vic["time_utc"])).total_seconds())
+words(f"at {vic['time_utc'][11:]}, {gap} seconds before the stop. It held {vic['size_mb']} MB; our worker had been measured at 622 MB. "
+      f"Other processes held {sh['others_pct']} % of the listed memory", "_pr3_check.json v8")
+say("622 MB, about 0.6 GB, about 00:50Z, ten files, PILOT_DONE", all(x in exc for x in (
+    "622 MB of its own memory", "about 0.6 GB resident when stopped at about 00:50Z", "ten files", "then wrote `PILOT_DONE`")), "exception file")
+words("held about 0.6 GB until about 00:50Z", "exception file")
+say("cause file SHA-256 as the tool read it", hashlib.sha256(cause_b.encode()).hexdigest() == chk["v8_cause_sha256"], "PR3_V8_CAUSE.json")
+rowsd = norm(rd(CAU + "/docs/ROWS_AFTER_PR3_DRAFT.md"))
+say("stray test suite 19:05 to 19:14Z in the draft rows", "19:05" in rowsd and "19:14" in rowsd, "ROWS_AFTER_PR3_DRAFT.md")
+words("On 2026-12-22, about 19:05 to 19:14Z, an assistant session ran the project's test suite beside PR3, against P-218 (2), during tour s28163",
+      "ROWS_AFTER_PR3_DRAFT.md")
+r1 = recs["s28163"]
+say("s28163 ran from start 1 (17:16:17Z) for more than 1 h 58 min", r1["start_k"] == 1 and utc("2026-12-22T17:16:17Z")
+    + dt.timedelta(seconds=r1["wall_s"]) > utc("2026-12-22T19:14:00Z"), "records")
+q = "You wrote down that a manual resume can never pass."
+say("the objection reads as in 4.4.9.1", whole.count(q) == 2, "report")
+
+# what no failures supports
+for k, unit, src in ((n, "tours", "records"), (op["handoff"][1], "handoffs", "D36"), (op["turn"][1], "turns", "D36")):
+    one, two = 100 * (1 - .05 ** (1 / k)), 100 * (1 - .025 ** (1 / k))
+    words(f"| 0 of {k} {unit} | {one:.1f} % | 0 to {int(two * 10 + .5) / 10:.1f} % |", f"1 - a^(1/n); n from {src}")
+words(f"A failure rate above {100 * (1 - .05 ** (1 / n)):.1f} % per tour is unlikely", "1 - 0.05^(1/10)")
+words(f"With a true failure rate of 5 % per tour, ten of ten would still happen in {100 * .95 ** 10:.0f} % of cases, and "
+      f"twenty clean scored tours in a row in only {100 * .95 ** 20:.0f} %", "0.95^10, 0.95^20")
+
+# margins
+hand = {t: re.search(rf"{t} c1 +clean PASS; handoff pose max ([\d.]+) mm / ([\d.]+) deg", rejt).groups() for t in recs}
+hm = max(hand, key=lambda t: float(hand[t][0]))
+hd = max(hand, key=lambda t: float(hand[t][1]))
+
+
+def share(label, val, unit, where, limit, bold=False):
+    a = f"**{val:.3f}{unit}** ({where})" if bold else f"{val:.3f}{unit} ({where})"
+    p = f"{100 * val / limit:.0f} %"
+    words(f"| {label} | {a} | {limit}{unit} | {'**' + p + '**' if bold else p} |", "records or _rejudge.txt; limit from criteria.py")
+
+
+for label, key, unit, L, bold in (
+        ("Core rotation in a turn", "core_rot_deg", "°", "CORE_ROT_MOVE_MAX_DEG", True),
+        ("Drift of the other layers in a turn", "nontarget_drift_deg", "°", "NONTARGET_DRIFT_MAX_DEG", False),
+        ("Core slip in a turn", "core_slip_mm", " mm", "CORE_SLIP_MOVE_MAX_MM", False),
+        ("Cubies pressed into each other in a turn", "pen_cubie_mm", " mm", "PEN_CUBIE_MAX_MM", False),
+        ("Error of the turn angle", "turn_error_deg", "°", "TURN_ERROR_MAX_DEG", False)):
+    x = top(key)[0]
+    share(label, x[0], unit, f"{x[1]}, {x[2]}", lim(L), bold)
+share("Change of the cube's angle in a handoff", float(hand[hd][1]), "°", hd, lim("HANDOFF_POSE_MAX_DEG"))
+share("Shift of the cube in a handoff", float(hand[hm][0]), " mm", hm, lim("HANDOFF_POSE_MAX_MM"))
+say("one turn within 0.25° of the limit", 0.24 < 2.0 - core[0][0] <= 0.25, "records")
+words("One turn came within 0.25° of failing its tour", "records")
+words(f"the next largest is {core[1][0]:.3f}°, and {sum(1 for c_ in core if c_[0] > 1.0)} of {len(core)} turns are above 1.0°", "records")
+p2 = []
+for fn in sorted(glob.glob(PR3 + "/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s*.json")):
+    r = json.loads(rd(fn))
+    p2 += [(abs(x["move"]["core_rot_deg"]), r["hold"]) for x in r["turn_logs"].values()]
+hi = sorted(x for x in p2 if x[0] > 2.0)
+say("PR2: the three turns over 2.0° are two-layer receives", len(hi) == 3 and {h for _, h in hi} == {"straddle"}, "PR2 records")
+words(f"larger than any c1 turn of PR2 ({max(x for x, h in p2 if h == 'c1'):.3f}°, B11). PR2 failed on the same limit three times, at "
+      f"{hi[0][0]:.3f}° to {hi[-1][0]:.3f}°", "PR2 records")
+
+# short statements elsewhere in the report
+say("every place outside 4.4.9 says PASS only under the exception", all(x in whole for x in (
+    "10 of 10 tours, PASS only under that exception (4.4.9)", "PASS **only under an exception** to its own rules",
+    "10 of 10 tours passed, unscored; PASS only under that exception", "10 of 10 tours, PASS only under exception V8 (4.4.9)",
+    "PR3: 10 of 10 tours, PASS only under an exception.")), "report", "report")
+say("no '_v8'-less file name of the PR3 report left", re.findall(r"pr3_pilot_final(?!_v8)", whole) == ["pr3_pilot_final"], "report (one: the note in A.1)", "report")
+nopen = len(re.findall(r"⟦PR3", whole)) - 3
+say(f"13 open PR3 placeholders (found {nopen}, without the 3 explanations of the mark)", nopen == 13, "report", "A.1")
+
+# numbers of 4.4.9 that no check covers: references are taken out first
+ref = left
+for pat in (r"`[^`]*`", r"P-\d{3}( \(\d+\))?( \([a-e]\))?(-style)?", r"\bB\d+(-B\d+)?\b", r"\b4\.4\.\d+(\.\d)?", r"\bs28\d{3}\b", r"\bV[28]\b", r"\bPR[23]\b",
+            r"\bD(8|10|36|45|58|-3)\b", r"\bG4\b", r"\bc1\b", r"\bt0\b", r"\bF1-F6\b|\bP1-P7\b", r"P-200 \(1\)", r"\bG-21\b", r"SHA-256", r"g4-pr3\S*",
+            r"sections 2\.1 and 2\.2", r"\bstart [23]\b", r"[Ss]tart 3", r"(?<= )\d{1,2}\. \*\*", r"2026-12-2[234]", r"\bSTAGE 0|stage 0", r"revision 3", r"95 %"):
+    ref = re.sub(pat, " ", ref)
+nums = [(x.group(), ref[max(0, x.start() - 45):x.end() + 25].strip()) for x in re.finditer(r"\d[\d.,/]*", ref)]
+allowed = {"P-2xx": "row number open", "turns over 2.0°": "row title", "releases in the 10 plans": "row title", "30 scored plans": "P-187",
+           "(10 of 10 needed)": "rule"}
+rest = [(a_, c_) for a_, c_ in nums if not any(k.strip() in c_ for k in allowed)]
+print("# PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24\n")
+print(f"**{len(rows)} checks, {bad} mismatches; {len(rest)} numbers of section 4.4.9 not covered.**\n")
+print("| # | Words or fact checked | Where | Result | Source |\n|---|---|---|---|---|")
+for k, (a_, wh, r_, so) in enumerate(rows, 1):
+    print(f"| {k} | {a_.replace('|', '/').strip()} | {wh} | {r_} | {so} |")
+print("\n## Numbers not covered\n")
+for a_, c_ in rest:
+    print(f"- `{a_}` in: {c_}")
+print("" if rest else "none")
+print("\n## Files read (SHA-256)\n")
+for p, h in sorted(used.items()):
+    if p.startswith(REP):
+        continue
+    print(f"- `{p.replace(PR3 + '/', '').replace(CAU + '/', 'g4-post-pr3-plan: ')}` {h}")
+sys.exit(1 if bad or rest else 0)
