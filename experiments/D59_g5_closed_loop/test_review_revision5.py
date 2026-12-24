@@ -80,7 +80,7 @@ def test_N6_a_log_of_one_tiny_number_is_accepted_in_the_registered_form():
     import loop_rescore as RS
     import reread as RD
     r = {"runtime": {"points": [{"kind": "start", "step": None}, {"kind": "pre_turn", "step": 0}], "plan": {"plan": {"steps": [{"kind": "turn", "edge": ["turn"]}]}}}, "audit": {"injection": None}}
-    checks = [{"truth": {"slip": [1e-12, 0.0]}}] * 2
+    checks = [{"truth": {"slip": [1e-12, 0.0], "whole": [0.0, 0.0]}}] * 2          # revision 10: the log also holds the whole slide
     assert RD.slip_log_problems(r, checks, True) == [] and RS.slip_log_ok({"seed": 1}, r, checks)
 
 
