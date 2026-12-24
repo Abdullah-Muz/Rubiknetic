@@ -38,6 +38,11 @@ def open_(what):
 
 
 # ---- 1. sign-off -------------------------------------------------------------------------------------------------------------------------
+def gone(what, raises=AssertionError):
+    """Added by the author after the repair: the recorded behaviour is no longer so. The text of the case is unchanged."""
+    return pytest.mark.xfail(strict=True, raises=raises, reason=f"no longer so since the repair of {what}")
+
+
 def agreed() -> str:
     """The row of FREEZE_COMMIT_EDITS.md section 2.10 as it stands on g4-freeze-r3 (acacdb5f), only number, commit and date filled in."""
     raw = subprocess.run(["git", "--no-optional-locks", "-c", "safe.directory=*", "-C", str(C.REPO), "show", "acacdb5f:experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md"],
@@ -68,7 +73,6 @@ def test_the_agreed_row_passes_and_no_single_character_can_be_dropped_or_changed
     assert len(got) > 600 and [t for t, g in zip(near, got) if any(g)] == []
 
 
-@open_("F1: the launcher also takes the row of ``main`` when the present commit has changed it; the other two read only the present commit")
 def test_F1_a_row_changed_in_the_present_commit_is_taken_back_for_the_launcher_too():
     row = agreed()
     void = row.replace("with the limitations", "(void) with the limitations")
@@ -80,14 +84,12 @@ GIT=(stub)\n{LOOP}\n[ -n "$SIGNOFF" ] && echo "accepted from $SIGNOFF_SRC" || ec
     assert subprocess.run(["bash"], input=s.encode(), capture_output=True, timeout=60).stdout.decode().strip() == "refused"
 
 
-@open_("F6: a few odd characters are read differently by Python and by the shell")
 @pytest.mark.parametrize("change", [lambda r: r.replace("2027", "\u0662\u0660\u0662\u0667"), lambda r: r + "\n| P-901 | **G4\u00a0signed off again** |"])
 def test_F6_the_three_checks_agree_on_odd_characters(change):
     assert len(set(three([change(agreed())])[0])) == 1
 
 
 # ---- 2. the go rule ------------------------------------------------------------------------------------------------------------------------------
-@open_("F2: the draw's length is not looked at, so a practice solve of a one-turn scramble counts as one of the six short ones")
 def test_F2_a_short_practice_solve_is_a_ten_turn_draw():
     t = {"solution": None, "draw_rule": {"kind": "random_moves", "length": 1}}
     assert GO.length_class(t, {"ops": ["turn:R"]}) != "short"
@@ -105,6 +107,7 @@ def cb(monkeypatch):
     mod = G.load_compile_batch(fake_compile_module(), name="t_review2_cb")
     monkeypatch.setattr(G, "gate_compiled", lambda plan, moves, qA0=None: {"gates_failed": []})
     monkeypatch.setattr(G, "_CB", {"mod": mod})
+    monkeypatch.setattr(G, "READING_COMPILE_ENABLED", True)                      # added by the author with F4: the switch is asked first now, so the cases must set it
     G._init(G.G4_R2["k"], list(G.G4_R2["exclude_ranks"]))
     return mod
 
@@ -129,6 +132,7 @@ def test_a_telling_name_is_refused_at_every_depth(cb, name, where):
 FREE = [("solver", "status"), ("solver", "direction"), (None, "used"), (None, "reason"), (None, "read_state"), ("plan", "cost"), ("plan", "counts"), ("plan", "unrun_edges")]
 
 
+@gone("F3: such a value is refused", G.ReadingPlanRefused)
 @pytest.mark.parametrize("part, key", FREE)
 def test_FACT_a_scramble_under_an_innocent_name_changes_nothing_that_is_compiled(cb, part, key):
     d = result(cb, 6)
@@ -139,7 +143,6 @@ def test_FACT_a_scramble_under_an_innocent_name_changes_nothing_that_is_compiled
     assert a == b and "R U2 F'" not in json.dumps(b)
 
 
-@open_("F3: names are checked, values are not: a scramble as the solver's status, or wrong counts, are accepted")
 @pytest.mark.parametrize("part, key", FREE)
 def test_F3_values_outside_their_closed_lists_are_refused(cb, part, key):
     d = result(cb, 6)
@@ -148,14 +151,12 @@ def test_F3_values_outside_their_closed_lists_are_refused(cb, part, key):
         G.compile_from_reading(CR.canon(d))
 
 
-@open_("F3: a field given twice is accepted; the first one is dropped without a word")
 def test_F3_a_field_given_twice_is_refused(cb):
     raw = CR.canon(result(cb, 6)).replace(b'"reason":', b'"reason":"R U2 F\'","reason":', 1)
     with pytest.raises(G.ReadingPlanRefused):
         G.compile_from_reading(raw)
 
 
-@open_("F4: the switch no longer refuses once the first way in has loaded its compiler in the same process")
 def test_F4_the_switch_holds_whatever_was_loaded_before(monkeypatch):
     mod = G.load_compile_batch(fake_compile_module(), name="t_review2_switch")
     monkeypatch.setattr(G, "gate_compiled", lambda plan, moves, qA0=None: {"gates_failed": []})

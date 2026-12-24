@@ -647,6 +647,8 @@ def test_a_practice_solve_with_cameras_counts_by_the_kind_of_its_draw_and_the_pl
         rec = {"ops": ["turn:U"] * n}
         assert GO.length_class(short, rec) == "short" and GO.length_class(long, rec) == "long"
         assert GO.length_class({"solution": "R U", "draw_rule": short["draw_rule"]}, rec) == {1: "between", 7: "between", 12: "between", 20: "long"}[n]      # compiled plans: as before
+    for n in (1, 7, 9, 11, None, "10", True):                                    # review F2: an easier scramble is none of the six
+        assert GO.length_class({"solution": None, "draw_rule": {"kind": "random_moves", "length": n}}, {"ops": ["turn:U"] * 10}) == "between"
     # the kind of the draw stands in the list. Nothing of the list goes into a request but what the leak search and the fixed form let through, and the worker hands the
     # session no draw rule at all; that the same pictures give the same bytes for another kind of draw is part of the test with the wrong scramble above
     tid = cam.one()
@@ -669,7 +671,7 @@ def test_a_practice_solve_with_cameras_counts_by_the_kind_of_its_draw_and_the_pl
 @pytest.mark.parametrize("fault, reason, words", [("says malformed_reading: view1: label", "planner_refused_reading", "malformed_reading: view1: label"), ("says state_unknown: ambiguous", "planner_refused_reading", "state_unknown"),
                                                   ("says start_after_second_view_not_supported", "second_view_not_supported", "second_view"), ("says cube_read_as_solved", "planner_refused_reading", "cube_read"),
                                                   ("says no_solution_within_limit", "no_solution", "within_limit"), ("says plan_check_failed: step 4", "plan_check_failed", "step 4"),
-                                                  ("says something new", "planner_stop_not_known", "something new"), ("other_hold", "hold_not_covered", None)])
+                                                  ("says planner_files_changed: graph.json", "planner_files_changed", "graph.json"), ("says something new", "planner_stop_not_known", "something new"), ("other_hold", "hold_not_covered", None)])
 def test_a_planner_that_stops_keeps_its_own_reason_in_both_checks_and_in_the_verdict(cam, fault, reason, words):
     """A stop before the solver was asked is not a missing solution."""
     tid, cam.side.fault = cam.one(), fault

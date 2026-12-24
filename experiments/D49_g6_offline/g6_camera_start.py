@@ -26,7 +26,8 @@ FAILED_REASONS = ("start_not_read", "start_reading_illegal", "start_read_as_solv
                   "plan_not_compiled", "plan_does_not_match_solution")
 # What a planner says when it stops (left: D61 ``g6_wrapper.py`` / ``long_planner.py``, the text before ":"), and the reason of the failed solve. A stop before the
 # solver was asked is no longer called "no_solution". Any other text is "planner_stop_not_known".
-PLANNER_STOPS = {"malformed_g6_record": "planner_refused_reading", "malformed_reading": "planner_refused_reading", "state_unknown": "planner_refused_reading",
+PLANNER_STOPS = {"planner_files_changed": "planner_files_changed",      # a fault of our own setup, not of the cube or the reading; the solve has failed all the same
+                 "malformed_g6_record": "planner_refused_reading", "malformed_reading": "planner_refused_reading", "state_unknown": "planner_refused_reading",
                  "fields_differ_from_logged_reading": "planner_refused_reading", "start_after_second_view_not_supported": "second_view_not_supported",
                  "cube_read_as_solved": "planner_refused_reading",      # the runner never asks about a solved reading: the planner then contradicts it
                  "no_solution_within_limit": "no_solution", "no_solution": "no_solution",

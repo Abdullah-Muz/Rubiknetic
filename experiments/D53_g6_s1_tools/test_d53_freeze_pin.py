@@ -180,3 +180,24 @@ def test_cli_record_refuses_a_row_without_the_commit(tmp_path):
 def test_no_pin_file_exists_in_the_tools_folder():
     """G4 is not signed off: the real pin is never written by this lane."""
     assert not CLI.PIN_FILE.exists()
+
+
+def test_the_launcher_and_python_read_odd_characters_alike():
+    """Wide and other spaces, the old long s, a vertical tab: the second row counts for both or for neither (review F6)."""
+    import os
+    import re
+    import subprocess
+    sh = (C.D49 / "s1_compile.sh").read_text(encoding="utf-8")
+    rule = re.search(r"^AGREED=.*?^signoff_of\(\) \{.*?^\}$", sh, re.M | re.S).group(0)
+    good = ("| P-900 | **G4 signed off; freeze commit " + "a" * 40 + ".** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), "
+            "with the limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |")
+    seen = []
+    for odd in ("G4 signed off", "G4\tsigned off", "G4 signed off", "G4 signed off", "　G4 signed off", "G4 ſigned off", "G4\x0bsigned off", "G4\x0csigned off", "G٤ signed off"):
+        text = good + f"\n| P-901 | **{odd} again** |\n"
+        python = not G4F.signoff_problems(text, "G4", "P-900", "a" * 40)
+        for lang in ("C", "C.UTF-8"):
+            r = subprocess.run(["bash"], input=f"{rule}\nT=$(cat <<'END_X'\n{text}END_X\n)\nsignoff_of <<< \"$T\" > /dev/null 2>&1 && echo 1 || echo 0".encode(),
+                               capture_output=True, timeout=30, env={**os.environ, "LC_ALL": lang})
+            assert (r.stdout.strip() == b"1") == python, (odd, lang)
+        seen.append(python)
+    assert seen[:2] == [False, False] and True in seen

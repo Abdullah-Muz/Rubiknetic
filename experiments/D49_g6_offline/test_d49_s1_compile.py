@@ -140,7 +140,7 @@ def test_happy_path_fake_compile(env):
     assert calls[1]["cwd"] == str(p["root"]) and calls[1]["pythonpath"] == str(p["root"] / "src")
     assert calls[1]["omp"] == "1"
     log = (out / "s1_compile.log").read_text()
-    assert "approval=P-901 source=docs/DECISION_LOG.md (checkout)" in log
+    assert "approval=P-901 source=HEAD:docs/DECISION_LOG.md (committed)" in log
     assert "COMPILED_OK 10 / 10 (fake)" in log                      # through run_logged
     assert "fake=1" in log and "exit=0" in log and log.count("S1_COMPILE spec ") == 12
     assert "g4_signoff=HEAD:docs/DECISION_LOG.md freeze_commit=" in log
@@ -176,7 +176,7 @@ def test_refuses_without_approval_row(env, args, needle):
     _assert_refused(_launch([*args, "--confirm-compile", str(p["tmp"] / "out")], e), p, needle)
 
 
-def test_approval_row_committed_on_main_only_is_accepted(env):
+def test_a_row_that_stands_only_on_main_or_only_in_the_working_copy_does_not_count(env):
     e, p = env
     root = p["root"]
     _git(root, "checkout", "-q", "-b", "main")
@@ -185,9 +185,26 @@ def test_approval_row_committed_on_main_only_is_accepted(env):
     _git(root, "commit", "-q", "-am", "approval on main")
     _git(root, "checkout", "-q", "work")                            # the checkout's own log lacks P-906
     assert "P-906" not in log.read_text()
-    r = _launch(["--approval", "P-906", "--confirm-compile", str(p["tmp"] / "out")], e)
+    ask = lambda: _launch(["--approval", "P-906", "--confirm-compile", str(p["tmp"] / "out")], e)  # noqa: E731
+    _assert_refused(ask(), p, "is not a row of the committed")                   # one log for every question: the one this launch runs with (review F1)
+    text = log.read_text()
+    log.write_text(text + "| P-906 | **G6: S1 compile approved** | **APPROVED (USER DECISION 2027-01-01)** |\n")
+    _assert_refused(ask(), p, "is not a row of the committed")
+    _git(root, "commit", "-q", "-am", "the same row, committed here")
+    r = ask()
     assert r.returncode == 0, r.stderr
-    assert "source=main:docs/DECISION_LOG.md (committed)" in (p["tmp"] / "out" / "s1_compile.log").read_text()
+
+
+def test_a_sign_off_changed_here_is_not_found_again_on_main(env):
+    """Review F1, with the whole launcher: main still holds the untouched row."""
+    e, p = env
+    root = p["root"]
+    _git(root, "branch", "-f", "main")
+    good = (root / "docs" / "DECISION_LOG.md").read_text()
+    assert "with the limitations" in good
+    (root / "docs" / "DECISION_LOG.md").write_text(good.replace("with the limitations", "(void) with the limitations"))
+    _git(root, "commit", "-q", "-am", "sign-off taken back in its own row")
+    _assert_refused(_launch(_ok_args(p), e), p, "G4 is not signed off")
 
 
 @pytest.mark.parametrize("row", [None, "| P-903 | **G4 not signed off; freeze commit `SHA`** |", "| P-903 | **G4 signed off** |",

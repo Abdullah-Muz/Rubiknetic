@@ -69,7 +69,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
 
-from rubiknetic.cube_logic import parse, to_string  # noqa: E402
+from rubiknetic.cube_logic import SOLVED, invert, parse, to_string  # noqa: E402
 
 D28 = RO.REPO / "experiments" / "D28_g4_planner"
 CB_PATH = D28 / "compile_batch.py"
@@ -478,7 +478,7 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
 
 # ------------------------------------------------------------------ camera route: a plan made from a reading (draft v3.1 §3)
 # The second way in. The first one (specs of known draws, everything above) is not changed by it and shares only the frozen planner and compiler.
-READING_COMPILE_ENABLED = False        # no plan is compiled this way until G5 is connected; tests hand in a made-up compiler (``use_compile_batch``)
+READING_COMPILE_ENABLED = False        # no plan is compiled this way until G5 is connected; tests switch it on and hand in a made-up compiler
 READING_PLAN_SCHEMAS = ("g6-start-plan-v1", "d61-g6-plan-from-reading-v1")       # our stored planning result; inside it what the wrapper of D61 returns
 READING_COMPILED_SCHEMA = "g6-compiled-from-reading-v1"
 READING_NOTE = "G6 solve plan made from a camera reading; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate (P-188 G-1 c); P1 continuity 0.2 rad (P-195)"
@@ -501,6 +501,22 @@ def _tells(o, where: str = "") -> list[str]:
     return [x for v in o for x in _tells(v, where)] if isinstance(o, list) else []
 
 
+def _plan_counts(steps: list) -> dict:
+    """Operations of a plan by kind, with the names of D61."""
+    n = {"a_to_b": 0, "b_to_a": 0, "carry": 0, "turn": 0}
+    for s in steps:
+        n["turn" if s["kind"] == "turn" else "carry" if s["kind"] == "reorient" else "a_to_b" if s["edge"][1] == "A" else "b_to_a"] += 1
+    return n
+
+
+def _fixed_form(raw: bytes, d) -> bool:
+    """Written as ``g6_camera_run.canon`` writes it. A field given twice, spaces or NaN do not survive this."""
+    try:
+        return (json.dumps(d, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode() == raw
+    except ValueError:
+        return False
+
+
 def read_reading_plan(raw: bytes) -> dict:
     """The stored planning result, checked; ``ReadingPlanRefused`` otherwise. ``raw``: the bytes of ``plan_result.json`` (``g6_camera_run``)."""
     def need(ok, why):
@@ -513,12 +529,19 @@ def read_reading_plan(raw: bytes) -> dict:
     told = _tells(d)
     need(not told, f"it carries what only somebody who knows the start could know: {told[:5]}")
     need(isinstance(d, dict) and set(d) == {"schema", "reading_sha256", "result"} and d["schema"] == READING_PLAN_SCHEMAS[0], "not the stored planning result of a camera start")
+    need(_fixed_form(raw, d), "the planning result is not in the fixed form (a field twice, or written by something else)")
     r = d["result"]
     need(isinstance(r, dict) and set(r) == RESULT_KEYS and r["schema"] == READING_PLAN_SCHEMAS[1], "the planner's result has other fields than agreed")
     need(r["action"] == "PLAN" and isinstance(r["plan"], dict), f"there is no plan to compile ({r['action']!r}, {r['reason']!r})")
     need(re.fullmatch(r"[0-9a-f]{64}", str(d["reading_sha256"])) is not None and r["g6_reading_sha256"] == d["reading_sha256"], "the plan was made from another reading")
     s, p = r["solver"], r["plan"]
     need(isinstance(s, dict) and set(s) <= SOLVER_KEYS and set(p) == PLAN_KEYS, "solver or plan have other fields than agreed")
+    count = lambda k: type(s.get(k, 0)) is int and s.get(k, 0) >= 0  # noqa: E731
+    need(r["reason"] == "planned_from_reading" and r["used"] in ("view1", "fused") and r["compiled"] == "NOT_COMPILED" and s.get("status") == "SOLVED"
+         and s.get("direction") in (None, 0, 1, 2, 3, 4, 5) and type(s.get("direction")) in (type(None), int) and type(s.get("short_limit_reached")) is bool
+         and all(count(k) for k in ("length", "steps", "short_steps", "long_steps", "short_limit", "long_limit")), "a value outside its closed list")      # review F3
+    need(all(re.fullmatch(r"[0-9a-f]{64}", str(h)) for h in [r["logged_reading_sha256"], *(r["files"].values() if isinstance(r["files"], dict) else [None])])
+         and all(re.fullmatch(r"[A-Za-z0-9_./-]{1,120}", k) for k in r["files"]), "a file or reading without its SHA-256")
     need(p["hold"] == PLAN_HOLD, f"hold {p['hold']!r}: only {PLAN_HOLD!r} is covered by G4 (P-211)")
     need(p["start_grasp"] == START_GRASP and p["already_done"] is None, "the plan does not begin at the standard start (second view, W-14)")
     need(p["edge_set"] == EDGE_SET, f"edge set {p['edge_set']!r} is not {EDGE_SET!r}")
@@ -529,7 +552,9 @@ def read_reading_plan(raw: bytes) -> dict:
         raise ReadingPlanRefused("the solution is not a sequence of turns") from e
     need(1 <= len(moves) <= MAX_SOLUTION_TURNS and to_string(moves) == sol, f"the solution has not 1 to {MAX_SOLUTION_TURNS} turns in the usual spelling")
     need(s.get("length", len(moves)) == len(moves) and p["turns"] == sol.split(), "the plan is not one for this solution")
-    return {"solution": sol, "steps": p["steps"], "reading_sha256": d["reading_sha256"], "plan_result_sha256": hashlib.sha256(raw).hexdigest(), "cost": p["cost"]}
+    from rubiknetic.cube_solve.facelets import cubie_to_facelets      # the order of the 54 letters is the same there and in the reader
+    need(r["read_state"] == "".join(cubie_to_facelets(SOLVED.apply_all(invert(moves)))), "read_state is not the cube that this solution solves")      # D61 review F6
+    return {"solution": sol, "steps": p["steps"], "reading_sha256": d["reading_sha256"], "plan_result_sha256": hashlib.sha256(raw).hexdigest(), "said": {k: p[k] for k in ("cost", "counts", "unrun_edges")}}
 
 
 def compile_from_reading(raw: bytes) -> dict:
@@ -538,7 +563,7 @@ def compile_from_reading(raw: bytes) -> dict:
     compiled is what the first way in would compile for the same turns. The same static gate follows. A plan that does not compile comes back with ``fail``;
     the search limit of the frozen compiler is named, because its own reason then only tells how far it came."""
     p = read_reading_plan(raw)
-    if not READING_COMPILE_ENABLED and "mod" not in _CB:
+    if not READING_COMPILE_ENABLED:                    # whatever was loaded before in this process (review F4)
         raise ReadingPlanRefused("switched off (READING_COMPILE_ENABLED = False): no plan made from a reading is compiled before G5 is connected")
     CB = _cb()
     if not CB.W:
@@ -547,9 +572,12 @@ def compile_from_reading(raw: bytes) -> dict:
     again = CB.PL.plan(W["B"], W["G"], W["start"], parse(p["solution"]), allowed=W["allow"])
     if again is None or json.loads(json.dumps(again["steps"], default=float)) != p["steps"]:
         raise ReadingPlanRefused("the frozen planner plans other steps for this solution")
+    unrun = [list(map(str, s["edge"])) for s in again["steps"] if s["edge"] not in W["RUN"]]
+    if p["said"] != {"cost": list(again["cost"]), "counts": _plan_counts(again["steps"]), "unrun_edges": unrun}:
+        raise ReadingPlanRefused("cost, counts or edges of the plan are not those of its steps")
     c = W["C"].compile(again["steps"])
     out = {"meta": {"moves": p["solution"], "allowed": G4_R2["allowed_tag"], "hold": PLAN_HOLD, "note": READING_NOTE}, "plan_cost": again["cost"], "steps": again["steps"],
-           "unrun_edges": [list(map(str, s["edge"])) for s in again["steps"] if s["edge"] not in W["RUN"]], **c}
+           "unrun_edges": unrun, **c}
     if c["fail"] is None:
         gates = gate_compiled(json.loads(json.dumps(out, default=float)), p["solution"])["gates_failed"]
         if gates:

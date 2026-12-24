@@ -23,7 +23,7 @@ DRAW_OFFSET, DRAW_STEP, RMAX = 700000, 1000, 5
 STAGE_KIND, L_S = "random_moves", 10
 S1P2_SEEDS = (52000, 52001, 52002)      # S1_PILOT_PLAN.md §1 Part 2
 DECISION_LOG_REL = "docs/DECISION_LOG.md"
-_PID = re.compile(r"P-\d+")
+_PID = re.compile(r"P-[0-9]+")
 
 
 def sha256_file(p) -> str:
@@ -52,7 +52,7 @@ APPROVAL_WORD = "approved"
 APPROVAL_NEGATIONS = ("not approved", "unapproved", "disapproved", "withdrawn", "revoked", "rejected", "refused",
                       "deferred", "denied", "superseded", "cancelled", "canceled", "to be approved", "not yet", "if approved", "once approved",
                       "conditional", "in principle", "unless", "subject to", "standing approval")
-USER_YES = re.compile(r"APPROVED \(USER DECISION \d{4}-\d\d-\d\d\)")       # the last cell of a row that lets something run (review L4)
+USER_YES = re.compile(r"APPROVED \(USER DECISION [0-9]{4}-[0-9][0-9]-[0-9][0-9]\)")       # the last cell of a row that lets something run (review L4)
 STANDING_YES = "APPROVED (USER STANDING APPROVAL, P-214)"                 # enough for a planning decision, never for a run
 # whole words that mean "not decided" (closing check of 2026-12-24); a real approval row has to do without them
 APPROVAL_OPEN = re.compile(r"\b(open|pending|proposed|proposal|await\w*|undecided)\b", re.I)

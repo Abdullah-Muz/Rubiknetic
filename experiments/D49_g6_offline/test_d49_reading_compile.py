@@ -20,7 +20,8 @@ import g6_compile as G  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 from test_d49_compile import fake_compile_module  # noqa: E402
 
-from rubiknetic.cube_logic import invert, random_scramble, to_string  # noqa: E402
+from rubiknetic.cube_logic import SOLVED, invert, random_scramble, to_string  # noqa: E402
+from rubiknetic.cube_solve.facelets import cubie_to_facelets  # noqa: E402
 
 READING = "a" * 64
 
@@ -32,6 +33,7 @@ def cb(monkeypatch):
     mod = G.load_compile_batch(fake, name="t_reading_cb")
     monkeypatch.setitem(G._CB, "mod", mod)
     monkeypatch.setattr(G, "gate_compiled", lambda plan, moves, qA0=None: {"gates_failed": []})      # the static gate needs real postures; see below
+    monkeypatch.setattr(G, "READING_COMPILE_ENABLED", True)                      # for these tests only
     G._init(G.G4_R2["k"], list(G.G4_R2["exclude_ranks"]))
     mod.fake = fake
     return mod
@@ -41,11 +43,12 @@ def result(cb, turns=20, draw=880950) -> dict:
     sol = to_string(invert(random_scramble(turns, draw)))
     p = cb.PL.plan(cb.W["B"], cb.W["G"], cb.W["start"], invert(random_scramble(turns, draw)), allowed=cb.W["allow"])
     n = len(sol.split())
-    plan = {"start_grasp": G.START_GRASP, "already_done": None, "cost": list(p["cost"]), "steps": json.loads(json.dumps(p["steps"], default=float)), "unrun_edges": [], "turns": sol.split(),
-            "edge_set": "k8-x568", "counts": {"a_to_b": 1, "b_to_a": 1, "carry": 1, "turn": n}, "hold": "c1"}
+    plan = {"start_grasp": G.START_GRASP, "already_done": None, "cost": list(p["cost"]), "steps": json.loads(json.dumps(p["steps"], default=float)),
+            "unrun_edges": [list(map(str, s["edge"])) for s in p["steps"] if s["edge"] not in cb.W["RUN"]], "turns": sol.split(),
+            "edge_set": "k8-x568", "counts": G._plan_counts(p["steps"]), "hold": "c1"}
     return {"schema": "g6-start-plan-v1", "reading_sha256": READING, "result": {
         "schema": "d61-g6-plan-from-reading-v1", "g6_reading_sha256": READING, "logged_reading_sha256": "b" * 64, "action": "PLAN", "reason": "planned_from_reading", "used": "view1",
-        "read_state": "U" * 54, "compiled": "NOT_COMPILED", "files": {"experiments/D28_g4_planner/planner.py": "c" * 64}, "plan": plan,
+        "read_state": "".join(cubie_to_facelets(SOLVED.apply_all(random_scramble(turns, draw)))), "compiled": "NOT_COMPILED", "files": {"experiments/D28_g4_planner/planner.py": "c" * 64}, "plan": plan,
         "solver": {"status": "SOLVED", "solution": sol, "length": n, "steps": 5, "short_steps": 5, "long_steps": 0, "short_limit_reached": False, "direction": None,
                    "short_limit": 10_000_000, "long_limit": 12_000_000}}}
 
@@ -84,6 +87,12 @@ def path(d, where, value):
     ("reading_sha256", None, "another reading"), ("result.action", "SAFE_STOP", "no plan to compile"), ("result.plan", None, "no plan to compile"), ("result.plan.start_grasp", "COAX-p97:n+z:y-y", "standard start"),
     ("result.plan.already_done", {"kind": "reorient"}, "standard start"), ("result.plan.edge_set", "k8", "edge set"), ("result.solver.solution", "R U X", "not a sequence"),
     ("result.solver.solution", None, "not a sequence"), ("result.solver.solution", "R  U", "usual spelling"), ("result.solver.length", 9, "not one for this solution"), ("result.plan.turns", ["R"], "not one for this solution"),
+    ("result.solver.status", "R U2", "closed list"), ("result.solver.direction", 6, "closed list"), ("result.solver.direction", True, "closed list"), ("result.solver.steps", -1, "closed list"),
+    ("result.solver.steps", "5", "closed list"), ("result.solver.short_limit_reached", 0, "closed list"), ("result.used", "R U2", "closed list"), ("result.reason", "R U2", "closed list"),
+    ("result.compiled", "yes", "closed list"), ("result.read_state", "U" * 54, "this solution solves"), ("result.read_state", None, "this solution solves"),
+    ("result.read_state", "U" * 9 + "R" * 9 + "F" * 9 + "D" * 9 + "L" * 9 + "B" * 9, "this solution solves"), ("result.logged_reading_sha256", "R U2", "SHA-256"),
+    ("result.files", {"R U2": "c" * 64}, "SHA-256"), ("result.files", {"a.py": "x"}, "SHA-256"), ("result.files", None, "SHA-256"),
+    ("result.plan.cost", [1, 2], "of its steps"), ("result.plan.counts", {"turn": 6}, "of its steps"), ("result.plan.unrun_edges", [["x"]], "of its steps"),
     ("result.extra", 1, "other fields"), ("result.plan.note", "x", "other fields"), ("result.solver.note", "x", "other fields"), ("note", "x", "not the stored planning result"), ("schema", "x", "not the stored")])
 def test_everything_else_is_refused_before_a_compiler_is_asked(cb, where, value, why):
     d = result(cb, 6)
@@ -92,6 +101,14 @@ def test_everything_else_is_refused_before_a_compiler_is_asked(cb, where, value,
     with pytest.raises(G.ReadingPlanRefused, match=re.escape(why)):
         G.compile_from_reading(CR.canon(path(d, where, value)))
     assert len(cb.fake.calls["compile"]) == n
+
+
+def test_only_the_fixed_form_is_read(cb):
+    raw = CR.canon(result(cb, 6))
+    for bad in (raw.replace(b'"reason":', b'"reason":"R U2","reason":', 1), raw + b" ", raw.replace(b'"steps":', b'"steps": ', 1), json.dumps(json.loads(raw)).encode()):
+        assert bad != raw
+        with pytest.raises(G.ReadingPlanRefused, match="fixed form"):
+            G.compile_from_reading(bad)
 
 
 def test_other_steps_than_the_frozen_planner_makes_are_refused(cb):
@@ -128,6 +145,8 @@ def test_it_is_switched_off_and_g5_still_owes_the_part(monkeypatch):
     monkeypatch.setitem(G._CB, "mod", mod)
     G._init(G.G4_R2["k"], list(G.G4_R2["exclude_ranks"]))
     raw = CR.canon(result(mod, 6))
+    with pytest.raises(G.ReadingPlanRefused, match="switched off"):              # although a compiler is loaded (review F4)
+        G.compile_from_reading(raw)
     monkeypatch.delitem(G._CB, "mod")
     monkeypatch.setattr(G, "load_compile_batch", lambda *a, **k: pytest.fail("the real compiler was asked for"))
     with pytest.raises(G.ReadingPlanRefused, match="switched off"):
@@ -154,9 +173,9 @@ def test_the_limit_of_the_frozen_compiler_holds_for_the_whole_plan():
 
 
 # ---- the reasons of a planner that stops ----------------------------------------------------------------------------------------------------
-D61_REASONS = {"malformed_g6_record", "malformed_reading", "state_unknown", "fields_differ_from_logged_reading", "start_after_second_view_not_supported", "cube_read_as_solved",
+D61_REASONS = {"planner_files_changed", "malformed_g6_record", "malformed_reading", "state_unknown", "fields_differ_from_logged_reading", "start_after_second_view_not_supported", "cube_read_as_solved",
                "no_solution_within_limit", "hold_not_covered_by_g4", "malformed_solution", "solution_longer_than_20_turns", "solution_does_not_solve_reading", "no_plan",
-               "plan_turns_differ_from_solution", "plan_check_failed"}      # README section 2 of D61 at fcccb9a3
+               "plan_turns_differ_from_solution", "plan_check_failed"}      # README section 2 of D61 at 80babf9f
 
 
 def test_every_reason_of_the_long_planner_has_a_reason_of_g6_and_both_checks_agree():

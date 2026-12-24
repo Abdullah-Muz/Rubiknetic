@@ -442,3 +442,28 @@ The first way into the compile driver, for lists with a known scramble, is uncha
 **Pinned files changed:** `g6_compile.py`, `g6_camera_start.py`, `g6_camera_run.py`, `g6_camera_g5.py`, `g6_rescore.py`.
 
 **Tried once by hand, not a test:** three plans made by the real wrapper of D61 (made-up readings, solutions of 10, 20 and 20 turns, 45 and 90 operations, a made-up solver) went through `compile_from_reading` with a made-up compiler; `g6_camera_run.outcome` says RUN for each.
+
+## After the independent review since `c171a31d` (2026-12-24)
+
+`REVIEW_G6_SINCE_C171A31D_2026-12-24.md`; the reviewer's cases are in `../D53_g6_s1_tools/test_d53_review_since_c171a31d.py`. I agree with every finding.
+
+| Finding | Repair |
+|---|---|
+| F1 | the compile launcher reads the committed log of `HEAD` only, like the list builder and the freeze pin; no falling back to `main`. **The same for its approval row** (not asked for: until now even a row in the uncommitted working copy counted there) |
+| F2 | a camera practice solve is short only if its draw is a ten-turn scramble, long only for a random state; anything else counts as "between". Asked after the run, on the runner's side only |
+| F3 | closed lists for every value of a plan made from a reading; cost, counts and edges must be those of its steps; bytes that are not in the fixed form (a field twice) are refused |
+| F4 | the switch is asked whatever was loaded before |
+| F5 | choice P counts the sum of the plans' own times, without logged pauses (round 3: 3.4 h, not 8.0 h). The caps 12, 9 and 60 h were computed in that way and stay. Choice Q now has two separate cases and says that counted solves get the further tries in the second one |
+| F6 | only the digits 0 to 9, spaces and tabs count, in Python as in the shell; the shell rule no longer depends on the language of the system (found while testing: a wide space counted there only, the old long s in Python only) |
+| F7 | 45 tries for 28 operations; about 153 for 95 |
+
+**Reviewer's cases:** all 14 marks are removed because they pass. His set-up for the second way into the compiler now switches it on, because the switch is asked first; without that line the cases would pass for the wrong reason. The case that recorded "an innocent name changes nothing" is marked "no longer so".
+
+**Pinned files changed:** `g6_go.py`, `g6_compile.py`, `g6_camera_start.py`, `g6_rescore.py`, `s1_compile.sh` (D49), `d53_common.py` (D53), `src/rubiknetic/g6/g4_freeze.py`.
+
+**Long planner at `80babf9f`:** its new stop `planner_files_changed` is in both tables under the same name, so the report shows that our own setup was at fault. It is a failed solve in N like every other stop.
+Findings F6 and F7 of `REVIEW_REPAIRS_2026-12-24.md` (D61): F6 is closed by the lists of F3 above; in addition the cube in `read_state` must be the one that the solution solves. F7 was withdrawn by its reviewer (`34cad01a`): an error after the reading already fails the solve, `MemoryError` and `OSError` too.
+
+**Open, not changed here (`FACT`, read in the code):** G6's own pinned list holds only program files. The planner's three data files (`reach.json`, `graph.json`, `coverage_coax_L6.json`) are pinned by the long planner of D61, so the camera route is covered. A list compiled beforehand reads the same files without such a check.
+
+**The reviewer's four sign-off cases** skip themselves in WSL unless git can find the repository (the worktree names it by a Windows path). They were run separately with `GIT_DIR` set: 4 passed.

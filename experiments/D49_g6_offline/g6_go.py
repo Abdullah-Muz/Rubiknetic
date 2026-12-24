@@ -488,11 +488,11 @@ KIND_LENGTH = {"random_moves": "short", "uniform_state": "long"}
 
 def length_class(t: dict, rec: dict | None = None) -> str:
     """"short", "long" or "between", from the turns: of the record's planned operations if there is one, else of the solution. A solve of a camera list
-    (no solution in the list) counts by the kind of its draw. This is asked after the run, by the runner's side; nothing of it reaches reader or planner."""
+    (no solution in the list) counts by the kind of its draw, a short one only with the full scramble length of the plan. This is asked after the run, by the runner's side; nothing of it reaches reader or planner."""
     n = None
     kind = (t["draw_rule"].get("kind") if isinstance(t.get("draw_rule"), dict) else None) if "solution" in t and t["solution"] is None else None
-    if kind in KIND_LENGTH:                            # camera list: by the kind of its draw, whatever solution was found (review B3)
-        return KIND_LENGTH[kind]
+    if kind in KIND_LENGTH:                            # camera list: by its draw, whatever solution was found (review B3); a short one needs its ten turns (F2)
+        return KIND_LENGTH[kind] if kind != SHORT_KIND or t["draw_rule"].get("length") == SHORT_LENGTH else "between"
     if isinstance(rec, dict) and rec.get("ops"):
         n = sum(1 for o in rec["ops"] if str(o).startswith("turn:"))
     elif isinstance(t.get("solution"), str) and t["solution"].split():

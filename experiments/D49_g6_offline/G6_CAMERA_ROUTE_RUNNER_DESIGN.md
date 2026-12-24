@@ -148,7 +148,7 @@ Steps 2 to 4 before step 1 would need the user (question 10 of the rows page).
 | | Six-turn plans, 128 stored | 95 operations (`INFERENCE`) |
 |---|---|---|
 | tried steps for each operation | 1.04 to 1.21 on average | about 100 to 115 |
-| worst case | 17 more than needed (25 operations) | about 160, if every quarter of a long plan were as bad |
+| worst case | 17 more than needed (45 for 28 operations) | about 153, if every part of a long plan were as bad |
 
 - **So the limit is probably not reached in an ordinary long plan. It can be reached** if a late step fits only a posture that was chosen much earlier: the search goes back step by step, with up to four ways at each receive and carry of arm A (131 of 364 such steps in 28 stored plans offered four), and it may then use up 400 without having
   tried the way that works. The plan then fails although a way exists. In six-turn plans this never happened (128 of 128 compiled).

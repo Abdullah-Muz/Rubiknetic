@@ -1377,7 +1377,7 @@ def _letters(s) -> str:
     return "".join(FACES[i // 9] for i in s)
 
 
-_STOPS = {**dict.fromkeys(("malformed_g6_record", "malformed_reading", "state_unknown", "fields_differ_from_logged_reading", "cube_read_as_solved"), "planner_refused_reading"),
+_STOPS = {**dict.fromkeys(("malformed_g6_record", "malformed_reading", "state_unknown", "fields_differ_from_logged_reading", "cube_read_as_solved"), "planner_refused_reading"), "planner_files_changed": "planner_files_changed",
           "start_after_second_view_not_supported": "second_view_not_supported",
           **dict.fromkeys(("no_solution_within_limit", "no_solution"), "no_solution"), **dict.fromkeys(("malformed_solution", "solution_longer_than_20_turns"), "solution_refused"),
           "solution_does_not_solve_reading": "solution_does_not_solve_reading", "hold_not_covered_by_g4": "hold_not_covered", "no_plan": "no_plan",

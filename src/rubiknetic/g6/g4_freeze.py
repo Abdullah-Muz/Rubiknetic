@@ -44,18 +44,18 @@ ENTRY_FIELDS = ("schema", "commit", "decision", "frozen_paths_sha256")
 _HEX40 = re.compile(r"[0-9a-f]{40}")
 # The one agreed text of each sign-off row; only number, commit and date are filled in. G4: FREEZE_COMMIT_EDITS.md section 2.10 (g4-freeze-r3, ad2f1dd7);
 # G5: G6_OPEN_CHOICES_LISTS_2026-12-24.md section 4 (PROPOSAL). Nothing is searched for bad words: any other text is no sign-off (review M4).
-_YES = r"\| \*\*APPROVED \(USER DECISION \d{4}-\d{2}-\d{2}\)\*\* \|"
+_YES = r"\| \*\*APPROVED \(USER DECISION [0-9]{4}-[0-9]{2}-[0-9]{2}\)\*\* \|"
 SIGNOFF_TEXT = {
-    "G4": re.compile(r"\| (?P<pid>P-\d+) \| \*\*G4 signed off; freeze commit (?P<commit>[0-9a-f]{40})\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives "
+    "G4": re.compile(r"\| (?P<pid>P-[0-9]+) \| \*\*G4 signed off; freeze commit (?P<commit>[0-9a-f]{40})\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives "
                      r"only, narrowed after PR2\), with the limitations of the G4 report " + _YES),
-    "G5": re.compile(r"\| (?P<pid>P-\d+) \| \*\*G5 SIGNED OFF: PASS\*\* for the simulation, with the limits of the report " + _YES)}
+    "G5": re.compile(r"\| (?P<pid>P-[0-9]+) \| \*\*G5 SIGNED OFF: PASS\*\* for the simulation, with the limits of the report " + _YES)}
 SIGNOFF_RULE = ("A sign-off is taken back only by changing its own row: any change makes it differ from the agreed text, and every check then refuses it; a later row "
                 "that only talks about it does not count.")
 # only for a printed WARNING about later rows, never a reason to refuse (review A1: words miss some withdrawals and block honest rows)
 TAKEN_BACK = re.compile(r"supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off|void|mistake|error|suspend|replac|reopen|open again", re.I)
 _SIGNOFF_COMMIT = re.compile(r"freeze commit `?([0-9a-f]{7,40})`?")
 IMPORTABLE_SUFFIXES = (".py", ".pyc", ".pyo", ".so", ".pyd")
-_PID = re.compile(r"P-\d+")
+_PID = re.compile(r"P-[0-9]+")
 
 
 class GitError(RuntimeError):
@@ -186,8 +186,8 @@ def signoff_problems(text: str, gate: str = "G4", pid: str | None = None, commit
     """P7, and the same question for the list builder and for the start of a camera list: is ``gate`` signed off in this decision log? The LAST row that
     begins like a sign-off of the gate must be the agreed text, and its number must be used once. ``SIGNOFF_RULE``: it is taken back in its own row only; what
     later rows say about it is a warning (``signoff_warnings``). ``pid`` / ``commit``: it must be this row and this freeze commit."""
-    rows = [(m.group(1), m.group(2), m.group(0)) for m in re.finditer(r"^\| (P-\d+) \| (.*)$", (text or "").replace("\r", ""), re.M)]
-    heads = [i for i, (_, body, _r) in enumerate(rows) if re.match(rf"[\s*]*{gate}[\s*]+signed[ -]?off", body, re.I)]
+    rows = [(m.group(1), m.group(2), m.group(0)) for m in re.finditer(r"^\| (P-[0-9]+) \| (.*)$", (text or "").replace("\r", ""), re.M)]
+    heads = [i for i, (_, body, _r) in enumerate(rows) if re.match(rf"[ \t*]*{gate}[ \t*]+signed[ -]?off", body, re.I | re.A)]
     i = heads[-1] if heads else None
     if pid is not None and pid in [p for p, _, _r in rows] and (i is None or rows[i][0] != pid):
         what = "is not a" if pid not in [rows[h][0] for h in heads] else "is no longer the last"
@@ -205,8 +205,8 @@ def signoff_problems(text: str, gate: str = "G4", pid: str | None = None, commit
 
 def signoff_warnings(text: str, gate: str = "G4") -> list[str]:
     """Later rows that name the standing sign-off and hold a word that may mean a withdrawal. Printed for a person to read; never a refusal."""
-    rows = [(m.group(1), m.group(2)) for m in re.finditer(r"^\| (P-\d+) \| (.*)$", (text or "").replace("\r", ""), re.M)]
-    heads = [i for i, (_, body) in enumerate(rows) if re.match(rf"[\s*]*{gate}[\s*]+signed[ -]?off", body, re.I)]
+    rows = [(m.group(1), m.group(2)) for m in re.finditer(r"^\| (P-[0-9]+) \| (.*)$", (text or "").replace("\r", ""), re.M)]
+    heads = [i for i, (_, body) in enumerate(rows) if re.match(rf"[ \t*]*{gate}[ \t*]+signed[ -]?off", body, re.I | re.A)]
     if not heads:
         return []
     p = rows[heads[-1]][0]

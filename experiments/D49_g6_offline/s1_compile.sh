@@ -13,11 +13,11 @@
 #
 # It REFUSES (exit 2, nothing written) unless ALL of these hold, checked in this order:
 #   R1 --confirm-compile is given (prepared only);
-#   R2 --approval P-NNN names a row "| P-NNN | ..." of docs/DECISION_LOG.md (the checkout's file, or the committed
-#      main:docs/DECISION_LOG.md read through git) that row mentions G6, says approved
+#   R2 --approval P-NNN names a row "| P-NNN | ..." of the committed HEAD:docs/DECISION_LOG.md (the log this launch
+#      runs with; not the working copy, not another branch); that row mentions G6, says approved
 #      without a word that takes it back, is the only row with that number, and ends with the cell "APPROVED (USER DECISION yyyy-mm-dd)";
-#   R3 G4 is signed off: a committed docs/DECISION_LOG.md (HEAD, or main) has a row "| P-NNN | ..." with "G4 signed off" (not
-#      "not signed off") and "freeze commit <40-hex>", and that commit exists here (the rule of rubiknetic.g6.g4_freeze P7).
+#   R3 G4 is signed off: a committed docs/DECISION_LOG.md (HEAD only) holds the one agreed sign-off row as the last
+#      row that begins like a sign-off, and its freeze commit exists here (the rule of rubiknetic.g6.g4_freeze P7).
 #      No PILOT_DONE file is looked at: run_pilot.sh writes it for every exit code, also after a crash (PR3, 2026-12-23);
 #   R4 no G4 (or other MuJoCo / G6) job runs: no /proc/*/cmdline matching seq_tour.py, a run.py, run_pilot.sh,
 #      compile_batch.py, *replay.py, inject.py, run_stage0.sh, plan_provenance.py, g6_compile.py, g6_exec.py,
@@ -89,7 +89,7 @@ JOB_RE='seq_tour\.py|(^|[ /])run\.py( |$)|run_pilot\.sh|compile_batch\.py|replay
 [ -n "$OUT" ] || refuse "usage: s1_compile.sh --approval P-NNN --confirm-compile OUTDIR"
 [ "$CONFIRM" = 1 ] || refuse "prepared only: S1 compiles after PR2 has ended, on a user-approved occasion, with no tour running (README §16); pass --confirm-compile"
 
-# ---- git access (needed by R2 for main:docs/DECISION_LOG.md and by R5) -------------------------------------------------
+# ---- git access (needed by R2 and R3 for HEAD:docs/DECISION_LOG.md and by R5) -------------------------------------------------
 GIT=()
 GIT_ERR=""
 if GIT_ERR=$(git --no-optional-locks -C "$ROOT" rev-parse --verify HEAD 2>&1 > /dev/null); then
@@ -108,15 +108,10 @@ fi
 [[ "$APPROVAL" =~ ^P-[0-9]+$ ]] || refuse "--approval '$APPROVAL' is not a decision-log id of the form P-NNN"
 ROW=""
 ROW_SRC=""
-if [ -f "$ROOT/docs/DECISION_LOG.md" ]; then
-  ROW=$(grep -E "^\| $APPROVAL \|" "$ROOT/docs/DECISION_LOG.md")
-  [ -n "$ROW" ] && ROW_SRC="docs/DECISION_LOG.md (checkout)"
-fi
-if [ -z "$ROW" ] && [ ${#GIT[@]} -gt 0 ]; then
-  ROW=$("${GIT[@]}" show main:docs/DECISION_LOG.md 2> /dev/null | tr -d '\r' | grep -E "^\| $APPROVAL \|")
-  [ -n "$ROW" ] && ROW_SRC="main:docs/DECISION_LOG.md (committed)"
-fi
-[ -n "$ROW" ] || refuse "approval $APPROVAL is not a row of docs/DECISION_LOG.md (checkout or main)"
+[ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT, so the committed docs/DECISION_LOG.md is unknown ($(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' '))"
+ROW=$("${GIT[@]}" show HEAD:docs/DECISION_LOG.md 2> /dev/null | tr -d '\r' | grep -E "^\| $APPROVAL \|")      # committed, and the same log as in R3
+[ -n "$ROW" ] && ROW_SRC="HEAD:docs/DECISION_LOG.md (committed)"
+[ -n "$ROW" ] || refuse "approval $APPROVAL is not a row of the committed docs/DECISION_LOG.md at HEAD"
 [[ "$ROW" == *G6* ]] || refuse "decision-log row $APPROVAL does not mention G6; name the row that approves the S1 compile"
 [ "$(wc -l <<< "$ROW")" = 1 ] || refuse "the decision log has more than one row with the number $APPROVAL; which one counts is not guessed"
 grep -qi "approved" <<< "$ROW" || refuse "decision-log row $APPROVAL does not say approved"
@@ -134,11 +129,11 @@ AGREED='^\| P-[0-9]+ \| \*\*G4 signed off; freeze commit [0-9a-f]{40}\.\*\* G4 S
 TAKEN_BACK='supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off|void|mistake|error|suspend|replac|reopen|open again'
 signoff_of() {  # stdin: a decision log; prints the sign-off row that stands
   local log last n pid
-  log=$(grep -E '^\| P-[0-9]+ \|')
-  last=$(grep -niE '^\| P-[0-9]+ \| [[:space:]*]*G4[[:space:]*]+signed[ -]?off' <<< "$log" | tail -1)
+  log=$(LC_ALL=C grep -E '^\| P-[0-9]+ \|')               # LC_ALL=C: the same characters count as in Python, whatever the language of the system
+  last=$(LC_ALL=C grep -niE '^\| P-[0-9]+ \| [[:blank:]*]*G4[[:blank:]*]+signed[ -]?off' <<< "$log" | tail -1)
   n=${last%%:*}
   last=${last#*:}
-  grep -qE "$AGREED" <<< "$last" || return 1
+  LC_ALL=C grep -qE "$AGREED" <<< "$last" || return 1
   pid=$(grep -oE 'P-[0-9]+' <<< "$last" | head -1)
   [ "$(grep -cE "^\| $pid \|" <<< "$log")" = 1 ] || return 1
   tail -n +$((n + 1)) <<< "$log" | grep -iE "\b$pid\b|\bG4\b[^|]{0,60}\b(sign(ed)?[ -]?off|gate|open)" | grep -iE "$TAKEN_BACK" \
@@ -147,7 +142,8 @@ signoff_of() {  # stdin: a decision log; prints the sign-off row that stands
 }
 SIGNOFF=""
 SIGNOFF_SRC=""
-for rev in HEAD main; do
+for rev in HEAD; do                                      # the log this launch runs with, and no other: a row changed here must not be found unchanged on main
+#                                                          (review F1; builder and freeze pin read HEAD as well)
   LOG_TEXT=$("${GIT[@]}" show "$rev:docs/DECISION_LOG.md" 2> /dev/null | tr -d '\r')
   SIGNOFF=$(signoff_of <<< "$LOG_TEXT")
   [ -n "$SIGNOFF" ] && SIGNOFF_SRC="$rev:docs/DECISION_LOG.md" && break
