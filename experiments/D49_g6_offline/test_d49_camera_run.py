@@ -664,3 +664,22 @@ def test_a_practice_solve_with_cameras_counts_by_the_kind_of_its_draw_and_the_pl
     assert set(seen) == {"tid", "seed", "draw_seed", "scramble", "solution"}
     given = b"".join(x if isinstance(x, bytes) else str(x).encode() for call in cam.side.got for x in call)
     assert b"draw" not in given and b"kind" not in given and b"length" not in given and tid.encode() not in given
+
+
+@pytest.mark.parametrize("fault, reason, words", [("says malformed_reading: view1: label", "planner_refused_reading", "malformed_reading: view1: label"), ("says state_unknown: ambiguous", "planner_refused_reading", "state_unknown"),
+                                                  ("says start_after_second_view_not_supported", "second_view_not_supported", "second_view"), ("says cube_read_as_solved", "planner_refused_reading", "cube_read"),
+                                                  ("says no_solution_within_limit", "no_solution", "within_limit"), ("says plan_check_failed: step 4", "plan_check_failed", "step 4"),
+                                                  ("says something new", "planner_stop_not_known", "something new"), ("other_hold", "hold_not_covered", None)])
+def test_a_planner_that_stops_keeps_its_own_reason_in_both_checks_and_in_the_verdict(cam, fault, reason, words):
+    """A stop before the solver was asked is not a missing solution."""
+    tid, cam.side.fault = cam.one(), fault
+    assert cam.run() == 1
+    v = cam.verdict()
+    p, c = v["primary"]["trials"][tid], v["primary"]["camera_starts"]["solves"][tid]
+    assert v["combined_status"] == "REPORTED", (v["primary"]["integrity_problems"], v["comparison"]["disagreements"])
+    assert (c["outcome"], c["reason"], p["pass"], p["reason_g6"]["sub_label"]) == ("FAILED", reason, False, reason) and v["rescore"]["camera_starts"][tid][1] == reason
+    assert c["detail"] is None if words is None else words in c["detail"]
+    st = json.loads((cam.start(tid) / "START.json").read_bytes())                # the reason cannot be exchanged afterwards for the old catch-all
+    edit(cam.start(tid), "START.json", reason="no_plan")
+    relog(cam, tid)
+    assert st["reason"] == reason and cam.rescore()["status"] == "INVALID" and X.run_verdict(cam.out, cam.doc, cam.d, code=T.CODE, git=lambda *a: "", attempt_registry=cam.reg)["integrity_status"] == "INVALID"

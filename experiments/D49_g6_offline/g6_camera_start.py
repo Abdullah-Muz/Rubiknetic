@@ -24,6 +24,16 @@ AFTER_READING = ("solution", "plan_spec", "plan_spec_sha256", "plan", "plan_sha2
 REQUEST_KEYS = ("ticket", "views", "calibration_sha256", "robot_joints", "robot_belief")
 FAILED_REASONS = ("start_not_read", "start_reading_illegal", "start_read_as_solved", "no_solution", "solution_does_not_solve_reading", "no_plan",
                   "plan_not_compiled", "plan_does_not_match_solution")
+# What a planner says when it stops (left: D61 ``g6_wrapper.py`` / ``long_planner.py``, the text before ":"), and the reason of the failed solve. A stop before the
+# solver was asked is no longer called "no_solution". Any other text is "planner_stop_not_known".
+PLANNER_STOPS = {"malformed_g6_record": "planner_refused_reading", "malformed_reading": "planner_refused_reading", "state_unknown": "planner_refused_reading",
+                 "fields_differ_from_logged_reading": "planner_refused_reading", "start_after_second_view_not_supported": "second_view_not_supported",
+                 "cube_read_as_solved": "planner_refused_reading",      # the runner never asks about a solved reading: the planner then contradicts it
+                 "no_solution_within_limit": "no_solution", "no_solution": "no_solution",
+                 "malformed_solution": "solution_refused", "solution_longer_than_20_turns": "solution_refused",
+                 "solution_does_not_solve_reading": "solution_does_not_solve_reading", "hold_not_covered_by_g4": "hold_not_covered", "no_plan": "no_plan",
+                 "plan_turns_differ_from_solution": "plan_check_failed", "plan_check_failed": "plan_check_failed"}
+STOP_NOT_KNOWN, HOLD, HOLD_NOT_COVERED = "planner_stop_not_known", "c1", "hold_not_covered"
 # time estimate before a plan exists: the longest planned solve of each stage in cost_aware_solve_study_2026-12-20.json
 PLANNING_COUNTS = {"random_moves": {"a_to_b": 17, "b_to_a": 17, "carry": 14, "turn": 10, "t0": 1},
                    "uniform_state": {"a_to_b": 35, "b_to_a": 35, "carry": 18, "turn": 20, "t0": 1}}
@@ -129,6 +139,11 @@ def nothing_to_solve(reading: dict) -> str | None:
     if not reading.get("legal"):
         return "start_reading_illegal"
     return "start_read_as_solved" if [list(s["cp"]), list(s["ep"])] == [list(range(8)), list(range(12))] and not any(s["co"]) and not any(s["eo"]) else None
+
+
+def planner_stop(said) -> str:
+    """The reason of the failed solve for the words of a planner that stopped."""
+    return PLANNER_STOPS.get(str(said or "").split(":")[0].strip(), STOP_NOT_KNOWN)
 
 
 def start_outcome(reading: dict, solution, plan, solves) -> tuple[str, str | None]:

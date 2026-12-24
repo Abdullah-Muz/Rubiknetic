@@ -122,7 +122,22 @@ def outcome(reading: dict, result: dict | None, plan: dict | None) -> tuple[str,
     """(outcome, reason, solution) from the files alone. The true scramble is not an argument."""
     r = result["result"] if result else {}
     solution = (r.get("solver") or {}).get("solution") or None
-    return (*CS.start_outcome(said(reading), solution, plan if r.get("action") == "PLAN" else None, solves), solution)
+    if result and CS.nothing_to_solve(said(reading)) is None:
+        if r.get("action") != "PLAN":                    # the planner's own reason, also when it stopped before the solver was asked
+            return "FAILED", CS.planner_stop(r.get("reason")), solution
+        if (r.get("plan") or {}).get("hold", CS.HOLD) != CS.HOLD:
+            return "FAILED", CS.HOLD_NOT_COVERED, solution
+    return (*CS.start_outcome(said(reading), solution, plan, solves), solution)
+
+
+def detail(result: dict | None, plan: dict | None, reason: str | None) -> str | None:
+    """For the report of a failed start: the planner's or the compiler's own words."""
+    if reason is None:
+        return None
+    if plan is not None and plan.get("fail") is not None:
+        return ("search limit of the compiler reached; it came as far as: " if (plan.get("g6") or {}).get("search_limit_reached") else "") + json.dumps(plan["fail"], sort_keys=True)[:300]
+    r = (result or {}).get("result") or {}
+    return str(r["reason"])[:300] if r.get("action") != "PLAN" and r.get("reason") else None
 
 
 # ---- worker side ------------------------------------------------------------------------------------------------------------------------
@@ -256,7 +271,8 @@ def block_of(d: Path, st: dict) -> dict:
             "plan": st["plan_sha256"] and f"{d.name}/plan.json", "plan_sha256": st["plan_sha256"],
             "camera": {"attempt": st["attempt"], "start_sha256": sha((d / "START.json").read_bytes()), "reading_sha256": st["reading_sha256"],
                        "pictures": st["pictures"], "read_state": reading["fields"]["camera_observed_state"], "outcome": st["outcome"], "reason": st["reason"],
-                       "ops_sha256": plan and sha(canon(plan.get("ops"))), "stand_in": st["stand_in"]}}
+                       "ops_sha256": plan and sha(canon(plan.get("ops"))), "stand_in": st["stand_in"],
+                       "detail": detail(json.loads((d / "plan_result.json").read_bytes()) if st["plan_result_sha256"] else None, plan, st["reason"])}}
 
 
 # ---- runner side -----------------------------------------------------------------------------------------------------------------------
@@ -511,7 +527,7 @@ def report(reg, recs: dict, out: Path) -> dict | None:
     for t in reg["trials"]:
         c = ((recs.get((t["exp"], t["tid"])) or {}).get("g6") or {}).get("camera")
         if c and not recs[(t["exp"], t["tid"])].get("harness_exception"):
-            rows[t["tid"]] = {"outcome": c["outcome"], "reason": c["reason"], "stand_in": c["stand_in"], "reading": "none" if c["read_state"] is None else
+            rows[t["tid"]] = {"outcome": c["outcome"], "reason": c["reason"], "detail": c.get("detail"), "stand_in": c["stand_in"], "reading": "none" if c["read_state"] is None else
                               "right" if cube_of(c["read_state"]) == cube_of(t["scramble"]["cubie"]) else "wrong"}
     n = [r["reading"] for r in rows.values()]
     left = leftovers(out)

@@ -38,10 +38,10 @@ rounds). I expect one to two hours before G5, and a review after it. After G5 th
 |---|---|---|
 | logged reading | `D59/reading_log.py`, schema `d59-g5-logged-reading-v3`: `schema, id, grasp, view1, view2, fused`; a view: `label, reason, state, confident, source, cameras, facelet_samples`; `parse`, `choose` | exists; its review left two high findings open (E5, E7) |
 | reading in G6's cube format | `perception/g6_adapter.py`: `from_reading`, `record_fields` = `schema, camera_status, camera_reason, camera_source, camera_observed_state, camera_facelets_g6` | exists on both branches |
-| plan from a reading | `D59/camera_planner.py`, schema `d59-g5-camera-plan-v2`: `schema, reading_id, reading_sha256, action, reason, used, read_state, solver, plan, compiled`; plan: `start_grasp, already_done, cost, steps, unrun_edges, turns, edge_set` | exists, **but stops above 6 turns (`MAX_CAP = 6`)**; G6 needs up to 20 and the solver rule of each stage. G6 needs its own solver step |
+| plan from a reading | `D59/camera_planner.py`, schema `d59-g5-camera-plan-v2`: `schema, reading_id, reading_sha256, action, reason, used, read_state, solver, plan, compiled`; plan: `start_grasp, already_done, cost, steps, unrun_edges, turns, edge_set` | exists, but stops above 6 turns (`MAX_CAP = 6`). **For G6 there is D61** (`g6_wrapper.py`, up to 20 turns, with the solver of this branch), reviewed, not merged |
 | guarded process | `D59/plan_worker.py --readings DIR --out DIR` | exists; its list of allowed files must include G6's solver tables |
 | saved pictures | `D59/frame_store.py`: entries `scene`, `frame` (`k, view, camera, kind, sim_time, exposure, clean_sha256, seen_sha256`, ...), `none` | exists; never used with real pictures |
-| compiler for such a plan | `D59/planner_adapter.py`, `Compiler.compile(plan_result)` | **only a declaration**; every plan says `NOT_COMPILED` |
+| compiler for such a plan | `D59/planner_adapter.py`, `Compiler.compile(plan_result)` | only a declaration there. **On this side written and switched off:** `g6_compile.compile_from_reading` (section 7) |
 | plan from the grasp after the second view | needs changes in two G4-frozen files (W-14) | **does not exist**; after the G4 sign-off |
 | pause, pictures, second plan in one simulation | new revision of `seq_tour.py` (W-6); proof that it behaves as in G4 (W-15) | **does not exist**; after the G4 sign-off. No field names yet |
 | pictures of the painted cube | `src/rubiknetic/g5_scoring/real_executor.py` | written, never run, switched off |
@@ -96,3 +96,62 @@ The pictures at the end of a solve would double this. All of it fits into the 5 
 
 **Limits:** worker and runner as two real processes were never run: `test_d49_camera_processes.py` holds the five cases of the review, skipped by default, and only its set-up was tested. No real picture was ever made. The leak search finds literal copies only: it is a help, not a proof. Both checks were written by
 the same author.
+
+## 7. Connecting reader, planner and compiler: which files, which process, which order (`PROPOSAL`; nothing is connected)
+
+Read on `g5-plan-from-camera` (planner `fcccb9a3`, head `515c8236`). D61 is not copied into this branch.
+
+**Two guarded processes, not one.** `FACT`: the guard of D59 (`plan_worker.py`) blocks MuJoCo and allows no file after loading. The compiler needs MuJoCo and the robot model. So the reader and the planner get one process, the compiler another. Neither sees a list, a
+run folder, an environment variable or a file name of a solve; only bytes go in and out.
+
+| Process | Program files that it must reach, and that must be pinned | Data files, also pinned |
+|---|---|---|
+| reader (`read_view`, `finish_reading`) | `src/rubiknetic/perception/`: `__init__`, `camera`, `colour`, `contract`, `cube_model`, `estimator`, `facelets`, `fusion`, `g6_adapter`, `hypothesis`, `occlusion`; D59 `reading_log.py`, `frozen_reader.py` | D59 `reader_settings.json`; the calibration of the rig |
+| planner (`plan_from_reading`), may share the process of the reader | D61 `g6_wrapper.py`, `long_planner.py`, `plan_check.py`; D59 `reading_log.py`, `planner_adapter.py`, `camera_planner.py`; `perception/facelets.py`, `g6_adapter.py`; `src/rubiknetic/g6/reading_solver.py`, `cube.py`, `cube_solve`, `cube_logic`; D28 `planner.py`, D22 `graph.py` | D22 `results/reach.json`, `results/graph.json`; D28 `results/coverage_coax_L6.json` |
+| compiler (`compile_plan`) | `g6_compile.py` (`compile_from_reading`), `d49_readonly.py`; D28 `compile.py`, `compile_batch.py`, `planner.py` and what they import (D22, D26, D33, D18, D17 …: all in the frozen list of G4); `pilot_r2/check_plans.py` with `make_trials.py` for the static gate | the three files above; robot model, calibration and meshes in `third_party_cad/robot/generated` (their SHA-256 are in every manifest); the plans in `compiled/pilot_d10` and `pilot_r2`, from which the gate takes the start posture |
+
+- `FACT`: today the pinned list holds `reading_solver.py`, `cube_solve`, `g6/cube.py`, `g6_compile.py` and, through G4's frozen list, `planner.py`, `graph.py`, `compile.py`, `compile_batch.py` and `cube_logic`. **Missing:** everything from D59, D61 and `perception`, the five data files
+  (`reach.json`, `graph.json`, `coverage_coax_L6.json`, `reader_settings.json`, the calibration), `check_plans.py`, `make_trials.py`, and the guard itself. The planner's data are not frozen by G4 either: a changed `reach.json` would give other plans without any check noticing it.
+- D61 names its files with SHA-256 in every result (`files`). The connection should compare them with the pinned ones.
+- D59 and D61 find each other by their folders (`experiments/D59_g5_closed_loop`, `experiments/D61_g6_long_plans`), so both must lie side by side. Module names like `graph`, `run` and `reading_log` are common words: one more reason for a process of their own.
+
+**Order of the merges** (`PROPOSAL`; it follows the rehearsed order of `MERGE_REHEARSAL_2026-12-23.md` on `g7-stranger-test`; nothing here was merged):
+1. G4: the user accepts PR3 (it ended with a mechanical PASS under exception V8, **not yet accepted**), the scored run, the sign-off, the freeze.
+2. `g6-offline-tools`.
+3. `g5-perception-kickoff`, with the renaming of its folder `D52` (point R4 of the rehearsal).
+4. `g5-plan-from-camera`: brings D59 and D61.
+5. A new branch from that `main` for the connection: the guard with its two processes; `plan_from_reading` = D61's wrapper with `reading_solver.solve_reading` and the two fixed limits; `compile_plan` = `compile_from_reading` with its switch; the pinned list; one test that a program in the guard can
+   open neither a run folder nor the environment. Then a review.
+6. After G5's work item W-6: the pausing tour. Only then the item in `PLANNED` becomes True, before the first practice solve.
+
+Steps 2 to 4 before step 1 would need the user (question 10 of the rows page).
+
+## 8. What compiling a long plan costs, and the limit of 400 (`FACT` where marked)
+
+**Stored compile times** (`FACT`; time by the clock for each plan, two or three plans at the same time; the CPU time was not recorded; all plans have six turns):
+
+| Batch | Plans | Seconds for each operation: mean (fastest to slowest plan) |
+|---|---|---|
+| round 2 | 12 | 24.2 (18 to 33) |
+| D10 pilot | 6 | 31.3 (26 to 34) |
+| k8 batch | 100 | 32.2 (23 to 43) |
+| **round 3** | 10 | **44.9** (36 to 54) |
+
+- **Estimate for 95 operations** (`INFERENCE`, time in proportion to the operations): **38 to 51 minutes on a quiet machine, 71 minutes at the speed of round 3, up to 85 minutes at the speed of its slowest plan.** For 99 operations 40 to 53, 74 and 89 minutes. No plan of this length was ever compiled.
+- The older figure of this project, 24.2 to 32.2 seconds, leaves round 3 out. **At the speed of round 3 the 40 registered plans (about 3,480 operations) take 43 hours, more than the cap of 40 hours** (draft §6.2; the cap counts CPU time, which is not known). The caps of the stages hold it: they count with 1.9 times
+  32.2, that is 61 seconds.
+- `FACT`: the batch of round 3 took 28,954 seconds by the clock, about seven times what its plans explain. Probably the laptop slept or the batch was halted; not looked into.
+- With cameras this time passes in the middle of a solve while the simulation stands still, and about 0.7 GB more memory is needed then.
+
+**The limit of 400 holds for the whole plan, not for one step** (`FACT`, `compile.py:583`, `:606-608`, `:650`): the counter starts at zero once for each plan and goes up by one each time a step is tried from one posture of arm A. A plan of 95 steps therefore needs at least 95.
+
+| | Six-turn plans, 128 stored | 95 operations (`INFERENCE`) |
+|---|---|---|
+| tried steps for each operation | 1.04 to 1.21 on average | about 100 to 115 |
+| worst case | 17 more than needed (25 operations) | about 160, if every quarter of a long plan were as bad |
+
+- **So the limit is probably not reached in an ordinary long plan. It can be reached** if a late step fits only a posture that was chosen much earlier: the search goes back step by step, with up to four ways at each receive and carry of arm A (131 of 364 such steps in 28 stored plans offered four), and it may then use up 400 without having
+  tried the way that works. The plan then fails although a way exists. In six-turn plans this never happened (128 of 128 compiled).
+- The frozen compiler does not say that the limit was the cause: it names the step it came as far as. `compile_from_reading` therefore notes `search_limit_reached`, and the report of a failed start says so.
+- **A second risk of long plans, probably the larger one:** `FACT`: the compiler checks only at the end whether arm A's joints run on without a jump (P1), and then gives the plan up instead of trying another way. Each further step is one more chance for that. How often it happens over 95 steps is unknown.
+- Both limits lie in files frozen by G4. **Recommended:** compile two or three long made-up plans as soon as no other job runs; this answers cost, limit and P1 together. It is part of S1 already (two long plans).

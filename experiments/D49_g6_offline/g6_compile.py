@@ -54,10 +54,10 @@ Usage (WSL, worktree root, PYTHONPATH=src):
 from __future__ import annotations
 
 import argparse
-import hashlib
-import importlib.util
+import hashlib, importlib.util  # noqa: E401
 import json
 import os
+import re
 import sys
 import time
 import types
@@ -474,6 +474,90 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
     print("COMPILED_OK", summary["compiled_ok"], "/", len(tasks), summary["fail_by_kind"],
           "G6 gates failed", summary["g6_gates_failed"], meta["runtime_s"], "s")
     return 0 if not fails and not summary["g6_gates_failed"] else 1
+
+
+# ------------------------------------------------------------------ camera route: a plan made from a reading (draft v3.1 §3)
+# The second way in. The first one (specs of known draws, everything above) is not changed by it and shares only the frozen planner and compiler.
+READING_COMPILE_ENABLED = False        # no plan is compiled this way until G5 is connected; tests hand in a made-up compiler (``use_compile_batch``)
+READING_PLAN_SCHEMAS = ("g6-start-plan-v1", "d61-g6-plan-from-reading-v1")       # our stored planning result; inside it what the wrapper of D61 returns
+READING_COMPILED_SCHEMA = "g6-compiled-from-reading-v1"
+READING_NOTE = "G6 solve plan made from a camera reading; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate (P-188 G-1 c); P1 continuity 0.2 rad (P-195)"
+PLAN_HOLD, START_GRASP, EDGE_SET, MAX_SOLUTION_TURNS = "c1", "COAX-p97:n-x:y+y", "k8-x568", 20
+RESULT_KEYS = {"schema", "g6_reading_sha256", "logged_reading_sha256", "action", "reason", "used", "read_state", "solver", "plan", "compiled", "files"}
+SOLVER_KEYS = {"status", "solution", "length", "steps", "short_steps", "long_steps", "short_limit_reached", "direction", "short_limit", "long_limit"}
+PLAN_KEYS = {"start_grasp", "already_done", "cost", "steps", "unrun_edges", "turns", "edge_set", "counts", "hold"}
+TELLS = re.compile(r"scrambl|seed|draw|trial|stage|recolour|^(r|tid|exp|length)$", re.I)      # names of fields that only somebody who knows the start could fill
+EXPANSION_LIMIT = 400                  # compile.py MAX_EXPANSIONS: for the WHOLE plan, not for one step (a test reads the frozen file)
+
+
+class ReadingPlanRefused(ValueError):
+    """This is not a plan that was made from a reading alone, or not one that may be compiled."""
+
+
+def _tells(o, where: str = "") -> list[str]:
+    """Fields that name the start of the cube. The one allowed "length" is the solver's: the number of turns it found itself."""
+    if isinstance(o, dict):
+        return [x for k, v in o.items() for x in ([f"{where}{k}"] if TELLS.search(str(k)) and f"{where}{k}" != "result.solver.length" else []) + _tells(v, f"{where}{k}.")]
+    return [x for v in o for x in _tells(v, where)] if isinstance(o, list) else []
+
+
+def read_reading_plan(raw: bytes) -> dict:
+    """The stored planning result, checked; ``ReadingPlanRefused`` otherwise. ``raw``: the bytes of ``plan_result.json`` (``g6_camera_run``)."""
+    def need(ok, why):
+        if not ok:
+            raise ReadingPlanRefused(why)
+    try:
+        d = json.loads(raw)
+    except (ValueError, RecursionError) as e:
+        raise ReadingPlanRefused(f"not a planning result ({type(e).__name__})") from e
+    told = _tells(d)
+    need(not told, f"it carries what only somebody who knows the start could know: {told[:5]}")
+    need(isinstance(d, dict) and set(d) == {"schema", "reading_sha256", "result"} and d["schema"] == READING_PLAN_SCHEMAS[0], "not the stored planning result of a camera start")
+    r = d["result"]
+    need(isinstance(r, dict) and set(r) == RESULT_KEYS and r["schema"] == READING_PLAN_SCHEMAS[1], "the planner's result has other fields than agreed")
+    need(r["action"] == "PLAN" and isinstance(r["plan"], dict), f"there is no plan to compile ({r['action']!r}, {r['reason']!r})")
+    need(re.fullmatch(r"[0-9a-f]{64}", str(d["reading_sha256"])) is not None and r["g6_reading_sha256"] == d["reading_sha256"], "the plan was made from another reading")
+    s, p = r["solver"], r["plan"]
+    need(isinstance(s, dict) and set(s) <= SOLVER_KEYS and set(p) == PLAN_KEYS, "solver or plan have other fields than agreed")
+    need(p["hold"] == PLAN_HOLD, f"hold {p['hold']!r}: only {PLAN_HOLD!r} is covered by G4 (P-211)")
+    need(p["start_grasp"] == START_GRASP and p["already_done"] is None, "the plan does not begin at the standard start (second view, W-14)")
+    need(p["edge_set"] == EDGE_SET, f"edge set {p['edge_set']!r} is not {EDGE_SET!r}")
+    sol = s.get("solution")
+    try:
+        moves = parse(sol)
+    except (ValueError, IndexError, TypeError, AttributeError) as e:
+        raise ReadingPlanRefused("the solution is not a sequence of turns") from e
+    need(1 <= len(moves) <= MAX_SOLUTION_TURNS and to_string(moves) == sol, f"the solution has not 1 to {MAX_SOLUTION_TURNS} turns in the usual spelling")
+    need(s.get("length", len(moves)) == len(moves) and p["turns"] == sol.split(), "the plan is not one for this solution")
+    return {"solution": sol, "steps": p["steps"], "reading_sha256": d["reading_sha256"], "plan_result_sha256": hashlib.sha256(raw).hexdigest(), "cost": p["cost"]}
+
+
+def compile_from_reading(raw: bytes) -> dict:
+    """What ``g6_camera_g5.compile_plan`` has to return: the operations of the plan in ``raw``, in the layout of compile_batch, with a record that names the reading
+    and the planning result. Input is ``raw`` alone. The frozen planner plans the solution once more; other steps than those in ``raw`` are refused, so what is
+    compiled is what the first way in would compile for the same turns. The same static gate follows. A plan that does not compile comes back with ``fail``;
+    the search limit of the frozen compiler is named, because its own reason then only tells how far it came."""
+    p = read_reading_plan(raw)
+    if not READING_COMPILE_ENABLED and "mod" not in _CB:
+        raise ReadingPlanRefused("switched off (READING_COMPILE_ENABLED = False): no plan made from a reading is compiled before G5 is connected")
+    CB = _cb()
+    if not CB.W:
+        _init(G4_R2["k"], list(G4_R2["exclude_ranks"]))
+    W = CB.W
+    again = CB.PL.plan(W["B"], W["G"], W["start"], parse(p["solution"]), allowed=W["allow"])
+    if again is None or json.loads(json.dumps(again["steps"], default=float)) != p["steps"]:
+        raise ReadingPlanRefused("the frozen planner plans other steps for this solution")
+    c = W["C"].compile(again["steps"])
+    out = {"meta": {"moves": p["solution"], "allowed": G4_R2["allowed_tag"], "hold": PLAN_HOLD, "note": READING_NOTE}, "plan_cost": again["cost"], "steps": again["steps"],
+           "unrun_edges": [list(map(str, s["edge"])) for s in again["steps"] if s["edge"] not in W["RUN"]], **c}
+    if c["fail"] is None:
+        gates = gate_compiled(json.loads(json.dumps(out, default=float)), p["solution"])["gates_failed"]
+        if gates:
+            out["fail"] = {"kind": "g6_gate", "why": gates}
+    out["g6"] = {"schema": READING_COMPILED_SCHEMA, "reading_sha256": p["reading_sha256"], "plan_result_sha256": p["plan_result_sha256"], "compile_semantics": dict(G4_R2),
+                 "compile_batch_sha256": sha256_file(CB_PATH), "status": "COMPILED" if out["fail"] is None else "COMPILE_FAILED",
+                 "search_limit_reached": ((c.get("search") or {}).get("expansions") or 0) >= EXPANSION_LIMIT}
+    return json.loads(json.dumps(out, default=float))
 
 
 if __name__ == "__main__":

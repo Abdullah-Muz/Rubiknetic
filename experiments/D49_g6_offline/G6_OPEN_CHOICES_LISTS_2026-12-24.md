@@ -99,3 +99,6 @@ Since today `cube_solve` is on the pinned list; before, a change of it would not
 **Choice O: the first solution or the cheapest one (open; not built).** The solver takes the first solution it finds. The reviewer's numbers (`FACT`, cost study of 2026-12-20, 20 random states): the first solution needs 99.4 robot operations on average, the cheapest one with up to two more
 turns 89.7, although it has 20.8 turns instead of 20.1. `INFERENCE`: if 1 % of the operations fail, a whole solve then works in 41 % of cases instead of 37 %; at 2 % in 16 % instead of 13 %. It would be built without a clock: collect solutions up to a fixed number of steps and take the one with
 the fewest planned operations. **My recommendation:** decide when G4's scored result shows how often an operation really fails, and in any case before the first practice solve, because it changes pinned code. If operations fail less often than about 0.5 %, leave it.
+
+**Choice P: the cap for compiling the registered plans.** 40 CPU-hours (draft §6.2) rest on 24 to 32 seconds for each operation. Round 3 needed 45 by the clock, beside other jobs; that would be 43 hours for the 40 plans. **My recommendation:** measure two long plans in S1 first, then set the cap to 1.5 times what they show; until then
+nothing changes. It is needed before the counted solves are frozen.

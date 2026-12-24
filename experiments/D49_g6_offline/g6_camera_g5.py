@@ -41,13 +41,13 @@ def finish_reading(views: list) -> dict:
     """From the results of ``read_view``: {"fields": the six fields of ``perception.g6_adapter.G6StateInput.record_fields``, "raw": the logged reading}."""
 
 
-@_waits("a planner for up to 20 turns from a camera reading", "camera_planner stops at MAX_CAP = 6 turns; the grasp after a second view needs W-14")
+@_waits("a planner for up to 20 turns from a camera reading", "D61 g6_wrapper.py on branch g5-plan-from-camera, not merged; the grasp after a second view needs W-14")
 def plan_from_reading(reading: bytes) -> dict:
     """Solver and planner. Gets the bytes of the reading and nothing else. Returns at least {"action": "PLAN" | "SAFE_STOP", "reason",
     "solver": {"solution"}, "plan"}, the names of ``d59-g5-camera-plan-v2``."""
 
 
-@_waits("the compiler for such a plan", "planner_adapter.Compiler.compile is only declared; every plan says NOT_COMPILED")
+@_waits("the compiler for such a plan", "g6_compile.compile_from_reading is written and switched off; it needs MuJoCo and robot files inside a guarded process of its own")
 def compile_plan(plan_result: bytes) -> dict:
     """Executable operations of a planning result, in the format of ``compile.py``: {"meta": {"moves"}, "ops": [...], "fail": None | {...}}."""
 

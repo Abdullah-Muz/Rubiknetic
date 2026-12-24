@@ -1377,6 +1377,11 @@ def _letters(s) -> str:
     return "".join(FACES[i // 9] for i in s)
 
 
+_STOPS = {**dict.fromkeys(("malformed_g6_record", "malformed_reading", "state_unknown", "fields_differ_from_logged_reading", "cube_read_as_solved"), "planner_refused_reading"),
+          "start_after_second_view_not_supported": "second_view_not_supported",
+          **dict.fromkeys(("no_solution_within_limit", "no_solution"), "no_solution"), **dict.fromkeys(("malformed_solution", "solution_longer_than_20_turns"), "solution_refused"),
+          "solution_does_not_solve_reading": "solution_does_not_solve_reading", "hold_not_covered_by_g4": "hold_not_covered", "no_plan": "no_plan",
+          **dict.fromkeys(("plan_turns_differ_from_solution", "plan_check_failed"), "plan_check_failed")}      # own copy; a test compares it with the first check
 _KNOWN = r"(request|ask|logged)_[12]\.json|reading\.json|plan_result\.json|plan\.json|START\.json"
 _SHOT = r"picture_[12]_([1-9]|1[0-6])\.(png|txt)"
 
@@ -1455,11 +1460,15 @@ def _camera_attempt(out: Path, d: Path, k: tuple, n: int, trial: dict, rec, log:
         want = "start_reading_illegal"
     elif cube == IDENTITY:                               # this check is about the start; at the end of a solve a solved cube is the success
         want = "start_read_as_solved"
+    elif pr and pr["result"].get("action") != "PLAN":
+        want = _STOPS.get(str(pr["result"].get("reason") or "").partition(":")[0].strip(), "planner_stop_not_known")
+    elif pr and (pr["result"].get("plan") or {}).get("hold", "c1") != "c1":
+        want = "hold_not_covered"
     elif sol is None:
         want = "no_solution"
     elif parse_moves(sol) is None or apply(cube, parse_moves(sol)) != IDENTITY:
         want = "solution_does_not_solve_reading"
-    elif plan is None or pr["result"].get("action") != "PLAN":
+    elif plan is None:
         want = "no_plan"
     elif plan.get("fail") is not None or not plan.get("ops"):
         want = "plan_not_compiled"

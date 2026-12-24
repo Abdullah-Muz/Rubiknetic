@@ -57,13 +57,15 @@ class StandInSide:
         self.got.append(("plan_from_reading", reading))
         state = json.loads(reading)["fields"]["camera_observed_state"]
         sol = next((s for s in self.book if CR.solves(state, s)), None)
+        if (self.fault or "").startswith("says "):       # a planner that stops with these words, before it had a solution
+            return {"action": "SAFE_STOP", "reason": self.fault[5:], "solver": {"solution": None}, "plan": None}
         if sol is None or self.fault == "no_solution":
             return {"action": "SAFE_STOP", "reason": "no_solution", "solver": {"solution": None}, "plan": None}
         if self.fault == "no_plan":
             return {"action": "SAFE_STOP", "reason": "no_plan", "solver": {"solution": sol}, "plan": None}
         if self.fault == "other_solution":
             sol = next(s for s in self.book if s != sol)
-        return {"action": "PLAN", "reason": "planned_from_reading", "solver": {"solution": sol}, "plan": {"turns": sol.split()}}
+        return {"action": "PLAN", "reason": "planned_from_reading", "solver": {"solution": sol}, "plan": {"turns": sol.split(), **({"hold": "straddle"} if self.fault == "other_hold" else {})}}
 
     def compile_plan(self, plan_result: bytes) -> dict:
         self.got.append(("compile_plan", plan_result))

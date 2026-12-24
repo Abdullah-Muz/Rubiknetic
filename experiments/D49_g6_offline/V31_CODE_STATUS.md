@@ -426,3 +426,19 @@ solved, and two cases of the earlier review in which a later row took the sign-o
 **Pinned files changed:** `g6_camera_run.py`, `g6_camera_start.py`, `g6_go.py`, `g6_integrity.py`, `g6_rescore.py`, `seed_audit.py`, `s1_compile.sh` (D49); `d53_common.py` (D53); `src/rubiknetic/g6/g4_freeze.py`. New on the list: `src/rubiknetic/g6/reading_solver.py`.
 
 **Later the same day:** the 19 test files that had not been run on the final code were run: 240 passed, 0 failed, 2 skipped, 3 expected failures; nothing had to be repaired. The solver study was made again with the new limits (`READING_SOLVER_2026-12-24.md`).
+
+## Ready for the long planner (2026-12-24)
+
+Read: D61 on `g5-plan-from-camera` (planner `fcccb9a3`). Nothing is connected, nothing of it was copied, nothing was compiled.
+
+| Piece | Where |
+|---|---|
+| second way into the compile driver, for a plan made from a reading: no draw, scramble, seed or length of the scramble; hold c1 only; names the reading and the planning result; the frozen planner must give the same steps; switched off (`READING_COMPILE_ENABLED`) | `g6_compile.py`, `compile_from_reading` |
+| the reasons of a planner that stops, in both checks and in the verdict; its own words are kept in the report (`detail`) | `g6_camera_start.PLANNER_STOPS`, `g6_rescore._STOPS` |
+| files, processes and merge order for the connection; cost of long plans; the limit of 400 | `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, sections 7 and 8 |
+
+The first way into the compile driver, for lists with a known scramble, is unchanged; its tests are too. **The one "length" that is allowed** is the solver's own: the number of turns it found.
+
+**Pinned files changed:** `g6_compile.py`, `g6_camera_start.py`, `g6_camera_run.py`, `g6_camera_g5.py`, `g6_rescore.py`.
+
+**Tried once by hand, not a test:** three plans made by the real wrapper of D61 (made-up readings, solutions of 10, 20 and 20 turns, 45 and 90 operations, a made-up solver) went through `compile_from_reading` with a made-up compiler; `g6_camera_run.outcome` says RUN for each.
