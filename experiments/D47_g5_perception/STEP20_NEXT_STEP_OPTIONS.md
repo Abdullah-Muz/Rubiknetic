@@ -1,5 +1,8 @@
 # After R1: options for the next step (2026-12-24, `PROPOSAL`)
 
+**Decided later on 2026-12-24 (coordinator; the user has not been asked):** one new test R1b with 160 new poses and d3 unchanged (`STEP21_R1B_PROTOCOL.md`). Option (e) below is kept apart for S8a in
+`S8A_CUBE_LINE_PROPOSAL.md`; the recommendation and the draft question for (e) on this page are not used.
+
 **Everything here was written after R1's result had been seen.** Numbers: `step20_r1_options.py` (forecast for the 80 planned poses, multiplied by the factor by which it was wrong for R1; `INFERENCE`, good to about 15-20 %).
 
 ## How much does 1.2 mm matter?
