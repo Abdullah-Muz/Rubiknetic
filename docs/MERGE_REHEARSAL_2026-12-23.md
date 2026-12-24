@@ -24,20 +24,30 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 
 - **Sixth pass, 09:20Z, for merge 2 with `g4-d45-readings` (`f598fe7e`) as step 3b and `g4-pr3-independent-look` at `833272f9`:** 0 conflicts, all patches and LS1 to LS3 apply, 0 of 41 controller paths changed, no test files with the same name. The steps after the freeze also merge without conflict; `g5-plan-from-camera` had moved again.
 
-- **`g7-repro-guide` at `16440943` (2026-12-24, afternoon):** 0 conflicts with `main` and, one by one, with `g7-stranger-test`, `g7-techreport-update`, `g4-post-pr3-plan`, `g4-pr3-independent-look`, `g4-freeze-prep`, `g4-d45-readings`,
+- **`g7-repro-guide` at `e44fdde4` (2026-12-24, evening):** 0 conflicts with `main` and, one by one, with `g7-stranger-test`, `g7-techreport-update`, `g4-post-pr3-plan`, `g4-pr3-independent-look`, `g4-freeze-prep`, `g4-d45-readings`,
   `g4-freeze-r3`, `g4-tour-gif`, `g6-offline-tools`, `g6-scaling-bench`, `g5-perception-kickoff` and `g5-plan-from-camera` (git only; the whole chain was not repeated).
-  New since `e3215615`: corrections of `docs/REPRODUCE.md`, notes in six READMEs (D31, D33, D35, D37, D38, D39), and **255 compiled plans, 22.2 MB,** in `experiments/D28_g4_planner/results/compiled/` (`batch`, `batch_greedy`, `batch_dfs_nowrap_partial`; `31e0c94c`, `19031bcd`).
-- **They are on no frozen and no controller list** (`FACT`: all 286 changed files compared with the lists of G1, of G2, of G4 on `main`, `g4-freeze-prep` and `g4-freeze-r3`, and with `CONTROLLER_PATHS`: 0 hits). The only entry under `results/compiled` is `pilot_d10`.
-- **The merge into the main tree, where these files lie as ignored files** (`FACT`, tried in throwaway clones, Linux git and Git for Windows, with `19031bcd`):
+  New since `e3215615`: corrections of `docs/REPRODUCE.md`, notes in the READMEs and reports of 13 experiment folders, the release checklist, **1,329 single-run records of the G3 diagnostics, 5.6 MB** (`e4db7f8f`, under `experiments/G3_env/diagnostics/`), and **255 compiled plans, 22.2 MB,** in `experiments/D28_g4_planner/results/compiled/` (`batch`, `batch_greedy`, `batch_dfs_nowrap_partial`; `31e0c94c`, `19031bcd`).
+- **They are on no frozen and no controller list** (`FACT`: all 1,628 changed files compared with the lists of G1, of G2, of G4 on `main`, `g4-freeze-prep` and `g4-freeze-r3`, and with `CONTROLLER_PATHS`: 0 hits). The only entry under `results/compiled` is `pilot_d10`.
+- **The merge into the main tree, where these files lie as ignored files** (`FACT`, tried in throwaway clones: the plans with Linux git and Git for Windows at `19031bcd`; the G3 records with Linux git at `e44fdde4`, first case only):
 
   | Case | What git does |
   |---|---|
-  | the 255 files are there with the same content (the main tree today) | it merges without a stop; no file changes; the tree is clean afterwards |
+  | the 255 plans and the 1,329 records are there with the same content (the main tree today) | it merges without a stop; no file changes; the tree is clean afterwards |
   | one of them has other content | **it merges without a warning and overwrites that file.** Git treats ignored files as replaceable |
-  | after the merge, back to a commit without them (`reset --hard`, or a checkout of an older commit) | **all 255 files are deleted from the disk** |
+  | after the merge, back to a commit without them (`reset --hard`, or a checkout of an older commit) | **all 255 plans are deleted from the disk;** the same must be expected for the G3 records |
 
-  So: before the merge compare the files with the branch, and keep a copy outside the repository. The drop test D45 reads six of them from the main tree. They come back with `git checkout origin/g7-repro-guide -- experiments/D28_g4_planner/results/compiled/`.
-- Until this branch is on `main`, the D31 ledger and several counts of D33 to D45 cannot be repeated from a public clone.
+  **So, before the merge:** compare the files on disk with the branch. This prints nothing if all is well (Git Bash, main tree, read only):
+
+  ```bash
+  D="experiments/D28_g4_planner/results/compiled experiments/G3_env/diagnostics"
+  git ls-tree -r origin/g7-repro-guide -- $D | awk '{print $3" "$4}' | sort > /tmp/branch.txt
+  git ls-files -o -i --exclude-standard -- $D | grep '\.json$' > /tmp/here.txt; wc -l < /tmp/here.txt                    # 1584 = 255 + 1,329
+  git hash-object --stdin-paths < /tmp/here.txt | paste -d' ' - /tmp/here.txt | sort | comm -23 - /tmp/branch.txt
+  ```
+
+  **Backup:** `C:\dev\rubiknetic_backup_2026-12-24` (outside the repository, 34 MB): `D28_compiled` with all 286 plans, the 255 among them, `G3_records` with 1,329 records. Keep it until the merge is on `main` and nobody goes back behind it. The drop test D45 reads six of the plans from the main tree.
+  They also come back with `git checkout origin/g7-repro-guide -- experiments/D28_g4_planner/results/compiled/`.
+- Until this branch is on `main`, the D31 ledger several counts of D33 to D45 and the G3 summaries of P-160 to P-165 cannot be repeated from a public clone.
 - `g4-d45-readings` (`e73f516f`) and `g6-offline-tools` (`accdd791`) have moved since the table was made. Only the pair with this branch was tried; look at their new commits before their steps.
 
 *Fourth rehearsal, same day, about 08:10Z (kept):*
@@ -73,7 +83,7 @@ G6 only after the G4 freeze. The rest is my proposal.
 | 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | `dc8fd1c6…`, `ecd821f9…`, `22fb76a7…`, `04f70eeb…`, `d88bda2b…`, `f2a22a66…` | own commits, as the runbook says | all six apply, hashes right | 6 changed |
 | 8 | `g7-techreport-update` | `b75d1be6` | end of merge 2, **after repair R2** | 0 | 11 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
-| 9 | `g7-repro-guide` | `16440943` | after the freeze (it may go earlier, see section 1) | 0 | 278 new, 8 changed |
+| 9 | `g7-repro-guide` | `e44fdde4` | after the freeze (it may go earlier, see section 1); **compare the ignored files first** | 0 | 1,607 new, 21 changed |
 | 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 7 new, 3 changed |
 | 11 | `g6-offline-tools` | `e3631163` | after the freeze | 0 | 235 new |
 | 12 | `g6-scaling-bench` (not in the list; optional) | `310604b7` | after the freeze | 0 | 9 new |
