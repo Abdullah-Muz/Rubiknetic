@@ -99,3 +99,8 @@ In brackets: 95 %, whole tours drawn again (1,000 times). With the first turn of
 ## 7. Not checked
 
 The course of the rotation inside a turn (only the phase ends are stored); the contact forces of A's pads during turns; other grip forces; half turns with a second seed; tours of more than 32 operations; draws that would replace one that does not compile; the development tours' controller versions (used only in section 4).
+
+## 8. Correction, 2026-12-24 (later the same day)
+
+**The row "a half turn as two quarter turns" in section 5 is misleading.** "38 % would become 3 %" holds only if each quarter turn is judged by itself. `FACT`: by the tilt rule the two parts stand at right angles and add up to the twist of the half turn; in the c1 records the mean square of a half turn is 0.943, that of a quarter turn 0.471, so two of them
+give 0.942 (ratio 2.0, 95 % 1.4 to 2.9). Judged over both parts the chance stays at 38 %. **Splitting is no repair;** it splits the number. Source: `D62_g4_repairs/repair_numbers.py`, `DESIGN_DRAFT.md`. The other figures of this page do not change. The ratio of 2.0 also supports the mechanism of section 2.
