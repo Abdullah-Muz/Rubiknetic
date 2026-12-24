@@ -103,18 +103,18 @@ def test_FACT_an_edited_record_cannot_cause_or_avoid_the_stop_for_good(stage_r):
     assert c.verdict()["combined_status"] == "REPORTED"
 
 
-@pytest.mark.xfail(strict=True, raises=SystemExit, reason="the FACT recorded here was the defect (F5): the command no longer offers this reason")
-def test_FACT_the_stop_can_be_recorded_by_hand_and_then_voids_an_honest_run(stage_r):
-    """Draft §5.3: "nobody can state it by hand". g6_rerun.py stop offers the reason, before any check."""
+def test_the_stop_cannot_be_recorded_by_hand(stage_r, capsys):
+    """Rewritten 2026-12-24 by the reviewer: it recorded the defect F5, now repaired."""
     c = stage_r
     c.doc["trials"] = [c.ok[0], *c.bad[:3], c.ok[1], c.bad[3]]
     with pytest.raises(X.Interrupted):
         c.run(stop_after=1)
-    RR.main(["stop", "--out", str(c.out), "--attempt-registry", str(c.reg), "--reason", X.STAGE_R_STOP])
-    assert stops(c) == [X.STAGE_R_STOP]
-    assert c.verdict()["combined_status"] == "INVALID"
-    with pytest.raises(X.Refusal, match="never resumes"):
-        c.run()
+    for a in (["stop", "--out", str(c.out), "--reason", X.STAGE_R_STOP],
+              ["run", "--out", str(c.out), "--rerun-out", str(c.tmp / "rr"), "--trials", "x.json", "--original-stopped", X.STAGE_R_STOP]):
+        with pytest.raises(SystemExit):
+            RR.main([*a, "--attempt-registry", str(c.reg)])
+        assert "invalid choice" in capsys.readouterr().err
+    assert stops(c) == []
 
 
 @pytest.mark.parametrize("rule,final", [("rerun_required", False), ("next_in_stage_ranking", True)])
@@ -199,3 +199,93 @@ def test_FACT_the_retry_table_and_what_the_ten_tours_allow():
     rate, up = 1 / 149, beta.ppf(.95, 2, 148)                   # PR2: one retry in 75 + 74 handoffs
     print(f"seen {100 * rate:.2f} per 100, 95 % upper limit {100 * up:.2f}; long solve lost: {100 * binom.sf(3, 60, rate):.2f} % / {100 * binom.sf(3, 60, up):.1f} %")
     assert 100 * up == pytest.approx(3.14, abs=.02) and 100 * binom.sf(3, 60, up) > 10
+
+
+# ================================================== closing check of the repairs (63715152..37ac9aa9) =====================================
+def ask_seeds(row, seeds=(52000, 52001, 52002), more=()):
+    sys.path.insert(0, str(D53))
+    import s1_trial_list as L
+    return L.seed_decision_problems(list(seeds), "P-950", [("test", "\n".join((row, *more)) + "\n")])
+
+
+GOOD = "| P-950 | **G6: preparation seeds 52000, 52001, 52002 approved** | **APPROVED** |"
+
+
+def test_F2_wrong_missing_and_partial_rows_are_refused():
+    assert ask_seeds(GOOD) == []
+    for bad in ("", GOOD.replace("P-950", "P-951"), GOOD.replace(", 52002", ""), GOOD.replace("52000, 52001", "52001, 52000"), GOOD.replace("52002", "52003"),
+                "  " + GOOD.replace("|", "", 1), GOOD.replace("APPROVED", "WITHDRAWN")):
+        assert ask_seeds(bad), bad
+
+
+@pytest.mark.parametrize("what,row,more", [
+    ("an open row", "| P-950 | **G6: preparation seeds 52000, 52001, 52002**, to be approved by the user | **OPEN** |", ()),
+    ("one seed more, joined by and", GOOD.replace("52002 approved", "52002 and 52003 approved"), ()),
+    ("the same number again, refused", GOOD, ("| P-950 | **G6: preparation seeds 52000, 52001, 52002** | **REFUSED** |",))])
+def test_F2_FACT_loose_rows_that_still_pass(what, row, more):
+    """Low: the real start asks for its own row with the SHA-256 of the list. Recorded, not asked to change."""
+    print(what, ask_seeds(row, more=more))
+    assert ask_seeds(row, more=more) == []
+
+
+@open_("C1")
+def test_C1_the_one_allowed_second_rerun_of_stage_r_is_not_refused_for_its_length(case):
+    """g6_rerun.run_reattempt calls execute without r10_log, after it has written the declaration: the only second try would be used up."""
+    doc, info = X.load_g6_trials(case.doc, base=case.d)
+    doc = {**doc, "mode": "scored", "trials": [{**doc["trials"][0], "draw_rule": {"kind": X.STAGE_R}}]}
+    src = Path(RR.__file__).read_text(encoding="utf-8")
+    call = src[src.index("n = X.execute(rerun_out, doc, info, manifest[\"commit\"], env, head, executor=executor, attempt_registry=registry"):][:220]
+    kw = {"r10_log": True} if "r10_log" in call else {}
+    line = {"kind": GI.REATTEMPT_KIND, "r10_log": True}
+    with pytest.raises(X.Refusal) as e:                         # refused today in any case: nothing is frozen
+        X.execute(case.out, doc, info, "c", T.ENV, "c", executor=F.FakeExecutor(case.src), code=T.CODE, log=lambda s: None, in_process=True, check_git=False,
+                  mem_available=lambda: 10.0, find_workers=lambda o: [], attempt_registry=case.reg, reattempt=line, **kw)
+    assert "registered list:" not in str(e.value)
+
+
+def test_F6_preparation_lists_are_never_asked_and_a_mixed_or_short_registered_list_is():
+    s, r = ({"draw_rule": {"kind": k}} for k in (X.STAGE_S, X.STAGE_R))
+    assert X.registered_list_problems({"mode": "smoke", "trials": [s, r]}) == [] == X.registered_list_problems({"mode": "scored", "trials": [s] * 10})
+    assert X.registered_list_problems({"mode": "scored", "trials": [r] * 10}) and X.registered_list_problems({"mode": "scored", "trials": [s] * 9 + [r]})
+
+
+def test_F4_the_first_reason_stays_and_other_endings_are_told_apart():
+    m, n = {"boot_id": "a", "oom_kill": 0}, {"boot_id": "a", "oom_kill": 1}
+    low = {"free_gb": 0.9, "swap_free_gb": 1.0, "own_gb": 1.0, "act": "stop", "age_s": 5.0}
+    base = dict(killed=True, seen_by_runner=True, own_peak_gb=1.0, planned_peak_gb=1.0, free_log_gb=[4.0, 0.9], paused_s=0.0,
+                window=[{**low, "oom_kill": 0}, {**low, "oom_kill": 1}])
+    ask = lambda **k: IN.cause(m, n, **{**base, **k})[0]  # noqa: E731
+    assert ask(exit_signal=9, runner_stop=False) == "external"                                  # a real memory kill from outside, no stop by us
+    assert ask(exit_signal=9, runner_stop=True, stop_reason="memory") == "external"
+    assert ask(exit_signal=9, runner_stop=True, stop_reason="time") == "internal"               # both at once: the strict side
+    assert ask(exit_signal=11, runner_stop=True, stop_reason="memory") == "internal"            # it broke by itself while we stopped it
+    assert ask(exit_signal=9, runner_stop=True, stop_reason=None) == "unproven"
+    assert ask(exit_signal=9, runner_stop=True, stop_reason="pause") == "unproven"              # a pause that was not six hours long
+
+
+def test_FACT_the_list_builder_is_not_pinned_code():
+    assert not any("s1_trial_list" in f for f in GO.solve_files())
+
+
+def test_FACT_planned_work_between_two_turns_stays_far_below_six_hours():
+    """The twelve planned solves, every handoff at the longer of its two times: hours between two finished turns at 1.9 times slower."""
+    longest = 0.0
+    for f in sorted((Path(GO.HERE) / "s0_dryrun/specs").glob("spec_*.json")):
+        gap = 6.9
+        for s in json.loads(f.read_text(encoding="utf-8"))["steps"]:
+            gap += {"handoff": 25.36, "reorient": 9.04, "turn": 28.0}[s["kind"]]
+            longest = max(longest, gap)
+            gap = 0.0 if s["kind"] == "turn" else gap
+    hours = longest / (0.0837 / 1.9) / 3600
+    print(f"seen longest gap: {longest:.0f} simulated s = {hours:.2f} h")
+    assert 1.0 < hours < 1.5
+
+
+@open_("C2")
+def test_C2_a_command_can_hand_the_stage_s_verdict_to_a_stage_r_start():
+    """G-29 refuses stage R without the combined verdict of stage S. No command line and no real start path passes one on."""
+    real = (D53 / "real_start.py").read_text(encoding="utf-8")
+    text = Path(X.__file__).read_text(encoding="utf-8")
+    cli = text[text.index("\ndef main("):text.index("\ndef stop_problems(")]
+    assert X.futility_problems({"mode": "scored", "trials": [{"draw_rule": {"kind": X.STAGE_R}}]}, None)      # refused without it
+    assert "stage_s_verdict" in real or "stage_s" in cli
