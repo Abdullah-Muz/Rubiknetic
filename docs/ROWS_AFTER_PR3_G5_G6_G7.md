@@ -1,18 +1,18 @@
 # Decision-log rows needed after PR3 for G4, G5, G6 and G7: the user's page and the drafts
 
-**Everything here is a `PROPOSAL`; nothing is in force, and nothing was answered by the user on this page.** Last change 2026-12-24 (G5 brought up to date; table in section 0).
+**Everything here is a `PROPOSAL`; nothing is in force, and nothing of G5, G6 and G7 was answered by the user.** The three G4 questions are answered (2026-12-24, "Yes to all three": P-219, P-220, P-223). Last change 2026-12-24 (G5 brought up to date; table in section 0).
 
-**Round 3 (PR3) has ended.** The tools read it as **PASS, but only under exception V8**: 10 of 10 tours passed; two of ten kill-and-resume items failed and are waived by V8. **You have not accepted this yet.** Until you answer A1, nothing is
-merged and nothing goes on `main`. Numbers, the full disclosure and the texts: `docs/PR3_RESULT_TEXTS_DRAFT.md`.
+**Round 3 (PR3) has ended.** The tools read it as **PASS, but only under exception V8**: 10 of 10 tours passed; two of ten kill-and-resume items failed and are waived by V8. **You accepted this on 2026-12-24 as a passed practice round, on these terms (P-223; exception P-222).** The acceptance approves neither merge 2 nor the freeze nor the scored run.
+Numbers and the full disclosure: `docs/PR3_RESULT_TEXTS_DRAFT.md`.
 
 ## 0. What you will be asked, in this order
 
-*Only the first line is asked now, in chat; nothing on this page has been answered.* Numbers: section 1b.
+*Line 1 is answered; nothing else has been asked or answered.* Numbers: section 1b.
 
 | Order | Question | What a yes opens |
 |---|---|---|
-| **1. Now** | G4: the three questions of [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md) | round 3's records on `main`; the straight-cube test; the two test files |
-| 2. After that test | G4: way I (go on with the present robot) or way II (repair first) | I: merge 2 and the way to the freeze. II: development, then one more practice round |
+| ~~1.~~ **Answered** | G4: the three questions of [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md): yes to all (P-219, P-220, P-223) | round 3's records are on `main`; the straight-cube test runs; the two test files wait for a quiet machine |
+| **2. Next,** after that test | G4: way I (go on with the present robot) or way II (repair first): [`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md) | I: merge 2 and the way to the freeze. II: development, then one more practice round |
 | 3. After the test and a second look at the program | G5: one proof tour of the pausing version, 2.2 h (18) | next: the same tour with cameras and planning in the pauses |
 | 4. Before the G4 freeze | G4: drop test D45 and drop check (A6, A7), time limit (A3), crash rules (A4) | the freeze, then G4's scored run, which you start |
 | 5. After the scored run | G4's sign-off; publish G1 to G4 (9) and the licence points (11, 12) | release `v0.1.0`; the first G6 plans |
@@ -22,15 +22,15 @@ merged and nothing goes on `main`. Numbers, the full disclosure and the texts: `
 | 9. After S8b | G5's sign-off (14) | the lists of the counted G6 solves |
 | 10. Before the counted G6 solves | G6: how many and the other list values (13); repeat run (15); each list | the counted solves; after them G7 |
 
-## 1. What you are asked now
+## 1. What you are asked now: nothing
 
-**The G4 questions now stand on one page (2026-12-24, 10:35Z; all earlier sets are withdrawn): [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).** To be answered now: 1 (A1, accept round 3), 2 (the straight-cube test, before the choice between way I and way II) and 3 (two test files). A2 (longer runs beside the other project), A6 (D45 before D-3) and A7 (the drop check) are asked again after the choice. The table below is kept as it was.
+**The G4 questions stand on one page, with your answers: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).** A1 is answered (P-223). A2 (longer runs beside the other project), A6 (D45 before D-3) and A7 (the drop check) are asked after the choice between way I and way II. The table below is kept as it was.
 
-**3 questions**
+**The earlier set (A1 answered; A2 and A6 later)**
 
 | | Question | My recommendation | If nothing is decided |
 |---|---|---|---|
-| A1 | Do you accept the reading "PASS under V8"? Without the exception, which was made after the crash, this run would not have passed | Read the disclosure first (section 3 of the page above); then yes, with that disclosure in every report | Nothing follows: no merge, no freeze, no G5 pictures |
+| ~~A1~~ **yes, P-223** | Do you accept the reading "PASS under V8"? Without the exception, which was made after the crash, this run would not have passed | Read the disclosure first (section 3 of the page above); then yes, with that disclosure in every report | Nothing follows: no merge, no freeze, no G5 pictures |
 | A2 | May the next G4 jobs run beside your other project? | Yes; one job of ours at a time | They wait until the other project is not running |
 | A6 | May the drop test D45 run before the fault tours D-3? Three rows say the other order | Yes: one page, `docs/G4_DROP_CHECK_DECISION.md` | D-3 runs first, as the rows say |
 
@@ -93,7 +93,7 @@ something is published, or a rule names you. The coordinator has accepted this s
 
 ## 1c. V3-12: the sentence for G4's limits (P-214)
 
-**The decision:** G4 stores the cube's state as labels, not as positions; this is accepted and said in one sentence. It must be recorded before the G4 freeze and lapses if the PR3 reading is not accepted.
+**The decision:** G4 stores the cube's state as labels, not as positions; this is accepted and said in one sentence. It must be recorded before the G4 freeze. (The PR3 reading is accepted, so it does not lapse.)
 
 > The cube states in the records are labels read by the simulator's oracle. The poses behind them are not saved, so the states can be checked against the moves but not recomputed.
 
@@ -148,8 +148,9 @@ pasting: G5-8 and G5-11 are labelled P-214 but belong to question 3; and G5-13 m
   (decisions, work, tests) is at the end of `REVIEW_REVISION_4_2026-12-24.md`. `test_d59_loop.py` has still not been run (question 3 of the G4 page).
 - **D63, the tour that can pause,** is written and switched off (`5e64cad3`, `g5-pausing-tour`); 144 tests with stand-ins pass. A second look at the repairs is open.
 
-**The PR3 result row opens the G5 renders** (`FACT`, `STEP19_RESULTS.md` §1). The guard reads `main` and wants a title in the form of P-207, the run state COMPLETE or
-the pilot closed, and a status that begins "APPROVED (USER". An approval under P-214 counts. Other wording keeps all renders blocked.
+**The G5 renders are still blocked** (`FACT`, tried on 2026-12-24 on the log of `main` `876bc59e`). The guard (`pr3_closing_row` in `experiments/D47_g5_perception/step18_render_plan.py`) wants a title with "PR3 … **result recorded**", as in P-207. P-223 says "PR3 (…) recorded: PASS …", so it finds no row; the wording came from
+the draft on this branch, and that was my mistake. *Repair (`PROPOSAL`), a new row; P-223 is not edited:* `| P-NNN | **PR3 (round-3 pre-freeze pilot) result recorded: PASS under exception V8, 10 of 10 (see P-223).** PR3 ended with run state COMPLETE. This row repeats P-223 in the form that the G5 render guard reads; it decides nothing new | **APPROVED (USER STANDING APPROVAL, P-214)** |`
+Whether the renders may start is a separate matter: not while the straight-cube test runs (P-219).
 
 ## 3. G6 rows
 

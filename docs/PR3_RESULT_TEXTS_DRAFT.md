@@ -1,7 +1,7 @@
-# PR3 (third pilot of G4): texts and file list, prepared for the user's answer
+# PR3 (third pilot of G4): result, disclosure and texts
 
-**DRAFT, 2026-12-24. The user has not accepted the reading. Nothing here is committed on `main`, merged or in force.** Numbers come from
-`experiments/D36_pilot_report/results/pr3_pilot_final_v8.{md,json}` and `pr3_pilot_final_v8_pr3_check.json` in the main tree (not committed there yet).
+**Accepted by the user on 2026-12-24 as a passed practice round under exception V8 (P-223; exception P-222; disclosures P-224 to P-227). This approves neither merge 2 nor the freeze nor the scored run.** Numbers come from
+`experiments/D36_pilot_report/results/pr3_pilot_final_v8.{md,json}` and `pr3_pilot_final_v8_pr3_check.json` (`main`, `4b5c2d7d`).
 UNSCORED: PR3 is a pilot, never a G4 verdict.
 
 ## 1. The result as the tools read it
@@ -12,7 +12,7 @@ UNSCORED: PR3 is a pilot, never a G4 verdict.
 |---|---|
 | Tours passed | 10 of 10 (seeds 28163 to 28172, one-layer receives "c1" only) |
 | Run state | COMPLETE: 10 records, all in the ledger; launch commit `49cac47f` |
-| Independent re-judge (`verify_g4.py`) | AGREE, 10 of 10 tours; its git check was skipped, because the records are not committed yet |
+| Independent re-judge (`verify_g4.py`) | AGREE, 10 of 10 tours; its git check was skipped before the commit and repeated after it: 45 files tracked and unchanged (P-223) |
 | Turns, handoffs, carries | 60 of 60 turns match the oracle; 164 of 164 handoffs; 51 carries |
 | Largest core rotation in a turn | 1.75° (limit 2.0°). Not the narrowest so far: D10 had 1.82° in a one-layer tour that passed, and PR2's two-layer tours were over the limit three times |
 | Largest change of the cube in a handoff | 0.183 mm and 0.687° (limits 1 mm and 2°) |
@@ -21,6 +21,7 @@ UNSCORED: PR3 is a pilot, never a G4 verdict.
 | Kill-and-resume check, D36 report | **FAIL** in 2 of 10 items; both waived by V8, the other 8 pass |
 | Largest memory | 751 MB; the memory threshold stays 2.0 GB by the recorded rule |
 | Wall time | 23.41 h in all, measured beside another project (P-218) |
+| Statements written before the run (`4c450fbf`, `g4-post-pr3-plan`) | no failure event; P1, P2, P5, P6 held; P3 not tested; **P4 and P7 falsified:** half turns on the sides ±y twist the core 0.285° more than quarter turns, not 0.3° or more; the line for half turns on +x has slope -0.77, not below -1.0. This weakens the reading that the half turn itself is the cause, and withdraws the line |
 
 **What it shows, and what not.** With 0 failures in 10 tours, a true failure rate of up to 25.9 % per tour cannot be excluded (one-sided 95 %; the report's two-sided interval is 0 to 30.8 %). The choice of c1 was made after
 all PR2 results were known, and PR3 is not pooled with PR2. PR3 says nothing about two-layer receives and does not explain PR2's failures.
@@ -43,7 +44,7 @@ Projection from PR3's own wall times (`INFERENCE`; read-only run of `tools/compu
 - **Recorded hours leave standby out** (see "Wall times" above). If the laptop sleeps, the run takes longer in real time than these hours show, and the limit is reached later than the clock suggests. This was seen once, not tested.
 - PR3 ran beside another project, so its hours already contain that load; a heavier load would make them longer. The time lost with the crashed attempt at the third tour is in no record and not counted.
 
-## 2. README text for a PASS under V8
+## 2. README text for a PASS under V8 (done on `main`, `876bc59e`, in other words)
 
 **Only after the user has accepted the reading and the row is in the decision log.** Runbook section 5, row "PR3 PASS under ruling V8", word for word. In line 9 of `README.md` it replaces
 "G4 multi-move work in unscored development: second pilot failed (7 of 10 tours passed); third and final pre-freeze pilot (c1 receives only) being prepared":
@@ -76,7 +77,7 @@ that must stay visible in the Phase 4 section.
 
 Sources: `experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md` and `PR3_V8_CAUSE.json` (`g4-post-pr3-plan`), `docs/ROWS_AFTER_PR3_DRAFT.md` sections 2 and 6.
 
-## 4. Files for the commit STOP (runbook S4)
+## 4. Files for the commit STOP (runbook S4): done in `4b5c2d7d` and `a91ccb17`; kept as prepared
 
 **Still missing before it:** the user's answer A1; then the step `derive`, which makes the memory file and the filled candidate. `post_pr3.sh` prints the final list.
 

@@ -1,6 +1,17 @@
-# G4 after round 3: what you are asked
+# G4 after round 3: what you were asked, and your answers
 
-**Sixth version, 2026-12-24, 11:06Z. Please answer questions 1, 2 and 3.** Questions 1 and 3 have the same words as before (`5495fa56`); question 2 is no longer on hold. All other earlier questions are withdrawn. **A "yes" to an earlier wording covers nothing new:** in particular, a "yes" to C5 and X4 does not cover the test of question 2. The three questions have been put to you in chat; no answer is recorded here and nothing was changed.
+**Seventh version, 2026-12-24. All three questions are answered: "Yes to all three"** (2026-12-24, 08:58 local time). **Nothing is asked of you now.**
+
+| Question | Your answer | Row on `main` | What follows |
+|---|---|---|---|
+| **1** round 3 accepted under V8 | yes | **P-223**; exception P-222, rulings P-221, disclosures P-224 to P-227 | records, report and filled plan text are on `main` (`4b5c2d7d`, `a91ccb17`) |
+| **2** straight-cube test | yes | **P-219** | you start it; 3.3 to 5.8 hours. **No result is known on this page** |
+| **3** two test files | yes | **P-220** | one run each, on a quiet machine, not while the test of question 2 runs |
+
+**Not approved by these answers** (P-223 says so): merge 2, the freeze, the scored run.
+**Next:** the reading of the test, fixed beforehand. Then one question: way I or way II. The page for it is prepared in three versions, one for each possible result, without guessing one: [`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md).
+
+*Below: the page as it was when you answered (sixth version, `696928c3`), with the words of the three questions unchanged.*
 
 **What we know.** Round 3 passed 10 of 10, under exception V8. For the scored run two dangers are known:
 - **The cube twists in arm A's hand during a turn.** The limit is 2.0 degrees; the largest values so far were 1.82 and 1.75. The chance that at least one turn of the 20 clean tours goes over it is **about one in two; anything from about 15 to 80 % fits the data.**
@@ -30,6 +41,8 @@ No letter chooses between the ways.
 ---
 
 ## Annex 1. Preview: the two ways (to be chosen after the test)
+
+*Added after the acceptance: of the statements written down before round 3, two did not hold (P4 and P7; `4c450fbf` on `g4-post-pr3-plan`). P4 weakens the reading that the half turn itself is the cause of the twist. It does not show that the crooked cube is the cause; that is what the test asks.*
 
 *Changed 2026-12-24, 10:49Z, after the review of the repair draft (`docs/REVIEW_REPAIR_DESIGN_2026-12-24.md`, `g4-decision-audit`, `b207994f`): the repair is tried first on the present robot, and it is judged by comparing the same turns. **All percentages here are estimates** from 105 recorded turns; they are good for comparing, not for the second digit.*
 
@@ -210,7 +223,7 @@ A2 bears on way II: see 1.4.
 
 ## Annex 7. Draft rows and withdrawn questions
 
-**No question is answered.** Rows and commands for each case are prepared as text only in [`G4_AFTER_THE_ANSWERS.md`](G4_AFTER_THE_ANSWERS.md).
+**The three questions are answered (P-219, P-220, P-223).** Rows and commands for each case are prepared as text only in [`G4_AFTER_THE_ANSWERS.md`](G4_AFTER_THE_ANSWERS.md).
 
 | Withdrawn question | Where it is now |
 |---|---|
