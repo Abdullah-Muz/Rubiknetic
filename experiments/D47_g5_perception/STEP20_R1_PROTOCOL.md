@@ -153,3 +153,9 @@ the code is repaired and committed before set A exists.
 means "step finished"; a refusal by d3 is a finished step.
 
 **10.8 Files outside git.** The robot model and its meshes are not in the repository. Their checksums are written down before the trial and checked before every render step. The render script also checks that all project files it has loaded are the committed ones.
+
+**10.9 Added on 2026-12-24 after the second check** (`docs/REVIEW_R1_PREPARATION_2026-12-24.md`, `g4-decision-audit` `9db8e8e8`) and the user's yes (P-232). **No R1 picture and no trial picture exists yet.**
+
+- **Set A refused and no joint verdict** (set B has no valid pictures, a fault, or nobody goes on): **no reading**, reported together with the refusal of A. B is always rendered after a refusal.
+- **A finished score is final.** The scoring may be repaired only while no score file exists. After that the first score stays, and an error found later is reported beside it. The same sets are never scored a second time.
+- **The walk-through (§10.5) also sends the trial's four real pictures through start values, edge fit and uncertainty,** as "runs to its end and can be saved" only. One state cannot give a calibration, so the numbers mean nothing. They are not printed and not kept, and nobody is told whether a start value was found.
