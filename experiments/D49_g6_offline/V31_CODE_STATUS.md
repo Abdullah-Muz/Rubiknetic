@@ -218,3 +218,29 @@ Every D49 and D53 test file and the one G6 file in `tests/` (the solver), one fi
 | `test_review_go4.py` | 502d4d54 | 5 | 0 | 0 | 0 |
 | `test_d49_review_v31_code.py` | left out | - | - | - | - |
 | **Total, without the first run of `test_d49_d53_findings.py`** | | **936** | **0** | **6** | **7** |
+
+## Planned code that needs no simulator (2026-12-23)
+
+"Built" means written, tested and described in the draft. **It is not reviewed yet.**
+
+| Item | Commit | Stricter reading chosen |
+|---|---|---|
+| passes on first attempts | `e492df6f` | N is the same for k1 and k. A disagreement between the scorers makes the run RERUN_REQUIRED |
+| passes over started trials | `1f000643` | shown without a rate or an interval |
+| stop of stage R after ten failures | `853778b8` | "first ten" by the order of the list. A solve without a record counts as failed only if it can never be begun again. A false stop, a stop stated by hand, or solves begun after ten failures make the run INVALID |
+| wording: the executor never receives X | `96160089` | the draft also says that the plan file holds X as a note, which the tour program does not read |
+| three files on the pinned list | `87b8ae4d` | in a shell file a changed comment counts as a change |
+| seed rows | `d4bc0ee4` | entered as "reserved"; the status approves no run and is not edited at the freeze |
+
+**Still missing:** the camera route (waits for G5), the G4 scope words and thresholds (wait for G4's outcome), the time limit inside a solve and the retry budget (wait for the user: `G6_TWO_DECISIONS_G32_G9.md`).
+So the program still refuses the first preparation list.
+
+**Known limits**
+1. After a stop of stage R the re-run may pick a solve that never ran. With rule a of G-24 (iv) such a run gets no final verdict; rule b (open, V3-8) avoids that.
+2. The second scorer checks which solves were begun before the stop; that all ten failed is checked by the first scorer and by the comparison of each solve.
+3. The seeds 52000-52099 still need the status "approved-unused" with a decision number before the first preparation list.
+4. The test of the stop uses a rule of three solves on six replayed tours; the numbers in the code are ten and thirty.
+
+**Synthetic report:** `results/d10_dry_verdict_2026-12-23.json` is the old one made again with today's code; only the number of compared fields changed (40 to 47). The old report stays, because drafts v1 and v2 quote it.
+
+**Tests on the final code, one file at a time:** every D49 and D53 test file except `test_d49_review_v31_code.py` (it crashes real processes), 54 files: 881 passed, 0 failed, 5 skipped, 7 expected failures (all older, rule G-24 (iv)).

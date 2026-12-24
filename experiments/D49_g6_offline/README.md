@@ -1484,3 +1484,13 @@ No MuJoCo, compile, simulation or rendering; nothing under `pilot_r3/` read (PR3
 | scored start: code, settings, hold or robot files differ from the preparation solves | set them back. If the change is wanted: a new set (`--camera` for the camera code) | the new set |
 
 A scored start that names later preparation runs asks for them in `runs_after_go` of the registered list. A decided set is final: no command changes it.
+
+### Planned code that needs no simulator (2026-12-23)
+
+- **First attempts:** every verdict shows k1 (passes on the first attempt) beside k, with an interval and the names of the solves. Both scorers count it and must agree.
+- **Started trials:** passes over started trials stand beside k of N, without a rate. k of N stays the result.
+- **Stop of stage R:** if the first ten registered solves all failed, the runner begins no further one. It writes the stop into the attempt registry; every verdict shows it (`stage_r_stop`).
+- **Wording:** the gate statement now says that the executor never receives X.
+- **Pinned files:** `g6_compile.py`, `s1_compile.sh` and `run_logged.sh` are in every manifest.
+- **Seeds:** the whole G6 block is entered in `seed_audit.py`.
+- **For the user:** `G6_TWO_DECISIONS_G32_G9.md`. Tests: `test_d49_planned_code.py`.
