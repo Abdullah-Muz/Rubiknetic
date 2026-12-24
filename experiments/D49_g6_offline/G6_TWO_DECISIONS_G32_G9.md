@@ -27,6 +27,14 @@ solves (draft v3.1 §10).
 **What the programs then do** (`FACT`, tested on made-up runs; no real process was ended): the cause is "unproven", even if memory was short in that minute. The solve is failed and never begun again; the others run. The go rule counts one
 failure and asks for another preparation solve. The stop of stage R counts it as a failed solve. **Limits:** each ended solve uses one of the six starts of the run, and step 5 works only once `RESUME_ENABLED` is on.
 
+**What this rule cannot do**
+- Nobody can check "without looking at its results". It rests on trust. The ended solve itself cannot be hidden: every verdict shows it as failed and "unproven".
+- **Never end a re-run without asking the user.** It would then count as "not reproduced" for good, and after stage S the long stage R could never start.
+- In the preparation, ending a bad solve helps the go rule: a solve with five failed operations counts five, but one if it is ended by hand, and its replacement adds good operations. It stays visible, and **the user
+  must see every preparation solve ended by hand before a "go" is used**.
+- `PROPOSAL`, not built: count such a solve with at least the operations that had already failed. The programs cannot know that number today, because a solve writes its record only at its end. It would need a running log
+  from the worker, so new code in pinned files. The simpler way is to give no "go" with such a solve unless a row of the user allows it; that is a few lines, but a new rule for the user to decide.
+
 **Rejected alternatives**
 
 | Option | Why not |

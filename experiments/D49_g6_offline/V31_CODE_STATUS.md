@@ -271,7 +271,7 @@ ask about a stop by the runner; read against the new code, both should still hol
 | Point | Commit | Repair |
 |---|---|---|
 | C2, C1 | `bcc461b7` | `g6_combined.py --write` writes the verdict of stage S and logs its SHA-256; `--stage-s-verdict` hands it to stage R and its re-runs through both real start paths. The start checks it: last logged verdict of that list, unchanged, stage S, final, a pass, same code and settings. The run records the file. The second re-run is exempt from the 30 solves, and it is declared only after the last check, so a refused start does not use it up |
-| F2 | `7ada59f4` | a decision row counts only if it is the only one with its number, says approved without a word that takes it back, and its last cell says APPROVED. The same in the list builder, the real start, `s1_compile.sh` and, for the number, `g6_go.py`. A seed row may name no other seed |
+| F2 | `7ada59f4` | a decision row counts only if it is the only one with its number, says approved without a word that takes it back, and its last cell is the user's own yes (since the last check: see below). The same in the list builder, the real start, `s1_compile.sh` and, for the number, `g6_go.py`. A seed row may name no other seed |
 | machine-check seed | `7ada59f4` | `MACHINE_CHECK_SEEDS` holds 52010, with its own words in its own row; `--machine-check` and `--no-pose-log`. The seed table needs no change. This approves no run |
 | G-32 | `e353de25` | recommendation "mark only", with the rule for a person. The code needed no repair: cause "unproven", failed, never repeated, the run goes on, one failure in the go rule, counted by the stop of stage R |
 
@@ -291,16 +291,40 @@ ask about a stop by the runner; read against the new code, both should still hol
 - While `RESUME_ENABLED` is off, any interruption ends a run for good.
 - The runs need a normal checkout: git in WSL cannot read a worktree made by Windows git, and the G4 checks use that git.
 
-**Not walked for real:** the approval and pin gate (tested on its own), the real executor, the check that registered draws are unused, and one threshold that the old replayed records do not carry.
+**Not walked for real.** Made up in the walk were: the approval and pin gate (tested on its own), the executor and the worker process, the code hashes, the pose check (always "no failure"), the G4 clean-tree check, the
+limits of the go rule (2 solves, 99 failures allowed), `PLANNED` (empty), the stage of a solve (by its seed), the 30 solves of stage R (2), the check that registered draws are unused, and one threshold that the old
+replayed records do not carry. The walk shows that the commands fit together. It shows nothing about a real solve.
 
 **What closes the last two items of `PLANNED`.** Both stay False until the row below is in the committed decision log on `main`. Then one commit sets the item to True and names the row; no other code changes.
-- G-32: `| P-NNN | **G6 G-32: option a, mark only.** No program ends a solve for its time. A person may end one only after 19 h (short) or 37 h (long) and without looking at its results; it counts as failed and is not repeated. | **APPROVED (USER DECISION yyyy-mm-dd)** |`
-- G-9: `| P-NNN | **G6 G-9: option a, the retry budget stays 3 per solve.** To be looked at again after G4's scored tours and before the first preparation solve. | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+- G-32: `| P-NNN | **G6 G-32: option a, mark only.** No program ends a solve for its time. A person may end one only after 19 h (short) or 37 h (long) and without looking at its results; it counts as failed and is not repeated. | **APPROVED (USER STANDING APPROVAL, P-214)** |`
+- G-9: `| P-NNN | **G6 G-9: option a, the retry budget stays 3 per solve.** To be looked at again after G4's scored tours and before the first preparation solve. | **APPROVED (USER STANDING APPROVAL, P-214)** |`
 
-If the user chooses otherwise, code must be built first, and the item stays False until it is tested.
+These two rows start nothing, so the standing approval is enough for them (`d53_common.planned_decision_problems`). The user has not answered on them one by one; the rows must not say so. If the user chooses otherwise, code must be built first, and the item stays False until it is tested.
 
 **Reviewer's tests:** the marks of C1 and C2 are removed; both pass. `test_F2_FACT_loose_rows_that_still_pass` (three cases) recorded the loose rows. Its text is unchanged and it is now an expected failure; the new behaviour is tested in
 the D53 file for the list builder.
 
 **Tests on the final code, one file at a time:** 56 files, 940 passed, 0 failed, 5 skipped, 10 expected failures (seven older ones about rule G-24 (iv), three loose rows). One failure on the way: the walk test first stood in the D49 folder,
 which may not import the D53 folder; it was moved and both files were run again. Not run, by order: `test_d49_review_v31_code.py`.
+
+## After the last check (2026-12-24)
+
+| Finding | Repair |
+|---|---|
+| L1 | a registered list that the freeze does not pin, or a registered start while `RESUME_ENABLED` is off, is refused before the list is used up. Preparation lists, machine checks and both re-runs start as before |
+| L2 | after an interrupted second re-run the message and the README name `g6_rerun.py run` |
+| L3 | the decision page and the draft say what the rule for a person cannot do. Counting the operations that had already failed is only a proposal: the programs do not know that number while a solve runs |
+| L4 | every list that runs solves (machine checks, preparation, stages S and R, re-runs) needs the user's own yes to that list. The standing approval, a condition, or a missing last cell is refused. `s1_compile.sh` asks for the same last cell |
+| L5 | the list of stand-ins above is complete; the code no longer says "checked and not trusted": a hand-made verdict with a hand-made log line would be accepted. It stays visible |
+
+**The exact rows that pass** (one number, one row; a withdrawal is written into the row itself, because one in another row is not seen):
+- a run: `| P-NNN | **G6: run approved; registered list SHA-256-OF-THE-LIST** | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+- the seeds of a preparation list: `| P-NNN | **G6: preparation seeds 52000, 52001, 52002 approved** | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+- the seed of the machine checks: `| P-NNN | **G6: machine-check seeds 52010 approved** | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+
+These words anywhere in the row refuse it: open, pending, proposed, proposal, await, undecided, not yet, conditional, in principle, unless, subject to, standing approval, and every word that takes an approval back.
+
+**Known and left:** `s1p2_compile.sh`, which compiles and runs no solve, still asks only that its row names G6 and the SHA-256 of its list of plans.
+
+**Reviewer's tests:** the marks of the three cases of L1 are removed because they pass. The case of L2 stays an expected failure: the same command is still refused, and the message now names the right one. Eight cases that recorded the
+old behaviour (one of L1, seven of L4) are now marked "no longer so"; their text is unchanged. In `test_d49_review_planned_code.py` the last cell of the made-up good row was brought up to the new rule; every row that had to be refused still is.

@@ -1507,5 +1507,5 @@ A scored start that names later preparation runs asks for them in `runs_after_go
 6. stage R: `g6_go.py --announce`, `g6_exec.py scored ... --stage-s-verdict S_VERDICT`, `g6_rerun.py run ... --stage-s-verdict S_VERDICT`
 7. `g6_combined.py` as in step 5
 
-If a first re-run was spoilt by one of the listed causes: `g6_rerun.py reattempt --first-rerun-out AGAIN --cause NAME ...`, once. A start that is refused before the declaration does not use it up.
+If a first re-run was spoilt by one of the listed causes: `g6_rerun.py reattempt --first-rerun-out AGAIN --cause NAME ...`, once. A start that is refused before the declaration does not use it up. **If this second re-run is interrupted, continue it with `g6_rerun.py run`** and the same `--out`, `--rerun-out` and `--trials`, not with `reattempt`.
 If stage R says that the verdict file was "edited, from another registry, or replaced by a later one": use the file that was written last, or write it again under a new name. A resume keeps the file of its first start.
