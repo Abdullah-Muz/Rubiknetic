@@ -1,7 +1,7 @@
 """What the camera route of G6 needs from G5, as one place to deliver it (UNSCORED; PROPOSAL; NOT IN FORCE). Standard library only.
 
 G5 is not finished. Every function below therefore refuses with a plain message (``NotDelivered``) and names what is missing. When G5 delivers a
-part, its function here is replaced by the real one; nothing else in the runner has to change for it. ``missing()`` lists what still refuses, and a
+part, its function here is replaced by the real one; nothing else in the runner has to change for it. ``missing()`` lists what still refuses (the guarded process is G6's own part, built but not connected), and a
 start of a camera list is refused while that list is not empty. Stand-ins for tests live in ``g6_camera_standin.py``; no pinned file imports it.
 
 Field names were read on branch ``g5-plan-from-camera`` (``491d7e07``); see ``G6_CAMERA_ROUTE_RUNNER_DESIGN.md`` section 3.
@@ -13,11 +13,11 @@ class NotDelivered(RuntimeError):
     """G5 has not delivered this part."""
 
 
-def _waits(what: str, item: str):
+def _waits(what: str, item: str, state: str = "G5 has not delivered"):
     def mark(f):
         def refuse(*_a, **_k):
-            raise NotDelivered(f"the camera route cannot run: G5 has not delivered {what} ({item})")
-        refuse.__name__, refuse.__doc__, refuse.waits_for = f.__name__, f.__doc__, f"{what} ({item})"
+            raise NotDelivered(f"the camera route cannot run: {state} {what} ({item})")
+        refuse.__name__, refuse.__doc__, refuse.waits_for = f.__name__, f.__doc__, f"{state} {what} ({item})"
         return refuse
     return mark
 
@@ -52,8 +52,8 @@ def compile_plan(plan_result: bytes) -> dict:
     """Executable operations of a planning result, in the format of ``compile.py``: {"meta": {"moves"}, "ops": [...], "fail": None | {...}}."""
 
 
-@_waits("the guarded separate process for reader, solver, planner and compiler", "own process, empty environment, only its input bytes, a file guard like D59 "
-        "plan_worker.py; draft v3.1 §3.4; built after G5")
+@_waits("the guarded separate process", "G6's own part: g6_guard.py, reviewed 2026-12-24, for reader, solver and planner; it waits for G5's program files and their hashes. The compiler "
+        "needs a second one, which is not built", "built, not connected:")
 def run_guarded(part: str, inputs: list):
     """Runs one of ``read_view``, ``finish_reading``, ``plan_from_reading``, ``compile_plan`` in a process of its own: a new Python process, not a fork of the
     tour; an EMPTY environment (the tour's names the run folder, whose manifest holds every scramble); only the input bytes on its standard input;
@@ -64,7 +64,9 @@ PARTS = ("run_guarded", "run_camera_tour", "read_view", "finish_reading", "plan_
 
 
 def missing() -> list[str]:
-    return [f"{n}: {globals()[n].waits_for}" for n in PARTS if hasattr(globals()[n], "waits_for")]
+    owed = [f"{n}: {globals()[n].waits_for}" for n in PARTS if hasattr(globals()[n], "waits_for")]
+    ask = getattr(run_guarded, "barriers_missing", None)            # a connected guard: does this machine give every barrier? (``g6_guard.make_run_guarded``)
+    return owed + ([f"run_guarded: {x}" for x in ask()] if ask else [])
 
 
 class Side:

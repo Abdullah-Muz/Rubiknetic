@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
-import g6_verdict as V  # noqa: E402
+import g6_camera_start as CS, g6_verdict as V  # noqa: E401,E402
 
 C = RO.criteria()
 SEQ_TOUR = "experiments/D28_g4_planner/seq_tour.py"
@@ -99,7 +99,8 @@ def g6_reason(rec, ev: dict | None = None) -> dict:
     if not isinstance(rec, dict):
         return _out("M1", ev, sub="record_unparsable")
     if any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
-        return _out("M1", ev)
+        kind = CS.guard_failure(rec)                        # camera route: the guarded process ended the solve; its own reason, still a program error of ours
+        return _out("M1", ev, sub=f"guard_{kind}" if kind else None)
     if rec.get("start_failed"):
         return _out("M9", ev, sub=str(rec["start_failed"]))
     if rec.get("fault") is not None:

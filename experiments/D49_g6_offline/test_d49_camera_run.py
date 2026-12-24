@@ -383,8 +383,8 @@ def test_the_repeat_run_reads_and_plans_again_and_is_compared_by_content(cam, tm
 # ---- who may start --------------------------------------------------------------------------------------------------------------------------
 def test_every_part_that_g5_owes_refuses_with_a_plain_message():
     assert len(G5.missing()) == len(G5.PARTS) == 6 and G5.PARTS[0] == "run_guarded"
-    for n in G5.PARTS:
-        with pytest.raises(G5.NotDelivered, match="G5 has not delivered"):
+    for n in G5.PARTS:                                   # five wait for G5; the guarded process is G6's own part
+        with pytest.raises(G5.NotDelivered, match="G5 has not delivered" if n != "run_guarded" else "built, not connected: the guarded separate process"):
             getattr(G5, n)(b"", [])
     for n in ("read_view", "finish_reading", "plan_from_reading", "compile_plan"):
         with pytest.raises(G5.NotDelivered):

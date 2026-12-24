@@ -1,8 +1,8 @@
 # G6: the guarded process for reader, solver and planner
 
-2026-12-24, **second version**. UNSCORED; `PROPOSAL`; NOT IN FORCE. **Built and tested, but not connected.** `g6_camera_g5.run_guarded` still refuses, `PLANNED` for the camera route and `RESUME_ENABLED` stay False, no pinned file was changed. It fills the first gap of `G6_CAMERA_ROUTE_RUNNER_DESIGN.md` section 6 (review H1; draft v3.1 §3.4).
+2026-12-24, **second version, reviewed twice, merged into `g6-offline-tools`**. UNSCORED; `PROPOSAL`; NOT IN FORCE. **Built and tested, but not connected.** `g6_camera_g5.run_guarded` still refuses, `PLANNED` for the camera route and `RESUME_ENABLED` stay False. Its four program files are on the pinned list. It fills the first gap of `G6_CAMERA_ROUTE_RUNNER_DESIGN.md` section 6 (review H1; draft v3.1 §3.4).
 
-The first version (`f7c05357`) was reviewed (`REVIEW_GUARDED_PROCESS_2026-12-24.md`): no way to the scramble, seed, length, trial id or run folder was found, but this page promised more than was true while a program is being loaded. The second version closes that; section 7 lists each finding. **It has not been reviewed again.**
+The first version (`f7c05357`) was reviewed (`REVIEW_GUARDED_PROCESS_2026-12-24.md`): no way to the scramble, seed, length, trial id or run folder was found, but this page promised more than was true while a program is being loaded. The second version closes that; section 7 lists each finding. **The same reviewer checked it again** (closing check in the review); his three low points R1 to R3 are repaired since then (section 7). These last repairs were not reviewed.
 
 **What it is for:** nobody who reads the cube or plans may see the scramble. It is built against **mistakes**, not against an attacker. Some parts would stop an attacker as well; section 2 says which.
 
@@ -12,7 +12,7 @@ The first version (`f7c05357`) was reviewed (`REVIEW_GUARDED_PROCESS_2026-12-24.
 | `g6_guard_child.py` | the inside: sets the barriers, loads the program, answers once, ends |
 | `g6_guard_probe.py` | smallest program; `barriers_missing()` uses it to ask before a start whether this machine gives every barrier |
 | `g6_guard_no_generator.py` | stands inside in the place of the generator of scrambles |
-| `test_d49_guard.py`, `test_d49_guard_review.py` | 64 and 39 tests, among them a hostile reader; the second file is the reviewer's |
+| `test_d49_guard.py`, `test_d49_guard_review.py` | 65 and 66 tests, among them a hostile reader; the second file is the reviewer's |
 | `guard_made_up_readings.py` | made-up readings for the test with the real planner |
 
 ## 1. What goes in and out
@@ -41,13 +41,14 @@ The first version (`f7c05357`) was reviewed (`REVIEW_GUARDED_PROCESS_2026-12-24.
 | Leaving something behind | not on the list; behind it a read-only root | **barrier**, twice |
 | Clock | empty pages in the place of the kernel's clock pages; the calls for the time fail: every clock shows 0. The processor's time instruction ends the process and cannot be switched on again | **barrier** |
 | New machine code | memory cannot be made executable | **barrier** |
-| Random numbers from the kernel, process numbers, name and state of the machine | not on the list | **barrier** |
+| Random numbers from the kernel, process numbers, name and state of the machine | not on the list | **barrier**; the caller's process number is also removed from the guard's module |
 | Environment, arguments, open files of the caller | never handed over; three constants of the guard, removed before the program | **barrier** |
 | Rights | no capabilities, no way to gain new ones | **barrier** |
-| One request for more memory than the limit | the filter looks at the size and ends the process | **barrier** |
+| One request for more memory than the limit | the filter looks at the size and ends the process; for the older way (`brk`) it looks at the address | **barrier** |
+| Number of the processor | the process stays on one processor, the lowest one it may use, and the C library's own note of the number is switched off | setting, read back. The number itself can still be asked for; it is the same in every call as long as the machine allows the same processors |
 | End together with the caller | the kernel ends the child | setting, read back |
 | Fixed memory addresses, fixed hash seed, fixed seeds | same order and same numbers in every call | settings, the first two read back |
-| Time and memory limit | the caller measures (clock; the kernel's high-water mark of memory) and ends the process. The program does not see the limits | enforced from outside |
+| Time and memory limit | the caller measures (clock; the kernel's high-water mark of memory) and ends the process. The program is told no limit and finds none in the guard's module; it can still find out how much memory it gets by trying | enforced from outside |
 | MuJoCo and every other package that is not named | not in the new root; a look for it ends the process | **barrier** for the files, check for the words |
 | Which file or module was asked for, in words | audit hook, own `open`, `os.stat` and importer | check |
 | Input and reply | `g6_guard.py`, outside the process | check, out of the program's reach |
@@ -69,25 +70,26 @@ The first version (`f7c05357`) was reviewed (`REVIEW_GUARDED_PROCESS_2026-12-24.
 
 ## 4. Tests
 
-`FACT`: **103 passed** (64 and the reviewer's 39), in two runs, one process and one guarded child at a time, MuJoCo blocked.
+`FACT`: **144 passed** (65, the reviewer's 66, and 13 for the whole way), in several runs, one process and one guarded child at a time, MuJoCo blocked.
 
 - **Hostile reader**, while loading and after the input, with the Python checks, without them, and for some cases with the namespaces alone: run folder with the scramble, `/proc` of the caller, home, main tree, password file; environment and arguments; inherited file; memory of the caller, tracing, ending it; subprocess, fork, other program; network; clocks and the time instruction; random numbers; files and shared memory for the next call; endless loop; endless memory;
   error; writing into the reply; ending early; switching the checks off. A harmless program answers in every one of these settings. (**That control was missing at first:** in one setting everything ended for a wrong reason and looked like a success. Corrected before the results here.)
 - **Connected with stand-ins:** a made-up list of three solves runs through `g6_camera_run` with reader, solver and planner in the guard. Both scorers agree, the result is the same as with the stand-ins outside, and it is never final.
 - **The real solver and D61's planner inside** (read from another worktree, not copied into this branch): **twelve made-up readings of 1 to 20 turns. Each reply has the same bytes as outside the guard.** 3.0 to 27.6 s, 123 MB; most of the time is the solver's. Inside are 33 files of the project: not the part that reads pictures, no scipy, **no generator of scrambles**. The reviewer's own six states are not in his file; these twelve are the author's, two of them from the first version.
+- **The whole way** (`test_d49_guard_whole_way.py`, 13 tests): request and pictures in; reading, solution and plan out of the guard in the full form of D61's wrapper; `compile_from_reading` with a made-up compiler; both checks and the verdict. The real planner's replies are taken by `compile_from_reading` as they are (three made-up readings).
 - A call costs about 0.2 s; with 14 MB of pictures 0.3 s.
 
 **Not tested:** the real reader of G5 (D59 `frozen_reader.py`) and which library modules it needs, real pictures, very long solves (one state needed 122 s in D61's review), another machine or kernel, a call from a thread, a run beside a real tour.
 
-**Found beside it, not from this work:** `test_d49_camera_run.py::test_the_route_is_part_of_the_pinned_hash_and_an_unknown_route_is_refused` fails on this branch also without these files (`fa41113e`): the hash of an older list is no longer the one the test expects.
+**Every kind of failure is a failed solve with its own reason:** `guard_refused`, `guard_barrier`, `guard_time`, `guard_memory`, `guard_program`, `guard_reply`, `guard_input`, `guard_not_available`. Both checks work it out from the stored error, each with its own code, and must agree.
 
 ## 5. What the connection needs (`PROPOSAL`)
 
 1. After the merges of section 7 of the design: a small program file with `prepare()` that builds D59's reader and D61's `ReadingToPlan(solve_reading, short, long)`; its file list from the pinned list, not from the files as they lie there. Library modules that it needs beyond the standard list are named in the program; a missing one shows itself at once.
-2. `g6_camera_g5.run_guarded = make_run_guarded(program, Limits(...))`; `barriers_missing()` among the problems that refuse a start.
-3. The guard's files on the pinned list, `g6_guard_no_generator.py` included.
+2. `g6_camera_g5.run_guarded = make_run_guarded(program, Limits(...))`. **Prepared:** a connected guard is asked for `barriers_missing()` before every start of a camera list.
+3. The guard's files on the pinned list, `g6_guard_no_generator.py` included: **done.**
 4. **Limits as fixed numbers.** Offered for discussion: 900 s and 1,500 MB. The time limit cannot change a plan, only turn a solve into a failure; a slow machine could therefore cost a solve.
-5. A second look by the reviewer at `g6_guard_child.py`. Only then the item in `PLANNED` can become True, together with the parts that G5 still owes.
+5. A look by the reviewer at the repairs of R1 to R3 in `g6_guard_child.py`. Only then the item in `PLANNED` can become True, together with the parts that G5 still owes.
 
 ## 6. The compiler: a second guarded process (design only, nothing built)
 
@@ -123,6 +125,9 @@ To be settled first:
 | **L3** waiting without a limit after the reply | closed: the process must have ended within the time |
 | **L4** two failures that are no `GuardFailed` | closed: everything is caught |
 | **L5** only exact names in the input | closed: a wider pattern, as in `g6_compile.py`, and paths inside texts and names |
+| **R1** names left in the guard's module | closed: every plain value is removed before the program is loaded, but for a few constants |
+| **R2** number of the processor | closed as far as needed: it no longer differs from call to call (one processor; the note in the C library switched off) |
+| **R3** `brk` and the limit for one request | closed: the filter looks at the address |
 | Question 3: outdated reason for `GuardFailed` | text corrected |
 | Question 5: generator of scrambles among the files | closed: solver and planner run without it |
 

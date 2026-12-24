@@ -320,6 +320,7 @@ def make_run_guarded(program: Program, limits: Limits, log=lambda part, answer: 
         a = call(part, list(inputs), program, limits)
         log(part, a)
         return a.reply
+    run_guarded.barriers_missing = barriers_missing          # ``g6_camera_g5.missing`` asks before every start
     return run_guarded
 
 

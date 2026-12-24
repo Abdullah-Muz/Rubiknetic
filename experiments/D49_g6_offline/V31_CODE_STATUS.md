@@ -472,3 +472,13 @@ Findings F6 and F7 of `REVIEW_REPAIRS_2026-12-24.md` (D61): F6 is closed by the 
 - Limit: a file changed while compiling and changed back before the last plan is not noticed.
 
 **The reviewer's four sign-off cases** skip themselves in WSL unless git can find the repository (the worktree names it by a Windows path). They were run separately with `GIT_DIR` set: 4 passed.
+
+## The guarded process is merged (2026-12-24), still not connected
+
+Branch `g6-guard-review` (`6ab4a524`). Page: `G6_GUARDED_PROCESS_2026-12-24.md`; review with its closing check: `REVIEW_GUARDED_PROCESS_2026-12-24.md`.
+
+- **Pinned** (now 124 files): `g6_guard.py`, `g6_guard_child.py`, `g6_guard_probe.py`, `g6_guard_no_generator.py`. No other pinned file loads them.
+- **The gate** names it as the sixth part, "built, not connected"; the other five still say "G5 has not delivered". `run_guarded` refuses; the camera item of `PLANNED` and `RESUME_ENABLED` are False.
+- **Does the interface fit?** Yes, tested on the whole way with stand-ins and, for the planner, with the real one. Three things were missing and are added: a failure of the guard has its own reason in both checks (before: only "harness"); a connected guard is asked for its barriers before every start; the gate no longer says that G5 owes our own part.
+- **R1 to R3** of the closing check are repaired; the four strict expected failures are normal tests, their text unchanged.
+- Pinned files changed for it: `g6_camera_g5.py`, `g6_camera_run.py`, `g6_camera_start.py`, `g6_reasons.py`, `g6_rescore.py`, `g6_integrity.py`.

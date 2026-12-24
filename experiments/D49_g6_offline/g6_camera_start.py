@@ -142,6 +142,16 @@ def nothing_to_solve(reading: dict) -> str | None:
     return "start_read_as_solved" if [list(s["cp"]), list(s["ep"])] == [list(range(8)), list(range(12))] and not any(s["co"]) and not any(s["eo"]) else None
 
 
+GUARD_KINDS = ("refused", "barrier", "time", "memory", "program", "reply", "input", "not_available")      # ``g6_guard.GuardFailed.kind``
+
+
+def guard_failure(rec) -> str | None:
+    """The kind of failure if the guarded process ended this solve: the first line of the stored error that begins with it (what the program inside said comes after it)."""
+    text = rec.get("harness_exception") if isinstance(rec, dict) else None
+    m = re.search(r"^(?:\w+\.)*GuardFailed: guarded process: (\w+): ", text, re.M) if isinstance(text, str) else None
+    return None if m is None else m.group(1) if m.group(1) in GUARD_KINDS else "not_known"
+
+
 def planner_stop(said) -> str:
     """The reason of the failed solve for the words of a planner that stopped."""
     return PLANNER_STOPS.get(str(said or "").split(":")[0].strip(), STOP_NOT_KNOWN)

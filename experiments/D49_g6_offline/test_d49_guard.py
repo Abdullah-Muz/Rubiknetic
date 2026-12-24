@@ -10,6 +10,7 @@ sys.modules["mujoco"] = None
 
 import json  # noqa: E402
 import os  # noqa: E402
+import re  # noqa: E402
 import socket  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -339,6 +340,25 @@ def test_nothing_is_left_for_the_next_call(hostile, when):
     assert "SIGSYS" in hostile.fails("barrier", "shared memory", when=when, without=ALONE)
 
 
+def test_the_module_of_the_guard_keeps_nothing_of_the_caller_and_the_processor_is_always_the_same(tmp_path):
+    """R1, R2 of the closing check: no plain value of the caller is left, whatever its name; and asking the C library for the processor gives one answer for ever."""
+    f = tmp_path / "look.py"
+    f.write_text("""
+import ctypes, os
+import __main__ as M
+LEFT = {k: str(v)[:80] for k, v in vars(M).items() if isinstance(v, (int, float, str, bytes, tuple, list, dict, set)) and k not in ("FILES", "FOLDERS", "NEVER_EVENTS") and not k.startswith("__")}
+which = ctypes.CDLL(None).sched_getcpu
+def prepare():
+    return {"read_view": lambda r, p: {"known": True, "raw": [LEFT, [which() for _ in range(2000)]]}}
+""")
+    p, seen = G.Program("look", G.pinned([f.name], tmp_path)), set()
+    for _ in range(4):
+        left, cpu = G.call("read_view", [REQUEST, [b"x"]], p, LIMITS).reply["raw"]
+        assert set(left) == {"WHERE", "READY", "END", "FAILED", "REFUSED", "NO_BARRIER", "module", "wanted", "KEEP", "S"} and left["S"] == "{}" and str(tmp_path) not in str(left)
+        seen |= set(cpu)
+    assert len(seen) == 1, seen
+
+
 # ---- limits, errors, replies: a failed solve, never another result ------------------------------------------------------------------------------------
 @BOTH
 def test_the_limits_end_the_solve(hostile, when):
@@ -499,8 +519,9 @@ def test_nothing_is_delivered_by_this():
         G5.run_guarded("read_view", [])
     assert any(x.startswith("run_guarded") for x in G5.missing()) and X.RESUME_ENABLED is False
     assert [k for k in GO.PLANNED if "guarded separate process" in k and GO.PLANNED[k]] == []
-    pinned_files = GO.solve_files()
-    assert not any("g6_guard" in f for f in pinned_files) and not any("g6_guard" in (REPO / f).read_text(encoding="utf-8") for f in pinned_files if f.endswith(".py"))
+    pinned_files = GO.solve_files()                                                                 # since the merge the guard is pinned; no pinned file loads it
+    assert {f for f in pinned_files if "g6_guard" in f} == {f"experiments/D49_g6_offline/g6_guard{n}.py" for n in ("", "_child", "_probe", "_no_generator")}
+    assert not [f for f in pinned_files if f.endswith(".py") and "g6_guard" not in f and re.search(r"^\s*(import|from)\s.*g6_guard|import_module\(.*g6_guard", (REPO / f).read_text(encoding="utf-8"), re.M)]
 
 
 # ---- the real planner, if its branch is here -------------------------------------------------------------------------------------------------------------
@@ -519,10 +540,8 @@ def prepare():
 '''
 
 
-@pytest.mark.skipif(not (G5_ROOT / "experiments/D61_g6_long_plans/pinned_files.py").is_file(), reason="the branch with D59 and D61 is not here")
-def test_the_real_solver_and_planner_run_inside(tmp_path):
-    """D61's wrapper, planner and its five data files with this branch's solver, on twelve made-up readings of 1 to 20 turns (development seeds). Each reply has the bytes of the one outside. The
-    generator of scrambles is not inside (review, question 5), nor the reader, nor scipy."""
+def real_program(tmp_path):
+    """D61's wrapper with this branch's solver: only the listed files, the generator of scrambles replaced."""
     (tmp_path / "real_program.py").write_text(REAL)
     d59, d61 = "experiments/D59_g5_closed_loop", "experiments/D61_g6_long_plans"
     from_g5 = [f"{d61}/{f}.py" for f in ("g6_wrapper", "long_planner", "plan_check", "pinned_files")] + [f"{d59}/{f}.py" for f in ("reading_log", "camera_planner", "planner_adapter")]
@@ -534,6 +553,14 @@ def test_the_real_solver_and_planner_run_inside(tmp_path):
     stub = HERE / "g6_guard_no_generator.py"
     program = G.Program("real_program", {**G.pinned(from_g5, G5_ROOT), **G.pinned(mine, REPO), **G.pinned(["real_program.py"], tmp_path),
                                          "src/rubiknetic/cube_logic/scramble.py": (str(stub), G.sha256(stub))}, ("", "src", d59, d61), G.package_folders("numpy"))
+    return program
+
+
+@pytest.mark.skipif(not (G5_ROOT / "experiments/D61_g6_long_plans/pinned_files.py").is_file(), reason="the branch with D59 and D61 is not here")
+def test_the_real_solver_and_planner_run_inside(tmp_path):
+    """D61's wrapper, planner and its five data files with this branch's solver, on twelve made-up readings of 1 to 20 turns (development seeds). Each reply has the bytes of the one outside. The
+    generator of scrambles is not inside (review, question 5), nor the reader, nor scipy."""
+    program = real_program(tmp_path)
     readings = json.loads((HERE / "results/guard_made_up_readings_2026-12-24.json").read_text())
     for r in readings["readings"]:
         a = G.call("plan_from_reading", [r["record"].encode()], program, G.Limits(150, 800))

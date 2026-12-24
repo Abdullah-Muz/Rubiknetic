@@ -247,19 +247,16 @@ def test_the_allowed_calls_are_no_way_out(inside, body, says):
         inside(FULL + body)
 
 
-@open2("R1: the settings are gone, but names of the guard's own module still hold the memory limit and the process number of the caller")
 @pytest.mark.parametrize("name", ["limit", "caller"])
 def test_R1_nothing_of_the_caller_is_left_in_the_guards_module(inside, name):
     assert inside(f"import __main__ as M\nEARLY = str(getattr(M, {name!r}, None))")[0] == "None"
 
 
-@open2("R2: the C library keeps the number of the processor in memory, and the kernel renews it without any system call")
 def test_R2_the_processor_number_is_not_there(inside):
     n = inside("libc.pthread_self.restype = ctypes.c_ulong\noff = ctypes.c_long.in_dll(libc, '__rseq_offset').value\nC = (ctypes.c_uint32 * 8).from_address(libc.pthread_self() + off)\nLATE = lambda: C[1]")[1]
     assert not 0 <= n < 4096
 
 
-@open2("R3: the limit for one request holds for mmap and mremap, not for brk")
 def test_R3_no_single_request_above_the_limit_by_brk(inside):
     try:
         got = inside(FULL + "a = sl(12, 0)\nEARLY = sl(12, a + (3 << 30)) - a\nsl(12, a)", G.Limits(20, 400))[0]

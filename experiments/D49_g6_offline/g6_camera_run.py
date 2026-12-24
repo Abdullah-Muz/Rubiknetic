@@ -318,7 +318,7 @@ def start_problems(doc: dict, executor) -> list[str]:
         return ["camera list: reader and planner may be reached only through g6_camera_g5.Side, which runs them in the guarded separate process"]
     if getattr(side, "STAND_IN", True) or getattr(executor, "STAND_IN", False):
         return ["camera list: a registered run never uses a stand-in"] if doc.get("mode") == "scored" else []
-    return [f"camera list: G5 has not delivered {m}" for m in G5.missing()]
+    return [f"camera list: {m}" for m in G5.missing()]
 
 
 def begin(j: dict, doc: dict, out: Path, start: int, append=None) -> None:
@@ -530,8 +530,9 @@ def report(reg, recs: dict, out: Path) -> dict | None:
             rows[t["tid"]] = {"outcome": c["outcome"], "reason": c["reason"], "detail": c.get("detail"), "stand_in": c["stand_in"], "reading": "none" if c["read_state"] is None else
                               "right" if cube_of(c["read_state"]) == cube_of(t["scramble"]["cubie"]) else "wrong"}
     n = [r["reading"] for r in rows.values()]
+    guard = {t["tid"]: CS.guard_failure(recs.get((t["exp"], t["tid"]))) for t in reg["trials"]}
     left = leftovers(out)
-    return {"solves": rows, "leftovers": left, "statement": f"Start readings: {n.count('right')} right, {n.count('wrong')} wrong, {n.count('none')} without a state. A wrong or "
+    return {"solves": rows, "guard_failures": {t: k for t, k in guard.items() if k}, "leftovers": left, "statement": f"Start readings: {n.count('right')} right, {n.count('wrong')} wrong, {n.count('none')} without a state. A wrong or "
                                          "missing reading is a failed solve and stays in N." + (
                                              f" Half-written files of interrupted attempts, ignored: {left}." if left else "")}
 

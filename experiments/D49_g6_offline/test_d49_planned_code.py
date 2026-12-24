@@ -332,7 +332,8 @@ def test_F1_no_program_defines_anything_below_its_main_guard():
     for d in (GO.HERE, GO.HERE.parent / "D53_g6_s1_tools"):
         for f in sorted(d.rglob("*.py")):
             body = ast.parse(f.read_text(encoding="utf-8")).body
-            at = [i for i, x in enumerate(body) if isinstance(x, ast.If) and "__main__" in ast.unparse(x.test)]
+            at = [i for i, x in enumerate(body) if isinstance(x, ast.If) and "__main__" in ast.unparse(x.test)
+                  and not (ast.unparse(x.test) == "__name__ != '__main__'" and len(x.body) == 1 and isinstance(x.body[0], ast.Raise) and not x.orelse)]     # a file that only refuses to be imported
             n += len(at)
             assert not at or at == [len(body) - 1], f"{f.name}: {ast.unparse(body[at[0] + 1])[:80]}"
     assert n > 20

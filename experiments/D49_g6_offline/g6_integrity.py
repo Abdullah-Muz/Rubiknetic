@@ -897,7 +897,7 @@ def check_reproduced(out: Path, **kw) -> dict:
 # pinned code and void the preparation solves (review of 2026-12-24).
 PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
                     "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py",
-                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_camera_run.py", "experiments/D49_g6_offline/g6_camera_g5.py", "src/rubiknetic/cube_solve/__init__.py", "src/rubiknetic/cube_solve/facelets.py", "src/rubiknetic/cube_solve/solver.py", "src/rubiknetic/g6/reading_solver.py", "experiments/D49_g6_offline/g6_interruptions.py",
+                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_camera_run.py", "experiments/D49_g6_offline/g6_camera_g5.py", *(f"experiments/D49_g6_offline/g6_guard{n}.py" for n in ("", "_child", "_probe", "_no_generator")), "src/rubiknetic/cube_solve/__init__.py", "src/rubiknetic/cube_solve/facelets.py", "src/rubiknetic/cube_solve/solver.py", "src/rubiknetic/g6/reading_solver.py", "experiments/D49_g6_offline/g6_interruptions.py",
                     "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py",
                     # draft v2 §2.1 / §10 item 7: the compile driver, its launcher and the logging wrapper
                     "experiments/D49_g6_offline/g6_compile.py", "experiments/D49_g6_offline/s1_compile.sh",

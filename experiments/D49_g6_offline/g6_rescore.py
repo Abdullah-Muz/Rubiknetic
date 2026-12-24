@@ -1100,7 +1100,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
            "run_ended": run_ended, "trials": per, "no_record": no_rec, "never_started": never, "n": n,
            "per_stage": per_stage, "stage_key": ".".join(STAGE_KEY), "state_discontinuities": sorted(flagged),
            "flag_for_review": bool(flagged) and H3_DISCONTINUITY_RULE == "fail_solve_and_flag",
-           "camera_starts": cam["rows"], "camera_leftovers": cam["leftovers"], "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
+           "camera_starts": cam["rows"], "camera_guard_failures": _guard_failures(reg, recs), "camera_leftovers": cam["leftovers"], "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
     if len(per_stage) == 1:
         only = next(iter(per_stage.values()))
         res.update({q: only[q] for q in ("k_in_scope", "colour_solved", "k1_in_scope")})
@@ -1147,6 +1147,7 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
     if primary.get("camera_starts") is not None or rs.get("camera_starts") is not None:       # draft v3.1 §3.2
         check("camera_starts", {t: [v["outcome"], v["reason"], v["reading"]] for t, v in ((primary.get("camera_starts") or {}).get("solves") or {}).items()},
               rs.get("camera_starts"))
+        check("camera_guard_failures", (primary.get("camera_starts") or {}).get("guard_failures"), rs.get("camera_guard_failures"))
         check("camera_leftovers", (primary.get("camera_starts") or {}).get("leftovers"), rs.get("camera_leftovers"))
     check("no_record", sorted(pa.get("no_record") or []), sorted(rs.get("no_record") or []))
     check("never_started", sorted(pa.get("never_started") or []), sorted(rs.get("never_started") or []))
@@ -1569,3 +1570,18 @@ def _planner_data(reg: dict, man: dict) -> list[str]:
     if a != b or a != _DATA and not (a is None and reg.get("start_source") == "camera"):
         p.append("planner data: list or manifest does not name the pinned files")
     return p
+
+
+def _guard_failures(reg: dict, recs: dict) -> dict | None:
+    """Solves that the guarded process of the camera route ended, with its kind of failure. Own reading of the stored error."""
+    if reg.get("start_source") != "camera":
+        return None
+    out, begin, kinds = {}, "GuardFailed: guarded process: ", {"refused", "barrier", "time", "memory", "program", "reply", "input", "not_available"}
+    for (_, tid), rec in recs.items():
+        for line in str(rec.get("harness_exception") or "").split("\n"):
+            module, found, rest = line.partition(begin)
+            if found and re.fullmatch(r"([A-Za-z0-9_]+\.)*", module):
+                kind = rest.split(":")[0]
+                out[tid] = kind if kind in kinds else "not_known"
+                break
+    return out

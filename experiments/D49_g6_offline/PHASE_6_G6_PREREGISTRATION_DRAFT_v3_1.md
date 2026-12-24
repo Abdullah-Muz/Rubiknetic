@@ -112,7 +112,7 @@ The list is registered with the draws, the seeds and the scrambles X. **It holds
 | **read wrongly, but solvable** | runs the tour; nobody is told | the cube ends unsolved: failure |
 | not read, or an impossible state read | stops | failure, reason "start_not_read" or "start_reading_illegal" |
 | read as a solved cube (a registered start never is one) | stops | failure, reason "start_read_as_solved". This holds for the start only: at the end of a solve "solved" is the success |
-| no solution, no plan, or it does not compile | stops | failure, with its reason. A planner that stops earlier keeps its own reason ("planner_refused_reading", "second_view_not_supported", "solution_refused", "hold_not_covered", "plan_check_failed", "planner_files_changed" for a fault of our own setup; anything else "planner_stop_not_known"), and its own words are in every report |
+| no solution, no plan, or it does not compile | stops | failure, with its reason. A planner that stops earlier keeps its own reason ("planner_refused_reading", "second_view_not_supported", "solution_refused", "hold_not_covered", "plan_check_failed", "planner_files_changed" for a fault of our own setup; anything else "planner_stop_not_known"), and its own words are in every report. A failure of the guarded process is a failed solve too, reason "guard_" and its kind (refused, barrier, time, memory, program, reply, input, not_available) |
 
 - The program that decides never sees X (`g6_camera_start.start_outcome`; the function has no such input). So it cannot refuse a misreading.
 - `FACT`: v3 kept v2's rule that a plan must solve the true X (`g6_runner.py`). For camera lists this check is now off (changed on this branch, tested). For

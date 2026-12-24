@@ -182,10 +182,21 @@ need(libc.prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1, "no new rights")
 need(prctl_int(PR_GET_PDEATHSIG) == 9, "end together with the caller")  # changing the rights takes this one away in some kernels
 ctypes.memset(ctypes.c_void_p(libc.getauxval(25)), 0, 16)              # 16 random bytes that every process gets at its start
 
+# review R2: the C library keeps the number of the processor in memory and the kernel renews it. That is switched off; other ways to ask always get the same number, because the
+# process stays on one processor
+one = {min(os.sched_getaffinity(0))}
+os.sched_setaffinity(0, one)
+need(os.sched_getaffinity(0) == one, "one processor")
+libc.pthread_self.restype = ctypes.c_ulong
+if ctypes.c_uint.in_dll(libc, "__rseq_size").value:
+    at = libc.pthread_self() + ctypes.c_long.in_dll(libc, "__rseq_offset").value
+    must(libc.syscall(334, ctypes.c_void_p(at), 32, 1, 0x53053053), "the number of the processor")
+    need(ctypes.c_int32.from_address(at + 4).value < 0, "the number of the processor")
+
 ALLOW, KILL, QUIET = 0x7FFF0000, 0x80000000, 0x00050000 | errno.EPERM
 CLOCKS = (96, 201, 228)                                                # gettimeofday, time, clock_gettime: fail without a signal, because every lock of Python asks for the time
 PLACES = (204, 237, 239, 309)                                          # which processors, which memory bank: the numeric libraries ask and go on without an answer
-WORK = (0, 1, 3, 11, 12, 13, 14, 15, 24, 28, 60, 131, 202, 219, 231)   # read write close munmap brk sigaction sigprocmask sigreturn yield madvise exit sigaltstack futex restart exit_group
+WORK = (0, 1, 3, 11, 13, 14, 15, 24, 28, 60, 131, 202, 219, 231)   # read write close munmap sigaction sigprocmask sigreturn yield madvise exit sigaltstack futex restart exit_group
 
 
 def answer(value: int) -> tuple:
@@ -195,6 +206,12 @@ def answer(value: int) -> tuple:
 def length(at: int, most: int) -> list:
     """The 64-bit argument at offset ``at`` may be at most ``most``."""
     return [(0x20, 0, 0, at + 4), (0x15, 1, 0, 0), answer(KILL), (0x20, 0, 0, at), (0x25, 0, 1, most), answer(KILL)]
+
+
+def at_most(at: int, most: int) -> list:
+    """The same for an address, which may need more than 32 bits."""
+    high, low = most >> 32, most & 0xFFFFFFFF
+    return [(0x20, 0, 0, at + 4), (0x25, 3, 0, high), (0x15, 0, 3, high), (0x20, 0, 0, at), (0x25, 0, 1, low), answer(KILL)]
 
 
 NO_CODE = [(0x20, 0, 0, 32), (0x45, 0, 1, 4), answer(KILL)]            # third argument: memory may not be made executable
@@ -336,7 +353,12 @@ else:                                                                  # only fo
 
 # ---- 5: from here on the kernel allows the short list only -------------------------------------------------------------------------------
 if with_filter:
-    filter_calls(WORK, {9: length(24, limit) + NO_CODE, 10: NO_CODE, 25: length(32, limit)}, CLOCKS + PLACES, KILL)
+    filter_calls(WORK, {9: length(24, limit) + NO_CODE, 10: NO_CODE, 12: at_most(16, libc.syscall(12, ctypes.c_long(0)) + limit), 25: length(32, limit)}, CLOCKS + PLACES, KILL)
+# review R1: nothing of the caller and no limit stays in this module: every plain value goes, but for the names that are still needed (S is empty)
+KEEP = ("FILES", "FOLDERS", "NEVER_EVENTS", "WHERE", "READY", "END", "FAILED", "REFUSED", "NO_BARRIER", "module", "wanted", "KEEP", "S")
+for n in [n for n, v in globals().items() if isinstance(v, (int, float, str, bytes, tuple, list, dict, set)) and n not in KEEP and not n.startswith("__")]:
+    del globals()[n]
+globals().pop("n", None)
 
 # ---- 6 ----------------------------------------------------------------------------------------------------------------------------------
 try:
