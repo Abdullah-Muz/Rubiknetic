@@ -25,13 +25,18 @@ import g6_rerun as RR  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_runner as RN  # noqa: E402
 import g6_verdict as V  # noqa: E402
+import g6_registered_list as RL  # noqa: E402
 import real_start as RSTART  # noqa: E402
 import test_d49_interruptions as T  # noqa: E402
 from test_d49_go import CODE  # noqa: E402
 from test_d49_planned_code import six  # noqa: E402,F401
 
 
-PREP, S_LIST, R_LIST = (28147, 28148), (28145, 28149), (28146, 28150)          # one pass in S, one in R
+PREP, S_LIST, R_LIST = (28149, 28150), (28145, 28146), (28147, 28148)          # S and R contiguous, as the builder asks; two passes in S, none in R
+NAMES = {"S": "G6S", "R": "G6R"}
+ROWS = ("| P-900 | **G4 signed off; freeze commit made up** | **APPROVED (USER DECISION 2027-01-01)** |\n"
+        "| P-960 | **G6 registered lists: route paper; block B1; stage S 2 solves from seed 28145, names G6S_SEED; stage R 2 solves from seed 28147, names "
+        "G6R_SEED; in the order of the seeds; caps 71 h and 418 h; marks 19 h and 37 h; memory 6 GB; disk 5 GB** | **APPROVED (USER DECISION 2027-01-01)** |\n")
 
 
 class Path_:
@@ -64,6 +69,13 @@ class Path_:
         f.write_text(json.dumps(doc), encoding="utf-8")
         return f
 
+    def build(self, stage, *more):
+        """The registered list as the real builder makes it (route paper: the only one that can be started today)."""
+        f, seeds = self.tmp / f"{stage}.json", S_LIST if stage == "S" else R_LIST
+        assert RL.main(["--stage", stage, "--choices", "P-960", "--out", str(f), "--base", str(self.d), "--specs", ",".join(str(self.d / f"spec_{s}.json") for s in seeds),
+                        "--summary", str(self.d / "compile_summary.json"), "--plans", str(self.d / "plans"), *more]) == 0
+        return f
+
     def announce(self, f):
         assert GO.main(["--announce", str(f)]) == 0
         self.push()
@@ -91,13 +103,20 @@ class Path_:
 @pytest.fixture
 def op(six, tmp_path, monkeypatch):
     d, doc, src = six
+    src = {**src, **{f"{n}_{t['seed']}": src[t["tid"]] for t in doc["trials"] for n in NAMES.values()}}
+    (d / "plans").mkdir(exist_ok=True)                        # the plans under the names that the compiler gives them
+    for t in doc["trials"]:
+        (d / "plans" / f"seq_{t['draw_seed']}.json").write_bytes((d / t["plan"]).read_bytes())
     c = T.Case(tmp_path, d, json.loads(json.dumps(doc)), src, monkeypatch)
     p = Path_(c, d, c.doc, tmp_path)
     stage = {**dict.fromkeys(PREP + S_LIST, X.STAGE_S), **dict.fromkeys(R_LIST, X.STAGE_R)}
     for m in (V, RS, RR):
         monkeypatch.setattr(m, "stage_of", lambda t: stage[t["seed"]])
     for m, n, v in ((GO, "NEED", {"short": 2}), (GO, "SHORT_TURNS", (1, 10)), (GO, "PLANNED", {}), (RULE, "PLANNED_SOLVES", 2), (RULE, "MIN_OPS", 1),
-                    (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (PR, "run_failures", lambda out, doc: {}),
+                    (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (RL.C, "decision_log_texts", lambda *a, **k: [("log", ROWS)]),
+                    (RL, "rule_of", lambda stage: {"kind": "inverse_of_g4_draw", "offset": 500000, "length": 6, "step": 1000}),
+                    (RL.SA, "own_block_tags", lambda s: {RL.BLOCK_TAG}),
+                    (RL.TL, "build", lambda *a, _b=RL.TL.build, **k: _b(*a, fixture=True, **k)), (PR, "run_failures", lambda out, doc: {}),
                     (GO, "registry_of_record", lambda: p.reg), (GO, "repo_git", lambda: p.git), (RSTART, "_git_default", lambda repo: p.git),
                     (X, "code_hashes", lambda *a: dict(T.CODE)), (GI, "code_hashes", lambda *a: dict(T.CODE)), (GI.I, "_git", lambda *a: ""),
                     (X, "REAL_EXECUTION_ENABLED", True)):
@@ -136,10 +155,8 @@ def to_stage_s(op, monkeypatch):
         assert op.start("smoke", f, f"prep{i}_run") == 0
     assert GO.main(["--trials", str(op.tmp / "prep0.json"), str(op.tmp / "prep1.json"), "--base", str(op.d)]) == 0
     op.push()
-    sha = [x for x in GI.read_registry(op.reg) if x.get("kind") == GO.KIND][0]["result_sha256"]
-    s = op.list("S", S_LIST, "scored", block="B1", config={"go_result_sha256": sha})
-    r = op.list("R", R_LIST, "scored", block="B1", stage_s_registered_list_sha256=GI.registered_list_sha256(json.loads(s.read_text())),
-                config={"go_result_sha256": sha})
+    s = op.build("S")
+    r = op.build("R", "--stage-s-list", str(s))
     assert op.start("scored", s, "S_run") == X.EXIT_REFUSED                    # before the freeze
     freeze(monkeypatch, s, r)
     op.announce(s)
@@ -163,7 +180,7 @@ def test_the_whole_path_can_be_walked_at_the_command_line(op, monkeypatch, capsy
     v = json.loads((op.tmp / "R_verdict.json").read_text())["verdict"]
     (b,) = v["primary"]["aggregate"]["per_stage"].values()
     assert (v["combined_status"], v["rerun_status"], v["final"], v["unresolved"]) == ("REPORTED", "REPRODUCED", True, [])
-    assert (b["k_success"], b["n_started"], b["first_attempt"]["k1"]) == (1, 2, 1)
+    assert (b["k_success"], b["n_started"], b["first_attempt"]["k1"]) == (0, 2, 0)
     adm = json.loads((op.tmp / "R_run" / X.R4.MANIFEST).read_text())["g29_admission"]
     assert adm["stage_s_file"]["name"] == "S_verdict.json" and len(adm["stage_s_file"]["sha256"]) == 64      # recorded in the run
 
@@ -195,7 +212,7 @@ def test_stage_r_opens_only_with_the_checked_verdict_of_stage_s(op, monkeypatch,
     refused(op.tmp / "none.json", "cannot be used")
     refused(s, "not a combined verdict written by")
     refused(op.tmp / "S_verdict.json", "only for a registered list of stage R", lst=s, out="S_other")
-    refused(file(lambda d: agg(d)["per_stage"][X.STAGE_S].update(k_success=2), logged=False), "edited")              # edited, though harmlessly
+    refused(file(lambda d: agg(d)["per_stage"][X.STAGE_S].update(k_success=1), logged=False), "edited")              # edited, though harmlessly
     refused(file(lambda d: agg(d).update(per_stage={X.STAGE_R: agg(d)["per_stage"][X.STAGE_S]})), "must contain only stage S")
     refused(file(lambda d: agg(d)["per_stage"][X.STAGE_S].update(k_success=0)), "0 pass(es)")
     refused(file(lambda d: d["verdict"].update(final=False, unresolved=["R10"], rerun_status=None)), "not final", "not REPRODUCED")
