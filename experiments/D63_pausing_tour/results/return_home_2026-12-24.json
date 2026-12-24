@@ -1,0 +1,40 @@
+{
+ "sequences": 100,
+ "seeds": [
+  886000,
+  886099
+ ],
+ "turns": 3,
+ "G4's goal (anywhere)": {
+  "found": 100,
+  "operations_mean": 13.4,
+  "operations_most": 19,
+  "handoffs_mean": 8.1,
+  "carries_mean": 2.3,
+  "arm_B_roll_at_the_end_deg": {
+   "0": 100
+  }
+ },
+ "start grasp": {
+  "found": 100,
+  "operations_mean": 17.8,
+  "operations_most": 25,
+  "handoffs_mean": 11.1,
+  "carries_mean": 3.7,
+  "arm_B_roll_at_the_end_deg": {
+   "0": 52,
+   "90": 29,
+   "180": 19
+  }
+ },
+ "start grasp, arm B unrolled": {
+  "found": 100,
+  "operations_mean": 19.3,
+  "operations_most": 32,
+  "handoffs_mean": 12.0,
+  "carries_mean": 4.4,
+  "arm_B_roll_at_the_end_deg": {
+   "0": 100
+  }
+ }
+}
