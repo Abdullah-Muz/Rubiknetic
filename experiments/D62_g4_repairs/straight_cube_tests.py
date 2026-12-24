@@ -1,10 +1,11 @@
-"""D62 (UNSCORED; DIAGNOSTIC ONLY; prepared 2026-12-24, NOT RUN): how much of a large twist goes away when the cube lies straight in arm A's grip?
+"""D62 (UNSCORED; DIAGNOSTIC ONLY; prepared 2026-12-24; one start failed while SAVING, see the page, section 10; no result was read): how much of a large twist goes away when the cube lies straight in arm A's grip?
 
-Second version, after review 0247a6b4. Runs D51's prepared program ``x_t18_variants.py`` UNCHANGED (its git blob is checked) on other turns and with more copies. Every edited run sets the
+Fourth version: only the saving, the order and the checks of files changed. Runs D51's prepared program ``x_t18_variants.py`` UNCHANGED (its git blob is checked) on other turns and with more copies. Every edited run sets the
 cube's state BY HAND: a counterfactual for diagnosis, never part of an evaluation or a scored path; D51's disclosure text goes into every output.
 
-  python -B straight_cube_tests.py dry      [--turn K]        checks every input; MuJoCo is blocked; nothing is run or written
+  python -B straight_cube_tests.py dry      [--turn K]        checks every input and rehearses the saving; MuJoCo is blocked; no run. Writes and removes one small folder
   python -B straight_cube_tests.py run      --turn K          ONE replay: up to the turn once, then the edited copies one after another, then the control
+  python -B straight_cube_tests.py check    --turn K          are the files of a finished turn complete and readable? Prints no value
   python -B straight_cube_tests.py analyse                    reads what is there and applies straight_cube_rule.py
 
 K: s28156_t4, s28160_t8, s28154_t4, s28154_t6 = ALL one-layer half turns of PR2 above 1.2 degrees; they give the reading. s28156_t2: a quarter turn, reported beside it.
@@ -27,9 +28,14 @@ if __name__ != "__main__" and os.environ.get("D62_DIAGNOSTIC_IMPORT_OK") != "1":
 
 import argparse  # noqa: E402
 import hashlib  # noqa: E402
+import dataclasses  # noqa: E402
 import importlib.util  # noqa: E402
 import json  # noqa: E402
+import shutil  # noqa: E402
+import time  # noqa: E402
+import traceback  # noqa: E402
 from pathlib import Path  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -47,6 +53,8 @@ TURNS = {k: (*k.split("_"), f"D62_{k}", COPIES + (["zero", "x6_px"] if k == "s28
 TURNS["x4"] = ("s28151", "t18", "X4", ["x4_sq"])
 FACTOR = {"half": 0.5, "minus_half": 1.5, "mirror": 2.0, "zero": 0.0}   # part of D51's straightening rotation; what stays is (1 - factor) times the crookedness
 # fixed before any run, see C5_X4_READINGS_BEFORE_RUN.md; the reading itself is in straight_cube_rule.py
+NOT_SAVED = 7                                                        # exit code: a copy could not be saved; everything stops
+LONG = 20000                                                         # an array with more numbers is written as shape, type and SHA-256
 ZERO, AIM, SETTLED, LOST_N, ENOUGH = 0.05, 0.2, 0.02, 30.0, 3       # degrees, degrees, degrees, newtons, half turns
 
 
@@ -87,7 +95,95 @@ def turned(X, factor: float):
     return edit
 
 
+def plain(x, above: tuple = ()):
+    """Anything as what JSON knows. D51's program saves with ``default=float``, which fails for every object that is no number; the turn's own result holds an ``Observation``
+    (two_arm.py line 833), because the replay stops before the tour takes it out (seq_tour.py line 986). Numbers stay the same to the last bit; nothing raises."""
+    if x is None or isinstance(x, (bool, str)):
+        return x
+    if isinstance(x, (int, float)):
+        return x if type(x) in (int, float) else float(x) if isinstance(x, float) else int(x)
+    if isinstance(x, np.generic):
+        return plain(x.item(), above) if not isinstance(x.item(), np.generic) else str(x)
+    if id(x) in above or len(above) > 40:
+        return "<seen above>"
+    up = (*above, id(x))
+    if isinstance(x, np.ndarray):
+        return plain(x.tolist(), up) if x.size <= LONG else {"array": list(x.shape), "dtype": str(x.dtype), "sha256": hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()}
+    if isinstance(x, dict):
+        return {k if isinstance(k, str) else str(plain(k)): plain(v, up) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [plain(v, up) for v in x]
+    if isinstance(x, (set, frozenset)):
+        return [plain(v, up) for v in sorted(x, key=repr)]
+    if isinstance(x, (bytes, bytearray)):
+        return {"bytes": len(x), "sha256": hashlib.sha256(bytes(x)).hexdigest()}
+    if dataclasses.is_dataclass(x) and not isinstance(x, type):
+        return {"type": type(x).__name__, **{f.name: plain(getattr(x, f.name, None), up) for f in dataclasses.fields(x)}}
+    try:
+        return {"type": type(x).__name__, "text": str(x)[:300]}
+    except Exception:  # noqa: BLE001
+        return {"type": type(x).__name__}
+
+
+def dumps(x, **kw) -> str:
+    return json.dumps(plain(x), **{k: v for k, v in kw.items() if k != "default"})
+
+
+def missing(folder: Path, X) -> list[str]:
+    """What is missing or cannot be read in one copy's folder. Names only, never a value."""
+    try:
+        S = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return [f"summary.json ({type(e).__name__})"]
+    if S.get("exception"):
+        return []                                            # the simulation itself stopped; that is written down
+    out = [k for k in ("role", "stop", "prefix_bit_identity", "modules", "provenance") if k not in S]
+    try:
+        out += [f"move {k}" for k in ("core_rot_deg", "nontarget_drift_deg") if not np.isfinite(S["moves_after_fork"][-1]["move"][k])]
+    except (KeyError, IndexError, TypeError):
+        out.append("the turn's own result")
+    for f, keys in (("rows.npz", ("t", "phase", "baseA_R", "core_R")), ("grip.npz", ("t_padforces_N", "t_place_in_A_mm", "edit_t"))):
+        try:
+            with np.load(folder / f) as z:
+                out += [f"{f} {k}" for k in keys if k not in z.files or not z[k].size or not np.isfinite(z[k]).all()]
+                if f == "rows.npz":
+                    out += [f"{f} phase {p}" for p in (X.FORK_PHASE, X.STOP_PHASE_END) if p not in [str(n) for n in z["phase_names"]]]
+        except Exception as e:  # noqa: BLE001  (a broken file fails in many ways)
+            out.append(f"{f} ({type(e).__name__})")
+    return out
+
+
+def complete(X, key: str, folder: Path | None = None) -> list[str]:
+    """After a turn: every copy is there and readable, and the reading can be made from it. What it reads is not returned."""
+    folder = folder or X.HERE / "out" / TURNS[key][2]
+    X.set_target(key)
+    out = [f"{v}: {m}" for v in (*TURNS[key][3], "control") for m in missing(folder / v, X)]
+    if not out and key != "x4":
+        try:
+            json.loads(dumps(read_turn(X, key, folder)))
+        except Exception as e:  # noqa: BLE001
+            out.append(f"the reading of this turn fails: {type(e).__name__} in {traceback.extract_tb(e.__traceback__)[-1].name}")
+    return out
+
+
+class Children(dict):
+    """The exit codes of the copies. The parent enters each one as soon as the copy has ended (D51 line 495); a copy that could not be saved ends everything there."""
+
+    def __init__(self, X, out):
+        super().__init__()
+        self.X, self.out = X, out
+
+    def __setitem__(self, v, code):
+        super().__setitem__(v, code)
+        if code == NOT_SAVED or (code > 0 and not (self.out() / v / "summary.json").is_file()):
+            print(f"STOPPED: the copy {v} was simulated but could not be saved; nothing further is simulated", flush=True)
+            sys.stderr.flush()
+            os._exit(NOT_SAVED)
+
+
 def extend(X) -> None:
+    X.json = SimpleNamespace(dumps=dumps, loads=json.loads)              # the only change to D51's saving; its file stays as it is
+    X.State.children = Children(X, lambda: X.HERE / "out" / X.FOLDER[X.State.variant_set])
     for key, (tid, turn, folder, variants) in TURNS.items():
         X.TARGET[key], X.FOLDER[key], X.VARIANTS[key] = (tid, turn), folder, list(variants)
     original, finish = X.apply_edit, X.finish
@@ -107,14 +203,111 @@ def extend(X) -> None:
         return log
 
     def finish_and_grip(R, st, out, *rest):
-        rc = finish(R, st, out, *rest)
-        h = R.AUD.h
-        if h is not None and X.State.fork_t is not None:
-            tr = np.array(h.trace, dtype=float)
-            np.savez_compressed(out / X.State.role / "grip.npz", t_padforces_N=tr[tr[:, 0] > X.State.fork_t - 1.0][:, [0, 3, 4]],
-                                t_place_in_A_mm=tr[tr[:, 0] > X.State.fork_t - 1.0][:, [0, 7, 8, 9]], edit_t=X.State.fork_t)
-        return rc
-    X.apply_edit, X.finish = apply_edit, finish_and_grip
+        role = X.State.role
+        try:
+            rc = finish(R, st, out, *rest)
+            h = R.AUD.h
+            if h is not None and X.State.fork_t is not None:
+                tr = np.array(h.trace, dtype=float)
+                np.savez_compressed(out / role / "grip.npz", t_padforces_N=tr[tr[:, 0] > X.State.fork_t - 1.0][:, [0, 3, 4]],
+                                    t_place_in_A_mm=tr[tr[:, 0] > X.State.fork_t - 1.0][:, [0, 7, 8, 9]], edit_t=X.State.fork_t)
+            lack = [] if role == "parent" else missing(out / role, X)
+            if lack and X.rehearsing:
+                raise RuntimeError("; ".join(lack))
+        except Exception:  # noqa: BLE001  (whatever fails here, an hour of simulation is lost: say so and stop, do not go on to the next copy)
+            if X.rehearsing:
+                raise
+            traceback.print_exc()
+            lack = ["an error while saving"]
+        if not lack:
+            return rc
+        print(f"[{role}] NOT SAVED: {'; '.join(lack)}", flush=True)
+        if role not in ("parent", "control"):                    # a copy: D51 would only end it after a normal return
+            sys.stderr.flush()
+            os._exit(NOT_SAVED)
+        return NOT_SAVED
+    X.apply_edit, X.finish, X.rehearsing = apply_edit, finish_and_grip, False
+
+
+# ---- rehearsal of the saving, without MuJoCo -------------------------------------------------------------------------------------------------------------
+def real_observation():
+    """What two_arm.py line 833 puts into the turn's result: made by the PR2 program's own ``observe`` from slightly crooked pieces."""
+    if str(CODE / "src") not in sys.path:
+        sys.path.insert(0, str(CODE / "src"))
+    from rubiknetic.cube_logic.geometric import GeometricCube
+    from rubiknetic.cube_logic.observe import observe
+    c = GeometricCube()
+    a = np.radians(0.7)
+    small = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+    return observe(c.positions + 0.003, np.einsum("ij,njk->nik", small, c.rotations.astype(float)))
+
+
+class Trace:
+    """As handoff.py's TraceBlocks: only ``__array__``."""
+
+    def __init__(self, a):
+        self.a = a
+
+    def __array__(self, dtype=None, copy=None):
+        return self.a if dtype is None else self.a.astype(dtype)
+
+
+def stand_in(X, key: str, move: dict, t0: float, t1: float):
+    """(R, st, the rest of ``finish``'s arguments) as at the end of a real copy, with real object types and made-up numbers."""
+    n, ang = 400, np.radians(1.0)
+    t = np.linspace(t0 - 2.2, t1, n)
+    ph = (t > t0).astype(int)
+    turn = np.array([[np.cos(ang), -np.sin(ang), 0], [np.sin(ang), np.cos(ang), 0], [0, 0, 1]])
+    cols = {"t": t[:, None], "phase": ph[:, None], "baseA_R": np.tile(np.eye(3).ravel(), (n, 1)), "core_R": np.array([(turn if p else np.eye(3)).ravel() for p in ph]), "core_rotvec_A": np.zeros((n, 3)),
+            "layer_yawA_deg": np.zeros((n, 3)), "ctrlB": np.zeros((n, 7)), "apA_mm": np.full((n, 1), 55.7)}
+    at, slices = 0, {}
+    for k, v in cols.items():
+        slices[k], at = [at, at + v.shape[1]], at + v.shape[1]
+    trace = np.zeros((n, 28))
+    trace[:, 0], trace[:, 3:5] = t, 19.9
+    h = SimpleNamespace(trace=Trace(trace), d=SimpleNamespace(time=np.float64(t1)), mon=SimpleNamespace())
+    sim = SimpleNamespace(violations=[X.DISCLOSURE.format(v="x")], numerical_failures=[])
+    aud = SimpleNamespace(h=h, arm=SimpleNamespace(sim=sim), ready=True, rows=list(np.hstack(list(cols.values()))), col_slices=lambda: slices, phase_names=[X.FORK_PHASE, X.STOP_PHASE_END])
+    same = {"trace_identical": True, "signals_identical": True, "first_mismatch": None}
+    R = SimpleNamespace(AUD=aud, module_check=lambda: {"identical_to_pilot_commit": ["a.py"], "identical_after_crlf_to_lf": [], "differs": [], "not_in_pilot_commit": []}, peak_rss_mb=lambda: 900.0,
+                        compare=lambda h, phases, tid: dict(same))
+    move = {**move, "obs": real_observation(), "core_rot_deg": np.float64(1.0), "robot_stand_max": np.int64(0), "ok_causal": np.bool_(True), "jam_stop": {"t": np.float64(1.0), "by": "ft"}}
+    X.State.variant_set, X.State.fork_t, X.State.prefix, X.State.forked = key, np.float64(t0 - 2.2), dict(same), True
+    X.State.moves = [{"t_end": np.float64(t1), "move": move}]
+    trial = {"tid": TURNS[key][0], "fault": None, "scored": False, "sequence": None}
+    return R, SimpleNamespace(), (trial, {"artifacts_checked": 51, "artifacts_differ": [], "env_now": {"numpy": np.__version__}}, {"TwoArm.ctrl_step": "x"}, ["H0"], "end of phase", None, 1.0, np.float64(9.0))
+
+
+def rehearse(X, key: str, where: Path) -> list[str]:
+    """Saves one edited copy and the unchanged turn through the real ``finish`` and reads them back, in a folder that is removed again. [] or what fails."""
+    rec = json.loads((X.PR2_RESULTS / "PR2" / f"{TURNS[key][0]}.json").read_bytes())
+    X.set_target(key)
+    pe, move = rec["phase_end_core_pose"], rec["turn_logs"][TURNS[key][1]]["move"]
+    keep = {k: getattr(X.State, k) for k in ("role", "variant_set", "forked", "fork_t", "prefix", "edit", "moves")}
+    X.rehearsing = True
+    try:
+        R, st, rest = stand_in(X, key, move, pe[X.FORK_PHASE]["t"], pe[X.STOP_PHASE_END]["t"])
+        out = []
+        for role in (TURNS[key][3][0], "control"):
+            X.State.role = role
+            X.State.edit = None if role == "control" else {"variant": role, "t": np.float64(1.0), "qpos_after": [0.0] * 7, "max_cubie_robot_penetration_after_mm": np.float64(0.4)}
+            R.AUD.arm.sim.violations = [] if role == "control" else [X.DISCLOSURE.format(v=role)]
+            (where / role).mkdir(parents=True, exist_ok=True)
+            rc = X.finish(R, st, where, *rest)
+            out += [f"{role}: {m}" for m in missing(where / role, X)] + ([] if rc in (0, 1) else [f"{role}: exit {rc}"])
+        S = json.loads((where / "control" / "summary.json").read_text(encoding="utf-8"))
+        if S["moves_after_fork"][0]["move"]["obs"].get("type") != "Observation":
+            out.append("the observation was not saved")
+        if not read_turn(X, key, where, {"deg": 1.0, "t": pe[X.FORK_PHASE]["t"]}).get("turn"):
+            out.append("the turn cannot be read")
+        return out
+    except Exception as e:  # noqa: BLE001
+        return [f"{type(e).__name__}: {e}"[:200]]
+    finally:
+        X.rehearsing = False
+        for k, v in keep.items():
+            setattr(X.State, k, v)
+        shutil.rmtree(where, ignore_errors=True)
 
 
 # ---- dry: every input, without MuJoCo -----------------------------------------------------------------------------------------------------------------
@@ -162,6 +355,12 @@ def dry(keys) -> int:
                 bad.append(f"{tid}{f} missing")
         done = (X.HERE / "out" / folder / "control" / "summary.json").is_file()
         print(f"{key}: {tid} {turn} {log['face']} {log.get('side', '+x')} {rec['hold']}, record {log['move']['core_rot_deg']:.6f} deg, copies made at {t0:.1f} s, end {t1:.1f} s, copies {variants}, output there: {done}")
+        if key != "x4" and not bad:
+            bad += [f"{key}: saving fails: {x}" for x in rehearse(X, key, X.HERE / "out" / f".rehearsal_{os.getpid()}")]
+    free = shutil.disk_usage(X.HERE).free / 1e9
+    if free < 2:
+        bad.append(f"only {free:.1f} GB free for the outputs")
+    print(f"saving rehearsed with the PR2 program's own object types: {not any('saving' in b for b in bad)}; {free:.0f} GB free")
     print("DRY RUN: " + ("all inputs ready" if not bad else "NOT READY:\n  " + "\n  ".join(bad)))
     return 1 if bad else 0
 
@@ -277,11 +476,20 @@ def analyse() -> int:
     return 0
 
 
+def aside(folder: Path) -> Path | None:
+    """What an earlier, unfinished try has left is renamed, not opened and not deleted."""
+    if not folder.exists():
+        return None
+    new = folder.with_name(folder.name + "__interrupted_" + time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+    folder.rename(new)
+    return new
+
+
 def outcome(rc: int, folder: Path) -> int:
-    """0: done. 1: the unchanged turn failed. 4: the unchanged turn is good, but a copy was killed from outside (a signal, e.g. no memory): worth one more try.
+    """7: a copy or the unchanged turn could not be saved. 0: done. 1: the unchanged turn failed. 4: the unchanged turn is good, but a copy was killed from outside (a signal, e.g. no memory): worth one more try.
     A copy that crashed by itself would crash again, because the simulator repeats itself; the job is done and the reading leaves that copy out."""
     f = folder / "control" / "summary.json"
-    if rc == 0 or not f.is_file():
+    if rc in (0, NOT_SAVED) or not f.is_file():
         return rc
     S = json.loads(f.read_text())
     if not repeated(S) or S["exception"]:
@@ -291,7 +499,7 @@ def outcome(rc: int, folder: Path) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=("dry", "run", "analyse"))
+    ap.add_argument("what", choices=("dry", "run", "check", "analyse"))
     ap.add_argument("--turn", choices=sorted(TURNS))
     a = ap.parse_args()
     if a.what == "dry":
@@ -299,12 +507,17 @@ def main() -> int:
     if a.what == "analyse":
         return analyse()
     if a.turn is None:
-        ap.error("run needs --turn")
+        ap.error(f"{a.what} needs --turn")
+    if a.what == "check":
+        sys.modules["mujoco"] = None
+        lack = complete(load_x(), a.turn)
+        print(f"{a.turn}: " + ("files complete and readable (no value is printed)" if not lack else "NOT COMPLETE: " + "; ".join(lack)))
+        return 1 if lack else 0
     X = load_x()
     folder = X.HERE / "out" / TURNS[a.turn][2]
-    (folder / "control" / "summary.json").unlink(missing_ok=True)     # only this test's own output of an earlier, unfinished try
-    for v in TURNS[a.turn][3]:
-        (folder / v / "summary.json").unlink(missing_ok=True)
+    old = aside(folder)                                               # only this test's own output of an earlier, unfinished try
+    if old:
+        print(f"moved aside unread: {old.name}", flush=True)
     rc = X.run(argparse.Namespace(variant=a.turn, code=str(CODE), records=str(X.PR2_RESULTS / "PR2"), manifest=str(X.PR2_RESULTS / "MANIFEST.json"), out=str(X.HERE / "out"),
                                     min_free_gb=5.0))
     return outcome(rc, folder)

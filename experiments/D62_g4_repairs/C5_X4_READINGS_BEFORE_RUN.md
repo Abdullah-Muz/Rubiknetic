@@ -1,6 +1,6 @@
 # The straight-cube test: turns, readings and limits, fixed before any run
 
-2026-12-24, **third version**. DEVELOPMENT, UNSCORED. **Nothing on this page has been run.** Every edited copy sets the simulated cube's state by hand: a diagnostic, never part of an evaluation. The user has answered nothing on this test.
+2026-12-24, **third version; the program was repaired after a first start that saved nothing usable (section 10)**. DEVELOPMENT, UNSCORED. **No result exists and no value has been seen.** Turns, positions, limits, fit and letters are as before the first start. Every edited copy sets the simulated cube's state by hand: a diagnostic, never part of an evaluation. The user's answers: P-219 (first start), P-231 (second start).
 
 The first version (commit 5a4ee1a2) was reviewed as NOT READY (`docs/REVIEW_STRAIGHT_CUBE_TEST_2026-12-24.md`, 0247a6b4). Its readings, its choice of turns and its counter-check no longer hold. The second version (8195d7ae) got two more corrections (closing check, f2a0d70d): the borders of the letters, and the straight copy's own value. Section 8 lists every change.
 
@@ -160,19 +160,21 @@ No result says which way to choose. **Not shown in any case:** the chance of sta
 In WSL (Ubuntu-24.04), in a window that stays open, after the row exists:
 
 ```
-bash /mnt/c/dev/Rubiknetic_wt_g5_plan/experiments/D62_g4_repairs/run_straight_cube_tests.sh --straight --approval P-NNN
+bash /mnt/c/dev/Rubiknetic_wt_g5_plan/experiments/D62_g4_repairs/run_straight_cube_tests.sh --straight --approval P-231
 ```
 
 | Order | Simulated | Wall time |
 |---|---|---|
+| s28156 t2 (quarter turn, first) | 80 + 27 s | 21 to 37 min |
 | s28156 t4 | 146 + 50 s | 39 to 69 min |
 | s28160 t8 | 259 + 31 s | 58 to 102 min |
 | s28154 t4 | 133 + 33 s | 33 to 58 min |
 | s28154 t6 | 207 + 33 s | 48 to 84 min |
-| s28156 t2 (quarter turn) | 80 + 27 s | 21 to 37 min |
 
-- `--dry-run` checks everything and starts nothing. Ctrl-C stops; the same command goes on with the first unfinished turn, which starts from its beginning.
-- **A crashed copy costs only that copy.** The job is done as long as the unchanged turn is good. A copy killed from outside (for example for lack of memory) gets one more try at the next start; the other turns go on meanwhile, and **no reading is printed before that try**. Only a failed unchanged turn stops the test.
+- `--dry-run` checks everything, rehearses the saving, and starts nothing. Ctrl-C stops; the same command goes on with the first unfinished turn, which starts from its beginning.
+- **Order since the repair:** the quarter turn first, as a trial of the whole way. It does not count. The reading is printed once, after the last turn.
+- **A copy that cannot be saved stops everything at once** (exit 7), before the next copy is simulated.
+- **A copy whose simulation crashes costs only that copy.** The job is done as long as the unchanged turn is good. A copy killed from outside (for example for lack of memory) gets one more try at the next start; the other turns go on meanwhile, and **no reading is printed before that try**. Only a failed unchanged turn stops the test.
 - It refuses while another simulation of this project runs, below 5 GB of available memory, or if any input differs. It looks before each job, not during one: start nothing else of this project by hand.
 - Memory: 850 to 950 MB measured in earlier replays, up to twice that while a copy runs (estimate).
 - Outputs go to `experiments/D51_pr2_rca/out/` in the worktree of g4-pr2-rca. They are not committed; copy them away after the run.
@@ -200,5 +202,51 @@ other project (patch LS4 not applied) and takes the file `PILOT_DONE` as the end
 
 ## 9. Checked and not checked
 
-Checked with stand-ins, without MuJoCo: the edits' geometry, the share for known mixtures, the risk against the review's table, each reason to leave out a copy, the ranges, the launcher's order, restart, crash handling, approval row and refusals (`test_d62_straight_cube.py`). The dry run on the real inputs said READY. **Not checked:** a real replay, `os.fork` with this program, Ctrl-C during a real replay, memory, time beside the other project, and whether 0.2, 0.02, 0.05 degrees and 1.0 mm are well chosen; they are judgement, set before any result.
+Checked with stand-ins, without MuJoCo: the edits' geometry, the share for known mixtures, the risk against the review's table, each reason to leave out a copy, the ranges, the launcher's order, restart, crash handling, approval row and refusals (`test_d62_straight_cube.py`). The dry run on the real inputs said READY. **Not checked:** a whole real replay up to its saved files, Ctrl-C during a real replay, memory, time beside the other project, and whether 0.2, 0.02, 0.05 degrees and 1.0 mm are well chosen; they are judgement, set before any result.
 A curved effect of crookedness widens the range; it is named only through "disagree".
+
+## 10. The first start and the repair (2026-12-24)
+
+**What happened.** Started 14:57:42Z under P-219, stopped by the main session 16:49:50Z. Of s28156 t4 two copies (straight and half) were simulated to the end; both failed **while saving**. The third (minus half) was running. No summary exists, so there is no reading.
+**No value was seen:** the main session looked at error lines only; I looked at the error line it passed on, and at names and sizes of the files, and opened none of them.
+
+**Cause.** `FACT`: a turn's result contains an object that JSON does not know, the cube reading `Observation` (`two_arm.py` line 833). In a normal tour it is taken out right after the turn (`seq_tour.py` line 986). The replay stops one step earlier, at the end of the turn, so it is still there.
+D51's program saves with `default=float` (line 548), which fails for it. **It would have failed for every copy and also for the unchanged turn, in all five turns and in D51's own C5, X4 and X6.**
+
+**Why nobody saw it.** My stand-ins had a turn's result without that object, and said "copies" were checked although D51's saving had never run with a real result. The mistake is mine.
+
+**What was changed** (D62's own files only; D51's file is untouched, blob `ac0a267c`):
+
+| | |
+|---|---|
+| saving | D51's program gets a writer that knows every object type. Numbers are written as before, letter for letter (tested) |
+| order | s28156 t2 first, then the four half turns as before |
+| a copy that cannot be saved | ends everything at once, exit 7. Before: the next copy was simulated |
+| after each turn | the launcher checks that all files are there, readable and finite, and that the reading can be made from them. **It prints no value** |
+| before each turn | the dry run saves a made-up result through D51's own saving code, with a real `Observation` made by the PR2 program, reads it back and removes it. With the old way this rehearsal gives the same error as the first start (tested) |
+| leftovers | renamed to `..._interrupted_<time>`, unread, not deleted |
+| approval | P-219 is used up; the launcher takes P-231. **P-231 has a condition the launcher cannot check:** a second reader must have looked at this repair |
+
+**What was not changed:** turns, positions, edits, the moment of the edit, all limits, the fit, the letters (`straight_cube_rule.py` is the same file), the reading, the simulation itself.
+
+**Files of the first start,** in `C:\dev\Rubiknetic_wt_pr2_rca\experiments\D51_pr2_rca\out\`: `D62_s28156_t4/c5_sq/rows.npz` (3,485,491 bytes), `D62_s28156_t4/half/rows.npz` (3,454,976 bytes), `straight_cube/s28156_t4.log` (18,945 bytes). The next start renames folder and log when it comes to s28156 t4. **They are kept and stay unopened until the reading of the second start is made;** they do not enter it.
+
+**Other places that could fail only at the end** (looked for in the whole way from the turn to the reading):
+
+| Place | State |
+|---|---|
+| other objects in the result: numpy numbers and arrays, missing values, violations, numbers as keys | covered by the same writer |
+| disk full, no right to write | rehearsed in the real folder; at least 2 GB free asked for; if it happens anyway: exit 7 at once |
+| the trace and the pad forces (`grip.npz`), written after D51's part | now inside the same guard |
+| end of a copy (`os._exit`), exit codes, the parent's waiting | whole jobs with real forks and stand-in simulation |
+| the final reading | made and written from made-up turns; if it fails, exit 1 and "only the reading is made again" |
+| D51's comparison with the record at the end of the unchanged turn | used in earlier replays; not tried here |
+| **not covered:** memory at the end of a real copy, a hanging file system | can only show in the trial turn |
+
+| Program | SHA-256 before | SHA-256 now |
+|---|---|---|
+| `straight_cube_tests.py` | `75c662a9a48789c7cf8328aeee0156593baa8687eadda442637dce5ed5d4f216` | `29d4faa03f569d1f8bb385fb77c5380d9297fe8ebf54fda04e5063588aacaa13` |
+| `run_straight_cube_tests.sh` | `b494b680cbff427467af4fe97db238aea01db7655c866d59f94fd3f449efc825` | `6989ed1171e6301415542b882bc632944b8174688c5c89ff3182cae07c09f4db` |
+| `straight_cube_rule.py` | `65ef5d72370e5584515a083ae99fec4ccf57da72fea5bba0e27cb3e5ad8dbf13` | `65ef5d72370e5584515a083ae99fec4ccf57da72fea5bba0e27cb3e5ad8dbf13` |
+
+**Checked:** 51 tests; dry run with P-231 on the real inputs: READY; with P-219: refused.

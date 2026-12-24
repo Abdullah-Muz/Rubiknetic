@@ -1,4 +1,4 @@
-"""D62: the prepared straight-cube test, checked with stand-ins only. No MuJoCo, nothing replayed."""
+"""D62: the straight-cube test, checked with stand-ins, and its saving with the PR2 program's own object types. No MuJoCo, nothing replayed. No test opens an output of a real start."""
 import os
 import sys
 
@@ -174,11 +174,206 @@ def test_outcome_of_a_job(tmp_path):
         assert SC.outcome(1, tmp_path) == rc
 
 
+# ---- saving, with the object types that the PR2 program really gives ---------------------------------------------------------------------------------------
+PR2 = X.PR2_RESULTS / "PR2"
+
+
+def test_plain_knows_every_type_and_keeps_every_number():
+    class Odd:
+        def __repr__(self):
+            raise RuntimeError("no text")
+    obs = SC.real_observation()
+    assert type(obs).__name__ == "Observation" and obs.valid and obs.cube.positions.shape == (26, 3) and obs.state is not None
+    with pytest.raises(TypeError):                                      # the failure of 2026-12-24
+        json.dumps({"move": {"obs": obs}}, default=float)
+    ring = []
+    ring.append(ring)
+    big = np.arange(SC.LONG + 1.0)
+    x = {"obs": obs, "no obs": type(obs)(False, None, None, 0.3, 20.0, ["position error"]), "none": None, "f": np.float64(0.1), "f32": np.float32(0.5), "i": np.int64(7), "b": np.bool_(True), "nan": float("nan"),
+         "a": np.arange(6).reshape(2, 3), "big": big, "objects": np.array([None, obs], dtype=object), "set": {3, 1}, "tuple": (1, np.int8(2)), np.int64(5): "a number as key", (1, 2): "a tuple as key", None: 1,
+         "path": Path("/x"), "bytes": b"ab", "type": int, "function": len, "odd": Odd(), "ring": ring, "date": np.datetime64("2026-12-24"), "complex": 1j}
+    y = json.loads(SC.dumps(x, indent=1, default=float))
+    assert y["obs"]["type"] == "Observation" and y["obs"]["max_angle_error_deg"] == obs.max_angle_error_deg and y["obs"]["cube"]["positions"] == obs.cube.positions.tolist() and y["obs"]["state"]["cp"] == list(range(8))
+    assert y["no obs"]["cube"] is None and (y["f"], y["i"], y["b"], y["a"]) == (0.1, 7, True, [[0, 1, 2], [3, 4, 5]]) and y["nan"] != y["nan"] and y["big"]["array"] == [SC.LONG + 1] and y["5"] == "a number as key"
+    assert y["ring"] == ["<seen above>"] and y["odd"] == {"type": "Odd"} and y["set"] == [1, 3] and y["objects"][1]["type"] == "Observation"
+    rng = np.random.default_rng(1)
+    v = {"a": rng.normal(size=500).tolist(), "b": [np.float64(z) for z in rng.normal(size=500)]}
+    assert SC.dumps(v, indent=1) == json.dumps(v, indent=1, default=float)            # what D51 could save looks the same to the last letter
+
+
+def test_every_turn_of_pr2_can_be_saved_with_its_observation():
+    n = 0
+    for f in sorted(PR2.glob("s*.json")):
+        for log in json.loads(f.read_bytes())["turn_logs"].values():
+            move = {**log["move"], "obs": SC.real_observation()}
+            back = json.loads(SC.dumps({"moves_after_fork": [{"t_end": np.float64(1.0), "move": move}]}, indent=1, default=float))["moves_after_fork"][0]["move"]
+            assert {k: v for k, v in back.items() if k != "obs"} == {k: v for k, v in log["move"].items()} and back["obs"]["valid"] is True
+            n += 1
+    assert n > 40
+
+
+@pytest.mark.parametrize("key", [k for k in SC.TURNS if k != "x4"])
+def test_the_rehearsal_passes_and_would_have_found_the_failure(tmp_path, key, monkeypatch):
+    assert SC.rehearse(X, key, tmp_path / "a") == [] and not (tmp_path / "a").exists() and X.State.role == "parent" and X.State.moves == []
+    monkeypatch.setattr(X, "json", json)                                # D51's own way
+    got = SC.rehearse(X, key, tmp_path / "b")
+    assert len(got) == 1 and "not 'Observation'" in got[0] and not (tmp_path / "b").exists(), got          # word for word the error of the first start
+
+
+class Stop(BaseException):
+    pass
+
+
+@pytest.fixture
+def d51(tmp_path, monkeypatch):
+    """D51's whole ``run`` with real ``os.fork``, real saving and real object types; only simulator, D41 and the tour are stand-ins. ``start(key, bad)``: ``bad[role]`` is called in that role before saving."""
+    home = tmp_path / "d51"
+    (home / "out").mkdir(parents=True)
+    (home / "py_blobs_2276c24.tsv").write_text("")
+    repo = tmp_path / "repo"
+    (repo / "experiments/E9_scored_g4").mkdir(parents=True)
+    (repo / "experiments/E9_scored_g4/run.py").write_text("SeqTourExecutor = None\n")
+    (repo / "plan.json").write_text("{}")
+    monkeypatch.setattr(X, "HERE", home)
+    monkeypatch.setattr(X.State, "children", SC.Children(X, lambda: home / "out" / X.FOLDER[X.State.variant_set]))
+    for k, v in {"role": "parent", "forked": False, "fork_t": None, "prefix": None, "edit": None, "moves": []}.items():
+        monkeypatch.setattr(X.State, k, v)
+
+    def start(key, bad=None):
+        bad = bad or {}
+        tid, turn = SC.TURNS[key][:2]
+        rec = json.loads((PR2 / f"{tid}.json").read_bytes())
+        X.set_target(key)
+        pe = rec["phase_end_core_pose"]
+        keep = {k: getattr(X.State, k) for k in ("variant_set", "forked", "fork_t", "prefix", "moves")}
+        R, _, _ = SC.stand_in(X, key, rec["turn_logs"][turn]["move"], pe[X.FORK_PHASE]["t"], pe[X.STOP_PHASE_END]["t"])
+        full, move = R.AUD, X.State.moves[0]["move"]
+        for k, v in keep.items():
+            setattr(X.State, k, v)
+
+        class Audit:
+            def __init__(self, *_a):
+                self.__dict__.update(vars(full))
+                self.h.phase = X.FORK_PHASE
+                self.arm.d = SimpleNamespace(time=np.float64(pe[X.FORK_PHASE]["t"] - 2.2))
+
+            def before(self, arm):
+                pass
+
+        class TwoArm:
+            d = SimpleNamespace(time=np.float64(pe[X.STOP_PHASE_END]["t"]))
+
+            def move(self, mv):
+                return dict(move)
+        st = SimpleNamespace(HO=SimpleNamespace(PHASES=["H0"]), TA=SimpleNamespace(TwoArm=TwoArm))
+
+        class EX:
+            reset_phase = teardown = staticmethod(lambda: None)
+            _mod = staticmethod(lambda: st)
+
+            @staticmethod
+            def run_tour(trial, _):
+                R.Audit.before(R.AUD, R.AUD.arm)                          # D51 forks here
+                TwoArm().move("F2")
+                bad.get(X.State.role, lambda: None)()
+                raise Stop("end of phase")
+        import hashlib
+        rec_dir = tmp_path / "records"
+        rec_dir.mkdir(exist_ok=True)
+        (rec_dir / f"{tid}.json").write_text(json.dumps({"plan_sha256": hashlib.sha256(b"{}").hexdigest()}))
+        (tmp_path / "trials.json").write_text(json.dumps({"trials": [{**{k: None for k in ("exp", "seed", "hold", "sequence", "fault", "fault_op", "draw_seed", "r")}, "tid": tid, "plan": "plan.json", "scored": False}]}))
+        R.__dict__.update(Audit=Audit, StopReplay=Stop, REPO=repo, TRIALS=tmp_path / "trials.json", REC_DIR=rec_dir, mem_available_gb=lambda: 9.0, sha256=lambda p: hashlib.sha256(p.read_bytes()).hexdigest(),
+                          install_hooks=lambda st: {"TwoArm.ctrl_step": "x"}, artifact_check=lambda plan: {"artifacts_differ": []})
+        (repo / "experiments/E9_scored_g4/run.py").write_text("import sys\nSeqTourExecutor = sys.modules['d62_test_ex'].EX\n")
+        monkeypatch.setitem(sys.modules, "d62_test_ex", SimpleNamespace(EX=EX))
+        monkeypatch.setattr(X, "load_d41", lambda *a: R)
+        monkeypatch.setattr(X, "preflight", lambda *a: [])
+        monkeypatch.setattr(X, "apply_edit", lambda v, arm, R: {"variant": v, "t": np.float64(1.0), "max_cubie_robot_penetration_after_mm": np.float64(0.4)})
+        pid = os.fork()                                                 # the whole job in a process of its own, as in reality
+        if pid == 0:
+            rc = 99
+            try:
+                rc = SC.outcome(X.run(SimpleNamespace(variant=key, code=str(repo), records=str(rec_dir), manifest="m", out=str(home / "out"), min_free_gb=5.0)), home / "out" / SC.TURNS[key][2])
+            except BaseException:  # noqa: BLE001
+                import traceback
+                traceback.print_exc()
+            finally:
+                sys.stdout.flush()
+                os._exit(rc)
+        return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), home / "out" / SC.TURNS[key][2]
+    return start
+
+
+@pytest.mark.parametrize("key", ["s28156_t2", "s28156_t4"])
+def test_a_whole_job_with_real_forks_is_saved_and_complete(d51, key):
+    rc, out = d51(key)
+    assert rc == 0 and sorted(p.name for p in out.iterdir()) == sorted([*SC.TURNS[key][3], "control"])
+    assert SC.complete(X, key, out) == [], SC.complete(X, key, out)
+    S = json.loads((out / "control/summary.json").read_text())
+    assert S["children_exit"] == dict.fromkeys(SC.TURNS[key][3], 0) and S["moves_after_fork"][0]["move"]["obs"]["type"] == "Observation"
+
+
+def test_a_copy_that_cannot_be_saved_ends_the_job_before_the_next_copy(d51):
+    def full_disk():
+        def no(*_a, **_k):
+            raise OSError(28, "No space left on device")
+        X.np = SimpleNamespace(**{**vars(np), "savez_compressed": no})
+    rc, out = d51("s28156_t2", {"half": full_disk})
+    assert rc == SC.NOT_SAVED and sorted(p.name for p in out.iterdir()) == ["c5_sq", "half"]          # neither minus_half nor mirror nor the unchanged turn were simulated
+    rc, out = d51("s28156_t4", {"control": full_disk})
+    assert rc == SC.NOT_SAVED
+
+
+def test_a_copy_whose_simulation_crashes_costs_only_that_copy(d51):
+    def crash():
+        raise ValueError("the simulator stopped")
+    rc, out = d51("s28156_t2", {"mirror": crash})
+    assert rc == 0 and SC.complete(X, "s28156_t2", out) == [] and "ValueError" in json.loads((out / "mirror/summary.json").read_text())["exception"]
+
+
+def test_the_check_of_the_files_finds_each_gap_and_prints_no_value(d51, capfd):
+    _, out = d51("s28156_t2")
+    capfd.readouterr()
+    whole = {p: p.read_bytes() for p in out.glob("*/*")}
+    for name in ("summary.json", "rows.npz", "grip.npz"):
+        p = out / "half" / name
+        for damage in (lambda p: p.unlink(), lambda p: p.write_bytes(whole[p][: len(whole[p]) // 2])):
+            damage(p)
+            got = SC.complete(X, "s28156_t2", out)
+            assert got and all(x.startswith("half: ") for x in got) and not any(c.isdigit() for x in got for c in x.replace("s28156_t2", "")), got
+            p.write_bytes(whole[p])
+    p = out / "control/summary.json"
+    S = json.loads(p.read_text())
+    S["moves_after_fork"] = []
+    p.write_text(json.dumps(S))
+    assert SC.complete(X, "s28156_t2", out) == ["control: the turn's own result"]
+    p.write_bytes(whole[p])
+    assert SC.complete(X, "s28156_t2", out) == [] and capfd.readouterr().out == ""
+
+
+def test_the_reading_at_the_end_can_be_written(tmp_path, monkeypatch, capsys):
+    one = {k: SC.read_turn(X, KEY, write(tmp_path / k, share, push=np.random.default_rng(i).normal(size=3) * 0.005), REC) for i, (k, share) in enumerate(zip((*SC.HALF, SC.QUARTER), (0.5, 0.4, 0.6, 0.5, 0.9)))}
+    monkeypatch.setattr(SC, "load_x", lambda: X)
+    monkeypatch.setattr(SC, "read_turn", lambda X, k: one[k])
+    assert SC.analyse() == 0
+    out = json.loads(capsys.readouterr().out)
+    assert set(out["turns"]) == {*SC.HALF, SC.QUARTER} and out["half_turns_together"]["turns"] == 4 and out["half_turns_together"]["reading"] in "ABC"
+
+
+def test_what_an_interrupted_try_left_is_renamed_and_not_read(tmp_path):
+    f = tmp_path / "D62_x"
+    assert SC.aside(f) is None
+    (f / "half").mkdir(parents=True)
+    (f / "half/rows.npz").write_bytes(b"not looked at")
+    new = SC.aside(f)
+    assert not f.exists() and new.name.startswith("D62_x__interrupted_") and (new / "half/rows.npz").read_bytes() == b"not looked at"
+
+
 # ---- the launcher, with a made-up /proc and a stand-in for Python ------------------------------------------------------------------------------------
 @pytest.fixture
 def bench(tmp_path):
     fake = tmp_path / "python"
-    fake.write_text(f'#!/bin/bash\necho "$*" >> {tmp_path}/calls\ncase "$*" in *run*--turn\\ ${{FAIL:-none}}*) exit ${{STUB_RC:-1}};; esac\nexit 0\n')
+    fake.write_text(f'#!/bin/bash\necho "$*" >> {tmp_path}/calls\ncase "$*" in *run*--turn\\ ${{FAIL:-none}}*) exit ${{STUB_RC:-1}};; *check*--turn\\ ${{BAD:-none}}*) exit 1;; esac\nexit 0\n')
     fake.chmod(0o755)
     (tmp_path / "proc").mkdir()
     page = (HERE / "C5_X4_READINGS_BEFORE_RUN.md").read_text(encoding="utf-8")
@@ -207,7 +402,7 @@ def bench(tmp_path):
 
 
 GO = ("--straight", "--approval", "P-901")
-ORDER = ["s28156_t4", "s28160_t8", "s28154_t4", "s28154_t6", "s28156_t2"]
+ORDER = ["s28156_t2", "s28156_t4", "s28160_t8", "s28154_t4", "s28154_t6"]          # the quarter turn first, as a trial of the whole way
 
 
 def test_launcher_needs_the_right_row(bench):
@@ -221,9 +416,31 @@ def test_launcher_needs_the_right_row(bench):
 
 def test_launcher_order_and_resume(bench):
     r = bench.start(*GO, FAIL="s28154_t4")
-    assert r.rc == 1 and r.runs == ORDER[:3], r.out
+    assert r.rc == 1 and r.runs == ORDER[:4], r.out
+    assert [c.split("--turn ")[1] for c in r.calls if " check " in c] == ORDER[:3] and not any(c.endswith("analyse") for c in r.calls)      # each finished turn is checked, nothing is read before the end
     r = bench.start(*GO, "--x4")
-    assert r.rc == 0 and r.runs == [*ORDER[2:], "x4"] and r.calls[-1].endswith("analyse"), r.out
+    assert r.rc == 0 and r.runs == [*ORDER[3:], "x4"] and r.calls[-1].endswith("analyse") and sum(c.endswith("analyse") for c in r.calls) == 1, r.out
+
+
+def test_a_copy_that_cannot_be_saved_or_read_stops_the_launcher(bench, tmp_path):
+    r = bench.start(*GO, FAIL="s28156_t2", STUB_RC="7")
+    assert r.rc == 7 and r.runs == ORDER[:1] and "could not be saved" in r.out and not (tmp_path / "logs/s28156_t2.ok").exists(), r.out
+    r = bench.start(*GO, BAD="s28156_t2")
+    assert r.rc == 7 and r.runs == ORDER[:1] and "not complete" in r.out and not (tmp_path / "logs/s28156_t2.ok").exists(), r.out
+    logs = sorted(p.name for p in (tmp_path / "logs").iterdir() if p.name.startswith("s28156_t2"))
+    assert len(logs) == 2 and logs[1].startswith("s28156_t2.log__interrupted_") and "moved aside unread" in r.out      # the first log was kept, under another name
+    assert bench.start(*GO).rc == 0
+
+
+def test_a_row_for_one_run_is_not_taken_twice(bench):
+    """The real decision log: P-231 is accepted as it stands, P-219 no more."""
+    real = "/mnt/c/dev/Rubiknetic/docs/DECISION_LOG.md"
+    if not Path(real).is_file() or "| P-231 |" not in Path(real).read_text(encoding="utf-8"):
+        pytest.skip("the main tree's log is not here")
+    r = bench.start("--straight", "--approval", "P-231", SC_DECISIONS=real)
+    assert r.rc == 0 and "approval row P-231: found" in r.out and r.runs == ORDER, r.out
+    r = bench.start("--straight", "--approval", "P-219", SC_DECISIONS=real)
+    assert r.rc == 2 and "was for one run" in r.out and r.calls == [], r.out
 
 
 def test_a_killed_copy_gets_one_more_try_and_blocks_nothing(bench):
