@@ -1,6 +1,6 @@
 # G4: the check that decides whether the cube was dropped (for the user)
 
-**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.**
+**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.** *(2026-12-24, 10:00Z: the recommendation there is now to repair the robot first, this check included. The recommendation "keep the rule for now" below was made before the risk from the crooked cube was known.)*
 
 **`PROPOSAL`, 2026-12-24. Nothing is decided, no answer is recorded here, no code was changed.** PR3 counts as passed only if you accept the reading under exception V8 (question A1).
 

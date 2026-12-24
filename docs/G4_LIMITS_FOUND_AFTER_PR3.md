@@ -1,6 +1,6 @@
 # G4: limits found after PR3, for the plan's list of limits
 
-**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.**
+**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.** *(2026-12-24, 10:00Z: if the robot is repaired first, limits 7, 19, 20, 25 and 26 must be written anew after the new round. A limit on the risk of a core rotation above 2.0° is missing in RW9: about 38 to 58 % for 20 clean tours, honest range 1 to 78 %, `CORE_ROTATION_RISK_2026-12-24.md`, `7af21f45`.)*
 
 **`PROPOSAL`, 2026-12-24. On paper only: `g4-freeze-r3`, `main` and all G4 files are unchanged. The user has answered nothing.** PR3 is unscored; its PASS holds only under exception V8 and is not accepted yet.
 "Freeze text" means `PREREG_REV3_CANDIDATE.md` section 12 as it will be after the freeze series, RW4A, RW7 and RW8 (limits 1 to 18). I built it in a temporary git index and read it there.

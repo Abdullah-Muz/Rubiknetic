@@ -1,17 +1,57 @@
 # G4: what is entered and done after the user's answers
 
-**Prepared text, 2026-12-24. The user has not answered. Nothing here is entered, merged or run, and no row below is in force.** The questions stand in [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).
+**Prepared text, 2026-12-24. The user has not answered. Nothing here is entered, merged or run, and no row below is in force.** The questions stand in [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md) (third version, four questions).
 
-**How to use it.** Take version A for "yes" to all six, version B for "no" to question 2 and "yes" to the rest. For any other mix take the rows one by one: each names its question. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
+**How to use it.** "Yes" to all four: version 1. "No" to question 2 (way I): version 2, the older text, with the mapping at its head. For any other mix take the rows one by one: each names its question. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
 - Row numbers: `P-⟦n⟧`, given in the order below. `FACT`: the last row on `main` `49cac47f` is P-218. Look again before writing.
 - Two kinds of approval. "USER DECISION" only where the user was asked. Rows about which the user was **not** asked say "STANDING APPROVAL, P-214", so that no row claims an answer that was never given.
-- The speeds in row 6 were checked by another agent (`g5-plan-from-camera`, `515c8236`).
 
 ---
 
-## Version A: yes to all six
+## Version 1: yes to all four (way II)
 
-### A1. The rows, in this order
+### 1.1 The rows, in this order
+
+**Rows 1 and 2** (rulings after the launch; exception V8): word for word as rows 1 and 2 of version 2.
+
+**Row 3, the result** (question 1): as row 3 of version 2, with this beginning and this end:
+
+> | P-⟦n⟧ | **PR3 (round 3 of G4) recorded as a practice result: PASS under exception V8, 10 of 10 tours. The user accepts this record: "⟦the user's words⟧".** ⟦… the text of row 3 …⟧ PR3 is not the base for the freeze: the robot is changed by row ⟦n of row 6⟧ | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 4** (three disclosures): as in version 2.
+
+**Row 5, two risks** (not asked; it only discloses)
+
+> | P-⟦n⟧ | **Disclosure: two risks of the present G4 robot, found after PR3.** (1) The release check can stop a clean tour by mistake: about 23 % for at least one stop in 20 clean one-layer tours (bootstrap 0 to 53 %), most of it from one release; at first look it missed one of six recorded drops (28143). (2) A turn can twist the whole cube in arm A's hand by more than the limit of 2.0°: about 38 to 58 % for at least one such turn in 20 clean tours with the two shapes that fit best, honest range about 1 to 78 %; largest one-layer values so far 1.817° (D10) and 1.751° (PR3). Together about 52 to 68 % if they are independent. Sources: `RELEASE_CHECK_RISK_2026-12-24.md` (`g4-pr3-independent-look`), `CORE_ROTATION_RISK_2026-12-24.md` (`7af21f45`). The limit of 2.0° is not changed | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
+
+**Row 6, way II** (question 2)
+
+> | P-⟦n⟧ | **G4: the robot is repaired, then exactly one more practice round (changes P-209, P-210 (2) and P-212 (5)).** User: "⟦the user's words⟧". (1) To be corrected: joint ranges of the data sheet as approved in P-17 (joint 2 to 116°, joint 4 to −6°), joint speed at most 3.14 rad/s (R2-17, kept by P-97 (4)), the release check (P-198), and the crooked cube in arm A's grip before a turn. (2) First development runs, on development seeds used before, unscored, never counted toward a round. At most two repair attempts and at most ⟦120⟧ machine-hours; if neither meets the numbers fixed beforehand, the work stops and returns to the user. (3) The exact rules, numbers, seeds and the crash rule are fixed in a design page with its own row before the first development run. (4) The cap of 3 rounds (P-209) becomes 4. Round 4 is the last: ten one-layer tours on ten seeds of the reserve 28173-28199, 10 of 10 to pass, no top-up. Its launch commit becomes the base for the zero-diff check, its records the source of the selfcheck record and of the memory value. (5) Any change of the controller voids PR3 as the pilot of record (P-210 (2)); D10, PR2 and PR3 stay reported, and every G4 statement names all four rounds and all development attempts. (6) The limits of the G4 criteria, 2.0° included, are not changed. (7) The changed parts get new files; G2's files, its model and its sign-off stay untouched. Decided after D10, PR2 and PR3 were known | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 7, beside the other project** (question 3) and **row 8, two test files** (question 4): as rows 9 and 10 of version 2.
+
+*Not entered:* SC1_01 (row 11 of version 2; it belongs to a freeze that is not next), the order of D45, what counts as a drop in D45 (asked again before D45 starts), joint ranges as they are (row 6 of version 2).
+
+*Entered later, before the first development run:* the row of the design page (annex 1.2 of the decision page), as P-212 was for round 3.
+
+### 1.2 What follows
+
+1. Commands 1 to 5 of version 2, as they are: every pilot is reported (P-193 (e)). The outcome given to `post_pr3.sh` is PASS; the filled candidate is kept as a record only.
+2. **No merge 2, no freeze.** `post_pr3.sh` is not continued after its commit step. `g4-freeze-prep`, `g4-postpilot-prep`, `g4-freeze-r3` and the patches name PR3 in many places and wait until round 4 is accepted; then they are brought up to date and reviewed again.
+   `PROPOSAL`: merge only `g4-post-pr3-plan`, `g4-pr3-independent-look`, `g4-d45-inject` and `g4-d45-readings` (records, tools, tests; no frozen file). *This shorter order was not rehearsed.*
+3. Write and review the design page; enter its row.
+4. A development branch with the changed parts in new files. `FACT`: G2's `two_arm.py`, `layout.py` and `build_model.py` are frozen (P-141) and are used by G4, so they are copied, not edited. The kit of D57 (`g4-optionA-dev`) holds a prepared program for pressing the cube straight, its rules and its launcher; it was written for the program of round 2 and has never run.
+5. Development runs, one job at a time; then D45 on the changed program; then the go or stop by the numbers fixed in step 3.
+6. Lock the program, review, seed audit, plans, launch of round 4 with the crash rule fixed beforehand.
+7. Reading as for PR3. Only after its acceptance merge 2, D-3 and the freeze, with round 4 in the place of PR3. Plan limits 7, 19, 20, 25 and 26 (RW9) must then be written anew.
+
+---
+
+## Version 2: "no" to question 2 (way I)
+
+*Written for the older page with six questions (`6d34abd9`). Mapping: its question 1 is question 1 now; its question 2 ("may ranges and speed stay?") is answered by a "no" to the new question 2; its questions 3 and 4 (D45's order and height rule) must be asked again; 5 is now 3; 6 is now 4. Row 5 is replaced by row 5 of version 1, which names both risks.*
+
+### 2.1 The rows, in this order
 
 **Row 1, rulings after the launch** (not asked)
 
@@ -72,7 +112,7 @@ The first sentence must stay word for word: the scorer looks for it, and for the
 
 *Not entered now:* the time limit (row 4b), the crash rules (C1 to C9), the drop check itself, the G1 limitation 13, what happens to the re-validation of B1c. Each comes later, some only with the user's own answer.
 
-### A2. The commands
+### 2.2 The commands
 
 C = the assistant, U = the user. WSL unless Git Bash is named. **Each step waits for the one before; exit 10 of `post_pr3.sh` is a planned stop, 2 a refusal: stop and report.**
 
@@ -140,31 +180,7 @@ $P -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_dro
 
 - **Before step 9, because of row 8:** row 8 must be committed on `main` before D45 starts; the scorer checks this for every trial. The switch is built (`7d7becc3`): in step 10 add `--height-rule-row P-⟦n of row 8⟧`. Without it the approved labels count. Revisions 3 and 4 of the page have had no second review; I recommend one short look before D45.
 - **After step 10:** the user decides on the drop check (A keep, B change, C allow a number). **Only then D-3** (runbook P5, P6). `post_pr3.sh` names the video and the freeze after its D45 step; it does not remind of D-3.
-- If the check stays: D-3, seed search, scored plans, the plan text with limits 19 to 29 (RW9 right after RW8), freeze. If it changes: version B from its row 6 on.
-
----
-
-## Version B: "no" to question 2, "yes" to the others
-
-### B1. The rows
-
-Rows 1 to 5 and 8 to 10 as in version A, with these differences:
-- **Row 3** ends with: "PR3 stays reported as passed under V8. It will not be the pilot of record, because the robot is changed by the user's decision (row ⟦n of row 6⟧)".
-- **Row 7** is entered with this sentence more: "D45 runs on the present robot, before the change; its first step compares with an old tour bit for bit, which a changed robot would not pass (`INFERENCE`)".
-- **Row 11 (SC1_01) is not entered now.** It belongs to a freeze that is not next.
-
-**Row 6, instead of the one above** (question 2)
-
-> | P-⟦n⟧ | **G4: joint ranges, joint speed and the release check are corrected at once; one more practice round (changes P-209, P-210 (2) and P-212 (5)).** User: "⟦the user's words⟧". Carried out now: P-17's narrower ranges (joint 2 to 116°, joint 4 to −6°) and R2-17 (joint speed at most 3.14 rad/s) as kept by P-97 (4). The release check becomes ⟦exact rule, or "stays as in P-198"⟧ (changes P-198). A change of controller paths voids PR3 as the pilot of record (P-210 (2)); PR3, PR2 and D10 stay reported. The cap of 3 rounds (P-209) becomes 4; the fourth is the last: ten c1 tours on ⟦ten seeds of the reserve 28173-28199 with their draws⟧, 10 of 10 to pass, no top-up, counting and stop rules as P-212. Its launch commit becomes the base for the zero-diff check, its records the source of the selfcheck record and of the memory value. The robot model gets a new file name; G2's files, its model and its sign-off stay untouched. Decided after D10, PR2 and PR3 were known | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
-
-### B2. What follows
-
-1. Steps 1 to 5 of version A as they are: every pilot is reported (P-193 (e)). In step 2 the outcome is still PASS; the filled candidate is kept as a record only.
-2. **No merge 2, no freeze.** `post_pr3.sh` is not continued after its commit step. The branches `g4-freeze-prep`, `g4-postpilot-prep`, `g4-freeze-r3` and the patches name PR3 in many places and wait.
-   `PROPOSAL`: merge only steps 1, 1b, 3 and 3b (records, tools and D45; no frozen file), each after its check. *This shorter order was not rehearsed.*
-3. D45 on the present robot (steps 9 and 10 above), if the drop check is to be chosen with its help.
-4. **Before any plan is computed,** in one design page with its own row, as P-212 was for round 3: the exact rule of the check in all its copies (`seq_tour.py`, `criteria.py`, `tools/verify_g4.py`); the new model file and where it is named; the speed limit in `two_arm.py`, a G2 file that may not be edited (P-141), so in a new copy, and how a test proves it (about 3.8 s more per tour); what replaces the bit-for-bit tests against old tours, which a new start posture would break; the seed audit; whether the start sequence B1c is re-validated in the same go (P-160, P-163, P-164 (7)); whether G2 is run again (3.2 h).
-5. Then code, tests, an independent review, plans (1 to 1.5 h of computing), the round (about 23 h of tours), the same reading as for PR3. Only after its acceptance merge 2 and the freeze, with the new round in the place of PR3.
+- If the check stays: D-3, seed search, scored plans, the plan text with limits 19 to 29 (RW9 right after RW8), freeze. If it changes: version 1 from its row 6 on.
 
 ---
 
