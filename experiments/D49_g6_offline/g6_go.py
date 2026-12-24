@@ -483,15 +483,20 @@ def new_set(reg_path: Path, reason: str, time: str, git, *, repair: dict | None 
 
 
 # ---- one solve ----------------------------------------------------------------------------------------------------------------
+KIND_LENGTH = {"random_moves": "short", "uniform_state": "long"}
+
+
 def length_class(t: dict, rec: dict | None = None) -> str:
-    """"short", "long" or "between", from the turns: of the record's planned operations if there is one, else of the solution."""
+    """"short", "long" or "between", from the turns: of the record's planned operations if there is one, else of the solution. A solve of a camera list
+    (no solution in the list) counts by the kind of its draw. This is asked after the run, by the runner's side; nothing of it reaches reader or planner."""
     n = None
+    kind = (t["draw_rule"].get("kind") if isinstance(t.get("draw_rule"), dict) else None) if "solution" in t and t["solution"] is None else None
+    if kind in KIND_LENGTH:                            # camera list: by the kind of its draw, whatever solution was found (review B3)
+        return KIND_LENGTH[kind]
     if isinstance(rec, dict) and rec.get("ops"):
         n = sum(1 for o in rec["ops"] if str(o).startswith("turn:"))
     elif isinstance(t.get("solution"), str) and t["solution"].split():
         n = len(t["solution"].split())
-    elif "solution" in t and t["solution"] is None and isinstance(t.get("draw_rule"), dict):      # camera list, and the start failed: nothing but the draw is known
-        return {SHORT_KIND: "short", "uniform_state": "long"}.get(t["draw_rule"].get("kind"), "unknown")
     if n is None:
         return "unknown"
     return "short" if SHORT_TURNS[0] <= n <= SHORT_TURNS[1] else "long" if LONG_TURNS[0] <= n <= LONG_TURNS[1] else "between"

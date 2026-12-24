@@ -46,6 +46,8 @@ class StandInSide:
             return {"fields": fields(None, "UNKNOWN", "too_many_unknown"), "raw": views}
         if self.fault == "wrong":                        # a state that exists, but not the one on the table
             return {"fields": fields(self.other), "raw": views}
+        if self.fault == "solved":                       # a wrong reading of its own kind
+            return {"fields": fields({"cp": list(range(8)), "co": [0] * 8, "ep": list(range(12)), "eo": [0] * 12}), "raw": views}
         if self.fault == "impossible":                   # one corner twisted: no cube can look like this
             bad = {**s, "co": [(s["co"][0] + 1) % 3, *s["co"][1:]]}
             return {"fields": {**fields(s), "camera_observed_state": bad}, "raw": views}

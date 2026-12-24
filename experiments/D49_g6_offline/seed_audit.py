@@ -198,6 +198,8 @@ REGISTRY: tuple[Entry, ...] = (
     Entry(729700, 729779, "draw", "used", "D24 physics stream default_rng(seed + 700000), seeds 29700-29779", "D24_b0_stress_map/stress_map.py:38"),
     Entry(829700, 829779, "draw", "used", "D24 physics stream default_rng(s + 800000)", "D24_b0_stress_map/stress_map.py:57,87"),
     Entry(880000, 880999, "draw", "used", "D49 unit tests and probes (symbolic only)", "D49 README"),
+    Entry(885000, 885999, "draw", "used", "D49 step-limited solver: offline study, tests and review (choice K; symbolic only; no list may use them)", "D49 READING_SOLVER_2026-12-24.md section 4"),
+    Entry(886000, 886099, "draw", "used", "D61 long robot plans from a camera reading (branch g5-plan-from-camera 2dd6af97; symbolic only; no list may use them)", "D61_g6_long_plans/README.md"),
     Entry(938000, 938009, "draw", "used", "S0 offline planning only: random_scramble(10, draw) of the D49 S0 dry run (scrambles seen; never a G6 trial draw)", "D49 s0_dryrun/specs"),
     *(Entry(752000 + 1000 * r, 752099 + 1000 * r, "draw", "reserved", f"r = {r} images of the G6 development sub-block 52000-52099 (G-7, P-215: draw = seed + 700000 + 1000 r; random_scramble(L, draw), L = 10 for S1 Part 2 (S1-1); scrambles unseen until a run is approved)", "P-215 (G-7); G6_RECOMMENDATIONS_2026-12-22.md G-7; D53 T-5", block="G6-dev-52000") for r in range(6)),
     *_g6_block(52100, 52199, "G6-pilot-52100", "more preparation solves"),

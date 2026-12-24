@@ -1453,6 +1453,8 @@ def _camera_attempt(out: Path, d: Path, k: tuple, n: int, trial: dict, rec, log:
         want = "start_not_read"
     elif cube is None or _letters(cube) != f["camera_facelets_g6"]:
         want = "start_reading_illegal"
+    elif cube == IDENTITY:                               # this check is about the start; at the end of a solve a solved cube is the success
+        want = "start_read_as_solved"
     elif sol is None:
         want = "no_solution"
     elif parse_moves(sol) is None or apply(cube, parse_moves(sol)) != IDENTITY:
@@ -1465,7 +1467,7 @@ def _camera_attempt(out: Path, d: Path, k: tuple, n: int, trial: dict, rec, log:
         want = "plan_does_not_match_solution"
     else:
         want = None
-    if want in ("start_not_read", "start_reading_illegal") and (pr or plan):
+    if want in ("start_not_read", "start_reading_illegal", "start_read_as_solved") and (pr or plan):
         p.append("planned without a readable state")
     if pr and pr["reading_sha256"] != s["reading_sha256"] or plan and plan.get("made_from") != {"reading_sha256": s["reading_sha256"],
                                                                                              "plan_result_sha256": s["plan_result_sha256"]}:

@@ -182,6 +182,7 @@ def test_a_wild_clock_changes_nothing(clock, first, monkeypatch):
 
 
 def test_not_connected_yet():
-    """The runner, its interface and the pinned lists do not name the module: connecting it is a separate, later step."""
-    for f in ("g6_camera_g5.py", "g6_camera_run.py", "g6_camera_start.py", "g6_exec.py", "g6_integrity.py", "g6_go.py"):
+    """The runner and its interface do not name the module: connecting it is a separate, later step. It is on the pinned list already (review, part B)."""
+    for f in ("g6_camera_g5.py", "g6_camera_run.py", "g6_camera_start.py", "g6_exec.py", "g6_go.py"):
         assert "reading_solver" not in (HERE / f).read_text(encoding="utf-8")
+    assert "\"src/rubiknetic/g6/reading_solver.py\"" in (HERE / "g6_integrity.py").read_text(encoding="utf-8")

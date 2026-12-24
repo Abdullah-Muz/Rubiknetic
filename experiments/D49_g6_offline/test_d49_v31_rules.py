@@ -80,7 +80,8 @@ def test_every_other_start_is_run_or_a_counted_failure():
     moves = random_scramble(10, 903002)
     sol = to_string(invert(moves))
     ok = reading_of(moves)
-    cases = {"start_not_read": (reading_of(moves, label="UNKNOWN"), sol, plan_for(sol)),
+    home = {"cp": list(range(8)), "co": [0] * 8, "ep": list(range(12)), "eo": [0] * 12}
+    cases = {"start_read_as_solved": ({"label": "KNOWN", "state": home, "legal": True}, sol, plan_for(sol)), "start_not_read": (reading_of(moves, label="UNKNOWN"), sol, plan_for(sol)),
              "start_reading_illegal": (reading_of(moves, legal=False), sol, plan_for(sol)),
              "no_solution": (ok, None, None), "solution_does_not_solve_reading": (ok, "R", plan_for("R")),
              "no_plan": (ok, sol, None), "plan_not_compiled": (ok, sol, {"fail": "ik", "ops": []}),

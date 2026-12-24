@@ -405,3 +405,22 @@ pose log) are marked "no longer so"; their text is unchanged. In the older probe
 **Pinned files changed:** `g6_camera_run.py`, `g6_camera_g5.py`, `g6_camera_start.py`, `g6_exec.py`, `g6_integrity.py`, `g6_rescore.py`, `g6_go.py`, `s1_compile.sh` (D49); `d53_common.py` (D53); `src/rubiknetic/g6/g4_freeze.py`. New on the list: the three files of `cube_solve` (now 116 files).
 
 **Tests on the final code, one file at a time:** 62 files, 1162 passed, 0 failed, 9 skipped (4 of them the real-process cases), 21 expected failures (19 older, 2 "no longer so"). Not run, by order: `test_d49_review_v31_code.py`. Nothing was simulated, rendered or compiled.
+
+## After the closing check of the repairs and the review of the solver (2026-12-24)
+
+`REVIEW_CAMERA_REPAIRS_AND_SOLVER_2026-12-24.md`; the reviewer's cases are in `../D53_g6_s1_tools/test_d53_review_camera_repairs.py`.
+
+| Point | Done |
+|---|---|
+| A1 | a later row never takes a sign-off back; only a change of its own row does. A second row that begins like a sign-off is still refused. The words give a printed warning only. The same in the freeze pin, the list builder, the compile launcher, and for G5. The rule stands beside the agreed text in `G6_OPEN_CHOICES_LISTS_2026-12-24.md`, section 4 |
+| B1 | proposed limits 10,000,000 and 12,000,000 steps; the document says that the first limit had been read off its own evidence. **One thing does change with the larger second limit:** a state that needed a second or later direction can get another solution (example: draw 885105) |
+| B3 | a practice solve of a camera list counts by the kind of its draw. The planner cannot know the kind: it stands in no request, and other lists with the same pictures give the same bytes |
+| a start read as solved | a failed solve with the reason `start_read_as_solved`, only for the start; the solver is not asked. The list check refuses a registered scramble that is a solved cube |
+| pinned list, seeds | `reading_solver.py` is pinned (now 117 files) although it is not connected yet; rows for the draws 885000-885999 and 886000-886099 |
+| B2 | not built; open choice O |
+| case (f) of the real-process tests | written, off by default, **not run and not even loaded** |
+
+**Reviewer's cases:** the three cases of an honest later row pass, their mark is removed. The seven cases that wanted other words to take a sign-off back stay expected failures, because the point was settled the other way, as the reviewer proposed. Marked "no longer so": the reason of a start read as
+solved, and two cases of the earlier review in which a later row took the sign-off back. No text of a case was changed.
+
+**Pinned files changed:** `g6_camera_run.py`, `g6_camera_start.py`, `g6_go.py`, `g6_integrity.py`, `g6_rescore.py`, `seed_audit.py`, `s1_compile.sh` (D49); `d53_common.py` (D53); `src/rubiknetic/g6/g4_freeze.py`. New on the list: `src/rubiknetic/g6/reading_solver.py`.

@@ -176,7 +176,7 @@ class Session:
         self._logged(READING)                            # from here on the reading cannot be replaced; nothing has been planned yet
         result = plan = result_raw = plan_raw = None
         t0 = time.perf_counter()
-        if said(reading)["label"] == "KNOWN" and said(reading)["legal"]:
+        if CS.nothing_to_solve(said(reading)) is None:
             result = json.loads(canon({"schema": PLAN_SCHEMA, "reading_sha256": sha(raw), "result": self.side.plan_from_reading(raw)}))
             result_raw = canon(result)
             write_new(self.dir / "plan_result.json", result_raw)

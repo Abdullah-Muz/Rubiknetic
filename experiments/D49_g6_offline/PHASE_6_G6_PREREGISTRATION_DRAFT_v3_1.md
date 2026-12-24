@@ -111,6 +111,7 @@ The list is registered with the draws, the seeds and the scrambles X. **It holds
 | read correctly, plan made | runs the tour | what the tour gives |
 | **read wrongly, but solvable** | runs the tour; nobody is told | the cube ends unsolved: failure |
 | not read, or an impossible state read | stops | failure, reason "start_not_read" or "start_reading_illegal" |
+| read as a solved cube (a registered start never is one) | stops | failure, reason "start_read_as_solved". This holds for the start only: at the end of a solve "solved" is the success |
 | no solution, no plan, or it does not compile | stops | failure, with its reason |
 
 - The program that decides never sees X (`g6_camera_start.start_outcome`; the function has no such input). So it cannot refuse a misreading.

@@ -22,7 +22,7 @@ _HASH = re.compile(r"[0-9a-f]{32}|[0-9a-f]{64}")
 START_SOURCE = "camera"                                # list field ``start_source``; absent = the design of draft v2
 AFTER_READING = ("solution", "plan_spec", "plan_spec_sha256", "plan", "plan_sha256")   # must be null when registered
 REQUEST_KEYS = ("ticket", "views", "calibration_sha256", "robot_joints", "robot_belief")
-FAILED_REASONS = ("start_not_read", "start_reading_illegal", "no_solution", "solution_does_not_solve_reading", "no_plan",
+FAILED_REASONS = ("start_not_read", "start_reading_illegal", "start_read_as_solved", "no_solution", "solution_does_not_solve_reading", "no_plan",
                   "plan_not_compiled", "plan_does_not_match_solution")
 # time estimate before a plan exists: the longest planned solve of each stage in cost_aware_solve_study_2026-12-20.json
 PLANNING_COUNTS = {"random_moves": {"a_to_b": 17, "b_to_a": 17, "carry": 14, "turn": 10, "t0": 1},
@@ -120,14 +120,24 @@ def leaks(obj, trial: dict) -> list[str]:
     return found
 
 
+def nothing_to_solve(reading: dict) -> str | None:
+    """THE START ONLY: why solver and planner are not asked. A registered start is never a solved cube, so a start read as solved is a wrong reading, with a
+    reason of its own. At the end of a solve "solved" is the success: the end reading must not use this function."""
+    s = reading.get("state")
+    if reading.get("label") != "KNOWN" or s is None:
+        return "start_not_read"
+    if not reading.get("legal"):
+        return "start_reading_illegal"
+    return "start_read_as_solved" if [list(s["cp"]), list(s["ep"])] == [list(range(8)), list(range(12))] and not any(s["co"]) and not any(s["eo"]) else None
+
+
 def start_outcome(reading: dict, solution, plan, solves) -> tuple[str, str | None]:
     """("RUN", None) or ("FAILED", reason). ``reading``: {"label", "state", "legal"}; ``solution``: move string or None;
     ``plan``: compiled plan or None; ``solves(state, solution)``: does the solution solve the state that was READ? The
     true scramble is not an argument: the harness cannot act on a misreading, it can only let the trial run."""
-    if reading.get("label") != "KNOWN" or reading.get("state") is None:
-        return "FAILED", "start_not_read"
-    if not reading.get("legal"):
-        return "FAILED", "start_reading_illegal"
+    why = nothing_to_solve(reading)
+    if why is not None:
+        return "FAILED", why
     if solution is None:
         return "FAILED", "no_solution"
     if not solves(reading["state"], solution):

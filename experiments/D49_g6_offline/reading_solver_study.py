@@ -28,7 +28,8 @@ from rubiknetic.cube_logic import GeometricCube, geometric_to_cubie, invert, par
 from rubiknetic.g6 import reading_solver as RS
 from rubiknetic.g6.cube import geometric_after, uniform_random_state
 
-SHORT, LONG = 3_000_000, 6_000_000     # the PROPOSED limits, read off `six` and a first run of `walk10`; not registered
+SHORT, LONG = 3_000_000, 6_000_000     # the limits of this study, read off `six` and a first run of `walk10` (called "proposed" in its result file)
+PROPOSED = 10_000_000, 12_000_000      # the limits proposed since the review (READING_SOLVER_2026-12-24.md section 2); not registered
 SIX_SHARE = 500_000                    # steps per direction in part `six`
 PARTS = {"uniform": (885100, 885299), "walk10": (885400, 885599), "walks": (885600, 885699), "six": (885000, 885059)}
 

@@ -109,7 +109,7 @@ def test_two_views_make_one_reading(cam):
 
 
 # ---- failures of the start ------------------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("fault, reason", [("unknown", "start_not_read"), ("impossible", "start_reading_illegal"), ("no_solution", "no_solution"), ("no_plan", "no_plan"),
+@pytest.mark.parametrize("fault, reason", [("unknown", "start_not_read"), ("impossible", "start_reading_illegal"), ("solved", "start_read_as_solved"), ("no_solution", "no_solution"), ("no_plan", "no_plan"),
                                            ("other_solution", "solution_does_not_solve_reading"), ("not_compiled", "plan_not_compiled")])
 def test_a_failed_start_is_a_failed_solve_with_its_reason(cam, fault, reason):
     tid, cam.side.fault = cam.one(), fault
@@ -120,7 +120,7 @@ def test_a_failed_start_is_a_failed_solve_with_its_reason(cam, fault, reason):
     assert v["combined_status"] == "REPORTED", (v["primary"]["integrity_problems"], v["comparison"]["disagreements"])
     assert (p["pass"], p["failure_ids"], p["reason_g6"]["rule"], p["reason_g6"]["sub_label"]) == (False, ["5.4 camera-start"], "M9", reason)
     assert (b["k_success"], b["n_started"]) == (0, 1) and v["crashes"]["of_our_own"] == 0
-    if fault in ("unknown", "impossible"):                                       # nobody plans from a state that was not read
+    if fault in ("unknown", "impossible", "solved"):                                       # nobody plans from a state that was not read
         assert not any(x[0] == "plan_from_reading" for x in cam.side.got) and not (cam.start(tid) / "plan_result.json").exists()
     rec = json.loads((cam.out / "G6fake" / f"{tid}.json").read_text())
     s = {"record": True, "ops": 0, "failed_ops": 0, "solved": False, "not_outside": False}
@@ -155,7 +155,7 @@ def test_the_true_state_cannot_reach_reader_solver_or_planner(cam, tmp_path):
     stays the same (the ticket aside)."""
     a, b = cam.doc["trials"][:2]
     shown, got = a["scramble"]["cubie"], []
-    for i, t in enumerate((a, {**b, "tid": "another", "seed": 7777777, "draw_seed": 8888888})):
+    for i, t in enumerate((a, {**b, "tid": "another", "seed": 7777777, "draw_seed": 8888888, "draw_rule": {"kind": "uniform_state", "length": None}})):
         side = SI.StandInSide(cam.book)
         s = CR.Session(tmp_path / f"r{i}", (t["exp"], t["tid"]), 1, 1, t, side, log=lambda d: CR.serve(d, lambda k, **f: {"seq": 1, "prev_attempt_sha256": "0"}))
         s.ticket = "0" * 32
@@ -638,3 +638,29 @@ def test_what_is_counted_must_have_been_practised_with_the_same_route(cam, tmp_p
     doc = {"mode": "scored", "config": {"interruption_rule": "v3.1", "go_result_sha256": GO._sha(raw)}, "trials": []}
     route = lambda d: [p for p in GO.start_problems(d, tmp_path / "reg.jsonl") if "choice N" in p]  # noqa: E731
     assert route(doc) == [] and len(route({**doc, "start_source": "camera"})) == 1
+
+
+def test_a_practice_solve_with_cameras_counts_by_the_kind_of_its_draw_and_the_planner_cannot_know_it(cam, tmp_path):
+    """Review B3. A ten-turn scramble may have a solution of 7 turns; it still is one of the six short practice solves."""
+    short, long = {"solution": None, "draw_rule": {"kind": "random_moves", "length": 10}}, {"solution": None, "draw_rule": {"kind": "uniform_state"}}
+    for n in (1, 7, 12, 20):
+        rec = {"ops": ["turn:U"] * n}
+        assert GO.length_class(short, rec) == "short" and GO.length_class(long, rec) == "long"
+        assert GO.length_class({"solution": "R U", "draw_rule": short["draw_rule"]}, rec) == {1: "between", 7: "between", 12: "between", 20: "long"}[n]      # compiled plans: as before
+    # the kind of the draw stands in the list. Nothing of the list goes into a request but what the leak search and the fixed form let through, and the worker hands the
+    # session no draw rule at all; that the same pictures give the same bytes for another kind of draw is part of the test with the wrong scramble above
+    tid = cam.one()
+    seen = {}
+    real = CR.Session.__init__
+
+    def init(self, out, key, attempt, start, trial, side, log=None):
+        seen.update(trial)
+        real(self, out, key, attempt, start, trial, side, log)
+    CR.Session.__init__ = init
+    try:
+        assert cam.run() == 1
+    finally:
+        CR.Session.__init__ = real
+    assert set(seen) == {"tid", "seed", "draw_seed", "scramble", "solution"}
+    given = b"".join(x if isinstance(x, bytes) else str(x).encode() for call in cam.side.got for x in call)
+    assert b"draw" not in given and b"kind" not in given and b"length" not in given and tid.encode() not in given
