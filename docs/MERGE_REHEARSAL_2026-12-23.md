@@ -24,6 +24,15 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 
 - **Sixth pass, 09:20Z, for merge 2 with `g4-d45-readings` (`f598fe7e`) as step 3b and `g4-pr3-independent-look` at `833272f9`:** 0 conflicts, all patches and LS1 to LS3 apply, 0 of 41 controller paths changed, no test files with the same name. The steps after the freeze also merge without conflict; `g5-plan-from-camera` had moved again.
 
+- **`g7-repro-guide` at `b7cbdec0` (2026-12-24, afternoon):** 0 conflicts with `main` and, one by one, with `g7-stranger-test`, `g7-techreport-update`, `g4-post-pr3-plan`, `g4-pr3-independent-look`, `g4-freeze-prep`, `g4-d45-readings`,
+  `g4-freeze-r3`, `g4-tour-gif`, `g6-offline-tools`, `g6-scaling-bench`, `g5-perception-kickoff` and `g5-plan-from-camera` (git only; the whole chain was not repeated).
+  New since `e3215615`: corrections of `docs/REPRODUCE.md`, a note in the D31 README, and four compiled plans, 0.46 MB:
+  `experiments/D28_g4_planner/results/compiled/batch/seq_178003.json`, `seq_178008.json`, `seq_178009.json`, `seq_178010.json` (`31e0c94c`).
+- **The four plans are on no frozen and no controller list** (`FACT`, all 30 changed files of the branch compared with the lists of G1, G2 and G4 and with `CONTROLLER_PATHS`): the only list entry under `results/compiled` is `pilot_d10`. So this branch
+  touches nothing that the freeze or PR3's role depends on. The folder rule `batch*/` stays in D28's `.gitignore`; the four files are tracked all the same.
+- Until this branch is on `main`, the D31 ledger cannot be repeated from a public clone.
+- `g4-d45-readings` (`e73f516f`) and `g6-offline-tools` (`accdd791`) have moved since the table was made. Only the pair with this branch was tried; look at their new commits before their steps.
+
 *Fourth rehearsal, same day, about 08:10Z (kept):*
 
 **Fourth rehearsal, 2026-12-24, about 08:10Z, for the PASS order.** PR3 has ended; the mechanical reading is PASS under exception V8. **The user has not accepted it yet, so nothing is merged.**
@@ -57,7 +66,7 @@ G6 only after the G4 freeze. The rest is my proposal.
 | 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | `dc8fd1c6…`, `ecd821f9…`, `22fb76a7…`, `04f70eeb…`, `d88bda2b…`, `f2a22a66…` | own commits, as the runbook says | all six apply, hashes right | 6 changed |
 | 8 | `g7-techreport-update` | `b75d1be6` | end of merge 2, **after repair R2** | 0 | 11 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
-| 9 | `g7-repro-guide` | `e3215615` | after the freeze | 0 | 23 new, 2 changed |
+| 9 | `g7-repro-guide` | `b7cbdec0` | after the freeze (it may go earlier, see section 1) | 0 | 27 new, 3 changed |
 | 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 7 new, 3 changed |
 | 11 | `g6-offline-tools` | `e3631163` | after the freeze | 0 | 235 new |
 | 12 | `g6-scaling-bench` (not in the list; optional) | `310604b7` | after the freeze | 0 | 9 new |
