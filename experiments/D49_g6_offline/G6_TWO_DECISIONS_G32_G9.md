@@ -5,25 +5,35 @@ solves (draft v3.1 §10).
 
 ## 1. What happens to a solve that hangs (G-32)
 
-Today a solve that takes too long is only marked. The machine-time cap is checked between solves, so a solve that hangs would block the machine until somebody notices.
+**Recommendation: a, mark only.** No program ends a solve for its time. One rule is written down now, before any result exists:
 
-**What a limit on the clock time would mean.** I recommended this before (19 h for a short solve, 37 h for a long one). The review showed three costs:
-- **Clock time would become a pass criterion.** Draft §6.3 says that no criterion uses it. A correct but slow solve could fail only because the laptop was busy.
-- **Every solve we end uses one of the six starts of the run.** After about five hanging solves the rest never start, and they count as failures too.
-- **The repeat of a solve could be cut off on a slow day.** The result would then be "not reproduced", although the robot did the same.
+> A person may end a solve only after **three times its expected time on a slow machine: 19 h for a short solve, 37 h for a long one**, and **without looking at its results**. The solve then counts as failed and is
+> never repeated. The run goes on with the other solves.
 
-| Option | What it needs | Machine time lost by one hanging solve | Effect on the chance of a pass |
-|---|---|---|---|
-| a) mark only (today) | nothing; somebody looks once a day | up to a day or more | none |
-| b) end it at a clock time of 19 h / 37 h | a change of our runner | 19 h / 37 h | a slow machine can fail a correct solve |
-| **c) end it only if nothing moves on: no turn finished for 6 hours** | a change of our runner and our adapter; the G4 files stay as they are | about 6 h | practically none: a turn is expected about every 40 minutes on a slow machine |
-| d) a limit on simulated time | a change of our adapter | does not end a program that is stuck, because its simulated time stands still | none from a slow machine |
+**Why:**
+- The tour program has no open-ended loop: every operation has a fixed number of steps, and a handoff is tried at most twice (`FACT`, read by the reviewer). A real hang could come only from the operating system or from
+  inside MuJoCo. No hanging tour is known in the records read so far.
+- Every automatic limit is a new way to fail a good solve, and it needs new code in pinned files. Its gain is at most about a day of machine time for each hang.
+- No clock becomes a pass criterion. Draft §6.3 can stay as it is.
 
-**Changed recommendation: c.** The limit is about nine times the expected time for one turn, not for the whole solve. A slow machine makes every turn slower, but not nine times. Pauses for memory and sleep of the
-laptop do not count. Our own pose log already notices every finished turn, so the frozen controller is not touched. Such an end is our own fault, counts as a failure and is never repeated (this cause is built and
-tested; the limit is not). `ASSUMPTION`: no full solve has been timed yet, and the longest time between two turns is not measured; the first timed solve must confirm the 6 hours.
+**How a person ends it safely**
+1. Read the start time in `BEGUN.txt`. Take off the pauses in the memory log and the time the laptop slept. Is it more than 19 h or 37 h?
+2. Do not open any record, log of the tour, or verdict.
+3. **Before** ending it, write one line into the decision log or a committed note and push it: the solve, its start time, the time used, the limit, and "I have not looked at its results".
+4. The last line of the memory log beside the run folder (`..._interruptions/memory.jsonl`) names the solve and the process number (`pids`). End that process with `kill -TERM NUMBER`. Never use `kill -9`: if memory were short
+   in that minute, the program could take it for a crash from outside. If the solve is paused, `kill -CONT NUMBER` must follow.
+5. The runner notes the signal, the time and the memory by itself and stops. Commit and push the registry, then give the same command again.
 
-**What remains with c:** strictly it is still a clock, only a very loose one, so draft §6.3 would have to say so. Each ended solve still uses one of the six starts. If you want no clock at all, choose a.
+**What the programs then do** (`FACT`, tested on made-up runs; no real process was ended): the cause is "unproven", even if memory was short in that minute. The solve is failed and never begun again; the others run. The go rule counts one
+failure and asks for another preparation solve. The stop of stage R counts it as a failed solve. **Limits:** each ended solve uses one of the six starts of the run, and step 5 works only once `RESUME_ENABLED` is on.
+
+**Rejected alternatives**
+
+| Option | Why not |
+|---|---|
+| b) our runner ends a solve at a clock time of 19 h / 37 h | clock time would become a pass criterion; a slow machine could fail a correct solve or its repeat |
+| c) our runner ends a solve if no turn was finished for 6 hours | the runner cannot see a finished turn today; a new signal from the worker would be needed. The longest planned time between two turns is about 1.25 h on a slow machine, so 6 h is about five times that, not nine times as I wrote before. With cameras, reading, planning and compiling take up to about 1.7 h (`INFERENCE`) without any turn. How the WSL clock behaves while the laptop sleeps was not measured. A program that finishes one turn every five hours would not be caught |
+| d) a limit on simulated time | a stuck program has no simulated time |
 
 ## 2. How many retries a solve may use (G-9)
 
@@ -52,4 +62,4 @@ At the rate seen, a long solve loses 0.1 %. At the upper limit it loses **about 
 **Recommendation: a,** mainly because the controller stays exactly the one G4 tests; the evidence that 3 is enough is thin. A second look is therefore part of the recommendation: after G4's scored tours and before
 the first preparation solve, count again. If they need more than about 2 retries per 100 handoffs, the question is open again.
 
-**What I need from you:** "G-32: c" and "G-9: a", or another choice. Both change what counts as a failed solve, so they are yours.
+**What I need from you:** "G-32: a" and "G-9: a", or another choice. Both change what counts as a failed solve, so they are yours.

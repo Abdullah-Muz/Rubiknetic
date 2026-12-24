@@ -10,7 +10,8 @@ of the re-run), and rows V3-15 to V3-17. **Revision r4 (2026-12-23), after the c
 V3-19, and the order in §10. **Revision r5 (2026-12-23), after the last closure check:** §5.3 (machine checks, nothing announced is left out, every further set needs the user, the
 user's row), rows V3-15, V3-18 to V3-20, and §10. **Revision r6 (2026-12-23), after the check of these repairs:** §5.3 only (the same solution, plan and
 scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six parts of the planned code that need no simulator are built; §3.5, §5.2, §5.3, §6.2 and §10 say how. **Revision r8 (2026-12-24), after their review:** §4.1 (twelve plans in the launcher), §5.3
-(one stage and 30 solves per registered list; rule b as a proposal), §5.4 (a stop for time is our own fault) and §10 (seeds and their approval). The plan is otherwise closed.
+(one stage and 30 solves per registered list; rule b as a proposal), §5.4 (a stop for time is our own fault) and §10 (seeds and their approval). **Revision r9 (2026-12-24), after the closing check:** §4.1 (how the verdict of
+stage S opens stage R), §6.2 (solves that take too long) and §10 (seed 52010). The plan is otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -169,7 +170,8 @@ The clock stood still while the plan was computed." Every claim also carries "(c
 | **Stage S** | 10 registered short solves + 1 re-run, after G5 | yes |
 | **Stage R** | 30 registered solves of random states + 1 re-run, after G5 [OPEN V3-9] | yes; items 4 and 5 |
 
-- S2 stays dropped [OPEN V3-7; changes G-13, P-215]. S runs before R; R starts only if S has at least one pass (G-29).
+- S2 stays dropped [OPEN V3-7; changes G-13, P-215]. S runs before R; R starts only if S has at least one pass (G-29). The final verdict of S is written to a file (`g6_combined.py --write`), its SHA-256 goes into the attempt registry, and stage R and its
+  re-runs are started with that file (`--stage-s-verdict`). The start refuses a file that is edited, replaced, provisional, failed, or from another list, code or setting, and records which file it used.
 - 100 solves in stage R remain a target of the gate text, not a plan: 27 days at quiet speed, 52 days at 1.9 times slower.
 - Before stage S a few camera solves must test the new parts. They are G5-type development, are not counted here, and get their own row.
 
@@ -287,7 +289,7 @@ Written before any G6 run, after the PR3 crash; revised after the code review.
    - the worker process ended by signal 9 (the kill signal), not sent by the runner, **and in the last logged minute** the system's counter of memory kills rose, the last reading was below
      2 GB, and our worker, swap included, was not larger than 1.5 times its plan.
 2. **This is an inference and every report says so:** that our worker was the victim follows from signal, time and size, not from the kernel's own record. This is enough for registered solves.
-3. **Our own fault:** a solve that our runner ends at its own time limit (always, even if memory was short or the pauses were long; the limit itself is not built, G-32), any other crash signal (for example a segmentation fault), an exit code, an error message, or too much memory.
+3. **Our own fault:** a solve that our runner ends at its own time limit (always, even if memory was short or the pauses were long; no such limit exists, G-32), any other crash signal (for example a segmentation fault), an exit code, an error message, or too much memory.
 4. **Unproven:** everything else. That includes a runner that was killed too, and **every restart of the machine or of WSL**. A deliberate restart during a solve is our own interruption. The program
    cannot tell it from an accidental one, so both fail the solve.
 5. **Consequence.** Outside crash: the solve starts again **once**, from its beginning. Own fault, unproven, or a second interruption: **that solve is failed** and never begun again. **The other
@@ -347,7 +349,9 @@ moves for the second view; waiting for memory; restarts.
 - Logged memory pauses do not count against a cap.
 - If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time". **Built:** the count is always shown, but
   without a rate or an interval, and the report says that k of N is the result (the stricter reading). A stop for another reason is shown under its own name.
-- Time limit inside one solve: flag only during preparation; decided before the freeze (G-32).
+- **A solve that takes too long (G-32, open; recommended: a):** it is only marked; no program ends it. A person may end it only after three times its expected time on a slow machine (19 h short, 37 h long) and without
+  looking at its results. It then counts as failed ("unproven"), is never repeated, and the run goes on. Before ending it, the person writes down the solve, its start, the time used and that no result was looked at.
+  Reasons: the tour program has no open-ended loop, no hanging tour is known, and every automatic limit is a new way to fail a good solve. Steps and rejected alternatives: `G6_TWO_DECISIONS_G32_G9.md`.
 
 ### 6.3 Memory and running beside another program
 
@@ -428,13 +432,9 @@ In this order:
    - the status of the registered seeds in `seed_audit.py`: **built**. Seeds 52100-52199 (more preparation solves) and 52200-52999 (registered solves) and their draws are entered as "reserved", and this
      status is final: it says who holds the numbers and approves no run (the stricter reading). A run is opened by its decision-log row and its registered list, so nothing in this file changes at the
      freeze. The list builder (`s1_trial_list.py`) accepts exactly the preparation seeds of §4.1 (52000-52003, 52100-52102), and only if a committed decision-log row, named by its number, approves
-     exactly the seeds of that list in the words "preparation seeds 52000, 52001, 52002". The status "reserved" alone is never an approval. **Open:** no seeds are named yet for the machine checks of step 2;
-     they must be others, because the seeds of a machine check are never used again
-   - two decisions of the user, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9). Options and recommendation: `G6_TWO_DECISIONS_G32_G9.md`. A limit on clock time would go against §6.3; the page therefore recommends to end a solve only if no turn was
-     finished for a long time
-   - the camera route (waits for G5): the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record
-     against reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).
-2. **Machine checks, after the G4 sign-off and with an approval row** (§5.3; no evidence, never counted): the pose log against a real tour (names, joint addresses, bit identity), and a paused tour against the
+     exactly the seeds of that list in the words "preparation seeds 52000, 52001, 52002". The status "reserved" alone is never an approval. The machine checks of step 2 use
+     **seed 52010** (one short solve) with a row of its own in the words "machine-check seeds 52010". Every such number may appear in the decision log only once
+2. **Machine checks, after the G4 sign-off and with an approval row** (§5.3; no evidence, never counted), all with the same short solve, seed 52010, in three lists (with the log, without it, with a pause): the pose log against a real tour (names, joint addresses, bit identity), and a paused tour against the
    same tour without a pause, bit for bit. `REAL_EXECUTION_ENABLED` is switched on for them.
 3. **`RESUME_ENABLED` is switched on,** if the paused tour was identical. It stays off until then.
 4. **A check of the final code by the reviewer.**

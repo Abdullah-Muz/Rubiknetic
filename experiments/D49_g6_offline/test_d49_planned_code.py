@@ -319,8 +319,8 @@ def test_the_figures_of_the_two_open_decisions():
     up = beta.ppf(0.95, 2, 148)                                              # one retry in 149 handoffs
     assert (round(100 / 149, 2), round(100 * up, 1)) == (0.67, 3.1) and round(100 * binom.sf(3, 60, up)) == 12 and round(100 * binom.sf(3, 30, up)) == 1
     assert "1 retry in 149 handoffs" in text and "about 12 %" in text and "0.67 per 100" in text and "3.1 per 100" in text
-    turn = [12.2 * 60 / 19.9, 6.2 * 60 / 10]                                 # minutes per turn on a slow machine: long, short
-    assert all(36 <= x <= 41 for x in turn) and 8.5 <= 360 / max(turn) <= 10 and "every 40 minutes" in text and "nine times" in text
+    assert (math.ceil(3 * 6.2), math.ceil(3 * 12.2)) == (19, 37) and "19 h for a short solve, 37 h for a long one" in text
+    assert "Recommendation: a, mark only" in text and 4.5 < 6 / 1.25 < 5 and "kill -TERM" in text and "Never use `kill -9`" in text
     assert sorted(k.split(":")[0].split(" ")[0] for k, v in GO.PLANNED.items() if not v) == ["G4", "camera", "retry", "time"]
 
 
@@ -420,8 +420,6 @@ def test_F6_a_registered_list_holds_one_stage_and_stage_r_all_its_solves():
 
 
 def test_F6_the_start_refuses_such_a_list_but_not_its_rerun(case):
-    case.doc["mode"] = "scored"
-    case.doc["trials"] = [{**case.doc["trials"][0], "draw_rule": {**case.doc["trials"][0]["draw_rule"]}}, *case.doc["trials"][1:]]
     doc, info = X.load_g6_trials({**case.doc, "mode": "smoke"}, base=case.d)
     doc = {**doc, "mode": "scored", "trials": [dict(t) for t in doc["trials"]]}
     doc["trials"][0]["draw_rule"] = {"kind": X.STAGE_R}
@@ -442,3 +440,62 @@ def test_F3_the_two_long_plan_files_are_what_their_draws_give():
         assert P.verify_plan_spec(spec, planner=planner) == [] and g["draw_seed"] == draw and g["draw_rule"]["kind"] == X.STAGE_R
         assert (g["status"], g["counts"]["ops_incl_t0"]) == ("PLANNED_NOT_COMPILED", ops) and GO.LONG_TURNS[0] <= g["counts"]["turns"] <= GO.LONG_TURNS[1]
         assert "never to be reused" in g["label"] and SA.registry_rows(g["trial_seed"], g["trial_seed"], "seed")[0].status == "used"
+
+
+# ---- G-32 a: a person ends a hanging solve ---------------------------------------------------------------------------------------------------
+def by_hand(c, *readings):
+    """``kill -TERM`` on the worker, as the runner sees it: signal 15. No real process is ended here."""
+    def act(j):
+        if readings:
+            c.readings(*readings)
+        c.signal = 15
+        raise T.BrokenProcessPool("a worker was terminated abruptly")
+    return act
+
+
+@pytest.mark.parametrize("readings", [(), ((5.0, 0), (1.7, 0), (1.4, 1)), ((1.4, 0), (1.3, 3))])
+def test_G32_a_solve_ended_by_a_person_is_failed_never_repeated_and_the_run_goes_on(case, readings):
+    """Also when memory is short and the system kills something in that very minute: signal 15 never proves an outside cause."""
+    a, *rest = case.tids
+    case.boom = {a: [by_hand(case, *readings)]}
+    with pytest.raises(X.Interrupted):
+        case.run()
+    case.signal = None
+    case.run()                                                               # the same command again: the other solves run, this one never again
+    assert case.ran == [a, *rest]
+    v = case.verdict()
+    (x,) = v["interruptions"]["attempts"]
+    assert (x["tid"], x["cause"], x["decision"], x["exit_signal"]) == (a, "unproven", "failed", 15) and x["begun_at"] and x["written"]
+    assert v["combined_status"] == "REPORTED" and block(v)["n_started"] == len(case.tids) and a in block(v)["failed_tids"]
+    assert v["crashes"]["unproven"] == 1 and v["rescore"]["interruptions"] == [[a, 1, "unproven", "failed"]]
+
+
+def test_G32_the_go_rule_counts_it_as_one_failure_and_asks_for_another_solve():
+    import g6_go_rule as RULE
+    ok = {"record": True, "ops": 50, "failed_ops": 0, "solved": True, "not_outside": False}
+    ended = {"record": False, "ops": 0, "failed_ops": 0, "solved": False, "not_outside": True}
+    d = RULE.decide([ok] * 6 + [ended])
+    assert not d["go"] and d["failures"] == 1 and "6 of 7 solves have a record" in d["reasons"][0]
+    assert RULE.decide([ok] * 7 + [ended])["go"] and RULE.decide([ok] * 7 + [ended])["failures"] == 1
+
+
+def test_G32_the_stop_of_stage_r_counts_it(stage_r):
+    c = stage_r
+    c.doc["trials"] = [*c.bad[:3], *c.ok, c.bad[3]]
+    third = c.bad[2]["tid"]
+    c.boom = {third: [by_hand(c)]}
+    with pytest.raises(X.Interrupted):
+        c.run()
+    c.signal = None
+    with pytest.raises(X.StageRStopped):
+        c.run()
+    assert c.ran.count(third) == 1 and stops(c) == [X.STAGE_R_STOP]
+
+
+def test_G32_the_memory_log_names_the_process_to_end(tmp_path):
+    """A person finds the worker without looking at any result: the last line of the memory log beside the run folder."""
+    w = T.watch(tmp_path, [8.0], [], [0.0])
+    w.pids = lambda: [4242]
+    w.tick()
+    line = IN._lines(IN.folder(tmp_path / "run") / IN.MEMORY_LOG)[-1]
+    assert line["pids"] == [4242] and line["tid"] == "t" and not {"pass", "ops", "safe_stop"} & set(line)
