@@ -399,3 +399,31 @@ def test_W4_a_pause_of_the_caller_is_not_counted(tmp_path):
     p.send_signal(signal.SIGCONT)
     out, err = p.communicate(timeout=30)
     assert "done" in out, err.strip().splitlines()[-1]
+
+
+# ==== repairs of W1 to W4 (2e53c2bb..0f461e54), last check =================================================================================================================
+@pytest.mark.parametrize("body, says", [("libc.syscall(202, ctypes.byref(ctypes.c_int(0)), 0, 0, (ctypes.c_long * 2)(60, 0), 0, 0)", "more than 3 s"), ("while True:\n    pass", "more than 3 s")], ids=["hangs", "is slow"])
+def test_W4_halts_of_the_caller_give_a_slow_or_hanging_program_no_time(tmp_path, body, says):
+    """The caller is halted twice for 1.5 s. A program that waits is ended after 3 s of the caller's own running time, one that computes after 3 s of processor time."""
+    import signal
+    f = tmp_path / "small.py"
+    f.write_text(HEAD + body + TAIL)
+    p = subprocess.Popen([sys.executable, "-B", "-c", CALLER.replace("Limits(20", "Limits(3"), str(f)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=Path(__file__).parent)
+    t0 = time.monotonic()
+    time.sleep(0.7)
+    for _ in range(2):
+        p.send_signal(signal.SIGSTOP)
+        time.sleep(1.5)
+        p.send_signal(signal.SIGCONT)
+        time.sleep(0.3)
+    _, err = p.communicate(timeout=40)
+    took = time.monotonic() - t0
+    assert says in err and "GuardFailed" in err and took < 3 + 3 + 2.5, (took, err[-200:])
+
+
+def test_W4_many_short_gaps_are_counted():
+    c = G._Clock()
+    for _ in range(4):
+        time.sleep(0.4)
+        c.used()
+    assert c.used() > 1.5 and c.halted == 0
