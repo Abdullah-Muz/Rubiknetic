@@ -1,0 +1,12 @@
+{
+ "cells": [
+  {"name": "4N_0.4mm", "hold_n": 4, "after_mm": 0.4},
+  {"name": "4N_0.7mm", "hold_n": 4, "after_mm": 0.7},
+  {"name": "4N_1.0mm", "hold_n": 4, "after_mm": 1.0},
+  {"name": "8N_0.4mm", "hold_n": 8, "after_mm": 0.4},
+  {"name": "8N_0.7mm", "hold_n": 8, "after_mm": 0.7},
+  {"name": "8N_1.0mm", "hold_n": 8, "after_mm": 1.0}
+ ],
+ "trial": "8N_1.0mm",
+ "fixed": {"qcage": 0.30, "mass_kg": 0.0901, "sf": 3, "ways": {"+x": ["up", "down"], "+y": ["palm"], "-y": ["palm"]}}
+}

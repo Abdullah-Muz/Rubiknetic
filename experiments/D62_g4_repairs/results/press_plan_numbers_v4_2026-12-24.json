@@ -1,0 +1,360 @@
+{
+ "P-233": {
+  "s28156_t4": {
+   "move": "F2",
+   "side": "-y",
+   "half": true,
+   "record_deg": 1.44,
+   "crooked_about_x_y_z": [
+    0.41,
+    -0.85,
+    0.11
+   ],
+   "straight_copy_deg": 0.63,
+   "share": 0.83,
+   "share_that_P_reaches": 0.83,
+   "expected_with_P_deg": 0.54
+  },
+  "s28160_t8": {
+   "move": "R2",
+   "side": "+x",
+   "half": true,
+   "record_deg": 1.56,
+   "crooked_about_x_y_z": [
+    0.53,
+    0.4,
+    0.2
+   ],
+   "straight_copy_deg": 0.72,
+   "share": 0.64,
+   "share_that_P_reaches": 0.44,
+   "expected_with_P_deg": 1.18
+  },
+  "s28154_t4": {
+   "move": "R2",
+   "side": "-y",
+   "half": true,
+   "record_deg": 1.48,
+   "crooked_about_x_y_z": [
+    0.17,
+    -0.44,
+    -0.12
+   ],
+   "straight_copy_deg": 0.99,
+   "share": 0.5,
+   "share_that_P_reaches": 0.5,
+   "expected_with_P_deg": 0.95
+  },
+  "s28154_t6": {
+   "move": "L2",
+   "side": "+y",
+   "half": true,
+   "record_deg": 1.47,
+   "crooked_about_x_y_z": [
+    0.29,
+    0.07,
+    0.28
+   ],
+   "straight_copy_deg": 1.13,
+   "share": 0.17,
+   "share_that_P_reaches": 0.15,
+   "expected_with_P_deg": 1.22
+  },
+  "s28156_t2": {
+   "move": "R'",
+   "side": "+x",
+   "half": false,
+   "record_deg": 1.29,
+   "crooked_about_x_y_z": [
+    -0.61,
+    -0.83,
+    0.33
+   ],
+   "straight_copy_deg": 0.55,
+   "share": 0.55,
+   "share_that_P_reaches": 0.06,
+   "expected_with_P_deg": 1.15
+  },
+  "half_turns_mean_share": {
+   "share": 0.53,
+   "share_that_P_reaches": 0.48
+  },
+  "part_of_the_share_from_side_-y": {
+   "share": 0.62,
+   "share_that_P_reaches": 0.7
+  }
+ },
+ "plan": {
+  "order": [
+   {
+    "tour": "s28168",
+    "half_turns": 1,
+    "quarter_turns": 0,
+    "sides_of_half_turns": [
+     "+x"
+    ],
+    "hours": 0.16
+   },
+   {
+    "tour": "s28164",
+    "half_turns": 2,
+    "quarter_turns": 1,
+    "sides_of_half_turns": [
+     "+x",
+     "-y"
+    ],
+    "hours": 1.23
+   },
+   {
+    "tour": "s28160",
+    "half_turns": 2,
+    "quarter_turns": 1,
+    "sides_of_half_turns": [
+     "+x",
+     "+x"
+    ],
+    "hours": 1.5
+   },
+   {
+    "tour": "s28152",
+    "half_turns": 1,
+    "quarter_turns": 1,
+    "sides_of_half_turns": [
+     "+y"
+    ],
+    "hours": 0.76
+   },
+   {
+    "tour": "s28169",
+    "half_turns": 4,
+    "quarter_turns": 2,
+    "sides_of_half_turns": [
+     "-y",
+     "+x",
+     "+y",
+     "+x"
+    ],
+    "hours": 3.15
+   },
+   {
+    "tour": "s28171",
+    "half_turns": 3,
+    "quarter_turns": 2,
+    "sides_of_half_turns": [
+     "+x",
+     "+x",
+     "+x"
+    ],
+    "hours": 2.58
+   },
+   {
+    "tour": "s28163",
+    "half_turns": 3,
+    "quarter_turns": 3,
+    "sides_of_half_turns": [
+     "+x",
+     "+y",
+     "+x"
+    ],
+    "hours": 3.03
+   },
+   {
+    "tour": "s28166",
+    "half_turns": 3,
+    "quarter_turns": 3,
+    "sides_of_half_turns": [
+     "+y",
+     "+y",
+     "-y"
+    ],
+    "hours": 3.16
+   },
+   {
+    "tour": "s28154",
+    "half_turns": 3,
+    "quarter_turns": 3,
+    "sides_of_half_turns": [
+     "-y",
+     "+y",
+     "+y"
+    ],
+    "hours": 3.51
+   },
+   {
+    "tour": "s28156",
+    "half_turns": 2,
+    "quarter_turns": 4,
+    "sides_of_half_turns": [
+     "-y",
+     "+y"
+    ],
+    "hours": 2.76
+   }
+  ],
+  "left_out_for_the_cap": [
+   "s28158",
+   "s28167"
+  ],
+  "hours": {
+   "0 trial": {
+    "usual": 0.7,
+    "slow machine": 1.0
+   },
+   "1 settings": {
+    "usual": 5.3,
+    "slow machine": 7.8
+   },
+   "2 first whole tour": {
+    "usual": 2.4,
+    "slow machine": 3.5
+   },
+   "3 twist, first six tours": {
+    "usual": 9.4,
+    "slow machine": 13.8
+   },
+   "4 twist, the other tours": {
+    "usual": 12.5,
+    "slow machine": 18.3
+   },
+   "5 three more whole tours": {
+    "usual": 8.4,
+    "slow machine": 12.3
+   },
+   "together": {
+    "usual": 38.6,
+    "slow machine": 56.6
+   }
+  },
+  "half_turns": {
+   "first six": 13,
+   "all": 24
+  },
+  "quarter_turns": 20,
+  "half_turns_by_side": {
+   "+x": 11,
+   "+y": 8,
+   "-y": 5
+  },
+  "sides_of_the_settings": [
+   "-y",
+   "+y",
+   "+x",
+   "-y",
+   "+y",
+   "+x"
+  ],
+  "pressings_with_the_chosen_setting": {
+   "settings, per cell": 6,
+   "twist": 44,
+   "whole tours": 24
+  },
+  "drop_rate_not_excluded_if_none_drops": 0.044,
+  "sentence": "No drop in 68 pressings. One in 23 could still drop the cube; a scored run needs about 120.",
+  "part_of_the_mean_square_in_the_four_known_turns": 0.39,
+  "whole_tours": {
+   "s28164": {
+    "half": 2,
+    "sides": [
+     "+x",
+     "+x",
+     "-y",
+     "+x",
+     "+x",
+     "+x"
+    ]
+   },
+   "s28169": {
+    "half": 4,
+    "sides": [
+     "-y",
+     "+x",
+     "+x",
+     "+x",
+     "+y",
+     "+x"
+    ]
+   },
+   "s28166": {
+    "half": 3,
+    "sides": [
+     "+y",
+     "+x",
+     "+x",
+     "+y",
+     "+y",
+     "-y"
+    ]
+   },
+   "s28154": {
+    "half": 3,
+    "sides": [
+     "-y",
+     "+y",
+     "-y",
+     "+y",
+     "+y",
+     "+y"
+    ]
+   }
+  }
+ },
+ "rule_percent": {
+  "P removes 0": {
+   "LESS TWIST, DROPS NOT SETTLED": 0,
+   "NOT DECIDED": 0,
+   "GIVE UP": 100,
+   "STOP": 0,
+   "ended after six tours": 100
+  },
+  "P removes 0.1": {
+   "LESS TWIST, DROPS NOT SETTLED": 3,
+   "NOT DECIDED": 34,
+   "GIVE UP": 62,
+   "STOP": 2,
+   "ended after six tours": 45
+  },
+  "P removes 0.18": {
+   "LESS TWIST, DROPS NOT SETTLED": 21,
+   "NOT DECIDED": 51,
+   "GIVE UP": 26,
+   "STOP": 2,
+   "ended after six tours": 20
+  },
+  "P removes 0.25": {
+   "LESS TWIST, DROPS NOT SETTLED": 47,
+   "NOT DECIDED": 41,
+   "GIVE UP": 9,
+   "STOP": 3,
+   "ended after six tours": 8
+  },
+  "P removes 0.3": {
+   "LESS TWIST, DROPS NOT SETTLED": 63,
+   "NOT DECIDED": 31,
+   "GIVE UP": 4,
+   "STOP": 2,
+   "ended after six tours": 4
+  },
+  "P removes 0.4": {
+   "LESS TWIST, DROPS NOT SETTLED": 82,
+   "NOT DECIDED": 15,
+   "GIVE UP": 2,
+   "STOP": 1,
+   "ended after six tours": 3
+  },
+  "P removes 0.5": {
+   "LESS TWIST, DROPS NOT SETTLED": 92,
+   "NOT DECIDED": 6,
+   "GIVE UP": 0,
+   "STOP": 1,
+   "ended after six tours": 1
+  },
+  "P only shuffles": {
+   "LESS TWIST, DROPS NOT SETTLED": 4,
+   "NOT DECIDED": 34,
+   "GIVE UP": 35,
+   "STOP": 27,
+   "ended after six tours": 38
+  },
+  "scatter_of_the_single_share_the_model_expects_at_0.53": 0.23
+ }
+}

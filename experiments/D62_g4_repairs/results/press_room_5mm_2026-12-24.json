@@ -1,0 +1,6947 @@
+{
+ "made": "static geometry; no simulation step",
+ "depth_mm": 25.0,
+ "push_mm": 5.0,
+ "looked_up_to_mm": 40.0,
+ "turns": [
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528151",
+   "op": 5,
+   "move": "D2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528151",
+   "op": 9,
+   "move": "F'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.02,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528151",
+   "op": 16,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.02,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528151",
+   "op": 19,
+   "move": "F'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528151",
+   "op": 27,
+   "move": "D2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528151",
+   "op": 31,
+   "move": "B2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528152",
+   "op": 0,
+   "move": "U",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 30.6,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 33.28,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528152",
+   "op": 6,
+   "move": "B2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528152",
+   "op": 10,
+   "move": "U",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528152",
+   "op": 15,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528152",
+   "op": 18,
+   "move": "B",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528152",
+   "op": 25,
+   "move": "R",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528153",
+   "op": 3,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528153",
+   "op": 9,
+   "move": "U2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528153",
+   "op": 14,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528153",
+   "op": 17,
+   "move": "F'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528153",
+   "op": 23,
+   "move": "L2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528153",
+   "op": 29,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528154",
+   "op": 5,
+   "move": "R2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528154",
+   "op": 8,
+   "move": "L2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528154",
+   "op": 12,
+   "move": "U",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528154",
+   "op": 15,
+   "move": "D",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528154",
+   "op": 19,
+   "move": "F",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528154",
+   "op": 26,
+   "move": "D2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528155",
+   "op": 0,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 30.6,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 33.28,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528155",
+   "op": 6,
+   "move": "B2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528155",
+   "op": 10,
+   "move": "D",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528155",
+   "op": 13,
+   "move": "U2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528155",
+   "op": 17,
+   "move": "R2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528155",
+   "op": 21,
+   "move": "D'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528156",
+   "op": 0,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 30.6,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 33.28,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528156",
+   "op": 4,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528156",
+   "op": 7,
+   "move": "F2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528156",
+   "op": 13,
+   "move": "U",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.95,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528156",
+   "op": 18,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.02,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528156",
+   "op": 24,
+   "move": "U2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528157",
+   "op": 3,
+   "move": "F'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528157",
+   "op": 7,
+   "move": "L'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528157",
+   "op": 11,
+   "move": "B'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528157",
+   "op": 15,
+   "move": "L2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528157",
+   "op": 21,
+   "move": "U",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528157",
+   "op": 25,
+   "move": "L2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528158",
+   "op": 5,
+   "move": "R'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528158",
+   "op": 8,
+   "move": "L",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528158",
+   "op": 12,
+   "move": "D2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528158",
+   "op": 20,
+   "move": "L'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528158",
+   "op": 23,
+   "move": "U",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528158",
+   "op": 29,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528159",
+   "op": 2,
+   "move": "L",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528159",
+   "op": 8,
+   "move": "D2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528159",
+   "op": 14,
+   "move": "U",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528159",
+   "op": 18,
+   "move": "F",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528159",
+   "op": 22,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528159",
+   "op": 26,
+   "move": "F2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528160",
+   "op": 2,
+   "move": "L'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528160",
+   "op": 8,
+   "move": "D2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528160",
+   "op": 12,
+   "move": "R2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528160",
+   "op": 15,
+   "move": "F",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528160",
+   "op": 21,
+   "move": "D",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528160",
+   "op": 27,
+   "move": "F",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528161",
+   "op": 2,
+   "move": "R2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528161",
+   "op": 6,
+   "move": "F'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528161",
+   "op": 14,
+   "move": "U",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528161",
+   "op": 17,
+   "move": "D2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528161",
+   "op": 21,
+   "move": "B2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528161",
+   "op": 24,
+   "move": "F",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528162",
+   "op": 5,
+   "move": "B",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528162",
+   "op": 9,
+   "move": "U2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528162",
+   "op": 13,
+   "move": "R2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528162",
+   "op": 20,
+   "move": "U2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528162",
+   "op": 25,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r2",
+   "plan": "seq_528162",
+   "op": 29,
+   "move": "B'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528163",
+   "op": 3,
+   "move": "R'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.77,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 27.57,
+     "robot_table": 40.0,
+     "self_A": 36.41,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.77,
+     "B_right_finger:B_right_fingertip_c1",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.77,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 14.85,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528163",
+   "op": 7,
+   "move": "D2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528163",
+   "op": 13,
+   "move": "L2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528163",
+   "op": 19,
+   "move": "D'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528163",
+   "op": 23,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.02,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528163",
+   "op": 27,
+   "move": "F2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528164",
+   "op": 3,
+   "move": "F2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528164",
+   "op": 7,
+   "move": "U",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528164",
+   "op": 10,
+   "move": "L2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 36.79,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528164",
+   "op": 16,
+   "move": "D'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528164",
+   "op": 20,
+   "move": "R",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528164",
+   "op": 24,
+   "move": "D'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528165",
+   "op": 7,
+   "move": "B",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528165",
+   "op": 10,
+   "move": "F",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528165",
+   "op": 14,
+   "move": "U",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528165",
+   "op": 20,
+   "move": "D",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528165",
+   "op": 26,
+   "move": "R",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528165",
+   "op": 29,
+   "move": "L2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528166",
+   "op": 5,
+   "move": "B2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528166",
+   "op": 9,
+   "move": "L",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528166",
+   "op": 13,
+   "move": "B'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528166",
+   "op": 16,
+   "move": "U2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528166",
+   "op": 23,
+   "move": "B",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528166",
+   "op": 27,
+   "move": "D2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528167",
+   "op": 2,
+   "move": "R2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528167",
+   "op": 8,
+   "move": "B",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528167",
+   "op": 12,
+   "move": "F'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.02,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528167",
+   "op": 16,
+   "move": "U",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528167",
+   "op": 20,
+   "move": "F",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528167",
+   "op": 24,
+   "move": "U2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528168",
+   "op": 0,
+   "move": "U2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 30.6,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 33.28,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528168",
+   "op": 6,
+   "move": "D'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528168",
+   "op": 14,
+   "move": "L",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528168",
+   "op": 17,
+   "move": "R",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.66,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528168",
+   "op": 25,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.02,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528168",
+   "op": 32,
+   "move": "B'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.18,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "right_finger:right_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.02,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528169",
+   "op": 2,
+   "move": "L2",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.62,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528169",
+   "op": 8,
+   "move": "D2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528169",
+   "op": 14,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528169",
+   "op": 18,
+   "move": "F'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528169",
+   "op": 24,
+   "move": "D2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528169",
+   "op": 28,
+   "move": "R2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528170",
+   "op": 2,
+   "move": "R",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528170",
+   "op": 9,
+   "move": "L'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528170",
+   "op": 13,
+   "move": "B",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528170",
+   "op": 16,
+   "move": "U",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528170",
+   "op": 20,
+   "move": "F'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528170",
+   "op": 24,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 27.89,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.0,
+     "robot_table": 40.0,
+     "self_A": 35.85,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528171",
+   "op": 3,
+   "move": "F2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528171",
+   "op": 6,
+   "move": "L",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.85,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528171",
+   "op": 10,
+   "move": "U'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528171",
+   "op": 16,
+   "move": "R2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528171",
+   "op": 22,
+   "move": "L2",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528171",
+   "op": 25,
+   "move": "U",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528172",
+   "op": 0,
+   "move": "U",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 30.6,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 17.58,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 33.28,
+     "robot_table": 40.0,
+     "self_A": 38.51,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     17.58,
+     "B_right_finger:mesh",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 17.58,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 15.35,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528172",
+   "op": 8,
+   "move": "B'",
+   "side": "-y",
+   "A_grasp": "COAX-p97:n+y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.83,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_right_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528172",
+   "op": 11,
+   "move": "F",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528172",
+   "op": 15,
+   "move": "U'",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528172",
+   "op": 21,
+   "move": "B2",
+   "side": "+y",
+   "A_grasp": "COAX-p97:n-y:y+z",
+   "b_pads": "y",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 12.5,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 9.15,
+     "robot_table": 40.0,
+     "self_A": 38.52,
+     "self_B": 31.22,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 9.15,
+    "nearest_parts_of_the_arms": [
+     9.15,
+     "B_left_finger:mesh",
+     "xarm_gripper_base_link:mesh"
+    ],
+    "least_between_the_arms_mm": 9.15,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 6.31,
+   "cube 3 mm beside, between the arms": 6.31,
+   "one layer": 13.23
+  },
+  {
+   "round": "pilot_r3",
+   "plan": "seq_528172",
+   "op": 25,
+   "move": "L",
+   "side": "+x",
+   "A_grasp": "COAX-p97:n-x:y+y",
+   "b_pads": "z",
+   "A_off_its_nominal_grasp_mm": 0.0,
+   "exact": {
+    "ik": true,
+    "joint_margin_deg": 11.4,
+    "open": {
+     "arm_arm": 29.07,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 15.73,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "closed": {
+     "arm_arm": 16.11,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.17,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": -4.97,
+     "finger_hull_cube": -4.97
+    },
+    "open at the grasp": {
+     "arm_arm": 29.95,
+     "robot_table": 40.0,
+     "self_A": 36.58,
+     "self_B": 31.23,
+     "other_part_cube": 14.69,
+     "B_fingertip_cube": 14.03,
+     "finger_hull_cube": 0.02
+    },
+    "least_mm": 14.03,
+    "nearest_parts_of_the_arms": [
+     16.11,
+     "B_left_finger:B_left_fingertip_c1",
+     "left_finger:left_fingertip_p97"
+    ],
+    "least_between_the_arms_mm": 16.11,
+    "finger_hull_to_cube_mm": -4.97
+   },
+   "cube 3 mm beside": 11.03,
+   "cube 3 mm beside, between the arms": 13.04,
+   "one layer": 14.03
+  }
+ ],
+ "check_of_the_check": {
+  "+x": {
+   "right pads (must be free)": 16.11,
+   "pads along arm A's": 1.95,
+   "pads along arm A's, 30 mm deep": -3.05,
+   "what it must be": "+x: fingertips on one face, 56.95 - 30 - 25 = 1.95 mm apart at 25 mm depth, and 3.05 mm in each other at 30 mm; sides y: collision at both"
+  },
+  "+y": {
+   "right pads (must be free)": 9.15,
+   "pads along arm A's": -11.03,
+   "pads along arm A's, 30 mm deep": -16.03,
+   "what it must be": "+x: fingertips on one face, 56.95 - 30 - 25 = 1.95 mm apart at 25 mm depth, and 3.05 mm in each other at 30 mm; sides y: collision at both"
+  },
+  "-y": {
+   "right pads (must be free)": 9.15,
+   "pads along arm A's": -11.03,
+   "pads along arm A's, 30 mm deep": -16.03,
+   "what it must be": "+x: fingertips on one face, 56.95 - 30 - 25 = 1.95 mm apart at 25 mm depth, and 3.05 mm in each other at 30 mm; sides y: collision at both"
+  }
+ },
+ "different_postures_of_arm_A": 16,
+ "seconds": 13.4,
+ "by_side": {
+  "+x": {
+   "turns": 65,
+   "without_ik": 0,
+   "least_mm": 14.03,
+   "least_between_the_arms_mm": 16.11,
+   "least_with_the_cube_3_mm_beside_mm": 11.03,
+   "between_the_arms_with_the_cube_3_mm_beside_mm": 13.04,
+   "nearest_parts_of_the_arms": [
+    16.11,
+    "B_left_finger:B_left_fingertip_c1",
+    "left_finger:left_fingertip_p97"
+   ],
+   "finger_hull_to_cube_mm": -4.97,
+   "least_at_one_layer_mm": 14.03,
+   "smallest_joint_margin_of_B_deg": 11.4,
+   "A_off_nominal_mm_most": 0.0
+  },
+  "-y": {
+   "turns": 28,
+   "without_ik": 0,
+   "least_mm": 9.15,
+   "least_between_the_arms_mm": 9.15,
+   "least_with_the_cube_3_mm_beside_mm": 6.31,
+   "between_the_arms_with_the_cube_3_mm_beside_mm": 6.31,
+   "nearest_parts_of_the_arms": [
+    9.15,
+    "B_right_finger:mesh",
+    "xarm_gripper_base_link:mesh"
+   ],
+   "finger_hull_to_cube_mm": -4.97,
+   "least_at_one_layer_mm": 13.23,
+   "smallest_joint_margin_of_B_deg": 11.4,
+   "A_off_nominal_mm_most": 0.0
+  },
+  "+y": {
+   "turns": 39,
+   "without_ik": 0,
+   "least_mm": 9.15,
+   "least_between_the_arms_mm": 9.15,
+   "least_with_the_cube_3_mm_beside_mm": 6.31,
+   "between_the_arms_with_the_cube_3_mm_beside_mm": 6.31,
+   "nearest_parts_of_the_arms": [
+    9.15,
+    "B_left_finger:mesh",
+    "xarm_gripper_base_link:mesh"
+   ],
+   "finger_hull_to_cube_mm": -4.97,
+   "least_at_one_layer_mm": 13.23,
+   "smallest_joint_margin_of_B_deg": 11.4,
+   "A_off_nominal_mm_most": 0.0
+  }
+ }
+}

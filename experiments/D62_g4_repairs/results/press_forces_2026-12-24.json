@@ -1,0 +1,959 @@
+{
+ "lever_of_the_pad_points_mm": 15.2,
+ "Nmm_per_N_and_pad": 17.2,
+ "needed": {
+  "+x, 4 N": {
+   "slides": 6.4,
+   "straightens about the pad normal": 3.66,
+   "makes crooked about the pad normal": 5.04,
+   "straightens about the second axis": 4.44,
+   "levers_mm": [
+    16.8,
+    30.8,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.14,
+   "moment about it at the second-axis force, Nm": 0.14,
+   "weight along the push": 0.88,
+   "holding force against weight, times": 7.24
+  },
+  "+x, 6 N": {
+   "slides": 9.6,
+   "straightens about the pad normal": 5.49,
+   "makes crooked about the pad normal": 7.56,
+   "straightens about the second axis": 6.67,
+   "levers_mm": [
+    16.8,
+    30.8,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.21,
+   "moment about it at the second-axis force, Nm": 0.21,
+   "weight along the push": 0.88,
+   "holding force against weight, times": 10.86
+  },
+  "+x, 8 N": {
+   "slides": 12.8,
+   "straightens about the pad normal": 7.32,
+   "makes crooked about the pad normal": 10.08,
+   "straightens about the second axis": 8.89,
+   "levers_mm": [
+    16.8,
+    30.8,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.27,
+   "moment about it at the second-axis force, Nm": 0.27,
+   "weight along the push": 0.88,
+   "holding force against weight, times": 14.48
+  },
+  "+x, 16 N": {
+   "slides": 25.6,
+   "straightens about the pad normal": 14.64,
+   "makes crooked about the pad normal": 20.16,
+   "straightens about the second axis": 17.78,
+   "levers_mm": [
+    16.8,
+    30.8,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.55,
+   "moment about it at the second-axis force, Nm": 0.55,
+   "weight along the push": 0.88,
+   "holding force against weight, times": 28.96
+  },
+  "y, 4 N": {
+   "slides": 6.4,
+   "straightens about the pad normal": 4.97,
+   "makes crooked about the pad normal": 6.32,
+   "straightens about the second axis": 4.44,
+   "levers_mm": [
+    3.4,
+    17.4,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.14,
+   "moment about it at the second-axis force, Nm": 0.08,
+   "weight along the push": 0.0,
+   "holding force against weight, times": 7.24
+  },
+  "y, 6 N": {
+   "slides": 9.6,
+   "straightens about the pad normal": 7.46,
+   "makes crooked about the pad normal": 9.48,
+   "straightens about the second axis": 6.67,
+   "levers_mm": [
+    3.4,
+    17.4,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.21,
+   "moment about it at the second-axis force, Nm": 0.12,
+   "weight along the push": 0.0,
+   "holding force against weight, times": 10.86
+  },
+  "y, 8 N": {
+   "slides": 12.8,
+   "straightens about the pad normal": 9.95,
+   "makes crooked about the pad normal": 12.64,
+   "straightens about the second axis": 8.89,
+   "levers_mm": [
+    3.4,
+    17.4,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.27,
+   "moment about it at the second-axis force, Nm": 0.15,
+   "weight along the push": 0.0,
+   "holding force against weight, times": 14.48
+  },
+  "y, 16 N": {
+   "slides": 25.6,
+   "straightens about the pad normal": 19.89,
+   "makes crooked about the pad normal": 25.29,
+   "straightens about the second axis": 17.78,
+   "levers_mm": [
+    3.4,
+    17.4,
+    12.5
+   ],
+   "moment to turn about the pad normal, Nm": 0.55,
+   "moment about it at the second-axis force, Nm": 0.31,
+   "weight along the push": 0.0,
+   "holding force against weight, times": 28.96
+  }
+ },
+ "crookedness_about_the_pad_normal_by_sign": {
+  "+x": {
+   "turns": 48,
+   "above +0.2": 10,
+   "below -0.2": 23,
+   "mean": -0.24
+  },
+  "y": {
+   "turns": 57,
+   "above +0.2": 7,
+   "below -0.2": 40,
+   "mean": -0.38
+  }
+ },
+ "push_past_the_believed_place": {
+  "+x, 4 N, down, 0.5 mm": {
+   "before": 0.57,
+   "after": 0.45,
+   "about the pad normal": [
+    0.51,
+    0.44
+   ],
+   "about the second axis": [
+    0.25,
+    0.11
+   ],
+   "shift_mm": [
+    0.34,
+    0.47
+   ],
+   "largest_push_n": 4.7
+  },
+  "+x, 4 N, down, 1 mm": {
+   "before": 0.57,
+   "after": 0.74,
+   "about the pad normal": [
+    0.51,
+    0.74
+   ],
+   "about the second axis": [
+    0.25,
+    0.08
+   ],
+   "shift_mm": [
+    0.81,
+    0.95
+   ],
+   "largest_push_n": 4.8
+  },
+  "+x, 4 N, down, 2 mm": {
+   "before": 0.57,
+   "after": 1.43,
+   "about the pad normal": [
+    0.51,
+    1.42
+   ],
+   "about the second axis": [
+    0.25,
+    0.07
+   ],
+   "shift_mm": [
+    1.77,
+    1.87
+   ],
+   "largest_push_n": 4.9
+  },
+  "+x, 4 N, down, 3 mm": {
+   "before": 0.57,
+   "after": 2.11,
+   "about the pad normal": [
+    0.51,
+    2.11
+   ],
+   "about the second axis": [
+    0.25,
+    0.07
+   ],
+   "shift_mm": [
+    2.73,
+    2.85
+   ],
+   "largest_push_n": 5.0
+  },
+  "+x, 4 N, up, 0.5 mm": {
+   "before": 0.57,
+   "after": 0.66,
+   "about the pad normal": [
+    0.51,
+    0.64
+   ],
+   "about the second axis": [
+    0.25,
+    0.14
+   ],
+   "shift_mm": [
+    0.23,
+    0.37
+   ],
+   "largest_push_n": 6.2
+  },
+  "+x, 4 N, up, 1 mm": {
+   "before": 0.57,
+   "after": 1.03,
+   "about the pad normal": [
+    0.51,
+    1.03
+   ],
+   "about the second axis": [
+    0.25,
+    0.1
+   ],
+   "shift_mm": [
+    0.7,
+    0.83
+   ],
+   "largest_push_n": 6.4
+  },
+  "+x, 4 N, up, 2 mm": {
+   "before": 0.57,
+   "after": 1.79,
+   "about the pad normal": [
+    0.51,
+    1.79
+   ],
+   "about the second axis": [
+    0.25,
+    0.08
+   ],
+   "shift_mm": [
+    1.67,
+    1.79
+   ],
+   "largest_push_n": 6.5
+  },
+  "+x, 4 N, up, 3 mm": {
+   "before": 0.57,
+   "after": 2.53,
+   "about the pad normal": [
+    0.51,
+    2.53
+   ],
+   "about the second axis": [
+    0.25,
+    0.08
+   ],
+   "shift_mm": [
+    2.64,
+    2.75
+   ],
+   "largest_push_n": 6.6
+  },
+  "+x, 8 N, down, 0.5 mm": {
+   "before": 0.58,
+   "after": 0.41,
+   "about the pad normal": [
+    0.53,
+    0.38
+   ],
+   "about the second axis": [
+    0.25,
+    0.17
+   ],
+   "shift_mm": [
+    0.19,
+    0.32
+   ],
+   "largest_push_n": 9.4
+  },
+  "+x, 8 N, down, 1 mm": {
+   "before": 0.58,
+   "after": 0.7,
+   "about the pad normal": [
+    0.53,
+    0.69
+   ],
+   "about the second axis": [
+    0.25,
+    0.12
+   ],
+   "shift_mm": [
+    0.61,
+    0.77
+   ],
+   "largest_push_n": 10.2
+  },
+  "+x, 8 N, down, 2 mm": {
+   "before": 0.58,
+   "after": 1.44,
+   "about the pad normal": [
+    0.53,
+    1.43
+   ],
+   "about the second axis": [
+    0.25,
+    0.1
+   ],
+   "shift_mm": [
+    1.56,
+    1.7
+   ],
+   "largest_push_n": 10.4
+  },
+  "+x, 8 N, down, 3 mm": {
+   "before": 0.58,
+   "after": 2.17,
+   "about the pad normal": [
+    0.53,
+    2.17
+   ],
+   "about the second axis": [
+    0.25,
+    0.1
+   ],
+   "shift_mm": [
+    2.52,
+    2.65
+   ],
+   "largest_push_n": 10.5
+  },
+  "+x, 8 N, up, 0.5 mm": {
+   "before": 0.58,
+   "after": 0.59,
+   "about the pad normal": [
+    0.53,
+    0.55
+   ],
+   "about the second axis": [
+    0.25,
+    0.21
+   ],
+   "shift_mm": [
+    0.08,
+    0.2
+   ],
+   "largest_push_n": 10.9
+  },
+  "+x, 8 N, up, 1 mm": {
+   "before": 0.58,
+   "after": 0.98,
+   "about the pad normal": [
+    0.53,
+    0.97
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.51,
+    0.64
+   ],
+   "largest_push_n": 11.8
+  },
+  "+x, 8 N, up, 2 mm": {
+   "before": 0.58,
+   "after": 1.78,
+   "about the pad normal": [
+    0.53,
+    1.77
+   ],
+   "about the second axis": [
+    0.25,
+    0.1
+   ],
+   "shift_mm": [
+    1.45,
+    1.59
+   ],
+   "largest_push_n": 12.0
+  },
+  "+x, 8 N, up, 3 mm": {
+   "before": 0.58,
+   "after": 2.55,
+   "about the pad normal": [
+    0.53,
+    2.54
+   ],
+   "about the second axis": [
+    0.25,
+    0.1
+   ],
+   "shift_mm": [
+    2.42,
+    2.52
+   ],
+   "largest_push_n": 12.1
+  },
+  "y, 4 N, out, 0.5 mm": {
+   "before": 0.67,
+   "after": 0.77,
+   "about the pad normal": [
+    0.62,
+    0.76
+   ],
+   "about the second axis": [
+    0.25,
+    0.15
+   ],
+   "shift_mm": [
+    0.21,
+    0.43
+   ],
+   "largest_push_n": 6.1
+  },
+  "y, 4 N, out, 1 mm": {
+   "before": 0.67,
+   "after": 1.12,
+   "about the pad normal": [
+    0.62,
+    1.11
+   ],
+   "about the second axis": [
+    0.25,
+    0.12
+   ],
+   "shift_mm": [
+    0.69,
+    0.89
+   ],
+   "largest_push_n": 6.2
+  },
+  "y, 4 N, out, 2 mm": {
+   "before": 0.67,
+   "after": 1.76,
+   "about the pad normal": [
+    0.62,
+    1.75
+   ],
+   "about the second axis": [
+    0.25,
+    0.11
+   ],
+   "shift_mm": [
+    1.66,
+    1.85
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 4 N, out, 3 mm": {
+   "before": 0.67,
+   "after": 2.31,
+   "about the pad normal": [
+    0.62,
+    2.3
+   ],
+   "about the second axis": [
+    0.25,
+    0.11
+   ],
+   "shift_mm": [
+    2.63,
+    2.8
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 4 N, palm, 0.5 mm": {
+   "before": 0.67,
+   "after": 0.48,
+   "about the pad normal": [
+    0.62,
+    0.46
+   ],
+   "about the second axis": [
+    0.25,
+    0.14
+   ],
+   "shift_mm": [
+    0.35,
+    0.53
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 4 N, palm, 1 mm": {
+   "before": 0.67,
+   "after": 0.42,
+   "about the pad normal": [
+    0.62,
+    0.4
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.83,
+    1.01
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 4 N, palm, 2 mm": {
+   "before": 0.67,
+   "after": 0.47,
+   "about the pad normal": [
+    0.62,
+    0.45
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    1.79,
+    1.96
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 4 N, palm, 3 mm": {
+   "before": 0.67,
+   "after": 0.63,
+   "about the pad normal": [
+    0.62,
+    0.61
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    2.76,
+    2.93
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 8 N, out, 0.5 mm": {
+   "before": 0.68,
+   "after": 0.7,
+   "about the pad normal": [
+    0.63,
+    0.67
+   ],
+   "about the second axis": [
+    0.25,
+    0.2
+   ],
+   "shift_mm": [
+    0.07,
+    0.26
+   ],
+   "largest_push_n": 11.5
+  },
+  "y, 8 N, out, 1 mm": {
+   "before": 0.68,
+   "after": 1.11,
+   "about the pad normal": [
+    0.63,
+    1.11
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.5,
+    0.71
+   ],
+   "largest_push_n": 12.1
+  },
+  "y, 8 N, out, 2 mm": {
+   "before": 0.68,
+   "after": 1.88,
+   "about the pad normal": [
+    0.63,
+    1.88
+   ],
+   "about the second axis": [
+    0.25,
+    0.11
+   ],
+   "shift_mm": [
+    1.45,
+    1.68
+   ],
+   "largest_push_n": 12.3
+  },
+  "y, 8 N, out, 3 mm": {
+   "before": 0.68,
+   "after": 2.57,
+   "about the pad normal": [
+    0.63,
+    2.57
+   ],
+   "about the second axis": [
+    0.25,
+    0.11
+   ],
+   "shift_mm": [
+    2.42,
+    2.61
+   ],
+   "largest_push_n": 12.4
+  },
+  "y, 8 N, palm, 0.5 mm": {
+   "before": 0.68,
+   "after": 0.52,
+   "about the pad normal": [
+    0.63,
+    0.5
+   ],
+   "about the second axis": [
+    0.25,
+    0.14
+   ],
+   "shift_mm": [
+    0.18,
+    0.35
+   ],
+   "largest_push_n": 12.4
+  },
+  "y, 8 N, palm, 1 mm": {
+   "before": 0.68,
+   "after": 0.45,
+   "about the pad normal": [
+    0.63,
+    0.44
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.65,
+    0.83
+   ],
+   "largest_push_n": 12.5
+  },
+  "y, 8 N, palm, 2 mm": {
+   "before": 0.68,
+   "after": 0.49,
+   "about the pad normal": [
+    0.63,
+    0.47
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    1.62,
+    1.78
+   ],
+   "largest_push_n": 12.6
+  },
+  "y, 8 N, palm, 3 mm": {
+   "before": 0.68,
+   "after": 0.66,
+   "about the pad normal": [
+    0.63,
+    0.65
+   ],
+   "about the second axis": [
+    0.25,
+    0.14
+   ],
+   "shift_mm": [
+    2.57,
+    2.75
+   ],
+   "largest_push_n": 12.6
+  }
+ },
+ "new_push": {
+  "+x, 4N_0.4mm": {
+   "before": 0.57,
+   "after": 0.45,
+   "about the pad normal": [
+    0.51,
+    0.44
+   ],
+   "about the second axis": [
+    0.25,
+    0.08
+   ],
+   "shift_mm": [
+    0.18,
+    0.23
+   ],
+   "largest_push_n": 6.3
+  },
+  "+x, 4N_0.7mm": {
+   "before": 0.57,
+   "after": 0.43,
+   "about the pad normal": [
+    0.51,
+    0.43
+   ],
+   "about the second axis": [
+    0.25,
+    0.04
+   ],
+   "shift_mm": [
+    0.39,
+    0.44
+   ],
+   "largest_push_n": 6.4
+  },
+  "+x, 4N_1.0mm": {
+   "before": 0.57,
+   "after": 0.42,
+   "about the pad normal": [
+    0.51,
+    0.42
+   ],
+   "about the second axis": [
+    0.25,
+    0.03
+   ],
+   "shift_mm": [
+    0.61,
+    0.68
+   ],
+   "largest_push_n": 6.4
+  },
+  "+x, 8N_0.4mm": {
+   "before": 0.58,
+   "after": 0.52,
+   "about the pad normal": [
+    0.53,
+    0.49
+   ],
+   "about the second axis": [
+    0.25,
+    0.19
+   ],
+   "shift_mm": [
+    0.08,
+    0.11
+   ],
+   "largest_push_n": 10.7
+  },
+  "+x, 8N_0.7mm": {
+   "before": 0.58,
+   "after": 0.49,
+   "about the pad normal": [
+    0.53,
+    0.48
+   ],
+   "about the second axis": [
+    0.25,
+    0.09
+   ],
+   "shift_mm": [
+    0.22,
+    0.25
+   ],
+   "largest_push_n": 11.6
+  },
+  "+x, 8N_1.0mm": {
+   "before": 0.58,
+   "after": 0.49,
+   "about the pad normal": [
+    0.53,
+    0.48
+   ],
+   "about the second axis": [
+    0.25,
+    0.06
+   ],
+   "shift_mm": [
+    0.42,
+    0.47
+   ],
+   "largest_push_n": 11.9
+  },
+  "y, 4N_0.4mm": {
+   "before": 0.67,
+   "after": 0.54,
+   "about the pad normal": [
+    0.62,
+    0.53
+   ],
+   "about the second axis": [
+    0.25,
+    0.14
+   ],
+   "shift_mm": [
+    0.21,
+    0.27
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 4N_0.7mm": {
+   "before": 0.67,
+   "after": 0.49,
+   "about the pad normal": [
+    0.62,
+    0.47
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.5,
+    0.56
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 4N_1.0mm": {
+   "before": 0.67,
+   "after": 0.46,
+   "about the pad normal": [
+    0.62,
+    0.44
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.79,
+    0.85
+   ],
+   "largest_push_n": 6.3
+  },
+  "y, 8N_0.4mm": {
+   "before": 0.68,
+   "after": 0.6,
+   "about the pad normal": [
+    0.63,
+    0.57
+   ],
+   "about the second axis": [
+    0.25,
+    0.18
+   ],
+   "shift_mm": [
+    0.06,
+    0.09
+   ],
+   "largest_push_n": 12.4
+  },
+  "y, 8N_0.7mm": {
+   "before": 0.68,
+   "after": 0.52,
+   "about the pad normal": [
+    0.63,
+    0.51
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.31,
+    0.37
+   ],
+   "largest_push_n": 12.5
+  },
+  "y, 8N_1.0mm": {
+   "before": 0.68,
+   "after": 0.49,
+   "about the pad normal": [
+    0.63,
+    0.47
+   ],
+   "about the second axis": [
+    0.25,
+    0.13
+   ],
+   "shift_mm": [
+    0.6,
+    0.65
+   ],
+   "largest_push_n": 12.6
+  }
+ },
+ "forecast_for_the_settings": {
+  "word": "STOP: no setting straightens the cube without a fault",
+  "answer_about": "pressing with these fingertips and this grip: the cube was moved, but not made straight",
+  "chosen": null,
+  "cells": {
+   "4N_0.4mm": {
+    "before": 0.48,
+    "after": 0.41,
+    "moved": 6,
+    "largest_shift_mm": 0.23,
+    "out": []
+   },
+   "4N_0.7mm": {
+    "before": 0.48,
+    "after": 0.42,
+    "moved": 6,
+    "largest_shift_mm": 0.52,
+    "out": []
+   },
+   "4N_1.0mm": {
+    "before": 0.48,
+    "after": 0.44,
+    "moved": 6,
+    "largest_shift_mm": 0.81,
+    "out": []
+   },
+   "8N_0.4mm": {
+    "before": 0.49,
+    "after": 0.43,
+    "moved": 4,
+    "largest_shift_mm": 0.09,
+    "out": []
+   },
+   "8N_0.7mm": {
+    "before": 0.49,
+    "after": 0.44,
+    "moved": 6,
+    "largest_shift_mm": 0.34,
+    "out": []
+   },
+   "8N_1.0mm": {
+    "before": 0.49,
+    "after": 0.47,
+    "moved": 6,
+    "largest_shift_mm": 0.62,
+    "out": []
+   }
+  }
+ },
+ "forecast_for_the_trial": {
+  "cell": "8N_1.0mm",
+  "largest_push_n": 12.4,
+  "refuted_outside_n": [
+   9.3,
+   15.6
+  ],
+  "crooked_before": [
+   0.29,
+   -0.44,
+   -0.15
+  ],
+  "crooked_after": [
+   0.15,
+   -0.13,
+   -0.11
+  ]
+ }
+}

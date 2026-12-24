@@ -1,0 +1,301 @@
+{
+ "what": "made by press_plan_numbers.py --plan from the records and press_grid.json; read by all press_ programs",
+ "cells": [
+  {
+   "name": "4N_0.4mm",
+   "hold_n": 4,
+   "after_mm": 0.4
+  },
+  {
+   "name": "4N_0.7mm",
+   "hold_n": 4,
+   "after_mm": 0.7
+  },
+  {
+   "name": "4N_1.0mm",
+   "hold_n": 4,
+   "after_mm": 1.0
+  },
+  {
+   "name": "8N_0.4mm",
+   "hold_n": 8,
+   "after_mm": 0.4
+  },
+  {
+   "name": "8N_0.7mm",
+   "hold_n": 8,
+   "after_mm": 0.7
+  },
+  {
+   "name": "8N_1.0mm",
+   "hold_n": 8,
+   "after_mm": 1.0
+  }
+ ],
+ "trial": "8N_1.0mm",
+ "fixed": {
+  "qcage": 0.3,
+  "mass_kg": 0.0901,
+  "sf": 3,
+  "ways": {
+   "+x": [
+    "up",
+    "down"
+   ],
+   "+y": [
+    "palm"
+   ],
+   "-y": [
+    "palm"
+   ]
+  }
+ },
+ "jobs": {
+  "trial": {
+   "kind": "trial",
+   "round": "PR2",
+   "tour": "s28158",
+   "tags": [
+    "t4"
+   ],
+   "cells": "8N_1.0mm",
+   "with_turn": true,
+   "sim_s": 164
+  },
+  "settings_s28165": {
+   "kind": "settings",
+   "round": "PR3",
+   "tour": "s28165",
+   "tags": [
+    "t6",
+    "t8",
+    "t10"
+   ],
+   "cells": "all",
+   "with_turn": false,
+   "sim_s": 634
+  },
+  "settings_s28172": {
+   "kind": "settings",
+   "round": "PR3",
+   "tour": "s28172",
+   "tags": [
+    "t6",
+    "t8",
+    "t10"
+   ],
+   "cells": "all",
+   "with_turn": false,
+   "sim_s": 646
+  },
+  "whole_s28164": {
+   "kind": "whole",
+   "round": "PR3",
+   "tour": "s28164",
+   "cells": "chosen",
+   "sim_s": 568
+  },
+  "twist_s28168": {
+   "kind": "twist",
+   "round": "PR3",
+   "tour": "s28168",
+   "tags": [
+    "t0"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 38
+  },
+  "twist_s28164": {
+   "kind": "twist",
+   "round": "PR3",
+   "tour": "s28164",
+   "tags": [
+    "t2",
+    "t4",
+    "t6"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 296
+  },
+  "twist_s28160": {
+   "kind": "twist",
+   "round": "PR2",
+   "tour": "s28160",
+   "tags": [
+    "t2",
+    "t6",
+    "t8"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 361
+  },
+  "twist_s28152": {
+   "kind": "twist",
+   "round": "PR2",
+   "tour": "s28152",
+   "tags": [
+    "t0",
+    "t4"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 183
+  },
+  "twist_s28169": {
+   "kind": "twist",
+   "round": "PR3",
+   "tour": "s28169",
+   "tags": [
+    "t2",
+    "t6",
+    "t10",
+    "t12",
+    "t16",
+    "t18"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 756
+  },
+  "twist_s28171": {
+   "kind": "twist",
+   "round": "PR3",
+   "tour": "s28171",
+   "tags": [
+    "t2",
+    "t4",
+    "t6",
+    "t10",
+    "t14"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 619
+  },
+  "twist_s28163": {
+   "kind": "twist",
+   "round": "PR3",
+   "tour": "s28163",
+   "tags": [
+    "t2",
+    "t4",
+    "t8",
+    "t12",
+    "t14",
+    "t16"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 726
+  },
+  "twist_s28166": {
+   "kind": "twist",
+   "round": "PR3",
+   "tour": "s28166",
+   "tags": [
+    "t4",
+    "t6",
+    "t8",
+    "t10",
+    "t14",
+    "t16"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 759
+  },
+  "twist_s28154": {
+   "kind": "twist",
+   "round": "PR2",
+   "tour": "s28154",
+   "tags": [
+    "t4",
+    "t6",
+    "t8",
+    "t10",
+    "t12",
+    "t16"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 843
+  },
+  "twist_s28156": {
+   "kind": "twist",
+   "round": "PR2",
+   "tour": "s28156",
+   "tags": [
+    "t0",
+    "t2",
+    "t4",
+    "t8",
+    "t10",
+    "t14"
+   ],
+   "cells": "chosen",
+   "with_turn": true,
+   "sim_s": 663
+  },
+  "whole_s28169": {
+   "kind": "whole",
+   "round": "PR3",
+   "tour": "s28169",
+   "cells": "chosen",
+   "sim_s": 662
+  },
+  "whole_s28166": {
+   "kind": "whole",
+   "round": "PR3",
+   "tour": "s28166",
+   "cells": "chosen",
+   "sim_s": 657
+  },
+  "whole_s28154": {
+   "kind": "whole",
+   "round": "PR2",
+   "tour": "s28154",
+   "cells": "chosen",
+   "sim_s": 690
+  }
+ },
+ "steps": {
+  "trial": [
+   "trial"
+  ],
+  "settings": [
+   "settings_s28165",
+   "settings_s28172"
+  ],
+  "whole-1": [
+   "whole_s28164"
+  ],
+  "twist-1": [
+   "twist_s28168",
+   "twist_s28164",
+   "twist_s28160",
+   "twist_s28152",
+   "twist_s28169",
+   "twist_s28171"
+  ],
+  "twist-2": [
+   "twist_s28163",
+   "twist_s28166",
+   "twist_s28154",
+   "twist_s28156"
+  ],
+  "whole-2": [
+   "whole_s28169",
+   "whole_s28166",
+   "whole_s28154"
+  ]
+ },
+ "read_after": {
+  "settings": "settings",
+  "twist-1": "twist",
+  "twist-2": "all",
+  "whole-2": "all"
+ }
+}

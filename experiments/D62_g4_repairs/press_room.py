@@ -46,7 +46,7 @@ def no_step(*_a, **_k):
 
 
 mujoco.mj_step = mujoco.mj_step1 = mujoco.mj_step2 = no_step
-DEPTH, PUSH, FAR = 0.025, 3.0, 0.040                   # m, mm, m. D57 pushes gap + excess: at most 2 + 1 mm in its grid
+DEPTH, PUSH, FAR = 0.025, 5.0, 0.040                   # m, mm, m. Version 4: arm B's hand goes at most 5 mm from its middle place (3 mm in the first check, same file at d1515f31)
 SHIFTS = (0.0, 3.0)                                    # mm
 X = np.array([1.0, 0, 0])
 CLASSES = ("arm_arm", "robot_table", "self_A", "self_B", "other_part_cube", "B_fingertip_cube", "finger_hull_cube")

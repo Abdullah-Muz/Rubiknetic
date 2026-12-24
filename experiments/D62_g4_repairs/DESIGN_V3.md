@@ -1,5 +1,7 @@
 # Way II, first step: pressing the cube straight before a turn (design, version 3)
 
+**Replaced by `DESIGN_V4.md` (2026-12-24, after the review `89cd4157`).** The push described here would hardly have reached the cube. `press_rule.py`, `press_plan_numbers.py` and the tests now belong to version 4; the text below is unchanged and its numbers are in `results/press_plan_numbers_2026-12-24.json`.
+
 **2026-12-24. UNSCORED. Not reviewed, not in force. No program for it is written and no development run is made.** `P-234` asks for this page: reviewed, and with its own row, before the first run. It replaces `DESIGN_DRAFT.md` (version 2) for this step. Unmarked statements are `PROPOSAL`.
 The rules are code in `press_rule.py`; the numbers come from `press_plan_numbers.py`; tests in `test_d62_press_plan.py`.
 
