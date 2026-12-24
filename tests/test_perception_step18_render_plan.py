@@ -160,7 +160,7 @@ def test_render_stops_before_mujoco_when_refused(monkeypatch):
     monkeypatch.setattr(P, "refusals", lambda: ["PR3 is not closed"])
     monkeypatch.setitem(sys.modules, "mujoco", None)                     # an import would be an ImportError, not a SystemExit
     with pytest.raises(SystemExit, match="REFUSED"):
-        R.render("R1", 0, None)
+        R.render("T", 0, None)                                          # R1 asks for the passed trial first (step 20)
 
 
 def test_design_calibration_is_refused(tmp_path):
