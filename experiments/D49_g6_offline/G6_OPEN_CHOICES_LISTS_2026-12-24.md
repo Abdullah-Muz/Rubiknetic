@@ -127,3 +127,9 @@ the fewest planned operations. **My recommendation:** decide when G4's scored re
 - A repeat run compiles again and fails in the same way, so it counts as reproduced. In the practice set such a solve counts as one failure in the go rule.
 - **Recommendation:** keep this rule and write it down now. Reports give the number of solves that ended before the first turn because no plan could be compiled, beside k of N (today they give the reason of each solve; the count is still to be added). **Fixed in advance, so that no decision is needed later:** if one of the two long plans of S1 or one of the seven practice plans does not
   compile, a second try is built before the counted solves: the same reading, the next solution of the solver, at most two more, in a fixed order. That is no replacement: the cube stays the same, and it happens before the arms move. It changes pinned code, so a new practice set follows. If all nine compile, nothing is built.
+
+**Rows for the log (templates, nothing is approved):**
+
+`| P-NNN | **G6: caps for compiling, by the clock: 12 h for S1, 9 h for practice, 60 h for the 40 registered plans.** After S1 the last one is operations x mean seconds of the two long plans x 1.5, at least 60 h; only above 90 h the user is asked. Amends G-11 (P-215) and draft §6.2 | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+
+`| P-NNN | **G6: a solve whose plan cannot be made or compiled after the reading has failed and stays in N; no other draw takes its place.** Lists compiled before the freeze keep the redraw rule G-8. If a plan of S1 or of the practice set does not compile, the next solutions for the same reading are tried, at most two, before any counted solve | **APPROVED (USER STANDING APPROVAL, P-214)** |`
