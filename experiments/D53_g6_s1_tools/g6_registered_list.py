@@ -176,6 +176,7 @@ def build(stage: str, *, texts, choices_pid, reg_path: Path, base: Path = C.REPO
         doc["trials"] = camera_trials(stage, ch, hold)
     else:
         doc["trials"], doc["compile_summaries"], miss = paper_trials(stage, ch, hold, cfg, base, paper or {})
+        doc["planner_data_sha256"] = dict(GI.GD.PLANNER_DATA)      # the runner's check below refuses a compile summary with other values
     if not miss:                                          # the runner's own checks, and those of a registered start
         miss = [f"runner check: {p}" for p in RN.validate_trials(doc, base=base)["problems"] + GX.g6_config_problems(cfg, doc["trials"])
                 + GX.missing_rule_items(doc)]

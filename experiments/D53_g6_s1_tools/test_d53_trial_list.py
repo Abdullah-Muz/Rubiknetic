@@ -282,7 +282,7 @@ def long_list(tmp_path, **kw):
     (tmp_path / "plans").mkdir()
     shutil.copyfile(src, tmp_path / src.name)
     (tmp_path / "plans" / "seq_880020.json").write_text(json.dumps(attach_compile(spec, S0.fake_compile(spec))))
-    (tmp_path / "s.json").write_text(json.dumps({"meta": {"seeds": [880020], "specs": []}, "records": [{"j": 0, "moves": spec["g6"]["solution"], "fail": None}],
+    (tmp_path / "s.json").write_text(json.dumps({"meta": {"seeds": [880020], "specs": [], "planner_data_sha256": dict(TL.GI.GD.PLANNER_DATA)}, "records": [{"j": 0, "moves": spec["g6"]["solution"], "fail": None}],
                                                  "g6_gates_failed": []}))
     return TL.build([tmp_path / src.name], tmp_path / "s.json", tmp_path / "plans", tmp_path, seed_check="none", fixture=True, **kw)
 

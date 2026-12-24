@@ -464,6 +464,11 @@ The first way into the compile driver, for lists with a known scramble, is uncha
 **Long planner at `80babf9f`:** its new stop `planner_files_changed` is in both tables under the same name, so the report shows that our own setup was at fault. It is a failed solve in N like every other stop.
 Findings F6 and F7 of `REVIEW_REPAIRS_2026-12-24.md` (D61): F6 is closed by the lists of F3 above; in addition the cube in `read_state` must be the one that the solution solves. F7 was withdrawn by its reviewer (`34cad01a`): an error after the reading already fails the solve, `MemoryError` and `OSError` too.
 
-**Open, not changed here (`FACT`, read in the code):** G6's own pinned list holds only program files. The planner's three data files (`reach.json`, `graph.json`, `coverage_coax_L6.json`) are pinned by the long planner of D61, so the camera route is covered. A list compiled beforehand reads the same files without such a check.
+**The planner's three data files (`reach.json`, `graph.json`, `coverage_coax_L6.json`) are now pinned for every list,** also for lists compiled beforehand. `FACT`: the three values, and those of the two program files, equal the long planner's at `80babf9f`.
+- They stand in the pinned list (now 120 files) and as `planner_data_sha256` in the compile summary, in the registered list (part of its SHA-256) and in the run's manifest. The summary's values are measured after the last plan.
+- Refused with another file or without the values: compiling (both ways in), loading a list, the start. Both checks make a finished run INVALID; `g6_rescore.py` has its own copy of the values and reads the files itself; `g6_list_check.py` compares the list with its own copy.
+- A camera list needs no values, because its plans are made later, but the files on disk are compared at its start all the same.
+- Tests: `test_d49_planner_data.py`. Pinned files changed for it: `g6_draws.py`, `g6_integrity.py`, `g6_exec.py`, `g6_rescore.py`, `g6_compile.py`.
+- Limit: a file changed while compiling and changed back before the last plan is not noticed.
 
 **The reviewer's four sign-off cases** skip themselves in WSL unless git can find the repository (the worktree names it by a Windows path). They were run separately with `GIT_DIR` set: 4 passed.

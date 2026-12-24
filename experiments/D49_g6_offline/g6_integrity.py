@@ -129,7 +129,7 @@ REGISTERED_LIST_FIELDS = ("mode", "config", "skipped_draws", "compile_summaries"
 # Review F3 (G-29): a registered list of a two-stage block names its block; a stage-R list also names the registered-list
 # SHA-256 of its stage S. Both are part of the registered-list SHA-256 when present, so pinning the stage-R list pins the
 # pair (lists without them keep their earlier SHA-256).
-G29_TIE_FIELDS = ("block", "stage_s_registered_list_sha256", "start_source")     # start_source: the route, also hashed only when present
+G29_TIE_FIELDS = ("block", "stage_s_registered_list_sha256", "start_source", "planner_data_sha256")     # start_source: the route, also hashed only when present
 REGISTERED_LIST_SHA256: tuple = ()   # FREEZE: registered_list_sha256() of every registered list, set in the freeze
 #                                      commit; a scored run over a list not in it is INVALID (empty today: none frozen)
 ATTEMPT_REGISTRY = "experiments/D49_g6_offline/results/G6_RUN_ATTEMPTS.jsonl"   # relative to the plan root (= repo)
@@ -706,7 +706,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     else:
         if registered.get("mode") != manifest.get("mode"):
             probs.append(f"registered list mode {registered.get('mode')} != manifest mode {manifest.get('mode')}")
-        for field in ("config", "skipped_draws", "compile_summaries", "start_source"):
+        for field in ("config", "skipped_draws", "compile_summaries", "start_source", "planner_data_sha256"):
             if _canon(manifest.get(field)) != _canon(registered.get(field)):
                 probs.append(f"manifest {field} differs from the registered list")
         reg_trials = registered.get("trials") if isinstance(registered.get("trials"), list) else []
@@ -734,7 +734,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     if manifest.get("frozen_paths") != fp:
         probs.append("manifest frozen paths differ from run.py FROZEN_PATHS")
     if check_code:
-        probs += I.code_problems(manifest, git if git is not None else I._git)
+        probs += I.code_problems(manifest, git if git is not None else I._git) + GD.planner_data_problems(manifest)
         cur = code if code is not None else code_hashes(repo)
         mc = manifest.get("g6_code_sha256") if isinstance(manifest.get("g6_code_sha256"), dict) else {}
         diff = sorted(f for f in set(mc) | set(cur) if mc.get(f) != cur.get(f))
@@ -901,7 +901,7 @@ PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D5
                     "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py",
                     # draft v2 §2.1 / §10 item 7: the compile driver, its launcher and the logging wrapper
                     "experiments/D49_g6_offline/g6_compile.py", "experiments/D49_g6_offline/s1_compile.sh",
-                    "experiments/D49_g6_offline/run_logged.sh")
+                    "experiments/D49_g6_offline/run_logged.sh", *GD.PLANNER_DATA)
 
 
 def pinned_code_files(root: Path = REPO) -> tuple:

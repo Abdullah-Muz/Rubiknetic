@@ -210,7 +210,7 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
     cfg = {**S1P2_CONFIG, **limits, "seed_ranges": [[min(seeds), max(seeds)]], **(config_over or {})}
     summ_rel = _rel(Path(summary), base)
     doc = {"mode": "smoke", "label": LABEL, "config": cfg, "skipped_draws": [],
-           "compile_summaries": [{"path": summ_rel, "sha256": C.sha256_file(summary)}], "trials": trials}
+           "compile_summaries": [{"path": summ_rel, "sha256": C.sha256_file(summary)}], "planner_data_sha256": summ["meta"].get("planner_data_sha256"), "trials": trials}
     try:
         _doc, info = GX.load_g6_trials(doc, base=base)
     except GX.Refusal as e:

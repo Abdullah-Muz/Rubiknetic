@@ -22,7 +22,7 @@ def draw(seed, r):
 
 def summary(base, name, rows):
     """rows: [(draw, fail or None, gate_failed)] -> a g6_compile-shaped summary file; returns its registry entry."""
-    s = {"meta": {"seeds": [d for d, _f, _g in rows], "specs": []},
+    s = {"meta": {"seeds": [d for d, _f, _g in rows], "specs": [], "planner_data_sha256": dict(GD.PLANNER_DATA)},
          "records": [{"j": j, "moves": "U", "fail": f} for j, (_d, f, _g) in enumerate(rows)],
          "g6_gates": {str(d): {"gates_failed": ["x"] if g else []} for d, f, g in rows if f is None},
          "g6_gates_failed": [str(d) for d, f, g in rows if f is None and g]}

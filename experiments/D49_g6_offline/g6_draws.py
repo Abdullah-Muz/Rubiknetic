@@ -76,7 +76,7 @@ def load_summaries(doc: dict, base: Path) -> tuple[dict, list[str]]:
             probs.append(f"compile summary SHA-256 differs from the trials file: {e['path']}")
             continue
         try:
-            s = json.loads(data)
+            s = json.loads(data); probs += summary_data_problems(e["path"], s)  # noqa: E702
             seeds = s["meta"]["seeds"]
             recs = {r["j"]: r for r in s["records"]}
             gate_failed = {str(x) for x in s.get("g6_gates_failed") or []}
@@ -204,3 +204,36 @@ def skipped_draw_problems(doc: dict, base: Path, mode: str | None = None) -> tup
                "pre-registration does not freeze (draft §3.3 item 5)")
         (probs if mode == "scored" else warns).append(msg)
     return probs, warns
+
+
+# ---- the planner's data files (2026-12-24) ------------------------------------------------------------------------------------------------
+# SHA-256 with line ends as LF, the values the long planner pins too (D61 pinned_files.py, 80babf9f). Another file means another planner: that needs a decision.
+PLANNER_DATA = {
+    "experiments/D22_face_reach/results/reach.json": "dbb0487d56293899778700a963515e0a15bd6591f927ac128ffe783cd8efdcb2",
+    "experiments/D22_face_reach/results/graph.json": "444b7c53b46f11bdd38562b902496decd11086d8fd470b47480a88e400492e28",
+    "experiments/D28_g4_planner/results/coverage_coax_L6.json": "65149d0ba7a2594be9cb33ca546addc025dfa440087be6dfc9ebd3e4e7c18bed"}
+PLANNER_DATA_FIELD = "planner_data_sha256"           # in the compile summary (measured after the last plan), in the list and in the manifest of a run
+DATA_ROOT = PIPE.RO.REPO
+
+
+def planner_data_now(root: Path | None = None) -> dict:
+    out = {}
+    for f in PLANNER_DATA:
+        p = Path(root if root is not None else DATA_ROOT) / f
+        out[f] = _sha(p.read_bytes().replace(b"\r\n", b"\n")) if p.is_file() else "missing"
+    return out
+
+
+def summary_data_problems(path: str, summary: dict) -> list[str]:
+    if isinstance(summary, dict) and isinstance(summary.get("meta"), dict) and summary["meta"].get(PLANNER_DATA_FIELD) == PLANNER_DATA:
+        return []
+    return [f"compile summary {path}: it was not compiled with the pinned data files of the planner"]
+
+
+def planner_data_problems(doc: dict | None = None) -> list[str]:
+    """Of the files on disk now and, with ``doc`` (a list or a manifest), of the values in it. A camera list needs none: its plans are made after the reading."""
+    now = planner_data_now()
+    p = [f"data file of the planner is not the pinned one: {f}" for f in PLANNER_DATA if now[f] != PLANNER_DATA[f]]
+    if doc is not None and (PLANNER_DATA_FIELD in doc or doc.get("start_source") != "camera") and doc.get(PLANNER_DATA_FIELD) != PLANNER_DATA:
+        p.append(f"{PLANNER_DATA_FIELD} is missing or not the pinned one")
+    return p

@@ -431,6 +431,10 @@ def main(argv=None) -> int:
     if jobs:
         print("refused: other G4 jobs are running:\n  " + "\n  ".join(jobs), file=sys.stderr)
         return 3
+    import g6_draws as GD
+    if GD.planner_data_problems():
+        print("refused: " + "; ".join(GD.planner_data_problems()), file=sys.stderr)
+        return 2
     return run_compile(tasks, a.workers, out, prov, a.note)
 
 
@@ -462,6 +466,8 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
             "seeds": [t.seed for t in tasks], "exclude_ranks": list(G4_R2["exclude_ranks"]),
             "allowed_tag": G4_R2["allowed_tag"], "workers": workers, "driver": "D49 g6_compile.py (UNSCORED)",
             "compile_batch_sha256": sha256_file(CB_PATH), "specs": prov}
+    import g6_draws as GD
+    meta[GD.PLANNER_DATA_FIELD] = GD.planner_data_now()      # after the last plan: a file changed meanwhile shows here, and no list takes such a summary
     summary = {"meta": meta, "compiled_ok": len(tasks) - len(fails),
                "fail_by_kind": {f"{k[0]}: {k[1]}": v for k, v in Counter(
                    (r["fail"]["kind"], r["fail"].get("why")) for r in fails).most_common()},
@@ -565,6 +571,9 @@ def compile_from_reading(raw: bytes) -> dict:
     p = read_reading_plan(raw)
     if not READING_COMPILE_ENABLED:                    # whatever was loaded before in this process (review F4)
         raise ReadingPlanRefused("switched off (READING_COMPILE_ENABLED = False): no plan made from a reading is compiled before G5 is connected")
+    import g6_draws as GD
+    if GD.planner_data_problems():
+        raise ReadingPlanRefused("; ".join(GD.planner_data_problems()))
     CB = _cb()
     if not CB.W:
         _init(G4_R2["k"], list(G4_R2["exclude_ranks"]))

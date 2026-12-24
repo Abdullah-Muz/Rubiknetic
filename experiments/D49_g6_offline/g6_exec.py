@@ -216,7 +216,7 @@ def seed_guard_record(cfg: dict) -> dict:
 
 def manifest_body(doc: dict, info: dict, commit: str, env: dict, arts: dict | None, code: dict) -> dict:
     return {"gate": "G6", "status": "UNSCORED DRAFT (D49): not a registered G6 run", "runner": RUNNER_NAME,
-            "mode": doc["mode"], **{q: doc[q] for q in ("start_source",) if q in doc}, "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
+            "mode": doc["mode"], **{q: doc[q] for q in ("start_source", "planner_data_sha256") if q in doc}, "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
             "frozen_paths": list(R4.FROZEN_PATHS), "artifacts": arts or {}, "config": doc["config"],
             "skipped_draws": doc["skipped_draws"], "compile_summaries": doc["compile_summaries"],
             "trials": [manifest_trial(t) for t in doc["trials"]],
@@ -375,7 +375,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + CR.start_problems(doc, executor) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log or reattempt is not None else registered_list_problems(doc) + freeze_start_problems(doc))
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + CR.start_problems(doc, executor) + GD.planner_data_problems(doc) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log or reattempt is not None else registered_list_problems(doc) + freeze_start_problems(doc))
     if doc["mode"] == "scored" and not G6_FROZEN:
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass

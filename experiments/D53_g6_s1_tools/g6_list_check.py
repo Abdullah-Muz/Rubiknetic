@@ -20,6 +20,10 @@ DRAFT = {
 SEEDS = (52200, 52999)                                  # v2 §3.4
 DRAW = 700000                                           # v2 §3.3, r = 0
 HOLD, WORKERS, MEMORY_GB, RETRIES = "c1", 1, 6, 3       # v3 §4.2; v2 §6.3; v3 §6.3; v2 §8
+PLANNER_DATA = {                                        # own copy; the files the plans were made with
+    "experiments/D22_face_reach/results/reach.json": "dbb0487d56293899778700a963515e0a15bd6591f927ac128ffe783cd8efdcb2",
+    "experiments/D22_face_reach/results/graph.json": "444b7c53b46f11bdd38562b902496decd11086d8fd470b47480a88e400492e28",
+    "experiments/D28_g4_planner/results/coverage_coax_L6.json": "65149d0ba7a2594be9cb33ca546addc025dfa440087be6dfc9ebd3e4e7c18bed"}
 AFTER_READING = ("solution", "plan_spec", "plan_spec_sha256", "plan", "plan_sha256")        # v3 §3.2: no solution and no plan
 HASHED = ("mode", "config", "skipped_draws", "compile_summaries")
 TRIAL = ("exp", "tid", "seed", "hold", "scored", "draw_rule", "draw_seed", "r", "scramble", "solution", "plan_spec", "plan_spec_sha256", "plan", "plan_sha256")
@@ -70,7 +74,7 @@ def draw_state(seed: int) -> tuple:
 
 def list_sha256(d: dict) -> str:
     """The SHA-256 that the freeze pins, computed again."""
-    body = {k: d.get(k) for k in HASHED} | {k: d[k] for k in ("block", "stage_s_registered_list_sha256") if k in d}
+    body = {k: d.get(k) for k in HASHED} | {k: d[k] for k in ("block", "stage_s_registered_list_sha256", "planner_data_sha256") if k in d}
     body["trials"] = [{k: t.get(k) for k in TRIAL} for t in d["trials"]]
     if "start_source" in d:
         body["start_source"] = d["start_source"]             # the route
@@ -120,6 +124,7 @@ def check(d: dict, stage: str, go_bytes: bytes | None, s: dict | None = None) ->
         else:
             need(all(t[k] for k in AFTER_READING) and turn(x, t["solution"] or "") == HOME, f"{n}: no plan, or its solution does not solve the scramble")
     need(bool(d.get("compile_summaries")) is not camera, "compile summaries do not fit the route")
+    need(d.get("planner_data_sha256") == (None if camera else PLANNER_DATA), "the planner's data files are not named, or not the pinned ones")
     try:
         go = json.loads(go_bytes)
         need(hashlib.sha256(go_bytes).hexdigest() == cfg.get("go_result_sha256"), "the go result is not the one the list names")

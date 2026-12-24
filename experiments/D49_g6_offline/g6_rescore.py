@@ -1062,7 +1062,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
     for k in recs:
         if k not in begun_keys:
             probs.append(f"{k[1]}: record without a BEGUN line")
-    irule = _interruptions(out, man, reg, registry, begun, starts, set(recs), set(keys)); probs += irule["problems"]; cam = _camera(out, reg, man, registry, begun, starts, recs, byk); probs += cam["problems"]; run_ended = len(starts) >= MAX_STARTS or run_stopped is not None or irule["ended"]  # noqa: E702,E501
+    irule = _interruptions(out, man, reg, registry, begun, starts, set(recs), set(keys)); probs += irule["problems"]; cam = _camera(out, reg, man, registry, begun, starts, recs, byk); probs += cam["problems"] + _planner_data(reg, man); run_ended = len(starts) >= MAX_STARTS or run_stopped is not None or irule["ended"]  # noqa: E702,E501
     # per trial
     per, no_rec, never = {}, [], []
     for k in keys:
@@ -1546,3 +1546,26 @@ def _camera(out: Path, reg: dict, man: dict, registry, begun: list, starts: list
     p += [f"camera start: {a[1][1]} and {b[1][1]} were read from the same pictures" for i, a in enumerate(whole) for b in whole[i + 1:] if a[0] == b[0] and a[1] != b[1]]
     left = sorted(f"{f.parent.name}/{f.name}" for f in side.glob("*/.*.tmp")) if side.is_dir() else []
     return {"problems": p, "rows": rows, "leftovers": left}
+
+
+# ---- the planner's data files, own copy of the values and own reading of the files ---------------------------------------------------------------
+_DATA_ROOT = Path(__file__).resolve().parents[2]
+_DATA = {
+    "experiments/D22_face_reach/results/reach.json": "dbb0487d56293899778700a963515e0a15bd6591f927ac128ffe783cd8efdcb2",
+    "experiments/D22_face_reach/results/graph.json": "444b7c53b46f11bdd38562b902496decd11086d8fd470b47480a88e400492e28",
+    "experiments/D28_g4_planner/results/coverage_coax_L6.json": "65149d0ba7a2594be9cb33ca546addc025dfa440087be6dfc9ebd3e4e7c18bed"}
+
+
+def _planner_data(reg: dict, man: dict) -> list[str]:
+    p, code = [], man.get("g6_code_sha256") if isinstance(man.get("g6_code_sha256"), dict) else {}
+    for f, sha in _DATA.items():
+        try:
+            now = _sha((_DATA_ROOT / f).read_bytes().replace(b"\r\n", b"\n"))
+        except OSError:
+            now = None
+        if now != sha or code.get(f, sha) != sha:
+            p.append(f"planner data file {f}: another one than planned with")
+    a, b = reg.get("planner_data_sha256"), man.get("planner_data_sha256")
+    if a != b or a != _DATA and not (a is None and reg.get("start_source") == "camera"):
+        p.append("planner data: list or manifest does not name the pinned files")
+    return p
