@@ -293,3 +293,58 @@ owner 0/0, the notice. On the real files the first command gives 35 of 35 (8,730
 A package of the real files; PowerShell; the cases named under "real test"; macOS; real parallel processes; step 3 of the manual (GitHub); the licence question itself.
 
 **READY for these 35 files after the user's decisions; close G1, G2, N1, N2 and N3 first (`PROPOSAL`).**
+
+---
+
+# Check of the repairs after B1 to B6 (`2e34234a..e3215615`), 2026-12-24
+
+Another reader, also an AI assistant, who wrote none of the tools. Made-up files and names in all tests; no package of the real files, nothing published, nobody contacted,
+nothing repaired. The licence points and the publication are decisions of the project owner; none of them has been made, and nothing here decides them. `FACT` unless marked.
+
+## C1. Result
+
+**All findings that were to be closed are closed: G1 to G4, N1 to N3, N5, I5 to I7, M1, M2.** N4 stays as a limit that the tool and the manual state.
+**READY for these 35 files after the owner's decisions,** as before. Seven small gaps remain; K5 and K1 are the ones worth closing first (`PROPOSAL`).
+
+## C2. New findings
+
+| No. | Severity | Finding | Repair (`PROPOSAL`) |
+|---|---|---|---|
+| **K1** | Low | Git can hand out a replacement for an object (`refs/replace`). With one for the reader's page the build passes, although everybody else gets the page with its note. This repository has no such entry today | call git with `--no-replace-objects` |
+| **K2** | Low | The note is not found if a link or an invisible sign stands inside it, or as "Not yet available" | look for a positive line instead, such as "Released: v0.1.0" |
+| **K3** | Low | `--tracked-rev` may name an older commit whose page has no note. The build passes and does not say that this is not the present commit. The switch is visible in the command, and the manual uses the present commit | say it, or refuse it with `--write` |
+| **K4** | Low | A place holder in git's own settings ("Firstname Lastname") counts as the name of the person who builds. "Your Name" is refused only by luck, because the word "name" stands in the notice | the list of place holders for git's names too |
+| **K5** | Low to medium | One `--refuse-name` is enough. Whoever gives only the own name is no longer told that the Windows login was not searched for. Paths such as `C:\Users\…` are found all the same | always print the sentence about other user names |
+| **K6** | Low | A computer name with a domain is searched for only as a whole; its first part alone is not found | search for the first part too |
+| **K7** | Low | Place holders are known in their exact words only: `Windows-Login`, `your login` and `[Windows login]` count as names | compare without punctuation; refuse any name with "login" |
+
+## C3. The two stops
+
+- **Licence stop:** no way around found. Tried: shortened, differently written and `=no` forms of the switch, a variable, an edited list, a dry run, another repository.
+- **"Not available yet":** K1, K2 and K3. Closed: seven `GIT_*` variables, another work tree in the repository's own settings, other letters, line breaks, bold, HTML signs and comments, a remaining sentence.
+- `INFERENCE`: whoever edits the tool can remove every check. Only the first command of the manual guards against doing that by accident.
+
+## C4. Names: does it fail closed?
+
+**Yes, in every setup tried.** Nothing is written if the login, the computer name, git's name or e-mail address, or git itself is missing; with another home folder; as administrator; with `localhost`; with an
+empty or useless `--refuse-name`. The exceptions are wrong names that look right (K4, K7).
+Dry runs on this computer: WSL; WSL with an empty environment; WSL with `GIT_DIR` set elsewhere; Windows Python 3.14.7. All four searched for the same kinds of names. A worktree that git in WSL cannot read is refused.
+
+## C5. The two pages against the programs
+
+- **Maintainer's page:** the first command of section 1 was run on the real files and prints what the page says. The other commands of sections 1 and 2 were compared with the code and with the tests on made-up files: no contradiction. M1 and M2 are closed: the dry run names
+  the reader's page, and both open points are marked "Not decided today".
+- **Reader's page:** the messages in the table are those of the program. `--check` also lists missing licence files; the page speaks of 35 names only (harmless).
+
+## C6. Dry run on the 35 real files
+
+35 of 35, 8,730,218 bytes, six licence files OK, no private name and no local path found. It says `NOT READY for --write`, because the reader's page still holds its note. Nothing was written.
+
+## C7. Tests (WSL)
+
+| Files | Result |
+|---|---|
+| `tools/test_review_package_tools_4.py` (new) | **32 passed, 11 expected failures** (K1 one, K2 three, K3 to K6 one each, K7 three), each looked at with `--runxfail` |
+| the author's two and the three older review files | 229 passed, 1 skipped (Windows junction), 4 expected failures (three N4, one I1 solved in another way) |
+
+**Not checked:** a package of the real files, the junction case on Windows, a whole installation in PowerShell, step 3 of the manual (GitHub), macOS, the licence question itself.
