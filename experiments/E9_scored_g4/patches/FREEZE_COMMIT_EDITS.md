@@ -366,6 +366,11 @@ mid-file is skipped and counted, never refused. Question 4: the beacon pushes se
 `tools/check_ledger_beacon.py` checks them after the run), with a separate heartbeat loop, a push time limit, no
 prompt and no gc.
 
+**Revision of RW8 and row C8 (2026-12-24; V3-12 of the G6 draft; written while PR3 ran, no PR3 record opened).** Limitation 18
+named only the final state. The records hold such labels for the start and after every turn too (`t0_observed_state`,
+`move.observed_state`, `final_observed_state`; `seq_tour.py`), and the criteria use them. The text now covers all of
+them, in the words of V3-12. Only the five added lines changed; every other patch of the series is unchanged.
+
 **Tested** (after the closure check, 2026-12-23 05:51-05:57Z on mains; `FACT`): one at a time, in WSL at the
 repository root with the project venv (`$P = /home/fwdev/.venvs/rubiknetic/bin/python`), `nice -n 10`, at least
 6000 MB available:
@@ -387,13 +392,14 @@ Not run: `fill_check.py` with the three new markers left in (its "no ⟦ left" r
 | What | File | SHA-256 | Where, when |
 |---|---|---|---|
 | Rules 1-4: §7.3 new bullet, §7.3 memory bullet, §4 row G4-8, §7.6 two lines | `freeze_commit/RW7_prereg_crash_rules_1_to_4.patch` (candidate only; +56/-2 lines) | `5794801ce543e2637171af52661b84557f41a296984dd9fc935e6b8fcb8ee2d3` | review branch, first round after RB, after RW4A/RW4B if row 4b is approved, only if rows C1-C4 and C6 are approved; reaches the draft by the 2.8 copy |
-| Limitation 18 (§12) | `freeze_commit/RW8_prereg_limitation_18_stored_state.patch` (candidate only; +5 lines) | `2a78aa98fdd7a50eb5dbd08cc7c3b20f45c1c94c549338a90d6a957b21831732` | same round, independent of RW7 (row C8) |
+| Limitation 18 (§12) | `freeze_commit/RW8_prereg_limitation_18_stored_state.patch` (candidate only; +5 lines) | `801f0dab9b8f3d17dcd37f467f6ff49001e0d12a503c3241b749203c1bb8fdbe` | same round, independent of RW7 (row C8) |
 
 `FACT` (2026-12-23, git only, scratch copy outside the repository): the post-series candidate was rebuilt from
 `g4-freeze-r3`'s candidate plus `g4-freeze-prep`'s change to it and the candidate hunks of 01R, 04, 05 and 09; its
 blob is `17ff6ac8`, the base named in RW4A (the reviewer rebuilt the same blob from git objects). RW7 as revised
-after the closure check alone gives `c5148e76`, RW8 alone `ab12e969`, both in either order `a65d45ed`, after RW4A
-`51ad87fd`, after RW4B (filled with 150.0) `e0b79eec`; reversing RW8, RW7 and RW4B gives `17ff6ac8` again. Both change only the candidate, so
+after the closure check alone gives `c5148e76`, RW8 (as revised 2026-12-24) alone `a53712b2`, both in either order `caa0315b`, after RW4A
+`f630e59e`, after RW4B (filled with 150.0) `42427a5a` (all remade 2026-12-24 in a temporary index; the old RW8 gave `ab12e969`, `a65d45ed`, `51ad87fd`, `e0b79eec`
+there, as recorded before); reversing RW8, RW7 and RW4B gives `17ff6ac8` again. Both change only the candidate, so
 3a's "the branch changed only the two PREREG files" still holds; the final tree differs by them only in the
 candidate's lines and, through the 2.8 copy, the same lines of the draft. They add `⟦FILL: crash rules row⟧` and
 `⟦FILL: recorder commit⟧` (twice) (RW7) and `⟦FILL: stored-state row⟧` (RW8), filled with the 2.6 items;
@@ -425,8 +431,26 @@ approved; "P-214" = covered by the standing approval, recorded only):
 | C5 | Rule 5: evidence during the whole run and its re-runs: the recorder (memory, swap, `oom_kill`, boot id, disk, this run's workers, ten largest others by name, kernel OOM and crash lines with the run's pid match) in WSL, and the ledger beacon (sealed lines pushed every 3 h at fixed times; the secret and the counts published after the run and checked with `check_ledger_beacon.py`) with its Windows-side heartbeat; both started by the user before the first start, stopped by a stop file after the last re-run | P-214 (adds evidence only) |
 | C6 | Rule 6: the assistant classes the cause before each resume from the evidence only (the start log without `RECORD`, `COMPUTE`, `STOP-AND-REPORT` and `REPORT-AND-CONTINUE` lines), commits and pushes the class from the `g4-scored-evidence` worktree, never the main checkout; a second reviewer checks it later | **U**: changes how P-188 O-2's "after reading the last start log" is done |
 | C7 | Rule 7: always disclosed in the G4 report: starts, each lost tour with its class, evidence and re-run, time lost, our own jobs then, who decided, whether results had been seen | P-214 (adds disclosure only) |
-| C8 | Limitation 18 (RW8): "The final cube state of each scored tour is one reading stored by the simulation (`final_observed_state`). The positions of the pieces are not saved, so a reader can check it only by running the tour again." (G6 closure review §2 (d); its response accepts "one sentence in G4's limits") | P-214 (decision already taken under it; recorded with the freeze rows) |
+| C8 | Limitation 18 (RW8; V3-12 of the G6 draft): "The cube states in the records (at the start, after each turn, at the end) are labels read by the simulator's oracle, which the controller does not use. The poses behind them are not saved, so the states can be checked against the moves but not recomputed; for that the tour has to be run again." (G6 closure review §2 (d); its response accepts "one sentence in G4's limits".) Recorded before the first round of the review branch, because RW8 quotes its number | P-214 (recorded only; the user has not answered on it, and the row must not say so) |
 | C9 | The three tools above, their start rules, and their arrival on `main` with this branch | P-214 |
+
+**The sign-off row of G4 (rule; written 2026-12-24; a template, not a sign-off).** No G4 document fixed its words. G1 and G2
+used "G<n> SIGNED OFF: PASS" (P-95, P-144); the G6 programs look for "G4 signed off; freeze commit <40 hex>". One row
+serves both. After a scored PASS and the user's own yes it reads exactly, on one line:
+
+```text
+| P-NNN | **G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 report | **APPROVED (USER DECISION yyyy-mm-dd)** |
+```
+
+- Only the number, the commit and the date are filled in. The commit is the freeze commit (P), not the sign-off's own.
+- **Nothing is added to this row.** Words such as "open", "pending" or "not yet" anywhere in it make the G6 list
+  builder refuse it, and the sign-off fields of `docs/VALIDATION_PLAN.md` ("unresolved_risks ... open items") hold
+  them. The fields go into the next row: `| P-NNN+1 | **G4 sign-off record: the fields of docs/VALIDATION_PLAN.md for
+  row P-NNN.** ... |`.
+- After a scored NOT PASSED no row holds the words "G4 signed off" without "not" before "signed".
+- `FACT` (2026-12-24, made-up commit; functions of `g6-offline-tools` `9c8a37a9`): the row passes `signed_off` of
+  `g6_registered_list.py`, `signoff_row_problems` of `src/rubiknetic/g6/g4_freeze.py` and the pattern of
+  `s1_compile.sh`; with the fields in the same row the first one refuses; "G4 SIGNED OFF: PASS" alone fails all three.
 
 Not changed: the 2.0 GB memory threshold (prep doc section 3: kept), no repair rule for broken `STARTS.txt` /
 `LEDGER.txt` lines (INVALID is reported; RW7 now says so), no change to `run.py` or any frozen file.
