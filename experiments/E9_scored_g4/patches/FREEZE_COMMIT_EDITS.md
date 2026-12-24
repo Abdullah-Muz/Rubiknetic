@@ -447,6 +447,10 @@ serves both. After a scored PASS and the user's own yes it reads exactly, on one
   builder refuse it, and the sign-off fields of `docs/VALIDATION_PLAN.md` ("unresolved_risks ... open items") hold
   them. The fields go into the next row: `| P-NNN+1 | **G4 sign-off record: the fields of docs/VALIDATION_PLAN.md for
   row P-NNN.** ... |`.
+- **Taking it back (added 2026-12-24):** A sign-off is taken back only by changing its own row: any change makes it differ
+  from the agreed text, and every check then refuses it; a later row that only talks about it does not count. (`FACT`: the
+  G6 programs follow this since `g6-offline-tools` `e3631163`; a later row that sounds like a withdrawal gives a printed
+  warning only, and a second row that begins like a sign-off is refused.)
 - After a scored NOT PASSED no row holds the words "G4 signed off" without "not" before "signed".
 - `FACT` (2026-12-24, made-up commit; functions of `g6-offline-tools` `9c8a37a9`): the row passes `signed_off` of
   `g6_registered_list.py`, `signoff_row_problems` of `src/rubiknetic/g6/g4_freeze.py` and the pattern of
