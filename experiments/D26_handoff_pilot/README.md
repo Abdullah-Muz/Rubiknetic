@@ -451,6 +451,7 @@ Results (`FACT`):
 - **Chosen: lift 80 mm (+z), swing, then in along A's new axis.** Grasp variant `y+z`, joint margin 72.0°.
   - Minimum clearance on the transit: 19.1 mm (robot–cube with the straddle; 29.3 mm with the one-layer hold).
     Arm–arm ≥ 60 mm, self ≥ 26.9 mm.
+    *Correction, 2026-12-24 (P-239; `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md`, `g4-repair-design`, `228aa114`): "arm–arm ≥ 60 mm" is wrong. The contact list missed near pairs; the same transit really has 29.0 mm (one-layer hold) and 28.4 mm (straddle).*
   - The swing segment moves J5 by 4.0 rad (wrist re-orientation); total joint travel 0.5–4.1 rad per joint.
 - Checks at the new grasp:
 
@@ -548,6 +549,8 @@ Every A transit starts from the posture the previous one ended in. The transit c
 | +z → −x | n+x:y+z | back and up | 12.3 mm (A against itself); 19.1 mm to the cube |
 | −x → +y | n+x:y+y | back and up | 18.6 mm (A against itself) |
 | +y → −y | n+x:y+y | back and up | 19.1 mm |
+
+*Note, 2026-12-24 (P-239): these gaps come from the same contact list, which can miss near pairs; "arm–arm ≥ 60 mm" at the carry is not confirmed. Collisions were found reliably. 13.3 and 9.1 mm above hold.*
 
 Further findings from the planning:
 - Pulling A straight back along −x folds it into itself (−14 mm).

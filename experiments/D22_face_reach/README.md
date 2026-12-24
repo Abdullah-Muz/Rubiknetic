@@ -95,6 +95,7 @@ Each cell gives collision-free variants / variants checked (solo), and the best 
   - J7's range is ±360°, so the roll never reaches a joint limit (worst-case J7 margin after a half turn ≥ 0 by
     construction, since q7 is wrapped).
   - In the tours, arm–arm clearance over the whole sweep is ≥ 28 mm and robot–table clearance is ≥ 60 mm.
+    *Note, 2026-12-24 (P-239; `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md`, `g4-repair-design`, `228aa114`): not confirmed. `reach.py` sets the margin of the parts but not of the bodies, so near pairs can be missing and a gap can be read too large. Collisions are found (189 of 189 in the check). These tours were not measured again.*
 - **Handoff checks:** pairs whose pads do not overlap pass in 2144/3952 cases (FIXED) and 1232/3024 (SYM). The rest
   fail on approach or with both grippers closed.
 
@@ -163,6 +164,7 @@ Full step lists, with grasp ids, margins and clearances, are in `results/graph.j
 3. **Handoff arm–arm clearance with both grippers closed** is 18–23 mm for the COAX handoffs in the tours. With SIDE
    grasps it falls to **1.1 mm** (SYM-all, the handoff before F) and 12.9 mm. Of all handoffs that pass, 400 (FIXED)
    and 512 (SYM) are below 5 mm, many of them pad-to-pad at a cube edge. The `coax` tours avoid these.
+   *Note, 2026-12-24 (P-239): the same list; the real gaps can be smaller than these.*
 4. **The face pointing up needs a SIDE stabiliser**, and the face pointing at the table cannot be turned at all. Every
    F/B access therefore depends on reorienting the cube, so that the face to turn points ±y or ±x.
 5. **Mechanical, not kinematic:**

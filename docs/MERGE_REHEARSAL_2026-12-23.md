@@ -5,6 +5,9 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 
 ## 1. Result
 
+**State of 2026-12-24, after P-234 to P-239** (`main` at `7e47fed8`): merge 2 is still not approved. The first step of way II (pressing) was approved and then stopped before it began, because its expected gain had been overstated (P-238). **Merge 2 waits for the user's answer to the new question:** aim the hand, or go on with the present robot. If the robot program changes, the G4 order below waits for a new round.
+New before the freeze: every scored plan gets a separate gap check (P-239, `clearance_remeasure.py` on `g4-repair-design`); texts to correct: [`CLEARANCE_TEXT_PATCHES_2026-12-24.md`](CLEARANCE_TEXT_PATCHES_2026-12-24.md). *No new rehearsal with this `main` was made for this note.*
+
 **Eighth pass, 2026-12-24, `main` at `302d522f`** (P-228, P-229 and five README corrections; git only): **one conflict, in step 10, `README.md`; none in the other 14 branches.** Heads as in the table below, but `g6-offline-tools` is at `03d68627`.
 - *Place:* the table of research questions, rows 4 and 5. `main` changed row 4 (round 3), `g7-stranger-test` changed row 5 (camera figures); they stand next to each other.
 - *Resolution:* row 4 from `main`, row 5 from `g7-stranger-test`. Everything else in the README merges by itself.

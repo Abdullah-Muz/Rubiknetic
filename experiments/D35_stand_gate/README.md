@@ -43,6 +43,8 @@ finger-mesh hulls, which are visual-only in the simulation (D33). It is the sim-
 
 ## 2. Per-edge clearance (`FACT`; `results/edges.json`, `results/analyze.log`)
 
+*Note, 2026-12-24 (P-239; `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md`, `g4-repair-design`, `228aa114`): the gaps below come from a contact list that can miss near pairs, so they can be too large. Measured again: 12.1 mm for arm A outside the carries holds; the carry of greedy rank 8 really has **0.6 mm** in the plans of D10, not 0.9 to 1.2. Its exclusion holds all the more. The other edges were not measured again.*
+
 The minimum is taken over every distinct compiled path of the edge. "robot" is the minimum over arms A and B. Sim
 columns come from the D28 `seq_dev` tour records: executions / phases with `robot_stand` > 0.
 

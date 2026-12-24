@@ -5,14 +5,15 @@
 | Part | Rows | Done | Open |
 |---|---|---|---|
 | 1, round 3 accepted | P-221 rulings, P-222 exception V8, P-223 result, P-224 to P-226 disclosures, P-227 two risks, P-228 closing row for the G5 render guard and the corrected time in P-224 | records and report (`4b5c2d7d`), filled candidate (`a91ccb17`), re-judge with git check, readings (`4c450fbf`) | – |
-| 2, two test files | P-220; P-229 result of the first | G6's file: 5 of 6 cases passed, case (f) failed; repaired (`03d68627`, `g6-offline-tools`) | one repeat of it with its written reason; the first run of G5's file; both after the straight-cube test |
-| 2b, straight-cube test | P-219 | started by the user | reading, then its own row, also for the letter C |
-| **3 and versions 2, 3** | none | – | **wait for the choice: [`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md). Merge 2, freeze and scored run are not approved** |
+| 2, two test files | P-220; P-229 result of the first | G5's file: 113 of 113 passed (P-236). G6's file: 5 of 6 cases passed, case (f) failed (P-229); repaired (`03d68627`, `g6-offline-tools`) | one repeat of G6's file with its written reason |
+| 2b, straight-cube test | P-219; P-230 first start without a reading; P-231 second start | read: letter A (P-233), corrected in P-238 | – |
+| choice | P-234: pressing, first step only, up to 60 hours | nothing run | **stopped before it began** (P-238): the gain was overstated; a new question is open (aim the hand, or the present robot) |
+| **3 and versions 2, 3** | none | – | **wait for the answer to the new question ([`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md), top). Merge 2, freeze and scored run are not approved** |
 
 *The parts below are kept as prepared. Where they say "not answered", the table above holds.*
 
 **How to use it.** Part 1 is for question 1 alone, part 2 for question 3 alone, part 2b for question 2 alone. Each can be carried out without the others. Part 3 says what waits. Versions 2 (way I) and 3 (way II) are kept for the choice after the test; both must be read again then. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
-- Row numbers: `P-⟦n⟧`, given in the order below. `FACT`: the last row on `main` `302d522f` is P-229. Look again before writing.
+- Row numbers: `P-⟦n⟧`, given in the order below. `FACT`: the last row on `main` `7e47fed8` is P-239. Look again before writing.
 - Two kinds of approval. "USER DECISION" only where the user was asked. Rows about which the user was **not** asked say "STANDING APPROVAL, P-214", so that no row claims an answer that was never given.
 
 ---
@@ -267,6 +268,8 @@ $P -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_dro
 ---
 
 ## Version 3: way II, for the choice after the test (preview)
+
+**NOT USED (2026-12-24).** P-234 is shorter: it covers the first step of pressing only, because the long row below asks for more than the user was asked. And P-238 corrects the gain that pressing can bring (about 0.12 at best, not three quarters of 0.53). If the hand is to aim instead of press, this version must be written anew.
 
 *Must be brought in line with the test and with a reviewed design page before use.*
 

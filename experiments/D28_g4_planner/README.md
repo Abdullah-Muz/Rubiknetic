@@ -73,6 +73,7 @@ the first k (every k). 2 min on 12 workers.
   (B receive, +x turn line, turn sweeps) use D22's verdict criterion, clearance >= 0, and record the clearance:
   D26's run B receive has arm-to-arm clearance 13.3/9.1 mm, below 15 mm, and ran without contact. An edge that fails
   to compile is reported (`fail`), so the caller can drop it and replan.
+  *Note, 2026-12-24 (P-239; `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md`, `g4-repair-design`, `228aa114`): 15 mm and 10 mm are what the compiler compares, not proven gaps. Its contact list can miss near pairs, so a stored gap can be too large; collisions are found. In the 28 plans of D10, PR2 and PR3, 13 of 221 transits are really below 15 mm (smallest 10.3 mm). No path touches.*
 - `seq_tour.py`: D26 `tour.py` generalised to execute compiled ops (`--plan`), with `--stop-after` counting handoffs.
 - Static regression (`regress_d22.py`): compiling the D22 tour (U L R D B F, run edges only) reproduces D26's
   tour_plan/turn_plan exactly: 5 transits, the carry and the 4 ±y turn paths, max |dq| = 0; op order equals
@@ -103,6 +104,7 @@ Same draws as step 3a (seeds 178000-178099), planner restricted to the 12 run ed
 - D22 regression unchanged (tour_plan's candidates first): static PASS, max |dq| = 0.
 - Over the 100 plans: smallest recorded pose clearances (D22 criterion >= 0): arm-arm 9.2 mm, self_A 16.1 mm,
   robot-cube 10.5 mm, sweep 14.7 mm, finger hull-cube 0.02 mm (grasp contact region). Compile median 799 s (11 workers).
+  *Note, 2026-12-24 (P-239): gaps as the compiler measured them. These 100 plans were not measured again; in the 28 plans of the pilots the real values are 9.1 mm (arm-arm), 9.9 mm (robot-cube) and 12.9 mm (sweep).*
 - Limits: static kinematics only; unwound and non-first-branch postures have not been run in simulation.
 
 ## Step 3c: development tours (P-179 3c, seeds P-180; UNSCORED)

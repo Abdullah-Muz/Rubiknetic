@@ -5,11 +5,13 @@
 | Question | Your answer | Row on `main` | What follows |
 |---|---|---|---|
 | **1** round 3 accepted under V8 | yes | **P-223**; exception P-222, rulings P-221, disclosures P-224 to P-227 | records, report and filled plan text are on `main` (`4b5c2d7d`, `a91ccb17`) |
-| **2** straight-cube test | yes | **P-219** | started; 3.3 to 5.8 hours. **No result is known on this page** |
-| **3** two test files | yes | **P-220** | G6's file ran: 5 of 6 cases passed, one failed (**P-229**); repaired, one repeat with a written reason follows. G5's file has not run yet. Both wait until the test of question 2 has ended |
+| **2** straight-cube test | yes | **P-219** | read: **letter A,** a reason to try the repair (**P-233**), corrected in **P-238** |
+| **3** two test files | yes | **P-220** | G5's file: 113 of 113 passed (**P-236**, with stand-ins only). G6's file: 5 of 6 cases passed, one failed (**P-229**); repaired, one repeat with a written reason follows |
 
 **Not approved by these answers** (P-223 says so): merge 2, the freeze, the scored run.
-**Next:** the reading of the test, fixed beforehand. Then one question: way I or way II. The page for it is prepared in four versions, one for each possible result and one for "no reading", without guessing one: [`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md).
+**Since then:** you were asked way I or way II ([`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md)) and approved the first step of way II, pressing, up to 60 hours (**P-234**).
+**CORRECTION, 2026-12-24 (P-238): the gain from a straight cube was overstated.** Over all half turns a perfectly straight cube takes away about 0.25 of the twist (risk about 12 to 28 % instead of 38 to 58 %), perfect pressing about 0.12, not three quarters of 0.53. **Every figure below on what pressing "can reach" is too good:** "about 2 in 3", "12 to 16 %", "three quarters", 53 to 56 %. They are left as you saw them.
+The pressing has not been started. **A new question is open:** aim the hand instead of pressing, or go on with the present robot. No answer to it is recorded here.
 
 *Below: the page as it was when you answered (sixth version, `696928c3`), with the words of the three questions unchanged.*
 
@@ -51,7 +53,7 @@ No letter chooses between the ways.
 | What | Round 3 stays the base; state the risks; freeze; scored run | First **one** repair, pressing the cube straight, tried on the present robot in development. Only if it shows an effect: joint ranges and joint speed as once approved. Then **exactly one** new practice round, which lifts "no fourth round" (P-209, P-210 (2)) |
 | Time until the scored result | about 1 to 2 weeks *(guess)* | about 3 to 5 weeks *(guess)*. Whether pressing helps is known after about 1 to 2 weeks |
 | Extra machine time before the freeze | 6 to 14 h (D45) | about 100 to 130 h; 35 to 45 h until the first answer on pressing |
-| Chance that neither known danger strikes in the scored run | about 4 in 10 (15 to 65 %) | if pressing does what it can reach: about 2 in 3, after a new round that must be passed first. If it does nothing: 4 in 10, weeks later |
+| Chance that neither known danger strikes in the scored run | about 4 in 10 (15 to 65 %) | if pressing does what it can reach: about 2 in 3 **[too good, see the correction at the top]**, after a new round that must be passed first. If it does nothing: 4 in 10, weeks later |
 | **Strongest objection** | "You start a run that you expect to fail more often than not. If it fails, you will repair and try again anyway." | "You change the robot until it passes, after promising that round 3 would be the last. And everything rests on one repair that nobody has tried." |
 
 A higher limit is not proposed: it would come after seeing the values (P-208 (4) already left it out).
@@ -64,7 +66,7 @@ The question would then be: way I with the risk written down, or end G4 here for
 
 ### 1.1 From the test's result to the choice
 
-The test of question 2 measures which **share** of the twist goes away when the cube is straight about all axes. Pressing can reach about three quarters of that.
+The test of question 2 measures which **share** of the twist goes away when the cube is straight about all axes. Pressing can reach about three quarters of that. **[P-238: the share must be that of all half turns, about 0.25; perfect pressing about 0.12.]**
 
 | Measured share | What it means | Way I: no turn above 2.0 in the scored run | Way II: none in the new round **and** the scored run |
 |---|---|---|---|
@@ -81,7 +83,7 @@ The test of question 2 measures which **share** of the twist goes away when the 
 | | |
 |---|---|
 | How | arm B holds the cube loosely, two layers deep, across arm A's pads; A loosens; B pushes the cube flat; A closes again; then the turn as today. Prepared program: candidate A4 in D57 (`g4-optionA-dev`), **never run** |
-| **What it can reach** | **about three quarters of the possible gain** *(estimate)*. From its side B can straighten two of three axes. At turns on side +x, 48 of 105, the crookedness across A's pads stays; the largest turn of round 3 was one of them. Risk of a turn above 2.0 in 20 tours: about 12 to 16 % instead of about one in two |
+| **What it can reach** | **about three quarters of the possible gain** *(estimate)* **[too good, see the correction at the top]**. From its side B can straighten two of three axes. At turns on side +x, 48 of 105, the crookedness across A's pads stays; the largest turn of round 3 was one of them. Risk of a turn above 2.0 in 20 tours: about 12 to 16 % instead of about one in two |
 | **It shifts the cube** | by about 0.5 to 1 mm in arm A's grip before every turn *(estimate)*. **No rule covers that yet,** and the controller does not correct for it. A limit must be named before the first run |
 | Other new risks | arm A holds with little force for about 2 s: a drop is possible. The pressing twists the cube on purpose; that twist is outside today's rule, so it must be recorded and judged, or it hides the problem |
 | Not checked | whether B has room for this grip at turns on the sides ±y, more than half of all turns |
@@ -135,7 +137,7 @@ The test of question 2 measures which **share** of the twist goes away when the 
 ## Annex 2. Is way II still right with one candidate? Critical points
 
 1. **Not without the test.** I recommended way II when I believed there were two or three repairs, one of them cheap. One of them was an error of arithmetic, one more narrows the claim. What is left is a single untried idea.
-2. **As a plain bet:** if pressing does what it can reach, the new round and the scored run together avoid both dangers in about 53 to 56 % of cases, against 38 % for way I *(estimates)*. **Corrected 2026-12-24** (`b95db089`, K1): I had written that pressing must therefore work with a chance of about 70 % to be worth it. That holds only if a failed repair would also close way I. It does not (point 3). So trying pressing first costs 7 to 11 days and up to 60 machine-hours, not chance; what remains is the risk of taking a useless repair for a good one.
+2. **As a plain bet** **[too good, see the correction at the top]**: if pressing does what it can reach, the new round and the scored run together avoid both dangers in about 53 to 56 % of cases, against 38 % for way I *(estimates)*. **Corrected 2026-12-24** (`b95db089`, K1): I had written that pressing must therefore work with a chance of about 70 % to be worth it. That holds only if a failed repair would also close way I. It does not (point 3). So trying pressing first costs 7 to 11 days and up to 60 machine-hours, not chance; what remains is the risk of taking a useless repair for a good one.
 3. **What speaks for way II all the same:** pressing is tried on the present robot. If it fails, way I is still open, and about 7 to 11 days are lost, not the base.
 4. **What speaks for way I:** a result in one to two weeks, at odds that you accepted before round 3. A failed scored run may be followed by a new attempt with a new plan and new seeds (P-188 D-6); the failure stays in the record.
 5. **The drop check stays a danger in both ways,** 23 % by itself, because the present rule keeps deciding.
@@ -150,7 +152,7 @@ The test of question 2 measures which **share** of the twist goes away when the 
 - What it is: five recorded turns of round 2 are replayed. Shortly before each turn the simulated cube is set by hand to straight, half as crooked, and crooked the other way (half and full), and the turn is made again. The four half turns count, the quarter turn stands beside them.
 - Page with turns, readings and limits, fixed before any run: `experiments/D62_g4_repairs/C5_X4_READINGS_BEFORE_RUN.md` (`g5-plan-from-camera`, `8260e6e2`, one wording corrected in `e9c6f253`).
 - **State: ready to run after your yes, not run.** The first version was reviewed as not ready (`0247a6b4`), the second needed two corrections (`f2a0d70d`), the third is confirmed (`732ae2b1`; all in `docs/REVIEW_STRAIGHT_CUBE_TEST_2026-12-24.md`, `g4-decision-audit`).
-- **What a share could bring at best** *(estimate; perfectly straight cube)*: at 0.15 the risk of a turn above 2.0 degrees falls from 38 to 21 or from 58 to 40 %, at 0.30 to 9 or 23 %. Pressing reaches about three quarters of the share.
+- **What a share could bring at best** *(estimate; perfectly straight cube)*: at 0.15 the risk of a turn above 2.0 degrees falls from 38 to 21 or from 58 to 40 %, at 0.30 to 9 or 23 %. Pressing reaches about three quarters of the share. **[P-238: valid for a share over all half turns, not for the four that were picked.]**
 - **How often each letter comes out** *(made-up results)*: share 0: B in 90, 38 or 10 % at a scatter of 0.1, 0.2 or 0.4 degrees, otherwise C. Share 0.30: A in 100, 64 or 19 %. Share 0.50: A in at least 77 %.
 - The four turns come from three tours of round 2. The test says nothing about the program of round 1 or 3, and does not show that pressing makes the cube straight.
 - Not tried yet: a real replay with this program, stopping it during a real run, its time beside your other project.
