@@ -1,0 +1,34 @@
+"""Made-up readings for the test of the real planner inside the guard, with the hash of the reply that the same program gives OUTSIDE it (UNSCORED; 2026-12-24).
+
+  PYTHONPATH=<worktree with D59, D61>/src python -B guard_made_up_readings.py G5_WORKTREE        writes results/guard_made_up_readings_2026-12-24.json
+
+Development seeds 886004 (4 turns) and 886014 (14 turns), made-up letters, no picture. No MuJoCo."""
+import sys
+
+sys.modules["mujoco"] = None
+sys.dont_write_bytecode = True
+
+import hashlib  # noqa: E402
+import json  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+HERE, G5 = Path(__file__).resolve().parent, Path(sys.argv[1])
+sys.path.insert(0, str(G5 / "experiments/D61_g6_long_plans"))
+import g6_wrapper as W  # noqa: E402
+import made_up as M  # noqa: E402
+import reading_log as RL  # noqa: E402
+
+import rubiknetic  # noqa: E402
+
+rubiknetic.__path__.append(str(HERE.parents[1] / "src/rubiknetic"))
+from rubiknetic.g6.reading_solver import solve_reading  # noqa: E402
+
+side, rows = W.ReadingToPlan(solve_reading, 10_000_000, 12_000_000), []
+for turns, seed in ((4, 886004), (14, 886014)):
+    d = M.reading(M.state_of(M.case(turns, seed)[0]))
+    raw = RL.canonical({"schema": W.G6_SCHEMA, "pictures": ["ab" * 32], "fields": RL.choose(d).gate.record_fields(), "raw": d})
+    r = side.plan_from_reading(raw)
+    rows.append({"turns": turns, "seed": seed, "record": raw.decode(), "action": r["action"], "solution_turns": len(r["solver"]["solution"].split()),
+                 "reply_outside_sha256": hashlib.sha256(json.dumps(r, sort_keys=True, separators=(",", ":")).encode()).hexdigest()})
+(HERE / "results/guard_made_up_readings_2026-12-24.json").write_text(json.dumps({"note": "made-up readings; DEVELOPMENT; UNSCORED", "readings": rows}, indent=1) + "\n", newline="\n")
+print([(r["turns"], r["action"], r["solution_turns"]) for r in rows])
