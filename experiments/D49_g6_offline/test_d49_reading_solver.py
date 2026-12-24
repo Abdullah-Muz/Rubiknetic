@@ -22,7 +22,7 @@ from rubiknetic.g6 import reading_solver as RS
 from rubiknetic.g6.cube import uniform_random_state
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE / "results" / "reading_solver_study_2026-12-24.json"
+RESULTS = HERE / "results" / "reading_solver_study_10M_12M_2026-12-24.json"
 LIMITS = (60_000, 120_000)                       # small, for speed; not the proposed limits
 STATES = [uniform_random_state(885900 + i) for i in range(5)] + [SOLVED.apply_all(random_scramble(n, 885910 + n)) for n in (3, 7, 10, 14)]
 

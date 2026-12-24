@@ -6,7 +6,8 @@ Parts, one file of JSON lines each; a part is run in slices, ends after ``--seco
   uniform   885100-885299  states drawn uniformly from all possible cubes; the rule with the PROPOSED limits, on states not used to choose them
   walk10    885400-885599  ten random turns; the same rule and limits
   walks     885600-885699  1 to 20 random turns; the same rule and limits
-  six       885000-885059  uniform states; all six directions are searched, 500000 steps each. The proposal is read off this part and walk10
+  six       885000-885059  uniform states; all six directions are searched, 500000 steps each. The first proposal was read off this part and walk10; its rows
+                           do not depend on the limits and stand unchanged in the second study
   (tests:   885900-885999)
 
 The study knows how a state was made; the solver gets the state and the limits. Every solution is checked with the geometric cube model
@@ -28,8 +29,8 @@ from rubiknetic.cube_logic import GeometricCube, geometric_to_cubie, invert, par
 from rubiknetic.g6 import reading_solver as RS
 from rubiknetic.g6.cube import geometric_after, uniform_random_state
 
-SHORT, LONG = 3_000_000, 6_000_000     # the limits of this study, read off `six` and a first run of `walk10` (called "proposed" in its result file)
-PROPOSED = 10_000_000, 12_000_000      # the limits proposed since the review (READING_SOLVER_2026-12-24.md section 2); not registered
+SHORT, LONG = 10_000_000, 12_000_000   # the PROPOSED limits since the review (READING_SOLVER_2026-12-24.md section 2); not registered. The first study used
+#                                        3_000_000 and 6_000_000 (results/reading_solver_study_2026-12-24_SUPERSEDED.json)
 SIX_SHARE = 500_000                    # steps per direction in part `six`
 PARTS = {"uniform": (885100, 885299), "walk10": (885400, 885599), "walks": (885600, 885699), "six": (885000, 885059)}
 

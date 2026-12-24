@@ -413,7 +413,7 @@ pose log) are marked "no longer so"; their text is unchanged. In the older probe
 | Point | Done |
 |---|---|
 | A1 | a later row never takes a sign-off back; only a change of its own row does. A second row that begins like a sign-off is still refused. The words give a printed warning only. The same in the freeze pin, the list builder, the compile launcher, and for G5. The rule stands beside the agreed text in `G6_OPEN_CHOICES_LISTS_2026-12-24.md`, section 4 |
-| B1 | proposed limits 10,000,000 and 12,000,000 steps; the document says that the first limit had been read off its own evidence. **One thing does change with the larger second limit:** a state that needed a second or later direction can get another solution (example: draw 885105) |
+| B1 | proposed limits 10,000,000 and 12,000,000 steps; the document says that the first limit had been read off its own evidence. **One thing does change with the larger second limit:** a state that needed a second or later direction can get another solution. Measured later on all 500 stored states: all solved, 28 of these 66 got another solution, the other 472 none |
 | B3 | a practice solve of a camera list counts by the kind of its draw. The planner cannot know the kind: it stands in no request, and other lists with the same pictures give the same bytes |
 | a start read as solved | a failed solve with the reason `start_read_as_solved`, only for the start; the solver is not asked. The list check refuses a registered scramble that is a solved cube |
 | pinned list, seeds | `reading_solver.py` is pinned (now 117 files) although it is not connected yet; rows for the draws 885000-885999 and 886000-886099 |
@@ -424,3 +424,5 @@ pose log) are marked "no longer so"; their text is unchanged. In the older probe
 solved, and two cases of the earlier review in which a later row took the sign-off back. No text of a case was changed.
 
 **Pinned files changed:** `g6_camera_run.py`, `g6_camera_start.py`, `g6_go.py`, `g6_integrity.py`, `g6_rescore.py`, `seed_audit.py`, `s1_compile.sh` (D49); `d53_common.py` (D53); `src/rubiknetic/g6/g4_freeze.py`. New on the list: `src/rubiknetic/g6/reading_solver.py`.
+
+**Later the same day:** the 19 test files that had not been run on the final code were run: 240 passed, 0 failed, 2 skipped, 3 expected failures; nothing had to be repaired. The solver study was made again with the new limits (`READING_SOLVER_2026-12-24.md`).

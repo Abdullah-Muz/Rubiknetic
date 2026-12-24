@@ -2,7 +2,7 @@
 
 **Status: PROPOSAL, development, UNSCORED, not connected to the runner.** Choice K goes ahead under the standing approval P-214. It is not an answer of the user. The two limits below are proposed, not registered.
 
-Files: `src/rubiknetic/g6/reading_solver.py`, `reading_solver_study.py`, `test_d49_reading_solver.py`, `results/reading_solver_study_2026-12-24.json`, `results/reading_solver_seed_audit_2026-12-24.json`.
+Files: `src/rubiknetic/g6/reading_solver.py`, `reading_solver_study.py`, `test_d49_reading_solver.py`, `results/reading_solver_study_10M_12M_2026-12-24.json` (current), `results/reading_solver_study_2026-12-24_SUPERSEDED.json` (first study, older limits), `results/reading_solver_seed_audit_2026-12-24.json`.
 
 ## 1. What it does
 
@@ -18,25 +18,26 @@ Files: `src/rubiknetic/g6/reading_solver.py`, `reading_solver_study.py`, `test_d
 | Limit | `PROPOSAL` | Evidence |
 |---|---|---|
 | first search, at most 10 turns | **10,000,000 steps** | 200 ten-turn states of the study: all solved, most steps 308,478. **723 fresh ten-turn states of the reviewer: all solved, most steps 815,109.** So the margin is about twelve. States that have no such solution cost nothing more: the search had looked everywhere after at most 60,687 steps (236 uniform states), and after at most 134,146 (50 states made by 11 to 20 turns) |
-| second search, at most 20 turns | **12,000,000 steps** (2,000,000 per direction) | 200 uniform states of the study with half of this limit: all solved, most steps 5,006,919. **36 fresh long states of the reviewer (60 random turns), also with half of it: all solved, most steps 5,091,133**, one of them only in the last direction |
+| second search, at most 20 turns | **12,000,000 steps** (2,000,000 per direction) | 200 uniform states of the study with this limit: all solved, most steps 8,576,375; nobody needed the sixth direction, one needed the fifth. With half of it they were all solved as well. **36 fresh long states of the reviewer (60 random turns), also with half of it: all solved, most steps 5,091,133**, one of them only in the last direction |
 
 - **Correction:** before, 3,000,000 and 6,000,000 were proposed. The first of them had been read off the same 200 ten-turn states that were shown as its evidence; that is no test. The reviewer's 723 states are one, and they needed up to 2.6 times more steps than the study had shown.
 - Both numbers stay proposals. They are fixed before the first practice solve.
-- **What the larger second limit changes** (`FACT`, from the code): every state solved before is still solved, with at most 20 turns. All 200 ten-turn states and all states solved in the first direction keep their solution: 434 of the 500 stored rows with these limits. **For the others the solution can change:** the search now stays twice as
-  long in a direction before it goes on, so an earlier direction may find a solution first. This can concern the other 66 rows. **Checked on a small sample:** the skipped directions of the first rows were searched again (6 searches), and one
-  row does change: draw 885105 was solved in direction 2; now direction 0 finds another solution of 20 turns at step 1,082,951. The other searches of these rows (100 of 106) were not made. The change does no harm: the numbers are fixed before the first practice solve, and
-  from then on the same reading always gives the same solution.
-- The study below was made with the older limits (3,000,000 and 6,000,000). Its rows are unchanged and still give the same answer with those limits.
+- **What the larger second limit changes** (`FACT`, measured): all 500 states of the three parts were solved again with the new limits, and all were solved. 434 of them give exactly the same answer and the same number of steps (250 solved by the first search, 184 in the first
+  direction). Of the 66 that had needed a later direction, **28 now have another solution**, found in an earlier direction, because the search stays twice as long in each direction (21 of them now in the first direction, 7 in the second). 24 of the 28 kept their length, three became one turn shorter
+  (20 to 19), one a turn longer (19 to 20). Largest number of steps: 8,576,375 before the end, against 5,024,905 with the older limits.
+- The change does no harm: the numbers are fixed before the first practice solve, and from then on the same reading always gives the same solution. **It shows why they must not be changed afterwards.**
 
 ## 3. The study
+
+The table shows the second study, made with the limits of section 2. The first one, with 3,000,000 and 6,000,000 steps, is kept as superseded.
 
 `FACT`: 560 states of the development block 885000-885999, symbolic only. Every solution was checked with the geometric cube model, which shares no table with the solver.
 
 | Part | States | Without a solution | Lengths | Steps, median / 95 % / most | Seconds, median / most (information only) |
 |---|---|---|---|---|---|
-| uniform states, proposed limits | 200 | **0** | 37 of 19 turns, 163 of 20; mean 19.8 | 288,875 / 2,802,024 / 5,006,919 | 3.5 / 69 |
-| ten random turns, proposed limits | 200 | **0** | 199 of 10 turns, 1 of 8 | 1,212 / 25,223 / 308,478 | 0.02 / 6.7 |
-| 1 to 20 random turns, proposed limits | 100 | **0** | 1 to 20 | 10,057 / 1,056,935 / 5,024,905 | 0.1 / 62 |
+| uniform states, proposed limits | 200 | **0** | 39 of 19 turns, 161 of 20; mean 19.8 | 288,875 / 4,042,294 / 8,576,375 | 3.9 / 110 |
+| ten random turns, proposed limits | 200 | **0** | 199 of 10 turns, 1 of 8 | 1,212 / 25,223 / 308,478 | 0.03 / 7.4 |
+| 1 to 20 random turns, proposed limits | 100 | **0** | 1 to 20 | 10,057 / 1,420,224 / 4,022,375 | 0.1 / 53 |
 | 60 uniform states, all six directions, 500,000 steps each | 60 | **0** | not evaluated | best direction: 8,428 / 125,933 / 399,485 | - |
 
 - `FACT`: 0 of 200 uniform states without a solution gives an upper limit of 1.5 % (95 %, one-sided) for the share of such states. The study cannot show less.
@@ -45,7 +46,7 @@ Files: `src/rubiknetic/g6/reading_solver.py`, `reading_solver_study.py`, `test_d
 
 **Negative results**
 
-1. **One direction is not enough.** Within 500,000 steps one direction found no solution for 28 of 60 uniform states; six directions found one for all 60. With the proposed limits, 61 of 200 uniform states needed a second or later direction, and two needed the fifth or sixth. So the margin of the older second limit was not large; it is doubled now.
+1. **One direction is not enough.** Within 500,000 steps one direction found no solution for 28 of 60 uniform states; six directions found one for all 60. With the proposed limits, 42 of 200 uniform states needed a second or later direction, and one the fifth. With the older limits it had been 61, and two the fifth or sixth.
 2. **A state it cannot solve is known:** all twelve edges flipped, every piece in place. Result: no solution within 6,034,218 steps (older limits; not tried again with the new ones). The state looks the same in all six directions, so they do not help. In a scored run this would be a failed solve. `INFERENCE`: such symmetric states are extremely rare among random ones.
 3. **Not the shortest.** Of 50 states made by at most ten turns, 10 got more turns than they were made with, for example 9 instead of 2. For the ten-turn scrambles of stage S this did not happen.
 4. **First set of uniform states set aside:** 15 states (885000-885014) were run with a second limit of 3,000,000 before the limits were chosen; all were solved. They belong to the 60 states used for choosing and are not counted twice. Draws 885800-885806 and 885820-885849 were used for first trials by hand; no figure above comes from them.
