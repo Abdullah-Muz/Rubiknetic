@@ -3,7 +3,7 @@
 2026-12-24. Reviewed: `docs/G4_LIMITS_FOUND_AFTER_PR3.md` on `g7-stranger-test` at `3cc0f415`. The reviewer did not write it. Checked against the records and plans of D10, PR2 and PR3 (read only, own count), the code at `49cac47f`, and the source reports. No run, nothing changed, no answer of the user recorded.
 PR3 is unscored and not accepted yet.
 
-**Result: usable after changes.** The numbers are nearly all right. One correction is wrong (W1), one is incomplete (W2), and two limits say less than is known about the narrowest value and the joint ranges (W3, W4). Three limits are missing.
+**Result: usable after changes.** The numbers are nearly all right. One correction is wrong (W1), one is incomplete (W2), and two limits say less than is known about the narrowest value and the joint ranges (W3, W4). Four limits are missing (M1 to M4).
 
 ## 1. Wrong or incomplete statements
 
