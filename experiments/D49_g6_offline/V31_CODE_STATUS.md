@@ -508,4 +508,4 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 - The test writes the output into a file and waits for the process itself. Case (f) now asks that the worker ends by itself.
 - `test_d49_runner_gone.py`: 7 tests with a made-up runner, among them the hang itself; no Python process is started.
 
-**Still to be shown with real processes:** case (f). Reason for one repeat, for the log: "Case (f) failed because a worker outlived its dead runner and the test waited for its output; both are repaired, and only real processes can show that the worker now ends by itself."
+**Still to be shown with real processes:** case (f). The repeat was refused, so this stays open. The normal way with real workers passed on `03d68627` (`test_d49_exec.py`, 17 passed). Reason that had been given for a repeat: "Case (f) failed because a worker outlived its dead runner and the test waited for its output; both are repaired, and only real processes can show that the worker now ends by itself."
