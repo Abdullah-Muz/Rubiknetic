@@ -173,18 +173,18 @@ class FakeLoopExecutor:
                 reads[v] = reader.read(pics, {"note": "made up"})
             two = reads.get(2)
             fused = reader.fused(reads[1], two) if two else None
-            return RL.make(f"r{k}", reads[1].view, two.view if two else None, fused), reads[1], fused
+            return RL.make(f"r{k}", reads[1].view, two.view if two else None, fused), reads[1], fused, two
 
         def check(kind, step, expected, before=None, seen_already=None) -> bool:
             nonlocal confirmed
             k = len(rt["points"])
-            reading, read, fused = seen_already or observe()
+            reading, read, fused, two = seen_already or observe()
             rt["readings"].append(reading)
             au["states"].append(state)
             au["layer_off_deg"].append(world["layer_off"])
             moved = reader.slip(reference[grasp], read) if grasp in reference and grasp[1] == "A" else None
-            if grasp not in reference and reader.has_pose(read):
-                reference[grasp] = read
+            if grasp not in reference and reader.has_pose(last := two or read):          # after a second view the gripper stands where that one was taken
+                reference[grasp] = last
             mm, deg = moved or (None, None)
             slip = "UNKNOWN" if moved is None else "SLIP" if mm > LR.FLAG_MM or deg > LR.FLAG_DEG else "OK"
             raw = read.raw or {}
@@ -222,8 +222,7 @@ class FakeLoopExecutor:
         turns, n = rt["plan"]["plan"]["turns"], 0
         for si, s in enumerate(rt["plan"]["plan"]["steps"]):
             if s["kind"] != "turn":
-                if s["kind"] == "handoff":
-                    grasp = (grasp[0] + 1, s["edge"][3])
+                grasp = (grasp[0] + 1, s["edge"][3] if s["kind"] == "handoff" else grasp[1])      # a carry begins a new stand, with a slip reference of its own
                 if check("unchanged", si, belief):
                     return end("SAFE_STOP", "camera", "UNKNOWN")
                 continue

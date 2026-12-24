@@ -1,4 +1,4 @@
-"""D59 revision 6: the witness on a remote branch (review findings N2, S1 to S3; DEVELOPMENT; UNSCORED; 2026-12-24).
+"""D59 revision 7: the witness on a remote branch (review findings N2, S1 to S3, T1; DEVELOPMENT; UNSCORED; 2026-12-24).
 
 ``Remote(spec, store)``: ``spec`` = {url, branch, file} from the pinned form of the registered run; ``store`` = a bare git folder of its own, beside the attempt registry.
 The working tree and the branches of the project are never touched.
@@ -12,12 +12,16 @@ Git's own settings cannot send the pinned address elsewhere (S1): git gets a fix
 bare folder are written anew before every command; and before each look or push git is asked which settings it uses and which address it would really call. Credentials come
 only from the helper named in the variable D59_CREDENTIAL_HELPER: it can give a password, not an address.
 
+What git hands over is not believed (T1): the walk starts at the head that the REMOTE names, and every commit, folder and file on it must have the SHA-1 that names it. So neither replaced
+objects (``refs/replace``), nor grafts, nor a shortened history, nor a changed object file in the bare folder can show other lines than the remote holds.
+
 A failure of the network is bridged by the runner: TRIES tries, WAIT_S seconds apart, each failure is a line in the witness (S2).
 
 What this does not protect against stands in DESIGN_REVISION_5.md. In short: the owner of the remote can rewrite a branch and choose the dates of commits.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -42,6 +46,7 @@ class Conflict(RemoteError):
 class Remote:
     def __init__(self, spec: dict, store: Path):
         self.url, self.branch, self.file, self.store = spec["url"], spec["branch"], spec["file"], Path(store)
+        self._checked: dict[str, bytes] = {}          # objects whose bytes were compared with their name
 
     def git(self, *a, data: bytes | None = None) -> bytes:
         env = {"PATH": "/usr/bin:/bin", "HOME": str(self.store), "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0",
@@ -52,7 +57,7 @@ class Remote:
         try:
             if (self.store / "HEAD").exists():
                 (self.store / "config").write_text(OWN_SETTINGS)
-            r = subprocess.run(["git", "--git-dir", str(self.store), *more, *a], cwd=self.store, input=data, capture_output=True, env=env, timeout=120)
+            r = subprocess.run(["git", "--no-replace-objects", "--git-dir", str(self.store), *more, *a], cwd=self.store, input=data, capture_output=True, env=env, timeout=120)
         except (OSError, subprocess.TimeoutExpired) as e:
             raise RemoteError(f"git {a[0]}: {type(e).__name__}") from e
         if r.returncode:
@@ -77,6 +82,28 @@ class Remote:
         if asked != self.url:
             raise Conflict(f"git would ask {asked}, not the pinned address {self.url}")
 
+    def object(self, kind: str, sha: str) -> bytes:
+        """An object of git, compared with its own name."""
+        if sha not in self._checked:
+            b = self.git("cat-file", kind, sha)
+            if hashlib.sha1(f"{kind} {len(b)}\0".encode() + b).hexdigest() != sha:
+                raise Conflict(f"the {kind} {sha[:10]} in the bare folder is not what its name says")
+            self._checked[sha] = b
+        return self._checked[sha]
+
+    def version(self, commit: str) -> tuple[str | None, float, bytes]:
+        """(the commit before, time, the file) of one commit, from checked objects only."""
+        head = self.object("commit", commit).split(b"\n\n", 1)[0].decode(errors="replace").splitlines()
+        before = [x.split()[1] for x in head if x.startswith("parent ")]
+        time = float(next(x for x in head if x.startswith("committer ")).split()[-2])
+        folder, files = self.object("tree", head[0].split()[1]), {}
+        while folder:
+            name, rest = folder.split(b"\0", 1)
+            files[name.split(b" ", 1)[1].decode()], folder = rest[:20].hex(), rest[20:]
+        if self.file not in files:
+            raise Conflict(f"witness commit {commit[:10]} does not hold {self.file}")
+        return before[0] if before else None, time, self.object("blob", files[self.file])
+
     def read(self) -> dict | None:
         """{"commit", "bytes", "versions": [(commit, time, bytes)], oldest first}; None if the branch does not exist."""
         head = self.head()
@@ -86,9 +113,12 @@ class Remote:
         if self.git("rev-parse", f"refs/seen/{self.branch}").decode().strip() != head:
             raise RemoteError("the branch moved while it was read")
         versions = []
-        for line in self.git("log", "--reverse", "--first-parent", "--format=%H %ct", head).decode().splitlines():
-            c, t = line.split()
-            versions.append((c, float(t), self.git("cat-file", "blob", f"{c}:{self.file}")))
+        c = head
+        while c is not None:
+            before, t, content = self.version(c)
+            versions.append((c, t, content))
+            c = before
+        versions.reverse()
         return {"commit": head, "bytes": versions[-1][2], "versions": versions}
 
     def publish(self, content: bytes) -> str:

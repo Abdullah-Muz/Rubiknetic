@@ -74,6 +74,16 @@ def grasp_numbers(schedule: Schedule) -> dict[str, tuple[int, str]]:
     return out
 
 
+def stand_numbers(schedule: Schedule) -> dict[str, tuple[int, str]]:
+    """As ``grasp_numbers``, but a carry begins a new number as well: slip is compared only while the gripper stays (revision 7)."""
+    where, n, out = grasp_numbers(schedule), 0, {}
+    for p in schedule.phases:
+        n += p.family in RELEASED or p.name.split("#")[0] == "C2_carry"
+        if p.name in where:
+            out[p.name] = (n, where[p.name][1])
+    return out
+
+
 def fault_name(pre: str | None, commanded: str | None, seen: str | None) -> str:
     """Name of a contradiction from the belief before the last turn, the commanded turn and the state that was seen."""
     if seen is None or pre is None or not commanded or commanded == NONE:
@@ -258,9 +268,9 @@ def run_loop(schedule: Schedule, observe, slip_point, monitor) -> dict:
 
 
 def confirm_points(schedule: Schedule) -> list[dict]:
-    """For every check point where a slip flag can appear (not the first of its grasp): the next possible check point in the same grasp,
-    with and without D54's extra points. None means that a flag there can only end in a stop at the next handoff."""
-    where = grasp_numbers(schedule)
+    """For every check point where a slip flag can appear (not the first of its grasp, nor the first after a carry): the next possible check point before the gripper
+    moves or lets go, with and without D54's extra points. None means that a flag there can only end in a stop."""
+    where = stand_numbers(schedule)
     pts = [c for c in schedule.candidates if c.possible and c.phase in where]
     out = []
     for i, c in enumerate(pts):

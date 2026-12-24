@@ -328,8 +328,9 @@ def test_monitors_in_a_made_up_s8b_run(tmp_path, which, status):
     if which == "d54":
         assert v["counts"]["completed"] == 12
         assert {k: f[k]["named_correctly"] for k in ("CF1", "CF2", "CF5")} == {"CF1": 3, "CF2": 3, "CF5": 3}
-        # slip in a turn that is followed by a handoff has no second check in its grasp (the fake executor makes no extra point): stopped, not named
-        assert f["CF4"]["missed"] == 0 and (f["CF4"]["named_correctly"], f["CF4"]["stopped_unknown"]) == (2, 1)
+        # slip in a turn that is followed by a handoff has no second check in its grasp (the fake executor makes no extra point): stopped, not named. Revision 7: the same before a carry
+        # (was: 2 named, 1 stopped). In the real schedule the extra look comes before the carry begins: test_d59_revision7.py
+        assert f["CF4"]["missed"] == 0 and (f["CF4"]["named_correctly"], f["CF4"]["stopped_unknown"]) == (0, 3)
         assert f["CF6"]["stopped_unknown"] == 3 and f["CF7"]["stopped_unknown"] == 3       # stopped, not recognised
     elif which == "stop":
         assert v["counts"]["completed"] == 0

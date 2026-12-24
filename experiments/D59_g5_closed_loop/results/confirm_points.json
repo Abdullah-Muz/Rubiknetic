@@ -1,8 +1,8 @@
 {
  "dev/seq_178000/A": {
   "o_points": 25,
-  "only_reference": 6,
-  "flag_possible": 19,
+  "only_reference": 12,
+  "flag_possible": 13,
   "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
@@ -15,8 +15,8 @@
  },
  "dev/seq_178046/A": {
   "o_points": 22,
-  "only_reference": 6,
-  "flag_possible": 16,
+  "only_reference": 9,
+  "flag_possible": 13,
   "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
@@ -29,9 +29,9 @@
  },
  "pilot_d10/seq_528145/A": {
   "o_points": 23,
-  "only_reference": 8,
-  "flag_possible": 15,
-  "no_second_o_point": 7,
+  "only_reference": 10,
+  "flag_possible": 13,
+  "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
  "pilot_d10/seq_528145/B": {
@@ -43,9 +43,9 @@
  },
  "pilot_d10/seq_528146/A": {
   "o_points": 30,
-  "only_reference": 9,
-  "flag_possible": 21,
-  "no_second_o_point": 9,
+  "only_reference": 17,
+  "flag_possible": 13,
+  "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
  "pilot_d10/seq_528146/B": {
@@ -57,8 +57,8 @@
  },
  "pilot_d10/seq_528147/A": {
   "o_points": 26,
-  "only_reference": 8,
-  "flag_possible": 18,
+  "only_reference": 13,
+  "flag_possible": 13,
   "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
@@ -71,9 +71,9 @@
  },
  "pilot_d10/seq_528148/A": {
   "o_points": 27,
-  "only_reference": 9,
-  "flag_possible": 18,
-  "no_second_o_point": 8,
+  "only_reference": 14,
+  "flag_possible": 13,
+  "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
  "pilot_d10/seq_528148/B": {
@@ -85,9 +85,9 @@
  },
  "pilot_d10/seq_528149/A": {
   "o_points": 24,
-  "only_reference": 7,
-  "flag_possible": 17,
-  "no_second_o_point": 7,
+  "only_reference": 11,
+  "flag_possible": 13,
+  "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
  "pilot_d10/seq_528149/B": {
@@ -99,9 +99,9 @@
  },
  "pilot_d10/seq_528150/A": {
   "o_points": 25,
-  "only_reference": 8,
-  "flag_possible": 17,
-  "no_second_o_point": 7,
+  "only_reference": 12,
+  "flag_possible": 13,
+  "no_second_o_point": 6,
   "no_second_point_at_all": 1
  },
  "pilot_d10/seq_528150/B": {

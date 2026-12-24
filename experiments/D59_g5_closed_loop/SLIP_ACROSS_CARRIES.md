@@ -1,5 +1,8 @@
 # Slip test across carries: options for the next version of the G5 plan
 
+> **2026-12-24, revision 7: sections 1 to 4 missed the main point.** They look at errors of the calibration only. In G4's records the cube really slides about 1.25 mm in arm A's gripper in every carry. Section 3's
+> recommendation (compare across the carry with a better calibration) would stop good tours and is **withdrawn**. Read sections 5 to 8. Sections 1 to 4 are left as they were.
+
 2026-12-23. **On paper only. `PROPOSAL`; not in force.** The plan (v2.1) stays closed and was not edited. Nothing was simulated or rendered. The
 finding is P1 of `REVIEW_D59_STEP18_INDEPENDENT.md`. Counts: `carry_counts.py`, `results/carry_counts.json`.
 
@@ -85,3 +88,58 @@ Points 1, 3, 4 and 5 were completed on 2026-12-23 with the four additions of the
 - Errors that differ between the target and the cube (other colours, contact, covered edges). The rigid target cannot show them.
 - Joint angles are exact in simulation. On a real arm their error adds to `F`.
 - Counts are from eight plans; 5 of the 37 carries use two edges (ranks 6 and 8) that the G4 round-2 set leaves out.
+
+## 5. What the 26 pilot tours show (2026-12-24)
+
+`slip_in_records.py`, `results/slip_in_records.json`; `FACT` from the simulator's own poses at the end of every phase (D10, PR2, PR3), that is with perfect cameras. s28149 lost the cube in a carry and is left out of the numbers.
+
+| Slip in arm A's gripper | Cases | Middle / 95 % / most | Seen by the check? |
+|---|---|---|---|
+| from the start of a grasp to its first check | 212 | 0.01 / 0.01 / 0.07 mm | no |
+| in a turn | 140 | 0.13 / 0.27 / 0.36 mm; up to 2.25 degrees | yes |
+| **in a carry** | 122 | **1.24 / 1.59 / 1.84 mm**; up to 0.82 degrees | mixed with the calibration error |
+| while standing, or moving by millimetres | 161 | 0.02 / 0.06 / 0.51 mm | yes |
+| from the last check until arm A lets go | 190 | 0.08 / 0.23 / 0.35 mm | no |
+| arm B, whole grasp | 186 | at most 0.15 mm, 0.45 degrees | no (one check only) |
+
+**In plain words:** nearly every carry moves the cube by more than the plan's "allowed" 1 mm (106 of 122). It is no accident: the size hardly changes from tour to tour, it does not go back, and two carries in one grasp add up to 3.0 to 3.3 mm. D32 found the same in December
+(81 carries, 1.0 to 1.8 mm, cause not known: not gravity). The G5 papers did not take it up.
+
+**What follows for the check as it was (until revision 6):**
+- **It would have stopped 10 of 25 good tours, 7 of 17 with hold c1, even with perfect cameras** (14 flags, all across a carry; the slide stays, so the second look confirms it). At that rate H8 (10 of 12 clean tours) is reached with a chance of about 7 % (`INFERENCE`).
+- 5 of its comparisons are "harmful" by the plan (2 mm or more). All these tours went on to the end.
+
+**Can the slide make a tour fail or a reading wrong?** `FACT`: none of the 25 tours stopped because of it; two handoffs later the cube is held anew, and the turns that followed a carry directly in PR3 (five) went well. `INFERENCE`: the reader looks for the cube where the joints say it is.
+One carry puts it 0.7 to 1.8 mm beside that; the plan tests 1.5 to 3 mm. Two carries reach 3.3 mm, just outside. The second view comes after exactly one carry. A **lost** cube (s28149) is another matter: no camera finds a cube there, so the state check cannot confirm, and no turn may begin.
+
+**What the check misses today:** a harmful slip during a carry that points against the usual slide. With 1.84 mm of slide and 0.7 mm of calibration error it could be up to about 4 mm long and stay below the flag (`INFERENCE`). In the 26 tours no such slip occurred.
+
+## 6. The smallest repair (built; `PROPOSAL`, needs a row)
+
+**A carry begins a new reference, like a handoff.** Slip is only compared between looks at the same pose of the gripper.
+
+| | |
+|---|---|
+| Which looks | those that exist: after each handoff or carry (reference), before and after each turn, at the end. No new ones |
+| Compared with | the first look since the gripper last moved. "Moved": more than 5 mm or 2 degrees by the joint encoders. Re-centring moved arm A's gripper by at most 2.7 mm in 20 tours (429 cases) |
+| Limits | unchanged: 1.5 mm, 3 degrees |
+| Cost | no picture, no time. 37 of 141 comparisons in eight plans become references; 16.3 to 11.6 per pilot tour, 9 to 7 in the made-up S8b tours |
+| On the records | 0 flags in 301 comparisons; the largest 0.76 mm and 2.21 degrees |
+| A flag in a turn before a carry | still confirmed and named: arm B parks first, and there the second look is taken (tested on all eight plans) |
+
+**What it still misses:** every slip during a carry, whatever its size, unless the cube is lost; the first and the last row of the table in section 5; arm B's grasps. **G5 may then not say that slip was tested during carries.**
+The strongest objection, already in section 2 ("A and B hide the problem"), stays true. The answer: the old comparison did not test it either. It could not tell the usual slide from a slip.
+
+## 7. If carries are to be tested: a limit of their own (`PROPOSAL`, on paper, not built)
+
+Measure across the carry and stop above **3.0 mm or 3 degrees**, once per carry. From: largest slide seen 1.84 mm, calibration 0.70 mm at the plan's limit (0.20 mm with section 3, point 1), noise 0.4 mm. It finds a cube that is being lost, not a slip of 2 mm.
+It needs the S1 line of section 3 (10 pairs for each of 4 to 5 kinds of carry: about 320 to 400 pictures, 6 to 8 minutes per calibration) and a field for the number in the record. An expected slide for each kind of carry does not help enough: the direction also depends on the way of the arm, and after subtracting the mean
+of the other tours up to 1.8 mm remain (tried).
+
+**The better way is to find the cause of the slide** (D32 section 2.5 names a short simulation: the same carry with half the speed, without gravity, with stiff pads). That belongs to G4 and needs the simulator.
+
+## 8. Rows that are needed (drafts; nobody has decided)
+
+> `| P-NNN | **G5: a carry begins a new slip reference** <words and date of the decision>. Slip is compared only between looks at the same pose of arm A's gripper (5 mm, 2 degrees by the encoders). The limits 1.5 mm and 3 degrees are unchanged. The claim says that slip during a carry of the whole cube is not tested. Reason: the cube slides 0.7 to 1.8 mm in every carry of G4's pilots; the old rule would have stopped 10 of 25 good tours. Code: D59 revision 7 | <status> |`
+
+> `| P-NNN | **G5: "needed" and "harmful" in the H8 conditions** <...>. The first check after a carry gives a reference and is not a needed slip check. The simulator's slip is counted from the same reference as the camera's | <status> |`

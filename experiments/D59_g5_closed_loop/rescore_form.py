@@ -89,6 +89,26 @@ def _versions(where: dict) -> list[tuple[int, bytes]]:
         return [(int(t), git("--git-dir", d + "/w", "show", f"{c}:{where['file']}")) for c, t in reversed(rows)]
 
 
+def _shows_nothing(start: bytes, late: bool) -> bool:
+    """A beginning of a film without one complete picture fits every film. Nothing at all is accepted only from the runner itself: it stopped before the tour had looked."""
+    if not start:
+        return late
+    here = 0
+    while True:
+        line, sep, _ = start[here:].partition(b"\n")
+        if not sep:
+            return True
+        try:
+            entry = json.loads(line)
+            here += len(line) + 1 + int(entry["bytes"])
+        except (ValueError, KeyError, TypeError):
+            return True
+        if here > len(start):
+            return True
+        if entry.get("entry") == "frame":
+            return False
+
+
 def _clock(text: str) -> int:
     return calendar.timegm(time.strptime(text, "%Y-%m-%dT%H:%M:%SZ"))
 
@@ -116,7 +136,7 @@ def _witness(folder: Path, where: dict) -> list[str]:
             if x["kind"] == "begin":
                 first[x["tid"], x["start"]] = (n, when)
             if x["kind"] == "stopped":
-                broken[x["tid"], x["start"]] = (x["frames_bytes"], x["frames_sha256"])
+                broken[x["tid"], x["start"]] = (x["frames_bytes"], x["frames_sha256"], x["late"])
             if x["kind"] == "record":
                 closed.add((x["tid"], x["start"]))
                 b = first.get((x["tid"], x["start"]))
@@ -130,8 +150,8 @@ def _witness(folder: Path, where: dict) -> list[str]:
         starts = sorted(k for t, k in first if t == tid)
         film = folder.parent / (folder.name + "_frames") / (tid + ".frames")
         for k in starts[:-1]:                          # an earlier run of this tour: finished with a line, or stopped after a part of what the film shows now
-            size, mark = broken.get((tid, k), (None, None))
-            if (tid, k) not in closed and (size is None or not film.is_file() or size >= film.stat().st_size or _sha(film.read_bytes()[:size]) != mark):
+            size, mark, late = broken.get((tid, k), (None, None, True))
+            if (tid, k) not in closed and (size is None or not film.is_file() or size >= film.stat().st_size or _sha(film.read_bytes()[:size]) != mark or _shows_nothing(film.read_bytes()[:size], late)):
                 out.append(f"{tid} was begun more than once, and its first run is not shown to be a part of the last one")
         if not lines or not lines[-1][2]:
             out.append(f"{tid} was not announced in time")

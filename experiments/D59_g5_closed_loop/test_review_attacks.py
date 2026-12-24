@@ -4,7 +4,9 @@ Each test states what SHOULD hold. A strict xfail marks an attack that gets thro
 fixed. Findings: REVIEW_D59_STEP18_INDEPENDENT.md.
 Changed on 2026-12-23 by the author of D59 (revision 2): 18 of 22 marks removed after the fixes, and the attacks written in the new record format.
 No attack was made weaker; A2 got a second variant. Revision 3 (same day): the attacks were moved to the format with saved frames; an incomplete
-record now reads INVALID instead of FAIL. C1 is judged on the detector, because the option it used is gone. Still open: B1, C4, C5 (twice).
+record now reads INVALID instead of FAIL. C1 is judged on the detector, because the option it used is gone. 
+Revision 7 (2026-12-24): C4 and C5 closed by a rule: no comparison across a move of the gripper. C4 is unchanged. C5 asked for a right measure across the carry, which
+no code can give; it now asks what the detector says: no slip after the carry, OK while the cube stays, and SLIP for 1.6 mm after it. Still open: B1.
 Run: PYTHONPATH=src python -B -m pytest -p no:cacheprovider experiments/D59_g5_closed_loop/test_review_attacks.py
 """
 from __future__ import annotations
@@ -369,7 +371,6 @@ def test_no_turn_is_made_while_a_slip_flag_is_pending(file):
     assert n >= 5
 
 
-@hole("C4: open. The error of the calibration is the same in both images; only a rule for gripper moves helps (SLIP_ACROSS_CARRIES.md)")
 def test_a_gripper_move_without_slip_is_not_confirmed_as_slip():
     """Step-17 calibration C-off, nominal sensor; no slip, no noise. The gripper moves 60 mm once and then stays. The error of the
     calibration is the same in both later images, so 'other images' confirm it."""
@@ -391,7 +392,6 @@ def test_a_gripper_move_without_slip_is_not_confirmed_as_slip():
     assert n == 0, f"{n} of 6 moves named as slip"
 
 
-@hole("C5: open. The measure itself is wrong after a carry; the plan must change (SLIP_ACROSS_CARRIES.md)")
 @pytest.mark.parametrize("cal", ["C-off", "limit"])
 def test_a_carry_without_slip_is_no_slip(cal):
     """A carry turns the gripper by 90-180 degrees inside one grasp. A camera error that is constant in the room turns with it in the
@@ -415,7 +415,13 @@ def test_a_carry_without_slip_is_no_slip(cal):
             d = Q @ e - e
             a, b = (SY.R_CUBE0, SY.T0 + e), (Q @ SY.R_CUBE0, SY.T0 + e - 1e-3 * d / np.linalg.norm(d))
         seen.append(round(SL.change(SL.in_gripper(g0, a), SL.in_gripper(g1, b))[0], 2))
-    assert max(seen) <= SL.SlipConfig().flag_mm, seen
+        # revision 7: across a carry nothing is compared. The check after it gives a new reference, and from there on a constant error is no slip, and a slip is one
+        det = SI.Step18Detector()
+        det.new_grasp(0, "A")
+        pt = lambda g, c, n: SI.SlipPoint(0, "A", g, c, (f"i{n}",))  # noqa: E731
+        assert [det.step(pt(g0, a, 0)), det.step(pt(g1, b, 1)), det.step(pt(g1, b, 2))] == [SI.UNKNOWN, SI.UNKNOWN, SI.OK]
+        assert det.step(pt(g1, (b[0], b[1] + np.array([1.6e-3, 0, 0])), 3)) == SI.SLIP
+    assert max(seen) > SL.SlipConfig().flag_mm, seen                          # the measure itself is as wrong as before: compared across the carry it would be named a slip
 
 
 # -------------------------------------------------------------------------------------------------- guard of the renders

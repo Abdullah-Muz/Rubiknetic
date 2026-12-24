@@ -5,7 +5,8 @@ A reader has four parts. The tests use a made-up one with the same parts (``fake
   read(pictures, scene) -> Read     ``pictures``: {camera: None or Picture}; ``scene``: joint state and the cube pose from the joint encoders
   fused(read1, read2) -> dict       the fused view in the log format
   evidence(kind, expected, before, commanded, read, fused_view) -> str      D54's class (``g5_motion.monitor.assess``)
-  slip(reference, now) -> (mm, degrees) or None      change of the cube pose in the holding gripper
+  slip(reference, now) -> (mm, degrees) or None      change of the cube pose in the holding gripper; None also if the gripper itself has moved in between
+                                    (``slip_interface.gripper_moved``)
 
 ``FrozenReader`` is the plan's estimator with the settings of its section 8 (``reader_settings.json``), a calibration file made by S1, and
 ``fusion.fuse``. Not frozen yet: which of the two setting tables is used (step-15b final check), the calibration (S1), and the pose reader behind
@@ -131,6 +132,10 @@ class FrozenReader:
 
     def slip(self, reference: Read, now: Read):
         from rubiknetic.perception import slip as SL
+        from slip_interface import gripper_moved
+        held = [r.scene.get("gripper_pose_from_joints") for r in (reference, now)]
+        if any(g is None for g in held) or gripper_moved(*((g["R"], g["t"]) for g in held)):
+            return None
         a, b = self._in_gripper(reference), self._in_gripper(now)
         return None if a is None or b is None else tuple(round(x, 3) for x in SL.change(a, b))
 

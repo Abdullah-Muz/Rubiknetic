@@ -41,7 +41,7 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
    no longer is. *Decided (main session, P-214, not in force):* arm A does not go back; planning starts from the grasp it holds
    (`n+z:y-y`). Built and tested. A compiler must put the executed reorientation first (`already_done` in the plan).
 2. **Every slip flag ends the tour (§2.3)**, confirmed or not. *Decided:* an OK never clears a flag. The option is removed.
-3. **Slip check points (§2.3, §2.4).** `FACT`, eight committed compiled plans, `results/confirm_points.json`: of 141 check points in arm A's
+3. **Slip check points (§2.3, §2.4).** `FACT`, eight committed compiled plans, `results/confirm_points.json`: (numbers of revisions 1 to 6; since revision 7: 104, 48 and 8) of 141 check points in arm A's
    grasps where a flag can appear, 56 have no later D54 O-point in the same grasp. 8 of these are the last point of the tour. The other 48 have a
    possible "extra" point (for example the re-centring phase before the handoff), so `LoopMonitor` uses extra points while a flag is
    pending. In arm B's grasps there is one O-point each: it sets the reference, so slip there is never tested.
@@ -81,7 +81,7 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 - Which setting table is frozen (step-15b check), the S1 calibration and the pose reader behind the slip numbers are open.
 - Only the drawn pictures of `tests/test_d59_revision4.py` carry sensor noise; the other made-up tours have none.
 - A false AUDIT part (states not from the simulator) looks like a good tour. It must be tested where the executor is built (W-6).
-- The slip measure is wrong after a carry (attacks C4 and C5). This needs a change of the plan.
+- **Slip during a carry is not judged (revision 7).** The cube slides about 1.25 mm in every carry of G4's tours; a carry begins a new reference. Needs a row: `SLIP_ACROSS_CARRIES.md`, sections 5 to 8.
 - The record format of W-12 is a proposal. The executor of W-6 does not exist, and no real executor has written such a record.
 - `LoopMonitor` is not wired into D54's `PhaseEndHook`; `run_loop` shows the order of calls the executor must follow.
 - S8a and H11 (static turn and slip decisions) are not covered here; they belong to D52 (W-8).
@@ -103,11 +103,9 @@ Times are from a loaded machine, one thread. The robot mask is not in them.
 
 | Attack | Why it is open |
 |---|---|
-| C4 (1 case) | A calibration error is the same in both images, so a second image confirms it. The test uses a calibration that fails S1. Only a rule for gripper moves helps |
-| C5 (2 cases) | The slip measure itself is wrong after a carry, also at the plan's own calibration limit. No code in D59 can repair that; see `SLIP_ACROSS_CARRIES.md` |
 | B1 (1 case) | The render guard is a file of D47 step 18, on branch `g5-perception-kickoff` |
 
-**C4 and P1 / C5 stay open until the next version of the plan.** `test_review_attacks_2.py` (closure check): all 7 closed.
+C4 and C5 / P1 were closed on 2026-12-24 by the rule for moves of the gripper (`DESIGN_REVISION_7.md`). `test_review_attacks_2.py` (closure check): all 7 closed.
 
 ## Test results of revision 3 (2026-12-23; WSL, `nice -n 10`, MuJoCo blocked, made-up data except the last row but one)
 

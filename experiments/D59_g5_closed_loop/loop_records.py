@@ -73,19 +73,21 @@ def required_points(steps: list[dict] | None) -> list[tuple[str, int | None]]:
 
 
 def grasps(rt: dict) -> list[tuple[int, str]]:
-    """(number of the grasp, holding arm) per check point, from the plan's handoffs."""
+    """(number of the stand, holding arm) per check point, from the plan. A stand is one grasp at one pose of the gripper: a handoff begins a new one, and so does a carry (revision 7). Slip is
+    compared only inside a stand."""
     steps = ((rt["plan"] or {}).get("plan") or {}).get("steps") or []
     out, g, arm = [], 0, "A"
     for p in rt["points"]:
         i = p["step"]
-        if p["kind"] == "unchanged" and i is not None and 0 <= i < len(steps) and steps[i]["kind"] == "handoff":
-            g, arm = g + 1, steps[i]["edge"][3]
+        if p["kind"] == "unchanged" and i is not None and 0 <= i < len(steps) and steps[i]["kind"] in ("handoff", "reorient"):
+            g, arm = g + 1, steps[i]["edge"][3] if steps[i]["kind"] == "handoff" else arm
         out.append((g, arm))
     return out
 
 
 def slip_needed(rt: dict) -> list[bool]:
-    """Plan section 2.4: slip is measured at every check point of a grasp of arm A except the first, which gives the reference."""
+    """Plan section 2.4: slip is measured at every check point of a grasp of arm A except the first, which gives the reference. Revision 7 (PROPOSAL, needs a row): the first check after a carry
+    gives a new reference as well."""
     w = grasps(rt)
     return [arm == "A" and k > 0 and w[k - 1][0] == g for k, (g, arm) in enumerate(w)]
 

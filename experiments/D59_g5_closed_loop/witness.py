@@ -1,4 +1,4 @@
-"""D59 revision 6: the course of a run, written outside the run folder (review findings E2, N2 to N4; DEVELOPMENT; UNSCORED; 2026-12-24).
+"""D59 revision 7: the course of a run, written outside the run folder (review findings E2, N2 to N4; DEVELOPMENT; UNSCORED; 2026-12-24).
 
 One JSON line per event in ``<registry>_witness.jsonl`` beside the attempt registry. Every line has the attempt, its time, and the SHA-256 of all bytes before it.
 
@@ -116,15 +116,34 @@ def frames_of(out: Path, tid: str) -> Path:
     return Path(out).with_name(Path(out).name + "_frames") / f"{tid}.frames"
 
 
+def pictures_in(raw: bytes) -> int:
+    """Number of whole pictures at the beginning of a frame file (``frame_store``: a JSON line, then ``bytes`` bytes)."""
+    n = at = 0
+    while (end := raw.find(b"\n", at)) >= 0:
+        try:
+            x = json.loads(raw[at:end])
+            at = end + 1 + x["bytes"]
+        except (ValueError, KeyError, TypeError):
+            break
+        if at > len(raw):
+            break
+        n += x.get("entry") == "frame"
+    return n
+
+
 def stop(registry: Path, attempt_id: str, tid: str, start: int, reason: str, frames: Path | None, late: bool = False) -> None:
-    """``frames``: the file as it is now; None: the tour had not begun to look."""
+    """``frames``: the file as it is now; None: the tour had not begun to look. A file without a single whole picture says nothing about what was seen, so it is entered
+    like a file that is gone (T2)."""
     raw = b"" if frames is None else frames.read_bytes() if frames.exists() else None
+    if frames is not None and raw is not None and pictures_in(raw) == 0:
+        raw = None
     n = None if raw is None else raw.count(b'"entry": "scene"')
     write(registry, "stopped", attempt_id, late, tid=tid, start=start, reason=reason, checks=n, frames_bytes=None if raw is None else len(raw), frames_sha256=None if raw is None else _sha(raw))
 
 
 def seen_before(rows: list[dict], begun: set, out: Path | None) -> tuple[dict, list[str], list[str]]:
-    """({tour: [its earlier runs]}, doubtful tours, problems). ``seen``: part / all / nothing known / other pictures / finished."""
+    """({tour: [its earlier runs]}, doubtful tours, problems). ``seen``: part / all / nothing known / other pictures / finished.
+    A beginning without a whole picture is a beginning of every tour, so it proves nothing: nothing known (T2). Only the runner itself, in time, may say that a tour had not begun to look."""
     ends = {(x["tid"], x["start"]): x for x in [*of(rows, "stopped"), *of(rows, "record")]}
     stops, doubt, probs = {}, [], []
     for tid in sorted({t for t, _ in begun}):
@@ -135,7 +154,8 @@ def seen_before(rows: list[dict], begun: set, out: Path | None) -> tuple[dict, l
             x = ends.get((tid, k))
             if x is not None and x["kind"] == "record":
                 seen = "finished"
-            elif x is None or x["frames_bytes"] is None or raw is None:
+            elif x is None or x["frames_bytes"] is None or raw is None or (x["frames_bytes"] == 0 and x["late"]) or (x["frames_bytes"] and not pictures_in(raw[:x["frames_bytes"]])
+                                                                                                                        and _sha(raw[:x["frames_bytes"]]) == x["frames_sha256"]):
                 seen = "nothing known"
             elif _sha(raw[:x["frames_bytes"]]) != x["frames_sha256"]:
                 seen = "other pictures"

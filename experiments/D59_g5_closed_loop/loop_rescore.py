@@ -247,13 +247,16 @@ def with_noise(clean, sensor):
 
 
 def holds(rt: dict) -> list[int | None]:
-    """Number of arm A's grasp at each check point; None while arm B holds the cube."""
+    """Number of arm A's stand at each check point; None while arm B holds the cube. The count goes on at every handoff and at every carry: slip is only compared while the gripper stays."""
     steps = (((rt["plan"] or {}).get("plan")) or {}).get("steps") or []
     now, count, out = 0, 0, []
     for p in rt["points"]:
         if p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps) and steps[p["step"]]["edge"][0] == "handoff":
             count += 1
             now = count if steps[p["step"]]["edge"][3] == "A" else None
+        elif p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps) and steps[p["step"]]["edge"][0] == "reorient":
+            count += 1
+            now = count
         out.append(now)
     return out
 
@@ -318,7 +321,7 @@ def slip_log_ok(t: dict, r: dict, checks: list[dict]) -> bool:
         return False
     steps = (((r["runtime"]["plan"] or {}).get("plan")) or {}).get("steps") or []
     same = [k for k, p in enumerate(r["runtime"]["points"]) if k and not (p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps)
-                                                                          and steps[p["step"]]["edge"][0] == "handoff")]
+                                                                          and steps[p["step"]]["edge"][0] in ("handoff", "reorient"))]
     if t["seed"] is not None and same and all(log[k][0] == 0 and log[k][1] == 0 for k in same):
         return False
     i = r["audit"]["injection"]
@@ -364,8 +367,8 @@ def frames_agree(r: dict, path: Path, reader, t: dict | None = None, notes: dict
         if g is not None:
             if g in first:
                 moved = reader.slip(first[g], views[1])
-            elif reader.has_pose(views[1]):
-                first[g] = views[1]
+            elif reader.has_pose(views[max(views)]):       # with a second view the whole cube was turned after the first: the gripper stands where the last view was taken
+                first[g] = views[max(views)]
         logged = (p["slip_mm"], p["slip_deg"])
         if p["slip"] in ("OK", "SLIP") and (moved is None or max(abs(moved[0] - logged[0]), abs(moved[1] - logged[1])) > 0.01):
             return False, old

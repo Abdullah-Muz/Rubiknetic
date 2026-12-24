@@ -217,10 +217,6 @@ def test_H8_FACT_the_code_asks_more_than_the_drafted_sentence():
 
 
 # ==== revision 6 (1d41c1a2..70740637), last short check ======================================================================================================================
-def open6(what):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_REVISION_4_2026-12-24, revision 6, {what}")
-
-
 def local_remote(tmp_path):
     import subprocess
     url = tmp_path / "remote.git"
@@ -252,7 +248,6 @@ def test_S1_settings_written_into_the_bare_folder_do_not_last(tmp_path):
     assert r.publish(b"a\nb\n") and r.read()["bytes"] == b"a\nb\n"
 
 
-@open6("T1: the address is right, but the bare folder may hold replacements (refs/replace); the first scorer then reads other lines than the remote has. The second one, with its fresh copy, does not")
 def test_T1_what_is_read_is_what_the_remote_holds(tmp_path):
     r = local_remote(tmp_path)
     r.publish(b"true line\n")
@@ -261,7 +256,6 @@ def test_T1_what_is_read_is_what_the_remote_holds(tmp_path):
     assert r.read()["bytes"] == b"true line\n"
 
 
-@open6("T2: the author's objection in its strongest form: a frame file cut to nothing is a true beginning of every other one, also in a line that was added late")
 def test_T2_an_empty_beginning_proves_nothing(tmp_path):
     out = tmp_path / "run"
     f = W.frames_of(out, "S7-C02")

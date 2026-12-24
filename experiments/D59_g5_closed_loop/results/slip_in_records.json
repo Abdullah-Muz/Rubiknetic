@@ -1,0 +1,369 @@
+{
+ "tours": 26,
+ "the cube was lost": [
+  [
+   "s28149",
+   "C2_carry#3"
+  ],
+  [
+   "s28149",
+   "H2_9"
+  ]
+ ],
+ "arm A": {
+  "after the grasp began, before its first check": {
+   "n": 212,
+   "mm_median_p95_max": [
+    0.01,
+    0.01,
+    0.07
+   ],
+   "deg_median_p95_max": [
+    0.01,
+    0.04,
+    0.17
+   ],
+   "over_allowed_1mm_2deg": 0,
+   "over_flag_1.5mm_3deg": 0,
+   "harmful_2mm_4deg": 0
+  },
+  "after the last check, until the giver lets go": {
+   "n": 190,
+   "mm_median_p95_max": [
+    0.08,
+    0.23,
+    0.35
+   ],
+   "deg_median_p95_max": [
+    0.19,
+    0.52,
+    0.84
+   ],
+   "over_allowed_1mm_2deg": 0,
+   "over_flag_1.5mm_3deg": 0,
+   "harmful_2mm_4deg": 0
+  },
+  "standing": {
+   "n": 161,
+   "mm_median_p95_max": [
+    0.02,
+    0.06,
+    0.51
+   ],
+   "deg_median_p95_max": [
+    0.04,
+    0.14,
+    1.23
+   ],
+   "over_allowed_1mm_2deg": 0,
+   "over_flag_1.5mm_3deg": 0,
+   "harmful_2mm_4deg": 0
+  },
+  "turn": {
+   "n": 140,
+   "mm_median_p95_max": [
+    0.13,
+    0.27,
+    0.36
+   ],
+   "deg_median_p95_max": [
+    0.67,
+    1.6,
+    2.25
+   ],
+   "over_allowed_1mm_2deg": 3,
+   "over_flag_1.5mm_3deg": 0,
+   "harmful_2mm_4deg": 0
+  },
+  "carry": {
+   "n": 122,
+   "mm_median_p95_max": [
+    1.24,
+    1.59,
+    1.84
+   ],
+   "deg_median_p95_max": [
+    0.33,
+    0.71,
+    0.82
+   ],
+   "over_allowed_1mm_2deg": 106,
+   "over_flag_1.5mm_3deg": 11,
+   "harmful_2mm_4deg": 0
+  },
+  "since the reference, all checks": {
+   "n": 423,
+   "mm_median_p95_max": [
+    0.15,
+    1.4,
+    3.29
+   ],
+   "deg_median_p95_max": [
+    0.33,
+    1.35,
+    2.31
+   ],
+   "over_allowed_1mm_2deg": 140,
+   "over_flag_1.5mm_3deg": 14,
+   "harmful_2mm_4deg": 5
+  },
+  "since the reference, across a carry": {
+   "n": 151,
+   "mm_median_p95_max": [
+    1.25,
+    1.59,
+    3.29
+   ],
+   "deg_median_p95_max": [
+    0.45,
+    1.21,
+    2.31
+   ],
+   "over_allowed_1mm_2deg": 137,
+   "over_flag_1.5mm_3deg": 14,
+   "harmful_2mm_4deg": 5
+  },
+  "since the reference, no carry between": {
+   "n": 272,
+   "mm_median_p95_max": [
+    0.07,
+    0.26,
+    0.76
+   ],
+   "deg_median_p95_max": [
+    0.19,
+    1.4,
+    2.21
+   ],
+   "over_allowed_1mm_2deg": 3,
+   "over_flag_1.5mm_3deg": 0,
+   "harmful_2mm_4deg": 0
+  }
+ },
+ "arm B": {
+  "after the grasp began, before its first check": {
+   "n": 186,
+   "mm_median_p95_max": [
+    0.0,
+    0.01,
+    0.03
+   ],
+   "deg_median_p95_max": [
+    0.0,
+    0.03,
+    0.05
+   ],
+   "over_allowed_1mm_2deg": 0,
+   "over_flag_1.5mm_3deg": 0,
+   "harmful_2mm_4deg": 0
+  },
+  "after the last check, until the giver lets go": {
+   "n": 186,
+   "mm_median_p95_max": [
+    0.04,
+    0.09,
+    0.15
+   ],
+   "deg_median_p95_max": [
+    0.12,
+    0.29,
+    0.45
+   ],
+   "over_allowed_1mm_2deg": 0,
+   "over_flag_1.5mm_3deg": 0,
+   "harmful_2mm_4deg": 0
+  },
+  "since the reference, all checks": {
+   "n": 0
+  },
+  "since the reference, across a carry": {
+   "n": 0
+  },
+  "since the reference, no carry between": {
+   "n": 0
+  }
+ },
+ "perfect cameras, reference: first check of the grasp (until revision 6)": {
+  "comparisons": 423,
+  "per_tour": 16.3,
+  "flags": 14,
+  "tours_without_a_lost_cube": 25,
+  "tours_stopped_for_nothing": [
+   "s28146",
+   "s28147",
+   "s28151",
+   "s28154",
+   "s28157",
+   "s28158",
+   "s28163",
+   "s28164",
+   "s28167",
+   "s28171"
+  ],
+  "of_them_c1": "7 of 17",
+  "harmful_by_the_plan": 5,
+  "largest_mm_deg": [
+   3.29,
+   2.31
+  ]
+ },
+ "perfect cameras, reference: also after every carry (revision 7)": {
+  "comparisons": 301,
+  "per_tour": 11.6,
+  "flags": 0,
+  "tours_without_a_lost_cube": 25,
+  "tours_stopped_for_nothing": [],
+  "of_them_c1": "0 of 17",
+  "harmful_by_the_plan": 0,
+  "largest_mm_deg": [
+   0.76,
+   2.21
+  ]
+ },
+ "largest_single_stretches": [
+  {
+   "grasp": 2,
+   "holder": "A",
+   "phase": "C2_carry#2",
+   "what": "carry",
+   "mm": 1.84,
+   "deg": 0.25,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    3.05,
+    0.6
+   ],
+   "across_a_carry": true,
+   "tour": "s28163",
+   "hold": "c1",
+   "stop": null
+  },
+  {
+   "grasp": 4,
+   "holder": "A",
+   "phase": "C2_carry#3",
+   "what": "carry",
+   "mm": 1.83,
+   "deg": 0.23,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    3.14,
+    0.23
+   ],
+   "across_a_carry": true,
+   "tour": "s28157",
+   "hold": "straddle",
+   "stop": null
+  },
+  {
+   "grasp": 6,
+   "holder": "A",
+   "phase": "C2_carry#3",
+   "what": "carry",
+   "mm": 1.72,
+   "deg": 0.2,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    3.1,
+    0.54
+   ],
+   "across_a_carry": true,
+   "tour": "s28151",
+   "hold": "straddle",
+   "stop": null
+  },
+  {
+   "grasp": 8,
+   "holder": "A",
+   "phase": "C2_carry#3",
+   "what": "carry",
+   "mm": 1.72,
+   "deg": 0.27,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    3.09,
+    0.62
+   ],
+   "across_a_carry": true,
+   "tour": "s28167",
+   "hold": "c1",
+   "stop": null
+  },
+  {
+   "grasp": 14,
+   "holder": "A",
+   "phase": "C2_carry#6",
+   "what": "carry",
+   "mm": 1.71,
+   "deg": 0.09,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    3.29,
+    1.11
+   ],
+   "across_a_carry": true,
+   "tour": "s28163",
+   "hold": "c1",
+   "stop": null
+  },
+  {
+   "grasp": 0,
+   "holder": "A",
+   "phase": "C2_carry",
+   "what": "carry",
+   "mm": 1.59,
+   "deg": 0.17,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    1.59,
+    0.17
+   ],
+   "across_a_carry": true,
+   "tour": "s28157",
+   "hold": "straddle",
+   "stop": null
+  },
+  {
+   "grasp": 0,
+   "holder": "A",
+   "phase": "C2_carry",
+   "what": "carry",
+   "mm": 1.59,
+   "deg": 0.08,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    1.59,
+    0.08
+   ],
+   "across_a_carry": true,
+   "tour": "s28164",
+   "hold": "c1",
+   "stop": null
+  },
+  {
+   "grasp": 0,
+   "holder": "A",
+   "phase": "C2_carry",
+   "what": "carry",
+   "mm": 1.58,
+   "deg": 0.09,
+   "carry_deg": 180,
+   "since_stand": null,
+   "since_reference": [
+    1.58,
+    0.09
+   ],
+   "across_a_carry": true,
+   "tour": "s28154",
+   "hold": "c1",
+   "stop": null
+  }
+ ]
+}
