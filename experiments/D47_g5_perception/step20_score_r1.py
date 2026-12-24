@@ -2,7 +2,8 @@
 Opens the labels only after the final verdict exists (set A accepted, or sets A and B fitted together). Reads the finished S1 result and
 never writes to it; nothing here is imported by the fit. A refused fit is scored too.
 
-  python step20_score_r1.py [nominal|none]        writes results_step20_r1_score_<level>.json; ``none`` is a description only"""
+  python step20_score_r1.py [nominal|none]        writes results_step20_r1_score_<level>.json; ``none`` is a description only
+  python step20_score_r1.py R1b                   the second try with 160 poses: results_step21_r1b_score_nominal.json"""
 from __future__ import annotations
 
 import hashlib
@@ -32,8 +33,12 @@ NEAR = 1.5                       # near the cube: this times the largest project
 
 
 # ------------------------------------------------------------------------------------------- what may be opened
-def final_parts(out: Path) -> list[int]:
+def final_parts(out: Path, run: str = "R1") -> list[int]:
     """The parts of the final verdict, or SystemExit while the labels have to stay closed."""
+    if run == "R1b":                                                     # one set, one fit (STEP21)
+        if not (out / "step18_s1_R1b_p0+1+2+3_nominal.json").exists():
+            raise SystemExit("labels stay closed: the 160 poses of R1b have not been fitted")
+        return [0, 1, 2, 3]
     a, ab = out / "step18_s1_R1_p0_nominal.json", out / "step18_s1_R1_p0+1_nominal.json"
     if not a.exists():
         raise SystemExit("labels stay closed: set A has not been fitted")
@@ -177,9 +182,9 @@ def camera_errors(e: Camera, c: Camera) -> list[float]:
             float(np.hypot(e.cx - c.cx, e.cy - c.cy)), 100 * abs(float(e.f / c.f - 1))]
 
 
-def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.GAIN) -> dict:
-    parts = final_parts(out)
-    path = out / f"step18_s1_R1_p{'+'.join(map(str, parts))}_{level}.json"
+def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.GAIN, run: str = "R1") -> dict:
+    parts = final_parts(out, run)
+    path = out / f"step18_s1_{run}_p{'+'.join(map(str, parts))}_{level}.json"
     if not path.exists():
         raise SystemExit(f"no {level} result for the parts of the final verdict")
     raw = path.read_bytes()
@@ -188,7 +193,7 @@ def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.
     # ---- from here on the labels are open
     lab, poses, grip, shapes = None, [], None, None
     for p in parts:
-        d = json.loads((out / f"step18_R1_p{p}_labels.json").read_text(encoding="utf-8"))
+        d = json.loads((out / f"step18_{run}_p{p}_labels.json").read_text(encoding="utf-8"))
         c = [Camera.from_dict(x) for x in d["cameras"]]
         if lab is not None and any(np.linalg.norm(x.pos - y.pos) > 1e-9 for x, y in zip(c, lab)):
             raise SystemExit("the sets do not have the same cameras")
@@ -213,7 +218,7 @@ def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.
     v.update(sticker_mean_shift_px=float(sh[..., 0].max()), sticker_residual_px=float(sh[..., 1].max()))
     sil, acc = [], [([], []) for _ in lab]
     for n, p in enumerate(parts):
-        f = out / f"step18_R1_p{p}_robot_labels.npz"
+        f = out / f"step18_{run}_p{p}_robot_labels.npz"
         if not f.exists():
             acc = None
             break
@@ -243,7 +248,7 @@ def score(level: str = "nominal", out: Path = HERE / "out", exposure: float = R.
     r["code"], r["pictures_sha256"] = res.get("code"), res.get("pictures_sha256")
     r["cube_in_gripper_error"] = {"mm": round(1e3 * float(np.linalg.norm(tf - grip[1])), 4), "deg": round(R.S17.angle(Rf @ grip[0].T), 4)}
     import step19_accept as AC
-    inp = PI.load("R1", parts, level, exposure, out)
+    inp = PI.load(run, parts, level, exposure, out)
     r["edges_at_true_cameras"] = edge_scatter(inp, poses, lab, AC.config("d3").edges)
     return r
 
@@ -266,11 +271,14 @@ def save(r: dict, f: Path) -> None:
 
 
 def main() -> None:
-    level = sys.argv[1] if len(sys.argv) > 1 else "nominal"
-    f = HERE / f"results_step20_r1_score_{level}.json"
+    run = "R1b" if sys.argv[1:] == ["R1b"] else "R1"
+    level = sys.argv[1] if len(sys.argv) > 1 and run == "R1" else "nominal"
+    f = HERE / ("results_step21_r1b_score_nominal.json" if run == "R1b" else f"results_step20_r1_score_{level}.json")
     if f.exists():
         raise SystemExit("scored already")
-    r = score(level)
+    r = score(level, run=run)
+    if run == "R1b":
+        r["second_try"] = "R1 (80 random poses) was refused by d3 before; number and kind of these 160 poses were chosen after that result was seen"
     save(r, f)
     print(json.dumps(r, indent=1))
 

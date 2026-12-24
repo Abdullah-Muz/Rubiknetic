@@ -118,7 +118,7 @@ def test_r2_to_r4_do_not_render_without_a_good_score(run, monkeypatch, tmp_path)
     import render_step18 as RS
     monkeypatch.setattr(P, "refusals", lambda: [])                       # even if everything else allows it
     monkeypatch.setitem(sys.modules, "mujoco", None)                     # an import would be an ImportError, not a SystemExit
-    assert not RS.SCORE.exists()
+    # R1 was scored on 2026-12-24 and refused; its score file must not open the way either
     with pytest.raises(SystemExit, match="scored good"):
         RS.render(run, 0, None)
 

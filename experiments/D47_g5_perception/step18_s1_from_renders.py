@@ -4,6 +4,7 @@ unchanged. Decision tree: STEP20_R1_PROTOCOL.md section 2.
 
   python step18_s1_from_renders.py R1 0 [nominal|none]       set A
   python step18_s1_from_renders.py R1 0+1 [nominal|none]     sets A and B together; only after A was refused (nominal)
+  python step18_s1_from_renders.py R1b 0+1+2+3 nominal       second try with 160 poses, all together, once (STEP21_R1B_PROTOCOL.md)
   python step18_s1_from_renders.py R2 P [nominal|none]
 
 Writes out/step18_s1_<R>_p<P>_<level>.json once. **A fit with a verdict is never made again** (STEP20 section 9.1); out/step18_s1_ledger.jsonl keeps every
@@ -37,10 +38,10 @@ def note(out: Path, **x) -> None:
 
 def allowed(out: Path, run: str, parts: list[int], level: str) -> None:
     """The decision tree of the protocol. Raises SystemExit."""
-    if level not in ("nominal", "none") or run not in ("R1", "R2"):
-        raise SystemExit("R1 or R2, nominal or none")
-    if parts not in ([[0], [0, 1]] if run == "R1" else [[0], [1], [2]]):
-        raise SystemExit("set A alone, or sets A and B together; set B is never fitted alone")
+    if level not in ("nominal", "none") or run not in ("R1", "R1b", "R2") or (run == "R1b" and level != "nominal"):
+        raise SystemExit("R1 or R2, nominal or none; R1b nominal only")
+    if parts not in ([[0], [0, 1]] if run == "R1" else [[0, 1, 2, 3]] if run == "R1b" else [[0], [1], [2]]):
+        raise SystemExit("R1b is fitted once with all 160 poses" if run == "R1b" else "set A alone, or sets A and B together; set B is never fitted alone")
     if result_path(out, run, parts, level).exists() or any(
             "verdict" in x and (x["run"], x["parts"], x["level"]) == (run, parts, level) for x in ledger(out)):
         raise SystemExit("this fit was made already; it is made once, whatever the reason for a second one")

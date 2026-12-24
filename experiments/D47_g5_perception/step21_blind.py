@@ -1,6 +1,6 @@
 """D47 step 21 section 3 (DEVELOPMENT; UNSCORED; SYNTHETIC distances, no picture): does d3 still refuse bad rigs when it gets 160 poses? The planned poses of R1b, errors
 of the edges like those measured in R1, eight kinds of disturbance, 80 and 160 poses. The decision code of S1 is the real one; what needs pictures is replaced by a start near the truth.
-  python step21_blind.py N FIRST-LAST      N = 80 or 160; resumable, stops after 120 s: repeat until "all done".   results_step21_blind.json
+  python step21_blind.py N FIRST-LAST [KIND,KIND]      N = 80 or 160; resumable, stops after 120 s: repeat until "all done".   results_step21_blind.json
   python step21_blind.py show"""
 from __future__ import annotations
 
@@ -197,7 +197,7 @@ def main() -> None:
     res = json.loads(OUT.read_text()) if OUT.exists() else {"status": "UNSCORED DEVELOPMENT, SYNTHETIC distances (D47 step 21): not evidence about rendered pictures", "rows": []}
     done = {(r["seed"], r["kind"], r["n"]) for r in res["rows"]}
     for seed in range(a, z + 1):
-        for kind in KINDS:
+        for kind in (sys.argv[3].split(",") if len(sys.argv) > 3 else KINDS):
             if (seed, kind, n) in done:
                 continue
             if time.time() - t0 > 120:

@@ -48,3 +48,8 @@ uncertainty for any choice of 160 poses had been computed.
 - "narrow" with movements shrunk to less than 0.36 is refused at once because the tilts are too small; that tests nothing. The range is now 0.36 to 0.65.
 - Counted rigs: seeds 2001 onwards, every kind, 160 poses first, at least 12 seeds; then the same seeds with 80 poses as far as time allows. The poses are the ones the rule of section 2 chose
   (`results_step21_poses.json`: worst forecast value 0.81 of its line, position of cameras 0 to 3 two s.d. 0.38 / 0.47 / 0.31 / 0.81 mm; without a choice 0.93; most edges for camera 3 0.84).
+
+## 4. Stopped, 2026-12-24
+
+The stop rule of section 3 is met (`STEP21_BLIND_RESULTS.md`): one rig with a camera that moved was accepted at 160 poses with an error of 1.89 times a line. **R1b is not prepared further.** Outcomes, run card
+and decision row are not written. The launcher exists, but its gate stays closed.

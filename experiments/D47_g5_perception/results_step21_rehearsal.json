@@ -1,0 +1,26 @@
+{
+ "status": "REHEARSAL (D47 step 21): no render, no reading of R1 or R1b",
+ "steps": {
+  "render": {
+   "tests": {
+    "160 pictures": true,
+    "poses 0 to 39 in order": true,
+    "the chosen poses are the ones rendered (0.02 mm)": true,
+    "one grasp": true,
+    "no draw replaced (stand-ins know no contact)": true
+   },
+   "seconds": 36,
+   "rss_mb": 532
+  },
+  "load": {
+   "tests": {
+    "160 poses, 640 pictures": true,
+    "no problem named": true,
+    "every part has its own noise": true
+   },
+   "seconds": 123,
+   "rss_mb": 577
+  }
+ },
+ "ok": false
+}
