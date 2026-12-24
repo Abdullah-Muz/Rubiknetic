@@ -104,7 +104,7 @@ PR2 and PR3: no foreign contact in any tour. How near an arm really came cannot 
 | `docs/G7_TECH_REPORT_DRAFT.md:274, 280` | thresholds of 15 mm for transits, 10 mm for carries | needs "as the compiler measured them" |
 | `docs/G7_TECH_REPORT_DRAFT.md:261` | poses, approaches and sweeps are collision-checked | holds |
 | `experiments/D28_g4_planner/README.md:72-75, 99-105` | the same thresholds; smallest arm to arm 9.2 mm | 9.1 holds here; its 100 batch plans were not measured |
-| `experiments/D26_handoff_pilot/README.md:452-453` | transit: arm to arm at least 60 mm | **wrong:** 18.7 mm (one layer) and 14.3 mm (two layers) are the smallest in these plans |
+| `experiments/D26_handoff_pilot/README.md:452-453` | transit: arm to arm at least 60 mm | **wrong:** the same transit has 29.0 mm (one layer) and 28.4 mm (two layers) in these plans |
 | `experiments/D26_handoff_pilot/README.md:461, 545-550`, `D33_edge_precheck/README.md:21` | 13.3 and 9.1 mm at B's retreat and line | hold |
 | `experiments/D22_face_reach/README.md:97, 163`, `D35_stand_gate/README.md:44-98` | gaps in the first tours and at the stand | same contact list; only D35's 12.1 mm was measured again and holds |
 
