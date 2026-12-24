@@ -1,0 +1,347 @@
+{
+ "reach": {
+  "half": {
+   "turns": 37,
+   "today": 0.943,
+   "what P reaches": 0.778,
+   "all axes": 0.709
+  },
+  "half, side +x": {
+   "turns": 14,
+   "today": 0.75,
+   "what P reaches": 0.81,
+   "all axes": 0.63
+  },
+  "half, side +y": {
+   "turns": 15,
+   "today": 0.61,
+   "what P reaches": 0.76,
+   "all axes": 0.76
+  },
+  "half, side -y": {
+   "turns": 8,
+   "today": 1.91,
+   "what P reaches": 0.76,
+   "all axes": 0.76
+  },
+  "quarter": {
+   "turns": 68,
+   "today": 0.471,
+   "what P reaches": 0.337,
+   "all axes": 0.299
+  },
+  "quarter, side +x": {
+   "turns": 34,
+   "today": 0.53,
+   "what P reaches": 0.35,
+   "all axes": 0.28
+  },
+  "quarter, side +y": {
+   "turns": 18,
+   "today": 0.23,
+   "what P reaches": 0.17,
+   "all axes": 0.17
+  },
+  "quarter, side -y": {
+   "turns": 16,
+   "today": 0.62,
+   "what P reaches": 0.49,
+   "all axes": 0.49
+  },
+  "part of the straight cube's gain that P reaches": 0.71,
+  "chance of a turn above 2.0 in 20 clean tours, Rayleigh": {
+   "today": 0.38,
+   "what P reaches": 0.17,
+   "all axes": 0.11
+  }
+ },
+ "half_turns_with_a_record_without_P": {
+  "D10 s28145": {
+   "+x": 1,
+   "+y": 1,
+   "-y": 2
+  },
+  "D10 s28147": {
+   "+x": 0,
+   "+y": 1,
+   "-y": 1
+  },
+  "D10 s28149": {
+   "+x": 1,
+   "+y": 1,
+   "-y": 0
+  },
+  "PR2 s28152": {
+   "+x": 0,
+   "+y": 1,
+   "-y": 0
+  },
+  "PR2 s28154": {
+   "+x": 0,
+   "+y": 2,
+   "-y": 1
+  },
+  "PR2 s28156": {
+   "+x": 0,
+   "+y": 1,
+   "-y": 1
+  },
+  "PR2 s28158": {
+   "+x": 0,
+   "+y": 1,
+   "-y": 0
+  },
+  "PR2 s28160": {
+   "+x": 2,
+   "+y": 0,
+   "-y": 0
+  },
+  "PR3 s28163": {
+   "+x": 2,
+   "+y": 1,
+   "-y": 0
+  },
+  "PR3 s28164": {
+   "+x": 1,
+   "+y": 0,
+   "-y": 1
+  },
+  "PR3 s28165": {
+   "+x": 0,
+   "+y": 1,
+   "-y": 0
+  },
+  "PR3 s28166": {
+   "+x": 0,
+   "+y": 2,
+   "-y": 1
+  },
+  "PR3 s28167": {
+   "+x": 1,
+   "+y": 1,
+   "-y": 0
+  },
+  "PR3 s28168": {
+   "+x": 1,
+   "+y": 0,
+   "-y": 0
+  },
+  "PR3 s28169": {
+   "+x": 2,
+   "+y": 1,
+   "-y": 1
+  },
+  "PR3 s28170": {
+   "+x": 0,
+   "+y": 0,
+   "-y": 0
+  },
+  "PR3 s28171": {
+   "+x": 3,
+   "+y": 0,
+   "-y": 0
+  },
+  "PR3 s28172": {
+   "+x": 0,
+   "+y": 1,
+   "-y": 0
+  }
+ },
+ "half_turns_PR2_PR3": 29,
+ "scored_risk_if_P_removes": {
+  "0.0": {
+   "Rayleigh": 0.382,
+   "Weibull": 0.579
+  },
+  "0.1": {
+   "Rayleigh": 0.264,
+   "Weibull": 0.463
+  },
+  "0.2": {
+   "Rayleigh": 0.163,
+   "Weibull": 0.341
+  },
+  "0.25": {
+   "Rayleigh": 0.122,
+   "Weibull": 0.282
+  },
+  "0.3": {
+   "Rayleigh": 0.089,
+   "Weibull": 0.227
+  },
+  "0.5": {
+   "Rayleigh": 0.024,
+   "Weibull": 0.074
+  }
+ },
+ "rule_percent": {
+  "10 tours, own part 0.0, P removes 0.0": {
+   "go on": 5,
+   "not decided": 44,
+   "give up": 51,
+   "stop": 0,
+   "rule of the first draft": 4
+  },
+  "10 tours, own part 0.0, P removes 0.2": {
+   "go on": 15,
+   "not decided": 62,
+   "give up": 24,
+   "stop": 0,
+   "rule of the first draft": 15
+  },
+  "10 tours, own part 0.0, P removes 0.3": {
+   "go on": 25,
+   "not decided": 63,
+   "give up": 12,
+   "stop": 0,
+   "rule of the first draft": 34
+  },
+  "10 tours, own part 0.0, P removes 0.5": {
+   "go on": 59,
+   "not decided": 39,
+   "give up": 2,
+   "stop": 0,
+   "rule of the first draft": 87
+  },
+  "10 tours, own part 0.5, P removes 0.0": {
+   "go on": 5,
+   "not decided": 42,
+   "give up": 44,
+   "stop": 8,
+   "rule of the first draft": 4
+  },
+  "10 tours, own part 0.5, P removes 0.2": {
+   "go on": 17,
+   "not decided": 61,
+   "give up": 20,
+   "stop": 3,
+   "rule of the first draft": 14
+  },
+  "10 tours, own part 0.5, P removes 0.3": {
+   "go on": 29,
+   "not decided": 60,
+   "give up": 10,
+   "stop": 1,
+   "rule of the first draft": 30
+  },
+  "10 tours, own part 0.5, P removes 0.5": {
+   "go on": 68,
+   "not decided": 31,
+   "give up": 1,
+   "stop": 0,
+   "rule of the first draft": 84
+  },
+  "10 tours, own part 0.8, P removes 0.0": {
+   "go on": 4,
+   "not decided": 39,
+   "give up": 42,
+   "stop": 15,
+   "rule of the first draft": 2
+  },
+  "10 tours, own part 0.8, P removes 0.2": {
+   "go on": 24,
+   "not decided": 58,
+   "give up": 15,
+   "stop": 3,
+   "rule of the first draft": 13
+  },
+  "10 tours, own part 0.8, P removes 0.3": {
+   "go on": 45,
+   "not decided": 48,
+   "give up": 5,
+   "stop": 1,
+   "rule of the first draft": 28
+  },
+  "10 tours, own part 0.8, P removes 0.5": {
+   "go on": 89,
+   "not decided": 11,
+   "give up": 0,
+   "stop": 0,
+   "rule of the first draft": 86
+  },
+  "15 tours, own part 0.0, P removes 0.0": {
+   "go on": 4,
+   "not decided": 47,
+   "give up": 49,
+   "stop": 0,
+   "rule of the first draft": 2
+  },
+  "15 tours, own part 0.0, P removes 0.2": {
+   "go on": 18,
+   "not decided": 63,
+   "give up": 18,
+   "stop": 0,
+   "rule of the first draft": 10
+  },
+  "15 tours, own part 0.0, P removes 0.3": {
+   "go on": 33,
+   "not decided": 59,
+   "give up": 8,
+   "stop": 0,
+   "rule of the first draft": 33
+  },
+  "15 tours, own part 0.0, P removes 0.5": {
+   "go on": 74,
+   "not decided": 25,
+   "give up": 1,
+   "stop": 0,
+   "rule of the first draft": 91
+  },
+  "15 tours, own part 0.5, P removes 0.0": {
+   "go on": 4,
+   "not decided": 43,
+   "give up": 42,
+   "stop": 11,
+   "rule of the first draft": 2
+  },
+  "15 tours, own part 0.5, P removes 0.2": {
+   "go on": 21,
+   "not decided": 61,
+   "give up": 16,
+   "stop": 3,
+   "rule of the first draft": 11
+  },
+  "15 tours, own part 0.5, P removes 0.3": {
+   "go on": 40,
+   "not decided": 53,
+   "give up": 6,
+   "stop": 1,
+   "rule of the first draft": 26
+  },
+  "15 tours, own part 0.5, P removes 0.5": {
+   "go on": 84,
+   "not decided": 16,
+   "give up": 0,
+   "stop": 0,
+   "rule of the first draft": 87
+  },
+  "15 tours, own part 0.8, P removes 0.0": {
+   "go on": 3,
+   "not decided": 35,
+   "give up": 41,
+   "stop": 21,
+   "rule of the first draft": 2
+  },
+  "15 tours, own part 0.8, P removes 0.2": {
+   "go on": 28,
+   "not decided": 57,
+   "give up": 11,
+   "stop": 4,
+   "rule of the first draft": 10
+  },
+  "15 tours, own part 0.8, P removes 0.3": {
+   "go on": 59,
+   "not decided": 37,
+   "give up": 2,
+   "stop": 1,
+   "rule of the first draft": 25
+  },
+  "15 tours, own part 0.8, P removes 0.5": {
+   "go on": 96,
+   "not decided": 3,
+   "give up": 0,
+   "stop": 0,
+   "rule of the first draft": 88
+  }
+ }
+}

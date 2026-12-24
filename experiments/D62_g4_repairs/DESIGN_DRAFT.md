@@ -1,151 +1,197 @@
-# Way II, if the answer is "yes": what would have to be changed, tried and written down
+# Way II: pressing the cube straight, first on the present robot
 
-**DRAFT on paper, 2026-12-24. UNSCORED. Nothing is decided, nothing is built, no answer of the user exists.** It follows annex 1.2 of `docs/G4_DECISIONS_AFTER_PR3.md` (`g7-stranger-test`, `34c31015`), called "the page" here. Everything is a `PROPOSAL` unless marked; *guess* marks guesses. Lines: `main` at `49cac47f`.
-Numbers: `repair_numbers.py`, `results/repair_numbers_2026-12-24.json`. The core-rotation study (D61, `7af21f45`) is being reviewed; a finding there can overturn sections 1.4, 1.5 and 5. A limit above 2.0 degrees is not considered.
+**SECOND DRAFT on paper, 2026-12-24. UNSCORED. Nothing is decided, built or run; no answer of the user exists.** Everything is a `PROPOSAL` unless marked; *guess* marks guesses. Whether this page is used at all is the user's choice after the straight-cube test.
 
-## 0. Three things first
+The first draft (`dfad6d51`) was reviewed as "a good base, NOT READY" (`docs/REVIEW_REPAIR_DESIGN_2026-12-24.md`, `b207994f`). Its order and its go-on numbers no longer hold; section 9 lists every change. Lines: `main` at `49cac47f`; D57 = branch `g4-optionA-dev`, never run. Numbers: `p_first_numbers.py`, `results/p_first_numbers_2026-12-24.json`;
+the older ones in `repair_numbers.py`. A limit above 2.0 degrees is not considered. All chances below concern **only the twist of the cube in arm A's grip** in the 20 clean scored tours, as "Rayleigh / Weibull". They rest on 105 turns: good for comparing, not for the second digit.
 
-1. **Repair Q does not repair.** `FACT` for the rule: two quarter turns the same way twist the held cube at right angles to each other, and together exactly as much as one half turn (1 degree of tilt: half turn 2.00; parts 1.41 and 1.41; both together 2.00; also when the grip gives way only partly). `FACT` in the records (c1): the
-   mean square of the twist is **0.943 for half turns and 2 x 0.471 = 0.942 for two quarter turns** (ratio 2.0, 95 % 1.4 to 2.9). Judged over both parts, the chance stays at 38 %; "3 %" appears only if each part is judged alone. **That figure came from my own study (D61, section 5) and misled the page;** a correction stands there now.
-2. **Repair P is the only prepared repair with an expected effect:** 38 % would become about **11 %** (fitted rule) and at best **2 %** (nothing left along "back to straight"). `INFERENCE` from records; it was never run.
-3. **The smallest set worth trying:** joint ranges + joint speed as the new base, then P alone on top. The new drop rule is only computed and logged beside the old one. Q is left out.
+## 1. In short
 
-## 1. The changes
+1. **Order:** first the straight-cube test, then pressing (P) alone **on the present robot**, then the approved joint ranges (J) and joint speed (S), then one new practice round. If P fails, the present robot was never changed and round 3 stays valid.
+2. **What P can reach:** arm B can straighten the cube about two of three axes. That is about **0.7 of what a perfectly straight cube would give**. Risk by the fitted rule: 38 % today, about 17 % with P, about 11 % with a perfectly straight cube (Rayleigh).
+3. **Go on or give up:** the same tours, the same turns, with and without P. The runs without P exist already: round 3.
+4. **Nothing is replaced silently.** G4 gets a turn function of its own with its own name, and G4's text says that its turn is no longer the one G2 tested.
+5. **Left out:** a half turn as two quarter turns (it splits the twist, it does not lower it) and another drop rule (only calculated beside the old one).
 
-### 1.1 Joint ranges (J)
+## 2. What the straight-cube test means for this plan
 
-| | |
-|---|---|
-| Model file | `build_model.py --revision 1305+ --clip-1305-spec-limits` already writes `xarm7_g2_1305+_clip.xml` and its own calibration file (lines 317-331, 340). New name, so G2's two files stay |
-| Which file is used | today fixed in `D18_two_arm_m7/layout.py` lines 52-57 (`robot_path`, `calib`). This file is G2-frozen (`E8_scored_g2/run.py` line 54) and must not be edited. Every user calls these two functions when it runs (`two_arm.py` 245, 284, 398; `reach.py` 148, 229, 279; `handoff.py` 196, 213, 350, 361; `seq_tour.py` 317). So a small **new** file for G4 replaces the two functions at start |
-| Where it is called | first lines of `seq_tour.run`, `compile.py` (`Compiler.__init__`), `reach.py`'s caller; model name in `E9_scored_g4/run.py` lines 719-720 (manifest) and in both freeze lists |
-| Touches | compiler (all plans new), controller (start posture, own inverse kinematics), runner's manifest. **Not** the planner's steps: all stored solutions of the grasps in use lie inside. Both scorers: no rule; new: report joints 2 and 4 of every plan (R2-15) |
-| Switched off by | not calling the new file: old model, old plans |
-| Everything else unchanged? | off: bit for bit (section 5.4). On: no bit comparison possible, the start posture changes (D61, `JOINT_RANGE_DECISION`, section 3). `reach.py` should be run again with the new model (about 10 minutes of MuJoCo); the 17 steps must come out allowed again |
+The test (`C5_X4_READINGS_BEFORE_RUN.md`) measures what a cube that is straight about **all** axes would take away. P reaches about 0.7 of it. "At best" = P presses perfectly within its reach and does no harm.
 
-### 1.2 Speed of B's way back (S)
-
-| | |
-|---|---|
-| Place | `two_arm.py` lines 813-821, always `secs(1.0)`. G2-frozen (line 54), G4-frozen (`run.py` line 164), controller list (`tools/post_pilot_check.py` line 53) |
-| Change | a **G4-only copy** of `TwoArm.move` in a new file, put in place at the start of `seq_tour.run`; one line differs: time = the longer of 1.0 s and pi/2 x angle / 3.14 rad/s (1.57 / 2.36 / 3.14 s for 180 / 270 / 360 degrees). A test compares the copy with the original text: only this line may differ |
-| Touches | controller only. No plan holds a time. Scorers: no rule today; new: compute the peak from the record and report it (R2-17). `residual_arm.py` 382 counts on 1.0 s, without effect while the learned part is zero |
-| Off | the original function stays in place |
-| Unchanged? | bit for bit up to the first way back that was too fast; after that every sample is later and gets other sensor noise |
-
-### 1.3 Drop check (D)
-
-Place: `seq_tour.py` lines 112-121 (rule), 337-368 (windows), 395-407 (end of the release). Copies: `criteria.py` 154-160, 549-554, 605-655; `tools/verify_g4.py` 132-138, 1018-1060; three test files; `D36_pilot_report/round2.py`; plan text. See section 4.
-
-### 1.4 Repair Q (a half turn as two quarter turns): written down, not proposed
-
-- **If it were built:** in the executor (`seq_tour.tt_move`, lines 867-875): `X`, open, back, close, `X` again, as **one** operation "X2". Planner, compiler, trial list, number of operations and the rule "six moves" (`criteria.py` 126, 1261-1300) would stay. The value `core_rot_deg` would span both parts, from before the first closing to after the second way
-  back, which is what `criteria.py` 891-893 and `verify_g4.py` 565 judge today: **no scoring rule changes.** The parts would be reported beside it.
-- **As two plan steps** the sequence would have 7 or 8 turns, both scorers, the trial list and the draw check would need new rules (P-183 D3, §5.4), and each part would be judged alone. That comes close to a changed limit.
-- **Honest effect:** none expected on the twist; the wrist would stay below 270 degrees; about 4 s more per half turn, twice as many closings. In G6 a solve of 20 turns with 9 half turns would get 9 more closings.
-- *One thing could still speak for it (guess):* the cube might settle while B is open between the parts. No record shows it; in G3 nothing sprang back.
-
-### 1.5 Repair P (press the cube straight; candidate A4 of D57)
-
-| | |
-|---|---|
-| What exists | `D57_optionA_dev/opta_hooks.py`, `pre_turn` (phases SQ1 to SQ6); 9 guarded places in `seq_tour.py` (20 lines), runner, evaluation, 146 tests with stand-ins; **never run** |
-| What it does | before a turn B grips loosely at **two-layer depth** across A's pads, A loosens to a holding force, B pushes 0.5 to 1.0 mm beyond contact and back, A closes again, B leaves; the turn follows unchanged |
-| Scope | must be `all`. `x_only` would miss side -y (mean 1.32, largest 1.82) and +y |
-| Touches | controller (`seq_tour.py` on the controller list). Planner, plans: none, but **the compiler has never checked B's pose for this grip** at turns on +-y. New rules for both scorers: contacts, support and twist of the pressing itself (D57 S3 and A4-4), new phases in the record format (P-185) |
-| Off | `OPTA = None`; `flag_off_identity.py` proves by text that nothing else differs |
-| Weak points | (a) D57 expects 1.06 to 1.55 degrees to remain on half turns at +-y; (b) A holds with little force for about 2 s: a drop is possible; (c) **the two-layer grip touches P-211** ("c1 one-layer receives only"): it is no receive, but every report must say it; (d) the pressing turns the cube in A's grip on purpose. That turn must be recorded and judged,
-  otherwise it hides twist just as Q would; (e) four numbers have to be chosen (holding force, push, opening, assumed mass) |
-
-## 2. Order and coupling
-
-| Pair | Coupling |
-|---|---|
-| **J with everything** | new start posture, new plans, so every twist and every release gets a new value. **J must come first;** nothing measured before it can be compared turn by turn |
-| **P with D** | bad: all low releases came after carries with a crooked cube (0.8 against 0.3 degrees). If both are switched on together, nobody can say which one removed a false stop |
-| **P with Q** | bad: both change the same number, Q only by splitting it |
-| S with D and P | mild: later samples get other noise; the motion is the same |
-| J with S | none known; can go together |
-| D with the motion | none until the rule says "drop" (`ONE_MORE_LOOK_CLAIM`), so it can run as a second, silent calculation |
-
-Order: **(1)** all switches off, old model: identical to the old program. **(2)** J + S, plans new, D silent: "base". **(3)** base + P. **(4)** only if (3) is good: D as decided. New plans are needed for J alone; P, S and D use the same plans.
-
-## 3. What is judged for the twist
-
-- The rule of today stays: `core_rot_deg` of each turn at most 2.0, whole half turns included.
-- New, reported only: the vector of the twist (from `phase_end_core_pose`), crookedness before the turn, twist of the pressing, and the sum from before the pressing to after the turn.
-- `PROPOSAL`: the pressing's own twist also at most 2.0, as D57's A4-4. This is a **new** rule for a new movement, not a changed limit, and needs a row.
-
-## 4. Drop check: which form could be named before the runs?
-
-| Form | New number? | Tuned on what? | Objection |
+| Result | Share measured | Risk left with P, at best | Meaning for this plan |
 |---|---|---|---|
-| S = 2.0, 1.5 or 1.0 instead of 2.5 N/s | yes | only PR3 separates them | P-201 (2) forbids re-tuning on D45; the choice would rest on two releases |
-| (c1) judge from 58.5 mm on | no new one (58.5 is in use for vertical pads) | - | real drops found at 0.70 to 0.85 s, the limit is 0.2 s |
-| **(d) one more window before "drop"** | **none** | the idea came after PR3 | every real drop is reported 0.15 s later: 2 of 6 recorded ones after 0.225 and 0.245 s, over the 0.2 s that G4 asks of the TF5 tours (these two were never judged by it) |
-| (e) look again while B's opening is in its band | none | - | a cube lost with B closed would be seen only after 0.6 s; never tested |
+| **B** | whole range at 0.10 or below | 30 / 50 % or more (today 38 / 58) | **This plan has no reason.** Sections 3 to 6 are dropped. J and S would remain approved but not carried out; that is another question |
+| **A, small** | estimate 0.15 to 0.35 | 26 / 46 to 13 / 29 % | P has a reason to be tried, but hardly halves the risk. Section 5 would most likely end "not decided". Worth the time only if a small gain is enough for the user (question 1) |
+| **A, clear** | estimate 0.35 or more | 13 / 29 % or less; at 0.5: 6 / 18 % | P could at least halve the risk. The plan as written |
+| **C, open** | range too wide or between the borders | the values at **both** ends of the range | The test did not decide. The plan can neither be supported nor dropped by it. What the test says about single turns can still be used for choosing P's settings |
+| **C, "disagree"**, share small, but the straight cubes twist less | - | not known | Straightness may still help, by its size and not its direction. P would be a fair try, with no number to expect |
+| **C, "disagree"**, share large, but the straight cubes twist as much | - | about today's | Something else twists the cube. P has no good reason |
+| none (too few turns count, program error) | - | - | as if the test had not been run |
 
-- **Answer: (d) is the only form that can be named beforehand without a new number.** That it was thought of after PR3 must be disclosed. Its price in D45 and in the TF5 tours is known beforehand.
-- **"None yet" is just as defensible** and is the default in this draft: (d) is calculated silently in all development runs and in D45, and the old rule keeps deciding. If P removes the crooked cube, the false stops may go as well (*guess*).
-- For (d): the scorers' copies need one more allowed ending ("drop, looked again"), rows P-198 and P-201 (2) need an amendment, and `ONE_MORE_LOOK` has already replayed 156 releases with no difference.
+- **No result says that P works.** The test sets the cube straight by hand; P has to do it with the gripper.
+- Way I does not change with any result: 62 / 42 % that the scored run stays under 2.0.
+- Way II has one place more to fail: the new round. By the review's estimate it is worse than way I for a share below about 0.10 and about equal up to 0.20.
 
-## 5. Development runs
+## 3. Repair P
 
-**Seeds** (all used in development before; draw = seed + 500000; **every tour with c1**, also the odd seeds): six for the first look 29875-29880 (17 half turns in 36), six for P's settings 29881-29886, six for the second look 29887-29892 (12 in 36), six in reserve for a second attempt 29893-29898 (15 in 36, none on -y). 29899 only for the identity
-runs. Draws are taken as they come. The round's ten seeds stay untouched.
+| | |
+|---|---|
+| What exists | D57's `opta_hooks.py`, `pre_turn` (phases SQ1 to SQ6); 9 guarded places in `seq_tour.py` (20 lines); 146 tests with stand-ins |
+| What it does | before a turn B grips loosely at **two-layer depth** across A's pads, A loosens to a holding force, B pushes 0.5 to 1.0 mm beyond contact and back, A closes again, B leaves. The turn follows unchanged. No cube position is read |
+| Scope | all turns (`all`) |
+| Off | `OPTA = None`; the program is then the present one, byte for byte |
 
-| Step | Runs | Hours (*guess* on measured bases: 2.34 h per tour, 11 min per plan) |
+### 3.1 The two axes it reaches
+
+B always comes from +x and pushes along its own pads' direction. About that direction it cannot turn the cube. `FACT` (geometry, tested):
+
+| Side of the turn | Straightened | **Not** straightened | Half turns: mean square today / with P / all axes |
+|---|---|---|---|
+| +x | A's pad normal, A's approach axis | **the axis across A's pads** | 0.75 / **0.81** / 0.63 (14 turns) |
+| +y | A's pad normal, the axis across | A's approach axis (hardly matters for the tilt) | 0.61 / 0.76 / 0.76 (15) |
+| -y | the same | the same | **1.91 / 0.76** / 0.76 (8) |
+| **all** | | | **0.94 / 0.78 / 0.71** (37); quarter turns 0.47 / 0.34 / 0.30 (68) |
+
+- `INFERENCE` from the fitted rule: **the whole gain for half turns comes from side -y, that is from 8 turns.** On +x and +y the rule expects none, or a little harm. The review's own fit gives 0.73 and 0.66; the part that P reaches is nearly the same (0.7 and three quarters).
+- The largest turn of round 3 (R2, side +x, 1.75 degrees) twisted mostly about the axis that P does not reach.
+- The rule explains less than half of the twist and was fitted and applied to the same turns.
+- **D57's check A4-1 must change:** it asks for at most 0.5 degrees about pad normal **and** approach axis on every turn. For ±y it must ask for pad normal and the axis across; otherwise P fails, or a setting is chosen, for a reason that does not matter.
+
+### 3.2 The shift of the cube
+
+- The push leaves the cube about 0.5 to 1 mm further along B's direction in A's grip, before **every** turn. The controller's estimate of where the cube sits is not updated (D57 review, m6; D57 only records it).
+- **Limit:** each pressing may move the cube by at most **1.0 mm** in A's grip, the value the handoffs already use. Above it the tour fails in development.
+- **Reported:** the sum of the shifts between two handoffs, and the result of the next handoff.
+- **Open:** correct the estimate by the commanded push? That needs no cube position, but it changes `seq_tour.py` beyond D57's 20 lines. Without it the next handoff starts with a known error. To be settled in the design page, before any run.
+
+### 3.3 How the pressing is judged
+
+`FACT`: the scorer already judges every phase, also new ones, for support, forbidden contacts and depth between the cube's pieces. Really new:
+1. the twist of the pressing itself: at most 2.0 degrees. Without this rule P could move twist out of sight, because a turn's value begins after the pressing;
+2. the shift (3.2);
+3. reported: the sum of twist from before the pressing to after the turn, the largest depth of both arms' pads, the smallest holding force.
+
+### 3.4 Weak points
+
+- A holds with little force for about 2 s: a drop is possible.
+- **B's room is unknown on the sides ±y:** 57 of 105 turns. The compiler never checked this grip there. This check comes first; it needs no tour.
+- Five values have to be chosen: holding force, push, opening, assumed mass, safety factor (D57 requires all five).
+- **The claim:** G4 covers one-layer receives (P-211). The pressing is no receive, so the claim stays true, but P-211 (a) also says that the controller code is unchanged. A new row must name P-211 and add "with a two-layer pressing grip before each turn" to the scope phrase.
+- P-168 D-8 allowed an alignment step only if the pilot shows more than about 1 degree. That is met and must be named in the row.
+
+## 4. Joint ranges (J) and speed of the way back (S): only after P
+
+Both were approved and never carried out. They hardly touch P: J changes the arms' postures, S only the way back.
+
+**J.** As in the first draft: `build_model.py --revision 1305+ --clip-1305-spec-limits` writes a model under a new name; a small new G4 file names model and calibration; all plans are made anew. One correction: `seq_tour_dev.py` reads the calibration before `seq_tour.run` begins, so the choice of model must come before that.
+
+**S.** B's way back lasts 1.0 s whatever the angle (`two_arm.py` 813-821, G2-frozen). **No replacement of this function at run time.** Instead G4 gets **its own, openly named function** in a new file, and `seq_tour.tt_move` (866-874), the only place that calls it for a turn, calls that one. Only the time of the way back differs. With a margin of 8 % on 3.14 rad/s: 1.70 / 2.55 / 3.40 s for
+180 / 270 / 360 degrees; the first draft's 1.57 s had no margin.
+
+**The trap with fault TF4.** `FACT`: `tt_move` starts this fault by setting `TA.OPEN_MIDTURN` in `two_arm.py` (869, 874), and `move` reads it from its own file (785). A copy in a new file would read **its own** switch: the fault would no longer happen, the tour would pass, and a comparison of the two texts would not notice. So:
+1. the new function reads all its switches from `two_arm`;
+2. a test with a stand-in shows that the switch set by `tt_move` arrives;
+3. the TF4 smoke tour runs on the new version **before** any long run, and the hand must be seen to open in mid-turn.
+
+**What G4 has to say about G2.** G2's files, records and sign-off stay untouched. But G4's text calls its turn "G2's move". With S it is another function, with J another model, and with P the turn starts from a pressed cube. Then:
+- G4's text says in its first section: "The turn differs from the one tested in G2: ..." and names the differences. G2 supports G4 only by similarity;
+- every record names the version of turn function and model that really ran;
+- the new files stand in G4's list of frozen files and in its controller list;
+- *for the user or the reviewer:* run G2's turn trials again on the new version (3.2 h)? Not needed for G4's own claim, but it would close the gap.
+
+## 5. Go on or give up: the same turns with and without P
+
+**Without P the runs exist:** round 3 has 10 one-layer tours (20 half turns), PR2 has 5 (9 half turns), with plans, seeds and records. They are taken whole, not picked by their values. `seq_tour.py`'s list of allowed seeds contains them; D57's own list does not and needs a line and a sentence in the decision row. Their seeds become development seeds. Round 3's result as a record does not change.
+
+First condition: with P switched off, the program must repeat one tour of each round bit for bit. If PR2's does not, only round 3 is used.
+
+**Number:** G = the part of the mean square of the half turns' twist that goes away with P, over the same turns, with a 95 % range from drawing whole tours. Quarter turns are reported in the same way beside it.
+
+| | Rule |
+|---|---|
+| **Stop at once** | a turn above 2.0 with P, a drop, a contact or safe stop that the same tour did not have without P, a pressing above 2.0 degrees or 1.0 mm |
+| **Go on** | G at least **g**, and the whole range above 0 |
+| **Give up** | the whole range below **g**, or G at or below 0 |
+| **Not decided** | anything else. After round 3's ten tours: add PR2's five. After fifteen: back to the user with the range, no further tours |
+
+**g is a question of value, not of statistics** (question 1). Proposed for discussion: g = 0.25, "the risk is at least halved": 38 to 12 %, 58 to 28 %.
+
+**What this rule would do** (`p_first_numbers.py`; 2,000 made-up developments per case, g = 0.25; range of three assumptions about how much of its own twist a turn keeps when P is added):
+
+| P really removes | 10 tours: go on | 10 tours: give up or stop | 15 tours: go on | 15 tours: give up or stop | First draft's rule, 15 tours |
+|---|---|---|---|---|---|
+| 0 | 4 to 5 % | 51 to 57 % | 3 to 4 % | 49 to 62 % | 2 % |
+| 0.2 | 15 to 24 % | 18 to 24 % | 18 to 28 % | 15 to 19 % | 10 to 11 % |
+| 0.3 | 25 to 45 % | 6 to 12 % | 33 to 59 % | 3 to 8 % | 25 to 33 % |
+| 0.5 | 59 to 89 % | 0 to 2 % | 74 to 96 % | 0 to 1 % | 87 to 91 % |
+
+- **Better than before:** a repair that removes 0.3 is thrown away in 3 to 8 % of cases. The first draft's rule refused it in 67 to 75 %.
+- **The price:** "not decided" is frequent, 37 to 63 % between 0.2 and 0.3. Fifteen tours cannot do more. The review's rough estimate was more hopeful (0.3 seen in 64 %, 0.5 in 93 % of cases with twelve pairs); it asked only for "more than nothing", not for g.
+- By section 3.1 the fitted rule expects about 0.18 for half turns. **If that is right, "go on" comes out in about one case in five.** Only a clear result of the straight-cube test would raise this expectation.
+- "No turn above 1.5" is now only reported.
+- **Even a full success proves little.** It shows that the whole distribution moved, not that the tail is gone.
+
+## 6. Steps and hours
+
+*Guesses* on measured bases: 2.34 h per tour, about 0.3 h more with P.
+
+| Step | Hours | Ends if |
 |---|---|---|
-| 1 identity, old model, all switches off | 29899 twice | 1.5 |
-| 2 base, first look | 6 tours | 15 with plans |
-| 3 settings of P | short runs on 29881-29886, six cells (D57's grid: 4, 8, 16 N; 0.5, 1.0 mm) | 18 to 28 |
-| 4 P, first look, same seeds and plans as 2 | 6 tours | 16 |
-| 5 base and P, second look | 12 tours | 32 |
-| **Together** | | **about 83 to 93 of the page's 120.** A second attempt would not fit fully |
+| 0. straight-cube test, after the user's yes | 3.3 to 5.8 | see section 2 |
+| 1. design page finished and reviewed; B's room at ±y calculated; D57's checks changed; tests | no tours | B has no room at ±y: P would work on 48 of 105 turns only, those with no expected gain. Then stop |
+| 2. identity, P switched off: one tour of each round | about 5 | not identical |
+| 3. TF4 smoke tour with P's program | about 2 | the hand does not open |
+| 4. settings: six cells on the seeds 29881-29886 | 18 to 28 | no cell passes |
+| 5. P on round 3's ten tours | about 26 | section 5 |
+| 6. only if not decided: PR2's five | about 13 | section 5 |
+| **Until P is answered** | **about 51 to 74** plus step 0 | |
+| 7. J and S on top: plans, identity, TF4 again, a few tours | 20 to 30 | |
+| **Together** | **about 71 to 104** | of the page's 120, not counting step 0 |
+| 8. one new round, ten tours; needs new rows | 24 to 28 | |
 
-### 5.1 Go on or give up
+A second attempt with P would not fit into 120 hours.
 
-M = mean square of the twist of half turns (today 0.94), always for the whole half turn.
+## 7. Before the first run
 
-| After | Give up | Go on | By luck, with no improvement at all |
-|---|---|---|---|
-| step 4 (6 tours) | M at least 0.80, or a turn above 2.0, or any drop, new contact or new safe stop in the pressing | otherwise | 26 % go on |
-| step 5 (12 tours with P) | anything else | **no turn above 1.5 and M at most 0.55** | **0.4 %** (1.5 alone, as on the page: 4 %) |
+1. The straight-cube test's result, read by its fixed rule.
+2. This page as a finished design, reviewed by somebody who did not write it.
+3. A decision row with the user's own dated words: P with its scope, the grid of settings and the rule for choosing one (without the old A4-1); the addition to P-211's scope phrase; P-168 D-8; use of round 3's and PR2's seeds for development; the rules and g of section 5; the shift limit; hours and what happens then.
+4. For J, S and the new round **a second row, only after P has succeeded**: it would amend P-209 and P-210 (2), name J (P-17, P-96, R2-15) and S (R2-17), the statement about G2, and that round 3 is no longer the base.
 
-- "By luck" = 4,000 drawings of whole tours from today's 18 c1 tours (`ASSUMPTION`: the new base behaves like the old one, with the same share of half turns; the first six seeds hold more).
-- **The other error is large:** if P made every value 15 % smaller (about what the fitted rule promises), it would pass step 5 in only 10 % of cases; 30 % smaller: 91 %. So "give up" can also hit a repair that helps a little. That is intended: a little help leaves a chance of about 11 % or more.
-- Beside it, as information: the same turn with and without P (same plan, same seed). With c1 the spread between seeds was 0.08 degrees for quarter turns; for half turns it is unknown.
-- **The new base can be better or worse than today by itself.** If the base alone already meets the rule of step 5, P is not needed; if it is clearly worse (M above 1.2, *guess*), stop and report before P is tried.
-
-### 5.2 Even a full success proves little
-
-Twelve good tours do not show a small risk: 519 turns without a miss would be needed for "below 50 %". The development runs show that the whole distribution has moved, not that the tail is gone.
-
-### 5.3 Drop check, silent
-
-Count how often the old rule and (d) would differ. Expected: almost never. No number for "go on" can be set on so few cases.
-
-### 5.4 What replaces the bit-for-bit comparison
+**What replaces the bit-for-bit comparison**
 
 | Stage | Comparison |
 |---|---|
-| all switches off, old model | bit for bit against the stored run of 29899 (D46's workload), both ways |
-| S alone, old model | bit for bit up to the first way back that was too fast; afterwards the same sequence of phases, each other phase equally long |
-| J | plans: same steps and grasps as before for the same draw, hand poses equal within 0.02 mm, all joints inside; runs: same phases and durations; twist, handoff shift, aperture, force compared as distributions with the 18 c1 tours, limits fixed beforehand (*open: which*) |
-| P | same plan and seed with and without; everything before the first pressing identical bit for bit |
-| D | replay of the 156 recorded releases, then the silent calculation |
+| all switches off | bit for bit with the stored record |
+| P on | everything before the first pressing bit for bit; after that the same turns side by side |
+| S on | bit for bit up to the first way back that takes longer; then the same phases in the same order |
+| J on | same steps and grasps for the same draw, hand poses within 0.02 mm, all joints inside. Limits for comparing distributions: *open* |
 
-## 6. Before the first run: the decision row
+**Drop check:** the present rule keeps deciding. "One more window before a stop" is calculated silently in all these runs, in D45 as well. It is the only form without a new number; the idea came after round 3, and that must be said if it is ever used.
 
-One row, with the user's dated words, holding: (1) permission for one more round, amending P-209 and P-210 (2), and that PR3 is no longer the base; (2) J (P-17, P-96, R2-15) and S (R2-17) as in 1.1 and 1.2, with file names; (3) P with its scope, its ranges for the four numbers and the rule how one cell is chosen, and the words for P-211; **that Q is not used, and
-why**; (4) the drop check: "old rule decides, (d) is only logged", or (d) with amendments of P-198 and P-201 (2); (5) the seeds of section 5; (6) the numbers of 5.1, and 2.0 unchanged; (7) budget 120 hours, at most two attempts, what happens then; (8) the round: ten tours, ten must pass, no top-up, crash rule; (9) comparison rules of 5.4; (10) G2: no file changed, sign-off
-untouched, whether it is run again; (11) who reviewed this draft and the D61 study. P-212 (5) (zero difference to the launch commit) needs a new reference commit.
+## 8. Questions for the user (only if the test's result gives this plan a reason)
 
-**Questions for the user (few):**
-1. If P fails at step 4 or 5: stop and return to way I with the risk written down, or end G4 here for now? (The page says "comes back to you"; it helps to know the direction.)
-2. May P grip the cube at two-layer depth for the pressing, although G4's claim speaks of one-layer receives?
-3. Drop check: keep the old rule until P has been seen ("none yet"), or name (d) now?
+1. **How much help is enough to go on?** For example "the risk is at least halved" (g = 0.25), or any clear improvement.
+2. **P first on the present robot, or first the full new base (J and S)?** P first is cheaper if P fails, about 50 to 75 hours and nothing changed. The full base first is cheaper if P works.
+3. May P grip the cube two layers deep, with the added words in G4's claim?
+4. If P fails: back to way I with the risk written down, or end G4 here for now?
+5. Drop check: keep the present rule until P has been seen, or name the other form now?
 
-## 7. Not checked
+## 9. What changed against the first draft
 
-No line of this was run or built. Whether a replacement of `layout.robot_path` reaches every process of `compile_batch`; B's room for P's grip at turns on +-y; the scorers' behaviour with P's phases; `criteria.py`'s fault rules with a slower way back; machine times beside the other project; the D61 study itself (review running).
+| Review | Change |
+|---|---|
+| R1 the go-on rule rejects a working repair | Agreed. Paired comparison instead of fixed limits. **One difference:** I ask for g, not only for "more than nothing". Case: a repair that removes 0.10 leaves 26 / 46 %; seen clearly, it would still cost weeks and a round for little |
+| R2 P reaches two axes | Agreed, section 3.1. My fit gives 17 / 11 % where the review has 12 % for P. New: nearly all the expected gain is on side -y. "38 becomes 11 %, at best 2 %" of the first draft assumed a perfectly straight cube |
+| R3 P first | Agreed |
+| R4 TF4 | Agreed, section 4 |
+| R5 shift | Agreed, section 3.2 |
+| R6 G2 | Agreed, section 4 |
+| R7 no margin | Agreed: 1.70 s |
+| R8 small errors | Agreed: five values, not four. "1.06 to 1.55 degrees remain" is withdrawn (D61 note, section 9). Three rules called new were not new |
+| Silent replacement of `TwoArm.move` | Withdrawn; a named G4 function instead |
+
+**Repair Q** (a half turn as two quarter turns) stays out: the mean square is 0.943 for a half turn and 2 x 0.471 for two quarter turns, so the chance over both parts stays at 38 %.
+
+## 10. Not checked
+
+Nothing here was built or run. B's room at ±y; the real size of the shift; whether P does harm on +x and +y, as the fitted rule hints; the time of a pressing; whether PR2's records can be repeated by the present program; whether the choice of model reaches the compiler's child processes; J together with P. The made-up developments draw from the same 29 half turns that the plan would use.
