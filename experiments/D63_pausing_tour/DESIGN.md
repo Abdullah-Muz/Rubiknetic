@@ -17,15 +17,18 @@ Line numbers: commit `49cac47f` (round 3). ST = `D28_g4_planner/seq_tour.py`, HO
 
 All 14 expected failures are ordinary tests now; only their marks were removed. **Corrected here openly:** a G5 tour has about 33 operations, not 46 (section 8). Two of my own tests expect something else than before: a plan that is not compiled, and one that begins elsewhere, now end in the pause's own safe stop instead of an exception or G4's start guard.
 
+**After the second look (`2089c715`), made by somebody else than the author of D63, not reviewed:** T1 to T3 are repaired in `proof_tour.py` and the run card; `pause.py` and `pausing_source.py` are unchanged. A tour that ends early leaves record, trace and signals so far; lock, memory, other runs, files, libraries and the user's row are checked before a start; a start test comes first.
+The three expected failures are ordinary tests; in the reviewer's set-up one line was added that skips the new questions before a start. New tests: `test_d63_proof_tour.py`. T4 is open (section 7), T5 stands in the run card.
+
 ## 0. In short
 
 1. **The simulation simply is not stepped while the plan is made.** Then nothing can move, and a tour that pauses is the same tour bit for bit, if the pause touches nothing. The danger lies in the work done meanwhile, not in the waiting.
 2. **The change to G4's tour is small:** eight replacements, 36 lines more. They can live in a version with its own name; G4's file stays as it is, before and after the freeze.
-3. **G4's own text of the tour runs on a toy without MuJoCo.** There a pause at every place of four made-up plans gives the same commands, noise, trace and record. 144 tests pass.
+3. **G4's own text of the tour runs on a toy without MuJoCo.** There a pause at every place of four made-up plans gives the same commands, noise, trace and record. 193 tests pass.
 4. **W-14 needs no change to a frozen file either.** A plan that ends in the start grasp was found for 100 of 100 made-up three-turn parts. It costs about 6 operations more (19.3 instead of 13.4). **New:** arm B's last joint must be turned back too; otherwise the second plan can drive it past 180 degrees.
 5. **The real proof needs one tour of about 2.2 hours, not two:** the old side is already stored. `RUN_CARD_PROOF_TOUR.md`.
 6. **This is G5's and G6's version of the tour, "the G4 controller with a pause". It is another program than the one G4 is judged with**, and its records, claims and plans must say so.
-7. **S7 and S8b together need about 135 to 170 machine-hours, up to 255 with all replacements** (section 8). The 105 to 151 in question 2 are too low.
+7. **S7 and S8b together need about 135 to 170 machine-hours, up to 85 more for replaced tours; on a slow machine up to about 290 in all** (section 8). The 105 to 151 in question 2 are too low.
 
 ## 1. What is needed
 
@@ -237,7 +240,8 @@ Packages 4 and 6 could begin before G4's freeze: they touch no G4 file. Package 
 5. The toy test compares G4's text of today. After the freeze it must run again with the frozen file.
 6. D51's, D57's and G4's own tests were not run.
 7. Whether arm A's tolerances on entry fit real data. The proof tour shows it.
-8. A tour that is disturbed ends in an exception with the record attached; G5's and G6's runners must store it.
+8. A tour that is disturbed ends in an exception with the record attached; G5's and G6's runners must store it. `proof_tour.write_broken` shows how: record, trace and signals so far, each by itself, before the error goes on.
+9. From the second look, not repaired: T4. `DATA` lacks two parts of MuJoCo's integration state (`history`, a plastic state) that are probably empty here.
 
 ## 8. Machine time of S7 and S8b (new)
 
@@ -261,4 +265,6 @@ Packages 4 and 6 could begin before G4's freeze: they touch no G4 file. Package 
 Not counted: the proof tours, development, repeats after an interruption. The slowest tour of round 3 needed 20 s per simulated second; a slow machine can add a quarter.
 
 **Proposed wording for question 2** (the page itself is not changed):
-> May G5 use about 135 to 170 machine-hours for its last two stages, and up to 85 more for replaced tours, 255 at most?
+> May G5 use about 135 to 170 machine-hours for its last two stages, up to 85 more for replaced tours; on a slow machine up to about 290 in all?
+
+(Changed after the second look: "255 at most" was no upper limit. At the slowest speed of round 3, 20.3 s for each simulated second, everything together is about 290 hours. Not in it: reading the frames again by both scorers, 4 to 7 hours, and repeats after a stop.)

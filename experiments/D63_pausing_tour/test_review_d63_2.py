@@ -82,11 +82,11 @@ def fake(tmp_path, monkeypatch, what):
     rec = {"trial_id": "x", "seed": 1, "hold": "c1", "wall_s": 1.0, "safe_stop": None, "fault": None, "void": False, "ops_completed": 2, "plan_sha256": sha("plan.json"),
            "array_files": {n: {"file": f"{n}.npz", "sha256": sha(f"{n}.npz")} for n in ("trace", "signals")}}
     (tmp_path / "rec.json").write_text(json.dumps(rec))
+    monkeypatch.setattr(PT, "before_start", lambda *a: [])      # added by the author with T2: row, files and machine are asked first now; this case is about the tour
     monkeypatch.setattr(S, "ENABLED", True), monkeypatch.setattr(PT, "tour", what)
     monkeypatch.setattr(sys, "argv", ["x", "--record", str(tmp_path / "rec.json"), "--plan", str(tmp_path / "plan.json"), "--go", "--out", str(tmp_path / "new")])
 
 
-@open_("T1: if the proof tour is disturbed, its record is lost although the exception carries it; nothing is written", P.NotStill)
 def test_T1_a_disturbed_proof_tour_leaves_a_result(tmp_path, monkeypatch):
     def tour_(*a):
         e = P.NotStill("made up")
@@ -97,13 +97,11 @@ def test_T1_a_disturbed_proof_tour_leaves_a_result(tmp_path, monkeypatch):
     assert "p_ref" in " ".join(f.read_text() for f in (tmp_path / "new").iterdir())
 
 
-@open_("T2: a second launch with another folder would start beside the first; memory and other runs are not looked at")
 def test_T2_the_proof_tour_looks_at_the_machine_before_it_starts():
     src = Path(PT.__file__).read_text(encoding="utf-8")
     assert "MemAvailable" in src and "flock" in src
 
 
-@open_("T3: files that the simulation needs are not looked at without --go: robot model, its calibration and the magnets' tables are not in git")
 def test_T3_the_look_without_go_names_missing_inputs():
     src = Path(PT.__file__).read_text(encoding="utf-8") + (Path(PT.__file__).parent / "RUN_CARD_PROOF_TOUR.md").read_text(encoding="utf-8")
     assert "third_party_cad" in src
