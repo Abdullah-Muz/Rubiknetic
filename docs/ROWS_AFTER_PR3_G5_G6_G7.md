@@ -70,39 +70,15 @@ something is published, or a rule names you. The coordinator has accepted this s
 
 > The cube states in the records are labels read by the simulator's oracle. The poses behind them are not saved, so the states can be checked against the moves but not recomputed.
 
-**Has it a place? (`FACT`, read 2026-12-24)**
-- **Freeze series (`g4-freeze-r3`, `e01518be`): yes, but narrower.** Row C8 and patch `RW8_prereg_limitation_18_stored_state.patch` add limitation 18. They speak only of the *final* state (`final_observed_state`). The records also hold labels for
-  the start and after every turn (`seq_tour.py`), and the G4 criteria use them.
-- **Runbook (`docs/G4_AFTER_PR3_RUNBOOK.md`, `g4-post-pr3-plan`, `5c0dcaeb`): no.** Neither RW8, C8 nor limitation 18 is named there. If the patch were forgotten, no check of the runbook would show it.
-
-**Change 1, `g4-freeze-r3` (`PROPOSAL`, not made).** In RW8, the five added lines become:
-
-```text
-+18. **The cube states are stored readings** (⟦FILL: stored-state row⟧; decided under P-214 after the G6 closure review,
-+    `experiments/D49_g6_offline/REVIEW_DRAFT_v3_CLOSURE.md` §2 (d)): the cube states in the records (at the start, after
-+    each turn, at the end) are labels read by the simulator's oracle, which the controller does not use. The poses behind
-+    them are not saved, so the states can be checked against the moves but not recomputed; for that the tour has to be
-+    run again (§7.6).
-```
-
-Everything else in the patch stays. Tried with git in a temporary index: it applies after series S and gives candidate `1acd3bff` (today's RW8: `ab12e969`, as that page says). The new patch file has SHA-256
-`0d6afbc1a31d086223a9c563a67cf3d746ee472eca34dbb71b229ce520436ffb`. In `FREEZE_COMMIT_EDITS.md` 2.10 the SHA-256 of RW8, the five blob numbers of the combinations with RW8, and the text of row C8 change with it.
-**If change 1 is not made,** the freeze still states the gap for the final state, but V3-12 is only partly met.
-
-**Change 2, runbook, section 2.2 (`PROPOSAL`, not made).** After the paragraph "Cap decision …", before "P13 Freeze", insert:
-
-```text
-**Stored states (row C8; V3-12 of G6), first round of the review branch.** After RB (and after RW4A or RW4B, if any): check the SHA-256 of
-`experiments/E9_scored_g4/patches/freeze_commit/RW8_prereg_limitation_18_stored_state.patch` (`FREEZE_COMMIT_EDITS.md` section 2.10), then
-`git apply --check` and `git apply --index`, and fill `⟦FILL: stored-state row⟧` with the number of row C8. This does not depend on RW7 or on
-the user's answer to rows C1 to C4 and C6. Stop condition: no freeze (P13) while limitation 18 is missing in the draft or row C8 in the log.
-```
-
-And in the table of section 2.1, row P12, last column: add "; row C8 (RW8)".
+**Both places are made (`FACT`, 2026-12-24); nothing is applied or in force.**
+- **Freeze series, `g4-freeze-r3` `ad2f1dd7`:** patch RW8 (limitation 18) and row C8 now cover every stored state: at the start, after each turn, at the end. SHA-256 of RW8: `801f0dab9b8f3d17dcd37f467f6ff49001e0d12a503c3241b749203c1bb8fdbe`.
+- **Runbook, `g4-post-pr3-plan` `2849d71f`:** step P12 (section 2.2, PASS path only) says when row C8 is recorded and RW8 applied, and stops the freeze if either is missing.
+- **Proof with git only,** in a temporary index, on the PASS order of the merge page: merge 2, T1 to T3, SC1_01, E4A, E7A, series S (01R to 09), SC1_02, FC1 to FC3, RW4A, RW7, RW8 and FC4A all apply. The state before RW4A differs from the
+  one with the old patch in three files only: the runbook, `FREEZE_COMMIT_EDITS.md` and the RW8 patch file itself. RW8 and RW7 give the same text in both orders. No test was run.
 
 | Row | Text | Amends | Source | Approval |
 |---|---|---|---|---|
-| **G4-S** (= C8) | **G4: the cube states in the scored records are labels (V3-12).** They are read by the simulator's oracle at the start, after each turn and at the end. The poses behind them are not saved, so the states can be checked against the moves but not recomputed. G4's text says so as limitation 18. G6 saves the poses itself | replaces the text of C8 | `9c8a37a9` §2; `FREEZE_COMMIT_EDITS.md` 2.10 | P-214 |
+| **G4-S** (= C8) | the text of row C8 in `FREEZE_COMMIT_EDITS.md` section 2.10 (`ad2f1dd7`); copied from there, not from here | – | V3-12, `9c8a37a9` §2 | P-214 |
 
 ## 2. G5 rows
 
@@ -182,7 +158,9 @@ G5 passed (question 14):
 
 - **The nine values:** route; 10 and 30 solves; 71 and 418 hours; first seeds; names; order; marks at 19 and 37 hours; 6 GB of memory; 5 GB of disk. Names and order must stand before any result, because they decide which solve is
   repeated. The hours are computed again from the times measured in the preparation.
-- **Trap at the G4 sign-off:** the G6 programs look for the words `**G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT**`. A row "G4 SIGNED OFF: PASS" alone is not found. The G4 row should hold both.
+- **The G4 sign-off is one row with fixed words** (rule in `FREEZE_COMMIT_EDITS.md` section 2.10, `ad2f1dd7`; a template, not a sign-off):
+  `| P-NNN | **G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 report | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+  It passes the three checks of the G6 programs (tried with a made-up commit). **Nothing is added to it:** the sign-off fields of `VALIDATION_PLAN.md` go into the next row, because a word like "open" in this row makes the list builder refuse it.
 
 **Four pieces are missing before a practice solve can start (`FACT`, `STATUS.md`):** the camera route (waits for G5), G4's final wording and thresholds (wait for the end of G4), and the rows G-32 and G-9 above. The go rule is closed.
 `RESUME_ENABLED` stays off until a paused tour gives the same result as one without a pause and row G6-C is recorded.
@@ -213,8 +191,9 @@ the machine is an outside cause in G4, not in G6.
 
 ## 6. Where the sources still differ
 
-1. **V3-12:** the sentence of the G6 draft speaks of all cube states, limitation 18 in the G4 series only of the final one (section 1c).
-2. **"Taken" or yours:** the G6 draft marks V3-1, V3-14 and V3-17 as taken; its page for the user and this page ask you. The stricter version holds.
-3. **G-32** is still "open" in the G6 draft (§6.2), while its row above rests on P-214. The programs accept the row.
+1. **V3-12:** settled (section 1c).
+2. **Words of the G4 sign-off:** settled by one row (section 3.1). No file on `g6-offline-tools` has to change. Its note in `G6_OPEN_CHOICES_LISTS_2026-12-24.md` line 62 is still true.
+3. **For the author of the G6 draft** (`PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md` at `9c8a37a9`; nothing was changed there):
+   - "taken" although the user is asked: V3-1 in lines 77, 122, 402; V3-14 in lines 285, 366, 415; V3-17 in lines 308, 418. Also `g6_registered_list.py` line 13 ("taken as V3-1").
+   - G-32 still open: line 356 ("open; recommended: a") and line 423 (waiting list; G-9 stands there too). Proposed words: "recommended and covered by P-214; in force once its row is on `main`".
 4. **Jobs beside your other project:** the G4 draft (section 4 of `ROWS_AFTER_PR3_DRAFT.md`) leaves the kind of approval blank; round 3 itself ran that way under P-214. For G6 the same point is yours, so A2 is treated as yours too.
-5. **Words of the G4 sign-off:** see the trap in section 3.1.

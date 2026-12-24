@@ -11,7 +11,7 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 - **Module names that exist twice do no harm** when the tests run as in section 6 (section 8).
 - **The list of eight branches is not complete.** After a PASS the runbook also merges `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif` and `g4-postpilot-prep` before `g4-freeze-r3`.
   The first three are not contained in `g4-freeze-r3`, and git gives no warning if they are forgotten: the patches T1 to T3 apply without them too.
-- This is the **third rehearsal, 2026-12-24,** with the commits below. `main` first gets the PR3 records and rows, and `g4-post-pr3-plan` the readings. **Repeat section 3's check just before each merge.**
+- This is the **third rehearsal, 2026-12-24,** repeated the same day with the commits below. `main` first gets the PR3 records and rows, and `g4-post-pr3-plan` the readings. **Repeat section 3's check just before each merge.**
 
 ## 2. Order
 
@@ -22,12 +22,12 @@ G6 only after the G4 freeze. The rest is my proposal.
 
 | Step | Branch | Commit | When | Conflicts | Files |
 |---|---|---|---|---|---|
-| 1 | `g4-post-pr3-plan` | `5c0dcaeb` | merge 2, after the PR3 records, the row and the readings are committed | 0 | 48 new, 7 changed |
+| 1 | `g4-post-pr3-plan` | `2849d71f` | merge 2, after the PR3 records, the row and the readings are committed | 0 | 48 new, 7 changed |
 | 2 | `g4-freeze-prep` | `0f0258a4` | merge 2 | 0 | 3 new, 10 changed |
 | 3 | `g4-d45-inject` | `d086e72f` | merge 2 | 0 | 5 new, 1 changed |
 | 4 | `g4-tour-gif` | `e67d2a63` | merge 2 | 0 | 4 new |
 | 5 | `g4-postpilot-prep` | `3c04385f` | merge 2 | 0 | 37 new, 1 changed |
-| 6 | `g4-freeze-r3` | `e01518be` | merge 2 | 0 | 32 new, 1 changed |
+| 6 | `g4-freeze-r3` | `ad2f1dd7` | merge 2 | 0 | 32 new, 1 changed |
 | 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | – | own commits, as the runbook says | all six apply | – |
 | 8 | `g7-techreport-update` | `8cc8be02` | end of merge 2, **after repair R2** | 0 | 3 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
@@ -71,7 +71,7 @@ of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the
 | Id | Finding | Before | Proposed repair |
 |---|---|---|---|
 | **R1** | **Repaired in `71a5fdba`.** The G5 tests switched MuJoCo off for the whole test run. Now the switch is set only when a D47 script runs as a program, and `tests/test_perception_no_leaks.py` guards it. `FACT` (read): no file in `tests/` of the merged tree, and no D47 module they import, switches it off on import any more | – | None. The full CI command after step 13 is still the proof |
-| **R2** | **`g7-techreport-update` holds 23 unfilled `⟦PR3: …⟧` places.** The wrong file name is corrected (`8cc8be02`), and appendix A.1 of the report lists what fills each place and from which file. Still stale: the "if PASS" sentence of 4.4.9 puts the freeze before D-3 and D45; the runbook has it after them | step 8 | Fill them on the branch from the committed PR3 files, correct that order, then merge |
+| **R2** | **`g7-techreport-update` holds 23 unfilled `⟦PR3: …⟧` places.** The wrong file name is corrected (`8cc8be02`), and appendix A.1 of the report lists what fills each place and from which file. It uses the name `pr3_pilot_final`; the runbook (list F) now calls the walk `pr3_pilot_final_v8`, so every file name there gets that ending. Still stale: the "if PASS" sentence of 4.4.9 puts the freeze before D-3 and D45; the runbook has it after them | step 8 | Fill them on the branch from the committed PR3 files, correct that order, then merge |
 | **R3** | **Repaired in `325ba557`:** the D47 images have an entry of their own in `NOTICE`; steps 13 and 14 merge without conflict (`FACT`) | – | None |
 | **R4** | **Two folders `D52`:** `D52_receive_squaring` on `main`, `D52_g5_scored` in step 14. `D50` doubles as well (`D50_verify_g4`, `D50_tour_gif`), but is cited in the G4 tools: leave it | step 14 | Rename the second to `D60_g5_scored`. All references: section 9 |
 | **R5** | **A computer name** (`DESKTOP-…`) stands in `experiments/D49_g6_offline/results/solver_lengths_2026-12-19.json`. The branch is already public, and one file on `main` has it too | step 11, optional | Belongs to the postponed privacy work. Decide there |
@@ -125,7 +125,7 @@ $P -B tools/freeze_groups.py list > /dev/null; echo "groups exit $?"        # af
 ## 7. Not checked
 
 - Any test on a merged tree, and CI. That R1 is repaired, and all of section 8, comes from reading the code. Whether the three `M` files of steps 13, 14 and 15b pass on CI, without the robot model, is unknown.
-- The freeze commit, series S and the FC and RW patches (the runbook has its own rehearsal).
+- The freeze commit itself. (Series S, SC1_02, FC1 to FC3, RW4A, RW7, RW8 and FC4A were applied in a temporary index on 2026-12-24 without an error; no test was run on the result.)
 - PR3's records; `pilot_r3/run/` and `pilot_r3/logs/` were neither opened nor listed.
 - 25 of the 26 G5 images; the contents of the 48 D47 logs beyond a search for names, addresses and paths.
 - Whether texts on the G5, G6 and G7 branches still fit once PR3's result is known.
