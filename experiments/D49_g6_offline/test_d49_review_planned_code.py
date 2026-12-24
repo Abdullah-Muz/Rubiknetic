@@ -208,7 +208,7 @@ def ask_seeds(row, seeds=(52000, 52001, 52002), more=()):
     return L.seed_decision_problems(list(seeds), "P-950", [("test", "\n".join((row, *more)) + "\n")])
 
 
-GOOD = "| P-950 | **G6: preparation seeds 52000, 52001, 52002 approved** | **APPROVED** |"
+GOOD = "| P-950 | **G6: preparation seeds 52000, 52001, 52002 approved** | **APPROVED (USER DECISION 2027-01-01)** |"
 
 
 def test_F2_wrong_missing_and_partial_rows_are_refused():

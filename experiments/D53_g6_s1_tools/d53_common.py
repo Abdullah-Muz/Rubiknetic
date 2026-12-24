@@ -50,7 +50,10 @@ WINDOWS_GIT = "git.exe"
 # D53-H1: words that make a decision-log row something other than an approval (case-insensitive substrings).
 APPROVAL_WORD = "approved"
 APPROVAL_NEGATIONS = ("not approved", "unapproved", "disapproved", "withdrawn", "revoked", "rejected", "refused",
-                      "deferred", "denied", "superseded", "cancelled", "canceled", "to be approved", "not yet", "if approved", "once approved")
+                      "deferred", "denied", "superseded", "cancelled", "canceled", "to be approved", "not yet", "if approved", "once approved",
+                      "conditional", "in principle", "unless", "subject to", "standing approval")
+USER_YES = re.compile(r"APPROVED \(USER DECISION \d{4}-\d\d-\d\d\)")       # the last cell of a row that lets something run (review L4)
+STANDING_YES = "APPROVED (USER STANDING APPROVAL, P-214)"                 # enough for a planning decision, never for a run
 # whole words that mean "not decided" (closing check of 2026-12-24); a real approval row has to do without them
 APPROVAL_OPEN = re.compile(r"\b(open|pending|proposed|proposal|await\w*|undecided)\b", re.I)
 
@@ -102,11 +105,13 @@ def find_row(texts: list[tuple[str, str]], pid: str) -> tuple[str | None, str | 
 
 
 def approval_problems(texts: list[tuple[str, str]], pid, must_mention=("G6",), must_quote=(),
-                      require_approved: bool = True) -> tuple[list, str, str]:
+                      require_approved: bool = True, standing_ok: bool = False) -> tuple[list, str, str]:
     """A user approval row: ``pid`` is P-NNN and a row of the given (committed) decision-log texts, mentions every
     ``must_mention`` token, quotes every ``must_quote`` string, and (``require_approved``) says "approved" without a
     negation (``APPROVAL_NEGATIONS``: "not approved", "withdrawn", "deferred", ...). Returns (problems, row, source).
-    D53-H1: callers pass the trial list's ``registered_list_sha256`` in ``must_quote``, so a row approves one list."""
+    D53-H1: callers pass the trial list's ``registered_list_sha256`` in ``must_quote``, so a row approves one list.
+    The last cell must be the user's own yes, ``USER_YES``. ``standing_ok`` (planning decisions only): ``STANDING_YES`` is enough as well.
+    A decision is withdrawn in its own row; a withdrawal in another row is not seen here."""
     if not pid:
         return ["no --approval P-NNN given (a G6 machine-time approval row of docs/DECISION_LOG.md is required)"], "", ""
     if not _PID.fullmatch(str(pid)):
@@ -125,8 +130,16 @@ def approval_problems(texts: list[tuple[str, str]], pid, must_mention=("G6",), m
             probs.append(f"decision-log row {pid} does not say '{APPROVAL_WORD}'")
         neg = [w for w in APPROVAL_NEGATIONS if w in low] + sorted({w.lower() for w in APPROVAL_OPEN.findall(row)})
         cells = [c.strip(" *") for c in row.strip().strip("|").split("|")]
-        if len(cells) > 2 and not cells[-1].upper().startswith("APPROVED"):
-            probs.append(f"decision-log row {pid}: its last cell is {cells[-1]!r}, not APPROVED")
+        standing = standing_ok and len(cells) > 2 and cells[-1] == STANDING_YES
+        if standing:
+            neg = [w for w in neg if w != "standing approval"]
+        if not standing and (len(cells) < 3 or not USER_YES.fullmatch(cells[-1])):
+            probs.append(f"decision-log row {pid}: its last cell is {cells[-1]!r}, not 'APPROVED (USER DECISION yyyy-mm-dd)', the user's own yes")
         if neg:
             probs.append(f"decision-log row {pid} is not an approval (it says {neg})")
     return probs, row, src
+
+
+def planned_decision_problems(texts, pid, item: str) -> list[str]:
+    """The row that closes a planning item of ``g6_go.PLANNED`` (``item``: "G-32" or "G-9"). It starts nothing, so the standing approval is enough."""
+    return approval_problems(texts, pid, must_mention=("G6", item), standing_ok=True)[0]

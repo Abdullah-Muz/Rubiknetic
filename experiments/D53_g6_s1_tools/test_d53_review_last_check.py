@@ -27,6 +27,11 @@ def open_(what):
     return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_PLANNED_CODE_2026-12-24, last addendum, {what}")
 
 
+def was(what):
+    """Added by the author with the repairs of L1 and L4: a FACT recorded above that is no longer so. The test itself is unchanged."""
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"no longer so: {what}")
+
+
 def before_s(op):
     """Preparation, go and the two lists; nothing is frozen yet."""
     for i, s in enumerate(W.PREP):
@@ -43,7 +48,6 @@ def before_s(op):
 
 
 # ---- 1. the freeze ---------------------------------------------------------------------------------------------------------
-@open_("L1: a list that is not pinned starts, is used up and becomes INVALID")
 @pytest.mark.parametrize("pinned", ["none", "the other list"])
 def test_L1_a_registered_list_that_the_freeze_does_not_pin_is_refused_at_its_start(op, monkeypatch, pinned):
     s, r = before_s(op)
@@ -52,7 +56,6 @@ def test_L1_a_registered_list_that_the_freeze_does_not_pin_is_refused_at_its_sta
     assert op.start("scored", s, "S_run") == X.EXIT_REFUSED
 
 
-@open_("L1: a freeze with the resume switch forgotten starts too; the first interruption then ends the run for good")
 def test_L1_a_freeze_without_the_resume_switch_is_refused_at_the_start(op, monkeypatch):
     s, r = before_s(op)
     W.freeze(monkeypatch, s, r)
@@ -61,6 +64,7 @@ def test_L1_a_freeze_without_the_resume_switch_is_refused_at_the_start(op, monke
     assert op.start("scored", s, "S_run") == X.EXIT_REFUSED
 
 
+@was("the unpinned list is refused at its start (L1)")
 def test_FACT_the_unpinned_start_costs_the_list_but_gives_no_result(op, monkeypatch):
     s, r = before_s(op)
     W.freeze(monkeypatch)
@@ -249,7 +253,8 @@ def ask(row, *more, quote="52000"):
 
 @pytest.mark.parametrize("row", [
     "| P-950 | **G6: preparation seeds 52000** The runs do not start before the G4 sign-off. | **APPROVED (USER DECISION 2027-01-02)** |",
-    "| P-950 | **G6: preparation seeds 52000** (user: \"approved\"); P-949 is not changed. | **APPROVED 2027-01-02** |"])
+    pytest.param("| P-950 | **G6: preparation seeds 52000** (user: \"approved\"); P-949 is not changed. | **APPROVED 2027-01-02** |",
+                 marks=was("the last cell must name the user's decision (L4, stricter)"))])
 def test_FACT_honest_rows_pass(row):
     assert ask(row) == [] and ask(row, "| P-951 | about P-950 and seeds 52000 | **RECORDED 2027-01-03** |") == []
 
@@ -262,12 +267,14 @@ def test_FACT_honest_rows_in_the_usual_words_that_are_refused_with_the_reason(ro
     assert any(word in p for p in ask(row))
 
 
+@was("such rows are refused (L4)")
 @pytest.mark.parametrize("last", ["APPROVED (USER STANDING APPROVAL, P-214)", "APPROVED 2027-01-02 (conditional)", "APPROVED IN PRINCIPLE 2027-01-02",
                                   "APPROVED unless PR3 fails", "APPROVED, then stopped by the user"])
 def test_FACT_rows_that_still_pass(last):
     assert ask(f"| P-950 | **G6: preparation seeds 52000** | **{last}** |") == []
 
 
+@was("a row without a status cell is refused (L4)")
 def test_FACT_a_row_without_a_status_cell_needs_only_the_word_approved():
     """Eight rows of the log on main have no status cell; each passes this check today (none is a G6 approval)."""
     assert ask("| P-950 | **G6: preparation seeds 52000** a result; somebody approved recording it |") == []

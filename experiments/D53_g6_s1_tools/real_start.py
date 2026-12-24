@@ -299,7 +299,9 @@ def rerun_real_start(a, *, log=None, execute_kw: dict | None = None, **prep_kw) 
         kw = dict(executor=ctx["executor"], base=a.base, env=ctx["env"], head=ctx["head"], arts=ctx["arts"], log=log, original_stopped=stopped, **ekw)
         r = GR.run_rerun(a.out, reg, a.rerun_out, **kw) if first is None else GR.run_reattempt(a.out, reg, first, a.rerun_out, a.cause, **kw)
     except Interrupted as e:
-        log(f"INTERRUPTED: {e}. Resume with the same command.")
+        how = "Resume with the same command." if getattr(a, "first_rerun_out", None) is None else (
+            "Continue it with 'g6_rerun.py run' and the same --out, --rerun-out and --trials, not with 'reattempt': that would declare another try.")
+        log(f"INTERRUPTED: {e}. {how}")
         return GX.EXIT_INTERRUPTED
     except GX.CapReached as e:
         log(f"STOPPED at the compute cap: {e}")

@@ -153,7 +153,7 @@ def _log(*rows):
     return [("test", "\n".join(rows) + "\n")]
 
 
-GOOD = "| P-950 | **G6: preparation seeds 52000, 52001, 52002 approved for S1 part 2** | **APPROVED** |"
+GOOD = "| P-950 | **G6: preparation seeds 52000, 52001, 52002 approved for S1 part 2** | **APPROVED (USER DECISION 2027-01-01)** |"
 
 
 def test_the_seeds_need_a_named_row_that_approves_exactly_them():
@@ -175,7 +175,7 @@ def test_the_builder_asks_for_the_row(fx, monkeypatch):
     with pytest.raises(TL.BuildError) as e:
         _build(fx, seed_check="dev_block")
     assert len(e.value.args[0]) == 1 and "no --seed-decision" in e.value.args[0][0]
-    row = f"| P-950 | **G6: preparation seeds {', '.join(map(str, seeds))} approved** | **APPROVED** |"
+    row = f"| P-950 | **G6: preparation seeds {', '.join(map(str, seeds))} approved** | **APPROVED (USER DECISION 2027-01-01)** |"
     doc, rep = _build(fx, seed_check="dev_block", seed_decision="P-950", log_texts=_log(row))
     assert rep["seed_decision"] == "P-950" and sorted(t["seed"] for t in doc["trials"]) == seeds
 
@@ -192,7 +192,7 @@ def test_fixture_seeds_are_refused_by_the_default_seed_check(fx):
     (GOOD.replace("approved for S1", "approved; S1 uses 52100 too"), (), "also names [52100]"),
     (GOOD, ("| P-950 | **G6: preparation seeds 52000, 52001, 52002** | **REFUSED** |",), "2 rows with the number"),
     (GOOD, (GOOD,), "2 rows with the number"),                              # the same row twice is refused as well
-    (GOOD.replace("**APPROVED**", "**RECORDED**"), (), "its last cell is"),
+    (GOOD.replace("APPROVED (USER DECISION 2027-01-01)", "RECORDED"), (), "its last cell is"),
     (GOOD.replace("approved for", "approved, pending the freeze, for"), (), "not an approval")])
 def test_loose_rows_are_refused(row, more, needle):
     """Closing check of 2026-12-24."""
@@ -213,7 +213,7 @@ def test_the_real_start_reads_its_approval_as_strictly():
 def test_the_machine_check_seed_has_its_own_words_and_the_log_can_be_switched_off(fx, monkeypatch):
     assert TL.MACHINE_CHECK_SEEDS == (52010,) and not set(TL.MACHINE_CHECK_SEEDS) & set(TL.PREP_SEEDS)
     assert TL.registry_problems([52010], TL.MACHINE_CHECK_SEEDS) == [] and TL.registry_problems([52010]) and TL.registry_problems([52000], TL.MACHINE_CHECK_SEEDS)
-    row = "| P-951 | **G6: machine-check seeds 52010 approved** | **APPROVED** |"
+    row = "| P-951 | **G6: machine-check seeds 52010 approved** | **APPROVED (USER DECISION 2027-01-01)** |"
     ask = lambda r, w: TL.seed_decision_problems([52010], "P-951", _log(r), w)  # noqa: E731
     assert ask(row, TL.MACHINE_WORDS) == [] and ask(row, TL.SEED_WORDS) and ask(row.replace("machine-check", "preparation"), TL.MACHINE_WORDS)
     seeds = sorted(SEEDS.values())
@@ -236,3 +236,37 @@ def test_the_command_hands_both_options_on(fx, monkeypatch):
     base = ["--base", str(fx["base"]), "--specs", "x", "--summary", "s", "--plans", "p", "--out", str(fx["base"] / "t.json"), "--seed-decision", "P-951"]
     assert TL.main([*base, "--machine-check", "--no-pose-log"]) == 2 and got["machine_check"] and got["config_over"] == {"pose_log": False}
     assert TL.main(base) == 2 and not got["machine_check"] and got["config_over"] is None and got["seed_decision"] == "P-951"
+
+
+# ---- the user's own yes (last check of 2026-12-24, L4; item 6) ----------------------------------------------------------------------------------
+@pytest.mark.parametrize("last", ["APPROVED", "APPROVED 2027-01-01", "APPROVED (USER STANDING APPROVAL, P-214)", "APPROVED (USER DECISION 2027-01-01) (conditional)",
+                                  "APPROVED IN PRINCIPLE (USER DECISION 2027-01-01)", "APPROVED unless PR3 fails", "APPROVED, then stopped by the user"])
+def test_only_the_users_own_yes_lets_something_run(last):
+    good = "APPROVED (USER DECISION 2027-01-01)"
+    assert TL.seed_decision_problems([52000, 52001, 52002], "P-950", _log(GOOD)) == []
+    assert any("user's own yes" in p for p in TL.seed_decision_problems([52000, 52001, 52002], "P-950", _log(GOOD.replace(good, last))))
+
+
+def test_a_row_without_a_status_cell_or_with_a_condition_in_its_text_is_refused():
+    ask = lambda r: TL.seed_decision_problems([52000, 52001, 52002], "P-950", _log(r))  # noqa: E731
+    assert ask("| P-950 | **G6: preparation seeds 52000, 52001, 52002 approved by the user** |")
+    for words in ("in principle", "unless PR3 fails", "conditional on G4", "under the standing approval"):
+        assert any("not an approval" in p for p in ask(GOOD.replace("approved for S1", f"approved {words} for S1"))), words
+
+
+@pytest.mark.parametrize("item", ["G-32", "G-9"])
+def test_the_two_planning_rows_pass_under_the_standing_approval_and_open_no_run(item):
+    """The very rows of V31_CODE_STATUS.md, and the example of a row for a run."""
+    import re
+    text = (C.D49 / "V31_CODE_STATUS.md").read_text(encoding="utf-8")
+    (row,) = re.findall(rf"^- {item}: `(\| P-NNN \|.*\|)`$", text, flags=re.M)
+    row = row.replace("P-NNN", "P-950")
+    assert "STANDING APPROVAL, P-214" in row and C.planned_decision_problems(_log(row), "P-950", item) == []
+    assert C.planned_decision_problems(_log(row), "P-950", "G-33") and C.planned_decision_problems(_log(row, row), "P-950", item)
+    assert C.approval_problems(_log(row), "P-950")[0]                         # the same row lets nothing run
+    assert C.planned_decision_problems(_log(row.replace("APPROVED (", "PROPOSED (")), "P-950", item)
+    (run,) = re.findall(r"^- a run: `(\| P-NNN \|.*\|)`$", text, flags=re.M)
+    run = run.replace("P-NNN", "P-951").replace("SHA-256-OF-THE-LIST", "a" * 64).replace("yyyy-mm-dd", "2027-01-01")
+    assert C.approval_problems(_log(run), "P-951", must_quote=("a" * 64,))[0] == []
+    (seeds,) = re.findall(r"^- the seeds of a preparation list: `(\| P-NNN \|.*\|)`$", text, flags=re.M)
+    assert TL.seed_decision_problems([52000, 52001, 52002], "P-952", _log(seeds.replace("P-NNN", "P-952").replace("yyyy-mm-dd", "2027-01-01"))) == []

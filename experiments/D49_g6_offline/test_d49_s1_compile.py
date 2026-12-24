@@ -18,7 +18,7 @@ import d49_readonly as RO
 HERE = RO.REPO / "experiments" / "D49_g6_offline"
 LAUNCHER = HERE / "s1_compile.sh"
 SPEC_REL = Path("experiments/D49_g6_offline/s0_dryrun/specs")
-APPROVED = "| P-901 | **G6: S1 compile of the 10 S0 stage-S plans approved (UNSCORED)** (test row) | ... |"
+APPROVED = "| P-901 | **G6: S1 compile of the 10 S0 stage-S plans approved (UNSCORED)** (test row) | **APPROVED (USER DECISION 2027-01-01)** |"
 UNRELATED = "| P-902 | **G4: something else** | ... |"
 SIGNED = "| P-903 | **G4 signed off; freeze commit `SHA`** (test row) | ... |"
 
@@ -180,7 +180,7 @@ def test_approval_row_committed_on_main_only_is_accepted(env):
     root = p["root"]
     _git(root, "checkout", "-q", "-b", "main")
     log = root / "docs" / "DECISION_LOG.md"
-    log.write_text(log.read_text() + "| P-906 | **G6: S1 compile approved on main** |\n")
+    log.write_text(log.read_text() + "| P-906 | **G6: S1 compile approved on main** | **APPROVED (USER DECISION 2027-01-01)** |\n")
     _git(root, "commit", "-q", "-am", "approval on main")
     _git(root, "checkout", "-q", "work")                            # the checkout's own log lacks P-906
     assert "P-906" not in log.read_text()
@@ -306,6 +306,9 @@ def test_test_overrides_refused_in_real_mode(env, var):
 @pytest.mark.parametrize("row,needle", [
     ("| P-904 | **G6: S1 compile**, to be approved by the user | **OPEN** |", "is not an approval"),
     ("| P-904 | **G6: S1 compile** | **REFUSED** |", "does not say approved"),
+    ("| P-904 | **G6: S1 compile approved** | **APPROVED (USER STANDING APPROVAL, P-214)** |", "is not an approval"),
+    ("| P-904 | **G6: S1 compile approved** | **APPROVED** |", "own yes"), ("| P-904 | **G6: S1 compile approved** |", "own yes"),
+    ("| P-904 | **G6: S1 compile approved** | **APPROVED (USER DECISION 2027-01-01) if PR3 passes** |", "own yes"),
     ("| P-904 | **G6: S1 compile approved** | **APPROVED** |\n| P-904 | **G6: S1 compile** | **REFUSED** |", "more than one row")])
 def test_refuses_a_loose_or_doubled_approval_row(env, row, needle):
     """Closing check of 2026-12-24: the row must be a plain approval, and the only one with its number."""

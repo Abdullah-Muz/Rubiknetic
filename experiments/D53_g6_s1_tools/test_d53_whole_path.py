@@ -250,3 +250,46 @@ def test_only_a_rerun_is_exempt_from_the_thirty_solves(op, monkeypatch, capsys):
     capsys.readouterr()
     assert op.start("scored", r, "R_run", "--stage-s-verdict", str(op.tmp / "S_verdict.json")) == X.EXIT_REFUSED
     assert "stage R needs 30 solves" in capsys.readouterr().err
+
+
+def test_an_unpinned_or_half_done_freeze_is_refused_and_honest_starts_are_not(op, monkeypatch, capsys):
+    """Review L1. Re-runs of a pinned list need no pin of their own."""
+    s, r = to_stage_s(op, monkeypatch)                                           # preparation, stage S and its re-run start
+    op.announce(r)
+    ok = ("--stage-s-verdict", str(op.tmp / "S_verdict.json"))
+    capsys.readouterr()
+    monkeypatch.setattr(X, "RESUME_ENABLED", False)
+    assert op.start("scored", r, "R_run", *ok) == X.EXIT_REFUSED and "RESUME_ENABLED = False" in capsys.readouterr().err
+    monkeypatch.setattr(X, "RESUME_ENABLED", True)
+    both = GI.REGISTERED_LIST_SHA256
+    monkeypatch.setattr(GI, "REGISTERED_LIST_SHA256", both[:1])
+    assert op.start("scored", r, "R_run", *ok) == X.EXIT_REFUSED and "not a pinned registered list" in capsys.readouterr().err
+    assert not (op.tmp / "R_run").exists() and not [x for x in GI.read_registry(op.reg) if x.get("folder", "").endswith("R_run")]      # not used up
+    monkeypatch.setattr(GI, "REGISTERED_LIST_SHA256", both)
+    assert op.start("scored", r, "R_run", *ok) == 0
+
+
+def test_machine_checks_and_preparation_lists_start_without_a_pin_or_the_resume_switch(op, monkeypatch):
+    monkeypatch.setattr(X, "RESUME_ENABLED", False)
+    check, prep = op.list("check", (28150,), "smoke"), op.list("prep", (28147,), "smoke")
+    assert GO.main(["--announce", str(check), "--machine-check"]) == 0
+    op.push()
+    assert op.start("smoke", check, "check_run") == 0
+    op.announce(prep)
+    assert op.start("smoke", prep, "prep_run") == 0 and op.rerun(prep, "prep_run", "prep_again") == 0
+
+
+def test_an_interrupted_second_rerun_names_the_command_that_continues_it(op, monkeypatch, capsys):
+    """Review L2."""
+    s, _r = to_stage_s(op, monkeypatch)
+    (op.tmp / "S_again" / "notes.txt").write_text("stray")
+    tid = json.loads((op.tmp / "S_again" / X.R4.MANIFEST).read_text())["trials"][0]["tid"]
+    op.case.boom = {tid: [op.case.outside()]}
+    capsys.readouterr()
+    assert op.rerun(s, "S_run", "S_third", "--first-rerun-out", str(op.tmp / "S_again"), "--cause", "stray_or_partial_file", cmd="reattempt") == X.EXIT_INTERRUPTED
+    said = capsys.readouterr().out
+    assert "Continue it with 'g6_rerun.py run'" in said and "same command" not in said
+    op.case.signal = None
+    op.case.machine()
+    op.push()
+    assert op.rerun(s, "S_run", "S_third") == 0

@@ -71,7 +71,7 @@ def signoff_row(pid: str, commit: str) -> str:
 
 def approval_row(pid: str, list_sha256: str, what: str = "G6 S1 Part 2 machine time approved") -> str:
     """A G6 real-start approval row as real_start S2 requires it (review D53-H1): G6, 'approved', the list hash."""
-    return f"| {pid} | **{what} (test row); registered list {list_sha256}** |"
+    return f"| {pid} | **{what} (test row); registered list {list_sha256}** | **APPROVED (USER DECISION 2027-01-01)** |"
 
 
 def module_constants(path: Path) -> dict:

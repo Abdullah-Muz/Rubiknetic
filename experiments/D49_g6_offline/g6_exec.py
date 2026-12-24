@@ -375,7 +375,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log or reattempt is not None else registered_list_problems(doc))
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log or reattempt is not None else registered_list_problems(doc) + freeze_start_problems(doc))
     if doc["mode"] == "scored" and not G6_FROZEN:
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
@@ -1340,9 +1340,10 @@ COMBINED_KIND, COMBINED_SCHEMA = "g6_combined_verdict", 1
 
 
 def stage_s_from_file(path, doc: dict, reg_path: Path, out: Path, code: dict | None = None) -> dict | None:
-    """The combined verdict of stage S from the file that ``g6_combined.py --write`` made, checked and not trusted: Refusal unless it is the last
+    """The combined verdict of stage S from the file that ``g6_combined.py --write`` made. Refusal unless it is the last
     verdict of that list in the attempt registry, unchanged, made on this code with these settings, and good enough for stage R
-    (``futility_problems``). None without a file; ``execute`` then refuses stage R by itself."""
+    (``futility_problems``). This shows that and when it was written, not that it is true: whoever can write the registry could log a hand-made file.
+    That stays visible, and anybody can compute stage S again from its folder (review L5). None without a file; ``execute`` then refuses stage R by itself."""
     if path is None:
         return None
     if not futility_applies(doc):
@@ -1402,6 +1403,14 @@ def registered_list_problems(doc) -> list[str]:
     if STAGE_R in stages and len(stages) != STAGE_R_SOLVES:
         p.append(f"registered list: stage R needs {STAGE_R_SOLVES} solves in one list, found {len(stages)} (draft v3.1 §5.3)")
     return p
+
+
+def freeze_start_problems(doc) -> list[str]:
+    """What a complete freeze must hold, asked before a registered list is used up (review L1); a re-run follows its pinned list."""
+    if doc.get("mode") != "scored":
+        return []
+    return GI.pin_problems(GI.registered_list_sha256(doc), "scored", None) + ([] if RESUME_ENABLED else [
+        "RESUME_ENABLED = False: the first interruption would end this registered run for good"])
 
 
 def stage_r_stop_applies(doc) -> bool:
