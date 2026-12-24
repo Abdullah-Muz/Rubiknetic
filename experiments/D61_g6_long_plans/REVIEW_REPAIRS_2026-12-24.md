@@ -17,7 +17,7 @@ One medium finding should be settled before the wrapper is connected (F1), and o
 | **F4** | Low | `arm_moves.moves` compares only the kinds of steps and operations. A plan whose operations name other turns is accepted | `test_f4_…` | compare `move` and the grasps |
 | **F5** | Low | `plan_check.py` does not look for extra fields in the plan or in a step. G6 refuses both later | `test_f5_…` | compare the set of fields |
 | **F6** | Low, on G6's side | `read_reading_plan` checks the names of fields, not all values. A text in `solver.status` or `solver.direction`, a number in `used`, wrong `cost` and `counts`, and the `read_state` of another cube are accepted. The wrapper passes on whatever fields the solver gives; an extra one is refused by G6. The real solver writes none of this | `review_g6_fit.py` | closed lists for these values |
-| **F7** | Low, `INFERENCE` | An error of the solver ends the process. In G6's `run_job` most errors become a failed solve, but `MemoryError` and `OSError` count as an interruption, after which the solve may be read and planned again. The guarded process is not built, so this is open | read in the code | say in the design that any error after the reading is a failed solve |
+| **F7** | None, withdrawn | First written: a `MemoryError` or `OSError` of the solver counts as an interruption, after which the solve may be read again. **That was wrong.** `FACT`, tested later (`g6-review-2`, `test_d53_review_since_c171a31d.py`): such an error counts as our own fault; the solve has failed and is not started again | – | none |
 
 ## The questions
 
