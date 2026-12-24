@@ -45,8 +45,8 @@ def test_plan_is_legal_and_solves_the_cube(planner, turns, seed, how):
     scramble, solution = M.case(turns, seed)
     r = planner.plan(M.raw(M.state_of(scramble), how), solution)
     assert (r["action"], r["used"]) == ("PLAN", how)
-    problems, moved = CHECK.follow(r["plan"])
-    assert problems == []
+    assert CHECK.check(r["plan"]) == []
+    moved = CHECK.turned_faces(r["plan"])
     assert len(moved) == turns
     done = parse(" ".join(moved))                                    # worked out from the geometry of the plan, not read from it
     end = GeometricCube().apply_all(scramble).apply_all(done)
@@ -113,10 +113,29 @@ def test_check_finds_a_changed_plan(full, what):
 def test_check_imports_no_planner_code():
     names = {a.name.split(".")[0] for n in ast.walk(ast.parse((HERE / "plan_check.py").read_text())) if isinstance(n, ast.Import) for a in n.names}
     names |= {n.module.split(".")[0] for n in ast.walk(ast.parse((HERE / "plan_check.py").read_text())) if isinstance(n, ast.ImportFrom)}
-    assert names == {"__future__", "json", "pathlib", "numpy"}
+    assert names == {"__future__", "hashlib", "heapq", "json", "pathlib", "numpy"}
 
 
-# ------------------------------------------------------------------------------------------------- safe stops
+@pytest.mark.parametrize("change", [lambda m: [[v + 1e-9 for v in row] for row in m], lambda m: [[-v for v in row] for row in m], lambda m: m[:2], lambda m: None,
+                                    lambda m: [["1", 0, 0], [0, 1, 0], [0, 0, 1]], lambda m: [m[0], m[0], m[2]]])
+@pytest.mark.parametrize("which", ["R_before", "R_after"])
+def test_check_takes_a_matrix_as_it_stands(full, change, which):
+    p = copy.deepcopy(full[2]["plan"])
+    carry = next(s for s in p["steps"] if s["kind"] == "reorient")
+    carry[which] = change(carry[which])
+    assert CHECK.check(p)
+
+
+def test_cost_is_the_least_one_and_worked_out_without_the_planner(planner):
+    for turns, seed in ((4, 886004), (13, 886013)):
+        scramble, solution = M.case(turns, seed)
+        p = planner.plan(M.raw(M.state_of(scramble)), solution)["plan"]
+        assert CHECK.least_cost(p["start_grasp"], None, solution.split()) == p["cost"]
+        for wrong in ([p["cost"][0] + 1, p["cost"][1]], [p["cost"][0], p["cost"][1] - 1], tuple(p["cost"]), None):
+            assert CHECK.check({**p, "cost": wrong})
+
+
+# ------------------------------------------------------------------------------------------------- the planner runs the check (R3), hold (R4)
 class NeverPlan:
     def plan(self, *a):
         raise AssertionError("the planner must not be called")
@@ -126,6 +145,80 @@ STATE20 = M.state_of(M.case(20, 886000)[0])
 SOL20 = M.case(20, 886000)[1]
 
 
+class Spoilt:
+    """The real planner; its plan is changed before it is handed over."""
+
+    def __init__(self, real, change):
+        self.real, self.change = real, change
+
+    def plan(self, moves, grasp):
+        p = copy.deepcopy(self.real.plan(moves, grasp))
+        self.change(p)
+        return p
+
+
+
+def _other_way(p):
+    s = next(s for s in p["steps"] if s["kind"] == "handoff")
+    s["edge"][1], s["edge"][3] = s["edge"][3], s["edge"][1]
+
+
+SPOIL = {"cost": lambda p: p.update(cost=[1, 1]), "handoff": _other_way,
+         "carry": lambda p: next(s for s in p["steps"] if s["kind"] == "reorient").update(R_after=[[0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6]]),
+         "unrun": lambda p: p["unrun_edges"].append(["turn"])}
+
+
+@pytest.mark.parametrize("what", SPOIL)
+def test_a_plan_that_fails_the_check_is_never_returned(planner, what):
+    r = M.LP.LongPlanner(Spoilt(planner.planner, SPOIL[what])).plan(M.raw(STATE20), SOL20)
+    assert (r["action"], r["plan"]) == ("SAFE_STOP", None) and r["reason"].startswith("plan_check_failed: ")
+    assert r["solver"]["solution"] == SOL20
+
+
+def test_a_plan_that_cannot_be_followed_is_a_stop_and_no_crash(planner):
+    class Blind(PC.PlanCheck):
+        def check(self, plan):
+            raise KeyError("edge")
+    r = M.LP.LongPlanner(planner.planner, Blind()).plan(M.raw(STATE20), SOL20)
+    assert (r["plan"], r["reason"]) == (None, "plan_check_failed: cannot be followed (KeyError)")
+
+
+def test_result_names_the_files_also_when_it_stops(planner):
+    import hashlib
+    r = planner.plan(b"", SOL20)
+    assert set(r["files"]) == {f"experiments/{x}" for x in ("D22_face_reach/graph.py", "D22_face_reach/results/graph.json", "D22_face_reach/results/reach.json",
+                                                            "D28_g4_planner/planner.py", "D28_g4_planner/results/coverage_coax_L6.json")}
+    for name, h in r["files"].items():
+        assert hashlib.sha256((PC.REPO / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == h
+
+
+def test_planner_and_check_must_use_the_same_data(planner):
+    c = PC.PlanCheck()
+    c.files = {**c.files, "experiments/D22_face_reach/results/reach.json": "0" * 64}
+    with pytest.raises(RuntimeError, match="same data"):
+        M.LP.LongPlanner(planner.planner, c)
+
+
+def test_another_module_called_graph_is_refused(planner, monkeypatch):
+    import types
+    monkeypatch.setattr(planner.planner._mod, "GR", types.SimpleNamespace(**{**vars(planner.planner._mod.GR), "__file__": "/somewhere/graph.py"}))
+    with pytest.raises(RuntimeError, match="graph"):
+        M.LP.LongPlanner()
+
+
+@pytest.mark.parametrize("hold", ["straddle", "", None, "C1", 0.014])
+def test_only_c1_is_planned(hold):
+    r = M.LP.LongPlanner(NeverPlan()).plan(M.raw(STATE20), SOL20, hold)
+    assert (r["action"], r["plan"], r["reason"]) == ("SAFE_STOP", None, "hold_not_covered_by_g4")
+
+
+@pytest.mark.parametrize("hold", ["straddle", None])
+def test_check_refuses_a_plan_for_another_hold(full, hold):
+    p = {**full[2]["plan"], "hold": hold}
+    assert CHECK.check(p) and CHECK.check({k: v for k, v in p.items() if k != "hold"})
+
+
+# ------------------------------------------------------------------------------------------------- safe stops
 def swapped(state: str, a: int, b: int) -> str:
     s = list(state)
     s[a], s[b] = s[b], s[a]
@@ -238,7 +331,7 @@ def test_no_clock_and_no_random_module_is_imported_and_no_seed_is_named():
     names = {a.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Import) for a in n.names}
     names |= {f"{n.module}.{a.name}" for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ImportFrom) for a in n.names}
     assert names == {"__future__.annotations", "json", "sys", "pathlib.Path", "reading_log", "camera_planner.solution_solves", "planner_adapter.EDGE_TAG",
-                     "planner_adapter.NOT_COMPILED", "planner_adapter.FrozenPlanner", "rubiknetic.cube_logic.parse", "rubiknetic.cube_logic.to_string"}
+                     "planner_adapter.NOT_COMPILED", "planner_adapter.FrozenPlanner", "planner_adapter.GRAPH", "plan_check.HOLD", "plan_check.PlanCheck", "rubiknetic.cube_logic.parse", "rubiknetic.cube_logic.to_string"}
 
 
 def test_g5_keeps_its_own_limit_of_6_turns():

@@ -1,5 +1,8 @@
-"""Independent review of D61 (commit 2dd6af97): the reviewer's cases. MuJoCo blocked, made-up readings only. ``open_``: strict expected failure, the behaviour
-asked for; FACT: what the code does today. See REVIEW_2026-12-24.md. The comparison with PR3's records is in review_measure.py."""
+"""Independent review of D61 (commit 2dd6af97): the reviewer's cases. MuJoCo blocked, made-up readings only. FACT: what the code does today. See
+REVIEW_2026-12-24.md. The comparison with PR3's records is in review_measure.py.
+
+After the review (by the author of D61): R2, R3 and R4 are repaired. Their 8 expected failures are normal tests now, with unchanged conditions. The case of the
+needlessly long plan described the old behaviour (it passed); it now asks for the opposite, also when the numbers beside the steps are made to fit."""
 import sys
 
 sys.modules["mujoco"] = None
@@ -21,10 +24,6 @@ import plan_check as PC  # noqa: E402
 CHECK = PC.PlanCheck()
 
 
-def open_(what):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_2026-12-24 {what}")
-
-
 @pytest.fixture(scope="module")
 def planner():
     return M.LP.LongPlanner()
@@ -41,7 +40,6 @@ def full(planner):
 
 
 # ---- 1. can a wrong plan pass its check? ------------------------------------------------------------------------------------------------
-@open_("R2: a carry whose matrix is no rotation passes, because it is rounded first; the compiler uses the numbers as they are")
 def test_R2_a_carry_with_a_distorted_matrix_is_refused(full):
     p = copy.deepcopy(full["plan"])
     c = next(s for s in p["steps"] if s["kind"] == "reorient")
@@ -49,7 +47,6 @@ def test_R2_a_carry_with_a_distorted_matrix_is_refused(full):
     assert CHECK.check(p)
 
 
-@open_("R2: names, counts, cost and solution beside the steps are not compared with the steps")
 @pytest.mark.parametrize("what", ["counts", "cost", "edge_set", "unrun_edges", "orientation"])
 def test_R2_a_false_statement_beside_the_steps_is_found(full, what):
     p = copy.deepcopy(full["plan"])
@@ -61,13 +58,20 @@ def test_R2_a_false_statement_beside_the_steps_is_found(full, what):
     assert CHECK.check(p)
 
 
-def test_FACT_a_needlessly_long_plan_passes(full):
-    """Legal steps back and forth: allowed, only expensive. The check says nothing about cost."""
+@pytest.mark.parametrize("numbers_made_to_fit", [False, True])
+def test_a_needlessly_long_plan_is_found(full, numbers_made_to_fit):
+    """Legal steps back and forth: allowed, only expensive. Every step can be followed; the check finds the cost."""
     p = copy.deepcopy(full["plan"])
     a_b = {tuple(s["edge"][1:]): s for s in p["steps"] if s["kind"] == "handoff"}
     i, s = next((i, s) for i, s in enumerate(p["steps"]) if s["kind"] == "handoff" and (*s["edge"][3:], *s["edge"][1:3]) in a_b)
     p["steps"][i:i] = [s, a_b[(*s["edge"][3:], *s["edge"][1:3])]] * 50
-    assert len(p["steps"]) == len(full["plan"]["steps"]) + 100 and CHECK.check(p) == []
+    assert len(p["steps"]) == len(full["plan"]["steps"]) + 100 and CHECK.follow(p)[0] == []
+    if numbers_made_to_fit:
+        p["counts"] = M.LP.counts(p["steps"])
+        p["cost"] = [p["counts"]["a_to_b"] + p["counts"]["b_to_a"], p["counts"]["carry"]]
+        p["unrun_edges"] = [list(map(str, s["edge"])) for s in p["steps"] if tuple(s["edge"]) not in CHECK.run]
+        assert len(CHECK.check(p)) == 1 and "cheapest" in CHECK.check(p)[0]
+    assert CHECK.check(p)
 
 
 def test_random_damage_to_the_steps_never_passes_unless_the_same_turns_remain(full):
@@ -103,7 +107,6 @@ def test_same_plans_in_any_order_and_with_another_environment(planner, monkeypat
         assert json.dumps(result(fresh, j[0], j[1], j[2])) == first[j]
 
 
-@open_("R3: the planner takes whatever module is called 'graph' already; no result names the files it was made with")
 def test_R3_the_result_names_the_planner_files_it_was_made_with(full, planner):
     named = json.dumps(full)
     assert all(h in named for h in planner.planner.files.values())
@@ -121,7 +124,6 @@ def test_FACT_a_module_called_graph_that_is_there_first_is_used_instead(monkeypa
 
 
 # ---- 3. which hold? -------------------------------------------------------------------------------------------------------------------------------
-@open_("R4: the plan does not say with which hold it may be run; c1 comes only from the trial list")
 def test_R4_the_plan_names_the_hold_it_was_checked_for(full):
     assert full["plan"].get("hold") == "c1"
 

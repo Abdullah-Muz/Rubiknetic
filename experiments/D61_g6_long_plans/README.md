@@ -32,51 +32,106 @@ operation in six D10 tours (D49 README §3); `ASSUMPTION`: these times also hold
 
 | File | Job |
 |---|---|
-| `long_planner.py` | `LongPlanner().plan(raw reading, solution)` gives `PLAN` or `SAFE_STOP` with a reason. Nothing else goes in. Only the schema name, `solver` and `counts` differ from D59's result |
-| `plan_check.py` | independent check: follows holding arm, grasp and cube orientation, works out the turned face from the geometry. Shares no code with planner or D59 |
-| `made_up.py`, `measure.py` | made-up readings; the table above |
-| `test_d61_long_planner.py`, `check_two_processes.sh` | tests |
+| `long_planner.py` | `LongPlanner().plan(raw reading, solution)` gives `PLAN` or `SAFE_STOP` with a reason. It runs `plan_check.py` on every plan before returning it, plans for hold c1 only (P-211) and names the planner's files with their SHA-256 |
+| `plan_check.py` | independent check, no code shared with planner or D59: follows holding arm, grasp and cube orientation without rounding, works out the turned face from the geometry, compares hold, counts, cost and names with the steps, and finds the least cost by a search of its own |
+| `g6_wrapper.py` | from G6's reading record to what `g6_camera_g5.plan_from_reading` has to return. The solver is handed over as an argument. **Not connected** |
+| `arm_moves.py` | which arm moves of a compiled long plan PR3 never made, and which only once (section 5) |
+| `made_up.py`, `measure.py` | made-up readings; the measurements |
+| `test_d61_*.py`, `test_review_d61.py`, `check_two_processes.sh` | tests; the second is the reviewer's |
 
-Reasons for a stop: `malformed_reading`, `state_unknown`, `malformed_solution`, `solution_longer_than_20_turns`, `solution_does_not_solve_reading`,
-`cube_read_as_solved`, `no_plan`, `plan_turns_differ_from_solution`.
+Reasons for a stop: `hold_not_covered_by_g4`, `malformed_reading`, `state_unknown`, `malformed_solution`, `solution_longer_than_20_turns`, `solution_does_not_solve_reading`,
+`cube_read_as_solved`, `no_plan`, `plan_turns_differ_from_solution`, `plan_check_failed`. The wrapper adds `malformed_g6_record`, `fields_differ_from_logged_reading`,
+`start_after_second_view_not_supported`, `no_solution_within_limit`.
+
+**After the review (`REVIEW_2026-12-24.md`):**
+
+| Finding | State |
+|---|---|
+| R1 arm moves PR3 never made | tool built and tested on PR3; no long plan is compiled, so there is no answer for one yet |
+| R2 check rounds, does not compare numbers | repaired; needless steps are found as well |
+| R3 check not called, files not named | repaired; another module called `graph` is refused too |
+| R4 hold not named | repaired |
+| Gaps 1, 2, 3 and 7 of the interface | closed by the wrapper. Gap 4 (second view): refused. Gaps 5 and 6 (compiling, pinned list) are open |
+
+The 8 expected failures of the reviewer are normal tests now, with unchanged conditions. One case described the old behaviour (a needlessly long plan passes); it now asks for the opposite.
+The reviewer's measurements, run again with the repaired check, gave the same file.
 
 ## 3. Tests
 
-`FACT`: **80 tests, all passed** (11 s).
-- 40 plans, 1 to 20 turns, from both start grasps: no problem found by `plan_check.py`; the turns it worked out solve the cube in both models of `cube_logic`.
-- The check itself: it noticed every single missing step and every exchange of two neighbouring steps of a 20-turn plan, and 9 kinds of changed plan.
-- 11 bad readings and 9 bad solutions are refused before the planner is called. While planning, no file is opened.
+`FACT`: **201 tests, all passed**, made-up readings, MuJoCo blocked: `test_d61_long_planner.py` 108, `test_review_d61.py` 16, `test_d61_g6_wrapper.py` 34, `test_d61_arm_moves.py` 43
+(3 of these need PR3's plans and records, which are not on this branch; elsewhere they are skipped).
+- 40 plans, 1 to 20 turns, from both start grasps: the check finds nothing; the turns it worked out solve the cube in both models of `cube_logic`.
+- The check notices every missing step and every exchange of two neighbouring steps of a 20-turn plan, changed matrices, numbers and names. A plan spoilt on purpose is never returned.
+- Bad readings, solutions and G6 records are refused before the planner or the solver is asked. While planning, no file is opened.
 
 `FACT`: `check_two_processes.sh`: 60 results (40 plans, 20 stops), the same bytes from two processes, one after the other, with `PYTHONHASHSEED` 1 and 4242.
 
-`FACT`, done once by hand, not a test: the solver of choice K with its proposed limits, followed by this planner, on six made-up states: 17 to 20 turns, 6 of 6 plans without a problem.
+`FACT`, done once by hand, not a test: the wrapper with the real solver of choice K and its proposed limits, on five made-up states of 4 to 20 turns: five plans, and G6's own
+`g6_camera_run.outcome` (branch `g6-offline-tools`, `e3631163`) says `RUN` for each when it is given a made-up compiled plan with the same turns.
 
 Seeds: 886000-886099, symbolic only. `FACT`: not found on any branch, neither in names and seed fields nor inside a registered range. No registry row yet.
 
 ## 4. Negative results and limits
 
 - **A wrong reading gives a wrong plan.** If the reader is sure of another possible cube, the plan solves that cube and leaves the real one unsolved (tested). Planning cannot notice it.
-- **A plan here is not yet something the robots can do.** It uses only grasps, handoffs and turns that passed the static check; the ways between them are not checked.
-- The independent check reads the same reach data as the planner. An error in those data is not found.
+- **A plan here is not yet something the robots can do.** All 17 kinds of step were carried out in PR3 (review), but the ways between two poses depend on the arms' postures, which only the compiler chooses.
+- The independent check reads the same reach data as the planner. An error in those data is not found by it.
 - The made-up solutions are slightly cheaper than real ones: G6's study had 99.4 operations for uniform states (91 to 110), here 95.6.
-- About 58 handoffs in one solve. `INFERENCE`: the reliability of a handoff decides a complete solve, not planning.
-- A cube read as solved stops (`PROPOSAL`), because G6's runner also counts an empty solution as a failed start.
+- PR3 has no failure in 164 handoffs, 60 turns and 51 carries; nothing shows which kind of operation is the weakest. PR3 ended with a mechanical PASS under exception V8; the user has not accepted it yet.
+- A cube read as solved stops (`PROPOSAL`), as in G6's runner.
 - Not tested: another machine, Python or numpy version.
 
-## 5. What the connection to G6 needs (`PROPOSAL`)
+## 5. Which arm moves are new? (finding R1)
 
-1. **`plan_from_reading` in `g6_camera_g5.py`** gets G6's own record (`schema, pictures, fields, raw`), not D59's. It must take the logged reading from `raw`, write it in canonical form,
-   check that it agrees with `fields`, call the solver of choice K, then `LongPlanner.plan`. `action`, `reason`, `solver.solution` and `plan` already have the names G6 reads;
-   add the solver's step count to `solver`.
-2. **Pinned list:** `long_planner.py`, `reading_log.py`, `planner_adapter.py`, `camera_planner.py` (only `solution_solves` is used), the solver and the planner's data files. The guarded process must allow the same files.
-3. **Compiler:** `compile.py` takes the list `plan["steps"]` as it is (read in the code, not run). `g6_compile.py` takes a plan file made from a known draw, so it needs a way in without draw and scramble.
-4. **Second view:** the plan then starts in another grasp and names the carry already made (`already_done`). The frozen compiler always starts at the standard grasp. This is W-14 and needs changes in
-   frozen files after the G4 sign-off.
-5. A registry row for the seed block; a decision about a cube read as solved.
+```
+python -B arm_moves.py --plans PR3_PLANS --records PR3_RECORDS LONG_PLAN.json ...
+```
 
-## 6. What still needs the simulator
+**The same move** (`PROPOSAL`) of arm A means: the same step (grasp before and after), and the planned joint angles, laid over each other from start to end, never differ by more than 0.2 rad in any
+joint. 0.2 rad is the compiler's own limit for "the arm is where the plan says". A whole turn of joint 1, 3, 5 or 7 more counts as another posture. Steps in which arm A stands still while B turns or
+receives are listed separately, with A's posture. A tour of PR3 counts only if its record shows that this very plan was carried out with c1, without retry, stop or shift; all ten do (`FACT`).
+
+`FACT`, each PR3 tour compared with the other nine (`results/arm_moves_pr3_2026-12-24.json`), moves never made in the other nine:
+
+| Limit in rad | 0.02 | 0.05 | 0.1 | **0.2** | 0.3 | 0.5 | 1.0 |
+|---|---|---|---|---|---|---|---|
+| arm A, 133 moves, whole way | 14 | 14 | 10 | **10** | 10 | 10 | 10 |
+| only the postures at both ends | 14 | 14 | 10 | 10 | 10 | 10 | 10 |
+| whole turns ignored | 12 | 12 | 8 | 8 | 8 | 8 | 8 |
+| made exactly once in the other nine (whole way) | 30 | 30 | 28 | **26** | 26 | 20 | 20 |
+| arm A standing still, 142 | 15 | 15 | 11 | **11** | 11 | 11 | 11 |
+
+- **The count hardly depends on the limit:** from 0.1 to 1.0 rad it is the same. The new moves differ by much more than a little inaccuracy. 0.2 rad gives the reviewer's 10, found there by another method.
+- "Made once" depends on it more (20 to 30).
+- `INFERENCE`: 10 of 133 is 7.5 %; about 46 arm A moves in a long solve would give 3 to 4 new ones. Only a compiled long plan can tell.
+
+**Arm B:** the records hold no joint angles of arm B, and the plans hold them only for turns on the sides +y and -y. So the tool compares the step, the roll of B's last joint since the last turn, and for +-y turns
+the planned way. Never made in the other nine tours: 3 of 142, at every limit.
+
+**Two things about arm B's last joint** (`results/arm_b_rolls_2026-12-24.json`):
+1. `FACT`: B changes the direction of its pads always by +90 degrees, never back; only a turn undoes it. The rolls worked out from the plans are those in all ten records. In 400 real solutions the sum
+   between two turns never exceeds 180 degrees, as in PR3. **But 345 of 3,963 turns (9 %, about 1.7 for each solve of a random state) begin after a roll with which PR3 never began such a turn:** every turn on side +y
+   after 180 degrees (280) and half turns on side -y after 180 degrees (65). `INFERENCE`: B unrolls before it moves to the cube, as in PR3's five quarter turns on -y, so the risk looks small.
+2. `INFERENCE` (from the code and the recorded corrections; the angle itself is not recorded): a half turn on side +x after 180 degrees commands this joint to at most 357.3 degrees in PR3. If its limit is
+   360 degrees, 2.7 degrees are left. PR3 did 9 such turns without a failure; a solve of a random state has about 2.3. The small correction before each handoff (at most 0.7 degrees in PR3) uses the same room.
+   **To check in the simulator before long solves.**
+
+## 6. What the connection to G6 needs (`PROPOSAL`)
+
+1. In `g6_camera_g5.py`: `plan_from_reading = ReadingToPlan(solve_reading, short, long).plan_from_reading`, inside the guarded process. The two limits must be fixed numbers first.
+2. **Reasons:** if the wrapper stops before the solver has answered, `solver.solution` is empty and G6's `outcome` says `no_solution`. The true reason stands in `reason`; G6 should pass it on.
+3. **Pinned list:** `g6_wrapper.py`, `long_planner.py`, `plan_check.py`, `reading_log.py`, `planner_adapter.py`, `camera_planner.py` (only `solution_solves` is used), the solver and the planner's data files. The guarded
+   process must allow the same files, and D59 and D61 must be on G6's branch.
+4. **Hold:** the runner should compare `plan["hold"]` with the hold of its list.
+5. **Pictures:** G6 and D59 both keep hashes of the pictures, made in different ways. The wrapper does not compare them.
+6. **Compiler:** `compile.py` takes the list `plan["steps"]` as it is (read in the code, not run). `g6_compile.py` takes a plan file made from a known draw, so it needs a way in without draw and scramble.
+7. **Second view (W-14):** the wrapper refuses it. `LongPlanner` itself still plans such a start and names the carry already made (`already_done`).
+8. A registry row for the seed block.
+
+## 7. What still needs the simulator
 
 - Compiling plans of about 95 operations: never done so far. D48 estimates 40 to 53 minutes of computing each; the compiler gives up after 400 search steps, a limit so far used only with short plans.
 - Whether the arms' joint angles stay continuous over the whole solve.
 - The tour that pauses for pictures and then takes its plan (W-6), and a complete solve with it.
+- Arm B's last joint near its limit (section 5).
 - Real simulated time, slip that adds up over about 58 handoffs, and the success rate.
