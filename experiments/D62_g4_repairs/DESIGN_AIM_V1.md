@@ -1,5 +1,7 @@
 # Aiming instead of pressing: the smallest experiment (design, version 1)
 
+**Replaced by `DESIGN_AIM_V2.md` (2026-12-24, after the review `e043fcd7`).** Its rule for "less twist" compared sizes only and could be met without any effect of the angle; the risk and the price of a success were missing. The text below is unchanged.
+
 **2026-12-24. On paper only; UNSCORED; not reviewed. The user is being asked; no answer exists, and P-234 covers pressing only.** Unmarked statements are `PROPOSAL`.
 Base: `docs/G4_SOURCE_OF_THE_CROOKED_CUBE_2026-12-24.md` (`a4d190a4`, "source page"). Its numbers were made again with its scripts and agree. Numbers here: `aim_numbers.py`, `results/aim_numbers_2026-12-24.json`. No program for a run is written.
 

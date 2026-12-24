@@ -1,0 +1,330 @@
+{
+ "before_during_after_record_and_aimed": {
+  "before": [
+   0.37,
+   0.39
+  ],
+  "twist": [
+   0.82,
+   0.41
+  ],
+  "after": [
+   0.57,
+   0.5
+  ]
+ },
+ "chances": {
+  "as on paper, unknowns drawn as in version 1": {
+   "version 1": {
+    "helps enough": 84,
+    "not decided": 11,
+    "hand does not carry": 4,
+    "stop": 1,
+    "does not help": 1
+   },
+   "version 2": {
+    "helps enough": 66,
+    "not decided": 29,
+    "hand does not carry": 4,
+    "stop": 1,
+    "does not help": 1
+   },
+   "conditions met": {
+    "slope": 96,
+    "without the three above 0": 72
+   }
+  },
+  "half the slope": {
+   "version 1": {
+    "helps enough": 58,
+    "not decided": 40,
+    "does not help": 2,
+    "stop": 0
+   },
+   "version 2": {
+    "not decided": 60,
+    "helps enough": 38,
+    "does not help": 2,
+    "stop": 0
+   },
+   "conditions met": {
+    "without the three above 0": 80,
+    "slope": 63
+   }
+  },
+  "a quarter of the slope": {
+   "version 1": {
+    "not decided": 55,
+    "does not help": 38,
+    "helps enough": 6,
+    "stop": 1
+   },
+   "version 2": {
+    "not decided": 61,
+    "does not help": 38,
+    "stop": 1,
+    "helps enough": 0
+   },
+   "conditions met": {
+    "without the three above 0": 58,
+    "slope": 1
+   }
+  },
+  "no answer to the aim, scatter 0.3": {
+   "version 1": {
+    "does not help": 69,
+    "stop": 26,
+    "not decided": 4,
+    "helps enough": 0
+   },
+   "version 2": {
+    "does not help": 69,
+    "stop": 26,
+    "not decided": 5
+   },
+   "conditions met": {
+    "without the three above 0": 8,
+    "slope": 0
+   }
+  },
+  "the angle does nothing, every twist 20 % smaller": {
+   "version 1": {
+    "helps enough": 100
+   },
+   "version 2": {
+    "not decided": 100
+   },
+   "conditions met": {
+    "without the three above 0": 100,
+    "slope": 0
+   }
+  },
+  "the angle does nothing, every twist 20 % smaller, scatter 0.15": {
+   "version 1": {
+    "helps enough": 75,
+    "not decided": 24,
+    "does not help": 1
+   },
+   "version 2": {
+    "not decided": 99,
+    "helps enough": 1,
+    "does not help": 1
+   },
+   "conditions met": {
+    "without the three above 0": 97,
+    "slope": 1
+   }
+  },
+  "the angle does nothing, every twist 40 % smaller": {
+   "version 1": {
+    "helps enough": 100
+   },
+   "version 2": {
+    "not decided": 95,
+    "helps enough": 5
+   },
+   "conditions met": {
+    "without the three above 0": 100,
+    "slope": 6
+   }
+  }
+ },
+ "scored_risk_Rayleigh_and_Weibull": {
+  "today": {
+   "gone": 0.0,
+   "risk_percent": [
+    38,
+    58
+   ]
+  },
+  "as on paper, all 37 half turns": {
+   "gone": 0.54,
+   "risk_percent": [
+    2,
+    6
+   ],
+   "range_95": [
+    0.37,
+    0.63
+   ],
+   "risk_percent_at_the_ends": [
+    [
+     5,
+     16
+    ],
+    [
+     2,
+     4
+    ]
+   ]
+  },
+  "half as strong": {
+   "gone": 0.35,
+   "risk_percent": [
+    6,
+    18
+   ],
+   "range_95": [
+    0.27,
+    0.4
+   ],
+   "risk_percent_at_the_ends": [
+    [
+     11,
+     26
+    ],
+    [
+     5,
+     14
+    ]
+   ]
+  },
+  "all 37 without their three largest": {
+   "gone": 0.5,
+   "risk_percent": [
+    2,
+    7
+   ],
+   "range_95": [
+    0.29,
+    0.62
+   ],
+   "risk_percent_at_the_ends": [
+    [
+     10,
+     24
+    ],
+    [
+     2,
+     4
+    ]
+   ]
+  },
+  "as on paper, PR3 only (numbers from the tours before it), 20 half turns": {
+   "gone": 0.44,
+   "risk_percent": [
+    4,
+    11
+   ],
+   "range_95": [
+    0.07,
+    0.59
+   ],
+   "risk_percent_at_the_ends": [
+    [
+     30,
+     50
+    ],
+    [
+     2,
+     4
+    ]
+   ]
+  },
+  "half as strong, PR3 only": {
+   "gone": 0.31,
+   "risk_percent": [
+    8,
+    21
+   ],
+   "range_95": [
+    0.14,
+    0.4
+   ],
+   "risk_percent_at_the_ends": [
+    [
+     22,
+     41
+    ],
+    [
+     4,
+     14
+    ]
+   ]
+  },
+  "PR3 without its three largest": {
+   "gone": 0.28,
+   "risk_percent": [
+    10,
+    25
+   ],
+   "range_95": [
+    -0.16,
+    0.55
+   ],
+   "risk_percent_at_the_ends": [
+    [
+     58,
+     74
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  "my own forecast for new tours": {
+   "gone": 0.2,
+   "risk_percent": [
+    16,
+    34
+   ],
+   "range_95": [
+    -0.1,
+    0.45
+   ],
+   "risk_percent_at_the_ends": [
+    [
+     50,
+     68
+    ],
+    [
+     3,
+     10
+    ]
+   ]
+  },
+  "exactly what is asked for": {
+   "gone": 0.25,
+   "risk_percent": [
+    12,
+    28
+   ]
+  },
+  "the 13 of the experiment without their three largest (0.19)": {
+   "gone": 0.19,
+   "risk_percent": [
+    17,
+    35
+   ]
+  }
+ },
+ "three_largest_of_the_37": [
+  [
+   "s28145",
+   1.82
+  ],
+  [
+   "s28169",
+   1.75
+  ],
+  [
+   "s28160",
+   1.56
+  ]
+ ],
+ "risk_percent_with_curves_fitted_anew_to_the_37": {
+  "today": [
+   38,
+   58
+  ],
+  "as on paper": [
+   2,
+   3
+  ],
+  "half as strong": [
+   6,
+   8
+  ]
+ }
+}
