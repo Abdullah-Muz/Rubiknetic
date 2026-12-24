@@ -194,7 +194,7 @@ def test_the_order_on_the_remote():
     t = P.seconds("2026-12-24T10:00:00Z")
     assert P.order([("1", t + 1, b), ("2", t + 31, b + r)], "a") == [] and P.order([("1", t + 1, b), ("2", t + 31, b + r)], "other") == []
     for bad, why in (([("1", t + 31, b + r)], "beginning"), ([("1", t + 1, b), ("2", t + 31, r)], "append"), ([("1", t + 40, b), ("2", t + 41, b + r)], "beginning"),
-                     ([("1", t + 1, b), ("2", t + 10, b + r)], "older than a line"), ([("1", t + 1, b), ("2", t, b)], "older than the one before")):
+                     ([("1", t + 1, b), ("2", t + 10, b + r)], "older than a line"), ([("1", t + 10, b), ("2", t + 4, b)], "older than the one before")):
         assert why in " ".join(P.order(bad, "a")), (why, P.order(bad, "a"))
 
 

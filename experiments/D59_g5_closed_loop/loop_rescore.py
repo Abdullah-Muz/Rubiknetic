@@ -38,7 +38,7 @@ CORNERS = (("URF", 8, 9, 20), ("UFL", 6, 18, 38), ("ULB", 0, 36, 47), ("UBR", 2,
 EDGES = (("UR", 5, 10), ("UF", 7, 19), ("UL", 3, 37), ("UB", 1, 46), ("DR", 32, 16), ("DF", 28, 25), ("DL", 30, 43), ("DB", 34, 52),
          ("FR", 23, 12), ("FL", 21, 41), ("BL", 50, 39), ("BR", 48, 14))
 CAMERA_ORDER = ("rig_az60_el-30", "rig_az270_el15", "rig_az240_el-60", "low_az30_el15")
-SLIP_COSTS_COMPLETION = False                     # as in the verdict: off; see DESIGN_REVISION_5.md, section 4
+SLIP_COSTS_COMPLETION = False                     # as in the verdict: off; see DESIGN_REVISION_6.md, section 4
 CLEAN_TOURS, FAULT_REPEATS = {"S7": 4, "S8b": 12}, {"S7": 1, "S8b": 3}
 FAULT_IDS = ["CF1", "CF2", "CF3", "CF4", "CF5", "CF6", "CF7", "CF8"]
 

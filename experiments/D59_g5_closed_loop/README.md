@@ -11,6 +11,9 @@
 | W-7 monitor | `DESIGN_W7_MONITOR.md` | `loop_monitor.py`, `slip_interface.py`; on paper: `SLIP_ACROSS_CARRIES.md`, `carry_counts.py` |
 | W-9 sensor errors | `DESIGN_W9_SENSOR.md` | `../D47_g5_perception/sensor_noise.py` (three new fields, off), `sensor_fixture.py` |
 
+**Revision 6 (2026-12-24)** answers its closing check (S1 to S5): git's settings cannot redirect the witness, failures of the network are bridged and logged, a stop cannot be used to choose
+as far as the frames show it. See `DESIGN_REVISION_6.md`. `tests/test_d59_loop.py` has **not** been run on revisions 4 to 6.
+
 **Revision 5 (2026-12-24)** answers the review of revision 4 (N1 to N8): a registered run is held to a pinned form (not filled yet) and its witness must stand on a remote branch
 during the run; H8 counts by the plan's wording again. See `DESIGN_REVISION_5.md`, also for what stays unprotected. `tests/test_d59_loop.py` has **not** been run on revisions 4 and 5.
 
@@ -66,7 +69,7 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 - The re-scorer checks the turns (they solve the read state, smallest number) and the first grasp, not the whole robot plan. It has the same
   author as the verdict and reads the same record: what the record does not hold, neither can see.
 - **Stricter than the plan's text** (`PROPOSAL`): one incomplete or unsupported record makes the run INVALID, and one broken monitor rule fails the
-  line `monitor`. Two further conditions for a completed clean tour are switched off since revision 5 and wait for a change of the plan (`DESIGN_REVISION_5.md`, section 4).
+  line `monitor`. Two further conditions for a completed clean tour are switched off since revision 5 and wait for a change of the plan (`DESIGN_REVISION_6.md`, section 4).
 - **The readings are made again from frames, but the frames of tours do not exist yet.** The closed-loop tests use made-up pictures. The real reader
   ran on 4 saved step-2 scenes only, without the robot mask.
 - **The robot mask matters.** With sensor noise and without the mask, each of the 4 scenes had one confident wrong letter (always white); every

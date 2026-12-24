@@ -1,4 +1,4 @@
-"""D59 revision 5: the course of a run, written outside the run folder (review findings E2, N2 to N4; DEVELOPMENT; UNSCORED; 2026-12-24).
+"""D59 revision 6: the course of a run, written outside the run folder (review findings E2, N2 to N4; DEVELOPMENT; UNSCORED; 2026-12-24).
 
 One JSON line per event in ``<registry>_witness.jsonl`` beside the attempt registry. Every line has the attempt, its time, and the SHA-256 of all bytes before it.
 
@@ -6,7 +6,9 @@ One JSON line per event in ``<registry>_witness.jsonl`` beside the attempt regis
   begin    a tour begins. Written BEFORE the tour, so that a tour which is stopped by hand leaves a line
   record   a tour is finished. Written BEFORE the record itself, so that no kill can leave a record without its line. ``record_sha256``: the whole
            content of the record; ``result_sha256``: the same without the number and the time of the start
-  stopped  the tour ended without a record (reason: the type of the error)
+  stopped  the tour ended without a record: reason, and what had been seen of it (checks, length and SHA-256 of the frames so far). After a kill the next start writes the
+           line from the frames that are still there (``late``)
+  network  one failed try to reach the remote: its number and the reason
   repair   half a line, left by a kill, was cut off at a start (its SHA-256 and length)
 ``late``: true if a later start had to add the line. A late line proves nothing about its record.
 
@@ -14,6 +16,9 @@ What the lines mean for a run (``compare``):
   * a record that is not the witnessed one, a witnessed record that is gone, a tour or start that only one side knows: INVALID
   * a tour that was begun more than once counts (plan section 5.3: same trial, same seeds) and is reported. If it had already been FINISHED once, the
     second result must be the same to the last bit, otherwise INVALID: nobody may choose between two results
+  * a tour that was stopped begins with the same seeds, so its repeat must show the same pictures up to the stop, byte for byte, otherwise INVALID. If it had been
+    seen to its end already, or nothing is known of it, the repeat proves nothing: ``doubtful``. What a doubtful tour counts is not decided
+    (DESIGN_REVISION_6.md, section 3); until then registered data are INCOMPLETE
   * registered data: every record needs a line that is not late, on the remote branch (``pushed.py``)
 
 **The local file alone proves nothing**, because whoever can change the run folder can change this file as well.
@@ -28,7 +33,7 @@ from pathlib import Path
 from rubiknetic.g5_scoring import runio as IO
 
 KINDS = {"start": {"k", "manifest_sha256", "isolation_sha256"}, "begin": {"tid", "start"}, "record": {"tid", "start", "record_sha256", "result_sha256"},
-         "stopped": {"tid", "start", "reason"}, "repair": {"cut_bytes", "cut_sha256"}}
+         "stopped": {"tid", "start", "reason", "checks", "frames_bytes", "frames_sha256"}, "network": {"number", "reason"}, "repair": {"cut_bytes", "cut_sha256"}}
 COMMON = {"kind", "attempt_id", "time", "late", "prev_sha256"}
 
 
@@ -107,6 +112,43 @@ def read(p: Path, attempt_id: str) -> tuple[list[dict], list[str]]:
     return parse(Path(p).read_bytes() if Path(p).exists() else b"", attempt_id)
 
 
+def frames_of(out: Path, tid: str) -> Path:
+    return Path(out).with_name(Path(out).name + "_frames") / f"{tid}.frames"
+
+
+def stop(registry: Path, attempt_id: str, tid: str, start: int, reason: str, frames: Path | None, late: bool = False) -> None:
+    """``frames``: the file as it is now; None: the tour had not begun to look."""
+    raw = b"" if frames is None else frames.read_bytes() if frames.exists() else None
+    n = None if raw is None else raw.count(b'"entry": "scene"')
+    write(registry, "stopped", attempt_id, late, tid=tid, start=start, reason=reason, checks=n, frames_bytes=None if raw is None else len(raw), frames_sha256=None if raw is None else _sha(raw))
+
+
+def seen_before(rows: list[dict], begun: set, out: Path | None) -> tuple[dict, list[str], list[str]]:
+    """({tour: [its earlier runs]}, doubtful tours, problems). ``seen``: part / all / nothing known / other pictures / finished."""
+    ends = {(x["tid"], x["start"]): x for x in [*of(rows, "stopped"), *of(rows, "record")]}
+    stops, doubt, probs = {}, [], []
+    for tid in sorted({t for t, _ in begun}):
+        runs = sorted(k for t, k in begun if t == tid)
+        last = frames_of(out, tid) if out is not None else None
+        raw = last.read_bytes() if last is not None and last.exists() else None
+        for k in runs[:-1]:
+            x = ends.get((tid, k))
+            if x is not None and x["kind"] == "record":
+                seen = "finished"
+            elif x is None or x["frames_bytes"] is None or raw is None:
+                seen = "nothing known"
+            elif _sha(raw[:x["frames_bytes"]]) != x["frames_sha256"]:
+                seen = "other pictures"
+                probs.append(f"{tid}: the repeat does not show what was seen before the stop of start {k}")
+            else:
+                seen = "all" if x["frames_bytes"] == len(raw) else "part"
+            stops.setdefault(tid, []).append({"start": k, "reason": x["reason"] if x is not None and x["kind"] == "stopped" else None, "late": bool(x and x["late"]),
+                                              "checks": x["checks"] if x is not None and x["kind"] == "stopped" else None, "seen": seen})
+            if seen in ("all", "nothing known") and tid not in doubt:
+                doubt.append(tid)
+    return stops, doubt, probs
+
+
 def refusals(registry: Path, attempt_id: str, records: dict) -> list[str]:
     """What forbids a further start: a broken file, or a record that is not the witnessed one."""
     probs = read(path_of(registry), attempt_id)[1]
@@ -124,6 +166,10 @@ def catch_up(registry: Path, attempt_id: str, out: Path, records: dict, k: int) 
     for b in IO.read_lines(Path(out) / IO.BEGUN):
         if (b["tid"], b["start"]) not in known:
             write(registry, "begin", attempt_id, late=True, tid=b["tid"], start=b["start"])
+    ended = {(x["tid"], x["start"]) for x in [*of(rows, "record"), *of(rows, "stopped")]}
+    for b in IO.read_lines(Path(out) / IO.BEGUN):
+        if (b["tid"], b["start"]) not in ended and b["tid"] not in records:
+            stop(registry, attempt_id, b["tid"], b["start"], "no word: killed, or the power failed", frames_of(out, b["tid"]), late=True)
     known = {x["tid"] for x in of(rows, "record")}
     for tid, p in records.items():
         if tid not in known:
@@ -155,6 +201,8 @@ def compare(p, attempt_id: str, records: dict, out: Path | None = None) -> tuple
     times: dict[str, int] = {}
     for tid, _ in begun:
         times[tid] = times.get(tid, 0) + 1
+    stops, doubt, more = seen_before(rows, begun, out) if out is not None else ({}, [], [])
+    probs += more
     return probs, {"lines": len(done), "missing": sorted(set(records) - set(done)), "late": sorted(t for t, x in done.items() if x[-1]["late"]),
                    "restarted": {t: n for t, n in sorted(times.items()) if n > 1}, "finished_twice": sorted(t for t, x in done.items() if len(x) > 1),
-                   "repaired": len(of(rows, "repair"))}
+                   "stops": stops, "doubtful": doubt, "network_failures": len(of(rows, "network")), "repaired": len(of(rows, "repair"))}

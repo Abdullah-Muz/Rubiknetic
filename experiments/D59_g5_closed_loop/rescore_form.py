@@ -1,8 +1,8 @@
-"""D59 revision 5: the re-scorer's own look at registered data (DEVELOPMENT; UNSCORED; 2026-12-24).
+"""D59 revision 6: the re-scorer's own look at registered data (DEVELOPMENT; UNSCORED; 2026-12-24).
 
 Same questions as ``registered_form`` and ``pushed``, written again from the design; it imports neither them nor any other module of the project.
 ``refusals(folder, manifest, reader)`` returns what forbids a judgement; an empty list for made-up data. The witness is taken from the remote with a
-fresh copy of the branch in a temporary folder, not from anything that lies beside the run.
+fresh copy of the branch in a temporary folder, not from anything that lies beside the run, and without any git setting of the user or the system.
 """
 from __future__ import annotations
 
@@ -68,11 +68,19 @@ def refusals(folder: Path, manifest: dict, reader) -> list[str]:
 def _versions(where: dict) -> list[tuple[int, bytes]]:
     """(time of the commit, file) of every commit on the branch, oldest first, straight from the remote."""
     with tempfile.TemporaryDirectory() as d:
+        # nothing of the caller's environment but the name of a password helper; no settings file of user or system; home is the empty folder
+        alone = {"PATH": "/usr/bin:/bin", "HOME": d, "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0",
+                 "GIT_SSH_COMMAND": "ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes"}
+        who = os.environ.get("D59_CREDENTIAL_HELPER")
+        ask = ["-c", "http.followRedirects=false"] + (["-c", "credential.helper=" + who] if who else [])
+
         def git(*a):
-            r = subprocess.run(["git", *a], capture_output=True, cwd=d, timeout=120, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+            r = subprocess.run(["git", *ask, *a], capture_output=True, cwd=d, timeout=120, env=alone)
             if r.returncode:
                 raise OSError(f"git {a[0]} failed")
             return r.stdout
+        if git("ls-remote", "--get-url", where["url"]).decode().rstrip("\n") != where["url"]:
+            raise OSError("git would ask another address than the pinned one")
         git("clone", "--quiet", "--bare", "--single-branch", "--branch", where["branch"], where["url"], d + "/w")
         told = git("ls-remote", where["url"], "refs/heads/" + where["branch"]).split()[0].decode()
         rows = [x.split() for x in git("--git-dir", d + "/w", "log", "--first-parent", "--format=%H %ct", "refs/heads/" + where["branch"]).decode().splitlines()]
@@ -91,9 +99,9 @@ def _witness(folder: Path, where: dict) -> list[str]:
     attempt = json.loads((folder / "STARTS.txt").read_text().splitlines()[0])["attempt_id"] if (folder / "STARTS.txt").exists() else None
     if attempt is None:
         return ["the run has no start"]
-    old, clock, first, told = b"", 0, {}, {}
+    old, clock, first, told, broken, closed = b"", 0, {}, {}, {}, set()
     for n, (when, now) in enumerate(versions):
-        if now[:len(old)] != old or when < clock:
+        if now[:len(old)] != old or when < clock - SLACK_S:
             return ["the branch does not only grow"]
         at = len(old)
         for part in now[len(old):].splitlines(keepends=True):
@@ -107,15 +115,24 @@ def _witness(folder: Path, where: dict) -> list[str]:
                 return ["a commit is older than a line in it"]
             if x["kind"] == "begin":
                 first[x["tid"], x["start"]] = (n, when)
+            if x["kind"] == "stopped":
+                broken[x["tid"], x["start"]] = (x["frames_bytes"], x["frames_sha256"])
             if x["kind"] == "record":
+                closed.add((x["tid"], x["start"]))
                 b = first.get((x["tid"], x["start"]))
                 told.setdefault(x["tid"], []).append((x["record_sha256"], x["result_sha256"], not x["late"] and b is not None and b[0] < n and b[1] <= _clock(x["time"]) + SLACK_S))
-        old, clock = now, when
+        old, clock = now, max(clock, when)
     out, files = [], {p.stem: p for p in folder.glob("*/*.json") if p.parent.name in ("clean", "fault", "reserve")}
     for tid, p in sorted(files.items()):
         r = json.loads(p.read_bytes())
         whole = _sha(json.dumps({k: v for k, v in r.items() if k != "array_files"}, sort_keys=True, separators=(",", ":")).encode())
         lines = told.pop(tid, [])
+        starts = sorted(k for t, k in first if t == tid)
+        film = folder.parent / (folder.name + "_frames") / (tid + ".frames")
+        for k in starts[:-1]:                          # an earlier run of this tour: finished with a line, or stopped after a part of what the film shows now
+            size, mark = broken.get((tid, k), (None, None))
+            if (tid, k) not in closed and (size is None or not film.is_file() or size >= film.stat().st_size or _sha(film.read_bytes()[:size]) != mark):
+                out.append(f"{tid} was begun more than once, and its first run is not shown to be a part of the last one")
         if not lines or not lines[-1][2]:
             out.append(f"{tid} was not announced in time")
         elif lines[-1][0] != whole or len({x[1] for x in lines}) > 1:

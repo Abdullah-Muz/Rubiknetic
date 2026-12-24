@@ -1,4 +1,4 @@
-"""D59 revision 5: the witness on a remote branch (review finding N2; DEVELOPMENT; UNSCORED; 2026-12-24).
+"""D59 revision 6: the witness on a remote branch (review findings N2, S1 to S3; DEVELOPMENT; UNSCORED; 2026-12-24).
 
 ``Remote(spec, store)``: ``spec`` = {url, branch, file} from the pinned form of the registered run; ``store`` = a bare git folder of its own, beside the attempt registry.
 The working tree and the branches of the project are never touched.
@@ -8,6 +8,12 @@ The working tree and the branches of the project are never touched.
   publish(b)   one commit with the new file, pushed without force; then ``read()`` again: only what the remote shows counts
   order(...)   from the versions: did every version only append; was a tour's beginning on the remote before its record was written; are the times possible
 
+Git's own settings cannot send the pinned address elsewhere (S1): git gets a fixed environment of its own, without the settings of the user and of the system; the settings of the
+bare folder are written anew before every command; and before each look or push git is asked which settings it uses and which address it would really call. Credentials come
+only from the helper named in the variable D59_CREDENTIAL_HELPER: it can give a password, not an address.
+
+A failure of the network is bridged by the runner: TRIES tries, WAIT_S seconds apart, each failure is a line in the witness (S2).
+
 What this does not protect against stands in DESIGN_REVISION_5.md. In short: the owner of the remote can rewrite a branch and choose the dates of commits.
 """
 from __future__ import annotations
@@ -15,14 +21,22 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
 from datetime import datetime
 from pathlib import Path
 
-SKEW_S = 5.0                          # allowed difference between the time in a line and the time of its commit; same machine, whole seconds
+SKEW_S = 5.0                          # allowed difference between the time in a line and the time of its commit, and allowed step back of the clock between two commits
+TRIES, WAIT_S = 6, 60.0               # PROPOSAL: about five minutes. A stop after the last try costs one of the six starts, as every stop does
+OWN_SETTINGS = "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = true\n"
+sleep = time.sleep
 
 
 class RemoteError(RuntimeError):
     """The remote cannot be reached, or does not show what it should."""
+
+
+class Conflict(RemoteError):
+    """The remote was reached and contradicts the local file: trying again does not help."""
 
 
 class Remote:
@@ -30,10 +44,15 @@ class Remote:
         self.url, self.branch, self.file, self.store = spec["url"], spec["branch"], spec["file"], Path(store)
 
     def git(self, *a, data: bytes | None = None) -> bytes:
-        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_AUTHOR_NAME": "run", "GIT_AUTHOR_EMAIL": "run@localhost", "GIT_COMMITTER_NAME": "run",
-               "GIT_COMMITTER_EMAIL": "run@localhost"}
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.store), "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0",
+               "GIT_ALLOW_PROTOCOL": "https:ssh:file", "GIT_SSH_COMMAND": "ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes",
+               "GIT_AUTHOR_NAME": "run", "GIT_AUTHOR_EMAIL": "run@localhost", "GIT_COMMITTER_NAME": "run", "GIT_COMMITTER_EMAIL": "run@localhost"}
+        helper = os.environ.get("D59_CREDENTIAL_HELPER")
+        more = ["-c", "http.followRedirects=false", *(["-c", f"credential.helper={helper}"] if helper else [])]
         try:
-            r = subprocess.run(["git", "--git-dir", str(self.store), *a], input=data, capture_output=True, env=env, timeout=120)
+            if (self.store / "HEAD").exists():
+                (self.store / "config").write_text(OWN_SETTINGS)
+            r = subprocess.run(["git", "--git-dir", str(self.store), *more, *a], cwd=self.store, input=data, capture_output=True, env=env, timeout=120)
         except (OSError, subprocess.TimeoutExpired) as e:
             raise RemoteError(f"git {a[0]}: {type(e).__name__}") from e
         if r.returncode:
@@ -44,8 +63,19 @@ class Remote:
         if not (self.store / "HEAD").exists():
             self.store.mkdir(parents=True, exist_ok=True)
             self.git("init", "--quiet", "--bare")
+        self.check_address()
         got = self.git("ls-remote", self.url, f"refs/heads/{self.branch}").split()
         return got[0].decode() if got else None
+
+    def check_address(self) -> None:
+        """Git must use no settings but ours, and must call the pinned address itself."""
+        parts = self.git("config", "--list", "--show-origin", "-z").decode().split("\0")
+        for origin, entry in zip(parts[::2], parts[1::2]):
+            if origin != "command line:" and Path(self.store, origin.removeprefix("file:")).resolve() != (self.store / "config").resolve() or entry.lower().startswith(("url.", "include", "remote.")):
+                raise Conflict(f"git uses a setting that is not ours: {origin} {entry.splitlines()[0]}")
+        asked = self.git("ls-remote", "--get-url", self.url).decode().removesuffix("\n")
+        if asked != self.url:
+            raise Conflict(f"git would ask {asked}, not the pinned address {self.url}")
 
     def read(self) -> dict | None:
         """{"commit", "bytes", "versions": [(commit, time, bytes)], oldest first}; None if the branch does not exist."""
@@ -67,7 +97,7 @@ class Remote:
         if now is not None and now["bytes"] == content:
             return now["commit"]
         if now is not None and not content.startswith(now["bytes"]):
-            raise RemoteError("the witness on the remote holds lines that the local file does not have")
+            raise Conflict("the witness on the remote holds lines that the local file does not have")
         blob = self.git("hash-object", "-w", "--stdin", data=content).decode().strip()
         tree = self.git("mktree", data=f"100644 blob {blob}\t{self.file}\n".encode()).decode().strip()
         commit = self.git("commit-tree", tree, *(["-p", now["commit"]] if now else []), "-m", "witness").decode().strip()
@@ -92,7 +122,7 @@ def order(versions: list[tuple], attempt_id: str) -> list[str]:
     for c, t, b in versions:
         if not b.startswith(before):
             return [f"witness commit {c[:10]} does not only append"]
-        if t < last:
+        if t < last - SKEW_S:
             out.append(f"witness commit {c[:10]} is older than the one before it")
         for x in map(json.loads, b[len(before):].splitlines()):
             if x["attempt_id"] != attempt_id:
@@ -105,5 +135,5 @@ def order(versions: list[tuple], attempt_id: str) -> list[str]:
                 was = begin.get((x["tid"], x["start"]))
                 if was is None or was[0] == c or was[1] > seconds(x["time"]) + SKEW_S:
                     kill.add(x["tid"])
-        before, last = b, t
+        before, last = b, max(last, t)
     return out + [f"{tid}: its beginning was not on the remote before its record was written" for tid in sorted(kill)]

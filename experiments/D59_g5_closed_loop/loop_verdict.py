@@ -1,5 +1,5 @@
-"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
-DESIGN_REVISION_2.md to DESIGN_REVISION_5.md.
+"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 6, 2026-12-24). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
+DESIGN_REVISION_2.md to DESIGN_REVISION_6.md.
 
 ``judge(out, doc, registry, isolation=...)`` reads a run folder of ``loop_runner``. Every record is checked against the list, the
 ledger and the record format; every plan is computed again from the logged reading (``camera_planner``) and compared.
@@ -33,7 +33,7 @@ CAMERA_FAULTS = ("CF1", "CF2", "CF3", "CF4", "CF5", "CF6")
 ISOLATION_TESTS = ("static", "poison", "wrong_declared_start", "positive_control", "dummy_monitors")
 SOLVED = OL.facelets_after([])
 #: Two conditions that plan section 2.3 (5) does not name for a completed clean tour: every needed slip check was measured, and no harmful slip stayed without a flag.
-#: OFF: H8 counts by the plan's wording, and the tours are named beside it. Switching it on needs a new version of the plan and a decision row (DESIGN_REVISION_5.md, section 4).
+#: OFF: H8 counts by the plan's wording, and the tours are named beside it. Switching it on needs a new version of the plan and a decision row (DESIGN_REVISION_6.md, section 4).
 SLIP_COSTS_COMPLETION = False
 NOTE = "A system that completes 70 % of clean tours passes H8 with probability 0.25."
 
@@ -175,6 +175,16 @@ def hidden_slips(rt: dict, truth: list) -> list[int]:
             if need and s and (s[0] >= LR.HARM_MM or s[1] >= LR.HARM_DEG) and p["slip"] != "SLIP"]
 
 
+def clear_abstentions(rt: dict) -> list[int]:
+    """Checks with ABSTAIN although the reading is KNOWN and equals the expected state (review S5): no false pass, but something is wrong with the evidence class."""
+    out = []
+    for p, d in zip(rt["points"], rt["readings"]):
+        v = d["fused"] or d["view1"]
+        if p["evidence"] == LR.ABSTAIN and p["expected"] is not None and v is not None and v["label"] == RL.KNOWN and v["state"] == p["expected"]:
+            out.append(p["k"])
+    return out
+
+
 def slip_error(rt: dict, truth: list) -> list | None:
     """[mm, degrees]: largest difference between the measured and the true slip."""
     d = [(abs(p["slip_mm"] - s[0]), abs(p["slip_deg"] - s[1])) for p, s in zip(rt["points"], truth) if s and p["slip_mm"] is not None]
@@ -301,6 +311,8 @@ def on_the_remote(v: dict, form: dict, registry: Path, attempt: str, there: dict
     lack = P.order(got["versions"], attempt)
     if seen["missing"] or seen["late"]:
         lack.append(f"no witness line at the time of the record: {sorted({*seen['missing'], *seen['late']})}")
+    if seen["doubtful"]:
+        lack.append(f"tours that were stopped after they had been seen to the end, or of which nothing is known: {seen['doubtful']}; what they count is not decided")
     given = IO.sha(Path(isolation).read_bytes()) if isinstance(isolation, (str, Path)) and Path(isolation).is_file() else None
     if {x["isolation_sha256"] for x in W.of(W.parse(got["bytes"], attempt)[0], "start") if not x["late"]} != {given}:
         lack.append("the report of the isolation tests is not the one that was named at the start of the run")
@@ -376,6 +388,7 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
     c["begun_more_than_once"] = {i: n for i, n in sorted(begun.items()) if n > 1}
     c["suspect_checks"] = {i: k for i, r in recs.items() if r is not None and not r["void"]
                            for k in [[p["k"] for p in r["runtime"]["points"] if p["evidence"] == LR.SUSPECT]] if k}
+    c["abstain_beside_a_clear_reading"] = {i: k for i, r in recs.items() if r is not None and not r["void"] if (k := clear_abstentions(r["runtime"]))}
     if v["problems"]:
         return v
     rest = R.todo({i: r for i, r in recs.items() if r is not None}, doc)

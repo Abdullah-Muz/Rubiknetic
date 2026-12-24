@@ -1,4 +1,4 @@
-"""D59 W-12: runner shell for S7 / S8b (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24). Never run with a real executor.
+"""D59 W-12: runner shell for S7 / S8b (DEVELOPMENT; UNSCORED; revision 6, 2026-12-24). Never run with a real executor.
 
 Files, hash chains, atomic records and the attempt registry are D52's (``g5_scoring.runio``, ``g5_scoring.attempts``; imported
 unchanged). New here: the closed-loop list, the record format, and the replacement rule.
@@ -179,17 +179,27 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
     attempt, w = decl[0]["attempt_id"], W.path_of(registry)
 
     def publish() -> None:
-        """Registered data: nothing goes on before the remote shows every line."""
-        if remote is not None:
+        """Registered data: nothing goes on before the remote shows every line. A failure is a line in the witness; after the last try the run stops, which costs a start."""
+        for n in range(1, P.TRIES + 1) if remote is not None else ():
             try:
                 remote.publish(w.read_bytes())
+                return
             except P.RemoteError as e:
-                raise Interrupted(f"the witness is not on the remote: {e}") from e
+                W.write(registry, "network", attempt, number=n, reason=str(e)[:200])
+                log(f"the witness is not on the remote, try {n} of {P.TRIES}: {e}")
+                if n == P.TRIES or isinstance(e, P.Conflict):
+                    raise Interrupted(f"the witness is not on the remote: {e}") from e
+                P.sleep(P.WAIT_S)
     if remote is not None:
-        try:
-            seen = remote.read()
-        except P.RemoteError as e:
-            raise Refusal(f"the witness branch cannot be read: {e}") from e
+        for n in range(1, P.TRIES + 1):                               # no start is used here, so nothing is written either
+            try:
+                seen = remote.read()
+                break
+            except P.RemoteError as e:
+                log(f"the witness branch cannot be read, try {n} of {P.TRIES}: {e}")
+                if n == P.TRIES or isinstance(e, P.Conflict):
+                    raise Refusal(f"the witness branch cannot be read: {e}") from e
+                P.sleep(P.WAIT_S)
         if seen is not None and not (w.read_bytes() if w.exists() else b"").startswith(seen["bytes"]):
             raise Refusal("the witness on the remote holds lines that the local file does not have")
     if W.repair(registry, attempt):
@@ -241,7 +251,11 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
         t = rest[0]
         IO.append_chained(out / IO.BEGUN, {"start": k, "tid": t["tid"], "time": IO.now(), "starts_sha256": IO.sha((out / IO.STARTS).read_bytes())})
         W.write(registry, "begin", attempt, tid=t["tid"], start=k)
-        publish()
+        try:
+            publish()
+        except Interrupted:
+            W.stop(registry, attempt, t["tid"], k, "network, before the tour began", None)
+            raise
         void, body_t = None, None
         store = open_store(out, t, k)
         try:
@@ -252,7 +266,7 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
             if fp:
                 void = "record format: " + "; ".join(fp[:3])
         except (MemoryError, OSError) as e:
-            W.write(registry, "stopped", attempt, tid=t["tid"], start=k, reason=type(e).__name__)
+            W.stop(registry, attempt, t["tid"], k, type(e).__name__, frames_path(out, t["tid"]))
             raise Interrupted(f"{t['tid']}: {type(e).__name__}") from e
         except Exception as e:  # noqa: BLE001
             void = f"exception: {type(e).__name__}: {e}"[:300]

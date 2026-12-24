@@ -394,7 +394,8 @@ def test_the_witness(tmp_path, planner):
     doc, out, reg = run(tmp_path, ex, {})
     w = W.path_of(reg)
     c = judge(doc, out, reg, planner, FF.FakeReader())
-    assert c["status"] == "REPORTED" and c["verdict"]["witness"] == {"lines": 12, "missing": [], "late": [], "restarted": {}, "finished_twice": [], "repaired": 0,
+    assert c["status"] == "REPORTED" and c["verdict"]["witness"] == {"lines": 12, "missing": [], "late": [], "restarted": {}, "finished_twice": [], "stops": {}, "doubtful": [],
+                                                                              "network_failures": 0, "repaired": 0,
                                                                               "from": "beside the registry"}      # the line comes before the record: a kill makes none late
     pushed = tmp_path / "pushed.jsonl"
     pushed.write_bytes(w.read_bytes())

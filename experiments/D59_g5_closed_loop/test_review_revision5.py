@@ -1,5 +1,5 @@
 """Closing check of revision 5 (314fc22d..2831b573), by the reviewer of revision 4. Made-up tours only, MuJoCo blocked, the "remote" is a git folder on this disk.
-``open_``: strict expected failure, the behaviour asked for. See REVIEW_REVISION_4_2026-12-24.md, last section."""
+Revision 6: the five strict expected failures (S1 to S5) are normal tests; changes of a set-up are marked "revision 6". See REVIEW_REVISION_4_2026-12-24.md, last section."""
 from __future__ import annotations
 
 import ast
@@ -28,10 +28,6 @@ import witness as W  # noqa: E402
 from rubiknetic.g5_scoring import runio as IO  # noqa: E402
 from test_d59_revision4 import planner  # noqa: E402,F401
 from test_review_revision4 import Keys, Store, sound  # noqa: E402
-
-
-def open_(what):
-    return pytest.mark.xfail(strict=True, raises=(AssertionError, pytest.fail.Exception, R.Interrupted), reason=f"REVIEW_REVISION_4_2026-12-24, closing check, {what}")
 
 
 # ---- N1, N5, N6, N7, N4: one new case each -----------------------------------------------------------------------------------------------------------
@@ -89,7 +85,6 @@ def test_N6_a_log_of_one_tiny_number_is_accepted_in_the_registered_form():
 
 
 # ---- N2 and N3: remote and stops ------------------------------------------------------------------------------------------------------------------------------
-@open_("S1: git's own settings may send the pinned address elsewhere (insteadOf). Runner and both scorers then take a folder on this disk for the remote")
 def test_S1_the_address_of_the_remote_is_the_pinned_one(tmp_path, planner, monkeypatch):  # noqa: F811
     where = "https://example.invalid/protected/witness.git"
     w = RA.World(tmp_path, planner, monkeypatch)
@@ -110,7 +105,6 @@ def _sub(p):
     return p / "two"
 
 
-@open_("S2: one failed push stops the run at once and uses one of the six starts; nothing is tried again")
 def test_S2_a_short_failure_of_the_network_is_bridged(tmp_path, planner, monkeypatch):  # noqa: F811
     w = RA.World(tmp_path, planner, monkeypatch)
     real, n = P.Remote.publish, [0]
@@ -123,9 +117,10 @@ def test_S2_a_short_failure_of_the_network_is_bridged(tmp_path, planner, monkeyp
     monkeypatch.setattr(P.Remote, "publish", once)
     w.run()
     assert len(IO.read_lines(w.out / IO.STARTS)) == 1
+    v = w.judge()["verdict"]                                        # revision 6: and the failure is on record
+    assert v["status"] == "REPORTED" and v["witness"]["network_failures"] == 1 and v["witness"]["restarted"] == {}
 
 
-@open_("S3: a clock that goes back by one second between two commits leaves the whole run INCOMPLETE for good")
 def test_S3_a_small_step_of_the_clock_is_no_forgery():
     line = lambda k, s: (json.dumps({"kind": k, "attempt_id": "a", "tid": "x", "start": 1, "late": False, "time": f"2026-12-24T10:00:{s:02d}Z"}) + "\n").encode()  # noqa: E731
     t, a, b = P.seconds("2026-12-24T10:00:00Z"), line("begin", 10), line("record", 10)
@@ -145,8 +140,9 @@ def run_twice(tmp_path, planner, monkeypatch):  # noqa: F811
     return w, ex, count
 
 
-def test_S4_FACT_a_tour_stopped_after_it_was_seen_may_give_another_result(tmp_path, planner, monkeypatch):  # noqa: F811
-    """Plan section 5.3 lets an interrupted tour run again. Nothing is edited here. The stop is reported (``restarted``); only a simulator that repeats itself keeps it from being a choice."""
+def test_S4_a_tour_stopped_after_it_was_seen_may_not_choose_its_result(tmp_path, planner, monkeypatch):  # noqa: F811
+    """Plan section 5.3 lets an interrupted tour run again. Nothing is edited here. Revision 6: before, both scorers accepted this run. Now a tour that had been seen to its end
+    before the stop leaves the run INCOMPLETE until somebody has decided what it counts."""
     w, ex, count = run_twice(tmp_path, planner, monkeypatch)
     real = ex.run_tour
 
@@ -160,10 +156,12 @@ def test_S4_FACT_a_tour_stopped_after_it_was_seen_may_give_another_result(tmp_pa
         w.run(ex)
     w.run(ex)
     c = w.judge()
-    assert sound(c) and c["verdict"]["witness"]["restarted"] == {"S7-C02": 2}
+    assert c["verdict"]["witness"]["restarted"] == {"S7-C02": 2} and c["verdict"]["witness"]["doubtful"] == ["S7-C02"]
+    x = c["verdict"]["witness"]["stops"]["S7-C02"][0]
+    assert (x["reason"], x["seen"], x["late"]) == ("OSError", "all", False) and x["checks"] > 5
+    assert not sound(c) and c["status"] == "INCOMPLETE" and any("S7-C02 was begun more than once" in p for p in c["rescore"]["form"])
 
 
-@open_("S4: with the network cut after a tour, its record and its last local line can be taken away; the tour runs again, gives another result, and only 'restarted' shows it")
 def test_S4_a_finished_tour_cannot_be_taken_back_while_the_network_is_away(tmp_path, planner, monkeypatch):  # noqa: F811
     w, ex, count = run_twice(tmp_path, planner, monkeypatch)
     real, away = P.Remote.publish, [False]
@@ -178,6 +176,8 @@ def test_S4_a_finished_tour_cannot_be_taken_back_while_the_network_is_away(tmp_p
         w.run(ex)
     p = W.path_of(w.reg)
     rows = p.read_bytes().splitlines(keepends=True)
+    while json.loads(rows[-1])["kind"] == "network":                # revision 6: the failed tries stand after the record; they are taken away as well
+        rows.pop()
     assert json.loads(rows[-1])["kind"] == "record" and json.loads(rows[-1])["tid"] == "S7-C02"
     p.write_bytes(b"".join(rows[:-1]))
     next(w.out.glob("*/S7-C02.json")).unlink()
@@ -189,7 +189,6 @@ def test_S4_a_finished_tour_cannot_be_taken_back_while_the_network_is_away(tmp_p
 
 
 # ---- E4 and H8 --------------------------------------------------------------------------------------------------------------------------------------------------------
-@open_("S5: ABSTAIN beside a KNOWN reading that equals the expected state is accepted, and no report counts it. It can be seen without a second reader")
 def test_S5_an_abstention_against_a_clear_reading_is_reported(tmp_path, planner):  # noqa: F811
     class Shy(FF.FakeReader):
         def evidence(self, kind, *a):

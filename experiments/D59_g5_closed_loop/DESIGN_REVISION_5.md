@@ -43,6 +43,7 @@ that could not be measured (revision 2, same kind of rule). Such tours are named
 
 **What this costs, and it is not small:** with the rule off, a run in which **all 12 clean tours** slip harmfully without a flag passes every line. This is attack E4 of the third review. The switch keeps the rule ready; the attack is tested with the switch on.
 
+**The draft below is replaced by `DESIGN_REVISION_6.md`, section 4;** its sentence was not exactly what the code does.
 I recommend switching it on by a change of the plan, before the freeze. Draft (`PROPOSAL`, not entered anywhere):
 
 > **Plan, section 2.3 (5), add:** "A clean tour does not count as completed if the simulator's own log shows a harmful slip (section 2.4) that no camera check flagged, or if a slip check that section 2.4 asks for could not be measured."
