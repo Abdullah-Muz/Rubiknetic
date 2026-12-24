@@ -31,7 +31,7 @@ third-party notices, checklist, citation draft; nothing released). §0.7 is a pl
 no committed records yet.
 
 **Update (2026-12-24, stranger check):** every command of §0.3 and §0.6 that needs no simulation was run in a new public
-clone of `main` `49cac47`, except `verify_g1.py` (memory limit of that session). §7.1 has the results and the
+clone of `main` `49cac47`. §7.1 has the results and the
 corrections made here.
 
 **Labels** (as in `CLAUDE.md`):
@@ -101,8 +101,17 @@ git checkout main
   on) end with exit 0 and print the same lines as in the full clone, apart from folder names and times. Nothing more was
   downloaded during the checks.
 - **Do not use `--depth 1`:** the checks compare with older commits, which such a clone does not have.
-- Not enough for: G1 (its records are another 0.9 GB; `git sparse-checkout add /experiments/E7_scored_m7/` should bring them,
-  `INFERENCE`, not tested), the D36 report, the D31 ledger, the test suite, simulations.
+- **For G1 as well** (then 1.8 GB in all, 1 more minute):
+
+  ```bash
+  git sparse-checkout add /experiments/E7_scored_m7/ /experiments/D15_rounded_edges/results/r3/E1-7/
+  ```
+
+  `FACT` (2026-12-24): run with the first folder only, `verify_g1.py` gave PASS and 501 records, but **exit 1**: the report
+  differed in 58 rows of the table "E1-7 against R3", where a "–" stood instead of the older result, without a warning that
+  the second folder was missing. With that folder all 73 rows of the table are equal; the tool itself was not run again
+  (`INFERENCE`: it then ends with exit 0, because nothing else differed).
+- Not enough for: the D36 report, the test suite, simulations. The D31 ledger needs three more folders (§7.2).
 - The full clone is a single download of 2.0 GiB.
 
 ### 0.2 What is in git and what is not
@@ -617,8 +626,8 @@ diff experiments/E7_scored_m7/RESULTS.md /tmp/g1.md      # expected: only one ex
   - Verdict "Option A … PASS"; 501 trials, 2 registered not run.
   - 1 min 34 s wall, **2.08 GB peak RSS**. It reads 819 MB of records in `results/`.
 - Per the M5 verdict script's docstring (`FACT`), the git-ignored near-field tables are never read. `INFERENCE`: the
-  G1 re-check should therefore work on a clean clone. It passed on tracked files only (2026-12-19, §0.3); it has not been
-  run in a downloaded clone.
+  G1 re-check should therefore work on a clean clone. It passed on tracked files only (2026-12-19, §0.3); and
+  in a downloaded clone (2026-12-24, exit 0, §7.1).
 
 ### 4.2 G2: `experiments/E8_scored_g2/analyze.py`
 The documented command is `python experiments/E8_scored_g2/analyze.py`. Two cautions before running it:
@@ -933,7 +942,8 @@ fetched in portions, because a plain `git clone` was stopped at a time limit of 
 
 | Command | Ends as the page says? | Result against the signed-off report | Time, peak memory |
 |---|---|---|---|
-| `verify_g1.py`; `E7_scored_m7/analyze.py --print` | **not run**: they need 2.1 GB, the session was limited to 1 GB | see the row below | – |
+| `verify_g1.py`, full clone (run separately, same day) | yes, exit 0 | PASS, 501 records, report equal to `RESULTS.md` | 39.7 s, 2,069 MB |
+| `verify_g1.py`, small clone without the folder of R3 | **no**, exit 1 (§0.1) | PASS, 501 records, 0 violations; 58 rows of a reported-only table differ | 36.3 s, 2,069 MB |
 | G1 records counted by a small separate program (not in the repository, not the verdict rule) | – | equal to `G1_REPORT_M7.md` §1: 501 records, all SHA-256 in the ledger; E1-1 to E1-6t 20, 24, 22, 40, 42, 20, 6, 6, 8, 16, all with the stored flag "pass" (204 / 204); 1,376 / 1,376 moves; 0 slip events; largest drift 0.761°, penetration 0.293 mm, turn error 0.372°, torque 0.191 N·m. Not compared: the 0.0035° rest value | 24 s, 140 MB |
 | `verify_g2.py --no-artifacts` | yes, exit 0 | 128 scored, 10 reported only, 100 turn trials, 0 failures; equal to `verdict.json` and `VERDICT.md`; 0 frozen paths changed | 2.4 s, 125 MB |
 | `verify_g2.py` | yes, exit 2 | names the first missing file, the robot model | 0.2 s |
@@ -970,12 +980,23 @@ Corrected on this page on 2026-12-24:
 
 Not corrected here: `README.md` on `main` does not link to this page (done on branch `g7-stranger-test`).
 
-### 7.2 Why the D31 ledger differs on a clone, and what would repair it (2026-12-24)
+### 7.2 The D31 ledger on a clone: gap found and closed (2026-12-24)
 
-- **Cause (`FACT`):** `experiments/D28_g4_planner/.gitignore` excludes `results/compiled/batch*/`. These plans were never
+**State:** the four plans below are committed on `g7-repro-guide` (`31e0c94c`). **From the day this branch is on `main` the ledger
+can be repeated from a clone.** `FACT`: tested in a new clone of the branch, ledger **byte-identical**, 4.4 s, 66 MB. A clone of `main` before that
+merge (`49cac47`) still shows the difference.
+
+```bash
+# in the small clone of §0.1: 0.8 GB more, 2 minutes
+git sparse-checkout add /experiments/D26_handoff_pilot/ /experiments/D28_g4_planner/ /experiments/D31_rl_qualification/
+$PY -B experiments/D31_rl_qualification/ledger.py --out /tmp/ledger.json
+cmp /tmp/ledger.json experiments/D31_rl_qualification/results/ledger_2026-12-10.json      # prints nothing
+```
+
+- **Cause (`FACT`):** `experiments/D28_g4_planner/.gitignore` excludes `results/compiled/batch*/`. These plans had never been
   committed. The ledger looks into a plan to see on which carry edge a recorded carry ran. Without the plan it counts
   that carry nowhere in its "edge 6" block, and says nothing. Only the run 28128 remains, because its plan is committed.
-- **Repair, tested (`FACT`):** with four plans in place the ledger is **byte-identical** to the committed one:
+- **Repair (`FACT`):** four plans are enough:
 
   | File in `experiments/D28_g4_planner/results/compiled/batch/` | For the run | Bytes | SHA-256 |
   |---|---|---|---|
@@ -987,13 +1008,53 @@ Not corrected here: `README.md` on `main` does not link to this page (done on br
   Privacy: no user name, path, address or e-mail; they hold moves, grasp names, joint angles and timings, in the same form as
   the plans in `compiled/dev/` that are public already.
 - **What rests on the 6 (`FACT`):** the statement "edge 6 touched the stand in 4 of 6 runs": P-184 (1), D28 and D30
-  READMEs, D31 README, the G4 plan drafts, the technical report. On a clone the four contacts themselves can be read in
+  READMEs, D31 README, the G4 plan drafts, the technical report. Without the plans the four contacts themselves can be read in
   the records, and `results/compile_batch_k8_L6.json` shows that all four plans use edge 6. That these carries, and six in
   all, ran on it can be checked only with the plans.
 - **What does not rest on it:** the ruling on reinforcement learning (P-168 R-3). All rates and flags of the ledger are equal
   on a clone; the edge-6 block is marked "NOT a rate". No gate result uses it.
-- `PROPOSAL`: commit these four files, 0.46 MB (`git add -f`, because of the ignore rule). Leave `ledger.py` as it is: it is on the
-  list of G4's frozen files.
+- `ledger.py` is unchanged; it is on the list of G4's frozen files. It still says nothing when a plan is missing.
+
+### 7.3 The same kind of gap elsewhere (search of 2026-12-24)
+
+How: every ignore rule under `experiments/`, the ignored files of the record host, and all scripts of D26 to D59 on `main`
+that read them; the folders and files that the technical report cites. Read, not run. The 35 files of §0.2 are not repeated here. **Privacy:** the 251 plans
+hold no name, path or address (searched). 22 log files of D26 and D28 hold local paths and should not be committed as they are. The other files
+are arrays and records of the project's own runs; they were not searched one by one.
+
+**One gap matters: 251 more compiled plans.** `experiments/D28_g4_planner/results/compiled/`: `batch` (96 of 100 files, 10.5 MB), `batch_greedy` (100
+files, 6.8 MB) and `batch_dfs_nowrap_partial` (55 files, 4.5 MB), **21.8 MB** together. The READMEs of D33, D35, D37, D38 and D39 call them "committed compiled plans". That is wrong.
+
+| Read by | Stated number that rests on them | Without them |
+|---|---|---|
+| D35 `stand_clear.py`, D39 `check_gate.py` | **"rank 8: 0.9 to 1.2 mm on all 13 compiled paths"**, the reason for the 10 mm stand gate that excludes this carry (P-188 G-1 c; G4 plan draft; `G4_OPEN_DECISIONS_2026-12-12.md`). 122 of the 126 rank-8 carries are in these files, 4 in committed ones | fewer plans are counted, **no warning** |
+| D33 `precheck.py` | 109 plans, 553 carry paths | the same |
+| D37, D38 | 267 plans; 264 plans, 1,133 carries, 47 different inputs: "changes no carry that already passed" | the same |
+| D42 `p1_scan.py` | the continuity check over every compiled plan (D42 README, `p1_scan.json`) | the same; it also has a fixed path to the author's folder |
+| D34 `replan_planner.py` | part A: 4 of its 10 plans (178013, 178024, 178052, 178054) | the same |
+| D45 `list_handoffs.py`, `select_trials.py` | the choice of the drop-test trials; 40 of these plans stand in its trial list. **Six are run in stage 0:** 178020, 178025, 178029, 178037, 178043, 178054 | the choice changes without a warning; the test itself cannot start |
+| D28 `select_faultpilot.py`, `analyze_batch.py` | choice of the ten fault tours; the text on why the first compiler failed | the first is empty, the second stops with an error |
+
+The results of these scripts are committed; what a reader cannot do is repeat them. "100 of 100 compiled" and "67 of 100 sequences use edge 6, 100 uses"
+**can** be repeated from `results/compile_batch_k8_L6.json`. `PROPOSAL`: commit all 251 with the drop test's records at the latest; until then correct "committed" in those five READMEs.
+
+**Smaller or stated gaps**
+
+| Files | Size | What rests on them | Stated? |
+|---|---|---|---|
+| D41 `out/*/audit.npz` (R1, R2, R2c, R3, smoke) | 230 MB | the per-step analysis of the replays (`analyse.py`); `summary.json` of each run is committed | rule in `.gitignore`; needs hours of simulation |
+| D43 `cache.npz`, `cache_rows.json` | 11.1 MB | the comparison of drop-check options; made from committed records by `build_cache.py` | yes; but fixed paths to the author's folder |
+| D27 `images/` | 6.6 MB | colour reading results in `results.json` | yes; made again with `render.py`, which needs a simulation |
+| D23 `results/*_trace.npz` | 21.2 MB | admittance time traces; metrics are committed | yes |
+| D14 `diag_catch/raw/` | 166 MB (the README says 65) | `catch_summary.json`, the cause of the turning catch | yes, the size is wrong |
+| G3 diagnostics `runs/`, `baseline_runs/`, traces | 55 MB | single runs behind the committed `starts.csv`, `verdict.json`, `phaseA.json` (P-160 to P-165). Not needed by `verify_g3.py` | partly |
+| `logs/` of D18, D22, D23, D26, D28 | below 1 MB | run times and exit codes in some READMEs | no |
+
+- **Technical report:** no file that it cites by name is git-ignored. Two statements rest on ignored ones indirectly: the exclusion of rank 8 by the stand
+  gate, and what it takes from D41's replays.
+- **Fixed paths:** at least 10 scripts of D40, 6 of D42, 4 of D43, 2 of D44 and 2 of D45 read from `/mnt/c/dev/Rubiknetic…` directly. They cannot run in another folder unless the path is
+  changed. Not on the list: the verifiers of §0.3 and D36.
+- Not looked at: files outside the repository, other branches' own ignored outputs, whether each number would come out the same.
 
 ---
 
