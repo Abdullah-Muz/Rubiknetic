@@ -463,7 +463,7 @@ tooling.
 | P9 | Scored-block seed search, reading 1 (before compile) | U approves the act; C runs | ~3-4 min (`G4_SCORED_RUN_READINESS.md`: 2 min 43 s / 3 min 42 s) | P-183 D3 ("repeated and recorded"); P-187 #12 a |
 | P10 | Compile the 30 scored draws (+ replacements) | **U** runs; C prepares | ~2.3-3.5 h on 3 workers (readiness §3: FRP 10.4 measured ~2.3 h; 18-20 min per compile → ~3.3 h); +~20 min per replacement draw | P-183 D2, D3, D6; P-187 #11 a-#13 a, N-R3-8 a; P-188 G-1 c, G-4 a, X-1 a; P-211 (a); P-212 (6) (E4A tag) |
 | P11 | Plan gate and `scored_trials.json` fill (to a new file) and rules check | C | seconds | P-187 N-R3-8 a; P-188 X-1 a; P-183 D6 |
-| P12 | Revision-3 text with the c1 rewrite; review rounds until ACCEPTABLE AS IS | C writes; R reviews; U approves | none (days of human time; G2: 7 rounds, P-141) | P-211 (e); P-212 (6); P-187 N-R3-5 a |
+| P12 | Revision-3 text with the c1 rewrite; review rounds until ACCEPTABLE AS IS | C writes; R reviews; U approves | none (days of human time; G2: 7 rounds, P-141) | P-211 (e); P-212 (6); P-187 N-R3-5 a; row C8 (V3-12, before P13) |
 | P13 | Freeze: apply series S, freeze commit, freeze row; plan provenance; seed search reading 2; freeze tests; zero-diff; then the kept re-judge of the PR3 records | C applies/commits; **U** approves the freeze row and runs the tests | provenance ~3.3 h (3 workers); freeze tests "about 3 h or more" incl. the ~3 h real-simulation selfcheck (`tools/freeze_tests.sh` header; P-187 N-R3-4 a) | P-212 (5), (6); P-187 #14 a, #16 a, N-R3-4 a, N-R3-6 a; P-188 D-5 a, T-split, R3-79 a (base now the PR3 launch commit, P-212 (5)) |
 | P14a | Evidence recorder (WSL) and ledger beacon (Windows) started before the first scored start, kept running across resumes and P15's re-runs, stopped by a stop file after the last re-run; the beacon pushes sealed lines every 3 h and its secret is published after the run; never close the run's terminal or these two (section 2.2 P14a; tests in FREEZE_COMMIT_EDITS.md 2.10) | **U** starts them; C makes the `g4-scored-evidence` worktree; the tools arrive on `main` with `g4-freeze-r3` | run with the scored run and the re-runs | rows C5, C9 (`FREEZE_COMMIT_EDITS.md` 2.10, `g4-freeze-r3`) |
 | P14 | `run.py scored --dry-run`, then the scored launch | C dry-run; **U** launches (foreground) | **55-74 h** without interruption (readiness "Machine time and disk"); `INFERENCE` from PR2's measured walls: ~57-59 h (section 2.2 P14) | freeze row; P-186 (3), (5); P-187 #15 a, #18 a; P-189 |
@@ -687,6 +687,14 @@ which changes P-187 #18 a even if 120 h stays), and Q2, F2. If Q1 is approved, t
 (120 h) or RW4B filled with the value (`FREEZE_COMMIT_EDITS.md` section 2.9), and FC4A or FC4B goes into the freeze
 commit at P13. If not, neither is applied and P-187 #18 a stands (stop and report at 120 h).
 
+
+**Stored cube states (row C8; V3-12 of the G6 draft), before and in the branch's first round. PASS path only.** C records row
+C8 (`FREEZE_COMMIT_EDITS.md` section 2.10, on `g4-freeze-r3`; P-214: recorded only, the user has not answered on it) in
+`docs/DECISION_LOG.md`. Then, on the review branch after RB and after RW4A or RW4B if used, C applies
+`experiments/E9_scored_g4/patches/freeze_commit/RW8_prereg_limitation_18_stored_state.patch` (SHA-256 as in section 2.10,
+`git apply --check`, `git apply --index`) and fills `⟦FILL: stored-state row⟧` with the number of row C8. This depends
+neither on RW7 nor on U's answer to rows C1-C4 and C6. Stop condition: no freeze (P13) while row C8 is missing in the log or
+limitation 18 in the draft.
 
 **P13 Freeze** (the `freeze` STOP of `post_pr3.sh`, which prints the key). The edit list is
 `experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` (on `g4-freeze-r3`, merged at P1): sections 2.0-2.8 here,
