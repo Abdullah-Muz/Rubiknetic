@@ -81,7 +81,7 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 - Which setting table is frozen (step-15b check), the S1 calibration and the pose reader behind the slip numbers are open.
 - Only the drawn pictures of `tests/test_d59_revision4.py` carry sensor noise; the other made-up tours have none.
 - A false AUDIT part (states not from the simulator) looks like a good tour. It must be tested where the executor is built (W-6).
-- **The cube slides 0.7 to 1.8 mm in every carry of G4's tours.** The usual slide of each kind of carry is part of the slip reference (revision 8). The table belongs to today's model, grip and carry time. Needs a row: `SLIP_ACROSS_CARRIES.md`, section 9.
+- **The cube slides 0.7 to 1.8 mm in every carry of G4's tours.** The usual slide of each kind of carry is part of the slip reference (revision 8). The table belongs to today's model, grip and carry time and is refused for others (revision 9). The limits are then measured from another place: this needs the user's own answer (`SLIP_ACROSS_CARRIES.md`, section 10).
 - The record format of W-12 is a proposal. The executor of W-6 does not exist, and no real executor has written such a record.
 - `LoopMonitor` is not wired into D54's `PhaseEndHook`; `run_loop` shows the order of calls the executor must follow.
 - S8a and H11 (static turn and slip decisions) are not covered here; they belong to D52 (W-8).

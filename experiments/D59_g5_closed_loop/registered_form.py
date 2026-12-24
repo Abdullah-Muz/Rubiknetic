@@ -18,6 +18,8 @@ import inspect
 import json
 from pathlib import Path
 
+import expected_slide as X
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 FORM = HERE / "registered_form.json"
@@ -71,9 +73,17 @@ def one(what: str, x, want: str | None, form: dict) -> list[str]:
     return []
 
 
+def slide_problems() -> list[str]:
+    """The table of the usual slide must be one for the robot, grip, carry and programs of today (review U1)."""
+    try:
+        return [f"registered data: {x}" for x in X.problems(json.loads(X.TABLE.read_text()), X.settings_now())]
+    except (OSError, ValueError) as e:
+        return [f"registered data: the table of the usual slide cannot be read ({type(e).__name__})"]
+
+
 def code_problems(form: dict, needed: dict) -> list[str]:
     """``needed``: ``loop_runner.code_sha256()``. Every pinned file is hashed again, here and now."""
-    out = [f"registered data: {f} is not in the pinned code list" for f in sorted(set(needed) - set(form["code"]))]
+    out = [f"registered data: {f} is not in the pinned code list" for f in sorted(set(needed) - set(form["code"]))] + slide_problems()
     return out + [f"registered data: {f} is not the pinned file" for f, h in sorted(form["code"].items()) if not (REPO / f).is_file() or file_sha256(REPO / f) != h]
 
 

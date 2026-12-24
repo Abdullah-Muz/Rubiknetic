@@ -1,6 +1,6 @@
 # D59 revision 8: slip in carries is tested, with the usual slide in the reference
 
-2026-12-24. DEVELOPMENT; UNSCORED; NOT IN FORCE. No MuJoCo, render or simulation. No limit of the plan was changed. Nobody has reviewed this revision. Evidence, limits and draft rows: `SLIP_ACROSS_CARRIES.md`, section 9.
+2026-12-24. DEVELOPMENT; UNSCORED; NOT IN FORCE. No MuJoCo, render or simulation. The limits kept their numbers, *but are measured from another place (corrected in revision 9)*. Reviewed: `f89acc37`; repairs in `DESIGN_REVISION_9.md`. Evidence, limits and draft rows: `SLIP_ACROSS_CARRIES.md`, section 9.
 
 ## What changed since revision 7
 

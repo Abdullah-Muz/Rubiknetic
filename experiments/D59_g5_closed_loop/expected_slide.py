@@ -1,18 +1,23 @@
-"""D59 revision 8: the slide of the cube that every carry makes, as part of the slip reference (PROPOSAL; DEVELOPMENT; UNSCORED; 2026-12-24). numpy only, no simulator.
+"""D59 revision 8: the slide of the cube that every carry makes, as part of the slip reference (revision 9; PROPOSAL; DEVELOPMENT; UNSCORED; 2026-12-24). numpy only, no simulator.
 
 FACT (D32; ``slip_in_records.py``; ``carry_slide_study.py``): in G4's tours the cube slides 0.7 to 1.8 mm in arm A's gripper in every carry. The slide is the same from tour to tour for the same
 kind of carry. A kind = how the gripper points before and after, and how it is rolled: approach axis and pad axis in the room, each time the nearest of the 24 directions. Both come from the joint
 encoders, so nothing from the simulator is needed at run time.
 
 ``Table`` holds for each kind the mean slide (mm, gripper frame) and the mean turn (rotation vector in degrees, gripper frame) from development records. ``moved_reference`` adds the slides of all
-carries since the reference to the reference; the slip is then measured against that, with the plan's own limits (1.5 mm, 3 degrees). A kind that is not in the table, or seen too seldom, gives
-None: slip cannot be measured there, and that is said.
+carries since the reference to the reference; the slip is then measured against that, with the plan's own limits (1.5 mm, 3 degrees). **So the cube may sit further from where it was gripped than
+the plan allowed before.** Two lines keep that in bounds (U3): a slide of 2 mm or more is never "usual", and a cube that sits more than 4 mm or 4 degrees from its reference is a slip, usual or not.
+A kind that is not in the table, or seen too seldom, or a look without a pose of the gripper on the way (U2), gives None: slip cannot be measured there, and that is said.
 
-The table belongs to one model, one grip force and one duration of the carry (6 s). If any of them changes it must be made again.
+The table belongs to one robot model, grip force, carry time, compiler and tour program. It names them (U1), and ``problems`` compares them with those of today: runner and verdict through
+``registered_form.py``, the re-scorer with its own code (``rescore_form.py``). Registered data are refused at any difference. After a change the table must be made again.
 """
 from __future__ import annotations
 
+import ast
+import hashlib
 import json
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +27,55 @@ SAME_POSE_MM, SAME_POSE_DEG = 5.0, 2.0       # PROPOSAL. Re-centring moved arm A
 SNAP_DEG = 10.0                              # a gripper that points further than this from the 24 directions is at no known place
 AT_PLACE_MM = 25.0                           # a carry turns the cube about its own centre; a gripper that moves the held cube further than this makes no known carry
 NEW_REFERENCE_AFTER_CARRY = False            # the fallback of revision 7: a carry begins a new reference and nothing is compared across it. OFF. The re-scorer has a switch of its own
+USUAL_MAX_MM = 2.0                           # PROPOSAL (U3): from here on a slide is harmful by the plan and never "usual". The largest mean is 1.7 mm, the largest single one 1.84 mm
+WHOLE_MM, WHOLE_DEG = 4.0, 4.0               # PROPOSAL (U3): line for the whole way of the cube in one grasp. The most in 26 tours: 3.29 mm and 2.31 degrees
 MIN_CARRIES, MIN_TOURS = 5, 3                # PROPOSAL: a kind seen less often is not used
+
+
+# ---- what the table was made for -----------------------------------------------------------------------------------------------------------------------
+REPO = Path(__file__).resolve().parents[2]
+ROBOT = "third_party_cad/robot/generated/xarm7_g2_1305+"
+PROGRAMS = {"compiler_git_blobs": "experiments/D28_g4_planner/compile.py", "tour_git_blobs": "experiments/D28_g4_planner/seq_tour.py", "handoff_git_blobs": "experiments/D26_handoff_pilot/handoff.py",
+            "arms_git_blobs": "experiments/D18_two_arm_m7/two_arm.py", "trial_git_blobs": "experiments/E8_scored_g2/trials.py"}
+
+
+def _constant(path: Path, name: str):
+    """The value of a constant in the text of a program, without running it."""
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    return None
+
+
+def settings_now(repo: Path = REPO) -> dict:
+    """What decides the slide, read from the files of today. A file that is missing gives None."""
+    def of(f):
+        try:
+            return f()
+        except (OSError, SyntaxError, ValueError, KeyError, TypeError, metadata.PackageNotFoundError):
+            return None
+
+    def blob(f):
+        b = (repo / f).read_bytes().replace(b"\r\n", b"\n")
+        return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+    sha = lambda f: hashlib.sha256((repo / f).read_bytes()).hexdigest()  # noqa: E731
+    trial = lambda k: float(_constant(repo / PROGRAMS["trial_git_blobs"], "DEFAULTS")[k])  # noqa: E731
+    tour = lambda k: _constant(repo / PROGRAMS["tour_git_blobs"], k)  # noqa: E731
+    return {"robot_model_sha256": of(lambda: sha(ROBOT + ".xml")), "gripper_calibration_sha256": of(lambda: sha(ROBOT + "_gripper_calibration.json")), "grip_force_N": of(lambda: trial("grip")),
+            "pad_friction": of(lambda: trial("pad_mu")), "tip_softness_s": of(lambda: trial("tip_solref")), "carry_time_s": of(lambda: float(tour("CARRY_T"))), "carry_waypoints": of(lambda: tour("CARRY_N_WP")),
+            "timestep_s": of(lambda: float(_constant(repo / PROGRAMS["trial_git_blobs"], "SIM_DT"))), "mujoco_version": of(lambda: metadata.version("mujoco")),
+            **{k: of(lambda f=f: blob(f)) for k, f in PROGRAMS.items()}}
+
+
+def problems(table: dict, now: dict) -> list[str]:
+    """Why the table is not one for today's robot; [] if it is. ``*_git_blobs`` in the table are lists: every version with which its records were made."""
+    out = []
+    for k, x in now.items():
+        want = table.get(k)
+        if x is None or want is None or (x not in want if k.endswith("_blobs") else x != want):
+            out.append(f"the table of the usual slide was made for another {k.replace('_git_blobs', ' program').replace('_', ' ')}" if x is not None and want is not None else
+                       f"the table of the usual slide cannot be compared: {k} is missing {'today' if x is None else 'in the table'}")
+    return out
 
 
 def angle_deg(R) -> float:
@@ -61,7 +114,7 @@ def direction(R) -> str | None:
 
 class Table:
     def __init__(self, rows: dict):
-        self.rows = {k: (np.array(v["slide_mm"], float), np.array(v["turn_deg"], float)) for k, v in rows.items() if v["carries"] >= MIN_CARRIES and v["tours"] >= MIN_TOURS}
+        self.rows = {k: (np.array(v["slide_mm"], float), np.array(v["turn_deg"], float)) for k, v in rows.items() if v["carries"] >= MIN_CARRIES and v["tours"] >= MIN_TOURS and np.linalg.norm(v["slide_mm"]) < USUAL_MAX_MM}
 
     @classmethod
     def load(cls, path: Path = TABLE) -> "Table":
@@ -86,7 +139,9 @@ class Table:
 
     def moved_reference(self, reference, grippers: list):
         """The pose of the cube in the gripper that is expected now: ``reference`` (R, t in m) plus the usual slide of every carry on the way. ``grippers``: the poses of the gripper at the reference,
-        at every look since, and now. None: a move that is not known."""
+        at every look since, and now. None: a move that is not known, or a look on the way without a pose of the gripper: two carries could then pass for a third kind."""
+        if any(g is None for g in grippers):
+            return None
         R, t = np.asarray(reference[0], float), np.asarray(reference[1], float)
         hold = 1e3 * float(t[2])
         for a, b in zip(grippers[:-1], grippers[1:]):
@@ -97,3 +152,12 @@ class Table:
                 return None
             R, t = rotation(s[1]) @ R, t + s[0] * 1e-3
         return R, t
+
+    def slip(self, reference, now, grippers: list, change):
+        """(mm, degrees) of slip, or None. ``now``: the pose of the cube in the gripper that was measured; ``change``: ``perception.slip.change``. If the cube has gone over the line for its whole
+        way in this grasp, the whole way is given; it is above the flag, so it counts as slip."""
+        expected = self.moved_reference(reference, grippers)
+        if expected is None:
+            return None
+        whole = change(reference, now)
+        return whole if whole[0] > WHOLE_MM or whole[1] > WHOLE_DEG else change(expected, now)

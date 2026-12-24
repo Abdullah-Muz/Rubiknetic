@@ -54,6 +54,7 @@ class World:
         monkeypatch.setattr(RF, "FORM", p), monkeypatch.setattr(SF, "PINNED", p)
         monkeypatch.setattr(R, "tree_status", lambda: []), monkeypatch.setattr(R, "free_gb", lambda: 64.0)
         monkeypatch.setattr(P, "WAIT_S", 0.0)
+        monkeypatch.setattr(RF, "slide_problems", lambda: []), monkeypatch.setattr(SF, "_foreign_table", lambda root: [])      # made-up tours have no robot; tested in test_d59_revision9.py
         named = T.files(tmp / "s1")
         doc = LT.build("S7", OL.MADE_UP, OL.written_sequences(12), {t["tid"]: {"sensor": T.NOMINAL, "calibration": named["base"]} for t in LT.rows("S7")})
         doc.update(data=OL.REGISTERED, form=hashlib.sha256(p.read_bytes()).hexdigest())

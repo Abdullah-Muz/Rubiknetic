@@ -77,21 +77,21 @@ class Step18Detector:
     def step(self, point: SlipPoint) -> str:
         """``last`` keeps the measured (mm, degrees) for the log."""
         self.last = None
-        if self.reference is not None and valid_pose(point.gripper):     # the way of the gripper is kept, also over looks that do not show the cube
-            if self.new_reference and gripper_moved(self.way[-1], point.gripper):
+        if self.reference is not None:                                   # the way of the gripper is kept, also over looks that do not show the cube; a look without its pose is a gap (None)
+            here = point.gripper if valid_pose(point.gripper) else None
+            if self.new_reference and here is not None and gripper_moved(next(g for g in reversed(self.way) if g is not None), here):
                 self.reference, self.way = None, []
             else:
-                self.way.append(point.gripper)
+                self.way.append(here)
         if not valid_pose(point.gripper) or not valid_pose(point.cube):
             return UNKNOWN
         q = self._slip.in_gripper(point.gripper, point.cube)
         if self.reference is None:
             self.reference, self.way = q, [point.gripper]
             return UNKNOWN
-        expected = self.table.moved_reference(self.reference, self.way)
-        if expected is None:
+        self.last = self.table.slip(self.reference, q, self.way, self._slip.change)
+        if self.last is None:
             return UNKNOWN
-        self.last = self._slip.change(expected, q)
         return SLIP if self.last[0] > self.config.flag_mm or self.last[1] > self.config.flag_deg else OK
 
 

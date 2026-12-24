@@ -7,6 +7,7 @@ A reader has four parts. The tests use a made-up one with the same parts (``fake
   evidence(kind, expected, before, commanded, read, fused_view) -> str      D54's class (``g5_motion.monitor.assess``)
   slip(reference, now, between) -> (mm, degrees) or None      change of the cube pose in the holding gripper beyond the usual slide of the carries on the way (``expected_slide.py``).
                                     ``between``: the scenes of the looks between the two, in order. None also if the usual slide of a move is not known
+                                    or a look in between has no pose of the gripper
 
 ``FrozenReader`` is the plan's estimator with the settings of its section 8 (``reader_settings.json``), a calibration file made by S1, and
 ``fusion.fuse``. Not frozen yet: which of the two setting tables is used (step-15b final check), the calibration (S1), and the pose reader behind
@@ -140,8 +141,8 @@ class FrozenReader:
         a, b = self._in_gripper(reference), self._in_gripper(now)
         if a is None or b is None:
             return None
-        expected = self.slides.moved_reference(a, [(g["R"], g["t"]) for g in held if g is not None])
-        return None if expected is None else tuple(round(x, 3) for x in SL.change(expected, b))
+        moved = self.slides.slip(a, b, [None if g is None else (g["R"], g["t"]) for g in held], SL.change)
+        return None if moved is None else tuple(round(x, 3) for x in moved)
 
     def has_pose(self, read: Read) -> bool:
         return self._in_gripper(read) is not None

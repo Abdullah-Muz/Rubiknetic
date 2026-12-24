@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -188,6 +189,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--records", type=Path, nargs="+", required=True)
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--repo", type=Path, default=X.REPO, help="checkout with the robot model, for the settings that the table names")
     a = ap.parse_args()
     tours, part, hold = {}, {}, {}
     for d in a.records:
@@ -226,7 +228,9 @@ def main() -> None:
         out["found_of_100"][name] = res
     out["H8_with_the_old_check"] = h8(rows)
     if a.write:
-        X.TABLE.write_text(json.dumps({"note": "usual slide of the cube in arm A's gripper in a carry, gripper frame; from the records of " + ", ".join(sorted(set(part.values()))) + "; DEVELOPMENT",
+        old = json.loads(X.TABLE.read_text()) if X.TABLE.exists() else {}
+        X.TABLE.write_text(json.dumps({**{k: v if not k.endswith("_blobs") else old.get(k, [v]) for k, v in X.settings_now(a.repo).items()}, "records_sha256": {f.stem: hashlib.sha256(f.read_bytes()).hexdigest()
+                                       for d in a.records for f in sorted(d.glob("s*.json"))}, "note": "usual slide of the cube in arm A's gripper in a carry, gripper frame; from the records of " + ", ".join(sorted(set(part.values()))) + "; DEVELOPMENT",
                                        "tours": sorted(tours), "kinds": table(rows)}, indent=1) + "\n", newline="\n")
     print(json.dumps(out, indent=1))
 
