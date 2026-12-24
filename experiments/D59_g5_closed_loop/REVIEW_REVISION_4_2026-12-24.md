@@ -62,3 +62,59 @@ Mine: 7 passed, 12 strict expected failures (N1 two, N2 one, N3 two, N4 one, N5 
 ## Not checked
 
 `tests/test_d59_loop.py` (not run), the older attack files, `test_d59_offline_*`, sensor and monitor tests; the held-out sensor values; the real reader on a whole tour; the noise result file; the real executor, which does not exist.
+
+---
+
+# Closing check of revision 5 (`314fc22d..2831b573`), 2026-12-24
+
+Same reviewer, same limits, nothing repaired. DEVELOPMENT; UNSCORED; NOT IN FORCE. New cases: `test_review_revision5.py`. `FACT` unless marked.
+
+**Verdict: it may go into the G5 branch as development code. It is not ready for a registered run,** and none can start. What is missing stands at the end.
+
+## 1. N1 to N8
+
+**All eight are closed as they were reported.** My twelve cases pass. New cases, one or more for each: the noise of another tour, check or view (N1); one picture 1.2 s late (N5); a line damaged in the middle, which is not repaired (N4); every module that the monitor loads
+(N7). For N2, N3 and N8 see below. N6: any number above zero satisfies the rule against a log of zeros; the page says that honesty is the executor's duty.
+**The changed set-ups are fair.** They are marked, the demands were kept or made stronger, and the old set-ups cannot be made any more. One is weaker on purpose and says so: the hidden slip needs the switch of H8.
+
+## 2. New findings
+
+| No. | Severity | Finding | Repair (`PROPOSAL`) |
+|---|---|---|---|
+| **S1** | High before a registered run | The pinned address can be sent elsewhere by git's own settings (`insteadOf`). The program then takes a folder on this disk for the remote. The second scorer calls git with the same settings (`INFERENCE`, read) | call git without the user's and the system's settings, or compare the address that git really uses |
+| **S4** | Medium | A stop can be used to choose, if the simulator does not repeat itself. (a) Stopped by hand after the tour was seen: it runs again; a different result is accepted. The plan allows the repeat (§5.3). (b) With the network cut after a tour, its record and its last local line can be taken away. The tour runs again with another result, and both scorers accept it. Only `restarted` shows either | a repeat must give the same result, checked by one more run at the end; or count a tour begun twice as not completed. The second needs the user |
+| **S2** | Medium | One failed push stops the run at once and uses one of the six starts. Nothing is tried again. About 73 pushes are needed for 36 tours; if each fails with 5 %, the sixth failure comes in about one run of six (`INFERENCE`) | try again for some minutes before stopping |
+| **S3** | Medium, no false pass | If the clock goes back by one second between two commits, the run stays INCOMPLETE for good. `INFERENCE`: possible after the laptop slept | allow the same 5 s as elsewhere |
+| **S5** | Low | An ABSTAIN beside a KNOWN reading that equals the expected state is accepted, and no report counts it | report it |
+
+## 3. The questions
+
+**N2, the remote.** Down, too slow (120 s for each git command) or behind: the run **stops**. It does not wait and does not go on. Before a tour nothing is lost; after a tour the record is there and is pushed at the next start. A branch that was written again is refused. Choosing by a stop: S4.
+
+**N8, the empty form.** True for S7 and S8b on every path that I found: runner, verdict and re-scorer refuse. **The offline test S6 does not use the form at all** (`offline_run.py`, `offline_verdict.py`; read, not run): it takes any reader. A pass is impossible there too while `G5_FROZEN` is False, but not because of the form.
+
+**E4, a wrong ABSTAIN.** Not bad. If letters speak against the expected state, both scorers refuse it already. After a turn it cannot confirm anything, so the tour stops or checks again. Between turns an older belief stays; a fault hidden there ends as a missed fault or an unsolved cube, and the simulator's truth counts both. So it costs completed tours rather than giving a false pass (`INFERENCE`).
+**Part of it can be found without a second reader** (S5): the reading is known and right, and the class still says ABSTAIN.
+
+**H8.**
+- The sentence is **true**: 12 clean tours with 2.5 mm of unflagged slip pass every line of S8b, 12 of 12 completed (tested). They are named as `completed_but`.
+- **The draft is right in its aim, but not exact:**
+  - It says "that no camera check flagged". The code asks for a flag at **every** check with a harmful slip; a slip flagged once and missed at the next check still counts against the tour.
+  - The code looks only at checks inside a grasp of arm A, after the first one. Slip in arm B's hand or across a handoff is not covered; the draft does not say so.
+- **It is not complete:** H8's row in §1.1 and its chances in the plan's table rest on the old meaning; the two stricter lines `record` and `monitor` need a row too, as the author says; nobody knows how often slip cannot be measured, so the cost of the second condition should be measured before it is fixed.
+- `PROPOSAL`, wording: "… if, at any check inside a grasp of arm A after the first, the simulator's log shows a harmful slip (section 2.4) that this check did not flag, or if a slip check that section 2.4 asks for could not be measured."
+- The decision is open. It belongs to the user, before S7.
+
+**`test_d59_loop.py`.** Both edits read: right, and by reading I expect no failure (`INFERENCE`). The code list has the 58 entries that it asks for, and the re-scorer's imports are inside its list. Not run.
+
+## 4. Still missing before a registered run
+
+1. S1 and S2; a decision on S4; S3.
+2. The form: protected branch, reader settings, robot mask, executor, versions of the packages. S6 under the same form, or a reason why not.
+3. The user's decision on H8 and on the two stricter lines, and the plan's words for `check` and `shot` in the noise keys.
+4. The real executor (W-6), with the proof that a repeated tour gives the same result.
+5. `test_d59_loop.py` on this version, and a real reader on a whole tour.
+
+**Tests:** mine, new: 10 passed, 5 strict expected failures (S1 to S5). My earlier file: 17 of 19 run again and passed; the two in the registered form were not repeated. The author's new file: 17 of 27 run again and passed; the ten slow ones in the registered form were not.
+
+**Not checked:** a real remote server, a real network failure, the other test files of the folder, the real reader and executor.
