@@ -448,3 +448,19 @@ def test_a_link_that_is_symlink_does_not_see_is_not_followed(world, capsys):
     world["mp"].setattr(Path, "is_symlink", lambda self: False)
     assert _install(world, a) == 2 and list(target.iterdir()) == []
     assert "NOTHING INSTALLED" in capsys.readouterr().out
+
+
+def test_a_wrong_file_that_appears_while_installing_stops_the_run_and_stays(world, capsys):
+    _, a = _build(world)
+    order = sorted(f["path"] for f in world["files"] + world["licences"])
+    real, theirs = Path.open, world["clone"] / order[4]
+
+    def opened(self, mode="r", *x, **k):
+        if mode == "xb" and self == theirs and not theirs.exists():
+            theirs.write_bytes(b"another file")
+        return real(self, mode, *x, **k)
+    world["mp"].setattr(Path, "open", opened)
+    assert _install(world, a) == 3 and "Nothing of this run is left" in capsys.readouterr().err
+    world["mp"].setattr(Path, "open", real)
+    assert theirs.read_bytes() == b"another file"
+    assert [r for r in order if (world["clone"] / r).exists()] == [order[4]]

@@ -82,7 +82,6 @@ def test_a_half_written_file_of_a_crashed_run_is_named_and_not_touched(world, ca
     assert rel in capsys.readouterr().out and p.stat().st_size
 
 
-@hole("J1: the clean-up of one run removes files that a second run has already counted as there")
 def test_two_installs_at_once_do_not_leave_gaps_after_a_success(world, capsys):  # noqa: F811
     """While the first run writes file 5, a second run starts, finds 1-4 there, installs the rest and reports 35 of 35. Then the first run finds file 5
     there, stops, and removes 1-4."""
@@ -94,7 +93,6 @@ def test_two_installs_at_once_do_not_leave_gaps_after_a_success(world, capsys): 
     assert _install(world, "--check") == 0
 
 
-@hole("J2: the clean-up removes by name. A file that somebody put there after the run had written its own is removed too")
 def test_the_clean_up_removes_only_what_the_run_wrote(world):  # noqa: F811
     _, a = _build(world)
     p = world["clone"] / write_order(world)[0]

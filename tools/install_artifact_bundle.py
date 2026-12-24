@@ -15,7 +15,7 @@ What it does, in this order:
      manifest of the scored G2 run). What the archive says about itself is not trusted.
   4. A file that is already there and equal is left alone. If one differs, NOTHING is installed and it is named.
   5. The missing files are written, and all 35 are checked again. If writing fails (full disk, no permission), every file
-     this run wrote is removed again; if that fails too, the files that stayed are named.
+     this run wrote is removed again, unless somebody changed it meanwhile; files that stay are named.
 It never overwrites or deletes a file of yours, never follows a link or a Windows junction out of the clone, has no network
 code and runs nothing from the archive.
 
@@ -152,29 +152,39 @@ def check_archive_sum(archive: Path, given: str | None) -> None:
 
 
 class WriteFailed(Exception):
-    """Exit 3. args: the error, and the files of this run that could not be removed again."""
+    """Exit 3. args: the error, and the files written by this run that are still there."""
 
 
 def install(repo: Path, data: dict, st: dict) -> int:
-    """Write the missing files. Mode 'x' never overwrites. If anything fails, what this run wrote is removed again."""
+    """Write the missing files. Mode 'x' never overwrites. If anything fails, what this run wrote is removed again, unless
+    somebody has changed it since."""
     files, folders = [], []
     try:
         for rel in sorted(r for r, s in st.items() if s == "missing"):
             p = repo / rel
             for d in reversed([d for d in p.parents if d != repo and d.is_relative_to(repo)]):
                 if not d.exists():
-                    d.mkdir()
+                    d.mkdir(exist_ok=True)
                     folders.append(d)
             if not stays_inside(repo, p):       # looked at again just before writing
                 raise OSError(f"{rel}: a link or junction leads out of the clone")
-            with p.open("xb") as f:
-                files.append((rel, p))
-                f.write(data[rel])
+            try:
+                with p.open("xb") as f:
+                    files.append((rel, p))
+                    f.write(data[rel])
+            except FileExistsError:             # put there since the first look, for example by a second installer
+                if p.is_symlink() or p.read_bytes() != data[rel]:
+                    raise
     except BaseException as e:
         left = []
         for rel, p in reversed(files):
             try:
-                p.unlink()
+                if p.is_symlink() or not data[rel].startswith(p.read_bytes()):
+                    left.append(rel)            # not what this run wrote (a half-written file is a beginning of it)
+                else:
+                    p.unlink()
+            except FileNotFoundError:
+                pass
             except OSError:
                 left.append(rel)
         for d in reversed(folders):
@@ -259,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
         why, left = e.args
         print(f"WRITING FAILED: {why}", file=sys.stderr)
         if left:
-            print(f"These {len(left)} file(s) of this run could not be removed again. They may be incomplete; delete them:",
+            print(f"These {len(left)} file(s) were not removed again: that failed, or somebody has changed them since. Look at them:",
                   file=sys.stderr)
             for r in left:
                 print(f"  {r}", file=sys.stderr)
