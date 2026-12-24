@@ -375,7 +375,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts)
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log else registered_list_problems(doc))
     if doc["mode"] == "scored":
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
@@ -1053,6 +1053,7 @@ def missing_rule_items(reg) -> list[str]:
     cfg = (reg.get("config") or {}) if isinstance(reg, dict) and reg.get("mode") == "scored" else None
     return [] if cfg is None else [f"the registered list does not set {k}: {v!r} (draft v3.1): this verdict can never be final"
                                    for k, v in (("pose_log", True), ("interruption_rule", IN.RULE)) if cfg.get(k) != v] + (
+        registered_list_problems(reg)) + (
         [] if cfg.get("go_result_sha256") else ["the registered list does not name the go rule's result (go_result_sha256): never final"])
 
 
@@ -1323,10 +1324,25 @@ def interruption_cli(a) -> int:
 
 # ----------------------------------------------- draft v3.1 §5.3: stage R stops after ten failures at its beginning
 STAGE_R_STOP, STAGE_R_STOP_AFTER = RUN_STOP_REASONS[2], 10
+STATED_STOP_REASONS = tuple(r for r in RUN_STOP_REASONS if r != STAGE_R_STOP)      # what a person may state; only the runner records the third
+STAGE_R_SOLVES = 30                                   # V3-9 (open): the registered number of long solves
 
 
 class StageRStopped(CapReached):
     """The first ten solves of stage R all failed: no further solve is begun."""
+
+
+def registered_list_problems(doc) -> list[str]:
+    """Asked at the freeze, i.e. of every scored list at its start and again by the verdict: one stage, and all 30 long solves in one list. Smaller
+    lists of stage R would never stop, and in a mixed list the first ten could be short solves (review F6)."""
+    import g6_verdict as V
+    if not isinstance(doc, dict) or doc.get("mode") != "scored" or "trials" not in doc:
+        return []
+    stages = [V.stage_of(t) for t in doc.get("trials") or []]
+    p = [] if len(set(stages)) == 1 else [f"registered list: exactly one stage is allowed, found {sorted(set(stages))} (draft v3.1 §5.3)"]
+    if STAGE_R in stages and len(stages) != STAGE_R_SOLVES:
+        p.append(f"registered list: stage R needs {STAGE_R_SOLVES} solves in one list, found {len(stages)} (draft v3.1 §5.3)")
+    return p
 
 
 def stage_r_stop_applies(doc) -> bool:

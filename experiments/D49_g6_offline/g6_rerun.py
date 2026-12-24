@@ -1128,7 +1128,7 @@ def main(argv=None) -> int:
     st = sub.add_parser("stop", help="REVIEW2 C3: record that the original run has stopped (irreversible: it never "
                         "resumes, and the verdicts count its unstarted trials as ended)")
     st.add_argument("--out", type=Path, required=True)
-    st.add_argument("--reason", choices=X.RUN_STOP_REASONS, required=True)
+    st.add_argument("--reason", choices=X.STATED_STOP_REASONS, required=True)
     st.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
     for name in ("run", "compare"):
         p = sub.add_parser(name)
@@ -1138,7 +1138,7 @@ def main(argv=None) -> int:
         p.add_argument("--base", type=Path, default=X.REPO)
         p.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
         if name == "run":
-            p.add_argument("--original-stopped", choices=X.RUN_STOP_REASONS, default=None,
+            p.add_argument("--original-stopped", choices=X.STATED_STOP_REASONS, default=None,
                            help="the original run has stopped (G-24 (iv) b: needed for a substitution before "
                            f"{X.MAX_STARTS} starts)")
             p.add_argument("--approval", help="P-NNN: the DECISION_LOG row approving the real re-run (D53 T-1); it "

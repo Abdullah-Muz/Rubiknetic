@@ -17,6 +17,7 @@ import g6_go as GO  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import g6_interruptions as IN  # noqa: E402
 import g6_pipeline as P  # noqa: E402
+import g6_rerun as RR  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_verdict as V  # noqa: E402
 import seed_audit as SA  # noqa: E402
@@ -384,3 +385,44 @@ def test_F4_the_watch_says_why_it_ended_a_solve(tmp_path):
     assert (w.stopped, w.facts()["stop_reason"]) == (True, "pause")
     w.begin("e", "u", 1)
     assert w.facts()["stop_reason"] is None and "stop_reason" in IN.FACTS
+
+
+def test_F5_the_stop_of_stage_r_cannot_be_stated_by_hand(stage_r, capsys):
+    c = stage_r
+    c.doc["trials"] = [c.ok[0], *c.bad[:3], c.ok[1], c.bad[3]]
+    with pytest.raises(X.Interrupted):
+        c.run(stop_after=1)
+    assert X.STATED_STOP_REASONS == ("compute_cap", "abandoned")
+    with pytest.raises(SystemExit):
+        RR.main(["stop", "--out", str(c.out), "--attempt-registry", str(c.reg), "--reason", X.STAGE_R_STOP])
+    assert "invalid choice" in capsys.readouterr().err and stops(c) == []
+    c.run()                                                                  # the honest run goes on to its end
+    assert c.verdict()["combined_status"] == "REPORTED"
+    RR.main(["stop", "--out", str(c.out), "--attempt-registry", str(c.reg), "--reason", "abandoned"])
+    assert stops(c) == ["abandoned"]
+
+
+def test_F6_a_registered_list_holds_one_stage_and_stage_r_all_its_solves():
+    s, r = ({"draw_rule": {"kind": k}} for k in (X.STAGE_S, X.STAGE_R))
+    ask = lambda trials, mode="scored": X.registered_list_problems({"mode": mode, "trials": trials})  # noqa: E731
+    assert ask([s] * 10) == [] == ask([r] * 30) == ask([s, r], mode="smoke")
+    assert "one stage" in ask([s] * 10 + [r] * 30)[0] and "one stage" in ask([])[0]
+    for n in (1, 10, 11, 29, 31):
+        assert "needs 30 solves" in ask([r] * n)[0], n
+    cfg = {"pose_log": True, "interruption_rule": "v3.1", "go_result_sha256": "x"}
+    assert X.missing_rule_items({"mode": "scored", "config": cfg, "trials": [r] * 30}) == []      # the verdict asks again
+    assert "needs 30" in X.missing_rule_items({"mode": "scored", "config": cfg, "trials": [r] * 10})[0]
+
+
+def test_F6_the_start_refuses_such_a_list_but_not_its_rerun(case):
+    case.doc["mode"] = "scored"
+    case.doc["trials"] = [{**case.doc["trials"][0], "draw_rule": {**case.doc["trials"][0]["draw_rule"]}}, *case.doc["trials"][1:]]
+    doc, info = X.load_g6_trials({**case.doc, "mode": "smoke"}, base=case.d)
+    doc = {**doc, "mode": "scored", "trials": [dict(t) for t in doc["trials"]]}
+    doc["trials"][0]["draw_rule"] = {"kind": X.STAGE_R}
+    kw = dict(executor=F.FakeExecutor(case.src), code=T.CODE, log=lambda s: None, in_process=True, check_git=False, mem_available=lambda: 10.0,
+              find_workers=lambda o: [], attempt_registry=case.reg)
+    for r10, want in ((False, True), (True, False)):                         # both are refused today (nothing is frozen); only the first for its stages
+        with pytest.raises(X.Refusal) as e:
+            X.execute(case.out, doc, info, "c", T.ENV, "c", r10_log=r10, **kw)
+        assert ("registered list: exactly one stage" in str(e.value)) is want

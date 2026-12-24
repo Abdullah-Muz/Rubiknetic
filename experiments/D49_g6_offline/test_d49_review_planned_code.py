@@ -103,6 +103,7 @@ def test_FACT_an_edited_record_cannot_cause_or_avoid_the_stop_for_good(stage_r):
     assert c.verdict()["combined_status"] == "REPORTED"
 
 
+@pytest.mark.xfail(strict=True, raises=SystemExit, reason="the FACT recorded here was the defect (F5): the command no longer offers this reason")
 def test_FACT_the_stop_can_be_recorded_by_hand_and_then_voids_an_honest_run(stage_r):
     """Draft §5.3: "nobody can state it by hand". g6_rerun.py stop offers the reason, before any check."""
     c = stage_r

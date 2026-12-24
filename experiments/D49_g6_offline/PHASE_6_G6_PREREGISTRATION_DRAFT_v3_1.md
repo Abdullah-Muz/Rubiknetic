@@ -238,7 +238,8 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 - **The 10-failure stop as built.** "The first 10" are the first ten of the registered list, in its order. The runner checks between two solves, never inside one. A solve counts as failed only if the
   verdict's own rules say so, or if it left no record and can never be begun again. The runner writes the stop into the attempt registry; nobody can state it by hand, and a stopped run is never
   resumed. Every verdict shows it. **Stricter readings:** a stop that the records do not bear out makes the run INVALID, and so do solves begun after ten failures. The rule cannot raise k: at that
-  point k is 0, and the solves not run count as failures. It applies only to registered lists of stage R.
+  point k is 0, and the solves not run count as failures. It applies only to registered lists of stage R. **So that it cannot be avoided,** a registered list holds exactly one stage,
+  and stage R is one list of 30 solves; any other list is refused at the start and never gets a final verdict. (If V3-9 changes the number 30, the code changes with it, before the first preparation solve.)
 - **After such a stop** the re-run may pick a solve that was never run. With G-24 (iv) rule a the run then stays without a final verdict; rule b (V3-8) takes the next solve that has a record.
 - With the 10-failure stop on top, a good robot is stopped in at most about 9 % of cases. If cameras also misread one start in five, this rises to about 11 %.
 - **Why 200 and not 300 operations** (the review proposed 300): if every failure ends its solve, a good robot has fewer than 300 operations in 47 % of cases and would be stopped for
