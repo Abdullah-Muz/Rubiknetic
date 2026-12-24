@@ -48,7 +48,8 @@ OPTIONS = {                                     # RELEASE_CHECK_RISK_2026-12-24.
 }
 LOSS = ("dropped", "partial_load")
 MIN_LOSSES = 5                                  # readings page: smallest n for which 0 misses shows detection > 50 %
-MANY_PAST = 4                                   # readings page: 4 of 10, the first count above DESIGN section 4's 10 of 30
+MIN_WATCH = 4                                   # readings page: fewest A/D drops for R5; the sign is a third or more (DESIGN section 4: 10 of 30)
+SETTLE_S = 1.0                                  # a stopped tour is recorded for 1 s after the stop (seq_tour SAFE_STOP)
 RECORDED = {                                    # the six recorded real drops (all with B open)
     "29887": "D26_handoff_pilot/dev_runs3/handoff_29887_F5.json",
     "29873": "D26_handoff_pilot/pilot_runs/handoff_29873_F5_F5.json",
@@ -201,7 +202,27 @@ def height_rule(tr, t_start: float) -> dict | None:
     return {"label": "dropped", "sub_label": "height rule", "t_loss": float(t[run[0][0]])}
 
 
+def came_to_rest(t, tips, t_from: float) -> bool:
+    """Did the cube rest on B's open finger? A fingertip force of 0.2 N or more while B does not support the cube, over
+    at least 0.1 s. A trembling contact counts as one contact as long as each break is shorter than 0.1 s (the same 0.1 s
+    as in the last-contact rule). Only described; no reading depends on it."""
+    t, f = np.asarray(t, float), np.asarray(tips, float)[:, 2:]
+    i = np.flatnonzero((t >= t_from - 1e-9) & (f >= inj.B_TIP_N).any(1) & ~(f > inj.SUPPORT_N).all(1))
+    start = None
+    for a, b in zip(i, [*i[1:], None]):
+        start = t[a] if start is None else start
+        if t[a] - start >= inj.MIN_INTERVAL_S - 1e-9:
+            return True
+        if b is not None and t[b] - t[a] >= inj.MIN_INTERVAL_S - 1e-9:
+            start = None
+    return False
+
+
 # ---- records -----------------------------------------------------------------------------------------------------------
+STAGE0 = ("A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11", "A12", "C0-8-1", "C0-8-2", "C0-10-1", "C0-10-2",
+          "C0-11-1", "C0-11-2", "C0-12-1", "C0-12-2", "C0-13-1", "C0-13-2")        # run_stage0.sh, in its order
+
+
 def _npz(p: Path) -> dict:
     with np.load(p, allow_pickle=False) as z:
         return {k: z[k] for k in z.files}
@@ -212,6 +233,7 @@ def _phase_order(sig: dict) -> list[str]:
 
 
 def make_trial(tid: str, cls: str, hold: str, release: str, rec: dict, tr, tr_phases, sig: dict, label: dict | None = None) -> dict:
+    """`label`: the approved label (DESIGN section 3). `label_height`: the same, plus the height rule where it is unclassified."""
     tr = np.asarray(tr, float)
     names = [str(x) for x in tr_phases]
     if label is None:                           # from the trace; the cube's rotation is not in it and is not judged
@@ -221,10 +243,11 @@ def make_trial(tid: str, cls: str, hold: str, release: str, rec: dict, tr, tr_ph
         else:
             label = inj.label_release(tr[:, 0], tr[:, 3:7], tr[:, 13] * 1e-3, tr[:, 10:13] * 1e-3,
                                       np.repeat(np.eye(3)[None], len(tr), 0), float(tr[rows[0], 0]))
-    raw = label.get("label")
-    if raw == "unclassified":                   # only added to, never overruled
-        label = {**label, **(height_rule(tr, float(label["t_start"])) or {})}
-    return {"id": tid, "class": cls, "hold": hold, "release": release, "rec": rec, "tr": tr, "sig": sig, "label": label, "label_D45": raw}
+    more = label
+    if label.get("label") == "unclassified":    # only added to, never overruled
+        more = {**label, **(height_rule(tr, float(label["t_start"])) or {})}
+    return {"id": tid, "class": cls, "hold": hold, "release": release, "rec": rec, "tr": tr, "sig": sig, "label": label,
+            "label_height": more, "broke": []}
 
 
 def load_recorded(tid: str, root: Path) -> dict:
@@ -236,25 +259,45 @@ def load_recorded(tid: str, root: Path) -> dict:
     return make_trial(tid, "recorded", r.get("hold") or "c1", rel, r, T["tr"], T["phases"], sig)
 
 
+def broken(tid: str, cls: str, hold: str, why: list[str]) -> dict:
+    return {"id": tid, "class": cls, "hold": hold, "broke": why, "sig": None}
+
+
 def load_run(d: Path) -> dict:
-    """One finished D45 trial folder (inject.py run_trial). The label is recomputed from audit.npz with inject.py's own
-    function, which also uses the cube's rotation, and compared with the stored one."""
+    """One D45 trial folder (inject.py run_trial). The approved label is recomputed from audit.npz with inject.py's own
+    function, which also uses the cube's rotation, and compared with the stored one. A folder that cannot be read, or
+    whose record cannot be trusted, comes back with the reasons in `broke`."""
+    if not (d / "summary.json").exists():
+        sp = inj.load_trials().get(d.name)
+        sp = inj.spec_from_trial(sp) if sp else {"class": "unknown", "hold": "unknown"}
+        return broken(d.name, sp["class"], sp["hold"], ["unfinished: no summary.json"])
     s = json.loads((d / "summary.json").read_text(encoding="utf-8"))
     sp = s["spec"]
     j = sorted([*d.glob("tour_*.json"), *d.glob("handoff_*.json")])
-    if len(j) != 1:
-        raise ValueError(f"{d}: {len(j)} record files")
-    tag = j[0].stem.split("_", 1)[1]
-    rec = json.loads(j[0].read_text(encoding="utf-8"))
-    T, sig, au = _npz(d / f"trace_{tag}.npz"), _npz(d / f"signals_{tag}.npz"), _npz(d / "audit.npz")
-    again = inj.score_trial(sp, au["rows"], [str(x) for x in au["phase_names"]], sig, rec)["label"]
-    t = make_trial(sp["id"], sp["class"], sp["hold"], sp["phases"]["release"], rec, T["tr"], T["phases"], sig, again)
-    stored = ((s.get("score") or {}).get("label") or {}).get("label")
-    t["label_agrees"], t["flags"] = stored == again.get("label"), s.get("stop_and_report")
+    rec = json.loads(j[0].read_text(encoding="utf-8")) if len(j) == 1 else {}
+    why = []
+    if rec.get("harness_error"):
+        why.append("harness error: " + str(rec["harness_error"]).split("\n")[0][:120])
+    if rec.get("numerical_failures"):
+        why.append("numerical failures")
+    if s.get("every_sim_step_hooked") is False:
+        why.append("not every simulation step was recorded")
+    if (s.get("prefix_bitwise") or {}).get("identical") is False:
+        why.append("the run before the release differs from its old record")
+    tag = j[0].stem.split("_", 1)[1] if len(j) == 1 else ""
+    files = [d / f"trace_{tag}.npz", d / f"signals_{tag}.npz", d / "audit.npz"]
+    if len(j) != 1 or not all(f.exists() for f in files):
+        return broken(sp["id"], sp["class"], sp["hold"], [*why, "record or arrays missing"])
+    T, sig, au = (_npz(f) for f in files)
+    lab = inj.score_trial(sp, au["rows"], [str(x) for x in au["phase_names"]], sig, rec)["label"]
+    t = make_trial(sp["id"], sp["class"], sp["hold"], sp["phases"]["release"], rec, T["tr"], T["phases"], sig, lab)
+    if ((s.get("score") or {}).get("label") or {}).get("label") != lab.get("label"):
+        why.append("the stored label differs from the recomputed one")
+    t["broke"], t["flags"] = why, s.get("stop_and_report")
     return t
 
 
-# ---- scoring ----------------------------------------------------------------------------------------------------------
+# ---- one trial -----------------------------------------------------------------------------------------------------------
 def _later(t: dict, t0: float) -> tuple[np.ndarray, np.ndarray]:
     """tared load from the release phase to the end of B's grasp check (H2_k, H3_k), in time order."""
     k = t["release"][2:]
@@ -267,20 +310,30 @@ def _later(t: dict, t0: float) -> tuple[np.ndarray, np.ndarray]:
 
 
 def score(t: dict) -> dict:
-    lab, rel, sig, tr = t["label"], t["release"], t["sig"], t["tr"]
-    r = {"id": t["id"], "class": t["class"], "hold": t["hold"], "label": lab.get("label"), "sub_label": lab.get("sub_label"),
-         "label_D45": t.get("label_D45"), "label_agrees": t.get("label_agrees"), "loss": lab.get("label") in LOSS, "t_A_last_contact": lab.get("t_Alc"),
-         "t_last_contact": None, "B_held_throughout": None, "B_was_closed": None, "options": {}, "stops": []}
+    """Everything about one trial. Top-level label / loss / present include the height rule; label_D45 / loss_D45 /
+    present_D45 use the approved labels alone. The readings are made for both (reading())."""
+    r = {"id": t["id"], "class": t["class"], "hold": t["hold"], "broke": list(t["broke"]), "label": None, "sub_label": None, "label_D45": None,
+         "loss": False, "loss_D45": False, "present": None, "present_D45": None, "t_A_last_contact": None, "t_last_contact": None, "came_to_rest": None,
+         "moved_mm": None, "moved_deg": None, "B_held_evidence": None, "B_was_closed": None, "options": {}, "stops": [], "first_stop": None, "stop_other": None, "flags": t.get("flags")}
+    if t["sig"] is None:
+        return finish(r)
+    lab, rel, sig, tr = t["label_height"], t["release"], t["sig"], t["tr"]
+    r.update(label=lab.get("label"), sub_label=lab.get("sub_label"), label_D45=t["label"].get("label"), t_A_last_contact=lab.get("t_Alc"),
+             moved_mm=lab.get("B_shift_mm_max"), moved_deg=lab.get("B_rot_deg_max"))
+    r["loss"], r["loss_D45"] = r["label"] in LOSS, r["label_D45"] in LOSS
     if f"{rel}|t" not in sig or np.isnan(np.asarray(sig.get("tare", [np.nan]), float)).any():
-        return r
+        return finish(r)
     ts, f, z = sig[f"{rel}|t"], sig[f"{rel}|f"][:, 2], float(np.asarray(sig["tare"], float)[2])
     fu = t["rec"].get("first_unsupported_t")
     fu = lab.get("first_unsupported_t") if fu is None else fu
     if fu is not None:
         r["t_last_contact"] = last_contact(tr[:, 0], tr[:, 3:7], float(fu))
-    w = tr[:, 0] >= float(ts[0]) - 1e-9
-    b = (tr[w][:, 5:7] > inj.SUPPORT_N).all(axis=1)
-    r["B_held_throughout"], r["B_was_closed"] = bool(len(b) and b.all()), bool(b[tr[w][:, 0] < (lab["t_loss"] if lab.get("t_loss") is not None else np.inf)].any())
+        r["came_to_rest"] = came_to_rest(tr[:, 0], tr[:, 3:7], float(fu))
+    w = tr[(tr[:, 0] >= float(ts[0]) - 1e-9)]
+    b = (w[:, 5:7] > inj.SUPPORT_N).all(axis=1)
+    seen = w[:, 0] <= float(ts[-1]) + SETTLE_S + 1e-9            # what the record of a stopped tour contains
+    r["B_held_evidence"] = bool(seen.any() and b[seen].all())
+    r["B_was_closed"] = bool(b[w[:, 0] < (lab["t_loss"] if lab.get("t_loss") is not None else np.inf)].any())
     ap = (sig[f"{rel}|apA"], sig[f"{rel}|apB"], sig[f"{rel}|padA_z"] if f"{rel}|padA_z" in sig else [0.0])
     i = np.clip(np.searchsorted(tr[:, 0], ts - 1e-6), 0, len(tr) - 1)
     h0 = sig["H0|t"][-TARE_N:] if "H0|t" in sig else None
@@ -300,6 +353,9 @@ def score(t: dict) -> dict:
             e["chance_late"] = None if r["t_last_contact"] is None else sum(p for x, p in q["stop"] if x - r["t_last_contact"] > LIMIT_S + 1e-9)
         r["options"][key] = e
     a = r["options"][PRESENT]
+    online = [x for x in t["rec"].get("A7d_log") or [] if x and x.get("mode") != "watch" and str(x.get("k")) == rel[3:]]
+    if online and (online[-1].get("result") != a["decision"] or abs(online[-1].get("t_decision", 0) - (a["t_decision"] or 0)) > 1e-9):
+        r["broke"].append("the check's decision in the run differs from its replay")
     if a["decision"] == "drop":
         r["stops"].append(("check", a["t_decision"]))
     fault = t["rec"].get("fault")
@@ -312,18 +368,95 @@ def score(t: dict) -> dict:
     if early and a.get("watch_t") is not None:
         r["stops"].append(("watch", a["watch_t"]))
     ss = t["rec"].get("safe_stop")
-    if isinstance(ss, dict) and str(ss.get("reason", "")).startswith("A2/I1"):
+    why = str(ss.get("reason", "")) if isinstance(ss, dict) else ""
+    if why.startswith("A2/I1"):
         bad = [x.get("t") for x in t["rec"].get("online_decisions") or [] if not x.get("ok") and x.get("phase", "").startswith("H2" + rel[2:])]
         r["stops"].append(("grasp check", bad[-1] if bad else ss.get("t")))
+    elif why and not why.startswith("A7d"):
+        r["stop_other"] = why
     r["first_stop"] = min(r["stops"], key=lambda x: x[1]) if r["stops"] else None
-    if r["loss"]:
-        if r["first_stop"] is None:
-            r["present"] = "not stopped"
-        elif r["t_last_contact"] is None:
-            r["present"] = "time not decidable"
-        else:
-            r["present"] = "late" if r["first_stop"][1] - r["t_last_contact"] > LIMIT_S + 1e-9 else "in time"
+    return finish(r)
+
+
+# ---- the tables: the page shows them, the scorer uses them, a test compares the two ------------------------------------------
+YES, NO = "yes", "no"
+TABLES = {
+    "T1": {"title": "T1. What one trial counts as", "of": {"broke off": (YES, NO), "cube": ("drop", "held", "moved", "unclear"), "first stop": ("known", "other", "none"), "time": ("in time", "late", "unknown")},
+           "cols": ("counts as",),
+           "rows": [((YES, None, None, None), "BROKE OFF", "no reading; named with the reason"),
+                    ((NO, "drop", "known", "in time"), "IN TIME", "a drop stopped in time"),
+                    ((NO, "drop", "known", "late"), "LATE", "a drop stopped too late"),
+                    ((NO, "drop", "known", "unknown"), "TIME UNKNOWN", "a drop stopped while a finger still touched the cube, with no last contact in the record"),
+                    ((NO, "drop", "other", None), "OTHER STOP", "no reading; named with the reason"),
+                    ((NO, "drop", "none", None), "NOT STOPPED", "a missed drop, also if B closes on the cube later and holds it"),
+                    ((NO, "held", "known", None), "HELD, STOPPED", "one example of a false stop, never a rate"),
+                    ((NO, "held", ("other", "none"), None), "HELD, PASSED", "no reading"),
+                    ((NO, "moved", None, None), "MOVED IN B", "no reading on the check; the distance is reported; see T5"),
+                    ((NO, "unclear", None, None), "NO RELEASE OR UNCLEAR", "no reading; counted and named")]},
+    "T2": {"title": "T2. The present check (R1 to R4), once for A/D and once for C0", "of": {"a drop not stopped": (YES, NO), "a drop stopped late": (YES, NO), "a time unknown": (YES, NO), "5 or more drops": (YES, NO), "series ended": (YES, NO)},
+           "cols": ("reading", "A (keep)", "B (more patient)", "C (allow some stops)"),
+           "rows": [((YES, None, None, None, None), "UNSAFE", "**R1** the check does not notice every drop of this kind; back to the user", "does not help: forms (b), (d) and (e) pass every load that the present rule passes", "does not help"),
+                    ((NO, YES, None, None, None), "TOO SLOW", "**R2** the limit of 0.2 s can be missed under the present rule", "patience leaves this as it is or makes it worse", "does not help: the robot stays the same"),
+                    ((NO, NO, YES, None, None), "SAYS NOTHING (time unknown)", "**R4** says nothing here; a scored fault tour would fail on it", "says nothing", "says nothing"),
+                    ((NO, NO, NO, NO, None), "SAYS NOTHING (fewer than 5 drops)", "**R4** says nothing", "says nothing", "says nothing"),
+                    ((NO, NO, NO, YES, NO), "SAYS NOTHING (series not ended)", "**R4** says nothing yet", "says nothing yet", "says nothing yet"),
+                    ((NO, NO, NO, YES, YES), "ADEQUATE FOR THE DROPS SEEN", "**R3** one objection less; the risk of false stops stays", "no support for B", "no support for C")]},
+    "T3": {"title": "T3. Does the check need the watch? (R5, A/D only)", "of": {"4 or more drops": (YES, NO), "a third or more passed by the check": (YES, NO), "series ended": (YES, NO)},
+           "cols": ("reading", "meaning"),
+           "rows": [((NO, None, None), "SAYS NOTHING (fewer than 4 drops)", "**R5** too few"),
+                    ((YES, YES, None), "NEEDS THE WATCH", "**R5** the check alone does not see this kind; every report says so. Forms (b), (d) and (e) do not differ here"),
+                    ((YES, NO, NO), "SAYS NOTHING (series not ended)", "**R5** not yet"),
+                    ((YES, NO, YES), "NO SIGN", "**R5** no sign that a separate rule is needed")]},
+    "T4": {"title": "T4. A form of B (R6), once for A/D and once for C0", "of": {"a drop made late or passed by the form": (YES, NO)},
+           "cols": ("reading", "meaning"),
+           "rows": [((YES,), "BLOCKED", "**R6** the form loses a drop that the present rule stops in time"),
+                    ((NO,), "SAYS NOTHING", "**R6** never a reason to choose the form")]},
+    "T5": {"title": "T5. The wording of C (R7)", "of": {"it excuses a stop at a real drop": (YES, NO), "it excuses a stop at a cube that moved in B": (YES, NO)},
+           "cols": ("reading", "meaning"),
+           "rows": [((YES, None), "FAILS", "**R7** the wording would excuse a stop that was right"),
+                    ((NO, YES), "TOO GENEROUS", "**R7** the wording would excuse a stop although the cube moved more than 1 mm or 2 deg; the distance is reported"),
+                    ((NO, NO), "SAYS NOTHING", "**R7** never a confirmation of C")]},
+}
+
+
+def pick(table: str, *state) -> tuple:
+    """The one row of a table for a state; any other number of rows is an error."""
+    hit = [r for r in TABLES[table]["rows"] if all(c is None or x == c or (isinstance(c, tuple) and x in c) for c, x in zip(r[0], state))]
+    if len(state) != len(TABLES[table]["of"]) or len(hit) != 1:
+        raise ValueError(f"{table} {state}: {len(hit)} rows")
+    return hit[0]
+
+
+def tables_markdown() -> str:
+    """The tables as the page shows them (between its markers)."""
+    out = []
+    for t in TABLES.values():
+        out += [f"**{t['title']}**", "", "| " + " | ".join([*t["of"], *t["cols"]] + (["meaning"] if len(t["cols"]) == 1 else [])) + " |"]
+        n = len(t["of"]) + len(t["rows"][0]) - 1
+        out.append("|" + "---|" * n)
+        for cond, *text in t["rows"]:
+            cell = ["any" if c is None else " or ".join(c) if isinstance(c, tuple) else c for c in cond]
+            out.append("| " + " | ".join([*cell, f"**{text[0]}**", *text[1:]]) + " |")
+        out.append("")
+    return "\n".join(out).rstrip("\n")
+
+
+def finish(r: dict) -> dict:
+    """Puts a trial into its row of T1, under the approved labels and with the height rule."""
+    yn = YES if r["broke"] else NO
+    stop = "known" if r["first_stop"] else "other" if r["stop_other"] else "none"
+    late = r["first_stop"] is not None and r["t_last_contact"] is not None and r["first_stop"][1] - r["t_last_contact"] > LIMIT_S + 1e-9
+    time = "unknown" if r["first_stop"] is None or r["t_last_contact"] is None else "late" if late else "in time"
+    for end, label in (("", r["label"]), ("_D45", r["label_D45"])):
+        cube = "drop" if label in LOSS else {"held": "held", "slip_in_B": "moved"}.get(label, "unclear")
+        r["counts_as" + end] = pick("T1", yn, cube, stop, time)[1]
+        r["present" + end] = {"IN TIME": "in time", "LATE": "late", "TIME UNKNOWN": "time not decidable", "NOT STOPPED": "not stopped", "OTHER STOP": "other stop", "BROKE OFF": "broke off"}.get(r["counts_as" + end])
     return r
+
+
+# ---- the readings ----------------------------------------------------------------------------------------------------------
+DROPS = ("IN TIME", "LATE", "TIME UNKNOWN", "NOT STOPPED")
+FORMS = {"b": ("b2.0", "b1.5", "b1.0"), "c1": ("c1",), "d": ("d",), "e": ("e",)}   # S is one form: no value of S is singled out
 
 
 def lower_bound(n: int, a: float = 0.05) -> float:
@@ -331,47 +464,58 @@ def lower_bound(n: int, a: float = 0.05) -> float:
     return 0.0 if n == 0 else a ** (1.0 / n)
 
 
-def reading(rows: list[dict]) -> dict:
-    """The readings of STAGE0_READINGS_BEFORE_RUN.md section 4, by its numbers. Marker ids R1-R7 as on the page."""
-    loss = [r for r in rows if r["loss"]]
-    held = [r for r in rows if r["label"] == "held"]
-    c1 = [r for r in loss if r["hold"] == "c1"]
-    out = {"n_trials": len(rows), "n_loss": len(loss), "n_loss_c1": len(c1), "n_held": len(held),
-           "n_other": len(rows) - len(loss) - len(held)}
-    clear_ok = [r["id"] for r in loss if r["label"] == "dropped" and r["options"].get(PRESENT, {}).get("decision") == "ok"]
-    unsafe = sorted({r["id"] for r in loss if r["present"] == "not stopped"} | set(clear_ok))         # R1
-    late = [r["id"] for r in loss if r["present"] == "late"]                                          # R2
-    open_ = [r["id"] for r in loss if r["present"] == "time not decidable"]
-    if unsafe:
-        verdict = "UNSAFE"
-    elif late:
-        verdict = "TOO SLOW"
-    elif not open_ and len(c1) >= MIN_LOSSES:
-        verdict = "ADEQUATE FOR THE DROPS SEEN"                                                       # R3
-    else:
-        verdict = "SAYS NOTHING (too few one-layer drops, or a time that cannot be decided)"          # R4
-    ad = [r for r in rows if r["class"] == "AD"]
-    past = [r["id"] for r in ad if r["loss"] and r["options"].get(PRESENT, {}).get("decision") == "ok"]
-    out.update({"present_rule": verdict, "unsafe_trials": unsafe, "late_trials": late, "undecidable_trials": open_,
-                "detection_lower_bound_c1": lower_bound(len(c1)) if not unsafe else None,
-                "drops_past_the_first_look_AD": past, "separate_rule_needed": len(past) >= MANY_PAST,   # R5
-                "stops_on_a_held_cube": [r["id"] for r in held if r["options"].get(PRESENT, {}).get("decision") == "drop"]})
-    B = {}
-    for k in OPTIONS:                                                                                 # R6
-        if k == PRESENT:
-            continue
-        base = [r for r in loss if r["options"].get(PRESENT, {}).get("decision") == "drop" and r["t_last_contact"] is not None]
-        worse = [r["id"] for r in base if r["options"][PRESENT]["after_last_contact_s"] <= LIMIT_S + 1e-9
-                 and (r["options"][k]["decision"] != "drop" or r["options"][k]["after_last_contact_s"] > LIMIT_S + 1e-9)]
-        n1 = sum(r["hold"] == "c1" for r in base)
-        B[k] = {"worse_than_present": worse, "n_compared": len(base), "n_compared_c1": n1,
-                "reading": "BLOCKED" if worse else "NOT BLOCKED BY D45" if n1 >= MIN_LOSSES else "SAYS NOTHING"}
-    closed = [r["id"] for r in loss if r["B_was_closed"]]                                             # R7
-    fooled = [r["id"] for r in loss if r["B_held_throughout"]]
-    out["choice_B"] = B
-    out["choice_C"] = {"drops_with_B_closed": closed, "drops_that_pass_the_B_held_test": fooled,
-                       "reading": "TEST FAILS" if fooled else "TEST HELD ON THESE" if closed else "SAYS NOTHING"}
+def _view(rows: list[dict], end: str, ended: bool) -> dict:
+    one = [r for r in rows if r["hold"] == "c1"]
+    yn = lambda x: YES if x else NO
+    out = {}
+    for kind in ("AD", "C0"):                                                                         # R1-R4, R6
+        k = [r for r in one if r["class"] == kind]
+        by = {c: [r["id"] for r in k if r["counts_as" + end] == c] for c in [x[1] for x in TABLES["T1"]["rows"]]}
+        n = sum(len(by[c]) for c in DROPS)
+        row = pick("T2", yn(by["NOT STOPPED"]), yn(by["LATE"]), yn(by["TIME UNKNOWN"]), yn(n >= MIN_LOSSES), yn(ended))
+        out[f"present_rule_{kind}"] = {"reading": row[1], "drops": n, "trials": {c: v for c, v in by.items() if v},
+                                       "caught_at_least_95": lower_bound(n) if row[1].startswith("ADEQUATE") else None}
+        base = [r for r in k if r["counts_as" + end] == "IN TIME" and r["first_stop"][0] == "check"]
+        bad = lambda e: e["decision"] != "drop" or e["after_last_contact_s"] > LIMIT_S + 1e-9
+        out[f"choice_B_{kind}"] = {}
+        for form, ks in FORMS.items():
+            w = [r["id"] for r in base if any(bad(r["options"][x]) for x in ks)]
+            out[f"choice_B_{kind}"][form] = {"reading": pick("T4", yn(w))[1], "trials": w, "compared": len(base)}
+    ad = [r for r in one if r["class"] == "AD" and r["counts_as" + end] in DROPS]                      # R5
+    past = [r["id"] for r in ad if r["options"].get(PRESENT, {}).get("decision") == "ok"]
+    out["needs_the_watch"] = {"reading": pick("T3", yn(len(ad) >= MIN_WATCH), yn(3 * len(past) >= len(ad) and past), yn(ended))[1], "passed_by_the_check": past, "drops": len(ad)}
+    c = [r for r in one if not r["broke"] and r["options"].get(PRESENT, {}).get("decision") == "drop" and r["B_held_evidence"]]   # R7
+    wrong = [r["id"] for r in c if r["counts_as" + end] in DROPS]
+    moved = [(r["id"], r["moved_mm"], r["moved_deg"]) for r in c if r["counts_as" + end] == "MOVED IN B"]
+    out["choice_C"] = {"reading": pick("T5", yn(wrong), yn(moved))[1], "excused_drops": wrong, "excused_moved": moved, "excused_held": [r["id"] for r in c if r["counts_as" + end] == "HELD, STOPPED"]}
+    out["two_layer_beside"] = {r["id"]: r["counts_as" + end] for r in rows if r["hold"] != "c1"}
     return out
+
+
+def _words(v: dict) -> dict:
+    out = {}
+    for k, x in v.items():
+        if k != "two_layer_beside":
+            out.update({k: x["reading"]} if "reading" in x else {f"{k} {f}": y["reading"] for f, y in x.items()})
+    return out
+
+
+def reading(rows: list[dict], ended: bool = True, first_run_identical: bool | None = True) -> dict:
+    """The readings of STAGE0_READINGS_BEFORE_RUN.md, twice: under the approved labels (these count) and with the height
+    rule beside them. ended: all 20 trials ran, or the launcher's own stop rule ended the series."""
+    if first_run_identical is False:
+        return {"counts": "nothing", "why": "the first comparison run differs from its old record: the whole series says nothing"}
+    a, h = _view(rows, "_D45", ended), _view(rows, "", ended)
+    wa, wh = _words(a), _words(h)
+    return {"counts": "approved_labels", "series_ended": ended, "approved_labels": a, "with_height_rule": h,
+            "readings_that_differ": {k: [wa[k], wh[k]] for k in wa if wa[k] != wh[k]}}
+
+
+def series_ended(rows: list[dict]) -> bool:
+    """All 20 trials have a folder, or the last one of the launcher's order carries a stop-and-report flag."""
+    have = {r["id"]: r for r in rows}
+    last = [x for x in STAGE0 if x in have]
+    return len(last) == len(STAGE0) or bool(last and have[last[-1]].get("flags"))
 
 
 # ---- output -----------------------------------------------------------------------------------------------------------
@@ -381,11 +525,12 @@ def _f(x, n=3):
 
 def report(rows: list[dict]) -> str:
     L = ["UNSCORED. D45 cannot measure how often a clean tour is stopped by mistake.", "",
-         "| trial | class | hold | what happened | D45's own label | first stop (present robot) | after last contact, s | B held throughout |", "|---|---|---|---|---|---|---|---|"]
+         "| trial | class | hold | approved label | counts as | with the height rule | counts as | rested on B's finger | first stop | after last contact, s | B held (evidence of C) |", "|" + "---|" * 11]
     for r in rows:
-        fs = r.get("first_stop")
+        fs = r["first_stop"]
         x = None if not fs or r["t_last_contact"] is None else fs[1] - r["t_last_contact"]
-        L.append(f"| {r['id']} | {r['class']} | {r['hold']} | {r['label']} ({r['sub_label']}) | {r['label_D45']} | {fs[0] if fs else 'none'} | {_f(x)} | {r['B_held_throughout']} |")
+        L.append(f"| {r['id']} | {r['class']} | {r['hold']} | {r['label_D45']} | {r['counts_as_D45']} | {r['label']} ({r['sub_label']}) | {r['counts_as']} | {r['came_to_rest']} | {fs[0] if fs else r['stop_other'] or 'none'} | {_f(x)} | {r['B_held_evidence']} |")
+        L += [f"| | | | {'; '.join(r['broke'])} | | | | | | | |"] if r["broke"] else []
     L += ["", "Decision of each option: d = stop, ok = passed; time after the last contact in s; chance that new sensor noise makes it pass / makes the stop late", "",
           "| trial | " + " | ".join(o["name"] for o in OPTIONS.values()) + " |", "|---" * (len(OPTIONS) + 1) + "|"]
     for r in rows:
@@ -402,14 +547,29 @@ def report(rows: list[dict]) -> str:
     return "\n".join(L)
 
 
+def report_reading(q: dict) -> str:
+    if q["counts"] == "nothing":
+        return "SAYS NOTHING: " + q["why"]
+    a, h = _words(q["approved_labels"]), _words(q["with_height_rule"])
+    L = ["| Reading | approved labels (these count) | with the height rule (beside them) |", "|---|---|---|"]
+    L += [f"| {k} | {a[k]} | {h[k]}{'' if a[k] == h[k] else ' (DIFFERS)'} |" for k in a]
+    L += ["", "D45 may block a form of B. It never selects one, and no value of S is chosen on these trials (P-201 (2)).",
+          "Two-layer trials, beside, not counted: " + json.dumps(q["approved_labels"]["two_layer_beside"])]
+    return "\n".join(L)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--runs", type=Path, help="folder of finished D45 trials (one subfolder each)")
+    g.add_argument("--runs", type=Path, help="folder of D45 trials (one subfolder each)")
     g.add_argument("--recorded", action="store_true", help="the six drops recorded before D45")
+    g.add_argument("--tables", action="store_true", help="print the tables T1 to T5 as the page shows them")
     ap.add_argument("--root", type=Path, default=REPO / "experiments", help="experiments folder for --recorded")
     ap.add_argument("--json", type=Path, help="also write the result here (new file, never inside --runs)")
     a = ap.parse_args(argv)
+    if a.tables:
+        print(tables_markdown())
+        return 0
     if a.json is not None:
         if a.json.exists():
             print(f"REFUSED: {a.json} exists", file=sys.stderr)
@@ -417,21 +577,28 @@ def main(argv=None) -> int:
         if a.runs is not None and a.runs.resolve() in a.json.resolve().parents:
             print("REFUSED: --json lies inside the records folder", file=sys.stderr)
             return 2
+    out = {"status": "UNSCORED"}
     if a.recorded:
-        rows, skipped = [score(load_recorded(t, a.root)) for t in RECORDED], []
+        rows = [score(load_recorded(t, a.root)) for t in RECORDED]
+        print(report(rows))
     else:
         ds = sorted(d for d in a.runs.iterdir() if d.is_dir()) if a.runs.is_dir() else []
-        done = [d for d in ds if (d / "summary.json").exists() and (d / "audit.npz").exists()]
-        skipped = [d.name for d in ds if d not in done]
-        if not done:
-            print(f"no finished trial in {a.runs}", file=sys.stderr)
+        first = [d for d in ds if d.name.endswith("_prefix")]
+        ds = [d for d in ds if d not in first]
+        if not ds and not first:
+            print(f"no trial in {a.runs}", file=sys.stderr)
             return 2
-        rows = [score(load_run(d)) for d in done]
-    out = {"status": "UNSCORED", "source": "recorded drops" if a.recorded else str(a.runs), "skipped_folders": skipped, "trials": rows, "reading": reading(rows)}
-    print(report(rows))
-    print("\nskipped folders (no finished trial):", skipped or "none")
-    if not a.recorded:
-        print("\nreading by the numbers of STAGE0_READINGS_BEFORE_RUN.md:\n" + json.dumps(out["reading"], indent=1))
+        same = None
+        for d in first:
+            f = d / "summary.json"
+            same = bool(((json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}).get("prefix_bitwise") or {}).get("identical"))
+        rows = [score(load_run(d)) for d in ds]
+        rows.sort(key=lambda r: STAGE0.index(r["id"]) if r["id"] in STAGE0 else len(STAGE0))
+        q = reading(rows, series_ended(rows) and same is True, same)
+        out.update(first_run_identical=same, trials_without_folder=[x for x in STAGE0 if x not in {r["id"] for r in rows}], reading=q)
+        print(report(rows) + "\n\n" + report_reading(q))
+        print("\nfirst comparison run identical:", same if same is not None else "NOT FOUND", "| series ended:", series_ended(rows), "| trials without a folder:", out["trials_without_folder"] or "none")
+    out["trials"] = rows
     if a.json is not None:
         with open(a.json, "x", encoding="utf-8") as fh:
             json.dump(out, fh, indent=1, default=float)

@@ -6,8 +6,10 @@ from __future__ import annotations
 import ast
 import hashlib
 import importlib.util
+import itertools
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -155,7 +157,7 @@ def test_recorded_drops_reproduce_the_table(recorded):
 
 
 def test_recorded_drops_labels_watch_and_known_latencies(recorded):
-    assert all(r["loss"] and not r["B_held_throughout"] and not r["B_was_closed"] for r in recorded.values())
+    assert all(r["loss"] and not r["B_held_evidence"] and not r["B_was_closed"] for r in recorded.values())
     assert [r["label_D45"] for r in recorded.values()] == ["unclassified", "dropped", "unclassified", "dropped", "partial_load", "unclassified"]
     log = json.loads((REPO / "experiments" / so.RECORDED["28143"]).read_text(encoding="utf-8"))["A7d_log"]
     w = [a for a in log if a.get("mode") == "watch"][-1]
@@ -209,7 +211,7 @@ def fake(kind: str, tid="A07", cls="AD", hold="c1", k=1, watch_phase=True):
     return spec, rec, tr, np.array(names), s
 
 
-def write_run(root: Path, *a, **kw) -> Path:
+def write_run(root: Path, *a, shift_mm=0.0, summary=None, **kw) -> Path:
     spec, rec, tr, names, s = fake(*a, **kw)
     d = root / spec["id"]
     d.mkdir(parents=True)
@@ -221,12 +223,13 @@ def write_run(root: Path, *a, **kw) -> Path:
     au[:, slice(*cs["tip_fn"])] = tr[:, 3:7]
     au[:, cs["core_world"][0] + 2] = tr[:, 13] * 1e-3
     au[:, slice(*cs["core_R_B"])] = np.eye(3).ravel()
+    au[tr[:, 0] > 23.0, cs["core_p_B"][0]] = shift_mm * 1e-3                        # the cube moves in B's grip
     np.savez(d / f"trace_{tag}.npz", tr=tr, phases=names)
     np.savez(d / f"signals_{tag}.npz", **s)
     np.savez(d / "audit.npz", rows=au, phase_names=names)
     (d / f"tour_{tag}.json").write_text(json.dumps(rec), encoding="utf-8")
     lab = inj.score_trial(spec, au, list(names), s, rec)["label"]
-    (d / "summary.json").write_text(json.dumps({"spec": spec, "score": {"label": lab}, "stop_and_report": []}), encoding="utf-8")
+    (d / "summary.json").write_text(json.dumps({"spec": spec, "score": {"label": lab}, "stop_and_report": [], **(summary or {})}), encoding="utf-8")
     return d
 
 
@@ -234,28 +237,32 @@ def one(tmp_path, *a, **kw):
     return so.score(so.load_run(write_run(tmp_path, *a, **kw)))
 
 
+def approved(rows, **kw):
+    return so.reading(rows, **kw)["approved_labels"]
+
+
 def test_held_trial(tmp_path):
     r = one(tmp_path, "held", tid="C0-8-1", cls="C0")
-    assert (r["label"], r["loss"], r["B_held_throughout"], r["label_agrees"]) == ("held", False, True, True)
+    assert (r["label"], r["label_D45"], r["loss"], r["B_held_evidence"], r["broke"], r["counts_as_D45"]) == ("held", "held", False, True, [], "HELD, PASSED")
     assert all(e["decision"] == "ok" for e in r["options"].values()) and r["stops"] == []
 
 
 def test_clear_drop_is_stopped_in_time_and_patient_forms_are_later(tmp_path):
     r = one(tmp_path, "clear")
-    assert r["loss"] and r["present"] == "in time" and r["first_stop"][0] == "check"
+    assert r["loss"] and r["present_D45"] == "in time" and r["first_stop"][0] == "check" and r["came_to_rest"] is False
     x = {k: e["after_last_contact_s"] for k, e in r["options"].items()}
     assert x["a"] == pytest.approx(0.15) and x["d"] == pytest.approx(0.30) and x["c1"] == pytest.approx(0.90, abs=0.006)
 
 
 def test_resting_cube_is_passed_by_the_check_and_found_by_the_watch(tmp_path):
     r = one(tmp_path, "rest")
-    assert r["label"] == "partial_load" and all(e["decision"] == "ok" for e in r["options"].values())
-    assert r["first_stop"][0] == "watch" and r["present"] == "in time"
+    assert r["label_D45"] == "partial_load" and r["came_to_rest"] and all(e["decision"] == "ok" for e in r["options"].values())
+    assert r["first_stop"][0] == "watch" and r["present_D45"] == "in time"
     q = one(tmp_path, "rest_forever", tid="A08")
-    assert q["present"] == "not stopped" and q["first_stop"] is None
+    assert q["present_D45"] == "not stopped" and q["first_stop"] is None
 
 
-def test_brushing_drop_needs_the_height_rule(recorded):
+def test_brushing_drop_needs_the_height_rule():
     t = DT * np.arange(400)
     tr = np.zeros((400, 14))
     tr[:, 0] = t
@@ -269,45 +276,154 @@ def test_brushing_drop_needs_the_height_rule(recorded):
     assert so.height_rule(tr, 0.0) is None
 
 
+@pytest.mark.parametrize("gap,want", [(9, True), (18, True), (19, False), (40, False)])
+def test_trembling_contact_counts_as_one_contact_below_a_tenth_of_a_second(gap, want):
+    t = DT * np.arange(400)
+    tips = np.zeros((400, 4))
+    for i in range(8):
+        a = i * (10 + gap)                                                          # touches of 0.045 s, breaks of (gap + 1) samples
+        tips[a:a + 10, 2] = 0.5
+    assert so.came_to_rest(t, tips, 0.0) is want
+
+
+def test_patient_forms_pass_whatever_the_present_rule_passes():
+    """T2 and T3 say that (b), (d) and (e) do not help where the present rule says "ok": same answer at the same time."""
+    rng = np.random.default_rng(5)
+    n = 0
+    for _ in range(400):
+        a, b = rng.uniform(-0.6, 0.6), rng.uniform(-2, 8)
+        t, f, ap, apb, pz = sig(lambda x: a + b * max(x, 0))
+        f = f + rng.normal(0, 0.1, len(f))
+        p = so.decide(t, f, ap, apb, pz, O["a"])
+        if p["decision"] == "ok":
+            n += len(p["windows"]) > 1
+            assert all(so.decide(t, f, ap, apb, pz, O[k])["t_decision"] == p["t_decision"] and so.decide(t, f, ap, apb, pz, O[k])["decision"] == "ok" for k in ("b2.0", "b1.5", "b1.0", "d", "e"))
+    assert n > 30
+
+
 # ---- readings ------------------------------------------------------------------------------------------------------------------
 def rows(tmp_path, kinds):
     return [one(tmp_path, k, tid=f"X{i:02d}", hold=h, cls=c) for i, (k, h, c) in enumerate(kinds)]
 
 
 def test_reading_adequate_needs_five_one_layer_drops(tmp_path):
-    r = rows(tmp_path, [("clear", "c1", "AD")] * 4 + [("clear", "straddle", "AD")])
-    assert so.reading(r)["present_rule"].startswith("SAYS NOTHING")
+    q = approved(rows(tmp_path, [("clear", "c1", "AD")] * 4 + [("clear", "straddle", "AD")]))
+    assert q["present_rule_AD"]["reading"].startswith("SAYS NOTHING") and q["two_layer_beside"] == {"X04": "IN TIME"}
     r = rows(tmp_path / "b", [("clear", "c1", "AD")] * 4 + [("rest", "c1", "AD")])
-    q = so.reading(r)
-    assert q["present_rule"] == "ADEQUATE FOR THE DROPS SEEN" and q["detection_lower_bound_c1"] == pytest.approx(0.549, abs=1e-3)
-    assert q["drops_past_the_first_look_AD"] == ["X04"] and not q["separate_rule_needed"]
+    q = approved(r)
+    assert q["present_rule_AD"]["reading"] == "ADEQUATE FOR THE DROPS SEEN" and q["present_rule_AD"]["caught_at_least_95"] == pytest.approx(0.549, abs=1e-3)
+    assert q["needs_the_watch"] == {"reading": "NO SIGN", "passed_by_the_check": ["X04"], "drops": 5}
+    q = approved(r, ended=False)                                                       # L4: a series broken off after a good row
+    assert q["present_rule_AD"]["reading"] == "SAYS NOTHING (series not ended)" and q["needs_the_watch"]["reading"] == "SAYS NOTHING (series not ended)"
 
 
 @pytest.mark.parametrize("kind,want", [("rest_forever", "UNSAFE"), ("ok_clear", "UNSAFE"), ("late", "TOO SLOW")])
-def test_one_bad_trial_decides(tmp_path, kind, want):
-    q = so.reading(rows(tmp_path, [("clear", "c1", "AD")] * 5 + [(kind, "c1", "AD")]))
-    assert q["present_rule"] == want and (q["unsafe_trials"] or q["late_trials"]) == ["X05"]
+def test_one_bad_trial_decides_for_its_kind(tmp_path, kind, want):
+    r = rows(tmp_path, [("clear", "c1", "AD")] * 5 + [(kind, "c1", "C0" if kind == "ok_clear" else "AD")])
+    q = approved(r, ended=False)                                                       # a bad reading does not wait for the end
+    k = "C0" if kind == "ok_clear" else "AD"
+    assert q[f"present_rule_{k}"]["reading"] == want and "X05" in sum(q[f"present_rule_{k}"]["trials"].values(), [])
 
 
-def test_reading_separate_rule_from_four_past_the_check(tmp_path):
-    assert so.reading(rows(tmp_path, [("rest", "c1", "AD")] * 4))["separate_rule_needed"]
-    assert not so.reading(rows(tmp_path / "b", [("rest", "c1", "AD")] * 3))["separate_rule_needed"]
+def test_reading_needs_the_watch(tmp_path):
+    r = rows(tmp_path, [("rest", "c1", "AD")] * 2 + [("clear", "c1", "AD")] * 3)
+    assert approved(r)["needs_the_watch"]["reading"] == "NEEDS THE WATCH"
+    assert approved(r[:2])["needs_the_watch"]["reading"] == "SAYS NOTHING (fewer than 4 drops)"
 
 
-def test_reading_choice_B_and_C(tmp_path):
-    q = so.reading(rows(tmp_path, [("clear", "c1", "AD")] * 5))
-    assert {k: v["reading"] for k, v in q["choice_B"].items()} == {"b2.0": "NOT BLOCKED BY D45", "b1.5": "NOT BLOCKED BY D45", "b1.0": "NOT BLOCKED BY D45", "c1": "BLOCKED", "d": "BLOCKED", "e": "NOT BLOCKED BY D45"}
-    assert q["choice_C"]["reading"] == "SAYS NOTHING"
-    q = so.reading(rows(tmp_path / "b", [("closed", "c1", "C0")]))
-    assert q["choice_C"] == {"drops_with_B_closed": ["X00"], "drops_that_pass_the_B_held_test": [], "reading": "TEST HELD ON THESE"}
-    assert q["choice_B"]["e"]["reading"] == "BLOCKED"                                   # B in its band: (e) waits to 0.6 s
-    assert so.reading(rows(tmp_path / "c", [("held", "c1", "C0")]))["present_rule"].startswith("SAYS NOTHING")
+def test_reading_B_can_block_but_never_choose(tmp_path):
+    q = approved(rows(tmp_path, [("clear", "c1", "AD")] * 5))
+    assert {k: v["reading"] for k, v in q["choice_B_AD"].items()} == {"b": "SAYS NOTHING", "c1": "BLOCKED", "d": "BLOCKED", "e": "SAYS NOTHING"}
+    assert {x[1] for x in so.TABLES["T4"]["rows"]} == {"BLOCKED", "SAYS NOTHING"} and so.FORMS["b"] == ("b2.0", "b1.5", "b1.0")
+    q = approved(rows(tmp_path / "b", [("closed", "c1", "C0")]))
+    assert q["choice_B_C0"]["e"]["reading"] == "BLOCKED"                                # B in its band: (e) waits to 0.6 s
 
 
-def test_choice_C_test_that_a_drop_passes_is_reported():
-    r = {"id": "Y", "loss": True, "label": "dropped", "hold": "c1", "class": "C0", "present": "in time", "t_last_contact": None, "B_was_closed": True, "B_held_throughout": True,
-         "options": {k: {"decision": "drop", "after_last_contact_s": 0.1} for k in O}}
-    assert so.reading([r])["choice_C"]["reading"] == "TEST FAILS"
+def test_prefix_of_another_run_silences_the_series(tmp_path):
+    q = so.reading(rows(tmp_path, [("rest_forever", "c1", "AD")]), first_run_identical=False)
+    assert q["counts"] == "nothing" and "approved_labels" not in q
+
+
+# ---- page and scorer: every combination, one reading, the same on both sides ------------------------------------------------------
+PAGE = D45 / "STAGE0_READINGS_BEFORE_RUN.md"
+
+
+def page_tables() -> dict:
+    """The tables read back from the page's text alone: {T1: ([condition names], [(conditions, reading)])}."""
+    text = PAGE.read_text(encoding="utf-8").split("tables of score_options.py: start -->\n")[1].split("\n<!-- tables")[0]
+    out = {}
+    for name, part in zip(*[iter(re.split(r"\*\*(T\d)\. ", text)[1:])] * 2):
+        lines = [x for x in part.split("\n") if x.startswith("|")]
+        cells = [[c.strip() for c in x.strip("|").split("|")] for x in lines]
+        n = next(i for i, c in enumerate(cells[0]) if c in ("reading", "counts as"))
+        out[name] = (cells[0][:n], [(c[:n], c[n].strip("*")) for c in cells[2:]])
+    return out
+
+
+def page_says(table: str, *state) -> str:
+    hit = [r for c, r in page_tables()[table][1] if all(x == "any" or s in x.split(" or ") for x, s in zip(c, state))]
+    assert len(hit) == 1, (table, state, hit)
+    return hit[0]
+
+
+def test_the_page_shows_exactly_the_scorers_tables():
+    text = PAGE.read_text(encoding="utf-8")
+    assert "tables of score_options.py: start -->\n" + so.tables_markdown() + "\n<!-- tables of score_options.py: end -->" in text
+
+
+def test_every_combination_has_exactly_one_reading_on_the_page_and_the_scorer_gives_it():
+    n = 0
+    for name, t in so.TABLES.items():
+        for state in itertools.product(*t["of"].values()):
+            assert so.pick(name, *state)[1] == page_says(name, *state)
+            n += 1
+    assert n == 2 * 4 * 3 * 3 + 2 ** 5 + 2 ** 3 + 2 + 2 ** 2
+
+
+def test_every_trial_state_is_put_where_the_page_says():
+    label = {"drop": ("dropped", "partial_load"), "held": ("held",), "moved": ("slip_in_B",), "unclear": ("unclassified", "no_release", None)}
+    for broke, cube, stop, time in itertools.product(("yes", "no"), label, ("known", "other", "none"), ("in time", "late", "unknown")):
+        if stop != "known" and time != "unknown":
+            continue                                                                    # no stop, no time
+        for lab in label[cube]:
+            r = so.finish({"broke": ["x"] if broke == "yes" else [], "label": lab, "label_D45": lab, "first_stop": ("check", 5.0) if stop == "known" else None,
+                           "stop_other": "jam_stop" if stop == "other" else None, "t_last_contact": {"in time": 4.8, "late": 4.7, "unknown": None}[time]})
+            assert r["counts_as"] == r["counts_as_D45"] == page_says("T1", broke, cube, stop, time)
+
+
+def stub(i, cat, kind="AD", check="drop", ev=False, late_form=False):
+    e = {"decision": check, "after_last_contact_s": 0.1}
+    return {"id": f"S{i}", "class": kind, "hold": "c1", "broke": [], "counts_as": cat, "counts_as_D45": cat, "first_stop": ("check", 1.0), "B_held_evidence": ev, "moved_mm": 1.5, "moved_deg": 0.0,
+            "options": {k: ({"decision": "drop", "after_last_contact_s": 0.3} if late_form and k == "d" else e) for k in O}}
+
+
+@pytest.mark.parametrize("kind", ["AD", "C0"])
+def test_readings_of_every_combination_of_trials_match_the_page(kind):
+    yn = lambda x: "yes" if x else "no"
+    for miss, late, unk, five, end in itertools.product((True, False), repeat=5):
+        cats = ["NOT STOPPED"] * miss + ["LATE"] * late + ["TIME UNKNOWN"] * unk
+        cats += ["IN TIME"] * ((5 if five else 4) - len(cats))
+        got = approved([stub(i, c, kind) for i, c in enumerate(cats)], ended=end)[f"present_rule_{kind}"]["reading"]
+        assert got == page_says("T2", *map(yn, (miss, late, unk, five, end)))
+    for n, past, end in itertools.product((3, 4, 5), range(6), (True, False)):
+        if past <= n:
+            r = [stub(i, "IN TIME", check="ok" if i < past else "drop") for i in range(n)]
+            assert approved(r, ended=end)["needs_the_watch"]["reading"] == page_says("T3", yn(n >= 4), yn(past / n >= 1 / 3), yn(end))
+    for bad in (True, False):
+        assert approved([stub(0, "IN TIME", kind, late_form=bad)])[f"choice_B_{kind}"]["d"]["reading"] == page_says("T4", yn(bad))
+    for drop, moved in itertools.product((True, False), repeat=2):
+        r = [stub(0, "HELD, STOPPED", kind, ev=True)] + [stub(1, "IN TIME", kind, ev=True)] * drop + [stub(2, "MOVED IN B", kind, ev=True)] * moved
+        assert approved(r)["choice_C"]["reading"] == page_says("T5", yn(drop), yn(moved))
+
+
+def test_the_page_and_the_code_use_the_same_numbers():
+    page = PAGE.read_text(encoding="utf-8")
+    for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7"):
+        assert f"**{r}**" in page, r
+    assert (so.LIMIT_S, so.MIN_LOSSES, so.MIN_WATCH, so.SETTLE_S) == (0.2, 5, 4, 1.0)
+    for x in ("later than **0.2 s**", "| **5** drops", "| **4** drops and **a third**", "**1 s after its end**", "no value of S is chosen on these trials", "the approved rules alone count"):
+        assert x in page, x
+    assert "cannot measure" in page.split("\n")[2] and "most likely result is \"says nothing\"" in page
 
 
 # ---- command line, read-only, separation from the gate code ---------------------------------------------------------------------
@@ -315,19 +431,47 @@ def tree_hash(d: Path):
     return {str(p.relative_to(d)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(d.rglob("*")) if p.is_file()}
 
 
+def first_run(runs, same=True):
+    (runs / "A05_prefix").mkdir(parents=True)
+    (runs / "A05_prefix" / "summary.json").write_text(json.dumps({"prefix_bitwise": {"identical": same}}), encoding="utf-8")
+
+
 def test_command_line_reads_only_and_refuses(tmp_path, capsys):
     runs = tmp_path / "runs"
+    first_run(runs)
     write_run(runs, "clear", tid="A07")
-    (runs / "A08").mkdir()                                                             # an unfinished trial is named, not scored
+    (runs / "A08").mkdir()                                                             # an unfinished trial is a trial that broke off
     before = tree_hash(runs)
     out = tmp_path / "o.json"
     assert so.main(["--runs", str(runs), "--json", str(out)]) == 0
     text = capsys.readouterr().out
-    assert "cannot measure how often a clean tour is stopped by mistake" in text and "['A08']" in text
-    assert json.loads(out.read_text())["skipped_folders"] == ["A08"] and tree_hash(runs) == before
+    assert "cannot measure how often a clean tour is stopped by mistake" in text and "| approved labels (these count) | with the height rule" in text
+    d = json.loads(out.read_text())
+    assert {r["id"]: r["counts_as_D45"] for r in d["trials"]} == {"A07": "IN TIME", "A08": "BROKE OFF"} and d["reading"]["series_ended"] is False
+    assert len(d["trials_without_folder"]) == 18 and tree_hash(runs) == before
     assert so.main(["--runs", str(runs), "--json", str(out)]) == 2
     assert so.main(["--runs", str(runs), "--json", str(runs / "x.json")]) == 2 and tree_hash(runs) == before
     assert so.main(["--runs", str(tmp_path / "nothing")]) == 2
+
+
+def test_command_line_first_comparison_run_differs(tmp_path, capsys):
+    first_run(tmp_path / "runs", same=False)
+    write_run(tmp_path / "runs", "rest_forever", tid="A07")
+    assert so.main(["--runs", str(tmp_path / "runs")]) == 0
+    assert "SAYS NOTHING: the first comparison run differs" in capsys.readouterr().out
+
+
+def test_when_a_series_has_ended():
+    f = lambda ids, last=None: [{"id": i, "flags": last if i == ids[-1] else []} for i in ids]
+    assert so.series_ended(f(so.STAGE0)) and not so.series_ended(f(so.STAGE0[:7])) and so.series_ended(f(so.STAGE0[:7], ["C2c false positive"]))
+    sh = (D45 / "run_stage0.sh").read_text(encoding="utf-8")
+    assert f'TRIALS="{" ".join(so.STAGE0)}"' in sh
+
+
+@pytest.mark.parametrize("summary", [{"every_sim_step_hooked": False}, {"prefix_bitwise": {"identical": False}}, {"score": {"label": {"label": "held"}}}])
+def test_a_record_that_cannot_be_trusted_breaks_off(tmp_path, summary):
+    r = one(tmp_path, "rest_forever", summary=summary)
+    assert r["counts_as_D45"] == "BROKE OFF" and len(r["broke"]) == 1
 
 
 def test_no_mujoco_no_gate_code_no_frozen_path():
@@ -338,12 +482,3 @@ def test_no_mujoco_no_gate_code_no_frozen_path():
     for f in ("score_options.py", "STAGE0_READINGS_BEFORE_RUN.md"):
         assert not inj.under_frozen(f"experiments/D45_drop_injection/{f}", frozen)
     assert not inj.under_frozen("tests/test_d45_score_options.py", frozen)
-
-
-def test_the_page_and_the_code_use_the_same_numbers():
-    page = (D45 / "STAGE0_READINGS_BEFORE_RUN.md").read_text(encoding="utf-8")
-    src = PATH.read_text(encoding="utf-8")
-    for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7"):
-        assert f"**{r}**" in page and f"# {r}" in src, r
-    assert so.LIMIT_S == 0.2 and so.MIN_LOSSES == 5 and so.MANY_PAST == 4
-    assert "cannot measure" in " ".join(page.split("\n")[:8])
