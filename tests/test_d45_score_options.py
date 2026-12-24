@@ -507,3 +507,146 @@ def test_the_report_begins_with_the_missed_drop(tmp_path, capsys):
     assert so.main(["--runs", str(tmp_path / "runs")]) == 0
     text = capsys.readouterr().out
     assert text.index("NOTHING STOPPED THIS DROP: A09") < text.index("| trial |") and text.index("NOTHING STOPPED") < 100
+
+
+# ---- which column counts -------------------------------------------------------------------------------------------------------------
+HEAD, HEAD2 = "a" * 40, "b" * 40
+OK = "APPROVED (USER DECISION 2027-01-02)"
+
+
+def log(row="P-219", text=None, status=OK, more=""):
+    """A made-up decision log; the date and the row are invented for the test."""
+    text = so.AGREED + " Fixed before the run." if text is None else text
+    return f"# log\n\n| ID | Decision | Status |\n|---|---|---|\n| P-218 | other | APPROVED 2026-12-22 |\n| {row} | {text} | {status} |\n{more}"
+
+
+def test_the_agreed_row_and_the_same_in_bold():
+    assert so.agreed_row(log(), "P-219").startswith("| P-219 |") and so.agreed_row(log(status=f"**{OK}**"), "P-219")
+
+
+@pytest.mark.parametrize("kw, row, why", [
+    ({}, "P-220", "0 times"), ({}, "P-21", "0 times"), ({}, "219", "not the name"), ({}, "P-219|", "not the name"), ({}, "P-218", "not marked"),
+    ({"more": "| P-219 | again | x |\n"}, "P-219", "2 times"),
+    ({"status": "APPROVED (USER STANDING APPROVAL, P-214)"}, "P-219", "not marked"), ({"status": "APPROVED (USER DECISION yyyy-mm-dd)"}, "P-219", "not marked"),
+    ({"status": "⟦not answered⟧"}, "P-219", "not marked"), ({"status": "NOT " + OK}, "P-219", "not marked"), ({"status": OK + " pending"}, "P-219", "not marked"),
+    ({"status": "APPROVED (USER DECISION 2027-02-30)"}, "P-219", "not a date"), ({"status": "**" + OK}, "P-219", "not marked"),
+    ({"text": so.AGREED.replace("5 mm", "4 mm")}, "P-219", "agreed words"), ({"text": so.AGREED.replace("0.1 s", "0.10 s")}, "P-219", "agreed words"),
+    ({"text": "Not used: " + so.AGREED}, "P-219", "agreed words"), ({"text": "**D45: the height rule is refused.**"}, "P-219", "agreed words")])
+def test_rows_that_do_not_let_the_height_rule_count(kw, row, why):
+    with pytest.raises(so.Refused, match=why):
+        so.agreed_row(log(**kw), row)
+
+
+def test_the_real_log_has_no_such_row_yet_or_a_complete_one():
+    text = (REPO / so.LOG).read_text(encoding="utf-8")
+    for line in text.splitlines():
+        if so.AGREED in line:
+            assert so.agreed_row(text, line.split("|")[1].strip())
+
+
+def switched(tmp_path, monkeypatch, now=None, then=None, heads=(HEAD, HEAD)):
+    """Two trials: a drop only the height rule sees, missed by everything, and a clean stop; a made-up repository."""
+    (tmp_path / "repo" / "docs").mkdir(parents=True)
+    (tmp_path / "repo" / so.LOG).write_text(log() if now is None else now, encoding="utf-8")
+    monkeypatch.setattr(so, "REPO", tmp_path / "repo")
+    monkeypatch.setattr(so, "log_at", lambda c: (then or {}).get(c, log() if now is None else now))
+    runs = tmp_path / "runs"
+    first_run(runs)
+    f = runs / "A05_prefix" / "summary.json"
+    f.write_text(json.dumps({"prefix_bitwise": {"identical": True}, "git_head": HEAD}), encoding="utf-8")
+    for tid, head in zip(("A07", "A09"), heads):
+        write_run(runs, "clear", tid=tid, summary={"git_head": head} if head else {})
+    return runs
+
+
+def brushing(monkeypatch):
+    """A09 becomes a drop that nothing stopped and that the approved labels call unclear."""
+    old = so.score
+
+    def new(t):
+        r = old(t)
+        if t["id"] == "A09":
+            r.update(label="dropped", label_D45="unclassified", counts_as="NOT STOPPED", counts_as_D45="NO RELEASE OR UNCLEAR", first_stop=None)
+        return r
+    monkeypatch.setattr(so, "score", new)
+
+
+def test_by_default_the_approved_labels_count_even_if_the_row_exists(tmp_path, monkeypatch, capsys):
+    runs, out = switched(tmp_path, monkeypatch), tmp_path / "o.json"
+    brushing(monkeypatch)
+    assert so.main(["--runs", str(runs), "--json", str(out)]) == 0
+    text, q = capsys.readouterr().out, json.loads(out.read_text())["reading"]
+    assert "WHAT COUNTS: the approved labels (P-201 (2))" in text and "| approved labels (these count) | with the height rule (beside them) |" in text
+    assert (q["counts"], q["counts_by"]) == ("approved_labels", "P-201") and q["missed_or_late_drops"][0]["in_the_counted_column"] is False
+
+
+def test_with_the_row_the_height_rule_counts_and_both_are_printed(tmp_path, monkeypatch, capsys):
+    runs, out = switched(tmp_path, monkeypatch), tmp_path / "o.json"
+    brushing(monkeypatch)
+    before = tree_hash(runs)
+    assert so.main(["--runs", str(runs), "--height-rule-row", "P-219", "--json", str(out)]) == 0
+    text, q = capsys.readouterr().out, json.loads(out.read_text())["reading"]
+    assert "WHAT COUNTS: the readings with the height rule, by decision-log row P-219" in text and "| approved labels (beside) | with the height rule (these count) |" in text
+    assert text.index('NOTHING STOPPED THIS DROP: A09 (AD, one-layer); the approved labels call it "unclassified"; it counts by the height rule (P-219)') < 100
+    assert (q["counts"], q["counts_by"]) == ("with_height_rule", "P-219") and tree_hash(runs) == before
+    assert q["with_height_rule"]["present_rule_AD"]["reading"] == "UNSAFE" != q["approved_labels"]["present_rule_AD"]["reading"]
+    assert re.search(r"\| present_rule_AD \| SAYS NOTHING[^|]*\| UNSAFE \(DIFFERS\) \|", text)
+
+
+def test_the_switch_changes_no_reading_only_which_one_counts():
+    r = [stub(i, "IN TIME") for i in range(4)] + [{**stub(9, "NOT STOPPED"), "label_D45": "unclassified", "counts_as_D45": "NO RELEASE OR UNCLEAR"}]
+    a, b = so.reading(r), so.reading(r, row="P-219")
+    assert all(a[k] == b[k] for k in ("approved_labels", "with_height_rule", "readings_that_differ")) and a["counts"] != b["counts"]
+
+
+@pytest.mark.parametrize("kw, why", [
+    ({"now": log(status="⟦not answered⟧")}, "not marked"), ({"then": {HEAD: log(row="P-300")}}, "when A05_prefix ran, the row did not stand"),
+    ({"then": {HEAD2: "# log\n"}, "heads": (HEAD, HEAD2)}, "when A09 ran, the row did not stand"),
+    ({"then": {HEAD: log(text=so.AGREED + " Other words.")}}, "was changed after"), ({"heads": (HEAD, None)}, "A09 does not say at which commit"),
+    ({"heads": (HEAD, "main")}, "is not a commit")])
+def test_a_row_that_came_too_late_or_was_changed_is_refused_without_a_reading(tmp_path, monkeypatch, capsys, kw, why):
+    runs = switched(tmp_path, monkeypatch, **kw)
+    assert so.main(["--runs", str(runs), "--height-rule-row", "P-219"]) == 2
+    got = capsys.readouterr()
+    assert got.out == "" and why in got.err and "the approved labels count" in got.err
+
+
+def test_a_trial_without_a_summary_is_not_asked_and_a_missing_log_refuses(tmp_path, monkeypatch, capsys):
+    runs = switched(tmp_path, monkeypatch)
+    (runs / "A11").mkdir()
+    assert so.main(["--runs", str(runs), "--height-rule-row", "P-219"]) == 0
+    (tmp_path / "repo" / so.LOG).unlink()
+    assert so.main(["--runs", str(runs), "--height-rule-row", "P-219"]) == 2 and "cannot be read" in capsys.readouterr().err
+    assert so.main(["--recorded", "--height-rule-row", "P-219"]) == 2 and so.main(["--tables", "--height-rule-row", "P-219"]) == 2
+
+
+def test_the_log_at_a_commit_is_read_with_git(tmp_path, monkeypatch):
+    """A small repository of its own under tmp_path."""
+    g = lambda *a: subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a], capture_output=True, text=True, check=True).stdout.strip()
+    g("init", "-q")
+    (tmp_path / "docs").mkdir()
+    heads = []
+    for text in ("# log\n", log()):
+        (tmp_path / so.LOG).write_text(text, encoding="utf-8")
+        g("add", "docs/DECISION_LOG.md")
+        g("commit", "-q", "-m", "x")
+        heads.append(g("rev-parse", "HEAD"))
+    monkeypatch.setattr(so, "REPO", tmp_path)
+    assert so.log_at(heads[1]) == log() and so.log_at(heads[0]) == "# log\n"
+    with pytest.raises(so.Refused, match="cannot be read"):
+        so.log_at("c" * 40)
+    for i, ok in ((0, False), (1, True)):
+        d = tmp_path / f"r{i}" / "A07"
+        d.mkdir(parents=True)
+        (d / "summary.json").write_text(json.dumps({"git_head": heads[i]}), encoding="utf-8")
+        if ok:
+            assert so.height_rule_counts("P-219", [d]) == "P-219"
+        else:
+            with pytest.raises(so.Refused, match="when A07 ran, the row did not stand"):
+                so.height_rule_counts("P-219", [d])
+
+
+def test_the_page_describes_the_switch_with_the_agreed_words():
+    page = PAGE.read_text(encoding="utf-8")
+    for x in (so.AGREED, "`--height-rule-row P-NNN`", "`APPROVED (USER DECISION yyyy-mm-dd)`", "the standing approval P-214 is not enough", "at the commit at which each trial ran", "Both columns are printed in every case"):
+        assert x in page, x

@@ -5,7 +5,7 @@
 
 **The most likely result is "says nothing".** The good reading needs five one-layer drops, and only five of the A/D trials are one-layer: every one of them must give a drop.
 
-Status: `PROPOSAL`, revision 3 after the review and the closing check in `REVIEW_STAGE0_READINGS_2026-12-24.md`. The commit time of this file is the authoritative time. `FACT` when written: no `runs/` or `logs/` folder of D45
+Status: `PROPOSAL`, revision 4: only the switch for the question below was added (section 7); no reading and no number changed. Revision 3 followed the review and the closing check in `REVIEW_STAGE0_READINGS_2026-12-24.md`; revisions 3 and 4 had no second review. The commit time of this file is the authoritative time. `FACT` when written: no `runs/` or `logs/` folder of D45
 exists in the main tree or in any worktree; no D45 trial has run. The numbers were chosen knowing the six drops recorded earlier; they are blind only to D45. No limit of the check is fitted on D45 (P-201 (2)). Nothing here records a decision of the user.
 
 A, B and C are the choices of `docs/G4_DROP_CHECK_DECISION.md` (`g7-stranger-test`): **A** keep the rule, **B** make it more patient, **C** allow a stated
@@ -17,7 +17,7 @@ D45 is a set of 20 trials in which the simulated robot drops the cube on purpose
 
 **May a release that D45's approved rules leave "unclear" also count as a real drop, if for 0.1 s no gripper supports the cube and it is more than 5 mm lower than at the start of the release?**
 
-- **Until you say yes, the approved rules alone count.** The scorer prints every reading twice, side by side, and marks each difference. D45 can run without your answer. An answer given after a result is known would not count.
+- **Until you say yes, the approved rules alone count.** The scorer prints every reading twice, side by side, says which one counts, and marks each difference. D45 can run without your answer. An answer given after a result is known would not count: a "yes" must stand in the decision log before the first trial (section 7).
 - `FACT`: the approved rules leave **three of the six known drops "unclear"** (29887, 29874, 28144): the cube still brushes A's pads for up to 0.1 s while falling, and then has less than 5 mm left to fall. The added rule finds
   6 of 6 known drops and calls none of 189 recorded normal releases a drop (reviewer's count). It uses fingertip forces and height only, never the check, and it never changes an approved label.
 - **Recommendation: yes** (`PROPOSAL`). It is fixed before the run, it only adds, and without it half of the known kind of drop would not be counted.
@@ -64,7 +64,7 @@ Only fingertip forces and the cube's position are used, never the wrist force, t
 
 A drop that the check passes and the watch stops in time is **not** unsafe; it counts for "needs the watch". A drop that the watch misses as well counts for "unsafe" only.
 
-**Named first.** The report begins with every drop that nothing stopped or that was stopped too late, by trial, whatever its label. If the approved labels call it "unclear", the column that counts stays as it is, with one exception that can only
+**Named first.** The report begins with every drop that nothing stopped or that was stopped too late, by trial, whatever its label. If the approved labels count and call it "unclear", the column that counts stays as it is, with one exception that can only
 make it stricter: **"adequate" is then not given for that kind**, and the report says that "adequate" and "says nothing" do not hold for that drop. This needs no answer to the question above, because it lets nothing pass.
 
 ## 4. Every combination and its one reading
@@ -158,5 +158,13 @@ recalculated one. Such a trial is never "unsafe" and never a success; it is name
 ## 7. The scorer
 
 `score_options.py --runs <folder>` prints the labels, the decision of the present rule and of the other fixed forms (S = 2.0, 1.5, 1.0; judging from 58.5 mm; one more window; re-check while B's aperture is in its band), times and both columns of readings. It only reads.
+
+**Which column counts.** Without anything else: the approved labels. With `--height-rule-row P-NNN`: the readings with the height rule, but only if all of this holds, otherwise the scorer stops without a reading:
+- the row stands once in `docs/DECISION_LOG.md` and begins with these agreed words: "**D45: a second way to count a real drop** (adds to the labels approved in P-201 (2)): for at least 0.1 s no gripper supports the cube, and it is more than 5 mm lower than at the start of the release."
+- its last cell is `APPROVED (USER DECISION yyyy-mm-dd)`; the standing approval P-214 is not enough;
+- the same row stood in the log at the commit at which each trial ran, so an approval given later does not count.
+
+Both columns are printed in every case, and the output names the one that counts and its row. The approval is taken back only by changing the row itself. A trial that broke off before it wrote its summary has no commit and is not asked.
+
 `FACT` for a normal release and for TF5: the robot acts on the check only after the release phase has ended, so the present records can also be judged under another form. The exception: after a recorded stop B never closed, so what
 the watch would have done later is not known; the scorer says so.

@@ -3,7 +3,11 @@ or to the six drops recorded before D45. UNSCORED tooling. Reads records only; i
 changes nothing that a tour or a verdict uses. No threshold is fitted here (P-201 (2)): the options are fixed below.
 
     python -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_drop_injection/runs [--json FILE]
+                                                              [--height-rule-row P-NNN]
     python -B experiments/D45_drop_injection/score_options.py --recorded [--json FILE]
+
+Both readings are always printed. The approved labels count, unless --height-rule-row names a decision-log row in which the
+user approved the height rule in the agreed words, and that row stood in the log when every trial ran (agreed_row).
 
 What each number means was written before any D45 trial ran: STAGE0_READINGS_BEFORE_RUN.md. D45 cannot measure how often
 the check stops a clean tour by mistake.
@@ -17,10 +21,12 @@ A's last contact (DESIGN section 3).
 from __future__ import annotations
 
 import argparse
+import datetime
 import importlib.util
 import json
 import math
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,6 +52,9 @@ OPTIONS = {                                     # RELEASE_CHECK_RISK_2026-12-24.
     "d": {"name": "(d) one more window before a stop", "flats": 2},
     "e": {"name": "(e) re-check while B's aperture is in band", "apb": True},
 }
+LOG = "docs/DECISION_LOG.md"
+AGREED = ("**D45: a second way to count a real drop** (adds to the labels approved in P-201 (2)): for at least 0.1 s no gripper supports the cube, "
+          "and it is more than 5 mm lower than at the start of the release.")            # the row's text begins with this, word for word
 LOSS = ("dropped", "partial_load")
 MIN_LOSSES = 5                                  # readings page: smallest n for which 0 misses shows detection > 50 %
 MIN_WATCH = 4                                   # readings page: fewest A/D drops for R5; the sign is a third or more (DESIGN section 4: 10 of 30)
@@ -468,10 +477,77 @@ def lower_bound(n: int, a: float = 0.05) -> float:
     return 0.0 if n == 0 else a ** (1.0 / n)
 
 
-def missed_or_late(rows: list[dict]) -> list[dict]:
+class Refused(Exception):
+    """The height rule was asked for without an approved row: nothing is read."""
+
+
+def agreed_row(log: str, row: str) -> str:
+    """The line of `row` in the text of a decision log, if it lets the height rule count; else Refused. The row must stand there
+    once, begin with the agreed words (AGREED) and end in the user's own dated approval. The standing approval (P-214) is not
+    enough: it changes which label counts. A row is taken back only by changing it; a later row that talks about it is not read."""
+    if not re.fullmatch(r"P-[1-9][0-9]*", row):
+        raise Refused(f"{row!r} is not the name of a decision-log row")
+    lines = [x.strip() for x in log.splitlines() if re.match(rf"\|\s*{row}\s*\|", x.strip())]
+    if len(lines) != 1:
+        raise Refused(f"{row} stands {len(lines)} times in {LOG}; it must stand there once")
+    cells = [c.strip() for c in lines[0].strip("|").split("|")]
+    if len(cells) < 3 or not lines[0].endswith("|"):
+        raise Refused(f"{row} is not a complete row")
+    m = re.fullmatch(r"(\*\*)?APPROVED \(USER DECISION ([0-9]{4}-[0-9]{2}-[0-9]{2})\)(\*\*)?", cells[-1])
+    if m is None or bool(m[1]) != bool(m[3]):
+        raise Refused(f"{row} is not marked APPROVED (USER DECISION yyyy-mm-dd); it says {cells[-1][:80]!r}")
+    try:
+        datetime.date.fromisoformat(m[2])
+    except ValueError:
+        raise Refused(f"{row}: {m[2]} is not a date") from None
+    if not cells[1].startswith(AGREED):
+        raise Refused(f"{row} does not begin with the agreed words")
+    return lines[0]
+
+
+def log_at(commit: str) -> str:
+    """The decision log as it was at a commit (read-only git)."""
+    p = subprocess.run(["git", "--no-optional-locks", "-C", str(REPO), "show", f"{commit}:{LOG}"], capture_output=True, timeout=60)
+    if p.returncode:
+        raise Refused(f"the decision log at {commit[:12]} cannot be read: {p.stderr.decode('utf-8', 'replace').strip()[:160]}")
+    return p.stdout.decode("utf-8")
+
+
+def height_rule_counts(row: str, folders: list[Path]) -> str:
+    """Checks `row` in today's log and in the log at the commit each trial ran at: an approval given after a trial ran does not count."""
+    try:
+        now = agreed_row((REPO / LOG).read_text(encoding="utf-8"), row)
+    except OSError as e:
+        raise Refused(f"{LOG} cannot be read: {e}") from None
+    heads = {}
+    for d in folders:
+        f = d / "summary.json"
+        try:
+            head = json.loads(f.read_text(encoding="utf-8")).get("git_head") if f.exists() else None
+        except (ValueError, AttributeError):
+            head = None
+        if head is None and f.exists():
+            raise Refused(f"{d.name} does not say at which commit it ran, so it cannot be shown that {row} was there before it")
+        if head is not None:
+            if not re.fullmatch(r"[0-9a-f]{40}", str(head)):
+                raise Refused(f"{d.name}: {head!r} is not a commit")
+            heads.setdefault(head, d.name)
+    if not heads:
+        raise Refused("no trial says at which commit it ran")
+    for head, name in heads.items():
+        try:
+            then = agreed_row(log_at(head), row)
+        except Refused as e:
+            raise Refused(f"when {name} ran, the row did not stand: {e}") from None
+        if then != now:
+            raise Refused(f"{row} was changed after {name} ran")
+    return row
+
+
+def missed_or_late(rows: list[dict], row: str | None = None) -> list[dict]:
     """Every drop that nothing stopped, and every one stopped too late, whatever its approved label. Named first in the
     report. The height rule only adds drops, so the labels with it hold them all."""
-    out = [{"id": r["id"], "class": r["class"], "hold": r["hold"], "what": r["counts_as"], "approved_label": r["label_D45"], "in_the_counted_column": r["counts_as_D45"] == r["counts_as"]}
+    out = [{"id": r["id"], "class": r["class"], "hold": r["hold"], "what": r["counts_as"], "approved_label": r["label_D45"], "in_the_counted_column": bool(row) or r["counts_as_D45"] == r["counts_as"]}
            for r in rows if r["counts_as"] in ("NOT STOPPED", "LATE")]
     return sorted(out, key=lambda x: x["what"] != "NOT STOPPED")
 
@@ -515,14 +591,14 @@ def _words(v: dict) -> dict:
     return out
 
 
-def reading(rows: list[dict], ended: bool = True, first_run_identical: bool | None = True) -> dict:
-    """The readings of STAGE0_READINGS_BEFORE_RUN.md, twice: under the approved labels (these count) and with the height
-    rule beside them. ended: all 20 trials ran, or the launcher's own stop rule ended the series."""
+def reading(rows: list[dict], ended: bool = True, first_run_identical: bool | None = True, row: str | None = None) -> dict:
+    """The readings of STAGE0_READINGS_BEFORE_RUN.md, twice: under the approved labels and with the height rule. The approved
+    labels count; with `row`, already checked by height_rule_counts, the height rule does. ended: all 20 trials ran, or the launcher's own stop rule ended the series."""
     if first_run_identical is False:
         return {"counts": "nothing", "why": "the first comparison run differs from its old record: the whole series says nothing"}
     a, h = _view(rows, "_D45", ended), _view(rows, "", ended)
     wa, wh = _words(a), _words(h)
-    return {"counts": "approved_labels", "missed_or_late_drops": missed_or_late(rows), "series_ended": ended, "approved_labels": a, "with_height_rule": h,
+    return {"counts": "with_height_rule" if row else "approved_labels", "counts_by": row or "P-201", "missed_or_late_drops": missed_or_late(rows, row), "series_ended": ended, "approved_labels": a, "with_height_rule": h,
             "readings_that_differ": {k: [wa[k], wh[k]] for k in wa if wa[k] != wh[k]}}
 
 
@@ -538,18 +614,25 @@ def _f(x, n=3):
     return "-" if x is None else f"{x:.{n}f}"
 
 
-def first_lines(rows: list[dict]) -> list[str]:
+def first_lines(rows: list[dict], row: str | None = None) -> list[str]:
     """What the report names before anything else."""
     L = []
-    for x in missed_or_late(rows):
+    for x in missed_or_late(rows, row):
         what = "NOTHING STOPPED THIS DROP" if x["what"] == "NOT STOPPED" else "THIS DROP WAS STOPPED TOO LATE"
         note = "" if x["in_the_counted_column"] else f'; the approved labels call it "{x["approved_label"]}", so it is not in the column that counts: "adequate" and "says nothing" there do not hold for this drop'
+        if row and x["approved_label"] not in LOSS:
+            note = f'; the approved labels call it "{x["approved_label"]}"; it counts by the height rule ({row})'
         L.append(f"{what}: {x['id']} ({x['class']}, {'one-layer' if x['hold'] == 'c1' else 'two-layer'}){note}.")
     return L or ["No drop was left unstopped or stopped too late, under either set of labels."]
 
 
-def report(rows: list[dict]) -> str:
-    L = ["UNSCORED. D45 cannot measure how often a clean tour is stopped by mistake.", "", *first_lines(rows), "",
+def which(row: str | None) -> str:
+    return (f"WHAT COUNTS: the readings with the height rule, by decision-log row {row}. The approved labels stand beside them." if row else
+            "WHAT COUNTS: the approved labels (P-201 (2)). The height rule stands beside them and does not count: no decision-log row was named.")
+
+
+def report(rows: list[dict], row: str | None = None) -> str:
+    L = ["UNSCORED. D45 cannot measure how often a clean tour is stopped by mistake.", "", *first_lines(rows, row), "",
          "| trial | class | hold | approved label | counts as | with the height rule | counts as | rested on B's finger | first stop | after last contact, s | B held (evidence of C) |", "|" + "---|" * 11]
     for r in rows:
         fs = r["first_stop"]
@@ -576,10 +659,11 @@ def report_reading(q: dict) -> str:
     if q["counts"] == "nothing":
         return "SAYS NOTHING: " + q["why"]
     a, h = _words(q["approved_labels"]), _words(q["with_height_rule"])
-    L = ["| Reading | approved labels (these count) | with the height rule (beside them) |", "|---|---|---|"]
+    row = q["counts_by"] if q["counts"] == "with_height_rule" else None
+    L = [which(row), "", "| Reading | approved labels (beside) | with the height rule (these count) |" if row else "| Reading | approved labels (these count) | with the height rule (beside them) |", "|---|---|---|"]
     L += [f"| {k} | {a[k]} | {h[k]}{'' if a[k] == h[k] else ' (DIFFERS)'} |" for k in a]
     L += ["", "D45 may block a form of B. It never selects one, and no value of S is chosen on these trials (P-201 (2)).",
-          "Two-layer trials, beside, not counted: " + json.dumps(q["approved_labels"]["two_layer_beside"])]
+          "Two-layer trials, beside, not counted: " + json.dumps(q[q["counts"]]["two_layer_beside"])]
     return "\n".join(L)
 
 
@@ -591,7 +675,12 @@ def main(argv=None) -> int:
     g.add_argument("--tables", action="store_true", help="print the tables T1 to T5 as the page shows them")
     ap.add_argument("--root", type=Path, default=REPO / "experiments", help="experiments folder for --recorded")
     ap.add_argument("--json", type=Path, help="also write the result here (new file, never inside --runs)")
+    ap.add_argument("--height-rule-row", metavar="P-NNN", help="with --runs: let the height rule count, by this decision-log row (the user's own approval, given before the first trial)")
     a = ap.parse_args(argv)
+    row = a.height_rule_row
+    if row is not None and a.runs is None:
+        print("REFUSED: --height-rule-row goes with --runs only", file=sys.stderr)
+        return 2
     if a.tables:
         print(tables_markdown())
         return 0
@@ -613,15 +702,21 @@ def main(argv=None) -> int:
         if not ds and not first:
             print(f"no trial in {a.runs}", file=sys.stderr)
             return 2
+        if row is not None:
+            try:
+                row = height_rule_counts(row, first + ds)
+            except Refused as e:
+                print(f"REFUSED: {e}. Without --height-rule-row the approved labels count.", file=sys.stderr)
+                return 2
         same = None
         for d in first:
             f = d / "summary.json"
             same = bool(((json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}).get("prefix_bitwise") or {}).get("identical"))
         rows = [score(load_run(d)) for d in ds]
         rows.sort(key=lambda r: STAGE0.index(r["id"]) if r["id"] in STAGE0 else len(STAGE0))
-        q = reading(rows, series_ended(rows) and same is True, same)
+        q = reading(rows, series_ended(rows) and same is True, same, row)
         out.update(first_run_identical=same, trials_without_folder=[x for x in STAGE0 if x not in {r["id"] for r in rows}], reading=q)
-        print(report(rows) + "\n\n" + report_reading(q))
+        print(report(rows, row) + "\n\n" + report_reading(q))
         print("\nfirst comparison run identical:", same if same is not None else "NOT FOUND", "| series ended:", series_ended(rows), "| trials without a folder:", out["trials_without_folder"] or "none")
     out["trials"] = rows
     if a.json is not None:
