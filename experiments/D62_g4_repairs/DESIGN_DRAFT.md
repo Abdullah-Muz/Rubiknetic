@@ -1,5 +1,7 @@
 # Way II: pressing the cube straight, first on the present robot
 
+**Replaced for the first step by `DESIGN_V3.md` (2026-12-24, after P-233 and P-234).** Withdrawn there: "the whole gain for half turns comes from side -y" (3.1, 9), the use of D57's changed `seq_tour.py` (it is on the frozen list), and the hours of section 6. The text below is unchanged.
+
 **SECOND DRAFT on paper, 2026-12-24. UNSCORED. Nothing is decided, built or run; no answer of the user exists.** Everything is a `PROPOSAL` unless marked; *guess* marks guesses. Whether this page is used at all is the user's choice after the straight-cube test.
 
 The first draft (`dfad6d51`) was reviewed as "a good base, NOT READY" (`docs/REVIEW_REPAIR_DESIGN_2026-12-24.md`, `b207994f`). Its order and its go-on numbers no longer hold; section 9 lists every change. Lines: `main` at `49cac47f`; D57 = branch `g4-optionA-dev`, never run. Numbers: `p_first_numbers.py`, `results/p_first_numbers_2026-12-24.json`;

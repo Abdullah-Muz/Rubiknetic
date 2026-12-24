@@ -1,0 +1,361 @@
+{
+ "P-233": {
+  "s28156_t4": {
+   "move": "F2",
+   "side": "-y",
+   "half": true,
+   "record_deg": 1.44,
+   "crooked_about_x_y_z": [
+    0.41,
+    -0.85,
+    0.11
+   ],
+   "straight_copy_deg": 0.63,
+   "share": 0.83,
+   "share_that_P_reaches": 0.83,
+   "expected_with_P_deg": 0.54
+  },
+  "s28160_t8": {
+   "move": "R2",
+   "side": "+x",
+   "half": true,
+   "record_deg": 1.56,
+   "crooked_about_x_y_z": [
+    0.53,
+    0.4,
+    0.2
+   ],
+   "straight_copy_deg": 0.72,
+   "share": 0.64,
+   "share_that_P_reaches": 0.44,
+   "expected_with_P_deg": 1.18
+  },
+  "s28154_t4": {
+   "move": "R2",
+   "side": "-y",
+   "half": true,
+   "record_deg": 1.48,
+   "crooked_about_x_y_z": [
+    0.17,
+    -0.44,
+    -0.12
+   ],
+   "straight_copy_deg": 0.99,
+   "share": 0.5,
+   "share_that_P_reaches": 0.5,
+   "expected_with_P_deg": 0.95
+  },
+  "s28154_t6": {
+   "move": "L2",
+   "side": "+y",
+   "half": true,
+   "record_deg": 1.47,
+   "crooked_about_x_y_z": [
+    0.29,
+    0.07,
+    0.28
+   ],
+   "straight_copy_deg": 1.13,
+   "share": 0.17,
+   "share_that_P_reaches": 0.15,
+   "expected_with_P_deg": 1.22
+  },
+  "s28156_t2": {
+   "move": "R'",
+   "side": "+x",
+   "half": false,
+   "record_deg": 1.29,
+   "crooked_about_x_y_z": [
+    -0.61,
+    -0.83,
+    0.33
+   ],
+   "straight_copy_deg": 0.55,
+   "share": 0.55,
+   "share_that_P_reaches": 0.06,
+   "expected_with_P_deg": 1.15
+  },
+  "half_turns_mean_share": {
+   "share": 0.53,
+   "share_that_P_reaches": 0.48
+  },
+  "part_of_the_share_from_side_-y": {
+   "share": 0.62,
+   "share_that_P_reaches": 0.7
+  }
+ },
+ "plan": {
+  "order": [
+   {
+    "tour": "s28168",
+    "half_turns": 1,
+    "quarter_turns": 0,
+    "sides_of_half_turns": [
+     "+x"
+    ],
+    "hours": 0.18
+   },
+   {
+    "tour": "s28164",
+    "half_turns": 2,
+    "quarter_turns": 1,
+    "sides_of_half_turns": [
+     "+x",
+     "-y"
+    ],
+    "hours": 1.2
+   },
+   {
+    "tour": "s28160",
+    "half_turns": 2,
+    "quarter_turns": 1,
+    "sides_of_half_turns": [
+     "+x",
+     "+x"
+    ],
+    "hours": 1.43
+   },
+   {
+    "tour": "s28169",
+    "half_turns": 4,
+    "quarter_turns": 2,
+    "sides_of_half_turns": [
+     "-y",
+     "+x",
+     "+y",
+     "+x"
+    ],
+    "hours": 2.97
+   },
+   {
+    "tour": "s28152",
+    "half_turns": 1,
+    "quarter_turns": 1,
+    "sides_of_half_turns": [
+     "+y"
+    ],
+    "hours": 0.75
+   },
+   {
+    "tour": "s28171",
+    "half_turns": 3,
+    "quarter_turns": 2,
+    "sides_of_half_turns": [
+     "+x",
+     "+x",
+     "+x"
+    ],
+    "hours": 2.42
+   },
+   {
+    "tour": "s28163",
+    "half_turns": 3,
+    "quarter_turns": 3,
+    "sides_of_half_turns": [
+     "+x",
+     "+y",
+     "+x"
+    ],
+    "hours": 2.85
+   },
+   {
+    "tour": "s28166",
+    "half_turns": 3,
+    "quarter_turns": 3,
+    "sides_of_half_turns": [
+     "+y",
+     "+y",
+     "-y"
+    ],
+    "hours": 2.94
+   },
+   {
+    "tour": "s28154",
+    "half_turns": 3,
+    "quarter_turns": 3,
+    "sides_of_half_turns": [
+     "-y",
+     "+y",
+     "+y"
+    ],
+    "hours": 3.18
+   },
+   {
+    "tour": "s28156",
+    "half_turns": 2,
+    "quarter_turns": 4,
+    "sides_of_half_turns": [
+     "-y",
+     "+y"
+    ],
+    "hours": 2.57
+   },
+   {
+    "tour": "s28167",
+    "half_turns": 2,
+    "quarter_turns": 4,
+    "sides_of_half_turns": [
+     "+y",
+     "+x"
+    ],
+    "hours": 2.66
+   },
+   {
+    "tour": "s28172",
+    "half_turns": 1,
+    "quarter_turns": 4,
+    "sides_of_half_turns": [
+     "+y"
+    ],
+    "hours": 2.45
+   }
+  ],
+  "hours": {
+   "1 settings": {
+    "usual": 5.4,
+    "slow machine": 7.2
+   },
+   "2 first whole tour": {
+    "usual": 2.3,
+    "slow machine": 3.0
+   },
+   "3 twist, first six tours": {
+    "usual": 8.9,
+    "slow machine": 11.9
+   },
+   "4 twist, the other tours": {
+    "usual": 16.7,
+    "slow machine": 22.2
+   },
+   "5 three more whole tours": {
+    "usual": 8.1,
+    "slow machine": 10.8
+   },
+   "together": {
+    "usual": 41.4,
+    "slow machine": 55.1
+   }
+  },
+  "half_turns": {
+   "first six": 13,
+   "all": 27
+  },
+  "quarter_turns": 28,
+  "half_turns_by_side": {
+   "+x": 12,
+   "+y": 10,
+   "-y": 5
+  },
+  "pressings_with_the_chosen_setting": {
+   "settings, per cell": 7,
+   "twist": 55,
+   "whole tours": 24
+  },
+  "drop_rate_not_excluded_if_none_drops": 0.038,
+  "whole_tours": {
+   "s28164": {
+    "half": 2,
+    "sides": [
+     "+x",
+     "+x",
+     "-y",
+     "+x",
+     "+x",
+     "+x"
+    ]
+   },
+   "s28169": {
+    "half": 4,
+    "sides": [
+     "-y",
+     "+x",
+     "+x",
+     "+x",
+     "+y",
+     "+x"
+    ]
+   },
+   "s28166": {
+    "half": 3,
+    "sides": [
+     "+y",
+     "+x",
+     "+x",
+     "+y",
+     "+y",
+     "-y"
+    ]
+   },
+   "s28154": {
+    "half": 3,
+    "sides": [
+     "-y",
+     "+y",
+     "-y",
+     "+y",
+     "+y",
+     "+y"
+    ]
+   }
+  }
+ },
+ "rule_percent": {
+  "P removes 0": {
+   "HELPS ENOUGH": 0,
+   "NOT DECIDED": 0,
+   "GIVE UP": 100,
+   "STOP": 0,
+   "ended after six tours": 100
+  },
+  "P removes 0.1": {
+   "HELPS ENOUGH": 2,
+   "NOT DECIDED": 32,
+   "GIVE UP": 66,
+   "STOP": 1,
+   "ended after six tours": 43
+  },
+  "P removes 0.18": {
+   "HELPS ENOUGH": 22,
+   "NOT DECIDED": 51,
+   "GIVE UP": 26,
+   "STOP": 1,
+   "ended after six tours": 19
+  },
+  "P removes 0.25": {
+   "HELPS ENOUGH": 50,
+   "NOT DECIDED": 40,
+   "GIVE UP": 10,
+   "STOP": 1,
+   "ended after six tours": 8
+  },
+  "P removes 0.3": {
+   "HELPS ENOUGH": 62,
+   "NOT DECIDED": 30,
+   "GIVE UP": 6,
+   "STOP": 1,
+   "ended after six tours": 6
+  },
+  "P removes 0.4": {
+   "HELPS ENOUGH": 85,
+   "NOT DECIDED": 13,
+   "GIVE UP": 1,
+   "STOP": 0,
+   "ended after six tours": 2
+  },
+  "P removes 0.5": {
+   "HELPS ENOUGH": 93,
+   "NOT DECIDED": 7,
+   "GIVE UP": 1,
+   "STOP": 0,
+   "ended after six tours": 1
+  },
+  "P only shuffles": {
+   "HELPS ENOUGH": 4,
+   "NOT DECIDED": 38,
+   "GIVE UP": 37,
+   "STOP": 20,
+   "ended after six tours": 30
+  },
+  "scatter_of_the_single_share_the_model_expects_at_0.53": 0.22
+ }
+}
