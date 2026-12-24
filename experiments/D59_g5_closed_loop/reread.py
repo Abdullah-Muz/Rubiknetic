@@ -1,8 +1,12 @@
-"""D59 revision 3: the verdict's own reading of the saved frames (verdict side; DEVELOPMENT; UNSCORED; 2026-12-23).
+"""D59 revision 4: the verdict's own reading of the saved frames (verdict side; DEVELOPMENT; UNSCORED; 2026-12-24).
 
-``reread(rec, path, reader)`` opens the frames of one tour, applies the sensor noise again, runs the reader, and compares the result with what
+``reread(rec, path, reader, trial)`` opens the frames of one tour, applies the sensor noise again, runs the reader, and compares the result with what
 the robot's runtime logged: every view, the fused view, the evidence class and the measured slip. Returns the problems and, per check point, the
-cameras whose clean frame had been seen before in this tour (a frozen camera). The re-scorer has its own version of all this.
+cameras whose clean frame had been seen before in this tour (a frozen camera).
+
+With ``trial`` (the row of the registered list) it also compares the conditions: the sensor setting of EVERY frame, also of metering frames; the
+noise keys (none used twice, one fixed pattern per camera); the calibration that the runtime loaded; the times of the checks. ``truth``: the
+simulator's own slip per check. The re-scorer has its own version of all this.
 """
 from __future__ import annotations
 
@@ -15,7 +19,7 @@ import numpy as np
 
 import loop_records as LR
 import reading_log as RL
-from frame_store import deliver, image_sha256
+from frame_store import deliver, image_sha256, setting_of
 from frozen_reader import Picture
 
 TOL_MM, TOL_DEG = 0.01, 0.01
@@ -43,14 +47,15 @@ def entries(path: Path):
 
 
 def load(path: Path) -> list[dict]:
-    """Per check point: {"scene", "time", "pictures": {(view, camera): Picture or None}, "clean": {(view, camera): hash}}."""
+    """Per check point: {"scene", "time", "pictures": {(view, camera): Picture or None}, "clean": {(view, camera): hash},
+    "sensors": [(camera, sensor)] of every frame, "truth": the simulator's slip or None}."""
     out: list[dict] = []
     last = -1.0
     for line, payload in entries(path):
         if line["entry"] == "scene":
             if line["k"] != len(out) or line["sim_time"] <= last:
                 raise FrameError("check points are not counted up, or time does not go on")
-            out.append({"scene": line["data"], "time": line["sim_time"], "pictures": {}, "clean": {}})
+            out.append({"scene": line["data"], "time": line["sim_time"], "pictures": {}, "clean": {}, "sensors": [], "truth": line.get("truth")})
         elif not out or line["k"] != len(out) - 1 or line["sim_time"] < out[-1]["time"]:
             raise FrameError("a frame that belongs to no check point")
         elif line["entry"] == "none":
@@ -63,6 +68,7 @@ def load(path: Path) -> list[dict]:
             if image_sha256(seen) != line["seen_sha256"]:
                 raise FrameError("the delivered picture cannot be made again")
             key = (line["view"], line["camera"])
+            out[-1]["sensors"].append((line["camera"], line["sensor"]))
             out[-1]["pictures"][key] = Picture(seen, line["seen_sha256"], line["exposure"], line["pixel_format"])
             out[-1]["clean"][key] = line["clean_sha256"]
         else:
@@ -83,7 +89,39 @@ def read_check(check: dict, reader) -> dict:
             "fused": reader.fused(reads[1], reads[2]) if len(reads) == 2 else None, "reads": reads, "whole": whole}
 
 
-def reread(rec: dict, path: Path, reader) -> dict:
+def condition_problems(rec: dict, checks: list[dict], trial: dict) -> list[str]:
+    """What was registered for this tour against what the frames and the record show."""
+    out, want, used, pattern = [], setting_of(trial["sensor"]), set(), {}
+    for k, c in enumerate(checks):
+        for cam, s in c["sensors"]:
+            if setting_of(s) != want:
+                out.append(f"point {k}: {cam} has another sensor setting than the registered one")
+                break
+            if s is None:
+                continue
+            frame, fixed = json.dumps(s["frame_key"]), json.dumps(s["pattern_key"])
+            if frame in used:
+                out.append(f"point {k}: {cam} has the noise of an earlier frame")
+            used.add(frame)
+            if pattern.setdefault(cam, fixed) != fixed:
+                out.append(f"point {k}: {cam} has another fixed pattern than before")
+    if len(set(pattern.values())) != len(pattern):
+        out.append("two cameras have the same fixed pattern")
+    if rec["runtime"].get("calibration") != (trial["calibration"] or {}).get("sha256"):
+        out.append("the runtime did not load the calibration registered for this tour")
+    pts = rec["runtime"]["points"]
+    for k, (c, p) in enumerate(zip(checks, pts)):
+        if abs(c["time"] - p["sim_time"]) > 1e-6:
+            out.append(f"point {k}: the time of the frames is not the time of the check")
+        if p["kind"] == "post_turn" and k and p["sim_time"] - pts[k - 1]["sim_time"] < LR.TURN_S:
+            out.append(f"point {k}: a turn in less than {LR.TURN_S:g} s")
+        t = c["truth"]
+        if not isinstance(t, dict) or not isinstance(t.get("slip"), list) or len(t["slip"]) != 2:
+            out.append(f"point {k}: the simulator's own slip is not logged")
+    return out
+
+
+def reread(rec: dict, path: Path, reader, trial: dict | None = None) -> dict:
     out = {"problems": [], "stale": []}
     say = out["problems"].append
     rt, info = rec["runtime"], rec.get("frames")
@@ -103,6 +141,10 @@ def reread(rec: dict, path: Path, reader) -> dict:
     if len(checks) != len(pts):
         say(f"{len(checks)} check points with frames, {len(pts)} in the record")
         return out
+    if trial is not None:
+        for p in condition_problems(rec, checks, trial):
+            say(p)
+        out["truth"] = [(c["truth"] or {}).get("slip") for c in checks]
     where = LR.grasps(rt)
     seen, reference, n_turn = set(), {}, 0
     for k, (c, p, d) in enumerate(zip(checks, pts, rt["readings"])):

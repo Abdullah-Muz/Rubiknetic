@@ -1,5 +1,5 @@
-"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
-DESIGN_REVISION_2.md and DESIGN_REVISION_3.md.
+"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
+DESIGN_REVISION_2.md, DESIGN_REVISION_3.md and DESIGN_REVISION_4.md.
 
 ``judge(out, doc, registry, isolation=...)`` reads a run folder of ``loop_runner``. Every record is checked against the list, the
 ledger and the record format; every plan is computed again from the logged reading (``camera_planner``) and compared.
@@ -24,6 +24,7 @@ import reading_log as RL
 from injection_rule import CF3_MIN_DEG, finding
 from record_rules import audit, slip_unmeasured
 from reread import reread
+import witness as W
 
 MIN_COMPLETED = 10
 CAMERA_FAULTS = ("CF1", "CF2", "CF3", "CF4", "CF5", "CF6")
@@ -43,6 +44,9 @@ def integrity(out: Path, doc: dict, registry: Path, code: dict | None) -> list[s
         probs.append("the manifest does not hold this list")
     if m.get("code") != (code if code is not None else R.code_sha256()):
         probs.append("the code differs from the code of the run")
+    if m.get("calibrations") != LT.calibrations(doc):
+        probs.append("the manifest names other calibrations than the list")
+    probs += R.calibration_problems(R.calibrations_dir(out), LT.calibrations(doc))
     for n in (IO.STARTS, IO.BEGUN, IO.LEDGER):
         probs += IO.chain_problems(out / n, man.read_bytes())
     probs += IO.cross_link_problems(out) + IO.ledger_problems(out, doc["trials"])
@@ -160,10 +164,30 @@ def tolerated(res: dict, r: dict) -> bool:
     return bool(ok and _finished(r["runtime"], r["audit"]) and not res["wrong_known"])
 
 
+def hidden_slips(rt: dict, truth: list) -> list[int]:
+    """Checks where slip had to be measured, the simulator knows a harmful slip (plan section 2.4) and the camera raised no flag."""
+    return [k for k, (p, need, s) in enumerate(zip(rt["points"], LR.slip_needed(rt), truth))
+            if need and s and (s[0] >= LR.HARM_MM or s[1] >= LR.HARM_DEG) and p["slip"] != "SLIP"]
+
+
+def slip_error(rt: dict, truth: list) -> list | None:
+    """[mm, degrees]: largest difference between the measured and the true slip."""
+    d = [(abs(p["slip_mm"] - s[0]), abs(p["slip_deg"] - s[1])) for p, s in zip(rt["points"], truth) if s and p["slip_mm"] is not None]
+    return [round(max(x), 3) for x in zip(*d)] if d else None
+
+
+def old_pictures(r: dict, stale: list) -> list[str]:
+    """"check/camera" of every camera that showed an old clean picture although no frozen camera was injected."""
+    i = r["audit"]["injection"] or {"measures": {}, "before_point": 0}
+    ice = set(i["measures"].get("cameras") or []) if i["measures"].get("way") == "frozen" else set()
+    return [f"{k}/{cam}" for k, s in enumerate(stale) for _, cam in sorted(s) if not (cam in ice and k >= i["before_point"])]
+
+
 def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     """What happened in one tour. ``again``: the result of ``reread``."""
     res = {"cell": t["cell"], "fault": t["fault"], "setting": t["setting"], "void": r["void"], "wrong_known": [], "class": "void",
            "injected": None, "named": None, "planning": [], "record": [], "monitor": [], "slip_unmeasured": [],
+           "hidden_slip": [], "slip_error": None, "old_pictures": [],
            "first_channel": None}
     if r["void"]:
         return res
@@ -176,10 +200,12 @@ def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     record, res["monitor"] = audit(r, again["stale"])
     res["record"] = [*again["problems"], *record]
     res["slip_unmeasured"] = slip_unmeasured(rt)
+    truth = again.get("truth") or []
+    res["hidden_slip"], res["slip_error"], res["old_pictures"] = hidden_slips(rt, truth), slip_error(rt, truth), old_pictures(r, again["stale"])
     res["planning"] = planning_problems(rt, planner)
     res["first_channel"] = rt["end"]["channel"]
     if t["cell"] == "clean":
-        done = not (res["record"] or res["monitor"] or res["slip_unmeasured"]) and _finished(rt, au)
+        done = not (res["record"] or res["monitor"] or res["slip_unmeasured"] or res["hidden_slip"]) and _finished(rt, au)
         res["class"] = "completed" if done else "not_completed"
         return res
     res["injected"] = finding(t["fault"], r)[0] == "yes"
@@ -226,6 +252,9 @@ def summary(doc: dict, results: dict) -> dict:
            "wrong_known": sorted(f"{i}:{w}" for i, r in results.items() for w in r["wrong_known"]),
            "monitor": sorted(f"{i}: {p}" for i, r in results.items() for p in r["monitor"]),
            "slip_not_measurable": {i: r["slip_unmeasured"] for i, r in sorted(results.items()) if r["slip_unmeasured"]},
+           "harmful_slip_not_flagged": {i: r["hidden_slip"] for i, r in sorted(results.items()) if r["hidden_slip"]},
+           "largest_slip_error_mm_deg": {i: r["slip_error"] for i, r in sorted(results.items()) if r["slip_error"] and max(r["slip_error"]) > 0},
+           "old_pictures": {i: r["old_pictures"] for i, r in sorted(results.items()) if r["old_pictures"]},
            "record": sorted(f"{i}: {p}" for i, r in results.items() for p in r["record"]),
            "planning": sorted(f"{i}: {p}" for i, r in results.items() for p in r["planning"]),
            "false_stops_before_injection": sorted(i for i, r in results.items() if r["class"] == "stopped_before_injection"), "faults": {}}
@@ -242,8 +271,18 @@ def summary(doc: dict, results: dict) -> dict:
     return out
 
 
-def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | None = None, planner=None, reader=None) -> dict:
-    """``reader``: see ``frozen_reader``. Without one the frames cannot be read again and the run is INVALID."""
+def reader_for(reader, out: Path, t: dict):
+    """The reader with the calibration of this tour; None if ``reader`` has one fixed calibration although the list names files."""
+    if t["calibration"] is None:
+        return reader
+    make = getattr(reader, "for_calibration", None)
+    return make(R.calibrations_dir(out) / t["calibration"]["file"]) if make else None
+
+
+def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | None = None, planner=None, reader=None, outside=None) -> dict:
+    """``reader``: see ``frozen_reader``; a list that names calibrations needs ``FrozenReaders``. Without a reader the frames cannot be read again
+    and the run is INVALID. ``outside``: the PUSHED copy of the witness file (``witness.py``); registered data need it. Without it the file beside
+    the registry is used."""
     out = Path(out)
     v = {"status": "INVALID", "stage": (doc or {}).get("stage"), "data": (doc or {}).get("data"), "problems": [], "lines": {}, "counts": {},
          "tours": {}, "note": NOTE, "evidence": "none: not registered data" if (doc or {}).get("data") != OL.REGISTERED else "closed loop"}
@@ -251,6 +290,13 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
     if v["problems"]:
         return v
     recs = {t["tid"]: R.load_record(out, t) for t in doc["trials"]}
+    attempt = IO.read_lines(out / IO.STARTS)[0].get("attempt_id")
+    there = {t["tid"]: IO.record_path(out, t) for t in doc["trials"] if recs[t["tid"]] is not None}
+    probs, seen = W.compare(outside or W.path_of(registry), attempt, there)
+    v["witness"] = {**seen, "from": "outside" if outside else "beside the registry"}
+    if probs:
+        v["problems"] = probs
+        return v
     planner = planner or CP.PlanFromReading()
     for t in doc["trials"]:
         r = recs[t["tid"]]
@@ -268,7 +314,11 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
     if reader is None:
         v["problems"] = ["no reader given: the readings cannot be made again from the frames (plan section 7.2 (6))"]
         return v
-    again = {i: reread(r, R.frames_path(out, i), reader) for i, r in recs.items() if r is not None and not r["void"]}
+    row = {t["tid"]: t for t in doc["trials"]}
+    if any(t["calibration"] for t in doc["trials"]) and not hasattr(reader, "for_calibration"):
+        v["problems"] = ["the list names calibrations, but the reader has one fixed calibration (FrozenReaders is needed)"]
+        return v
+    again = {i: reread(r, R.frames_path(out, i), reader_for(reader, out, row[i]), row[i]) for i, r in recs.items() if r is not None and not r["void"]}
     v["tours"] = {i: outcome(next(t for t in doc["trials"] if t["tid"] == i), r, planner, again.get(i))
                   for i, r in recs.items() if r is not None}
     extra = sorted({p.stem for p in R.frames_dir(out).glob("*.frames")} - set(v["tours"])) if R.frames_dir(out).is_dir() else []
@@ -286,6 +336,9 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
     if rest:
         v["status"] = "INCOMPLETE"
         v["problems"] = [f"{len(rest)} tour(s) still to run, next {rest[0]['tid']}"]
+        return v
+    if doc["data"] == OL.REGISTERED and (outside is None or seen["missing"]):
+        v["status"], v["problems"] = "INCOMPLETE", ["no outside witness for every record"]
         return v
     need = LT.SHAPE[doc["stage"]]["repeats"]
     short = [f for f in LT.FAULTS if c["faults"][f]["injected"] < need]

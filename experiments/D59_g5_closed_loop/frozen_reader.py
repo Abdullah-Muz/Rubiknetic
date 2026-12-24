@@ -1,4 +1,4 @@
-"""D59 revision 3: the frozen reader, used by verdict and re-scorer to read the saved frames again (DEVELOPMENT; UNSCORED; 2026-12-23).
+"""D59 revision 3: the frozen reader, used by verdict and re-scorer to read the saved frames again (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24).
 
 A reader has four parts. The tests use a made-up one with the same parts (``fake_frames.FakeReader``):
 
@@ -11,6 +11,8 @@ A reader has four parts. The tests use a made-up one with the same parts (``fake
 ``fusion.fuse``. Not frozen yet: which of the two setting tables is used (step-15b final check), the calibration (S1), and the pose reader behind
 ``slip`` (W-3; here ``edge_pose.fit_pose``). ``parts_of`` turns a joint state into the robot's own geometry for the occlusion mask. That needs
 MuJoCo kinematics, so it is given from outside; without it no mask is used.
+
+``FrozenReaders`` gives one reader per calibration file: in the camera-placement group every rig has a calibration of its own (plan section 2.2).
 """
 from __future__ import annotations
 
@@ -134,3 +136,17 @@ class FrozenReader:
 
     def has_pose(self, read: Read) -> bool:
         return self._in_gripper(read) is not None
+
+
+class FrozenReaders:
+    """One ``FrozenReader`` per calibration file; everything else is the same for the whole run."""
+
+    def __init__(self, settings: str = "CFG14", parts_of=None):
+        self.settings, self.parts_of, self._made = settings, parts_of, {}
+        self.name = f"estimator {settings}; one calibration per rig"
+
+    def for_calibration(self, path: Path) -> FrozenReader:
+        key = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        if key not in self._made:
+            self._made[key] = FrozenReader(path, self.settings, self.parts_of)
+        return self._made[key]

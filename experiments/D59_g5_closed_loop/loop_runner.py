@@ -1,4 +1,4 @@
-"""D59 W-12: runner shell for S7 / S8b (DEVELOPMENT; UNSCORED; 2026-12-22). Never run with a real executor.
+"""D59 W-12: runner shell for S7 / S8b (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24). Never run with a real executor.
 
 Files, hash chains, atomic records and the attempt registry are D52's (``g5_scoring.runio``, ``g5_scoring.attempts``; imported
 unchanged). New here: the closed-loop list, the record format, and the replacement rule.
@@ -8,14 +8,19 @@ unchanged). New here: the closed-loop list, the record format, and the replaceme
   * refused before a start is used: wrong list, dirty tree, too little memory, undeclared folder, a changed list or code at a
     resume, more than 6 starts, damaged files
   * frames: one ``frame_store.FrameStore`` per tour, in ``<run>_frames`` beside the run folder. It goes to the executor's SIMULATION side
-    (``open_frames``), never into the runtime part. The runner writes the store's hash into the record. Frames of a tour that was
+    (``open_frames``); that it never reaches the runtime part is a duty of the real executor (W-6), nothing here enforces it. The runner writes the store's hash into the record. Frames of a tour that was
     interrupted are moved to ``<run>_frames/_interrupted``
+  * calibrations: the files that the list names are compared with their SHA-256 before a start is used, copied to ``<run>_calibrations`` and
+    written into the manifest. The executor gets the path of the copy that belongs to the tour; both scorers read the same copy
+  * witness: one line per finished record beside the attempt registry (``witness.py``)
   * ``MemoryError`` / ``OSError``: no record, resume later. Any other exception, or a body with format problems: a VOID record
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -25,19 +30,24 @@ from rubiknetic.g5_scoring import runio as IO
 import loop_records as LR
 import loop_trials as LT
 import planner_adapter as PA
+import witness as W
 from frame_store import FrameStore
 from injection_rule import injected
 
 HERE = Path(__file__).resolve().parent
 REPO = PA.REPO
-MANIFEST_SCHEMA = "d59-g5-loop-manifest-v3"
+MANIFEST_SCHEMA = "d59-g5-loop-manifest-v4"
 CODE = tuple(f"experiments/D59_g5_closed_loop/{f}" for f in (
     "loop_trials.py", "loop_records.py", "loop_runner.py", "loop_verdict.py", "loop_rescore.py", "loop_combined.py", "injection_rule.py",
-    "record_rules.py", "reread.py", "frame_store.py", "frozen_reader.py", "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py")) + (
+    "record_rules.py", "reread.py", "frame_store.py", "frozen_reader.py", "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py",
+    "witness.py")) + (
     "src/rubiknetic/g5_scoring/runio.py", "src/rubiknetic/g5_scoring/attempts.py", "src/rubiknetic/cube_solve/solver.py",
     "src/rubiknetic/perception/g6_adapter.py", "src/rubiknetic/perception/facelets.py", "src/rubiknetic/perception/estimator.py", "src/rubiknetic/perception/fusion.py",
     "src/rubiknetic/perception/hypothesis.py", "src/rubiknetic/g5_motion/monitor.py", "experiments/D59_g5_closed_loop/reader_settings.json",
-    "experiments/D47_g5_perception/sensor_noise.py")
+    "experiments/D47_g5_perception/sensor_noise.py") + tuple(          # E6: everything that reader, planner and scorers load; a test follows the imports
+    f"src/rubiknetic/perception/{m}.py" for m in ("__init__", "camera", "colour", "cube_model", "edge_pose", "exposure", "occlusion", "slip")) + tuple(
+    f"src/rubiknetic/cube_logic/{m}.py" for m in ("__init__", "convert", "cubie", "geometric", "notation", "observe", "scramble", "transitions")) + (
+    "src/rubiknetic/g5_motion/__init__.py", "src/rubiknetic/g5_scoring/__init__.py")
 
 
 class Refusal(Exception):
@@ -76,13 +86,29 @@ def frames_path(out: Path, tid: str) -> Path:
     return frames_dir(out) / f"{tid}.frames"
 
 
-def open_store(out: Path, tid: str, start: int) -> FrameStore:
-    p = frames_path(out, tid)
+def calibrations_dir(out: Path) -> Path:
+    return Path(out).with_name(Path(out).name + "_calibrations")
+
+
+def calibration_problems(folder: Path | None, named: dict) -> list[str]:
+    """``named``: {file: SHA-256} of the list; every file must be in ``folder`` and unchanged."""
+    out = []
+    for f, h in sorted(named.items()):
+        p = Path(folder) / f if folder is not None else None
+        if p is None or not p.is_file():
+            out.append(f"calibration {f} is missing")
+        elif hashlib.sha256(p.read_bytes()).hexdigest() != h:
+            out.append(f"calibration {f} is not the registered file")
+    return out
+
+
+def open_store(out: Path, t: dict, start: int) -> FrameStore:
+    p = frames_path(out, t["tid"])
     if p.exists():
         old = p.parent / "_interrupted" / f"k{start}__{p.name}"
         old.parent.mkdir(exist_ok=True)
         os.replace(p, old)
-    return FrameStore(p)
+    return FrameStore(p, t["sensor"])
 
 
 def load_record(out: Path, t: dict) -> dict | None:
@@ -107,9 +133,9 @@ def todo(recs: dict, doc: dict) -> list[dict]:
     return need
 
 
-def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree=tree_status, memory=free_gb, code: dict | None = None,
+def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, calibrations: Path | None = None, tree=tree_status, memory=free_gb, code: dict | None = None,
             stop_after: int | None = None, stop_point: str | None = None, kill=None, log=lambda s: None) -> int:
-    """Runs or resumes the list. Returns the number of records written by this start."""
+    """Runs or resumes the list. Returns the number of records written by this start. ``calibrations``: folder with the files that the list names."""
     out = Path(out)
     probs = LT.problems(doc)
     if probs:
@@ -120,6 +146,8 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
         probs.append(f"dirty tree: {dirty[:5]}")
     if memory() < doc["config"]["min_free_mem_gb"]:
         probs.append("too little free memory")
+    named = LT.calibrations(doc)
+    probs += calibration_problems(calibrations, named)
     reg: list[str] = []
     decl = A.declaration_for(A.read_registry(registry, reg), sha, out)
     probs += reg + A.heads_problems(registry)
@@ -129,11 +157,14 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
         raise Refusal("; ".join(probs))
     code = code if code is not None else code_sha256()
     body = {"schema": MANIFEST_SCHEMA, "gate": "G5", "status": "DRAFT; NOT IN FORCE", "list": doc, "registered_list_sha256": sha,
-            "commit": commit, "code": code, "executor": executor.name}
+            "commit": commit, "code": code, "executor": executor.name, "calibrations": named}
     man = out / IO.MANIFEST
     if not man.exists():
         if out.exists() and any(out.iterdir()):
             raise Refusal("the folder is not empty and has no manifest")
+        for f in named:
+            calibrations_dir(out).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(calibrations) / f, calibrations_dir(out) / f)
         IO.write_manifest(out, body)
         k, plan = 1, {"orphans": [], "reconciled": [], "problems": []}
     else:
@@ -147,6 +178,7 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
             probs += IO.chain_problems(out / n, man.read_bytes())
         probs += IO.cross_link_problems(out) + IO.ledger_problems(out, doc["trials"])
         probs += [f"foreign file {f}" for f in IO.foreign_files(out, doc["trials"], starts) if not IO.is_inflight_tmp(f, doc["trials"])]
+        probs += calibration_problems(calibrations_dir(out), named)
         plan = IO.plan_resume(out, doc["trials"], k)
         probs += plan["problems"]
         if probs:
@@ -157,6 +189,10 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
     if k > 1:
         IO.apply_resume(out, plan, k)
     n, recs = 0, load_all(out, doc)
+    by_id, attempt = {t["tid"]: t for t in doc["trials"]}, decl[0]["attempt_id"]
+    known = W.read(W.path_of(registry), attempt)[0]
+    for tid in [i for i in recs if i not in known]:                  # killed between the record and its witness line
+        W.add(registry, attempt, tid, IO.record_path(out, by_id[tid]), k, late=True)
     while True:
         rest = todo(recs, doc)
         if not rest:
@@ -164,10 +200,11 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
         t = rest[0]
         IO.append_chained(out / IO.BEGUN, {"start": k, "tid": t["tid"], "time": IO.now(), "starts_sha256": IO.sha((out / IO.STARTS).read_bytes())})
         void, body_t = None, None
-        store = open_store(out, t["tid"], k)
+        store = open_store(out, t, k)
         try:
             executor.open_frames(store)
-            body_t = executor.run_tour({f: t[f] for f in ("tid", "fault", "setting", "seed")}, t["hidden"])
+            body_t = executor.run_tour({**{f: t[f] for f in ("tid", "fault", "setting", "seed", "sensor")}, "calibration":
+                                        str(calibrations_dir(out) / t["calibration"]["file"]) if t["calibration"] else None}, t["hidden"])
             fp = LR.problems(body_t)
             if fp:
                 void = "record format: " + "; ".join(fp[:3])
@@ -181,6 +218,7 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, tree
                "void_reason": void, "frames": frames, "runtime": None if void else body_t["runtime"], "audit": None if void else body_t["audit"]}
         n += 1
         IO.write_record_files(out, t, rec, {}, k, stop_point if n == stop_after else None, kill)
+        W.add(registry, attempt, t["tid"], IO.record_path(out, t), k)
         recs[t["tid"]] = rec
         log(f"{t['tid']} written{' VOID' if void else ''}")
         if n == stop_after and stop_point is None:

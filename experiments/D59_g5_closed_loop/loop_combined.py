@@ -1,4 +1,4 @@
-"""D59 W-12: verdict and re-scorer side by side (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23). The only place where the two meet.
+"""D59 W-12: verdict and re-scorer side by side (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24). The only place where the two meet.
 
 An INVALID verdict stands; what the re-scorer says is reported beside it. Any difference in a tour's class, injection, number of wrong readings,
 planning result, record or monitor rules, or in a line that both judge (H1, H4, H8, H9, monitor, void) gives DISAGREEMENT, which is no pass. A record
@@ -18,7 +18,9 @@ def compare(v: dict, s: dict) -> list[str]:
         a, b = v["tours"][i], s["tours"][i]
         for name, x, y in (("class", a["class"], b["class"]), ("injected", a["injected"], b["injected"]),
                            ("wrong KNOWN readings", len(a["wrong_known"]), b["wrong_known"]), ("planning", not a["planning"], b["plan_ok"]),
-                           ("record", not a["record"], b["record_ok"]), ("monitor", not a["monitor"], b["rules_ok"])):
+                           ("record", not a["record"], b["record_ok"]), ("monitor", not a["monitor"], b["rules_ok"]),
+                           ("harmful slips without a flag", len(a["hidden_slip"]), b["hidden_slip"]),
+                           ("old pictures", len(a["old_pictures"]), b["old_pictures"])):
             if x != y:
                 out.append(f"{i}: {name}: {x} / {y}")
     for k in ("H1", "H4", "H8", "H9", "monitor", "void"):

@@ -2,14 +2,17 @@
 
 **DEVELOPMENT; UNSCORED; NOT IN FORCE.** 2026-12-22. Work items W-11, W-12, W-7 and W-9 of
 `../D47_g5_perception/PHASE_5_G5_PREREGISTRATION_DRAFT_v2_1.md`. No simulation, render, compile or replay was made.
-**All readings and tours used here are made up. No result in this folder is evidence that G5 works.**
+**All tours used here are made up, and all readings except those of four saved step-2 scenes. No result in this folder is evidence that G5 works.**
 
 | Item | Design note | Files |
 |---|---|---|
 | W-11 offline planning test | `DESIGN_W11_OFFLINE_PLANNING.md` | `reading_log.py`, `planner_adapter.py`, `camera_planner.py`, `plan_worker.py`, `offline_list.py`, `offline_run.py`, `offline_verdict.py` |
-| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `frame_store.py`, `frozen_reader.py`, `reader_settings.json`, `reread.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`; tests only: `fake_loop_executor.py`, `fake_frames.py` |
+| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `frame_store.py`, `frozen_reader.py`, `reader_settings.json`, `reread.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`, `witness.py`; tests only: `fake_loop_executor.py`, `fake_frames.py` |
 | W-7 monitor | `DESIGN_W7_MONITOR.md` | `loop_monitor.py`, `slip_interface.py`; on paper: `SLIP_ACROSS_CARRIES.md`, `carry_counts.py` |
 | W-9 sensor errors | `DESIGN_W9_SENSOR.md` | `../D47_g5_perception/sensor_noise.py` (three new fields, off), `sensor_fixture.py` |
+
+**Revision 4 (2026-12-24)** answers the last closure check (E1 to E7): the sensor setting and the calibration of every tour are registered and compared, times and true slip are
+logged, finished records are witnessed. See `DESIGN_REVISION_4.md`, also for the changed format and for the tests. `tests/test_d59_loop.py` has **not** been run on this version.
 
 **Revision 3 (2026-12-23)** answers the independent review and its closure check (`REVIEW_D59_STEP18_INDEPENDENT.md`); see `DESIGN_REVISION_2.md` and
 `DESIGN_REVISION_3.md`. Older design notes describe revision 1 where they differ. Of the 22 + 7 attacks 25 are closed, 4 are open (below).
@@ -64,10 +67,13 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 - **The readings are made again from frames, but the frames of tours do not exist yet.** The closed-loop tests use made-up pictures. The real reader
   ran on 4 saved step-2 scenes only, without the robot mask.
 - **The robot mask matters.** With sensor noise and without the mask, each of the 4 scenes had one confident wrong letter (always white); every
-  state then ended UNKNOWN. Without noise all 4 were read right. That missing mask is the cause is an `INFERENCE`. The verdict needs the robot's geometry for each
+  state then ended UNKNOWN. Without noise all 4 were read right. Saved in `results/noise_reading_without_mask.json`. That the missing mask is the cause was shown by
+  the review (section 5): the same pictures with the mask have no wrong letter. The verdict needs the robot's geometry for each
   joint state, which today comes from MuJoCo kinematics.
-- The reader itself is shared by verdict and re-scorer: it is what the plan freezes. An error in it is not found by reading again, only by H1.
+- The reader itself is shared by verdict and re-scorer: it is what the plan freezes. An error in it is not found by reading again: a wrong letter only by H1, a wrong slip
+  number only by the simulator's own slip in the frame file (revision 4).
 - Which setting table is frozen (step-15b check), the S1 calibration and the pose reader behind the slip numbers are open.
+- Only the drawn pictures of `tests/test_d59_revision4.py` carry sensor noise; the other made-up tours have none.
 - A false AUDIT part (states not from the simulator) looks like a good tour. It must be tested where the executor is built (W-6).
 - The slip measure is wrong after a carry (attacks C4 and C5). This needs a change of the plan.
 - The record format of W-12 is a proposal. The executor of W-6 does not exist, and no real executor has written such a record.

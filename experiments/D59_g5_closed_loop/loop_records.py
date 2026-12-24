@@ -1,12 +1,14 @@
-"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23). PROPOSAL for the executor of W-6.
+"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24). PROPOSAL for the executor of W-6.
 
 The record has two parts that never mix. No field of the runtime part takes free text: every word comes from a closed list.
 
 runtime   what the camera software, monitor, solver and planner had and decided
   inputs      names of the inputs they were given; only ``ALLOWED_INPUTS``
+  calibration SHA-256 of the calibration file that the runtime loaded for this tour; null for made-up tours without one
   readings    one logged reading (``reading_log``) per check point; reading k has the id "r<k>"
   points      one entry per check point, in order:
                 k          0, 1, 2, ...
+                sim_time   the runtime's clock at this check, in seconds of the tour; must be the time of the saved frames
                 kind       start / unchanged (after a handoff or a reorientation) / pre_turn / post_turn / final, or
                            extra (a point used only to settle a slip flag; only directly after the point with the flag)
                 step       index of the plan step the point belongs to; null for start, final and extra
@@ -39,10 +41,10 @@ from __future__ import annotations
 
 import reading_log as RL
 
-RECORD_SCHEMA = "d59-g5-loop-record-v3"
-RUNTIME = ("inputs", "readings", "points", "plan", "commanded", "robot_stop", "end")
+RECORD_SCHEMA = "d59-g5-loop-record-v4"
+RUNTIME = ("inputs", "calibration", "readings", "points", "plan", "commanded", "robot_stop", "end")
 AUDIT = ("hidden", "states", "layer_off_deg", "injection", "final_solved", "g4_clean_ok")
-POINT = ("k", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "decision", "state", "named")
+POINT = ("k", "sim_time", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "decision", "state", "named")
 KINDS = ("start", "unchanged", "pre_turn", "post_turn", "final", "extra")
 CONFIRM, CONTRADICT, SUSPECT, ABSTAIN = "CONFIRM", "CONTRADICT", "SUSPECT", "ABSTAIN"
 CONTINUE, RECHECK, SAFE_STOP = "CONTINUE", "RECHECK", "SAFE_STOP"
@@ -55,6 +57,8 @@ ROBOT_STOPS = ("drop", "handoff_failed", "carry_loss", "start_discontinuity", "j
 FAULT_MEASURES = {"CF1": (), "CF2": (), "CF3": (), "CF4": ("slip_mm", "slip_deg"), "CF5": (), "CF6": ("setup_rotation_deg",),
                   "CF7": ("cameras", "way", "moved_deg"), "CF8": ("fall_mm", "arms_holding")}
 FLAG_MM, FLAG_DEG = 1.5, 3.0                      # plan section 2.4
+HARM_MM, HARM_DEG = 2.0, 4.0                      # plan section 2.4: a slip from here on is harmful
+TURN_S = 1.0                                      # FACT, D18 two_arm.move: a quarter turn alone takes 1 s, so the checks before and after a turn lie further apart
 
 
 def required_points(steps: list[dict] | None) -> list[tuple[str, int | None]]:
@@ -114,7 +118,7 @@ def _plan_ok(p) -> bool:
 def _point_problems(k: int, p) -> list[str]:
     if not isinstance(p, dict) or set(p) != set(POINT) or p["k"] != k or p["kind"] not in KINDS or (p["kind"] == "start") != (k == 0):
         return [f"point {k}: wrong fields, number or kind"]
-    out = []
+    out = [] if _number(p["sim_time"]) and p["sim_time"] >= 0 else [f"point {k}: time"]
     if p["step"] is not None and type(p["step"]) is not int:
         out.append(f"point {k}: step")
     if p["evidence"] not in (CONFIRM, CONTRADICT, SUSPECT, ABSTAIN):
@@ -146,6 +150,9 @@ def problems(body) -> list[str]:
     out = []
     if not isinstance(r["inputs"], list) or [x for x in r["inputs"] if x not in ALLOWED_INPUTS]:
         out.append("runtime inputs outside the allowed list")
+    c = r["calibration"]
+    if c is not None and not (isinstance(c, str) and len(c) == 64 and not set(c) - set("0123456789abcdef")):
+        out.append("calibration")
     pts, rd = r["points"], r["readings"]
     if not all(isinstance(x, list) for x in (pts, rd, a["states"], a["layer_off_deg"])) or not pts or \
             len({len(pts), len(rd), len(a["states"]), len(a["layer_off_deg"])}) != 1:

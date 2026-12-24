@@ -2,12 +2,13 @@
 one test on saved step-2 pictures; MuJoCo blocked).
 
 As before each test states what SHOULD hold, and a strict xfail marks a case that gets through today.
+Changed on 2026-12-24 by the author of revision 4: the 6 marks (E1 to E6) removed after the repairs. No test was changed.
 Run: [D59_STAND_IN_IMAGES=<folder with images.npz>] PYTHONPATH=src python -B -m pytest -p no:cacheprovider
      experiments/D59_g5_closed_loop/test_review_attacks_3.py
 """
 from __future__ import annotations
 
-from test_review_attacks import GOOD, hole, planner, st  # noqa: F401  (sets the paths and blocks MuJoCo)
+from test_review_attacks import GOOD, planner, st  # noqa: F401  (sets the paths and blocks MuJoCo)
 
 import hashlib
 import json
@@ -148,7 +149,6 @@ def test_a_replayed_clean_frame_with_new_sensor_noise_is_seen_as_old(tmp_path):
     assert a == {"problems": [], "stale": [set(), old]} and b == (True, [set(), old])
 
 
-@hole("E1: a frozen camera in a clean tour is known to both scorers (stale), but no report names it")
 def test_two_cameras_frozen_in_a_clean_tour_are_reported(tmp_path, planner):  # noqa: F811
     """Two of four cameras show the start picture for ever, without a registered fault. The tour completes with the other two."""
     ice = RL.CAMERAS[2:]
@@ -169,7 +169,6 @@ def test_two_cameras_frozen_in_a_clean_tour_are_reported(tmp_path, planner):  # 
 
 
 # --------------------------------------------------------------------------------------------- frames, hashes and record together
-@hole("E2: files alone cannot show it. The hash of the frames has no witness outside the run folder")
 def test_a_failed_run_cannot_be_repaired_afterwards(tmp_path, planner):  # noqa: F811
     """A run with one wrong KNOWN reading fails. Later somebody replaces the pictures of that check, their hashes, the reading and the seals."""
     eyes = F.FakeEyes(wrong_at={("S8b-C01", 3): st("L2 F")})
@@ -212,7 +211,6 @@ def test_a_reading_without_a_frame_is_found(good, tmp_path, planner, what):  # n
     refused(T.judge(doc, out, reg, planner), "S8b-C02")
 
 
-@hole("E3: the record has no time for its check points, so the time of a frame is compared with nothing")
 def test_the_time_of_a_look_has_to_fit_the_tour(good, tmp_path, planner):  # noqa: F811
     """All looks of a tour of hours within one thousandth of a second."""
     doc, out, reg = T.copied(good, tmp_path)
@@ -243,7 +241,6 @@ def test_a_file_that_changes_between_the_two_scorers_is_no_pass(good, tmp_path, 
     assert c["verdict"]["status"] == GOOD and c["status"] == "DISAGREEMENT"
 
 
-@hole("E4: runtime and both scorers use one reader. The audit part has no true slip, so nothing else can show this error")
 def test_an_error_of_the_shared_reader_is_found(tmp_path, planner, monkeypatch):  # noqa: F811
     """The slip measure answers 0.4 mm for every slip below 2.6 mm. All clean tours slip by 2.5 mm (harmful by the plan) after the first check; the CF4
     tours slip by 3 mm and are caught."""
@@ -262,7 +259,6 @@ def test_an_error_of_the_shared_reader_is_found(tmp_path, planner, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------ what the format cannot hold yet
-@hole("E5: SENSOR_KEYS has the level only, so the held-out sensor setting of S8b (4 clean and 8 fault tours) cannot be saved")
 def test_the_store_can_hold_a_sensor_with_white_balance_error_and_corner_darkening(tmp_path):
     s = FS.FrameStore(tmp_path / "x.frames")
     s.new_check(1.0, {})
@@ -273,7 +269,6 @@ def test_the_store_can_hold_a_sensor_with_white_balance_error_and_corner_darkeni
         s.close()
 
 
-@hole("E6: a change in one of these modules after the run is not noticed by the code hashes")
 def test_the_code_list_names_every_module_of_the_reader():
     need = {f"src/rubiknetic/perception/{m}.py" for m in ("camera", "colour", "cube_model", "edge_pose", "exposure", "occlusion", "slip")}
     assert need <= set(R.CODE), sorted(need - set(R.CODE))

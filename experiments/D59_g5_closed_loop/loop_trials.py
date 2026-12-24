@@ -1,4 +1,4 @@
-"""D59 W-12: registered trial lists of the closed-loop stages S7 and S8b (DEVELOPMENT; UNSCORED; 2026-12-22).
+"""D59 W-12: registered trial lists of the closed-loop stages S7 and S8b (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24).
 
 Plan sections 3.1 (S7) and 3.4 (S8b):
   S7    4 clean tours and 8 fault tours (CF1-CF8), development conditions, no reserve
@@ -7,6 +7,12 @@ Plan sections 3.1 (S7) and 3.4 (S8b):
 
 A trial holds its three hidden turns (``hidden``). They are given to the executor's hidden part only. Tour seeds are assigned
 after the G4 sign-off (plan section 3.4), so REGISTERED lists are refused here and ``seed`` is null.
+
+Every trial also names its conditions (revision 4), so that a scorer can compare them with what was recorded:
+  sensor       {level, wb_error [r, g, b], corner_darkening, dark_offset_dn}, all four always written out; null only for made-up data
+  calibration  {file, sha256} of the S1 calibration of the rig of this tour; null only for made-up data
+``condition_problems`` holds the plan's rules for registered lists: noise level nominal everywhere; the sensor group inside section 3.3's ranges, red and blue in opposite
+directions (decided 2026-12-23), all other tours with the level's own values; one common calibration, and for each rig of the camera-placement group one of its own.
 """
 from __future__ import annotations
 
@@ -14,12 +20,13 @@ from rubiknetic.cube_logic import parse, to_string
 
 import offline_list as OL
 import reading_log as RL
+from frame_store import SENSOR_SETTING, setting_of
 
-LIST_SCHEMA = "d59-g5-loop-list-v1"
+LIST_SCHEMA = "d59-g5-loop-list-v2"
 FAULTS = tuple(f"CF{k}" for k in range(1, 9))
 SETTINGS = ("scene_appearance", "camera_placement", "sensor")
 SHAPE = {"S7": {"clean": 4, "repeats": 1, "reserve": False}, "S8b": {"clean": 12, "repeats": 3, "reserve": True}}
-FIELDS = ("tid", "cell", "fault", "setting", "replaces", "hidden", "seed")
+FIELDS = ("tid", "cell", "fault", "setting", "replaces", "hidden", "seed", "sensor", "calibration")
 CONFIG = {"max_starts": 6, "min_free_mem_gb": 4.0}
 
 
@@ -38,7 +45,8 @@ def rows(stage: str) -> list[dict]:
     return out
 
 
-def build(stage: str, data: str, hidden: list[str]) -> dict:
+def build(stage: str, data: str, hidden: list[str], conditions: dict | None = None) -> dict:
+    """``conditions``: {tid: {"sensor": ..., "calibration": ...}} for made-up lists; what is not named is null."""
     if data == OL.REGISTERED:
         raise PermissionError("tour seeds are assigned after the G4 sign-off; no registered list can be built yet")
     if data != OL.MADE_UP:
@@ -46,7 +54,8 @@ def build(stage: str, data: str, hidden: list[str]) -> dict:
     base = rows(stage)
     if len(hidden) != len(base):
         raise ValueError(f"{stage} needs {len(base)} hidden sequences, got {len(hidden)}")
-    trials = [{**t, "hidden": to_string(parse(h)), "seed": None} for t, h in zip(base, hidden)]
+    trials = [{**t, "hidden": to_string(parse(h)), "seed": None, "sensor": None, "calibration": None, **(conditions or {}).get(t["tid"], {})}
+              for t, h in zip(base, hidden)]
     doc = {"schema": LIST_SCHEMA, "stage": stage, "data": data, "config": dict(CONFIG), "trials": trials}
     probs = problems(doc)
     if probs:
@@ -80,7 +89,56 @@ def problems(doc) -> list[str]:
             out.append(f"{t['tid']}: seed does not fit the kind of data")
     if len({t["hidden"] for t in got}) != len(got):
         out.append("a hidden sequence appears twice")
+    return out + condition_problems(got, doc["data"] == OL.REGISTERED)
+
+
+def _sensor_ok(s) -> bool:
+    if not isinstance(s, dict) or set(s) != {"level", *SENSOR_SETTING}:
+        return False
+    try:
+        return setting_of(s) == s
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def _held_out(s: dict) -> bool:
+    """Plan section 3.3, sensor group: 10-15 % white-balance error, red and blue in opposite directions, green right; 20-30 % darker corners; offset 5 DN."""
+    r, g, b = (round(x - 1, 9) for x in s["wb_error"])
+    return g == 0 and r * b < 0 and all(0.10 <= abs(x) <= 0.15 for x in (r, b)) and 0.20 <= s["corner_darkening"] <= 0.30 and s["dark_offset_dn"] == 5.0
+
+
+def condition_problems(trials: list[dict], registered: bool) -> list[str]:
+    out, files = [], {}
+    for t in trials:
+        s, c = t["sensor"], t["calibration"]
+        if s is None and registered:
+            out.append(f"{t['tid']}: no sensor setting")
+        elif s is not None and not _sensor_ok(s):
+            out.append(f"{t['tid']}: sensor setting")
+        elif registered and s["level"] != "nominal":
+            out.append(f"{t['tid']}: the noise level is not nominal")
+        elif registered and not (_held_out(s) if t["setting"] == "sensor" else s == setting_of({"level": "nominal"})):
+            out.append(f"{t['tid']}: the sensor setting does not fit the group {t['setting']}")
+        if c is None:
+            if registered:
+                out.append(f"{t['tid']}: no calibration")
+            continue
+        if not isinstance(c, dict) or set(c) != {"file", "sha256"} or not isinstance(c["file"], str) or c["file"] != c["file"].replace("\\", "/").split("/")[-1] or \
+                c["file"] in ("", ".", "..") or not isinstance(c["sha256"], str) or len(c["sha256"]) != 64 or set(c["sha256"]) - set("0123456789abcdef"):
+            out.append(f"{t['tid']}: calibration needs a file name and a SHA-256")
+        elif files.setdefault(c["file"], c["sha256"]) != c["sha256"]:
+            out.append(f"{t['tid']}: {c['file']} is named with two different hashes")
+    if registered and not out:
+        moved = [t["calibration"]["sha256"] for t in trials if t["setting"] == "camera_placement" and t["cell"] != "reserve"]
+        rest = {t["calibration"]["sha256"] for t in trials if t["setting"] != "camera_placement"}
+        if len(set(moved)) != len(moved) or len(rest) != 1 or rest & {t["calibration"]["sha256"] for t in trials if t["setting"] == "camera_placement"}:
+            out.append("one common calibration, and one of its own for each rig of the camera-placement group")
     return out
+
+
+def calibrations(doc: dict) -> dict:
+    """{file: SHA-256} of all calibrations that the list names."""
+    return {t["calibration"]["file"]: t["calibration"]["sha256"] for t in doc["trials"] if t["calibration"]}
 
 
 def sha256(doc: dict) -> str:

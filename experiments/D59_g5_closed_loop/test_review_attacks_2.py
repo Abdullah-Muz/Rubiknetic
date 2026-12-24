@@ -3,7 +3,7 @@
 As in test_review_attacks.py each test states what SHOULD hold, and a strict xfail marks an attack that gets through today.
 Changed on 2026-12-23 by the author of D59 (revision 3): all 7 marks removed after the fixes. The attacks use the new record format; invented
 check points are made as consistent as the format allows (sample counts, slip numbers), which is harder to find than before. Each test also
-asserts the reason of the refusal.
+asserts the reason of the refusal. Revision 4 (2026-12-24): one attack writes the new field ``sim_time``; nothing else changed.
 Run: PYTHONPATH=src python -B -m pytest -p no:cacheprovider experiments/D59_g5_closed_loop/test_review_attacks_2.py
 """
 from __future__ import annotations
@@ -93,7 +93,7 @@ def test_an_extra_point_cannot_hide_a_contradiction(tmp_path, planner):  # noqa:
             return b
         rt, au, k = b["runtime"], b["audit"], 3
         other = st("R L U2 F")
-        rt["points"].insert(k, {"k": k, "kind": "extra", "step": None, "expected": rt["points"][k - 1]["expected"], "evidence": "CONTRADICT",
+        rt["points"].insert(k, {"k": k, "sim_time": rt["points"][k - 1]["sim_time"], "kind": "extra", "step": None, "expected": rt["points"][k - 1]["expected"], "evidence": "CONTRADICT",
                                 "slip": "UNKNOWN", "slip_mm": None, "slip_deg": None, "decision": "CONTINUE", "state": None, "named": None})
         rt["readings"].insert(k, RL.make("r3", FF.view((tid, "x"), "UNKNOWN", "too_many_unknown", None, other[:40] + "?" * 14)))
         au["states"].insert(k, au["states"][k - 1])
