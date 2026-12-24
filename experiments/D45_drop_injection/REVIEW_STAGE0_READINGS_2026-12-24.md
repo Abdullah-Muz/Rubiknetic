@@ -104,3 +104,35 @@ One process at a time, `nice -n 15`, at least 11,149 MB available. New cases: 12
 ## Not checked
 
 Real D45 folders (none exist), the launcher, the simulation side, the chances under new noise, and the recorded drops again (the check itself was not changed).
+
+---
+
+# Last check before the start: revisions 3 and 4 (`6ce78122..7d7becc3`), 2026-12-24
+
+D45 has not started. No answer of the user is recorded here. Tests: `tests/test_d45_review_switch.py`.
+
+**Verdict: READY to run D45 after the user's answers, from the ordinary checkout on `main`.** No open point needs a change of the page or the scorer.
+
+**1. N1 to N3: closed** (tested). The tables hold 158 combinations: read from the page with my own reader, each meets exactly one row, with the scorer's reading. I also built every possible set of one to five one-layer A/D trials: no two readings contradict each other, and every missed or late drop is named first.
+
+**2. The switch.** I found no way in which it accepts what it should refuse, apart from the two small points below.
+
+| Attempt | Result |
+|---|---|
+| no row, unfilled row, P-214 row, row twice, other words | refused |
+| row added after the first trial, or after the first comparison run | refused |
+| row edited later, even only in the working copy | refused |
+| scored on a branch without the row | refused |
+| trials at different commits, all with the same row | accepted, rightly |
+| git missing, or a trial without its commit | no reading; without git the program ends with a plain Python error |
+
+- **S1, Low** (`FACT`, `inject.py:939`): a trial notes its commit when it **ends**, not when it begins. A row committed while the very first run is still going would count. Nobody knows a result then. Avoid it by committing the row before the launch, as the plan says; `logs/HEAD_at_launch.txt` shows it.
+- **S2, Low** (`FACT`, tested): a row that stands only on a side branch counts if the trials run and are scored on that branch. The scorer does not ask for `main`. Run D45 from `main`.
+- **An honest "yes"** is not blocked in the planned way: the scorer reads the log of `C:\dev\Rubiknetic` from WSL (tried, read-only). It would be refused in a Windows worktree, because git in WSL cannot read one; the launcher stops there too. It would also be refused if the row is corrected after the start, even for a typing error.
+
+**3. The agreed sentence is the same everywhere:** scorer, page, `G4_DECISIONS_AFTER_PR3.md` annex 5, and `G4_AFTER_THE_ANSWERS.md` row 8 (`3cc0f415`). **The prepared row, filled in, is accepted** (tested with the row letter for letter). Question 4 itself says the same in shorter words; that is fine, because the scorer reads only the row.
+When copying row 8, leave out the "> " at the start of the line: with it the scorer does not find the row and refuses.
+
+**Tests:** new cases 7 passed; with all D45 tests together **245 passed, 2 skipped, 0 failed**. One process at a time, `nice -n 15`, at least 10,738 MB available.
+
+**Not checked:** the launcher and the simulation side, real D45 folders (none exist), the other rows of the two pages on `g7-stranger-test`.
