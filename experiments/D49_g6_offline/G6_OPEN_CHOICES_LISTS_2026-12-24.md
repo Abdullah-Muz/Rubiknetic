@@ -100,5 +100,30 @@ Since today `cube_solve` is on the pinned list; before, a change of it would not
 turns 89.7, although it has 20.8 turns instead of 20.1. `INFERENCE`: if 1 % of the operations fail, a whole solve then works in 41 % of cases instead of 37 %; at 2 % in 16 % instead of 13 %. It would be built without a clock: collect solutions up to a fixed number of steps and take the one with
 the fewest planned operations. **My recommendation:** decide when G4's scored result shows how often an operation really fails, and in any case before the first practice solve, because it changes pinned code. If operations fail less often than about 0.5 %, leave it.
 
-**Choice P: the cap for compiling the registered plans.** 40 CPU-hours (draft §6.2) rest on 24 to 32 seconds for each operation. Round 3 needed 45 by the clock, beside other jobs; that would be 43 hours for the 40 plans. **My recommendation:** measure two long plans in S1 first, then set the cap to 1.5 times what they show; until then
-nothing changes. It is needed before the counted solves are frozen.
+**Choice P: the cap for compiling (`PROPOSAL`, to be settled once, now).** The 40 hours for the 40 registered plans (draft §6.2) rest on 24 to 32 seconds for each operation. All other caps of the plan count with a machine that is 1.9 times slower, that is 61 seconds; only the compile caps do not.
+
+| Speed | S1, 12 plans, about 700 operations | practice, 7 plans, about 400 | registered, 40 plans, about 3,480 |
+|---|---|---|---|
+| 24 to 32 s (quiet) | 4.7 to 6.3 h | 2.7 to 3.6 h | 23 to 31 h |
+| 45 s (round 3) | 8.7 h | 5.0 h | **43 h** |
+| 54 s (slowest plan of round 3) | 10.5 h | 6.0 h | 52 h |
+| 61 s (as all other caps) | 11.9 h | 6.8 h | 59 h |
+| cap today | 9 h | 9 h | 40 h |
+
+**Recommendation, one rule for good:**
+1. Compile time is counted by the clock, not as CPU time (only the clock was ever recorded).
+2. The caps become **12 h for S1, 9 h for practice (unchanged), 60 h for the registered plans.** S1 may then take 3 hours longer than today; the registered plans cost no extra time with cameras: 71 h and 418 h for the two stages already contain compiling at 61 seconds (8.5 h and 50.7 h). The 60 h are then only a number to compare with; the stage caps stop the run.
+3. After S1 the cap follows from a formula, without a new question: operations x mean seconds of the two long plans x 1.5, never below 60 h. **Only above 90 h (more than about 62 measured seconds) the user is asked,** because then the stage caps are too small as well.
+
+**Choice Q: a plan that does not compile (the limit of 400 search steps, a joint jump, or any other reason).**
+
+| Route | What happens | Rule |
+|---|---|---|
+| cameras | **the solve has failed and stays in N; no replacement** | draft §3.2: once a list is registered, nothing that depends on the reading may drop a solve |
+| compiled plans before the freeze (paper) | the next draw takes its place, listed with its evidence; at most 5 for one solve, and no freeze above 5 % of all draws | draft v2 §3.3; `g6_draws.py`, reason `compile_failure`; a joint jump and the search limit both fall under it, an error of our own program does not |
+
+- **Why no replacement with cameras:** it would leave out cubes that are hard for the planner, after the robot has seen them. The claim "k of N random cubes" would no longer be true.
+- **What it can cost** (`INFERENCE`): 128 of 128 six-turn plans compiled, so at most 2.3 % of them fail (95 %, one-sided). A long plan has about four times as many operations: at most about 9 %, or 2.7 of 30 long solves. The true value may be zero.
+- A repeat run compiles again and fails in the same way, so it counts as reproduced. In the practice set such a solve counts as one failure in the go rule.
+- **Recommendation:** keep this rule and write it down now. Every report gives the number of solves that ended before the first turn because no plan could be compiled, beside k of N. **Fixed in advance, so that no decision is needed later:** if one of the two long plans of S1 or one of the seven practice plans does not
+  compile, a second try is built before the counted solves: the same reading, the next solution of the solver, at most two more, in a fixed order. That is no replacement: the cube stays the same, and it happens before the arms move. It changes pinned code, so a new practice set follows. If all nine compile, nothing is built.

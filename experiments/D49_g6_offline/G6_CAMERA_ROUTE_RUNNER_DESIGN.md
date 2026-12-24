@@ -138,7 +138,7 @@ Steps 2 to 4 before step 1 would need the user (question 10 of the rows page).
 | **round 3** | 10 | **44.9** (36 to 54) |
 
 - **Estimate for 95 operations** (`INFERENCE`, time in proportion to the operations): **38 to 51 minutes on a quiet machine, 71 minutes at the speed of round 3, up to 85 minutes at the speed of its slowest plan.** For 99 operations 40 to 53, 74 and 89 minutes. No plan of this length was ever compiled.
-- The older figure of this project, 24.2 to 32.2 seconds, leaves round 3 out. **At the speed of round 3 the 40 registered plans (about 3,480 operations) take 43 hours, more than the cap of 40 hours** (draft §6.2; the cap counts CPU time, which is not known). The caps of the stages hold it: they count with 1.9 times
+- The older figure of this project, 24.2 to 32.2 seconds, leaves round 3 out. **At the speed of round 3 the 40 registered plans (about 3,480 operations) take 43 hours, more than the cap of 40 hours** (draft §6.2; the cap counts CPU time, which is not known). (Proposal: choice P in `G6_OPEN_CHOICES_LISTS_2026-12-24.md`; what a plan that does not compile costs: choice Q.) The caps of the stages hold it: they count with 1.9 times
   32.2, that is 61 seconds.
 - `FACT`: the batch of round 3 took 28,954 seconds by the clock, about seven times what its plans explain. Probably the laptop slept or the batch was halted; not looked into.
 - With cameras this time passes in the middle of a solve while the simulation stands still, and about 0.7 GB more memory is needed then.
