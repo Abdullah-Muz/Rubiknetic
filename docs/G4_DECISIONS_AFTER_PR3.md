@@ -1,128 +1,134 @@
 # G4 after round 3: what you are asked
 
-**Third version, 2026-12-24, 09:59Z. The recommendation has changed.** A few hours ago this page recommended way I (old version: commit `6d34abd9`). **The questions are new as well: please answer these four, not the old six.** No answer is recorded here and nothing was changed.
+**Fourth version, 2026-12-24, 10:13Z. The earlier questions (first six, then four) are withdrawn. Please answer only these three.** No answer is recorded here and nothing was changed. Earlier versions: `6d34abd9` recommended way I, `34c31015` way II.
 
-**What is new.** Before most turns arm A holds the cube slightly crooked. The turn then twists the whole cube in its hand. The limit is 2.0 degrees; the largest values so far were 1.82 and 1.75 with the present grip. A study finished today gives **a chance of about 38 to 58 % that at least one turn of the 20 clean scored tours goes over the limit** and fails the run;
-the honest range is about 1 to 78 %. The drop check, which can stop a good tour by mistake, adds its 23 %. **Together about 52 to 68 %** (if the two are independent). Two approved decisions, joint ranges and joint speed, were also not carried out.
+**What we know.** Round 3 passed 10 of 10, under exception V8. For the scored run two dangers are known:
+- **The cube twists in arm A's hand during a turn.** The limit is 2.0 degrees; the largest values so far were 1.82 and 1.75. The chance that at least one turn of the 20 clean tours goes over it is **about one in two; anything from about 15 to 80 % fits the data.**
+- **The drop check can stop a good tour by mistake:** about 23 % (range 0 to 53 %).
 
-| | **Way I: go on with the present robot** | **Way II: repair first** |
-|---|---|---|
-| What | Round 3 stays the base; state the risks; freeze; scored run | Correct joint ranges, joint speed and drop check, and repair the crooked cube. Try all of it on old development seeds. Then **one** new practice round, with its rule written beforehand |
-| Time until the scored result | about 1 to 2 weeks *(guess)* | about 2 to 4 weeks *(guess)*, up to 5 if a second repair is needed |
-| Extra machine time before the freeze | 6 to 14 h | about 60 to 100 h for one repair that works |
-| Chance | about 32 to 48 % that neither of the two known problems strikes; other failures come on top | not known. It depends on a repair that nobody has tried |
-| **Strongest objection** | "You start a run that you expect to fail about every second time. If it fails, you will repair and try again anyway." | "You change the robot until it passes, after promising that round 3 would be the last. And you do not know that the repair works." |
+So the chance that neither happens is roughly **4 in 10**. **This is not worse than what you were told before round 3:** the sheet of 2026-12-20 gave the scored run "about 0.33-0.35". My last version called the risk new. That was wrong. New are its cause, partly, and its name; not its size.
 
-**Way II can fail too.** If the repair does nothing, the new round goes over the limit with a chance of 21 to 35 %. The crooked grip explains only 43 % of what was seen on new data. And ten good tours would not prove the repair. I do not recommend a higher limit: it would come after seeing the values, and P-208 (4) already left it out.
+**What I got wrong as well.** (1) I offered "a half turn as two quarter turns" as a repair, with "38 % would become 3 %". It is none: the two parts together twist the cube as much as one half turn; the 3 % judged each part alone. (2) The crooked cube alone explains only about 24 % of the twisting on new data, not 43 %.
 
-**My recommendation now: way II.** A failure in practice costs days; a failed scored run stays in the record as "G4 not passed". If a quick answer matters more to you than the chance to pass, way I is honest too, with the risks written down before.
+**So only one repair is left, and nobody has tried it:** pressing the cube straight before a turn. It helps only if the crooked cube is really the cause. Two short tests, prepared since 2026-12-20, ask exactly that. **My recommendation: run them first, then choose between way I (go on with the present robot) and way II (repair first).** Until then I recommend neither.
 
 | | Question (yes or no) | I recommend | Without an answer |
 |---|---|---|---|
-| **1** | Do you accept round 3 as a recorded practice result, passed under exception V8, although it will no longer be the base for the freeze? | Yes. (With a "no" to question 2 it stays the base) | Its records stay uncommitted on this laptop only |
-| **2** | Way II: may the robot be repaired, and may there be **exactly one** more practice round? This lifts "no fourth round" (P-209, P-210 (2)) once. "No" means way I | Yes | Nothing is built, nothing is frozen |
-| **3** | May our runs go on beside your other project, one of ours at a time? | Yes | They wait until it is not running |
-| **4** | May two test files be run once each, on a quiet machine? One holds the full test of the G5 loop, the other starts and stops real processes of its own (G6) | Yes | They stay untested; G5's scored tours and G6 wait |
+| **1** | Do you accept round 3 as a passed practice round, under exception V8? | Yes | Its records stay uncommitted, on this laptop only |
+| **2** | May two short tests, C5 and X4, run first, beside your other project, before you choose between the ways? In them the simulated cube is set straight by hand. That is allowed only for finding a cause, never in a run that counts | Yes. About half an hour and two to three hours | They do not run. The choice between the ways then rests on what is known today |
+| **3** | May two test files be run once each, on a quiet machine? One holds the full test of the G5 loop, the other starts and stops real processes of its own (G6) | Yes | They stay untested; G5's scored tours and G6 wait |
 
-*If you had already answered the old page: its question 2 was asked the other way round. A "no" there is a "yes" here.* **Later:** the two questions about the drop test D45. It should test the changed robot, because results from the old one would not count for a new drop check. Also later: time limit, crash rules, reinforcement learning in version 1, one more limitation for the G1 report.
+| If C5 shows after a turn with a straight cube | then | what it means for the choice |
+|---|---|---|
+| **0.5 degrees or less** (before: 1.48) | the crooked cube was the cause | **for way II:** pressing it straight has a reason |
+| **1.0 or more** | the half turn itself is the cause | **for way I,** or for stopping: no repair on the list touches this cause without narrowing the claim |
+| in between | both | nothing is decided; pressing would help only partly |
+
+**One turn shows a direction, not a rate.** And C5 cannot answer equally well both ways: its cube was hardly crooked (0.48 degrees), so 1.0 or a little less is what one would expect anyway. A result of 0.5 or less would say much, 1.0 or more would say less.
+
+*Later, after the tests:* way I or way II; the order and the rules of the drop test D45; time limit and crash rules; reinforcement learning in version 1; one more limitation for the G1 report.
 
 ---
 
-## Annex 1. A first plan for way II (`PROPOSAL`; nothing decided, nothing built)
+## Annex 1. Preview: the two ways (to be chosen after the tests)
 
-### 1.1 Candidate repairs for the crooked cube
-
-| | **Q: a half turn as two quarter turns** | **P: press the cube straight before a turn** | **L: leave out the worst kind of half turn** |
-|---|---|---|---|
-| How | B turns 90°, opens, goes back, grips again, turns 90° | B holds the cube loosely across A's pads and pushes it flat (candidate A4 in D57, branch `g4-optionA-dev`; a prepared program exists, never run) | the planner takes another side for half turns on side −y (candidate A5) |
-| What the records suggest | 38 % would become 3 %, 58 % would become 6 %; with another shape of the tail nothing improves (63 to 72 %) | It removes the crooked part only. D57 expects **1.06 to 1.55°** to remain on half turns on the sides ±y, so it may not be enough there | −y half turns have the highest mean (1.32°), but only 8 were seen. The largest one-layer values came from −y (1.82°) **and** +x (1.75°) |
-| The claim | "half turns are made as two quarter turns" | unchanged | "without half turns on one side": another narrowing |
-| Plans | more turn steps, all plans new; the moves of the scramble stay | the same steps, 13 to 20 minutes more per tour (D57's estimate) | more handoffs |
-| Drop check | no effect expected | could also help: the false stops came after carries with a crooked cube *(guess)* | no effect |
-| Other gain | the wrist never comes near its end stop; the way back is at most 270° | - | - |
-| **Danger** | **It can hide the problem instead of solving it:** two small twists instead of one large one, each under the limit. So the twist over the whole half turn must be measured and judged as well | the pushing itself may twist or drop the cube | selecting after seeing the data |
-
-`PROPOSAL`: Q first (cheapest, no new contact), P second. L only as a fallback. A higher limit is not among them.
-
-### 1.2 Fixed in writing before the first development run
-
-One design page with its own decision row, reviewed by somebody who did not write it:
-1. the exact change for joint ranges, joint speed, drop check, and each repair, with its order;
-2. the seeds: old development seeds only (29875 to 29898, all used before); the ten seeds of the round from the reserve 28173 to 28199;
-3. what is measured: the twist per turn, **and for a half turn made in two parts the twist over both**, the drop check's margins, handoff shifts;
-4. the numbers that mean "go on" and "give up" (1.3), and the limit of 2.0°, unchanged;
-5. the budget and the number of attempts (1.4);
-6. the rule of the round: ten tours, ten must pass, no top-up, one planned stop and restart, what happens after a crash that comes from outside. **This time the crash rule is written before the launch;**
-7. what replaces the bit-for-bit comparison with old tours, which a new start posture breaks;
-8. whether the start sequence B1c gets its missing re-validation in the same go, and whether G2 is run again on the changed program (3.2 h).
-
-### 1.3 What the development runs must show before the round
-
-| Check | Wanted | Why this number |
+| | **Way I: go on with the present robot** | **Way II: repair first** |
 |---|---|---|
-| Largest twist in 12 tours, 72 turns | **no turn above 1.5°**, for half turns also over both parts | so far 4 of 105 one-layer turns were above 1.5°. Without any improvement 72 turns would pass this by luck in only about 6 % of cases |
-| Mean twist of half turns | clearly below today's 0.83° | the whole shape must move, not only the tail |
-| Pressing or splitting itself | no new contact, no drop, no safe stop | rules S1 to S5 of D57 |
-| Drop check | no stop in a good tour; all six old drops still found offline as today | the change must not cost real drops |
-| D45 on the changed program | read against its page, fixed before | its first comparison run needs a new reference tour |
+| What | Round 3 stays the base; state the risks; freeze; scored run | Joint ranges and joint speed as once approved, then **one** repair on top: pressing the cube straight. Tried on old development seeds. Then **exactly one** new practice round, which lifts "no fourth round" (P-209, P-210 (2)) |
+| Time until the scored result | about 1 to 2 weeks *(guess)* | about 3 to 5 weeks *(guess)* |
+| Extra machine time before the freeze | 6 to 14 h (D45) | about 115 to 135 h |
+| Chance that neither known danger strikes in the scored run | about 4 in 10 (15 to 65 %) | if pressing works as the records suggest: about 7 in 10, after a new round that must be passed first. If it does nothing: 4 in 10, weeks later |
+| **Strongest objection** | "You start a run that you expect to fail more often than not. If it fails, you will repair and try again anyway." | "You change the robot until it passes, after promising that round 3 would be the last. And everything rests on one repair that nobody has tried." |
 
-**What they cannot show:** that the risk is small. To show a chance below 50 % for 20 tours by counting alone, 519 turns without a miss are needed (87 tours), for below 10 % 3,412.
+A higher limit is not proposed: it would come after seeing the values (P-208 (4) already left it out).
 
-### 1.4 Against an endless loop
+**What if pressing fails in development?** Nothing of the present robot is changed for the trials, so round 3 would still be valid and way I still open. The question would then be: way I with the risk written down, or end G4 here for now. A failure in the new practice round itself would be worse: then the changed robot has failed, and going back to the old one would look like
+choosing the better result.
 
-- At most **two** repair attempts. Each has its label and its numbers before it runs; every result is kept, also the bad ones.
-- A total budget for development, `PROPOSAL`: 120 machine-hours. When it is used up, or both attempts miss 1.3, **the work stops and comes back to you.** No third repair, no round.
-- The robot program is locked between the last development run and the round. The round is the last one, whatever it shows.
-- The limit of 2.0° is not touched on the way.
-- Every G4 report names all rounds and all attempts.
+### 1.1 The only candidate: P, press the cube straight before a turn
 
-### 1.5 Machine time and calendar
+| | |
+|---|---|
+| How | arm B holds the cube loosely, two layers deep, across arm A's pads; A loosens; B pushes the cube flat; A closes again; then the turn as today. Prepared program: candidate A4 in D57 (`g4-optionA-dev`), **never run** |
+| What the records suggest | *inference, not a test:* about 11 % instead of about one in two for the twist; at best 2 %; another reading of the same records gives up to 21 % |
+| Against it | In single turns the part that does **not** point towards "straight" was 1.57, 1.35 and 1.31 degrees. D57's "1.06 to 1.55 left" came from five turns picked because they were large, four of them with the two-layer grip: do not lean on it |
+| New risks | arm A holds with little force for about 2 s: a drop is possible. The pressing twists the cube on purpose; that twist must be recorded and judged, or it hides the problem |
+| The claim | unchanged, but the pressing uses a two-layer grip although the claim is about one-layer receives: every report must say so |
+| Drop check | the present rule keeps deciding. The form "one more window before a stop" is only computed and logged. Straighter cubes may lower false stops too *(guess)* |
 
-| Step | Machine-hours | Rests on |
+**Taken out:** "a half turn as two quarter turns" (named here until 10:13Z with 3 to 6 %). `FACT`, worked out again by me from the 105 one-layer turns: the mean square of the twist is 0.943 for half turns and 2 x 0.471 = 0.942 for two quarter turns. Judged as a whole the chance stays at 38 %.
+
+### 1.2 Development runs and their numbers (from the design draft)
+
+Order: old program unchanged with all switches off; then the new joint ranges and speed as the new base; then P alone on top.
+
+| Step | Machine-hours *(estimate on 2.34 h per tour)* |
+|---|---|
+| Old program unchanged | 1.5 |
+| New base, 6 tours | 15 |
+| Settings of P, short runs | 18 to 28 |
+| P, the same 6 tours | 16 |
+| Base and P, 6 more seeds, 12 tours | 32 |
+| **Together** | **83 to 93** |
+
+- **Go on only if** in the 12 tours with P no turn is above **1.5** degrees **and** the mean square of the half turns is at most **0.55** (today 0.94). By luck, with no improvement, about 0.4 % would pass; the first condition alone about 4 %, and that figure is itself uncertain (up to 47 %).
+- **Give up early** after 6 tours if the mean square is 0.80 or more, a turn is above 2.0, or the pressing causes a drop, a new contact or a new stop.
+- The rule is strict on purpose: a repair that makes everything only 15 % smaller would pass in one case of ten.
+- Even a full success proves little: 519 turns without a miss would be needed to show a chance below 50 %.
+
+### 1.3 Against an endless loop
+
+- **One attempt.** There is one candidate, so there is no second. Budget for development: **100 machine-hours** (before: 120 for two attempts). When it is used up or the numbers are missed, the work stops and comes back to you.
+- Everything in writing before the first run, in one reviewed page with its own decision row: the changes, seeds, numbers, budget, the rule of the round **and the crash rule**, what replaces the comparison with old tours, the missing re-validation of the start sequence, whether G2 is run again.
+- The program is locked between the last development run and the round. The round is the last. The limit of 2.0 stays. Every report names all rounds and attempts.
+
+### 1.4 Calendar of way II
+
+| Step | Days | How sure |
 |---|---|---|
-| Old program unchanged when the new parts are switched off | 1.5 | two runs of 46 minutes (measured once, D46) |
-| Settings for the repair, short runs | 0 (Q) to 28 (P) | D57's estimate; *guess* |
-| 12 development tours with everything, plans included | 29 to 31 | 2.34 h per tour (round 3, beside another project); plans 1 to 1.5 h for ten |
-| D45 on the changed program | 6 to 14 | estimate of its own page |
-| The round, plans included | 24 to 28 | round 3; a little more with pressing |
-| **Together, if the first repair works** | **about 60 to 100** | a second attempt adds about 30 to 60 |
+| Design page, programs, tests, reviews | 5 to 9 | *guess*; measured once: 6 days with three changes of the robot program |
+| Development runs, D45 on the changed program (6 to 14 h) | 4 to 6 | hours from 1.2, about 20 h a day |
+| The round, plans included (24 to 28 h) | 1.5 to 2 | measured: 1.6 days for round 3 |
+| **Until the round is read** | **about 11 to 17** | |
+| D-3, plan text, freeze, scored run | 7 to 14 | 74 to 100 machine-hours; the reviews are a *guess* |
+| **Until the scored result** | **about 3 to 5 weeks** | |
 
-| Calendar | Days | How sure |
+## Annex 2. Is way II still right with one candidate? Critical points
+
+1. **Not without the tests.** I recommended way II when I believed there were two or three repairs, one of them cheap. One of them was an error of arithmetic, one more narrows the claim. What is left is a single untried idea.
+2. **As a plain bet, way II is not clearly better.** If pressing works as the records suggest, the new round and the scored run together avoid both dangers in about 57 % of cases (65 % at best), against 38 % for way I. So pressing would have to work with a chance of about **60 to 70 %** to be worth it. Nobody can give that number today.
+3. **What speaks for way II all the same:** if pressing fails already in development, way I is still open. Then only time is lost: about two weeks.
+4. **What speaks for way I:** a result in one to two weeks, at odds that you accepted before round 3. A failed scored run may be followed by a new attempt with a new plan and new seeds (P-188 D-6); the failure stays in the record.
+5. **The drop check stays a danger in both ways,** 23 % by itself, because the present rule keeps deciding.
+6. **The two dangers are taken as independent.** The review found that acceptable.
+7. **X4 is a weaker test for us than it looks.** It uses a turn of a tour with two-layer receives (s28151, +y), and G4 is about one-layer receives now. The older plan also wants a stability test (X6, another 1.8 to 2.7 h) before X4 is read. No prepared test uses the largest turn of round 3 (s28169, +x).
+8. **I have changed the page four times in one day.** Each time a finding or a review was the reason. The review of the study says "usable with corrections".
+
+## Annex 3. The two tests
+
+| | **C5** | **X4** |
 |---|---|---|
-| Design page, programs, tests, reviews | 5 to 9 | *guess.* Measured once: 6 days from one round's end to the next launch, with three changes of the robot program. Now it is four changes and one of them is untried |
-| Development runs and D45 | 2 to 4 | from the hours above, running most of the day |
-| The round | 1.5 to 2 | measured: 1.6 days for round 3 |
-| **Until the round is read** | **about 9 to 15** | |
-| Second attempt, if needed | + 3 to 6 | *guess* |
-| D-3, plan text, freeze, scored run | 7 to 14 | 74 to 100 machine-hours are measured or estimated in the runbook; the reviews are a *guess* (G2's plan took 7 rounds) |
-| **Until the scored result** | **about 2 to 4 weeks; up to 5 with a second attempt** | |
+| What | replay of PR2 tour s28154 up to turn t4 (half turn, side −y, one-layer, measured 1.481 degrees); then the cube is set straight and the turn is made | the same with PR2 s28151, turn t18 (half turn, side +y, two-layer tour, 2.195 degrees) |
+| Time | 27 to 40 minutes *(estimate)* | 1.8 to 2.7 h *(estimate)* |
+| Fixed beforehand (D51, 2026-12-20) | 1.0 or more: the half turn ("cause 5"); 0.5 or less: the crooked cube ("cause 1"); otherwise mixed | 0.5 or less: crooked cube; 1.2 to 1.4, mostly about the normal of A's pads: the half turn; otherwise "neither as stated" |
+| Valid only if | the replay is identical bit for bit, the unedited copy gives the old value, and the edit causes no overlap | the same |
+| Approval | **not named in the log: needs your yes** | approved in P-208 (1), due after round 3 (P-209); beside the other project it needs your yes too |
 
-## Annex 2. Where this recommendation is weak
+Both are marked `DIAGNOSTIC_STATE_EDIT` and never enter a scored path. Sources: `OPTION_TESTS_READY.md` section 8 and `OPTION_DESIGNS.md` (`g4-pr2-rca`).
 
-1. **The new figure is young.** The study was finished today and has had no second review. I worked out its two main values again (38 and 58 %) and they are right, **but only if half and quarter turns are treated apart.** That fits better; if all turns are put together, the same two shapes give 20 and 49 %. At the lower end of its range (1 %) way II would cost weeks for nothing.
-2. **The two risks are taken as independent.** Both come from a crooked cube in arm A's hand, so they may strike together. Then the sum is smaller than 52 to 68 %.
-3. **Nobody knows that a repair works.** On data that the rule had not seen, the crooked grip explains 43 % at best. Nearly straight cubes were twisted a lot as well (PR2 s28160: 1.56°).
-4. **Repair Q changes what is measured.** If the whole half turn were not judged too, it would come close to a changed limit.
-5. **The round is a weak test.** Even with no improvement, ten tours would stay under the limit in 65 to 79 % of cases. The development runs carry the proof, not the round.
-6. **Four changes at once** can bring new faults, and everything that was tested with the old start posture is lost. Counting round 3 alone, the chance that ten new tours all pass is about one half.
-7. **It is a fourth round after "no fourth round".** The more rounds, the more a pass can be luck. This must stand in every report.
-8. **Way I has one good argument that should not be hidden:** its chance of about one third to one half comes much sooner, and after a failed scored run a new attempt is allowed (P-188 D-6), with a new plan and new seeds. The failure would stay in the record.
-9. **I changed my mind within hours,** because new findings came in. More may come. An independent look at the study before the first development run is part of the plan (1.2).
-
-## Annex 3. Where the figures come from
+## Annex 4. Where the figures come from
 
 | Figure | Source |
 |---|---|
-| 38 to 58 %, 1 to 78 %; 21 to 35 % for ten tours; 43 %; 519 and 3,412 turns; Q's 3 and 6 % | `experiments/D61_g6_long_plans/CORE_ROTATION_RISK_2026-12-24.md` (`g5-plan-from-camera`, `7af21f45`). 38, 58, 21 and 35 worked out again by me from the records |
+| about one in two, 15 to 80 %; 24 %; the errors named above | `docs/REVIEW_CORE_ROTATION_RISK_2026-12-24.md` (`g4-decision-audit`, `09e8559f`), review of `CORE_ROTATION_RISK_2026-12-24.md` (`g5-plan-from-camera`). The two best curves, 38 and 58 %, worked out again by me |
+| 0.33-0.35 | `docs/G4_ROUND3_CONFIRMATION_SHEET.md` (`g4-post-pr3-plan`), last part, "given a PR3 pass, P(scored 30/30)"; read again |
+| 4 in 10; 15 to 65 %; 7 in 10; 57 and 65 % | (1 − twist)(1 − 0.23) with 50, 80, 15, 11 and 2 %; for the new round 10 instead of 20 tours; independence assumed |
+| 11, 2 and 21 %; hours and numbers in 1.2 | `experiments/D62_g4_repairs/DESIGN_DRAFT.md` (`g5-plan-from-camera`, `dfad6d51`) and the review, section 4 |
+| no undisturbed repeat with another seed exists for the second comparison | review, F4: those turns had an injected fault or followed one |
 | 23 %, 0 to 53 % | `RELEASE_CHECK_RISK_2026-12-24.md` (`g4-pr3-independent-look`); worked out again |
-| 52 to 68 % | 1 − (1 − 0.38)(1 − 0.23) and the same with 0.58; independence assumed |
-| 6 % in 1.3 | (101/105) to the power of 72 |
-| 1.82°, 1.75°, mean 0.83° for half turns | records of the 18 one-layer tours |
-| 1.06 to 1.55° left after pressing | `OPTION_A_PLAN_AFTER_PR3.md` section 6 (`g4-optionA-dev`), an inference from records |
-| 23.4 h, 2.34 h per tour, 1.6 days, 6 days | records and launch times of rounds 1 to 3 |
-| 74 to 100 h after the round | runbook section 6, without D45 |
+| 2.34 h per tour, 1.6 days, 6 days; 74 to 100 h | records and launch times of rounds 1 to 3; runbook section 6 |
 
-## Annex 4. The missed decisions, checked
+## Annex 5. The missed decisions, checked
 
 | Step | Source (`FACT`) |
 |---|---|
@@ -137,7 +143,7 @@ How far it reaches, and what a correction would change: `experiments/D61_g6_long
 **Speed** (checked by another agent, same file, section 8, `515c8236`; added here 09:27Z): only one movement is too fast, the way back of arm B's last joint, always one second long: 283, 424 or 565 degrees/s for 180, 270 or 360 degrees. In round 3 these are 29 of 60 turns, in all ten tours: 20 half turns and 9 quarter turns.
 The hand is open then but still around the cube, which arm A holds; no contact effect was found. Real speeds are not recorded. The recorded torque proves at least 334 degrees/s for the 360-degree cases, so the limit was really exceeded there. **The fingers never exceed their upper limit:** at most 139 mm/s in round 3 against 225.
 
-## Annex 5. Result of the audit of all decision rows
+## Annex 6. Result of the audit of all decision rows
 
 `docs/DECISION_AUDIT_2026-12-24.md` (`g4-decision-audit`, `cd242e35`): all 218 rows were checked. **No recorded result changes, and the approved numbers of G4 and G2 equal the code.** The second reader's page: `docs/AUDIT_SECOND_OPINION_2026-12-24.md` (same branch, `ae985864`). For your information only; no question today:
 
@@ -147,22 +153,22 @@ The hand is open then but still around the cube, which arm A holds; no contact e
 | **A2** All G4 tours begin with an improved start sequence that has worked well in unscored tests, but the separate re-validation we had planned for it was never done, so G4's text must say so (P-160, P-163, P-164 (7)) | **confirmed.** The sentence is drafted as limit 27. Later: drop the re-validation with a reason, or do it |
 | **A3** When the practice rounds end, you rule on reinforcement learning in version 1 (P-168 R-3) | later, not before the G4 freeze |
 | **B1** The report files of PR2 and PR3 lack disclosures that P-210, P-211 (e) and P-203 ask for | to be added with the PR3 records; the technical report has them |
-| **B2** The repeats that should explain PR2's failures (P-208, P-209) are due now | 8 to 17 machine-hours; no gate depends on them |
+| **B2** The repeats that should explain PR2's failures (P-208, P-209) are due now | 8 to 17 machine-hours. X4 belongs to them. **Corrected:** I wrote that no gate depends on them; with C5 they bear on the choice between the ways |
 
-A2 bears on way II: see 1.2, point 8.
+A2 bears on way II: see 1.3.
 
-## Annex 6. Draft rows and older questions
+## Annex 7. Draft rows and withdrawn questions
 
-**No question is answered.** The rows for "yes" to all four, and the rows and commands for way I, are prepared as text only in [`G4_AFTER_THE_ANSWERS.md`](G4_AFTER_THE_ANSWERS.md).
+**No question is answered.** Rows and commands for each case are prepared as text only in [`G4_AFTER_THE_ANSWERS.md`](G4_AFTER_THE_ANSWERS.md).
 
-| Old question (`6d34abd9`) | Now |
+| Withdrawn question | Where it is now |
 |---|---|
-| 1, accept round 3 | question 1, with the addition that it is no longer the base |
-| 2, keep joint ranges and speed | question 2, **the other way round** |
-| 3, D45 before D-3; 4, what counts as a drop in D45 | **wait.** D45 should test the changed program. The row for question 4 must stand in the log before D45 starts, so it will be asked again in time |
-| 5, beside the other project | question 3 |
-| 6, two test files | question 4 |
+| "accept round 3" (both versions) | question 1. Whether it stays the base depends on the choice after the tests |
+| "keep joint ranges and speed" (first), "way II" (second) | asked after the tests |
+| "our runs beside the other project" | in question 2 for the two tests only; for longer runs asked again |
+| D45: order, and what counts as a drop | wait for the choice. The row on the drop must stand in the log before D45 starts |
+| "two test files" | question 3 |
 
-**On question 4:** the first file (`test_d59_loop.py`) has 113 tests. Its author reported all passed; the reviewer's run was refused by the permission system, and nobody tried another way. The second (`test_d49_camera_processes.py`) was never run; it is switched off by default. Its duration is not known.
+**On question 3:** the first file (`test_d59_loop.py`) has 113 tests. Its author reported all passed; the reviewer's run was refused by the permission system, and nobody tried another way. The second (`test_d49_camera_processes.py`) was never run; it is switched off by default. Its duration is not known.
 
 Other annexes: [the drop check](G4_DROP_CHECK_DECISION.md), [the limits](G4_LIMITS_FOUND_AFTER_PR3.md), [all other rows and later questions](ROWS_AFTER_PR3_G5_G6_G7.md). They were written for way I; their facts still hold.
