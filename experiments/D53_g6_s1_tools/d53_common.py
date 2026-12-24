@@ -143,3 +143,18 @@ def approval_problems(texts: list[tuple[str, str]], pid, must_mention=("G6",), m
 def planned_decision_problems(texts, pid, item: str) -> list[str]:
     """The row that closes a planning item of ``g6_go.PLANNED`` (``item``: "G-32" or "G-9"). It starts nothing, so the standing approval is enough."""
     return approval_problems(texts, pid, must_mention=("G6", item), standing_ok=True)[0]
+
+
+# ---- the sign-off rows of G4 and G5, read by the list builder and by the start of a camera list
+SIGNED = {"G4": re.compile(r"\*\*G4 signed off[^*]*freeze commit `?[0-9a-f]{40}`?"),     # the words of s1_compile.sh
+          "G5": re.compile(r"\*\*G5 SIGNED OFF: PASS\b")}                                     # PROPOSAL, in the form of rows P-95 and P-144
+
+
+def signed_off(texts, gate: str) -> bool:
+    """Exactly one row begins its text with the sign-off words of the gate, the row stands (``approval_problems``: one row with its number, the user's
+    own yes, no word that takes it back), and no row begins with "... sign-off withdrawn". A row that only mentions a sign-off never counts."""
+    rows = [(m.group(1), m.group(2)) for _, t in texts for x in t.replace("\r", "").splitlines() for m in [re.match(r"\| (P-\d+) \| (.*)$", x)] if m]
+    hits = [pid for pid, text in rows if SIGNED[gate].match(text)]
+    failed = any(re.search(rf"\b{gate} SIGNED OFF: (?!PASS\b)", text) for pid, text in rows if pid in hits)
+    gone = any(re.match(rf"\*\*{gate} sign-off withdrawn", text, re.I) for _, text in rows)
+    return len(hits) == 1 and not gone and not failed and not approval_problems(texts, hits[0], must_mention=(gate,), require_approved=True)[0]

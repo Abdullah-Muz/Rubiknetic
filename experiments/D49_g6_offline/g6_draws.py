@@ -158,7 +158,7 @@ def skipped_draw_problems(doc: dict, base: Path, mode: str | None = None) -> tup
         if not _int(t.get("r")) or not 0 <= t["r"] <= MAX_R:
             probs.append(f"{t.get('tid')}: r = {t.get('r')!r} outside 0..{MAX_R} (PH-24; the draft's stop rule)")
         hits = by_draw.get(t.get("draw_seed"), [])
-        if len(hits) != 1 or not clean(hits[0]):
+        if doc.get("start_source") != "camera" and (len(hits) != 1 or not clean(hits[0])):      # a camera list is compiled after its reading
             probs.append(f"{t.get('tid')}: its draw {t.get('draw_seed')} did not compile cleanly in exactly one "
                          f"registered compile summary ({len(hits)} found)")
     skipped = doc.get("skipped_draws")

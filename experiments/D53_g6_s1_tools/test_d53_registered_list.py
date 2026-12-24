@@ -7,6 +7,7 @@ import sys
 sys.modules["mujoco"] = None
 
 import ast  # noqa: E402
+from pathlib import Path  # noqa: E402
 import copy  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
@@ -100,10 +101,15 @@ def test_both_lists_follow_the_draft_and_pass_the_independent_check(pair):
     assert RL.to_bytes(again) == RL.to_bytes(r) and not re.search(rb"20\d\d-\d\d|/mnt/|C:", RL.to_bytes(r))
 
 
-def test_FACT_a_camera_list_cannot_be_started_today(pair):
+def test_a_finished_camera_list_is_accepted_and_still_cannot_be_started_today(pair, monkeypatch):
+    from rubiknetic.g6 import seq_tour_adapter as STA
     for d in (pair["s"], pair["r"]):
-        with pytest.raises(X.Refusal, match="not compiled"):
+        with pytest.raises(X.Refusal, match="no G6 pre-registration is frozen"):
             X.load_g6_trials(d)
+        assert any("cannot read a cube" in p for p in X.CR.start_problems(d, STA.SeqTourG6Executor))          # the real executor; G5 owes five parts
+    monkeypatch.setattr(X, "G6_FROZEN", True)
+    doc, info = X.load_g6_trials(pair["s"])                                     # as after the freeze: a list without plans is a list like any other
+    assert len(info["blocks"]) == 10 and doc["plan_hashes"] == {} and all(b["solution"] is None for b in info["blocks"].values())
 
 
 @pytest.mark.parametrize("change,needle", [
@@ -308,8 +314,8 @@ def test_the_estimates_of_the_launcher_are_the_stated_ones():
     assert 3.9 < kb < 4.7 and round(50 * 4.3 / 1000, 1) == 0.2 and round(99 * 4.3 / 1000, 1) == 0.4 and round((10 * 50 + 30 * 99) * 4.3 / 1000) == 15
 
 
-def test_FACT_the_route_is_not_part_of_the_pinned_hash():
-    assert "start_source" not in GI.REGISTERED_LIST_FIELDS + GI.G29_TIE_FIELDS
+def test_the_route_is_part_of_the_pinned_hash():
+    assert "start_source" in GI.G29_TIE_FIELDS                                  # hashed when present; tested in test_d49_camera_run.py
 
 
 def test_the_row_offered_to_the_user_is_the_one_the_builder_reads():
@@ -382,3 +388,19 @@ def test_the_three_checks_accept_the_agreed_g4_row_and_nothing_near_it():
                "signed off and FAIL": row.replace("SIGNED OFF: PASS", "SIGNED OFF: FAIL")}
     for name, r in refused.items():
         assert {k: f(r) for k, f in checks.items()} == dict.fromkeys(checks, False), name
+
+
+def test_a_real_start_of_a_camera_list_asks_for_g5_and_for_a_real_reader():
+    import g6_camera_g5 as G5
+    import real_start as RSTART
+    real = type("E", (), {"camera_side": G5.Side, "run_camera_tour": staticmethod(G5.run_camera_tour)})()
+    fake = type("F", (), {"camera_side": type("S", (), {"STAND_IN": True}), "run_camera_tour": None, "STAND_IN": True})()
+    row = f"| P-900 | **G5 SIGNED OFF: PASS** for the simulation, with the limits of the report {YES}\n"
+    ask = lambda doc, ex, text="": RSTART.camera_gate(doc, ex, [("log", text)])  # noqa: E731
+    cam = {"start_source": "camera", "mode": "scored"}
+    assert any("G5 is not signed off" in p for p in ask(cam, real)) and not any("not signed off" in p for p in ask(cam, real, row))
+    assert any("G5 is not signed off" in p for p in ask(cam, real, row.replace("SIGNED", "NOT SIGNED")))
+    assert len([p for p in ask(cam, real, row) if "G5 has not delivered" in p]) == 5          # the sign-off alone is not enough
+    for mode in ("smoke", "scored"):
+        assert any("stand-in" in p for p in ask({**cam, "mode": mode}, fake, row))             # never in a real start, whatever the mode
+    assert ask({"mode": "scored"}, fake) == [] and "probs += camera_gate(doc, executor, texts)" in Path(RSTART.__file__).read_text(encoding="utf-8")

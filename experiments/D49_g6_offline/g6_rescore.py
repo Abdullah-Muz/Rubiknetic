@@ -85,7 +85,7 @@ RESCORE_SCOPE = frozenset({
     "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard", "5.2 state",
     "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop",
     "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 residual-end", "5.4 scramble",
-    "5.4 sequence", "5.4 final-state", "5.6 parse", "5.1 record-format", "5.1 pose-log"})
+    "5.4 sequence", "5.4 final-state", "5.4 camera-start", "5.6 parse", "5.1 record-format", "5.1 pose-log"})
 OUT_OF_SCOPE = ("8 thresholds", "5.1 hidden-reset", "5.3 handoff-pose")
 # Decision G-28 / G-26 option (c) (P-202, 2026-12-19; copy of g6_integrity.H3_DISCONTINUITY_RULE, a test compares the
 # two): a cube-state discontinuity fails that solve (5.2 state / 5.4 final-state below) and flags the run for review;
@@ -835,7 +835,7 @@ def crit_54(rec, trial) -> tuple[list[str], dict]:
     s_txt = moves_text(sol)
     if norm_seq(rec.get("moves")) != s_txt:
         out.append(_F("5.4 sequence", "record moves != solution"))
-    if trial is not None and norm_seq(trial.get("solution")) != s_txt:
+    if trial is not None and trial.get("solution") is not None and norm_seq(trial["solution"]) != s_txt:      # null: ``_camera``
         out.append(_F("5.4 sequence", "solution != registered trial"))
     if [one_move(m) for _, m in _turn_ops(rec)] != [moves_text([m]) for m in sol]:
         out.append(_F("5.4 sequence", "plan turn ops != solution"))
@@ -889,10 +889,10 @@ def score_record(rec, trial=None) -> dict:
     if not isinstance(rec, dict):
         return {"pass_in_scope": False, "failures": [_F("5.6 parse", "record is not an object")],
                 "failure_ids": ["5.6 parse"], "colour_solved": False}
-    fmt = order_problems(rec)
+    fmt = order_problems(rec) or _failed_start(rec)
     if fmt:                                            # review IR-11: rejected, nothing judged from key order
-        fails = [_F("5.1 record-format", x) for x in fmt]
-        return {"pass_in_scope": False, "failures": fails, "failure_ids": ["5.1 record-format"],
+        fails = [x if x.startswith("[") else _F("5.1 record-format", x) for x in fmt]
+        return {"pass_in_scope": False, "failures": fails, "failure_ids": sorted({cid_of(f) for f in fails}),
                 "colour_solved": False}
     fails = crit_51(rec)
     void = bool(rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")))
@@ -1005,7 +1005,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
             probs.append(f"{k[1]}: record seed / hold != registered trial")
         g = rec.get("g6") if isinstance(rec.get("g6"), dict) else {}
         for f in ("draw_rule", "draw_seed", "r", "solution", "plan", "plan_sha256", "plan_spec", "plan_spec_sha256"):
-            if g.get(f) != t.get(f):
+            if g.get(f) != t.get(f) and not (reg.get("start_source") == "camera" and t.get(f) is None):      # those follow from the reading: ``_camera``
                 probs.append(f"{k[1]}: record g6.{f} != registered trial")
         gs, ts = g.get("scramble") or {}, t.get("scramble") or {}
         if not isinstance(gs, dict) or not isinstance(ts, dict) or any(gs.get(f) != ts.get(f) for f in ts):
@@ -1062,7 +1062,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
     for k in recs:
         if k not in begun_keys:
             probs.append(f"{k[1]}: record without a BEGUN line")
-    irule = _interruptions(out, man, reg, registry, begun, starts, set(recs), set(keys)); probs += irule["problems"]; run_ended = len(starts) >= MAX_STARTS or run_stopped is not None or irule["ended"]  # noqa: E702,E501
+    irule = _interruptions(out, man, reg, registry, begun, starts, set(recs), set(keys)); probs += irule["problems"]; cam = _camera(out, reg, man, registry, begun, starts, recs, byk); probs += cam["problems"]; run_ended = len(starts) >= MAX_STARTS or run_stopped is not None or irule["ended"]  # noqa: E702,E501
     # per trial
     per, no_rec, never = {}, [], []
     for k in keys:
@@ -1100,7 +1100,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
            "run_ended": run_ended, "trials": per, "no_record": no_rec, "never_started": never, "n": n,
            "per_stage": per_stage, "stage_key": ".".join(STAGE_KEY), "state_discontinuities": sorted(flagged),
            "flag_for_review": bool(flagged) and H3_DISCONTINUITY_RULE == "fail_solve_and_flag",
-           "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
+           "camera_starts": cam["rows"], "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
     if len(per_stage) == 1:
         only = next(iter(per_stage.values()))
         res.update({q: only[q] for q in ("k_in_scope", "colour_solved", "k1_in_scope")})
@@ -1144,6 +1144,9 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
     if primary.get("interruptions") is not None or rs.get("interruptions") is not None:       # draft v3.1
         check("interruptions", sorted([str(x.get("tid")), x.get("attempt"), x.get("cause"), x.get("decision")] for x in (
             primary.get("interruptions") or {}).get("attempts") or []), rs.get("interruptions"))
+    if primary.get("camera_starts") is not None or rs.get("camera_starts") is not None:       # draft v3.1 §3.2
+        check("camera_starts", {t: [v["outcome"], v["reason"], v["reading"]] for t, v in ((primary.get("camera_starts") or {}).get("solves") or {}).items()},
+              rs.get("camera_starts"))
     check("no_record", sorted(pa.get("no_record") or []), sorted(rs.get("no_record") or []))
     check("never_started", sorted(pa.get("never_started") or []), sorted(rs.get("never_started") or []))
     # G-28 (c) (P-202): both scorers flag the same trials for a cube-state discontinuity
@@ -1361,3 +1364,135 @@ def _stage_r_stop(keys: list, per: dict, run_stopped) -> list[str]:
     begun = [k[1] for k in keys if per[k[1]]["status"] != "NOT_STARTED"]
     return [] if begun == [k[1] for k in keys[:STAGE_R_FIRST]] and len(keys) > STAGE_R_FIRST else [
         f"stage R stop: recorded, but the solves begun are not the first {STAGE_R_FIRST} of the list ({len(begun)} begun)"]
+
+
+# ==================================================================================== draft v3.1 §3: the start of a camera solve, second check
+def _failed_start(rec: dict) -> list[str]:
+    return [_F("5.4 camera-start", f"no tour: {rec['start_failed']}")] if rec.get("start_failed") else []
+
+
+def _letters(s) -> str:
+    """The 54 letters that a cube in state ``s`` shows, in the order of the standard net."""
+    return "".join(FACES[i // 9] for i in s)
+
+
+def _camera_attempt(d: Path, k: tuple, n: int, trial: dict, rec, log: list, recorded: int | None, whole: list) -> tuple[list[str], list | None]:
+    """One attempt, from its files and its lines in the registry (``log``: [(place, line)] in order). Returns (problems, [outcome, reason, reading])."""
+    p, files = [], {f.name: f.read_bytes() for f in d.iterdir()} if d.is_dir() else {}
+    if any(not re.fullmatch(r"(request|ask|logged)_[12]\.json|reading\.json|plan_result\.json|plan\.json|START\.json", f) for f in files):
+        p.append("a file that the procedure does not write")
+    docs = {f: json.loads(b) for f, b in files.items() if f.endswith(".json")}
+    steps = [x["kind"] for _, x in log]
+    while steps[1:2] == ["run_begun"]:
+        steps = steps[1:]
+    full = ["run_begun", "camera_reading", "camera_start"]
+    broke = isinstance(rec, dict) and bool(rec.get("harness_exception"))
+    if steps != full[:len(steps)] or (rec is not None and not broke and steps != full):
+        p.append(f"steps in the registry are {steps}, not {full}")
+    if recorded is not None and any(i > recorded for i, _ in log):
+        p.append("read or planned after its record")
+    for _, x in log:
+        f = {"camera_reading": "reading.json", "camera_start": "START.json"}.get(x["kind"])
+        if f and (x.get("file") != f"{d.name}/{f}" or _sha(files.get(f, b"")) != x.get("sha256")):
+            p.append(f"{f} is missing or not the one that was logged")
+    if "camera_start" not in steps:
+        if "START.json" in files and rec is not None:
+            p.append("a start that nobody logged")
+        return p, None
+    s, r = docs["START.json"], docs["reading.json"]
+    asked = [docs[f] for f in sorted(files) if f.startswith("request_")]
+    seen = [v["sha256"] for q in asked for v in q["views"]]
+    whole.append((tuple(seen), k))
+    if s["requests"] != [_sha(files[f]) for f in sorted(files) if f.startswith("request_")] or not asked or len(asked) > 2 or len(s["moments"]) != len(asked):
+        p.append("requests, views and moments do not fit together")
+    if not seen or r["pictures"] != seen or s["pictures"] != seen or any(q["ticket"] != s["ticket"] for q in asked):
+        p.append("the reading does not belong to its pictures")
+    secret = [json.dumps(v, separators=(",", ":")) for v in trial["scramble"]["cubie"].values()] + [json.dumps(trial["scramble"].get("moves") or "\0")]
+    if any(w.encode() in files[f] for w in secret for f in files if f.startswith("request_")):
+        p.append("the request holds the scramble")
+    if any(m["state_before"] != m["state_after"] for m in s["moments"]):
+        p.append("the simulation went on during the reading")
+    if (s["exp"], s["tid"], s["attempt"]) != (*k, n) or s["reading_sha256"] != _sha(files["reading.json"]):
+        p.append("the start names another solve or another reading")
+    for q, f in (("plan_result_sha256", "plan_result.json"), ("plan_sha256", "plan.json")):
+        if (s[q] is not None) != (f in files) or (f in files and _sha(files[f]) != s[q]):
+            p.append(f"{f} is missing or not the one the start names")
+    # what must follow from the reading, worked out again
+    f = r["fields"]
+    cube = cubie_state(f["camera_observed_state"]) if f["camera_observed_state"] is not None else None
+    pr, plan = docs.get("plan_result.json"), docs.get("plan.json")
+    sol = (((pr or {}).get("result") or {}).get("solver") or {}).get("solution") or None
+    turns = [str(o.get("move")) for o in (plan or {}).get("ops") or [] if o.get("op") == "turn"]
+    if f["camera_status"] != "KNOWN" or f["camera_observed_state"] is None:
+        want = "start_not_read"
+    elif cube is None or _letters(cube) != f["camera_facelets_g6"]:
+        want = "start_reading_illegal"
+    elif sol is None:
+        want = "no_solution"
+    elif parse_moves(sol) is None or apply(cube, parse_moves(sol)) != IDENTITY:
+        want = "solution_does_not_solve_reading"
+    elif plan is None or pr["result"].get("action") != "PLAN":
+        want = "no_plan"
+    elif plan.get("fail") is not None or not plan.get("ops"):
+        want = "plan_not_compiled"
+    elif turns != sol.split() or (plan.get("meta") or {}).get("moves") != sol:
+        want = "plan_does_not_match_solution"
+    else:
+        want = None
+    if want in ("start_not_read", "start_reading_illegal") and (pr or plan):
+        p.append("planned without a readable state")
+    if pr and pr["reading_sha256"] != s["reading_sha256"] or plan and plan.get("made_from") != {"reading_sha256": s["reading_sha256"],
+                                                                                             "plan_result_sha256": s["plan_result_sha256"]}:
+        p.append("the plan does not come from this reading")
+    changed = s["reason"] == "reading_changed_after_restart" and want is None and n > 1
+    if s["solution"] != sol or not changed and (s["reason"], s["outcome"]) != (want, "RUN" if want is None else "FAILED") or changed and s["outcome"] != "FAILED":
+        p.append(f"the start says {s['outcome']} / {s['reason']}, the reading gives {want}")
+    if isinstance(rec, dict) and not broke:
+        g = rec.get("g6") or {}
+        c = g.get("camera") or {}
+        if (g.get("solution"), g.get("plan_sha256"), g.get("plan_spec_sha256")) != (s["solution"], s["plan_sha256"], s["plan_result_sha256"]) or (
+                c.get("attempt"), c.get("start_sha256"), c.get("reading_sha256"), c.get("read_state")) != (
+                n, _sha(files["START.json"]), s["reading_sha256"], f["camera_observed_state"]) or c.get("stand_in") is not s["stand_in"]:
+            p.append("the record names another start")
+        if (rec.get("start_failed") or None) != (s["reason"] if s["outcome"] == "FAILED" else None):
+            p.append("the record and the start disagree")
+        ops = [o["op"] + (f":{o['move']}" if o["op"] == "turn" else "") for o in (plan or {}).get("ops") or []]
+        if rec.get("ops") != ops if s["outcome"] == "RUN" else bool(rec.get("ops") or rec.get("phases") or rec.get("turn_logs")):
+            p.append("the tour is not the one that was planned")
+    return p, [s["outcome"], s["reason"], "none" if f["camera_observed_state"] is None else "right" if cube == cubie_state(trial["scramble"]["cubie"]) else "wrong"]
+
+
+def _camera(out: Path, reg: dict, man: dict, registry, begun: list, starts: list, recs: dict, byk: dict) -> dict:
+    """Own reading of the files of every camera start: {"problems", "rows": {tid: [outcome, reason, reading]} or None}. Not covered here (first check
+    only): whether the views lie before the first turn in the pose log."""
+    side, on = out.with_name(out.name + "_camera"), reg.get("start_source") == "camera"
+    p, rows, whole, aid = [], {}, [], (starts[0] if starts else {}).get("attempt_id")
+    if man.get("start_source") != reg.get("start_source"):
+        p.append("camera start: manifest and registered list have different routes")
+    lines = [x for x in _jsonl(Path(registry), "attempt registry", []) if isinstance(x, dict)] if registry is not None else []
+    mine = [(i, x) for i, x in enumerate(lines) if aid and x.get("of_attempt") == aid and x.get("kind") in (
+        "run_begun", "camera_reading", "camera_start", "run_record", "r10_record")]
+    if not on:
+        return {"problems": p + (["camera start: found for a list of compiled plans"] if side.exists() or any("camera" in x["kind"] for _, x in mine) else []), "rows": None}
+    names = set()
+    for k, t in byk.items():
+        m = sum(1 for b in begun if (b.get("exp"), b.get("tid")) == k)
+        for n in range(1, m + 1):
+            d = side / f"{k[0]}__{k[1]}__attempt{n}"
+            names.add(d.name)
+            rec = recs.get(k) if n == m else None
+            log = [(i, x) for i, x in mine if (x.get("exp"), x.get("tid"), x.get("attempt")) == (*k, n)]
+            done = [i for i, x in mine if x["kind"].endswith("record") and (x.get("exp"), x.get("tid")) == k]
+            try:
+                q, row = _camera_attempt(d, k, n, t, rec, log, done[0] if done and rec is not None else None, whole)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+                q, row = [f"cannot be read ({type(e).__name__}: {e})"], None
+            p += [f"camera start: {k[1]} attempt {n}: {x}" for x in q]
+            if row is not None and rec is not None and not rec.get("harness_exception"):
+                rows[k[1]] = row
+    if side.is_dir():
+        p += [f"camera start: {x.name} belongs to no begun solve" for x in side.iterdir() if x.name not in names]
+    p += [f"camera start: a line for {x.get('tid')} attempt {x.get('attempt')}, which was never begun" for _, x in mine if "camera" in x["kind"]
+          and f"{x.get('exp')}__{x.get('tid')}__attempt{x.get('attempt')}" not in names]
+    p += [f"camera start: {a[1][1]} and {b[1][1]} were read from the same pictures" for i, a in enumerate(whole) for b in whole[i + 1:] if a[0] == b[0] and a[1] != b[1]]
+    return {"problems": p, "rows": rows}

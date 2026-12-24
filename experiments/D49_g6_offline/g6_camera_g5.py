@@ -1,0 +1,69 @@
+"""What the camera route of G6 needs from G5, as one place to deliver it (UNSCORED; PROPOSAL; NOT IN FORCE). Standard library only.
+
+G5 is not finished. Every function below therefore refuses with a plain message (``NotDelivered``) and names what is missing. When G5 delivers a
+part, its function here is replaced by the real one; nothing else in the runner has to change for it. ``missing()`` lists what still refuses, and a
+start of a camera list is refused while that list is not empty. Stand-ins for tests live in ``g6_camera_standin.py``; no pinned file imports it.
+
+Field names were read on branch ``g5-plan-from-camera`` (``491d7e07``); see ``G6_CAMERA_ROUTE_RUNNER_DESIGN.md`` section 3.
+"""
+from __future__ import annotations
+
+
+class NotDelivered(RuntimeError):
+    """G5 has not delivered this part."""
+
+
+def _waits(what: str, item: str):
+    def mark(f):
+        def refuse(*_a, **_k):
+            raise NotDelivered(f"the camera route cannot run: G5 has not delivered {what} ({item})")
+        refuse.__name__, refuse.__doc__, refuse.waits_for = f.__name__, f.__doc__, f"{what} ({item})"
+        return refuse
+    return mark
+
+
+@_waits("a tour that can pause for pictures and take its plan in the middle", "work item W-6, a new revision of seq_tour.py after the G4 sign-off")
+def run_camera_tour(view: dict, guard_seeds, paint: dict, session) -> tuple[dict, dict]:
+    """The tour in ONE simulation. ``paint``: the scramble, only for the painted model (it stays on the simulation side). The tour calls
+    ``session.look(pictures, calibration_sha256, robot_joints, robot_belief, moment)`` for a view (again after turning the whole cube, if it returns
+    False), then ``path = session.plan(moment)`` and follows the plan in that file. ``moment()`` gives {"time", "steps", "state_sha256"} of the
+    simulation. Returns (record, arrays) as ``run_tour`` does."""
+
+
+@_waits("the reading of pictures", "src/rubiknetic/perception, estimator and contract; not on this branch")
+def read_view(request: bytes, pictures: list) -> dict:
+    """One view. ``request``: ``g6_camera_start.runtime_request`` as JSON; ``pictures``: the picture bytes, in the order of request["views"].
+    Returns {"known": bool, "raw": the logged view}."""
+
+
+@_waits("the join of one or two views into a reading", "reading_log.make / choose, fusion.fuse, g6_adapter.record_fields; not on this branch")
+def finish_reading(views: list) -> dict:
+    """From the results of ``read_view``: {"fields": the six fields of ``perception.g6_adapter.G6StateInput.record_fields``, "raw": the logged reading}."""
+
+
+@_waits("a planner for up to 20 turns from a camera reading", "camera_planner stops at MAX_CAP = 6 turns; the grasp after a second view needs W-14")
+def plan_from_reading(reading: bytes) -> dict:
+    """Solver and planner. Gets the bytes of the reading and nothing else. Returns at least {"action": "PLAN" | "SAFE_STOP", "reason",
+    "solver": {"solution"}, "plan"}, the names of ``d59-g5-camera-plan-v2``."""
+
+
+@_waits("the compiler for such a plan", "planner_adapter.Compiler.compile is only declared; every plan says NOT_COMPILED")
+def compile_plan(plan_result: bytes) -> dict:
+    """Executable operations of a planning result, in the format of ``compile.py``: {"meta": {"moves"}, "ops": [...], "fail": None | {...}}."""
+
+
+PARTS = ("run_camera_tour", "read_view", "finish_reading", "plan_from_reading", "compile_plan")
+
+
+def missing() -> list[str]:
+    return [f"{n}: {globals()[n].waits_for}" for n in PARTS if hasattr(globals()[n], "waits_for")]
+
+
+class Side:
+    """The reading and planning side of a real start."""
+    STAND_IN = False
+
+    read_view = staticmethod(lambda *a: read_view(*a))
+    finish_reading = staticmethod(lambda *a: finish_reading(*a))
+    plan_from_reading = staticmethod(lambda *a: plan_from_reading(*a))
+    compile_plan = staticmethod(lambda *a: compile_plan(*a))

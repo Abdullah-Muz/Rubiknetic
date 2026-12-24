@@ -10,8 +10,8 @@ user, in the words of ``CHOICES`` (``CHOICE_WORDS``). The settings and the hold 
 start compares them anyway. A list is written only if nothing is missing; otherwise every missing item is named and nothing is written.
 The same inputs give the same bytes: no time, no path of this machine, no random name.
 
-Route "camera" (draft §3.1; V3-1, recommended, the user answers): the list holds the draws, the seeds and the scrambles, but no solution and no plan (§3.2). ``FACT``: no
-program can start such a list today. Route "paper" (the design of draft v2, which cannot close G6): every solve has its compiled plan.
+Route "camera" (draft §3.1; V3-1, recommended, the user answers): the list holds the draws, the seeds and the scrambles, but no solution and no plan (§3.2). The runner accepts such a
+list, but no real start gets through before G5 has delivered its parts (``g6_camera_g5.py``) and is signed off. Route "paper" (the design of draft v2, which cannot close G6): every solve has its compiled plan.
 ``g6_list_check.py`` checks the finished file without any of this code.
 """
 from __future__ import annotations
@@ -50,18 +50,7 @@ def rule_of(stage: str) -> dict:
     return {"kind": KIND[stage], "offset": C.DRAW_OFFSET, "length": C.L_S if stage == "S" else None, "step": C.DRAW_STEP}
 
 
-SIGNED = {"G4": re.compile(r"\*\*G4 signed off[^*]*freeze commit `?[0-9a-f]{40}`?"),     # the words of s1_compile.sh
-          "G5": re.compile(r"\*\*G5 SIGNED OFF: PASS\b")}                                     # PROPOSAL, in the form of rows P-95 and P-144
-
-
-def signed_off(texts, gate: str) -> bool:
-    """Exactly one row begins its text with the sign-off words of the gate, the row stands (``C.approval_problems``: one row with its number, the user's
-    own yes, no word that takes it back), and no row begins with "... sign-off withdrawn". A row that only mentions a sign-off never counts."""
-    rows = [(m.group(1), m.group(2)) for _, t in texts for x in t.replace("\r", "").splitlines() for m in [re.match(r"\| (P-\d+) \| (.*)$", x)] if m]
-    hits = [pid for pid, text in rows if SIGNED[gate].match(text)]
-    failed = any(re.search(rf"\b{gate} SIGNED OFF: (?!PASS\b)", text) for pid, text in rows if pid in hits)
-    gone = any(re.match(rf"\*\*{gate} sign-off withdrawn", text, re.I) for _, text in rows)
-    return len(hits) == 1 and not gone and not failed and not C.approval_problems(texts, hits[0], must_mention=(gate,), require_approved=True)[0]
+signed_off = C.signed_off                                # in d53_common.py (pinned): the start of a camera list asks the same question
 
 
 def read_choices(texts, pid) -> tuple[dict | None, list[str]]:

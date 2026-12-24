@@ -9,14 +9,15 @@ verdict then finds the cube unsolved.
 ``runtime_request`` is all that the reading, solving and planning side may receive; ``leaks`` searches an object for anything that
 gives X away. ``no_reset_problems`` checks that the reading and the tour are one uninterrupted simulation.
 
-Not built (a camera list cannot be started today: ``g6_exec.load_g6_trials`` refuses a trial without a plan): the executor
-with a pause for the reading (G5 work item W-6), the painted camera model, and the binding of record to reading in
-``g6_integrity.binding_problems`` and ``g6_rescore``, which still expect the solution in the trial list.
+The start itself, its files and their binding: ``g6_camera_run.py``. Not built, waits for G5 (``g6_camera_g5.py``): the executor with a pause for
+the reading (work item W-6), the painted camera model, the reader, the planner for up to 20 turns and the compiler.
 """
 from __future__ import annotations
 
 import json
+import re
 
+_HASH = re.compile(r"[0-9a-f]{32}|[0-9a-f]{64}")
 START_SOURCE = "camera"                                # list field ``start_source``; absent = the design of draft v2
 AFTER_READING = ("solution", "plan_spec", "plan_spec_sha256", "plan", "plan_sha256")   # must be null when registered
 REQUEST_KEYS = ("ticket", "views", "calibration_sha256", "robot_joints", "robot_belief")
@@ -67,6 +68,8 @@ def leaks(obj, trial: dict) -> list[str]:
                 walk(v, f"{where}[{i}]")
         elif not isinstance(o, bool) and isinstance(o, (int, float, str)):
             s = str(o)
+            if _HASH.fullmatch(s):                        # digits inside a SHA-256 (or the ticket) are chance: a false alarm would fail a good solve
+                return
             if s in secret or (isinstance(o, str) and any(q in s for q in secret | texts)):
                 found.append(f"{where}: {s[:60]}")
     walk(json.loads(json.dumps(obj, default=str)), "request")

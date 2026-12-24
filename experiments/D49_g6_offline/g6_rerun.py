@@ -580,7 +580,9 @@ def comparable(rec: dict) -> dict:
         lines = [x for x in r["harness_exception"].splitlines() if x.strip()]
         r["harness_exception"] = {"last_line": lines[-1] if lines else ""}
     if isinstance(r.get("g6"), dict):
-        r["g6"] = {k: v for k, v in r["g6"].items() if k not in HOST_FIELDS_G6}
+        r["g6"] = X.CR.comparable_block({k: v for k, v in r["g6"].items() if k not in HOST_FIELDS_G6})
+        if isinstance(r["g6"].get("camera"), dict):    # the file name of a plan made during the run holds its attempt; its operations are compared
+            r.pop("plan", None)
     return r
 
 

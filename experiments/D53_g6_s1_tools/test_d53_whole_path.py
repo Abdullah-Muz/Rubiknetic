@@ -14,6 +14,9 @@ from pathlib import Path  # noqa: E402
 import pytest  # noqa: E402
 
 import d53_common  # noqa: E402,F401  (puts D49 on the path)
+import g6_camera_run as CR  # noqa: E402
+import g6_camera_standin as SI  # noqa: E402
+import g6_camera_start as CS  # noqa: E402
 import g6_combined as GC  # noqa: E402
 import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
@@ -310,3 +313,30 @@ def test_an_interrupted_second_rerun_names_the_command_that_continues_it(op, mon
     op.case.machine()
     op.push()
     assert op.rerun(s, "S_run", "S_third") == 0
+
+
+def test_one_camera_solve_is_walked_with_stand_ins_for_g5(op, monkeypatch, capsys):
+    """Announce, start, repeat, verdict, with the programs' own commands, for a list without a plan. STAND-INS: reader, planner, compiler and the pausing tour
+    (g6_camera_standin.py), handed in where the operator's approval gate is made up as well; the real gate refuses them (last lines)."""
+    monkeypatch.setitem(CS.PLANNING_COUNTS, "inverse_of_g4_draw", CS.PLANNING_COUNTS["random_moves"])
+    book = {t["solution"]: json.loads((op.d / t["plan"]).read_text()) for t in op.doc["trials"]}
+    side = SI.StandInSide(book)
+    f = op.list("camera", S_LIST, "smoke", start_source="camera", compile_summaries=[])
+    doc = json.loads(f.read_text())
+    doc["trials"] = [{**t, **dict.fromkeys(CS.AFTER_READING)} for t in doc["trials"]]
+    f.write_text(json.dumps(doc), encoding="utf-8")
+    op.announce(f)
+    assert op.start("smoke", f, "cam_run") == X.EXIT_REFUSED and "cannot read a cube" in capsys.readouterr().err       # with the executor of today
+    assert not (op.tmp / "cam_run").exists()
+    monkeypatch.setattr(RSTART, "prepare", lambda out, d, approval, **k: {"commit": "c+smoke", "head": "c", "env": T.ENV, "arts": None,
+                                                                          "executor": SI.StandInCameraExecutor({}, side)})
+    assert op.start("smoke", f, "cam_run") == 0
+    assert op.rerun(f, "cam_run", "cam_again") == 0
+    assert op.verdict(f, "cam_run", "cam_again", "--write", str(op.tmp / "cam.json")) == 0
+    v = json.loads((op.tmp / "cam.json").read_text())["verdict"]
+    assert (v["combined_status"], v["rerun_status"], v["final"]) == ("REPORTED", "REPRODUCED", False)
+    assert [u for u in v["unresolved"] if "stand-in of G5" in u] and "2 right, 0 wrong" in v["primary"]["camera_starts"]["statement"]
+    assert sorted(t for t, x in v["primary"]["trials"].items() if x["pass"]) == sorted(t["tid"] for t in doc["trials"])
+    assert len(list(CR.folder(op.tmp / "cam_run").iterdir())) == 2 and len(list(CR.folder(op.tmp / "cam_again").iterdir())) == 1
+    ex = SI.StandInCameraExecutor({}, side)
+    assert any("stand-in" in p for p in RSTART.camera_gate(doc, ex, []))         # the gate that is made up above would have refused it

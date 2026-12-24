@@ -36,6 +36,8 @@ RULES = (
      "(no record; BEGUN.txt)", [("experiments/D49_g6_offline/g6_verdict.py", 0, "NO_RECORD_REASON")]),
     ("M1", "harness_exception / harness_error / aborted set", "OTHER", "harness",
      "harness_exception, harness_error, aborted", [(RUN, 541, "harness_exception"), (CRITERIA, 400, "harness_exception")]),
+    ("M9", "camera route: the start failed (no reading, impossible state, no solution, no plan)", "OTHER", "start failed", "start_failed",
+     [("experiments/D49_g6_offline/g6_verdict.py", 0, "def start_failure")]),
     ("M2", "fault is not None in a G6 record", "OTHER", "fault_in_g6_record", "fault",
      [("experiments/D49_g6_offline/g6_verdict.py", 0, "fault injection")]),
     ("M3", "void start", "OTHER", "void_start", "void", [(CRITERIA, 463, 'rec.get("void") is not False')]),
@@ -98,6 +100,8 @@ def g6_reason(rec, ev: dict | None = None) -> dict:
         return _out("M1", ev, sub="record_unparsable")
     if any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
         return _out("M1", ev)
+    if rec.get("start_failed"):
+        return _out("M9", ev, sub=str(rec["start_failed"]))
     if rec.get("fault") is not None:
         return _out("M2", ev)
     if rec.get("void"):

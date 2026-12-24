@@ -490,6 +490,8 @@ def length_class(t: dict, rec: dict | None = None) -> str:
         n = sum(1 for o in rec["ops"] if str(o).startswith("turn:"))
     elif isinstance(t.get("solution"), str) and t["solution"].split():
         n = len(t["solution"].split())
+    elif "solution" in t and t["solution"] is None and isinstance(t.get("draw_rule"), dict):      # camera list, and the start failed: nothing but the draw is known
+        return {SHORT_KIND: "short", "uniform_state": "long"}.get(t["draw_rule"].get("kind"), "unknown")
     if n is None:
         return "unknown"
     return "short" if SHORT_TURNS[0] <= n <= SHORT_TURNS[1] else "long" if LONG_TURNS[0] <= n <= LONG_TURNS[1] else "between"

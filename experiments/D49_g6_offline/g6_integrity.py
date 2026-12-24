@@ -83,7 +83,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
-import g6_draws as GD  # noqa: E402
+import g6_draws as GD, g6_camera_run as CR  # noqa: E401,E402
 import g6_verdict as V  # noqa: E402
 
 from rubiknetic.cube_logic import SOLVED, parse  # noqa: E402
@@ -129,7 +129,7 @@ REGISTERED_LIST_FIELDS = ("mode", "config", "skipped_draws", "compile_summaries"
 # Review F3 (G-29): a registered list of a two-stage block names its block; a stage-R list also names the registered-list
 # SHA-256 of its stage S. Both are part of the registered-list SHA-256 when present, so pinning the stage-R list pins the
 # pair (lists without them keep their earlier SHA-256).
-G29_TIE_FIELDS = ("block", "stage_s_registered_list_sha256")
+G29_TIE_FIELDS = ("block", "stage_s_registered_list_sha256", "start_source")     # start_source: the route, also hashed only when present
 REGISTERED_LIST_SHA256: tuple = ()   # FREEZE: registered_list_sha256() of every registered list, set in the freeze
 #                                      commit; a scored run over a list not in it is INVALID (empty today: none frozen)
 ATTEMPT_REGISTRY = "experiments/D49_g6_offline/results/G6_RUN_ATTEMPTS.jsonl"   # relative to the plan root (= repo)
@@ -576,7 +576,7 @@ def binding_problems(k: tuple, rec: dict, t: dict, plan_ops, plan_why) -> list[s
     block (``G6_BLOCK_BOUND``, and every registered scramble field: cubie and moves, RS-1) equal to the manifest
     trial."""
     probs = []
-    if not rec.get("harness_exception"):
+    if not rec.get("harness_exception") and not rec.get("start_failed"):
         probs += I.binding_problems(k, rec, t, plan_ops, plan_why)
         bad = [f for f in ("seed", "hold") if f not in rec or rec[f] != t.get(f)]
         if bad:
@@ -706,7 +706,7 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     else:
         if registered.get("mode") != manifest.get("mode"):
             probs.append(f"registered list mode {registered.get('mode')} != manifest mode {manifest.get('mode')}")
-        for field in ("config", "skipped_draws", "compile_summaries"):
+        for field in ("config", "skipped_draws", "compile_summaries", "start_source"):
             if _canon(manifest.get(field)) != _canon(registered.get(field)):
                 probs.append(f"manifest {field} differs from the registered list")
         reg_trials = registered.get("trials") if isinstance(registered.get("trials"), list) else []
@@ -743,8 +743,8 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     probs += I.starts_chain(out, "scored")[0]
     probs += [f"skipped-draw rule (R4): {p}" for p in GD.skipped_draw_problems(manifest, plan_root, mode)[0]]
     if check_artifacts:
-        probs += I.artifact_problems(manifest, plan_root, repo)
-        for t in manifest["trials"]:
+        probs += I.artifact_problems(CR.without_plans(manifest), plan_root, repo)
+        for t in CR.without_plans(manifest)["trials"]:
             try:
                 if _sha((Path(plan_root) / t["plan_spec"]).read_bytes()) != t.get("plan_spec_sha256"):
                     probs.append(f"plan spec SHA-256 differs from the manifest: {t.get('exp')}/{t.get('tid')}")
@@ -780,17 +780,17 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
             probs.append(f"record {k}: ledger SHA-256 differs")
         probs += array_problems(out, k, rec, line)
         probs += I.record_problems(k, rec, t, manifest, starts, mode)
-        pk = (t.get("plan"), t.get("plan_sha256"))
+        b, root = CR.bound_trial(out, manifest, t, rec, plan_root); pk = (b.get("plan"), b.get("plan_sha256"))  # noqa: E702
         if pk not in plans:
-            plans[pk] = I.plan_binding(plan_root, t)
-        probs += binding_problems(k, rec, t, *plans[pk])
+            plans[pk] = I.plan_binding(root, b)
+        probs += binding_problems(k, rec, b, *plans[pk])
         if "pass" in rec and STORED_PASS_RULE == "invalid_if_present":
             probs.append(f"record {k}: carries a stored pass ({rec['pass']!r}); the runner stores none")
         probs += format_problems(k, rec)
         probs += h3_problems(k, rec)
         probs += colour_problems(k, rec)
         recs[k] = rec
-    probs += begun_problems(out, manifest, starts, begun, recs) + interruption_problems(out, manifest, registered, starts, begun, recs, attempt_registry, plan_root)  # noqa: E501
+    probs += begun_problems(out, manifest, starts, begun, recs) + interruption_problems(out, manifest, registered, starts, begun, recs, attempt_registry, plan_root) + camera_problems(out, manifest, starts, begun, recs, attempt_registry, plan_root)  # noqa: E501
     # ---- review IR-2: registered list pinned; this folder a declared, first attempt over it
     probs += pin_problems(registered_list_sha256(registered if isinstance(registered, dict) else manifest), mode,
                           pinned_sha256)
@@ -897,7 +897,7 @@ def check_reproduced(out: Path, **kw) -> dict:
 # pinned code and void the preparation solves (review of 2026-12-24).
 PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
                     "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py",
-                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_interruptions.py",
+                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_camera_run.py", "experiments/D49_g6_offline/g6_camera_g5.py", "experiments/D49_g6_offline/g6_interruptions.py",
                     "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py",
                     # draft v2 §2.1 / §10 item 7: the compile driver, its launcher and the logging wrapper
                     "experiments/D49_g6_offline/g6_compile.py", "experiments/D49_g6_offline/s1_compile.sh",
@@ -1038,3 +1038,19 @@ def interruption_problems(out: Path, manifest: dict, registered, starts: list[di
     go = g6_go.start_problems(manifest, reg)
     aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
     return go + [f"interruption rule: {p}" for p in IN.problems(out, begun, set(recs), lines, aid, len(starts))]
+
+
+# ---- draft v3.1 §3: the start of a camera solve (g6_camera_run.py) ----------------------------------------------------------------------
+def log_camera(path: Path, kind: str, attempt_id, folder: Path, time: str, **fields) -> dict:
+    """One line of ``g6_camera_run.KINDS`` in the attempt registry, hash-chained; written by the runner, never counted as a run attempt."""
+    if kind not in CR.KINDS or attempt_id is None:
+        raise ValueError(f"camera line {kind!r} of attempt {attempt_id!r}")
+    path = Path(path)
+    return _append_registry(path, {"seq": len(read_registry(path)) + 1, "kind": kind, "of_attempt": attempt_id,
+                                   "folder": str(Path(folder).resolve()), "time": time, **fields})
+
+
+def camera_problems(out: Path, manifest: dict, starts: list[dict], begun: list[dict], recs: dict, attempt_registry, plan_root: Path) -> list[str]:
+    reg = Path(attempt_registry) if attempt_registry is not None else registry_path(plan_root)
+    aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
+    return CR.problems(out, manifest, begun, recs, read_registry(reg), aid)

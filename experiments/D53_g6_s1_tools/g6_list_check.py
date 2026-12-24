@@ -72,6 +72,8 @@ def list_sha256(d: dict) -> str:
     """The SHA-256 that the freeze pins, computed again."""
     body = {k: d.get(k) for k in HASHED} | {k: d[k] for k in ("block", "stage_s_registered_list_sha256") if k in d}
     body["trials"] = [{k: t.get(k) for k in TRIAL} for t in d["trials"]]
+    if "start_source" in d:
+        body["start_source"] = d["start_source"]             # the route
     return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
 

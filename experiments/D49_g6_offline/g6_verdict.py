@@ -285,7 +285,7 @@ def g6_tour(rec: dict, trial: dict | None = None) -> list[str]:
     s = to_string(sol_mv)
     if C._norm_seq(rec.get("moves")) != s:
         out.append(_f("5.4 sequence", f"moves {rec.get('moves')!r} != g6 solution {s!r}"))
-    if trial is not None and C._norm_seq(trial.get("solution")) != s:
+    if trial is not None and trial.get("solution") is not None and C._norm_seq(trial["solution"]) != s:      # null: camera list, bound by g6_integrity
         out.append(_f("5.4 sequence", f"solution {s!r} != trial list {trial.get('solution')!r}"))
     planned = [C._norm_move(m) for _, m in C.turn_op_moves(rec)]
     if planned != [str(m) for m in sol_mv]:
@@ -352,8 +352,8 @@ def evaluate_solve(rec, trial: dict | None = None) -> dict:
     if not isinstance(rec, dict):
         return {"pass": False, "failures": [_f("5.6 parse", "record is not a JSON object")], "ops": [],
                 "exposures": exposure_counts([]), "reason_g4_table": "OTHER", "reason_first_failed_op": None}
-    # review IR-11: execution order comes from g6.execution_order; a record without it (old format) or with an
-    # inconsistent one is rejected with the reason, and no order-dependent check is computed from JSON key order
+    if rec.get("start_failed"): return start_failure(rec)  # noqa: E701  (camera route: nothing was turned)
+    # review IR-11: the order comes from g6.execution_order; a record without a usable one is rejected, never read in JSON key order
     rec, fmt = RORD.ordered_view(rec)
     if fmt:
         return {"tid": rec.get("trial_id"), "pass": False, "failures": [_f(RORD.FAILURE_ID, p) for p in fmt],
@@ -586,3 +586,13 @@ def adapt_g4_record(rec: dict) -> dict:
                  # json.dump of the executor's insertion-ordered dicts); the fixture records it as the G6 runner would
                  RORD.ORDER_KEY: RORD.execution_order(rec)}
     return out
+
+
+# ---- camera route (draft v3.1 §3.2): a solve whose start failed has a record with the reason and nothing of a tour --------------------------
+START_FAILURE_ID = "5.4 camera-start"
+
+
+def start_failure(rec: dict) -> dict:
+    why = rec["start_failed"]
+    return {"tid": rec.get("trial_id"), "pass": False, "failures": [_f(START_FAILURE_ID, f"the start failed: {why}")], "colour": None, "reason_g4_table": "OTHER",
+            "first_failed_op": None, "reason_first_failed_op": None, "ops": [], "unattributed_phases": [], "exposures": exposure_counts([])}

@@ -80,7 +80,7 @@ sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
 import g6_draws as GD  # noqa: E402
 import g6_integrity as GI  # noqa: E402
-import g6_runner as RN, g6_interruptions as IN  # noqa: E401,E402
+import g6_runner as RN, g6_interruptions as IN, g6_camera_run as CR  # noqa: E401,E402
 
 from rubiknetic.g6 import record_order as RORD  # noqa: E402
 
@@ -160,7 +160,7 @@ def load_g6_trials(src, base: Path = REPO, planner=None, replan: bool = False) -
     doc = json.loads(Path(src).read_text(encoding="utf-8")) if isinstance(src, (str, Path)) else json.loads(
         json.dumps(src))
     v = RN.validate_trials(doc, base=base, planner=planner, replan=replan)
-    probs = list(v["problems"])
+    probs = list(v["problems"]) + CR.list_problems(doc)
     cfg = doc.get("config") or {}
     trials = doc.get("trials") if isinstance(doc.get("trials"), list) else []
     probs += g6_config_problems(cfg, trials)
@@ -177,8 +177,8 @@ def load_g6_trials(src, base: Path = REPO, planner=None, replan: bool = False) -
                 and _NAME_TID.fullmatch(tid)):
             probs.append(f"{tid}: exp / tid must start alphanumeric and use only [A-Za-z0-9_.+-] ([A-Za-z0-9_+-])")
             continue
-        if t["plan"] is None:
-            probs.append(f"{tid}: not compiled (plan null): the runner refuses an uncompiled trial")
+        if CR.admit(doc, t, p, est, blocks, RECORD_BLOCK_SCHEMA) or t["plan"] is None:
+            probs += [] if CR.CS.is_camera(doc) else [f"{tid}: not compiled (plan null): the runner refuses an uncompiled trial"]
             continue
         est[tid] = p.get("estimate")
         sp = base / t["plan_spec"]
@@ -193,7 +193,7 @@ def load_g6_trials(src, base: Path = REPO, planner=None, replan: bool = False) -
             probs.append(f"{tid}: no budget estimate (plan spec without steps)")
     if probs:
         raise Refusal("G6 trials file problems:\n  " + "\n  ".join(probs))
-    doc["plan_hashes"] = dict(sorted({t["plan"]: t["plan_sha256"] for t in trials}.items()))
+    doc["plan_hashes"] = dict(sorted({t["plan"]: t["plan_sha256"] for t in trials if t["plan"] is not None}.items()))
     return doc, {"estimates": est, "blocks": blocks, "warnings": v["warnings"] + sk_warn, "totals": v.get("totals"),
                  "base": str(Path(base).resolve())}
 
@@ -216,7 +216,7 @@ def seed_guard_record(cfg: dict) -> dict:
 
 def manifest_body(doc: dict, info: dict, commit: str, env: dict, arts: dict | None, code: dict) -> dict:
     return {"gate": "G6", "status": "UNSCORED DRAFT (D49): not a registered G6 run", "runner": RUNNER_NAME,
-            "mode": doc["mode"], "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
+            "mode": doc["mode"], **{q: doc[q] for q in ("start_source",) if q in doc}, "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
             "frozen_paths": list(R4.FROZEN_PATHS), "artifacts": arts or {}, "config": doc["config"],
             "skipped_draws": doc["skipped_draws"], "compile_summaries": doc["compile_summaries"],
             "trials": [manifest_trial(t) for t in doc["trials"]],
@@ -271,7 +271,7 @@ def preflight_problems(j: dict, executor) -> list[str]:
     and the executor's retry budget is the configured one (C7)."""
     probs = []
     try:
-        if hashlib.sha256(Path(j["plan_path"]).read_bytes()).hexdigest() != j["plan_sha256"]:
+        if not j.get("camera") and hashlib.sha256(Path(j["plan_path"]).read_bytes()).hexdigest() != j["plan_sha256"]:
             probs.append("compiled plan SHA-256 differs from the manifest")
     except OSError as e:
         probs.append(f"compiled plan unreadable: {e}")
@@ -304,7 +304,7 @@ def run_job(j: dict, executor) -> tuple[tuple, dict, dict]:
             pre = preflight_problems(j, executor)
             if pre:
                 raise RuntimeError("preflight: " + "; ".join(pre))
-            rec, arr = executor.run_tour(view, j.get("guard_seeds"))
+            rec, arr = CR.run(j, executor, view) if j.get("camera") else executor.run_tour(view, j.get("guard_seeds"))
             if not isinstance(rec, dict) or not isinstance(arr, dict) or set(arr) - set(R4.ARRAY_NAMES):
                 raise TypeError(f"executor returned {type(rec).__name__}/{sorted(arr) if isinstance(arr, dict) else arr}")
             rec = json.loads(json.dumps(rec, default=R4._jd))
@@ -314,7 +314,7 @@ def run_job(j: dict, executor) -> tuple[tuple, dict, dict]:
         except MemoryError:
             raise
         except Exception as e:  # noqa: BLE001
-            if not executor.simulation_started():
+            if not executor.simulation_started() and not CR.looked(j):
                 retries.append(f"{type(e).__name__}: {e}")
                 if attempt < LOAD_ATTEMPTS:
                     time.sleep(j.get("load_retry_sleep_s", 2.0))
@@ -335,7 +335,7 @@ def run_job(j: dict, executor) -> tuple[tuple, dict, dict]:
     wall = time.perf_counter() - t0
     rec.update({"loadavg_start": load0, "free_mem_gb_start": free0, "peak_rss_mb": R4.peak_rss_mb(),
                 "load_retries": retries, "wall_s": wall, "mem_wait": j.get("mem_wait")})
-    rec["g6"] = {**j["g6_block"], "seed_guard": j["seed_guard"],
+    rec["g6"] = {**j["g6_block"], **CR.block_now(j), "seed_guard": j["seed_guard"],
                  "retry_budget": {"config": j["retry_max_tour"],
                                   "record": (rec.get("online_rules") or {}).get("retry_max_tour")},
                  "estimate": j["estimate"], "per_solve_wall_cap_h": j["per_solve_wall_cap_h"],
@@ -375,7 +375,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log or reattempt is not None else registered_list_problems(doc) + freeze_start_problems(doc))
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + CR.start_problems(doc, executor) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log or reattempt is not None else registered_list_problems(doc) + freeze_start_problems(doc))
     if doc["mode"] == "scored" and not G6_FROZEN:
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
@@ -475,7 +475,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     jobs = [{**t, "commit": commit, "head": head, "start_k": start_k, "guard_seeds": guard_seeds,
              "failure_reason_map": cfg["failure_reason_map"], "g6_block": info["blocks"][t["tid"]],
              "estimate": est[t["tid"]], "seed_guard": cfg["seed_guard"], "retry_max_tour": cfg["retry_max_tour"],
-             "per_solve_wall_cap_h": cfg["per_solve_wall_cap_h"], "plan_path": str((base_of(info) / t["plan"])),
+             "per_solve_wall_cap_h": cfg["per_solve_wall_cap_h"], "plan_path": t["plan"] and str((base_of(info) / t["plan"])),
              "load_retry_sleep_s": load_retry_sleep_s} for t in doc["trials"]]
     todo = startable([j for j in jobs if not R4.record_path(out, R4.key_of(j)).exists()], out, doc, reg_path)
     log(f"start {start_k}: commit {commit}; {len(todo)} of {len(jobs)} trials to run; orphans moved "
@@ -509,7 +509,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
 
     def _begin(j):
         """BEGUN.txt line before the tour is handed over (review R2): the verdict's started set. Hash-chained."""
-        bp = out / GI.BEGUN; machine = rule.begin(j, start_k)      # noqa: E702  (draft v3.1: machine facts, registry line first)
+        bp = out / GI.BEGUN; machine = rule.begin(j, start_k); CR.begin(j, doc, out, start_k, rule.camera_line if in_process else None)      # noqa: E702  (draft v3.1: machine facts, registry line first)
         if log_events:                                # review F1: begun evidence outside the folder, logged first
             GI.append_event(reg_path, GI.R10_BEGUN, attempt_id, out, R4._now(), exp=j["exp"], tid=j["tid"],
                             start=start_k)
@@ -660,7 +660,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
                       run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped or "interruption") if run_ended else None,
                       stages={t.get("tid"): V.stage_of(t) for t in manifest.get("trials") or []})   # IR-3
-    unresolved = list(UNRESOLVED) + missing_rule_items(reg)
+    unresolved = list(UNRESOLVED) + missing_rule_items(reg) + CR.never_final(recs)
     if not G6_FROZEN: unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"crashes": crash_report(verdict_rule.report(recs), recs, len(manifest.get("trials") or [])), "label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
          "block": (reg or {}).get("block") if isinstance(reg, dict) else None,   # review F3 (G-29 tie)
@@ -668,7 +668,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
          "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
-         "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
+         "camera_starts": CR.report(reg, recs), "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
@@ -1161,6 +1161,9 @@ class RunRule:
         self.watch.begin(k[0], k[1], n)
         return machine
 
+    def camera_line(self, kind: str, **fields) -> dict:
+        return GI.log_camera(self.reg, kind, self.aid, self.out, R4._now(), **fields)
+
     def recorded(self, key: tuple, start_k: int) -> float:
         """After a solve's record is written: the memory file is closed for it and its last hash logged. Returns the pause (s)."""
         if not self.on or (self.begun.get("exp"), self.begun.get("tid")) != key:
@@ -1184,11 +1187,26 @@ class RunRule:
         if not self.on:
             return futures_wait(futures, return_when=FIRST_COMPLETED)[0]
         self._pids()                                  # the worker is known from its first moment
+        if CR.CS.is_camera(getattr(self, "doc", None)):
+            return self._wait_and_answer(futures)
         while True:                                   # one memory reading per interval (30 s, 5 s when memory is short)
             done = futures_wait(futures, return_when=FIRST_COMPLETED, timeout=self.watch.interval())[0]
             if done:
                 return done
             self.watch.tick()
+
+    def _wait_and_answer(self, futures: set) -> set:
+        """The same for a camera list: between two memory readings the runner looks every ``CR.POLL_S`` seconds for a solve that waits until its reading
+        is logged (its simulation stands still)."""
+        due = time.monotonic() + self.watch.interval()
+        while True:
+            done = futures_wait(futures, return_when=FIRST_COMPLETED, timeout=max(0.0, min(due - time.monotonic(), CR.POLL_S)))[0]
+            CR.serve(CR.attempt_folder(self.out, (self.begun["exp"], self.begun["tid"]), self.begun["attempt"]), self.camera_line)
+            if done:
+                return done
+            if time.monotonic() >= due:
+                self.watch.tick()
+                due = time.monotonic() + self.watch.interval()
 
     def worker_exit(self) -> tuple[int | None, int | None]:
         """(signal, exit code) of the worker that ended abnormally; the runner is its parent and can read it."""

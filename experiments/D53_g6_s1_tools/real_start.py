@@ -189,6 +189,7 @@ def prepare(out: Path, doc: dict, approval: str, *, repo: Path = C.REPO, enabled
         executor = real_executor(repo, (doc.get("config") or {}).get("pose_log") is not False)
     probs, ctx = gate_problems(enabled=enabled, approval=approval, texts=texts, pin_path=pin_path, git=git,
                                list_sha256=list_sha, executor=executor)
+    probs += camera_gate(doc, executor, texts)
     if probs:
         raise Refusal("refusing a real G6 start: " + "; ".join(probs))
     if real:                                        # draft v3.1: S3b, after the approval and freeze gates
@@ -219,6 +220,18 @@ def prepare(out: Path, doc: dict, approval: str, *, repo: Path = C.REPO, enabled
     except Exception as e:  # noqa: BLE001  (seq_tour interface missing, a model file unreadable, ...)
         raise Refusal(f"refusing a real G6 start: artifact SHA-256s cannot be computed: {type(e).__name__}: {e}") from e
     return {"commit": commit, "head": head, "env": env, "arts": arts, "executor": executor}
+
+
+def camera_gate(doc: dict, executor, texts) -> list[str]:
+    """Camera lists only. No stand-in of G5 ever gets through a real start, whatever the mode; registered lists wait for the sign-off of G5."""
+    CR = GX.CR
+    if not CR.CS.is_camera(doc):
+        return []
+    fake = getattr(executor, "STAND_IN", False) or getattr(getattr(executor, "camera_side", None), "STAND_IN", False)
+    p = CR.start_problems(doc, executor) + (["a stand-in of G5 is for tests only, never for a real start"] if fake else [])
+    if doc.get("mode") == "scored" and not C.signed_off(texts, "G5"):
+        p.append("G5 is not signed off: no row begins with '**G5 SIGNED OFF: PASS' and ends with the user's own yes")
+    return p
 
 
 def cli_execute_kw(a, execute_kw: dict | None) -> dict:
