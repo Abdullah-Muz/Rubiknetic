@@ -35,7 +35,7 @@ def _sha(b: bytes) -> str:
 
 
 def _git(repo: Path, *a: str) -> str:
-    r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+    r = subprocess.run(["git", "-c", "user.name=Quillon Testwright", "-c", "user.email=quillon.testwright@example.invalid", "-c", "commit.gpgsign=false",
                         "-C", str(repo), *a], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return r.stdout.strip()

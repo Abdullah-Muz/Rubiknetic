@@ -1,6 +1,7 @@
 """Closing review of the repaired release package tools at 431812ee (2026-12-23), by the reviewer. Made-up files only.
 
-Each test states what SHOULD hold. A strict xfail marks a case that does not hold today; it turns red once it does.
+Each test states what SHOULD hold. The 22 expected-failure marks of the review were removed with the repairs of the same day; no assertion
+was changed. ``_build`` gives the switches that --write asks for since then; test_install_artifact_bundle.py tests --write without them.
 Findings: docs/release/REVIEW_PACKAGE_TOOLS_2026-12-23.md, addendum. Run (repository root, WSL):
   python -B -m pytest -q -p no:cacheprovider tools/test_review_package_tools_2.py
 """
@@ -21,7 +22,7 @@ import build_artifact_bundle as B  # noqa: E402
 import install_artifact_bundle as I  # noqa: E402
 from test_build_artifact_bundle import _git, _tree  # noqa: E402
 from test_install_artifact_bundle import NAME, _build, _install, _set_content, world  # noqa: E402, F401
-from test_review_package_tools import hole, rel_of  # noqa: E402
+from test_review_package_tools import rel_of  # noqa: E402
 
 
 def write_order(w):
@@ -141,7 +142,6 @@ def test_a_private_name_in_a_path_of_the_package_is_refused(world, capsys):  # n
     assert rc != 0 and not a.exists()
 
 
-@hole("Q1: if login, computer name and git names cannot be read, the tool searches for nothing and builds")
 def test_an_archive_is_not_written_when_no_name_is_known(world):  # noqa: F811
     def unknown():
         raise OSError("not known")
@@ -150,7 +150,6 @@ def test_an_archive_is_not_written_when_no_name_is_known(world):  # noqa: F811
     assert _build(world)[0] != 0
 
 
-@hole("Q1: --write without any --refuse-name does not say that the Windows login was not searched for")
 def test_a_build_without_refuse_name_says_so(world, capsys):  # noqa: F811
     quiet_host(world)
     rc, _ = _build(world)
@@ -158,7 +157,6 @@ def test_a_build_without_refuse_name_says_so(world, capsys):  # noqa: F811
     assert rc != 0 or "--refuse-name" in got.out + got.err
 
 
-@hole("Q2: a login of fewer than four letters is left out without a word")
 def test_a_short_login_is_searched_or_reported(world, capsys):  # noqa: F811
     quiet_host(world, login="bob")
     _set_content(world, rel_of(world, ".xml"), b"<!-- by bob -->")
@@ -167,7 +165,6 @@ def test_a_short_login_is_searched_or_reported(world, capsys):  # noqa: F811
     assert rc != 0 or "too short" in got.out + got.err                # (the test folder has "short" in its name)
 
 
-@hole("Q3: first name or family name alone is not found, only both together")
 @pytest.mark.parametrize("text", [b"<!-- by Builder -->", b"<!-- ask Janette -->"])
 def test_one_part_of_the_git_name_is_refused(world, text):  # noqa: F811
     quiet_host(world)
@@ -176,7 +173,6 @@ def test_one_part_of_the_git_name_is_refused(world, text):  # noqa: F811
     assert _build(world)[0] == 2
 
 
-@hole("Q4: letters outside a-z are compared as UTF-8 bytes, in one letter case only")
 @pytest.mark.parametrize("data", ["JÖRG MÜLLER".encode(), "Jörg Müller".encode("latin-1"), "Jörg Müller".encode("utf-16-le")],
                          ids=["capitals", "latin-1", "utf-16"])
 def test_a_name_with_other_letters_is_refused(world, data):  # noqa: F811
@@ -186,7 +182,6 @@ def test_a_name_with_other_letters_is_refused(world, data):  # noqa: F811
     assert _build(world)[0] == 2
 
 
-@hole("Q5: a digit or letter directly beside the name hides it")
 @pytest.mark.parametrize("data", [b"by janebuilder2 ", b"\x0bA\0" + "janebuilder".encode("utf-16-le")], ids=["digit after it", "UTF-16 after a letter"])
 def test_a_name_with_a_neighbour_is_refused(world, data):  # noqa: F811
     quiet_host(world, login="janebuilder")
@@ -202,7 +197,6 @@ def _zip(*members):
     return z.getvalue()
 
 
-@hole("Q6: only one layer of zip is opened. Other packed content is passed without a word")
 @pytest.mark.parametrize("data", [gzip.compress(b"by janebuilder " * 9), _zip(("a.npz", _zip(("b.npy", b"by janebuilder " * 9))))], ids=["gzip", "zip in zip"])
 def test_a_name_in_other_packed_content_is_refused(world, data):  # noqa: F811
     quiet_host(world, login="janebuilder")
@@ -210,7 +204,6 @@ def test_a_name_in_other_packed_content_is_refused(world, data):  # noqa: F811
     assert _build(world)[0] == 2
 
 
-@hole("Q7: times and owner numbers inside a zip file (.npz) are not looked at")
 def test_times_and_owner_numbers_inside_the_table_are_refused(world):  # noqa: F811
     quiet_host(world)
     i = zipfile.ZipInfo("rho.npy", (2026, 11, 20, 23, 14, 8))
@@ -219,7 +212,6 @@ def test_times_and_owner_numbers_inside_the_table_are_refused(world):  # noqa: F
     assert _build(world)[0] == 2
 
 
-@hole("Q8: more forms of local paths")
 @pytest.mark.parametrize("text", [b"/users/jane/x", b"/media/jane/x", b"/Volumes/Work/x", b"/c/dev/robot/x", b"C:\\jane"])
 def test_more_local_paths_are_refused(world, text):  # noqa: F811
     quiet_host(world)
@@ -228,7 +220,6 @@ def test_more_local_paths_are_refused(world, text):  # noqa: F811
 
 
 # ----------------------------------------------------------------------------------------------------- builder: open licence entry
-@hole("L1: the build neither stops for nor mentions the TODO licence entry. It stands in the notice inside the archive only")
 def test_the_builder_says_that_a_licence_question_is_open(world, capsys):  # noqa: F811
     quiet_host(world)
     rc, _ = _build(world)
@@ -236,7 +227,6 @@ def test_the_builder_says_that_a_licence_question_is_open(world, capsys):  # noq
     assert rc != 0 or "TODO" in got.out + got.err
 
 
-@hole("L2: BUNDLE_MANIFEST.json gives BSD-3-Clause for the meshes without the open point that the notice explains")
 def test_the_manifest_in_the_archive_does_not_say_more_than_the_notice(world):  # noqa: F811
     quiet_host(world)
     _, a = _build(world)

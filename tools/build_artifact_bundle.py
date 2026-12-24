@@ -15,8 +15,16 @@ What it refuses (exit 2; nothing is written):
     from the G4 pilot manifests in CROSS_MANIFESTS;
   - a missing or different licence file of a source group;
   - a file (meshes and the table included) with a local path or a private name in it: the login, the computer name, the git
-    name and e-mail address, the authors of the last 50 commits, and every name given with --refuse-name. A search for
-    known names cannot find a name nobody told it; --refuse-name is for the Windows login and other user names.
+    name and e-mail address, the authors of the last 50 commits, and every name given with --refuse-name; first and family
+    name also one by one; packed content inside a file and file times or owner numbers inside an .npz are refused too.
+What --write needs besides (exit 1 without it; a dry run only says what is missing):
+  - at least one --refuse-name, and a login, computer name, git name and e-mail address that can be found out;
+  - --short-names-not-searched-accepted, if one of these names has fewer than four letters or is a common word like "user";
+  - --licence-entry-open-accepted. Two licence points are open (OPEN_LICENCE); the project owner decides, not this tool;
+  - a reader's page (READER_PAGE) at --tracked-rev that no longer says "Not available yet".
+What the search does not see: a name nobody told it, a part of a name inside a longer word or under four letters (the whole
+name is searched for), letters exchanged for others (ue for u with dots), packed content that does not stand at the
+beginning of a file, text inside pictures.
 Default: a dry run that lists the files. Only --write makes an archive, in a folder outside every git working tree:
   <out>/rubiknetic-artifacts-<version>.tar.gz and <the same>.sha256
 The archive holds the 35 files, the licence texts, BUNDLE_NOTICE.txt and BUNDLE_MANIFEST.json (sizes, SHA-256). Entries
@@ -26,7 +34,7 @@ The same commit, version and Python/zlib give the same bytes.
 Usage (WSL project venv or any Python 3.10+ with git; standard library only):
   python -B tools/build_artifact_bundle.py --source-root <main tree> [--list]
   python -B tools/build_artifact_bundle.py --source-root <main tree> --manifest-rev v0.1.0 --tracked-rev v0.1.0 \\
-      --write --version v0.1.0 --out <folder outside git>
+      --write --version v0.1.0 --out <folder outside git> --refuse-name <name> --licence-entry-open-accepted
 Options:
   --refuse-name NAME   a private name that must not be in the package (repeatable; not printed, not stored)
   --manifest PATH      a run MANIFEST.json instead of the scored one (dry run only; no comparison with the others)
@@ -53,8 +61,10 @@ import io  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
 import socket  # noqa: E402  (only gethostname(): no connection is made)
+import struct  # noqa: E402
 import subprocess  # noqa: E402
 import tarfile  # noqa: E402
+import unicodedata  # noqa: E402
 import zipfile  # noqa: E402
 import zlib  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -67,6 +77,8 @@ CROSS_MANIFESTS = ("experiments/E9_scored_g4/pilot_d10/run/results/MANIFEST.json
                    "experiments/E9_scored_g4/pilot_r2/run/results/MANIFEST.json")  # unscored pilots, same inputs
 BUNDLE_MANIFEST = "BUNDLE_MANIFEST.json"
 BUNDLE_NOTICE = "BUNDLE_NOTICE.txt"
+READER_PAGE = "docs/release/PACKAGE_INSTALL.md"
+NOT_YET = "Not available yet"                   # the note on the reader's page until there is a release
 VERSION_RE = re.compile(r"v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?")
 
 DENY_GLOBS = ("third_party_cad/robot/g2_step_derived/*", "*/ufactory_g2_step/*", "*.step", "*.STEP", "*.stp",
@@ -86,9 +98,12 @@ DENY_SHA256 = {     # contents that must never be shipped, whatever they are cal
     "154170b6019e5f08bca605208a58943a79d27547eb2a3a3164d15e7f8605ec22": "derived from UFACTORY STEP",
     "a65e2c4964dba1cf052c672c765e094d5b0487ac4d4d71479b9a349371ebb35d": "derived from UFACTORY STEP",
 }
-LOCAL_PATH = re.compile(                    # home folders, WSL mounts, X:\dir\ or X:/dir/, \\server\share
-    rb"/home/[A-Za-z0-9]|/root/[A-Za-z0-9]|/mnt/[a-z]/|/Users/[A-Za-z0-9]"
-    rb"|(?<![A-Za-z0-9])[A-Za-z]:[\\/]{1,2}[\w .-]{2,}[\\/]|\\\\[\w.-]{2,}\\{1,2}[\w.$-]{2,}")
+LOCAL_PATH = re.compile(        # home folders, mounted disks, X:\name or X:/dir/, \\server\share, /c/dir/ of Git Bash
+    rb"/home/[A-Za-z0-9]|/root/[A-Za-z0-9]|/mnt/[a-z]/|/Users/[A-Za-z0-9]|(?<!\w)(?i:/users/|/media/|/volumes/)[A-Za-z0-9]"
+    rb"|(?<![\w./])/[A-Za-z]/[\w.-]{2,}/|(?<![A-Za-z0-9])[A-Za-z]:(?:[\\/]{1,2}[\w .-]{2,}[\\/]|\\{1,2}[A-Za-z][\w.-]{3,})"
+    rb"|\\\\[\w.-]{2,}\\{1,2}[\w.$-]{2,}")
+ZIP = b"PK\x03\x04"
+PACKED = (ZIP, b"\x1f\x8b\x08", b"BZh", b"\xfd7zXZ\0", b"\x28\xb5\x2f\xfd", b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07")  # by their first bytes
 GENERIC_NAMES = {"root", "user", "admin", "ubuntu", "localhost", "noreply", "github"}     # too common to look for
 UNZIP_MAX = 100_000_000                     # bytes
 
@@ -98,22 +113,30 @@ SHA_MEN_LIC = "4fe659325706d0fc41592c8743d085a0bdf778056249f2a108943d22be916fb2"
 SHA_XR2_LIC = "685e81e0cd30124e24e834ea2bf39bfead4efc9907d021bc9d1ae0f2dcea1431"   # 1,538 bytes
 UFACTORY = "BSD-3-Clause (licence text in the file; Copyright (c) 2018, UFACTORY Inc.)"
 
+OPEN_LICENCE = (
+    'UFACTORY\'s xarm_ros2 names no licence for the package that holds the meshes: xarm_description/package.xml says "TODO: License '
+    'declaration". The only licence file of that repository is the BSD-3-Clause text at its root. 25 of the 35 files depend on that '
+    "package: 16 unchanged meshes, 7 converted meshes, the generated robot model and its calibration.",
+    "The generated robot model holds one length, 3 mm, that was measured on a UFACTORY G2 STEP file for which no licence was found.")
+UFACTORY_OPEN = ('OPEN POINT: package.xml of the package that holds the meshes says "TODO: License declaration"; the licence file at the root of '
+                 "the xarm_ros2 repository is a BSD-3-Clause text, Copyright (c) 2018, UFACTORY Inc. See open_points")
+
 GROUPS = (          # the globs only name the source of a listed file; the list alone decides what is packed
     {"group": "menagerie", "globs": ("third_party_cad/robot/src/menagerie/ufactory_xarm7/*",),
      "licence": UFACTORY, "licence_files": ((MEN_LIC, SHA_MEN_LIC),),
      "source": "https://github.com/google-deepmind/mujoco_menagerie (ufactory_xarm7/) at "
                "370c43965323c0944b433b202aac5058b5f907a9, unchanged"},
     {"group": "xarm_ros2", "globs": ("third_party_cad/robot/src/xarm_ros2/*",),
-     "licence": UFACTORY, "licence_files": ((XR2_LIC, SHA_XR2_LIC),),
+     "licence": UFACTORY_OPEN, "licence_files": ((XR2_LIC, SHA_XR2_LIC),),
      "source": "https://github.com/xArm-Developer/xarm_ros2 (branch humble, xarm_description/) at "
                "ac736c92b02de7ca7e0be6f737d77d46707464d8, unchanged"},
     {"group": "g2_meshes", "globs": ("third_party_cad/robot/g2_meshes/*",),
-     "licence": UFACTORY + "; derived work", "licence_files": (("third_party_cad/robot/g2_meshes/LICENSE",
+     "licence": "Modified by Rubiknetic. " + UFACTORY_OPEN, "licence_files": (("third_party_cad/robot/g2_meshes/LICENSE",
                                                                 SHA_XR2_LIC),),
      "source": "experiments/P2_robot_model/convert_g2_meshes.py (trimesh 5.2.1, pycollada 0.9.3) from xarm_ros2 "
                "xarm_description/meshes/gripper/xarm/*_g2.dae"},
     {"group": "generated", "globs": ("third_party_cad/robot/generated/*",),
-     "licence": UFACTORY + "; derived work", "licence_files": (("third_party_cad/robot/generated/LICENSE",
+     "licence": "Modified by Rubiknetic. " + UFACTORY_OPEN, "licence_files": (("third_party_cad/robot/generated/LICENSE",
                                                                 SHA_MEN_LIC), (XR2_LIC, SHA_XR2_LIC)),
      "source": "experiments/P2_robot_model/build_model.py (MuJoCo) from Menagerie xarm7.xml, xarm_ros2 "
                "xarm_description and g2_meshes/"},
@@ -181,55 +204,133 @@ def inside_git_tree(p: Path) -> Path | None:
     return None
 
 
-def private_names(args) -> list[tuple[str, re.Pattern]]:
-    """[(what it is, pattern)] of names that must not be in the package: login, computer name, git name and e-mail (config,
-    and authors of the last 50 commits), and every --refuse-name. The names themselves are never printed or stored."""
-    for n in args.refuse_name:
-        if len(n.strip()) < 4 or n.strip().lower() in GENERIC_NAMES:
-            raise Refused("--refuse-name: that name is too short or too common to be searched for")
-    found: list[tuple[str, str]] = [("a name given with --refuse-name", n) for n in args.refuse_name]
-    for what, get in (("the login name", getpass.getuser), ("the computer name", socket.gethostname)):
-        try:
-            found.append((what, get()))
-        except Exception:  # noqa: BLE001  (not known here: nothing to look for)
-            pass
-    for what, cmd in (("the git name", ("config", "user.name")), ("the git e-mail address", ("config", "user.email")),
-                      ("the name of a commit author", ("log", "-50", "--format=%an%n%cn")),
-                      ("the e-mail address of a commit author", ("log", "-50", "--format=%ae%n%ce"))):
-        try:
-            found += [(what, line) for line in git(args.repo, *cmd).splitlines()]
-        except subprocess.CalledProcessError:       # not set
-            pass
-    out: dict[str, tuple[str, re.Pattern]] = {}
-    for what, name in found:
-        name = name.strip().lower()
-        for n in {name, name.split("@")[0].split("+")[-1]}:
-            if len(n) < 4 or n in GENERIC_NAMES or n in out:
+def _encodings(text: str) -> list[tuple[bytes, bytes, bytes]]:
+    """[(pattern, 'no letter before', 'no letter after')] for ``text`` in UTF-8, Latin-1 and UTF-16, for data in small letters
+    (bytes.lower()): every letter case, blanks . _ - + between the words or nothing, and also without accents."""
+    text = unicodedata.normalize("NFC", text)
+    plain = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    out = []
+    for t in dict.fromkeys((text, plain, unicodedata.normalize("NFD", text))):
+        words = [w for w in re.split(r"[\s._+-]+", t) if w]
+        for enc in ("utf-8", "latin-1", "utf-16-le", "utf-16-be"):
+            def one(c: str, enc=enc) -> bytes:
+                forms = sorted({v.encode(enc).lower() for v in (c, c.lower(), c.upper())})
+                return re.escape(forms[0]) if len(forms) == 1 else b"(?:" + b"|".join(map(re.escape, forms)) + b")"
+            try:
+                sep = b"(?:" + b"|".join(re.escape(c.encode(enc)) for c in " \t._+-") + b")*"
+                pat = sep.join(b"".join(map(one, w)) for w in words)
+            except UnicodeEncodeError:          # this encoding cannot hold the name
                 continue
-            parts = [re.escape(p) for p in re.split(r"[\s._-]+", n) if p]
-            out[n] = (what, re.compile(rb"(?i)(?<![0-9a-z])" + r"[\s._-]*".join(parts).encode() + rb"(?![0-9a-z])"))
-    return list(out.values())
+            edge = (b"(?<![a-z])", b"(?![a-z])") if enc in ("utf-8", "latin-1") else (b"", b"")
+            out.append((pat, *edge))
+    return out
+
+
+class Names:
+    """The private names to look for. The names themselves are never printed or stored, only what kind they are.
+    patterns: [(kind, compiled pattern)]; searched, unread, short: kinds that are searched for, that could not be found out,
+    and that hold a name too short or too common to be searched for."""
+
+    def __init__(self, args):
+        self.patterns: list = []
+        self.searched: list[str] = []
+        self.unread: list[str] = []
+        self.short: list[str] = []
+        self._seen: set = set()
+        for n in args.refuse_name:
+            if len(n.strip()) < 4 or n.strip().lower() in GENERIC_NAMES:
+                raise Refused("--refuse-name: that name is too short or too common to be searched for")
+            self._add("a name given with --refuse-name", [n], parts=True)
+        for kind, get in (("the login name", getpass.getuser), ("the computer name", socket.gethostname)):
+            try:
+                self._add(kind, [get()], strict=True)
+            except Exception:  # noqa: BLE001
+                self._add(kind, [])
+
+        def ask(*cmd) -> list[str]:
+            try:
+                return git(args.repo, *cmd).splitlines()
+            except (subprocess.CalledProcessError, OSError):
+                return []
+        authors = [n for n in ask("log", "-50", "--format=%an%n%cn") if n != "GitHub"]      # GitHub itself, for web commits
+        self._add("the git name", ask("config", "user.name") + authors, parts=True, strict=True)
+        mails = [m for m in ask("config", "user.email") + ask("log", "-50", "--format=%ae%n%ce") if m.strip()]
+        self._add("the git e-mail address", mails + [m.split("@")[0].split("+")[-1] for m in mails], parts=True)
+
+    def _add(self, kind: str, names: list, parts: bool = False, strict: bool = False) -> None:
+        """``parts``: first and family name one by one too. ``strict``: a name that cannot be searched for is reported."""
+        names = [n.strip() for n in names if n and n.strip()]
+        if not names:
+            self.unread.append(kind)
+            return
+        for name in names:
+            pieces = [w for w in re.split(r"[\s._+-]+", name.split("@")[0]) if w] if parts else []
+            for i, n in enumerate([name, *(pieces if len(pieces) > 1 else [])]):
+                if len(n) < 4 or n.lower() in GENERIC_NAMES:
+                    if strict and kind not in self.short:
+                        self.short.append(kind)
+                    continue
+                if kind not in self.searched:
+                    self.searched.append(kind)
+                if (n.lower(), bool(i)) in self._seen:
+                    continue
+                self._seen.add((n.lower(), bool(i)))
+                label = f"a part of {kind}" if i else kind
+                for pat, before, after in _encodings(n):         # a part must not stand inside a longer word
+                    self.patterns.append((label, re.compile(before + pat + after if i else pat)))
+
+    def gaps(self) -> list[str]:
+        """What an archive must not be written with, in plain words."""
+        out = [f"{k} could not be found out, so it was not searched for" for k in self.unread]
+        return out + [f"{k} is or contains a name too short or too common to be searched for" for k in self.short]
+
+
+def zip_views(data: bytes) -> list[bytes] | str:
+    """Names, notes and contents of a zip file (.npz), or what is wrong with it."""
+    out = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            infos = z.infolist()
+            if sum(i.file_size for i in infos) > UNZIP_MAX:
+                return "a zip file too large to be searched"
+            for i in infos:
+                n, m = struct.unpack("<HH", data[i.header_offset + 26:i.header_offset + 30])
+                local = data[i.header_offset + 30 + n:i.header_offset + 30 + n + m]
+                if i.date_time != (1980, 1, 1, 0, 0, 0):
+                    return "a file time inside a zip file"
+                for extra in (i.extra, local):  # only the field for large files (id 1) is neutral
+                    while extra:
+                        kind, size = struct.unpack("<HH", extra[:4])
+                        if kind != 1:
+                            return "additional data (owner numbers, times) inside a zip file"
+                        extra = extra[4 + size:]
+                body = z.read(i)
+                if body.startswith(PACKED):
+                    return "packed content inside a zip file, which is not searched"
+                out += [i.filename.encode("utf-8", "replace"), i.comment, body]
+            out.append(z.comment)
+    except (zipfile.BadZipFile, zlib.error, struct.error, NotImplementedError, RuntimeError, EOFError, OSError):
+        return "a zip file that cannot be searched"
+    return out
 
 
 def leak(data: bytes, names: list | tuple = ()) -> str | None:
-    """A local path or a private name in ``data``: as plain text, as UTF-16, or in a member of a zip file (.npz). In every
-    kind of file, meshes included. Says what kind of thing was found, never the thing itself."""
+    """A local path or a private name in ``data``: as text in UTF-8, Latin-1 or UTF-16, or in a member of a zip file (.npz).
+    In every kind of file, meshes included. Says what kind of thing was found, never the thing itself."""
     views = [data]
     if b"\0" in data:
         views.append(data.replace(b"\0", b""))              # UTF-16 text becomes plain text
-    if data[:4] == b"PK\x03\x04":
-        try:
-            with zipfile.ZipFile(io.BytesIO(data)) as z:
-                infos = z.infolist()
-                if sum(i.file_size for i in infos) > UNZIP_MAX:
-                    return "a zip file too large to be searched"
-                for i in infos:
-                    views += [i.filename.encode("utf-8", "replace"), i.comment, i.extra, z.read(i)]
-        except (zipfile.BadZipFile, zlib.error, NotImplementedError, RuntimeError, EOFError, OSError):
-            return "a zip file that cannot be searched"
+    if data.startswith(ZIP):
+        inside = zip_views(data)
+        if isinstance(inside, str):
+            return inside
+        views += inside
+    elif data.startswith(PACKED):
+        return "packed content, which is not searched"
     for v in views:
         if LOCAL_PATH.search(v):
             return "a local path"
+    for v in map(bytes.lower, views):
         for what, pat in names:
             if pat.search(v):
                 return what
@@ -258,7 +359,8 @@ def plan(args) -> tuple[dict, dict]:
     man, man_name, man_sha, cross = load_manifests(args)
     arts = man.get("artifacts") or {}
     tracked = set(git(args.repo, "ls-tree", "-r", "--name-only", args.tracked_rev).splitlines())
-    src_root, names = Path(args.source_root).resolve(), private_names(args)
+    src_root, who = Path(args.source_root).resolve(), Names(args)
+    names = who.patterns
     rows, problems, licence_rows, data = [], [], {}, {}
     problems += [f"TRACKED in git, must never be committed: {r}" for r in listed if r in tracked]
     problems += [f"NOT_IN_MANIFEST: {r}" for r in listed if r not in arts]
@@ -313,7 +415,7 @@ def plan(args) -> tuple[dict, dict]:
             "manifest_commit": man.get("commit"), "compared_with": [n for n, _ in cross],
             "tracked_rev_sha": git(args.repo, "rev-parse", f"{args.tracked_rev}^{{commit}}").strip(),
             "n_listed": len(listed), "n_manifest_artifacts": len(arts), "n_untracked": len(rows), "n_ok": len(ok),
-            "bytes_ok": sum(r["size"] for r in ok), "names_searched": len(names), "files": rows,
+            "bytes_ok": sum(r["size"] for r in ok), "names_searched": who.searched, "names_gaps": who.gaps(), "files": rows,
             "licence_files": list(licence_rows.values()),
             "problems": problems}, data
 
@@ -373,7 +475,7 @@ def archive_bytes(pl: dict, data: dict, version: str, mtime: int, names: list | 
     groups = {rel: g for rel, (_, g) in data.items()}
     members[BUNDLE_NOTICE], groups[BUNDLE_NOTICE] = NOTICE_TEXT.format(version=version).encode("utf-8"), "notice"
     doc = {k: pl[k] for k in ("tool", "manifest", "manifest_sha256", "manifest_commit", "tracked_rev_sha")}
-    doc["version"] = version
+    doc["version"], doc["open_points"] = version, list(OPEN_LICENCE)
     doc["groups"] = {g["group"]: {"licence": g["licence"], "source": g["source"]} for g in GROUPS}
     doc["files"] = [{"path": r, "size": len(members[r]), "sha256": sha256_bytes(members[r]), "group": groups[r]}
                     for r in sorted(members)]
@@ -393,12 +495,33 @@ def archive_bytes(pl: dict, data: dict, version: str, mtime: int, names: list | 
     return gz.getvalue()
 
 
+def write_gate(args) -> list[str]:
+    """Everything that is still missing before an archive may be written; each entry says what to do."""
+    who, out = Names(args), []
+    if not args.refuse_name:
+        out.append("no --refuse-name given. The tool cannot find out the Windows login or other user names by itself: give each one, "
+                   "and your name, with --refuse-name")
+    out += [f"{k} could not be found out, so it would not be searched for. Repair that (for example with git config)" for k in who.unread]
+    if who.short and not args.short_names_not_searched_accepted:
+        out.append(f"too short or too common to be searched for: {', '.join(who.short)} (or one of its parts). Look through the files for it "
+                   "yourself, then add --short-names-not-searched-accepted")
+    if not args.licence_entry_open_accepted:
+        out.append("two licence points are open (listed under OPEN LICENCE POINTS). Whether the files are published all the same is the decision of the project owner. If, and "
+                   "only if, the owner has decided so, add --licence-entry-open-accepted. This tool knows of no such decision")
+    try:
+        if NOT_YET in git(args.repo, "show", f"{args.tracked_rev}:{READER_PAGE}"):
+            out.append(f'{READER_PAGE} still says "{NOT_YET}". Remove that note in the commit that gets the tag')
+    except subprocess.CalledProcessError:
+        out.append(f"{READER_PAGE} does not exist at {args.tracked_rev}")
+    return out
+
+
 def write_archive(pl: dict, data: dict, args) -> tuple[Path, str]:
     if git_bytes(args.repo, "show", f"{args.tracked_rev}:{LIST_REL}") != LIST_FILE.read_bytes():
         raise Refused(f"{LIST_REL} differs from the one at {args.tracked_rev}: use the tool of the release commit")
     mtime = int(git(args.repo, "log", "-1", "--format=%ct", args.tracked_rev))
     out = Path(args.out).resolve() / f"rubiknetic-artifacts-{args.version}.tar.gz"
-    blob = archive_bytes(pl, data, args.version, mtime, private_names(args))
+    blob = archive_bytes(pl, data, args.version, mtime, Names(args).patterns)
     digest = sha256_bytes(blob)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("xb") as f:                             # never overwrites
@@ -410,6 +533,12 @@ def write_archive(pl: dict, data: dict, args) -> tuple[Path, str]:
     return out, digest
 
 
+def print_open_points() -> None:
+    print("OPEN LICENCE POINTS (the project owner decides; this tool does not):")
+    for p in OPEN_LICENCE:
+        print(f"  - {p}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--manifest", type=Path)
@@ -419,6 +548,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source-root", type=Path)
     ap.add_argument("--refuse-name", action="append", default=[], metavar="NAME",
                     help="a private name that must not be in any file (repeatable; never printed or stored)")
+    ap.add_argument("--short-names-not-searched-accepted", action="store_true",
+                    help="write although a name of yours is too short to be searched for (you have looked yourself)")
+    ap.add_argument("--licence-entry-open-accepted", action="store_true",
+                    help="write although the licence points are open; only after the project owner has decided to publish")
     ap.add_argument("--list", action="store_true", help="print every file with its size and SHA-256")
     ap.add_argument("--json", type=Path, help="write the plan as JSON (outside any git working tree)")
     ap.add_argument("--write", action="store_true", help="make the archive (needs --out and --version)")
@@ -441,6 +574,10 @@ def main(argv: list[str] | None = None) -> int:
                     raise Refused(f"refusing to write rubiknetic-artifacts-{a.version}{end}: it exists already")
             if a.manifest:
                 raise Refused("--manifest is for dry runs only: an archive is compared with the committed manifests")
+            missing = write_gate(a)
+            if missing:
+                print_open_points()
+                raise Refused("no archive is written:\n" + "\n".join(f"  - {m}" for m in missing))
         try:
             pl, data = plan(a)
         except subprocess.CalledProcessError as e:
@@ -452,7 +589,13 @@ def main(argv: list[str] | None = None) -> int:
               f"{pl['n_manifest_artifacts'] - pl['n_untracked']} of {pl['n_manifest_artifacts']} artifacts "
               f"(not bundled); untracked: {pl['n_untracked']}; on the list: {pl['n_listed']}; OK: {pl['n_ok']} "
               f"({pl['bytes_ok']:,} bytes)")
-        print(f"searched every file for local paths and {pl['names_searched']} private name(s)")
+        print("searched every file for local paths and for: " + (", ".join(pl["names_searched"]) or "no name at all"))
+        print("(kinds only, the names are not shown; first and family name also one by one, if they have four letters or more)")
+        if not a.refuse_name:
+            print("NOT SEARCHED FOR: the Windows login and other user names. The tool cannot find them out; give them with --refuse-name")
+        for g in pl["names_gaps"]:
+            print(f"NOT SEARCHED FOR: {g}")
+        print_open_points()
         by_group: dict = {}
         for r in pl["files"]:
             by_group.setdefault((r["rule"], r.get("group")), []).append(r)
@@ -472,6 +615,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"REFUSED: {len(pl['problems'])} problem(s):")
             for p in pl["problems"]:
                 print(f"  - {p}")
+            if any("CONTAINS a" in p or "CONTAINS the" in p for p in pl["problems"]):
+                print("CONTAINS: look into the file. If the find is an ordinary word and no name, the file is still refused: there is no "
+                      "switch for that, change this tool with a second person looking on.")
             return 2
         if not a.write:
             print(f"DRY RUN: nothing copied. The archive would hold {pl['n_ok']} artifacts, "

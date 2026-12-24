@@ -50,6 +50,7 @@ def world(tmp_path, monkeypatch):
         _write(repo, rel, man)
     _write(repo, "LICENSE", b"synthetic Apache text\n")
     _write(repo, "NOTICE", b"synthetic notice\n")
+    _write(repo, B.READER_PAGE, b"made-up page for the reader\n")
     _write(repo, ".gitignore", b"third_party_cad/\nexperiments/*/results/tables/\n")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "release")
@@ -64,8 +65,9 @@ def world(tmp_path, monkeypatch):
 
 
 def _build(w, out="pkg", *extra):
+    """An archive with everything that --write asks for. (The tests of these conditions call the tool themselves.)"""
     rc = B.main(["--repo", str(w["repo"]), "--manifest-rev", "HEAD", "--write", "--version", V, "--out",
-                 str(w["tmp"] / out), *extra])
+                 str(w["tmp"] / out), "--refuse-name", "Zorblatt Quenby", "--licence-entry-open-accepted", *extra])
     return rc, w["tmp"] / out / f"{NAME}.tar.gz"
 
 
@@ -464,3 +466,120 @@ def test_a_wrong_file_that_appears_while_installing_stops_the_run_and_stays(worl
     world["mp"].setattr(Path, "open", real)
     assert theirs.read_bytes() == b"another file"
     assert [r for r in order if (world["clone"] / r).exists()] == [order[4]]
+
+
+# ---------------------------------------------------------------- after the closing review (2026-12-23): what --write asks for
+
+OPEN = "--licence-entry-open-accepted"
+SHORT = "--short-names-not-searched-accepted"
+NAMED = ("--refuse-name", "Zorblatt Quenby")
+
+
+def _bare(w, *extra, write=True):
+    """The tool as called, without the switches that ``_build`` adds."""
+    return B.main(["--repo", str(w["repo"]), "--manifest-rev", "HEAD", *(["--write", "--version", V, "--out", str(w["tmp"] / "pkg")] if write else []),
+                   *extra])
+
+
+@pytest.mark.parametrize("given,says", [((OPEN,), "no --refuse-name given"), (NAMED, "decision of the project owner"),
+                                        ((), "no --refuse-name given")])
+def test_write_refuses_without_names_or_with_the_licence_points_open(world, capsys, given, says):
+    assert _bare(world, *given) == 1
+    got = capsys.readouterr()
+    assert says in got.err and "TODO: License declaration" in got.out and "25 of the 35 files" in got.out and "3 mm" in got.out
+    assert not (world["tmp"] / "pkg").exists()
+    assert _bare(world, *NAMED, OPEN) == 0
+
+
+@pytest.mark.parametrize("what", ["login", "computer", "git"])
+def test_write_refuses_when_one_kind_of_name_cannot_be_found_out(world, capsys, what):
+    def unknown(*a):
+        raise OSError("not known")
+    if what == "git":
+        real = B.git
+        world["mp"].setattr(B, "git", lambda repo, *a: "" if a[0] == "config" or "-50" in a else real(repo, *a))
+    else:
+        world["mp"].setattr(*((B.getpass, "getuser") if what == "login" else (B.socket, "gethostname")), unknown)
+    assert _bare(world, *NAMED, OPEN) == 1 and not (world["tmp"] / "pkg").exists()
+    kind = {"login": "the login name", "computer": "the computer name", "git": "the git name"}[what]
+    assert f"{kind} could not be found out" in capsys.readouterr().err
+    assert _bare(world, *NAMED, write=False) == 0 and f"NOT SEARCHED FOR: {kind}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("login", ["zoe", "root"])
+def test_a_short_or_common_login_needs_the_switch_and_is_not_shown(world, capsys, login):
+    world["mp"].setattr(B.getpass, "getuser", lambda: login)
+    world["mp"].setattr(B.socket, "gethostname", lambda: "buildhost")
+    assert _bare(world, *NAMED, OPEN) == 1
+    got = capsys.readouterr()
+    assert SHORT in got.err and "the login name" in got.err and (login == "root" or login not in got.out + got.err)    # "root" is a word of the text
+    assert _bare(world, *NAMED, OPEN, SHORT) == 0
+
+
+def test_a_short_family_name_needs_the_switch(world, capsys):
+    _git(world["repo"], "config", "user.name", "Quillon Oz")
+    assert _bare(world, *NAMED, OPEN) == 1 and "the git name" in capsys.readouterr().err
+    assert _bare(world, *NAMED, OPEN, SHORT) == 0
+
+
+def test_the_dry_run_names_the_kinds_it_searched_for_and_no_name(world, capsys):
+    assert _bare(world, *NAMED, write=False) == 0
+    out = capsys.readouterr().out
+    line = next(x for x in out.splitlines() if x.startswith("searched every file"))
+    for kind in ("a name given with --refuse-name", "the login name", "the computer name", "the git name", "the git e-mail address"):
+        assert kind in line
+    assert "OPEN LICENCE POINTS" in out and not any(n in out.lower() for n in ("zorblatt", "quenby", "quillon", "testwright"))
+    assert _bare(world, write=False) == 0 and "NOT SEARCHED FOR: the Windows login" in capsys.readouterr().out
+
+
+def test_a_given_first_name_alone_is_found_and_not_shown(world, capsys):
+    rel = next(f["path"] for f in world["files"] if f["path"].endswith("link3.stl"))
+    _set_content(world, rel, b"\0\0ask Quenby1\0")
+    assert _bare(world, *NAMED, write=False) == 2
+    out = capsys.readouterr().out
+    assert f"CONTAINS a part of a name given with --refuse-name: {rel}" in out and "look into the file" in out and "quenby" not in out.lower()
+
+
+def test_a_name_part_inside_a_longer_word_is_no_find(world):
+    rel = next(f["path"] for f in world["files"] if f["path"].endswith(".xml"))
+    _set_content(world, rel, b"<!-- mark: tested on a benchmark -->")
+    assert _bare(world, "--refuse-name", "Bench Tester", write=False) == 0
+    assert _bare(world, "--refuse-name", "Mark Zorblatt", write=False) == 2
+
+
+@pytest.mark.parametrize("page,code", [(b"> **Not available yet (2026-12-23).**\n", 1), (None, 1), (b"ready\n", 0)])
+def test_write_refuses_while_the_readers_page_says_not_available(world, capsys, page, code):
+    p = world["repo"] / B.READER_PAGE
+    p.unlink() if page is None else p.write_bytes(page)
+    _git(world["repo"], "commit", "-qam", "page")
+    assert _bare(world, *NAMED, OPEN) == code
+    assert (B.READER_PAGE in capsys.readouterr().err) == bool(code)
+
+
+def test_the_open_points_stand_in_the_manifest_of_the_archive(world):
+    _, a = _build(world)
+    with tarfile.open(a) as t:
+        doc = json.loads(t.extractfile(f"{NAME}/{B.BUNDLE_MANIFEST}").read())
+    assert len(doc["open_points"]) == 2 and "25 of the 35" in doc["open_points"][0] and "3 mm" in doc["open_points"][1]
+    for g in ("xarm_ros2", "g2_meshes", "generated"):
+        assert "OPEN POINT" in doc["groups"][g]["licence"]
+    assert "OPEN" not in doc["groups"]["menagerie"]["licence"] and "accepted" not in json.dumps(doc)
+    n = sum(f["group"] in ("xarm_ros2", "g2_meshes", "generated") for f in doc["files"])
+    assert n == 25
+
+
+def test_a_neutral_npz_passes_and_a_foreign_field_does_not(world):
+    import zipfile
+    rel = next(f["path"] for f in world["files"] if f["path"].endswith(".npz"))
+    for extra, rc in ((b"", 0), (b"UT\x05\x00\x01\0\0\0\0", 2)):
+        z, i = io.BytesIO(), zipfile.ZipInfo("rho.npy")
+        i.extra = extra
+        with zipfile.ZipFile(z, "w") as f, f.open(i, "w", force_zip64=True) as m:      # as numpy writes it
+            m.write(b"numbers")
+        _set_content(world, rel, z.getvalue())
+        assert _bare(world, *NAMED, write=False) == rc
+
+
+@pytest.mark.parametrize("ok", [b"see https://example.org/users/x and a/b/cd/e", b"ratio 1:2, x:\\n", b"v//c 3/4", b"meshes/media/x"])
+def test_more_ordinary_text_is_not_a_local_path(ok):
+    assert B.leak(ok) is None
