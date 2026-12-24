@@ -211,3 +211,85 @@ It has not been posted, and I contacted nobody.
 (J1 was shown inside one process).
 
 **READY WITH CHANGES**
+
+---
+
+# Check of the last repairs (`d8e84e85..4a1dd3fa`), 2026-12-23
+
+Same reviewer. Made-up files and names only; no package of the real files, nothing published, nobody contacted, nothing repaired, nothing of round 3 opened. The licence
+points and the publication are decisions of the user; nothing here decides them. Labels: `FACT` (run or read), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
+
+## B1. Result
+
+**READY for a real build of today's 35 files once the user's decisions are made, if the manual is followed in a clean shell.** `FACT`: the 35 contents are fixed by checksum and
+were searched more strictly than the tool does it (A4); the manual was walked command by command (B6).
+**The two rules "fails closed" and "cannot be gone around" are not fully met.** Five small gaps (G1, G2, N1, N2, N3) should be closed first; each needs a few lines (`PROPOSAL`).
+
+## B2. Tests (`FACT`, WSL)
+
+| Files | Result |
+|---|---|
+| the four older files | **178 passed, 1 skipped, 1 expected failure**, as the author says |
+| `tools/test_review_package_tools_3.py` (new, 40 cases, run in three parts) | **21 passed, 19 expected failures**; each of the 19 was also run with `--runxfail` |
+
+## B3. Findings of the closing review
+
+| Finding | State |
+|---|---|
+| J1 two installs | **closed** for the reported case. A gap stays and is stated by the author: the first run fails for another reason (full disk) after the second one has reported success |
+| J2 file exchanged meanwhile | **closed**; small remainders I5, I6 |
+| Q1 fails closed | **partly**: without `--refuse-name`, or with an unknown login or computer name, nothing is written. N1, N2, N3 stay |
+| Q2, Q3, Q5, Q6, Q8 | **closed** |
+| Q4 letters and encodings | **closed** for UTF-8, Latin-1, UTF-16, all letter cases (25 ways inside a mesh). N4 stays |
+| Q7 times and owners in the table | **closed**; remainder N5 |
+| L1, L2 licence points | **closed**: refused without the switch, printed every time, stated in the archive's manifest. Ways around: G1-G3 |
+| W1 reader's page | **closed** for the present wording; G4 stays |
+
+## B4. Can the licence point or the reader's page be gone around?
+
+**No** (`FACT`): other switches, a variable named like the switch, an edited list file, a dry run with or without `--json`. A dry run never writes an archive.
+**Yes:**
+
+- **G1 (medium, `FACT`).** Switches can be shortened: `--lic` is accepted as the owner's decision. *`PROPOSAL`:* `allow_abbrev=False`.
+- **G2 (medium, `FACT`).** With `GIT_DIR` set in the shell, every question to git goes to another repository: page, manifests, licence, names, time. The builder then wrote a (made-up) archive although the
+  page of its own repository held the note. No switch shows it. *`PROPOSAL`:* remove all `GIT_*` variables before calling git (`git_bytes`, line 160).
+- **G3 (low, `FACT`).** `--repo` may be any repository; the same effect, but visible in the command. *`PROPOSAL`:* not with `--write`.
+- **G4 (low, `FACT`).** The note is found in one spelling only. Small letters, a line break or a bold word inside it, or removing only the first of its sentences ("There is no release and no download today" stays) let the
+  build pass.
+
+`INFERENCE`: somebody who edits the tool itself can remove every check. The manual's `git status` line guards against doing so by accident.
+
+## B5. Names
+
+- **N1 (medium, `FACT`).** `--refuse-name "<Windows login>"`, the place holder of the manual left as it is, counts as a name. With both place holders the build stops, but by luck: the word "name" stands in the notice.
+  *`PROPOSAL`:* refuse `<` and `>` in a name.
+- **N2 (medium, `FACT`).** The login comes from the variables `LOGNAME`, `USER`, `LNAME`, `USERNAME`, if one is set (line 244). With another value the real login is neither searched for nor reported.
+  *`PROPOSAL`:* ask `pwd` as well.
+- **N3 (medium, `FACT`).** Names of old commits count as "the git name" (lines 255-256). If the person who builds has no `user.name`, nothing is said.
+- **N4 (low, `FACT`).** Missed: letters written as escapes (`ö` in JSON, `&#246;` in XML) and other encodings (cp1251). Only names with letters outside a-z are concerned.
+- **N5 (low, `FACT`).** A zip member that the index does not name, and the time in a member's own header, are not looked at.
+
+`FACT`: a found name is not shown. `ASSUMPTION`: the names given with `--refuse-name` are the right ones; the tool cannot know.
+
+## B6. The installer's clean-up, and the manual
+
+**Can it remove or overwrite a file it did not make?** Overwrite: no (`FACT`). A file that was there before the start: no (`FACT`). For files that appear *while* it runs:
+
+- **I5 (low, `FACT`).** A file counts as its own if it is a beginning of the right content. So an empty file, put in the place of an installed one, is removed.
+- **I6 (low, `FACT`).** The clean-up does not look for links on the way again (line 182). If a folder is exchanged for a link in these seconds, an equal file at the other end is removed, outside the clone.
+- **I7 (low, `FACT`).** A second Ctrl-C ends the clean-up; the files that stay are not named. The next run finds the finished ones correct.
+
+**Links and junctions.** `FACT`: a junction that is there before the start is recognised (Windows, Python 3.14.7, run again today). **Still needs a real test:** a whole installation in PowerShell; a junction made during the
+run; a clone in a cloud folder (OneDrive), on a mapped or `subst` drive, or reached by a short 8.3 name. `INFERENCE`: these could make the comparison in `stays_inside()` fail, which refuses and harms nothing.
+
+**`PACKAGE_MAINTAINER.md`, command by command.** `FACT`: with a made-up project all commands of sections 1 and 2 do what the page says: 35 OK, `DRY RUN`, the stop without the licence switch, the archive with it, `OK`, 43 lines,
+owner 0/0, the notice. On the real files the first command gives 35 of 35 (8,730,218 bytes) and nothing under "NOT SEARCHED FOR". Two differences:
+
+- **M1 (low, `FACT`).** The tool's introduction says that a dry run tells what is missing. It does not mention the reader's page; the owner learns it only at `--write`.
+- **M2 (low, `FACT`).** The tool calls the 3 mm value an open point. Row 2 of section 5 recommends "yes" and, unlike row 4, does not say that it is not decided.
+
+## B7. Not checked
+
+A package of the real files; PowerShell; the cases named under "real test"; macOS; real parallel processes; step 3 of the manual (GitHub); the licence question itself.
+
+**READY for these 35 files after the user's decisions; close G1, G2, N1, N2 and N3 first (`PROPOSAL`).**
