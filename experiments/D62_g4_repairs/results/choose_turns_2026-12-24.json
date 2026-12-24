@@ -1,0 +1,693 @@
+{
+ "line_c1": {
+  "half": {
+   "at zero": 0.59,
+   "per degree": 0.31,
+   "scatter": 0.5,
+   "mean": 0.83
+  },
+  "quarter": {
+   "at zero": 0.27,
+   "per degree": 0.44,
+   "scatter": 0.29,
+   "mean": 0.6
+  }
+ },
+ "C5_own_turn": {
+  "turn": "PR2 s28154 t4",
+  "move": "R2",
+  "side": "-y",
+  "twist": 1.48,
+  "crooked": 0.48,
+  "about_pad_normal": -0.44,
+  "straight_if_crooked_is_the_cause": 0.59,
+  "line_says_straightening_removes": 0.15,
+  "straight_if_the_turn_is": [
+   0.83,
+   1.48
+  ],
+  "simulated_s": 133,
+  "edit_to_turn_s": 2.5,
+  "pad_force_N": [
+   19.5,
+   20.4
+  ],
+  "pads_pressed_in_mm": 0.4
+ },
+ "large_and_crooked": [
+  {
+   "turn": "D10 s28145 t12",
+   "move": "U2",
+   "side": "-y",
+   "twist": 1.82,
+   "crooked": 1.37,
+   "about_pad_normal": -0.84,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.42,
+   "straight_if_the_turn_is": [
+    0.83,
+    1.82
+   ],
+   "simulated_s": 412,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.43
+  },
+  {
+   "turn": "PR3 s28169 t18",
+   "move": "R2",
+   "side": "+x",
+   "twist": 1.75,
+   "crooked": 1.13,
+   "about_pad_normal": -0.58,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.35,
+   "straight_if_the_turn_is": [
+    0.83,
+    1.75
+   ],
+   "simulated_s": 548,
+   "edit_to_turn_s": 2.0,
+   "pad_force_N": [
+    19.9,
+    19.9
+   ],
+   "pads_pressed_in_mm": 0.53
+  },
+  {
+   "turn": "PR2 s28156 t10",
+   "move": "R'",
+   "side": "+x",
+   "twist": 1.52,
+   "crooked": 1.39,
+   "about_pad_normal": -1.17,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.61,
+   "straight_if_the_turn_is": [
+    0.6,
+    1.52
+   ],
+   "simulated_s": 346,
+   "edit_to_turn_s": 2.0,
+   "pad_force_N": [
+    19.9,
+    19.9
+   ],
+   "pads_pressed_in_mm": 0.47
+  },
+  {
+   "turn": "PR2 s28156 t4",
+   "move": "F2",
+   "side": "-y",
+   "twist": 1.44,
+   "crooked": 0.95,
+   "about_pad_normal": -0.85,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.29,
+   "straight_if_the_turn_is": [
+    0.83,
+    1.44
+   ],
+   "simulated_s": 145,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.5,
+    20.4
+   ],
+   "pads_pressed_in_mm": 0.47
+  },
+  {
+   "turn": "D10 s28147 t8",
+   "move": "B2",
+   "side": "-y",
+   "twist": 1.42,
+   "crooked": 0.85,
+   "about_pad_normal": -0.68,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.26,
+   "straight_if_the_turn_is": [
+    0.83,
+    1.42
+   ],
+   "simulated_s": 288,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.5,
+    20.4
+   ],
+   "pads_pressed_in_mm": 0.42
+  },
+  {
+   "turn": "PR3 s28164 t6",
+   "move": "L2",
+   "side": "-y",
+   "twist": 1.4,
+   "crooked": 0.71,
+   "about_pad_normal": -0.52,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.22,
+   "straight_if_the_turn_is": [
+    0.83,
+    1.4
+   ],
+   "simulated_s": 204,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.5,
+    20.4
+   ],
+   "pads_pressed_in_mm": 0.39
+  },
+  {
+   "turn": "PR3 s28166 t16",
+   "move": "D2",
+   "side": "-y",
+   "twist": 1.37,
+   "crooked": 1.25,
+   "about_pad_normal": -0.59,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.39,
+   "straight_if_the_turn_is": [
+    0.83,
+    1.37
+   ],
+   "simulated_s": 530,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.47
+  },
+  {
+   "turn": "PR2 s28156 t2",
+   "move": "R'",
+   "side": "+x",
+   "twist": 1.29,
+   "crooked": 1.08,
+   "about_pad_normal": -0.83,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.47,
+   "straight_if_the_turn_is": [
+    0.6,
+    1.29
+   ],
+   "simulated_s": 80,
+   "edit_to_turn_s": 2.0,
+   "pad_force_N": [
+    19.9,
+    19.9
+   ],
+   "pads_pressed_in_mm": 0.45
+  },
+  {
+   "turn": "D10 s28149 t6",
+   "move": "B2",
+   "side": "+y",
+   "twist": 1.24,
+   "crooked": 1.58,
+   "about_pad_normal": -1.53,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.49,
+   "straight_if_the_turn_is": [
+    0.83,
+    1.24
+   ],
+   "simulated_s": 219,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.5,
+    20.4
+   ],
+   "pads_pressed_in_mm": 0.42
+  },
+  {
+   "turn": "PR2 s28152 t8",
+   "move": "R'",
+   "side": "+x",
+   "twist": 1.23,
+   "crooked": 1.21,
+   "about_pad_normal": -1.04,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.53,
+   "straight_if_the_turn_is": [
+    0.6,
+    1.23
+   ],
+   "simulated_s": 284,
+   "edit_to_turn_s": 2.0,
+   "pad_force_N": [
+    19.9,
+    19.9
+   ],
+   "pads_pressed_in_mm": 0.42
+  }
+ ],
+ "small_and_crooked": [
+  {
+   "turn": "PR3 s28166 t4",
+   "move": "B2",
+   "side": "+y",
+   "twist": 0.38,
+   "crooked": 1.07,
+   "about_pad_normal": -0.32,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.33,
+   "straight_if_the_turn_is": [
+    0.83,
+    0.38
+   ],
+   "simulated_s": 115,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.44
+  },
+  {
+   "turn": "PR2 s28152 t4",
+   "move": "B2",
+   "side": "+y",
+   "twist": 0.3,
+   "crooked": 1.0,
+   "about_pad_normal": -0.31,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.31,
+   "straight_if_the_turn_is": [
+    0.83,
+    0.3
+   ],
+   "simulated_s": 126,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.42
+  },
+  {
+   "turn": "PR2 s28152 t6",
+   "move": "U",
+   "side": "+y",
+   "twist": 0.4,
+   "crooked": 1.26,
+   "about_pad_normal": -0.79,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.55,
+   "straight_if_the_turn_is": [
+    0.6,
+    0.4
+   ],
+   "simulated_s": 204,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.46
+  },
+  {
+   "turn": "D10 s28145 t6",
+   "move": "F2",
+   "side": "-y",
+   "twist": 0.32,
+   "crooked": 0.93,
+   "about_pad_normal": 0.12,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.29,
+   "straight_if_the_turn_is": [
+    0.83,
+    0.32
+   ],
+   "simulated_s": 228,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.43
+  },
+  {
+   "turn": "PR2 s28156 t8",
+   "move": "U",
+   "side": "+y",
+   "twist": 0.11,
+   "crooked": 1.3,
+   "about_pad_normal": -0.35,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.57,
+   "straight_if_the_turn_is": [
+    0.6,
+    0.11
+   ],
+   "simulated_s": 266,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.46
+  },
+  {
+   "turn": "D10 s28147 t12",
+   "move": "R",
+   "side": "+y",
+   "twist": 0.34,
+   "crooked": 0.93,
+   "about_pad_normal": 0.59,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.41,
+   "straight_if_the_turn_is": [
+    0.6,
+    0.34
+   ],
+   "simulated_s": 438,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    20.4,
+    19.4
+   ],
+   "pads_pressed_in_mm": 0.43
+  },
+  {
+   "turn": "PR2 s28154 t12",
+   "move": "F",
+   "side": "+y",
+   "twist": 0.27,
+   "crooked": 0.88,
+   "about_pad_normal": -0.59,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.38,
+   "straight_if_the_turn_is": [
+    0.6,
+    0.27
+   ],
+   "simulated_s": 440,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.5,
+    20.4
+   ],
+   "pads_pressed_in_mm": 0.38
+  },
+  {
+   "turn": "PR3 s28166 t14",
+   "move": "B",
+   "side": "+y",
+   "twist": 0.15,
+   "crooked": 1.05,
+   "about_pad_normal": -0.59,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.46,
+   "straight_if_the_turn_is": [
+    0.6,
+    0.15
+   ],
+   "simulated_s": 446,
+   "edit_to_turn_s": 2.5,
+   "pad_force_N": [
+    19.4,
+    20.3
+   ],
+   "pads_pressed_in_mm": 0.46
+  },
+  {
+   "turn": "PR3 s28163 t16",
+   "move": "F2",
+   "side": "+x",
+   "twist": 0.09,
+   "crooked": 0.85,
+   "about_pad_normal": -0.42,
+   "straight_if_crooked_is_the_cause": 0.59,
+   "line_says_straightening_removes": 0.26,
+   "straight_if_the_turn_is": [
+    0.83,
+    0.09
+   ],
+   "simulated_s": 518,
+   "edit_to_turn_s": 2.0,
+   "pad_force_N": [
+    19.9,
+    19.9
+   ],
+   "pads_pressed_in_mm": 0.44
+  },
+  {
+   "turn": "PR3 s28168 t20",
+   "move": "B'",
+   "side": "+x",
+   "twist": 0.29,
+   "crooked": 0.85,
+   "about_pad_normal": -0.09,
+   "straight_if_crooked_is_the_cause": 0.27,
+   "line_says_straightening_removes": 0.37,
+   "straight_if_the_turn_is": [
+    0.6,
+    0.29
+   ],
+   "simulated_s": 603,
+   "edit_to_turn_s": 2.0,
+   "pad_force_N": [
+    19.9,
+    19.9
+   ],
+   "pads_pressed_in_mm": 0.39
+  }
+ ],
+ "readings_A_B_C": {
+  "C5's own turn alone": {
+   "crooked cube is the main cause": {
+    "A": 0.576,
+    "B": 0.221,
+    "C": 0.203
+   },
+   "the turn itself, value stays": {
+    "A": 0.059,
+    "B": 0.848,
+    "C": 0.093
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.225,
+    "B": 0.49,
+    "C": 0.285
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.315,
+    "B": 0.317,
+    "C": 0.368
+   }
+  },
+  "one: s28156 t4": {
+   "crooked cube is the main cause": {
+    "A": 0.573,
+    "B": 0.229,
+    "C": 0.199
+   },
+   "the turn itself, value stays": {
+    "A": 0.066,
+    "B": 0.836,
+    "C": 0.098
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.228,
+    "B": 0.486,
+    "C": 0.287
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.38,
+    "B": 0.297,
+    "C": 0.323
+   }
+  },
+  "one: s28156 t2": {
+   "crooked cube is the main cause": {
+    "A": 0.905,
+    "B": 0.012,
+    "C": 0.083
+   },
+   "the turn itself, value stays": {
+    "A": 0.026,
+    "B": 0.856,
+    "C": 0.118
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.158,
+    "B": 0.284,
+    "C": 0.557
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.564,
+    "B": 0.039,
+    "C": 0.397
+   }
+  },
+  "two: s28156 t2 t4": {
+   "crooked cube is the main cause": {
+    "A": 0.822,
+    "B": 0.033,
+    "C": 0.145
+   },
+   "the turn itself, value stays": {
+    "A": 0.012,
+    "B": 0.91,
+    "C": 0.077
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.144,
+    "B": 0.398,
+    "C": 0.459
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.453,
+    "B": 0.1,
+    "C": 0.447
+   }
+  },
+  "two: s28156 t2, s28152 t8": {
+   "crooked cube is the main cause": {
+    "A": 0.972,
+    "B": 0.001,
+    "C": 0.027
+   },
+   "the turn itself, value stays": {
+    "A": 0.006,
+    "B": 0.909,
+    "C": 0.085
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.081,
+    "B": 0.229,
+    "C": 0.69
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.616,
+    "B": 0.009,
+    "C": 0.376
+   }
+  },
+  "CHOSEN three: s28156 t2 t4, s28152 t8": {
+   "crooked cube is the main cause": {
+    "A": 0.933,
+    "B": 0.004,
+    "C": 0.063
+   },
+   "the turn itself, value stays": {
+    "A": 0.003,
+    "B": 0.937,
+    "C": 0.059
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.088,
+    "B": 0.339,
+    "C": 0.573
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.512,
+    "B": 0.031,
+    "C": 0.457
+   }
+  },
+  "three: s28156 t2 t4 t10": {
+   "crooked cube is the main cause": {
+    "A": 0.946,
+    "B": 0.003,
+    "C": 0.051
+   },
+   "the turn itself, value stays": {
+    "A": 0.001,
+    "B": 0.974,
+    "C": 0.026
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.091,
+    "B": 0.34,
+    "C": 0.569
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.545,
+    "B": 0.03,
+    "C": 0.425
+   }
+  },
+  "reserve in for t4": {
+   "crooked cube is the main cause": {
+    "A": 0.995,
+    "B": 0.0,
+    "C": 0.005
+   },
+   "the turn itself, value stays": {
+    "A": 0.0,
+    "B": 0.98,
+    "C": 0.02
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.045,
+    "B": 0.192,
+    "C": 0.762
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.699,
+    "B": 0.002,
+    "C": 0.3
+   }
+  },
+  "four: all of these": {
+   "crooked cube is the main cause": {
+    "A": 0.981,
+    "B": 0.001,
+    "C": 0.018
+   },
+   "the turn itself, value stays": {
+    "A": 0.0,
+    "B": 0.983,
+    "C": 0.017
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.052,
+    "B": 0.293,
+    "C": 0.655
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.586,
+    "B": 0.008,
+    "C": 0.406
+   }
+  },
+  "three half turns, three rounds": {
+   "crooked cube is the main cause": {
+    "A": 0.698,
+    "B": 0.075,
+    "C": 0.227
+   },
+   "the turn itself, value stays": {
+    "A": 0.001,
+    "B": 0.991,
+    "C": 0.008
+   },
+   "the turn itself, value falls back to its mean": {
+    "A": 0.128,
+    "B": 0.509,
+    "C": 0.362
+   },
+   "crookedness only as strong as on average": {
+    "A": 0.392,
+    "B": 0.191,
+    "C": 0.416
+   }
+  }
+ },
+ "force_of_both_pads_before_the_turn_N": {
+  "mean": 39.83,
+  "sd": 0.06,
+  "min": 39.56,
+  "max": 39.9
+ },
+ "pads_pressed_in_before_the_turn_mm": {
+  "min": 0.35,
+  "max": 0.53
+ }
+}

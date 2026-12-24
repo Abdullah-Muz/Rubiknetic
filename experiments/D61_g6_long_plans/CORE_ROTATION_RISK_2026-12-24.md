@@ -3,6 +3,8 @@
 2026-12-24. DEVELOPMENT; UNSCORED; no recommendation. No simulation, no MuJoCo; all records read only. Script `core_rotation_study.py`, tests `test_d61_core_rotation.py`, numbers `results/core_rotation_study_2026-12-24.json`. Lines and rows: `main` at
 `49cac47f`. PR3 ended with a mechanical PASS under exception V8, not accepted by the user yet.
 
+> **Corrected on 2026-12-24, see sections 8 and 9.** Headline now: about one in two; about 15 to 80 % fits the data.
+
 **In short.** Before most turns arm A holds the cube slightly crooked, so arm B turns the layer about an axis that is not quite the cube's own. That forces the held cube to give way in arm A's grip, most in half turns. For the 20 clean scored tours the chance of at least one value above 2.0 degrees is
 **about 40 to 60 % with the shapes that fit best, with an honest range from about 1 to 78 %. The data cannot decide it.** For one solve of 20 turns: about 12 to 21 %.
 
@@ -104,3 +106,23 @@ The course of the rotation inside a turn (only the phase ends are stored); the c
 
 **The row "a half turn as two quarter turns" in section 5 is misleading.** "38 % would become 3 %" holds only if each quarter turn is judged by itself. `FACT`: by the tilt rule the two parts stand at right angles and add up to the twist of the half turn; in the c1 records the mean square of a half turn is 0.943, that of a quarter turn 0.471, so two of them
 give 0.942 (ratio 2.0, 95 % 1.4 to 2.9). Judged over both parts the chance stays at 38 %. **Splitting is no repair;** it splits the number. Source: `D62_g4_repairs/repair_numbers.py`, `DESIGN_DRAFT.md`. The other figures of this page do not change. The ratio of 2.0 also supports the mechanism of section 2.
+
+## 9. Corrections after the review, 2026-12-24
+
+Review: `docs/REVIEW_CORE_ROTATION_RISK_2026-12-24.md` (branch g4-decision-audit, 09e8559f). Where this section differs from the sections above, this section holds.
+
+**The headline now reads: about one in two that at least one of 20 clean tours goes over 2.0 degrees; about 15 to 80 % fits the data.**
+
+| Point | Correction |
+|---|---|
+| **F1** two quarter turns | Agreed, no repair (section 8). **One difference:** the review finds both parts together 1.05 to 1.22 times the half turn if the grip gives way only partly; I find 1.00 for every share. Case, share 0.5: the review lets the cube give way once per turn (0.71 and 0.50, together 1.12 against 1.00). I let it give way step by step while the layer turns; a half turn is then nothing but its two halves, and the sums are equal by construction. Which picture is right is not measured. Neither makes splitting a gain |
+| **F2** not a new risk | Agreed. `G4_ROUND3_CONFIRMATION_SHEET.md`, line 293, already gave P(scored 30 of 30) about 0.33 to 0.35 after a pass of round 3, and `G4_SCOPE_DECISION_BRIEF_FILLED.md`, line 247, 0.43 for the core rotation alone. This page refines an old warning |
+| **F3** the crooked cube's share | Agreed. The crooked cube **alone** explains 24 % on PR3. The 43 % belong to crooked cube, tilt between the arms and a constant together: "29 to 45 %, all causes together". The size of the turn alone gives 27 % |
+| **F4** other seeds | Agreed. In section 4's second comparison, seed 28133 had an injected fault on that very turn (TF4, 0.35) and 28130 comes after a fault and its retry (0.61). 28132 (TF3, 0.90) was left out without a word, my omission. **That comparison is withdrawn.** Left are three quarter turns of one sequence with three seeds. For half turns and for values above 0.9 nothing is known, so "belongs to the plan, not to chance" holds only for small quarter turns. The simulator is deterministic: the percentages describe what we do not know, not dice |
+| **F5** range | Agreed. "1 to 78 %" joined the lower end of one shape to the upper end of another. The review's own weighing gives 47 % (AIC), 41 % (BIC), 16 to 75 % (bootstrap that chooses the shape anew), 51 % (one Weibull shape, two sizes). Not recomputed by me |
+| **F6** what pressing leaves | Agreed. "1.06 to 1.55 degrees left" comes from five turns picked for being large, four of them two-layer. It is no estimate for one-layer turns. The largest rest there is 1.57, PR3 s28169 t18, on side +x, where D57 expected 0.30 to 0.57 |
+| **F8** "6 % by luck" | Agreed. With the uncertainty of the rate it is 9 % on average, 0.1 to 47 %. The "4 %" and "0.4 %" in `D62_g4_repairs` need the same caution |
+
+**Two more traps.** The crookedness before a turn is one end of the measured rotation, so the two are related by arithmetic as well as by mechanics. And turns do not straighten the cube: 0.77 degrees crooked on average before, 0.78 after.
+
+F7 (test first): `D62_g4_repairs/C5_X4_READINGS_BEFORE_RUN.md`. Nothing has been run.

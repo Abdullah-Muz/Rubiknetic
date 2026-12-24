@@ -1,0 +1,83 @@
+#!/bin/bash
+# D62: does a half turn twist a straight cube less? One replay after another, in the foreground (UNSCORED, DIAGNOSTIC state edits; prepared 2026-12-24, NOT RUN).
+#   bash run_straight_cube_tests.sh --dry-run            checks machine and inputs; starts nothing
+#   bash run_straight_cube_tests.sh --straight           the new test: s28156 t2 and t4, s28152 t4 and t8. NOT D51's C5. Only after the user's own yes stands in the decision log
+#   bash run_straight_cube_tests.sh --reserve            s28156 t10, only if the reading asks for it
+#   bash run_straight_cube_tests.sh --x4                 D51's X4 as prepared (P-208 (1), after PR3 by P-209); options can be combined
+# Before every job it refuses (exit 2) while another run of THIS project is active; other projects are named and ignored. It needs 5 GB available memory.
+# Stop: Ctrl-C. Start the same command again: finished jobs are skipped, an interrupted job begins from its start (there is no saving inside a job).
+# Outputs: experiments/D51_pr2_rca/out/ of the worktree g4-pr2-rca (not committed); logs in out/straight_cube/.
+set -u
+HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+CODE=/mnt/c/dev/Rubiknetic_wt_pr2_code
+MAIN=/mnt/c/dev/Rubiknetic
+LOGS=${SC_LOGS:-/mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/out/straight_cube}
+PY=${SC_PY:-/home/fwdev/.venvs/rubiknetic/bin/python}
+PROC=${SC_PROC:-/proc}
+FREE=${SC_FREE:-free -m}
+MIN_MB=5000
+DRY=0; A=; B=; C=
+for a in "$@"; do case "$a" in --dry-run) DRY=1;; --straight) A="t2 t4 small t8";; --reserve) B=reserve;; --x4) C=x4;; *) A=; B=; C=; DRY=0; break;; esac; done
+JOBS=$(echo $A $B $C)
+if [ -z "$JOBS" ]; then [ "$DRY" = 1 ] && JOBS="t2 t4 small t8 reserve x4" || { sed -n '2,10p' "$0"; exit 2; }; fi
+
+mine() {  # is process $1 this script or a child of it?
+  local q=$1
+  while [ "${q:-0}" -gt 1 ] 2> /dev/null; do [ "$q" = $$ ] && return 0; q=$(awk '/^PPid:/ {print $2}' "$PROC/$q/status" 2> /dev/null || echo 0); done
+  return 1
+}
+ours() {  # running programs of this project, except this script and its parents: Python, the launchers, the queue
+  local own=" $$ " p=$$ d c w
+  while [ "$p" -gt 1 ] 2> /dev/null; do p=$(awk '/^PPid:/ {print $2}' "$PROC/$p/status" 2> /dev/null || echo 0); own="$own$p "; done
+  for d in "$PROC"/[0-9]*; do
+    p=${d##*/}; case "$own" in *" $p "*) continue;; esac
+    c=$(tr '\0' ' ' < "$d/cmdline" 2> /dev/null) || continue
+    [ -n "$c" ] || continue
+    case "$c" in *python*|*run_pilot.sh*|*after_pilot_queue.sh*|*run_candidate.sh*|*run_stage0.sh*|*run_smoke.sh*|*run_straight_cube_tests.sh*) ;; *) continue;; esac
+    w=$(readlink "$d/cwd" 2> /dev/null || true)
+    mine "$p" && continue
+    if echo "$c $w" | grep -qi rubiknetic; then      # a run: MuJoCo loaded, or a name that is about to load it; unit tests and reports without MuJoCo do not count
+      if grep -qs libmujoco "$d/maps" || echo "$c" | grep -qE '(^|[ /])(run|seq_tour|replay[a-z0-9_]*|x_t18_variants|straight_cube_tests|make_tour_gif|calib[a-z_]*)\.py|run_pilot\.sh|after_pilot_queue\.sh|run_candidate\.sh|run_stage0\.sh|run_smoke\.sh|run_straight_cube_tests\.sh'; then
+        echo "OURS $p $w $(echo "$c" | cut -c1-110)"
+      fi
+    elif grep -qs libmujoco "$d/maps"; then echo "OTHER $p $w $(echo "$c" | cut -c1-80)"; fi
+  done
+}
+ready() {
+  local l why=0 n av
+  l=$(ours)
+  echo "$l" | grep '^OTHER' | sed 's/^OTHER/  other project, ignored:/' || true
+  if echo "$l" | grep -q '^OURS'; then echo "REFUSED: another run of this project is active:"; echo "$l" | grep '^OURS'; why=1; fi
+  n=$(ls "$MAIN"/experiments/E9_scored_g4/pilot_r3/run/results/PR3/s*.json 2> /dev/null | wc -l)      # ten finished records, not the file PILOT_DONE, which was written too early
+  [ "$n" -ge 10 ] || { echo "REFUSED: round 3 has only $n of 10 records"; why=1; }
+  av=$($FREE | awk '/^Mem:/ {print $7}')
+  [ "${av:-0}" -ge "$MIN_MB" ] || { echo "REFUSED: only ${av:-?} MB available, $MIN_MB needed"; why=1; }
+  return $why
+}
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$CODE/src
+if [ "$DRY" = 1 ]; then
+  ready; r=$?
+  "$PY" -B "$HERE/straight_cube_tests.py" dry; d=$?
+  for j in $JOBS; do [ -f "$LOGS/$j.ok" ] && echo "job $j: done" || echo "job $j: would run"; done
+  [ "$r" = 0 ] && [ "$d" = 0 ] && { echo "READY"; exit 0; }
+  echo "NOT READY"; exit 2
+fi
+mkdir -p "$LOGS"
+exec 9> "$LOGS/.lock"; flock -n 9 || { echo "REFUSED: this script is already running"; exit 2; }
+CHILD=
+stop() { trap - INT TERM; [ -n "$CHILD" ] && { pkill -TERM -P "$CHILD" 2> /dev/null; kill -TERM "$CHILD" 2> /dev/null; wait "$CHILD" 2> /dev/null; }; echo "INTERRUPTED; start the same command again"; exit 3; }
+trap stop INT TERM
+for j in $JOBS; do
+  [ -f "$LOGS/$j.ok" ] && { echo "$(date -u +%FT%TZ) $j: done already"; continue; }
+  ready || exit 2
+  "$PY" -B "$HERE/straight_cube_tests.py" dry --turn "$j" || exit 2
+  echo "$(date -u +%FT%TZ) $j: START (log: $LOGS/$j.log)"
+  cd "$CODE" || exit 2
+  nice -n 10 "$PY" -B -u "$HERE/straight_cube_tests.py" run --turn "$j" >> "$LOGS/$j.log" 2>&1 9>&- < /dev/null &
+  CHILD=$!; wait "$CHILD"; rc=$?; CHILD=
+  echo "$(date -u +%FT%TZ) $j: END exit $rc"
+  [ "$rc" = 0 ] || { echo "STOPPED: $j failed, see $LOGS/$j.log; nothing further was started"; exit 1; }
+  date -u +%FT%TZ > "$LOGS/$j.ok"
+done
+[ -n "$C" ] && "$PY" -B /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/x_t18_variants.py analyse --variant x4      # D51's own reading of X4
+"$PY" -B "$HERE/straight_cube_tests.py" analyse | tee "$LOGS/reading.json"
