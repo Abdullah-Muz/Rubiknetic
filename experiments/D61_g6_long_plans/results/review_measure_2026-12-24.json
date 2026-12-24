@@ -1,0 +1,288 @@
+{
+ "pr3": {
+  "totals": {
+   "handoff": 164,
+   "reorient": 51,
+   "turn": 60,
+   "handoff from a vertical grasp": 33
+  },
+  "edges": {
+   "handoff A p97:n-x:y+y B c1:n+x:y+y": 40,
+   "handoff B c1:n+x:y+y A p97:n-y:y+z": 38,
+   "reorient A p97:n-y:y+z p97:n-x:y+y": 18,
+   "turn p97:n-x:y+y c1:n+x:y+y 3": 15,
+   "reorient A p97:n-x:y+y p97:n+z:y-y": 14,
+   "handoff A p97:n+z:y-y B c1:n+x:y+z": 33,
+   "handoff B c1:n+x:y+z A p97:n-x:y+y": 33,
+   "turn p97:n-x:y+y c1:n+x:y+y 2": 10,
+   "turn p97:n-y:y+z c1:n+y:y+x 2": 7,
+   "reorient A p97:n-y:y+z p97:n+z:y-y": 19,
+   "handoff B c1:n+x:y+y A p97:n+y:y+z": 11,
+   "turn p97:n+y:y+z c1:n-y:y+x 3": 3,
+   "handoff A p97:n+y:y+z B c1:n+x:y+y": 9,
+   "turn p97:n-x:y+y c1:n+x:y+y 1": 10,
+   "turn p97:n+y:y+z c1:n-y:y+x 2": 3,
+   "turn p97:n+y:y+z c1:n-y:y+x 1": 5,
+   "turn p97:n-y:y+z c1:n+y:y+x 1": 7
+  },
+  "allowed_edges_never_seen": [],
+  "contexts": 43,
+  "arm_A": {
+   "moves_of_arm_A": 133,
+   "different_postures": 21,
+   "different_moves": 39,
+   "seen_once": {
+    "posture": 4,
+    "move": 10
+   },
+   "new_expected": {
+    "posture": 0.0301,
+    "move": 0.0752
+   },
+   "last_tour_with_a_new_one": {
+    "posture": 7,
+    "move": 9
+   },
+   "largest_joint_angle_rad": 5.86,
+   "compiler_expansions": [
+    [
+     34,
+     28
+    ],
+    [
+     25,
+     25
+    ],
+    [
+     33,
+     30
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     25,
+     25
+    ],
+    [
+     34,
+     33
+    ],
+    [
+     34,
+     29
+    ],
+    [
+     27,
+     25
+    ],
+    [
+     28,
+     26
+    ],
+    [
+     32,
+     26
+    ]
+   ]
+  },
+  "tours": {
+   "s28163": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 16,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 2.1
+   },
+   "s28164": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 14,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.64
+   },
+   "s28165": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 20,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 2.15
+   },
+   "s28166": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 16,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.83
+   },
+   "s28167": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 14,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.42
+   },
+   "s28168": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 20,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.83
+   },
+   "s28169": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 18,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.9
+   },
+   "s28170": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 14,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.39
+   },
+   "s28171": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 16,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.57
+   },
+   "s28172": {
+    "problems": [],
+    "faces_are_the_moves_that_were_seen": true,
+    "hold": "c1",
+    "retries": 0,
+    "handoffs_compared": 16,
+    "wrong_grasp_or_orientation": 0,
+    "worst_deg": 1.35
+   }
+  }
+ },
+ "20 turns, seeds of measure.py": {
+  "mean": {
+   "handoff": 57.9,
+   "reorient": 16.7,
+   "turn": 20.0
+  },
+  "operations_with_start_max": 100,
+  "operations_with_start_mean": 95.6,
+  "handoffs_from_a_vertical_grasp": 9.0,
+  "edges": {
+   "uses": 1892,
+   "new_uses": 0,
+   "new_share": 0.0,
+   "distinct": 17,
+   "distinct_new": 0,
+   "plans_with_a_new_one": 0,
+   "plans": 20,
+   "new": []
+  },
+  "contexts": {
+   "uses": 1892,
+   "new_uses": 1,
+   "new_share": 0.0005,
+   "distinct": 44,
+   "distinct_new": 1,
+   "plans_with_a_new_one": 1,
+   "plans": 20,
+   "new": [
+    [
+     "('A after start', 'B after start', 'turn p97:n-x:y+y c1:n+x:y+y 3')",
+     1
+    ]
+   ]
+  }
+ },
+ "real solutions, 200 uniform states": {
+  "mean": {
+   "handoff": 57.36,
+   "reorient": 18.05,
+   "turn": 19.82
+  },
+  "operations_with_start_max": 110,
+  "operations_with_start_mean": 96.22,
+  "handoffs_from_a_vertical_grasp": 7.67,
+  "edges": {
+   "uses": 19044,
+   "new_uses": 0,
+   "new_share": 0.0,
+   "distinct": 17,
+   "distinct_new": 0,
+   "plans_with_a_new_one": 0,
+   "plans": 200,
+   "new": []
+  },
+  "contexts": {
+   "uses": 19044,
+   "new_uses": 16,
+   "new_share": 0.0008,
+   "distinct": 44,
+   "distinct_new": 1,
+   "plans_with_a_new_one": 16,
+   "plans": 200,
+   "new": [
+    [
+     "('A after start', 'B after start', 'turn p97:n-x:y+y c1:n+x:y+y 3')",
+     16
+    ]
+   ]
+  }
+ },
+ "real solutions, 200 ten-turn states": {
+  "mean": {
+   "handoff": 28.72,
+   "reorient": 8.93,
+   "turn": 9.99
+  },
+  "operations_with_start_max": 58,
+  "operations_with_start_mean": 48.63,
+  "handoffs_from_a_vertical_grasp": 3.81,
+  "edges": {
+   "uses": 9527,
+   "new_uses": 0,
+   "new_share": 0.0,
+   "distinct": 17,
+   "distinct_new": 0,
+   "plans_with_a_new_one": 0,
+   "plans": 200,
+   "new": []
+  },
+  "contexts": {
+   "uses": 9527,
+   "new_uses": 9,
+   "new_share": 0.0009,
+   "distinct": 44,
+   "distinct_new": 1,
+   "plans_with_a_new_one": 9,
+   "plans": 200,
+   "new": [
+    [
+     "('A after start', 'B after start', 'turn p97:n-x:y+y c1:n+x:y+y 3')",
+     9
+    ]
+   ]
+  }
+ }
+}
