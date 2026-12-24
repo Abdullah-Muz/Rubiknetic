@@ -21,10 +21,16 @@ look --write --version $V --out $OUT                                     # build
 
 - The first command must print `OK: 35 (8,730,218 bytes)` near the top and `DRY RUN` at the end.
 - **Private names.** The tool looks for local paths, the login, the computer name and the git names in every file. It cannot know other names: give each with its own `--refuse-name`. At least one is
-  required. They are neither shown nor stored in the package. `NOT SEARCHED FOR` tells you what the tool could not do; with a very short name it asks you to look yourself first.
+  required, and the texts in `<...>` have to be replaced. They are neither shown nor stored in the package. `NOT SEARCHED FOR` tells you what the tool could not do; with a very short name it asks you to look yourself first.
 - **Licence points.** The tool prints two open points and stops. Only if you have decided (section 5, questions 2 and 4) to publish all the same, add `--licence-entry-open-accepted`. The package says in
   any case that the points are open.
+- **Git has to know you.** If the first command says `NOT SEARCHED FOR: the git name`, set `git config user.name` and `git config user.email` in WSL. Names in old commits do not replace them.
+- `NOT READY for --write` names what is still wrong with the reader's page. Every sentence of its note has to go.
+- Write every switch out in full, and leave `--repo` away.
 - `REFUSED` means: stop, and pass the message on. Never change the list or a file to get past it.
+
+**What the name search cannot see:** a name nobody gave it; a part of a name inside a longer word or under four letters; exchanged letters (ue for ü); letters outside a-z written as escapes in JSON or XML, or in
+encodings other than UTF-8, Latin-1 and UTF-16; packed content that does not stand at the beginning of a file; text inside pictures. Today's 35 files were read by a reviewer, and their content is fixed by checksum.
 
 ## 2. Look at it before you publish
 
@@ -49,12 +55,12 @@ tar -xzOf rubiknetic-artifacts-$V.tar.gz rubiknetic-artifacts-$V/BUNDLE_NOTICE.t
 
 Follow `PACKAGE_INSTALL.md` once more from the first line, now with the real download. **If something is wrong:** delete the two attachments, do not replace them silently, and publish a new version number.
 
-## 5. Your decisions first
+## 5. Your decisions first (none of them has been made)
 
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | Publish these files as an attachment on GitHub (U-R1)? | yes; an archive with a DOI only if the paper needs it |
-| 2 | One length in our robot model, +3 mm on the finger pads, was measured on a UFACTORY drawing file for which we found no licence. Ship the number (U-R5)? | yes; the notice says where it comes from. The drawing itself is refused by the tool |
+| 2 | One length in our robot model, +3 mm on the finger pads, was measured on a UFACTORY drawing file for which we found no licence. Ship the number (U-R5)? | possible, because the notice says where it comes from; the drawing itself is refused by the tool. The tool counts this as an open point. **Not decided today** |
 | 3 | Is the text of `BUNDLE_NOTICE.txt` right (U-R6)? | yes |
 | 4 | 25 of the 35 files depend on a UFACTORY package whose licence entry says "TODO" (16 unchanged meshes, 7 converted ones, our robot model and its calibration). Publish all the same, or ask first? | ask first: [`QUESTION_TO_UFACTORY_DRAFT.md`](QUESTION_TO_UFACTORY_DRAFT.md). Whether to wait for the answer is your choice. **Not decided today** |
 | 5 | May the package be tried in a fresh copy before publishing (U-R3)? | yes |

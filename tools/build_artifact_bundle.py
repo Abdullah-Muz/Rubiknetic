@@ -18,13 +18,15 @@ What it refuses (exit 2; nothing is written):
     name and e-mail address, the authors of the last 50 commits, and every name given with --refuse-name; first and family
     name also one by one; packed content inside a file and file times or owner numbers inside an .npz are refused too.
 What --write needs besides (exit 1 without it; a dry run only says what is missing):
-  - at least one --refuse-name, and a login, computer name, git name and e-mail address that can be found out;
+  - at least one --refuse-name (no place holder of the manual), a login that the system knows (what the shell says is searched
+    for as well), a computer name, and git's user.name and user.email; names in old commits are searched for in addition;
   - --short-names-not-searched-accepted, if one of these names has fewer than four letters or is a common word like "user";
   - --licence-entry-open-accepted. Two licence points are open (OPEN_LICENCE); the project owner decides, not this tool;
-  - a reader's page (READER_PAGE) at --tracked-rev that no longer says "Not available yet".
+  - a reader's page (READER_PAGE) at --tracked-rev without any sentence of its note "Not available yet";
+  - the repository that this tool stands in. Switches must be written out in full; GIT_* variables of the shell are ignored.
 What the search does not see: a name nobody told it, a part of a name inside a longer word or under four letters (the whole
 name is searched for), letters exchanged for others (ue for u with dots), packed content that does not stand at the
-beginning of a file, text inside pictures.
+beginning of a file, text inside pictures, letters outside a-z written as escapes (JSON, XML) or in other encodings (cp1251).
 Default: a dry run that lists the files. Only --write makes an archive, in a folder outside every git working tree:
   <out>/rubiknetic-artifacts-<version>.tar.gz and <the same>.sha256
 The archive holds the 35 files, the licence texts, BUNDLE_NOTICE.txt and BUNDLE_MANIFEST.json (sizes, SHA-256). Entries
@@ -39,7 +41,7 @@ Options:
   --refuse-name NAME   a private name that must not be in the package (repeatable; not printed, not stored)
   --manifest PATH      a run MANIFEST.json instead of the scored one (dry run only; no comparison with the others)
   --manifest-rev REV   git revision the manifests are read from (default main)
-  --repo PATH          the repository whose git decides "tracked" (default: this file's repository)
+  --repo PATH          the repository whose git decides "tracked" (dry run only; default: this file's repository)
   --tracked-rev REV    release commit: tracked files, licence, notice and entry times come from it (default HEAD)
   --source-root PATH   working folder that holds the git-ignored files (read only; default --repo)
   --json PATH          also write the dry-run plan as JSON (refused inside a git working tree)
@@ -57,8 +59,10 @@ import fnmatch  # noqa: E402
 import getpass  # noqa: E402
 import gzip  # noqa: E402
 import hashlib  # noqa: E402
+import html  # noqa: E402
 import io  # noqa: E402
 import json  # noqa: E402
+import os  # noqa: E402
 import re  # noqa: E402
 import socket  # noqa: E402  (only gethostname(): no connection is made)
 import struct  # noqa: E402
@@ -78,7 +82,8 @@ CROSS_MANIFESTS = ("experiments/E9_scored_g4/pilot_d10/run/results/MANIFEST.json
 BUNDLE_MANIFEST = "BUNDLE_MANIFEST.json"
 BUNDLE_NOTICE = "BUNDLE_NOTICE.txt"
 READER_PAGE = "docs/release/PACKAGE_INSTALL.md"
-NOT_YET = "Not available yet"                   # the note on the reader's page until there is a release
+NOT_YET = "Not available yet"                   # the note on the reader's page until there is a release, and all its sentences:
+NOTE_SENTENCES = ("not available yet", "there is no release and no download today", "this page describes how it will work")
 VERSION_RE = re.compile(r"v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?")
 
 DENY_GLOBS = ("third_party_cad/robot/g2_step_derived/*", "*/ufactory_g2_step/*", "*.step", "*.STEP", "*.stp",
@@ -105,6 +110,7 @@ LOCAL_PATH = re.compile(        # home folders, mounted disks, X:\name or X:/dir
 ZIP = b"PK\x03\x04"
 PACKED = (ZIP, b"\x1f\x8b\x08", b"BZh", b"\xfd7zXZ\0", b"\x28\xb5\x2f\xfd", b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07")  # by their first bytes
 GENERIC_NAMES = {"root", "user", "admin", "ubuntu", "localhost", "noreply", "github"}     # too common to look for
+PLACE_HOLDERS = {"windows login", "your windows login", "first and family name", "your name", "name"}    # of the manual, without <>
 UNZIP_MAX = 100_000_000                     # bytes
 
 MEN_LIC = "third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE"
@@ -158,8 +164,32 @@ def sha256_bytes(b: bytes) -> str:
 
 
 def git_bytes(repo: Path, *args: str) -> bytes:
+    """Git's answer about ``repo``. No GIT_* variable of the shell is passed on: GIT_DIR would send the question elsewhere."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
     cmd = ["git", "--no-optional-locks", "-c", "safe.directory=*", "-C", str(repo), *args]
-    return subprocess.run(cmd, capture_output=True, check=True).stdout
+    return subprocess.run(cmd, capture_output=True, check=True, env=env).stdout
+
+
+def check_repository(args) -> None:
+    """--repo is the top folder of a git repository; an archive is written only from the repository this tool stands in."""
+    own = LIST_FILE.resolve().parents[1]
+    if args.write and args.repo != own:
+        raise Refused("--write works only on the repository that this tool stands in; leave --repo out")
+    try:
+        top = Path(git(args.repo, "rev-parse", "--show-toplevel").strip()).resolve()
+    except (subprocess.CalledProcessError, OSError):
+        raise Refused("git cannot read the repository") from None
+    if top != args.repo:
+        raise Refused("the folder given as repository is not the top folder that git reports")
+
+
+def system_login() -> str:
+    """The login as the operating system knows it. Variables of the shell play no part."""
+    try:
+        import pwd
+    except ImportError:                         # Windows
+        return os.getlogin()
+    return pwd.getpwuid(os.getuid()).pw_name
 
 
 def git(repo: Path, *args: str) -> str:
@@ -238,30 +268,51 @@ class Names:
         self.short: list[str] = []
         self._seen: set = set()
         for n in args.refuse_name:
-            if len(n.strip()) < 4 or n.strip().lower() in GENERIC_NAMES:
+            low = n.strip().lower()
+            if "<" in n or ">" in n or low in PLACE_HOLDERS:
+                raise Refused("--refuse-name: this is a place holder of the manual, not a name. Put the real name in its place")
+            if len(low) < 4 or low in GENERIC_NAMES:
                 raise Refused("--refuse-name: that name is too short or too common to be searched for")
             self._add("a name given with --refuse-name", [n], parts=True)
-        for kind, get in (("the login name", getpass.getuser), ("the computer name", socket.gethostname)):
-            try:
-                self._add(kind, [get()], strict=True)
-            except Exception:  # noqa: BLE001
-                self._add(kind, [])
+        # the login: what the system says is certain; what the shell says is searched for as well
+        try:
+            certain = system_login()
+        except Exception:  # noqa: BLE001
+            certain = ""
+        self._add("the login name", [certain], strict=True)
+        try:
+            shell = [getpass.getuser()]
+        except Exception:  # noqa: BLE001
+            shell = []
+        shell += [os.environ.get(v, "") for v in ("LOGNAME", "USER", "LNAME", "USERNAME", "SUDO_USER")]
+        self._add("the login name", shell, strict=True, needed=False)
+        try:
+            self._add("the computer name", [socket.gethostname()], strict=True)
+        except Exception:  # noqa: BLE001
+            self._add("the computer name", [])
 
         def ask(*cmd) -> list[str]:
             try:
                 return git(args.repo, *cmd).splitlines()
             except (subprocess.CalledProcessError, OSError):
                 return []
-        authors = [n for n in ask("log", "-50", "--format=%an%n%cn") if n != "GitHub"]      # GitHub itself, for web commits
-        self._add("the git name", ask("config", "user.name") + authors, parts=True, strict=True)
-        mails = [m for m in ask("config", "user.email") + ask("log", "-50", "--format=%ae%n%ce") if m.strip()]
-        self._add("the git e-mail address", mails + [m.split("@")[0].split("+")[-1] for m in mails], parts=True)
 
-    def _add(self, kind: str, names: list, parts: bool = False, strict: bool = False) -> None:
-        """``parts``: first and family name one by one too. ``strict``: a name that cannot be searched for is reported."""
+        def local(mails: list[str]) -> list[str]:
+            return mails + [m.split("@")[0].split("+")[-1] for m in mails if m.strip()]
+        # who builds: only git's own settings count. The names in old commits are searched for in addition, never instead
+        self._add("the git name", ask("config", "user.name"), parts=True, strict=True)
+        self._add("the git e-mail address", local(ask("config", "user.email")), parts=True)
+        authors = [n for n in ask("log", "-50", "--format=%an%n%cn") if n != "GitHub"]      # GitHub itself, for web commits
+        self._add("the name of a commit author", authors, parts=True, strict=True, needed=False)
+        self._add("the e-mail address of a commit author", local(ask("log", "-50", "--format=%ae%n%ce")), parts=True, needed=False)
+
+    def _add(self, kind: str, names: list, parts: bool = False, strict: bool = False, needed: bool = True) -> None:
+        """``parts``: first and family name one by one too. ``strict``: a name that cannot be searched for is reported.
+        ``needed``: no name at all is reported."""
         names = [n.strip() for n in names if n and n.strip()]
         if not names:
-            self.unread.append(kind)
+            if needed:
+                self.unread.append(kind)
             return
         for name in names:
             pieces = [w for w in re.split(r"[\s._+-]+", name.split("@")[0]) if w] if parts else []
@@ -290,13 +341,17 @@ def zip_views(data: bytes) -> list[bytes] | str:
     out = []
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            infos = z.infolist()
+            infos, end = sorted(z.infolist(), key=lambda i: i.header_offset), 0
             if sum(i.file_size for i in infos) > UNZIP_MAX:
                 return "a zip file too large to be searched"
             for i in infos:
+                flags, _, clock, day = struct.unpack("<4H", data[i.header_offset + 6:i.header_offset + 14])
+                if i.header_offset != end or flags & 8:     # a gap, or sizes that stand elsewhere (numpy writes neither)
+                    return "content inside a zip file that its index does not name"
                 n, m = struct.unpack("<HH", data[i.header_offset + 26:i.header_offset + 30])
+                end = i.header_offset + 30 + n + m + i.compress_size
                 local = data[i.header_offset + 30 + n:i.header_offset + 30 + n + m]
-                if i.date_time != (1980, 1, 1, 0, 0, 0):
+                if i.date_time != (1980, 1, 1, 0, 0, 0) or (clock, day) != (0, 0x21):
                     return "a file time inside a zip file"
                 for extra in (i.extra, local):  # only the field for large files (id 1) is neutral
                     while extra:
@@ -308,6 +363,8 @@ def zip_views(data: bytes) -> list[bytes] | str:
                 if body.startswith(PACKED):
                     return "packed content inside a zip file, which is not searched"
                 out += [i.filename.encode("utf-8", "replace"), i.comment, body]
+            if end != z.start_dir:
+                return "content inside a zip file that its index does not name"
             out.append(z.comment)
     except (zipfile.BadZipFile, zlib.error, struct.error, NotImplementedError, RuntimeError, EOFError, OSError):
         return "a zip file that cannot be searched"
@@ -495,6 +552,18 @@ def archive_bytes(pl: dict, data: dict, version: str, mtime: int, names: list | 
     return gz.getvalue()
 
 
+def page_problem(args) -> str | None:
+    """What is wrong with the reader's page at the release commit. Letter case, line breaks and markup make no difference."""
+    try:
+        text = git(args.repo, "show", f"{args.tracked_rev}:{READER_PAGE}")
+    except subprocess.CalledProcessError:
+        return f"{READER_PAGE} does not exist at the release commit"
+    text = " ".join(re.sub(r"<[^>\n]*>|[*_`~>#|\\]", " ", html.unescape(text)).lower().split())
+    if any(s in text for s in NOTE_SENTENCES):
+        return f'{READER_PAGE} still holds the note "{NOT_YET}" or a part of it. Remove all of the note in the commit that gets the tag'
+    return None
+
+
 def write_gate(args) -> list[str]:
     """Everything that is still missing before an archive may be written; each entry says what to do."""
     who, out = Names(args), []
@@ -508,12 +577,8 @@ def write_gate(args) -> list[str]:
     if not args.licence_entry_open_accepted:
         out.append("two licence points are open (listed under OPEN LICENCE POINTS). Whether the files are published all the same is the decision of the project owner. If, and "
                    "only if, the owner has decided so, add --licence-entry-open-accepted. This tool knows of no such decision")
-    try:
-        if NOT_YET in git(args.repo, "show", f"{args.tracked_rev}:{READER_PAGE}"):
-            out.append(f'{READER_PAGE} still says "{NOT_YET}". Remove that note in the commit that gets the tag')
-    except subprocess.CalledProcessError:
-        out.append(f"{READER_PAGE} does not exist at {args.tracked_rev}")
-    return out
+    page = page_problem(args)
+    return out + ([page] if page else [])
 
 
 def write_archive(pl: dict, data: dict, args) -> tuple[Path, str]:
@@ -540,7 +605,7 @@ def print_open_points() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     ap.add_argument("--manifest", type=Path)
     ap.add_argument("--manifest-rev", default="main")
     ap.add_argument("--repo", type=Path, default=DEFAULT_REPO)
@@ -574,11 +639,13 @@ def main(argv: list[str] | None = None) -> int:
                     raise Refused(f"refusing to write rubiknetic-artifacts-{a.version}{end}: it exists already")
             if a.manifest:
                 raise Refused("--manifest is for dry runs only: an archive is compared with the committed manifests")
+            check_repository(a)
             missing = write_gate(a)
             if missing:
                 print_open_points()
                 raise Refused("no archive is written:\n" + "\n".join(f"  - {m}" for m in missing))
         try:
+            check_repository(a)
             pl, data = plan(a)
         except subprocess.CalledProcessError as e:
             print(f"git failed: {e.cmd}: {(e.stderr or b'').decode('utf-8', 'replace')}", file=sys.stderr)
@@ -595,6 +662,9 @@ def main(argv: list[str] | None = None) -> int:
             print("NOT SEARCHED FOR: the Windows login and other user names. The tool cannot find them out; give them with --refuse-name")
         for g in pl["names_gaps"]:
             print(f"NOT SEARCHED FOR: {g}")
+        page = page_problem(a)
+        if page:
+            print(f"NOT READY for --write: {page}")
         print_open_points()
         by_group: dict = {}
         for r in pl["files"]:

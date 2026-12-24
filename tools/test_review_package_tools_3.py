@@ -1,6 +1,7 @@
 """Check of the last repairs of the release package tools at 4a1dd3fa (2026-12-23), by the reviewer. Made-up files and names only.
 
-Each test states what SHOULD hold. A strict xfail marks a case that does not hold today; it turns red once it does.
+Each test states what SHOULD hold. A strict xfail marks a case that does not hold; it turns red once it does. After the repairs of 2026-12-24 the
+marks of 16 of the 19 cases were removed; no assertion was changed. Three stay (N4: a stated limit).
 Findings: docs/release/REVIEW_PACKAGE_TOOLS_2026-12-23.md, last section. Run (repository root, WSL):
   python -B -m pytest -q -p no:cacheprovider --basetemp=<a new scratch folder> tools/test_review_package_tools_3.py
 """
@@ -76,7 +77,6 @@ def test_an_edited_list_file_does_not_help(world):  # noqa: F811
     assert _bare(world, *NAMED) == 1 and _bare(world, *NAMED, OPEN) == 1 and not written(world)
 
 
-@hole("G1: argparse takes shortened switches, so --lic is enough to state the owner's decision")
 @pytest.mark.parametrize("short", ["--lic", "--licence"])
 def test_the_licence_switch_must_be_written_out(world, short):  # noqa: F811
     try:
@@ -86,7 +86,6 @@ def test_the_licence_switch_must_be_written_out(world, short):  # noqa: F811
     assert rc != 0 and not written(world)
 
 
-@hole("G2: GIT_DIR in the environment sends every git question to another repository: page, manifests, licence, names, tag time")
 def test_git_dir_does_not_move_the_checks_to_another_repository(world, monkeypatch):  # noqa: F811
     page(world, NOTE)
     r = other_repo(world)
@@ -95,7 +94,6 @@ def test_git_dir_does_not_move_the_checks_to_another_repository(world, monkeypat
     assert _bare(world, *NAMED, OPEN) != 0
 
 
-@hole("G3: --repo may be any repository. The page, the manifests and the git names are then read there")
 def test_an_archive_is_written_only_from_the_repository_of_the_tool(world):  # noqa: F811
     page(world, NOTE)
     r = other_repo(world)
@@ -103,7 +101,6 @@ def test_an_archive_is_written_only_from_the_repository_of_the_tool(world):  # n
                    "--out", str(world["tmp"] / "pkg"), *NAMED, OPEN]) != 0
 
 
-@hole("G4: the note is found in exactly one spelling")
 @pytest.mark.parametrize("text", [b"> not available yet\n", b"> **Not\n> available yet**\n", b"> Not **available** yet\n",
                                   b"> There is no release and no download today.\n"], ids=["small letters", "line break", "bold word", "second sentence left"])
 def test_the_note_is_found_in_other_spellings(world, text):  # noqa: F811
@@ -112,7 +109,6 @@ def test_the_note_is_found_in_other_spellings(world, text):  # noqa: F811
 
 
 # ------------------------------------------------------------------------------------------------------------------- names, fail closed
-@hole("N1: the place holder <Windows login> of PACKAGE_MAINTAINER.md, left as it is, counts as a name")
 def test_a_place_holder_of_the_manual_is_no_name(world):  # noqa: F811
     assert _bare(world, "--refuse-name", "<Windows login>", OPEN) != 0
 
@@ -122,7 +118,6 @@ def test_both_place_holders_together_do_not_build(world):  # noqa: F811
     assert _bare(world, "--refuse-name", "<Windows login>", "--refuse-name", "<first and family name>", OPEN) != 0
 
 
-@hole("N2: getpass believes LOGNAME, USER, LNAME and USERNAME. The real login is then neither searched for nor reported")
 def test_the_login_is_not_taken_from_a_variable(world, monkeypatch):  # noqa: F811
     import pwd
     real = pwd.getpwuid(os.getuid()).pw_name
@@ -133,10 +128,11 @@ def test_the_login_is_not_taken_from_a_variable(world, monkeypatch):  # noqa: F8
     assert _bare(world, *NAMED, OPEN) != 0
 
 
-@hole("N3: names of old commits count as 'the git name', so a missing user.name of the person who builds is not reported")
 def test_a_missing_git_identity_is_reported(world, monkeypatch, capsys):  # noqa: F811
     for v in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"):
         monkeypatch.setenv(v, os.devnull)
+    for v in ("HOME", "XDG_CONFIG_HOME"):                                       # added with the repair of G2: the tool passes on no GIT_* variable,
+        monkeypatch.setenv(v, str(world["tmp"] / "no settings here"))           # so the settings of this computer are hidden this way as well
     for k in ("user.name", "user.email"):
         try:
             _git(world["repo"], "config", "--unset", k)
@@ -173,7 +169,6 @@ def test_a_useless_refuse_name_does_not_open_the_way(world, name):  # noqa: F811
     assert _bare(world, "--refuse-name", name, OPEN) != 0 and not written(world)
 
 
-@hole("N5: a member that the zip index does not name, and the time in a member's own header, are not looked at")
 @pytest.mark.parametrize("what", ["unnamed member", "time in the member"])
 def test_hidden_parts_of_a_zip_are_refused(world, what):  # noqa: F811
     quiet_host(world, login="janebuilder")
@@ -209,7 +204,6 @@ def test_a_changed_file_stays_and_is_named(world, capsys):  # noqa: F811
     assert [r for r in order if (world["clone"] / r).exists()] == [order[1]]
 
 
-@hole("I5: a file counts as 'written by this run' if it is a beginning of the right content, so an empty file of the owner is removed")
 def test_an_empty_file_put_there_meanwhile_stays(world):  # noqa: F811
     _, a = _build(world)
     p = world["clone"] / write_order(world)[1]
@@ -222,7 +216,6 @@ def test_an_empty_file_put_there_meanwhile_stays(world):  # noqa: F811
     assert _install(world, a) == 3 and p.exists()
 
 
-@hole("I6: the clean-up does not look for links on the way again. A folder exchanged for a link meanwhile leads it outside")
 def test_the_clean_up_does_not_go_through_a_new_link(world):  # noqa: F811
     _, a = _build(world)
     rel = rel_of(world, "base_link_g2.stl")
@@ -239,7 +232,6 @@ def test_the_clean_up_does_not_go_through_a_new_link(world):  # noqa: F811
     assert _install(world, a) == 3 and theirs.exists()
 
 
-@hole("I7: a second Ctrl-C during the clean-up ends it. Files stay and are not named")
 def test_a_second_interruption_still_names_what_is_left(world, capsys):  # noqa: F811
     _, a = _build(world)
     real, n = Path.unlink, []

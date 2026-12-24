@@ -58,6 +58,8 @@ def world(tmp_path, monkeypatch):
                    for g in B.GROUPS)
     monkeypatch.setattr(B, "GROUPS", groups)
     monkeypatch.setattr(B, "LIST_FILE", repo / B.LIST_REL)
+    _git(repo, "config", "user.name", "Quillon Testwright")        # who builds has to be known to git
+    _git(repo, "config", "user.email", "quillon.testwright@example.invalid")
     clone = tmp_path / "clone"
     _git(tmp_path, "clone", "-q", str(repo), str(clone))
     assert not (clone / "third_party_cad").exists()
@@ -420,7 +422,7 @@ def test_a_link_that_appears_while_installing_is_not_followed(world, capsys):
 
     def flips(repo, p):
         n.append(p)
-        return real(repo, p) and len(n) <= 39 + 3                          # 39 looks before, then the writing starts
+        return real(repo, p) and len(n) != 39 + 4                          # 39 looks before; then the look before the fourth file
     world["mp"].setattr(I, "stays_inside", flips)
     before = _tree(world["clone"])
     assert _install(world, a) == 3 and _tree(world["clone"]) == before
@@ -499,7 +501,7 @@ def test_write_refuses_when_one_kind_of_name_cannot_be_found_out(world, capsys, 
         real = B.git
         world["mp"].setattr(B, "git", lambda repo, *a: "" if a[0] == "config" or "-50" in a else real(repo, *a))
     else:
-        world["mp"].setattr(*((B.getpass, "getuser") if what == "login" else (B.socket, "gethostname")), unknown)
+        world["mp"].setattr(*((B, "system_login") if what == "login" else (B.socket, "gethostname")), unknown)
     assert _bare(world, *NAMED, OPEN) == 1 and not (world["tmp"] / "pkg").exists()
     kind = {"login": "the login name", "computer": "the computer name", "git": "the git name"}[what]
     assert f"{kind} could not be found out" in capsys.readouterr().err
@@ -583,3 +585,74 @@ def test_a_neutral_npz_passes_and_a_foreign_field_does_not(world):
 @pytest.mark.parametrize("ok", [b"see https://example.org/users/x and a/b/cd/e", b"ratio 1:2, x:\\n", b"v//c 3/4", b"meshes/media/x"])
 def test_more_ordinary_text_is_not_a_local_path(ok):
     assert B.leak(ok) is None
+
+
+# ---------------------------------------------------------------- after the check of 2026-12-23 (B1 to B6)
+
+def test_short_forms_of_switches_are_refused_everywhere(world):
+    for call in (lambda: _bare(world, *NAMED, OPEN, "--short"), lambda: _bare(world, "--refuse", "Zorblatt Quenby", OPEN), lambda: I.main(["--che"])):
+        with pytest.raises(SystemExit) as e:
+            call()
+        assert e.value.code != 0
+
+
+@pytest.mark.parametrize("var", ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "GIT_CONFIG_GLOBAL"])
+def test_git_variables_of_the_shell_change_nothing(world, monkeypatch, var):
+    assert _bare(world, *NAMED, OPEN) == 0
+    first = (world["tmp"] / "pkg" / f"{NAME}.tar.gz").read_bytes()
+    shutil.rmtree(world["tmp"] / "pkg")
+    monkeypatch.setenv(var, str(world["tmp"] / "nowhere"))
+    assert _bare(world, *NAMED, OPEN) == 0 and (world["tmp"] / "pkg" / f"{NAME}.tar.gz").read_bytes() == first
+
+
+def test_a_folder_that_is_not_the_top_of_its_repository_is_refused(world, capsys):
+    assert B.main(["--repo", str(world["repo"] / "tools"), "--manifest-rev", "HEAD"]) == 1
+    assert B.main(["--repo", str(world["tmp"]), "--manifest-rev", "HEAD"]) == 1
+    assert "git" in capsys.readouterr().err
+
+
+def test_no_place_holder_of_the_manual_counts_as_a_name(world, capsys):
+    import re
+    text = (REPO_ROOT / "docs/release/PACKAGE_MAINTAINER.md").read_text(encoding="utf-8")
+    holders = re.findall(r'--refuse-name "?(<[^>]*>)', text)
+    assert len(holders) >= 2
+    for h in holders:
+        for form in (h, h.strip("<>"), h.strip("<>").upper()):
+            assert _bare(world, *NAMED, "--refuse-name", form, OPEN) == 1, form
+            assert "place holder" in capsys.readouterr().err
+
+
+def test_every_login_that_the_shell_names_is_searched_for(world, monkeypatch):
+    rel = next(f["path"] for f in world["files"] if f["path"].endswith("link1.stl"))
+    _set_content(world, rel, b"\0\0by Fenwickson\0")
+    assert _bare(world, *NAMED, write=False) == 0
+    for var in ("LOGNAME", "USER", "USERNAME", "SUDO_USER"):
+        with monkeypatch.context() as m:
+            m.setenv(var, "fenwickson")
+            assert _bare(world, *NAMED, write=False) == 2, var
+
+
+@pytest.mark.parametrize("key,kind", [("user.name", "the git name"), ("user.email", "the git e-mail address")])
+def test_one_missing_git_setting_stops_the_build_although_old_commits_have_names(world, monkeypatch, capsys, key, kind):
+    monkeypatch.setenv("HOME", str(world["tmp"] / "empty"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(world["tmp"] / "empty"))
+    _git(world["repo"], "config", "--unset", key)
+    assert _bare(world, *NAMED, OPEN) == 1 and f"{kind} could not be found out" in capsys.readouterr().err
+    assert _bare(world, *NAMED, write=False) == 0
+    out = capsys.readouterr().out
+    assert f"NOT SEARCHED FOR: {kind}" in out and "the name of a commit author" in out
+
+
+def test_the_dry_run_reports_the_readers_page(world, capsys):
+    assert _bare(world, *NAMED, write=False) == 0 and "NOT READY" not in capsys.readouterr().out
+    (world["repo"] / B.READER_PAGE).write_text("This page *describes* how it\n> will work.\n")
+    _git(world["repo"], "commit", "-qam", "page")
+    assert _bare(world, *NAMED, write=False) == 0 and f"NOT READY for --write: {B.READER_PAGE}" in capsys.readouterr().out
+
+
+def test_every_sentence_of_the_real_note_is_known_to_the_tool():
+    note = next(x for x in (REPO_ROOT / B.READER_PAGE).read_text(encoding="utf-8").splitlines() if B.NOT_YET in x)
+    parts = [p for p in " ".join(note.replace("*", "").replace(">", "").replace("v0.1.0", "").lower().split()).split(". ") if p.strip(" .`")]
+    for p in parts:
+        if not p.startswith("(") and p.strip():
+            assert any(s in p or p.rstrip(".) ") in s for s in B.NOTE_SENTENCES), p

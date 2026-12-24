@@ -45,7 +45,7 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 | 2 | `g7-repro-guide` merged into `main` (P-212 (3) already lists it among the merges before the PR3 compile) | `git merge-base --is-ancestor <g7 head> main` |
 | 3 | Pick the release commit `REL` on `main`. Check that nothing restricted is tracked: `git ls-files third_party_cad '*.snapshot.*.zip' '*.step' '*.STEP' '*.stp' '*.glb'` prints nothing. Dry run of `tools/build_artifact_bundle.py` with `--manifest-rev $REL --tracked-rev $REL --list` (`PACKAGE_MAINTAINER.md` §1) | empty `ls-files`; exit 0, 35 OK, 8,730,218 bytes, 6 licence files OK (2026-12-23: as stated, against `main` `49cac47f`) |
 | 4 | Repository-side text in one commit before the tag: `CITATION.cff` at the root (U-R8); `../REPRODUCE.md` §0.6 gains the bundle step (README §4) and, if PR3 is included, §0.7 is filled; the note "Not available yet" is taken out of `PACKAGE_INSTALL.md` (the builder refuses otherwise); README links to `docs/release/ARTIFACT_BUNDLE_README.md` and `THIRD_PARTY_NOTICES.md` | review of the diff; `git apply --check` clean; tests below |
-| 5 | Tests of the builder and the installer; the user has approved the notice text (U-R5, U-R6) | the four test files of section 3 pass |
+| 5 | Tests of the builder and the installer; the user has approved the notice text (U-R5, U-R6) | the five test files of section 3 pass |
 | 6 | Build (`PACKAGE_MAINTAINER.md` §1) from `REL`: `--write --version <VERSION> --out <outside any git tree>` | exit 0; `BUNDLE_MANIFEST.json` lists 42 files; `manifest_sha256` equals `git show $REL:experiments/E8_scored_g2/results/MANIFEST.json \| sha256sum` |
 | 7 | Look at the archive (`PACKAGE_MAINTAINER.md` §2) | `sha256sum -c` OK; 43 files; no name with `step`, `glb`, `snapshot`, `m3_hulls` or `Rubiks` |
 | 8 | V1 (U-R3) on a fresh clone at `REL`: `tools/install_artifact_bundle.py <archive>`, then the two commands of README §4; V2 if U-R4. Record the log under `experiments/D50_verify_g4/` (new folder) and commit it | installer: 35 of 35, exit 0. V1: integrity holds, NOT PASSED 7/10, `verify_g4 --require-artifacts` exit 0. Any other result stops the release |
@@ -57,9 +57,9 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 
 ## 3. Tests and checks available today
 
-- `tools/test_build_artifact_bundle.py`, `tools/test_install_artifact_bundle.py` and the reviewer's `tools/test_review_package_tools.py` and `tools/test_review_package_tools_2.py`: made-up files only (whole archives included); outside pytest's `testpaths`, run by hand:
-  `python -B -m pytest -q -p no:cacheprovider -o addopts= tools/test_build_artifact_bundle.py tools/test_install_artifact_bundle.py tools/test_review_package_tools.py tools/test_review_package_tools_2.py`.
-  2026-12-23, WSL Ubuntu-24.04, project venv: 178 passed, 1 skipped (Windows junction), 1 expected failure (explained in the test), 42 s, 45 MB peak RSS.
+- `tools/test_build_artifact_bundle.py`, `tools/test_install_artifact_bundle.py` and the reviewer's `tools/test_review_package_tools.py`, `tools/test_review_package_tools_2.py` and `tools/test_review_package_tools_3.py`: made-up files only (whole archives included); outside pytest's `testpaths`, run by hand:
+  `python -B -m pytest -q -p no:cacheprovider -o addopts= tools/test_build_artifact_bundle.py tools/test_install_artifact_bundle.py tools/test_review_package_tools.py tools/test_review_package_tools_2.py tools/test_review_package_tools_3.py`.
+  2026-12-24, WSL Ubuntu-24.04, project venv: 229 passed, 1 skipped (Windows junction), 4 expected failures (explained in the tests), 66 s, 46 MB peak RSS.
 - Dry run on the real files, 2026-12-23 (read only, nothing written), `main` `49cac47f`: 35 on the list, 35 OK (8,730,218 bytes), equal in the scored G2 manifest and both pilot manifests,
   6 licence files OK, exit 0, 3.3 s, 29 MB. An earlier dry run (2026-12-22, older tool) is in `../../experiments/D50_verify_g4/artifact_bundle_dryrun/`.
 - The licence texts quoted in `ARTIFACT_BUNDLE_README.md` §6.2 and `THIRD_PARTY_NOTICES.md` were compared with `cmp` against the files on disk: byte-identical. On 2026-12-23 both
@@ -68,7 +68,7 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 ## 4. Not covered
 
 - `--write` and the installer on the real files; the junction test on Windows.
-- A look at the repairs made after the addendum of `REVIEW_PACKAGE_TOOLS_2026-12-23.md` (closing review, READY WITH CHANGES).
+- A look at the repairs made after sections B1 to B6 of `REVIEW_PACKAGE_TOOLS_2026-12-23.md`.
 - The licence of the meshes in xarm_ros2 (`package.xml` says "TODO"; `ARTIFACT_BUNDLE_README.md` §2.5).
 - Whether the slim archive of `../REPRODUCE.md` §0.5 (RELEASE_READINESS D4 (b)) is also released; it is a separate
   decision and a separate asset.

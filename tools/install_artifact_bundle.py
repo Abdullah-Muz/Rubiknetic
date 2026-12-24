@@ -14,7 +14,7 @@ What it does, in this order:
   3. Every file must have the size and SHA-256 written in YOUR clone (tools/artifact_bundle_files.json, compared with the
      manifest of the scored G2 run). What the archive says about itself is not trusted.
   4. A file that is already there and equal is left alone. If one differs, NOTHING is installed and it is named.
-  5. The missing files are written, and all 35 are checked again. If writing fails (full disk, no permission), every file
+  5. The missing files are written, and all 35 are checked again. If writing fails (full disk, Ctrl-C), every file
      this run wrote is removed again, unless somebody changed it meanwhile; files that stay are named.
 It never overwrites or deletes a file of yours, never follows a link or a Windows junction out of the clone, has no network
 code and runs nothing from the archive.
@@ -170,30 +170,32 @@ def install(repo: Path, data: dict, st: dict) -> int:
                 raise OSError(f"{rel}: a link or junction leads out of the clone")
             try:
                 with p.open("xb") as f:
-                    files.append((rel, p))
+                    files.append([rel, p, False])
                     f.write(data[rel])
+                files[-1][2] = True             # finished
             except FileExistsError:             # put there since the first look, for example by a second installer
                 if p.is_symlink() or p.read_bytes() != data[rel]:
                     raise
     except BaseException as e:
         left = []
-        for rel, p in reversed(files):
+        for rel, p, done in reversed(files):
             try:
-                if p.is_symlink() or not data[rel].startswith(p.read_bytes()):
-                    left.append(rel)            # not what this run wrote (a half-written file is a beginning of it)
+                now = p.read_bytes() if stays_inside(repo, p) else None      # None: a link leads elsewhere by now
+                if now is None or not (now == data[rel] or not done and data[rel].startswith(now)):
+                    left.append(rel)            # not what this run wrote (a file in progress is a beginning of it)
                 else:
                     p.unlink()
             except FileNotFoundError:
                 pass
-            except OSError:
+            except (OSError, KeyboardInterrupt):
                 left.append(rel)
         for d in reversed(folders):
             try:
                 d.rmdir()                       # only an empty folder can be removed this way
             except OSError:
                 pass
-        if isinstance(e, OSError):
-            raise WriteFailed(e, sorted(left)) from None
+        if isinstance(e, (OSError, KeyboardInterrupt)):
+            raise WriteFailed(str(e) or "interrupted", sorted(left)) from None
         raise
     return len(files)
 
@@ -235,7 +237,7 @@ def report_all(repo: Path, files: dict, licences: dict) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     ap.add_argument("archive", nargs="?", type=Path)
     ap.add_argument("--check", action="store_true", help="only report what is there; writes nothing")
     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])

@@ -286,7 +286,7 @@ The user approves this text before a release (checklist U-R6).
 - It is git-ignored because it is a regenerable cache, not because of its licence. `INFERENCE` (proposal §3 C): a
   regeneration is probably byte-identical on the same machine and NumPy wheel, not guaranteed across machines; V2
   would test it.
-- The Apache-2.0 licence of the repository does **not** cover the 34 BSD-3-Clause files; they keep UFACTORY's licence.
+- The Apache-2.0 licence of the repository does **not** cover the other 34 files. What their sources say, and what is open, is in section 2.5.
 
 ## 8. Limits of this draft
 
@@ -296,6 +296,6 @@ The user approves this text before a release (checklist U-R6).
 - A later run manifest (PR3, scored G4) that lists other git-ignored files needs a new list and a new package.
 - **The builder stops** without a `--refuse-name`, when a login, computer or git name cannot be found out, when such a name is too short to be searched for, while the two licence points are open
   (switch `--licence-entry-open-accepted`, only after the owner's decision), and while `PACKAGE_INSTALL.md` says "Not available yet". Its `--help` text and introduction name the switches.
-- **Known gaps of the name search:** a name nobody told it; a part of a name inside a longer word or under four letters; exchanged letters (ue for ü); packed content that does not stand at the
+- **Known gaps of the name search:** letters outside a-z written as escapes (JSON, XML) or in other encodings than UTF-8, Latin-1 and UTF-16; a name nobody told it; a part of a name inside a longer word or under four letters; exchanged letters (ue for ü); packed content that does not stand at the
   beginning of a file; text inside pictures (the list has none). The contents of the 35 files are fixed by checksum and were read by the reviewer.
-- **Known gap of the installer:** two installations at the same time. If the first one fails (full disk) after the second one has reported success, files can be missing again; `--check` shows it.
+- **Known gaps of the installer:** an empty or half file that somebody puts in the place of the one file being written when the run fails is taken for its own. Two installations at the same time: if the first one fails (full disk) after the second one has reported success, files can be missing again; `--check` shows it.
