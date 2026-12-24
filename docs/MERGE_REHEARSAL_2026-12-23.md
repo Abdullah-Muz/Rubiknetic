@@ -1,17 +1,20 @@
 # Merge rehearsal of 2026-12-23: order, commands, conflicts, checks
 
-**`PROPOSAL` for the order; nothing was merged.** Written while PR3 ran. `main` = `49cac47f`. The rehearsal used `git merge-tree --write-tree` and `git commit-tree` only:
+**`PROPOSAL` for the order; nothing was merged.** First written while PR3 ran. `main` = `49cac47f`. The rehearsal used `git merge-tree --write-tree` and `git commit-tree` only:
 no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts and questions: `docs/ROWS_AFTER_PR3_G5_G6_G7.md`.
 
 ## 1. Result
 
-- **No conflict in any step,** in the PASS order and in the FAIL order (`FACT`, third rehearsal, 2026-12-24). The `NOTICE` conflict of the second rehearsal is gone: the G5 branch was repaired in `325ba557`.
-- **Open before a merge** (section 4): the placeholders of the tech report (R2) and the folder number `D52` (R4). **R1, the switched-off MuJoCo, is repaired** in
-  `71a5fdba` (confirmed by reading; the full test run has not been made).
-- **Module names that exist twice do no harm** when the tests run as in section 6 (section 8).
-- **The list of eight branches is not complete.** After a PASS the runbook also merges `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif` and `g4-postpilot-prep` before `g4-freeze-r3`.
-  The first three are not contained in `g4-freeze-r3`, and git gives no warning if they are forgotten: the patches T1 to T3 apply without them too.
-- This is the **third rehearsal, 2026-12-24,** repeated the same day with the commits below. `main` first gets the PR3 records and rows, and `g4-post-pr3-plan` the readings. **Repeat section 3's check just before each merge.**
+**Fourth rehearsal, 2026-12-24, about 08:10Z, for the PASS order.** PR3 has ended; the mechanical reading is PASS under exception V8. **The user has not accepted it yet, so nothing is merged.**
+
+- **No conflict in any step** (`FACT`, git only). `main` was taken as it will be after runbook step S4: 47 record, log and report files, the filled candidate and new decision rows (stand-ins at the real paths), and `g4-post-pr3-plan` with its three
+  reading files.
+- **All six patches (T1, T2, T3, SC1_01, E4A, E7A) have the listed SHA-256 and apply in this order.** They change only tools, their tests, `APPLY_ORDER.md` and the old runbook text.
+- **Against `49cac47f`, after merge 2, patches and tech report: 0 of 41 controller paths changed; 7 of 82 G4 frozen paths changed,** all by `g4-freeze-prep`, all on the list `ALLOWED_TO_DIFFER` of `frozen_check.py`: `criteria.py`, `plan_provenance.py`,
+  `run.py`, `scored_list.py`, `verdict.py`, `tests/test_g4_scored_list.py`, `tests/test_g4_verdict.py`. G2: none. `src/`: none.
+- **Must be done first:** the 23 places in the tech report (R2), with the ending `_v8` in every file name; before the G5 merges the folder number `D52` (R4). `D61` is now taken on the G5 branch; `D60` is still free.
+- **The branches `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif` are easy to forget:** they are not contained in `g4-freeze-r3`, and git gives no warning.
+- `main` stands at `49cac47f`. **Repeat section 3's check just before each merge.**
 
 ## 2. Order
 
@@ -28,22 +31,22 @@ G6 only after the G4 freeze. The rest is my proposal.
 | 4 | `g4-tour-gif` | `e67d2a63` | merge 2 | 0 | 4 new |
 | 5 | `g4-postpilot-prep` | `3c04385f` | merge 2 | 0 | 37 new, 1 changed |
 | 6 | `g4-freeze-r3` | `ad2f1dd7` | merge 2 | 0 | 32 new, 1 changed |
-| 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | – | own commits, as the runbook says | all six apply | – |
+| 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | `dc8fd1c6…`, `ecd821f9…`, `22fb76a7…`, `04f70eeb…`, `d88bda2b…`, `f2a22a66…` | own commits, as the runbook says | all six apply, hashes right | 6 changed |
 | 8 | `g7-techreport-update` | `8cc8be02` | end of merge 2, **after repair R2** | 0 | 3 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
-| 9 | `g7-repro-guide` | `4a1dd3fa` | after the freeze | 0 | 22 new, 2 changed |
-| 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 6 new, 3 changed |
-| 11 | `g6-offline-tools` | `9c8a37a9` | after the freeze | 0 | 219 new |
+| 9 | `g7-repro-guide` | `e3215615` | after the freeze | 0 | 23 new, 2 changed |
+| 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 7 new, 3 changed |
+| 11 | `g6-offline-tools` | `e3631163` | after the freeze | 0 | 235 new |
 | 12 | `g6-scaling-bench` (not in the list; optional) | `310604b7` | after the freeze | 0 | 9 new |
 | 13 | `g5-perception-kickoff` | `325ba557` | after the freeze | 0 | 314 new, 1 changed |
-| 14 | `g5-plan-from-camera` | `491d7e07` | right after step 13, with R4 | 0 | 94 new, 1 changed |
+| 14 | `g5-plan-from-camera` | `2dd6af97` | right after step 13, with R4 | 0 | 102 new, 1 changed |
 
 - `g7-stranger-test` holds only an old state of `g7-repro-guide` (`66ea5340`): **both must be merged,** in this order; the result then has the new package tools. `g5-plan-from-camera` contains `g5-s2-harness` and `g5-s3-motion`; `g6-offline-tools` contains `g6-s1-tools`; `g4-freeze-r3`
   contains `g4-postpilot-prep`. Those need no merge of their own (step 5 is kept for a readable history).
 - The eight branches of the first request alone were not rehearsed again.
 - **Never:** `g4-optionA-dev`, `paper-draft3`, `privacy-username-redaction`.
 
-**After a PR3 FAIL or an abandoned run.** The runbook stops: no merge 2, no freeze, and the next step is the user's scope decision. `g4-freeze-r3` and steps 2 to 7 are not merged.
+**After a PR3 FAIL or an abandoned run (kept; NOT NEEDED NOW, unless the user does not accept the reading; not rehearsed again on 2026-12-24).** The runbook stops: no merge 2, no freeze, and the next step is the user's scope decision. `g4-freeze-r3` and steps 2 to 7 are not merged.
 - G7 may go first: `g7-techreport-update` (after R2), `g7-repro-guide`, `g7-stranger-test`.
 - `g4-post-pr3-plan` (readings, brief, analysis tools) only with the scope decision's row, because the runbook has no merge after a FAIL.
 - G5 and G6 need a new row: P-201 (3) ties them to a freeze that will not come (question 10). Rehearsed in this order: 0 conflicts.
@@ -78,13 +81,13 @@ of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the
 
 ## 5. Checks per branch (`FACT`)
 
-Made again on 2026-12-24 for the new heads of steps 8, 9, 11 and 13: no file under the G2 and G4 frozen paths, no new file under `src` beside those counted below, `RUBIKNETIC_MASTER_SPEC.md` and the decision log untouched, no file over 5 MB,
+Made again on 2026-12-24 for the new heads of steps 8, 9, 11, 13 and 14: no file under the G2 and G4 frozen paths, no new file under `src` beside those counted below, `RUBIKNETIC_MASTER_SPEC.md` and the decision log untouched, no file over 5 MB,
 no test files with the same name, and the same 29 script names in two folders as before (section 8).
 
 | Check | Result |
 |---|---|
 | **Files under a signed-off gate's frozen paths, G2** (26 entries) | none |
-| **G1** (E7's list with the lists it builds on, plus `src`, `pyproject.toml`, `uv.lock` from `scored.py`) | E7's own entries: none. Under `src`: new files only, 11 in `g6` (step 11), 14 in `perception` (13), 21 in `g5_motion` and `g5_scoring` (14). `verify_g1.py` will list them; by the stranger test its verdict does not depend on them |
+| **G1** (E7's list with the lists it builds on, plus `src`, `pyproject.toml`, `uv.lock` from `scored.py`) | E7's own entries: none. Under `src`: new files only, 12 in `g6` (step 11), 14 in `perception` (13), 21 in `g5_motion` and `g5_scoring` (14). `verify_g1.py` will list them; by the stranger test its verdict does not depend on them |
 | **G4** (82 entries; not signed off, but PR3's code) | only `g4-freeze-prep`: 7 changed files, as the runbook expects. **All others: none.** So nothing but step 2 must wait for PR3's code; the rest waits by rule |
 | `RUBIKNETIC_MASTER_SPEC.md`, `docs/DECISION_LOG.md`, `docs/VALIDATION_PLAN.md` | not changed by any branch |
 | CAD, magnet tables, keys | none. `FAKE_MAGNET_TABLE.txt` (step 11) is a one-line test file |
@@ -114,7 +117,7 @@ $P -B tools/freeze_groups.py list > /dev/null; echo "groups exit $?"        # af
 | 3, 4 | `M tests/test_d45_inject.py` (blocks MuJoCo itself); `T experiments/D50_tour_gif/test_make_tour_gif.py` |
 | 5, 6, 7 | `T` on `tools/test_apply_freeze_patches.py`, `test_post_pr2.py`, `test_freeze_patch_03r.py`, `test_scored_run_recorder.py`, `test_scored_ledger_beacon.py`, `test_check_lost_tour_reruns.py`; after 7 also `test_fill_scored_trials.py`, `test_run_scored.py`, `test_seed_search.py`, `test_pr2_mem_threshold.py` in `experiments/E9_scored_g4/`. Before SC1_01 the fill tests are expected to be red (runbook) |
 | 8, 10 | `$P -B tools/check_readme_claims.py` (20 of 20; it also fails if a quoted README phrase was reworded); read the changed pages once |
-| 9 | `T tools/test_build_artifact_bundle.py tools/test_install_artifact_bundle.py tools/test_review_package_tools.py tools/test_review_package_tools_2.py` (expected: 178 passed, 1 skipped, 1 expected failure) |
+| 9 | `T tools/test_build_artifact_bundle.py tools/test_install_artifact_bundle.py tools/test_review_package_tools.py tools/test_review_package_tools_2.py` , `tools/test_review_package_tools_3.py` (expected: 229 passed, 1 skipped, 4 expected failures) |
 | 11 | `T` on the test files of `experiments/D49_g6_offline` and `experiments/D53_g6_s1_tools`, **file by file**, as their author ran them. `test_d49_review_v31_code.py` only on a quiet machine: it crashes processes on purpose |
 | 12 | `T experiments/D55_scaling_bench/tests` |
 | 13 | `T` on each `tests/test_perception_*.py` and `tests/test_g5_prereg_docs.py`, **except four files with `M`:** `test_perception_step13.py`, `test_perception_step14.py` and `test_perception_step15b.py` (one test in each loads `evaluate_noise`, which reaches `render_probe` and so MuJoCo) and `test_perception_real_pose.py`. **The last one was not run by the author of `71a5fdba`.** Then the full CI command once |
@@ -126,9 +129,9 @@ $P -B tools/freeze_groups.py list > /dev/null; echo "groups exit $?"        # af
 
 - Any test on a merged tree, and CI. That R1 is repaired, and all of section 8, comes from reading the code. Whether the three `M` files of steps 13, 14 and 15b pass on CI, without the robot model, is unknown.
 - The freeze commit itself. (Series S, SC1_02, FC1 to FC3, RW4A, RW7, RW8 and FC4A were applied in a temporary index on 2026-12-24 without an error; no test was run on the result.)
-- PR3's records; `pilot_r3/run/` and `pilot_r3/logs/` were neither opened nor listed.
+- The step `derive` and the readings of the PR3 records (they come after the user's answer). Size and privacy of the records: `docs/PR3_RESULT_TEXTS_DRAFT.md` section 5.
 - 25 of the 26 G5 images; the contents of the 48 D47 logs beyond a search for names, addresses and paths.
-- Whether texts on the G5, G6 and G7 branches still fit once PR3's result is known.
+- Whether every text on the G5, G6 and G7 branches fits the result of PR3.
 
 ## 8. Module names that exist in two folders
 

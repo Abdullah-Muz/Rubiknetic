@@ -1,24 +1,22 @@
 # Decision-log rows needed after PR3 for G4, G5, G6 and G7: the user's page and the drafts
 
-**Everything here is a `PROPOSAL`; nothing is in force, and nothing was answered by the user on this page.** Written while round 3 (PR3) ran; its result was not known. Last change 2026-12-24, in agreement
-with the G6 pages of `g6-offline-tools` at `9c8a37a9`. The coordinator copies rows into `docs/DECISION_LOG.md` after PR3 has ended.
+**Everything here is a `PROPOSAL`; nothing is in force, and nothing was answered by the user on this page.** Last change 2026-12-24.
 
-## 1. What you are asked after round 3
+**Round 3 (PR3) has ended.** The tools read it as **PASS, but only under exception V8**: 10 of 10 tours passed; two of ten kill-and-resume items failed and are waived by V8. **You have not accepted this yet.** Until you answer A1, nothing is
+merged and nothing goes on `main`. Numbers, the full disclosure and the texts: `docs/PR3_RESULT_TEXTS_DRAFT.md`.
 
-**If it PASSES: 2 questions on the first day**
+## 1. What you are asked now
+
+**2 questions**
 
 | | Question | My recommendation | If nothing is decided |
 |---|---|---|---|
-| A1 | Do you accept the result as the tools read it? The page you get says if it rests on the exception made after the crash | after you have seen it | Nothing follows: no merge, no freeze, no G5 pictures |
+| A1 | Do you accept the reading "PASS under V8"? Without the exception, which was made after the crash, this run would not have passed | Read the disclosure first (section 3 of the page above); then yes, with that disclosure in every report | Nothing follows: no merge, no freeze, no G5 pictures |
 | A2 | May the next G4 jobs run beside your other project? | Yes; one job of ours at a time | They wait until the other project is not running |
 
 The long runs are started by you, as before. *Days later, before G4 is frozen:* A3, what happens at the time limit of 120 hours; A4, fixed rules for crashes in the scored run. Undecided, today's rules stay.
 
-**If it FAILS: 2 questions on the first day**
-
-A1 as above. A2 as above, for the repeat simulations that look for the cause. *After the analysis:* A5, how G4 goes on. There is no fourth round, and G6 does nothing until you have decided.
-
-**If it stops half way, or the tools cannot decide:** 1 question. A1 then reads: how does it go on, or is it ended? Undecided, it stays as it is.
+*Kept, not needed now: the case FAIL.* It would have asked A1 and A2 as well, and after the analysis A5, how G4 goes on. It comes back only if you do not accept the reading.
 
 **What can wait, in this order**
 
@@ -29,7 +27,7 @@ A1 as above. A2 as above, for the repeat simulations that look for the cause. *A
 | Before the first G6 practice solve | scramble shown by stickers (4); a second start after an outside crash (6); your yes to exactly that run |
 | Before the counted G6 solves | how many, and the other list values (13); is G5 passed (14); which solve is repeated (15); your yes to each list |
 | Any time once G4 has an outcome; nothing is published without you | publish early (9); the licence entry "TODO" (11); the 3 mm value (12) |
-| Only after a failed round 3 | merge the G5 and G6 code without a freeze (10); G6 until then (16) |
+| *Not needed now:* only after a failed round 3 | merge the G5 and G6 code without a freeze (10); G6 until then (16) |
 
 ## 1b. All questions that only you can answer
 
@@ -39,20 +37,20 @@ P-214 does not cover these. No answer is recorded here.
 |---|---|---|---|
 | **A3** | G4, compute cap (row 4b): report the hours at the cap and go on, instead of stopping at 120 hours? With it, please confirm again: a stopped run without a failed tour counts as "not passed" | Yes to both; you first see the hours measured in round 3 | At 120 hours the run stops and you are asked |
 | **A4** | G4, crashes in the scored run (rows C1 to C4, C6): fixed rules instead of your choice after each stop? One crash of our own code then ends the run as "not passed" | Yes | You choose after each stop, as today |
-| **A5** | G4 after a failed round 3: how does it go on (P-210 (2))? | after the analysis | G4 stays open; nothing runs |
+| **A5** | *Not needed now.* G4 after a failed round 3: how does it go on (P-210 (2))? | after the analysis | G4 stays open; nothing runs |
 | **2** | May G5 use about 105 to 151 machine-hours for its last two stages, and up to 70 more for replaced tours? | Yes in principle; new estimate before they start | The two stages do not run; G5 stays open |
 | **3** | May two older rules change, for G5 only? The robot may also stop because of a camera reading, and another tour is recorded | Yes; G4 stays as it is | The camera may watch but not stop the robot. G5 cannot be passed as planned |
 | **4** | Is the G6 scramble shown by coloured stickers and read by cameras, while the clock stands still for planning? | Yes; every claim says so | Only the version without cameras is left. It can never pass G6 |
 | **6** | May a G6 solve, or the repeat run, start again once after a crash that provably came from outside? | Yes; every other crash counts as failed | Every interrupted solve counts as failed |
 | **8b** | May G6 run beside your other project, up to 489 hours for the counted solves and about 100 for preparation? With it: the partial solve is dropped, two long plans are computed instead | Yes, later; new estimate from measured times | G6 waits until the other project is not running |
 | **9** | Do we publish G1 to G4 before G5 and G6 are done, openly as unfinished, and with a new wording of the item "learned against classical control"? | Yes, once G4 has an outcome | Nothing is published |
-| **10** | Only if round 3 fails: may the G5 and G6 code be merged without a G4 freeze? | Yes for the code; no new runs by that | The code stays on its branches |
+| **10** | *Not needed now.* Only if round 3 fails: may the G5 and G6 code be merged without a G4 freeze? | Yes for the code; no new runs by that | The code stays on its branches |
 | **11** | The package with the 35 missing files: UFACTORY's licence entry for the package that holds the meshes says "TODO"; 25 of the files depend on it. Publish all the same, or ask first? | Ask first; a draft of the question is ready and not posted | The package is not built and not published |
 | **12** | The same package: our robot model holds a length of 3 mm, measured on a UFACTORY drawing file for which we found no licence. Publish that number? | Yes; the notice in the package says where it comes from | As in 11 |
 | **13** | G6: how many counted solves, and the other eight values of the two lists (row G6-L)? | 10 short and 30 long. **Another number than 30 must be said before the first practice solve** | The lists cannot be built |
 | **14** | Is G5 passed? | only after its scored runs | The program refuses to build the G6 lists |
 | **15** | G6: if the solve chosen for the repeat run has no record, may the next one that has a record be repeated? (V3-8) | Yes | After an early stop, about two repeat runs in three give no final result |
-| **16** | G6 after a failed round 3 (V3-11)? | Nothing runs; first G4's scope | Nothing runs |
+| **16** | *Not needed now.* G6 after a failed round 3 (V3-11)? | Nothing runs; first G4's scope | Nothing runs |
 | **each run** | G6: do you approve these seeds and exactly this list? Also for the machine checks, the first practice set, and every re-run | after its check | That run cannot start |
 
 **Covered by P-214: they count unless you object; the rows must not say that you answered.** (1) G5 stays open if the cameras cannot notice a slipped cube, or the robot does not plan from what they read; one count
@@ -66,7 +64,7 @@ something is published, or a rule names you. The coordinator has accepted this s
 
 ## 1c. V3-12: the sentence for G4's limits (P-214)
 
-**The decision:** G4 stores the cube's state as labels, not as positions; this is accepted and said in one sentence. It must be recorded before the G4 freeze and lapses without a PR3 pass.
+**The decision:** G4 stores the cube's state as labels, not as positions; this is accepted and said in one sentence. It must be recorded before the G4 freeze and lapses if the PR3 reading is not accepted.
 
 > The cube states in the records are labels read by the simulator's oracle. The poses behind them are not saved, so the states can be checked against the moves but not recomputed.
 
@@ -192,7 +190,7 @@ the machine is an outside cause in G4, not in G6.
 ## 6. Where the sources still differ
 
 1. **V3-12:** settled (section 1c).
-2. **Words of the G4 sign-off:** settled by one row (section 3.1). No file on `g6-offline-tools` has to change. Its note in `G6_OPEN_CHOICES_LISTS_2026-12-24.md` line 62 is still true.
+2. **Words of the G4 sign-off:** settled by one row (section 3.1). The G6 programs now ask for exactly this text (`g6-offline-tools` `5dc32400`).
 3. **For the author of the G6 draft** (`PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md` at `9c8a37a9`; nothing was changed there):
    - "taken" although the user is asked: V3-1 in lines 77, 122, 402; V3-14 in lines 285, 366, 415; V3-17 in lines 308, 418. Also `g6_registered_list.py` line 13 ("taken as V3-1").
    - G-32 still open: line 356 ("open; recommended: a") and line 423 (waiting list; G-9 stands there too). Proposed words: "recommended and covered by P-214; in force once its row is on `main`".
