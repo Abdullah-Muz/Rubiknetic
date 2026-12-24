@@ -265,3 +265,65 @@ Slip no longer decides H8. **The share of missing poses does.** These are chance
 5. Slip in a carry with real pictures. So far the camera's error is only added to true poses.
 
 **Checked by calling the cases directly:** U1, U2 and U3 fail as described; two usual carries with all looks are no slip, as they should be. I did not run `carry_slide_study.py` again.
+
+# Revision 9: U1 to U3, the upper line, the question, the blind test (2026-12-24, `f89acc37..06c297ba`)
+
+Same reviewer, nothing repaired. DEVELOPMENT; UNSCORED; NOT IN FORCE. `FACT` unless marked. **Phase 1: read only.** The straight-cube test was still running, so no test was run. The cases in `test_review_revision9.py` are written but **not yet run**.
+
+**In short:** U1 to U3 are closed as I had put them. The upper line has two gaps. The question for the user is fair but leaves out one way and his own earlier answer. The blind test is fixed in time, but its tool leaves out a lost cube, and the table will probably be void before the test comes.
+
+## 1. U1 to U3
+
+| | Closed? | Checked |
+|---|---|---|
+| U1 | **yes, one gap (V4)** | the SHA-256 of all 26 records, robot model and gripper calibration, and the versions of the five programs at the commits of D10, PR2 and PR3 are the ones in the table. Runner, verdict and re-scorer ask; a missing file is refused |
+| U2 | **yes** | a gap gives UNKNOWN in detector and reader until the grasp ends |
+| U3 | **yes as asked, two gaps (V1, V2)** | 2 mm for one usual slide; 4 mm and 4 degrees for the whole way |
+
+**V4 (medium): the robot check reads a file with a fixed name.** `layout.py` decides which robot the tour loads, and the table does not name `layout.py`. If way II comes as a new file beside the old one, the old file still has its old hash. Then only the changed text of `seq_tour.py` refuses the table. Whoever "adds the version openly" removes that last guard, and the robot check still says "same robot".
+Not named either: the programs that hold and move the arms (`fresh_run.py`, `residual_arm.py`), `signals.py`, the cube's own model (`src/rubiknetic/cube_physics`). A change there is accepted. `PROPOSAL`: name the file that `layout.robot_path()` gives, and add these.
+
+## 2. The upper line of 4 mm and 4 degrees
+
+**It is fitted, and the page says so nearly.** Most seen 3.29 mm + camera error at the plan's limit 0.70 mm = 3.99 mm. The line is the smallest round number that stops no good tour we have seen. It says nothing about harm.
+- **4 degrees** is the plan's own "harmful", so it has a reason of its own. **2 mm** for one usual slide too.
+- **4 mm** has none. As a stop against something quite unusual it is reasonable, and much better than no line. It must not be called a safety limit. A reason would come from one short development test: handoff and turn with a cube placed 4 mm beside, in the direction of the slide (`PROPOSAL`; needs the simulator).
+
+**V1 (medium): the line is not asked where it is needed most.** The page says that it alone does not depend on the table. But the code asks the table first; if the kind is unknown or the way has a gap, the answer is UNKNOWN, also with a cube 8 mm beside.
+
+**V2 (low): after two carries an *allowed* slip is named slip.** Two usual carries give 3.0 to 3.3 mm. With 1 mm more, which the plan allows, the cube is at 4.0 to 4.3 mm. So the sentence "the limits keep their numbers" is not quite true there. It errs on the safe side. The row should say it.
+
+**V3 (medium): nobody checks the line afterwards.** The simulator's log knows only the slip beyond the usual one, with the same table. If the cube sits 4.5 mm beside and the camera misses it, neither scorer reports a miss. If the camera sees it, it logs 4.5 mm against 1.4 mm in the log, and "largest slip error" shows 3 mm that is no error. The whole slide belongs in the record (the author says that it is not built). The made-up reader of the tests does not know the line either.
+*No case of its own:* the record has no field for the whole slide, so the test comes with the field.
+
+## 3. The question for the user (section 10)
+
+**Clear: yes. Fair: yes.** The strongest objection is there, and it is honest. **Not complete:**
+
+1. **A third way is missing.** "If no" says that G5 can hardly pass and that G4 must find the cause first. But the fallback is built: no comparison across a carry, and the claim says that slip during carries is not tested. He should see it, also if it is not recommended.
+2. **It changes his own earlier answer**, "the claim is not narrowed" (answer (b)). Only the draft row says so. It belongs in the question.
+3. **"A hard stop at 4 mm"** sounds like a known safe limit. Add: "4 mm is a little more than the most we have seen, not a tested limit".
+4. "Stops about 4 of 10 good tours": right for the pilots and for the author's made-up parts (my count: at least 3 of 10).
+
+`PROPOSAL`, two sentences to add: "This softens your earlier answer that the claim is not narrowed. The other way: we do not check slip while the cube is turned over, and say so."
+
+**Row 2:** right as a row under the standing approval. The text for the user says 0.10 mm, the row 0.20 mm. Both are right (an error counts twice across a carry), but the row should say it.
+
+## 4. Is the blind test blind?
+
+**Yes in its rule:** the hash of the table is right (`59f55e3d...`, checked), the first ten tours of the next regular run count, no choice remains, and the records are opened only after G4 is judged. Failure is defined, with no second try on the same tours. The line of 0.5 mm tells something: a wrong roll would be 1.4 mm beside.
+
+**V5 (medium): a lost cube is left out.** The study stops reading a grasp when the cube is lost, and skips a carry that was not finished. The tool uses the same reading. The worst possible carry does not count and is not mentioned. The page says that all carries count up to the stop. `PROPOSAL`: a lost cube or a carry stopped by the loss rule is a FAIL, or at least a named line.
+
+**V6 (low):** the tool trusts its caller. The checkout is given by hand and not compared with the commit in the record. Hold and fault are not looked at. It reads only the first ten files, so the "next ten" of the rule cannot be counted.
+
+**V7 (medium, planning; no case): this table will probably never be tested** (`INFERENCE`). The repairs drafted for G4 (`D62_g4_repairs/DESIGN_DRAFT.md`) all touch `seq_tour.py` or the robot. Then the table is void, and a new one is made from ten tours and tested on ten more. That costs no simulation only if G4's run has 20 tours.
+If instead a version is "added openly", this must be decided **before** the new records are opened, with the reason written down. The page does not say so.
+
+## 5. For phase 2
+
+1. `test_review_revision9.py` (V1, V2, V4 to V6; strict expected failures), `test_review_revision8.py`, `tests/test_d59_revision9.py`.
+2. The list in `DESIGN_REVISION_9.md`, points 1, 2 and 4. Not `tests/test_d59_loop.py`.
+3. How often three carries in one grasp occur in made-up plans: their usual slides alone could pass 4 mm.
+
+**Is this the final version for `test_d59_loop.py`? Not yet** (`PROPOSAL`, before the tests of phase 2). V1 and V3 change the detector, the scorers and the record format, which that test runs through. They should be repaired first, or the run would have to be repeated.
