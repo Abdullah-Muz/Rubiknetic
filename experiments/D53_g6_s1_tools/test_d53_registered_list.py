@@ -32,8 +32,11 @@ SETTINGS = {"retry_max_tour": 3, "seed_guard": "runner_seeds", "pose_log": True,
             "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "workers": 1}
 
 
+SIGNED = {"G4": f"G4 signed off; freeze commit `{'a' * 40}`", "G5": "G5 SIGNED OFF: PASS"}
+
+
 def log(words=WORDS, *rows, gates=("G4", "G5"), last=YES):
-    out = [f"| P-90{i} | **{g} signed off** (test row) {YES}" for i, g in enumerate(gates)]
+    out = [f"| P-90{i} | **{SIGNED[g]}** (test row) {YES}" for i, g in enumerate(gates)]
     return [("log", "\n".join([*out, f"| P-960 | **G6 {words}** {last}", *rows]) + "\n")]
 
 
@@ -229,7 +232,7 @@ def test_the_new_files_are_no_pinned_code():
     assert not new & (set(GO.solve_files()) | set(GI.pinned_code_files()) | set(GI.code_hashes()) | set(GO.code_now()))
     for f in GO.solve_files():                                                 # and no pinned file uses them
         if f.endswith(".py"):
-            assert not re.search(r"g6_registered_list|g6_list_check|s1p2_preflight", (C.REPO / f).read_text(encoding="utf-8")), f
+            assert not re.search(r"(import|from)\s+(g6_registered_list|g6_list_check|s1p2_preflight|s1_trial_list)", (C.REPO / f).read_text(encoding="utf-8")), f
 
 
 # ---- compile coverage -------------------------------------------------------------------------------------------------------------------
@@ -305,23 +308,49 @@ def test_the_estimates_of_the_launcher_are_the_stated_ones():
     assert 3.9 < kb < 4.7 and round(50 * 4.3 / 1000, 1) == 0.2 and round(99 * 4.3 / 1000, 1) == 0.4 and round((10 * 50 + 30 * 99) * 4.3 / 1000) == 15
 
 
-def test_FACT_the_long_preparation_solve_does_not_fit_the_present_settings_of_its_list_builder():
-    """Reported, not settled: s1_trial_list.py marks a solve after 8 h; the runner estimates more for a long one and refuses such a list."""
-    import g6_camera_start as CS
-    import g6_runner as RN
-    import s1_trial_list as TL
-    long, short = (RN.estimate_solve(CS.PLANNING_COUNTS[k])["wall_h"]["busy"] for k in ("uniform_state", "random_moves"))
-    print("busy estimate, hours: long", long, "short", short)
-    assert short < TL.S1P2_CONFIG["per_solve_wall_cap_h"] == 8.0 < long and TL.S1P2_CONFIG["min_free_mem_gb"] == 4.0 and TL.S1P2_CONFIG["compute_cap_h"] == 25.0
-    assert "start_source" not in GI.REGISTERED_LIST_FIELDS + GI.G29_TIE_FIELDS          # the route is not part of the pinned SHA-256
+def test_FACT_the_route_is_not_part_of_the_pinned_hash():
+    assert "start_source" not in GI.REGISTERED_LIST_FIELDS + GI.G29_TIE_FIELDS
 
 
 def test_the_row_offered_to_the_user_is_the_one_the_builder_reads():
     text = (C.D49 / "G6_OPEN_CHOICES_LISTS_2026-12-24.md").read_text(encoding="utf-8")
-    (row,) = re.findall(r"^`(\| P-NNN \|.*\|)`$", text, flags=re.M)
+    (row,) = re.findall(r"^`(\| P-NNN \| \*\*G6 registered lists.*\|)`$", text, flags=re.M)
     ch, probs = RL.read_choices([("log", row.replace("P-NNN", "P-960").replace("yyyy-mm-dd", "2027-01-01") + "\n")], "P-960")
     assert probs == [] and WORDS in row and (ch["route"], ch["seeds_S"][0], ch["seeds_R"][-1], ch["mark_R"]) == ("camera", 52200, 52239, 37)
     assert RL.read_choices([("log", row.replace("P-NNN", "P-960") + "\n")], "P-960")[0] is None              # as printed there it approves nothing
     for kb, mb in ((150 * 4.3, "0.6 MB"), (99 * 4.3, "0.4 MB"), (50 * 4.3, "0.2 MB"), (500 * 4.3, "2 MB"), (30 * 99 * 4.3, "13 MB")):
         assert f"{kb / 1000:.1f} MB" == mb or f"{round(kb / 1000)} MB" == mb, (kb, mb)
         assert mb in text
+
+
+# ---- the words that sign a gate off (item I) --------------------------------------------------------------------------------------------------------
+def test_the_exact_words_sign_off_g5_and_nothing_passes_by_accident():
+    good = f"| P-900 | **G5 SIGNED OFF: PASS** for the simulation, with the limits of the report {YES}"
+    ask = lambda *rows, g="G5": RL.signed_off([("log", "\n".join(rows) + "\n")], g)  # noqa: E731
+    assert ask(good) and ask("| P-1 | something else | **RECORDED** |", good)
+    for bad in ("", f"| P-900 | **G5 is NOT signed off** {YES}", f"| P-900 | **G5 NOT SIGNED OFF: PASS not reached** {YES}", f"| P-900 | **G5 SIGNED OFF: FAIL** {YES}",
+                f"| P-900 | **G6: stages S and R start after G5 SIGNED OFF: PASS** {YES}", f"| P-900 | **Proposal.** Once G5 is signed off, G6 may start {YES}",
+                good.replace("G5", "G4"), good.replace("G5", "G15"), good.replace("APPROVED", "PROPOSED"), good.replace("(USER DECISION 2027-01-01)", "(USER STANDING APPROVAL, P-214)"),
+                good.replace(YES, "|"), "  " + good, good.replace("PASS**", "PASSABLE**"), good.replace("**G5 SIGNED", "**(draft) G5 SIGNED"),
+                good.replace(" for the", " unless PR3 fails, for the")):
+        assert not ask(bad), bad
+    for more in (f"| P-901 | **G5 SIGN-OFF WITHDRAWN** {YES}", "| P-901 | **G5 sign-off withdrawn** after an error | **RECORDED** |", good, f"| P-900 | another row {YES}"):
+        assert not ask(good, more), more                                    # withdrawn, said twice, or a number used twice: no sign-off
+    freeze = "a" * 40
+    g4 = f"| P-900 | **G4 signed off; freeze commit `{freeze}`** {YES}"
+    assert ask(g4, g="G4") and not ask(g4.replace(freeze, "a" * 39), g="G4") and not ask(g4.replace("G4 signed off;", "G4 not signed off;"), g="G4")
+    text = (C.D49 / "G6_OPEN_CHOICES_LISTS_2026-12-24.md").read_text(encoding="utf-8")
+    (row,) = re.findall(r"^`(\| P-NNN \| \*\*G5.*\|)`$", text, flags=re.M)
+    assert not ask(row) and ask(row.replace("P-NNN", "P-900").replace("yyyy-mm-dd", "2027-01-01"))           # the row offered in the document
+
+
+def test_the_old_plan_command_refuses_g6_seeds(tmp_path, capsys):
+    """It uses one fixed solver setting; the draft asks for the rule of each stage (item H)."""
+    import g6_pipeline as P
+    base = ["spec", "--kind", "random_moves", "--length", "10", "--offset", "700000"]
+    for s in (52000, 52010, 52100, 52200, 52999):
+        out = tmp_path / f"{s}.json"
+        assert P.main([*base, "--seed", str(s), "--out", str(out)]) == 2 and not out.exists()
+        assert "s1p2_preflight.py specs" in capsys.readouterr().err
+    assert P.main(["spec", "--kind", "random_moves", "--length", "4", "--offset", "842000", "--seed", "38930", "--out", str(tmp_path / "dev.json")]) == 0
+    assert "one fixed solver setting" in capsys.readouterr().out

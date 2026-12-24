@@ -96,7 +96,7 @@ change with its own user approval**; no patch here does it.
 # T-2, once, after G4 sign-off (committed row P-NNN: "G4 signed off ... freeze commit <40-hex>", §3.1); commit the pin with approval
 python -B experiments/D53_g6_s1_tools/g4_freeze_pin.py record --commit <freeze sha> --decision P-NNN
 python -B experiments/D53_g6_s1_tools/g4_freeze_pin.py check
-# T-3, after the three specs exist (g6_pipeline.py spec ...; only after the G-7 row)
+# T-3, after the three specs exist (s1p2_preflight.py specs --seeds ... --seed-decision P-NNN --out DIR)
 python -B experiments/D53_g6_s1_tools/s1p2_preflight.py make --specs OUT_P2/specs/spec_752000.json,... --out OUT_P2/pins.json
 bash experiments/D53_g6_s1_tools/s1p2_compile.sh --approval P-NNN --pins OUT_P2/pins.json --dry-run OUT_P2/compile
 bash experiments/D53_g6_s1_tools/s1p2_compile.sh --approval P-NNN --pins OUT_P2/pins.json --confirm-compile OUT_P2/compile

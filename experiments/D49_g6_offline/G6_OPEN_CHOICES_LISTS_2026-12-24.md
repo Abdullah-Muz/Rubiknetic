@@ -28,13 +28,13 @@ The builder reads all of them from one decision-log row of the user and refuses 
 |---|---|---|
 | A | A finished camera list cannot be started: the runner asks for a compiled plan and a compile record for every solve. Known (§10), waits for the camera route | build with the camera route |
 | B | The route (`start_source`) is not part of the SHA-256 that the freeze pins. Pinned code | add it together with A, before the first preparation solve |
-| C | The draft has a compile cap for "registered plans" (§6.2) and a compile time for them (§6.1), but §3.2 allows no plan before the reading. The launcher compiles registered plans only for route paper | say in the draft that these numbers hold for compiling during the run |
+| C | The draft has a compile cap for "registered plans" (§6.2) and a compile time for them (§6.1), but §3.2 allows no plan before the reading. The launcher compiles registered plans only for route paper | **done:** the draft (r11) says that these numbers hold for compiling during the run |
 | D | "Registered runs start after G5" (§3) is asked by the builder, not by the start | enough for now; add it to A |
 | E | All planned code must be finished before any preparation solve, so route paper also waits for the camera route (`PLANNED`) | decide only if G5 fails |
-| F | The builder of the preparation lists marks a solve after 8 h and has a cap of 25 h and 4 GB. The draft says 60 h for S1 part 2 with L, 20 h for P, and 6 GB. **The long solve 52003 is estimated at 10.5 h, so its list is refused today** | set the numbers of the draft, and marks of 19 h and 37 h; that file is not pinned |
+| F | **Done:** the builder of the preparation lists now uses the numbers of the draft: 60 h for S1 part 2 with L, 20 h for P, 6 GB, marks of 19 h and 37 h. The long solve 52003 is accepted with its estimate of 10.5 h. **Left over:** the draft names no cap for the machine checks; the builder keeps 25 h. The 60 h hold for several lists together, but each run counts only its own hours: a person must add them up | name a cap for the machine checks; add up the hours of the lists by hand |
 | G | Draft v2 §3.3 allows redraws for route paper. The builder refuses a list with redraws, because it does not write the evidence for skipped draws | build it only if route paper is chosen |
-| H | `g6_pipeline.py spec` uses one fixed solver setting; the draft asks for the rule of each stage. The new command `s1p2_preflight.py specs` uses the rule | use the new command |
-| I | The words "G5 signed off" in the decision log are my copy of the G4 words; the draft names none | confirm the words |
+| H | **Done:** the old command `g6_pipeline.py spec` refuses G6 seeds and says that it uses one fixed setting. The README and the draft name only `s1p2_preflight.py specs`. (`g6_pipeline.py` is pinned code; no preparation solve exists yet, so nothing is voided) | nothing |
+| I | The words "G5 signed off" in the decision log are not in the draft. Exact words are proposed in section 4 | confirm the words |
 | J | Planning a preparation seed shows its scramble, so no plan file was made for 52003, 52010 or 52100-52102. Compile time and disk space are therefore estimates | make them after the user's row |
 
 ## 3. Estimated compile time and disk space
@@ -50,3 +50,12 @@ longer. Three workers need about a third of the time and about 2 GB of memory.
 | 52010 | 0.3 to 0.5 | 0.2 MB |
 | stage S, 10 (route paper) | 3.4 to 4.5 | 2 MB |
 | stage R, 30 (route paper) | 20 to 27 | 13 MB |
+
+## 4. Proposed words for the sign-off of G5 (`PROPOSAL`)
+
+The earlier gates were signed off in the form "G2 SIGNED OFF: PASS" (rows P-95, P-144). For G5 the builder now looks for exactly this:
+
+`| P-NNN | **G5 SIGNED OFF: PASS** for the simulation, with the limits of the report | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+
+The row must begin with these words, be the only one with its number, and end with the user's own yes. A row that only mentions a sign-off, says "NOT signed off", "FAIL", "after G5 ..." or carries a condition does not count.
+A row that begins "**G5 SIGN-OFF WITHDRAWN**" takes it back. Tested in `test_d53_registered_list.py`.

@@ -50,11 +50,17 @@ def rule_of(stage: str) -> dict:
     return {"kind": KIND[stage], "offset": C.DRAW_OFFSET, "length": C.L_S if stage == "S" else None, "step": C.DRAW_STEP}
 
 
+SIGNED = {"G4": re.compile(r"\*\*G4 signed off[^*]*freeze commit `?[0-9a-f]{40}`?"),     # the words of s1_compile.sh
+          "G5": re.compile(r"\*\*G5 SIGNED OFF: PASS\b")}                                     # PROPOSAL, in the form of rows P-95 and P-144
+
+
 def signed_off(texts, gate: str) -> bool:
-    """A committed row says "G4 signed off" (or G5) and none withdraws it; the words of ``s1_compile.sh``."""
-    rows = [x for _, t in texts for x in t.replace("\r", "").splitlines() if re.match(r"\| P-\d+ \|", x)]
-    return any(f"{gate} signed off" in x and "not signed off" not in x.lower() for x in rows) and not any(
-        f"{gate} sign-off withdrawn".lower() in x.lower() for x in rows)
+    """Exactly one row begins its text with the sign-off words of the gate, the row stands (``C.approval_problems``: one row with its number, the user's
+    own yes, no word that takes it back), and no row begins with "... sign-off withdrawn". A row that only mentions a sign-off never counts."""
+    rows = [(m.group(1), m.group(2)) for _, t in texts for x in t.replace("\r", "").splitlines() for m in [re.match(r"\| (P-\d+) \| (.*)$", x)] if m]
+    hits = [pid for pid, text in rows if SIGNED[gate].match(text)]
+    gone = any(re.match(rf"\*\*{gate} sign-off withdrawn", text, re.I) for _, text in rows)
+    return len(hits) == 1 and not gone and not C.approval_problems(texts, hits[0], must_mention=(gate,), require_approved=True)[0]
 
 
 def read_choices(texts, pid) -> tuple[dict | None, list[str]]:

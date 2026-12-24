@@ -48,7 +48,7 @@ Every command below was run in the mode that is safe today by `s1_pilot_dryrun.s
 |---|---|---|
 | 1.1 S1 compile | `bash experiments/D49_g6_offline/s1_compile.sh --approval P-NNN --confirm-compile OUT_S1` | 1: exit 2, refusal R1 without `--confirm-compile`; 2: exit 2, refusal R2 for an unknown approval (stops before the PILOT_DONE check); 3: exit 0 in a FAKE checkout with a fake G6 row and a fake compile command (the launcher's test-only path) |
 | 1.2 its preflight | `python -B experiments/D49_g6_offline/g6_compile.py --dry-run --specs <10 S0 specs> --keep OUT_S1/plans --out OUT_S1/summary.json --workers 3` (run by 1.1) | 4: exit 0, 10 plans, 480 ops, 3.23-4.29 CPU-h, 1.26-1.68 h wall on 3 workers, RSS about 1.98 GB, no problem |
-| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/specs/spec_752000.json` (and 52001, 52002); then `g6_pipeline.py verify` each | 5: exit 0, `verify` of one S0 spec OK. The three dev draws were **not** planned: their scrambles stay unseen until the G-7 row exists |
+| 2.1 specs | (since 2026-12-24 `s1p2_preflight.py specs`, which uses the solver rule of the stage; the command here refuses G6 seeds) `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/specs/spec_752000.json` (and 52001, 52002); then `g6_pipeline.py verify` each | 5: exit 0, `verify` of one S0 spec OK. The three dev draws were **not** planned: their scrambles stay unseen until the G-7 row exists |
 | 2.2 compile | `g6_compile.py --dry-run ...` then `g6_compile.py --specs <3 specs> --keep OUT_P2/plans --out OUT_P2/compile_summary.json --workers 3 --confirm-compile` (or the T-3 launcher) | 4 (same driver, `--dry-run`) |
 | 2.3 trial list | T-4 builder (no command today) | 10: the synthetic D10 list (compiled FIXTURE plans) stands in |
 | 2.4 runner dry run | `python -B experiments/D49_g6_offline/g6_exec.py smoke --trials OUT_P2/trials.json --base OUT_P2 --out OUT_P2/run --dry-run` | 6: exit 0 (skeleton, uncompiled list, budget 31.7 / 46.5 h for 10); 7: exit 2, the runner refuses an uncompiled list (correct); 12: exit 0 on the compiled fixture list (dry-run report, `real_execution_enabled: false`) |
@@ -70,7 +70,7 @@ Every command below was run in the mode that is safe today by `s1_pilot_dryrun.s
 | **Whole pilot** | ≈ 4.2-5.6 CPU-h of compile + ≈ 14-16 h quiet / 19-22 h busy wall | sums of the above |
 
 Within the proposed caps (G-11): compile ≤ 9 CPU-h, S2-S3 ≤ 60 machine-h. Proposed runner config for Part 2:
-`compute_cap_h` 25, `per_solve_wall_cap_h` 8 (flag only, G-32 a), `min_free_mem_gb` 4.0, `workers` 1.
+`compute_cap_h` 25, `per_solve_wall_cap_h` 8 (flag only, G-32 a), `min_free_mem_gb` 4.0, `workers` 1. (Draft v3.1 §6 replaced them: 60, 19 and 6.0.)
 
 ## 5. Stop rules (fixed before the start; `PROPOSAL`)
 

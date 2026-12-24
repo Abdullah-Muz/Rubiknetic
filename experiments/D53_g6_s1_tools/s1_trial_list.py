@@ -18,8 +18,8 @@ runner is then called with the same ``--base``). For every spec, in the given or
     these seeds (``seed_decision_problems``). A row of the seed table alone, whatever its status, approves nothing (D53-L5).
 It writes the trial entries (``g6_runner.TRIAL_FIELDS``: hold = g6_runner.DECLARED_HOLD, R7; ``scored`` False), ``skipped_draws``
 [] (a failed draw is refused, not replaced: the r + 1 rule G-8 is not applied by this builder), the compile summary as
-``compile_summaries`` [{path, sha256}] and the Part-2 config of ``S1_PILOT_PLAN.md`` §4 (``compute_cap_h`` 25,
-``per_solve_wall_cap_h`` 8, ``min_free_mem_gb`` 4.0, ``workers`` 1, ``seed_guard`` "runner_seeds", ``retry_max_tour``
+``compile_summaries`` [{path, sha256}] and the numbers of draft v3.1 §6.2 and §6.3 (``config_for``: ``compute_cap_h`` 60 for S1 part 2 with L, 20 for P,
+``per_solve_wall_cap_h`` 19 for short and 37 for long solves, ``min_free_mem_gb`` 6.0; before 2026-12-24 it was 25, 8 and 4.0), ``workers`` 1, ``seed_guard`` "runner_seeds", ``retry_max_tour``
 3); then runs the runner's own full check ``g6_exec.load_g6_trials`` on it (hashes, draw rule, scramble, plan spec
 re-verified, "scramble o plan = identity" in both cube models, budget, memory gate) and records the registered-list
 SHA-256 (``g6_integrity.registered_list_sha256``) in a registration file beside the list.
@@ -43,9 +43,9 @@ import g6_runner as RN  # noqa: E402
 import seed_audit as SA  # noqa: E402
 
 LABEL = "UNSCORED G6 preparation list (D53 T-4; S1 Part 2; not a registered G6 run)"
-S1P2_CONFIG = {"min_free_mem_gb": 4.0, "min_free_disk_gb": 5.0, "void_policy": "fail",
+S1P2_CONFIG = {"min_free_mem_gb": 6.0, "min_free_disk_gb": 5.0, "void_policy": "fail",
                "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "workers": 1,
-               "compute_cap_h": 25.0, "per_solve_wall_cap_h": 8.0,
+               "compute_cap_h": 60.0, "per_solve_wall_cap_h": 19.0,
                "pose_log": True, "interruption_rule": "v3.1",   # draft v3.1: a real start needs both
                "seed_guard": "runner_seeds",
                "retry_max_tour": GX.RETRY_MAX_TOUR_IN_FORCE}
@@ -66,6 +66,30 @@ def _rel(p: Path, base: Path) -> str:
         return Path(p).resolve().relative_to(Path(base).resolve()).as_posix()
     except ValueError as e:
         raise BuildError([f"{p} is not under --base {base}"]) from e
+
+
+CAPS_H = {(52000, 52001, 52002, 52003): 60.0, (52100, 52101, 52102): 20.0}       # draft v3.1 §6.2: S1 part 2 with L; P
+MACHINE_CAP_H = 25.0                                    # the draft names none for the machine checks (G6_OPEN_CHOICES_LISTS_2026-12-24.md)
+MARKS_H = {"random_moves": 19.0, "uniform_state": 37.0}                      # draft v3.1 §6.2: three times the slow time; only a mark
+
+
+def config_for(seeds: list[int], kinds: set, machine_check: bool = False) -> tuple[dict, list[str]]:
+    """(cap and mark of a list, problems). One list has one cap and one mark, so P and S1 part 2, or short and long solves, cannot share a list."""
+    out, probs = {}, []
+    if machine_check:
+        out["compute_cap_h"] = MACHINE_CAP_H
+    else:
+        caps = {next((c for group, c in CAPS_H.items() if s in group), None) for s in seeds}
+        if len(caps) > 1:
+            probs.append(f"seeds {seeds} belong to different steps of the draft, with different caps: one list for each step")
+        elif caps != {None}:
+            out["compute_cap_h"] = caps.pop()
+    marks = {MARKS_H[k] for k in kinds if k in MARKS_H}
+    if len(marks) > 1:
+        probs.append("short and long solves have different marks: the long solve needs a list of its own")
+    elif marks:
+        out["per_solve_wall_cap_h"] = marks.pop()
+    return out, probs
 
 
 def registry_problems(seeds: list[int], allowed: tuple = PREP_SEEDS) -> list[str]:
@@ -180,9 +204,10 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
         probs.append(f"duplicate trial seeds {seeds}")
     if not trials and not probs:
         probs.append("no specs given")
-    if probs:
-        raise BuildError(probs)
-    cfg = {**S1P2_CONFIG, "seed_ranges": [[min(seeds), max(seeds)]], **(config_over or {})}
+    limits, more = config_for(seeds, {t["draw_rule"].get("kind") for t in trials}, machine_check)
+    if probs + more:
+        raise BuildError(probs + more)
+    cfg = {**S1P2_CONFIG, **limits, "seed_ranges": [[min(seeds), max(seeds)]], **(config_over or {})}
     summ_rel = _rel(Path(summary), base)
     doc = {"mode": "smoke", "label": LABEL, "config": cfg, "skipped_draws": [],
            "compile_summaries": [{"path": summ_rel, "sha256": C.sha256_file(summary)}], "trials": trials}

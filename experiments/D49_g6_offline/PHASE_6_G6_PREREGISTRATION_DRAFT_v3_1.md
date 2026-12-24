@@ -12,7 +12,8 @@ user's row), rows V3-15, V3-18 to V3-20, and §10. **Revision r6 (2026-12-23), a
 scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six parts of the planned code that need no simulator are built; §3.5, §5.2, §5.3, §6.2 and §10 say how. **Revision r8 (2026-12-24), after their review:** §4.1 (twelve plans in the launcher), §5.3
 (one stage and 30 solves per registered list; rule b as a proposal), §5.4 (a stop for time is our own fault) and §10 (seeds and their approval). **Revision r9 (2026-12-24), after the closing check:** §4.1 (how the verdict of
 stage S opens stage R), §6.2 (solves that take too long) and §10 (seed 52010). **Revision r10 (2026-12-24), after the last check:** the same sections (what is refused
-at a start, the user's own yes, what the rule for a person cannot do). The plan is otherwise closed.
+at a start, the user's own yes, what the rule for a person cannot do). **Revision r11 (2026-12-24):** §4.2 (one command for plan files), §6.1 and §6.2 (when registered plans are
+compiled; one cap and one mark for each list). The plan is otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -178,7 +179,7 @@ The clock stood still while the plan was computed." Every claim also carries "(c
 
 ### 4.2 Unchanged from v2
 
-Executor: the signed-off G4 controller, hold c1 (v2 §2, §3.2). Solver and planner (v2 §3.3). Seeds 52000-52999, draws 752000-757999 (v2 §3.4); only 52000-52099 are in the registry
+Executor: the signed-off G4 controller, hold c1 (v2 §2, §3.2). Solver and planner (v2 §3.3); plan files of G6 seeds are made only with `s1p2_preflight.py specs`, which uses the solver rule of each stage. Seeds 52000-52999, draws 752000-757999 (v2 §3.4); only 52000-52099 are in the registry
 today, the rest should be added now [OPEN V3-10]. Independent re-scorer (v2 §7.5). Bitwise re-run of one trial per stage (v2 §7.6). Storage (v2 §7.8). Exact intervals (v2 §6.1).
 
 ### 4.3 Pose log [TAKEN V3-2]
@@ -338,7 +339,8 @@ and no further re-run is allowed. A stage S that is not reproduced does not open
 | Stage R: 30 | 20.0 to 26.7 |
 | **Together** | **30.9 to 41.1** |
 
-With cameras the registered plans are compiled while the simulation waits. That lengthens the registered runs by 23 to 31 h at quiet speed.
+**With cameras no registered plan exists before its solve** (§3.2). The two lines for stages S and R then hold for compiling **during the run**, while the simulation waits. That lengthens the registered runs by 23 to
+31 h at quiet speed.
 
 **Not in these tables:** all G4 work; G5 (its draft names 115 to 151 h for the closed-loop runs alone); the camera development solves before stage S; pictures, readings and the extra arm
 moves for the second view; waiting for memory; restarts.
@@ -346,7 +348,8 @@ moves for the second view; waiting for memory; restarts.
 ### 6.2 Caps [OPEN V3-5]
 
 - A slow machine must not turn into failed solves. Block cap = number of trials × (solve + compiling) at 1.9 times slower: **71 h for stage S, 418 h for stage R**, to be recomputed from measured times.
-- S1 part 2 and L together 60 h (G-11): they need 43 h at 1.9 times slower. **P: 20 h.** Compile caps: 9 CPU-h for S1, 9 for preparation, 40 for the registered plans.
+- S1 part 2 and L together 60 h (G-11): they need 43 h at 1.9 times slower. **P: 20 h.** Compile caps: 9 CPU-h for S1, 9 for preparation, 40 for the registered plans (with cameras: for all compiling during the registered runs).
+  One list has one cap and one mark: P, S1 part 2 and the long solve 52003 each get a list of their own. Marks: 19 h for short, 37 h for long solves.
 - Logged memory pauses do not count against a cap.
 - If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time". **Built:** the count is always shown, but
   without a rate or an interval, and the report says that k of N is the result (the stricter reading). A stop for another reason is shown under its own name.

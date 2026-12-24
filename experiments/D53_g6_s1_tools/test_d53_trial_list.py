@@ -54,7 +54,7 @@ def test_builds_the_fixture_list_and_the_runner_accepts_it(fx):
         assert t["plan"] == f"plans/seq_{t['draw_seed']}.json" and t["plan_spec"].startswith("specs/")
     cfg = doc["config"]
     assert (cfg["compute_cap_h"], cfg["per_solve_wall_cap_h"], cfg["min_free_mem_gb"], cfg["workers"],
-            cfg["seed_guard"], cfg["retry_max_tour"]) == (25.0, 8.0, 4.0, 1, "runner_seeds", 3)
+            cfg["seed_guard"], cfg["retry_max_tour"]) == (60.0, 19.0, 6.0, 1, "runner_seeds", 3)
     assert doc["skipped_draws"] == [] and doc["compile_summaries"][0]["path"] == "compile_summary.json"
     X.load_g6_trials(json.loads(json.dumps(doc)), base=fx["base"])             # the runner's full check again
     assert rep["registered_list_sha256"] == GI.registered_list_sha256(json.loads(json.dumps(doc)))
@@ -270,3 +270,53 @@ def test_the_two_planning_rows_pass_under_the_standing_approval_and_open_no_run(
     assert C.approval_problems(_log(run), "P-951", must_quote=("a" * 64,))[0] == []
     (seeds,) = re.findall(r"^- the seeds of a preparation list: `(\| P-NNN \|.*\|)`$", text, flags=re.M)
     assert TL.seed_decision_problems([52000, 52001, 52002], "P-952", _log(seeds.replace("P-NNN", "P-952").replace("yyyy-mm-dd", "2027-01-01"))) == []
+
+
+# ---- the numbers of draft v3.1 §6.2 and §6.3 ------------------------------------------------------------------------------------------------------
+def long_list(tmp_path, **kw):
+    """The long plan 880020 (a real plan file) with made-up operations in place of a compiled plan; nothing is compiled."""
+    import s0_dryrun as S0
+    from g6_pipeline import attach_compile
+    src = C.D49 / "s0_dryrun" / "specs" / "spec_880020.json"
+    spec = json.loads(src.read_text(encoding="utf-8"))
+    (tmp_path / "plans").mkdir()
+    shutil.copyfile(src, tmp_path / src.name)
+    (tmp_path / "plans" / "seq_880020.json").write_text(json.dumps(attach_compile(spec, S0.fake_compile(spec))))
+    (tmp_path / "s.json").write_text(json.dumps({"meta": {"seeds": [880020], "specs": []}, "records": [{"j": 0, "moves": spec["g6"]["solution"], "fail": None}],
+                                                 "g6_gates_failed": []}))
+    return TL.build([tmp_path / src.name], tmp_path / "s.json", tmp_path / "plans", tmp_path, seed_check="none", fixture=True, **kw)
+
+
+def test_a_long_solve_fits_the_numbers_of_the_draft_and_not_the_old_ones(tmp_path):
+    doc, rep = long_list(tmp_path)
+    busy = rep["totals"]["wall_h"]["busy"]
+    assert doc["config"]["per_solve_wall_cap_h"] == 37.0 and doc["config"]["compute_cap_h"] == 60.0 and doc["config"]["min_free_mem_gb"] == 6.0
+    assert 9.0 < busy < 12.2                                                # the draft plans with 12.2 h for the slow machine
+    shutil.rmtree(tmp_path / "plans")
+    for over, needle in (({"per_solve_wall_cap_h": 8.0}, "per_solve_wall_cap_h 8"), ({"compute_cap_h": 9.0}, "compute_cap_h 9")):
+        with pytest.raises(TL.BuildError) as e:
+            long_list(tmp_path, config_over=over)
+        assert needle in str(e.value.args[0]), e.value.args[0]
+        shutil.rmtree(tmp_path / "plans")
+
+
+def test_each_step_has_its_own_cap_and_mark():
+    s, l = {"random_moves"}, {"uniform_state"}
+    assert TL.config_for([52000, 52001, 52002], s) == ({"compute_cap_h": 60.0, "per_solve_wall_cap_h": 19.0}, [])
+    assert TL.config_for([52003], l) == ({"compute_cap_h": 60.0, "per_solve_wall_cap_h": 37.0}, [])
+    assert TL.config_for([52100, 52101, 52102], s) == ({"compute_cap_h": 20.0, "per_solve_wall_cap_h": 19.0}, [])
+    assert TL.config_for([52010], s, True)[0]["compute_cap_h"] == TL.MACHINE_CAP_H
+    assert "different steps" in TL.config_for([52002, 52100], s)[1][0] and "list of its own" in TL.config_for([52002, 52003], s | l)[1][0]
+    v3 = (C.D49 / "PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md").read_text(encoding="utf-8")
+    assert "S1 part 2 and L together 60 h" in v3 and "**P: 20 h.**" in v3 and "(19 h short, 37 h long)" in v3 and "at least 6 GB available" in v3
+
+
+def test_the_caps_of_the_draft_hold_the_estimates_of_the_runner_and_refuse_more(fx, monkeypatch):
+    import g6_camera_start as CS
+    short, long = (RN.estimate_solve(CS.PLANNING_COUNTS[k])["wall_h"]["busy"] for k in ("random_moves", "uniform_state"))
+    assert 3 * short < 20 < 4 * short and 5 * short + long < 60                # P: three solves fit, a fourth does not; S1 part 2 with two repeats and L
+    assert max(short, 6.2) < 19 and max(long, 12.2) < 37
+    monkeypatch.setattr(TL, "CAPS_H", {tuple(SEEDS.values()): 1.0})            # the same check in the builder: a list above its cap is not written
+    with pytest.raises(TL.BuildError) as e:
+        _build(fx)
+    assert "compute_cap_h 1.0" in str(e.value.args[0])

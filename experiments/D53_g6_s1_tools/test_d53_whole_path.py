@@ -34,7 +34,7 @@ from test_d49_planned_code import six  # noqa: E402,F401
 
 PREP, S_LIST, R_LIST = (28149, 28150), (28145, 28146), (28147, 28148)          # S and R contiguous, as the builder asks; two passes in S, none in R
 NAMES = {"S": "G6S", "R": "G6R"}
-ROWS = ("| P-900 | **G4 signed off; freeze commit made up** | **APPROVED (USER DECISION 2027-01-01)** |\n"
+ROWS = ("| P-900 | **G4 signed off; freeze commit `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`** | **APPROVED (USER DECISION 2027-01-01)** |\n"
         "| P-960 | **G6 registered lists: route paper; block B1; stage S 2 solves from seed 28145, names G6S_SEED; stage R 2 solves from seed 28147, names "
         "G6R_SEED; in the order of the seeds; caps 71 h and 418 h; marks 19 h and 37 h; memory 6 GB; disk 5 GB** | **APPROVED (USER DECISION 2027-01-01)** |\n")
 

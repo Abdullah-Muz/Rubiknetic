@@ -432,6 +432,12 @@ def main(argv=None) -> int:
     v.add_argument("spec")
     a = ap.parse_args(argv)
     if a.cmd == "spec":
+        import seed_audit as SA
+        if SA.own_block_tags(a.seed):
+            print("refused: this command uses one fixed solver setting; a G6 seed needs the rule of its stage (draft v2 §3.3) and the user's row: "
+                  "experiments/D53_g6_s1_tools/s1p2_preflight.py specs", file=sys.stderr)
+            return 2
+        print("note: one fixed solver setting, not the rule of each stage; for development only")
         out = Path(a.out)
         if out.exists():
             print(f"refused: {out} exists", file=sys.stderr)
