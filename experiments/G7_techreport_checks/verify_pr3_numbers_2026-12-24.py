@@ -261,6 +261,14 @@ d43 = json.loads(rd(PR3 + "/experiments/D28_g4_planner/seq_dev/p184/faults/tour_
 words(f"missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour "
       f'{d43[2]["t_decision"] - d43[1]["t_decision"]:.1f} s after the check had said "ok"', "RELEASE_CHECK_RISK; record of 28143")
 
+# joint ranges and speed (section 6.5)
+jr = json.loads(rd(REP + "/experiments/G7_techreport_checks/recount_joint_ranges_out_2026-12-24.json"))
+p3, sp = jr["per_round"]["PR3"], jr["peak_speed_way_back_deg_per_s"]
+words(f"{jr['carries_with_joint_2_above_116']} of {jr['carries']} carries in {jr['tours_with_such_a_carry']} of {jr['tours']} pilot tours were planned with arm A's "
+      f"joint 2 exactly at {jr['largest_joint_2_deg']:.1f}°; in PR3 {p3['carries_above']} of {p3['carries']} carries in {p3['tours_above']} of {p3['tours']} tours",
+      "recount_joint_ranges_out", True)
+words(f"about {sp['180']:.0f}°/s after a half turn and up to {int(sp['360'])}°/s after 360°", "recount_joint_ranges_out", True)
+
 # short statements elsewhere in the report
 say("every place outside 4.4.9 says PASS only under the exception", all(x in whole for x in (
     "10 of 10 tours, PASS only under that exception (4.4.9)", "PASS **only under an exception** to its own rules",

@@ -1,6 +1,6 @@
 # PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24
 
-**68 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
+**70 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
 
 | # | Words or fact checked | Where | Result | Source |
 |---|---|---|---|---|
@@ -69,9 +69,11 @@
 | 63 | Without that one release it would be 4 % | 4.4.9 | OK | recompute_false_stop_out (whole tour s28166 left out; its other releases are near 0) |
 | 64 | the risk report gives the same: 23 %, 0 to 53 %, 16.5 %, 19.1 %, 4 %, one of six | 4.4.9 | OK | RELEASE_CHECK_RISK |
 | 65 | missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour 2.4 s after the check had said "ok" | 4.4.9 | OK | RELEASE_CHECK_RISK; record of 28143 |
-| 66 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
-| 67 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
-| 68 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
+| 66 | 17 of 132 carries in 10 of 26 pilot tours were planned with arm A's joint 2 exactly at 120.0°; in PR3 9 of 51 carries in 5 of 10 tours | report | OK | recount_joint_ranges_out |
+| 67 | about 283°/s after a half turn and up to 565°/s after 360° | report | OK | recount_joint_ranges_out |
+| 68 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
+| 69 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
+| 70 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
 
 ## Numbers not covered
 
@@ -114,4 +116,4 @@ none
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md` b7d6da830ef60a157b94171c0c6cb20d98f50adfe556b75e16efb36f94bb140e
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_V8_CAUSE.json` 77ed83dd75f68a48c241f748f8751135bc9af5ce68eada75c375267a7b8c0c0e
 - `/mnt/c/dev/Rubiknetic_wt_pr3_look/experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md` 3afecbd44377da5d2f8c55486a792f91e2280905e49960908bb22d9917acebf9
-- `/mnt/c/dev/Rubiknetic_wt_pr3_look/experiments/D58_pr3_rca/RELEASE_CHECK_RISK_2026-12-24.md` 9ef12513a0a453c086dfa4dfc912ee8f55611020227fd78f285c4fb888bb3ccd
+- `/mnt/c/dev/Rubiknetic_wt_pr3_look/experiments/D58_pr3_rca/RELEASE_CHECK_RISK_2026-12-24.md` c403e1f4f6d0db4b9149228569249e252abd9aa24eb7c4b9308ea7beab6a0cfd

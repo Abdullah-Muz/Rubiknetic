@@ -156,6 +156,8 @@ solve has been attempted (G6 pending).
   the roll stops at |τ_z| > 1.0 N·m on two consecutive samples, or on a J7 stall rule (> 2° for 20 ms) (`:173-177`).
 - Abstraction (`FACT`, P-134): the controller is torque-level, which the real xArm (position or velocity setpoints
   only) cannot run (`docs/writeup/G1_G2_DRAFT.md:447-449`).
+- "1305+" means the meshes and torque limits of that revision. The joint ranges are wider than the maker's data for it, and joint speed has no
+  limit in the model (6.5).
 
 ### 2.3 Planner, regrasp and tour controller (G4)
 > **PLACEHOLDER (G4 pending).** To be written from the G4 pre-registration revision 3 and the G4 report once G4 is
@@ -1312,7 +1314,17 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
 - Pad friction μ 0.8, pad compliance, F/T sensor size/mass/noise are `ASSUMPTION`s (`docs/writeup/G1_G2_DRAFT.md:154-155`,
   `:175`).
 - Open after both sign-offs: O-09 (real turning torque), O-10 (squeeze legality, screened to 50 N in G2), O-12 (G2 CAD
-  licence); arm B's joint-limit margin of 19.1° is the tightest kinematic margin (`docs/writeup/G1_G2_DRAFT.md:450-454`).
+  licence); in G2 arm B's joint-limit margin of 19.1° is the tightest kinematic margin (`docs/writeup/G1_G2_DRAFT.md:450-454`),
+  measured against the ranges of the model. In G4's plans the tightest is 0.0° (next point).
+- **The G4 plans do not all fit the current real xArm7** (`FACT`, planned angles, not measured ones; added 2026-12-24). The model lets joint 2 go
+  to 120°, the maker's current data end at 116°. 17 of 132 carries in 10 of 26 pilot tours were planned with arm A's joint 2 exactly at 120.0°; in PR3 9 of 51 carries in 5 of 10 tours.
+  A robot with the narrower range could not carry out these plans as they are. The difference had been noted before the two-arm work
+  (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md:89-90`, `:127`). P-17 (`docs/DECISION_LOG.md:95`) approved the narrower ranges for 1305+ arms; they exist in the model as a switch, which is off, and no later row says why.
+- **The wrist turns back faster than the real arm can** (`INFERENCE` from the code: every way back takes one second). After each turn arm B's
+  last joint returns with the hand open, away from the cube. The peak speed is about 283°/s after a half turn and up to 565°/s after 360°; the maker states at most 180°/s.
+  G2's scored half turns use the same way back. At half turns on side +x after two changes of the pads, the same joint is commanded to 3.4° from its end stop of
+  360°; the angle is not recorded and no code checks it. No sign of a joint held at its stop was found in the 18 such turns of the pilots.
+  Sources: `experiments/D61_g6_long_plans/ARM_B_LAST_JOINT_2026-12-24.md` (branch `g5-plan-from-camera`, `8bd29c74`); counts and speeds worked out again, appendix C.
 - Whether a rebuilt robot model or magnet table reproduces the manifest hashes has not been checked
   (`docs/writeup/G1_G2_DRAFT.md:472-474`).
 - Second-host bit identity of re-simulation: not tested (decision G7-9 open, `docs/G7_PLAN_DRAFT.md:155`).
@@ -1649,3 +1661,4 @@ Checked by `experiments/G7_techreport_checks/verify_pr3_numbers_2026-12-24.py` (
 It computes each number from its source, looks for the exact words in this report, and lists every number of section 4.4.9 that no check covers. Output with
 the SHA-256 of each source file: `experiments/G7_techreport_checks/verify_pr3_out_2026-12-24.md`. Not covered: the texts of 4.4.9.1, which were read by hand on 2026-12-23.
 The figures on false stops were calculated a second time by `recompute_false_stop_2026-12-24.py` in the same folder (needs numpy; output beside it).
+The joint angles and speeds of 6.5 were counted again by `recount_joint_ranges_2026-12-24.py` (same folder, output beside it).
