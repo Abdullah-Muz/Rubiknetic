@@ -39,3 +39,12 @@ Reason: d3's uncertainty gets smaller with more poses, and in R1 it was the only
 
 Order, stated openly: the program for section 2 (`step21_poses.py`) was written before this page was pushed and had computed the reach and the visible edges of the candidates; no
 uncertainty for any choice of 160 poses had been computed.
+
+### 3.1 Settings of the synthetic test, fixed after two tuning rigs (seeds 0 and 1000, not counted) and before the counted ones (2026-12-24)
+
+- The first version of the errors (one bell curve) held the cameras far too loosely: response 0.2 where R1 had 0.50 to 0.62. R1's errors have a narrow middle (0.10 to 0.12 px) and a
+  few large values (s.d. 0.14 to 0.21 px). Now a tenth of the errors, repeating or not, comes from a wide part. Result at the true cameras: middle 0.08 to 0.12 px, s.d. 0.13 to 0.21 px,
+  found 40 / 41 / 67 / 42 %, response 0.44 to 0.64. That is close to R1.
+- "narrow" with movements shrunk to less than 0.36 is refused at once because the tilts are too small; that tests nothing. The range is now 0.36 to 0.65.
+- Counted rigs: seeds 2001 onwards, every kind, 160 poses first, at least 12 seeds; then the same seeds with 80 poses as far as time allows. The poses are the ones the rule of section 2 chose
+  (`results_step21_poses.json`: worst forecast value 0.81 of its line, position of cameras 0 to 3 two s.d. 0.38 / 0.47 / 0.31 / 0.81 mm; without a choice 0.93; most edges for camera 3 0.84).
