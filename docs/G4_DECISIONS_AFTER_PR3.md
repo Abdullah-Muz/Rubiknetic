@@ -1,6 +1,6 @@
 # G4 after round 3: what you are asked
 
-**Fifth version, 2026-12-24, 10:35Z. Please answer only questions 1 and 3; question 2 is on hold.** Questions 1 and 3 have the same words as in the fourth version (`5495fa56`). All other earlier questions are withdrawn. **A "yes" to an earlier wording covers nothing new:** in particular, a "yes" to C5 and X4 does not cover the test that replaces them. No answer is recorded here and nothing was changed.
+**Sixth version, 2026-12-24, 11:06Z. Please answer questions 1, 2 and 3.** Questions 1 and 3 have the same words as before (`5495fa56`); question 2 is no longer on hold. All other earlier questions are withdrawn. **A "yes" to an earlier wording covers nothing new:** in particular, a "yes" to C5 and X4 does not cover the test of question 2. The three questions have been put to you in chat; no answer is recorded here and nothing was changed.
 
 **What we know.** Round 3 passed 10 of 10, under exception V8. For the scored run two dangers are known:
 - **The cube twists in arm A's hand during a turn.** The limit is 2.0 degrees; the largest values so far were 1.82 and 1.75. The chance that at least one turn of the 20 clean tours goes over it is **about one in two; anything from about 15 to 80 % fits the data.**
@@ -10,13 +10,20 @@ So the chance that neither happens is roughly **4 in 10**. **This is not worse t
 
 **What I got wrong as well.** (1) I offered "a half turn as two quarter turns" as a repair, with "38 % would become 3 %". It is none: the two parts together twist the cube as much as one half turn; the 3 % judged each part alone. (2) The crooked cube alone explains only about 24 % of the twisting on new data, not 43 %.
 
-**So only one repair is left, and nobody has tried it:** pressing the cube straight before a turn. It helps only if the crooked cube is really the cause. A short test is to ask exactly that; it is still being prepared. **My recommendation: first this test, then the choice between way I (go on with the present robot) and way II (repair first).** Until then I recommend neither.
+**So only one repair is left, and nobody has tried it:** pressing the cube straight before a turn. It helps only if the crooked cube is really the cause. A short test asks exactly that (question 2); it is ready and has not been run. **My recommendation: first this test, then the choice between way I (go on with the present robot) and way II (repair first).** Until then I recommend neither.
 
 | | Question (yes or no) | I recommend | Without an answer |
 |---|---|---|---|
 | **1** | Do you accept round 3 as a passed practice round, under exception V8? | Yes | Its records stay uncommitted, on this laptop only |
-| **2** | **On hold. Please do not answer yet.** An independent reader found that the fixed readings of the test could give a wrong answer; they are being repaired, and the turns may still change. You will be asked about a test of 2.5 to 4.5 hours, or a little more, that sets the simulated cube straight by hand before some recorded turns. This is allowed only for finding a cause, never in a run that counts | - | Nothing runs. The choice between the ways waits |
+| **2** | May the **straight-cube test** run? It repeats five recorded turns of practice round 2: the half turns s28156 t4, s28160 t8, s28154 t4 and s28154 t6, and the quarter turn s28156 t2. Shortly before each turn the simulated cube is set **by hand** into other positions in arm A's grip: straight, half as crooked, and crooked the other way. This is only for finding a cause and never part of a run that counts. It takes 3.3 to 5.8 hours and would run beside your other project. | Yes | Nothing runs. The choice between the ways rests on what is known today |
 | **3** | May two test files be run once each, on a quiet machine? One holds the full test of the G5 loop, the other starts and stops real processes of its own (G6) | Yes | They stay untested; G5's scored tours and G6 wait |
+
+**What the result of question 2 will say.** It is a share: how much of a large twist goes away when the cube lies straight.
+- **A**, the whole range of the share at 0.15 or above: a reason to try the repair. Not a promise that it works.
+- **B**, the whole range at 0.10 or below: no reason for the repair.
+- **C**, everything else: open. **The test can rarely rule the repair out:** even if a straight cube changed nothing, B would come out in only about 10 % of cases if the copies scatter as the records do (0.4 degrees); in 90 % if they scatter little (0.1). So C does not mean "the repair does not help".
+
+No letter chooses between the ways.
 
 *Later, after the test:* way I or way II; the order and the rules of the drop test D45; time limit and crash rules; reinforcement learning in version 1; one more limitation for the G1 report.
 
@@ -52,7 +59,9 @@ The test of question 2 measures which **share** of the twist goes away when the 
 | **0.10 to 0.20** | about equal; way II costs weeks for little | the same | about 60 to 71 / 37 to 48 % |
 | **0.20 and more** | **a reason to try pressing** (from 0.35 a clear one) | the same | about 71 / 48 % and rising |
 
-*Estimates.* The two figures belong to the two curves that fit best (Rayleigh / Weibull). They concern the twist only: the drop check's 23 % comes on top in both ways, and weeks, a further round and new parts in the program speak against way II in every row. If the result's own range covers several rows, the test has not decided. No row says that pressing works.
+*Estimates.* The two figures belong to the two curves that fit best (Rayleigh / Weibull). They concern the twist only: the drop check's 23 % comes on top in both ways, and weeks, a further round and new parts in the program speak against way II in every row. If the result's own range covers several rows, the test has not decided between them. No row says that pressing works.
+
+**The letters of the test have other borders:** A from 0.15, B up to 0.10. They only say whether there is a reason to *try* pressing. An A with a share between 0.15 and 0.20 is such a reason, but does not yet make way II the better way.
 
 ### 1.2 The only candidate: P, press the cube straight before a turn
 
@@ -118,18 +127,21 @@ The test of question 2 measures which **share** of the twist goes away when the 
 4. **What speaks for way I:** a result in one to two weeks, at odds that you accepted before round 3. A failed scored run may be followed by a new attempt with a new plan and new seeds (P-188 D-6); the failure stays in the record.
 5. **The drop check stays a danger in both ways,** 23 % by itself, because the present rule keeps deciding.
 6. **The two dangers are taken as independent.** The review found that acceptable.
-7. **The test may leave the question open.** It looks at a few recorded turns, and its first version was found not ready (annex 3).
-8. **I have changed the page five times in one day.** Each time a finding or a review was the reason. The review of the study says "usable with corrections".
+7. **The test may leave the question open.** It looks at five recorded turns, and it can rarely rule pressing out (annex 3).
+8. **I have changed the page six times in one day.** Each time a finding or a review was the reason. The review of the study says "usable with corrections".
 
 ## Annex 3. The test before the choice
 
-### 3.1 The new test (in preparation)
+### 3.1 The straight-cube test (question 2)
 
-- What it is: `experiments/D62_g4_repairs/` on `g5-plan-from-camera` (`5a4ee1a2`): recorded turns are replayed, the cube is set straight by hand, and the turn is made again beside unchanged and mirrored copies.
-- Why C5 and X4 were replaced: C5's cube was hardly crooked, X4 comes from a tour with two-layer receives (3.2).
-- **State: not ready.** The review (`docs/REVIEW_STRAIGHT_CUBE_TEST_2026-12-24.md`, `g4-decision-audit`, `0247a6b4`) found program and launcher sound, but the fixed readings not: they could call a real effect of the crooked cube "in between" or "the turn itself", and could call the test a success although the half turn, where nearly all of the
-  risk lies, did not improve. All of this can be repaired on paper before the run.
-- Its question will be put to you with the final turns, time and readings. It needs your own yes: it changes the cube's state by hand, and the log does not name it.
+- What it is: five recorded turns of round 2 are replayed. Shortly before each turn the simulated cube is set by hand to straight, half as crooked, and crooked the other way (half and full), and the turn is made again. The four half turns count, the quarter turn stands beside them.
+- Page with turns, readings and limits, fixed before any run: `experiments/D62_g4_repairs/C5_X4_READINGS_BEFORE_RUN.md` (`g5-plan-from-camera`, `8260e6e2`, one wording corrected in `e9c6f253`).
+- **State: ready to run after your yes, not run.** The first version was reviewed as not ready (`0247a6b4`), the second needed two corrections (`f2a0d70d`), the third is confirmed (`732ae2b1`; all in `docs/REVIEW_STRAIGHT_CUBE_TEST_2026-12-24.md`, `g4-decision-audit`).
+- **What a share could bring at best** *(estimate; perfectly straight cube)*: at 0.15 the risk of a turn above 2.0 degrees falls from 38 to 21 or from 58 to 40 %, at 0.30 to 9 or 23 %. Pressing reaches about three quarters of the share.
+- **How often each letter comes out** *(made-up results)*: share 0: B in 90, 38 or 10 % at a scatter of 0.1, 0.2 or 0.4 degrees, otherwise C. Share 0.30: A in 100, 64 or 19 %. Share 0.50: A in at least 77 %.
+- The four turns come from three tours of round 2. The test says nothing about the program of round 1 or 3, and does not show that pressing makes the cube straight.
+- Not tried yet: a real replay with this program, stopping it during a real run, its time beside your other project.
+- Without it: way I or way II is chosen on today's knowledge (annex 2, points 2 to 4).
 
 ### 3.2 History: C5 and X4 (withdrawn as a question, 10:35Z)
 
@@ -204,8 +216,8 @@ A2 bears on way II: see 1.4.
 |---|---|
 | "accept round 3" (both versions) | question 1. Whether it stays the base depends on the choice after the test. **A "yes" to it binds you to neither way** |
 | "keep joint ranges and speed" (first), "way II" (second) | asked after the test |
-| "C5 and X4 first" (fourth) | replaced by the new test; question 2, on hold |
-| "our runs beside the other project" | asked again: for the test together with question 2, for longer runs after the choice |
+| "C5 and X4 first" (fourth) | replaced by the straight-cube test; question 2 |
+| "our runs beside the other project" | question 2 asks it for the test only; for longer runs after the choice |
 | D45: order, and what counts as a drop | wait for the choice. The row on the drop must stand in the log before D45 starts |
 | "two test files" | question 3 |
 

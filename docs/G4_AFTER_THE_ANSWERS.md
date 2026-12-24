@@ -1,8 +1,8 @@
 # G4: what is entered and done after the user's answers
 
-**Prepared text, 2026-12-24. The user has not answered. Nothing here is entered, merged or run, and no row below is in force.** The questions stand in [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md) (fifth version: questions 1 and 3; question 2 is on hold).
+**Prepared text, 2026-12-24. The user has not answered. Nothing here is entered, merged or run, and no row below is in force.** The questions stand in [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md) (sixth version: questions 1, 2 and 3).
 
-**How to use it.** Part 1 is for question 1 alone, part 2 for question 3 alone. Each can be carried out without the other. Part 3 says what waits. Versions 2 (way I) and 3 (way II) are kept for the choice after the test; both must be read again then. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
+**How to use it.** Part 1 is for question 1 alone, part 2 for question 3 alone, part 2b for question 2 alone. Each can be carried out without the others. Part 3 says what waits. Versions 2 (way I) and 3 (way II) are kept for the choice after the test; both must be read again then. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
 - Row numbers: `P-⟦n⟧`, given in the order below. `FACT`: the last row on `main` `49cac47f` is P-218. Look again before writing.
 - Two kinds of approval. "USER DECISION" only where the user was asked. Rows about which the user was **not** asked say "STANDING APPROVAL, P-214", so that no row claims an answer that was never given.
 
@@ -88,9 +88,34 @@ bash $W/experiments/D58_pr3_rca/tools/readings_pr3.sh --name $N
 
 ---
 
+## Part 2b: question 2 alone (the straight-cube test)
+
+**The row,** word for word from section 1 of `C5_X4_READINGS_BEFORE_RUN.md` (`g5-plan-from-camera`, `e9c6f253`). It stays on one line; only the number, the user's words and the date (twice the same) are filled in. This row keeps its own marks `<…>`, because the launcher looks for them and refuses if one is left:
+
+```
+| P-NNN | **The straight-cube test may run (UNSCORED; diagnostic state edits)** (user, <yyyy-mm-dd>: "<user's words>") One run of `experiments/D62_g4_repairs/run_straight_cube_tests.sh --straight` as fixed in `C5_X4_READINGS_BEFORE_RUN.md`: PR2 half turns s28156 t4, s28160 t8, s28154 t4 and s28154 t6 and quarter turn s28156 t2, the simulated cube set by hand to find a cause, never in a run that counts. It may run beside the user's other project: exception to P-201 (3) for this test only. No other MuJoCo job of this project runs meanwhile. | **APPROVED (USER DECISION <yyyy-mm-dd>)** |
+```
+
+It is entered in the **main tree**, `C:\dev\Rubiknetic\docs\DECISION_LOG.md`, and committed there as a commit of its own, before the start. The general approval P-214 does not cover it: it sets the cube's state by hand and makes an exception to P-201 (3).
+
+**The start command.** U, own WSL window (Ubuntu-24.04) that stays open; first the check, which starts nothing:
+
+```bash
+bash /mnt/c/dev/Rubiknetic_wt_g5_plan/experiments/D62_g4_repairs/run_straight_cube_tests.sh --dry-run --straight --approval P-NNN    # must end with READY
+bash /mnt/c/dev/Rubiknetic_wt_g5_plan/experiments/D62_g4_repairs/run_straight_cube_tests.sh --straight --approval P-NNN
+```
+
+- 3.3 to 5.8 hours. Ctrl-C stops it; the same command goes on. Exit 4 means: start the same command once more, no reading before that. Exit 1 or 2: stop and report.
+- Meanwhile no other MuJoCo job of this project, and not the two test files of part 2 (they need a quiet machine). Part 1 needs no MuJoCo; its steps may be done before or after.
+- The outputs (`experiments/D51_pr2_rca/out/` in the worktree of `g4-pr2-rca`) are not committed by the script: copy them away.
+- **After it:** the letter with the share, its range and the risk at both ends goes into the log in a row of its own, also if it is C. Then annexes 1 and 2 of the decision page are brought up to date and the choice between the ways is asked. A letter starts nothing by itself.
+- **If the answer is no, or none comes:** no row, nothing runs; the choice is asked on today's knowledge.
+
+---
+
 ## Part 3: what waits
 
-- **Question 2** (the straight-cube test): no row is prepared, because its turns and readings may still change. The row for C5 and X4 that stood here is withdrawn (`5495fa56`).
+- **C5 and X4:** their row stays withdrawn (`5495fa56`). C5 is contained in the straight-cube test. X4 stays approved by P-208 (1), but is not part of that test.
 - **The choice between way I and way II,** and with it merge 2, D-3, D45, the drop check, joint ranges and speed: versions 2 and 3.
 
 ---
