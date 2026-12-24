@@ -53,9 +53,9 @@ def env(tmp_path):
     pins = tmp_path / "p2" / "pins.json"
     pins.write_text(json.dumps(PF.make_pins(sorted(specs.glob("*.json")), pins), indent=1))
     sha = C.sha256_file(pins)
-    rows = (f"| P-960 | **G6: S1 Part-2 compile approved; pins {sha}** (test row) |\n"
-            f"| P-961 | **G6: S1 Part-2 compile approved** (no pins hash) |\n"
-            f"| P-962 | **G4: something, pins {sha}** |\n")
+    rows = (f"| P-960 | **G6: S1 Part-2 compile approved; pins {sha}** (test row) | **APPROVED (USER DECISION 2027-01-01)** |\n"
+            f"| P-961 | **G6: S1 Part-2 compile approved** (no pins hash) | **APPROVED (USER DECISION 2027-01-01)** |\n"
+            f"| P-962 | **G4: something, pins {sha}** | **APPROVED (USER DECISION 2027-01-01)** |\n")
     r = U.freeze_repo(tmp_path / "repo", rows)
     pin = G4F.make_pin(r["git"], r["freeze"], "P-900")
     U.write(r["root"], "experiments/D53_g6_s1_tools/G4_FREEZE_PIN.json", json.dumps(pin, indent=1))
@@ -199,7 +199,7 @@ def test_uncommitted_approval_row_is_not_read(env):
     checkout check R5 would refuse later anyway)."""
     e, p = env
     with open(p["root"] / "docs" / "DECISION_LOG.md", "a", encoding="utf-8") as fh:
-        fh.write(f"| P-963 | **G6: S1 Part-2 compile approved; pins {p['sha']}** |\n")
+        fh.write(f"| P-963 | **G6: S1 Part-2 compile approved; pins {p['sha']}** | **APPROVED (USER DECISION 2027-01-01)** |\n")
     _refused(_launch(_args(p, approval="P-963"), e), p, "is not a row of the committed")
 
 
@@ -224,9 +224,9 @@ def test_preflight_real_mode_accepts_the_block_and_refuses_others(tmp_path):
     s0 = tmp_path / "s0pins.json"
     s0.write_text(json.dumps(PF.make_pins(S0_SPECS, s0)))
     probs, _ = PF.check_pins(s0)
-    assert any("outside the development sub-block" in x for x in probs) and any("draw rule" in x for x in probs)
+    assert any("not a seed that the draft names" in x for x in probs)
     assert PF.check_pins(s0, any_block=True)[0] == []
-    for name, over in (("c", {"trial_seed": 52100}), ("d", {"draw_seed": 752001}), ("e", {"status": "COMPILED"}),
+    for name, over in (("c", {"trial_seed": 52103}), ("c2", {"trial_seed": 52005}), ("c3", {"trial_seed": 52200}), ("c4", {"trial_seed": 52003}), ("d", {"draw_seed": 752001}), ("e", {"status": "COMPILED"}),
                        ("f", {"r": 6, "draw_seed": 758000})):
         spec = _synthetic_dev_spec(tmp_path / f"{name}.json", **over) if "trial_seed" not in over else \
             _synthetic_dev_spec(tmp_path / f"{name}.json", over["trial_seed"], draw_seed=over["trial_seed"] + 700000)
