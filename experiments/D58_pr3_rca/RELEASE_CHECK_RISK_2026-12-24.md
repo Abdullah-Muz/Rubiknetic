@@ -149,3 +149,20 @@ orientation, which are left out.
 
 `release_check_risk/run.sh <script> <cache prefix>`: `extract.py` (builds the cache, outside the repository), `noise_model.py`, `rate.py`, `mech.py`,
 `options.py`; `rc.py` is shared code.
+
+## Corrections of 2026-12-24 (after `docs/G4_DROP_CHECK_DECISION.md`, `bcf7a0ca`)
+
+The text above keeps its wording; where it differs, this section counts.
+
+1. **28143 was not lost without notice.** `FACT`: the check itself said "ok" while the cube lay on B's open finger, and every option in section 3 does the same. But the watch of P-184, which stays on until B's grasp is
+   confirmed in TF5 tours, stopped the repeated tour 2.39 s later, 0.04 s after the cube had left the finger. By the G4 rule (P-185 (2)) that is in time. "1 of 6 missed" therefore means
+   "missed by the first look". The watch is not armed in normal releases.
+2. **The lower end 0 of the ranges does not mean that the risk may be zero.** It arises because 12 % of the bootstrap draws contain neither s28166 nor s28170, the only two tours with a
+   noticeable chance. s28166 k13 did happen, so releases like it exist and the true chance is above 0. How far above, the data do not say.
+3. **Pooling PR2 c1 with PR3.** P-211 (d) says that PR2's c1 tours are not pooled with PR3, because PR3 is the test of the c1 choice. The pooled figures (1.3 %, 23 %, 33 %) are only an estimate of the risk of a
+   false stop. They must not be used to judge PR3 or to support its result. PR3 alone gives 2.0 % per tour, 33 % for 20 tours and 45 % for 30.
+4. **Times after the last contact.** `FACT`: section 3 counted from the last sample with contact; the G4 rule counts from the first sample without, 5 ms later. All those times are 0.005 s smaller by the G4 rule; no "late"
+   or "in time" changes. The time can also be determined for 28134 (-1.745 s) and for 28143 (watch, 0.040 s), from the whole record instead of the release phase alone.
+5. **The robot does not react faster or slower.** `FACT`: it acts on the check only when the release phase has ended. The delays in section 3 concern the recorded decision, which is what the 0.2 s limit judges.
+
+New since then: `ONE_MORE_LOOK_CLAIM_2026-12-24.md` (option (d) and PR3), and on `g4-d45-readings` the readings stated before D45 with an offline scorer.
