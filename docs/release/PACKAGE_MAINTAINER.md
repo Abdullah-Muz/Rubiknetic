@@ -1,17 +1,25 @@
 # The package with the robot model and the magnet table: for the maintainer
 
-**Status 2026-12-23: tools ready, nothing built, nothing published.** The real files were only listed and checked (35 of 35 correct). For readers there is
+**Status 2026-12-24: tools ready, nothing built, nothing published.** The real files were only listed and checked (35 of 35 correct). For readers there is
 [`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md). Details: [`ARTIFACT_BUNDLE_README.md`](ARTIFACT_BUNDLE_README.md); the whole release: [`G7_RELEASE_CHECKLIST.md`](G7_RELEASE_CHECKLIST.md).
 
 **What it is.** 35 files (8.7 MB before packing) that the public repository lacks: 34 for the robot model, 1 table for the magnets. They become a download on the release page and are never committed.
 
-**Before you start:** branch `g7-repro-guide` is merged into `main` (the tools are not there today), no simulation is running, and the points of section 5 are decided. **Then take the note
-"Not available yet" out of [`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md)** and commit that; this commit gets the tag. The builder refuses while the note is there.
+**Before you start:** branch `g7-repro-guide` is merged into `main` (the tools are not there today), no simulation is running, and the points of section 5 are decided. **Then change
+[`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md):** take the whole note "Not available yet" out and put this line in its place, alone on its line, with the version of the release:
+
+```
+**Released: v0.1.0**
+```
+
+Commit that and **push it to `main`; this commit gets the tag.** The builder refuses while the line is missing, names another version, or any sentence of the note is left. From this push until section 3 is done the page promises a download that is
+not there yet, so do sections 1 to 3 in one go.
 
 ## 1. Build (WSL, before the version tag is published)
 
 ```bash
 cd <your main folder> && git status --short --untracked-files=no         # must print nothing
+git fetch origin && git status -sb | head -1                             # must say: ## main...origin/main (nothing behind it)
 V=v0.1.0; REL=$(git rev-parse HEAD); OUT=~/rubiknetic_release            # HEAD = the commit that gets the tag
 PY=<Python of the project>                                               # any Python 3.10 or newer works
 look() { $PY -B tools/build_artifact_bundle.py --manifest-rev $REL --tracked-rev $REL --refuse-name "<Windows login>" --refuse-name "<first and family name>" "$@"; }
@@ -19,18 +27,22 @@ look --list                                                              # only 
 look --write --version $V --out $OUT                                     # builds, or says what is missing
 ```
 
-- The first command must print `OK: 35 (8,730,218 bytes)` near the top and `DRY RUN` at the end.
+- `look --list` must print `OK: 35 (8,730,218 bytes)` near the top and `DRY RUN` at the end.
 - **Private names.** The tool looks for local paths, the login, the computer name and the git names in every file. It cannot know other names: give each with its own `--refuse-name`. At least one is
   required, and the texts in `<...>` have to be replaced. They are neither shown nor stored in the package. `NOT SEARCHED FOR` tells you what the tool could not do; with a very short name it asks you to look yourself first.
 - **Licence points.** The tool prints two open points and stops. Only if you have decided (section 5, questions 2 and 4) to publish all the same, add `--licence-entry-open-accepted`. The package says in
   any case that the points are open.
 - **Git has to know you.** If the first command says `NOT SEARCHED FOR: the git name`, set `git config user.name` and `git config user.email` in WSL. Names in old commits do not replace them.
-- `NOT READY for --write` names what is still wrong with the reader's page. Every sentence of its note has to go.
+- `NOT READY for --write` names what is still wrong with the reader's page or with the commit: the package is made only from the commit that is checked out, and `origin/main` must hold it.
+- `NOT KNOWN: whether the Windows login is among the names` comes every time in WSL. Compare it with what you typed; the login is the name of your folder under `C:\Users`.
 - Write every switch out in full, and leave `--repo` away.
 - `REFUSED` means: stop, and pass the message on. Never change the list or a file to get past it.
 
 **What the name search cannot see:** a name nobody gave it; a part of a name inside a longer word or under four letters; exchanged letters (ue for ü); letters outside a-z written as escapes in JSON or XML, or in
 encodings other than UTF-8, Latin-1 and UTF-16; packed content that does not stand at the beginning of a file; text inside pictures. Today's 35 files were read by a reviewer, and their content is fixed by checksum.
+
+**What the other checks cannot see:** whether `origin/main` is up to date (they use no network and believe this copy, hence `git fetch`); a remark such as "not yet available" in other words on a page that also has the line `Released` (whoever writes that line answers for the page);
+whether the Windows login was really among the names; and a change of the tool itself, which can remove every check.
 
 ## 2. Look at it before you publish
 

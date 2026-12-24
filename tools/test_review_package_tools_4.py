@@ -1,6 +1,8 @@
 """Independent check of the last repairs of the package tools at e3215615 (2026-12-24). Made-up files and names only; no package of the real files.
 
-Each test states what SHOULD hold; a strict xfail marks a case that does not hold today.
+Each test states what SHOULD hold; a strict xfail marks a case that does not hold. After the repairs of the same day the marks of all 11 cases were
+removed; no assertion was changed. The clean page of K1 and the pages with the note now also hold the line that says "ready", so that the note alone,
+or the replaced object, decides.
 Findings: docs/release/REVIEW_PACKAGE_TOOLS_2026-12-23.md, section C. Run (repository root, WSL):
   python -B -m pytest -q -p no:cacheprovider --basetemp=<a new scratch folder> tools/test_review_package_tools_4.py
 """
@@ -14,20 +16,20 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_artifact_bundle as B  # noqa: E402
 from test_build_artifact_bundle import _git  # noqa: E402
-from test_install_artifact_bundle import NAMED, OPEN, SHORT, _bare, _set_content, world  # noqa: E402, F401
-from test_review_package_tools import hole, rel_of  # noqa: E402
+from test_install_artifact_bundle import NAMED, OPEN, READY, SHORT, _bare, _set_content, world  # noqa: E402, F401
+from test_review_package_tools import rel_of  # noqa: E402
 from test_review_package_tools_2 import git_user, quiet_host  # noqa: E402
 from test_review_package_tools_3 import NOTE, page, written  # noqa: E402
 
 
 # ------------------------------------------------------------------------------------------ the two stops
-@hole("K1: git replaces an object by another one if refs/replace says so. The builder then reads a reader's page that nobody else gets")
+# K1: git replaces an object by another one if refs/replace says so. The builder then reads a reader's page that nobody else gets (repaired)
 def test_a_replaced_object_does_not_hide_the_note(world):  # noqa: F811
     page(world, NOTE)
     r = world["repo"]
     assert _bare(world, *NAMED, OPEN) == 1                                      # the note stops it, as it should
     old = _git(r, "rev-parse", f"HEAD:{B.READER_PAGE}").strip()
-    (world["tmp"] / "clean.md").write_bytes(b"ready\n")
+    (world["tmp"] / "clean.md").write_bytes(READY)
     new = _git(r, "hash-object", "-w", str(world["tmp"] / "clean.md")).strip()
     _git(r, "replace", old, new)
     assert _bare(world, *NAMED, OPEN) == 1
@@ -59,46 +61,46 @@ def test_no_other_spelling_of_the_licence_switch(world, extra):  # noqa: F811
 
 @pytest.mark.parametrize("text", [b"> Not&nbsp;available yet\n", b"> Not <b>available</b> yet\n", b"> Not<!-- x -->\n> available   yet\n", b"> THIS PAGE DESCRIBES how\nit will work\n"])
 def test_the_note_is_found_in_more_spellings(world, text):  # noqa: F811
-    page(world, text)
+    page(world, READY + text)
     assert _bare(world, *NAMED, OPEN) == 1
 
 
-@hole("K2: a link or an invisible sign inside the note, or the same words in another order, let the build pass")
+# K2: a link or an invisible sign inside the note, or the same words in another order, let the build pass (repaired)
 @pytest.mark.parametrize("text", [b"> Not [available](x.md) yet\n", "> Not avail​able yet\n".encode(), b"> Not yet available\n"], ids=["link", "invisible sign", "other order"])
 def test_the_note_in_other_words(world, text):  # noqa: F811
     page(world, text)
     assert _bare(world, *NAMED, OPEN) == 1
 
 
-@hole("K3: --tracked-rev may name an older commit whose page has no note; nothing says that it is not the present commit")
+# K3: --tracked-rev may name an older commit whose page has no note; nothing says that it is not the present commit (repaired)
 def test_the_release_commit_is_the_present_one(world):  # noqa: F811
     page(world, NOTE)
     assert _bare(world, *NAMED, OPEN, "--tracked-rev", "HEAD~1") != 0
 
 
 # ------------------------------------------------------------------------------------------ names, fail closed
-@hole("K4: a place holder in git's own settings counts as the name of the person who builds. (\"Your Name\" is refused by luck: the word \"name\" stands in the notice)")
+# K4: a place holder in git's own settings counts as the name of the person who builds. (\"Your Name\" is refused by luck: the word \"name\" stands in the notice) (repaired)
 @pytest.mark.parametrize("name, mail", [("Firstname Lastname", "you@example.com")])
 def test_a_place_holder_in_git_is_no_name(world, name, mail):  # noqa: F811
     git_user(world, name, mail)
     assert _bare(world, *NAMED, OPEN) != 0
 
 
-@hole("K5: one --refuse-name is enough; the output no longer says that the Windows login was not searched for")
+# K5: one --refuse-name is enough; the output no longer says that the Windows login was not searched for (repaired)
 def test_the_tool_says_that_it_does_not_know_the_windows_login(world, capsys):  # noqa: F811
     assert _bare(world, "--refuse-name", "Zorblatt Quenby", write=False) == 0
     out = capsys.readouterr().out
     assert "Windows login" in out
 
 
-@hole("K6: a computer name with a domain is searched for only as a whole; the first part alone is not found")
+# K6: a computer name with a domain is searched for only as a whole; the first part alone is not found (repaired)
 def test_the_first_part_of_a_long_computer_name(world):  # noqa: F811
     quiet_host(world, host="zebulonbox.home.example")
     _set_content(world, rel_of(world, ".xml"), b"<!-- made on zebulonbox -->")
     assert _bare(world, *NAMED, OPEN) == 2
 
 
-@hole("K7: place holders are known in their exact words only")
+# K7: place holders are known in their exact words only (repaired)
 @pytest.mark.parametrize("name", ["Windows-Login", "your login", "[Windows login]"])
 def test_place_holders_in_near_spellings(world, name):  # noqa: F811
     assert _bare(world, "--refuse-name", name, OPEN) == 1

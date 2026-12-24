@@ -22,7 +22,9 @@ What --write needs besides (exit 1 without it; a dry run only says what is missi
     for as well), a computer name, and git's user.name and user.email; names in old commits are searched for in addition;
   - --short-names-not-searched-accepted, if one of these names has fewer than four letters or is a common word like "user";
   - --licence-entry-open-accepted. Two licence points are open (OPEN_LICENCE); the project owner decides, not this tool;
-  - a reader's page (READER_PAGE) at --tracked-rev without any sentence of its note "Not available yet";
+  - a reader's page (READER_PAGE) at --tracked-rev that says it is ready, with the line "**Released: <version>**", and holds no
+    sentence of its note "Not available yet" any more;
+  - --tracked-rev is the commit that is checked out, and origin/main holds it, as far as this copy knows (no network is used);
   - the repository that this tool stands in. Switches must be written out in full; GIT_* variables of the shell are ignored.
 What the search does not see: a name nobody told it, a part of a name inside a longer word or under four letters (the whole
 name is searched for), letters exchanged for others (ue for u with dots), packed content that does not stand at the
@@ -84,6 +86,8 @@ BUNDLE_NOTICE = "BUNDLE_NOTICE.txt"
 READER_PAGE = "docs/release/PACKAGE_INSTALL.md"
 NOT_YET = "Not available yet"                   # the note on the reader's page until there is a release, and all its sentences:
 NOTE_SENTENCES = ("not available yet", "there is no release and no download today", "this page describes how it will work")
+RELEASED = "**Released: {}**"                   # the line that says the page is ready; with --write its version has to be --version
+REMOTE_MAIN = "refs/remotes/origin/main"        # what this copy knows of the public main branch (this tool never asks the network)
 VERSION_RE = re.compile(r"v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?")
 
 DENY_GLOBS = ("third_party_cad/robot/g2_step_derived/*", "*/ufactory_g2_step/*", "*.step", "*.STEP", "*.stp",
@@ -110,7 +114,8 @@ LOCAL_PATH = re.compile(        # home folders, mounted disks, X:\name or X:/dir
 ZIP = b"PK\x03\x04"
 PACKED = (ZIP, b"\x1f\x8b\x08", b"BZh", b"\xfd7zXZ\0", b"\x28\xb5\x2f\xfd", b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07")  # by their first bytes
 GENERIC_NAMES = {"root", "user", "admin", "ubuntu", "localhost", "noreply", "github"}     # too common to look for
-PLACE_HOLDERS = {"windows login", "your windows login", "first and family name", "your name", "name"}    # of the manual, without <>
+PLACE_HOLDERS = {"first and family name", "first and last name", "firstname lastname", "first last", "first name last name", "full name",
+                 "your name", "your full name", "name", "you", "your email", "email"}    # of the manual, of git's help and the like; any name with "login" too
 UNZIP_MAX = 100_000_000                     # bytes
 
 MEN_LIC = "third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE"
@@ -159,14 +164,21 @@ class Refused(Exception):
     """Exit 1."""
 
 
+def place_holder(name: str) -> bool:
+    """Signs, blanks and letter case make no difference."""
+    words = re.findall(r"[a-z]+", name.lower())
+    return "<" in name or ">" in name or "login" in words or " ".join(words) in PLACE_HOLDERS
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
 def git_bytes(repo: Path, *args: str) -> bytes:
-    """Git's answer about ``repo``. No GIT_* variable of the shell is passed on: GIT_DIR would send the question elsewhere."""
+    """Git's answer about ``repo``. No GIT_* variable of the shell is passed on: GIT_DIR would send the question elsewhere.
+    Replacements (refs/replace) are switched off: they hold in this copy only, everybody else gets the original."""
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
-    cmd = ["git", "--no-optional-locks", "-c", "safe.directory=*", "-C", str(repo), *args]
+    cmd = ["git", "--no-optional-locks", "--no-replace-objects", "-c", "safe.directory=*", "-C", str(repo), *args]
     return subprocess.run(cmd, capture_output=True, check=True, env=env).stdout
 
 
@@ -269,7 +281,7 @@ class Names:
         self._seen: set = set()
         for n in args.refuse_name:
             low = n.strip().lower()
-            if "<" in n or ">" in n or low in PLACE_HOLDERS:
+            if place_holder(n):
                 raise Refused("--refuse-name: this is a place holder of the manual, not a name. Put the real name in its place")
             if len(low) < 4 or low in GENERIC_NAMES:
                 raise Refused("--refuse-name: that name is too short or too common to be searched for")
@@ -287,7 +299,8 @@ class Names:
         shell += [os.environ.get(v, "") for v in ("LOGNAME", "USER", "LNAME", "USERNAME", "SUDO_USER")]
         self._add("the login name", shell, strict=True, needed=False)
         try:
-            self._add("the computer name", [socket.gethostname()], strict=True)
+            host = socket.gethostname()                     # with a domain: the first part by itself too
+            self._add("the computer name", [host, host.split(".")[0]], strict=True)
         except Exception:  # noqa: BLE001
             self._add("the computer name", [])
 
@@ -300,8 +313,9 @@ class Names:
         def local(mails: list[str]) -> list[str]:
             return mails + [m.split("@")[0].split("+")[-1] for m in mails if m.strip()]
         # who builds: only git's own settings count. The names in old commits are searched for in addition, never instead
-        self._add("the git name", ask("config", "user.name"), parts=True, strict=True)
-        self._add("the git e-mail address", local(ask("config", "user.email")), parts=True)
+        self._add("the git name", [n for n in ask("config", "user.name") if not place_holder(n)], parts=True, strict=True)
+        mails = [m for m in ask("config", "user.email") if not place_holder(m.split("@")[0])]         # you@example.com of git's help
+        self._add("the git e-mail address", local(mails), parts=True)
         authors = [n for n in ask("log", "-50", "--format=%an%n%cn") if n != "GitHub"]      # GitHub itself, for web commits
         self._add("the name of a commit author", authors, parts=True, strict=True, needed=False)
         self._add("the e-mail address of a commit author", local(ask("log", "-50", "--format=%ae%n%ce")), parts=True, needed=False)
@@ -553,14 +567,38 @@ def archive_bytes(pl: dict, data: dict, version: str, mtime: int, names: list | 
 
 
 def page_problem(args) -> str | None:
-    """What is wrong with the reader's page at the release commit. Letter case, line breaks and markup make no difference."""
+    """What is wrong with the reader's page at the release commit. It must say itself that it is ready: exactly one line RELEASED, with
+    the version of the package. In addition no sentence of the old note may be left; for that search letter case, line breaks and
+    markup make no difference."""
     try:
         text = git(args.repo, "show", f"{args.tracked_rev}:{READER_PAGE}")
     except subprocess.CalledProcessError:
         return f"{READER_PAGE} does not exist at the release commit"
+    versions, seen = text, re.sub(r"<!--.*?(?:-->|\Z)|^```.*?(?:^```|\Z)", "", text, flags=re.S | re.M)     # a comment or an example does not count
     text = " ".join(re.sub(r"<[^>\n]*>|[*_`~>#|\\]", " ", html.unescape(text)).lower().split())
     if any(s in text for s in NOTE_SENTENCES):
         return f'{READER_PAGE} still holds the note "{NOT_YET}" or a part of it. Remove all of the note in the commit that gets the tag'
+    said = re.findall("^" + re.escape(RELEASED).replace(r"\{\}", "(.*)") + r"[ \t]*\r?$", seen, re.M)
+    want = args.version or (said[0] if said and VERSION_RE.fullmatch(said[0]) else "v0.1.0")
+    if said != [want]:
+        return f"{READER_PAGE} does not say that it is ready. It needs exactly one line of its own: {RELEASED.format(want)}"
+    if set(re.findall(r"v\d+\.\d+\.\d+", versions)) != {want.split("-")[0]}:
+        return f"{READER_PAGE} names another version than {want}"
+    return None
+
+
+def commit_problem(args) -> str | None:
+    """The package is made from the commit that is checked out, and that commit is on the public main branch."""
+    try:
+        rel, head = (git(args.repo, "rev-parse", "--verify", f"{r}^{{commit}}") for r in (args.tracked_rev, "HEAD"))
+        if rel != head:
+            return "--tracked-rev is not the commit that is checked out. Check out the commit that gets the tag"
+    except subprocess.CalledProcessError:
+        return "git does not know the release commit"
+    try:
+        git(args.repo, "merge-base", "--is-ancestor", rel.strip(), REMOTE_MAIN)
+    except subprocess.CalledProcessError:
+        return "the release commit is not on origin/main, as far as this copy knows. Push it to main first, then run git fetch origin"
     return None
 
 
@@ -577,8 +615,7 @@ def write_gate(args) -> list[str]:
     if not args.licence_entry_open_accepted:
         out.append("two licence points are open (listed under OPEN LICENCE POINTS). Whether the files are published all the same is the decision of the project owner. If, and "
                    "only if, the owner has decided so, add --licence-entry-open-accepted. This tool knows of no such decision")
-    page = page_problem(args)
-    return out + ([page] if page else [])
+    return out + [p for p in (commit_problem(args), page_problem(args)) if p]
 
 
 def write_archive(pl: dict, data: dict, args) -> tuple[Path, str]:
@@ -660,11 +697,14 @@ def main(argv: list[str] | None = None) -> int:
         print("(kinds only, the names are not shown; first and family name also one by one, if they have four letters or more)")
         if not a.refuse_name:
             print("NOT SEARCHED FOR: the Windows login and other user names. The tool cannot find them out; give them with --refuse-name")
+        elif sys.platform != "win32":
+            print("NOT KNOWN: whether the Windows login is among the names you gave. This tool cannot find it out here. If it is missing, or if "
+                  "other people used this computer, give each name with --refuse-name")
         for g in pl["names_gaps"]:
             print(f"NOT SEARCHED FOR: {g}")
-        page = page_problem(a)
-        if page:
-            print(f"NOT READY for --write: {page}")
+        for p in (commit_problem(a), page_problem(a)):
+            if p:
+                print(f"NOT READY for --write: {p}")
         print_open_points()
         by_group: dict = {}
         for r in pl["files"]:

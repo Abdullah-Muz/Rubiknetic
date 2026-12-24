@@ -26,6 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 REAL = json.loads((REPO_ROOT / B.LIST_REL).read_text(encoding="utf-8"))
 V = "v0.0.1"
 NAME = f"rubiknetic-artifacts-{V}"
+READY = b"**Released: v0.0.1**\n"                 # what a finished page for the reader has to say
 
 
 @pytest.fixture()
@@ -50,10 +51,11 @@ def world(tmp_path, monkeypatch):
         _write(repo, rel, man)
     _write(repo, "LICENSE", b"synthetic Apache text\n")
     _write(repo, "NOTICE", b"synthetic notice\n")
-    _write(repo, B.READER_PAGE, b"made-up page for the reader\n")
+    _write(repo, B.READER_PAGE, READY + b"made-up page for the reader\n")
     _write(repo, ".gitignore", b"third_party_cad/\nexperiments/*/results/tables/\n")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "release")
+    _git(repo, "symbolic-ref", "refs/remotes/origin/main", _git(repo, "symbolic-ref", "HEAD"))      # every made-up commit counts as pushed
     groups = tuple({**g, "licence_files": tuple((p, s and _sha(lic[s])) for p, s in g["licence_files"])}
                    for g in B.GROUPS)
     monkeypatch.setattr(B, "GROUPS", groups)
@@ -549,7 +551,8 @@ def test_a_name_part_inside_a_longer_word_is_no_find(world):
     assert _bare(world, "--refuse-name", "Mark Zorblatt", write=False) == 2
 
 
-@pytest.mark.parametrize("page,code", [(b"> **Not available yet (2026-12-23).**\n", 1), (None, 1), (b"ready\n", 0)])
+@pytest.mark.parametrize("page,code", [(b"> **Not available yet (2026-12-23).**\n", 1), (None, 1), (b"ready\n", 1), (READY, 0),
+                                       (READY + b"> **Not available yet (2026-12-23).**\n", 1)])
 def test_write_refuses_while_the_readers_page_says_not_available(world, capsys, page, code):
     p = world["repo"] / B.READER_PAGE
     p.unlink() if page is None else p.write_bytes(page)
@@ -645,7 +648,7 @@ def test_one_missing_git_setting_stops_the_build_although_old_commits_have_names
 
 def test_the_dry_run_reports_the_readers_page(world, capsys):
     assert _bare(world, *NAMED, write=False) == 0 and "NOT READY" not in capsys.readouterr().out
-    (world["repo"] / B.READER_PAGE).write_text("This page *describes* how it\n> will work.\n")
+    (world["repo"] / B.READER_PAGE).write_text(READY.decode() + "This page *describes* how it\n> will work.\n")
     _git(world["repo"], "commit", "-qam", "page")
     assert _bare(world, *NAMED, write=False) == 0 and f"NOT READY for --write: {B.READER_PAGE}" in capsys.readouterr().out
 
@@ -656,3 +659,57 @@ def test_every_sentence_of_the_real_note_is_known_to_the_tool():
     for p in parts:
         if not p.startswith("(") and p.strip():
             assert any(s in p or p.rstrip(".) ") in s for s in B.NOTE_SENTENCES), p
+
+
+# ---------------------------------------------------------------- after the check of 2026-12-24 (K1 to K7)
+
+@pytest.mark.parametrize("page", [b"Released: v0.0.1\n", b"**Released: v0.0.2**\n", b"**Released: soon**\n", b"text **Released: v0.0.1**\n", b"**Released: v0.0.1** soon\n",
+                                  READY + READY, READY + b"**Released: v0.0.2**\n", b"<!-- not yet\n" + READY + b"-->\n", b"<!-- open\n" + READY, b"```\n" + READY + b"```\n",
+                                  b"> **Released: v0.0.1**\n", READY + b"git checkout v0.0.2\n"],
+                         ids=["not bold", "other version", "no version", "inside a line", "more words", "twice", "two versions", "in a comment", "open comment", "in an example",
+                              "in a quotation", "old command"])
+def test_only_the_exact_line_makes_the_page_ready(world, capsys, page):
+    (world["repo"] / B.READER_PAGE).write_bytes(page)
+    _git(world["repo"], "commit", "-qam", "page")
+    assert _bare(world, *NAMED, OPEN) == 1 and B.READER_PAGE in capsys.readouterr().err and not (world["tmp"] / "pkg").exists()
+
+
+def test_windows_line_ends_do_not_matter(world):
+    _git(world["repo"], "config", "core.autocrlf", "false")
+    (world["repo"] / B.READER_PAGE).write_bytes(READY.replace(b"\n", b"\r\n") + b"text\r\n")
+    _git(world["repo"], "commit", "-qam", "page")
+    assert _bare(world, *NAMED, OPEN) == 0
+
+
+def test_the_release_commit_has_to_be_on_the_remote_main(world, capsys):
+    r = world["repo"]
+    _git(r, "symbolic-ref", "--delete", "refs/remotes/origin/main")
+    assert _bare(world, *NAMED, OPEN) == 1 and "origin/main" in capsys.readouterr().err                 # nothing known of the remote
+    _git(r, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _write(r, "more.txt", b"x")
+    _git(r, "add", "more.txt")
+    _git(r, "commit", "-qm", "not pushed")
+    assert _bare(world, *NAMED, OPEN) == 1 and "origin/main" in capsys.readouterr().err
+    assert _bare(world, *NAMED, write=False) == 0 and "NOT READY for --write: the release commit" in capsys.readouterr().out
+    assert not (world["tmp"] / "pkg").exists()
+    _git(r, "update-ref", "refs/remotes/origin/main", "HEAD")
+    assert _bare(world, *NAMED, OPEN) == 0
+
+
+def test_an_older_commit_is_refused_although_its_page_is_ready_and_it_is_on_main(world, capsys):
+    _write(world["repo"], "more.txt", b"x")
+    _git(world["repo"], "add", "more.txt")
+    _git(world["repo"], "commit", "-qm", "more")
+    assert _bare(world, *NAMED, OPEN, "--tracked-rev", "HEAD~1") == 1 and "checked out" in capsys.readouterr().err
+    assert _bare(world, *NAMED, OPEN, "--tracked-rev", _git(world["repo"], "rev-parse", "HEAD")) == 0
+
+
+def test_the_sentence_on_the_windows_login_comes_with_a_build_too(world, capsys):
+    assert _bare(world, *NAMED, OPEN) == 0
+    out = capsys.readouterr().out
+    assert "NOT KNOWN: whether the Windows login" in out and "quenby" not in out.lower()
+
+
+@pytest.mark.parametrize("name,holder", [("Loginov Zorblatt", False), ("Nameless Quenby", False), ("Yourick Nameson", False), ("LOGIN", True), ("my-login", True), ("First_Name Last_Name", True)])
+def test_a_real_name_is_no_place_holder(name, holder):
+    assert B.place_holder(name) is holder

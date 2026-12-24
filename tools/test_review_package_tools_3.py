@@ -1,7 +1,8 @@
 """Check of the last repairs of the release package tools at 4a1dd3fa (2026-12-23), by the reviewer. Made-up files and names only.
 
 Each test states what SHOULD hold. A strict xfail marks a case that does not hold; it turns red once it does. After the repairs of 2026-12-24 the
-marks of 16 of the 19 cases were removed; no assertion was changed. Three stay (N4: a stated limit).
+marks of 16 of the 19 cases were removed; no assertion was changed. Since the page has to say that it is ready (check of
+2026-12-24, K2), the made-up pages here hold that line as well: the note alone must stop the build. Three stay (N4: a stated limit).
 Findings: docs/release/REVIEW_PACKAGE_TOOLS_2026-12-23.md, last section. Run (repository root, WSL):
   python -B -m pytest -q -p no:cacheprovider --basetemp=<a new scratch folder> tools/test_review_package_tools_3.py
 """
@@ -21,11 +22,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_artifact_bundle as B  # noqa: E402
 from test_build_artifact_bundle import _git, _write  # noqa: E402
-from test_install_artifact_bundle import NAMED, OPEN, SHORT, _bare, _build, _install, _set_content, world  # noqa: E402, F401
+from test_install_artifact_bundle import NAMED, OPEN, READY, SHORT, _bare, _build, _install, _set_content, world  # noqa: E402, F401
 from test_review_package_tools import hole, rel_of  # noqa: E402
 from test_review_package_tools_2 import at_write, disk_full, git_user, quiet_host, write_order  # noqa: E402
 
-NOTE = b"> **Not available yet (2026-12-23).** There is no release and no download today.\n"
+NOTE = READY + b"> **Not available yet (2026-12-23).** There is no release and no download today.\n"
 
 
 def page(w, text: bytes) -> None:
@@ -40,7 +41,7 @@ def other_repo(w) -> Path:
     _git(r, "init", "-q")
     for rel in (B.LIST_REL, B.MANIFEST_REL, *B.CROSS_MANIFESTS, "LICENSE", "NOTICE"):
         _write(r, rel, (w["repo"] / rel).read_bytes())
-    _write(r, B.READER_PAGE, b"ready\n")
+    _write(r, B.READER_PAGE, READY)
     _git(r, "add", "-A")
     _git(r, "commit", "-qm", "x")
     return r
@@ -104,7 +105,7 @@ def test_an_archive_is_written_only_from_the_repository_of_the_tool(world):  # n
 @pytest.mark.parametrize("text", [b"> not available yet\n", b"> **Not\n> available yet**\n", b"> Not **available** yet\n",
                                   b"> There is no release and no download today.\n"], ids=["small letters", "line break", "bold word", "second sentence left"])
 def test_the_note_is_found_in_other_spellings(world, text):  # noqa: F811
-    page(world, text)
+    page(world, READY + text)
     assert _bare(world, *NAMED, OPEN) == 1
 
 
