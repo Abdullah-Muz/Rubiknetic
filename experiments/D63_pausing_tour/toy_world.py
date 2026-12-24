@@ -6,6 +6,7 @@ the real program. A run with one step, one draw or one forward pass more ends in
 """
 from __future__ import annotations
 
+import copy
 import sys
 import types
 from pathlib import Path
@@ -59,19 +60,39 @@ def kinematics(m, d) -> None:
 
 
 def forward(d) -> None:
-    """Like mj_forward on the live data: looks harmless, but leaves another warm start behind."""
+    """Like mj_forward on the live data: looks harmless, but leaves another warm start behind and calls the magnets."""
     d.warm = 0.9 * d.warm + 0.01
+    CALLBACK[0].apply(d)
+
+
+def forward_on_a_copy(d, moved: float = 0.0) -> None:
+    """Like mj_forward on a copy, with the arms ``moved`` metres away (as a compiler or an IK would do it): the live data stay as they are, but the magnets are the same object."""
+    c = copy.deepcopy(d)
+    c.xpos[BASE_A] = c.xpos[BASE_A] + moved
+    CALLBACK[0].apply(c)
 
 
 CALLBACK: list = []                                          # as mujoco.set_mjcb_passive: one for the whole process
 
 
 class Magnets:
+    """A callback with a memory, as cube_physics/magnets.py 619-631: a list of near pairs, made anew only when something has moved far enough. The force does not depend on the list, but the ORDER of
+    the sum does, and with it the last bits. ANY forward calculation in the process calls it, also one on a copy of the data."""
+    SKIN = 0.004
+
     def __init__(self):
-        self.n = 0
+        self.n, self.p_ref, self.order, self.stats = 0, None, np.arange(40), {"calls": 0, "list_rebuilds": 0}
 
     def install(self):
         CALLBACK[:] = [self]
+
+    def apply(self, d) -> float:
+        p = np.concatenate([d.xpos[BASE_A], d.xpos[BASE_B]])
+        if self.p_ref is None or np.abs(p - self.p_ref).max() > self.SKIN / 2:
+            self.p_ref, self.order = p.copy(), np.argsort(np.sin(1e4 * p.sum() + np.arange(40.0) ** 2))
+            self.stats["list_rebuilds"] += 1
+        self.stats["calls"] += 1
+        return float(np.cumsum((1.0 / (0.1 + 0.37 * np.arange(40.0)))[self.order])[-1])
 
 
 class Readout:
@@ -87,6 +108,7 @@ class Readout:
 
 class ToyArm:
     """What ``seq_tour`` and ``handoff`` use of FreshArm / TwoArm."""
+    TOY = True
     T0 = {"void_reasons": []}
     ABORT_IF_VOID = True
 
@@ -122,7 +144,7 @@ class ToyArm:
         return self.j7[0]
 
     def magnet_stats(self):
-        return {"steps": self.sim.steps, "evaluations": self.ms.n}
+        return {"steps": self.sim.steps, "evaluations": self.ms.n, **self.ms.stats}
 
     def step(self, n=1):
         for _ in range(n):
@@ -133,7 +155,8 @@ class ToyArm:
             self.ms.n += 1
             self.sim.steps += 1
             d.warm = 0.5 * d.warm + 0.4 * d.chaos
-            d.chaos = 3.99 * d.chaos * (1 - d.chaos) * (1 - 1e-9 * d.warm)                 # chaotic: a difference of 1e-16 fills all digits after about 50 steps
+            pull = self.ms.apply(d)
+            d.chaos = 3.99 * d.chaos * (1 - d.chaos) * (1 - 1e-9 * d.warm - 1e-3 * (1e9 * pull % 1.0))   # the last bits of the sum count; chaotic: a difference of 1e-16 fills all digits after about 50 steps
             wobble = 1e-6 * d.chaos
             d.qpos[:7] += 0.6 * (d.ctrl[:7] - d.qpos[:7]) + wobble
             err = self.p_d - d.xpos[BASE_B]
@@ -238,7 +261,18 @@ def modules():
 
 
 # ---- made-up compiled plans in the layout of compile.py -------------------------------------------------------------------------------------
-def plan(kinds: str) -> dict:
+def compiled(steps: list) -> dict:
+    """Toy operations for the steps of a REAL plan (D28 layout): its turns, sides, grasps and pads; arm A comes back into the start posture at the end."""
+    kind = lambda s: {"turn": "t" if s.get("face_dir") == "+x" else "y", "reorient": "c"}.get(s["kind"]) or ("b" if s["edge"][1] == "A" else "a")  # noqa: E731
+    p = plan("".join(map(kind, steps)), home=True)
+    for s, o in zip(steps, p["ops"]):
+        e = s["edge"]
+        o.update({"turn": lambda: {"move": s["move"], "side": s["face_dir"], "A_gid": e[1]}, "carry": lambda: {"A_gid": e[-1]}, "b_receive": lambda: {"A_gid": e[2], "B_gid": e[-1], "pad_axis": e[-1][-1]},
+                  "a_receive": lambda: {"B_gid": e[2], "A_gid": e[-1]}}[o["op"]]())
+    return {**p, "steps": [{**s, "edge": list(s["edge"])} for s in steps], "meta": {"moves": " ".join(o["move"] for o in p["ops"] if o["op"] == "turn")}}
+
+
+def plan(kinds: str, home: bool = False) -> dict:
     """``kinds``: letters: t turn on +x, y turn on +y, b arm B receives, a arm A receives, c carry. Arm A's joints follow each other as compile.py demands (P1)."""
     faces, ops, q = iter("RUFLDBRUFLDB" * 3), [], QA0.copy()
     nom = {"kind": "fk", "q": q.tolist()}
@@ -253,6 +287,8 @@ def plan(kinds: str) -> dict:
             ops.append({"op": "b_receive", "pad_axis": "yz"[n % 2], "nomA": nom, "plan": {"ok": True}})
         else:
             new = q + np.array([0.01, 0.0, -0.01, 0.3, 0.2, -0.1, 0.1]) * (1 if n % 2 else -1)
+            if home and not set(kinds[n + 1:]) & set("ac"):
+                new = QA0.copy()
             if k == "a":
                 away = q + [0, 0, -0.040 / SCALE, 0, 0, 0, 0]              # arm A has drawn back along its approach axis (handoff.py RETREAT)
                 ch = {"waypoints": [(away + s * (new - away)).tolist() for s in np.linspace(0, 1, 4)], "q_app": new.tolist(), "q_grasp": new.tolist(), "p_grasp": fk(new).tolist(), "R_grasp": np.eye(3).tolist()}

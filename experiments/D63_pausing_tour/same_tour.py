@@ -5,8 +5,12 @@ import json
 
 import numpy as np
 
-# what a pause may change in a record: where the plan came from, and nothing about the tour
-FREE = ("plan", "plan_meta", "moves", "wall_s")
+# what a pause may change in the record that ``run`` gives: where the plan came from, which program it was and what it noted about its pauses; nothing about the tour
+PAUSE_FIELDS = ("plan", "plan_meta", "moves", "program", "pauses", "fault_asked_for")
+# what a runner adds (E9 run.py): when, where, under which list. ``run`` writes none of them (review, P6)
+RUNNER_FIELDS = ("array_files", "draw_seed", "experiment", "failure_reason", "free_mem_gb_start", "load_retries", "loadavg_start", "manifest_commit", "mem_wait", "peak_rss_mb",
+                 "plan_sha256", "replacement_r", "runner", "scored", "smoke", "spec", "start_head", "start_k", "trial_id", "wall_s")
+FREE = PAUSE_FIELDS + RUNNER_FIELDS
 
 
 def _bits(a) -> bytes:
@@ -27,6 +31,7 @@ def differences(rec_a: dict, arrays_a: dict, rec_b: dict, arrays_b: dict, free=F
                 n = min(len(x), len(y)) if x.ndim and y.ndim else 0
                 first = next((i for i in range(n) if _bits(x[i]) != _bits(y[i])), n)
                 out.append(f"{part} {k}: first difference at row {first} of {n}")
-    text = lambda x: json.dumps(x, sort_keys=True, default=float)  # noqa: E731
+    # twice: a stored record has texts as keys where the live one has numbers ("10" comes before "2", 10 after 2)
+    text = lambda x: json.dumps(json.loads(json.dumps(x, default=float)), sort_keys=True)  # noqa: E731
     out += [f"record {k}" for k in sorted(rec_a.keys() | rec_b.keys()) if k not in free and text(rec_a.get(k, "missing")) != text(rec_b.get(k, "missing"))]
     return out

@@ -1,5 +1,5 @@
-"""Independent review of the pausing tour (22ee6afb): the reviewer's cases, on the author's toy. No MuJoCo. ``open_``: strict expected failure, the behaviour asked for.
-See REVIEW_2026-12-24.md."""
+"""Independent review of the pausing tour (22ee6afb): the reviewer's cases, on the author's toy. No MuJoCo. They were strict expected failures
+(REVIEW_2026-12-24.md); since the repair they are ordinary tests. Only the marks were taken away, no case and no assertion was changed."""
 from __future__ import annotations
 
 import sys
@@ -17,10 +17,6 @@ import pausing_source as S  # noqa: E402
 import same_tour as ST  # noqa: E402
 import toy_world as W  # noqa: E402
 from test_d63_pausing import PAUSING, pauser, reference, split, tour  # noqa: E402
-
-
-def open_(what, *errors):
-    return pytest.mark.xfail(strict=True, raises=(AssertionError, pytest.fail.Exception, *errors), reason=f"REVIEW_2026-12-24 {what}")
 
 
 def full_state(there):
@@ -46,7 +42,6 @@ def put_back():
     W.MODEL.opt.timestep = t
 
 
-@open_("P1: this change during the pause is not noticed", RuntimeError)
 @pytest.mark.parametrize("what", sorted(MORE))
 def test_P1_more_that_must_stand_still(tmp_path, put_back, what):
     first, rest = split("tbactybat", 5)
@@ -56,7 +51,6 @@ def test_P1_more_that_must_stand_still(tmp_path, put_back, what):
 
 
 # ---- P2: a plan for another state -----------------------------------------------------------------------------------------------------------------------
-@open_("P2: a plan that was made for another posture of arm A, and so for another place of the cube, is carried out if it begins with a turn")
 def test_P2_a_plan_for_another_state_is_refused(tmp_path):
     first, _ = split("tba", 3)                                                       # arm A stands 0.3 rad beside the start now
     other = W.plan("tbt")["ops"]                                                    # made for the start posture
@@ -65,7 +59,6 @@ def test_P2_a_plan_for_another_state_is_refused(tmp_path):
     assert rec["ops_completed"] == 3, (rec["ops_completed"], rec["safe_stop"], rec["missed_detections"])
 
 
-@open_("P2: record and pause log cannot tell which plan came out of the pause: neither holds the plan, its hash or the reading behind it")
 def test_P2_the_plan_that_was_carried_out_can_be_told(tmp_path):
     logs = []
     for shift in (0.0, 0.02):
@@ -80,7 +73,6 @@ def test_P2_the_plan_that_was_carried_out_can_be_told(tmp_path):
 
 
 # ---- P3: something fails in the pause --------------------------------------------------------------------------------------------------------------------
-@open_("P3: if reader, planner or compiler fail, the tour ends in an exception: no safe stop, no record, the hidden part is lost", RuntimeError)
 def test_P3_a_failure_during_the_pause_is_a_safe_stop(tmp_path):
     first, _ = split("tbactybat", 5)
 
@@ -94,7 +86,6 @@ class Enough(Exception):
     pass
 
 
-@open_("P3: a pause that is answered with a pause goes on for ever", Enough)
 def test_P3_pauses_do_not_follow_each_other_without_end(tmp_path):
     first, _ = split("tbactybat", 5)
     n = [0]
@@ -108,21 +99,18 @@ def test_P3_pauses_do_not_follow_each_other_without_end(tmp_path):
 
 
 # ---- P4: what the record says -----------------------------------------------------------------------------------------------------------------------------------
-@open_("P4: the record has the same fields as a G4 record: neither the pausing version nor a pause is named in it")
 def test_P4_the_record_names_the_program_and_the_pause(tmp_path):
     first, rest = split("tbactybat", 5)
     rec, *_ = tour(tmp_path, first, PAUSING, pauser(lambda *a: rest))
     assert set(rec) != set(reference(tmp_path, "tbactybat")[0]) or "pausing" in str(rec)
 
 
-@open_("P4: the module says of itself that it is seq_tour.py; every check by file name and hash would accept it as G4's file")
 def test_P4_the_module_does_not_pass_for_g4s_file():
     ho, _ = W.modules()
     mod = S.load(ho)
     assert Path(mod.__file__).name != "seq_tour.py"
 
 
-@open_("P4: the time that passed outside the simulation is not logged, nor the simulated time after the pause")
 def test_P4_the_log_shows_that_the_world_stood_still(tmp_path):
     first, rest = split("tbactybat", 5)
     kept = []
@@ -131,7 +119,6 @@ def test_P4_the_log_shows_that_the_world_stood_still(tmp_path):
 
 
 # ---- P5: faults after the pause -------------------------------------------------------------------------------------------------------------------------------
-@open_("P5: a fault can only be named for an operation that the first part already has; G5's faults come after the pause")
 def test_P5_a_fault_after_the_pause(tmp_path):
     first, rest = split("tbactybat", 5)
     text = PAUSING.replace("FAULT, FAULT_OP = None, None\n", "FAULT, FAULT_OP = 'TF4', 8\n", 1)
@@ -169,7 +156,6 @@ def test_four_more_changes_are_found(tmp_path, what):
         tour(tmp_path, first, PAUSING, pauser(lambda *a: spoil(), full_state(there)))
 
 
-@open_("P6: the comparison for the real proof refuses every stored record, because the runner's own fields are not among the free ones")
 def test_P6_a_stored_record_can_be_compared(tmp_path):
     ref = reference(tmp_path, "tbactybat")
     runner = {k: "x" for k in ("array_files", "draw_seed", "experiment", "failure_reason", "free_mem_gb_start", "load_retries", "loadavg_start", "manifest_commit", "mem_wait", "peak_rss_mb",

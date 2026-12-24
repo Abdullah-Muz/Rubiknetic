@@ -1,0 +1,86 @@
+{
+ "records": 10,
+ "operations_in_them": 27.5,
+ "simulated_seconds": {
+  "turn": 22.2,
+  "handoff": 20.7,
+  "carry": 9.0,
+  "rest": 5.5
+ },
+ "error_of_this_model_per_tour_percent": [
+  -6.5,
+  3.0
+ ],
+ "operations": {
+  "hidden": 19.3,
+  "second_plan": 13.5,
+  "together": 32.9,
+  "most": 42,
+  "hidden_parts_over_25": 4
+ },
+ "simulated_seconds_per_tour": {
+  "to_the_end": 617,
+  "to_the_fault": 530,
+  "round_3": 532
+ },
+ "hours_per_tour_without_compiling": [
+  2.72,
+  3.02
+ ],
+ "compiling_and_pictures_per_tour_h": [
+  0.32,
+  0.51
+ ],
+ "hours": {
+  "S7: 4 clean + 8 fault": {
+   "every_fault_stops_the_tour": [
+    33,
+    39
+   ],
+   "no_tour_stops_early": [
+    37,
+    42
+   ]
+  },
+  "S8b: 12 clean + 24 fault": {
+   "every_fault_stops_the_tour": [
+    100,
+    117
+   ],
+   "no_tour_stops_early": [
+    110,
+    127
+   ]
+  },
+  "S7 and S8b": {
+   "every_fault_stops_the_tour": [
+    134,
+    156
+   ],
+   "no_tour_stops_early": [
+    146,
+    169
+   ]
+  },
+  "24 replaced fault tours": {
+   "every_fault_stops_the_tour": [
+    64,
+    74
+   ],
+   "no_tour_stops_early": [
+    73,
+    85
+   ]
+  },
+  "all of it": {
+   "every_fault_stops_the_tour": [
+    198,
+    230
+   ],
+   "no_tour_stops_early": [
+    219,
+    254
+   ]
+  }
+ }
+}
