@@ -7,14 +7,15 @@ merged and nothing goes on `main`. Numbers, the full disclosure and the texts: `
 
 ## 1. What you are asked now
 
-**2 questions**
+**3 questions**
 
 | | Question | My recommendation | If nothing is decided |
 |---|---|---|---|
 | A1 | Do you accept the reading "PASS under V8"? Without the exception, which was made after the crash, this run would not have passed | Read the disclosure first (section 3 of the page above); then yes, with that disclosure in every report | Nothing follows: no merge, no freeze, no G5 pictures |
 | A2 | May the next G4 jobs run beside your other project? | Yes; one job of ours at a time | They wait until the other project is not running |
+| A6 | May the drop test D45 run before the fault tours D-3? Three rows say the other order | Yes: one page, `docs/G4_DROP_CHECK_DECISION.md` | D-3 runs first, as the rows say |
 
-The long runs are started by you, as before. *Days later, before G4 is frozen:* A3, what happens at the time limit of 120 hours; A4, fixed rules for crashes in the scored run. Undecided, today's rules stay.
+The long runs are started by you, as before. *Days later, before G4 is frozen:* A3, what happens at the time limit of 120 hours; A4, fixed rules for crashes in the scored run; A7, the drop check that can stop a good tour by mistake (after D45). Undecided, today's rules stay.
 
 *Kept, not needed now: the case FAIL.* It would have asked A1 and A2 as well, and after the analysis A5, how G4 goes on. It comes back only if you do not accept the reading.
 
@@ -38,6 +39,8 @@ P-214 does not cover these. No answer is recorded here.
 | **A3** | G4, compute cap (row 4b): report the hours at the cap and go on, instead of stopping at 120 hours? With it, please confirm again: a stopped run without a failed tour counts as "not passed" | Yes to both; you first see the hours measured in round 3 | At 120 hours the run stops and you are asked |
 | **A4** | G4, crashes in the scored run (rows C1 to C4, C6): fixed rules instead of your choice after each stop? One crash of our own code then ends the run as "not passed" | Yes | You choose after each stop, as today |
 | **A5** | *Not needed now.* G4 after a failed round 3: how does it go on (P-210 (2))? | after the analysis | G4 stays open; nothing runs |
+| **A6** | G4: may D45 (the robot drops the cube on purpose) run before D-3 (P-201 (3), P-210 (3), P-212 (6) change only in the order)? | Yes; then a change of the drop check would not mean a second D-3 | D-3 first |
+| **A7** | G4: the drop check can stop a clean tour by mistake (about 23 % for 20 tours, range 0 to 53 %). Keep it, change it with a fourth practice round, or allow a stated number of such stops? Page: `docs/G4_DROP_CHECK_DECISION.md` | Keep it for now; decide after D45 and before the freeze | The rule stays; one false stop fails the scored run |
 | **2** | May G5 use about 105 to 151 machine-hours for its last two stages, and up to 70 more for replaced tours? | Yes in principle; new estimate before they start | The two stages do not run; G5 stays open |
 | **3** | May two older rules change, for G5 only? The robot may also stop because of a camera reading, and another tour is recorded | Yes; G4 stays as it is | The camera may watch but not stop the robot. G5 cannot be passed as planned |
 | **4** | Is the G6 scramble shown by coloured stickers and read by cameras, while the clock stands still for planning? | Yes; every claim says so | Only the version without cameras is left. It can never pass G6 |
@@ -69,7 +72,7 @@ something is published, or a rule names you. The coordinator has accepted this s
 > The cube states in the records are labels read by the simulator's oracle. The poses behind them are not saved, so the states can be checked against the moves but not recomputed.
 
 **Both places are made (`FACT`, 2026-12-24); nothing is applied or in force.**
-- **Freeze series, `g4-freeze-r3` `ad2f1dd7`:** patch RW8 (limitation 18) and row C8 now cover every stored state: at the start, after each turn, at the end. SHA-256 of RW8: `801f0dab9b8f3d17dcd37f467f6ff49001e0d12a503c3241b749203c1bb8fdbe`.
+- **Freeze series, `g4-freeze-r3` `ad2f1dd7` (unchanged at `acacdb5f`):** patch RW8 (limitation 18) and row C8 now cover every stored state: at the start, after each turn, at the end. SHA-256 of RW8: `801f0dab9b8f3d17dcd37f467f6ff49001e0d12a503c3241b749203c1bb8fdbe`.
 - **Runbook, `g4-post-pr3-plan` `2849d71f`:** step P12 (section 2.2, PASS path only) says when row C8 is recorded and RW8 applied, and stops the freeze if either is missing.
 - **Proof with git only,** in a temporary index, on the PASS order of the merge page: merge 2, T1 to T3, SC1_01, E4A, E7A, series S (01R to 09), SC1_02, FC1 to FC3, RW4A, RW7, RW8 and FC4A all apply. The state before RW4A differs from the
   one with the old patch in three files only: the runbook, `FREEZE_COMMIT_EDITS.md` and the RW8 patch file itself. RW8 and RW7 give the same text in both orders. No test was run.
