@@ -184,7 +184,6 @@ def test_F3_the_pinned_launcher_already_holds_the_two_long_plans():
 
 
 # ---- 5. a time limit that ends the solve ------------------------------------------------------------------------------------------
-@open_("F4")
 @pytest.mark.parametrize("what,facts", [("memory is short at that moment", {"free_log_gb": [4.0, 0.9], "paused_s": 0.0}),
                                         ("paused six hours in all, long before", {"free_log_gb": [9.0, 9.0], "paused_s": 6 * 3600.0})])
 def test_F4_a_solve_ended_for_its_time_is_never_an_outside_crash(what, facts):

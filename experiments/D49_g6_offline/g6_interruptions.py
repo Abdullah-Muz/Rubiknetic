@@ -55,7 +55,9 @@ KINDS = (RUN_BEGUN, RUN_ALIVE, RUN_ENDED, RUN_INTERRUPTION, RUN_NOT_BEGUN, RUN_M
 SCHEMA = "g6-interruption-v2"
 MEMORY_LOG, OPENED_LOG = "memory.jsonl", "opened.jsonl"
 FACTS = ("seen_by_runner", "runner_stop", "killed", "exit_signal", "python_error", "free_log_gb", "window", "paused_s",
-         "own_peak_gb", "planned_peak_gb", "verdict_was_run")
+         "own_peak_gb", "planned_peak_gb", "verdict_was_run", "stop_reason")
+# Why the runner ended its own solve. "time" (a time limit, G-32) is not used by any code yet: it is always our own cause, whatever the memory was.
+STOP_MEMORY, STOP_PAUSE, STOP_TIME = "memory", "pause", "time"
 CRASH_SIGNALS = (3, 4, 5, 6, 7, 8, 11, 31)              # a program that broke by itself (segmentation fault, abort, bus error, ...)
 INFERENCE_NOTE = ("'External' after a kill is an inference: that our worker was the victim follows from signal 9, the time and its "
                   "normal size, not from the kernel's own record.")
@@ -187,6 +189,7 @@ class MemoryWatch:
         self.path, self.mem, self.pids = folder(out) / MEMORY_LOG, mem_available, pids
         self.clock, self.kill, self.log, self.alive = clock or time.monotonic, kill or os.kill, log, alive or (lambda: None)
         self.who, self.readings, self.paused_at, self.pause_sum, self.stopped, self.free = {}, [], None, 0.0, False, None
+        self.stop_reason = None
         self.n_lines, self.chain = None, hashlib.sha256()      # over every byte of the file so far
 
     # ---- the chained file
@@ -213,6 +216,7 @@ class MemoryWatch:
     def begin(self, exp, tid, attempt) -> None:
         self.who = {"exp": exp, "tid": tid, "attempt": attempt}
         self.readings, self.paused_at, self.pause_sum, self.stopped, self.free = [], None, 0.0, False, None
+        self.stop_reason = None
         self._log({"time": _now(), **self.who, "act": "begin"})
 
     def end(self, how: str, exit_signal=None) -> None:
@@ -231,11 +235,12 @@ class MemoryWatch:
     def tick(self) -> str:
         free, act = self.mem(), "run"
         self.free = free if free is not None else self.free
+        why = STOP_MEMORY
         if free is not None:
             act = during_solve(free)
         if self.paused_at is not None and act != "stop":
             if self.clock() - self.paused_at >= PAUSE_MAX_S:
-                act = "stop"
+                act, why = "stop", STOP_PAUSE
             else:
                 act = "resume" if free is not None and free >= START_FREE_GB else "paused"
         pids = list(self.pids())
@@ -256,7 +261,7 @@ class MemoryWatch:
         elif act == "resume":
             self.release()
         elif act == "stop":
-            self.stopped = True                       # logged first, then the solve is ended
+            self.stopped, self.stop_reason = True, self.stop_reason or why      # logged first, then the solve is ended; the first reason stays
             self._send(signal.SIGKILL)
         if act != "run":
             self.log(f"MEMORY {act}: {free} GB free, solve {self.who.get('tid')} attempt {self.who.get('attempt')}")
@@ -273,7 +278,7 @@ class MemoryWatch:
         """What the runner saw, for ``cause``: the last readings, and those of the last logged minute with their age."""
         end = self.clock()
         own = [r["own_gb"] for r in self.readings if r["own_gb"] is not None]
-        return {"seen_by_runner": True, "runner_stop": self.stopped, "free_log_gb": [r["free_gb"] for r in self.readings][-LOW_LOG_N:],
+        return {"seen_by_runner": True, "runner_stop": self.stopped, "stop_reason": self.stop_reason, "free_log_gb": [r["free_gb"] for r in self.readings][-LOW_LOG_N:],
                 "window": [{"age_s": round(end - r["t"], 1),
                             **{k: r[k] for k in ("free_gb", "swap_free_gb", "oom_kill", "own_gb", "act")}}
                            for r in self.readings if end - r["t"] <= WINDOW_S],
@@ -283,8 +288,10 @@ class MemoryWatch:
 # ---- the rule ---------------------------------------------------------------------------------------------------------------
 def cause(begun: dict, now: dict, *, runner_stop: bool = False, killed: bool = False, python_error=None, free_log_gb=None,
           own_peak_gb=None, planned_peak_gb=None, verdict_was_run: bool = False, seen_by_runner: bool = False, exit_signal=None,
-          window=None, paused_s=None) -> tuple:
+          window=None, paused_s=None, stop_reason=None) -> tuple:
     """("external" | "internal" | "unproven", reason)."""
+    if stop_reason == STOP_TIME:
+        return "internal", "our runner ended the solve at its own time limit"
     if own_peak_gb is not None and planned_peak_gb is not None and own_peak_gb > OWN_LEAK_FACTOR * planned_peak_gb:
         return "internal", "our own solve used more than 1.5 times its planned memory"
     if python_error:
@@ -294,11 +301,13 @@ def cause(begun: dict, now: dict, *, runner_stop: bool = False, killed: bool = F
     if verdict_was_run:
         return "unproven", "a verdict had opened this run's records before the evidence was written"
     if runner_stop:
+        if stop_reason is None and paused_s is not None:      # the live runner always says why; without a reason nothing is proven
+            return "unproven", "the runner ended the solve and did not say why"
         read = [x for x in free_log_gb or [] if x is not None]
-        if read and read[-1] < STOP_BELOW_GB:
+        if stop_reason in (None, STOP_MEMORY) and read and read[-1] < STOP_BELOW_GB:
             return "external", "the runner ended its own solve at low memory, last reading logged"
         if paused_s is not None:
-            long = paused_s >= PAUSE_MAX_S
+            long = stop_reason == STOP_PAUSE and paused_s >= PAUSE_MAX_S
         else:                                         # no pause length given: a full set of readings, none high enough to go on
             long = len(free_log_gb or []) == LOW_LOG_N and len(read) > LOW_LOG_N // 2 and all(x < START_FREE_GB for x in read)
         return ("external", "the runner ended a solve that had been halted for the longest time allowed") if long else (

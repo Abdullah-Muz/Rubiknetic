@@ -284,7 +284,7 @@ Written before any G6 run, after the PR3 crash; revised after the code review.
    - the worker process ended by signal 9 (the kill signal), not sent by the runner, **and in the last logged minute** the system's counter of memory kills rose, the last reading was below
      2 GB, and our worker, swap included, was not larger than 1.5 times its plan.
 2. **This is an inference and every report says so:** that our worker was the victim follows from signal, time and size, not from the kernel's own record. This is enough for registered solves.
-3. **Our own fault:** any other crash signal (for example a segmentation fault), an exit code, an error message, or too much memory.
+3. **Our own fault:** a solve that our runner ends at its own time limit (always, even if memory was short or the pauses were long; the limit itself is not built, G-32), any other crash signal (for example a segmentation fault), an exit code, an error message, or too much memory.
 4. **Unproven:** everything else. That includes a runner that was killed too, and **every restart of the machine or of WSL**. A deliberate restart during a solve is our own interruption. The program
    cannot tell it from an accidental one, so both fail the solve.
 5. **Consequence.** Outside crash: the solve starts again **once**, from its beginning. Own fault, unproven, or a second interruption: **that solve is failed** and never begun again. **The other

@@ -1244,7 +1244,8 @@ def _outside_cause(f: dict) -> bool:
         return False
     free = [x for x in f["free_log_gb"] if x is not None]
     if f["runner_stop"]:
-        return bool(free) and free[-1] < 1.0 or f["paused_s"] >= 6 * 3600
+        why = f.get("stop_reason")                    # a stop for time, or without a reason, is never an outside cause
+        return why == "memory" and bool(free) and free[-1] < 1.0 or why == "pause" and f["paused_s"] >= 6 * 3600
     minute = f["window"]
     if f["begun"]["boot_id"] != f["now"]["boot_id"] or not f["killed"] or f["exit_signal"] != 9 or not minute or plan is None:
         return False

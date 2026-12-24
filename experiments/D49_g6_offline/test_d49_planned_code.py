@@ -15,6 +15,7 @@ import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
 import g6_go as GO  # noqa: E402
 import g6_integrity as GI  # noqa: E402
+import g6_interruptions as IN  # noqa: E402
 import g6_pipeline as P  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_verdict as V  # noqa: E402
@@ -346,3 +347,40 @@ def test_F1_the_verdict_runs_as_a_program_and_shows_the_stop(stage_r, monkeypatc
     v = json.loads(capsys.readouterr().out)
     assert v["stage_r_stop"]["rule"].startswith("stage R stops when its first 10") and v["trials"]
     assert e.value.code == 4 and v["aggregate"]["status"] == "INVALID"      # the replayed run names made-up code: found, not crashed
+
+
+def test_F4_a_solve_ended_at_our_own_time_limit_is_failed_and_never_begun_again(case):
+    """The limit itself is not built (G-32 waits for the user). Here the made-up worker ends as if it were, at the worst moment: memory low, long pause."""
+    def out_of_time(j):
+        w = case.rule.watch
+        w.stopped, w.stop_reason, w.pause_sum = True, IN.STOP_TIME, 7 * 3600.0
+        case.readings((1.4, 0), (0.6, 1))                                    # the watch still reads once: it must not replace the reason
+        case.signal = 9
+        raise T.BrokenProcessPool("ended by the runner")
+    a, *rest = case.tids
+    case.boom = {a: [out_of_time]}
+    with pytest.raises(X.Interrupted):
+        case.run()
+    case.signal = None
+    case.run()
+    assert case.ran == [a, *rest]                                            # not begun again
+    v = case.verdict()
+    (x,) = v["interruptions"]["attempts"]
+    assert (x["tid"], x["cause"], x["decision"]) == (a, "internal", "failed") and "time limit" in x["reason"]
+    assert v["combined_status"] == "REPORTED" and v["crashes"]["of_our_own"] == 1 and block(v)["n_started"] == len(case.tids)
+    f = block(v)["failed_tids"]
+    assert a in f and v["rescore"]["interruptions"] == [[a, 1, "internal", "failed"]]
+
+
+def test_F4_the_watch_says_why_it_ended_a_solve(tmp_path):
+    t, sent = [0.0], []
+    w = T.watch(tmp_path, [8.0, 0.9], sent, t)
+    w.tick(), w.tick()
+    assert (w.stopped, w.facts()["stop_reason"]) == (True, "memory")
+    w = T.watch(tmp_path, [1.5, 3.0], sent, t)
+    w.tick()
+    t[0] += IN.PAUSE_MAX_S
+    w.tick()
+    assert (w.stopped, w.facts()["stop_reason"]) == (True, "pause")
+    w.begin("e", "u", 1)
+    assert w.facts()["stop_reason"] is None and "stop_reason" in IN.FACTS

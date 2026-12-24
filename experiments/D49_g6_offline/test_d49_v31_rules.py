@@ -209,10 +209,14 @@ KILLS = {**BEGUN, "oom_kill": 9}
     ({**KILLS, "boot_id": "b"}, seen(1.2, 0.34), "unproven"),
     ({**BEGUN, "boot_id": "b"}, dict(), "unproven"),                            # a restarted machine proves nothing
     (KILLS, dict(killed=True, free_log_gb=[1.2, 0.3]), "unproven"),             # nobody saw it: only the file
-    (BEGUN, seen(1.8, 0.9, runner_stop=True), "external"),
-    (BEGUN, seen(0.9, 1.8, runner_stop=True), "unproven"),
-    (BEGUN, {**seen(3.0, 3.0, runner_stop=True), "paused_s": 21600.0}, "external"),
-    (BEGUN, {**seen(3.0, 3.0, runner_stop=True), "paused_s": 21599.0}, "unproven"),
+    (BEGUN, seen(1.8, 0.9, runner_stop=True, stop_reason="memory"), "external"),
+    (BEGUN, seen(0.9, 1.8, runner_stop=True, stop_reason="memory"), "unproven"),
+    (BEGUN, {**seen(3.0, 3.0, runner_stop=True, stop_reason="pause"), "paused_s": 21600.0}, "external"),
+    (BEGUN, {**seen(3.0, 3.0, runner_stop=True, stop_reason="pause"), "paused_s": 21599.0}, "unproven"),
+    (BEGUN, seen(1.8, 0.9, runner_stop=True), "unproven"),                       # the runner did not say why (review F4)
+    (KILLS, seen(1.8, 0.9, runner_stop=True, stop_reason="time"), "internal"),  # our own time limit: never outside, memory low or not ...
+    (KILLS, {**seen(1.2, 0.34, runner_stop=True, stop_reason="time"), "paused_s": 30000.0}, "internal"),       # ... pauses long or not
+    (BEGUN, {**seen(0.9, 0.9, runner_stop=True, stop_reason="memory"), "paused_s": 0.0, "own_peak_gb": 2.5}, "internal"),
 ])
 def test_only_what_the_runner_saw_in_the_last_minute_counts(now, kw, want):
     import g6_rescore as RS
