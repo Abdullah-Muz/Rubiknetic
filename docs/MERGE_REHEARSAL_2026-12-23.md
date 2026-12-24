@@ -12,7 +12,7 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 - **All six patches (T1, T2, T3, SC1_01, E4A, E7A) have the listed SHA-256 and apply in this order.** They change only tools, their tests, `APPLY_ORDER.md` and the old runbook text.
 - **Against `49cac47f`, after merge 2, patches and tech report: 0 of 41 controller paths changed; 7 of 82 G4 frozen paths changed,** all by `g4-freeze-prep`, all on the list `ALLOWED_TO_DIFFER` of `frozen_check.py`: `criteria.py`, `plan_provenance.py`,
   `run.py`, `scored_list.py`, `verdict.py`, `tests/test_g4_scored_list.py`, `tests/test_g4_verdict.py`. G2: none. `src/`: none.
-- **Must be done first:** the 23 places in the tech report (R2), with the ending `_v8` in every file name; before the G5 merges the folder number `D52` (R4). `D61` is now taken on the G5 branch; `D60` is still free.
+- **Must be done first:** the 13 open places in the tech report (R2; they wait for the answer A1, the step `derive` and the D58 readings); before the G5 merges the folder number `D52` (R4). `D61` is now taken on the G5 branch; `D60` is still free.
 - **The branches `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif` are easy to forget:** they are not contained in `g4-freeze-r3`, and git gives no warning.
 - `main` stands at `49cac47f`. **Repeat section 3's check just before each merge.**
 
@@ -32,7 +32,7 @@ G6 only after the G4 freeze. The rest is my proposal.
 | 5 | `g4-postpilot-prep` | `3c04385f` | merge 2 | 0 | 37 new, 1 changed |
 | 6 | `g4-freeze-r3` | `ad2f1dd7` | merge 2 | 0 | 32 new, 1 changed |
 | 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | `dc8fd1c6…`, `ecd821f9…`, `22fb76a7…`, `04f70eeb…`, `d88bda2b…`, `f2a22a66…` | own commits, as the runbook says | all six apply, hashes right | 6 changed |
-| 8 | `g7-techreport-update` | `8cc8be02` | end of merge 2, **after repair R2** | 0 | 3 new, 1 changed |
+| 8 | `g7-techreport-update` | `96cd6bfd` | end of merge 2, **after repair R2** | 0 | 5 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
 | 9 | `g7-repro-guide` | `e3215615` | after the freeze | 0 | 23 new, 2 changed |
 | 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 7 new, 3 changed |
@@ -74,7 +74,7 @@ of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the
 | Id | Finding | Before | Proposed repair |
 |---|---|---|---|
 | **R1** | **Repaired in `71a5fdba`.** The G5 tests switched MuJoCo off for the whole test run. Now the switch is set only when a D47 script runs as a program, and `tests/test_perception_no_leaks.py` guards it. `FACT` (read): no file in `tests/` of the merged tree, and no D47 module they import, switches it off on import any more | – | None. The full CI command after step 13 is still the proof |
-| **R2** | **`g7-techreport-update` holds 23 unfilled `⟦PR3: …⟧` places.** The wrong file name is corrected (`8cc8be02`), and appendix A.1 of the report lists what fills each place and from which file. It uses the name `pr3_pilot_final`; the runbook (list F) now calls the walk `pr3_pilot_final_v8`, so every file name there gets that ending. Still stale: the "if PASS" sentence of 4.4.9 puts the freeze before D-3 and D45; the runbook has it after them | step 8 | Fill them on the branch from the committed PR3 files, correct that order, then merge |
+| **R2** | **`g7-techreport-update` still holds 13 open `⟦PR3: …⟧` places** (10 of 23 filled at `96cd6bfd`, file names with `_v8`, and the order after a pass corrected). They wait for the accepted reading and its rows, for the memory file of step `derive`, and for the D58 readings; appendix A.1 of the report lists them. The mark `⟦NOT ACCEPTED⟧` stands at every place that states the mechanical reading; the mark `⟦MARGINS` waits for the independent look | step 8 | After the answer A1: fill them, remove the marks, run `experiments/G7_techreport_checks/verify_pr3_numbers_2026-12-24.py` again and compare the checksums (it then expects the marks and must be adapted), then merge |
 | **R3** | **Repaired in `325ba557`:** the D47 images have an entry of their own in `NOTICE`; steps 13 and 14 merge without conflict (`FACT`) | – | None |
 | **R4** | **Two folders `D52`:** `D52_receive_squaring` on `main`, `D52_g5_scored` in step 14. `D50` doubles as well (`D50_verify_g4`, `D50_tour_gif`), but is cited in the G4 tools: leave it | step 14 | Rename the second to `D60_g5_scored`. All references: section 9 |
 | **R5** | **A computer name** (`DESKTOP-…`) stands in `experiments/D49_g6_offline/results/solver_lengths_2026-12-19.json`. The branch is already public, and one file on `main` has it too | step 11, optional | Belongs to the postponed privacy work. Decide there |

@@ -28,6 +28,21 @@ all PR2 results were known, and PR3 is not pooled with PR2. PR3 says nothing abo
 **Wall times** (`FACT` for the numbers, `INFERENCE` for the reason): start 3 counted 69,628 s, but 107,977 s passed between its start and its end. The standby of the laptop on 2026-12-23 (06:28Z to 16:48Z, 37,215 s) explains most of it. So the recorded
 times leave the standby out, against the expectation noted in the exception file. Start 2 counted 17,170 s in 19,072 s. Real time can therefore be longer than the recorded hours; the forecast for the time limit (A3) should say so.
 
+## 1a. For question A3: how long the scored run would take
+
+Projection from PR3's own wall times (`INFERENCE`; read-only run of `tools/compute_cap_projection.py --pilot PR3` on `g4-post-pr3-plan`, 2026-12-24; a machine-time figure, never a result):
+
+| | Machine-hours |
+|---|---|
+| Mean of the ten PR3 tours | 2.34 (1.72 to 3.56) |
+| Scored run (30 tours) | 54.8 to 57.0 |
+| With D10's 8.95 hours, which the limit counts too | 63.7 to 66.0 |
+| Limit today | 120 |
+
+- **The limit would stay at 120 hours by the rule drafted for it** (row 4b, not decided yet): the total with D10 is below 100 hours. What A3 asks is what happens if the limit is reached.
+- **Recorded hours leave standby out** (see "Wall times" above). If the laptop sleeps, the run takes longer in real time than these hours show, and the limit is reached later than the clock suggests. This was seen once, not tested.
+- PR3 ran beside another project, so its hours already contain that load; a heavier load would make them longer. The time lost with the crashed attempt at the third tour is in no record and not counted.
+
 ## 2. README text for a PASS under V8
 
 **Only after the user has accepted the reading and the row is in the decision log.** Runbook section 5, row "PR3 PASS under ruling V8", word for word. In line 9 of `README.md` it replaces
