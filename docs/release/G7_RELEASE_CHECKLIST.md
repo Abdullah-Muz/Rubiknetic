@@ -6,8 +6,8 @@
 
 | What | State |
 |---|---|
-| A stranger can check our results | G1, G2, G3 and both G4 pilots (D10, PR2) end as documented in a new public clone; same laptop, existing Python environment ([`../REPRODUCE.md`](../REPRODUCE.md) §7.1) |
-| Small download | 0.7 GB for G2, G3 and G4, 1.8 GB with G1, instead of 4.9 GB; tested (§0.1 there) |
+| A stranger can check our results | G1, G2, G3 and all three G4 pilots (D10, PR2, PR3) end as documented in a new public clone; same laptop, existing Python environment ([`../REPRODUCE.md`](../REPRODUCE.md) §0.7, §7.1) |
+| Small download | 1.2 GB for G2, G3 and G4 instead of more than 5 GB; tested; about 1.1 GB more with G1 (§0.1 there) |
 | Files that were missing without a reason | 255 compiled plans and 1,329 G3 records are committed on this branch; stated counts repeated from a clone (§7.3 there) |
 | Package tools for the 35 files | built and reviewed three times, last findings K1 to K7 repaired: 296 tests passed and dry run 35 of 35 on 2026-12-24. **Never run for real** |
 | Notices, install page, citation file | drafts in this folder |
@@ -16,7 +16,7 @@
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | **G4 has no outcome.** Round 3 is not accepted yet and its records are not committed; what the release reports depends on it (U-R10) | user, questions in chat |
+| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test, the choice between the present robot program and a repair, the freeze and the scored run are open (U-R10) | user |
 | 2 | **This branch and `g7-stranger-test` are not on `main`.** Until then the public clone lacks the plans, the records and the corrected guide; the README there has no link to it | after the G4 freeze, or earlier with the user's yes |
 | 3 | **Licence questions,** below | user |
 | 4 | **Channel, version name, notice text, trial of the package** (U-R1, U-R2, U-R6, U-R3) | user |
@@ -61,7 +61,7 @@ Steps that need the user's own accounts (tag push, release, upload, DOI) stay wi
 | U-R7 | **Archive format and name** | `rubiknetic-artifacts-<VERSION>.tar.gz`, made by the builder itself; another | as built, with its `.sha256` file | step 6 |
 | U-R8 | **`CITATION.cff`** (RELEASE_READINESS D9) | adopt `CITATION_DRAFT.cff` at the root in the tagging commit; edit; skip | adopt after filling title, version and date; remove the superseded `docs/CITATION_DRAFT.cff` | step 4 |
 | U-R9 | **Option B** (a reported artifact-skip mode) | `report.py` patch only (not a frozen path); also the `verdict.py` patch (G4 frozen; P-213: not approved) | at most the `report.py` patch; do **not** apply the `verdict.py` patch (it makes PR2 INVALID through `code_problems`; proposal §3 B) | none |
-| U-R10 | **What the release reports** | the pilots only (all unscored: D10 2/6; PR2 FAIL 7/10, P-207; PR3 10/10, read as PASS only under exception V8 and not accepted yet, 2026-12-24); or wait for scored G4 | wait for G4's outcome; decide before U-R2. If PR3 records are included, run the bundle dry run on PR3's manifest (step 3) and fill `../REPRODUCE.md` §0.7 | steps 3, 11 |
+| U-R10 | **What the release reports** | the pilots only (all unscored: D10 2/6; PR2 FAIL 7/10, P-207; PR3 10/10, PASS only under exception V8, accepted on these terms, P-223); or wait for scored G4 | wait for G4's outcome; decide before U-R2. If PR3 records are included, run the bundle dry run on PR3's manifest (step 3) and fill `../REPRODUCE.md` §0.7 | steps 3, 11 |
 | U-R11 | **Paper and acknowledgments** (P-213 (3)): GrabCAD creator's name (NOTICE gap L2), acknowledgment wording | – | not needed for the bundle (no GrabCAD material); needed before the paper cites the release | none for the bundle |
 | U-R12 | **Who publishes** | the user by hand; the assistant on explicit instruction with the account and repository named | the user | steps 9-12 |
 

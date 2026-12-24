@@ -5,7 +5,7 @@ of magnet forces (§0.2). A release package with them is planned, not published.
 
 | You want to | Possible today? | What you need | Section |
 |---|---|---|---|
-| **Check the results from the records** (G1, G2, G3, pilots D10 and PR2) | **Yes.** Two things stay open without the 35 files: whether these files are the original ones, and the overall "integrity holds" of the G4 pilots, which reads INVALID | Python 3.12 and the locked packages; 150 MB of memory, 2.1 GB for G1. For G2, G3 and G4 a clone of 0.7 GB is enough (§0.1) | §0.3, §0.6 |
+| **Check the results from the records** (G1, G2, G3, pilots D10, PR2 and PR3) | **Yes.** Two things stay open without the 35 files: whether these files are the original ones, and the overall "integrity holds" of the G4 pilots, which reads INVALID | Python 3.12 and the locked packages; 150 MB of memory, 2.1 GB for G1. For G2, G3 and G4 a clone of 1.2 GB is enough (§0.1) | §0.3, §0.6, §0.7 |
 | **Repeat a simulation of the cube alone** (G1) | In principle; not shown on a clean machine | the locked packages and the magnet table, rebuilt in about 8 min; equal physics is expected, equal bytes are not | §0.2, §5.3 |
 | **Repeat a simulation with the robot arms** (G2, G4) | **Not with the clone alone** | the magnet table and the robot model | §5.1, §5.2 |
 | **Rebuild the robot model** | In principle; **nobody has done it from scratch and compared the result** | two public UFACTORY sources at fixed versions, two packages outside the lock (trimesh, pycollada), two scripts of this repository | §1.4 |
@@ -27,8 +27,8 @@ records (a smoke run, never a G4 verdict); nothing about G4 here is a gate resul
 records only: criteria.py, the verdict code, `tools/verify_g4.py` and the D36 report. It also lists the git-ignored
 artifacts a public clone lacks.
 **Update (2026-12-22, G7 drafts):** §0.6 points to the release drafts in `docs/release/` (artifact bundle README,
-third-party notices, checklist, citation draft; nothing released). §0.7 is a placeholder skeleton for PR3, which has
-no committed records yet.
+third-party notices, checklist, citation draft; nothing released). §0.7 covers PR3 since
+2026-12-24.
 
 **Update (2026-12-24, stranger check):** every command of §0.3 and §0.6 that needs no simulation was run in a new public
 clone of `main` `49cac47`. §7.1 has the results and the
@@ -87,7 +87,7 @@ PY=~/.venvs/rubiknetic/bin/python
 the lock installs cleanly (RELEASE_READINESS §2.2 item 3).
 
 **Small clone, enough to check G2, G3 and G4** (`FACT`, tested 2026-12-24 at `main` `49cac47`): 0.7 GB instead of 4.9 GB
-(history 333 MB, files 365 MB), 1 minute. It needs git 2.25 or newer (tested with 2.43).
+(history 333 MB, files 365 MB), 1 minute. **Since PR3's records are on `main` (`876bc59e`): 1.2 GB, 2 minutes.** It needs git 2.25 or newer (tested with 2.43).
 
 ```bash
 git clone --filter=blob:none --no-checkout https://github.com/Abdullah-Muz/Rubiknetic.git ~/src/Rubiknetic && cd ~/src/Rubiknetic
@@ -400,51 +400,37 @@ Artifact gaps (G7 release question):
   [`release/G7_RELEASE_CHECKLIST.md`](release/G7_RELEASE_CHECKLIST.md). Until a bundle is released, INVALID in (a)
   means only that the 35 git-ignored inputs are absent; it is not a run fault.
 
-### 0.7 PR3 reproduction from a fresh public clone (SKELETON; PR3 has no committed records yet)
+### 0.7 PR3 reproduction from a fresh public clone (`FACT`, 2026-12-24; records only)
 
-> **Placeholders only.** Written 2026-12-22 on `g7-repro-guide` as a mirror of §0.6. PR3 had no committed trial list,
-> plans or records when this was written, so nothing below has been run and every `<TBD>` is unfilled. Fill it only
-> from committed PR3 records, by the §0.6 method (records only: nothing simulated, compiled, replayed or rendered).
-
-Design (`FACT`, P-212, P-210, P-211; all UNSCORED, drafts not in force): round-3 pre-freeze pilot PR3, 10 tours,
-seeds 28163-28172 (draws 528163-528172), hold c1 only, smoke mode, pass rule as P-200 (1). PR3 is never a G4 verdict.
-
-Host: `<TBD: host, venv, OMP_NUM_THREADS=1, one Python process at a time>`.
+The round-3 pre-freeze pilot (PR3: ten tours, seeds 28163-28172, one-layer receives c1 only) is an UNSCORED smoke run, never a G4 verdict. **It passed 10 of 10, but only under an exception (V8)** that was decided after launch and before any result was seen; the user accepted
+it on these terms (P-223; exception P-222; disclosure P-224). Records, logs and report are on `main` since `4b5c2d7d`. Everything below was run in a new small clone of `main` `876bc59e` (command of §0.1 plus `/experiments/D36_pilot_report/`); nothing was simulated.
 
 ```bash
-git clone https://github.com/Abdullah-Muz/Rubiknetic.git C && cd C          # <TBD: main commit, clone time, size>
-R=$PWD/experiments/E9_scored_g4/pilot_r3
-# T = a folder OUTSIDE the clone holding verify_g4.py, g4_criteria_dump.py and a PR3 read-only verdict wrapper
-# (<TBD: pr2_verdict_ro.py generalised to take the results folder, or a pr3 copy; not written yet>)
-# (a) criteria.py per tour, and the run-level verdict code
-$PY -B $T/g4_criteria_dump.py --repo $PWD --results $R/run/results > /tmp/pr3_dump.json
-$PY -B $T/<PR3_VERDICT_WRAPPER> $PWD                  # verdict.verdict() defaults (artifact check on)
-$PY -B $T/<PR3_VERDICT_WRAPPER> $PWD --no-artifacts   # verdict.verdict(check_artifacts=False)
-# (b) independent re-judge (git check on: an ordinary clone)
-$PY -B $T/verify_g4.py --repo $PWD --results $R/run/results --trials $R/trials.json --compare /tmp/pr3_dump.json
-# (c) D36 report: <TBD: main's report.py if it carries the PR3 sections by then, else the report branch named in the
-#     committed PR3 report>
-$PY -B experiments/D36_pilot_report/report.py $R/run/results --logs $R/logs --trials $R/trials.json \
-    --name <TBD: pr3 report name> --out-dir experiments/D36_pilot_report/out_repro
-# (d) artifacts a public clone lacks (dry run, nothing copied)
-$PY -B tools/build_artifact_bundle.py --repo $PWD --manifest $R/run/results/MANIFEST.json --list
+R=$PWD/experiments/E9_scored_g4/pilot_r3; C=experiments/D36_pilot_report/results/pr3_pilot_final_v8
+# (a) criteria.py per tour
+$PY -B tools/g4_criteria_dump.py --results $R/run/results > /tmp/pr3_dump.json && cmp /tmp/pr3_dump.json ${C}_criteria_dump.json
+# (b) independent re-judge, git check on
+$PY -B tools/verify_g4.py --results $R/run/results --trials $R/trials.json --compare /tmp/pr3_dump.json
+# (c) the D36 report (writes experiments/D36_pilot_report/out_repro/, untracked, may be deleted)
+$PY -B experiments/D36_pilot_report/report.py $R/run/results --logs $R/logs --trials $R/trials.json --name pr3_check --out-dir experiments/D36_pilot_report/out_repro
+# (d) the statements written before PR3; checker and its stored output are still on a branch
+T=$(mktemp -d); mkdir -p $T/experiments/D58_pr3_rca
+git show origin/g4-post-pr3-plan:experiments/D58_pr3_rca/check_pr3_readings.py > $T/experiments/D58_pr3_rca/check_pr3_readings.py
+$PY -B $T/experiments/D58_pr3_rca/check_pr3_readings.py --records $R/run/results/PR3 --pr3-results-exist --pilot-done $R/logs/PILOT_DONE --plan-root $PWD --out $T/readings.json
 ```
 
-Results:
-
-| check | result |
+| Check | Result on 2026-12-24 |
 |---|---|
-| (a) `g4_criteria_dump.py` | `<TBD: n/10 pass; per-tour reasons; byte-identical to a committed PR3 re-judge dump?>` |
-| (a) `verdict.verdict()`, defaults | `<TBD: expected INVALID if git-ignored artifacts are absent (as PR2); count>` |
-| (a) `verdict.verdict(check_artifacts=False)` | `<TBD: status, n/10, reasons; equal to the committed D36 section a?>` |
-| (b) `verify_g4.py --compare` | `<TBD: exit code; tours agreeing with criteria.py; git check; frozen paths launch commit -> clone commit; artifacts hashed / absent>` |
-| (b) `verify_g4.py --require-artifacts` | `<TBD>` |
-| (c) D36 report | `<TBD: sections equal after normalisation; section e needs the robot MJCF>` |
-| (d) `build_artifact_bundle.py` dry run | `<TBD: tracked / untracked artifacts; same 35 files and hashes as PR2, or a different set>` |
+| (a) `g4_criteria_dump.py` | exit 0, 1 s, 40 MB; 10 of 10 pass; `cmp` prints nothing: byte-identical |
+| (b) `verify_g4.py --compare` | exit 0, 1.5 s, 57 MB. PASS 10/10; 10 of 10 tours agree; 45 input files tracked and unchanged; 0 frozen paths changed since the launch commit `49cac47f`; 16 of 51 artifacts hashed, 35 absent |
+| (b) with `--require-artifacts` | exit 2, 35 of 51 artifacts absent (expected without the release package) |
+| (c) D36 report | exit 0, 12 s, 160 MB. The ten tour results and the **FAIL of the kill-and-resume check** are as in the committed report. The run-level status reads INVALID instead of PASS, because the 35 files are absent; no section e for the same reason |
+| (d) statements before PR3 | exit 0, 0.4 s. No failure event; P1, P2, P5, P6 held; P3 not tested; **P4 and P7 falsified.** Equal to the committed `pr3_pilot_final_v8_readings.json` (`g4-post-pr3-plan`, `4c450fbf`) except for folder names |
 
-Artifact gaps: `<TBD>`. If PR3's manifest lists exactly PR2's 35 git-ignored files with the same SHA-256, the PR2
-bundle (§0.6) serves PR3 too; otherwise the bundle and `release/ARTIFACT_BUNDLE_README.md` need a PR3 entry
-(`INFERENCE`; to be checked with (d)).
+- **What these commands do not say:** `verify_g4.py` and `criteria.py` judge the tours and know nothing of the exception. That PR3 passes *only* under V8 follows from (c), section h, together with P-222: under the rules in force at the crash the run would have failed.
+- **In a small clone the tables of (c) that pool PR3 with older runs are smaller,** because the older records are missing; the report does not warn. The rows for PR3 alone are right.
+- The 35 absent files are the ones of §0.2, with the same SHA-256 as for PR2: one release package serves all three pilots.
+- That the files `PILOT_DONE` and the three start logs exist does not show when the run ended; see the end line in `start3.log`.
 
 ---
 
@@ -915,7 +901,7 @@ Two more places to look:
   gate result.
 - G3 was closed as a neutral comparison (P-166). Its records are under `experiments/G3_env/`.
   `tools/verify_g3.py` re-counts the closure numbers from them (§4.3).
-- `tools/verify_g4.py` re-judges G4 runner records (§4.4); the D10 and PR2 pilot records are committed.
+- `tools/verify_g4.py` re-judges G4 runner records (§4.4); the D10, PR2 and PR3 pilot records are committed.
 
 ---
 
