@@ -1,0 +1,252 @@
+"""The whole path at the command line, once, on replayed records: preparation, go, freeze, stage S, its re-run, its verdict, stage R, its re-run, the last
+verdict. Only the programs' own ``main`` functions are called, as a person would. Made up here: the executor, the git repository with its server, the
+G4 pin and approval gate (``real_start.prepare``), the stage of a solve (by its seed) and the small numbers. MuJoCo blocked; no process is crashed."""
+from __future__ import annotations
+
+import sys
+
+sys.modules["mujoco"] = None
+
+import json  # noqa: E402
+import subprocess  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+import g6_combined as GC  # noqa: E402
+import g6_exec as X  # noqa: E402
+import g6_fake_executor as F  # noqa: E402
+import g6_go as GO  # noqa: E402
+import g6_go_rule as RULE  # noqa: E402
+import g6_integrity as GI  # noqa: E402
+import g6_pose_rescore as PR  # noqa: E402
+import g6_rerun as RR  # noqa: E402
+import g6_rescore as RS  # noqa: E402
+import g6_runner as RN  # noqa: E402
+import g6_verdict as V  # noqa: E402
+import test_d49_interruptions as T  # noqa: E402
+from test_d49_go import CODE  # noqa: E402
+from test_d49_planned_code import six  # noqa: E402,F401
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "D53_g6_s1_tools"))
+import real_start as RSTART  # noqa: E402
+
+PREP, S_LIST, R_LIST = (28147, 28148), (28145, 28149), (28146, 28150)          # one pass in S, one in R
+
+
+class Path_:
+    """One operator with a repository, a server and the command line."""
+
+    def __init__(self, case, d, doc, tmp):
+        self.case, self.d, self.doc, self.tmp, self.reg = case, d, doc, tmp, case.reg
+        self.mem = 10.0
+        subprocess.run(["git", "init", "-q", "--bare", str(tmp / "server.git")], check=True)
+        for a in (("init", "-q", "-b", "work"), ("remote", "add", "origin", str(tmp / "server.git")), ("commit", "-qm", "0", "--allow-empty")):
+            self.git(*a)
+
+    def git(self, *a):
+        return subprocess.run(["git", "-C", str(self.tmp), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True,
+                              text=True).stdout.rstrip("\n")
+
+    def push(self):
+        for f in (self.reg, GI.heads_path(self.reg)):
+            if f.exists():
+                self.git("add", str(f))
+        self.git("commit", "-qm", "registry", "--allow-empty"), self.git("push", "-q", "origin", "work")
+
+    def list(self, name, seeds, mode, **kw):
+        cfg = kw.pop("config", {})
+        doc = json.loads(json.dumps(self.doc))
+        doc.update(mode=mode, **kw)
+        doc["config"].update(pose_log=True, **cfg)
+        doc["trials"] = [{**t, "hold": "c1", "scored": mode == "scored"} for t in doc["trials"] if t["seed"] in seeds]
+        f = self.tmp / f"{name}.json"
+        f.write_text(json.dumps(doc), encoding="utf-8")
+        return f
+
+    def announce(self, f):
+        assert GO.main(["--announce", str(f)]) == 0
+        self.push()
+
+    def start(self, mode, f, out, *more):
+        rc = X.main([mode, "--trials", str(f), "--out", str(self.tmp / out), "--base", str(self.d), "--approval", "P-950", "--attempt-registry", str(self.reg), *more])
+        if rc != X.EXIT_REFUSED:
+            self.push()
+        return rc
+
+    def rerun(self, f, out, rr, *more, cmd="run"):
+        rc = RR.main([cmd, "--out", str(self.tmp / out), "--rerun-out", str(self.tmp / rr), "--trials", str(f), "--base", str(self.d), "--approval", "P-950",
+                      "--attempt-registry", str(self.reg), *more])
+        if rc != X.EXIT_REFUSED:
+            self.push()
+        return rc
+
+    def verdict(self, f, out, rr, *more):
+        rc = GC.main(["--out", str(self.tmp / out), "--trials", str(f), "--base", str(self.d), "--rerun-out", str(self.tmp / rr), "--attempt-registry", str(self.reg),
+                      *more])
+        self.push()
+        return rc
+
+
+@pytest.fixture
+def op(six, tmp_path, monkeypatch):
+    d, doc, src = six
+    c = T.Case(tmp_path, d, json.loads(json.dumps(doc)), src, monkeypatch)
+    p = Path_(c, d, c.doc, tmp_path)
+    stage = {**dict.fromkeys(PREP + S_LIST, X.STAGE_S), **dict.fromkeys(R_LIST, X.STAGE_R)}
+    for m in (V, RS, RR):
+        monkeypatch.setattr(m, "stage_of", lambda t: stage[t["seed"]])
+    for m, n, v in ((GO, "NEED", {"short": 2}), (GO, "SHORT_TURNS", (1, 10)), (GO, "PLANNED", {}), (RULE, "PLANNED_SOLVES", 2), (RULE, "MIN_OPS", 1),
+                    (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (X, "REPO", d), (PR, "run_failures", lambda out, doc: {}),
+                    (GO, "registry_of_record", lambda: p.reg), (GO, "repo_git", lambda: p.git), (RSTART, "_git_default", lambda repo: p.git),
+                    (X, "code_hashes", lambda *a: dict(T.CODE)), (GI, "code_hashes", lambda *a: dict(T.CODE)), (GI.I, "_git", lambda *a: ""),
+                    (X, "REAL_EXECUTION_ENABLED", True)):
+        monkeypatch.setattr(m, n, v)
+    for n in ("exact_code", "code_now"):
+        v = CODE[n] = CODE.get(n) or getattr(GO, n)()
+        monkeypatch.setattr(GO, n, lambda v=v: dict(v) if isinstance(v, dict) else v)
+    monkeypatch.setattr(RSTART, "prepare", lambda out, doc, approval, **k: {"commit": "c" if doc["mode"] == "scored" else "c+smoke", "head": "c", "env": T.ENV,
+                                                                            "arts": None, "executor": F.FakeExecutor(src)})
+    real, check = X.execute, RN.validate_trials
+
+    def execute(*a, **k):
+        for q in ("n_workers", "stop_point"):
+            k.pop(q, None)
+        return real(*a, **{**k, "in_process": True, "check_git": False, "mem_available": lambda: p.mem, "find_workers": lambda o: [], "job": c.job,
+                           "sleep": lambda s: c.t.__setitem__(0, c.t[0] + s), "clock": lambda: c.t[0]})
+    monkeypatch.setattr(X, "execute", execute)
+    limits = V.C.thresholds_in_force                       # the replayed records are older than a setting that registered records must name
+    monkeypatch.setattr(V.C, "thresholds_in_force", lambda rec: limits({**rec, "scored": False}))
+    # the replayed draws are development draws of the fixture kind: a registered list with them is refused, rightly; not the subject here
+    monkeypatch.setattr(RN, "validate_trials", lambda doc, **k: check({**doc, "mode": "smoke", "trials": [{**t, "scored": False} for t in doc["trials"]]}, **k))
+    return p
+
+
+def freeze(monkeypatch, *lists):
+    monkeypatch.setattr(X, "G6_FROZEN", True)
+    monkeypatch.setattr(GI, "REGISTERED_LIST_SHA256", tuple(GI.registered_list_sha256(json.loads(f.read_text())) for f in lists))
+    monkeypatch.setattr(RR, "NO_RECORD_RERUN_RULE", "next_in_stage_ranking")
+
+
+def to_stage_s(op, monkeypatch):
+    """Preparation, go, freeze, stage S, its re-run and its written verdict."""
+    for i, s in enumerate(PREP):
+        f = op.list(f"prep{i}", (s,), "smoke")
+        op.announce(f)
+        assert op.start("smoke", f, f"prep{i}_run") == 0
+    assert GO.main(["--trials", str(op.tmp / "prep0.json"), str(op.tmp / "prep1.json")]) == 0
+    op.push()
+    sha = [x for x in GI.read_registry(op.reg) if x.get("kind") == GO.KIND][0]["result_sha256"]
+    s = op.list("S", S_LIST, "scored", block="B1", config={"go_result_sha256": sha})
+    r = op.list("R", R_LIST, "scored", block="B1", stage_s_registered_list_sha256=GI.registered_list_sha256(json.loads(s.read_text())),
+                config={"go_result_sha256": sha})
+    assert op.start("scored", s, "S_run") == X.EXIT_REFUSED                    # before the freeze
+    freeze(monkeypatch, s, r)
+    op.announce(s)
+    assert op.start("scored", s, "S_run") == 0
+    assert op.rerun(s, "S_run", "S_again") == 0
+    assert op.verdict(s, "S_run", "S_again", "--write", str(op.tmp / "S_verdict.json")) == 0
+    return s, r
+
+
+def test_the_whole_path_can_be_walked_at_the_command_line(op, monkeypatch, capsys):
+    s, r = to_stage_s(op, monkeypatch)
+    file = ("--stage-s-verdict", str(op.tmp / "S_verdict.json"))
+    op.announce(r)
+    capsys.readouterr()
+    assert op.start("scored", r, "R_run") == X.EXIT_REFUSED and "no stage-S combined verdict given" in capsys.readouterr().err
+    assert op.start("scored", r, "R_run", *file) == 0
+    assert op.rerun(r, "R_run", "R_again") == X.EXIT_REFUSED                     # the re-run needs it too
+    assert op.rerun(r, "R_run", "R_again", *file) == 0
+    capsys.readouterr()
+    assert op.verdict(r, "R_run", "R_again", "--write", str(op.tmp / "R_verdict.json")) == 0
+    v = json.loads((op.tmp / "R_verdict.json").read_text())["verdict"]
+    (b,) = v["primary"]["aggregate"]["per_stage"].values()
+    assert (v["combined_status"], v["rerun_status"], v["final"], v["unresolved"]) == ("REPORTED", "REPRODUCED", True, [])
+    assert (b["k_success"], b["n_started"], b["first_attempt"]["k1"]) == (1, 2, 1)
+    adm = json.loads((op.tmp / "R_run" / X.R4.MANIFEST).read_text())["g29_admission"]
+    assert adm["stage_s_file"]["name"] == "S_verdict.json" and len(adm["stage_s_file"]["sha256"]) == 64      # recorded in the run
+
+
+def test_stage_r_opens_only_with_the_checked_verdict_of_stage_s(op, monkeypatch, capsys):
+    s, r = to_stage_s(op, monkeypatch)
+    op.announce(r)
+    good = json.loads((op.tmp / "S_verdict.json").read_text())
+    n = iter(range(99))
+
+    def file(change, logged=True):
+        """A file with other content; ``logged``: as if the program had written it."""
+        d = json.loads(json.dumps(good))
+        change(d)
+        f = op.tmp / f"v{next(n)}.json"
+        f.write_text(json.dumps(d, indent=1))
+        if logged:
+            GI._append_registry(op.reg, {"seq": len(GI.read_registry(op.reg)) + 1, "kind": X.COMBINED_KIND, "list_sha256": d["registered_list_sha256"],
+                                         "file": f.name, "file_sha256": GO._sha(f.read_bytes())})
+            op.push()
+        return f
+
+    def refused(f, *want, lst=r, out="R_run"):
+        capsys.readouterr()
+        rc, err = op.start("scored", lst, out, "--stage-s-verdict", str(f)), capsys.readouterr().err
+        assert rc == X.EXIT_REFUSED and not (op.tmp / "R_run").exists(), err
+        assert all(w in err for w in want), (want, err)
+    agg = lambda d: d["verdict"]["primary"]["aggregate"]  # noqa: E731
+    refused(op.tmp / "none.json", "cannot be used")
+    refused(s, "not a combined verdict written by")
+    refused(op.tmp / "S_verdict.json", "only for a registered list of stage R", lst=s, out="S_other")
+    refused(file(lambda d: agg(d)["per_stage"][X.STAGE_S].update(k_success=2), logged=False), "edited")              # edited, though harmlessly
+    refused(file(lambda d: agg(d).update(per_stage={X.STAGE_R: agg(d)["per_stage"][X.STAGE_S]})), "must contain only stage S")
+    refused(file(lambda d: agg(d)["per_stage"][X.STAGE_S].update(k_success=0)), "0 pass(es)")
+    refused(file(lambda d: d["verdict"].update(final=False, unresolved=["R10"], rerun_status=None)), "not final", "not REPRODUCED")
+    refused(file(lambda d: d["verdict"].update(combined_status="INVALID")), "INVALID, not REPORTED")
+    refused(file(lambda d: d["run"]["g6_code_sha256"].update({next(iter(T.CODE)): "1" * 64})), "other code", "g6_exec.py")
+    refused(file(lambda d: d["run"]["config"].update(retry_max_tour=9)), "other settings", "retry_max_tour")
+    refused(op.tmp / "S_verdict.json", "replaced by a later one")               # the good file is not the last one any more
+    prep = op.tmp / "prep0.json"                                                # a true verdict, but of another list
+    GC.main(["--out", str(op.tmp / "prep0_run"), "--trials", str(prep), "--base", str(op.d), "--attempt-registry", str(op.reg), "--write", str(op.tmp / "P.json")])
+    op.push()
+    refused(op.tmp / "P.json", "not the stage-S list")
+    assert op.verdict(s, "S_run", "S_again", "--write", str(op.tmp / "S2.json")) == 0
+    assert GC.main(["--out", str(op.tmp / "S_run"), "--trials", str(s), "--base", str(op.d), "--attempt-registry", str(op.reg), "--write", str(op.tmp / "S2.json")]) == 2
+    ok = ("--stage-s-verdict", str(op.tmp / "S2.json"))
+    assert op.start("scored", r, "R_run", "--stop-after", "1", *ok) == X.EXIT_INTERRUPTED                            # and an honest one
+    assert op.verdict(s, "S_run", "S_again", "--write", str(op.tmp / "S3.json")) == 0
+    capsys.readouterr()
+    assert op.start("scored", r, "R_run", "--stage-s-verdict", str(op.tmp / "S3.json")) == X.EXIT_REFUSED
+    assert "first start of this run used another file" in capsys.readouterr().err
+    assert op.start("scored", r, "R_run", *ok) == 0                             # a resume keeps its file, although a newer one exists
+
+
+def test_the_second_rerun_of_stage_r_has_a_command_and_a_refused_start_does_not_use_it_up(op, monkeypatch, capsys):
+    """Review C1. The first re-run is spoilt by a stray file, one of the listed causes."""
+    s, r = to_stage_s(op, monkeypatch)
+    op.announce(r)
+    file = ("--stage-s-verdict", str(op.tmp / "S_verdict.json"))
+    assert op.start("scored", r, "R_run", *file) == 0 and op.rerun(r, "R_run", "R_again", *file) == 0
+    (op.tmp / "R_again" / "notes.txt").write_text("stray")
+    second = lambda *more: op.rerun(r, "R_run", "R_third", "--first-rerun-out", str(op.tmp / "R_again"), "--cause", "stray_or_partial_file", *more, cmd="reattempt")  # noqa: E731,E501
+    tries = lambda: [x for x in GI.read_registry(op.reg) if x.get("kind") == GI.REATTEMPT_KIND]  # noqa: E731
+    capsys.readouterr()
+    assert second() == X.EXIT_REFUSED and "no stage-S combined verdict" in capsys.readouterr().err and tries() == []
+    op.mem = 1.0
+    op.push()
+    assert second(*file) == X.EXIT_REFUSED and "memory" in capsys.readouterr().err and tries() == []
+    assert not (op.tmp / "R_third").exists()
+    op.mem = 10.0
+    op.push()
+    assert second(*file) == 0 and len(tries()) == 1                             # nothing was used up; one solve, not thirty
+    assert op.verdict(r, "R_run", "R_third", "--write", str(op.tmp / "R_verdict.json")) == 0
+    v = json.loads((op.tmp / "R_verdict.json").read_text())["verdict"]
+    assert v["final"] and v["rerun_status"] == "REPRODUCED" and v["rerun_reattempt"]["allowed"]
+    assert op.rerun(r, "R_run", "R_fourth", "--first-rerun-out", str(op.tmp / "R_third"), "--cause", "stray_or_partial_file", *file, cmd="reattempt") == X.EXIT_REFUSED
+    assert len(tries()) == 1                                                    # one, and only one
+
+
+def test_only_a_rerun_is_exempt_from_the_thirty_solves(op, monkeypatch, capsys):
+    s, r = to_stage_s(op, monkeypatch)
+    monkeypatch.setattr(X, "STAGE_R_SOLVES", 30)
+    op.announce(r)
+    capsys.readouterr()
+    assert op.start("scored", r, "R_run", "--stage-s-verdict", str(op.tmp / "S_verdict.json")) == X.EXIT_REFUSED
+    assert "stage R needs 30 solves" in capsys.readouterr().err

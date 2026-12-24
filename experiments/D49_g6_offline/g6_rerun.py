@@ -656,6 +656,9 @@ def compare_runs(out, rerun_out, trials, plan_root: Path = X.REPO, *, seed: str 
     sub = subset_document(reg, sel)
     if rerun_stopped is not None and rerun_stopped not in X.RUN_STOP_REASONS:
         raise ValueError(f"rerun_stopped {rerun_stopped!r} not in {X.RUN_STOP_REASONS}")
+    if reg.get("mode") == "scored" and "pinned_sha256" not in integrity_kw and not GI.pin_problems(GI.registered_list_sha256(reg), "scored", None):
+        # the freeze pins the registered list; the selection of its re-run follows from it and from the record files, so it counts as pinned
+        integrity_kw = {**integrity_kw, "pinned_sha256": GI.registered_list_sha256(sub)}
     registry = integrity_kw.get("attempt_registry") or GI.registry_path(plan_root)
     lines = r10_attempt_lines(registry, sub)
     rx = [x for x in lines if x.get("kind") == GI.REATTEMPT_KIND]
@@ -1109,12 +1112,16 @@ def run_reattempt(out, trials, first_rerun_out, rerun_out, causes, *, executor, 
     if probs:
         raise Refusal("refusing R10 re-attempt (P-204 (4)(b)): " + "; ".join(probs))
     manifest = json.loads(man_p.read_text(encoding="utf-8"))
-    record_original_stop(registry, out, r10["r10_selection"]["original_stopped"])     # REVIEW2 C3: last, then declare
-    line = GI.declare_attempt(registry, reg_sha, doc["mode"], rerun_out, R4._now(), extra={
-        "kind": GI.REATTEMPT_KIND, "reattempt_of": same[0]["attempt_id"], "causes": sorted(set(causes)),
-        "first_folder": str(first.resolve()), "r10_log": True, **r10})
+    line: dict = {}
+
+    def declare() -> dict:                            # called by execute after its last check, before the manifest (review C1)
+        record_original_stop(registry, out, r10["r10_selection"]["original_stopped"])     # REVIEW2 C3: last, then declare
+        line.update(GI.declare_attempt(registry, reg_sha, doc["mode"], rerun_out, R4._now(), extra={
+            "kind": GI.REATTEMPT_KIND, "reattempt_of": same[0]["attempt_id"], "causes": sorted(set(causes)),
+            "first_folder": str(first.resolve()), "r10_log": True, **r10}))
+        return line
     n = X.execute(rerun_out, doc, info, manifest["commit"], env, head, executor=executor, attempt_registry=registry,
-                  reattempt=line, **execute_kw)
+                  reattempt=declare, **execute_kw)
     return {"selection": sel, "written": n, "reattempt": line, "first_comparison": cmp1}
 
 
@@ -1130,14 +1137,18 @@ def main(argv=None) -> int:
     st.add_argument("--out", type=Path, required=True)
     st.add_argument("--reason", choices=X.STATED_STOP_REASONS, required=True)
     st.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
-    for name in ("run", "compare"):
+    for name in ("run", "reattempt", "compare"):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--rerun-out", type=Path, required=True)
         p.add_argument("--trials", type=Path, required=True)
         p.add_argument("--base", type=Path, default=X.REPO)
         p.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
-        if name == "run":
+        if name == "reattempt":
+            p.add_argument("--first-rerun-out", type=Path, required=True, help="the first re-run, which left no comparable record")
+            p.add_argument("--cause", action="append", required=True, choices=tuple(RERUN_REATTEMPT_CAUSES), help="why (P-204 (4)(b)); may be given again")
+        if name != "compare":
+            p.add_argument("--stage-s-verdict", type=Path, help=X.STAGE_S_HELP)
             p.add_argument("--original-stopped", choices=X.STATED_STOP_REASONS, default=None,
                            help="the original run has stopped (G-24 (iv) b: needed for a substitution before "
                            f"{X.MAX_STARTS} starts)")
@@ -1160,7 +1171,7 @@ def main(argv=None) -> int:
             return X.EXIT_REFUSED
         print(json.dumps(recorded_original_stop(a.attempt_registry, a.out), indent=1))
         return 0
-    if a.cmd == "run":
+    if a.cmd in ("run", "reattempt"):
         probs = folder_problems(a.out, a.rerun_out)
         if not X.REAL_EXECUTION_ENABLED:
             probs.append("REAL_EXECUTION_ENABLED = False (a real re-run needs the same approvals as a G6 start)")

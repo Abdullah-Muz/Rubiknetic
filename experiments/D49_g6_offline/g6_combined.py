@@ -26,6 +26,7 @@ Exit codes: 0 REPORTED (both agree), 1 INCOMPLETE, 4 INVALID / RERUN_REQUIRED.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -143,6 +144,24 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
             "unresolved": unresolved, "final": not [u for u in unresolved if u != NOT_REPRODUCED_FINAL]}
 
 
+def write_verdict(v: dict, path: Path, out: Path, reg: dict, registry: Path) -> str:
+    """The whole combined verdict as a file (never overwritten), with the code and settings of the run, and its SHA-256 in the attempt registry.
+    Stage R is started with this file (g6_exec.stage_s_from_file)."""
+    import g6_exec as X
+    import g6_integrity as GI
+    man = json.loads((Path(out) / X.R4.MANIFEST).read_text(encoding="utf-8"))
+    lst = GI.registered_list_sha256(reg)
+    data = json.dumps({"kind": X.COMBINED_KIND, "schema": X.COMBINED_SCHEMA, "registered_list_sha256": lst,
+                       "run": {k: man.get(k) for k in ("commit", "g6_code_sha256", "config")}, "verdict": v}, indent=1, default=str).encode()
+    with open(path, "xb") as fh:
+        fh.write(data)
+    sha = hashlib.sha256(data).hexdigest()
+    GI._append_registry(Path(registry), {"seq": len(GI.read_registry(Path(registry))) + 1, "kind": X.COMBINED_KIND, "list_sha256": lst,
+                                         "of_attempt": X._run_attempt_id(out)[0], "file": Path(path).name, "file_sha256": sha,
+                                         "combined_status": v["combined_status"], "final": v["final"], "time": X.R4._now()})
+    return sha
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="D49 combined G6 verdict (UNSCORED DRAFT)")
     ap.add_argument("--out", type=Path, required=True)
@@ -153,6 +172,8 @@ def main(argv=None) -> int:
     import g6_exec as X
     import g6_integrity as GI
     ap.add_argument("--attempt-registry", type=Path, default=GI.registry_path(X.REPO), help=X.REGISTRY_HELP)
+    ap.add_argument("--write", type=Path, metavar="FILE", help="write the whole verdict here and log its SHA-256 in the attempt registry; "
+                    "needed for stage S, whose verdict opens stage R")
     a = ap.parse_args(argv)
     try:
         v = combined_verdict(a.out, a.trials, a.base, run_stopped=a.run_stopped, rerun_out=a.rerun_out,
@@ -160,6 +181,13 @@ def main(argv=None) -> int:
     except X.Refusal as e:
         print(f"REFUSED: {e}", file=sys.stderr, flush=True)
         return 2
+    if a.write:
+        try:
+            sha = write_verdict(v, a.write, a.out, json.loads(a.trials.read_text(encoding="utf-8")), a.attempt_registry)
+        except OSError as e:
+            print(f"REFUSED: the verdict was not written ({type(e).__name__}: {e})", file=sys.stderr, flush=True)
+            return 2
+        print(f"written: {a.write}, SHA-256 {sha}. Commit and push the attempt registry.", file=sys.stderr, flush=True)
     # review F5: the G-31 statement, the G-28 (c) review flag and the R10 statements are printed with the status
     keys = ("crashes", "label", "combined_status", "g6_gate_statement", "flagged_for_review", "review_flags", "comparison",
             "rerun_status", "rerun_statement", "registry_problems", "rerun_substitution_statement", "rerun_reattempt_statement",

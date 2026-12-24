@@ -375,8 +375,8 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
     cfg = doc["config"]
     workers = max(1, n_workers or cfg.get("workers", 1))
     code = code if code is not None else code_hashes()
-    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log else registered_list_problems(doc))
-    if doc["mode"] == "scored":
+    probs = g6_config_problems(cfg, doc["trials"]) + R4.memory_problems(cfg, mem_available()) + rule_config_problems(doc, workers) + go_start_problems(doc, attempt_registry, info, arts) + ([] if r10_log or reattempt is not None else registered_list_problems(doc))
+    if doc["mode"] == "scored" and not G6_FROZEN:
         probs.append("scored G6 start refused: no G6 pre-registration is frozen (G6_FROZEN = False)")
     probs += futility_problems(doc, stage_s_verdict)                 # G-29 (P-202): stage R needs a stage-S pass
     status_fn = tree_status if tree_status is not None else (R4.frozen_status if check_git else None)
@@ -432,7 +432,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         rprobs: list[str] = []
         lines = GI.read_registry(reg_path, rprobs)
         if reattempt is not None:                     # P-204 (4)(b): declared before this start, never here
-            rprobs += GI.reattempt_start_problems(lines, reattempt, reg_sha, out)
+            reattempt, lines = declared_now(reattempt, reg_path, lines, rprobs); rprobs += GI.reattempt_start_problems(lines, reattempt, reg_sha, out)
         else:
             rprobs += GI.attempt_start_problems(lines, reg_sha, doc["mode"])
         if rprobs: raise Refusal("refusing first start (attempt registry, IR-2): " + "; ".join(rprobs))  # noqa: E701
@@ -892,6 +892,7 @@ def futility_admission(doc: dict, stage_s_verdict: dict | None) -> dict | None:
             "final": v.get("final"), "unresolved": list(v.get("unresolved") or []),
             "rerun_status": v.get("rerun_status"), "per_stage": st,
             "run_attempts": {k: (p.get("run_attempts") or {}).get(k) for k in ("registered_list_sha256", "ordinal")},
+            "stage_s_file": v.get("file"),              # name and SHA-256 of the verdict file handed on (stage_s_from_file)
             "stage_s_verdict_sha256": hashlib.sha256(json.dumps(v, sort_keys=True, default=str).encode()).hexdigest()}
 
 
@@ -939,6 +940,8 @@ def futility_abandonment(doc_r: dict, stage_s_verdict: dict | None, pinned_sha25
 REGISTRY_HELP = ("attempt registry (IR-2) of this run; default: the repository's "
                  f"{GI.ATTEMPT_REGISTRY}, whatever --base is")
 
+STAGE_S_HELP = "stage R only: the combined verdict of stage S, as written by g6_combined.py --write (G-29)"
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="D49 G6 runner (UNSCORED DRAFT; real starts refused)")
@@ -955,6 +958,7 @@ def main(argv=None) -> int:
         s.add_argument("--stop-point", choices=R4.STOP_POINTS, default="after_ledger")
         s.add_argument("--attempt-registry", type=Path, default=GI.registry_path(REPO), help=REGISTRY_HELP)
         s.add_argument("--approval", help="P-NNN: the DECISION_LOG row approving a real start (D53 T-1)")
+        s.add_argument("--stage-s-verdict", type=Path, help=STAGE_S_HELP)
     v = sub.add_parser("verdict")
     v.add_argument("--out", type=Path, required=True)
     v.add_argument("--trials", type=Path, help="the registered trials file (without it the run is INVALID)")
@@ -1320,6 +1324,61 @@ def interruption_cli(a) -> int:
         return EXIT_REFUSED
     print(json.dumps([{k: x[k] for k in ("exp", "tid", "attempt", "cause", "reason", "decision", "statement")} for x in ev], indent=1))
     return EXIT_OK
+
+
+def declared_now(reattempt, reg_path: Path, lines: list, rprobs: list):
+    """(the re-attempt's declaration, registry lines). A callable declares it here, after every check that can refuse a start and before the manifest,
+    so a refused start does not use up the one allowed second re-run (review C1)."""
+    if not callable(reattempt) or rprobs:
+        return reattempt, lines
+    line = reattempt()
+    return line, GI.read_registry(reg_path)
+
+
+# ----------------------------------------------- the verdict of stage S, handed on to stage R (review C2)
+COMBINED_KIND, COMBINED_SCHEMA = "g6_combined_verdict", 1
+
+
+def stage_s_from_file(path, doc: dict, reg_path: Path, out: Path, code: dict | None = None) -> dict | None:
+    """The combined verdict of stage S from the file that ``g6_combined.py --write`` made, checked and not trusted: Refusal unless it is the last
+    verdict of that list in the attempt registry, unchanged, made on this code with these settings, and good enough for stage R
+    (``futility_problems``). None without a file; ``execute`` then refuses stage R by itself."""
+    if path is None:
+        return None
+    if not futility_applies(doc):
+        raise Refusal("--stage-s-verdict is only for a registered list of stage R")
+    pre = f"stage S verdict {path}: "
+    try:
+        data = Path(path).read_bytes()
+        d = json.loads(data)
+        if d.get("kind") != COMBINED_KIND or d.get("schema") != COMBINED_SCHEMA:
+            raise ValueError("not a combined verdict written by g6_combined.py --write")
+        v, run, lst = d["verdict"], d["run"], d["registered_list_sha256"]
+        code_then, cfg_then = run["g6_code_sha256"], run["config"]
+        inside = v["primary"]["run_attempts"]["registered_list_sha256"]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise Refusal(pre + f"cannot be used ({type(e).__name__}: {e})") from e
+    import g6_go
+    sha, probs = hashlib.sha256(data).hexdigest(), []
+    logged = [x.get("file_sha256") for x in GI.read_registry(Path(reg_path)) if x.get("kind") == COMBINED_KIND and x.get("list_sha256") == lst]
+    man = Path(out) / R4.MANIFEST                     # a resume keeps the file of the first start, even if the verdict was written again since
+    if sha not in (logged if man.exists() else logged[-1:]) or inside != lst:
+        probs.append("it is not the last verdict of its list in the attempt registry: edited, from another registry, or replaced by a later one")
+    now = code if code is not None else code_hashes()
+    diff = sorted(k for k in {*now, *code_then} if now.get(k) != code_then.get(k))
+    if diff:
+        probs.append(f"stage S ran on other code: {diff}")
+    other = sorted(q for q in g6_go.SETTINGS if cfg_then.get(q) != (doc.get("config") or {}).get(q))
+    if other:
+        probs.append(f"stage S ran with other settings: {other}")
+    if man.exists():
+        first = ((json.loads(man.read_text(encoding="utf-8")).get("g29_admission") or {}).get("stage_s_file") or {}).get("sha256")
+        if first != sha:
+            probs.append("the first start of this run used another file")
+    probs += futility_problems(doc, v)
+    if probs:
+        raise Refusal(pre + "; ".join(probs))
+    return {**v, "file": {"name": Path(path).name, "sha256": sha}}
 
 
 # ----------------------------------------------- draft v3.1 §5.3: stage R stops after ten failures at its beginning

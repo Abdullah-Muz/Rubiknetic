@@ -243,12 +243,23 @@ def registry_gate(kw: dict, real: bool, doc: dict | None) -> dict:
     return kw
 
 
+def stage_s_gate(a, kw: dict, doc: dict, out) -> dict:
+    """G-29: the checked verdict file of stage S (``--stage-s-verdict``) goes to ``execute`` for stage R and for its re-runs (review C2)."""
+    if "stage_s_verdict" not in kw:
+        v = GX.stage_s_from_file(getattr(a, "stage_s_verdict", None), doc, Path(kw.get("attempt_registry") or GI.registry_path(GX.REPO)), Path(out),
+                                 kw.get("code"))
+        if v is not None:
+            kw["stage_s_verdict"] = v
+    return kw
+
+
 def main_real_start(a, doc: dict, info: dict, *, log=None, execute_kw: dict | None = None, **prep_kw) -> int:
     """Called by the patched ``g6_exec.main`` after ``load_g6_trials`` (``a``: its parsed arguments, with
     ``approval``). Raises Refusal (g6_exec.main prints it, exit 2)."""
     log = log or (lambda s: print(s, flush=True))
     ctx = prepare(Path(a.out), doc, getattr(a, "approval", None), **prep_kw)
     ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None, doc)
+    ekw = stage_s_gate(a, ekw, doc, a.out)
     R4.pin_threads()
     t0 = time.perf_counter()
     try:
@@ -260,7 +271,7 @@ def main_real_start(a, doc: dict, info: dict, *, log=None, execute_kw: dict | No
         log(f"INTERRUPTED after {time.perf_counter() - t0:.0f} s: {e}. Resume with the same command.")
         return GX.EXIT_INTERRUPTED
     except GX.CapReached as e:
-        log(f"STOPPED at the compute cap: {e}")
+        log(str(e) if isinstance(e, GX.StageRStopped) else f"STOPPED at the compute cap: {e}")
         return GX.EXIT_CAP
     log(f"complete: {n} records written this start in {time.perf_counter() - t0:.0f} s")
     return GX.EXIT_OK
@@ -281,11 +292,12 @@ def rerun_real_start(a, *, log=None, execute_kw: dict | None = None, **prep_kw) 
     ctx = prepare(Path(a.rerun_out), sub_doc, getattr(a, "approval", None),
                   approved_list_sha256=GI.registered_list_sha256(reg), original_run=Path(a.out), **prep_kw)
     ekw = registry_gate(cli_execute_kw(a, execute_kw), prep_kw.get("executor") is None, None)
+    ekw = stage_s_gate(a, ekw, sub_doc, a.rerun_out)
     R4.pin_threads()
     try:
-        r = GR.run_rerun(a.out, reg, a.rerun_out, executor=ctx["executor"], base=a.base, env=ctx["env"],
-                         head=ctx["head"], arts=ctx["arts"], log=log, original_stopped=stopped,
-                         **ekw)
+        first = getattr(a, "first_rerun_out", None)       # P-204 (4)(b): the one allowed second re-run
+        kw = dict(executor=ctx["executor"], base=a.base, env=ctx["env"], head=ctx["head"], arts=ctx["arts"], log=log, original_stopped=stopped, **ekw)
+        r = GR.run_rerun(a.out, reg, a.rerun_out, **kw) if first is None else GR.run_reattempt(a.out, reg, first, a.rerun_out, a.cause, **kw)
     except Interrupted as e:
         log(f"INTERRUPTED: {e}. Resume with the same command.")
         return GX.EXIT_INTERRUPTED

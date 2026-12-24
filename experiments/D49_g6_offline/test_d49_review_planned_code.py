@@ -228,7 +228,6 @@ def test_F2_FACT_loose_rows_that_still_pass(what, row, more):
     assert ask_seeds(row, more=more) == []
 
 
-@open_("C1")
 def test_C1_the_one_allowed_second_rerun_of_stage_r_is_not_refused_for_its_length(case):
     """g6_rerun.run_reattempt calls execute without r10_log, after it has written the declaration: the only second try would be used up."""
     doc, info = X.load_g6_trials(case.doc, base=case.d)
@@ -281,7 +280,6 @@ def test_FACT_planned_work_between_two_turns_stays_far_below_six_hours():
     assert 1.0 < hours < 1.5
 
 
-@open_("C2")
 def test_C2_a_command_can_hand_the_stage_s_verdict_to_a_stage_r_start():
     """G-29 refuses stage R without the combined verdict of stage S. No command line and no real start path passes one on."""
     real = (D53 / "real_start.py").read_text(encoding="utf-8")
