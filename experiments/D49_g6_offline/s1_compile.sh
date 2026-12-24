@@ -14,7 +14,8 @@
 # It REFUSES (exit 2, nothing written) unless ALL of these hold, checked in this order:
 #   R1 --confirm-compile is given (prepared only);
 #   R2 --approval P-NNN names a row "| P-NNN | ..." of docs/DECISION_LOG.md (the checkout's file, or the committed
-#      main:docs/DECISION_LOG.md read through git) and that row mentions G6;
+#      main:docs/DECISION_LOG.md read through git) that row mentions G6, says approved
+#      without a word that takes it back, and is the only row with that number;
 #   R3 G4 is signed off: a committed docs/DECISION_LOG.md (HEAD, or main) has a row "| P-NNN | ..." with "G4 signed off" (not
 #      "not signed off") and "freeze commit <40-hex>", and that commit exists here (the rule of rubiknetic.g6.g4_freeze P7).
 #      No PILOT_DONE file is looked at: run_pilot.sh writes it for every exit code, also after a crash (PR3, 2026-12-23);
@@ -108,15 +109,19 @@ fi
 ROW=""
 ROW_SRC=""
 if [ -f "$ROOT/docs/DECISION_LOG.md" ]; then
-  ROW=$(grep -m1 -E "^\| $APPROVAL \|" "$ROOT/docs/DECISION_LOG.md")
+  ROW=$(grep -E "^\| $APPROVAL \|" "$ROOT/docs/DECISION_LOG.md")
   [ -n "$ROW" ] && ROW_SRC="docs/DECISION_LOG.md (checkout)"
 fi
 if [ -z "$ROW" ] && [ ${#GIT[@]} -gt 0 ]; then
-  ROW=$("${GIT[@]}" show main:docs/DECISION_LOG.md 2> /dev/null | tr -d '\r' | grep -m1 -E "^\| $APPROVAL \|")
+  ROW=$("${GIT[@]}" show main:docs/DECISION_LOG.md 2> /dev/null | tr -d '\r' | grep -E "^\| $APPROVAL \|")
   [ -n "$ROW" ] && ROW_SRC="main:docs/DECISION_LOG.md (committed)"
 fi
 [ -n "$ROW" ] || refuse "approval $APPROVAL is not a row of docs/DECISION_LOG.md (checkout or main)"
 [[ "$ROW" == *G6* ]] || refuse "decision-log row $APPROVAL does not mention G6; name the row that approves the S1 compile"
+[ "$(wc -l <<< "$ROW")" = 1 ] || refuse "the decision log has more than one row with the number $APPROVAL; which one counts is not guessed"
+grep -qi "approved" <<< "$ROW" || refuse "decision-log row $APPROVAL does not say approved"
+! grep -qiE "not approved|to be approved|not yet|withdrawn|revoked|rejected|refused|deferred|denied|superseded|\b(open|pending|proposed|proposal)\b" <<< "$ROW" \
+  || refuse "decision-log row $APPROVAL is not an approval: ${ROW:0:160}"
 
 # ---- R3 G4 signed off (committed text only) ------------------------------------------------------------------------------
 [ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT, so the G4 sign-off is unknown ($(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' '))"

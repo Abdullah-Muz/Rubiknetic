@@ -50,7 +50,9 @@ WINDOWS_GIT = "git.exe"
 # D53-H1: words that make a decision-log row something other than an approval (case-insensitive substrings).
 APPROVAL_WORD = "approved"
 APPROVAL_NEGATIONS = ("not approved", "unapproved", "disapproved", "withdrawn", "revoked", "rejected", "refused",
-                      "deferred", "denied", "superseded", "cancelled", "canceled")
+                      "deferred", "denied", "superseded", "cancelled", "canceled", "to be approved", "not yet", "if approved", "once approved")
+# whole words that mean "not decided" (closing check of 2026-12-24); a real approval row has to do without them
+APPROVAL_OPEN = re.compile(r"\b(open|pending|proposed|proposal|await\w*|undecided)\b", re.I)
 
 
 def auto_git(repo: Path):
@@ -113,12 +115,18 @@ def approval_problems(texts: list[tuple[str, str]], pid, must_mention=("G6",), m
     if row is None:
         return [f"approval {pid} is not a row of the committed {DECISION_LOG_REL} at HEAD"], "", ""
     probs = [f"decision-log row {pid} does not mention {m}" for m in must_mention if m not in row]
+    same = [x for _, t in texts for x in t.replace("\r", "").splitlines() if x.lstrip().startswith(f"| {pid} |")]
+    if len(same) != 1:
+        probs.append(f"the decision log has {len(same)} rows with the number {pid}; which one counts is not guessed")
     probs += [f"decision-log row {pid} does not quote {q}" for q in must_quote if not q or q not in row]
     if require_approved:
         low = row.lower()
         if APPROVAL_WORD not in low:
             probs.append(f"decision-log row {pid} does not say '{APPROVAL_WORD}'")
-        neg = [w for w in APPROVAL_NEGATIONS if w in low]
+        neg = [w for w in APPROVAL_NEGATIONS if w in low] + sorted({w.lower() for w in APPROVAL_OPEN.findall(row)})
+        cells = [c.strip(" *") for c in row.strip().strip("|").split("|")]
+        if len(cells) > 2 and not cells[-1].upper().startswith("APPROVED"):
+            probs.append(f"decision-log row {pid}: its last cell is {cells[-1]!r}, not APPROVED")
         if neg:
             probs.append(f"decision-log row {pid} is not an approval (it says {neg})")
     return probs, row, src

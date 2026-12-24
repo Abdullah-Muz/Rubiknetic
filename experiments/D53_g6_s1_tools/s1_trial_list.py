@@ -51,7 +51,9 @@ S1P2_CONFIG = {"min_free_mem_gb": 4.0, "min_free_disk_gb": 5.0, "void_policy": "
                "retry_max_tour": GX.RETRY_MAX_TOUR_IN_FORCE}
 REGISTRY_MARK, PILOT_BLOCK = "G6 development sub-block", "G6-pilot-52100"
 PREP_SEEDS = (52000, 52001, 52002, 52003, 52100, 52101, 52102)      # draft v3.1 §4.1: S1 part 2, L, P
+MACHINE_CHECK_SEEDS = (52010,)                          # draft v3.1 §10 step 2: one short solve, run several times; never evidence
 SEED_WORDS = "preparation seeds {}"                     # what the decision-log row must say, e.g. "preparation seeds 52000, 52001, 52002"
+MACHINE_WORDS = "machine-check seeds {}"
 SEED_CHECKS = ("dev_block", "none")
 
 
@@ -66,14 +68,14 @@ def _rel(p: Path, base: Path) -> str:
         raise BuildError([f"{p} is not under --base {base}"]) from e
 
 
-def registry_problems(seeds: list[int]) -> list[str]:
+def registry_problems(seeds: list[int], allowed: tuple = PREP_SEEDS) -> list[str]:
     """Are these preparation seeds that the seed table holds for G6 under a decision number? An empty answer means "held", never "approved": the
     approval is the decision-log row (``seed_decision_problems``), so the pinned table needs no edit (review F2)."""
     probs = []
     for s in seeds:
-        if s not in PREP_SEEDS:
+        if s not in allowed:
             where = "is not a preparation seed" if C.in_dev_block(s) else "outside the development sub-block and no preparation seed"
-            probs.append(f"seed {s} {where} of draft v3.1 §4.1 {PREP_SEEDS}")
+            probs.append(f"seed {s} {where} of draft v3.1 §4.1 {allowed}")
             continue
         rows = [e for e in SA.REGISTRY if e.space == "seed" and e.lo <= s <= e.hi and (REGISTRY_MARK in e.use or e.block == PILOT_BLOCK)]
         if not rows:
@@ -83,19 +85,19 @@ def registry_problems(seeds: list[int]) -> list[str]:
     return probs
 
 
-def seed_decision_problems(seeds: list[int], pid: str | None, texts=None) -> list[str]:
+def seed_decision_problems(seeds: list[int], pid: str | None, texts=None, words: str = SEED_WORDS) -> list[str]:
     """The committed decision-log row ``pid`` approves exactly these seeds. ``texts``: the committed log (tests); None reads it through git."""
-    want = SEED_WORDS.format(", ".join(str(s) for s in sorted(seeds)))
+    want = words.format(", ".join(str(s) for s in sorted(seeds)))
     if not pid:
         return [f"no --seed-decision P-NNN given: a committed row of docs/DECISION_LOG.md must approve '{want}' for G6; 'reserved' in the seed table "
                 "is no approval"]
     probs, row, _src = C.approval_problems(C.decision_log_texts() if texts is None else texts, pid, must_mention=("G6",), must_quote=(want,))
-    return probs + ([f"decision-log row {pid} names more seeds than this list: exactly '{want}' is needed"]
-                    if want in row and re.match(r",? ?\d", row.split(want, 1)[1]) else [])
+    other = sorted({int(n) for n in re.findall(r"\b\d{5}\b", row)} - set(seeds))
+    return probs + ([f"decision-log row {pid} also names {other}: it must name exactly the seeds of this list ('{want}')"] if other else [])
 
 
 def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp: str = "S1P2",
-          tid_prefix: str = "s1p2", config_over: dict | None = None, seed_check: str = "dev_block", seed_decision: str | None = None, log_texts=None,
+          tid_prefix: str = "s1p2", config_over: dict | None = None, seed_check: str = "dev_block", seed_decision: str | None = None, log_texts=None, machine_check: bool = False,
           fixture: bool = False) -> tuple[dict, dict]:
     """(trials document, report). Raises BuildError(problems). ``fixture`` (TESTS ONLY, no command-line switch): the
     D49 fixture plans / summary lack g6_compile's provenance (plan ``g6.spec_sha256``, summary ``meta.specs``);
@@ -172,7 +174,8 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
         hashes[t["tid"]] = {"plan_spec_sha256": spec_sha, "plan_sha256": t["plan_sha256"]}
     seeds = [t["seed"] for t in trials]
     if seed_check == "dev_block":
-        probs += registry_problems(seeds) or seed_decision_problems(seeds, seed_decision, log_texts)
+        probs += registry_problems(seeds, MACHINE_CHECK_SEEDS if machine_check else PREP_SEEDS) or seed_decision_problems(
+            seeds, seed_decision, log_texts, MACHINE_WORDS if machine_check else SEED_WORDS)
     if len(set(seeds)) != len(seeds):
         probs.append(f"duplicate trial seeds {seeds}")
     if not trials and not probs:
@@ -190,7 +193,7 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
     except (ValueError, KeyError, TypeError) as e:     # validate_trials can raise on a malformed spec (FACT, tested)
         raise BuildError([f"the runner's own check refuses the list (it raised {type(e).__name__}: {e})"]) from e
     rep = {"label": LABEL, "registered_list_sha256": GI.registered_list_sha256(doc), "n_trials": len(trials),
-           "trials": hashes, "compile_summary": doc["compile_summaries"][0], "seed_check": seed_check, "seed_decision": seed_decision,
+           "trials": hashes, "compile_summary": doc["compile_summaries"][0], "seed_check": seed_check, "seed_decision": seed_decision, "machine_check": machine_check, "pose_log": cfg["pose_log"],
            "fixture": bool(fixture),
            "warnings": warns + list(info["warnings"]), "totals": info.get("totals"),
            "runner_check": "g6_exec.load_g6_trials passed (UNSCORED; no execution)"}
@@ -206,6 +209,9 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--exp", default="S1P2")
     ap.add_argument("--seed-decision", help="P-NNN: the committed decision-log row that approves exactly these preparation seeds")
+    ap.add_argument("--machine-check", action="store_true", help="the seeds are MACHINE_CHECK_SEEDS; announce the list with --machine-check too. Give "
+                    "each list of the same solve its own --exp")
+    ap.add_argument("--no-pose-log", action="store_true", help="the one run that shows the pose log changes nothing (draft v3.1 §4.3)")
     a = ap.parse_args(argv)
     reg = a.out.with_name(a.out.stem + "_registration.json")
     for p in (a.out, reg):
@@ -214,7 +220,8 @@ def main(argv=None) -> int:
             return 2
     try:
         doc, rep = build([Path(x) for x in a.specs.split(",") if x.strip()], a.summary, a.plans, a.base, exp=a.exp,
-                         seed_decision=a.seed_decision)
+                         seed_decision=a.seed_decision, machine_check=a.machine_check,
+                         config_over={"pose_log": False} if a.no_pose_log else None)
     except BuildError as e:
         print("refused:\n  " + "\n  ".join(e.args[0]), file=sys.stderr)
         return 2

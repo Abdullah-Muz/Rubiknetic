@@ -218,6 +218,7 @@ def test_F2_wrong_missing_and_partial_rows_are_refused():
         assert ask_seeds(bad), bad
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="the FACT recorded here was the defect; since the closing repairs all three rows are refused")
 @pytest.mark.parametrize("what,row,more", [
     ("an open row", "| P-950 | **G6: preparation seeds 52000, 52001, 52002**, to be approved by the user | **OPEN** |", ()),
     ("one seed more, joined by and", GOOD.replace("52002 approved", "52002 and 52003 approved"), ()),

@@ -97,7 +97,7 @@ def op(six, tmp_path, monkeypatch):
     for m in (V, RS, RR):
         monkeypatch.setattr(m, "stage_of", lambda t: stage[t["seed"]])
     for m, n, v in ((GO, "NEED", {"short": 2}), (GO, "SHORT_TURNS", (1, 10)), (GO, "PLANNED", {}), (RULE, "PLANNED_SOLVES", 2), (RULE, "MIN_OPS", 1),
-                    (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (X, "REPO", d), (PR, "run_failures", lambda out, doc: {}),
+                    (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (PR, "run_failures", lambda out, doc: {}),
                     (GO, "registry_of_record", lambda: p.reg), (GO, "repo_git", lambda: p.git), (RSTART, "_git_default", lambda repo: p.git),
                     (X, "code_hashes", lambda *a: dict(T.CODE)), (GI, "code_hashes", lambda *a: dict(T.CODE)), (GI.I, "_git", lambda *a: ""),
                     (X, "REAL_EXECUTION_ENABLED", True)):
@@ -134,7 +134,7 @@ def to_stage_s(op, monkeypatch):
         f = op.list(f"prep{i}", (s,), "smoke")
         op.announce(f)
         assert op.start("smoke", f, f"prep{i}_run") == 0
-    assert GO.main(["--trials", str(op.tmp / "prep0.json"), str(op.tmp / "prep1.json")]) == 0
+    assert GO.main(["--trials", str(op.tmp / "prep0.json"), str(op.tmp / "prep1.json"), "--base", str(op.d)]) == 0
     op.push()
     sha = [x for x in GI.read_registry(op.reg) if x.get("kind") == GO.KIND][0]["result_sha256"]
     s = op.list("S", S_LIST, "scored", block="B1", config={"go_result_sha256": sha})

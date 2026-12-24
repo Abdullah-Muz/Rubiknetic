@@ -418,6 +418,8 @@ def decision_row(git, pid: str | None, subject, quote: str | None = None) -> str
     row = next((x for x in reversed(git("show", "HEAD:docs/DECISION_LOG.md").splitlines())
                 if x.startswith("| P-") and f"of the user to {subject}," in x), "")
     cells = [c.strip(" *") for c in row.strip().strip("|").split("|")]
+    if cells[0] and sum(x.lstrip().startswith(f"| {cells[0]} |") for x in git("show", "HEAD:docs/DECISION_LOG.md").splitlines()) != 1:
+        raise Refused(f"the decision log has more than one row with the number {cells[0]}: a decision of the user needs its own number")
     ok = words in row and re.fullmatch(r"APPROVED \(USER DECISION \d{4}-\d\d-\d\d\)", cells[-1]) and pid in (None, cells[0])
     if not ok or (quote and quote not in row):
         raise Refused(f"this needs a recorded decision of the user: a committed row '| P-NNN | ... {words} ... | **APPROVED (USER DECISION yyyy-mm-dd)** |'"
@@ -762,6 +764,7 @@ def main(argv=None) -> int:
                  ("--function", "the function that was changed"), ("--decision", "P-NNN: the user's row (a set: found by its words; a list: excuses its solves)")):
         ap.add_argument(f, help=h)
     ap.add_argument("--camera", action="store_true", help="with --new-set: the final camera code")
+    ap.add_argument("--base", type=Path, default=None, help="with --trials: root of the lists' relative paths, as given to the runs")
     ap.add_argument("--machine-check", action="store_true", help="with --announce: a first machine run, shown and never counted")
     a = ap.parse_args(argv)
     reg = registry_of_record()                        # no option: there is one registry
@@ -784,7 +787,7 @@ def main(argv=None) -> int:
             x = new_set(reg, a.defect, now, git, repair=repair, decision=a.decision, camera=a.camera)
             print(f"Set {x['set']} started. The set before it: {x['ends_set']}. Changed: {', '.join(x['files_changed'])}. Commit and push the registry.")
             return 0
-        r = evaluate([json.loads(p.read_text(encoding="utf-8")) for p in a.trials], reg, X.REPO, damaged=damaged)
+        r = evaluate([json.loads(p.read_text(encoding="utf-8")) for p in a.trials], reg, a.base or X.REPO, damaged=damaged)
         if r["decision"] == "open":
             print_result(r)
             raise Refused("no decision yet; nothing was written")

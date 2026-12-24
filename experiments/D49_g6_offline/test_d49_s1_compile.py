@@ -301,3 +301,14 @@ def test_test_overrides_refused_in_real_mode(env, var):
     e, p = env
     r = _launch(_ok_args(p), {var: e[var]})                        # no S1_COMPILE_CMD: real mode
     _assert_refused(r, p, f"{var} is a test-only override")
+
+
+@pytest.mark.parametrize("row,needle", [
+    ("| P-904 | **G6: S1 compile**, to be approved by the user | **OPEN** |", "is not an approval"),
+    ("| P-904 | **G6: S1 compile** | **REFUSED** |", "does not say approved"),
+    ("| P-904 | **G6: S1 compile approved** | **APPROVED** |\n| P-904 | **G6: S1 compile** | **REFUSED** |", "more than one row")])
+def test_refuses_a_loose_or_doubled_approval_row(env, row, needle):
+    """Closing check of 2026-12-24: the row must be a plain approval, and the only one with its number."""
+    e, p = env
+    _log(p["root"], SIGNED.replace("SHA", p["freeze"]), row)
+    _assert_refused(_launch(["--approval", "P-904", "--confirm-compile", str(p["tmp"] / "out")], e), p, needle)

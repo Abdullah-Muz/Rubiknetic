@@ -184,3 +184,55 @@ def test_fixture_seeds_are_refused_by_the_default_seed_check(fx):
     with pytest.raises(TL.BuildError) as e:
         _build(fx, seed_check="dev_block")
     assert all("outside the development sub-block" in p for p in e.value.args[0])
+
+
+@pytest.mark.parametrize("row,more,needle", [
+    ("| P-950 | **G6: preparation seeds 52000, 52001, 52002**, to be approved by the user | **OPEN** |", (), "not an approval"),
+    (GOOD.replace("52002 approved", "52002 and 52003 approved"), (), "also names [52003]"),
+    (GOOD.replace("approved for S1", "approved; S1 uses 52100 too"), (), "also names [52100]"),
+    (GOOD, ("| P-950 | **G6: preparation seeds 52000, 52001, 52002** | **REFUSED** |",), "2 rows with the number"),
+    (GOOD, (GOOD,), "2 rows with the number"),                              # the same row twice is refused as well
+    (GOOD.replace("**APPROVED**", "**RECORDED**"), (), "its last cell is"),
+    (GOOD.replace("approved for", "approved, pending the freeze, for"), (), "not an approval")])
+def test_loose_rows_are_refused(row, more, needle):
+    """Closing check of 2026-12-24."""
+    assert any(needle in p for p in TL.seed_decision_problems([52000, 52001, 52002], "P-950", _log(row, *more)))
+
+
+def test_the_real_start_reads_its_approval_as_strictly():
+    import d53_testutil as U
+    sha = "a" * 64
+    ask = lambda *rows: C.approval_problems(_log(*rows), "P-950", must_quote=(sha,))[0]  # noqa: E731
+    row = f"| P-950 | **G6 run approved; registered list {sha}** | **APPROVED (USER DECISION 2027-01-01)** |"
+    assert ask(row) == [] == ask(U.approval_row("P-950", sha))
+    for bad in ((row, row), (row, row.replace("APPROVED (", "REFUSED (")), (row.replace("run approved", "run to be approved"),),
+                (row.replace("APPROVED (USER DECISION 2027-01-01)", "OPEN"),), (row.replace("APPROVED (USER DECISION 2027-01-01)", "RECORDED"),)):
+        assert ask(*bad), bad
+
+
+def test_the_machine_check_seed_has_its_own_words_and_the_log_can_be_switched_off(fx, monkeypatch):
+    assert TL.MACHINE_CHECK_SEEDS == (52010,) and not set(TL.MACHINE_CHECK_SEEDS) & set(TL.PREP_SEEDS)
+    assert TL.registry_problems([52010], TL.MACHINE_CHECK_SEEDS) == [] and TL.registry_problems([52010]) and TL.registry_problems([52000], TL.MACHINE_CHECK_SEEDS)
+    row = "| P-951 | **G6: machine-check seeds 52010 approved** | **APPROVED** |"
+    ask = lambda r, w: TL.seed_decision_problems([52010], "P-951", _log(r), w)  # noqa: E731
+    assert ask(row, TL.MACHINE_WORDS) == [] and ask(row, TL.SEED_WORDS) and ask(row.replace("machine-check", "preparation"), TL.MACHINE_WORDS)
+    seeds = sorted(SEEDS.values())
+    monkeypatch.setattr(TL, "MACHINE_CHECK_SEEDS", tuple(seeds))
+    monkeypatch.setattr(SA, "REGISTRY", tuple(SA.REGISTRY) + (SA.Entry(seeds[0], seeds[-1], "seed", "reserved", "test", "P-999", block=TL.PILOT_BLOCK),))
+    kw = dict(seed_check="dev_block", seed_decision="P-951", log_texts=_log(row.replace("52010", ", ".join(map(str, seeds)))), machine_check=True)
+    shas = []
+    for exp, over in (("M_log", None), ("M_nolog", {"pose_log": False}), ("M_pause", None)):    # the same solve three times, three lists
+        doc, rep = _build(fx, exp=exp, config_over=over, **kw)
+        assert doc["config"]["pose_log"] is (over is None) and rep["machine_check"] and rep["pose_log"] is (over is None)
+        shas.append(rep["registered_list_sha256"])
+    assert len(set(shas)) == 3
+    with pytest.raises(TL.BuildError):
+        _build(fx, **{**kw, "machine_check": False})                        # not without the flag
+
+
+def test_the_command_hands_both_options_on(fx, monkeypatch):
+    got = {}
+    monkeypatch.setattr(TL, "build", lambda *a, **k: got.update(k) or (_ for _ in ()).throw(TL.BuildError(["seen"])))
+    base = ["--base", str(fx["base"]), "--specs", "x", "--summary", "s", "--plans", "p", "--out", str(fx["base"] / "t.json"), "--seed-decision", "P-951"]
+    assert TL.main([*base, "--machine-check", "--no-pose-log"]) == 2 and got["machine_check"] and got["config_over"] == {"pose_log": False}
+    assert TL.main(base) == 2 and not got["machine_check"] and got["config_over"] is None and got["seed_decision"] == "P-951"

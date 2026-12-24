@@ -459,6 +459,9 @@ def test_the_users_row_is_his_own_yes_in_fixed_words():
                 yes(2) + no, yes(2) + yes(2, pid="P-301", status="REFUSED"), "  " + yes(2)):
         with pytest.raises(GO.Refused, match="recorded decision of the user"):
             ask(log)
+    for log in (yes(2) + yes(2), yes(2) + "| P-300 | something else | **REFUSED** |\n"):          # one number, one row
+        with pytest.raises(GO.Refused, match="more than one row"):
+            ask(log)
     with pytest.raises(GO.Refused, match="recorded decision"):
         ask(yes(2), "P-299")
 
