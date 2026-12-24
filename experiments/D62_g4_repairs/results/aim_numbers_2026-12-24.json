@@ -1,0 +1,434 @@
+{
+ "fixed_numbers_from_D10_and_PR2": {
+  "slope_of_twist_on_crookedness": -1.18,
+  "push_per_side_room": {
+   "+x": [
+    -0.0,
+    0.55,
+    -0.42
+   ],
+   "+y": [
+    0.18,
+    -0.0,
+    -0.8
+   ],
+   "-y": [
+    -0.65,
+    0.0,
+    0.34
+   ]
+  },
+  "goal_per_side_room": {
+   "+x": [
+    -0.0,
+    0.47,
+    -0.36
+   ],
+   "+y": [
+    0.15,
+    -0.0,
+    -0.68
+   ],
+   "-y": [
+    -0.55,
+    0.0,
+    0.29
+   ]
+  },
+  "kept_through_a_pair_room_xyz": [
+   0.46,
+   0.89,
+   0.84
+  ],
+  "added_by_a_pair_room": {
+   "n+y:y+z-n-y:y+z": [
+    0.08,
+    0.07,
+    -0.4
+   ],
+   "n+z:y-y-n-x:y+y": [
+    -0.17,
+    0.01,
+    -0.13
+   ],
+   "n-x:y+y-n+y:y+z": [
+    0.2,
+    0.02,
+    -0.31
+   ],
+   "n-x:y+y-n-y:y+z": [
+    0.07,
+    -0.17,
+    -0.63
+   ]
+  },
+  "kinds_of_carry": 2
+ },
+ "hand": {
+  "s28164 t2": {
+   "side": "+x",
+   "move": "F2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.22,
+    0.46
+   ],
+   "size_deg": 0.51,
+   "without_the_limit_deg": 0.51
+  },
+  "s28164 t6": {
+   "side": "-y",
+   "move": "L2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.61,
+    -0.8
+   ],
+   "size_deg": 1.0,
+   "without_the_limit_deg": 1.25
+  },
+  "s28163 t4": {
+   "side": "+x",
+   "move": "D2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.35,
+    0.47
+   ],
+   "size_deg": 0.58,
+   "without_the_limit_deg": 0.58
+  },
+  "s28163 t8": {
+   "side": "+y",
+   "move": "L2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.08,
+    -0.3
+   ],
+   "size_deg": 0.31,
+   "without_the_limit_deg": 0.31
+  },
+  "s28167 t2": {
+   "side": "+y",
+   "move": "R2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.08,
+    0.04
+   ],
+   "size_deg": 0.09,
+   "without_the_limit_deg": 0.09
+  },
+  "s28166 t4": {
+   "side": "+y",
+   "move": "B2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.15,
+    0.3
+   ],
+   "size_deg": 0.34,
+   "without_the_limit_deg": 0.34
+  },
+  "s28171 t2": {
+   "side": "+x",
+   "move": "F2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.22,
+    0.46
+   ],
+   "size_deg": 0.51,
+   "without_the_limit_deg": 0.51
+  },
+  "s28171 t10": {
+   "side": "+x",
+   "move": "R2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.71,
+    -0.13
+   ],
+   "size_deg": 0.72,
+   "without_the_limit_deg": 0.72
+  },
+  "s28171 t14": {
+   "side": "+x",
+   "move": "L2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.1,
+    -0.47
+   ],
+   "size_deg": 0.48,
+   "without_the_limit_deg": 0.48
+  },
+  "s28169 t2": {
+   "side": "-y",
+   "move": "L2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.75,
+    -0.6
+   ],
+   "size_deg": 0.96,
+   "without_the_limit_deg": 0.96
+  },
+  "s28169 t6": {
+   "side": "+x",
+   "move": "D2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.15,
+    0.4
+   ],
+   "size_deg": 0.43,
+   "without_the_limit_deg": 0.43
+  },
+  "s28169 t16": {
+   "side": "+y",
+   "move": "D2",
+   "hand_across_and_about_pad_normal_deg": [
+    -0.11,
+    -0.34
+   ],
+   "size_deg": 0.36,
+   "without_the_limit_deg": 0.36
+  },
+  "s28169 t18": {
+   "side": "+x",
+   "move": "R2",
+   "hand_across_and_about_pad_normal_deg": [
+    0.99,
+    -0.15
+   ],
+   "size_deg": 1.0,
+   "without_the_limit_deg": 1.42
+  }
+ },
+ "paper_twist_deg_record_and_aimed": {
+  "s28164 t2": [
+   0.72,
+   0.59
+  ],
+  "s28164 t6": [
+   1.4,
+   0.66
+  ],
+  "s28163 t4": [
+   0.35,
+   0.93
+  ],
+  "s28163 t8": [
+   0.94,
+   0.68
+  ],
+  "s28167 t2": [
+   0.36,
+   0.35
+  ],
+  "s28166 t4": [
+   0.38,
+   0.46
+  ],
+  "s28171 t2": [
+   0.37,
+   0.74
+  ],
+  "s28171 t10": [
+   0.89,
+   0.43
+  ],
+  "s28171 t14": [
+   1.03,
+   0.55
+  ],
+  "s28169 t2": [
+   1.32,
+   0.6
+  ],
+  "s28169 t6": [
+   0.17,
+   0.31
+  ],
+  "s28169 t16": [
+   0.58,
+   0.47
+  ],
+  "s28169 t18": [
+   1.75,
+   1.18
+  ]
+ },
+ "paper": {
+  "gone": 0.49,
+  "range_95": [
+   0.06,
+   0.62
+  ],
+  "without_one_tour": {
+   "s28164": 0.43,
+   "s28163": 0.58,
+   "s28167": 0.5,
+   "s28166": 0.5,
+   "s28171": 0.49,
+   "s28169": 0.4
+  },
+  "step_1_only": 0.39,
+  "step_2_only": 0.54,
+  "smaller_in": [
+   9,
+   13
+  ],
+  "largest": [
+   1.75,
+   1.18
+  ],
+  "three_largest": [
+   "s28169 t18",
+   "s28164 t6",
+   "s28169 t2"
+  ],
+  "their_part_of_the_mean_square": 0.62,
+  "gone_without_them": 0.19,
+  "all_19_half_turns_of_PR3_after_a_receive": 0.44
+ },
+ "tours": {
+  "s28164": {
+   "half_turns": [
+    "t2",
+    "t6"
+   ],
+   "simulated_s": 286,
+   "branches_s": [
+    54,
+    66
+   ]
+  },
+  "s28163": {
+   "half_turns": [
+    "t4",
+    "t8"
+   ],
+   "simulated_s": 323,
+   "branches_s": [
+    43,
+    69
+   ]
+  },
+  "s28167": {
+   "half_turns": [
+    "t2"
+   ],
+   "simulated_s": 103,
+   "branches_s": [
+    70
+   ]
+  },
+  "s28166": {
+   "half_turns": [
+    "t4"
+   ],
+   "simulated_s": 151,
+   "branches_s": [
+    69
+   ]
+  },
+  "s28171": {
+   "half_turns": [
+    "t2",
+    "t10",
+    "t14"
+   ],
+   "simulated_s": 542,
+   "branches_s": [
+    43,
+    43,
+    43
+   ]
+  },
+  "s28169": {
+   "half_turns": [
+    "t2",
+    "t6",
+    "t16",
+    "t18"
+   ],
+   "simulated_s": 727,
+   "branches_s": [
+    66,
+    43,
+    70,
+    28
+   ]
+  }
+ },
+ "hours": {
+  "trial": {
+   "simulated_s": 86.98850000023333,
+   "usual": 0.4,
+   "slow": 0.5
+  },
+  "step 1": {
+   "simulated_s": 609,
+   "usual": 2.5,
+   "slow": 3.7
+  },
+  "step 2": {
+   "simulated_s": 1523,
+   "usual": 6.3,
+   "slow": 9.3
+  },
+  "together": {
+   "simulated_s": 2218.988500000233,
+   "usual": 9.2,
+   "slow": 13.6
+  }
+ },
+ "chances": {
+  "by paper, with what I do not know drawn (slope 0.8 to 1.5; carried along 0.85 +- 0.15 and 0.5 +- 0.25; scatter 0.15 degrees)": {
+   "percent": {
+    "helps enough": 85,
+    "not decided": 10,
+    "the hand does not carry the cube along": 3,
+    "does not help": 1,
+    "stop": 1
+   },
+   "carried_along_5_50_95": [
+    0.53,
+    0.74,
+    0.94
+   ],
+   "G_5_50_95": [
+    0.18,
+    0.39,
+    0.53
+   ]
+  },
+  "half as strong as on paper": {
+   "percent": {
+    "helps enough": 57,
+    "not decided": 41,
+    "does not help": 2
+   },
+   "carried_along_5_50_95": [
+    0.74,
+    0.74,
+    0.74
+   ],
+   "G_5_50_95": [
+    0.13,
+    0.26,
+    0.38
+   ]
+  },
+  "the cube follows, the twist does not answer": {
+   "percent": {
+    "does not help": 70,
+    "stop": 26,
+    "not decided": 3,
+    "helps enough": 0
+   },
+   "carried_along_5_50_95": [
+    0.74,
+    0.74,
+    0.74
+   ],
+   "G_5_50_95": [
+    -0.56,
+    -0.21,
+    0.07
+   ]
+  }
+ }
+}
