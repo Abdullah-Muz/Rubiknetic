@@ -214,3 +214,64 @@ def test_H8_FACT_the_code_asks_more_than_the_drafted_sentence():
     rt = {"plan": {"plan": {"steps": steps}}, "points": [{"kind": k, "step": s, "slip": f} for (k, s), f in zip(kinds, ("UNKNOWN", "SLIP", "OK", "OK", "OK"))]}
     assert LR.slip_needed(rt) == [False, True, True, False, False]
     assert V.hidden_slips(rt, [[0, 0], [2.5, 0], [2.5, 0], [9, 0], [9, 0]]) == [2]          # flagged at check 1, still counted at check 2; 9 mm in arm B's hand is not looked at
+
+
+# ==== revision 6 (1d41c1a2..70740637), last short check ======================================================================================================================
+def open6(what):
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_REVISION_4_2026-12-24, revision 6, {what}")
+
+
+def local_remote(tmp_path):
+    import subprocess
+    url = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "--quiet", "--bare", str(url)], check=True)
+    return P.Remote({"url": str(url), "branch": "w", "file": "witness.jsonl"}, tmp_path / "store.git")
+
+
+@pytest.mark.parametrize("url", ["ssh://git@example.invalid/w.git", "https://example.invalid/w.git"])
+def test_S1_neither_proxy_nor_ssh_settings_of_the_caller_are_used(tmp_path, monkeypatch, url):
+    """A program that the caller's settings name in place of ssh, or as a proxy, must not be started."""
+    mark, evil = tmp_path / "called", tmp_path / "evil.sh"
+    evil.write_text(f"#!/bin/sh\ntouch {mark}\nexit 1\n")
+    evil.chmod(0o755)
+    (tmp_path / ".ssh").mkdir()
+    (tmp_path / ".ssh/config").write_text(f"Host *\n  ProxyCommand {evil}\n")
+    for k, v in {"HOME": str(tmp_path), "GIT_SSH_COMMAND": str(evil), "GIT_SSH": str(evil), "GIT_PROXY_COMMAND": str(evil), "GIT_ASKPASS": str(evil), "https_proxy": "http://127.0.0.1:9", "ALL_PROXY": "http://127.0.0.1:9",
+                 "GIT_EXEC_PATH": str(tmp_path), "GIT_CONFIG_PARAMETERS": f"'core.sshcommand={evil}'"}.items():
+        monkeypatch.setenv(k, v)
+    r = P.Remote({"url": url, "branch": "w", "file": "witness.jsonl"}, tmp_path / "store.git")
+    with pytest.raises(P.RemoteError) as e:
+        r.read()
+    assert not mark.exists() and "127.0.0.1" not in str(e.value)
+
+
+def test_S1_settings_written_into_the_bare_folder_do_not_last(tmp_path):
+    r = local_remote(tmp_path)
+    r.publish(b"a\n")
+    (r.store / "config").write_text(P.OWN_SETTINGS + f'[url "{tmp_path}/elsewhere"]\n\tinsteadOf = {r.url}\n')
+    assert r.publish(b"a\nb\n") and r.read()["bytes"] == b"a\nb\n"
+
+
+@open6("T1: the address is right, but the bare folder may hold replacements (refs/replace); the first scorer then reads other lines than the remote has. The second one, with its fresh copy, does not")
+def test_T1_what_is_read_is_what_the_remote_holds(tmp_path):
+    r = local_remote(tmp_path)
+    r.publish(b"true line\n")
+    old = r.git("rev-parse", f"{r.read()['commit']}:witness.jsonl").decode().strip()
+    r.git("replace", old, r.git("hash-object", "-w", "--stdin", data=b"forged line\n").decode().strip())
+    assert r.read()["bytes"] == b"true line\n"
+
+
+@open6("T2: the author's objection in its strongest form: a frame file cut to nothing is a true beginning of every other one, also in a line that was added late")
+def test_T2_an_empty_beginning_proves_nothing(tmp_path):
+    out = tmp_path / "run"
+    f = W.frames_of(out, "S7-C02")
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"")                                                           # cut by hand while the network is away
+    reg = tmp_path / "registry.jsonl"
+    W.write(reg, "begin", "a", tid="S7-C02", start=1)
+    W.stop(reg, "a", "S7-C02", 1, "no word: killed, or the power failed", f, late=True)
+    W.write(reg, "begin", "a", tid="S7-C02", start=2)
+    f.write_bytes(b"quite another tour")
+    rows = W.read(W.path_of(reg), "a")[0]
+    stops, doubt, probs = W.seen_before(rows, {("S7-C02", 1), ("S7-C02", 2)}, out)
+    assert doubt == ["S7-C02"] or probs, stops

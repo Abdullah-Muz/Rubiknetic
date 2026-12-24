@@ -118,3 +118,48 @@ Same reviewer, same limits, nothing repaired. DEVELOPMENT; UNSCORED; NOT IN FORC
 **Tests:** mine, new: 10 passed, 5 strict expected failures (S1 to S5). My earlier file: 17 of 19 run again and passed; the two in the registered form were not repeated. The author's new file: 17 of 27 run again and passed; the ten slow ones in the registered form were not.
 
 **Not checked:** a real remote server, a real network failure, the other test files of the folder, the real reader and executor.
+
+---
+
+# Last short check: revision 6 (`1d41c1a2..70740637`), 2026-12-24
+
+Same reviewer, same limits, nothing repaired. DEVELOPMENT; UNSCORED; NOT IN FORCE. `FACT` unless marked. Cases: end of `test_review_revision5.py`.
+
+**S1 to S5 are closed; my five cases pass.** The changes in my files are fair: they are marked, and each demand was kept or made stronger. **It may stay in the G5 branch as development code.**
+
+**S1.** The pinned address is really the one that is asked. No way around with settings in the bare folder itself, a proxy, an ssh configuration, another program for ssh or for passwords, or git variables.
+**T1 (low):** the bare folder may hold replacements (`refs/replace`). The address is then right, but the first scorer reads other lines than the remote holds. The second scorer makes a fresh copy and does not see them (read in the code), so the two would disagree. `PROPOSAL`: `--no-replace-objects`.
+
+**S4.** The present state is sound: a tour with other pictures is INVALID, a tour seen to its end leaves the run INCOMPLETE, and nobody profits. It needs the counting rule **before** S7.
+
+**The author's objection is right, and the case is simpler than he says. T2 (medium):** a frame file cut to **nothing** is a true beginning of every other one, also in a line that was added late. The second run may then be quite another tour, and it counts. It takes a deliberate act on the laptop, never a mistake, and it gains something only if the simulator does not repeat itself.
+
+**The counting rule that I would propose** (`PROPOSAL`; for the user, not decided):
+
+> "A tour that was begun more than once counts only if, after the last stop, it is run to its end twice with the same frames and the same result, byte for byte; if the two differ, the run is INVALID."
+
+It trusts no file on the laptop, and a power failure costs one more tour, not G5.
+**Strongest objection:** two equal repeats show that the simulator repeats itself now; they cannot show that the lost first run was the same, so a rare difference could still be used.
+
+## The one list: what is left before a registered run
+
+**Decisions of the user, each with a row and a new version of the plan, before S7**
+1. How a restarted tour counts (above, or the rule in `DESIGN_REVISION_6.md`, section 3).
+2. H8: the two conditions in the corrected words of `DESIGN_REVISION_6.md`, section 4. First measure how often slip cannot be measured.
+3. The two stricter lines `record` and `monitor`.
+4. The plan's words for `check` and `shot` in the noise keys, and the 0.9 s for the pictures of a check.
+
+**Work**
+
+5. T1 and T2 of this section.
+6. The pinned form: protected remote branch, reader settings, robot mask, planner, executor, versions of the packages. S6 under the same form, or a reason why not.
+7. The real executor (W-6): true slip, times, noise keys, calibration; the frame store kept away from the runtime; proof that a tour repeats itself bit for bit, also with a pause and cameras, and beside another program.
+8. Poses of the robot parts for each look; slip across gripper moves and carries (C4, C5 / P1).
+9. A real reader on a whole tour, with mask, second view and turned layers.
+10. The witness against a real server, with a real failure of the network.
+
+**Tests**
+
+11. `tests/test_d59_loop.py` on the final version, best in one run together with all others. **No further review of D59 before it may run.**
+
+**Tests of this check:** 14 of my 20 cases passed, 2 are strict expected failures (T1, T2); the four slow ones of N1 and N5 were not run again. The author's files were not run again.
