@@ -82,6 +82,7 @@ consumer reads (both scorers on the six adapted records) and checks that every f
 | runner (G4 names) | 19 | 18 present. **`mem_wait` absent** (written at `e3fa63b` without it; `g6_exec.run_job` always writes it) |
 | files | `array_files` | present |
 | exception | `harness_exception`, `fail_reasons` | only on an exception record (none in D10) |
+| camera route | `start_failed` | written by the G6 runner when a camera start failed; the record then holds nothing of a tour |
 | legacy (read by criteria, written by nothing in the scored path) | `harness_error` (seq_tour `main()` only), `aborted` (no writer) | absent, correctly |
 | `g6` block, from the plan spec / trial | 14 (`trial_seed`, `r`, `draw_rule`, `draw_seed`, `scramble`, `solution`, `recolouring`, `solver`, `plan_spec(_sha256)`, `plan(_sha256)`, `schema`, `label`) | not in any G4 record; supplied by the G6 runner (`record_block`) |
 | `g6` block, from the config | `seed_guard`, `estimate`, `per_solve_wall_cap_h` | supplied by the G6 runner |

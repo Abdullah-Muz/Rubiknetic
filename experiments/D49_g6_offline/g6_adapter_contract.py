@@ -120,6 +120,7 @@ KNOWN_ABSENT_IN_D10 = {
     "mem_wait": "D10 records were written at e3fa63b without mem_wait (integrity.record_problems accepts that in smoke "
                 "mode only); g6_exec.run_job always writes it.",
 }
+CAMERA_FIELD = "start_failed"      # written by the G6 runner when a camera start failed (draft v3.1 §3.2), never by an executor; not in the dated report
 NOT_IN_EXECUTOR_RECORDS = ("harness_exception", "fail_reasons", "harness_error", "aborted")   # exception / legacy
 
 

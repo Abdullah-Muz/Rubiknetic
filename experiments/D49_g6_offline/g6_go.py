@@ -535,6 +535,8 @@ def _solves(doc: dict, run: dict, reg_path: Path, base: Path, lines: list[dict],
             if logged.get(k) != _sha(data):
                 raise Refused(f"{k[1]}: the record is not the one logged in the attempt registry")
             rec = json.loads(data)
+            if ((rec.get("g6") or {}).get("camera") or {}).get("stand_in"):
+                raise Refused(f"{k[1]}: read or planned by a stand-in of G5: a test, never a preparation solve")
             e = V.evaluate_solve(rec, t)["exposures"]
             s.update(record_sha256=_sha(data), ops=sum(x["exposed"] for x in e.values()), failed_ops=sum(x["failed"] for x in e.values()),
                      solved=p["pass"] is True, hold=rec.get("hold", t["hold"]))

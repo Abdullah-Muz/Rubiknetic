@@ -462,3 +462,11 @@ def test_the_waiting_loop_of_the_runner_answers_and_still_reads_the_memory(cam, 
     got = GI.read_registry(r.reg)
     assert [(x["kind"], x["of_attempt"], x["attempt"], x["start"]) for x in got] == [("camera_reading", "a1", 1, 1), ("camera_start", "a1", 1, 1)]
     assert got[1]["sha256"] == CR.sha((s.dir / "START.json").read_bytes()) and GI.registry_problems(r.reg) == []
+
+
+def test_the_go_rule_never_counts_a_solve_of_a_stand_in(cam):
+    cam.one()
+    assert cam.run() == 1
+    run = next(x for x in lines(cam) if "attempt_id" in x)
+    with pytest.raises(GO.Refused, match="stand-in of G5"):
+        GO._solves(cam.doc, run, cam.reg, cam.d, lines(cam), {"code": T.CODE, "git": lambda *a: ""})

@@ -122,7 +122,7 @@ def test_contract_lists_every_field_the_scorers_read(mapped, monkeypatch):
         r = wrap(V.adapt_g4_record(d10[t]))
         V.evaluate_solve(r)
         RS.score_record(r)
-    known = set(AC.all_fields())
+    known = set(AC.all_fields()) | {AC.CAMERA_FIELD}
     assert seen - known == set(), sorted(seen - known)
     assert seen_g6 - {f for f, _s, _n in AC.G6_BLOCK_FIELDS} == set(), sorted(seen_g6)
 
