@@ -1,5 +1,8 @@
 # G4: way I or way II? The page for your choice after the straight-cube test
 
+*[Added after the result, 2026-12-24.]* **The test is read: letter A, "a reason to try"** (P-233). Only version A below applies; its marks and those of the table and of the result are filled from the test's own file and from the table at the end of this page. The other three versions are kept in the annex, not deleted. No fixed sentence was changed; everything new is marked "added". The page as fixed before the result: `1eb9019f`.
+**The question is put to you now. No answer is recorded here.**
+
 **Frame, written on 2026-12-24 before any result of the test was known. Not asked yet, nothing decided.** After the test exactly one of the four versions below is kept, its marks ⟦…⟧ are filled from the test's own output, and the others are deleted. The recommendations are fixed now, so that they are not made to fit the result.
 Corrected the same day after a review (`docs/REVIEW_CHOICE_PAGE_2026-12-24.md`, `g4-decision-audit`, `b95db089`), still before any result.
 
@@ -15,13 +18,16 @@ Corrected the same day after a review (`docs/REVIEW_CHOICE_PAGE_2026-12-24.md`, 
 | | Way I | Way II |
 |---|---|---|
 | Until the scored result | about 1 to 2 weeks *(guess)* | about 3 to 5 weeks *(guess)*; after 1 to 2 weeks you know whether pressing helps |
-| Chance that neither known danger strikes in the scored run *(estimate)* | about 4 in 10 (15 to 65 %) | **together with the new round, which must be passed first: about ⟦z⟧ (at a share of 0.20 the same as way I, at 0.50 about 5 to 6 in 10), if pressing works as well as it can.** For the scored run alone about ⟦y⟧, at most 3 in 4. If pressing shows nothing in development: way I is still open, 7 to 11 days later |
+| Chance that neither known danger strikes in the scored run *(estimate)* | about 4 in 10 (15 to 65 %) | **together with the new round, which must be passed first: about 62 / 52 % (at a share of 0.20 the same as way I, at 0.50 about 5 to 6 in 10), if pressing works as well as it can.** For the scored run alone about 73 / 65 %, at most 3 in 4. If pressing shows nothing in development: way I is still open, 7 to 11 days later |
 | Strongest objection | "You start a run that you expect to fail more often than not." | "You change the robot until it passes, after promising that round 3 would be the last." |
 | What you give up | the repair, unless the scored run fails; **and two things you approved that were not carried out: narrower joint ranges and the joint speed limit. In 5 of the 10 tours of round 3 arm A's joint 2 is planned beyond the data sheet, and arm B's last joint turns back faster than allowed. Way I means that this stays and is written down as a limit; it needs its own yes** | round 3 as the base, once the changed program goes into the new round; until then nothing |
 
 **True in every case:** the test gives a reason, not a proof. It uses the program of round 2, and four turns from three tours. It does not show that pressing makes the cube straight, or that it does no harm. The danger of a false drop stop (about 23 %, range 0 to 53 %) is untouched by it. **The other explanation, that the half turn itself twists the cube, was weakened by round 3 (P-223), but not ruled out.** The limit of 2.0 degrees stays. Neither way is approved by the yes to round 3 (P-223).
 
-**The result** *(to be filled)*: share ⟦s⟧, 95 % range ⟦low⟧ to ⟦high⟧; the straight copies twist ⟦fall⟧ less than the records; ⟦n⟧ of 4 half turns count; letter ⟦A / B / C⟧. Turns left out, and why: ⟦…⟧. Each turn's own share: ⟦…⟧. Wider range, if the four turns stand for all large half turns: ⟦…⟧. Quarter turn: ⟦…⟧. Largest shift of the cube: ⟦…⟧ mm. Check for program errors: ⟦done / missing⟧. Source: `reading.json`, row P-⟦n⟧.
+**The result** *(to be filled)*: share 0.53, 95 % range 0.50 to 0.56; the straight copies twist 0.40 less than the records; 4 of 4 half turns count; letter A. Turns left out, and why: none. Each turn's own share: 0.83 (s28156 t4), 0.64 (s28160 t8), 0.50 (s28154 t4), 0.17 (s28154 t6). Wider range, if the four turns stand for all large half turns: 0.09 to 0.98. Quarter turn: 0.55. Largest shift of the cube: 0.31 mm. Check for program errors: done. Source: `reading.json`, row P-233.
+
+*[Added]* The file: `experiments/D62_g4_repairs/results/straight_cube_reading_2026-12-24.json` (`g5-plan-from-camera`, `25e26a93`). The table's figures come from the line "0.50" at the end of this page, the next smaller share; the two figures belong to the two curves. "0.40 less" means 40 % less: the straight copies twisted 0.63, 0.72, 0.99 and 1.13 degrees
+against 1.44, 1.56, 1.48 and 1.47. **The four turns differ widely:** in the last one a straight cube helped little. This was the second start of the test; the first stopped while saving, without a reading (P-230, P-231).
 
 ---
 
@@ -29,13 +35,46 @@ Corrected the same day after a review (`docs/REVIEW_CHOICE_PAGE_2026-12-24.md`, 
 
 *Used only if the whole range is at 0.15 or above and the straight copies twist at least 0.10 less.*
 
-**What it means.** In these four turns the twist became ⟦fall⟧ smaller when the cube lay straight. The share is ⟦s⟧; with 95 % certainty for these turns it is not below ⟦low⟧. Pressing reaches about three quarters of it. At best the risk of a turn above 2.0 degrees falls from 38 to ⟦x⟧ or from 58 to ⟦y⟧ % *(estimate)*.
+**What it means.** In these four turns the twist became 0.40 smaller when the cube lay straight. The share is 0.53; with 95 % certainty for these turns it is not below 0.50. Pressing reaches about three quarters of it. At best the risk of a turn above 2.0 degrees falls from 38 to 5 or from 58 to 16 % *(estimate)*.
 
 **What it does not mean:** that pressing works. Nobody has tried it.
 
 **Recommendation, fixed now** (`PROPOSAL`):
 - share of 0.20 or more: **way II, first step only.** Try pressing on the present robot, at most 60 machine-hours, then you decide again. Round 3 stays valid meanwhile. If the wider range reaches below 0.10, the reason is weaker: it holds for these turns, not surely for others.
 - share between 0.15 and 0.20: **way I.** The gain would be about as large as the cost of one more round.
+
+*[Added]* **Here the first line applies: way II, first step only.** The share is 0.53. **And its last sentence applies too:** the wider range reaches down to 0.09, below 0.10, so the reason is weaker; it holds for these turns, not surely for others.
+
+---
+
+## After your answer
+
+| Answer | Row | Then |
+|---|---|---|
+| way I | [`G4_AFTER_THE_ANSWERS.md`](G4_AFTER_THE_ANSWERS.md), version 2: only the rows not entered yet (joint ranges and speed, D45, drop check, runs beside the other project), each asked by itself | checks, plan text, freeze; the scored run needs its own yes |
+| way II | the same page, version 3, the row of the choice | a reviewed design page with its own row before the first run |
+| stop here | a row of its own | G4 stays open, with three pilots reported |
+
+**For filling in ⟦x⟧, ⟦y⟧ and ⟦z⟧** *(estimates of the review, section 2; the two figures belong to the two curves; for a share between two lines take the line with the smaller share)*. In version A, ⟦x⟧ and ⟦y⟧: second column. In the table at the top, ⟦z⟧: last column, and ⟦y⟧, the chance for the scored run alone: third column.
+
+| Measured share | Risk of a turn above 2.0, best case with pressing | Neither danger in the scored run | Neither in the round **and** the scored run |
+|---|---|---|---|
+| way I | 38 / 58 % | **48 / 32 %** | (no round) |
+| 0.15 | 25 / 45 % | 58 / 43 % | 44 / 28 % |
+| 0.20 | 21 / 40 % | 61 / 46 % | **47 / 31 %** |
+| 0.25 | 17 / 36 % | 64 / 50 % | 51 / 35 % |
+| 0.30 | 14 / 31 % | 66 / 53 % | 54 / 39 % |
+| 0.40 | 9 / 23 % | 70 / 59 % | 59 / 46 % |
+| 0.50 | 5 / 16 % | 73 / 65 % | 62 / 52 % |
+| 0.70 | 2 / 6 % | 75 / 72 % | 65 / 61 % |
+
+**Where the figures come from:** annexes 1, 2 and 4 of [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md); the letters and their limits: `experiments/D62_g4_repairs/C5_X4_READINGS_BEFORE_RUN.md`, sections 4 to 6 (`g5-plan-from-camera`, `e9c6f253`). **Checked by a second reader** (review named above). Not checked: calendar and hours.
+
+---
+
+## Annex: not used, as fixed before the result
+
+*[Added]* Versions B, C and D, word for word as in `1eb9019f`, with their marks unfilled. The test gave letter A, so none of them applies.
 
 ## Version B: "no reason"
 
@@ -74,28 +113,3 @@ Corrected the same day after a review (`docs/REVIEW_CHOICE_PAGE_2026-12-24.md`, 
 **Recommendation, fixed now** (`PROPOSAL`): find the cause; a repeat of the test needs your yes. If you do not want to wait, choose as after an open result with a small share: way I for an earlier result, or the first step of way II.
 
 *Added by me, my only disagreement:* by the fixed page (section 4) the quarter turn never changes the reading. If only its unchanged copy fails, the half turns still give a reading, although the launcher stops before it prints one. Then the version of that reading is used, with the paragraph on the machine beside it.
-
----
-
-## After your answer
-
-| Answer | Row | Then |
-|---|---|---|
-| way I | [`G4_AFTER_THE_ANSWERS.md`](G4_AFTER_THE_ANSWERS.md), version 2: only the rows not entered yet (joint ranges and speed, D45, drop check, runs beside the other project), each asked by itself | checks, plan text, freeze; the scored run needs its own yes |
-| way II | the same page, version 3, the row of the choice | a reviewed design page with its own row before the first run |
-| stop here | a row of its own | G4 stays open, with three pilots reported |
-
-**For filling in ⟦x⟧, ⟦y⟧ and ⟦z⟧** *(estimates of the review, section 2; the two figures belong to the two curves; for a share between two lines take the line with the smaller share)*. In version A, ⟦x⟧ and ⟦y⟧: second column. In the table at the top, ⟦z⟧: last column, and ⟦y⟧, the chance for the scored run alone: third column.
-
-| Measured share | Risk of a turn above 2.0, best case with pressing | Neither danger in the scored run | Neither in the round **and** the scored run |
-|---|---|---|---|
-| way I | 38 / 58 % | **48 / 32 %** | (no round) |
-| 0.15 | 25 / 45 % | 58 / 43 % | 44 / 28 % |
-| 0.20 | 21 / 40 % | 61 / 46 % | **47 / 31 %** |
-| 0.25 | 17 / 36 % | 64 / 50 % | 51 / 35 % |
-| 0.30 | 14 / 31 % | 66 / 53 % | 54 / 39 % |
-| 0.40 | 9 / 23 % | 70 / 59 % | 59 / 46 % |
-| 0.50 | 5 / 16 % | 73 / 65 % | 62 / 52 % |
-| 0.70 | 2 / 6 % | 75 / 72 % | 65 / 61 % |
-
-**Where the figures come from:** annexes 1, 2 and 4 of [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md); the letters and their limits: `experiments/D62_g4_repairs/C5_X4_READINGS_BEFORE_RUN.md`, sections 4 to 6 (`g5-plan-from-camera`, `e9c6f253`). **Checked by a second reader** (review named above). Not checked: calendar and hours.
