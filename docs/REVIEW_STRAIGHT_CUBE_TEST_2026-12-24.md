@@ -1,0 +1,130 @@
+# Review of the straight-cube test before its first run (D62, `5a4ee1a2`)
+
+2026-12-24. DEVELOPMENT; UNSCORED. Independent reader. Nothing was run in the simulator, no answer of the user recorded, no file of the author changed. Reviewed: `experiments/D62_g4_repairs/` on `g5-plan-from-camera` (`C5_X4_READINGS_BEFORE_RUN.md`, `straight_cube_rule.py`,
+`straight_cube_tests.py`, `run_straight_cube_tests.sh`, `choose_turns.py`, tests), D51's `x_t18_variants.py`, the PR2 code it replays, and the decision page at `5495fa56`.
+Labels: `FACT` (read or recomputed), `INFERENCE`, `PROPOSAL`.
+
+## Verdict: NOT READY. The program and launcher are; the fixed readings are not.
+
+The replay, the copies and the launcher look sound. But the readings can call a real effect of the crooked cube "in between" or even "the turn itself", and can call the test a success although the half turn did not improve. All of this can be repaired **on paper, before the run**: the needed numbers are already stored by every copy. No new
+simulation code is needed for S1 to S3.
+
+| | Severity | Finding |
+|---|---|---|
+| S1 | **HIGH** | **The mirrored copy is not a neutral control.** The twist has a direction. If it is a push plus a part from the crookedness, mirroring turns that part round and the two cancel. The reading then becomes C or B although the crooked cube is a cause |
+| S2 | **HIGH** | **Reading A can come from the two quarter turns alone.** If both fall to 0.27 and the half turn stays at 1.44, the mean is 0.66: "A". Nearly all of the scored risk lies in half turns |
+| S3 | **MEDIUM** | **The counter-check vetoes a true A in about one third of cases**, and the stated chances leave it out. The small turn was picked for being small, so it is expected to rise |
+| S4 | **MEDIUM** | The pad-force check cannot fail: the gripper's force limit sets the force, not the cube |
+| S5 | **MEDIUM** | One copy that crashes blocks everything: the launcher stops, and each new start repeats the same crash. The page's rule "the reserve turn takes its place" is then out of reach |
+| S6 | **MEDIUM** | A better turn is missing from the table without a word: PR2 s28160 t8, half turn, 1.56 degrees, crooked 0.69. The table was cut at 0.70 |
+| S7 | LOW | The launcher does not check the user's yes; it is only a comment. The decision page (question 2) still asks about C5 and X4. **A yes to that question does not cover this test** |
+| S8 | LOW | The page does not say what holds if the counter-check itself does not count (the code then says "A, without the counter-check") |
+
+## 1. Do the turns answer the question?
+
+**What regression to the mean is here.** `FACT`: the same state always gives the same value, so repeating brings no fall. `INFERENCE`: a large value was picked because several things came together. An edit by a degree changes the state. Either the turn is then "drawn anew" (chaotic picture), or the other things stay and only the
+crooked part changes (additive picture). Only the first gives regression to the mean.
+
+**How much of a fall would it be?** With the average line of the records: the three turns now have 1.32 on average; their kind at the same crookedness has 0.81; straight cubes 0.38. So **0.51 of a fall of 0.94, a bit more than half, would only be the end of having picked large ones.** The page's row C ("control minus straight is the most P could gain")
+must therefore say mirrored or line value minus straight, not control.
+
+**Do the copies catch it?**
+- Unchanged: proves the replay, nothing about this.
+- Zero: the edit with angle zero changes the state only by rounding (about 1e-16). It finds program errors.
+- 1e-9 m: shows whether the simulator is chaotic at tiny changes. It cannot show what a change of one degree does.
+- Mirrored: catches it **in the chaotic picture only**.
+
+**Why the mirrored copy misleads in the other picture (S1).** `FACT` (arithmetic): let the crookedness make a share s of the twist and a push in the same direction the rest. Straight leaves (1 - s), mirrored |1 - 2s|. With the three recorded values:
+
+| True share of the crooked cube | Straight | Mirrored | Fixed reading |
+|---|---|---|---|
+| 30 % | 0.93 | 0.53 | **B**: "the turn itself" |
+| 40 % | 0.79 | 0.26 | **B** |
+| 50 % | 0.66 | 0.00 | C |
+| 70 % | 0.40 | 0.53 | C |
+| 77 % or more | 0.30 or less | 0.71 or more | A |
+
+- `INFERENCE`: this is not far-fetched. It is the project's own rule (tilt, crookedness, constant offset; D57's "dy = -0.55 - 1.53 y0"). Fitted to the other one-layer turns, with each turn keeping its own remainder, it predicts for s28156 t2 0.6 straight and **0.05 to 0.2 mirrored**; for the three together 0.69 to 0.82 straight and 0.57 to 0.65 mirrored:
+  C, C or B, depending on the terms used.
+- Turns picked for large twist **and** large crookedness are exactly those where push and crookedness point the same way. The choice makes the cancelling worse.
+- s28152 t8 is a doubtful choice for a second reason: "straight in arm A" is not "in line with arm B". By the tilt rule, straightening **raises** its forced twist from 0.51 to 1.04, and mirroring to 2.50. The page names this limit only for t4.
+
+`PROPOSAL`, reading only. Each copy already stores the twist as a vector in arm A's axes (`turn_rotvec_A_deg`). Per turn:
+1. **Crooked part** = half the difference of the vectors unchanged and mirrored. **Push** = half their sum.
+2. **Check of the picture:** the straight copy must lie near the push. If yes, the turn is additive, there is no regression to the mean, and the fall is real. If no, the turn is drawn anew, and one turn proves nothing.
+3. Compare the straight value with the root mean square of unchanged and mirrored, not with the mirrored value alone. In the additive picture this difference comes only from the crooked part, whatever its direction.
+
+**Quarter and half turns (S2).** `FACT`: of the 38 % (Rayleigh), quarter turns alone give 2 %, half turns alone 37 %. Two of the three chosen turns are quarter turns of the same kind (R', side +x). `PROPOSAL`: read the half turn on its own; no A unless it falls as well. Add s28160 t8 (S6; ends at 259 s, about 0.9 to 1.6 h, same checkout) in place
+of s28152 t8 or beside it. With the vector reading a turn needs less crookedness to be useful, so C5's own turn (133 s) is a third half turn at low cost.
+
+## 2. The readings and their stated chances
+
+- `FACT`: `straight_cube_rule.py` gives exactly one reading for every pair of values; `together` covers missing turns. No gap except S8. The numbers cannot be bent after the run, as long as page and code stay as they are.
+- **A one-sided rule:** straight at 1.00 or more is B even if the mirrored value is far higher (1.05 against 2.0). "The twist stays" would be wrong there.
+- `FACT`: 0.3, 9 and 0.4 % are reproduced under the page's own assumptions (mine: 0.3, 8.8, 0.4). They leave out two things:
+
+| If this is true | A / B / C as stated | with the counter-check |
+|---|---|---|
+| crooked cube is the main cause, mirrored keeps the recorded value | 93 / 0.4 / 6 % | **62** / 0.4 / 38 % |
+| crookedness as strong as in the average line | 51 / 3 / 46 % | **34** / 3 / 63 % |
+| the turn itself, value stays | 0.3 / 94 / 6 % | the same |
+| the turn itself, value falls to its mean | 9 / **34** / 57 % | 4 / 34 / 62 % |
+
+- The page gives only "wrong 9 %" for the last row. B comes out in one third of cases there. In two of the four worlds the likeliest answer after 2.5 to 4.4 hours is "in between".
+- **S3:** the small turn has 0.30; half turns with a straight cube have 0.59 with a scatter of 0.50. A rise by more than 0.5 is then expected in 34 % of cases without anything being wrong. `PROPOSAL`: compare its straight copy with its mirrored copy, or only report it.
+- "0.4 %" for a wrong B holds only in the chaotic picture. In the additive one B is certain for shares from 30 to 40 % (S1).
+
+## 3. The edit and the grip
+
+- **S4.** `FACT`: arm A's fingers are pressed by an actuator with a force limit (`set_grip`, `turn.py`). Over all 105 turns the sum of both pads is 39.83 N with a spread of 0.06. During the whole phase before the five turns it does not change by 0.01 N. A limit of 1.0 N is 17 spreads: it will pass after any edit that does not lose the cube. It should stay as a
+  test for a lost grip, but it does not show that the grip is **undisturbed**.
+- **The waiting time is long enough** (`INFERENCE` from records): after arm A closes, the force is within 1 N of its end value about 0.4 s later. The wait is 2.0 to 2.5 s.
+- "The friction history does not come back" does not worry me: the simulator keeps no friction memory beyond positions, speeds and the solver's start values.
+- `PROPOSAL`: add two checks from stored data: the cube's crookedness changes by less than 0.02 degrees in the last 0.5 s before the turn (`core_R` is stored), and the unchanged copy's position of the fingers (`apA_mm`) is met within a stated limit. The place of the cube in the grip is **not** stored for the copies.
+- The limit of 1.0 mm for the pads instead of D51's 0.5 is reasonable; the reason is stated and right (0.35 to 0.53 mm before any edit).
+
+## 4. Will the unchanged turn repeat exactly?
+
+`INFERENCE`: very probably. The replay does not start from a saved state. It repeats the tour **from its beginning** with its own seed, plan and code. `FACT`: 448 code files and 51 inputs equal PR2's, and so do the versions of Python, NumPy, SciPy and MuJoCo (dry run today). An earlier replay of a whole tour was bit-identical. The comparison
+with the record is made before the first copy; if it fails, no copy is made. Not proven for s28156 and s28152 until they run, nor that `os.fork` leaves the original untouched; the control covers both.
+
+## 5. Launcher
+
+Read in full; the author's tests (stand-ins only) run by me: 11 passed. Dry run with `--straight`: **READY**; it wrote nothing.
+
+| Point | Result |
+|---|---|
+| One job at a time | yes: lock file, foreground, one after another; while a copy computes the original waits |
+| Our own runs | refused before **every** job. Not watched **during** a job: nobody may start another one by hand meanwhile |
+| The user's other project | recognised today (5 processes), named, left alone |
+| Memory | 5000 MB before every job, again in the program; no limit during a job. Up to 1.9 GB is an estimate |
+| Main tree and records | only read. Outputs go to `out/` of the worktree `g4-pr2-rca`, not committed: copy or commit them after the run |
+| Ctrl-C | right by reading: the background program would ignore Ctrl-C itself, but the script sends it and its copy a stop signal and waits. Not tried |
+| Resume | finished jobs are skipped, an interrupted one starts again |
+| **S5** | `finish` returns 1 if any copy failed; the launcher then stops without a mark. The simulator is deterministic, so the next start fails in the same place. `PROPOSAL`: if the unchanged copy was bit-identical, mark the job as done; the reading already rejects a broken copy. Stop only if the unchanged copy failed |
+| **S7** | `PROPOSAL`: ask for the row number of the user's yes, as `run_stage0.sh --approval` does |
+
+Time: 757 simulated seconds at 12 to 21 s each are 2.5 to 4.4 h. Right.
+
+## 6. What would each result justify?
+
+| Result | Really shown | Not shown |
+|---|---|---|
+| **A** | in these three turns a straight cube twists less. Mainly for quarter turns R' on side +x, unless the half turn falls too | that pressing makes a cube straight; that the risk falls; that way II is better. It gives way II's repair a **reason to be tried** |
+| **B, as fixed now** | too little: it can also come from a crooked cube with a share of 30 to 40 % (S1). It must not be read as "way II loses its only repair" | that the half turn itself is the cause |
+| **B, with the vector reading** and half turns read alone | pressing has no good reason in these turns. This speaks against way II as far as way II rests on pressing; its other parts (joint ranges, speed) are untouched | anything about way I's chance, still about one in two for the twist |
+| **C** | nothing for or against. Likely (see section 2) | - |
+
+- No result changes the odds of way I. The decision page (`5495fa56`) says "for way I, or for stopping" beside a high value; "against pressing" is all that a high value shows.
+- One or two half turns from PR2 are a direction, not a rate.
+
+## What I would want before the run
+
+1. The vector reading, and the half turn read on its own (S1, S2). 2. The counter-check changed or only reported (S3), and the chances stated again. 3. The launcher's handling of a broken copy (S5). 4. A decision on s28160 t8 (S6). 5. A question to the user that names this test (S7).
+
+Points 1 and 2 must be fixed in writing **before** any result exists. After that: ready after the user's yes.
+
+## Not checked
+
+A real replay, `os.fork` with the simulator, Ctrl-C on a real run, memory during a copy, time beside the other project. My two pictures (drawn anew, additive) are simplified; the truth may lie between. The predictions for the copies rest on a rule that explains less than half of the twist. My calculations for this page are not committed (only this file
+was asked for); the additive table follows from the formula given.
