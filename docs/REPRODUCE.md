@@ -19,6 +19,10 @@ artifacts a public clone lacks.
 third-party notices, checklist, citation draft; nothing released). §0.7 is a placeholder skeleton for PR3, which has
 no committed records yet.
 
+**Update (2026-12-24, stranger check):** every command of §0.3 and §0.6 that needs no simulation was run in a new public
+clone of `main` `49cac47`, except `verify_g1.py` (memory limit of that session). §7.1 has the results and the
+corrections made here.
+
 **Labels** (as in `CLAUDE.md`):
 - `FACT`: read from a committed file or record, or measured on 2026-12-10 (sections 1-8) or 2026-12-19 (section 0) as
   stated.
@@ -56,8 +60,8 @@ Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main
 | OS | WSL2 Ubuntu 24.04 on Windows 11 | Ubuntu 24.04, native or WSL2. Clone to a path **outside OneDrive** (§2). |
 | Python | system 3.12.3 (`/usr/bin/python3.12`) | Python 3.12 (`requires-python ==3.12.*`) |
 | Packages | `uv.lock`; the record venv equals its Linux resolution (29 distributions) | uv 0.13.5, then `uv sync --locked` (§1.3). Core: `mujoco==4.0.1`, `numpy==2.5.4`, `scipy==1.18.1`; `pytest==9.2.0` in the default `dev` group. The `rl` group is needed for G3 work only. |
-| Disk | – | a clone downloads about 1.7 GiB (pack); the tracked tree is 2.8 GB (RELEASE_READINESS §1.2) |
-| RAM | 14.8 GB visible to WSL | about 2.1 GB free for the G1 re-check |
+| Disk | – | a clone downloads about 2.0 GiB and takes 4.9 GB on disk with its files (2026-12-24). It took 16.5 min on 2026-12-20. An interrupted `git clone` starts again from zero. |
+| RAM | 14.8 GB visible to WSL | about 2.1 GB free for the G1 re-check (it has no low-memory mode); 150 MB is enough for G2, G3 and G4 |
 | `MUJOCO_GL` | `egl` for offscreen renders | **not needed** for the verdict re-checks or for re-simulation, which build no renderer. The scripts that render set `MUJOCO_GL=egl` themselves (`os.environ.setdefault`): `docs/media/make_gif.py`, `docs/paper/figs/render_scene.py`, `experiments/D21_camera_placement/camera_study.py`, `experiments/D27_colour_reader/render.py`. They need a working EGL driver; which system packages provide it on the record host was not recorded (`NOT MEASURED`). |
 
 ```bash
@@ -90,7 +94,8 @@ Both tools write nothing:
 - the gate folder is listed before and after the run;
 - git is used read-only.
 
-Run them from the repository root.
+Run them from the repository root, with `PY` set as in §0.1. What each needs: `verify_g3.py` only Python 3.12, no
+package at all; `verify_g4.py` also numpy; `verify_g1.py` and `verify_g2.py` the whole environment of §0.1.
 
 ```bash
 $PY -B tools/verify_g1.py                    # G1 (M7)
@@ -102,6 +107,12 @@ Options (`FACT`, the argument parsers): `--repo PATH`, `--skip-git-check` (for a
 extracted archive), `--full` (print the whole report), `--max-diff N`. `verify_g2.py` also has `--no-artifacts`.
 Exit codes: 0 identical to the committed verdict; 1 different (or a write attempt or a frozen-path difference for G2);
 2 an input is missing.
+
+The expected outputs below were made at older commits. In your output `HEAD` is your own commit. The verdict, the counts
+and the "equal to committed" lines must be the same.
+
+`verify_g1.py` and `verify_g2.py` import the MuJoCo package, because the committed runner modules they load import it.
+They build no model and simulate nothing. `verify_g3.py` and `verify_g4.py` run without MuJoCo.
 
 **Expected output (`FACT`, 2026-12-19, tracked files only).**
 
@@ -135,7 +146,7 @@ no-write check of experiments/E8_scored_g2: OK, nothing changed
 ```
 
 `verify_g2.py` without the flag: on a clone it gives **exit 2** in about 2 s. The message is "git-ignored inputs
-missing ... `third_party_cad/robot/generated/xarm7_g2_1305+.xml`". With the original inputs it passed on the record
+missing ... `third_party_cad/robot/generated/xarm7_g2_1305+.xml`". This is expected on every public clone and is not a fault. With the original inputs it passed on the record
 host (RELEASE_READINESS §2.1: 41/41 artifact hashes match).
 
 When you report a G2 re-check made with `--no-artifacts`, say that the artifact check was not done.
@@ -192,9 +203,9 @@ The tool re-judges a G4 run folder from its records with its own code, written f
 executor (details and limits in §4.4). Default input: the D10 pilot (`experiments/E9_scored_g4/pilot_d10/`).
 
 ```bash
-$PY -B tools/verify_g4.py --skip-git-check              # the D10 pilot records (default folder and trials file)
+$PY -B tools/verify_g4.py                               # the D10 pilot records (default folder and trials file)
 $PY -B tools/g4_criteria_dump.py > /tmp/crit_d10.json   # criteria.py's per-tour output, in its own process
-$PY -B tools/verify_g4.py --skip-git-check --compare /tmp/crit_d10.json
+$PY -B tools/verify_g4.py --compare /tmp/crit_d10.json  # add --skip-git-check only for a tree without usable git
 $PY -B tools/verify_g4.py --results DIR --trials FILE   # another run folder (e.g. the scored run, once it exists)
 ```
 
@@ -207,7 +218,8 @@ skipped. The re-judged status itself (PASS / NOT PASSED / INCOMPLETE) does not s
 
 **Expected output on the D10 records (`FACT`, 2026-12-19, branch `g7-repro-guide` at `69a6bb0`, WSL, while the G4
 pilot ran).** `verify_g4.py --skip-git-check --compare <dump>`: exit 0, 2.6 s wall, 50 MB peak RSS; the dump itself
-exit 0. The output, abridged (the per-failure detail lines are omitted):
+exit 0. On an ordinary clone run it without `--skip-git-check`: 30 input files
+unchanged, 12 frozen paths changed since the pilot (reported only), exit 0 (2026-12-24). The output, abridged (the per-failure detail lines are omitted):
 ```
 mode: smoke (manifest commit e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke); 6 registered trials, 6 records, 2 start(s)
 kill-and-resume evidence: 2 starts; orphans moved to _interrupted/ and logged: 1; reconciled ledger lines: 1
@@ -299,7 +311,8 @@ Host: WSL Ubuntu-24.04, `PY=~/.venvs/rubiknetic/bin/python`, `OMP_NUM_THREADS=1`
 ```bash
 git clone https://github.com/Abdullah-Muz/Rubiknetic.git C && cd C          # 16.5 min here; 9,996 files, .git 2.0 GB
 R=$PWD/experiments/E9_scored_g4/pilot_r2
-# T = a folder OUTSIDE the clone holding tools/verify_g1.py, verify_g4.py, g4_criteria_dump.py from g7-repro-guide,
+# T = a folder OUTSIDE the clone holding tools/verify_g1.py, verify_g4.py, g4_criteria_dump.py (since 2026-12-20 they
+# are on main, so copy them from the clone's own tools/; pr2_verdict_ro.py needs verify_g1.py beside it),
 # and pr2_verdict_ro.py from experiments/D50_verify_g4/pr2_clean_clone/
 # (a) criteria.py per tour, and the run-level verdict code (verdict.verdict(); run_and_keep is not called)
 $PY -B $T/g4_criteria_dump.py --repo $PWD --results $R/run/results > /tmp/pr2_dump.json
@@ -307,8 +320,7 @@ $PY -B $T/pr2_verdict_ro.py $PWD                  # verdict.verdict() defaults (
 $PY -B $T/pr2_verdict_ro.py $PWD --no-artifacts   # verdict.verdict(check_artifacts=False)
 # (b) independent re-judge (git check on: an ordinary clone)
 $PY -B $T/verify_g4.py --repo $PWD --results $R/run/results --trials $R/trials.json --compare /tmp/pr2_dump.json
-# (c) D36 report: the committed report came from branch g4-pr2-report (section h); main's report.py has no section h
-git worktree add --detach ../C_d36 origin/g4-pr2-report && cd ../C_d36
+# (c) D36 report: that branch is merged, so main's report.py now has section h (checked 2026-12-23, no worktree needed)
 $PY -B experiments/D36_pilot_report/report.py $R/run/results --logs $R/logs --trials $R/trials.json \
     --name pr2_pilot_final --out-dir experiments/D36_pilot_report/out_repro
 ```
@@ -320,10 +332,13 @@ Results:
 | (a) `g4_criteria_dump.py` | 7/10 pass. s28151 5.2 drift -> WRONG_LAYER_TURN; s28153 5.1 ops-recorded -> OTHER; s28157 5.2 core-rot -> CONTACT_SLIP. **Byte-identical** to the committed re-judge dump (`pr2_rejudge/pr2_criteria_dump.json`). 1.4 s, 39 MB |
 | (a) `verdict.verdict()`, defaults | **INVALID**: 35 integrity problems, all `artifact unreadable` (the git-ignored manifest artifacts). The records are still judged: G4-1 n 10, pass 7. About 16 s, 127 MB |
 | (a) `verdict.verdict(check_artifacts=False)` | **NOT PASSED**, integrity holds, 7/10, same three reasons: equal to the committed D36 section a |
-| (b) `verify_g4.py --compare` | exit 0, NOT PASSED 7/10. 10 of 10 tours agree with criteria.py (pass, reason, first failing criterion, criterion-id set). Git check of 45 inputs OK; frozen paths `2276c24` -> `8a6273c` 0 changed; 16 of 51 artifacts hashed, 35 absent. 8.5 s, 54 MB |
+| (b) `verify_g4.py --compare` | exit 0, NOT PASSED 7/10. 10 of 10 tours agree with criteria.py (pass, reason, first failing criterion, criterion-id set). Git check of 45 inputs OK; frozen paths `2276c24` -> `8a6273c` 0 changed (at `49cac47`: 5 changed, the approved c1-only scoring change; reported only); 16 of 51 artifacts hashed, 35 absent. 8.5 s, 54 MB |
 | (b) `verify_g4.py --require-artifacts` | exit 2 (INPUTS MISSING: 35 of 51 artifacts absent) |
 | (c) D36, `g4-pr2-report` `3399496` | exit 0, 45.7 s, 140 MB. JSON vs committed, with roots, timestamps and runtimes normalised: meta, status, decisions, pilot, **c, d, g, h equal**. **a**: per-trial rows, records and blocks equal; run-level status INVALID instead of NOT PASSED (the 35 artifacts). **b**: equal except the `PILOT_DONE` mtime (checkout time). **f**: rows equal, the D31 ledger file 8/8 entries equal; only the fixed-length `stdout_tail` window is shifted by path lengths. **e**: not reproducible (robot MJCF absent); the committed e holds no carry data either (path error) |
 | (c) D36, main's `report.py` | runs (exit 0) but with D10 wording and no `pilot` / section h. Only section g is equal, so the committed report needs the public `g4-pr2-report` branch |
+
+`report.py` writes `experiments/D36_pilot_report/out_repro/` into the clone (untracked; it may be deleted). Its last line
+"sections with errors: ['e_carry_slip']" is expected without the robot model.
 
 Artifact gaps (G7 release question):
 - **Robot model, 34 files** (`third_party_cad/robot/generated/xarm7_g2_1305+.xml`, its gripper calibration JSON,
@@ -465,7 +480,7 @@ UV_PROJECT_ENVIRONMENT=~/.venvs/rubiknetic uv sync --locked --group rl --python 
 ### 1.4 Inputs that are not in the repository (git-ignored; `FACT` from `.gitignore` and the files named)
 | Input | Used by | How to obtain |
 |---|---|---|
-| `third_party_cad/robot/generated/xarm7_g2_1305+.xml` and `_gripper_calibration.json`, the `g2_meshes/*_g2.stl`, and the Menagerie and xarm_ros2 meshes the XML references | every G2 trial; 4 scene tests in `tests/test_scored_g2.py`; the G2 verdict's artifact check | Sources: MuJoCo Menagerie `ufactory_xarm7` (HEAD `370c43965323…`) and xArm-Developer `xarm_ros2` branch `humble` (HEAD `ac736c92b02d…`); BSD-3-Clause © UFACTORY. Steps: convert the G2 `.dae` meshes with `experiments/P2_robot_model/convert_g2_meshes.py` (needs trimesh/pycollada, not locked), then run `experiments/P2_robot_model/build_model.py --revision 1305+`. The exact URLs, revisions and hashes are in `third_party_cad/robot/SOURCES.md`, which is itself git-ignored. The commit hashes also appear in [`../experiments/P2_robot_model/README.md`](../experiments/P2_robot_model/README.md). The UFACTORY G2 STEP files have no licence; they were used for measurements only and must not be redistributed. |
+| `third_party_cad/robot/generated/xarm7_g2_1305+.xml` and `_gripper_calibration.json`, the `g2_meshes/*_g2.stl`, and the Menagerie and xarm_ros2 meshes the XML references | every G2 trial; 4 scene tests in `tests/test_scored_g2.py`; the G2 verdict's artifact check | Sources: MuJoCo Menagerie `ufactory_xarm7` (HEAD `370c43965323…`) and xArm-Developer `xarm_ros2` branch `humble` (HEAD `ac736c92b02d…`); BSD-3-Clause © UFACTORY. Steps: convert the G2 `.dae` meshes with `experiments/P2_robot_model/convert_g2_meshes.py` (needs trimesh/pycollada, not locked), then run `experiments/P2_robot_model/build_model.py --revision 1305+`. The exact URLs, revisions and hashes are in `third_party_cad/robot/SOURCES.md`, which is itself git-ignored, so a reader does not have it. The commit hashes also appear in [`../experiments/P2_robot_model/README.md`](../experiments/P2_robot_model/README.md); the full ids and source addresses are in [`G7_LICENCE_AUDIT.md`](G7_LICENCE_AUDIT.md), rows S2 and S5. The UFACTORY G2 STEP files have no licence; they were used for measurements only and must not be redistributed. |
 | `experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz` (magnet near-field table) | every M7 trial with magnets (G1, G2, D26, D28); `tests/test_scored_m7.py::test_counts` | `python experiments/D8_alignment/d8_1b_checks.py --tables-only` rebuilds the nominal 4×2 N35 tables. The D8 README gives about 8 min. Other sizes use `--size TAG --scale S`. |
 | `third_party_cad/*.glb`, `m3_hulls_*.json`, `*.snapshot.*.zip` (GrabCAD cube) | M3 prototype work only (D3) | GrabCAD terms; not redistributable. Not needed for M7, G1 or G2 (`INFERENCE`: no G1/G2 frozen path or artifact names them). |
 
@@ -503,6 +518,9 @@ Check a rebuilt copy against it (§4.2).
 ## 3. Test suite
 
 **Collection (`FACT`, 2026-12-10, `pytest --collect-only -q`):** 1,183 tests in 32 files; 16 s wall, 338 MB peak RSS.
+**The table below is that count and is out of date.** CI on `main` `49cac47` (2026-12-22, a clean clone) ran the same
+four processes: 1,833 passed and 10 skipped; G1 runner 34 passed (1 deselected); G2 59 passed and 4 skipped; G3 5 passed
+and 10 skipped; about 5 min of test time in all.
 
 | File | Tests | File | Tests | File | Tests |
 |---|---|---|---|---|---|
@@ -546,8 +564,9 @@ Notes:
 - Without the git-ignored inputs, the four G2 scene tests skip themselves; with `G2_REQUIRE_SCENE=1` they fail.
 - `tests/test_scored_m7.py::test_counts` needs the near-field tables; CI deselects it.
 - The resume tests resolve earlier commits by hash, so they need the full git history (CI uses `fetch-depth: 0`).
-- `INFERENCE` (not checked): CI's first pytest step runs `test_scored_m7.py` in the same process as the G4 tests. The
-  addendum's failure mode would then apply in CI too. The workflow predates the addendum.
+- On a clean clone, expect `test_scored_m7.py` to give 34 passed and 1 failed (`test_counts`, no tables) unless you add
+  `--deselect tests/test_scored_m7.py::test_counts`, as CI does (`INFERENCE` from CI's deselection).
+- CI runs `test_scored_m7.py` in its own process, so the order issue above does not apply there (`FACT`, `ci.yml`).
 
 ---
 
@@ -567,7 +586,8 @@ diff experiments/E7_scored_m7/RESULTS.md /tmp/g1.md      # expected: only one ex
   - Verdict "Option A … PASS"; 501 trials, 2 registered not run.
   - 1 min 34 s wall, **2.08 GB peak RSS**. It reads 819 MB of records in `results/`.
 - Per the M5 verdict script's docstring (`FACT`), the git-ignored near-field tables are never read. `INFERENCE`: the
-  G1 re-check should therefore work on a clean clone. It was run only in this working copy.
+  G1 re-check should therefore work on a clean clone. It passed on tracked files only (2026-12-19, §0.3); it has not been
+  run in a downloaded clone.
 
 ### 4.2 G2: `experiments/E8_scored_g2/analyze.py`
 The documented command is `python experiments/E8_scored_g2/analyze.py`. Two cautions before running it:
@@ -582,6 +602,9 @@ The documented command is `python experiments/E8_scored_g2/analyze.py`. Two caut
   - If HEAD ever differs on a frozen path, use a separate worktree at the manifest commit
     (`git worktree add ../rubiknetic-g2 a3e4c98`, outside OneDrive). Copy the §1.4 inputs into it and set
     `PYTHONPATH=$PWD/src` so that worktree's package is imported, not the editable install.
+
+**On a public clone use `tools/verify_g2.py --no-artifacts` (§0.3) instead of the program below:** the program asks for
+the artifact check and stops there with a `FileNotFoundError` (2026-12-24).
 
 **Read-only re-check used on 2026-12-10.**
 - It calls the verdict functions without `main()`, so nothing is written.
@@ -670,9 +693,9 @@ are under `experiments/G3_env/`.
   hashes, but the model files are not in the repository.
 - G3's later B1c and stress-region numbers (P-162-P-166) are outside this tool.
 
-### 4.4 G4 tour records: `tools/verify_g4.py` (added 2026-12-19; D10 development records only; scored G4 not yet run)
-G4 has no verdict yet: the pre-registration is a draft not in force and the scored run has not started. The only
-committed G4 runner records are the D10 pre-freeze pilot (6 smoke tours 28145-28150 at `e3fa63b`, recorded as a
+### 4.4 G4 tour records: `tools/verify_g4.py` (added 2026-12-19; pilot records only; scored G4 not yet run)
+G4 has no verdict yet: the pre-registration is a draft not in force and the scored run has not started. The
+committed G4 runner records are the PR2 pilot (10 smoke tours, §0.6) and the D10 pre-freeze pilot (6 smoke tours 28145-28150 at `e3fa63b`, recorded as a
 negative feasibility result, P-193). `tools/verify_g4.py` is the records-only re-check that SR-7 of
 `docs/G4_SCORED_RUN_REHEARSAL_2026-12-19.md` (branch `g4-postpilot-prep`) found missing. Command, expected output and
 runtime: §0.3.
@@ -846,14 +869,14 @@ if __name__ == "__main__":
 | [`experiments/D28_g4_planner/`](../experiments/D28_g4_planner/README.md) | G4 sequence planner (static kinematics), compiler/executor, development tours, fault block | `results/` (`feasibility.json`, `coverage_*.json`, `c3/`, `faults/`, …). Git-ignored: `results/compiled/batch*/`, `*.log` | `planner.py --n 1000 --lengths 6,8,10 --seed0 178000`: 3.0 h, single thread. `coverage.py`: 2 min on 12 workers. Tours are simulation (hours). The README's wall-time model is an `INFERENCE`. |
 | [`experiments/D29_g6_solver_feasibility/`](../experiments/D29_g6_solver_feasibility/README.md) | Two-phase solver and full-solve planning; no MuJoCo | `results/measure_601000.json`, `plan_602000.json`, `measure.log` | Commands in the README table (`measure.py 100 601000 OUT.json`, `plan_solves.py 50 602000 20 OUT.json 1000`). Runtime and memory `NOT MEASURED` in the README. |
 | [`experiments/D30_g6_edge_value/`](../experiments/D30_g6_edge_value/README.md) | Edge value and solution choice for full solves; planner only | `results/*.json` with `.log`s | Single process each, peak RSS ≤ 97 MB (README). Hours in the README are modelled, not measured. |
-| [`experiments/D31_rl_qualification/`](../experiments/D31_rl_qualification/README.md) | RL-qualification ledger over committed records (P-168 R-3) | `results/ledger_2026-12-10.json` | `python -B experiments/D31_rl_qualification/ledger.py --out OUT.json`. **Verified 2026-12-10** with `--out` in a scratch folder: identical to the committed JSON; 17 s, 64 MB. |
+| [`experiments/D31_rl_qualification/`](../experiments/D31_rl_qualification/README.md) | RL-qualification ledger over committed records (P-168 R-3) | `results/ledger_2026-12-10.json` | `python -B experiments/D31_rl_qualification/ledger.py --out OUT.json`. **Verified 2026-12-10** with `--out` in a scratch folder: identical to the committed JSON; 17 s, 64 MB. **On a public clone (2026-12-23) one entry differs:** the "edge-6 check" lists 1 carry instead of 6, because it reads compiled plans in the git-ignored `D28_g4_planner/results/compiled/batch*/`. The tool gives no warning. All rate rows are equal. |
 
 Two more places to look:
 - G4 scored work is a draft that is not in force (`experiments/E9_scored_g4/`). Its pilot folder `pilot_d10/` holds no
   gate result.
 - G3 was closed as a neutral comparison (P-166). Its records are under `experiments/G3_env/`.
   `tools/verify_g3.py` re-counts the closure numbers from them (§4.3).
-- `tools/verify_g4.py` re-judges G4 runner records (§4.4); today only the D10 pilot records exist.
+- `tools/verify_g4.py` re-judges G4 runner records (§4.4); the D10 and PR2 pilot records are committed.
 
 ---
 
@@ -869,6 +892,52 @@ Two more places to look:
 | `D31_rl_qualification/ledger.py --out <scratch>` | **verified** | identical to the committed ledger; 17 s, 64 MB |
 | any pytest execution; `selfcheck.py`; `run.py selfcheck`; §5.2 | **not run** | simulations and the suite were out of scope |
 | §1.3 environment creation | **not run** | nothing was installed |
+
+### 7.1 Stranger check of 2026-12-24 (public clone of `main` `49cac47`; records only, nothing simulated)
+
+How: a new clone from GitHub on the Linux disk, 10,203 files, clean tree, an environment with `HOME` and `PATH` only, one
+process at a time. Three things were not as for a real stranger: the machine is the record host; its existing Python
+environment was used (packages of §1.2); and the clone was made with `git clone --filter=blob:none` and its files were
+fetched in portions, because a plain `git clone` was stopped at a time limit of 280 s with 1.7 GiB received.
+
+| Command | Ends as the page says? | Result against the signed-off report | Time, peak memory |
+|---|---|---|---|
+| `verify_g1.py`; `E7_scored_m7/analyze.py --print` | **not run**: they need 2.1 GB, the session was limited to 1 GB | see the row below | – |
+| G1 records counted by a small separate program (not in the repository, not the verdict rule) | – | equal to `G1_REPORT_M7.md` §1: 501 records, all SHA-256 in the ledger; E1-1 to E1-6t 20, 24, 22, 40, 42, 20, 6, 6, 8, 16, all with the stored flag "pass" (204 / 204); 1,376 / 1,376 moves; 0 slip events; largest drift 0.761°, penetration 0.293 mm, turn error 0.372°, torque 0.191 N·m. Not compared: the 0.0035° rest value | 24 s, 140 MB |
+| `verify_g2.py --no-artifacts` | yes, exit 0 | 128 scored, 10 reported only, 100 turn trials, 0 failures; equal to `verdict.json` and `VERDICT.md`; 0 frozen paths changed | 2.4 s, 125 MB |
+| `verify_g2.py` | yes, exit 2 | names the first missing file, the robot model | 0.2 s |
+| `verify_g3.py`, git check on | yes, exit 0 | 53 of 53 numbers, 22 of 22 quotes; also with Ubuntu's own Python and no package | 0.9 s, 19 MB |
+| `g4_criteria_dump.py`, then `verify_g4.py --compare`, D10 | yes, exit 0 | 2/6; 6 of 6 tours agree, with and without the git check | 0.6 s, 52 MB |
+| the same for PR2 | yes, exit 0 | 7/10; dump byte-identical to the committed one; 10 of 10 tours agree | 1.0 s, 56 MB |
+| `verify_g4.py --require-artifacts`, PR2 | yes, exit 2 | 35 of 51 artifacts absent | 0.7 s |
+| `pr2_verdict_ro.py`, both ways | yes, exit 0 | INVALID (35 files absent) and NOT PASSED with integrity holding; 7 of 10 both times | 8 s, 130 MB |
+| D36 `report.py`, PR2 | yes, exit 0 | the ten tour results equal the committed report; INVALID and no section e for lack of the 35 files | 16 s, 142 MB |
+| D31 `ledger.py --out` | **no** (page corrected in §6) | one block differs: 1 carry instead of 6 | 4 s, 66 MB |
+| `make_release_archive.py`, dry run | yes, exit 0 | 9,213 files, 1.01 GB kept (the page's 9,000 was at an older commit) | 0.5 s, 132 MB |
+| the program in §4.2 | **no**, exit 1 (page corrected) | `FileNotFoundError`, robot model | 2 s |
+
+What a stranger needs: git, curl, Python 3.12, uv, and the 15 packages that `uv sync --locked` installs. Which files are
+missing is said clearly in §0.2 and §0.6: 34 robot model files and 1 magnet table.
+
+Corrected on this page on 2026-12-24:
+
+| Where | It said | It says now |
+|---|---|---|
+| §0.1 | download 1.7 GiB; nothing on time | 2.0 GiB, 4.9 GB on disk, 16.5 min, an interrupted clone starts again |
+| §0.1, §0.3 | nothing on what each check needs | memory and packages per check; G1 and G2 load MuJoCo but simulate nothing |
+| §0.3 | exit 2 of `verify_g2.py` without saying whether that is a fault | expected on every public clone |
+| §0.3 | G4 commands with `--skip-git-check` | without it on an ordinary clone |
+| §0.3 | outputs of older commits, not explained | which lines must be equal |
+| §0.6 | three tools "from g7-repro-guide"; a second worktree for the report | all on `main`; no worktree |
+| §0.6 | 0 frozen paths changed | 5 at `49cac47`, reported only |
+| §0.6 | nothing on the folder that the report writes, or on its error line | both named |
+| §1.4 | sources in a file that a reader does not have | also in `G7_LICENCE_AUDIT.md` |
+| §3, §8 | old test counts; a possible failure in CI | counts of 2026-12-22; no such failure |
+| §4.2 | a program that cannot end on a clone, without a warning before it | use `verify_g2.py --no-artifacts` |
+| §4.4, §6 | only D10 records exist | PR2's are committed too |
+| §6 | D31 ledger identical | one block differs on a clone |
+
+Not corrected here: `README.md` on `main` does not link to this page (done on branch `g7-stranger-test`).
 
 ---
 
@@ -897,7 +966,7 @@ Two more places to look:
 6. **Test suite:**
    - Order-dependent failures need several processes (§3).
    - Full-suite runtime has never been recorded.
-   - CI may currently hit the `test_scored_m7.py` order failure (`INFERENCE`).
+   - Resolved in CI: `test_scored_m7.py` has its own process, and CI is green at `49cac47` (2026-12-22).
 7. **Verdict scripts write into committed folders** when run as documented: G1 `RESULTS.md`; G2 `VERDICT.md`,
    `verdict.json`, `verdict_runs/`; G1 self-check `results_selfcheck/`. A release needs read-only re-check commands.
    §4 gives workarounds. Resolved 2026-12-11: `tools/verify_g1.py` and `tools/verify_g2.py` re-check both verdicts
