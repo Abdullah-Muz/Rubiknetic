@@ -230,7 +230,8 @@ for fn in sorted(glob.glob(PR3 + "/experiments/E9_scored_g4/pilot_r2/run/results
     p2 += [(abs(x["move"]["core_rot_deg"]), r["hold"]) for x in r["turn_logs"].values()]
 hi = sorted(x for x in p2 if x[0] > 2.0)
 say("PR2: the three turns over 2.0° are two-layer receives", len(hi) == 3 and {h for _, h in hi} == {"straddle"}, "PR2 records")
-words(f"larger than any c1 turn of PR2 ({max(x for x, h in p2 if h == 'c1'):.3f}°, B11). PR2 failed on the same limit three times, at "
+words(f"larger than any c1 turn of PR2 ({max(x for x, h in p2 if h == 'c1'):.3f}°, B11)", "PR2 records")
+words(f"PR2 failed on the same limit three times, at "
       f"{hi[0][0]:.3f}° to {hi[-1][0]:.3f}°", "PR2 records")
 
 # independent look and false stops
@@ -262,6 +263,23 @@ say("the risk report gives the same: 23 %, 0 to 53 %, 16.5 %, 19.1 %, 4 %, one o
 d43 = json.loads(rd(PR3 + "/experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json"))["A7d_log"]
 words(f"missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour "
       f'{d43[2]["t_decision"] - d43[1]["t_decision"]:.1f} s after the check had said "ok"', "RELEASE_CHECK_RISK; record of 28143")
+
+# core rotation by round and hold; tested length
+cr = json.loads(rd(REP + "/experiments/G7_techreport_checks/recount_core_rotation_out_2026-12-24.json"))
+bh = [cr["by_round_and_hold"][k_] for k_ in ("D10 c1", "D10 straddle", "PR2 c1", "PR2 straddle", "PR3 c1")]
+words("| Turns | " + " | ".join(str(g_["turns"]) for g_ in bh) + " |", "recount_core_rotation_out")
+words("| Largest core rotation | " + " | ".join(f"{g_['largest'][0][0]:.3f}°" for g_ in bh) + " |", "recount_core_rotation_out")
+words("| Turns over 2.0° | " + " | ".join(str(g_["over_the_limit"]) for g_ in bh) + " |", "recount_core_rotation_out")
+d1 = bh[0]["largest"][0]
+words(f"D10 had {d1[0]:.3f}° in a c1 tour that passed ({d1[1]}, {d1[2]})", "recount_core_rotation_out; D10 report: s28145 passed (P-193)")
+say("s28145 finished, and PR3's largest is the one computed here", d1[4] == "tour finished" and abs(bh[4]["largest"][0][0] - core[0][0]) < 6e-4, "recount_core_rotation_out; records")
+words(f"the same value in all {cr['turns_compared']} turns of the three pilots", "recount_core_rotation_out")
+say("largest difference between the two ways below 1e-6", max(cr["largest_difference_rotation_deg"], cr["largest_difference_slip_mm"]) < 1e-6, "recount_core_rotation_out")
+say("not visible: as in the look", all(x_ in look for x_ in ("force peaks shorter than 5 ms, and forces between cubies", "the first 6.9 s of each tour")), "PR3_INDEPENDENT_LOOK")
+words("force peaks shorter than 5 ms", "PR3_INDEPENDENT_LOOK")
+allrec = [json.loads(rd(f_)) for l_, d_ in (("D10", "d10"), ("PR2", "r2"), ("PR3", "r3")) for f_ in sorted(glob.glob(f"{PR3}/experiments/E9_scored_g4/pilot_{d_}/run/results/{l_}/s*.json"))]
+hn = lambda r_: r_["handoffs_completed"] if isinstance(r_["handoffs_completed"], int) else len(r_["handoffs_completed"])
+words(f"no tour had more than {max(r_['ops_completed'] for r_ in allrec)} operations or {max(map(hn, allrec))} handoffs, while the planned scored tours can have up to 24 handoffs", "records of 26 tours; candidate section 0.3", True)
 
 # joint ranges and speed (section 6.5)
 jr = json.loads(rd(REP + "/experiments/G7_techreport_checks/recount_joint_ranges_out_2026-12-24.json"))

@@ -1,6 +1,6 @@
 # PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24
 
-**79 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
+**90 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
 
 | # | Words or fact checked | Where | Result | Source |
 |---|---|---|---|---|
@@ -57,32 +57,43 @@
 | 51 | One turn came within 0.25° of failing its tour | 4.4.9 | OK | records |
 | 52 | the next largest is 1.398°, and 8 of 60 turns are above 1.0° | 4.4.9 | OK | records |
 | 53 | PR2: the three turns over 2.0° are two-layer receives | 4.4.9 | OK | PR2 records |
-| 54 | larger than any c1 turn of PR2 (1.563°, B11). PR2 failed on the same limit three times, at 2.155° to 2.263° | 4.4.9 | OK | PR2 records |
-| 55 | accepted as "B holds the cube" / 0.144 N (s28165, handoff 17) / at least 0.11 N / | 4.4.9 | OK | records, A7d_log |
-| 56 | allowed a second look / 3.16 N/s (s28166, handoff 13) / above 2.5 N/s / | 4.4.9 | OK | records, A7d_log |
-| 57 | B's fingers closed / 54.969 mm (s28170, handoff 9) / 54.68 to 56.18 mm / | 4.4.9 | OK | records, online_decisions (limits: G4 plan, quoted in the look) |
-| 58 | sink up to 1.915 mm into the cube (s28166, t10) | 4.4.9 | OK | records |
-| 59 | the look gives the same four values | 4.4.9 | OK | PR3_INDEPENDENT_LOOK |
-| 60 | at s28166, handoff 13, the first reading was 0.035 N, below the 0.11 N needed | 4.4.9 | OK | records, A7d_log |
-| 61 | stopped in 17 % of cases. For the same ten tours with new noise, the chance of at least one false stop is 19 % | 4.4.9 | OK | recompute_false_stop_out |
-| 62 | For **20 new clean tours**, as in the scored run: **about 23 %, with a range of 0 to 53 %** (bootstrap over the 15 c1 tours | 4.4.9 | OK | recompute_false_stop_out |
-| 63 | Without that one release it would be 4 % | 4.4.9 | OK | recompute_false_stop_out (whole tour s28166 left out; its other releases are near 0) |
-| 64 | the risk report gives the same: 23 %, 0 to 53 %, 16.5 %, 19.1 %, 4 %, one of six | 4.4.9 | OK | RELEASE_CHECK_RISK |
-| 65 | missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour 2.4 s after the check had said "ok" | 4.4.9 | OK | RELEASE_CHECK_RISK; record of 28143 |
-| 66 | 17 of 132 carries in 10 of 26 pilot tours were planned with arm A's joint 2 exactly at 120.0°; in PR3 9 of 51 carries in 5 of 10 tours | report | OK | recount_joint_ranges_out |
-| 67 | The commanded peak is 283, 424 or 565°/s for a way back of 180, 270 or 360° | report | OK | recount_joint_ranges_out |
-| 68 | half turns in PR3 counted in the records equal the speed study's; the same three peaks | 6.5 | OK | records; joint_speed_study |
-| 69 | In PR3 this concerns 29 of 60 turns (20 half turns and 9 quarter turns), in all ten tours | report | OK | joint_speed_study |
-| 70 | in all ten tours | 6.5 | OK | joint_speed_study |
-| 71 | in G2 59 of the 128 scored trials contain such a way back | report | OK | joint_speed_study |
-| 72 | the recorded torque shows at least 334°/s for the 360° cases | report | OK | joint_speed_study |
-| 73 | the wrong words are gone | report | OK | report |
-| 74 | the wall over the corner magnets would be 0.175 mm, against the 0.4 mm of the simulated piece | report | OK | AUDIT_SECOND_OPINION 1.4 |
-| 75 | the audit's second reading says the same | 2.1, 6.5 | OK | AUDIT_SECOND_OPINION |
-| 76 | re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out | report | OK | AUDIT_SECOND_OPINION 2 |
-| 77 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
-| 78 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
-| 79 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
+| 54 | larger than any c1 turn of PR2 (1.563°, B11) | 4.4.9 | OK | PR2 records |
+| 55 | PR2 failed on the same limit three times, at 2.155° to 2.263° | 4.4.9 | OK | PR2 records |
+| 56 | accepted as "B holds the cube" / 0.144 N (s28165, handoff 17) / at least 0.11 N / | 4.4.9 | OK | records, A7d_log |
+| 57 | allowed a second look / 3.16 N/s (s28166, handoff 13) / above 2.5 N/s / | 4.4.9 | OK | records, A7d_log |
+| 58 | B's fingers closed / 54.969 mm (s28170, handoff 9) / 54.68 to 56.18 mm / | 4.4.9 | OK | records, online_decisions (limits: G4 plan, quoted in the look) |
+| 59 | sink up to 1.915 mm into the cube (s28166, t10) | 4.4.9 | OK | records |
+| 60 | the look gives the same four values | 4.4.9 | OK | PR3_INDEPENDENT_LOOK |
+| 61 | at s28166, handoff 13, the first reading was 0.035 N, below the 0.11 N needed | 4.4.9 | OK | records, A7d_log |
+| 62 | stopped in 17 % of cases. For the same ten tours with new noise, the chance of at least one false stop is 19 % | 4.4.9 | OK | recompute_false_stop_out |
+| 63 | For **20 new clean tours**, as in the scored run: **about 23 %, with a range of 0 to 53 %** (bootstrap over the 15 c1 tours | 4.4.9 | OK | recompute_false_stop_out |
+| 64 | Without that one release it would be 4 % | 4.4.9 | OK | recompute_false_stop_out (whole tour s28166 left out; its other releases are near 0) |
+| 65 | the risk report gives the same: 23 %, 0 to 53 %, 16.5 %, 19.1 %, 4 %, one of six | 4.4.9 | OK | RELEASE_CHECK_RISK |
+| 66 | missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour 2.4 s after the check had said "ok" | 4.4.9 | OK | RELEASE_CHECK_RISK; record of 28143 |
+| 67 | / Turns / 15 / 9 / 30 / 26 / 60 / | 4.4.9 | OK | recount_core_rotation_out |
+| 68 | / Largest core rotation / 1.817° / 1.519° / 1.563° / 2.263° / 1.751° / | 4.4.9 | OK | recount_core_rotation_out |
+| 69 | / Turns over 2.0° / 0 / 0 / 0 / 3 / 0 / | 4.4.9 | OK | recount_core_rotation_out |
+| 70 | D10 had 1.817° in a c1 tour that passed (s28145, t12) | 4.4.9 | OK | recount_core_rotation_out; D10 report: s28145 passed (P-193) |
+| 71 | s28145 finished, and PR3's largest is the one computed here | 4.4.9 | OK | recount_core_rotation_out; records |
+| 72 | the same value in all 140 turns of the three pilots | 4.4.9 | OK | recount_core_rotation_out |
+| 73 | largest difference between the two ways below 1e-6 | 4.4.9 | OK | recount_core_rotation_out |
+| 74 | not visible: as in the look | 4.4.9 | OK | PR3_INDEPENDENT_LOOK |
+| 75 | force peaks shorter than 5 ms | 4.4.9 | OK | PR3_INDEPENDENT_LOOK |
+| 76 | no tour had more than 33 operations or 20 handoffs, while the planned scored tours can have up to 24 handoffs | report | OK | records of 26 tours; candidate section 0.3 |
+| 77 | 17 of 132 carries in 10 of 26 pilot tours were planned with arm A's joint 2 exactly at 120.0°; in PR3 9 of 51 carries in 5 of 10 tours | report | OK | recount_joint_ranges_out |
+| 78 | The commanded peak is 283, 424 or 565°/s for a way back of 180, 270 or 360° | report | OK | recount_joint_ranges_out |
+| 79 | half turns in PR3 counted in the records equal the speed study's; the same three peaks | 6.5 | OK | records; joint_speed_study |
+| 80 | In PR3 this concerns 29 of 60 turns (20 half turns and 9 quarter turns), in all ten tours | report | OK | joint_speed_study |
+| 81 | in all ten tours | 6.5 | OK | joint_speed_study |
+| 82 | in G2 59 of the 128 scored trials contain such a way back | report | OK | joint_speed_study |
+| 83 | the recorded torque shows at least 334°/s for the 360° cases | report | OK | joint_speed_study |
+| 84 | the wrong words are gone | report | OK | report |
+| 85 | the wall over the corner magnets would be 0.175 mm, against the 0.4 mm of the simulated piece | report | OK | AUDIT_SECOND_OPINION 1.4 |
+| 86 | the audit's second reading says the same | 2.1, 6.5 | OK | AUDIT_SECOND_OPINION |
+| 87 | re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out | report | OK | AUDIT_SECOND_OPINION 2 |
+| 88 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
+| 89 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
+| 90 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
 
 ## Numbers not covered
 
@@ -98,6 +109,12 @@ none
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8_rejudge.json` 71d4572c6669d68276d411179f7e1f8606b6e7df17c9d6b94285256834ba01ad
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8_rejudge.txt` 8db32f5682b6d0dea803c555c9867f1e02b6761a65705fdf31a1d3b952c484ac
 - `experiments/E9_scored_g4/criteria.py` d8f31dca891979ed5b666f5c2a0d7d26a4790ad3d606a7a0b4e0c1c346a814d4
+- `experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json` e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c
+- `experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json` 2f63e7a642147d80c5a89312e3c42bf78cf4581f6f488a9699c25b9ea3b9bfa7
+- `experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json` 5e5ad72db722ff1515c559b77c9aece9df60cd4a5408861f5df4a88f5f0722b2
+- `experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json` 44b66fbe755664b8dde79a66420bc0eaa9603612b3502ea3fd2c26c8d25d2df8
+- `experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json` f38781650cdc48db00060f5d9ec0998e5affeef83efec815f6b42988b170d443
+- `experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json` 1019e4babe3cd2f041a6247f45598f2e3875d2950bf295bff9410971e05b5f38
 - `experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json` b082b6907efb577e41369891e4393e55af193eccdf59cb7ebe7e96275d076f31
 - `experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28152.json` 3773cc13160f787acb3be3ea0d6533ffbd90624796ab2e96da81000d7247bd29
 - `experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json` 2ab4640877f4e59192ff5aa152fdb3367f18dc0297f7aa049021e4b3c1429e79

@@ -1023,8 +1023,15 @@ Read on 2026-12-24 from the main working tree, before the files were committed. 
 
 - **The core rotation is a narrow margin.** One turn came within 0.25° of failing its tour, and with it PR3, which allowed no failure. It is one turn: the next
   largest is 1.398°, and 8 of 60 turns are above 1.0°.
-- It is also larger than any c1 turn of PR2 (1.563°, B11). PR2 failed on the same limit three times, at 2.155° to 2.263°, all with two-layer receives
-  (B5-B7, B10).
+- It is also larger than any c1 turn of PR2 (1.563°, B11). **It is not the narrowest so far:** D10 had 1.817° in a c1 tour that passed (s28145, t12). PR2 failed on the same limit three times, at 2.155° to 2.263°, all with two-layer receives
+  (B5-B7, B10). By round and hold, largest value and turns over the limit:
+
+| | D10, c1 | D10, two-layer | PR2, c1 | PR2, two-layer | PR3, c1 |
+|---|---|---|---|---|---|
+| Turns | 15 | 9 | 30 | 26 | 60 |
+| Largest core rotation | 1.817° | 1.519° | 1.563° | 2.263° | 1.751° |
+| Turns over 2.0° | 0 | 0 | 0 | 3 | 0 |
+
 - **An independent look at the raw records** (a second assistant session with its own code; `experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md`, branch
   `g4-pr3-independent-look`, `1e0ed04a`) found nothing that contradicts 10 of 10. It adds three narrow margins:
 
@@ -1035,7 +1042,9 @@ Read on 2026-12-24 from the main working tree, before the files were committed. 
 | Width at which B's fingers closed | 54.969 mm (s28170, handoff 9) | 54.68 to 56.18 mm |
 
 - **What it could not confirm:** the turn angles, the drift and the pressing of cubies into each other come from one measuring program only; the
-  saved traces do not hold them.
+  saved traces do not hold them. The core rotation, the narrowest of these values, is measured by the same program, and both scorers read the stored number. It can be worked out again from
+  the cube poses stored at the end of each phase: the same value in all 140 turns of the three pilots. Those poses come from the same run.
+- **Not visible in the records at all:** force peaks shorter than 5 ms, the forces between cubies, and the first seconds of each tour (the pick-up from the stand).
 - **A value without a limit:** the finger pads sink up to 1.915 mm into the cube (s28166, t10). No criterion judges this, so a pass does not say that it is realistic.
 
 **The release check can stop a good tour by mistake** (`INFERENCE` from recorded data, no simulation; `RELEASE_CHECK_RISK_2026-12-24.md`, same branch; the main figures were calculated a second time with
@@ -1319,7 +1328,7 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
   licence); in G2 arm B's joint-limit margin of 19.1° is the tightest kinematic margin (`docs/writeup/G1_G2_DRAFT.md:450-454`),
   measured against the ranges of the model. In G4's plans the tightest is 0.0° (next point).
 - **The G4 plans do not all fit the current real xArm7** (`FACT`, planned angles, not measured ones; added 2026-12-24). The model lets joint 2 go
-  to 120°, the maker's current data end at 116°. 17 of 132 carries in 10 of 26 pilot tours were planned with arm A's joint 2 exactly at 120.0°; in PR3 9 of 51 carries in 5 of 10 tours.
+  to 120°, the maker's data sheet for the current arm ends at 116° (the wider range is the maker's too, from its robot description). 17 of 132 carries in 10 of 26 pilot tours were planned with arm A's joint 2 exactly at 120.0°; in PR3 9 of 51 carries in 5 of 10 tours.
   A robot with the narrower range could not carry out these plans as they are. The difference had been noted before the two-arm work
   (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md:89-90`, `:127`). P-17 (`docs/DECISION_LOG.md:95`) approved the narrower ranges for 1305+ arms; they exist in the model as a switch, which is off, and no later row says why.
 - **The wrist turns back faster than the real arm can** (`INFERENCE` from the code: every way back takes one second). After each turn arm B's
@@ -1334,6 +1343,8 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
   re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out (`docs/AUDIT_SECOND_OPINION_2026-12-24.md` section 2, `ae985864`).
 - Whether a rebuilt robot model or magnet table reproduces the manifest hashes has not been checked
   (`docs/writeup/G1_G2_DRAFT.md:472-474`).
+- **Tested length of G4 tours** (`FACT`): no tour had more than 33 operations or 20 handoffs, while the planned scored tours can have up to 24 handoffs. Of 39 different movements of arm A in PR3
+  (different if any joint ends more than 0.2 rad apart), 10 occurred only once (`experiments/D61_g6_long_plans/REVIEW_2026-12-24.md`, branch `g5-plan-from-camera`).
 - Second-host bit identity of re-simulation: not tested (decision G7-9 open, `docs/G7_PLAN_DRAFT.md:155`).
 
 ### 6.6 G5: both calibration steps missed their targets
@@ -1668,4 +1679,5 @@ Checked by `experiments/G7_techreport_checks/verify_pr3_numbers_2026-12-24.py` (
 It computes each number from its source, looks for the exact words in this report, and lists every number of section 4.4.9 that no check covers. Output with
 the SHA-256 of each source file: `experiments/G7_techreport_checks/verify_pr3_out_2026-12-24.md`. Not covered: the texts of 4.4.9.1, which were read by hand on 2026-12-23.
 The figures on false stops were calculated a second time by `recompute_false_stop_2026-12-24.py` in the same folder (needs numpy; output beside it).
+The core rotations by round and hold were counted again by `recount_core_rotation_2026-12-24.py` (same folder, needs numpy, output beside it).
 The joint angles and speeds of 6.5 were counted again by `recount_joint_ranges_2026-12-24.py` (same folder, output beside it).
