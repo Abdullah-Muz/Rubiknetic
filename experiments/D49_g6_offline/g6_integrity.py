@@ -1042,10 +1042,16 @@ def interruption_problems(out: Path, manifest: dict, registered, starts: list[di
 
 # ---- draft v3.1 §3: the start of a camera solve (g6_camera_run.py) ----------------------------------------------------------------------
 def log_camera(path: Path, kind: str, attempt_id, folder: Path, time: str, **fields) -> dict:
-    """One line of ``g6_camera_run.KINDS`` in the attempt registry, hash-chained; written by the runner, never counted as a run attempt."""
+    """One line of ``g6_camera_run.KINDS`` in the attempt registry, hash-chained; written by the runner, never counted as a run attempt. If the same line stands
+    there already (its answer could not be written, review L1), it is returned and not written again."""
     if kind not in CR.KINDS or attempt_id is None:
         raise ValueError(f"camera line {kind!r} of attempt {attempt_id!r}")
     path = Path(path)
+    for x in read_registry(path):
+        if (x.get("kind"), x.get("of_attempt")) == (kind, attempt_id) and all(x.get(q) == fields.get(q) for q in ("exp", "tid", "attempt")):
+            if any(x.get(q) != v for q, v in fields.items()):
+                raise ValueError(f"camera line {kind!r} for {fields.get('tid')} attempt {fields.get('attempt')} stands there with another file: nothing is read twice")
+            return x
     return _append_registry(path, {"seq": len(read_registry(path)) + 1, "kind": kind, "of_attempt": attempt_id,
                                    "folder": str(Path(folder).resolve()), "time": time, **fields})
 

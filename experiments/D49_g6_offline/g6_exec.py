@@ -668,7 +668,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
          "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
-         "camera_starts": CR.report(reg, recs), "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
+         "camera_starts": CR.report(reg, recs, out), "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],

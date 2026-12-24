@@ -404,7 +404,7 @@ def test_a_real_start_of_a_camera_list_asks_for_g5_and_for_a_real_reader():
     cam = {"start_source": "camera", "mode": "scored"}
     assert any("G5 is not signed off" in p for p in ask(cam, real)) and not any("not signed off" in p for p in ask(cam, real, row))
     assert any("G5 is not signed off" in p for p in ask(cam, real, row.replace("SIGNED", "NOT SIGNED")))
-    assert len([p for p in ask(cam, real, row) if "G5 has not delivered" in p]) == 5          # the sign-off alone is not enough
+    assert len([p for p in ask(cam, real, row) if "G5 has not delivered" in p]) == 6          # the sign-off alone is not enough
     for mode in ("smoke", "scored"):
         assert any("stand-in" in p for p in ask({**cam, "mode": mode}, fake, row))             # never in a real start, whatever the mode
     assert ask({"mode": "scored"}, fake) == [] and "probs += camera_gate(doc, executor, texts)" in Path(RSTART.__file__).read_text(encoding="utf-8")

@@ -15,6 +15,7 @@ the reading (work item W-6), the painted camera model, the reader, the planner f
 from __future__ import annotations
 
 import json
+import math
 import re
 
 _HASH = re.compile(r"[0-9a-f]{32}|[0-9a-f]{64}")
@@ -47,9 +48,52 @@ def runtime_request(ticket: str, views: list, calibration_sha256: str, robot_joi
     return dict(zip(REQUEST_KEYS, (ticket, views, calibration_sha256, robot_joints, robot_belief)))
 
 
+BELIEF = {"cube_position_m": 3, "cube_rotation": 9, "gripper_opening_m": 2}      # the only fields of ``robot_belief``, with their count of numbers
+MAX_JOINTS = 16
+
+
+def form_problems(req: dict) -> list[str]:
+    """A request has one fixed form: names of views and cameras, hashes, and otherwise numbers. No free text, no further field."""
+    def numbers(v, n) -> bool:
+        return isinstance(v, list) and (len(v) <= MAX_JOINTS if n is None else len(v) == n) and all(
+            isinstance(a, (int, float)) and not isinstance(a, bool) and math.isfinite(a) for a in v)
+    p = [] if set(req) == set(REQUEST_KEYS) else [f"fields {sorted(req)}"]
+    if not all(isinstance(v, dict) and set(v) == {"view", "camera", "sha256"} and v["view"] in (1, 2) and re.fullmatch(r"[a-z0-9_-]{1,24}", str(v["camera"]))
+               and _HASH.fullmatch(str(v["sha256"])) for v in req.get("views") or [{}]):
+        p.append("a view is more than its number, camera name and picture hash")
+    if not all(isinstance(req.get(k), str) and _HASH.fullmatch(req[k]) for k in ("ticket", "calibration_sha256")):
+        p.append("ticket or calibration is not a hash")
+    if not numbers(req.get("robot_joints"), None):
+        p.append(f"robot_joints is not a list of at most {MAX_JOINTS} numbers")
+    b = req.get("robot_belief")
+    if b is not None and not (isinstance(b, dict) and set(b) <= set(BELIEF) and all(numbers(v, BELIEF[k]) for k, v in b.items())):
+        p.append(f"robot_belief may hold only {BELIEF} (numbers)")
+    return p
+
+
+def clean_picture(data: bytes, stand_in: bool = False) -> tuple[bytes, str]:
+    """(picture without anything but its pixels, file ending). A PNG keeps only its size, pixel and end blocks: no text, time or other notes, nothing after the
+    end. Any other format is refused; ``stand_in``: the made-up pictures of the tests are kept as they are."""
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        if stand_in:
+            return data, "txt"
+        raise ValueError("a picture must be a PNG file")
+    out, i = data[:8], 8
+    while i + 12 <= len(data):
+        n, kind = int.from_bytes(data[i:i + 4], "big"), data[i + 4:i + 8]
+        block, i = data[i:i + 12 + n], i + 12 + n
+        if kind in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
+            out += block
+        if kind == b"IEND" and len(block) == 12 + n:
+            return out, "png"
+    raise ValueError("a picture is cut off")
+
+
 def leaks(obj, trial: dict) -> list[str]:
     """Places in ``obj`` (JSON-like; what a runtime process gets, or a file or error text it can see) that hold the trial's
-    id, seeds, scramble or solution."""
+    id, seeds, scramble or solution. **A help, not a proof:** it finds literal copies only. The same cube as facelet letters, a list in another order, the
+    length of the scramble, or anything drawn into the pixels of a picture is not found. What keeps the truth away is the fixed form of the request
+    (``form_problems``), the separate process without files and environment (``g6_camera_g5.run_guarded``), and the test with a wrong scramble."""
     x = trial.get("scramble") or {}
     secret = {str(trial.get(k)) for k in ("tid", "seed", "draw_seed") if trial.get(k) is not None}
     texts = {s for s in (x.get("moves"), trial.get("solution")) if isinstance(s, str) and s.strip()}

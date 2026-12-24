@@ -52,7 +52,15 @@ def compile_plan(plan_result: bytes) -> dict:
     """Executable operations of a planning result, in the format of ``compile.py``: {"meta": {"moves"}, "ops": [...], "fail": None | {...}}."""
 
 
-PARTS = ("run_camera_tour", "read_view", "finish_reading", "plan_from_reading", "compile_plan")
+@_waits("the guarded separate process for reader, solver, planner and compiler", "own process, empty environment, only its input bytes, a file guard like D59 "
+        "plan_worker.py; draft v3.1 §3.4; built after G5")
+def run_guarded(part: str, inputs: list):
+    """Runs one of ``read_view``, ``finish_reading``, ``plan_from_reading``, ``compile_plan`` in a process of its own: a new Python process, not a fork of the
+    tour; an EMPTY environment (the tour's names the run folder, whose manifest holds every scramble); only the input bytes on its standard input;
+    no file but the program, its tables and its model; the result bytes on its standard output. A refused access ends it, and the solve has failed."""
+
+
+PARTS = ("run_guarded", "run_camera_tour", "read_view", "finish_reading", "plan_from_reading", "compile_plan")
 
 
 def missing() -> list[str]:
@@ -60,10 +68,11 @@ def missing() -> list[str]:
 
 
 class Side:
-    """The reading and planning side of a real start."""
+    """The reading and planning side of a real start, the only one ``g6_camera_run.start_problems`` accepts. Every call goes through the guard: without it nothing
+    is read or planned, even when the four parts themselves are there."""
     STAND_IN = False
 
-    read_view = staticmethod(lambda *a: read_view(*a))
-    finish_reading = staticmethod(lambda *a: finish_reading(*a))
-    plan_from_reading = staticmethod(lambda *a: plan_from_reading(*a))
-    compile_plan = staticmethod(lambda *a: compile_plan(*a))
+    read_view = staticmethod(lambda *a: run_guarded("read_view", list(a)))
+    finish_reading = staticmethod(lambda *a: run_guarded("finish_reading", list(a)))
+    plan_from_reading = staticmethod(lambda *a: run_guarded("plan_from_reading", list(a)))
+    compile_plan = staticmethod(lambda *a: run_guarded("compile_plan", list(a)))

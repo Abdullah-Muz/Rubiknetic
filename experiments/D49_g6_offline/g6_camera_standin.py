@@ -82,8 +82,8 @@ class StandInCameraExecutor(F.FakeExecutor):
 
     def run_camera_tour(self, view: dict, guard_seeds, paint: dict, session) -> tuple[dict, dict]:
         for _ in range(CR.MAX_VIEWS):
-            shots = [{"camera": c, "data": picture(paint, c, view["tid"] + self.noise)} for c in ("left", "right")]
-            if session.look(shots, "c" * 64, [0.1, 0.2], {"grasp": "start"}, self.moment):
+            shots = [{"camera": c, "data": picture(paint, c, self.noise)} for c in ("left", "right")]
+            if session.look(shots, "c" * 64, [0.1, 0.2], {"cube_position_m": [0.5, 0.0, 0.3], "gripper_opening_m": [0.057, 0.085]}, self.moment):
                 break
         if self.break_at == "after_reading":
             raise ValueError("stand-in: the program broke between reading and plan")

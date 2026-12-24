@@ -1,7 +1,8 @@
 """The start of a camera solve inside the runner: files, order, binding, first check (route 1 of draft v3.1; UNSCORED; PROPOSAL; NOT IN FORCE).
 
 ONE SOLVE. The tour runs in one simulation and pauses for pictures (draft §3.3). During the pause the worker calls ``Session``:
-  look    the pictures' hashes and what the robot knows of itself go into ``request_N.json``; the reader sees only that and the pictures
+  look    the pictures' hashes and what the robot knows of itself go into ``request_N.json``, then the pictures themselves into ``picture_N_M.png``; only then
+          the reader gets the request and exactly these pictures
   plan    ``reading.json`` is written and logged in the attempt registry. Only then the solver and planner get it, its bytes and nothing else:
           ``plan_result.json``, ``plan.json`` (names its reading and its planning result), ``START.json`` (names all of them), logged again.
           Only then the arms may move on
@@ -15,13 +16,15 @@ scramble goes to the simulation side (paint). ``g6_camera_start.start_outcome`` 
 finds the cube unsolved. No reading, an impossible state, no solution, no plan: a failed solve with a record, never repeated.
 
 AFTER A RESTART (outside crash, once) the solve reads again. If the state differs from the first reading, the solve has failed: the same simulation must
-look the same. Strict choice, still to be confirmed by the user.
+look the same. The worker decides so, and both checks compare the two readings again. Strict choice; it counts unless the user objects.
+A worker that is killed while it writes leaves ``.NAME.tmp`` behind. Exactly these names are allowed, only in an attempt without a record, and reported.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -43,6 +46,7 @@ CHANGED = "reading_changed_after_restart"
 POLL_S, ANSWER_S = 1.0, 900.0                            # how often the runner looks for a question; how long the worker waits for an answer
 ATTEMPT_FIELDS = ("attempt", "start_sha256", "reading_sha256", "pictures")     # differ between a solve and its repeat; compared by content instead
 RUN_FIELDS = ("plan_spec", "plan_spec_sha256", "plan", "plan_sha256")
+MAX_PICTURES = 16                                         # of one view: four cameras, each with a metering and an exposed picture, and room to spare
 FILES = ("request_1.json", "request_2.json", "reading.json", "plan_result.json", "plan.json", "START.json", "ask_1.json", "ask_2.json", "logged_1.json",
          "logged_2.json")
 
@@ -76,6 +80,12 @@ def write_new(path: Path, raw: bytes) -> None:
 def folder(out: Path) -> Path:
     out = Path(out)
     return out.with_name(out.name + "_camera")
+
+
+def picture_names(d: Path, view: int, count: int, stand_in: bool) -> list[str]:
+    """The names under which the ``count`` pictures of a view are kept: PNG, or text for the made-up pictures of a stand-in."""
+    names = [f"picture_{view}_{i}.png" for i in range(1, count + 1)]
+    return [n if not stand_in or (d / n).is_file() else n[:-3] + "txt" for n in names]
 
 
 def attempt_folder(out: Path, key: tuple, n: int) -> Path:
@@ -129,18 +139,25 @@ class Session:
         n = len(self.requests) + 1
         if self.done or n > MAX_VIEWS or len(self.views) != len(self.requests):
             raise RuntimeError("camera start: every view is read once, before the plan")
+        if not 1 <= len(pictures) <= MAX_PICTURES:
+            raise RuntimeError(f"camera start: a view has 1 to {MAX_PICTURES} pictures, not {len(pictures)}")
         m = moment()
-        shas = [sha(p["data"]) for p in pictures]
+        clean = [CS.clean_picture(p["data"], bool(getattr(self.side, "STAND_IN", False))) for p in pictures]
+        shas = [sha(data) for data, _ in clean]
         req = CS.runtime_request(self.ticket, [{"view": n, "camera": p["camera"], "sha256": h} for p, h in zip(pictures, shas)], calibration_sha256,
                                  robot_joints, robot_belief)
         found = CS.leaks(req, self.trial)
         if found:
             raise RuntimeError(f"camera start: the request would give the scramble away: {found}")
+        if CS.form_problems(req):
+            raise RuntimeError(f"camera start: the request has not the fixed form: {CS.form_problems(req)}")
         raw = canon(req)
         self.requests.append(sha(raw))
         write_new(self.dir / f"request_{n}.json", raw)
+        for i, (data, ending) in enumerate(clean, 1):
+            write_new(self.dir / f"picture_{n}_{i}.{ending}", data)
         self.pictures += shas
-        v = self.side.read_view(raw, [p["data"] for p in pictures])
+        v = self.side.read_view(raw, [data for data, _ in clean])
         self.views.append(v)
         self.moments.append({"time": float(m["time"]), "steps": int(m["steps"]), "state_before": m["state_sha256"], "state_after": moment()["state_sha256"]})
         return bool(v["known"])
@@ -199,7 +216,7 @@ class Session:
             self.log(self.dir)
         end = time.monotonic() + ANSWER_S
         while not answer.exists():
-            if time.monotonic() > end:
+            if time.monotonic() > end and not answer.exists():      # looked once more: this process may have been halted between the two (review L2)
                 raise OSError("camera start: the runner did not log the reading; the arms do not move")
             time.sleep(min(POLL_S, 0.2))
 
@@ -281,6 +298,8 @@ def start_problems(doc: dict, executor) -> list[str]:
     side = getattr(executor, "camera_side", None)
     if side is None or not hasattr(executor, "run_camera_tour"):
         return ["camera list: this executor cannot read a cube. " + "; ".join(G5.missing())]
+    if side is not G5.Side and getattr(side, "STAND_IN", False) is not True:
+        return ["camera list: reader and planner may be reached only through g6_camera_g5.Side, which runs them in the guarded separate process"]
     if getattr(side, "STAND_IN", True) or getattr(executor, "STAND_IN", False):
         return ["camera list: a registered run never uses a stand-in"] if doc.get("mode") == "scored" else []
     return [f"camera list: G5 has not delivered {m}" for m in G5.missing()]
@@ -329,26 +348,48 @@ def bound_trial(out: Path, manifest: dict, t: dict, rec: dict, plan_root):
         return (t if rec.get("harness_exception") else {**t, "plan": ""}), folder(out)       # no usable start file: ``problems`` says so
 
 
-def _file_problems(d: Path, t: dict, n: int) -> tuple[list[str], dict | None, dict | None]:
-    """(problems, START, reading) of one attempt folder; START None if the attempt did not get that far."""
+def _temporary(names) -> set:
+    """Of ``names`` those that ``write_new`` uses while it writes one of the procedure's files."""
+    return {f for f in names if f[:1] == "." and f[-4:] == ".tmp" and (f[1:-4] in FILES or re.fullmatch(r"picture_[12]_([1-9]|1[0-6])\.(png|txt)", f[1:-4]))}
+
+
+def _picture_problems(d: Path, have: set, asked: list, stand_in: bool, complete: bool) -> tuple[list[str], set]:
+    """(problems, names of the kept pictures): each picture that a request names is there with the hash the request gives."""
+    p, names = [], set()
+    for k, r in enumerate(asked, 1):
+        for f, v in zip(picture_names(d, k, len(r["views"]), stand_in), r["views"]):
+            names.add(f)
+            if f not in have:
+                p += [f"{f} was not kept"] if complete else []       # a crash between the request and its pictures
+            elif sha((d / f).read_bytes()) != v["sha256"]:
+                p.append(f"{f} is not the picture that was read")
+    return p, names
+
+
+def _file_problems(d: Path, t: dict, n: int, recorded: bool) -> tuple[list[str], dict | None, dict | None]:
+    """(problems, START, reading) of one attempt folder; START None if the attempt did not get that far. ``recorded``: this attempt wrote the record."""
     p, have = [], {f.name for f in d.iterdir()} if d.is_dir() else set()
 
     def load(f):
         return json.loads((d / f).read_bytes()) if f in have else None
-    if have - set(FILES):
-        p.append(f"files the procedure does not write: {sorted(have - set(FILES))}")
     st, reading, result, plan = load("START.json"), load("reading.json"), load("plan_result.json"), load("plan.json")
+    reqs = [f for f in FILES[:MAX_VIEWS] if f in have]
+    asked = [load(f) for f in reqs]
+    more, pictures = _picture_problems(d, have, asked, any(f.endswith(".txt") for f in have) and (st is None or st["stand_in"] is True), st is not None or recorded)
+    p += more
+    strange = have - set(FILES) - pictures - (set() if recorded else _temporary(have))
+    if strange:
+        p.append(f"files the procedure does not write: {sorted(strange)}")
+    p += [f"a request has not the fixed form: {x}" for r in asked for x in CS.form_problems(r)]
     if st is None:
         return p, None, reading
     if reading is None:
         return p + ["a start without a reading"], st, None
     files = {f: sha((d / f).read_bytes()) for f in have}
-    reqs = [f for f in FILES[:MAX_VIEWS] if f in have]
     if [st["exp"], st["tid"], st["attempt"]] != [t["exp"], t["tid"], n]:
         p.append("the start belongs to another solve or attempt")
     if st["requests"] != [files[f] for f in reqs] or not reqs:
         p.append("a request is missing, was added or was changed")
-    asked = [load(f) for f in reqs]
     if any(set(r) != set(CS.REQUEST_KEYS) or r["ticket"] != st["ticket"] for r in asked):
         p.append("a request has other fields than allowed or another ticket")
     if [v["sha256"] for r in asked for v in r["views"]] != reading["pictures"] or st["pictures"] != reading["pictures"] or not reading["pictures"]:
@@ -373,7 +414,7 @@ def _file_problems(d: Path, t: dict, n: int) -> tuple[list[str], dict | None, di
 def _attempt_problems(out: Path, k: tuple, n: int, t: dict, rec: dict | None, mine: list, pictures: dict) -> list[str]:
     """``mine``: [(place, line)] of this run in the attempt registry. ``rec``: the record, if this attempt wrote it."""
     d = attempt_folder(out, k, n)
-    q, st, reading = _file_problems(d, t, n)
+    q, st, reading = _file_problems(d, t, n, rec is not None)
     here = [(i, x) for i, x in mine if (x.get("exp"), x.get("tid"), x.get("attempt")) == (*k, n)]
     places = {kind: [i for i, x in here if x.get("kind") == kind] for kind in ("run_begun", READING, STARTED)}
     for kind, there in ((READING, reading), (STARTED, st)):
@@ -390,6 +431,14 @@ def _attempt_problems(out: Path, k: tuple, n: int, t: dict, rec: dict | None, mi
         q.append("wrong order in the attempt registry; it must be: begun, read, planned, record")
     if rec is not None:
         q += _record_problems(rec, d, st, bool(places[READING] and places[STARTED]))
+    first = attempt_folder(out, k, n - 1) / "reading.json"
+    if n > 1 and reading is not None and st is not None and first.is_file():      # the two readings, compared here again (review M1)
+        a, b = json.loads(first.read_bytes())["fields"], reading["fields"]
+        same = (a["camera_status"], a["camera_observed_state"]) == (b["camera_status"], b["camera_observed_state"])
+        if not same and st["outcome"] == "RUN":
+            q.append("another state was read than before the restart, and the solve was run all the same")
+        if same and st["reason"] == CHANGED:
+            q.append("the start says that the reading changed after the restart, but it did not")
     if reading is not None and pictures.setdefault(tuple(reading["pictures"]), k) != k:
         q.append(f"the same pictures were read for {pictures[tuple(reading['pictures'])][1]}")
     if st is not None:
@@ -449,7 +498,12 @@ def _pose_moments(out: Path, k: tuple) -> dict | None:
 
 
 # ---- reports ----------------------------------------------------------------------------------------------------------------------------
-def report(reg, recs: dict) -> dict | None:
+def leftovers(out: Path) -> list[str]:
+    root = folder(out)
+    return sorted(f"{d.name}/{f}" for d in root.iterdir() if d.is_dir() for f in _temporary({x.name for x in d.iterdir()})) if root.is_dir() else []
+
+
+def report(reg, recs: dict, out: Path) -> dict | None:
     """Reading apart from execution (draft §3.2). Made after everything is decided; only here the true scramble is compared with the reading."""
     if not CS.is_camera(reg):
         return None
@@ -460,8 +514,10 @@ def report(reg, recs: dict) -> dict | None:
             rows[t["tid"]] = {"outcome": c["outcome"], "reason": c["reason"], "stand_in": c["stand_in"], "reading": "none" if c["read_state"] is None else
                               "right" if cube_of(c["read_state"]) == cube_of(t["scramble"]["cubie"]) else "wrong"}
     n = [r["reading"] for r in rows.values()]
-    return {"solves": rows, "statement": f"Start readings: {n.count('right')} right, {n.count('wrong')} wrong, {n.count('none')} without a state. A wrong or "
-                                         "missing reading is a failed solve and stays in N."}
+    left = leftovers(out)
+    return {"solves": rows, "leftovers": left, "statement": f"Start readings: {n.count('right')} right, {n.count('wrong')} wrong, {n.count('none')} without a state. A wrong or "
+                                         "missing reading is a failed solve and stays in N." + (
+                                             f" Half-written files of interrupted attempts, ignored: {left}." if left else "")}
 
 
 def never_final(recs: dict) -> list[str]:

@@ -274,6 +274,12 @@ TAMPER = {
     "another plan for the same reading": lambda c: other_plan(c, A),
     "plan made from another reading": lambda c: (edit(c.start(A), "plan.json", made_from={"reading_sha256": "0" * 64, "plan_result_sha256": "0" * 64}),
                                                  edit(c.start(A), "START.json", plan_sha256=CR.sha((c.start(A) / "plan.json").read_bytes())), relog(c, A)),
+    "edited picture": lambda c: (c.start(A) / "picture_1_1.txt").write_bytes(b"{}"),
+    "missing picture": lambda c: (c.start(A) / "picture_1_2.txt").unlink(),
+    "one picture more": lambda c: (c.start(A) / "picture_1_3.txt").write_bytes(b"{}"),
+    "pictures in another order": lambda c: [(c.start(A) / a).rename(c.start(A) / b) for a, b in (("picture_1_1.txt", "x"), ("picture_1_2.txt", "picture_1_1.txt"), ("x", "picture_1_2.txt"))],
+    "half-written file beside a record": lambda c: (c.start(A) / ".plan.json.tmp").write_bytes(b"{"),
+    "free text for the reader": lambda c: edit(c.start(A), "request_1.json", robot_belief="ten turns"),
     "stray file": lambda c: (c.start(A) / "notes.txt").write_text("{}"),
     "folder of a second attempt": lambda c: shutil.copytree(c.start(A), c.start(A, 2)),
     "the state moved on during the reading": lambda c: (edit(c.start(A), "START.json", moments=[{"time": 0.0, "steps": 0, "state_before": "a", "state_after": "b"}]), relog(c, A)),
@@ -376,7 +382,7 @@ def test_the_repeat_run_reads_and_plans_again_and_is_compared_by_content(cam, tm
 
 # ---- who may start --------------------------------------------------------------------------------------------------------------------------
 def test_every_part_that_g5_owes_refuses_with_a_plain_message():
-    assert len(G5.missing()) == len(G5.PARTS) == 5
+    assert len(G5.missing()) == len(G5.PARTS) == 6 and G5.PARTS[0] == "run_guarded"
     for n in G5.PARTS:
         with pytest.raises(G5.NotDelivered, match="G5 has not delivered"):
             getattr(G5, n)(b"", [])
@@ -393,7 +399,7 @@ def test_no_real_start_reaches_a_stand_in(cam, monkeypatch):
     doc = {"start_source": "camera", "mode": "scored"}
     assert any("never uses a stand-in" in p for p in CR.start_problems(doc, cam.executor()))
     real = type("E", (), {"camera_side": G5.Side, "run_camera_tour": staticmethod(G5.run_camera_tour)})()
-    assert len(CR.start_problems({**doc, "mode": "smoke"}, real)) == 5           # the real side, as long as G5 owes its parts
+    assert len(CR.start_problems({**doc, "mode": "smoke"}, real)) == 6           # the real side, as long as G5 owes its parts
     assert CR.start_problems({"mode": "scored"}, F.FakeExecutor(cam.src)) == []  # lists of compiled plans: unchanged
     names = [f for f in GO.solve_files() if "g6_camera_standin" in (GI.REPO / f).read_text(encoding="utf-8")]
     assert names == ["experiments/D49_g6_offline/g6_camera_g5.py"]                # one pinned file names it, in its description; none imports it
@@ -411,7 +417,7 @@ def test_the_route_is_part_of_the_pinned_hash_and_an_unknown_route_is_refused(ca
                      ({**cam.doc, "config": {k: v for k, v in cam.doc["config"].items() if k != "interruption_rule"}}, "needs the interruption rule")):
         with pytest.raises(X.Refusal, match=why):
             X.load_g6_trials(bad, base=d)
-    assert GO.PLANNED["camera route: pause, reading, second plan, record bound to its reading"] is False
+    assert [k for k, done in GO.PLANNED.items() if not done and "camera route" in k and "guarded separate process" in k]
 
 
 def test_a_worker_waits_until_the_runner_has_logged_its_reading(cam, tmp_path, monkeypatch):
@@ -478,3 +484,157 @@ def test_the_go_rule_never_counts_a_solve_of_a_stand_in(cam):
     run = next(x for x in lines(cam) if "attempt_id" in x)
     with pytest.raises(GO.Refused, match="stand-in of G5"):
         GO._solves(cam.doc, run, cam.reg, cam.d, lines(cam), {"code": T.CODE, "git": lambda *a: ""})
+
+
+# ---- after the independent review (REVIEW_CAMERA_ROUTE_2026-12-24.md) -------------------------------------------------------------------------
+@pytest.mark.parametrize("absent", G5.PARTS)
+@pytest.mark.parametrize("mode", ["smoke", "scored"])
+def test_five_of_the_six_parts_are_not_enough(monkeypatch, absent, mode):
+    """H1. The guarded process is a part like the others, and reader and planner cannot be reached around it."""
+    ex = type("E", (), {"camera_side": G5.Side, "run_camera_tour": staticmethod(G5.run_camera_tour)})()
+    doc = {"start_source": "camera", "mode": mode}
+    for n in G5.PARTS:
+        if n != absent:
+            monkeypatch.setattr(G5, n, lambda *a: "delivered")
+    assert [p for p in CR.start_problems(doc, ex)] and all(absent in p for p in CR.start_problems(doc, ex))
+    if absent == "run_guarded":
+        for n in ("read_view", "finish_reading", "plan_from_reading", "compile_plan"):
+            with pytest.raises(G5.NotDelivered, match="guarded separate process"):
+                getattr(G5.Side, n)(b"")
+    around = type("Around", (), {"read_view": staticmethod(lambda *a: None)})
+    ex.camera_side = around
+    assert any("only through g6_camera_g5.Side" in p for p in CR.start_problems(doc, ex))
+    monkeypatch.setattr(G5, absent, lambda *a: "delivered")
+    ex.camera_side = G5.Side
+    assert CR.start_problems(doc, ex) == []                                      # all six; the other gates are not asked here
+
+
+@pytest.mark.parametrize("case", ["passed with another second reading", "claims a change that is not there"])
+def test_each_check_compares_the_two_readings_by_itself(cam, monkeypatch, case):
+    """M1. The rule in the worker is broken; the run is INVALID for the first check and, on its own, for the second."""
+    other = cam.doc["trials"][1]["scramble"]["cubie"]
+    tid = cam.one()
+
+    def crash(j):
+        X.run_job(j, cam.executor())
+        cam.outside()(j)
+    if case.startswith("passed"):
+        cam.side.fault, cam.side.other = "wrong", other
+    monkeypatch.setattr(CR.Session, "_other_than_before", lambda self, r: self.attempt > 1 and case.startswith("claims"))
+    cam.boom = {tid: [crash]}
+    with pytest.raises(X.Interrupted):
+        cam.run()
+    cam.signal, cam.side.fault = None, None
+    cam.machine()
+    assert cam.run() == 1
+    p = X.run_verdict(cam.out, cam.doc, cam.d, code=T.CODE, git=lambda *a: "", attempt_registry=cam.reg)
+    s = cam.rescore()
+    assert p["integrity_status"] == s["status"] == "INVALID"
+    want = ("another state was read", "another cube than the first") if case.startswith("passed") else ("but it did not", "the reading gives None")
+    assert any(want[0] in x for x in p["integrity_problems"]) and any(want[1] in x for x in s["problems"]), (p["integrity_problems"], s["problems"])
+
+
+def test_the_pictures_are_there_before_they_are_read_and_are_the_ones_that_were_read(cam):
+    """M2."""
+    tid, there = cam.one(), []
+    real = cam.side.read_view
+    cam.side.read_view = lambda req, pics: (there.append([(cam.start(tid) / f"picture_1_{i}.txt").read_bytes() for i in range(1, len(pics) + 1)] == list(pics)), real(req, pics))[1]
+    assert cam.run() == 1 and there == [True] and cam.verdict()["combined_status"] == "REPORTED"
+
+
+@pytest.mark.parametrize("name, fine", [(".reading.json.tmp", True), (".picture_1_2.png.tmp", True), (".START.json.tmp", True), (".notes.json.tmp", False), ("reading.json.tmp", False),
+                                        (".picture_1_17.png.tmp", False), (".reading.json.tmp.tmp", False)])
+def test_only_the_known_temporary_names_are_allowed_and_only_without_a_record(cam, name, fine):
+    """M3. The same name beside a record is one of the changes above."""
+    tid = cam.one()
+
+    def crash(j):
+        X.run_job(j, cam.executor())
+        cam.outside()(j)
+    cam.boom = {tid: [crash]}
+    with pytest.raises(X.Interrupted):
+        cam.run()
+    (cam.start(tid) / name).write_bytes(b"half")
+    cam.signal = None
+    cam.machine()
+    assert cam.run() == 1
+    v = cam.verdict()
+    if fine:
+        assert v["combined_status"] == "REPORTED" and v["primary"]["camera_starts"]["leftovers"] == [f"G6fake__{tid}__attempt1/{name}"] == v["rescore"]["camera_leftovers"]
+        assert "Half-written files" in v["primary"]["camera_starts"]["statement"]
+    else:
+        assert v["combined_status"] == "INVALID" and cam.rescore()["status"] == "INVALID"
+
+
+def test_an_answer_that_came_while_the_worker_was_halted_counts(cam, tmp_path, monkeypatch):
+    """L2: halted after it had looked for the answer and before it looked at the clock."""
+    s = CR.Session(tmp_path / "w", ("e", "t"), 1, 1, cam.doc["trials"][0], cam.side)
+    now = iter([0.0, 1e6, 2e6, 3e6])
+    answer = s.dir / "logged_1.json"
+
+    def clock():
+        t = next(now)
+        if t:                                                                    # the halt: the answer comes, the time runs on
+            answer.write_bytes(b"{}")
+        return t
+    monkeypatch.setattr(CR.time, "monotonic", clock)
+    s._logged(CR.READING)
+    assert answer.exists()
+
+
+def test_the_same_question_is_never_logged_for_another_file(tmp_path):
+    """L1: the line that stands there is returned; another file under the same question is an error, not a second line."""
+    reg, f = tmp_path / "reg.jsonl", {"exp": "e", "tid": "t", "attempt": 1, "start": 1, "file": "reading.json"}
+    a = GI.log_camera(reg, CR.READING, "a1", tmp_path, "now", **f, sha256="1" * 64)
+    assert GI.log_camera(reg, CR.READING, "a1", tmp_path, "later", **f, sha256="1" * 64) == a and len(GI.read_registry(reg)) == 1
+    with pytest.raises(ValueError, match="nothing is read twice"):
+        GI.log_camera(reg, CR.READING, "a1", tmp_path, "later", **f, sha256="2" * 64)
+    assert GI.log_camera(reg, CR.READING, "a1", tmp_path, "later", **{**f, "attempt": 2}, sha256="2" * 64)["seq"] == 2
+
+
+def png(*blocks) -> bytes:
+    import zlib
+    return b"\x89PNG\r\n\x1a\n" + b"".join(len(d).to_bytes(4, "big") + k + d + zlib.crc32(k + d).to_bytes(4, "big") for k, d in blocks)
+
+
+def test_the_request_has_one_fixed_form_and_a_picture_keeps_only_its_pixels(cam):
+    """L3."""
+    good = CS.runtime_request("0" * 32, [{"view": 1, "camera": "rig_az60_el-30", "sha256": "a" * 64}], "c" * 64, [0.1] * 16, {"cube_position_m": [0.5, 0, 0.3], "cube_rotation": [1.0] * 9})
+    assert CS.form_problems(good) == [] and CS.form_problems({**good, "robot_belief": None}) == []
+    v = good["views"][0]
+    for k, bad in (("robot_belief", {"turns_of_the_scramble": 10}), ("robot_belief", {"cube_position_m": [0.5, 0, "10 turns"]}), ("robot_belief", "ten"), ("robot_belief", {"cube_position_m": [1, 2]}),
+                   ("robot_joints", [0.1] * 17), ("robot_joints", [float("nan")]), ("robot_joints", "x"), ("views", [{**v, "note": 1}]), ("views", [{**v, "camera": "R U R' U'"}]),
+                   ("views", []), ("ticket", "G6S_52200"), ("calibration_sha256", 1)):
+        assert CS.form_problems({**good, k: bad}), (k, bad)
+    assert CS.form_problems({**good, "extra": 1})
+    clean = png((b"IHDR", b"1234567890123"), (b"IDAT", b"pixels"), (b"IEND", b""))
+    noted = png((b"IHDR", b"1234567890123"), (b"tEXt", b"scramble\0R U"), (b"tIME", b"1234567"), (b"IDAT", b"pixels"), (b"IEND", b"")) + b"R U after the end"
+    assert CS.clean_picture(noted) == CS.clean_picture(clean) == (clean, "png")
+    for bad in (b"{}", clean[:-5], b""):
+        with pytest.raises(ValueError):
+            CS.clean_picture(bad)
+    assert CS.clean_picture(b"{}", True) == (b"{}", "txt")
+
+
+def test_the_second_check_finds_a_late_reading_in_the_pose_log(cam):
+    """L4."""
+    tid, cam.ex = cam.one(), {"pose": True}
+    assert cam.run() == 1 and cam.rescore()["status"] == "REPORTED"
+    st = json.loads((cam.start(tid) / "START.json").read_bytes())
+    for m in ({"time": 5.0, "steps": 10000}, {"time": 0.0, "steps": 7}, {"state_before": "f" * 64, "state_after": "f" * 64}):
+        edit(cam.start(tid), "START.json", moments=[{**st["moments"][0], **m}])
+        assert any("after the first turn" in p for p in cam.rescore()["problems"]), m
+
+
+def test_what_is_counted_must_have_been_practised_with_the_same_route(cam, tmp_path, monkeypatch):
+    """Choice N (P-214): a registered camera list needs a "go" from practice solves with cameras."""
+    system = {"settings": {}, "hold": "c1", "artifacts": {}, "code_compared": {}, "start_source": None}
+    raw = json.dumps({"decision": "go", "solves": [], "system": system}).encode()
+    (tmp_path / "r.json").write_bytes(raw)
+    line = {"kind": GO.KIND, "result_sha256": GO._sha(raw), "file": "r.json"}
+    monkeypatch.setattr(GO, "sets", lambda lines: [{"set": 1, "lines": [line], "opened": None, "camera": False}])
+    monkeypatch.setattr(GO, "not_of_record", lambda reg: [])
+    monkeypatch.setattr(GO, "code_now", lambda: {})
+    doc = {"mode": "scored", "config": {"interruption_rule": "v3.1", "go_result_sha256": GO._sha(raw)}, "trials": []}
+    route = lambda d: [p for p in GO.start_problems(d, tmp_path / "reg.jsonl") if "choice N" in p]  # noqa: E731
+    assert route(doc) == [] and len(route({**doc, "start_source": "camera"})) == 1

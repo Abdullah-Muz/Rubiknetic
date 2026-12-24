@@ -1100,7 +1100,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
            "run_ended": run_ended, "trials": per, "no_record": no_rec, "never_started": never, "n": n,
            "per_stage": per_stage, "stage_key": ".".join(STAGE_KEY), "state_discontinuities": sorted(flagged),
            "flag_for_review": bool(flagged) and H3_DISCONTINUITY_RULE == "fail_solve_and_flag",
-           "camera_starts": cam["rows"], "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
+           "camera_starts": cam["rows"], "camera_leftovers": cam["leftovers"], "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
     if len(per_stage) == 1:
         only = next(iter(per_stage.values()))
         res.update({q: only[q] for q in ("k_in_scope", "colour_solved", "k1_in_scope")})
@@ -1147,6 +1147,7 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
     if primary.get("camera_starts") is not None or rs.get("camera_starts") is not None:       # draft v3.1 §3.2
         check("camera_starts", {t: [v["outcome"], v["reason"], v["reading"]] for t, v in ((primary.get("camera_starts") or {}).get("solves") or {}).items()},
               rs.get("camera_starts"))
+        check("camera_leftovers", (primary.get("camera_starts") or {}).get("leftovers"), rs.get("camera_leftovers"))
     check("no_record", sorted(pa.get("no_record") or []), sorted(rs.get("no_record") or []))
     check("never_started", sorted(pa.get("never_started") or []), sorted(rs.get("never_started") or []))
     # G-28 (c) (P-202): both scorers flag the same trials for a cube-state discontinuity
@@ -1376,12 +1377,35 @@ def _letters(s) -> str:
     return "".join(FACES[i // 9] for i in s)
 
 
-def _camera_attempt(d: Path, k: tuple, n: int, trial: dict, rec, log: list, recorded: int | None, whole: list) -> tuple[list[str], list | None]:
+_KNOWN = r"(request|ask|logged)_[12]\.json|reading\.json|plan_result\.json|plan\.json|START\.json"
+_SHOT = r"picture_[12]_([1-9]|1[0-6])\.(png|txt)"
+
+
+def _first_turn_at(out: Path, k: tuple):
+    """(times, state hashes) of the pose log's readings up to the last one before the first turn; None without a pose log."""
+    f = out / str(k[0]) / f"{k[1]}.trace.npz"
+    if not f.is_file():
+        return None
+    with np.load(f, allow_pickle=False) as z:
+        if "cubepose_t" not in z.files or "cubepose_state_sha256" not in z.files:
+            return None
+        t, h = [float(v) for v in z["cubepose_t"]], [str(s) for s in z["cubepose_state_sha256"]]
+    last = 2 + (len(t) - 2) % 3                          # start readings, then three for each turn, one at the end
+    return t[:last], h[:last]
+
+
+def _camera_attempt(out: Path, d: Path, k: tuple, n: int, trial: dict, rec, log: list, recorded: int | None, whole: list) -> tuple[list[str], list | None]:
     """One attempt, from its files and its lines in the registry (``log``: [(place, line)] in order). Returns (problems, [outcome, reason, reading])."""
     p, files = [], {f.name: f.read_bytes() for f in d.iterdir()} if d.is_dir() else {}
-    if any(not re.fullmatch(r"(request|ask|logged)_[12]\.json|reading\.json|plan_result\.json|plan\.json|START\.json", f) for f in files):
+    half = {f for f in files if rec is None and re.fullmatch(rf"\.({_KNOWN}|{_SHOT})\.tmp", f)}      # cut off while writing; only without a record
+    if any(f not in half and not re.fullmatch(f"{_KNOWN}|{_SHOT}", f) for f in files):
         p.append("a file that the procedure does not write")
-    docs = {f: json.loads(b) for f, b in files.items() if f.endswith(".json")}
+    docs = {f: json.loads(b) for f, b in files.items() if f.endswith(".json") and f not in half}
+    # the kept pictures: view by view, in the order of the request, each with the hash the request gives
+    kept = {f.rsplit(".", 1)[0]: _sha(b) for f, b in files.items() if re.fullmatch(_SHOT, f)}
+    named = {f"picture_{q}_{i}": v["sha256"] for q in (1, 2) for i, v in enumerate((docs.get(f"request_{q}.json") or {}).get("views") or [], 1)}
+    if any(named.get(f) != h for f, h in kept.items()) or (set(named) != set(kept) and (rec is not None or "START.json" in files)):
+        p.append("the kept pictures are not the ones that were read")
     steps = [x["kind"] for _, x in log]
     while steps[1:2] == ["run_begun"]:
         steps = steps[1:]
@@ -1400,6 +1424,8 @@ def _camera_attempt(d: Path, k: tuple, n: int, trial: dict, rec, log: list, reco
             p.append("a start that nobody logged")
         return p, None
     s, r = docs["START.json"], docs["reading.json"]
+    if any(f.endswith(".txt") for f in files) and s["stand_in"] is not True:
+        p.append("a picture that is no picture file")
     asked = [docs[f] for f in sorted(files) if f.startswith("request_")]
     seen = [v["sha256"] for q in asked for v in q["views"]]
     whole.append((tuple(seen), k))
@@ -1444,9 +1470,22 @@ def _camera_attempt(d: Path, k: tuple, n: int, trial: dict, rec, log: list, reco
     if pr and pr["reading_sha256"] != s["reading_sha256"] or plan and plan.get("made_from") != {"reading_sha256": s["reading_sha256"],
                                                                                              "plan_result_sha256": s["plan_result_sha256"]}:
         p.append("the plan does not come from this reading")
-    changed = s["reason"] == "reading_changed_after_restart" and want is None and n > 1
+    before = d.with_name(d.name[:-len(str(n))] + str(n - 1)) / "reading.json"
+    other = False
+    if n > 1 and before.is_file():                       # both readings of a solve that began twice, side by side
+        old = json.loads(before.read_bytes())["fields"]
+        other = old["camera_status"] != f["camera_status"] or old["camera_observed_state"] != f["camera_observed_state"]
+        if other and s["outcome"] != "FAILED":
+            p.append("run although the second reading shows another cube than the first")
+    changed = s["reason"] == "reading_changed_after_restart" and want is None and other
     if s["solution"] != sol or not changed and (s["reason"], s["outcome"]) != (want, "RUN" if want is None else "FAILED") or changed and s["outcome"] != "FAILED":
         p.append(f"the start says {s['outcome']} / {s['reason']}, the reading gives {want}")
+    turns_log = _first_turn_at(out, k) if isinstance(rec, dict) and not broke and s["outcome"] == "RUN" else None
+    if turns_log is not None:                            # review L4: the views lie in this tour, before its first turn
+        t, h = turns_log
+        first = s["moments"][0]
+        if any(m["time"] > t[-1] or m["steps"] != round(m["time"] / 0.0005) for m in s["moments"]) or (first["time"], first["state_before"]) not in list(zip(t, h))[:2]:
+            p.append("a view lies after the first turn, or does not belong to this tour")
     if isinstance(rec, dict) and not broke:
         g = rec.get("g6") or {}
         c = g.get("camera") or {}
@@ -1463,8 +1502,7 @@ def _camera_attempt(d: Path, k: tuple, n: int, trial: dict, rec, log: list, reco
 
 
 def _camera(out: Path, reg: dict, man: dict, registry, begun: list, starts: list, recs: dict, byk: dict) -> dict:
-    """Own reading of the files of every camera start: {"problems", "rows": {tid: [outcome, reason, reading]} or None}. Not covered here (first check
-    only): whether the views lie before the first turn in the pose log."""
+    """Own reading of the files of every camera start: {"problems", "rows": {tid: [outcome, reason, reading]} or None, "leftovers": half-written files}."""
     side, on = out.with_name(out.name + "_camera"), reg.get("start_source") == "camera"
     p, rows, whole, aid = [], {}, [], (starts[0] if starts else {}).get("attempt_id")
     if man.get("start_source") != reg.get("start_source"):
@@ -1473,7 +1511,7 @@ def _camera(out: Path, reg: dict, man: dict, registry, begun: list, starts: list
     mine = [(i, x) for i, x in enumerate(lines) if aid and x.get("of_attempt") == aid and x.get("kind") in (
         "run_begun", "camera_reading", "camera_start", "run_record", "r10_record")]
     if not on:
-        return {"problems": p + (["camera start: found for a list of compiled plans"] if side.exists() or any("camera" in x["kind"] for _, x in mine) else []), "rows": None}
+        return {"problems": p + (["camera start: found for a list of compiled plans"] if side.exists() or any("camera" in x["kind"] for _, x in mine) else []), "rows": None, "leftovers": None}
     names = set()
     for k, t in byk.items():
         m = sum(1 for b in begun if (b.get("exp"), b.get("tid")) == k)
@@ -1484,7 +1522,7 @@ def _camera(out: Path, reg: dict, man: dict, registry, begun: list, starts: list
             log = [(i, x) for i, x in mine if (x.get("exp"), x.get("tid"), x.get("attempt")) == (*k, n)]
             done = [i for i, x in mine if x["kind"].endswith("record") and (x.get("exp"), x.get("tid")) == k]
             try:
-                q, row = _camera_attempt(d, k, n, t, rec, log, done[0] if done and rec is not None else None, whole)
+                q, row = _camera_attempt(out, d, k, n, t, rec, log, done[0] if done and rec is not None else None, whole)
             except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
                 q, row = [f"cannot be read ({type(e).__name__}: {e})"], None
             p += [f"camera start: {k[1]} attempt {n}: {x}" for x in q]
@@ -1495,4 +1533,5 @@ def _camera(out: Path, reg: dict, man: dict, registry, begun: list, starts: list
     p += [f"camera start: a line for {x.get('tid')} attempt {x.get('attempt')}, which was never begun" for _, x in mine if "camera" in x["kind"]
           and f"{x.get('exp')}__{x.get('tid')}__attempt{x.get('attempt')}" not in names]
     p += [f"camera start: {a[1][1]} and {b[1][1]} were read from the same pictures" for i, a in enumerate(whole) for b in whole[i + 1:] if a[0] == b[0] and a[1] != b[1]]
-    return {"problems": p, "rows": rows}
+    left = sorted(f"{f.parent.name}/{f.name}" for f in side.glob("*/.*.tmp")) if side.is_dir() else []
+    return {"problems": p, "rows": rows, "leftovers": left}

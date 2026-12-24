@@ -69,7 +69,7 @@ PLANNED = {
     "passes over started trials beside k of N": True,
     "stop of stage R after 10 failures": True,
     "corrected wording: the executor never receives X (recolour.py)": True,
-    "camera route: pause, reading, second plan, record bound to its reading": False,      # waits for G5
+    "camera route: pause, reading, second plan, record bound to its reading, guarded separate process for reader and planner": False,      # waits for G5
     "g6_compile.py, s1_compile.sh, run_logged.sh on the pinned list (v2 §10 item 7)": True,
     "G4 scope words and signed-off thresholds in every verdict (v2 §10 item 9)": False,       # waits for G4's outcome
     "status of the registered seeds in seed_audit.py": True,
@@ -597,7 +597,7 @@ def evaluate(docs: list[dict], reg_path: Path, base: Path, *, damaged: list | No
             repeats += s
             continue
         solves += s
-        systems.append({"commit": man.get("commit"), "code_of_the_runs": man.get("g6_code_sha256"), "code": told[x["registered_list_sha256"]], "settings": {q: cfg.get(q) for q in SETTINGS},
+        systems.append({"commit": man.get("commit"), "code_of_the_runs": man.get("g6_code_sha256"), "code": told[x["registered_list_sha256"]], "settings": {q: cfg.get(q) for q in SETTINGS}, "start_source": d.get("start_source"),
                         "artifacts": {f: h for f, h in (man.get("artifacts") or {}).items() if f not in {t.get("plan") for t in d["trials"]}}})
     for f in ("seed", "draw_seed", "record_sha256"):
         v = [s[f] for s in solves if s[f] is not None]
@@ -609,7 +609,7 @@ def evaluate(docs: list[dict], reg_path: Path, base: Path, *, damaged: list | No
     extra = sorted({s["seed"] for s in repeats} - {s["seed"] for s in solves})
     if extra:
         raise Refused(f"solve(s) without the pose log that repeat no counted solve: {extra}")
-    for q in ("code", "settings", "artifacts"):
+    for q in ("code", "settings", "artifacts", "start_source"):
         if any(y[q] != systems[0][q] for y in systems):
             raise Refused(f"the runs of the set differ in {q}: seven solves on one code with one set of settings are needed")
     fate = announced(cur["lines"], solves + repeats)
@@ -644,7 +644,7 @@ def evaluate(docs: list[dict], reg_path: Path, base: Path, *, damaged: list | No
             "system": {"commits": sorted({str(y["commit"]) for y in systems}), "code_of_the_runs": systems[0]["code_of_the_runs"],
                        "exact_codes": sorted({str(x.get("exact_code")) for x in cur["lines"] if x.get("kind") == ANNOUNCE and x["list_sha256"] in shas}),
                        "code_compared": code_now(), "switches_not_compared": {k: list(v) for k, v in SWITCHES.items()},
-                       "settings": systems[0]["settings"], "artifacts": systems[0]["artifacts"], "hold": HOLD},
+                       "settings": systems[0]["settings"], "start_source": systems[0]["start_source"], "artifacts": systems[0]["artifacts"], "hold": HOLD},
             "registry_sha256_before": _sha(reg_path.read_bytes())}
 
 
@@ -714,6 +714,9 @@ def start_problems(doc: dict, reg_path: Path) -> list[str]:
     other = sorted(q for q in SETTINGS if cfg.get(q) != system["settings"].get(q))
     if other:
         p.append(f"go rule: the settings differ from those of the preparation solves: {other}")
+    if doc.get("start_source") != system.get("start_source"):
+        p.append(f"go rule: the preparation solves used the route {system.get('start_source') or 'paper'!r}, this list {doc.get('start_source') or 'paper'!r}: what is counted "
+                 "must have been practised (choice N, P-214)")
     if any(t.get("hold") != system["hold"] for t in trials):
         p.append(f"go rule: a registered solve does not use the hold {system['hold']!r} of the preparation solves")
     after = [x["attempt_id"] for x in preparation_runs(ss[-1]["lines"][i + 1:])]

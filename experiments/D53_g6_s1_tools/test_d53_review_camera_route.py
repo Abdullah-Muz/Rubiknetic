@@ -34,6 +34,11 @@ def open_(what):
     return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_CAMERA_ROUTE_2026-12-24 {what}")
 
 
+def gone(what):
+    """Added by the author after the repair: the recorded behaviour is no longer so. The text of the case is unchanged."""
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"no longer so since the repair of {what}")
+
+
 # ---- 1. what reader and planner can know -------------------------------------------------------------------------------------------------
 class Peeker(SI.StandInSide):
     """A reader that never looks at a picture: it runs in the tour's process, finds the run folder in the environment and reads the scramble there."""
@@ -61,7 +66,6 @@ def test_FACT_a_reader_can_take_the_scramble_from_the_run_folder_and_no_check_no
     assert v["primary"]["camera_starts"]["solves"][tid]["reading"] == "right"
 
 
-@open_("H1: the file guard around reader and planner is not among the parts that must exist before a start")
 def test_H1_a_start_is_refused_while_the_file_guard_is_missing():
     assert any("guard" in m.lower() for m in G5.missing()) or any("guard" in k for k, done in GO.PLANNED.items() if not done)
 
@@ -75,6 +79,7 @@ def test_FACT_the_leak_search_finds_literal_copies_only(cam):  # noqa: F811
         assert CS.leaks(CS.runtime_request("0" * 32, [], "c" * 64, [0.1], hidden), t) == [], hidden
 
 
+@gone("L3: the stand-in writes no names into its pictures any more, and a PNG keeps only its pixels (g6_camera_start.clean_picture)")
 def test_FACT_nothing_searches_the_pictures_and_the_stand_in_even_puts_the_trial_id_into_them(cam):  # noqa: F811
     tid = cam.one()
     assert cam.run() == 1
@@ -82,7 +87,6 @@ def test_FACT_nothing_searches_the_pictures_and_the_stand_in_even_puts_the_trial
     assert all(tid.encode() in p for p in shots) and cam.verdict()["combined_status"] == "REPORTED"
 
 
-@open_("M2: only hashes of the pictures stay; nobody can read them again or see afterwards what they showed")
 def test_M2_the_pictures_of_a_start_are_kept(cam):  # noqa: F811
     cam.one()
     assert cam.run() == 1
@@ -120,13 +124,11 @@ def test_FACT_a_better_second_reading_is_a_failed_solve(cam, monkeypatch):  # no
     assert v["combined_status"] == "REPORTED" and T.passed(v) == []
 
 
-@open_("M1: that rule stands in one place in the worker; both checks have the two readings before them and do not compare them")
 def test_M1_the_checks_find_a_solve_that_passed_with_another_second_reading(cam, monkeypatch):  # noqa: F811
     tid, v = reread(cam, monkeypatch, False)
     assert not (v["combined_status"] == "REPORTED" and T.passed(v) == [tid])
 
 
-@open_("M3: a half-written file of a worker that was killed from outside makes the whole run INVALID")
 @pytest.mark.parametrize("name", [".plan.json.tmp", ".reading.json.tmp"])
 def test_M3_a_temporary_file_of_an_outside_crash_does_not_spoil_the_run(cam, name):  # noqa: F811
     tid = cam.one()
@@ -151,6 +153,7 @@ def late(c, tid):
     return rec
 
 
+@gone("L4: the second check looks at the pose log as well")
 def test_FACT_without_a_pose_log_a_late_reading_is_seen_by_nobody_and_with_one_only_by_the_first_check(cam):  # noqa: F811
     """Harmless for registered lists as long as they must have the pose log; the record's own hash of START.json still differs here."""
     tid, cam.ex = cam.one(), {"pose": True}
@@ -203,7 +206,6 @@ def test_FACT_one_question_is_answered_once_and_a_stale_one_of_another_attempt_n
     assert len(GI.read_registry(reg)) == 1
 
 
-@open_("L1: the line is written, its answer is not; asked again, the same reading is logged twice, and that makes the run INVALID")
 def test_L1_an_answer_that_could_not_be_written_does_not_log_the_reading_twice(cam, tmp_path, monkeypatch):  # noqa: F811
     reg, d, append = ask(tmp_path, cam)
     real = CR.write_new
