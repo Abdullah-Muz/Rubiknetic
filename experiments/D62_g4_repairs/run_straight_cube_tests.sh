@@ -1,11 +1,11 @@
 #!/bin/bash
-# D62: does a half turn twist a straight cube less? One replay after another, in the foreground (UNSCORED, DIAGNOSTIC state edits; prepared 2026-12-24, NOT RUN).
-#   bash run_straight_cube_tests.sh --dry-run            checks machine and inputs; starts nothing
-#   bash run_straight_cube_tests.sh --straight           the new test: s28156 t2 and t4, s28152 t4 and t8. NOT D51's C5. Only after the user's own yes stands in the decision log
-#   bash run_straight_cube_tests.sh --reserve            s28156 t10, only if the reading asks for it
-#   bash run_straight_cube_tests.sh --x4                 D51's X4 as prepared (P-208 (1), after PR3 by P-209); options can be combined
+# D62: how much of a large twist goes away with a straight cube? One replay after another, in the foreground (UNSCORED, DIAGNOSTIC state edits; prepared 2026-12-24, NOT RUN).
+#   bash run_straight_cube_tests.sh --dry-run                      checks machine and inputs; starts nothing
+#   bash run_straight_cube_tests.sh --straight --approval P-NNN    the test: half turns s28156 t4, s28160 t8, s28154 t4 and t6, then the quarter turn s28156 t2.
+#                                                                  P-NNN: the row of the decision log with the user's yes to the "straight-cube test". A yes to C5 or X4 is not that row
+#   bash run_straight_cube_tests.sh --x4                           D51's X4 as prepared (P-208 (1), after PR3 by P-209)
 # Before every job it refuses (exit 2) while another run of THIS project is active; other projects are named and ignored. It needs 5 GB available memory.
-# Stop: Ctrl-C. Start the same command again: finished jobs are skipped, an interrupted job begins from its start (there is no saving inside a job).
+# Stop: Ctrl-C. Start the same command again: finished jobs are skipped, an interrupted job begins from its start. A copy that crashes costs only that copy.
 # Outputs: experiments/D51_pr2_rca/out/ of the worktree g4-pr2-rca (not committed); logs in out/straight_cube/.
 set -u
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
@@ -16,10 +16,16 @@ PY=${SC_PY:-/home/fwdev/.venvs/rubiknetic/bin/python}
 PROC=${SC_PROC:-/proc}
 FREE=${SC_FREE:-free -m}
 MIN_MB=5000
-DRY=0; A=; B=; C=
-for a in "$@"; do case "$a" in --dry-run) DRY=1;; --straight) A="t2 t4 small t8";; --reserve) B=reserve;; --x4) C=x4;; *) A=; B=; C=; DRY=0; break;; esac; done
-JOBS=$(echo $A $B $C)
-if [ -z "$JOBS" ]; then [ "$DRY" = 1 ] && JOBS="t2 t4 small t8 reserve x4" || { sed -n '2,10p' "$0"; exit 2; }; fi
+DECISIONS=${SC_DECISIONS:-$MAIN/docs/DECISION_LOG.md}
+usage() { sed -n '2,11p' "$0"; exit 2; }
+DRY=0; A=; C=; ROW=
+while [ $# -gt 0 ]; do case "$1" in --dry-run) DRY=1;; --straight) A="s28156_t4 s28160_t8 s28154_t4 s28154_t6 s28156_t2";; --x4) C=x4;; --approval) ROW=${2:-}; shift;; *) usage;; esac; shift; done
+JOBS=$(echo $A $C)
+if [ -z "$JOBS" ]; then [ "$DRY" = 1 ] && JOBS="s28156_t4 s28160_t8 s28154_t4 s28154_t6 s28156_t2 x4" || usage; fi
+if [ -n "$A" ] && [ "$DRY" = 0 ]; then
+  [[ "$ROW" =~ ^P-[0-9]+$ ]] || { echo "REFUSED: --straight needs --approval P-NNN"; exit 2; }
+  grep -E "^\| $ROW \|" "$DECISIONS" 2> /dev/null | grep -qi "straight-cube test" || { echo "REFUSED: $ROW in $DECISIONS does not name the straight-cube test"; exit 2; }
+fi
 
 mine() {  # is process $1 this script or a child of it?
   local q=$1
@@ -64,7 +70,7 @@ if [ "$DRY" = 1 ]; then
 fi
 mkdir -p "$LOGS"
 exec 9> "$LOGS/.lock"; flock -n 9 || { echo "REFUSED: this script is already running"; exit 2; }
-CHILD=
+CHILD=; AGAIN=
 stop() { trap - INT TERM; [ -n "$CHILD" ] && { pkill -TERM -P "$CHILD" 2> /dev/null; kill -TERM "$CHILD" 2> /dev/null; wait "$CHILD" 2> /dev/null; }; echo "INTERRUPTED; start the same command again"; exit 3; }
 trap stop INT TERM
 for j in $JOBS; do
@@ -76,8 +82,11 @@ for j in $JOBS; do
   nice -n 10 "$PY" -B -u "$HERE/straight_cube_tests.py" run --turn "$j" >> "$LOGS/$j.log" 2>&1 9>&- < /dev/null &
   CHILD=$!; wait "$CHILD"; rc=$?; CHILD=
   echo "$(date -u +%FT%TZ) $j: END exit $rc"
-  [ "$rc" = 0 ] || { echo "STOPPED: $j failed, see $LOGS/$j.log; nothing further was started"; exit 1; }
-  date -u +%FT%TZ > "$LOGS/$j.ok"
+  if [ "$rc" = 4 ] && [ ! -f "$LOGS/$j.killed" ]; then      # a copy was killed from outside; one more try at the next start, the other jobs go on
+    date -u +%FT%TZ > "$LOGS/$j.killed"; AGAIN="$AGAIN $j"; continue
+  fi
+  case "$rc" in 0|4) date -u +%FT%TZ > "$LOGS/$j.ok";; *) echo "STOPPED: $j: the unchanged turn failed, see $LOGS/$j.log; nothing further was started"; exit 1;; esac
 done
+[ -z "$AGAIN" ] || echo "ONE MORE TRY: a copy was killed from outside in:$AGAIN. Start the same command again."
 [ -n "$C" ] && "$PY" -B /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/x_t18_variants.py analyse --variant x4      # D51's own reading of X4
 "$PY" -B "$HERE/straight_cube_tests.py" analyse | tee "$LOGS/reading.json"

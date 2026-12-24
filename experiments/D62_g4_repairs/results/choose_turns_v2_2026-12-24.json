@@ -1,0 +1,1088 @@
+{
+ "half_turns_above_1.2": [
+  {
+   "turn": "D10 s28145 t12",
+   "move": "U2",
+   "side": "-y",
+   "size": 1.82,
+   "crooked": 1.37,
+   "simulated_s": 412,
+   "twist": [
+    -0.86,
+    1.59,
+    0.2
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.86,
+    -1.59,
+    -0.2
+   ],
+   "straight_if_share_half": [
+    -0.43,
+    0.79,
+    0.1
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.86,
+    1.59,
+    0.2
+   ]
+  },
+  {
+   "turn": "PR3 s28169 t18",
+   "move": "R2",
+   "side": "+x",
+   "size": 1.75,
+   "crooked": 1.13,
+   "simulated_s": 548,
+   "twist": [
+    -1.5,
+    -0.9,
+    -0.14
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    1.5,
+    0.9,
+    0.14
+   ],
+   "straight_if_share_half": [
+    -0.75,
+    -0.45,
+    -0.07
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -1.5,
+    -0.9,
+    -0.14
+   ]
+  },
+  {
+   "turn": "PR2 s28160 t8",
+   "move": "R2",
+   "side": "+x",
+   "size": 1.56,
+   "crooked": 0.69,
+   "simulated_s": 259,
+   "twist": [
+    -1.12,
+    -1.08,
+    -0.12
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    1.12,
+    1.08,
+    0.12
+   ],
+   "straight_if_share_half": [
+    -0.56,
+    -0.54,
+    -0.06
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -1.12,
+    -1.08,
+    -0.12
+   ]
+  },
+  {
+   "turn": "PR2 s28154 t4",
+   "move": "R2",
+   "side": "-y",
+   "size": 1.48,
+   "crooked": 0.48,
+   "simulated_s": 133,
+   "twist": [
+    -0.95,
+    1.13,
+    -0.07
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.95,
+    -1.13,
+    0.07
+   ],
+   "straight_if_share_half": [
+    -0.48,
+    0.57,
+    -0.03
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.95,
+    1.13,
+    -0.07
+   ]
+  },
+  {
+   "turn": "PR2 s28154 t6",
+   "move": "L2",
+   "side": "+y",
+   "size": 1.47,
+   "crooked": 0.4,
+   "simulated_s": 207,
+   "twist": [
+    -0.21,
+    -1.39,
+    -0.44
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.21,
+    1.39,
+    0.44
+   ],
+   "straight_if_share_half": [
+    -0.1,
+    -0.7,
+    -0.22
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.21,
+    -1.39,
+    -0.44
+   ]
+  },
+  {
+   "turn": "PR2 s28156 t4",
+   "move": "F2",
+   "side": "-y",
+   "size": 1.44,
+   "crooked": 0.95,
+   "simulated_s": 145,
+   "twist": [
+    -1.22,
+    0.72,
+    -0.27
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    1.22,
+    -0.72,
+    0.27
+   ],
+   "straight_if_share_half": [
+    -0.61,
+    0.36,
+    -0.14
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -1.22,
+    0.72,
+    -0.27
+   ]
+  },
+  {
+   "turn": "D10 s28147 t8",
+   "move": "B2",
+   "side": "-y",
+   "size": 1.42,
+   "crooked": 0.85,
+   "simulated_s": 288,
+   "twist": [
+    -0.83,
+    1.16,
+    -0.01
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.83,
+    -1.16,
+    0.01
+   ],
+   "straight_if_share_half": [
+    -0.42,
+    0.58,
+    -0.01
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.83,
+    1.16,
+    -0.01
+   ]
+  },
+  {
+   "turn": "PR3 s28164 t6",
+   "move": "L2",
+   "side": "-y",
+   "size": 1.4,
+   "crooked": 0.71,
+   "simulated_s": 204,
+   "twist": [
+    -0.93,
+    1.04,
+    -0.08
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.93,
+    -1.04,
+    0.08
+   ],
+   "straight_if_share_half": [
+    -0.46,
+    0.52,
+    -0.04
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.93,
+    1.04,
+    -0.08
+   ]
+  },
+  {
+   "turn": "PR3 s28166 t16",
+   "move": "D2",
+   "side": "-y",
+   "size": 1.37,
+   "crooked": 1.25,
+   "simulated_s": 530,
+   "twist": [
+    0.0,
+    1.34,
+    -0.25
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.0,
+    -1.34,
+    0.25
+   ],
+   "straight_if_share_half": [
+    0.0,
+    0.67,
+    -0.12
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    0.0,
+    1.34,
+    -0.25
+   ]
+  },
+  {
+   "turn": "PR3 s28169 t2",
+   "move": "L2",
+   "side": "-y",
+   "size": 1.32,
+   "crooked": 0.59,
+   "simulated_s": 72,
+   "twist": [
+    -0.77,
+    1.07,
+    -0.08
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.77,
+    -1.07,
+    0.08
+   ],
+   "straight_if_share_half": [
+    -0.38,
+    0.53,
+    -0.04
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.77,
+    1.07,
+    -0.08
+   ]
+  },
+  {
+   "turn": "D10 s28145 t10",
+   "move": "L2",
+   "side": "+x",
+   "size": 1.27,
+   "crooked": 0.57,
+   "simulated_s": 345,
+   "twist": [
+    -0.98,
+    -0.81,
+    -0.08
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.98,
+    0.81,
+    0.08
+   ],
+   "straight_if_share_half": [
+    -0.49,
+    -0.4,
+    -0.04
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.98,
+    -0.81,
+    -0.08
+   ]
+  },
+  {
+   "turn": "D10 s28149 t6",
+   "move": "B2",
+   "side": "+y",
+   "size": 1.24,
+   "crooked": 1.58,
+   "simulated_s": 219,
+   "twist": [
+    -0.35,
+    1.14,
+    -0.36
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.35,
+    -1.14,
+    0.36
+   ],
+   "straight_if_share_half": [
+    -0.17,
+    0.57,
+    -0.18
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.35,
+    1.14,
+    -0.36
+   ]
+  }
+ ],
+ "quarter_turn": {
+  "turn": "PR2 s28156 t2",
+  "move": "R'",
+  "side": "+x",
+  "size": 1.29,
+  "crooked": 1.08,
+  "simulated_s": 80,
+  "twist": [
+   1.05,
+   0.76,
+   -0.05
+  ],
+  "straight_if_share_1": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mirrored_if_share_1": [
+   -1.05,
+   -0.76,
+   0.05
+  ],
+  "straight_if_share_half": [
+   0.52,
+   0.38,
+   -0.03
+  ],
+  "mirrored_if_share_half": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "straight_and_mirrored_if_share_0": [
+   1.05,
+   0.76,
+   -0.05
+  ]
+ },
+ "scatter_per_axis_if_every_edit_draws_the_turn_anew": {
+  "half": 0.39,
+  "quarter": 0.33
+ },
+ "sets": {
+  "1: s28156 t4": {
+   "scatter 0.1": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 98.2,
+      "B or C": 1.8
+     },
+     "half_width_of_the_range": 0.14,
+     "range_holds_the_true_share_percent": 94.2
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 98.3,
+      "C or A": 1.7
+     },
+     "half_width_of_the_range": 0.14,
+     "range_holds_the_true_share_percent": 94.2
+    }
+   },
+   "scatter 0.4": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 20.0,
+      "B or C": 79.9,
+      "C": 0.1
+     },
+     "half_width_of_the_range": 0.56,
+     "range_holds_the_true_share_percent": 94.2
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 17.9,
+      "B or C": 0.5,
+      "B or C or A": 32.7,
+      "C": 0.3,
+      "C or A": 48.7
+     },
+     "half_width_of_the_range": 0.56,
+     "range_holds_the_true_share_percent": 94.2
+    }
+   }
+  },
+  "2: and s28160 t8": {
+   "scatter 0.1": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 100.0
+     },
+     "half_width_of_the_range": 0.09,
+     "range_holds_the_true_share_percent": 94.4
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 100.0
+     },
+     "half_width_of_the_range": 0.09,
+     "range_holds_the_true_share_percent": 94.4
+    }
+   },
+   "scatter 0.4": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 39.5,
+      "B or C": 60.5
+     },
+     "half_width_of_the_range": 0.35,
+     "range_holds_the_true_share_percent": 94.4
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 37.3,
+      "B or C or A": 3.5,
+      "C or A": 59.3
+     },
+     "half_width_of_the_range": 0.35,
+     "range_holds_the_true_share_percent": 94.4
+    }
+   }
+  },
+  "3: and s28154 t4": {
+   "scatter 0.1": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 100.0
+     },
+     "half_width_of_the_range": 0.07,
+     "range_holds_the_true_share_percent": 94.9
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 100.0
+     },
+     "half_width_of_the_range": 0.07,
+     "range_holds_the_true_share_percent": 94.9
+    }
+   },
+   "scatter 0.4": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 54.4,
+      "B or C": 45.6
+     },
+     "half_width_of_the_range": 0.28,
+     "range_holds_the_true_share_percent": 94.9
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 53.6,
+      "B or C or A": 0.1,
+      "C or A": 46.3
+     },
+     "half_width_of_the_range": 0.28,
+     "range_holds_the_true_share_percent": 94.9
+    }
+   }
+  },
+  "4: and s28154 t6 (FINAL)": {
+   "scatter 0.1": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 100.0
+     },
+     "half_width_of_the_range": 0.06,
+     "range_holds_the_true_share_percent": 94.5
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 100.0
+     },
+     "half_width_of_the_range": 0.06,
+     "range_holds_the_true_share_percent": 94.5
+    }
+   },
+   "scatter 0.4": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 68.5,
+      "B or C": 31.5
+     },
+     "half_width_of_the_range": 0.24,
+     "range_holds_the_true_share_percent": 94.5
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 64.2,
+      "C or A": 35.8
+     },
+     "half_width_of_the_range": 0.24,
+     "range_holds_the_true_share_percent": 94.5
+    }
+   }
+  },
+  "5: and D10 s28145 t12": {
+   "scatter 0.1": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 100.0
+     },
+     "half_width_of_the_range": 0.05,
+     "range_holds_the_true_share_percent": 94.4
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 100.0
+     },
+     "half_width_of_the_range": 0.05,
+     "range_holds_the_true_share_percent": 94.4
+    }
+   },
+   "scatter 0.4": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 78.8,
+      "B or C": 21.2
+     },
+     "half_width_of_the_range": 0.21,
+     "range_holds_the_true_share_percent": 94.4
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 79.7,
+      "C or A": 20.3
+     },
+     "half_width_of_the_range": 0.21,
+     "range_holds_the_true_share_percent": 94.4
+    }
+   }
+  },
+  "6: and PR3 s28169 t18": {
+   "scatter 0.1": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 100.0
+     },
+     "half_width_of_the_range": 0.05,
+     "range_holds_the_true_share_percent": 95.2
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 100.0
+     },
+     "half_width_of_the_range": 0.05,
+     "range_holds_the_true_share_percent": 95.2
+    }
+   },
+   "scatter 0.4": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 88.2,
+      "B or C": 11.8
+     },
+     "half_width_of_the_range": 0.19,
+     "range_holds_the_true_share_percent": 95.2
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 87.7,
+      "C or A": 12.3
+     },
+     "half_width_of_the_range": 0.19,
+     "range_holds_the_true_share_percent": 95.2
+    }
+   }
+  },
+  "quarter turn s28156 t2 alone": {
+   "scatter 0.1": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 94.3,
+      "B or C": 5.7
+     },
+     "half_width_of_the_range": 0.16,
+     "range_holds_the_true_share_percent": 93.8
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 95.3,
+      "C or A": 4.7
+     },
+     "half_width_of_the_range": 0.16,
+     "range_holds_the_true_share_percent": 93.8
+    }
+   },
+   "scatter 0.4": {
+    "true share 0.0": {
+     "readings_percent": {
+      "B": 16.2,
+      "B or C": 83.7,
+      "B or C or A": 0.1,
+      "C": 0.1
+     },
+     "half_width_of_the_range": 0.63,
+     "range_holds_the_true_share_percent": 93.8
+    },
+    "true share 1.0": {
+     "readings_percent": {
+      "A": 16.4,
+      "B or C": 0.2,
+      "B or C or A": 41.7,
+      "C": 0.5,
+      "C or A": 41.1
+     },
+     "half_width_of_the_range": 0.63,
+     "range_holds_the_true_share_percent": 93.8
+    }
+   }
+  }
+ },
+ "final": {
+  "scatter 0.05": {
+   "true share 0.0": {
+    "readings_percent": {
+     "B": 100.0
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.15": {
+    "readings_percent": {
+     "B": 100.0
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.3": {
+    "readings_percent": {
+     "B": 3.0,
+     "B or C": 94.5,
+     "C": 2.5
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.4": {
+    "readings_percent": {
+     "C": 100.0
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.5": {
+    "readings_percent": {
+     "C": 100.0
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.6": {
+    "readings_percent": {
+     "C": 100.0
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.7": {
+    "readings_percent": {
+     "A": 2.5,
+     "C": 3.0,
+     "C or A": 94.5
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.85": {
+    "readings_percent": {
+     "A": 100.0
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 1.0": {
+    "readings_percent": {
+     "A": 100.0
+    },
+    "half_width_of_the_range": 0.03,
+    "range_holds_the_true_share_percent": 94.5
+   }
+  },
+  "scatter 0.1": {
+   "true share 0.0": {
+    "readings_percent": {
+     "B": 100.0
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.15": {
+    "readings_percent": {
+     "B": 99.8,
+     "B or C": 0.2
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.3": {
+    "readings_percent": {
+     "B": 3.0,
+     "B or C": 94.5,
+     "C": 2.5
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.4": {
+    "readings_percent": {
+     "B or C": 12.5,
+     "C": 87.5
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.5": {
+    "readings_percent": {
+     "C": 100.0
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.6": {
+    "readings_percent": {
+     "C": 89.2,
+     "C or A": 10.8
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.7": {
+    "readings_percent": {
+     "A": 2.5,
+     "C": 3.0,
+     "C or A": 94.5
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.85": {
+    "readings_percent": {
+     "A": 99.8,
+     "C or A": 0.2
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 1.0": {
+    "readings_percent": {
+     "A": 100.0
+    },
+    "half_width_of_the_range": 0.06,
+    "range_holds_the_true_share_percent": 94.5
+   }
+  },
+  "scatter 0.2": {
+   "true share 0.0": {
+    "readings_percent": {
+     "B": 99.8,
+     "B or C": 0.2
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.15": {
+    "readings_percent": {
+     "B": 68.5,
+     "B or C": 31.5
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.3": {
+    "readings_percent": {
+     "B": 3.0,
+     "B or C": 94.5,
+     "C": 2.5
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.4": {
+    "readings_percent": {
+     "B or C": 65.9,
+     "C": 34.1
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.5": {
+    "readings_percent": {
+     "B or C": 12.5,
+     "C": 84.5,
+     "C or A": 3.1
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.6": {
+    "readings_percent": {
+     "B or C": 0.2,
+     "C": 37.9,
+     "C or A": 61.9
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.7": {
+    "readings_percent": {
+     "A": 2.5,
+     "C": 3.0,
+     "C or A": 94.5
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.85": {
+    "readings_percent": {
+     "A": 64.2,
+     "C or A": 35.8
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 1.0": {
+    "readings_percent": {
+     "A": 99.8,
+     "C or A": 0.2
+    },
+    "half_width_of_the_range": 0.12,
+    "range_holds_the_true_share_percent": 94.5
+   }
+  },
+  "scatter 0.4": {
+   "true share 0.0": {
+    "readings_percent": {
+     "B": 68.5,
+     "B or C": 31.5
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.15": {
+    "readings_percent": {
+     "B": 23.9,
+     "B or C": 76.1
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.3": {
+    "readings_percent": {
+     "B": 3.0,
+     "B or C": 94.5,
+     "C": 2.5
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.4": {
+    "readings_percent": {
+     "B": 0.5,
+     "B or C": 84.9,
+     "B or C or A": 1.9,
+     "C": 12.4,
+     "C or A": 0.3
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.5": {
+    "readings_percent": {
+     "B or C": 48.4,
+     "B or C or A": 17.5,
+     "C": 22.5,
+     "C or A": 11.7
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.6": {
+    "readings_percent": {
+     "A": 0.1,
+     "B or C": 13.0,
+     "B or C or A": 22.8,
+     "C": 9.1,
+     "C or A": 55.0
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.7": {
+    "readings_percent": {
+     "A": 2.5,
+     "B or C": 2.7,
+     "B or C or A": 9.7,
+     "C": 0.9,
+     "C or A": 84.2
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 0.85": {
+    "readings_percent": {
+     "A": 21.2,
+     "B or C": 0.1,
+     "B or C or A": 1.1,
+     "C or A": 77.6
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   },
+   "true share 1.0": {
+    "readings_percent": {
+     "A": 64.2,
+     "C or A": 35.8
+    },
+    "half_width_of_the_range": 0.24,
+    "range_holds_the_true_share_percent": 94.5
+   }
+  },
+  "share 1 beside an equal push across, scatter 0.1": {
+   "readings_percent": {
+    "C": 100.0
+   },
+   "half_width_of_the_range": 0.06,
+   "range_holds_the_true_share_percent": 94.5
+  }
+ }
+}

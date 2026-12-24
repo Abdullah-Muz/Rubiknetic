@@ -1,22 +1,18 @@
-"""D62 (UNSCORED; DIAGNOSTIC ONLY; prepared 2026-12-24, NOT RUN): does a half turn twist the cube less when the cube lies straight in arm A's grip?
+"""D62 (UNSCORED; DIAGNOSTIC ONLY; prepared 2026-12-24, NOT RUN): how much of a large twist goes away when the cube lies straight in arm A's grip?
 
-Runs D51's prepared program ``x_t18_variants.py`` UNCHANGED (its git blob is checked), with two more turns and two counter-checks. Every edited run sets the cube's
-state BY HAND. That is a counterfactual for diagnosis, never part of an evaluation or a scored path; D51's disclosure text goes into every output.
+Second version, after review 0247a6b4. Runs D51's prepared program ``x_t18_variants.py`` UNCHANGED (its git blob is checked) on other turns and with more copies. Every edited run sets the
+cube's state BY HAND: a counterfactual for diagnosis, never part of an evaluation or a scored path; D51's disclosure text goes into every output.
 
   python -B straight_cube_tests.py dry      [--turn K]        checks every input; MuJoCo is blocked; nothing is run or written
   python -B straight_cube_tests.py run      --turn K          ONE replay: up to the turn once, then the edited copies one after another, then the control
-  python -B straight_cube_tests.py analyse                    reads what is there and applies C5_X4_READINGS_BEFORE_RUN.md
+  python -B straight_cube_tests.py analyse                    reads what is there and applies straight_cube_rule.py
 
-K:  t2 (PR2 s28156 t2), t4 (PR2 s28156 t4), t8 (PR2 s28152 t8): large twist and a clearly crooked cube.   small (PR2 s28152 t4): crooked cube, small twist, counter-check.
-    reserve (PR2 s28156 t10): only if one of the three does not count.   x4 (PR2 s28151 t18): exactly as D51 prepared it.   This is NOT D51's C5 (s28154 t4), which is left out.
+K: s28156_t4, s28160_t8, s28154_t4, s28154_t6 = ALL one-layer half turns of PR2 above 1.2 degrees; they give the reading. s28156_t2: a quarter turn, reported beside it.
+   x4: PR2 s28151 t18, exactly as D51 prepared it and read by D51's own rule.
 
-Copies made at the turn's start (``os.fork``, D51's way), 2.0 to 2.5 simulated seconds before arm B begins to grip:
-  c5_sq / x4_sq   the cube set straight in arm A's grip (D51's edit)
-  mirror          the same crookedness the other way round: the same kind of edit, twice as large, that does NOT straighten
-  zero            the same edit with angle zero: the program's own effect
-  x6_px           the cube moved by 1e-9 m (D51's X6 edit): how much does the value jump by itself?
-  control         nothing changed; must repeat the record bit for bit
-Beside D51's outputs every copy stores the pad forces since the edit (grip.npz; only copied from the trace the replay keeps anyway).
+Copies made at the turn's start (``os.fork``, D51's way), 2.0 to 2.5 simulated seconds before arm B begins to grip. The cube gets x times its recorded crookedness:
+  c5_sq (x = 0, D51's edit), half (0.5), minus_half (-0.5), mirror (-1); control = nothing changed, must repeat the record bit for bit
+  only in s28156_t4: zero (the same edit with angle zero, finds program errors) and x6_px (the cube moved by 1e-9 m, D51's X6 edit; reported)
 
 Import: D51's file refuses to be imported unless D51_X_DIAGNOSTIC_IMPORT_OK=1, a switch made for its own tests, so that no scored code can use it. This file is diagnostic
 too, sets the switch for itself only, and refuses to be imported in the same way (D62_DIAGNOSTIC_IMPORT_OK=1, for its tests).
@@ -44,12 +40,14 @@ X_PRESS = 1.0                                                        # mm; befor
 X_BLOB = "ac0a267c1a74243bd2225ea4dc6acc1b8f9a83e3"                  # the version on main (49cac47f) and on g4-pr2-rca
 REPLAY_BLOB = "41d1312d516bdb0e0c1bd1c78e1229aac452088d"             # D41 replay.py at the PR2 commit
 
-COPIES = ["c5_sq", "mirror", "zero", "x6_px"]
-TURNS = {"t2": ("s28156", "t2", "D62_s28156_t2", COPIES), "t4": ("s28156", "t4", "D62_s28156_t4", COPIES), "t8": ("s28152", "t8", "D62_s28152_t8", COPIES),
-         "small": ("s28152", "t4", "D62_s28152_t4", COPIES), "reserve": ("s28156", "t10", "D62_s28156_t10", COPIES), "x4": ("s28151", "t18", "X4", ["x4_sq"])}
-LARGE = ("t2", "t4", "t8")
-# fixed before any run, see C5_X4_READINGS_BEFORE_RUN.md; the limits of the readings A, B, C are in straight_cube_rule.py
-JUMP, ZERO, STRAIGHT, GRIP_N, RISE = 0.3, 0.05, 0.2, 1.0, 0.5       # degrees, degrees, degrees, newtons, degrees
+COPIES = ["c5_sq", "half", "minus_half", "mirror"]
+HALF = ("s28156_t4", "s28160_t8", "s28154_t4", "s28154_t6")
+QUARTER = "s28156_t2"
+TURNS = {k: (*k.split("_"), f"D62_{k}", COPIES + (["zero", "x6_px"] if k == "s28156_t4" else [])) for k in (*HALF, QUARTER)}
+TURNS["x4"] = ("s28151", "t18", "X4", ["x4_sq"])
+FACTOR = {"half": 0.5, "minus_half": 1.5, "mirror": 2.0, "zero": 0.0}   # part of D51's straightening rotation; what stays is (1 - factor) times the crookedness
+# fixed before any run, see C5_X4_READINGS_BEFORE_RUN.md; the reading itself is in straight_cube_rule.py
+ZERO, AIM, SETTLED, LOST_N, ENOUGH = 0.05, 0.2, 0.02, 30.0, 3       # degrees, degrees, degrees, newtons, half turns
 
 
 def blob(path: Path) -> str:
@@ -77,7 +75,7 @@ def load_x(path: Path = X_FILE):
 
 
 def turned(X, factor: float):
-    """D51's ``squared_core`` with ``factor`` times the rotation: 2 makes the crookedness w into -w, 0 leaves it."""
+    """D51's ``squared_core`` with ``factor`` times the rotation: 2 makes the crookedness w into -w, 0 leaves it: (1 - factor) w stays."""
     def edit(q_core, angvel_local, R_A):
         Rc = X.quat_to_mat(q_core)
         w, _ = X.lattice_residual(R_A.T @ Rc)
@@ -93,12 +91,12 @@ def extend(X) -> None:
     for key, (tid, turn, folder, variants) in TURNS.items():
         X.TARGET[key], X.FOLDER[key], X.VARIANTS[key] = (tid, turn), folder, list(variants)
     original, finish = X.apply_edit, X.finish
-    words = {"mirror": (2.0, "crookedness of the core in A's frame reversed (rigid rotation about the core origin)"), "zero": (0.0, "the same edit with angle zero")}
 
     def apply_edit(v, arm, R):
-        if v not in words:
+        if v not in FACTOR:
             return original(v, arm, R)
-        factor, text = words[v]
+        factor = FACTOR[v]
+        text = f"crookedness of the core in A's frame set to {1 - factor:g} times itself (rigid rotation about the core origin)"
         keep, X.squared_core = X.squared_core, turned(X, factor)
         try:
             log = original("c5_sq", arm, R)
@@ -178,8 +176,19 @@ def grip(folder: Path, before_turn_t: float) -> float | None:
     return float(a[:, 1:].sum(1).mean()) if len(a) else None
 
 
+def creep(folder: Path, X) -> float:
+    """How far (degrees) the cube still turned in arm A's grip during the last 0.5 s before the turn."""
+    with np.load(folder / "rows.npz") as z:
+        names = [str(n) for n in z["phase_names"]]
+        i = np.flatnonzero(z["phase"][:, 0].astype(int) == names.index(X.FORK_PHASE))
+        t, A, cube = z["t"][i, 0], z["baseA_R"][i], z["core_R"][i]
+    j = int(np.searchsorted(t, t[-1] - 0.5))
+    a, b = (A[k].reshape(3, 3).T @ cube[k].reshape(3, 3) for k in (j, -1))
+    return float(np.degrees(np.linalg.norm(X.rotvec(b @ a.T))))
+
+
 def read_turn(X, key: str, folder: Path | None = None, record: dict | None = None) -> dict:
-    """One turn: ``counts`` and the values, or the reason why it does not count."""
+    """One turn: ``counts`` with its fit, or the reason why it does not count. A copy that fails is left out and named; the turn counts with the straight copy and two others."""
     tid, turn, name, copies = TURNS[key]
     X.set_target(key)
     folder = folder or X.HERE / "out" / name
@@ -190,62 +199,80 @@ def read_turn(X, key: str, folder: Path | None = None, record: dict | None = Non
         rec = json.loads((X.PR2_RESULTS / "PR2" / f"{tid}.json").read_bytes())
         record = {"deg": rec["turn_logs"][turn]["move"]["core_rot_deg"], "t": rec["phase_end_core_pose"][X.FORK_PHASE]["t"]}
     control, S = X.role_metrics(folder / "control")
-    pre, bits = S.get("prefix_bit_identity") or {}, S.get("bit_identity") or {}
-    runs = {v: X.role_metrics(folder / v)[0] for v in copies if (folder / v / "summary.json").is_file()}
-    everyone = {"control": control, **runs}
-    out.update(record_deg=record["deg"], twist_deg={v: r.get("core_rot_deg") for v, r in everyone.items()}, crooked_before_the_turn_deg={v: r.get("r0_TA_end_norm_deg") for v, r in everyone.items()},
-               pad_force_before_the_turn_N={v: grip(folder / v, record["t"]) for v in everyone})
-    if not (pre.get("trace_identical") and pre.get("signals_identical") and bits.get("trace_identical") and bits.get("signals_identical") and not S["modules"].get("differs")
-            and not control["exception"] and control.get("core_rot_deg") is not None and abs(control["core_rot_deg"] - record["deg"]) <= X.V1C_TOL_DEG):
+    if not repeated(S) or control["exception"] or control.get("core_rot_deg") is None or abs(control["core_rot_deg"] - record["deg"]) > X.V1C_TOL_DEG:
         return {**out, "why": "the unchanged turn did not repeat the record"}
+    crooked, still = np.array(control["r0_TA_end_deg"]), creep(folder / "control", X)
+    out.update(record_deg=record["deg"], twist={"control": control["turn_rotvec_A_deg"]}, left_out={}, pad_force_N={"control": grip(folder / "control", record["t"])}, creep_deg={"control": still})
     for v in copies:
-        r = runs.get(v)
-        if r is None or r["exception"] or not r.get("Vm_ok") or r["violations_other_than_disclosed_edit"]:
-            return {**out, "why": f"copy {v} is missing or broken"}
-    sq = runs[copies[0]]
-    if np.linalg.norm(sq["edit"].get("residual_after_edit_deg", [np.inf])) > X.E1_MAX_DEG or any((runs[v]["edit"] or {}).get("max_cubie_robot_penetration_after_mm", np.inf) >
-                                                                                                 (X.E2_MAX_MM if key == "x4" else X_PRESS) for v in copies if v != "x6_px"):
-        return {**out, "why": "the edit itself failed"}
-    if sq["r0_TA_end_norm_deg"] > (X.E3_MAX_DEG if key == "x4" else STRAIGHT):
-        return {**out, "why": "the grip turned the straight cube again before the turn"}
-    if key == "x4":
-        return {**out, "counts": True}
-    if runs["mirror"]["r0_TA_end_norm_deg"] < 0.5 * control["r0_TA_end_norm_deg"]:
-        return {**out, "why": "the mirrored cube did not stay crooked"}
-    own = control["core_rot_deg"]
-    if abs(runs["zero"]["core_rot_deg"] - own) > ZERO:
-        return {**out, "why": "the edit with angle zero changes the value: the test measures the edit"}
-    if abs(runs["x6_px"]["core_rot_deg"] - own) > JUMP:
-        return {**out, "why": "the value jumps by itself"}
-    f = out["pad_force_before_the_turn_N"]
-    if any(f[v] is None or f["control"] is None or abs(f[v] - f["control"]) > GRIP_N for v in ("c5_sq", "mirror")):
-        return {**out, "why": "the edit changed arm A's grip force: the test measures the edit"}
-    return {**out, "counts": True}
+        why = None
+        if not (folder / v / "summary.json").is_file():
+            out["left_out"][v] = "crashed"
+            continue
+        r = X.role_metrics(folder / v)[0]
+        if r["exception"] or not r.get("Vm_ok") or r["violations_other_than_disclosed_edit"]:
+            out["left_out"][v] = "broken"
+            continue
+        f, c = grip(folder / v, record["t"]), creep(folder / v, X)
+        out["pad_force_N"][v], out["creep_deg"][v], out["twist"][v] = f, c, r["turn_rotvec_A_deg"]
+        aim = {"zero": 1.0, "x6_px": 1.0}.get(v, 1 - FACTOR.get(v, 1.0)) * crooked
+        if f is None or f < LOST_N:
+            why = "arm A lost its grip"
+        elif (r["edit"] or {}).get("max_cubie_robot_penetration_after_mm", 0.0 if v == "x6_px" else np.inf) > X_PRESS:
+            why = "the edit pressed the cube too far into the pads"
+        elif np.linalg.norm(np.array(r["r0_TA_end_deg"]) - aim) > AIM:
+            why = "the cube did not stay as crooked as it was set"
+        elif c > still + SETTLED:
+            why = "the cube was still moving when the turn began"
+        if why:
+            out["left_out"][v] = why
+    if "zero" in copies and "zero" not in out["left_out"] and np.linalg.norm(np.subtract(out["twist"]["zero"], out["twist"]["control"])) > ZERO:
+        return {**out, "why": "the edit with angle zero changes the twist: program error"}
+    good = {v: out["twist"][v] for v in COPIES if v not in out["left_out"]}
+    if "c5_sq" not in good or len(good) < 3:
+        return {**out, "why": "the straight copy and two others are needed"}
+    from straight_cube_rule import fit
+    return {**out, "counts": True, "fit": fit(out["twist"]["control"], good)}
 
 
-def together(rows: dict, rule) -> str:
-    """The reading over the three large turns; ``reserve`` stands in for at most one that does not count."""
-    good = [k for k in LARGE if rows[k]["counts"]]
-    if len(good) == 2 and rows["reserve"]["counts"]:
-        good.append("reserve")
-    if len(good) < 3:
-        return "undecided: fewer than three turns count" + ("; run the reserve turn" if len(good) == 2 and rows["reserve"].get("why") == "not run" and all(rows[k].get("why") != "not run" for k in LARGE) else "")
-    value = rule(*(float(np.mean([rows[k]["twist_deg"][v] for k in good])) for v in ("c5_sq", "mirror")))
-    s = rows["small"]
-    if not s["counts"]:
-        return f"{value}, without the counter-check ({s.get('why')})"
-    if value == "A" and s["twist_deg"]["c5_sq"] - s["twist_deg"]["control"] > RISE:
-        return "C: large turns fall, but the small one rises: straightening mixes the values"
-    return value
+def repeated(S: dict) -> bool:
+    pre, bits = S.get("prefix_bit_identity") or {}, S.get("bit_identity") or {}
+    return bool(pre.get("trace_identical") and pre.get("signals_identical") and bits.get("trace_identical") and bits.get("signals_identical") and not (S.get("modules") or {}).get("differs"))
+
+
+def reading(rows: dict) -> dict:
+    """The reading comes from the half turns only; the quarter turn stands beside it and changes nothing."""
+    from straight_cube_rule import together
+    q = {"quarter_turn_beside": together([rows[QUARTER]["fit"]]) if rows[QUARTER]["counts"] else rows[QUARTER]["why"]}
+    waiting = [k for k in HALF if rows[k].get("why") == "not run"]
+    if waiting:
+        return {"reading": "none yet: not all half turns have run", "waiting": waiting, **q}
+    error = [k for k in (*HALF, QUARTER) if "program error" in rows[k].get("why", "")]
+    if error:
+        return {"reading": "none: program error", "turns": error, **q}
+    good = [rows[k]["fit"] for k in HALF if rows[k]["counts"]]
+    if len(good) < ENOUGH:
+        return {"reading": f"none: only {len(good)} half turns count", **q}
+    return {**together(good), **q}
 
 
 def analyse() -> int:
-    X = load_x()
     sys.modules["mujoco"] = None
-    from straight_cube_rule import reading
-    rows = {k: read_turn(X, k) for k in TURNS}
-    print(json.dumps({"DIAGNOSTIC_STATE_EDIT": True, "turns": rows, "together": together(rows, reading)}, indent=1, default=float))
+    X = load_x()
+    rows = {k: read_turn(X, k) for k in (*HALF, QUARTER)}
+    print(json.dumps({"DIAGNOSTIC_STATE_EDIT": True, "turns": rows, "half_turns_together": reading(rows)}, indent=1, default=lambda x: x.tolist() if hasattr(x, "tolist") else str(x)))
     return 0
+
+
+def outcome(rc: int, folder: Path) -> int:
+    """0: done. 1: the unchanged turn failed. 4: the unchanged turn is good, but a copy was killed from outside (a signal, e.g. no memory): worth one more try.
+    A copy that crashed by itself would crash again, because the simulator repeats itself; the job is done and the reading leaves that copy out."""
+    f = folder / "control" / "summary.json"
+    if rc == 0 or not f.is_file():
+        return rc
+    S = json.loads(f.read_text())
+    if not repeated(S) or S["exception"]:
+        return 1
+    return 4 if any(c < 0 for c in (S.get("children_exit") or {}).values()) else 0
 
 
 def main() -> int:
@@ -260,8 +287,13 @@ def main() -> int:
     if a.turn is None:
         ap.error("run needs --turn")
     X = load_x()
-    return X.run(argparse.Namespace(variant=a.turn, code=str(CODE), records=str(X.PR2_RESULTS / "PR2"), manifest=str(X.PR2_RESULTS / "MANIFEST.json"), out=str(X.HERE / "out"),
+    folder = X.HERE / "out" / TURNS[a.turn][2]
+    (folder / "control" / "summary.json").unlink(missing_ok=True)     # only this test's own output of an earlier, unfinished try
+    for v in TURNS[a.turn][3]:
+        (folder / v / "summary.json").unlink(missing_ok=True)
+    rc = X.run(argparse.Namespace(variant=a.turn, code=str(CODE), records=str(X.PR2_RESULTS / "PR2"), manifest=str(X.PR2_RESULTS / "MANIFEST.json"), out=str(X.HERE / "out"),
                                     min_free_gb=5.0))
+    return outcome(rc, folder)
 
 
 if __name__ == "__main__":
