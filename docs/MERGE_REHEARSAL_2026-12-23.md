@@ -5,6 +5,22 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 
 ## 1. Result
 
+**Seventh pass, 2026-12-24, with the new `main` `876bc59e`** (PR3's records, rows P-219 to P-227, new README; git only): **0 conflicts,** each branch alone and all 15 one after the other in the order of section 2, the six patches left out.
+
+| Branch | Head | Branch | Head |
+|---|---|---|---|
+| `g4-post-pr3-plan` | `4c450fbf` | `g7-techreport-update` | `4bfa52d1` |
+| `g4-pr3-independent-look` | `833272f9` | `g7-repro-guide` | `529a798d` |
+| `g4-freeze-prep` | `0f0258a4` | `g7-stranger-test` | this branch |
+| `g4-d45-inject` | `d086e72f` | `g6-offline-tools` | `0f461e54` |
+| `g4-d45-readings` | `e73f516f` | `g6-scaling-bench` | `310604b7` |
+| `g4-tour-gif` | `e67d2a63` | `g5-perception-kickoff` | `325ba557` |
+| `g4-postpilot-prep` | `3c04385f` | `g5-plan-from-camera` | `e9c6f253` |
+| `g4-freeze-r3` | `acacdb5f` | | |
+
+- The README merges cleanly too, although both sides changed it. `main` has changed no controller path since `49cac47f`. No test was run; the checks of section 5 were not repeated for branches that moved.
+- **Merge 2 is not approved** (P-223). It waits for the choice between way I and way II ([`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md)). R2 is done: the technical report has no open PR3 place any more.
+
 **The tests have now been run on a merged tree** (`docs/MERGE_TEST_RUN_2026-12-24.md`, `g4-decision-audit`, `1bf49df7`; done by another agent in a rehearsal worktree that is never pushed; PASS order, steps 1 to 7 with 1b and 3b, without the technical report, G5, G6 and G7).
 
 - **No conflict, and no test failed because of the merge:** 2,917 passed, 5 failed, 20 skipped. The 5 need MuJoCo, which was blocked; they fail the same way on `main`'s code. `freeze_groups.py list` ends with 0 after every single step; the `postmerge` check of `post_pr3.sh` passes.
