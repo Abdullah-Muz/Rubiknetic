@@ -1,0 +1,8 @@
+start 1: commit 49cac47f43b0bf17423104613ed25dc45f607c4a+smoke; 10 of 10 trials to run; orphans moved 0; ledger lines reconciled 0; workers stopped 0
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+start1 exit 3
