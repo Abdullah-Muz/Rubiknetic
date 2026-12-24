@@ -100,7 +100,7 @@ Paths are repository-relative, so the two top-level folders drop straight into a
 `tools/artifact_bundle_files.json` marks each file as `upstream`, `modified` or `own` and gives the upstream object id. None of the 35 comes from GrabCAD.
 
 **Licence points that could not be confirmed (open):**
-1. **xarm_ros2 (16 files, and the 7 made from it).** The licence file at the root of the repository is BSD-3-Clause (fetched today, equal to our copy). But the package that holds the meshes says
+1. **xarm_ros2 (25 files: 16 unchanged, 7 converted meshes, the generated model and its calibration).** The licence file at the root of the repository is BSD-3-Clause (fetched today, equal to our copy). But the package that holds the meshes says
    `<license>TODO: License declaration</license>` (`xarm_description/package.xml`), and the ReadMe names no licence. That the root licence covers the meshes is an `INFERENCE`. A question to UFACTORY would settle it.
 2. **The +3 mm value** was measured on a UFACTORY STEP file without a licence ("All Rights Reserved" on the download page). That a single number may be published is an `INFERENCE`. User decision U-R5.
 3. No lawyer has read any of this.
@@ -294,3 +294,8 @@ The user approves this text before a release (checklist U-R6).
 - V1 (section 4) and V2 (rebuilding the 10 files we made and comparing them) have not been run.
 - The upstream checks of the proposal's section 6 were made on 2026-12-23, except the GrabCAD page, which the package does not need. Neither upstream repository has a `.gitattributes` file at its root.
 - A later run manifest (PR3, scored G4) that lists other git-ignored files needs a new list and a new package.
+- **The builder stops** without a `--refuse-name`, when a login, computer or git name cannot be found out, when such a name is too short to be searched for, while the two licence points are open
+  (switch `--licence-entry-open-accepted`, only after the owner's decision), and while `PACKAGE_INSTALL.md` says "Not available yet". Its `--help` text and introduction name the switches.
+- **Known gaps of the name search:** a name nobody told it; a part of a name inside a longer word or under four letters; exchanged letters (ue for ü); packed content that does not stand at the
+  beginning of a file; text inside pictures (the list has none). The contents of the 35 files are fixed by checksum and were read by the reviewer.
+- **Known gap of the installer:** two installations at the same time. If the first one fails (full disk) after the second one has reported success, files can be missing again; `--check` shows it.

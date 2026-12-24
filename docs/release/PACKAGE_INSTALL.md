@@ -3,7 +3,7 @@
 > **Not available yet (2026-12-23).** There is no release and no download today. This page describes how it will work for release `v0.1.0`.
 
 The repository lacks 35 files that the robot simulations need: the model of the robot arms and one table for the magnets. They are a separate download, because most of them come from other projects.
-**You do not need them to check our committed results.** You need `git`, about 5 GB of disk space, and Python 3.10 or newer. Nothing else has to be installed.
+**You do not need them to check our committed results.** You need `git`, about 6 GB of disk space, and Python 3.10 or newer. Nothing else has to be installed.
 
 ## Steps
 

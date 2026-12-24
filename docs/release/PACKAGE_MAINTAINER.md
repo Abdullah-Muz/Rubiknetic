@@ -5,7 +5,8 @@
 
 **What it is.** 35 files (8.7 MB before packing) that the public repository lacks: 34 for the robot model, 1 table for the magnets. They become a download on the release page and are never committed.
 
-**Before you start:** branch `g7-repro-guide` is merged into `main` (the tools are not there today), no simulation is running, and the points of section 5 are decided.
+**Before you start:** branch `g7-repro-guide` is merged into `main` (the tools are not there today), no simulation is running, and the points of section 5 are decided. **Then take the note
+"Not available yet" out of [`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md)** and commit that; this commit gets the tag. The builder refuses while the note is there.
 
 ## 1. Build (WSL, before the version tag is published)
 
@@ -13,14 +14,16 @@
 cd <your main folder> && git status --short --untracked-files=no         # must print nothing
 V=v0.1.0; REL=$(git rev-parse HEAD); OUT=~/rubiknetic_release            # HEAD = the commit that gets the tag
 PY=<Python of the project>                                               # any Python 3.10 or newer works
-OPT="--manifest-rev $REL --tracked-rev $REL --refuse-name <your Windows login>"
-$PY -B tools/build_artifact_bundle.py $OPT --list                        # only looks
-$PY -B tools/build_artifact_bundle.py $OPT --write --version $V --out $OUT     # builds
+look() { $PY -B tools/build_artifact_bundle.py --manifest-rev $REL --tracked-rev $REL --refuse-name "<Windows login>" --refuse-name "<first and family name>" "$@"; }
+look --list                                                              # only looks
+look --write --version $V --out $OUT                                     # builds, or says what is missing
 ```
 
 - The first command must print `OK: 35 (8,730,218 bytes)` near the top and `DRY RUN` at the end.
-- **Private names.** The tool looks for local paths, the login, the computer name and the git names in every file. It cannot know other names, so give each with its own `--refuse-name`: the
-  Windows login, account names. They are neither printed nor stored.
+- **Private names.** The tool looks for local paths, the login, the computer name and the git names in every file. It cannot know other names: give each with its own `--refuse-name`. At least one is
+  required. They are neither shown nor stored in the package. `NOT SEARCHED FOR` tells you what the tool could not do; with a very short name it asks you to look yourself first.
+- **Licence points.** The tool prints two open points and stops. Only if you have decided (section 5, questions 2 and 4) to publish all the same, add `--licence-entry-open-accepted`. The package says in
+  any case that the points are open.
 - `REFUSED` means: stop, and pass the message on. Never change the list or a file to get past it.
 
 ## 2. Look at it before you publish
@@ -53,6 +56,6 @@ Follow `PACKAGE_INSTALL.md` once more from the first line, now with the real dow
 | 1 | Publish these files as an attachment on GitHub (U-R1)? | yes; an archive with a DOI only if the paper needs it |
 | 2 | One length in our robot model, +3 mm on the finger pads, was measured on a UFACTORY drawing file for which we found no licence. Ship the number (U-R5)? | yes; the notice says where it comes from. The drawing itself is refused by the tool |
 | 3 | Is the text of `BUNDLE_NOTICE.txt` right (U-R6)? | yes |
-| 4 | The package that holds 16 of the files has the licence entry "TODO" at UFACTORY. Ask them first? | yes: [`QUESTION_TO_UFACTORY_DRAFT.md`](QUESTION_TO_UFACTORY_DRAFT.md). Whether to wait for the answer is your choice |
+| 4 | 25 of the 35 files depend on a UFACTORY package whose licence entry says "TODO" (16 unchanged meshes, 7 converted ones, our robot model and its calibration). Publish all the same, or ask first? | ask first: [`QUESTION_TO_UFACTORY_DRAFT.md`](QUESTION_TO_UFACTORY_DRAFT.md). Whether to wait for the answer is your choice. **Not decided today** |
 | 5 | May the package be tried in a fresh copy before publishing (U-R3)? | yes |
 | 6 | Version name (U-R2) | `v0.1.0`, once G4 has an outcome |
