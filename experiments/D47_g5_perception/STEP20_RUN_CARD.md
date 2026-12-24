@@ -4,7 +4,7 @@ Rules: `STEP20_R1_PROTOCOL.md`; its addenda §9 and §10 count first. **One step
 
 ## Before the first step
 
-- The user's own yes for R1 is on `main` as a row that names `run_r1.sh` (text: `STEP20_R1_QUESTION.md`). Below it is called `P-xxx`.
+- The user's own yes for R1 is on `main` as a row that names `run_r1.sh` (text: `STEP20_R1_QUESTION.md`). It is **P-232** (2026-12-24).
 - No other run of this project, **and no Python of this project at all while rendering**, agents and tests included: one that starts ends the render part. The user's other project is ignored and not touched.
 - 6 GB free for renders (protocol), 5 GB for the other steps. Mains power; no sleep.
 
@@ -12,11 +12,11 @@ Paste once into Git Bash:
 
 ```bash
 cd /c/dev/Rubiknetic_wt_g5_perception_kickoff
-A=P-xxx          # the number of the user's row
+A=P-232          # the user's row of 2026-12-24
 r1() { MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/run_r1.sh "$@"; echo "exit $?"; }
 O=experiments/D47_g5_perception/out; E=experiments/D47_g5_perception
 keep() { git add "$@" $O/step20_run_log.txt && git commit -m "$MSG" && git push origin g5-perception-kickoff; }
-r1 status        # what is done, what comes next
+r1 status        # what is done, what comes next; never while a render runs, it would end it
 ```
 
 | Exit | Meaning | Do |
@@ -42,7 +42,7 @@ settings (§10.3).
 MSG="D47 step 20: trial render, technical check passed"; keep $O/step18_T_p0_{inputs.json,labels.json,render_log.txt} $E/step18_T_p0_manifest.json $O/step20_trial_ok.json
 ```
 
-## 2. Walk-through of the trial files to the very end (about 1.5 minutes)
+## 2. Walk-through of the trial files to the very end (about 2 minutes)
 
 ```bash
 r1 walk --approval $A
@@ -99,10 +99,10 @@ MSG="D47 step 20: R1 scored against its labels"; keep $E/results_step20_r1_score
 | `CALIBRATED` | `null` | **no reading** | STOP |
 | `NOT_CALIBRATED` | any | **fail**: R1 refused | new poses or cameras only as a new, written step |
 
-An error in the scoring does not touch the verdict; the scoring may be repaired, which is reported. Then write `STEP20_R1_RESULTS.md`: verdict, reasons, all ten lines, errors in s.d., edges at the true cameras, every stop and lost render.
+An error in the scoring does not touch the verdict. The scoring may be repaired **only while no score file exists**, and that is reported. A finished score is final. Set A refused and no joint verdict: **no reading**, reported with the refusal of A. Then write `STEP20_R1_RESULTS.md`: verdict, reasons, all ten lines, errors in s.d., edges at the true cameras, every stop and lost render.
 
 ## Stop and start again
 
-- Stop: Ctrl-C in the same window. A render part that was stopped saved nothing; same command again. A fit that was stopped without a result: same command again. **With a verdict: never again.** Files named `step18_s1_*` are never deleted or changed.
+- Stop: Ctrl-C in the same window; wait for `STEP ... STOPPED`, then check with `r1 status` that nothing goes on. A render part that was stopped saved nothing; same command again. A fit that was stopped without a result: same command again. **With a verdict: never again.** Files named `step18_s1_*` are never deleted or changed.
 - After a power cut: `r1 status`, then the step it names. Sleep only pauses a step.
-- A trial that failed and was repaired: rename its files to `failed1_step18_T_p0_*`, commit the repair, then step 1 again (4 more renders, reported).
+- A trial that failed and was repaired: rename its files to `failed1_step18_T_p0_*` (also `step20_trial_ok.json` and `step20_walk_ok.json`, if they exist), commit the repair, then step 1 again (4 more renders, reported).

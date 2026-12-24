@@ -19,8 +19,10 @@ flock -n 9 || { echo "NOT NOW: another run_r1.sh holds the lock"; exit 3; }
 nice -n 15 "$PY" -B "$D/step20_gate.py" "$STEP" "$@" 9>&- || exit $?
 LOG=$D/out/step20_run_log.txt
 mkdir -p "$D/out"
-run() { nice -n 10 timeout "$1" "$PY" -B "$D/$2" "${@:3}" 9>&-; }
+# --foreground: Ctrl-C reaches the program; without it a stopped step would go on unseen
+run() { nice -n 10 timeout --foreground "$1" "$PY" -B "$D/$2" "${@:3}" 9>&-; }
 echo "$(date -u +%FT%TZ) START $STEP $*" >> "$LOG"
+trap 'echo "interrupted by Ctrl-C"' INT       # so that the end is still logged
 case "$STEP" in
   trial)  { [ -f "$D/out/step18_T_p0_inputs.json" ] || run 2400 render_step18.py T --part 0; } && run 1200 step20_trial_check.py ;;
   walk)   run 1200 step20_walk.py ;;

@@ -22,7 +22,7 @@ ROW = "| P-240 | **R1 may run** `experiments/D47_g5_perception/run_r1.sh`, besid
 
 
 @pytest.mark.parametrize("row,ok", [(ROW, True), (ROW.replace("USER DECISION 2026-12-25", "USER STANDING APPROVAL, P-214"), False), (ROW.replace("run_r1.sh", "run_other.sh"), False),
-                                    (ROW.replace("**APPROVED (USER DECISION 2026-12-25)**", "DRAFT"), False), (ROW.replace("P-240", "P-241"), False), ("", False)])
+                                    (ROW.replace("**APPROVED (USER DECISION 2026-12-25)**", "DRAFT"), False), (ROW.replace("P-240", "P-241"), False), (ROW.replace("2026-12-25", "[date]"), False), ("", False)])
 def test_only_the_users_own_yes_for_this_launcher_counts(row, ok):
     assert G.approval_row(CLOSED + row, "P-240") is ok
     assert not G.approval_row(CLOSED + row, "")
@@ -84,7 +84,7 @@ def test_exit_codes_and_reasons_of_the_gate(state, monkeypatch):
     (G.HERE / G.ROBOT_LIST.name).write_text(json.dumps({"files": {"a": "1"}}))
     monkeypatch.setattr(G, "ROBOT_LIST", G.HERE / G.ROBOT_LIST.name)
     old = G.committed
-    monkeypatch.setattr(G, "committed", lambda n: n == G.ROBOT_LIST.name or old(n))
+    monkeypatch.setattr(G, "committed", lambda n: n in (G.ROBOT_LIST.name, "run_r1.sh") or old(n))
     assert go() == (0, [])
     assert go(ROW)[0] == 4 and go(CLOSED)[0] == 4                         # PR3 open; no yes
     monkeypatch.setattr(G, "robot_files", lambda root: {"a": "2"})
@@ -106,10 +106,46 @@ def test_the_other_project_is_counted_but_never_a_reason(tmp_path):
 
 def test_launcher_text():
     s = (D47 / "run_r1.sh").read_text(encoding="utf-8")
-    assert "\r" not in s and not [x for x in ("kill", "setsid", "nohup", "disown", "rm ") if x in s]
+    assert "\r" not in s and not [x for x in ("kill", "setsid", "nohup", "disown", "rm ") if x in s] and "timeout --foreground" in s
     assert not [x for x in s.splitlines() if x.rstrip().endswith("&")]
     assert "flock -n 9" in s and all(f"  {x})" in s for x in G.STEPS)
     assert subprocess.run(["bash", "-n", str(D47 / "run_r1.sh")]).returncode == 0
+
+
+@pytest.mark.parametrize("key", ["ctrl-c", None])
+def test_ctrl_c_ends_a_running_step(tmp_path, key):
+    """The real launcher in a terminal of its own; only its paths and its Python are replaced by a harmless sleeping program."""
+    import os
+    import pty
+    import time
+    (tmp_path / "D/out").mkdir(parents=True)
+    fake = tmp_path / "py"
+    fake.write_text(f"#!/bin/bash\ncase \"$*\" in *step20_gate*) exit 0;; esac\necho RUNNING\nexec {sys.executable} -c 'import time; time.sleep({30 if key else 0.2})'\n")
+    fake.chmod(0o755)
+    s = (D47 / "run_r1.sh").read_text(encoding="utf-8")
+    for a, b in (("ROOT=/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff", f"ROOT={tmp_path}"), ("D=experiments/D47_g5_perception", "D=D"),
+                 ("PY=/home/fwdev/.venvs/rubiknetic/bin/python", f"PY={fake}"), ("/tmp/rubiknetic_g5_r1.lock", str(tmp_path / "lock"))):
+        assert s.count(a) == 1
+        s = s.replace(a, b)
+    (tmp_path / "r.sh").write_text(s)
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.execvp("bash", ["bash", str(tmp_path / "r.sh"), "fit-a"])
+    text, t0 = b"", time.time()
+    while b"RUNNING" not in text and time.time() - t0 < 20:
+        text += os.read(fd, 1000)
+    if key:
+        time.sleep(0.5)
+        os.write(fd, b"\x03")
+    try:
+        while True:
+            text += os.read(fd, 1000)
+    except OSError:
+        pass                                                             # the terminal closes when nobody uses it any more: no process is left
+    code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+    log = (tmp_path / "D/out/step20_run_log.txt").read_text()
+    assert time.time() - t0 < 15
+    assert (code != 0 and b"STOPPED" in text and "END fit-a exit 0" not in log and "END fit-a exit" in log) if key else (code == 0 and "END fit-a exit 0" in log), (code, text)
 
 
 def test_the_score_is_saved_whole_or_not_at_all(tmp_path):
@@ -149,7 +185,7 @@ def test_render_script_trial_check_and_walk_through_to_the_end(tmp_path, monkeyp
     p = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, text=True, cwd=ROOT)
     assert p.returncode == 0, p.stderr[-1500:]
     r = json.loads(p.stdout.split("RESULT")[1])
-    assert r["ok"] and len(r["tests"]) == 7, r
+    assert r["ok"] and len(r["tests"]) == 8, r
 
 
 def test_a_stop_in_the_middle_is_logged_and_saves_nothing(tmp_path, monkeypatch):

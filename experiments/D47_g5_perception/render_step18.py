@@ -310,12 +310,12 @@ def _render(run: str, part: int, items: list[dict], stem: Path, est_cams, log) -
     stem.with_name(stem.name + "_labels.json").write_text(json.dumps(
         {**head, "note": "TEST LABELS ONLY; never estimator input", "cameras": [c.to_dict() for c in cams],
          "rig_move_deg_deg_rel": move.tolist(), "states": labels}), encoding="utf-8")
-    stem.with_name(stem.name + "_inputs.json").write_text(json.dumps(
-        {**head, "note": "estimator side", "nominal_cube_in_gripper": nominal, "states": inputs}), encoding="utf-8")
     (HERE / f"step18_{run}_p{part}_manifest.json").write_text(json.dumps(
         {**head, "renders": len(images), "wall_s": round(time.time() - t_all, 1), "mujoco_version": mujoco.__version__,
          "seeds": sorted({x["seed"] for x in items}), "images_sha256": hashlib.sha256(img.tobytes()).hexdigest()}), encoding="utf-8")
-
+    # last: this file says that the part is complete
+    stem.with_name(stem.name + "_inputs.json").write_text(json.dumps(
+        {**head, "note": "estimator side", "nominal_cube_in_gripper": nominal, "states": inputs}), encoding="utf-8")
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()

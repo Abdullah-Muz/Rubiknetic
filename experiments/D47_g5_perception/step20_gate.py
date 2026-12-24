@@ -33,7 +33,7 @@ def approval_row(log: str, number: str) -> bool:
     for line in log.splitlines():
         c = [x.strip() for x in line.strip().strip("|").split(" | ")]
         if len(c) >= 3 and c[0] == number and re.fullmatch(r"P-\d+", number):
-            return bool(re.match(r"\**APPROVED \(USER DECISION", c[-1])) and "run_r1.sh" in " ".join(c[1:-1])
+            return bool(re.match(r"\**APPROVED \(USER DECISION 20\d\d-\d\d-\d\d\)", c[-1])) and "run_r1.sh" in " ".join(c[1:-1])
     return False
 
 
@@ -101,6 +101,8 @@ def gate(step: str, number: str, looked: bool, log: str | None = None) -> tuple[
     code = CS.code_state()
     if not code["clean"]:
         never.append(f"uncommitted code: {code['differs']}")
+    if not committed("run_r1.sh"):
+        never.append("run_r1.sh is changed or not committed")
     if step in RENDERS:
         if not committed(ROBOT_LIST.name):
             never.append(f"{ROBOT_LIST.name} is missing or not committed")

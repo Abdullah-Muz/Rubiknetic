@@ -18,7 +18,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import numpy as np  # noqa: E402
 
+import step17_estimate as S  # noqa: E402  (sizes and colours only)
+import step18_rig_fit as RF  # noqa: E402
 import step18_s1_from_renders as S1  # noqa: E402
+import step19_accept as AC  # noqa: E402
 import step20_pictures as PI  # noqa: E402
 import step20_score_r1 as SC  # noqa: E402
 
@@ -54,6 +57,26 @@ def copies(out: Path, to: Path, n: int) -> None:
     np.savez_compressed(to / "step18_R1_p0_robot_labels.npz", **{k: np.concatenate([z[k]] * n) if k in ("pos", "mat") else z[k] for k in z.files})
 
 
+def edge_fit_ends(folder: Path, lab: dict, k: int = 13) -> bool:
+    """Start values, edge fit and uncertainty on the real pictures: do they run to their end, and can the result be saved? One state cannot give a
+    calibration, so the numbers mean nothing: **none is returned, printed or kept** (protocol section 10.9). Errors of the program come through."""
+    from dataclasses import replace
+
+    from rubiknetic.perception.camera import Camera
+    inp = PI.load("R1", [0], "nominal", AC.R.GAIN, folder)
+    inp.pop("facts")
+    inp["images"], inp["grippers"] = inp["images"][:k], inp["grippers"][:k]
+    cfg = replace(AC.config("d3"), min_tilt_deg=0.0, min_move_mm=0.0)     # only here: otherwise the lack of motion ends it at once
+    whole = RF.calibrate(inp, SC.DESIGN, S.COLOURS, cfg)
+    g = lab["states"][0]["cube_in_gripper"]
+    fit = RF.fit_rig_edges(inp["images"], [Camera.from_dict(c) for c in lab["cameras"]], inp["grippers"], SC.DESIGN, np.array(g["R"]), np.array(g["t"]), cfg)
+    R0, t0 = (np.array(lab["states"][0]["cube_pose"][x]) for x in ("R", "t"))
+    sd = RF.leave_one_out_sd(fit, SC.DESIGN, R0, t0)
+    text = json.dumps(S1.plain([{"cams": whole["cams"] and [c.to_dict() for c in whole["cams"]], "reasons": whole["reasons"], "diagnostics": whole["diagnostics"]}, sd,
+                                RF.pose_shifts(fit).tolist(), [c.to_dict() for c in fit["cams"]]]), allow_nan=False)
+    return whole["status"] in ("CALIBRATED", "NOT_CALIBRATED") and len(text) > 0
+
+
 def walk(out: Path) -> dict:
     t0, home, n = time.time(), out / "step20_walk", PI.N_POSES
     shutil.rmtree(home, ignore_errors=True)
@@ -74,6 +97,9 @@ def walk(out: Path) -> dict:
     tests["edges at the true cameras are reported"] = len(r["edges_at_true_cameras"]) == 4
     tests["cube in the gripper is read right"] = r["cube_in_gripper_error"]["mm"] < 1e-3
     sec["score"] = round(time.time() - t0)
+    t1 = time.time()
+    tests["start values, edge fit and uncertainty run to their end (no value shown)"] = edge_fit_ends(s, lab, min(n, 13))
+    sec["edge fit"] = round(time.time() - t1)
     # ---- the fit program; last, because its guard then blocks labels in this process
     t1, f = time.time(), home / "fit"
     f.mkdir()
