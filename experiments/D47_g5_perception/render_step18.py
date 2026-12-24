@@ -125,6 +125,9 @@ def _render(run: str, part: int, items: list[dict], stem: Path, est_cams, log) -
     from rubiknetic.perception.camera import free_camera, free_camera_params
     from rubiknetic.perception.cube_model import CubeDesign
 
+    late = CS.code_state()                                                  # now the simulator side is loaded too
+    if not late["clean"]:
+        raise SystemExit(f"no render with uncommitted code: {late['differs']}")
     t_all = time.time()
     ik0 = json.loads(RP.RECORD.read_text())["scene"]["ik"]
     m, p, info, _, _, _ = RP.TA.build(1.0, 0.30, 0.8)

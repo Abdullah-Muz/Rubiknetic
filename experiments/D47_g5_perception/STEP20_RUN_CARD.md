@@ -1,110 +1,108 @@
-# R1 run card (D47 step 20)
+# R1 run card (D47 step 20), version of 2026-12-24
 
-Rules: `STEP20_R1_PROTOCOL.md`, addendum §9 first. **Do the steps in this order. At every STOP: change nothing, report, wait.**
+Rules: `STEP20_R1_PROTOCOL.md`; its addenda §9 and §10 count first. **One step at a time, in this order. At every STOP: change nothing, report, wait.**
 
-All commands are for Git Bash. Paste this once per window:
+## Before the first step
+
+- The user's own yes for R1 is on `main` as a row that names `run_r1.sh` (text: `STEP20_R1_QUESTION.md`). Below it is called `P-xxx`.
+- No other run of this project, **and no Python of this project at all while rendering**, agents and tests included: one that starts ends the render part. The user's other project is ignored and not touched.
+- 6 GB free for renders (protocol), 5 GB for the other steps. Mains power; no sleep.
+
+Paste once into Git Bash:
 
 ```bash
 cd /c/dev/Rubiknetic_wt_g5_perception_kickoff
-run() { MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/step18_run.sh "$@"; }
-O=experiments/D47_g5_perception/out
-keep() { git add "$@" && git commit -m "$MSG" && git push origin g5-perception-kickoff; }
+A=P-xxx          # the number of the user's row
+r1() { MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/run_r1.sh "$@"; echo "exit $?"; }
+O=experiments/D47_g5_perception/out; E=experiments/D47_g5_perception
+keep() { git add "$@" $O/step20_run_log.txt && git commit -m "$MSG" && git push origin g5-perception-kickoff; }
+r1 status        # what is done, what comes next
 ```
 
-One command at a time. While rendering, **no other Python of this project may run, agents and tests included.** Give every command 10 minutes; do not start it twice. Never delete or change a file named
-`step18_s1_*`.
+| Exit | Meaning | Do |
+|---|---|---|
+| 0 | step finished; a refusal by d3 is also 0 | commit, next step |
+| 1 | the step failed | **STOP** |
+| 3 | not now: lock, memory, another run of this project | wait, same command |
+| 4 | not allowed: approval, order, uncommitted file, robot model changed | read the line, **STOP** if it is not plain |
+| 124 | time limit | **STOP** |
 
-## 0. Ready?
+Times are for a quiet machine. Beside the other project a render step may take two to three times as long.
+
+## 1. Trial: 4 pictures (about 1 minute, 1 GB)
 
 ```bash
-git pull --ff-only origin g5-perception-kickoff; git status -sb
-run render_step18.py T --check
+r1 trial --approval $A
 ```
 
-- Expected: no changed files (`third_party_cad` may be listed as untracked), then `READY`.
-- `NOT READY: PR3 is not closed ...`: STOP. The approved row with the PR3 result is missing on local `main` of `C:\dev\Rubiknetic`.
-- `NOT READY: a runner ... is alive` or `less than 6.0 GB`: wait until it has ended, then ask again.
-
-## 1. Trial render (4 pictures, under 1 minute)
+Expected: `T/0/0 renders 4`, `TRIAL OK`, exit 0. **Look at** `out/step18_T_p0_cam0.png` to `cam3.png`: upright, arm A holds the cube, cube visible (partly covered in cam3 is allowed), light normal. A wrong picture is a STOP, also after `TRIAL OK`. A dark or strange low camera changes nothing in the
+settings (§10.3).
 
 ```bash
-run render_step18.py T --part 0
-run step20_trial_check.py
+MSG="D47 step 20: trial render, technical check passed"; keep $O/step18_T_p0_{inputs.json,labels.json,render_log.txt} $E/step18_T_p0_manifest.json $O/step20_trial_ok.json
 ```
 
-- Expected: `T/0/0 renders 4`, then `TRIAL OK`.
-- Look at `out/step18_T_p0_cam0.png` to `cam3.png`: upright, arm A holds the cube, the cube is visible (in the low camera, cam3, it may be partly covered), the light looks normal.
-- `TRIAL FAILED`, an error, or a wrong picture: STOP. The simulator part needs a repair. **Do not go on to set A.**
+## 2. Walk-through of the trial files to the very end (about 1.5 minutes)
 
 ```bash
-MSG="D47 step 20: trial render of one state, technical check passed"; keep $O/step18_T_p0_inputs.json $O/step18_T_p0_labels.json $O/step18_T_p0_render_log.txt experiments/D47_g5_perception/step18_T_p0_manifest.json
+r1 walk --approval $A
+MSG="D47 step 20: walk-through of the trial files passed, saving included"; keep $O/step20_walk_ok.json
 ```
 
-## 2. Set A (160 pictures, about 3 minutes, 1 GB)
+Expected: `WALK-THROUGH OK`. It prints one refusal; that is expected and says nothing about R1. Failed: STOP, repair **before** set A exists.
+
+## 3. Set A: 160 pictures (about 3 minutes, 1 GB)
 
 ```bash
-run render_step18.py R1 --part 0
+r1 set-a --approval $A --looked
+MSG="D47 step 20: set A rendered, pictures and labels not opened"; keep $O/step18_R1_p0_{inputs.json,labels.json,render_log.txt} $E/step18_R1_p0_manifest.json
 ```
 
-- Expected last line: `R1/0/39 renders 160`.
-- `STOPPED before ...`: nothing is saved. Note the reason, remove the cause, give **the same command** again. This is allowed (§9.4).
-- `picture N differs ...` or any other error: STOP.
+Expected: `R1/0/39 renders 160`. `--looked` says that somebody has looked at the trial pictures. **Nobody looks at pictures or labels of set A or B before the final verdict.** `STOPPED before ...` (exit 1): nothing was saved; remove the cause, same command again (§9.4). `picture N differs`: STOP.
+
+## 4. Fit A, once (about 1.5 minutes)
 
 ```bash
-MSG="D47 step 20: set A rendered, labels not opened"; keep $O/step18_R1_p0_inputs.json $O/step18_R1_p0_labels.json $O/step18_R1_p0_render_log.txt experiments/D47_g5_perception/step18_R1_p0_manifest.json
-```
-
-**Do not open the labels file.**
-
-## 3. Fit set A, once (about 1.5 minutes)
-
-```bash
-run step18_s1_from_renders.py R1 0 nominal
+r1 fit-a --approval $A
 MSG="D47 step 20: verdict of d3 on set A"; keep $O/step18_s1_R1_p0_nominal.json $O/step18_s1_ledger.jsonl
 ```
 
-| First word | Go to |
-|---|---|
-| `CALIBRATED` | step 6 |
-| `NOT_CALIBRATED` (the likely case) | step 4 |
-| `NO VALID PICTURES` | STOP. Not a verdict (§9.3) |
-| an error without a result file | STOP. A repair is allowed, then the same command |
+`CALIBRATED`: go to step 7. `NOT_CALIBRATED` (the likely case): step 5. `NO VALID PICTURES`: STOP, no reading.
 
-With a verdict there is no second fit, whatever is found later.
-
-## 4. Set B, only after `NOT_CALIBRATED` (about 3 minutes)
+## 5. Set B, only after a refusal (about 3 minutes)
 
 ```bash
-run render_step18.py R1 --part 1
-MSG="D47 step 20: set B rendered after d3 refused set A, labels not opened"; keep $O/step18_R1_p1_inputs.json $O/step18_R1_p1_labels.json $O/step18_R1_p1_render_log.txt experiments/D47_g5_perception/step18_R1_p1_manifest.json
+r1 set-b --approval $A
+MSG="D47 step 20: set B rendered after d3 refused set A, pictures and labels not opened"; keep $O/step18_R1_p1_{inputs.json,labels.json,render_log.txt} $E/step18_R1_p1_manifest.json
 ```
 
-Expected last line: `R1/1/39 renders 160`. Stops as in step 2. Set B is rendered also if A was refused for too few edges, although it cannot cure that.
-
-## 5. Fit A and B together, once (about 2.5 minutes)
+## 6. Fit A and B together, once (about 2.5 minutes)
 
 ```bash
-run step18_s1_from_renders.py R1 0+1 nominal
+r1 fit-ab --approval $A
 MSG="D47 step 20: final verdict of d3 on sets A and B"; keep $O/step18_s1_R1_p0+1_nominal.json $O/step18_s1_ledger.jsonl
 ```
 
-Expected: `CALIBRATED` or `NOT_CALIBRATED`. **Both are final. Go to step 6 in both cases.** Otherwise as in step 3.
+Both answers are final.
 
-## 6. Score (1-2 minutes on made-up files; longer with the real robot shapes)
+## 7. Score (1-3 minutes)
 
 ```bash
-run step20_score_r1.py nominal
-MSG="D47 step 20: R1 scored against its labels"; keep experiments/D47_g5_perception/results_step20_r1_score_nominal.json
+r1 score --approval $A
+MSG="D47 step 20: R1 scored against its labels"; keep $E/results_step20_r1_score_nominal.json
 ```
 
-- Expected: a report with `"d3"`, `"good"` and `"meaning"`. `labels stay closed`: a step was left out; STOP.
-- An error here does not touch the verdict. A repair of the **scoring** is allowed and is reported.
-
-| d3 | good | Say | Next |
+| d3 | good | Outcome (§10.2) | Next |
 |---|---|---|---|
-| `CALIBRATED` | `true` | S1 worked once, on the design rig, in simulation. No rate | R2, then R3 and R4 |
-| `CALIBRATED` | `false` | d3 is not safe on rendered images | STOP. R2-R4 refuse by themselves |
-| `CALIBRATED` | `null` | not every line was measured, S1 is not passed | STOP |
-| `NOT_CALIBRATED` | any | R1 refused, S1 not passed | STOP. New poses or cameras only as a new, written step |
+| `CALIBRATED` | `true` | **pass**, once, in simulation, no rate | ask the user about R2-R4 |
+| `CALIBRATED` | `false` | **fail**: d3 is not safe on rendered pictures | STOP |
+| `CALIBRATED` | `null` | **no reading** | STOP |
+| `NOT_CALIBRATED` | any | **fail**: R1 refused | new poses or cameras only as a new, written step |
 
-Then write `STEP20_R1_RESULTS.md`: verdict, reasons, all ten lines, errors in s.d., edges at the true cameras, every stop and lost render.
+An error in the scoring does not touch the verdict; the scoring may be repaired, which is reported. Then write `STEP20_R1_RESULTS.md`: verdict, reasons, all ten lines, errors in s.d., edges at the true cameras, every stop and lost render.
+
+## Stop and start again
+
+- Stop: Ctrl-C in the same window. A render part that was stopped saved nothing; same command again. A fit that was stopped without a result: same command again. **With a verdict: never again.** Files named `step18_s1_*` are never deleted or changed.
+- After a power cut: `r1 status`, then the step it names. Sleep only pauses a step.
+- A trial that failed and was repaired: rename its files to `failed1_step18_T_p0_*`, commit the repair, then step 1 again (4 more renders, reported).

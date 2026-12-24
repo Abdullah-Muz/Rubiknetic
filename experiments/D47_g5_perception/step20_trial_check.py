@@ -64,5 +64,7 @@ def check(out: Path = HERE / "out") -> dict:
 if __name__ == "__main__":
     r = check()
     print(json.dumps(r, indent=1))
+    if r["ok"]:
+        (HERE / "out" / "step20_trial_ok.json").write_text(json.dumps(r), encoding="utf-8")
     print("TRIAL OK - now look at out/step18_T_p0_cam0.png to cam3.png" if r["ok"] else "TRIAL FAILED - stop, do not render set A")
     sys.exit(0 if r["ok"] else 1)

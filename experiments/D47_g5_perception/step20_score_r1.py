@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -256,13 +257,21 @@ def meaning(status: str, good) -> str:
             None: "refused, and there is no complete score: S1 not passed"}[good]
 
 
+def save(r: dict, f: Path) -> None:
+    """Whole file or no file; a number that is no number is an error here, not later."""
+    text = json.dumps(r, allow_nan=False)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, f)
+
+
 def main() -> None:
     level = sys.argv[1] if len(sys.argv) > 1 else "nominal"
     f = HERE / f"results_step20_r1_score_{level}.json"
     if f.exists():
         raise SystemExit("scored already")
     r = score(level)
-    f.write_text(json.dumps(r), encoding="utf-8")
+    save(r, f)
     print(json.dumps(r, indent=1))
 
 
