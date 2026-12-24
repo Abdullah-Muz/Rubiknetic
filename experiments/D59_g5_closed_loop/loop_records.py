@@ -39,6 +39,7 @@ after each turn, final.
 """
 from __future__ import annotations
 
+import expected_slide as X
 import reading_log as RL
 
 RECORD_SCHEMA = "d59-g5-loop-record-v4"
@@ -73,21 +74,20 @@ def required_points(steps: list[dict] | None) -> list[tuple[str, int | None]]:
 
 
 def grasps(rt: dict) -> list[tuple[int, str]]:
-    """(number of the stand, holding arm) per check point, from the plan. A stand is one grasp at one pose of the gripper: a handoff begins a new one, and so does a carry (revision 7). Slip is
-    compared only inside a stand."""
+    """(number of the grasp, holding arm) per check point, from the plan's handoffs. Slip is compared inside a grasp. With the fallback (``expected_slide.NEW_REFERENCE_AFTER_CARRY``, off) a carry
+    begins a new number as well."""
     steps = ((rt["plan"] or {}).get("plan") or {}).get("steps") or []
     out, g, arm = [], 0, "A"
     for p in rt["points"]:
         i = p["step"]
-        if p["kind"] == "unchanged" and i is not None and 0 <= i < len(steps) and steps[i]["kind"] in ("handoff", "reorient"):
+        if p["kind"] == "unchanged" and i is not None and 0 <= i < len(steps) and (steps[i]["kind"] == "handoff" or (X.NEW_REFERENCE_AFTER_CARRY and steps[i]["kind"] == "reorient")):
             g, arm = g + 1, steps[i]["edge"][3] if steps[i]["kind"] == "handoff" else arm
         out.append((g, arm))
     return out
 
 
 def slip_needed(rt: dict) -> list[bool]:
-    """Plan section 2.4: slip is measured at every check point of a grasp of arm A except the first, which gives the reference. Revision 7 (PROPOSAL, needs a row): the first check after a carry
-    gives a new reference as well."""
+    """Plan section 2.4: slip is measured at every check point of a grasp of arm A except the first, which gives the reference."""
     w = grasps(rt)
     return [arm == "A" and k > 0 and w[k - 1][0] == g for k, (g, arm) in enumerate(w)]
 

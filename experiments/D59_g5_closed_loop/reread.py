@@ -123,7 +123,7 @@ def slip_log_problems(rec: dict, checks: list[dict], registered: bool) -> list[s
     if i and i["fault"] == "CF4":
         k0 = i["before_point"]
         if k0 not in inside:
-            out.append(f"point {k0}: the injected slip cannot be seen, because this is the first check of a grasp, or the first after a carry")
+            out.append(f"point {k0}: the injected slip cannot be seen, because this is the first check of a grasp")
         elif any(name in i["measures"] and abs(truth[k0][n] - i["measures"][name]) > tol for n, (name, tol) in enumerate((("slip_mm", LR.ALLOWED_MM), ("slip_deg", LR.ALLOWED_DEG)))):
             out.append(f"point {k0}: the simulator's slip is not the injected one")
     return out
@@ -188,7 +188,7 @@ def reread(rec: dict, path: Path, reader, trial: dict | None = None) -> dict:
             say(p)
         out["truth"] = [(c["truth"] or {}).get("slip") for c in checks]
     where = LR.grasps(rt)
-    seen, reference, n_turn = set(), {}, 0
+    seen, reference, way, n_turn = set(), {}, {}, 0          # way: the scenes of the looks since the reference
     for k, (c, p, d) in enumerate(zip(checks, pts, rt["readings"])):
         out["stale"].append({(v, cam) for (v, cam), h in c["clean"].items() if (cam, h) in seen})
         seen |= {(cam, h) for (_, cam), h in c["clean"].items()}
@@ -209,9 +209,10 @@ def reread(rec: dict, path: Path, reader, trial: dict | None = None) -> dict:
         if ev != p["evidence"]:
             say(f"point {k}: the evidence class is {ev}, not {p['evidence']}")
         g, now = where[k][0], reads[1]
-        change = reader.slip(reference[g], now) if g in reference else None
+        change = reader.slip(reference[g], now, way[g]) if g in reference else None
+        way.setdefault(g, []).append(now.scene)
         if g not in reference and reader.has_pose(reads.get(2, now)):        # after a second view the gripper stands where that one was taken
-            reference[g] = reads.get(2, now)
+            reference[g], way[g] = reads.get(2, now), []
         if p["slip"] in ("OK", "SLIP"):
             if change is None or abs(change[0] - p["slip_mm"]) > TOL_MM or abs(change[1] - p["slip_deg"]) > TOL_DEG:
                 say(f"point {k}: the frames give another slip")

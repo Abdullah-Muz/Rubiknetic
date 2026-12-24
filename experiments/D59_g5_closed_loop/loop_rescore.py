@@ -246,15 +246,18 @@ def with_noise(clean, sensor):
     return sensor_noise.apply(clean, level, np.random.default_rng(sensor["frame_key"]), fixed)
 
 
+CARRY_BEGINS_ANEW = False        # fallback of revision 7, off; the same switch as ``expected_slide.NEW_REFERENCE_AFTER_CARRY``, kept apart like all of this file
+
+
 def holds(rt: dict) -> list[int | None]:
-    """Number of arm A's stand at each check point; None while arm B holds the cube. The count goes on at every handoff and at every carry: slip is only compared while the gripper stays."""
+    """Number of arm A's grasp at each check point; None while arm B holds the cube. Only with the fallback CARRY_BEGINS_ANEW a carry counts as well."""
     steps = (((rt["plan"] or {}).get("plan")) or {}).get("steps") or []
     now, count, out = 0, 0, []
     for p in rt["points"]:
         if p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps) and steps[p["step"]]["edge"][0] == "handoff":
             count += 1
             now = count if steps[p["step"]]["edge"][3] == "A" else None
-        elif p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps) and steps[p["step"]]["edge"][0] == "reorient":
+        elif CARRY_BEGINS_ANEW and p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps) and steps[p["step"]]["edge"][0] == "reorient":
             count += 1
             now = count
         out.append(now)
@@ -321,7 +324,7 @@ def slip_log_ok(t: dict, r: dict, checks: list[dict]) -> bool:
         return False
     steps = (((r["runtime"]["plan"] or {}).get("plan")) or {}).get("steps") or []
     same = [k for k, p in enumerate(r["runtime"]["points"]) if k and not (p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps)
-                                                                          and steps[p["step"]]["edge"][0] in ("handoff", "reorient"))]
+                                                                          and (steps[p["step"]]["edge"][0] == "handoff" or (CARRY_BEGINS_ANEW and steps[p["step"]]["edge"][0] == "reorient")))]
     if t["seed"] is not None and same and all(log[k][0] == 0 and log[k][1] == 0 for k in same):
         return False
     i = r["audit"]["injection"]
@@ -341,7 +344,7 @@ def frames_agree(r: dict, path: Path, reader, t: dict | None = None, notes: dict
         return False, []
     if notes is not None:
         notes["truth"] = [(c["truth"] or {}).get("slip") for c in checks]
-    grasp, first, old, known_before, turns = holds(rt), {}, [], set(), 0
+    grasp, first, on_the_way, old, known_before, turns = holds(rt), {}, {}, [], set(), 0
     for k, (c, p, d) in enumerate(zip(checks, rt["points"], rt["readings"])):
         old.append({key for key, x in c.items() if isinstance(key, tuple) and x and (key[1], x[0]) in known_before})
         known_before |= {(key[1], x[0]) for key, x in c.items() if isinstance(key, tuple) and x}
@@ -366,9 +369,10 @@ def frames_agree(r: dict, path: Path, reader, t: dict | None = None, notes: dict
         moved = None
         if g is not None:
             if g in first:
-                moved = reader.slip(first[g], views[1])
+                moved = reader.slip(first[g], views[1], on_the_way[g])
+                on_the_way[g].append(c["scene"])
             elif reader.has_pose(views[max(views)]):       # with a second view the whole cube was turned after the first: the gripper stands where the last view was taken
-                first[g] = views[max(views)]
+                first[g], on_the_way[g] = views[max(views)], []
         logged = (p["slip_mm"], p["slip_deg"])
         if p["slip"] in ("OK", "SLIP") and (moved is None or max(abs(moved[0] - logged[0]), abs(moved[1] - logged[1])) > 0.01):
             return False, old

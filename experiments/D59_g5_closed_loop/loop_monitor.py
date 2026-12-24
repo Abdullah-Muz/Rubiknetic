@@ -25,6 +25,7 @@ from rubiknetic.g5_motion import monitor as M
 from rubiknetic.g5_motion.schedule import Schedule, ScheduleConfig, build_schedule
 from rubiknetic.perception.hypothesis import NONE, predict_after
 
+import expected_slide as X
 import reading_log as RL
 from frozen_reader import with_letters
 from slip_interface import SLIP, VERDICTS, SlipPoint
@@ -74,11 +75,11 @@ def grasp_numbers(schedule: Schedule) -> dict[str, tuple[int, str]]:
     return out
 
 
-def stand_numbers(schedule: Schedule) -> dict[str, tuple[int, str]]:
-    """As ``grasp_numbers``, but a carry begins a new number as well: slip is compared only while the gripper stays (revision 7)."""
+def stand_numbers(schedule: Schedule, carry_begins_anew: bool = X.NEW_REFERENCE_AFTER_CARRY) -> dict[str, tuple[int, str]]:
+    """As ``grasp_numbers``, but with the fallback (off) a carry begins a new number as well."""
     where, n, out = grasp_numbers(schedule), 0, {}
     for p in schedule.phases:
-        n += p.family in RELEASED or p.name.split("#")[0] == "C2_carry"
+        n += p.family in RELEASED or (carry_begins_anew and p.name.split("#")[0] == "C2_carry")
         if p.name in where:
             out[p.name] = (n, where[p.name][1])
     return out
@@ -268,8 +269,8 @@ def run_loop(schedule: Schedule, observe, slip_point, monitor) -> dict:
 
 
 def confirm_points(schedule: Schedule) -> list[dict]:
-    """For every check point where a slip flag can appear (not the first of its grasp, nor the first after a carry): the next possible check point before the gripper
-    moves or lets go, with and without D54's extra points. None means that a flag there can only end in a stop."""
+    """For every check point where a slip flag can appear (not the first of its grasp): the next possible check point in the same grasp,
+    with and without D54's extra points. None means that a flag there can only end in a stop."""
     where = stand_numbers(schedule)
     pts = [c for c in schedule.candidates if c.possible and c.phase in where]
     out = []

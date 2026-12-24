@@ -53,7 +53,6 @@ This is built as the default. An option `ok_clears_flag` lets an `OK` from other
 
 - `FACT` (static count, `results/confirm_points.json`, eight compiled plans): 56 of 141 check points in arm A's grasps where a flag can appear
   have no later O-point in the same grasp; 8 of them are the last point of the tour. Extra points cover the other 48.
-  *Revision 7 (2026-12-24):* a carry begins a new reference, so the counts are now 48 of 104, 8 and 40; the file was made again.
 - Added during the work: rule S4. A flag at the last check point cannot be settled and ends in SAFE_STOP. Without it the tour would have
   ended as CONFIRMED with a flag pending.
 - **Known limit, kept from D54 and shown by a test:** a partly read state that fits no single wrong turn counts as an abstention, so the next

@@ -68,10 +68,13 @@ class FakeReader:
     def has_pose(self, read: Read) -> bool:
         return read.raw is not None
 
-    def slip(self, reference: Read, now: Read):
+    usual_mm = 0.0                    # how far the made-up cube slides in every carry; tests set it
+
+    def slip(self, reference: Read, now: Read, between=()):
         if reference.raw is None or now.raw is None:
             return None
-        return tuple(round(abs(a - b), 3) for a, b in zip(now.raw["slip"], reference.raw["slip"]))
+        usual = (self.usual_mm * (now.scene.get("carries", 0) - reference.scene.get("carries", 0)), 0.0)
+        return tuple(round(abs(a - b - u), 3) for a, b, u in zip(now.raw["slip"], reference.raw["slip"], usual))
 
 
 def as_pictures(made: dict) -> dict:

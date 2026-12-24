@@ -21,6 +21,7 @@ from rubiknetic.perception.hypothesis import predict_after
 import fake_frames as FF
 import loop_records as LR
 import offline_list as OL
+import expected_slide as X
 import reading_log as RL
 from frame_store import NoStore, noise_keys
 from frozen_reader import Picture
@@ -147,7 +148,7 @@ class FakeLoopExecutor:
         rt = {"inputs": ["camera_images", "s1_calibration", "joint_encoders", "own_plan", "own_readings"], "calibration": None, "readings": [], "points": [],
               "plan": None, "commanded": [], "robot_stop": None, "end": None}
         au = {"hidden": hidden.split(), "states": [], "layer_off_deg": [], "injection": None, "final_solved": False, "g4_clean_ok": True}
-        confirmed, reference, grasp, true_first = False, {}, (0, "A"), {}
+        confirmed, reference, grasp, true_first, carries = False, {}, (0, "A"), {}, 0
         reader, file = self.reader, t.get("calibration")
         if file:                                                      # runtime side: loads the calibration of this tour
             reader = self.readers.for_calibration(file)
@@ -157,8 +158,10 @@ class FakeLoopExecutor:
             """Simulation side: pictures of the present state, saved before anybody reads them. Runtime side: the reading of these pictures."""
             k, time = len(rt["points"]), 10.0 * (len(rt["points"]) + 1)
             shown = self.eyes.look(tid, k, state, world)
-            first = true_first.setdefault(grasp, self.eyes.shown)
-            store.new_check(time, {"note": "made up"}, {"slip": [round(abs(a - b), 3) for a, b in zip(self.eyes.shown, first)]})
+            (mm0, deg0), n0 = true_first.setdefault(grasp, (self.eyes.shown, carries))
+            mm1, deg1 = self.eyes.shown
+            scene = {"note": "made up", "carries": carries}
+            store.new_check(time, scene, {"slip": [round(abs(mm1 - mm0 - getattr(reader, "usual_mm", 0.0) * (carries - n0)), 3), round(abs(deg1 - deg0), 3)]})
             reads = {}
             for v, made in shown.items():
                 pics = {}
@@ -170,7 +173,7 @@ class FakeLoopExecutor:
                         noise = None if t.get("sensor") is None else {**t["sensor"], **noise_keys(t, k, v, cam, "metering")}
                         im, sha = store.frame(v, cam, "metering", time, im, sensor=noise)
                         pics[cam] = Picture(im, sha)
-                reads[v] = reader.read(pics, {"note": "made up"})
+                reads[v] = reader.read(pics, scene)
             two = reads.get(2)
             fused = reader.fused(reads[1], two) if two else None
             return RL.make(f"r{k}", reads[1].view, two.view if two else None, fused), reads[1], fused, two
@@ -222,7 +225,9 @@ class FakeLoopExecutor:
         turns, n = rt["plan"]["plan"]["turns"], 0
         for si, s in enumerate(rt["plan"]["plan"]["steps"]):
             if s["kind"] != "turn":
-                grasp = (grasp[0] + 1, s["edge"][3] if s["kind"] == "handoff" else grasp[1])      # a carry begins a new stand, with a slip reference of its own
+                carries += s["kind"] == "reorient"
+                if s["kind"] == "handoff" or X.NEW_REFERENCE_AFTER_CARRY:
+                    grasp = (grasp[0] + 1, s["edge"][3] if s["kind"] == "handoff" else grasp[1])
                 if check("unchanged", si, belief):
                     return end("SAFE_STOP", "camera", "UNKNOWN")
                 continue

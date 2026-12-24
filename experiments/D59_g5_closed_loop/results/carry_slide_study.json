@@ -1,0 +1,280 @@
+{
+ "tours": 26,
+ "carries": 122,
+ "smallest_slide_mm": 0.69,
+ "largest_slide_mm": 1.84,
+ "outward_along_the_approach_axis": 122,
+ "table_from_D10_and_PR2_tested_on_PR3": {
+  "carries": 51,
+  "of_a_kind_not_in_the_table": 0,
+  "beside_the_expected_mm_median_95_most": [
+   0.07,
+   0.18,
+   0.27
+  ],
+  "deg_median_95_most": [
+   0.08,
+   0.15,
+   0.16
+  ],
+  "most_along_x_y_z_mm": [
+   0.27,
+   0.04,
+   0.08
+  ]
+ },
+ "table_from_PR3_tested_on_D10_and_PR2": {
+  "carries": 71,
+  "of_a_kind_not_in_the_table": 5,
+  "beside_the_expected_mm_median_95_most": [
+   0.11,
+   0.21,
+   0.22
+  ],
+  "deg_median_95_most": [
+   0.08,
+   0.18,
+   0.28
+  ],
+  "most_along_x_y_z_mm": [
+   0.21,
+   0.04,
+   0.14
+  ]
+ },
+ "tours_with_a_false_flag_of_100": {
+  "old; no error": {
+   "all": 38.5,
+   "c1": 38.9,
+   "checks_without_an_answer": 0
+  },
+  "old; E 0.10 mm": {
+   "all": 43.9,
+   "c1": 44.0,
+   "checks_without_an_answer": 0
+  },
+  "old; E 0.35 mm (the plan's limit)": {
+   "all": 66.6,
+   "c1": 70.0,
+   "checks_without_an_answer": 0
+  },
+  "old; E 0.35 mm, noise twice": {
+   "all": 73.3,
+   "c1": 76.9,
+   "checks_without_an_answer": 0
+  },
+  "expected slide; no error": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 15
+  },
+  "expected slide; E 0.10 mm": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 15
+  },
+  "expected slide; E 0.35 mm (the plan's limit)": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 15
+  },
+  "expected slide; E 0.35 mm, noise twice": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 15
+  },
+  "new reference; no error": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 8
+  },
+  "new reference; E 0.10 mm": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 8
+  },
+  "new reference; E 0.35 mm (the plan's limit)": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 8
+  },
+  "new reference; E 0.35 mm, noise twice": {
+   "all": 0.0,
+   "c1": 0.0,
+   "checks_without_an_answer": 8
+  }
+ },
+ "found_of_100": {
+  "E 0.10 mm": {
+   "+x mm": {
+    "1.5": 55.7,
+    "2.0": 100.0,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "-x mm": {
+    "1.5": 48.1,
+    "2.0": 100.0,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "+y mm": {
+    "1.5": 55.1,
+    "2.0": 100.0,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "-y mm": {
+    "1.5": 53.0,
+    "2.0": 99.7,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "+z mm": {
+    "1.5": 59.4,
+    "2.0": 100.0,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "-z mm": {
+    "1.5": 48.1,
+    "2.0": 100.0,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "+x deg": {
+    "3.0": 49.9,
+    "4.0": 100.0,
+    "4.5": 100.0,
+    "5.0": 100.0
+   },
+   "-x deg": {
+    "3.0": 53.3,
+    "4.0": 99.1,
+    "4.5": 99.7,
+    "5.0": 100.0
+   },
+   "+y deg": {
+    "3.0": 54.5,
+    "4.0": 98.6,
+    "4.5": 100.0,
+    "5.0": 100.0
+   },
+   "-y deg": {
+    "3.0": 50.7,
+    "4.0": 98.8,
+    "4.5": 100.0,
+    "5.0": 100.0
+   },
+   "+z deg": {
+    "3.0": 51.6,
+    "4.0": 100.0,
+    "4.5": 100.0,
+    "5.0": 100.0
+   },
+   "-z deg": {
+    "3.0": 63.2,
+    "4.0": 100.0,
+    "4.5": 100.0,
+    "5.0": 100.0
+   }
+  },
+  "E 0.35 mm (the plan's limit)": {
+   "+x mm": {
+    "1.5": 61.7,
+    "2.0": 95.4,
+    "2.25": 99.1,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "-x mm": {
+    "1.5": 53.6,
+    "2.0": 94.8,
+    "2.25": 99.4,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "+y mm": {
+    "1.5": 62.3,
+    "2.0": 94.5,
+    "2.25": 99.7,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "-y mm": {
+    "1.5": 58.0,
+    "2.0": 94.2,
+    "2.25": 98.8,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "+z mm": {
+    "1.5": 65.8,
+    "2.0": 98.6,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "-z mm": {
+    "1.5": 54.8,
+    "2.0": 98.3,
+    "2.25": 100.0,
+    "2.5": 100.0,
+    "3.0": 100.0
+   },
+   "+x deg": {
+    "3.0": 55.4,
+    "4.0": 99.1,
+    "4.5": 100.0,
+    "5.0": 100.0
+   },
+   "-x deg": {
+    "3.0": 54.2,
+    "4.0": 98.3,
+    "4.5": 99.4,
+    "5.0": 100.0
+   },
+   "+y deg": {
+    "3.0": 57.4,
+    "4.0": 98.0,
+    "4.5": 99.7,
+    "5.0": 100.0
+   },
+   "-y deg": {
+    "3.0": 54.2,
+    "4.0": 97.7,
+    "4.5": 99.7,
+    "5.0": 100.0
+   },
+   "+z deg": {
+    "3.0": 50.4,
+    "4.0": 100.0,
+    "4.5": 100.0,
+    "5.0": 100.0
+   },
+   "-z deg": {
+    "3.0": 66.4,
+    "4.0": 100.0,
+    "4.5": 100.0,
+    "5.0": 100.0
+   }
+  }
+ },
+ "H8_with_the_old_check": {
+  "carries_per_second_plan": 2.38,
+  "perfect cameras": {
+   "tours_stopped_for_the_usual_slide_of_100": 41.4,
+   "chance_of_10_of_12_of_100": 7.0
+  },
+  "E 0.35 mm (the plan's limit)": {
+   "tours_stopped_for_the_usual_slide_of_100": 54.5,
+   "chance_of_10_of_12_of_100": 0.9
+  }
+ }
+}

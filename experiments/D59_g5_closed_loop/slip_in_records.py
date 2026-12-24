@@ -94,7 +94,7 @@ def stats(rows: list) -> dict:
     a = np.array([[r["mm"], r["deg"]] for r in rows]) if rows else np.zeros((0, 2))
     if not len(a):
         return {"n": 0}
-    return {"n": len(a), "mm_median_p95_max": [round(float(x), 2) for x in (np.median(a[:, 0]), np.percentile(a[:, 0], 95), a[:, 0].max())],
+    return {"n": len(a), "mm_smallest": round(float(a[:, 0].min()), 2), "mm_median_p95_max": [round(float(x), 2) for x in (np.median(a[:, 0]), np.percentile(a[:, 0], 95), a[:, 0].max())],
             "deg_median_p95_max": [round(float(x), 2) for x in (np.median(a[:, 1]), np.percentile(a[:, 1], 95), a[:, 1].max())],
             "over_allowed_1mm_2deg": int(((a[:, 0] > 1) | (a[:, 1] > 2)).sum()), "over_flag_1.5mm_3deg": int(((a[:, 0] > 1.5) | (a[:, 1] > 3)).sum()),
             "harmful_2mm_4deg": int(((a[:, 0] >= 2) | (a[:, 1] >= 4)).sum())}
@@ -121,7 +121,7 @@ def main() -> None:
         for name, some in (("since the reference, all checks", seen), ("since the reference, across a carry", [r for r in seen if r.get("across_a_carry")]), ("since the reference, no carry between", [r for r in seen if not r.get("across_a_carry")])):
             out[f"arm {h}"][name] = stats([dict(r, mm=r["since_reference"][0], deg=r["since_reference"][1]) for r in some])
     held = sorted({(r["tour"], r["hold"]) for r in rows if r["tour"] not in {x["tour"] for x in lost}})
-    for name, key in (("reference: first check of the grasp (until revision 6)", "since_reference"), ("reference: also after every carry (revision 7)", "since_stand")):
+    for name, key in (("reference: first check of the grasp, usual slide not taken off (until revision 6)", "since_reference"), ("reference: also after every carry (fallback of revision 7, off)", "since_stand")):
         some = [r for r in rows if r["holder"] == "A" and r.get(key) and not r.get("unseen")]
         flagged = [r for r in some if r[key][0] > 1.5 or r[key][1] > 3]
         out[f"perfect cameras, {name}"] = {

@@ -1,5 +1,7 @@
 # D59 revision 7: slip across carries, how often slip cannot be measured, two small gaps
 
+> **Section 1 is replaced by revision 8** (`DESIGN_REVISION_8.md`): slip in carries is tested, the rule of this revision is a fallback and off. In section 2 a tour has again about 9 needed checks and 12 poses; the numbers are in revision 8.
+
 2026-12-24. DEVELOPMENT; UNSCORED; NOT IN FORCE. Answers C4, C5 / P1 (`REVIEW_D59_STEP18_INDEPENDENT.md`) and T1, T2 (`REVIEW_REVISION_4_2026-12-24.md`, last section). No MuJoCo, render or simulation. No threshold of G5 was changed and the plan was not edited. Nobody has reviewed this revision.
 
 ## 1. C4, C5: slip across carries

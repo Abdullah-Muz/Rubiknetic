@@ -246,8 +246,8 @@ def test_an_error_of_the_shared_reader_is_found(tmp_path, planner, monkeypatch):
     tours slip by 3 mm and are caught."""
     real = FF.FakeReader.slip
 
-    def wrong(self, reference, now):
-        x = real(self, reference, now)
+    def wrong(self, reference, now, between=()):                                 # revision 8: the reader gets the looks in between as well
+        x = real(self, reference, now, between)
         return x if x is None or x[0] >= 2.6 else (min(x[0], 0.4), x[1])
 
     class Slipping(F.FakeEyes):

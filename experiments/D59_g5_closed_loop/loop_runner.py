@@ -46,7 +46,7 @@ MANIFEST_SCHEMA = "d59-g5-loop-manifest-v4"
 CODE = tuple(f"experiments/D59_g5_closed_loop/{f}" for f in (
     "loop_trials.py", "loop_records.py", "loop_runner.py", "loop_verdict.py", "loop_rescore.py", "loop_combined.py", "injection_rule.py",
     "record_rules.py", "reread.py", "frame_store.py", "frozen_reader.py", "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py",
-    "witness.py", "pushed.py", "registered_form.py", "rescore_form.py", "loop_monitor.py", "slip_interface.py")) + (
+    "witness.py", "pushed.py", "registered_form.py", "rescore_form.py", "loop_monitor.py", "slip_interface.py", "expected_slide.py", "results/expected_slide.json")) + (
     "src/rubiknetic/g5_scoring/runio.py", "src/rubiknetic/g5_scoring/attempts.py", "src/rubiknetic/cube_solve/solver.py",
     "src/rubiknetic/perception/g6_adapter.py", "src/rubiknetic/perception/facelets.py", "src/rubiknetic/perception/estimator.py", "src/rubiknetic/perception/fusion.py",
     "src/rubiknetic/perception/hypothesis.py", "src/rubiknetic/g5_motion/monitor.py", "experiments/D59_g5_closed_loop/reader_settings.json",

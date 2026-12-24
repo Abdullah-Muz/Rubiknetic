@@ -1,0 +1,257 @@
+{
+ "note": "usual slide of the cube in arm A's gripper in a carry, gripper frame; from the records of D10, PR2, PR3; DEVELOPMENT",
+ "tours": [
+  "s28145",
+  "s28146",
+  "s28147",
+  "s28148",
+  "s28149",
+  "s28150",
+  "s28151",
+  "s28152",
+  "s28153",
+  "s28154",
+  "s28155",
+  "s28156",
+  "s28157",
+  "s28158",
+  "s28159",
+  "s28160",
+  "s28163",
+  "s28164",
+  "s28165",
+  "s28166",
+  "s28167",
+  "s28168",
+  "s28169",
+  "s28170",
+  "s28171",
+  "s28172"
+ ],
+ "kinds": {
+  "+x+y>-z-y": {
+   "carries": 11,
+   "tours": 9,
+   "slide_mm": [
+    -1.106,
+    -0.002,
+    1.238
+   ],
+   "turn_deg": [
+    0.004,
+    -0.152,
+    0.042
+   ],
+   "sd_mm": [
+    0.134,
+    0.015,
+    0.017
+   ],
+   "sd_deg": [
+    0.029,
+    0.064,
+    0.018
+   ],
+   "farthest_from_mean_mm_deg": [
+    0.24,
+    0.12
+   ],
+   "smallest_and_largest_mm": [
+    1.57,
+    1.84
+   ]
+  },
+  "+x-y>-y-z": {
+   "carries": 3,
+   "tours": 2,
+   "slide_mm": [
+    -0.017,
+    0.005,
+    0.668
+   ],
+   "turn_deg": [
+    0.043,
+    -0.007,
+    0.152
+   ],
+   "sd_mm": [
+    0.218,
+    0.021,
+    0.013
+   ],
+   "sd_deg": [
+    0.043,
+    0.042,
+    0.079
+   ],
+   "farthest_from_mean_mm_deg": [
+    0.31,
+    0.13
+   ],
+   "smallest_and_largest_mm": [
+    0.69,
+    0.71
+   ]
+  },
+  "+x-y>-z+y": {
+   "carries": 16,
+   "tours": 9,
+   "slide_mm": [
+    0.998,
+    0.052,
+    0.836
+   ],
+   "turn_deg": [
+    -0.185,
+    0.017,
+    -0.283
+   ],
+   "sd_mm": [
+    0.024,
+    0.014,
+    0.07
+   ],
+   "sd_deg": [
+    0.018,
+    0.087,
+    0.021
+   ],
+   "farthest_from_mean_mm_deg": [
+    0.14,
+    0.17
+   ],
+   "smallest_and_largest_mm": [
+    1.25,
+    1.42
+   ]
+  },
+  "+y+z>+x+y": {
+   "carries": 57,
+   "tours": 24,
+   "slide_mm": [
+    -0.963,
+    0.093,
+    0.865
+   ],
+   "turn_deg": [
+    -0.222,
+    -0.177,
+    0.009
+   ],
+   "sd_mm": [
+    0.128,
+    0.019,
+    0.031
+   ],
+   "sd_deg": [
+    0.049,
+    0.067,
+    0.023
+   ],
+   "farthest_from_mean_mm_deg": [
+    0.17,
+    0.18
+   ],
+   "smallest_and_largest_mm": [
+    1.2,
+    1.4
+   ]
+  },
+  "+y+z>-z-y": {
+   "carries": 13,
+   "tours": 13,
+   "slide_mm": [
+    0.548,
+    -0.136,
+    0.555
+   ],
+   "turn_deg": [
+    0.496,
+    0.144,
+    -0.106
+   ],
+   "sd_mm": [
+    0.031,
+    0.017,
+    0.013
+   ],
+   "sd_deg": [
+    0.025,
+    0.048,
+    0.071
+   ],
+   "farthest_from_mean_mm_deg": [
+    0.1,
+    0.25
+   ],
+   "smallest_and_largest_mm": [
+    0.77,
+    0.84
+   ]
+  },
+  "+y-z>+x-y": {
+   "carries": 2,
+   "tours": 2,
+   "slide_mm": [
+    0.899,
+    -0.108,
+    0.908
+   ],
+   "turn_deg": [
+    0.277,
+    0.118,
+    0.129
+   ],
+   "sd_mm": [
+    0.054,
+    0.008,
+    0.021
+   ],
+   "sd_deg": [
+    0.039,
+    0.033,
+    0.086
+   ],
+   "farthest_from_mean_mm_deg": [
+    0.06,
+    0.1
+   ],
+   "smallest_and_largest_mm": [
+    1.26,
+    1.31
+   ]
+  },
+  "+y-z>-z+y": {
+   "carries": 20,
+   "tours": 15,
+   "slide_mm": [
+    0.144,
+    0.205,
+    1.151
+   ],
+   "turn_deg": [
+    -0.697,
+    -0.001,
+    -0.086
+   ],
+   "sd_mm": [
+    0.02,
+    0.019,
+    0.019
+   ],
+   "sd_deg": [
+    0.03,
+    0.06,
+    0.025
+   ],
+   "farthest_from_mean_mm_deg": [
+    0.09,
+    0.2
+   ],
+   "smallest_and_largest_mm": [
+    1.15,
+    1.24
+   ]
+  }
+ }
+}

@@ -13,6 +13,7 @@
  "arm A": {
   "after the grasp began, before its first check": {
    "n": 212,
+   "mm_smallest": 0.0,
    "mm_median_p95_max": [
     0.01,
     0.01,
@@ -29,6 +30,7 @@
   },
   "after the last check, until the giver lets go": {
    "n": 190,
+   "mm_smallest": 0.01,
    "mm_median_p95_max": [
     0.08,
     0.23,
@@ -45,6 +47,7 @@
   },
   "standing": {
    "n": 161,
+   "mm_smallest": 0.0,
    "mm_median_p95_max": [
     0.02,
     0.06,
@@ -61,6 +64,7 @@
   },
   "turn": {
    "n": 140,
+   "mm_smallest": 0.03,
    "mm_median_p95_max": [
     0.13,
     0.27,
@@ -77,6 +81,7 @@
   },
   "carry": {
    "n": 122,
+   "mm_smallest": 0.69,
    "mm_median_p95_max": [
     1.24,
     1.59,
@@ -93,6 +98,7 @@
   },
   "since the reference, all checks": {
    "n": 423,
+   "mm_smallest": 0.0,
    "mm_median_p95_max": [
     0.15,
     1.4,
@@ -109,6 +115,7 @@
   },
   "since the reference, across a carry": {
    "n": 151,
+   "mm_smallest": 0.73,
    "mm_median_p95_max": [
     1.25,
     1.59,
@@ -125,6 +132,7 @@
   },
   "since the reference, no carry between": {
    "n": 272,
+   "mm_smallest": 0.0,
    "mm_median_p95_max": [
     0.07,
     0.26,
@@ -143,6 +151,7 @@
  "arm B": {
   "after the grasp began, before its first check": {
    "n": 186,
+   "mm_smallest": 0.0,
    "mm_median_p95_max": [
     0.0,
     0.01,
@@ -159,6 +168,7 @@
   },
   "after the last check, until the giver lets go": {
    "n": 186,
+   "mm_smallest": 0.01,
    "mm_median_p95_max": [
     0.04,
     0.09,
@@ -183,7 +193,7 @@
    "n": 0
   }
  },
- "perfect cameras, reference: first check of the grasp (until revision 6)": {
+ "perfect cameras, reference: first check of the grasp, usual slide not taken off (until revision 6)": {
   "comparisons": 423,
   "per_tour": 16.3,
   "flags": 14,
@@ -207,7 +217,7 @@
    2.31
   ]
  },
- "perfect cameras, reference: also after every carry (revision 7)": {
+ "perfect cameras, reference: also after every carry (fallback of revision 7, off)": {
   "comparisons": 301,
   "per_tour": 11.6,
   "flags": 0,
