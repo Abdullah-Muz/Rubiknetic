@@ -119,3 +119,55 @@ No, if only the trial check changes. The fit, finder, d3, picture loader, scorin
 
 - Not checked: start values, the walk-through on these files, the author's tests, light or shadows in other poses.
 - Two commands ran past the 3-minute limit and were moved to the background: a script of mine that was too slow (it ended at its own time limit), and one with an empty Windows Python call that hung. Such a call is not allowed; I stopped it. Two more runs were too slow and ended at 150 seconds. I did not measure the memory of my processes. My scripts are only in my scratch folder.
+
+---
+
+# The corrected trial check (`7b185efa..3f2f7e65`), 2026-12-24
+
+Second reader: I agree with the trial check 7c379c2120bc as committed in `3f2f7e65`.
+
+**Reason:** it is my wording; what counts follows from labels and shapes only; it stops every copy I spoiled badly and passes the unchanged pictures; it touches nothing that gives R1's verdict. The one gap (section 3) cannot turn a wrong calibration into a pass.
+
+## 1. Wording and what counts
+
+The four points of `7cacaac7`, section 2, are in the program and in §11.1 with the same limits. One addition: at least 8 found free edges for the common fit; four unknowns need that. Edges and stickers are chosen in `geometry()`, which gets no picture. "Free" in point 2 includes edges at the rim of a face, as in my own version.
+
+## 2. My own spoiled copies against the committed check
+
+Run in my own folder with the program unchanged. 57 of my 58 cases, one left out by a slip (all pictures shifted 0.5 px; the author's test has it).
+
+- **Stopped, as they must be:** black; one camera grey; stickers missing, grey, or red and orange missing; red and blue exchanged; mirrored; upside down; cameras exchanged; label cube turned; label colours mirrored; grip offset ignored; robot shapes missing or 10 mm off; pictures shifted 1, 2, 4 px; all cameras 0.5, 1, 3 mm off, 1 % or 3 % wrong in focal length, or rolled 1 or 3 degrees; blur 1 px and more.
+- **Passed, harmless:** unchanged; blur 0.5 px; brightness 0.3.
+- **0.3 px:** we are both right. It lies at the limit of 0.25 px and depends on direction and on how the copy is made: of my six kinds one passes, five stop. No matter.
+- **38 or 39 free stickers:** the author is right. In camera 1 a finger covers part of one sticker outside the strip that I tested; his nine points see it. No matter: every free sticker has the right colour in both counts.
+
+## 3. One camera alone
+
+"Three cameras" was in the first check too, before any picture existed, because the low camera may be partly covered. For the common fit "every camera with 8 found edges" would have been the better rule. I wrote "three"; that was not thought through. **I still ask for no change:**
+
+- **What passes is small:** one picture shifted by 0.5 px, or one camera rolled 1 to 3 degrees or 1 mm off. One picture shifted by 2, 4 or 6 px, one focal length 3 % wrong or one camera 10 mm off stops. For cameras 0 to 2 that depends on camera 3 missing point 1 in this trial.
+- **The harm goes to the safe side.** The fit does not see the labels. One wrong label camera could make a good calibration look bad in the scoring, but not a bad one look good, apart from a coincidence.
+- The four cameras come from one list and one function, and the values of all four are in the result file.
+- The rule is used once, on these pictures. Their common values are 0.07, 0.06, 0.03 and 0.21 px, so the stricter rule would give the same answer.
+
+`PROPOSAL`, no change to the check: the report of R1 names these four values. If the scoring finds exactly **one** camera wrong, the label camera is looked at first; the score stays as it is.
+
+## 4. Untouched?
+
+Yes. The change touches neither the finder, d3, fit, picture loader, the ten checks and scoring, nor the sets, light, cameras and `src`. `render_step18.py` got only a refusal for R1 without a passed trial. `step20_made_up.py` got the colours in its made-up labels.
+
+## 5. Launcher and gate, by reading
+
+- Every step needs both rows (P-232 and P-235). Set A also needs a commit of this file with the line above and the fingerprint of the committed check. A changed check needs a new word from me.
+- A failed second rule is written down, and gate and render script then say "STOP, no third rule". The check runs once, on the four stored pictures (checksum), without a render.
+- LOW: the render script called **by hand** asks only for the passed trial, not for the rows, the walk-through or this line. So use only the launcher.
+- LOW: the fingerprint covers the check's own file, not `step20_trial_look.py`, where its ray test is. My word is for the state `3f2f7e65`; if that file changes, ask me again.
+- LOW: the gate cannot see who wrote the line.
+
+## 6. The chances
+
+Right now: "open; set A alone about even or worse, both together better, start values unknown". Protocol, run card, analysis and the note to the question say the same, and the unsupported line is gone.
+
+## Not checked
+
+The author's tests, the walk-through, the launcher in use, start values. I did not measure the memory of my processes.
