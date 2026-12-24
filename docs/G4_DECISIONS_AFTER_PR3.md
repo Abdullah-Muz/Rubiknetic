@@ -135,7 +135,7 @@ The test of question 2 measures which **share** of the twist goes away when the 
 ## Annex 2. Is way II still right with one candidate? Critical points
 
 1. **Not without the test.** I recommended way II when I believed there were two or three repairs, one of them cheap. One of them was an error of arithmetic, one more narrows the claim. What is left is a single untried idea.
-2. **As a plain bet, way II is not clearly better** *(estimates)*. If pressing does what it can reach, the new round and the scored run together avoid both dangers in about 53 to 56 % of cases, against 38 % for way I. So pressing would have to work with a chance of about **70 %** to be worth it. Nobody can give that number today.
+2. **As a plain bet:** if pressing does what it can reach, the new round and the scored run together avoid both dangers in about 53 to 56 % of cases, against 38 % for way I *(estimates)*. **Corrected 2026-12-24** (`b95db089`, K1): I had written that pressing must therefore work with a chance of about 70 % to be worth it. That holds only if a failed repair would also close way I. It does not (point 3). So trying pressing first costs 7 to 11 days and up to 60 machine-hours, not chance; what remains is the risk of taking a useless repair for a good one.
 3. **What speaks for way II all the same:** pressing is tried on the present robot. If it fails, way I is still open, and about 7 to 11 days are lost, not the base.
 4. **What speaks for way I:** a result in one to two weeks, at odds that you accepted before round 3. A failed scored run may be followed by a new attempt with a new plan and new seeds (P-188 D-6); the failure stays in the record.
 5. **The drop check stays a danger in both ways,** 23 % by itself, because the present rule keeps deciding.
