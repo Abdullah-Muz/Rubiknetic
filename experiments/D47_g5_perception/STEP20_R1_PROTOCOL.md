@@ -121,3 +121,35 @@ share of edges was already 0.153-0.167 on saved renders, against the limit 0.15.
 **9.7 Comparison with the limits** uses unrounded values. Rounding is for display only.
 
 **9.8 For the report.** d3 was never tried with 80 poses on a bad rig; this is said if the joint fit decides. The silhouette line is the calibration's part only, not a check against pictures.
+
+## 10. Addendum 2 of 2026-12-24: gaps found by reading the protocol again
+
+**Still no R1 picture and no trial picture exists.** Written and pushed before the code that carries it out. d3, both sets, the trial state, the ten lines and the decision tree stay as they are. Only what the text left open is settled here.
+
+**10.1 What R1 is.** R1 is development, unscored. "S1 passed" in §3 means only: R1 met every line once. It does **not** meet gate item 1 of G5 and does not replace stage S1 of the plan, which is registered later with its own seeds.
+
+**10.2 Three kinds of outcome.**
+
+| Outcome | When |
+|---|---|
+| **pass** | d3 accepts (A, or A and B together) and the score says good on all ten lines |
+| **fail** | d3 refuses the last fit; or d3 accepts and at least one line is missed |
+| **no reading** | no verdict exists: "no valid pictures", a repeat that gives other pictures, a program stop that is not repaired; or d3 accepts and a line cannot be measured (score "good: null") although no other line is missed |
+
+"No reading" is never reported as a fail or as a pass. If the pictures of a repeated part differ, the run stops there: no more renders until the cause is known.
+
+**10.3 What may be looked at.** The four trial pictures and their labels: yes, by anyone. **Pictures of set A and B: by nobody before the final verdict;** only the program check of §9.3 sees them. Trial pictures count as R1 pictures for the rule on d3: nothing is changed because of them, also if the
+low camera looks badly covered or finds few edges. They can only show that the render script is broken.
+
+**10.4 The run without sensor noise** (`none`) is made, if at all, only after the nominal score is committed.
+
+**10.5 Walk-through after the trial, before set A.** Another test of this project stopped at its very end while saving, because only stand-ins had been tried. So the trial files are taken through the whole chain, saving included. The one real state is copied 40 times into a separate
+folder. The fit program has to refuse it for lack of motion and has to save that result. The scoring then gets a made-up calibration, the label cameras moved by a known 0.5 mm, and must return this number and write its report. **This is no fit and no score of the trial:** its input is one state and a known answer. If it fails,
+the code is repaired and committed before set A exists.
+
+**10.6 Approval.** R1 runs beside the user's other project only with the user's own yes for it (P-201 (3); P-218, P-219 and P-231 are exceptions for other runs). The launcher asks for the number of that row. The row covers the trial and R1, at most 324 renders. **R2 to R4 need their own yes.**
+
+**10.7 Start and stop.** One launcher, `run_r1.sh`, one step per call, in the order of the run card. It refuses a step whose predecessor is missing or whose result file is not committed. A step that took longer than its time limit (render 40 minutes, others 20) is ended and counts as a program stop. Exit code 0
+means "step finished"; a refusal by d3 is a finished step.
+
+**10.8 Files outside git.** The robot model and its meshes are not in the repository. Their checksums are written down before the trial and checked before every render step. The render script also checks that all project files it has loaded are the committed ones.
