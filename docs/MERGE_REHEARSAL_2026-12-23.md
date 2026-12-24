@@ -82,7 +82,7 @@ of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the
 ## 5. Checks per branch (`FACT`)
 
 Made again on 2026-12-24 for the new heads of steps 8, 9, 11, 13 and 14: no file under the G2 and G4 frozen paths, no new file under `src` beside those counted below, `RUBIKNETIC_MASTER_SPEC.md` and the decision log untouched, no file over 5 MB,
-no test files with the same name, and the same 29 script names in two folders as before (section 8).
+no test files with the same name, and one more script name in two folders than before: `measure.py` (D29, D61), which nothing imports (section 8).
 
 | Check | Result |
 |---|---|
@@ -137,7 +137,7 @@ $P -B tools/freeze_groups.py list > /dev/null; echo "groups exit $?"        # af
 
 **Question:** can a test import a bare name such as `evaluate` and get another folder's file? **Answer (`INFERENCE` from reading the merged tree): not in the test runs used here. No repair is needed.**
 
-29 script names exist in two or more folders of the merged tree. A wrong file is loaded only if two of the same name are wanted in **one** process.
+30 script names exist in two or more folders of the merged tree. A wrong file is loaded only if two of the same name are wanted in **one** process.
 
 | Name | Folders | Who imports it in a test process | Verdict |
 |---|---|---|---|
