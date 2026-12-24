@@ -1,10 +1,10 @@
-"""Worker and runner of a camera solve as REAL PROCESSES (review of the camera route, question 3, cases (a) to (e); case (f) from the review of the repairs). SKIPPED BY DEFAULT and never run so far
-(2026-12-24): it needs up to three Python processes at a time (this one, the runner, its worker) and sends real signals to processes it started itself.
+"""Worker and runner of a camera solve as REAL PROCESSES (review of the camera route, question 3, cases (a) to (e); case (f) from the review of the repairs). SKIPPED BY DEFAULT. Run once,
+2026-12-24 (P-220, P-229): (a) to (d) passed, (f) failed. A repeat needs a written reason. It needs up to three Python processes at a time (this one, the runner, its worker) and sends real signals to processes it started itself.
 
   RUBIKNETIC_REAL_PROCESSES=1 python -B -m pytest -p no:cacheprovider -o addopts="" experiments/D49_g6_offline/test_d49_camera_processes.py
 
-Run it on the Linux disk (pytest's tmp_path under /tmp), with nothing else running. MuJoCo is blocked in every process, also in the worker (this module is the first
-thing a worker imports). Reader, planner and tour are the stand-ins of ``g6_camera_standin.py``. Only the set-up is tested by default, inside one process."""
+Run it on the Linux disk (pytest's tmp_path under /tmp), with nothing else running. MuJoCo is blocked in every process, also in the worker (it imports g6_exec,
+which does not need MuJoCo, and then this module, before any job). Reader, planner and tour are the stand-ins of ``g6_camera_standin.py``. Only the set-up is tested by default, inside one process."""
 from __future__ import annotations
 
 import sys
@@ -28,6 +28,7 @@ import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 import test_d49_interruptions as T  # noqa: E402
+from test_d49_runner_gone import ended  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 real = pytest.mark.skipif(os.environ.get("RUBIKNETIC_REAL_PROCESSES") != "1", reason="needs several Python processes; RUBIKNETIC_REAL_PROCESSES=1 switches it on")
@@ -156,14 +157,17 @@ class Runs:
 
     def begin(self, what: str) -> subprocess.Popen:
         env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(HERE.parents[1] / "src"), str(HERE), str(HERE.parent / "D53_g6_s1_tools")]), "OMP_NUM_THREADS": "1"}
-        p = subprocess.Popen([sys.executable, "-B", "-c", "import sys, test_d49_camera_processes as P; sys.exit(P.main(*sys.argv[1:]))", what, str(self.folder)], env=env,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        out = self.folder / f"output_{len(self.started)}.txt"                        # a file, not a pipe: a worker left behind keeps a pipe open (P-229)
+        with open(out, "wb") as f:
+            p = subprocess.Popen([sys.executable, "-B", "-c", "import sys, test_d49_camera_processes as P; sys.exit(P.main(*sys.argv[1:]))", what, str(self.folder)], env=env,
+                                 stdout=f, stderr=subprocess.STDOUT)
+        p.output = out
         self.started.append(p)
         return p
 
     def run(self, what: str) -> tuple[int, str]:
-        text, _ = (p := self.begin(what)).communicate(timeout=OUTSIDE_LIMIT_S)
-        return p.returncode, text
+        p = self.begin(what)
+        return ended(p, p.output, OUTSIDE_LIMIT_S)
 
     def verdict(self) -> dict:
         rc, text = self.run("verdict")
@@ -248,30 +252,20 @@ def test_d_a_worker_that_is_halted_longer_than_its_patience_goes_on(runs):
         time.sleep(5.0)
     finally:
         os.kill(pid, signal.SIGCONT)
-    text, _ = p.communicate(timeout=OUTSIDE_LIMIT_S)
-    assert p.returncode == 0, text
+    rc, text = ended(p, p.output, OUTSIDE_LIMIT_S)
+    assert rc == 0, text
     assert r.verdict()["passed"] == [FIRST, SECOND]
 
 
 @real
 def test_f_the_runner_dies_while_a_worker_returns_a_large_result(runs):
-    """The tour is over, its result does not fit into the pipe, and nobody reads it. `INFERENCE`: the worker hangs then. It must not be lost from sight: the evidence
-    command names it and refuses until it is ended. The solve has failed; no half result is ever taken for a record."""
+    """The tour is over, its result does not fit into the pipe, and nobody reads it. The worker must end by itself (``g6_exec.end_with_runner``): it holds memory and would hang for good.
+    The solve has failed; no half result is ever taken for a record."""
     r = runs(runner_dies_while_the_result_returns=True)
     rc, text = r.run("start")
     assert rc == -signal.SIGKILL, text
     assert (r.d / "START.json").exists() and not (r.folder / "run" / "G6fake" / f"{FIRST}.json").exists()
-    time.sleep(3.0)
-    left = workers(r.folder)
-    if left:                                                                     # it hangs: the way out that the program itself names
-        rc, text = r.run("evidence")
-        assert rc == X.EXIT_REFUSED and "kill -KILL" in text and any(str(p) in text for p in left), text
-        for pid in left:
-            try:
-                os.kill(pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-        until(lambda: not workers(r.folder))
+    until(lambda: not workers(r.folder), 20.0)                                   # by itself, the helper process of multiprocessing with it
     rc, text = r.run("evidence")
     assert rc == 0, text
     rc, text = r.run("start")

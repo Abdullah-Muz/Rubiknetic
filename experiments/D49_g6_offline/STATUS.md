@@ -23,7 +23,7 @@
 1. G4: round 3, then the scored run and the sign-off. If G4 fails, G6 waits and its scope is decided again. **Before the G4 freeze** V3-12 must be recorded (G4's cube states are
    labels; recommended: accept that with one sentence). The standing approval is enough for it.
 2. Rows on `main` for the decisions taken so far (V3-1 to V3-20, G-32, G-9).
-3. Run `test_d49_camera_processes.py` after round 3 (real processes). Connect the six parts (`g6_camera_g5.py`) and finish the last items of `PLANNED`.
+3. One repeat of `test_d49_camera_processes.py` (real processes; first run P-229: one of six cases failed, repaired), with its written reason. Connect the six parts (`g6_camera_g5.py`) and finish the last items of `PLANNED`.
 4. Compile the twelve plans. Machine checks with seed 52010. Then the switch for restarts.
 5. One review of the final code. Seven preparation solves. The go rule.
 6. Freeze. Stage S, its re-run, its verdict. Stage R, its re-run, the last verdict.

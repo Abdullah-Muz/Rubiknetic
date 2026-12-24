@@ -94,7 +94,7 @@ other, and the views with the pose log; half-written files of a crashed attempt 
 
 The pictures at the end of a solve would double this. All of it fits into the 5 GB that a start asks for.
 
-**Limits:** worker and runner as two real processes were never run: `test_d49_camera_processes.py` holds the five cases of the review, skipped by default, and only its set-up was tested. No real picture was ever made. The leak search finds literal copies only: it is a help, not a proof. Both checks were written by
+**Limits:** worker and runner as two real processes ran once (P-220, P-229, `test_d49_camera_processes.py`): five of six cases passed, the sixth found a worker that outlives its runner (repaired, see `V31_CODE_STATUS.md`; not yet shown with real processes). No real picture was ever made. The leak search finds literal copies only: it is a help, not a proof. Both checks were written by
 the same author.
 
 ## 7. Connecting reader, planner and compiler: which files, which process, which order (`PROPOSAL`; nothing is connected)

@@ -550,7 +550,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
             return written
         R4.pin_threads()
         ex = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
-                                 max_tasks_per_child=1)
+                                 max_tasks_per_child=1, initializer=end_with_runner)      # P-229: no worker outlives its runner
         try:
             queue, pending = list(todo), {}
             while queue or pending:
@@ -1324,6 +1324,27 @@ def write_evidence(out: Path, doc: dict, reg_path: Path, find_workers=R4.leftove
         return GI.log_interruption(reg, kind, aid, Path(out), R4._now(), **f)
     IN.void_begins(Path(out), begun, records, lines, aid, append)
     return IN.settle(Path(out), begun, records, lines, aid, append)
+
+
+def end_with_runner(runner=None, leave=os._exit) -> None:
+    """First thing in every worker (P-229): when the runner is gone, the worker ends itself within a second, wherever it is. Nobody could take its result any more, the solve has failed by the rule
+    (unproven), and nobody watches the memory. Without this it goes on with the tour for hours and then hangs for good: Python gives a worker BOTH ends of the result pipe, so writing a result
+    that is larger than the pipe never fails, it waits for ever. A worker halted by a memory pause cannot do this; ``write_evidence`` names it.
+    ``runner``: the parent process as multiprocessing knows it; its ``join`` waits on a pipe, without polling. The thread touches nothing of the tour."""
+    import threading
+    runner = runner if runner is not None else multiprocessing.parent_process()
+    if runner is None:
+        return                                        # not a worker process
+
+    def watch():
+        runner.join()
+        while os.getppid() == runner.pid:             # the pipe is closed but the runner is still there: not its end
+            time.sleep(0.2)
+        leave(EXIT_RUNNER_GONE)
+    threading.Thread(target=watch, name="ends with the runner", daemon=True).start()
+
+
+EXIT_RUNNER_GONE = 9
 
 
 def parse_with_interruption(ap, sub, argv):

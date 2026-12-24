@@ -393,7 +393,7 @@ them accepted a row that said "signed off" and "SIGNED OFF: FAIL" together.
 | L2 | the worker looks once more before it gives up |
 | L3 | a request has one fixed form, `robot_belief` holds numbers only, a PNG keeps only its pixels; the text says that the leak search is a help, not a proof |
 | L4 | the second check looks at the pose log as well |
-| real processes | `test_d49_camera_processes.py`, cases (a) to (e), **skipped by default and never run**; the switch stands in its first lines |
+| real processes | `test_d49_camera_processes.py`, cases (a) to (f), skipped by default; run once on 2026-12-24 (P-229, last section of this file) |
 
 **What remains of M4:** a later row that takes the sign-off back is found by words ("superseded", "withdrawn", "no longer" and similar), because such a row has no agreed text. A row in other words would be missed.
 
@@ -484,3 +484,28 @@ Branch `g6-guard-review` (`6ab4a524`). Page: `G6_GUARDED_PROCESS_2026-12-24.md`;
 - Pinned files changed for it: `g6_camera_g5.py`, `g6_camera_run.py`, `g6_camera_start.py`, `g6_reasons.py`, `g6_rescore.py`, `g6_integrity.py`.
 - **W1 to W4** of the reviewer's check of the merged state (`76ee65ca`) are repaired: the real program is tried once before a start; only the guard itself is accepted in its place; its inside is compared before every call; halts of the worker are not counted, the program's processor time always is.
   The six strict expected failures are normal tests, unchanged. The made-up readings are pinned too (now 125 files). Still not connected.
+
+## A runner that dies while its worker returns a tour (P-229, 2026-12-24)
+
+The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and the set-up passed, **case (f) failed.** Read from the kept folder, nothing was run again.
+
+**What happened**
+- `FACT`: the runner died as ordered. The file `died` was written at 09:52:01, just before its own kill; the registry ends with `camera_start`; there is no record and no line after it.
+- `FACT`: two processes were left, the worker and the small helper of Python's multiprocessing. Both had inherited the output of the runner.
+- `FACT` (Python's source, and a test): a worker gets **both** ends of the pipe for results. So the system never reports a missing reader, and writing 4 MB waits for ever. `INFERENCE`: the worker hung there until the test ended it 170 s later; no trace of its last call was kept.
+- The test waited for the END OF THE OUTPUT, not for the end of the runner. That is why it saw no exit code.
+
+**So two faults: one of the test (the waiting) and one of our program (the worker outlives its runner).**
+
+**What it would have meant in a real run** (`INFERENCE`, read in the code)
+- The user sees only that the command ended ("Killed"). With a pipe behind it (`| tee`) even that is missing: the line hangs. `run_logged.sh` ends such leftovers after two seconds; it does so only if it is alive itself.
+- A runner usually dies in the middle of a tour. The worker then went on simulating for up to 12 hours, with 0.7 to 1.1 GB and **without anybody watching the memory**, and hung for good at the end.
+- The next start refuses and asks for the evidence first; the evidence command names the leftover processes and the command that ends them. That was right and stays.
+- The solve counts as the rule says: interrupted, cause "unproven", failed, never begun again; the other solves go on.
+
+**Repair**
+- `g6_exec.end_with_runner`, the first thing in every worker: a thread that waits for the end of the runner and then ends the worker within a second. Nothing is lost by it, because the solve has failed already. The thread touches nothing of the tour. Not covered: a worker that is halted by a memory pause at that moment; the evidence command names it, as before.
+- The test writes the output into a file and waits for the process itself. Case (f) now asks that the worker ends by itself.
+- `test_d49_runner_gone.py`: 7 tests with a made-up runner, among them the hang itself; no Python process is started.
+
+**Still to be shown with real processes:** case (f). Reason for one repeat, for the log: "Case (f) failed because a worker outlived its dead runner and the test waited for its output; both are repaired, and only real processes can show that the worker now ends by itself."
