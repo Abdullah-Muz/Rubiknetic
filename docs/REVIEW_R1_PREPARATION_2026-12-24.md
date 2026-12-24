@@ -45,3 +45,77 @@ Right: one trial, 160 pictures, 160 more only after a refusal; the sum of the st
 ## Not checked
 
 The tests of the author, real rendering, the times, Ctrl-C from Git Bash, whether every file the simulator loads is in the checksum list.
+
+---
+
+# The stopped trial (`7b185efa`, `STEP20_TRIAL_ANALYSIS.md`), 2026-12-24
+
+**Verdict: the author's cause is right. Option (a) is honest with the user's yes, but not in the proposed wording: that check misses four kinds of fault. It needs two more tests (section 2).**
+
+Own geometry, own depth picture of the robot, own spoiled copies; the finder and d3's decision code are the project's, unchanged. Only trial pictures and labels were opened. No MuJoCo, no render.
+
+## 1. Are the numbers right? Yes, all of them (`FACT`)
+
+| | Expected | Covered | Free, too flat | Free inner: found | Free rim: found | Found |
+|---|---|---|---|---|---|---|
+| cameras 0 to 3 | 54, 72, 36, 80 | 14, 44, 0, 49 | 18, 0, 0, 12 | 11/12, 14/14, 24/24, 8/11 | 8/10, 6/14, 12/12, 4/8 | 19, 22, 36, 13 |
+| all | 242 | **107** | **30** | **57 of 61** | 30 of 44 | 90 |
+
+- **Darkness is not the cause.** The same pictures at 0.35 to 2.3 times the brightness, with new sensor noise, give 18-19, 22, 36 and 12-14 found edges.
+- The edges are in the pictures: a simple edge search of mine sees 134 of the 135 free edges in the noiseless pictures, 29 of the 30 "too flat" ones included. The gap is in d3's finder.
+
+## 2. Is option (a) honest?
+
+**It does not pass by definition.** Which edges are left out follows from the label pose, the label camera and the robot shapes, never from whether the finder found them. It fails on many spoiled copies. But 75 % was chosen after 92, 100, 100 and 73 % had been seen. So the pass on these four pictures proves nothing about the number; only the spoiled copies do.
+
+The check as proposed (at least 8 such edges, 75 % found, mean within 0.15 px, three cameras), on copies spoiled before the sensor noise:
+
+| Spoiled copy | Proposed check | With the two tests below |
+|---|---|---|
+| unchanged; blur 0.5 px | passes | passes |
+| black; stickers missing, all grey, or red and orange missing; mirrored; upside down; cameras 0 and 2 exchanged | stops | stops |
+| robot shapes missing or 10 mm off; grip offset ignored; focal length +1 %, +3 %; blur 1 px and more | stops | stops |
+| picture shifted 0.5 px and more; camera 1 and 3 mm off | stops | stops |
+| **label cube turned by 90 degrees; left and right colours of the labels exchanged; red and blue exchanged in the picture** | **passes** | stops |
+| **camera rolled 1 degree; camera 0.5 mm sideways** | **passes** | stops |
+| **one camera shows only noise** | **passes** | stops |
+| picture shifted 0.3 px | passes | passes |
+
+- **Why:** the mean distance is measured outwards. With a shifted or rolled camera one side of a sticker gives plus and the other minus, so the mean stays near zero. And a solved cube has the same edges after a quarter turn; only the colours differ. The old check had both gaps too.
+
+`PROPOSAL`, wording for §11:
+> "The first check was wrong: it did not count covering. This rule was written after the trial had stopped and after its pictures were seen. An edge counts if it lies inside a face, nothing covers it, and the sticker is not seen too flat; this is worked out from labels and shapes only. Passed if, on the same four pictures:
+> 1. in at least three cameras: 8 or more such edges, at least 75 % found;
+> 2. in at least three cameras: common shift, scale and turn of the found free edges, fitted together, each at most 0.25 px (scale and turn at 40 px from the cube's middle);
+> 3. in **every** camera: at least 90 % of the free stickers show the colour that the labels name;
+> 4. as before: four different pictures, right size, none black, shapes readable.
+>
+> The check must stop every spoiled copy of the list and pass the unchanged pictures. A pass shows that rendering, labels and cameras fit together, nothing about R1."
+
+- On the unchanged pictures: common values 0.07, 0.06, 0.03 and 0.21 px; colours right for 39 of 39 free stickers. **These limits of mine were also chosen after seeing the pictures.**
+- Keep the spoiled copies as a test in the repository. Write the check in `step20_trial_check.py` only; do not touch the finder for it.
+- The four pictures need not be rendered again. If the check fails once more: STOP, no third rule.
+
+## 3. The forecast for set A
+
+- **Too few edges: unlikely. Confirmed.** My covering for all 80 planned poses gives shares of 0.51, 0.43, 0.66, 0.30 (A) and 0.48, 0.43, 0.64, 0.25 (both), the author's numbers within 0.01.
+- **Uncertainty.** I ran d3's own edge fit and decision on simulated edge distances at the planned poses, with the trial's rates (`INFERENCE`, few runs):
+
+| Simulated edge errors | Set A accepted | A and B accepted |
+|---|---|---|
+| independent, 0.10 px | 6 of 10 | 5 of 5 |
+| also small errors shared within a picture or repeating at the same sticker, as the trial hints | 2 of 10 | 7 of 8 |
+
+- So "about even" for A is plausible, rather a little worse. For both sets together an acceptance looks more likely than a refusal. All refusals were for camera uncertainty.
+- **This is too friendly in one point: the start values were assumed to work.** Nobody has tested them on pictures like these, and a missing start value is also a refusal. Rates come from one pose and one light.
+- **The user was told "a refusal is the likely result".** That is no longer supported for the final verdict. `PROPOSAL`: "open; set A alone about even or worse, both together better, start values unknown."
+- The line "scaled from the synthetic rigs, about 0.9 (0.7-1.9)" is in neither committed script nor result file. Add its calculation or remove it.
+
+## 4. Does the change touch d3, the ten checks or the verdict?
+
+No, if only the trial check changes. The fit, finder, d3, picture loader, scoring and `src` are the same at `fb3655c1` and `7b185efa`, and neither fit nor scoring imports the trial check. Sets, light and limits stay. It does change a stop rule of a protocol that P-232 names "as fixed", so **the user's own yes is right**; the standing approval should not be used for it.
+
+## Not checked, and slips
+
+- Not checked: start values, the walk-through on these files, the author's tests, light or shadows in other poses.
+- My limit for a command was passed four times: two scripts were too slow and ended at their own time limit, one of them after it had been moved to the background. One command contained an empty Windows Python call that hung, although this is not allowed; I stopped it. I did not measure the memory of my processes. My scripts are only in my scratch folder.
