@@ -52,3 +52,55 @@ One process at a time, `nice -n 15`, at least 10,254 MB available. Mine: 8 passe
 ## Not checked
 
 The simulation side of D45, its launcher and the first comparison run; real D45 folders (none exist); the exact chances under new sensor noise; the 23 % estimate; `RELEASE_CHECK_RISK` beyond the drops and releases above.
+
+---
+
+# Closing check of revision 2 (`a651eda2..fc218cfd`), 2026-12-24
+
+D45 has not started. Nothing here records a decision of the user. Tests: `tests/test_d45_review_readings_2.py`.
+
+**Verdict: READY to run D45 against this page.** No open point can make the present check look better in the A/D trials than it is. Three small points (N1 to N3) are best settled **before** the start: each needs a sentence or a line, and after the first result the same change would be "post hoc".
+
+## Open points
+
+| No. | Severity | Finding | Repair (`PROPOSAL`) |
+|---|---|---|---|
+| **N1** | Medium | The approved labels count, not the less favourable column, as I had asked in H2. `FACT` (tested): four A/D drops stopped in time and one missed drop that the approved labels call "unclear" give "says nothing" in the counted column and UNSAFE beside it, marked DIFFERS. In C0 even ADEQUATE can stand beside UNSAFE. For A/D "adequate" cannot, because it needs all five one-layer trials | one sentence and one line: "adequate and says nothing never stand alone if the other column says UNSAFE or TOO SLOW; the report names that drop first". This lets nothing pass, so it does not need the answer about the height rule |
+| **N2** | Low | The one pair of readings that pull apart: four drops that **neither** the check nor the watch stopped give UNSAFE and also NEEDS THE WATCH (tested). Somebody could quote only the second | if one of these drops was not stopped at all: "the watch does not catch this kind either" |
+| **N3** | Low | A trial in which the audit found a forbidden write to the simulation (`audit_violations`) is read like any other (tested). The launcher stops the series on it, the scorer says nothing | add it to "broke off" |
+
+## The questions
+
+**1. Earlier findings**
+
+| Point | Closed? | Case |
+|---|---|---|
+| H1 | yes | the test now fails on a trial that can be produced; it never confirms C |
+| H2 | yes, both columns are printed; rest: N1 | five brushing drops: "says nothing" counts, "adequate" stands beside, marked |
+| M1 | yes | cube caught by B later: missed drop, UNSAFE |
+| M2 | yes | five good A/D drops and one lost C0 cube: two readings, no overall word |
+| M3 | yes | five bad two-layer trials change nothing and are listed |
+| M4 | yes; rest: N3 | harness error, numerical failure, other stop: named, never unsafe |
+| M5 | yes | steady and trembling contact give the same readings |
+| M6 | yes | the three values of S are one form; no choice after D45 |
+| L1 to L4 | yes | first lines of the page; "fewer than 4 drops"; the G4 failure is named; no "adequate" for a series that was broken off or has no first comparison run |
+
+**2. Choice C.** Yes, a scorer would have this evidence: a stopped tour is recorded for 1 s after the stop (`seq_tour.py`, "settle 1 s"), with the fingertip forces. The test can fail: B holds for 1.1 s after the release and then loses the cube gives FAILS; a loss after 0.9 s does not, because the evidence would show it (both tested).
+It cannot give a "pass", only "says nothing", and the page claims no more. One difference should be known: in D45's single trials arm A moves away after the release; in a stopped tour it stands still. A late loss in D45 may therefore be one that a stopped tour would not have.
+
+**3. The new number.** The reason is stated, and so is that the sign gets easier to reach. In practice it means 2 of 4 or 2 of 5 (before: 4). It favours neither B nor C; it is stricter towards the present check. One thing is not said: `DESIGN.md` counts a third of the **trials**, the page a third of the **drops**.
+
+**4. The combinations.** I read the tables from the page with my own small reader: 118 combinations, exactly one row for each, the same reading as the scorer. Contradicting pair: only N2.
+
+**5. My tests.** No condition was weakened. The author changed the way to the readings and added stricter conditions; the case for L2 now asks for "too few", as I had proposed.
+
+**6. The question to the user.** Clear about what happens without an answer. For somebody who has not read the page two things are missing: one sentence on what D45 is (the robot drops the cube on purpose; the page fixes what counts as a drop), and what a "no" costs: a missed drop of this kind would then not count as missed.
+The objection is the strongest one, and it is stated fairly. The other side of it is missing: the same rule can also turn "says nothing" into **"unsafe"**. So it does not only help the present check.
+
+## Tests, exact counts
+
+One process at a time, `nice -n 15`, at least 11,149 MB available. New cases: 12 passed, 3 expected failures (N1 to N3). With my first file, the author's scorer tests and `test_d45_inject.py` together: **202 passed, 3 expected failures, 2 skipped, 0 failed.**
+
+## Not checked
+
+Real D45 folders (none exist), the launcher, the simulation side, the chances under new noise, and the recorded drops again (the check itself was not changed).
