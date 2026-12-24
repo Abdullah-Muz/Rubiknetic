@@ -114,7 +114,7 @@ the crooked part's share of the mean square.
 
 | Letter | Rule | Meaning |
 |---|---|---|
-| **A** | the **whole** range at 0.15 or above, **and** fall at least 0.10 | **a reason to try P:** the risk would fall at least from 38 to 21 or from 58 to 40 % |
+| **A** | the **whole** range at 0.15 or above, **and** fall at least 0.10 | **a reason to try P:** the risk could at best fall from 38 to 21 or from 58 to 40 % at the lower border |
 | **B** | the **whole** range at 0.10 or below, **and** fall below 0.15 | **no reason for P:** at the very best 38 to 26 or 58 to 46 % |
 | **C** | everything else | **open** |
 
