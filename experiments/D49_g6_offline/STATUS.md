@@ -3,7 +3,7 @@
 **In one sentence:** the plan and the programs for complete cube solves are ready to wait for G4 and G5; no G6 solve has ever run, and nothing can start by mistake.
 
 **Ready to wait** (written, tested on replayed records, reviewed; nothing on a real solve):
-- the plan, draft v3.1 (revision r10, `PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md`)
+- the plan, draft v3.1 (revision r11, `PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md`)
 - the runner, the memory and interruption rule, the go rule, both scorers, the re-run, the verdicts, the hand-over from stage S to stage R
 - the compile launcher for the first twelve plans; the list builder for the preparation seeds and the machine checks
 - the builder of the registered lists with an independent check; the compile launcher for all other seeds (nothing was compiled)
@@ -12,16 +12,16 @@
 **Still missing**
 | What | Waits for |
 |---|---|
-| the camera route: a pause for reading, the painted model, the way back to a grasp | G5 |
+| the camera route: a pause for reading, the painted model, the way back to a grasp. Design: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`; its larger part can be built before G5 | G5 |
 | the G4 scope words and thresholds in every verdict | the end of G4 |
 | rows for G-32 (mark only) and G-9 (3 retries); the texts are in `V31_CODE_STATUS.md` | `main`, which must not change while round 3 runs |
-| nine open values for the registered lists, in one row of the user, and ten smaller differences between draft and code: `G6_OPEN_CHOICES_LISTS_2026-12-24.md` | the user |
+| every open decision, on one page: `G6_DECISIONS_FOR_USER_2026-12-24.md` (details of the registered lists: `G6_OPEN_CHOICES_LISTS_2026-12-24.md`) | the user |
 | the switch for restarts (`RESUME_ENABLED`) | a paused tour that gives the same result as one without a pause |
 | the other open decisions of draft §9 | the user |
 
 **Next steps, in this order**
-1. G4: round 3, then the scored run and the sign-off. If G4 fails, G6 waits and its scope is decided again. **Before the G4 freeze** the user must decide V3-12 (G4's cube states are
-   labels: accept that with one sentence, or change `run.py`).
+1. G4: round 3, then the scored run and the sign-off. If G4 fails, G6 waits and its scope is decided again. **Before the G4 freeze** V3-12 must be recorded (G4's cube states are
+   labels; recommended: accept that with one sentence). The standing approval is enough for it.
 2. Rows on `main` for the decisions taken so far (V3-1 to V3-20, G-32, G-9).
 3. Finish the camera route with G5 and the last items of `PLANNED`.
 4. Compile the twelve plans. Machine checks with seed 52010. Then the switch for restarts.

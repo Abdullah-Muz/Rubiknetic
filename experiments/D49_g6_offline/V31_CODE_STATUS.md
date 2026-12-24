@@ -348,3 +348,11 @@ of their plans, the two rows of the decision log, and everything named under "No
 **Not done:** nothing was compiled; no scramble of a preparation or registered seed was computed.
 
 **Tests, one file at a time:** 18 files, 417 passed, 0 failed, 1 skipped, 12 expected failures (all older). The other D49 files were not run again: no program file they use has changed since their last full run (978 passed).
+
+## Follow-up on the open choices (2026-12-24)
+
+Commit `201f268e`: preparation lists use the caps and marks of the draft (point F); draft r11 on compiling during the run (C); `g6_pipeline.py spec` refuses G6 seeds (H; the only pinned file changed); exact words for the G5 sign-off (I).
+The builder of the registered lists now also asks for exactly one sign-off row that begins with the fixed words and ends with the user's own yes. On paper only: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md` (A, B, D), `G6_DECISIONS_FOR_USER_2026-12-24.md`.
+
+**Tests, one file at a time:** 22 files, 391 passed, 0 failed, 5 skipped, 12 expected failures (all older). They are the files that use the changed programs or read the changed documents, except `test_d49_review_v31_code.py`, not run by
+order. The other files were not run again. Nothing was compiled; no real plan file was made with either command.

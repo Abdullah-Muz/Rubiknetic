@@ -26,7 +26,7 @@ The builder reads all of them from one decision-log row of the user and refuses 
 
 | No. | Finding (`FACT` unless marked) | Rec. |
 |---|---|---|
-| A | A finished camera list cannot be started: the runner asks for a compiled plan and a compile record for every solve. Known (§10), waits for the camera route | build with the camera route |
+| A | A finished camera list cannot be started: the runner asks for a compiled plan and a compile record for every solve. Known (§10), waits for the camera route | build with the camera route; design in `G6_CAMERA_ROUTE_RUNNER_DESIGN.md` |
 | B | The route (`start_source`) is not part of the SHA-256 that the freeze pins. Pinned code | add it together with A, before the first preparation solve |
 | C | The draft has a compile cap for "registered plans" (§6.2) and a compile time for them (§6.1), but §3.2 allows no plan before the reading. The launcher compiles registered plans only for route paper | **done:** the draft (r11) says that these numbers hold for compiling during the run |
 | D | "Registered runs start after G5" (§3) is asked by the builder, not by the start | enough for now; add it to A |
@@ -59,3 +59,15 @@ The earlier gates were signed off in the form "G2 SIGNED OFF: PASS" (rows P-95, 
 
 The row must begin with these words, be the only one with its number, and end with the user's own yes. A row that only mentions a sign-off, says "NOT signed off", "FAIL", "after G5 ..." or carries a condition does not count.
 A row that begins "**G5 SIGN-OFF WITHDRAWN**" takes it back. Tested in `test_d53_registered_list.py`.
+For G4 the programs look for other words, as before: `**G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT**`, in this spelling. A row "G4 SIGNED OFF: PASS" alone would not be found.
+
+## 5. Where the page for the user and `docs/ROWS_AFTER_PR3_G5_G6_G7.md` (`4333866e`, branch `g7-stranger-test`) differ
+
+1. The rows page says ten planned pieces of code are missing. Today it is four: the camera part, G4's final wording, and the rows for G-32 and G-9.
+2. Its questions 4 and 6 need your own answer; the G6 draft calls the same points "taken". I follow the stricter version. In the same way it asks you to answer V3-7 inside question 8b.
+3. The rows page asks for your own yes only for every **further** practice set. The newer G6 rule asks for it for **every** run, the first set and the machine checks included. The stricter rule is built.
+4. V3-12: my status page said that you must decide it; that page puts it under your general approval. I corrected mine.
+5. It lets questions 4, 6 and 8b wait until G5 is further. Question 8b comes earlier: the first G6 plans can be computed soon after G4.
+6. It has no rows yet for the nine values, the machine checks, the G5 words, G-32 and G-9.
+7. Its limit of 40 processor hours "for registered plans" now also covers planning during the run (draft r11).
+8. It leaves open who decides V3-8, V3-9 and V3-11. "Only you" there is my reading of its own rule: the user's answer is needed where a rule gets easier or days of machine time are used.
