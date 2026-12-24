@@ -1,5 +1,7 @@
 # G4: the check that decides whether the cube was dropped (for the user)
 
+**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.**
+
 **`PROPOSAL`, 2026-12-24. Nothing is decided, no answer is recorded here, no code was changed.** PR3 counts as passed only if you accept the reading under exception V8 (question A1).
 
 ## The problem
@@ -43,8 +45,8 @@ run means **G4 not passed**.
 **Rows to change:** P-201 (3), P-210 (3) and P-212 (6), only in the words "D-3 before D45". P-188 D-3 a (D-3 at the code to be frozen) and P-198 (D45 before the freeze) fit as they are.
 
 **Missing** (nothing was changed):
-- the row for the order; the page that says beforehand what each result means (no row says it today, gap G-11);
-- a small program that applies the other forms of the check to D45's records: today's tool judges only the old and the present rule;
+- the row for the order. The page that says beforehand what each result means now exists (`STAGE0_READINGS_BEFORE_RUN.md` on `g4-d45-readings`; its closing check says ready, `6ce78122`);
+- ~~a small program that applies the other forms of the check to D45's records~~ (done: `score_options.py`, same branch);
 - your answer A2 with the launcher patch LS2, if your other project runs at the same time;
 - a list of the D45 files to commit, because git ignores its output folders;
 - the order in the runbook (P5 to P7), in `post_pr3.sh` with its tests, and in the pages of D45 and D-3. **Until then a trap:** after its D45 step `post_pr3.sh` names the video and the freeze as next. It does not remind you of D-3, and nothing checks that D-3 was run.

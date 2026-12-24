@@ -1,5 +1,7 @@
 # G4: limits found after PR3, for the plan's list of limits
 
+**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.**
+
 **`PROPOSAL`, 2026-12-24. On paper only: `g4-freeze-r3`, `main` and all G4 files are unchanged. The user has answered nothing.** PR3 is unscored; its PASS holds only under exception V8 and is not accepted yet.
 "Freeze text" means `PREREG_REV3_CANDIDATE.md` section 12 as it will be after the freeze series, RW4A, RW7 and RW8 (limits 1 to 18). I built it in a temporary git index and read it there.
 
@@ -90,7 +92,7 @@ stand after 18 and name the difference, as below. For both the tour would have t
 | G4 plan section 1; `docs/VALIDATION_PLAN.md` line 77 | "only (kinematically) feasible ... actions" | section 4 above; say it again at the G4 sign-off |
 | `docs/DECISION_LOG.md` P-108, title | "two real xArm7 + G2 arms" | a record, not edited. "Real" there means the full robot model instead of a stand-in |
 
-**An old gap that was never closed:** `experiments/P2_robot_model/README.md` section 5 says that the controller "must enforce 3.14 rad/s". No later text or code does so for arm B's last joint. G2's scored half turns use the same way back in one second (`INFERENCE` from the shared code `two_arm.py`: 283°/s). The cube is not touched then, so the
+**A second approved requirement that was not carried out (corrected 2026-12-24; first called "an old gap" here):** R2-17, joint speed at most 3.14 rad/s, was kept by P-97 (4), as R2-15 was (chain: annex 2 of the decision page). No later text or code enforces it for arm B's last joint. G2's scored half turns use the same way back in one second (`INFERENCE` from the shared code `two_arm.py`: 283°/s). The cube is not touched then, so the
 results stand; a statement about real hardware would not.
 
 ## 6. README: draft wording (not applied; `README.md` is on `main`)
