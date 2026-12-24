@@ -116,3 +116,57 @@ same place of the hand, other elbow. Then **every** plan begins differently. Fro
 
 Collisions, distances and the compiler's choice with narrower ranges; measured joint angles (stored nowhere); G3's angles; G2-1's holds (no posture stored; the same layout by the code); D28's development tours and the fault tours; the scored draws; whether the data sheet's ranges changed since the access noted in the source register.
 Arm A's new start posture is an inference: which of the starts wins depends on errors of about 1e-7.
+
+## 8. Added 2026-12-24: the speed limit R2-17
+
+R2-17 (`PHASE_2_REQUIREMENTS_FROM_PHASE_1.md`, lines 308 to 315): "The controller enforces arm joint speed ≤ 3.14 rad/s and gripper finger speed within 15–225 mm/s". 3.14 rad/s = 180 degrees/s. Script: `joint_speed_study.py`, tests: `test_d61_joint_speed.py`, numbers:
+`results/joint_speed_study_2026-12-24.json`. No recommendation.
+
+**Commanded speeds in PR3** (largest joint, degrees/s). `FACT` from code and compiled plans for arm A and for arm B's joint 7; `INFERENCE` for arm B's joints 1 to 6, which follow a path of the hand by torque (own kinematics). Corrections of a few millimetres are left out.
+
+| Movement | Largest | Joint | Cube |
+|---|---|---|---|
+| **B: way back after a turn, one second** | **142 / 283 / 424 / 567** for 90 / 180 / 270 / 360 degrees | 7 | held by A. B's hand is open but **still around the turned layer** |
+| A: carry | 151 | 7 | held |
+| B: turn | 141 | 7 | layer held |
+| B: pads turned by 90 degrees | 94 | 7 | not touched by B |
+| A: transit, empty | 72 | several | not touched by A |
+| B: way to and from a turn on ±y | 54 | 4, 5, 7 | not touched by B |
+| B: 100 mm up or down (making room) | 39 | 6 | not touched by B |
+| A: retreat | 20 | 2 | just let go |
+| A: closing in / B: in and out by 40 mm | 14 / 13 | 1 / 2 | not yet touched |
+| B: correction before a handoff | 9 | 7 | held |
+| A: pick-up, pushing by 6 mm (not in G2) | 4 | 5 | touched |
+
+**Only one movement is too fast: the way back of arm B's last joint** (`two_arm.py`, lines 813 to 821: always one second, whatever the angle).
+- `FACT`, PR3: 60 turns, **29 too fast, in all ten tours** (0.6 to 6.4 s would have to be added): 11 half turns with 180 degrees back, 9 half turns with 360, and **9 quarter turns with 270**, after the pads had been changed twice. The other 31 stay at 142.
+- `FACT`: while it happens, arm A holds the cube and arm B's fingers are open for 0.3 s already. The records show no contact effect: the pieces turned by at most 0.06 degrees (PR3) and 0.09 degrees (G2) in this time.
+
+**Fingers.** `FACT`: the real opening is recorded at 200 Hz in PR3 (width between the fingers). Largest: **139 mm/s** when B lets go after a turn (the target jumps, the drive limits itself), 79 mm/s at releases, 77 mm/s when closing. **Never above 225** in 388 phases. Below 15 mm/s is only the slow release on purpose
+(commanded 2 mm/s, `handoff.py` line 65). Word for word that is outside "within 15–225"; R2-17's own acceptance test names only the 225. G2 recorded no openings.
+
+**Real joint speeds.** `FACT`: no record of G2, G3, D26, D10, PR2 or PR3 holds a joint speed or a series of joint angles. One bound can be derived: the controller's torque cap grows with the measured speed (`two_arm.py`, 567 to 576), and the recorded torque of PR3's nine ways back over 360 degrees was possible only
+above **334 degrees/s**. So the limit was really exceeded there, not only commanded. For the ways over 180 and 270 degrees the bound proves nothing (6 and 57). `INFERENCE`: in the one-joint model the joint follows the command within 2 degrees/s.
+
+**G2.** `FACT`: **59 of its 128 scored trials** contain a half turn, 101 of 368 scored turns, each with 180 degrees back in one second, commanded at 283 degrees/s (G2-3: 20 of 20 trials, G2-4: 39 of 40; the holds, G2-2 and the negative tests: none). All 59 passed by G2's own plan, which has no speed criterion. Of the trials that were
+only reported, 8 of 10 have one.
+
+**What a limit would change.**
+
+| | |
+|---|---|
+| Time for one way back at 180 degrees/s at most, same shape | 1.57 / 2.36 / 3.14 s instead of 1 for 180 / 270 / 360 degrees: **+0.6 / +1.4 / +2.1 s** |
+| Per tour | PR3: **+3.8 s on average** (0.6 to 6.4) of about 532 simulated seconds, +0.7 %. First draws of G4's 20 clean tours: 46 such ways back in 19 tours, +2.4 s on average |
+| File | `two_arm.py`: on the controller list (`tools/post_pilot_check.py`, line 53), G4 frozen path (`E9_scored_g4/run.py`, line 164), G2 frozen path (`E8_scored_g2/run.py`, line 54). `residual_arm.py` (line 382) counts on the same second for its phases, without effect when the learned part is zero, as in G4 |
+| Rules | P-210 (2), log line 289: voids PR3 as pilot of record. P-141, line 220: G2's frozen files are not edited. Compiled plans hold no times and would stay valid |
+| Does it act while the cube is touched? | not by arm B; arm A holds the cube 0.6 to 2.1 s longer. `INFERENCE`: every later step would start later, so runs would not repeat bit for bit |
+
+**Figures in `docs/G4_DECISIONS_AFTER_PR3.md` (`g7-stranger-test`, `3d5182d6`).** 283 and 565 degrees/s are **right** (567 with the small corrections); 565 is 3.1 times 180. To correct:
+1. Line 6, "every half turn uses the speed": true, but **quarter turns do as well** after the pads were changed twice: 9 of PR3's 29, at 424 degrees/s.
+2. Line 6, "up to three times too fast": 3.1 times; "about three times" is exact enough, "up to three" is slightly too low.
+3. Line 61, "the speed of the fingers; that was not checked": checked now, never above 225 mm/s in PR3.
+4. Line 68, "about 2 s of simulated time to a turn at most": right (2.1). Per tour it is 3.8 s on average.
+
+In `docs/G4_LIMITS_FOUND_AFTER_PR3.md` (same commit), line 42, "with the hand open and **away from the cube**" is **wrong**: the hand opens, turns back while still around the layer, and only then moves away. The 424 degrees/s are missing there too.
+
+**Not checked:** real speeds of all other joints; the corrections of a few millimetres; retries and fault tours; accelerations; the finger speeds in G2, D10 and PR2.
