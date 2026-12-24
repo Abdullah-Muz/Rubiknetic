@@ -8,10 +8,8 @@ from __future__ import annotations
 
 import calendar
 import hashlib
-import importlib.metadata
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -62,28 +60,46 @@ def refusals(folder: Path, manifest: dict, reader) -> list[str]:
             out.append("the reader is not the pinned one")
         if not _pinned_file(want["class"], pin["code"]) or not _pinned_file(want["robot_mask"], pin["code"]):
             out.append("the reader does not come from the pinned files")
-        out += _foreign_table(ROOT)
+        out += _foreign_table(ROOT, manifest.get("robot_model"))
         return out + [f"witness: {x}" for x in _witness(folder, pin["witness"])]
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         return [f"the pinned form or the witness cannot be used ({type(e).__name__}: {e})"[:300]]
 
 
-def _foreign_table(root: Path) -> list[str]:
-    """The table of the usual slide names the robot, grip, carry and programs that its records were made with. Read again here, from the texts of today."""
+def _foreign_table(root: Path, loaded: dict | None) -> list[str]:
+    """The table of the usual slide names the robot, grip, carry and programs that its records were made with. Read again here, from the texts of today. ``loaded``: the robot model that the run
+    really loaded, from its manifest."""
     said = json.loads((root / "experiments/D59_g5_closed_loop/results/expected_slide.json").read_text())
-    text = {k: (root / "experiments" / f).read_bytes().replace(b"\r\n", b"\n") for k, f in (("compiler", "D28_g4_planner/compile.py"), ("tour", "D28_g4_planner/seq_tour.py"),
-                                                                                       ("handoff", "D26_handoff_pilot/handoff.py"), ("arms", "D18_two_arm_m7/two_arm.py"), ("trial", "E8_scored_g2/trials.py"))}
+    text = {k: (root / "experiments" / f).read_bytes().replace(b"\r\n", b"\n") for k, f in (
+        ("compiler", "D28_g4_planner/compile.py"), ("tour", "D28_g4_planner/seq_tour.py"), ("handoff", "D26_handoff_pilot/handoff.py"), ("arms", "D18_two_arm_m7/two_arm.py"),
+        ("trial", "E8_scored_g2/trials.py"), ("layout", "D18_two_arm_m7/layout.py"), ("signals", "D26_handoff_pilot/signals.py"), ("holder", "D17_real_holder_m7/hold.py"),
+        ("residual_arm", "G3_env/residual/residual_arm.py"), ("fresh_arm", "G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py"))}
 
-    def number(where, pattern):
-        got = re.findall(pattern, text[where].decode(), re.M)
-        return float(got[0]) if len(got) == 1 else None
-    robot = root / "third_party_cad/robot/generated"
-    is_now = {"robot_model_sha256": _sha((robot / "xarm7_g2_1305+.xml").read_bytes()), "gripper_calibration_sha256": _sha((robot / "xarm7_g2_1305+_gripper_calibration.json").read_bytes()),
-              "carry_time_s": number("tour", r"^CARRY_T = ([0-9.]+)"), "carry_waypoints": number("tour", r"^CARRY_N_WP = ([0-9]+)"), "timestep_s": number("trial", r"^SIM_DT = ([0-9.]+)"),
-              "grip_force_N": number("trial", r'^DEFAULTS = \{"grip": ([0-9.]+)'), "pad_friction": number("trial", r'^DEFAULTS = .*"pad_mu": ([0-9.]+)'), "tip_softness_s": number("trial", r'^DEFAULTS = .*"tip_solref": ([0-9.]+)'),
-              "mujoco_version": importlib.metadata.version("mujoco")}
+    def number(where, start, name=""):
+        """The number after ``start`` at the beginning of a line, or after ``name`` in that line."""
+        rows = [x for x in text[where].decode().splitlines() if x.startswith(start)]
+        rest = rows[0].partition(name)[2] if len(rows) == 1 and name else rows[0][len(start):] if len(rows) == 1 else ""
+        digits = ""
+        for c in rest.strip():
+            if c not in "0123456789.":
+                break
+            digits += c
+        return float(digits) if digits else None
+
+    def git_name(b):
+        return hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest()
+    names = [x.split('"')[1] for x in text["layout"].decode().splitlines() if "OUT_DIR /" in x and '"' in x]
+    model, grip = ([x for x in names if x.endswith(e)] for e in (".xml", ".json"))
+    folder, loaded = root / "third_party_cad/robot/generated", loaded or {}
+    cube = "".join(p.name + " " + git_name(p.read_bytes().replace(b"\r\n", b"\n")) + "\n" for p in sorted((root / "src/rubiknetic/cube_physics").glob("*.py")))
+    mujoco = {p.name.removeprefix("mujoco-").removesuffix(".dist-info") for d in sys.path for p in Path(d or ".").glob("mujoco-*.dist-info")}
+    is_now = {"robot_model_file": loaded.get("file") if model == [loaded.get("file")] else None, "robot_model_sha256": loaded.get("sha256"),
+              "gripper_calibration_sha256": _sha((folder / grip[0]).read_bytes()) if len(grip) == 1 else None, "cube_model_sha256": _sha(cube.encode()),
+              "carry_time_s": number("tour", "CARRY_T = "), "carry_waypoints": number("tour", "CARRY_N_WP = "), "timestep_s": number("trial", "SIM_DT = "),
+              "grip_force_N": number("trial", "DEFAULTS = {", '"grip": '), "pad_friction": number("trial", "DEFAULTS = {", '"pad_mu": '), "tip_softness_s": number("trial", "DEFAULTS = {", '"tip_solref": '),
+              "mujoco_version": min(mujoco) if len(mujoco) == 1 else None}
     out = [f"the table of the usual slide is not for today's {k}" for k, v in is_now.items() if v is None or said.get(k) != v]
-    return out + [f"the table of the usual slide is not for today's {k} program" for k, b in text.items() if hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest() not in said.get(k + "_git_blobs", [])]
+    return out + [f"the table of the usual slide is not for today's {k} program" for k, b in text.items() if git_name(b) not in said.get(k + "_git_blobs", [])]
 
 
 def _versions(where: dict) -> list[tuple[int, bytes]]:

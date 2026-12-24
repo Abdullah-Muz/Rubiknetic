@@ -217,30 +217,33 @@ The second row is advisable, not necessary: without it 2 mm are found in 94 inst
 - **The claim must say it:** "slip *beyond the slide of 0.7 to 1.8 mm that every carry makes in this model* is detected".
 - **No blind test yet.** All 26 tours had been read when the rule was made. `BLIND_TEST_SLIDE.md` fixes now which tours will count.
 - **That the usual slide is harmless is only supported indirectly:** PR3 passed 10 of 10 with it, and no stop in the pilots is known to come from it. No test was ever made for it. The turner's grasp was verified up to 2 mm along its axis and 1 mm sideways (P-106); the slide reached 3.3 mm.
-- **One mistake for all:** runtime, both scorers and the simulator's log use the same table. If it is wrong, none of them reports it. Only the upper line below does not depend on it.
+- **One mistake for all:** runtime, both scorers and the simulator's log use the same table. If it is wrong, none of them reports it. Only the upper line below does not depend on it; since revision 10 that is also true in the code, and both scorers report a cube over the line that the cameras missed.
 
-### The upper line (U3), `PROPOSAL`, built
+### The upper line (U3, V1, V3), `PROPOSAL`, built
 
 1. A slide of **2 mm or more in one carry is never "usual"**: such a kind is not taken from the table. 2 mm is the plan's own "harmful". The largest mean is 1.7 mm.
 2. A cube that sits **more than 4 mm or 4 degrees from where it was gripped is a slip**, usual or not.
 
-**Evidence for 4 mm:** the most in 26 tours was 3.29 mm and 2.31 degrees. With the camera's error at the plan's limit PR3's tours read at most 3.88 mm; none of 400 made-up repeats was stopped. With a lower line of 3.5 mm good tours with two carries would be stopped.
-**Strongest objection:** 4 mm is where good tours end, not where harm begins. Nobody knows where that is, and 2 mm is all that was verified. The other way round, three carries in one grasp (never seen) could pass 4 mm without any fault.
+**Where 4 mm comes from:** the most seen in 26 tours (3.29 mm) plus the camera's error at the plan's limit (0.70 mm), rounded up. **It is no limit of harm.** 4 degrees is the plan's own "harmful"; the most seen was 2.31. With the camera's error at the plan's limit PR3's tours read at most 3.88 mm; none of 400 made-up repeats was stopped. With a lower line of 3.5 mm good tours with two carries would be stopped.
+**Strongest objection:** 4 mm is where good tours end, not where harm begins. Nobody knows where that is, and 2 mm is all that was verified. One short development run would tell more: handoff and turn with a cube placed 4 mm beside (`PROPOSAL`, needs the simulator).
+**On the strict side:** from the largest slide seen (3.29 mm) an *allowed* slip of 1 mm more is already named slip (V2). Three carries in one grasp (never seen) could pass 4 mm without any fault.
 
 ### Row 1: a question for the user
 
 > **When the arm turns the whole cube over, the cube always slides 1 to 2 mm in the gripper, each time in the same way. May the camera check treat this usual slide as normal and stop only for what goes beyond it?**
 >
-> - **Recommendation: yes**, with a hard stop at 4 mm, and with the slide named in what we claim.
+> - **Recommendation: yes**, with a stop at 4 mm, and with the slide named in what we claim. 4 mm is a little more than the most we have seen, not a tested limit.
+> - **A yes softens your earlier answer** that what we claim is not narrowed.
 > - **What it costs:** a cube may sit about 3.3 mm (after two such moves up to 4 mm) from where it was gripped without a stop; so far it was 1.5 mm. After every change of robot, grip or speed the usual slide must be measured again.
 > - **Strongest objection:** we would call normal what has only gone well so far. No test shows that 3 to 4 mm do no harm, and the rule was made after we had seen the data.
-> - **If no:** the check as planned stops about 4 of 10 good tours, and G5 can hardly pass. First the cause of the slide would have to be found and removed in G4.
+> - **The other way, already built:** we do not check slip while the cube is turned over, and say so. That narrows the claim more; not recommended.
+> - **If neither:** the check as planned stops about 4 of 10 good tours, and G5 can hardly pass. First the cause of the slide would have to be found and removed in G4.
 
-Draft, only with the user's own words: `| P-NNN | **G5: the usual slide of a carry belongs to the slip reference** <the user's words and date>. Plan section 2.4: slip = change of the cube in the gripper since the first look of the grasp, beyond the usual slide of the carries since then (frozen table). The limits keep their numbers but are measured from the moved place. New: more than 4 mm or 4 degrees in all is slip; a slide of 2 mm or more is never usual. The claim names the slide. This narrows answer (b) by that much. The table must pass the blind test before S7 | <status> |`
+Draft, only with the user's own words: `| P-NNN | **G5: the usual slide of a carry belongs to the slip reference** <the user's words and date>. Plan section 2.4: slip = change of the cube in the gripper since the first look of the grasp, beyond the usual slide of the carries since then (frozen table). The limits keep their numbers but are measured from the moved place. New: more than 4 mm or 4 degrees in all is slip; a slide of 2 mm or more is never usual. After two carries an allowed slip of 1 mm can therefore already count as slip. The claim names the slide. This narrows answer (b) by that much. The table must pass the blind test before S7 | <status> |`
 
 ### Row 2: under the standing approval (P-214); the user is told
 
-`| P-NNN | **G5, S1: a line for carries** (standing approval, P-214; the user was told <date>). The false movement of a rigid target between the gripper poses of each kind of carry is at most 0.20 mm and 0.25 degrees (mean of 10 pairs). Stricter than the plan, nothing else changes. First tried in a development run | <status> |`
+`| P-NNN | **G5, S1: a line for carries** (standing approval, P-214; the user was told <date>). The false movement of a rigid target between the gripper poses of each kind of carry is at most 0.20 mm and 0.25 degrees (mean of 10 pairs); that is an error of the calibration of 0.10 mm, because it counts twice across a carry. Stricter than the plan, nothing else changes. First tried in a development run | <status> |`
 
 **C5 and S1, what the user is told (no question):** "The plan allows the cameras' calibration an error of 0.35 mm; to see slip while the cube is turned over we want to ask 0.10 mm of ourselves, which costs about 8 minutes for each calibration. Without it a harmful slip is still found in about 94 of 100 cases, with it nearly always; a calibration that misses the new line would hold G5 up, so we try it in a
 development run first."

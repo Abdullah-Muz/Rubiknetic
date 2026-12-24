@@ -28,6 +28,7 @@ class Readers(T.BlockReaders):
 class Executor(F.FakeLoopExecutor):
     """As the made-up executor, but the simulator's slip is never exactly zero, as in a real simulation."""
     name = "made-up executor that the test form names"
+    robot_model = __file__                                    # stands for the robot file that a real executor loads (revision 10)
     truth = staticmethod(lambda tid, k, slip: [slip[0] + 1e-4 * (k + 1), slip[1] + 1e-4])
 
     def run_tour(self, t, hidden):
@@ -36,7 +37,7 @@ class Executor(F.FakeLoopExecutor):
 
     def open_frames(self, store):
         real = store.new_check
-        store.new_check = lambda time, data, truth=None: real(time, data, {"slip": self.truth(self.tid, store.k + 1, truth["slip"])})
+        store.new_check = lambda time, data, truth=None: real(time, data, {**truth, "slip": self.truth(self.tid, store.k + 1, truth["slip"])})
         super().open_frames(store)
 
 
@@ -54,7 +55,7 @@ class World:
         monkeypatch.setattr(RF, "FORM", p), monkeypatch.setattr(SF, "PINNED", p)
         monkeypatch.setattr(R, "tree_status", lambda: []), monkeypatch.setattr(R, "free_gb", lambda: 64.0)
         monkeypatch.setattr(P, "WAIT_S", 0.0)
-        monkeypatch.setattr(RF, "slide_problems", lambda: []), monkeypatch.setattr(SF, "_foreign_table", lambda root: [])      # made-up tours have no robot; tested in test_d59_revision9.py
+        monkeypatch.setattr(RF, "slide_problems", lambda robot: [] if robot else ["no robot named"]), monkeypatch.setattr(SF, "_foreign_table", lambda root, loaded: [] if loaded else ["no robot named"])      # tested in test_d59_revision9.py
         named = T.files(tmp / "s1")
         doc = LT.build("S7", OL.MADE_UP, OL.written_sequences(12), {t["tid"]: {"sensor": T.NOMINAL, "calibration": named["base"]} for t in LT.rows("S7")})
         doc.update(data=OL.REGISTERED, form=hashlib.sha256(p.read_bytes()).hexdigest())

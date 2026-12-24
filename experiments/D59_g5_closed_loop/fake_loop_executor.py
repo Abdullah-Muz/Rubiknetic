@@ -161,7 +161,8 @@ class FakeLoopExecutor:
             (mm0, deg0), n0 = true_first.setdefault(grasp, (self.eyes.shown, carries))
             mm1, deg1 = self.eyes.shown
             scene = {"note": "made up", "carries": carries}
-            store.new_check(time, scene, {"slip": [round(abs(mm1 - mm0 - getattr(reader, "usual_mm", 0.0) * (carries - n0)), 3), round(abs(deg1 - deg0), 3)]})
+            store.new_check(time, scene, {"slip": [round(abs(mm1 - mm0 - getattr(reader, "usual_mm", 0.0) * (carries - n0)), 3), round(abs(deg1 - deg0), 3)],
+                                          "whole": [round(abs(mm1 - mm0), 3), round(abs(deg1 - deg0), 3)]})
             reads = {}
             for v, made in shown.items():
                 pics = {}
@@ -186,13 +187,15 @@ class FakeLoopExecutor:
             au["states"].append(state)
             au["layer_off_deg"].append(world["layer_off"])
             moved = reader.slip(reference[grasp], read) if grasp in reference and grasp[1] == "A" else None
+            whole = reader.whole(reference[grasp], read) if grasp in reference and grasp[1] == "A" else None
             if grasp not in reference and reader.has_pose(last := two or read):          # after a second view the gripper stands where that one was taken
                 reference[grasp] = last
             mm, deg = moved or (None, None)
-            slip = "UNKNOWN" if moved is None else "SLIP" if mm > LR.FLAG_MM or deg > LR.FLAG_DEG else "OK"
+            slip = "SLIP" if X.over_the_line(whole) else "UNKNOWN" if moved is None else "SLIP" if mm > LR.FLAG_MM or deg > LR.FLAG_DEG else "OK"
             raw = read.raw or {}
             seen = Seen(reading, raw.get("trouble") == "layer_off", raw.get("trouble") == "wrong_pose", read.raw is None, slip)
-            p = {"k": k, "sim_time": 10.0 * (k + 1), "kind": kind, "step": step, "expected": expected, "slip": slip, "slip_mm": mm, "slip_deg": deg}
+            p = {"k": k, "sim_time": 10.0 * (k + 1), "kind": kind, "step": step, "expected": expected, "slip": slip, "slip_mm": mm, "slip_deg": deg,
+                 **dict(zip(("whole_mm", "whole_deg"), whole or (None, None)))}
             d, label, name = self.monitor(p, seen, before)
             if kind == "start" and expected is None:                  # nothing was read or planned: the tour cannot go on
                 d, label = LR.SAFE_STOP, "UNKNOWN"

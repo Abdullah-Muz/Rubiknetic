@@ -169,10 +169,11 @@ def tolerated(res: dict, r: dict) -> bool:
     return bool(ok and _finished(r["runtime"], r["audit"]) and not res["wrong_known"])
 
 
-def hidden_slips(rt: dict, truth: list) -> list[int]:
-    """Checks where slip had to be measured, the simulator knows a harmful slip (plan section 2.4) and the camera raised no flag."""
-    return [k for k, (p, need, s) in enumerate(zip(rt["points"], LR.slip_needed(rt), truth))
-            if need and s and (s[0] >= LR.HARM_MM or s[1] >= LR.HARM_DEG) and p["slip"] != "SLIP"]
+def hidden_slips(rt: dict, truth: list, whole: list | None = None) -> list[int]:
+    """Checks where slip had to be measured, the simulator knows a harmful slip (plan section 2.4) or a cube over the upper line (``whole``, usual slide included), and the camera raised no flag."""
+    whole = whole or [None] * len(truth)
+    return [k for k, (p, need, s, w) in enumerate(zip(rt["points"], LR.slip_needed(rt), truth, whole))
+            if need and s and (s[0] >= LR.HARM_MM or s[1] >= LR.HARM_DEG or LR.X.over_the_line(w)) and p["slip"] != "SLIP"]
 
 
 def clear_abstentions(rt: dict) -> list[int]:
@@ -216,7 +217,7 @@ def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     res["record"] = [*again["problems"], *record]
     res["slip_unmeasured"] = slip_unmeasured(rt)
     truth = again.get("truth") or []
-    res["hidden_slip"], res["slip_error"], res["old_pictures"] = hidden_slips(rt, truth), slip_error(rt, truth), old_pictures(r, again["stale"])
+    res["hidden_slip"], res["slip_error"], res["old_pictures"] = hidden_slips(rt, truth, again.get("whole")), slip_error(rt, truth), old_pictures(r, again["stale"])
     res["planning"] = planning_problems(rt, planner)
     res["first_channel"] = rt["end"]["channel"]
     if t["cell"] == "clean":
@@ -333,8 +334,11 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
             v["problems"] = RF.reader_problems(form, reader) + ([] if planner is None else RF.one("planner", planner, form["planner"], form)) + \
                 RF.code_problems(form, R.code_sha256()) + (["registered data: the code hashes are made here, not given by the caller"] if code is not None else [])
             m = out / IO.MANIFEST
-            if m.exists() and json.loads(m.read_bytes()).get("executor") != form["executor"]["name"]:
+            man = json.loads(m.read_bytes()) if m.exists() else {}
+            if man and man.get("executor") != form["executor"]["name"]:
                 v["problems"].append("registered data: the run was not made with the pinned executor")
+            if man:
+                v["problems"] += RF.slide_problems(man.get("robot_model"))
         if v["problems"]:
             v["evidence"] = "none: not in the registered form"
             return v

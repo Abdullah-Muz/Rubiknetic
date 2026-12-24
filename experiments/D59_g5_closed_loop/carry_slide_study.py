@@ -47,10 +47,11 @@ def looks(rec: dict, plan: dict) -> list[list[dict]]:
             R = np.array(carries.pop(0)["R_after"], float)
         if p.name in points and where[p.name][1] == "A":
             q = S.pose(rec, p.name, "A")
-            if np.linalg.norm(q[1]) > 0.5:                                        # the cube is lost
-                break
+            lost = bool(np.linalg.norm(q[1]) > 0.5)                               # the cube is no longer in the gripper
             Rg = R @ q[0].T                                                       # the cube's direction is known from the plan (a turn moves a layer, not the core)
-            out.setdefault(where[p.name][0], []).append({"phase": p.name, "carried": carried, "cube": q, "gripper": (Rg, np.array([0.5, 0, 0.3]) - Rg @ np.array([0, 0, q[1][2]]))})
+            out.setdefault(where[p.name][0], []).append({"phase": p.name, "carried": carried, "cube": q, "gripper": (Rg, np.array([0.5, 0, 0.3]) - Rg @ np.array([0, 0, q[1][2]])), "lost": lost})
+            if lost:
+                break
     return list(out.values())
 
 
@@ -62,7 +63,7 @@ def slides(tours: dict) -> list[dict]:
                 if b["carried"]:
                     d = b["cube"][0] @ a["cube"][0].T
                     v = np.array([d[2, 1] - d[1, 2], d[0, 2] - d[2, 0], d[1, 0] - d[0, 1]])
-                    out.append({"tour": tid, "phase": b["phase"], "kind": X.Table.kind(a["gripper"], b["gripper"]), "mm": 1e3 * (b["cube"][1] - a["cube"][1]),
+                    out.append({"lost": b.get("lost", False), "tour": tid, "phase": b["phase"], "kind": X.Table.kind(a["gripper"], b["gripper"]), "mm": 1e3 * (b["cube"][1] - a["cube"][1]),
                                 "deg": v / max(np.linalg.norm(v), 1e-12) * X.angle_deg(d)})
     return out
 
@@ -196,7 +197,8 @@ def main() -> None:
         for f in sorted(d.glob("s*.json")):
             rec = json.loads(f.read_bytes())
             tours[rec["trial_id"]], part[rec["trial_id"]], hold[rec["trial_id"]] = looks(rec, json.loads(Path(rec["plan"]).read_bytes())), d.name, rec["hold"]
-    rows = slides(tours)
+    rows = [r for r in slides(tours) if not r["lost"]]                             # a carry that lost the cube is no usual slide
+    tours = {t: [[x for x in y if not x["lost"]] for y in g] for t, g in tours.items()}
     of = lambda *p: [r for r in rows if part[r["tour"]] in p]  # noqa: E731
     out = {"tours": len(tours), "carries": len(rows), "smallest_slide_mm": round(min(float(np.linalg.norm(r["mm"])) for r in rows), 2), "largest_slide_mm": round(max(float(np.linalg.norm(r["mm"])) for r in rows), 2),
            "outward_along_the_approach_axis": int(sum(r["mm"][2] > 0 for r in rows)), "table_from_D10_and_PR2_tested_on_PR3": tested(of("D10", "PR2"), of("PR3")),

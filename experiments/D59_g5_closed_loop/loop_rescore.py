@@ -246,6 +246,7 @@ def with_noise(clean, sensor):
     return sensor_noise.apply(clean, level, np.random.default_rng(sensor["frame_key"]), fixed)
 
 
+LINE = (4.0, 4.0)                # mm, degrees: no cube may sit further from where it was gripped, usual slide or not
 CARRY_BEGINS_ANEW = False        # fallback of revision 7, off; the same switch as ``expected_slide.NEW_REFERENCE_AFTER_CARRY``, kept apart like all of this file
 
 
@@ -322,6 +323,9 @@ def slip_log_ok(t: dict, r: dict, checks: list[dict]) -> bool:
     log = [c["truth"].get("slip") if isinstance(c["truth"], dict) else None for c in checks]
     if any(not isinstance(s, list) or len(s) != 2 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < 1e6 for x in s) for s in log):
         return False
+    far = [c["truth"].get("whole") for c in checks]
+    if any(not (w is None and t["seed"] is None) and (not isinstance(w, list) or len(w) != 2 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < 1e6 for x in w)) for w in far):
+        return False
     steps = (((r["runtime"]["plan"] or {}).get("plan")) or {}).get("steps") or []
     same = [k for k, p in enumerate(r["runtime"]["points"]) if k and not (p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps)
                                                                           and (steps[p["step"]]["edge"][0] == "handoff" or (CARRY_BEGINS_ANEW and steps[p["step"]]["edge"][0] == "reorient")))]
@@ -344,6 +348,7 @@ def frames_agree(r: dict, path: Path, reader, t: dict | None = None, notes: dict
         return False, []
     if notes is not None:
         notes["truth"] = [(c["truth"] or {}).get("slip") for c in checks]
+        notes["far"] = [(c["truth"] or {}).get("whole") for c in checks]
     grasp, first, on_the_way, old, known_before, turns = holds(rt), {}, {}, [], set(), 0
     for k, (c, p, d) in enumerate(zip(checks, rt["points"], rt["readings"])):
         old.append({key for key, x in c.items() if isinstance(key, tuple) and x and (key[1], x[0]) in known_before})
@@ -366,15 +371,22 @@ def frames_agree(r: dict, path: Path, reader, t: dict | None = None, notes: dict
                                             rt["commanded"][turns - 1] if after else None, views[1], both):
             return False, old
         g = grasp[k]
-        moved = None
+        moved = far = None
         if g is not None:
             if g in first:
                 moved = reader.slip(first[g], views[1], on_the_way[g])
+                far = reader.whole(first[g], views[1])
                 on_the_way[g].append(c["scene"])
             elif reader.has_pose(views[max(views)]):       # with a second view the whole cube was turned after the first: the gripper stands where the last view was taken
                 first[g], on_the_way[g] = views[max(views)], []
         logged = (p["slip_mm"], p["slip_deg"])
-        if p["slip"] in ("OK", "SLIP") and (moved is None or max(abs(moved[0] - logged[0]), abs(moved[1] - logged[1])) > 0.01):
+        noted = (p.get("whole_mm"), p.get("whole_deg"))
+        if p["slip"] is not None and ((far is None) != (noted[0] is None) or (far is not None and max(abs(far[0] - noted[0]), abs(far[1] - noted[1])) > 0.01)):
+            return False, old
+        if p["slip"] == "SLIP" and logged[0] is None:                    # the cube is over the line for its whole way and the table has no answer
+            if moved is not None or far is None or not (far[0] > LINE[0] or far[1] > LINE[1]):
+                return False, old
+        elif p["slip"] in ("OK", "SLIP") and (moved is None or max(abs(moved[0] - logged[0]), abs(moved[1] - logged[1])) > 0.01):
             return False, old
         if p["slip"] == "UNKNOWN" and moved is not None:
             return False, old
@@ -539,8 +551,8 @@ def score(t: dict, r: dict, path: Path, reader) -> dict:
     rec, rules = agree and record_ok(r, old), rules_kept(r, old)
     hand = holds(rt)
     unmeasured = any(k and hand[k] is not None and hand[k] == hand[k - 1] and p["slip"] not in ("OK", "SLIP") for k, p in enumerate(rt["points"]))
-    hurt = [k for k, (p, s) in enumerate(zip(rt["points"], notes.get("truth") or [])) if k and hand[k] is not None and hand[k] == hand[k - 1] and s
-            and (s[0] >= 2 or s[1] >= 4) and p["slip"] != "SLIP"]
+    hurt = [k for k, (p, s, w) in enumerate(zip(rt["points"], notes.get("truth") or [], notes.get("far") or [])) if k and hand[k] is not None and hand[k] == hand[k - 1] and s
+            and (s[0] >= 2 or s[1] >= 4 or (w is not None and (w[0] > LINE[0] or w[1] > LINE[1]))) and p["slip"] != "SLIP"]
     j = au["injection"] or {"measures": {}, "before_point": 0}
     ice = (j["measures"].get("cameras") or []) if j["measures"].get("way") == "frozen" else []
     stood = sum(1 for k, x in enumerate(old) for _, cam in x if not (cam in ice and k >= j["before_point"]))

@@ -6,7 +6,7 @@ here, not by the runtime. **The robot's runtime must never get this object or it
   file    = entry, entry, ...       entry = one JSON line, then ``bytes`` bytes of payload (0 for entries without a picture)
   scene   {"entry": "scene", "k", "sim_time", "data", "truth"}        data: joint state, pose from the joint encoders: inputs of the reader. truth: {"slip": [mm, degrees]}, the
           simulator's own change of the cube pose in the holding gripper since the first check of this grasp, beyond the usual slide of the carries since then (the same table, ``expected_slide.py``;
-          with two views at the start: since the second); for the scorers only, never for the reader
+          with two views at the start: since the second), and {"whole": [mm, degrees]}, the whole change with the usual slide; for the scorers only, never for the reader
   frame   {"entry": "frame", "k", "view", "camera", "kind", "sim_time", "exposure", "pixel_format", "sensor", "shape", "dtype",
            "clean_sha256", "seen_sha256", "bytes"}
           kind "metering" / "exposed": the last one of a camera is the picture that was read. The payload is the frame BEFORE sensor noise.

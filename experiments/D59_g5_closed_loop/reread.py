@@ -114,6 +114,10 @@ def slip_log_problems(rec: dict, checks: list[dict], registered: bool) -> list[s
         elif not all(LR._number(x) and x >= 0 for x in s):
             out.append(f"point {k}: the simulator's slip is not a possible slip")
             bad = True
+        w = checks[k]["truth"].get("whole") if isinstance(checks[k]["truth"], dict) else None
+        if (registered or w is not None) and not (isinstance(w, list) and len(w) == 2 and all(LR._number(x) and x >= 0 for x in w)):
+            out.append(f"point {k}: the simulator's whole slide is not logged, or not possible")
+            bad = True
     if bad:
         return out
     inside = [k for k in range(1, len(truth)) if where[k][0] == where[k - 1][0]]
@@ -187,6 +191,7 @@ def reread(rec: dict, path: Path, reader, trial: dict | None = None) -> dict:
         for p in condition_problems(rec, checks, trial):
             say(p)
         out["truth"] = [(c["truth"] or {}).get("slip") for c in checks]
+        out["whole"] = [(c["truth"] or {}).get("whole") for c in checks]
     where = LR.grasps(rt)
     seen, reference, way, n_turn = set(), {}, {}, 0          # way: the scenes of the looks since the reference
     for k, (c, p, d) in enumerate(zip(checks, pts, rt["readings"])):
@@ -210,10 +215,17 @@ def reread(rec: dict, path: Path, reader, trial: dict | None = None) -> dict:
             say(f"point {k}: the evidence class is {ev}, not {p['evidence']}")
         g, now = where[k][0], reads[1]
         change = reader.slip(reference[g], now, way[g]) if g in reference else None
+        whole = reader.whole(reference[g], now) if g in reference else None
         way.setdefault(g, []).append(now.scene)
         if g not in reference and reader.has_pose(reads.get(2, now)):        # after a second view the gripper stands where that one was taken
             reference[g], way[g] = reads.get(2, now), []
-        if p["slip"] in ("OK", "SLIP"):
+        said = (p.get("whole_mm"), p.get("whole_deg"))
+        if p["slip"] is not None and ((whole is None) != (said[0] is None) or (whole is not None and (abs(whole[0] - said[0]) > TOL_MM or abs(whole[1] - said[1]) > TOL_DEG))):
+            say(f"point {k}: the frames give another whole slide")
+        if p["slip"] == "SLIP" and p["slip_mm"] is None:                       # over the upper line, no answer of the table
+            if change is not None:
+                say(f"point {k}: the frames give a slip beyond the usual slide, the record has none")
+        elif p["slip"] in ("OK", "SLIP"):
             if change is None or abs(change[0] - p["slip_mm"]) > TOL_MM or abs(change[1] - p["slip_deg"]) > TOL_DEG:
                 say(f"point {k}: the frames give another slip")
         elif p["slip"] == "UNKNOWN" and change is not None:

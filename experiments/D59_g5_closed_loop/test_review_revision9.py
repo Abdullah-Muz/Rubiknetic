@@ -1,4 +1,4 @@
-"""Review of D59 revision 9 (2026-12-24; DEVELOPMENT; UNSCORED). Strict expected failures are open findings V1 to V6 of REVIEW_REVISION_4_2026-12-24.md. No MuJoCo, no records."""
+"""Review of D59 revision 9 (2026-12-24; DEVELOPMENT; UNSCORED). V1, V4, V5 and V6 are ordinary tests since revision 10 (only the marks were removed). V2 was written before it could be run: with the mean slides of the table the cube is at 3.95 mm and passes. The finding itself stands: from the largest slide seen (3.29 mm) an allowed 1 mm more is named slip; the row says so. No MuJoCo, no records."""
 from __future__ import annotations
 
 import sys
@@ -15,7 +15,6 @@ import expected_slide as X  # noqa: E402
 import slip_interface as SI  # noqa: E402
 from test_review_revision8 import HOLD, WAY, gripper, seen  # noqa: E402
 
-hole = lambda why: pytest.mark.xfail(strict=True, raises=AssertionError, reason=why)  # noqa: E731
 
 
 def verdicts(*looks):
@@ -27,13 +26,11 @@ def verdicts(*looks):
 @pytest.mark.parametrize("way", [
     pytest.param([WAY[0], gripper("+z", "+x")], id="kind not in the table"),
     pytest.param([WAY[0], None, WAY[0]], id="a gap in the way")])
-@hole("V1: the 4 mm line needs no table, but it is not asked when the table has no answer")
 def test_V1_the_upper_line_holds_without_the_table(way):
     looks = [(way[0], seen(way[0], [0, 0, 0]))] + [(g, None if g is None else seen(g, [0, 0, 8.0])) for g in way[1:]]
     assert verdicts(*looks)[-1] == SI.SLIP
 
 
-@hole("V2: 1 mm is 'allowed' by the plan; after two usual carries it is named slip, with perfect cameras")
 def test_V2_an_allowed_slip_after_two_carries_is_no_slip():
     usual = X.Table.load().moved_reference((np.eye(3), HOLD), WAY)
     d = 1e3 * (usual[1] - HOLD)
@@ -41,7 +38,6 @@ def test_V2_an_allowed_slip_after_two_carries_is_no_slip():
     assert verdicts((WAY[0], seen(WAY[0], [0, 0, 0])), (WAY[1], None), (WAY[2], seen(WAY[2], d, usual[0])))[-1] == SI.OK
 
 
-@hole("V4: the robot model is looked up under a fixed name, not under the one that the tour loads (layout.robot_path)")
 def test_V4_another_robot_file_is_noticed(tmp_path):
     for f in (*X.PROGRAMS.values(), "experiments/D18_two_arm_m7/layout.py"):
         (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
@@ -59,7 +55,6 @@ def test_V4_another_robot_file_is_noticed(tmp_path):
     assert X.settings_now(tmp_path) != before
 
 
-@hole("V5: a carry in which the cube is lost is left out of the blind test without a word")
 def test_V5_a_lost_cube_is_counted(monkeypatch):
     names = ["P1", "C2_carry"]
     monkeypatch.setattr(C, "build_schedule", lambda *a: NS(candidates=[NS(phase=n, o_point=1) for n in names], phases=[NS(name=n) for n in names]))
@@ -72,7 +67,6 @@ def test_V5_a_lost_cube_is_counted(monkeypatch):
     assert len(C.slides({"t": C.looks(lost, plan)})) == 1
 
 
-@hole("V6: checkout, hold and fault are taken on trust; a tour that is not one of the counted ones passes")
 def test_V6_the_tool_reads_hold_fault_and_commit_from_the_record():
     text = Path(B.__file__).read_text(encoding="utf-8")
     assert all(x in text for x in ('"hold"', '"fault"', '"manifest_commit"'))

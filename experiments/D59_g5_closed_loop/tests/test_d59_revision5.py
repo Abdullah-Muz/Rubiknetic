@@ -270,7 +270,7 @@ def slip_case(truth, injection=None, seed=1, kinds=("start", "pre_turn", "post_t
     steps = [{"kind": "turn", "edge": ["turn"]}, {"kind": "handoff", "edge": ["handoff", 0, 0, "A"]}, {"kind": "turn", "edge": ["turn"]}]
     pts = [{"kind": k, "step": s} for k, s in zip(kinds, (None, 0, 0, 1, 2))]
     r = {"runtime": {"points": pts, "plan": {"plan": {"steps": steps}}}, "audit": {"injection": injection}}
-    checks = [{"truth": {"slip": s} if s is not None else None} for s in truth]
+    checks = [{"truth": {"slip": s, "whole": [0.0, 0.0]} if s is not None else None} for s in truth]          # revision 10: the whole slide stands beside it
     a, b = RD.slip_log_problems(r, checks, seed is not None), RS.slip_log_ok({"seed": seed}, r, checks)
     assert (a == []) is b, (a, b)
     return a

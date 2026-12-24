@@ -73,17 +73,20 @@ def one(what: str, x, want: str | None, form: dict) -> list[str]:
     return []
 
 
-def slide_problems() -> list[str]:
-    """The table of the usual slide must be one for the robot, grip, carry and programs of today (review U1)."""
+def slide_problems(robot: dict | None) -> list[str]:
+    """The table of the usual slide must be one for the robot, grip, carry and programs of today (review U1). ``robot``: the model that the executor really loads (V4), from the executor at the
+    start, from the manifest afterwards."""
+    if robot is None:
+        return ["registered data: the executor does not say which robot model it loads"]
     try:
-        return [f"registered data: {x}" for x in X.problems(json.loads(X.TABLE.read_text()), X.settings_now())]
+        return [f"registered data: {x}" for x in X.problems(json.loads(X.TABLE.read_text()), X.settings_now(robot=robot))]
     except (OSError, ValueError) as e:
         return [f"registered data: the table of the usual slide cannot be read ({type(e).__name__})"]
 
 
 def code_problems(form: dict, needed: dict) -> list[str]:
     """``needed``: ``loop_runner.code_sha256()``. Every pinned file is hashed again, here and now."""
-    out = [f"registered data: {f} is not in the pinned code list" for f in sorted(set(needed) - set(form["code"]))] + slide_problems()
+    out = [f"registered data: {f} is not in the pinned code list" for f in sorted(set(needed) - set(form["code"]))]
     return out + [f"registered data: {f} is not the pinned file" for f, h in sorted(form["code"].items()) if not (REPO / f).is_file() or file_sha256(REPO / f) != h]
 
 

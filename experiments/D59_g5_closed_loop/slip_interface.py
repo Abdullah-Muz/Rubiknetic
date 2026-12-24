@@ -5,7 +5,8 @@ A detector has two methods:
   new_grasp(grasp, holder)   a grasp starts; the detector forgets its reference
   step(point) -> verdict     one call per check point, in order
 
-  SLIP      the cube has moved in the gripper by more than the flag limits (plan section 2.4: 1.5 mm or 3 degrees) since the
+  SLIP      the whole way since the reference is over the upper line (``expected_slide.WHOLE_MM``), also if the usual slide is not known; or
+            the cube has moved in the gripper by more than the flag limits (plan section 2.4: 1.5 mm or 3 degrees) since the
             reference of THIS grasp, measured in THIS point's images, beyond the usual slide of the carries in between
   OK        measured, and below both limits
   UNKNOWN   not measured, no valid pose, or this point only set the reference: the first of a grasp, or the usual slide of a move is not known
@@ -69,14 +70,14 @@ class Step18Detector:
         if not (self.config.flag_mm > 0 and self.config.flag_deg > 0):
             raise ValueError("the flag limits must be positive")
         self.table, self.new_reference = table or X.Table.load(), X.NEW_REFERENCE_AFTER_CARRY if new_reference is None else new_reference
-        self.reference, self.way, self.last = None, [], None
+        self.reference, self.way, self.last, self.whole = None, [], None, None
 
     def new_grasp(self, grasp: int, holder: str) -> None:
-        self.reference, self.way, self.last = None, [], None
+        self.reference, self.way, self.last, self.whole = None, [], None, None
 
     def step(self, point: SlipPoint) -> str:
-        """``last`` keeps the measured (mm, degrees) for the log."""
-        self.last = None
+        """``last`` keeps the measured slip beyond the usual slide, ``whole`` the whole way since the reference, both (mm, degrees), for the log."""
+        self.last = self.whole = None
         if self.reference is not None:                                   # the way of the gripper is kept, also over looks that do not show the cube; a look without its pose is a gap (None)
             here = point.gripper if valid_pose(point.gripper) else None
             if self.new_reference and here is not None and gripper_moved(next(g for g in reversed(self.way) if g is not None), here):
@@ -89,7 +90,10 @@ class Step18Detector:
         if self.reference is None:
             self.reference, self.way = q, [point.gripper]
             return UNKNOWN
+        self.whole = self._slip.change(self.reference, q)                 # needs no table
         self.last = self.table.slip(self.reference, q, self.way, self._slip.change)
+        if X.over_the_line(self.whole):
+            return SLIP
         if self.last is None:
             return UNKNOWN
         return SLIP if self.last[0] > self.config.flag_mm or self.last[1] > self.config.flag_deg else OK

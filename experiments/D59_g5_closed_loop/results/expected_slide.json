@@ -1,6 +1,8 @@
 {
+ "robot_model_file": "xarm7_g2_1305+.xml",
  "robot_model_sha256": "a7a031b4811c7c01d1138286b9489478620fef3b041d7512fafc4c8e6e8097da",
  "gripper_calibration_sha256": "2c55021f99e7f32b5dd6a3357d4a6244c8a099c84ae1c793ec32047ad1d36896",
+ "cube_model_sha256": "16bb3b48618587de8f54a99d529d7c52d65224b3f7d92431d28825991f9764ce",
  "grip_force_N": 20.0,
  "pad_friction": 0.8,
  "tip_softness_s": 0.01,
@@ -25,6 +27,21 @@
  ],
  "trial_git_blobs": [
   "c377634cdb8243b41338d05246f3e8784d86eb13"
+ ],
+ "layout_git_blobs": [
+  "da3757a053e6bb9505c310fea22c4baf9286e5b2"
+ ],
+ "signals_git_blobs": [
+  "80bce40d50f223be21334ec696336a33583879f4"
+ ],
+ "holder_git_blobs": [
+  "ba670e350c02e8687d5365fe7139ad7cd0800027"
+ ],
+ "residual_arm_git_blobs": [
+  "6375b542ce00d390e8b404de80b838768596a540"
+ ],
+ "fresh_arm_git_blobs": [
+  "3fb3f3e90a994c6ebf8b61aa29ed72d2a694c56a"
  ],
  "records_sha256": {
   "s28145": "e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c",

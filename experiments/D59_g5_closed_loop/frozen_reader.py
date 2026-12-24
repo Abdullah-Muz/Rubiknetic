@@ -5,6 +5,7 @@ A reader has four parts. The tests use a made-up one with the same parts (``fake
   read(pictures, scene) -> Read     ``pictures``: {camera: None or Picture}; ``scene``: joint state and the cube pose from the joint encoders
   fused(read1, read2) -> dict       the fused view in the log format
   evidence(kind, expected, before, commanded, read, fused_view) -> str      D54's class (``g5_motion.monitor.assess``)
+  whole(reference, now) -> (mm, degrees) or None     the whole change of that pose, usual slide included
   slip(reference, now, between) -> (mm, degrees) or None      change of the cube pose in the holding gripper beyond the usual slide of the carries on the way (``expected_slide.py``).
                                     ``between``: the scenes of the looks between the two, in order. None also if the usual slide of a move is not known
                                     or a look in between has no pose of the gripper
@@ -124,6 +125,12 @@ class FrozenReader:
         return with_letters(cls, read.view["confident"], expected)
 
     def _in_gripper(self, read: Read):
+        """The pose of the cube in the gripper; worked out once for each reading (about one second)."""
+        if not hasattr(read, "in_gripper"):
+            read.in_gripper = self._fit(read)
+        return read.in_gripper
+
+    def _fit(self, read: Read):
         from rubiknetic.perception import edge_pose as EP
         from rubiknetic.perception import slip as SL
         names, images, cams, R, t, *_ = self._inputs(read.pictures, read.scene)
@@ -132,6 +139,12 @@ class FrozenReader:
             return None
         fit = EP.fit_pose(images, cams, self.design, R, t)
         return SL.in_gripper((np.array(g["R"]), np.array(g["t"])), (fit.R, fit.t)) if fit.ok else None
+
+    def whole(self, reference: Read, now: Read):
+        """The whole way of the cube in the gripper since the reference; needs no table (V1)."""
+        from rubiknetic.perception import slip as SL
+        a, b = self._in_gripper(reference), self._in_gripper(now)
+        return None if a is None or b is None else tuple(round(x, 3) for x in SL.change(a, b))
 
     def slip(self, reference: Read, now: Read, between=()):
         from rubiknetic.perception import slip as SL

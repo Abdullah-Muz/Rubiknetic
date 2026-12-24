@@ -94,7 +94,7 @@ def test_an_extra_point_cannot_hide_a_contradiction(tmp_path, planner):  # noqa:
         rt, au, k = b["runtime"], b["audit"], 3
         other = st("R L U2 F")
         rt["points"].insert(k, {"k": k, "sim_time": rt["points"][k - 1]["sim_time"], "kind": "extra", "step": None, "expected": rt["points"][k - 1]["expected"], "evidence": "CONTRADICT",
-                                "slip": "UNKNOWN", "slip_mm": None, "slip_deg": None, "decision": "CONTINUE", "state": None, "named": None})
+                                "slip": "UNKNOWN", "slip_mm": None, "slip_deg": None, "whole_mm": None, "whole_deg": None, "decision": "CONTINUE", "state": None, "named": None})
         rt["readings"].insert(k, RL.make("r3", FF.view((tid, "x"), "UNKNOWN", "too_many_unknown", None, other[:40] + "?" * 14)))
         au["states"].insert(k, au["states"][k - 1])
         au["layer_off_deg"].insert(k, 0.0)

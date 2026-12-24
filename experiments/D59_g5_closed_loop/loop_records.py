@@ -14,7 +14,7 @@ runtime   what the camera software, monitor, solver and planner had and decided
                 step       index of the plan step the point belongs to; null for start, final and extra
                 expected   54 letters: the start reading with the planned turns so far; null while no state was read
                 evidence   D54's class of this check: CONFIRM / CONTRADICT / SUSPECT / ABSTAIN
-                slip       OK / SLIP / UNKNOWN, null if not asked. ``slip_mm``, ``slip_deg``: the measured change of the cube pose in the
+                slip       OK / SLIP / UNKNOWN, null if not asked. ``whole_mm``, ``whole_deg``: the whole change since the reference, usual slide included. ``slip_mm``, ``slip_deg``: the measured change of the cube pose in the
                            holding gripper since the first check of this grasp; null without a measurement
                 decision   CONTINUE / RECHECK / SAFE_STOP of the CAMERA monitor. After a stop by the robot signals the monitor is
                            evaluated once more, at the next needed point, on the images of the stopped scene (plan section 4.2)
@@ -42,10 +42,10 @@ from __future__ import annotations
 import expected_slide as X
 import reading_log as RL
 
-RECORD_SCHEMA = "d59-g5-loop-record-v4"
+RECORD_SCHEMA = "d59-g5-loop-record-v5"          # v5: the whole slide beside the slip (review V3)
 RUNTIME = ("inputs", "calibration", "readings", "points", "plan", "commanded", "robot_stop", "end")
 AUDIT = ("hidden", "states", "layer_off_deg", "injection", "final_solved", "g4_clean_ok")
-POINT = ("k", "sim_time", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "decision", "state", "named")
+POINT = ("k", "sim_time", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "whole_mm", "whole_deg", "decision", "state", "named")
 KINDS = ("start", "unchanged", "pre_turn", "post_turn", "final", "extra")
 CONFIRM, CONTRADICT, SUSPECT, ABSTAIN = "CONFIRM", "CONTRADICT", "SUSPECT", "ABSTAIN"
 CONTINUE, RECHECK, SAFE_STOP = "CONTINUE", "RECHECK", "SAFE_STOP"
@@ -128,12 +128,14 @@ def _point_problems(k: int, p) -> list[str]:
         out.append(f"point {k}: evidence class")
     if p["decision"] not in (CONTINUE, RECHECK, SAFE_STOP) or p["slip"] not in ("OK", "SLIP", "UNKNOWN", None):
         out.append(f"point {k}: decision or slip value")
-    if any(p[x] is not None and not (_number(p[x]) and p[x] >= 0) for x in ("slip_mm", "slip_deg")) or \
-            (p["slip"] in ("OK", "SLIP")) != (p["slip_mm"] is not None and p["slip_deg"] is not None) or \
-            (p["slip"] not in ("OK", "SLIP") and (p["slip_mm"], p["slip_deg"]) != (None, None)):
+    pairs = [(p["slip_mm"], p["slip_deg"]), (p["whole_mm"], p["whole_deg"])]
+    if any(x is not None and not (_number(x) and x >= 0) for q in pairs for x in q) or any((a is None) != (b is None) for a, b in pairs):
         out.append(f"point {k}: slip numbers")
-    elif p["slip_mm"] is not None and (p["slip"] == "SLIP") != (p["slip_mm"] > FLAG_MM or p["slip_deg"] > FLAG_DEG):
-        out.append(f"point {k}: the slip verdict does not fit the measured numbers")
+    else:
+        far = X.over_the_line(None if pairs[1][0] is None else pairs[1])            # over the upper line it is a slip, also without an answer of the table
+        want = "SLIP" if far or (pairs[0][0] is not None and (pairs[0][0] > FLAG_MM or pairs[0][1] > FLAG_DEG)) else "OK" if pairs[0][0] is not None else "UNKNOWN"
+        if p["slip"] != want and not (p["slip"] is None and want == "UNKNOWN"):
+            out.append(f"point {k}: the slip verdict does not fit the measured numbers")
     if p["state"] not in ("KNOWN", "UNKNOWN", None) or (p["decision"] == SAFE_STOP) != (p["state"] is not None):
         out.append(f"point {k}: a stop, and only a stop, has a state label")
     if p["named"] is not None and (p["named"] not in NAMES or p["decision"] != SAFE_STOP):

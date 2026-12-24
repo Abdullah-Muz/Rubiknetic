@@ -35,6 +35,7 @@ import loop_trials as LT
 import offline_list as OL
 import planner_adapter as PA
 import pushed as P
+import expected_slide as X
 import registered_form as RF
 import witness as W
 from frame_store import FrameStore
@@ -42,7 +43,7 @@ from injection_rule import injected
 
 HERE = Path(__file__).resolve().parent
 REPO = PA.REPO
-MANIFEST_SCHEMA = "d59-g5-loop-manifest-v4"
+MANIFEST_SCHEMA = "d59-g5-loop-manifest-v5"          # v5: the robot model that the executor really loads
 CODE = tuple(f"experiments/D59_g5_closed_loop/{f}" for f in (
     "loop_trials.py", "loop_records.py", "loop_runner.py", "loop_verdict.py", "loop_rescore.py", "loop_combined.py", "injection_rule.py",
     "record_rules.py", "reread.py", "frame_store.py", "frozen_reader.py", "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py",
@@ -152,7 +153,7 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
     if registered:
         form, probs = RF.load(doc)
         if not probs:
-            probs = RF.executor_problems(form, executor) + RF.code_problems(form, code_sha256())
+            probs = RF.executor_problems(form, executor) + RF.code_problems(form, code_sha256()) + RF.slide_problems(X.robot_file(getattr(executor, "robot_model", None)))
         if (tree, memory, code) != (None, None, None):
             probs.append("registered data: tree, memory and code are looked at here, not given by the caller")
         if isolation is None or not Path(isolation).is_file():
@@ -208,7 +209,8 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
         raise Refusal(W.read(w, attempt)[1][0])
     code = code if code is not None else code_sha256()
     body = {"schema": MANIFEST_SCHEMA, "gate": "G5", "status": "DRAFT; NOT IN FORCE", "list": doc, "registered_list_sha256": sha,
-            "commit": commit, "code": code, "executor": executor.name, "calibrations": named}
+            "commit": commit, "code": code, "executor": executor.name, "calibrations": named,
+            "robot_model": X.robot_file(getattr(executor, "robot_model", None))}        # ``robot_model``: path of the file that the executor loads; made-up executors have none
     man = out / IO.MANIFEST
     if not man.exists():
         if out.exists() and any(out.iterdir()):
