@@ -1,4 +1,4 @@
-"""D59 W-12: registered trial lists of the closed-loop stages S7 and S8b (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24).
+"""D59 W-12: registered trial lists of the closed-loop stages S7 and S8b (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24).
 
 Plan sections 3.1 (S7) and 3.4 (S8b):
   S7    4 clean tours and 8 fault tours (CF1-CF8), development conditions, no reserve
@@ -6,7 +6,8 @@ Plan sections 3.1 (S7) and 3.4 (S8b):
         and each repeat of a fault uses one held-out setting
 
 A trial holds its three hidden turns (``hidden``). They are given to the executor's hidden part only. Tour seeds are assigned
-after the G4 sign-off (plan section 3.4), so REGISTERED lists are refused here and ``seed`` is null.
+after the G4 sign-off (plan section 3.4), so REGISTERED lists are refused here and ``seed`` is null. A registered list also names the pinned form
+(``form``: SHA-256 of ``registered_form.json``); a made-up list has no such field.
 
 Every trial also names its conditions (revision 4), so that a scorer can compare them with what was recorded:
   sensor       {level, wb_error [r, g, b], corner_darkening, dark_offset_dn}, all four always written out; null only for made-up data
@@ -65,8 +66,11 @@ def build(stage: str, data: str, hidden: list[str], conditions: dict | None = No
 
 def problems(doc) -> list[str]:
     """Everything that makes a list differ from the plan's shape."""
-    if not isinstance(doc, dict) or set(doc) != {"schema", "stage", "data", "config", "trials"} or doc["schema"] != LIST_SCHEMA:
+    if not isinstance(doc, dict) or set(doc) - {"form"} != {"schema", "stage", "data", "config", "trials"} or doc["schema"] != LIST_SCHEMA:
         return ["not a closed-loop trial list"]
+    f = doc.get("form")
+    if ("form" in doc) != (doc["data"] == OL.REGISTERED) or ("form" in doc and not (isinstance(f, str) and len(f) == 64 and not set(f) - set("0123456789abcdef"))):
+        return ["a registered list, and only that, names the SHA-256 of the registered form"]
     if doc["stage"] not in SHAPE:
         return [f"unknown stage {doc['stage']!r}"]
     out = []

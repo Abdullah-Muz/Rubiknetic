@@ -1,4 +1,4 @@
-"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24). PROPOSAL for the executor of W-6.
+"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24). PROPOSAL for the executor of W-6.
 
 The record has two parts that never mix. No field of the runtime part takes free text: every word comes from a closed list.
 
@@ -57,6 +57,7 @@ ROBOT_STOPS = ("drop", "handoff_failed", "carry_loss", "start_discontinuity", "j
 FAULT_MEASURES = {"CF1": (), "CF2": (), "CF3": (), "CF4": ("slip_mm", "slip_deg"), "CF5": (), "CF6": ("setup_rotation_deg",),
                   "CF7": ("cameras", "way", "moved_deg"), "CF8": ("fall_mm", "arms_holding")}
 FLAG_MM, FLAG_DEG = 1.5, 3.0                      # plan section 2.4
+ALLOWED_MM, ALLOWED_DEG = 1.0, 2.0                # plan section 2.4: an allowed slip
 HARM_MM, HARM_DEG = 2.0, 4.0                      # plan section 2.4: a slip from here on is harmful
 TURN_S = 1.0                                      # FACT, D18 two_arm.move: a quarter turn alone takes 1 s, so the checks before and after a turn lie further apart
 

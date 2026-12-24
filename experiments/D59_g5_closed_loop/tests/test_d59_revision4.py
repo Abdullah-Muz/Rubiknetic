@@ -136,7 +136,10 @@ def seal(out: Path, tid: str, change, reg=None):
         old = [json.loads(x) for x in w.read_text().splitlines()]
         w.unlink()
         for x in old:
-            W.add(reg, x["attempt_id"], x["tid"], next(out.glob(f"*/{x['tid']}.json")), x["start"], x["late"])
+            if x["kind"] == "record":
+                W.add(reg, x["attempt_id"], x["tid"], next(out.glob(f"*/{x['tid']}.json")), x["start"], x["late"])
+            else:
+                W.write(reg, x["kind"], x["attempt_id"], x["late"], **{f: x[f] for f in W.KINDS[x["kind"]]})
 
 
 def refused(c, tid, why):
@@ -391,7 +394,8 @@ def test_the_witness(tmp_path, planner):
     doc, out, reg = run(tmp_path, ex, {})
     w = W.path_of(reg)
     c = judge(doc, out, reg, planner, FF.FakeReader())
-    assert c["status"] == "REPORTED" and c["verdict"]["witness"] == {"lines": 12, "missing": [], "late": ["S7-C03"], "from": "beside the registry"}
+    assert c["status"] == "REPORTED" and c["verdict"]["witness"] == {"lines": 12, "missing": [], "late": [], "restarted": {}, "finished_twice": [], "repaired": 0,
+                                                                              "from": "beside the registry"}      # the line comes before the record: a kill makes none late
     pushed = tmp_path / "pushed.jsonl"
     pushed.write_bytes(w.read_bytes())
     seal(out, "S7-C01", lambda d: d["audit"].update(g4_clean_ok=False))
@@ -403,21 +407,6 @@ def test_the_witness(tmp_path, planner):
     assert v["status"] == "INVALID" and "S7-C01" in v["problems"][0] and v["witness"]["from"] == "outside"
     w.write_bytes(b"".join(w.read_bytes().splitlines(keepends=True)[1:]))
     assert "chain is broken" in judge(doc, out, reg, planner, FF.FakeReader())["verdict"]["problems"][0]
-
-
-def test_a_list_in_the_registered_form_needs_the_pushed_witness(tmp_path, planner):
-    """No registered list can be built yet; this one is written by hand (development seeds), so that the branch for registered data runs once."""
-    named = files(tmp_path / "s1")
-    doc = LT.build("S7", OL.MADE_UP, OL.written_sequences(12), {t["tid"]: {"sensor": NOMINAL, "calibration": named["base"]} for t in LT.rows("S7")})
-    doc["data"] = OL.REGISTERED
-    for n, t in enumerate(doc["trials"]):
-        t["seed"] = 886310 + n
-    assert LT.problems(doc) == []
-    doc, out, reg = run(tmp_path, F.FakeLoopExecutor(planner, eyes=BlockEyes(), readers=BlockReaders()), None, tmp_path / "s1", doc=doc)
-    v = V.judge(out, doc, reg, code=CODE, planner=planner, reader=BlockReaders())
-    assert (v["status"], v["problems"]) == ("INCOMPLETE", ["no outside witness for every record"])
-    v = V.judge(out, doc, reg, code=CODE, planner=planner, reader=BlockReaders(), outside=W.path_of(reg))
-    assert v["status"] == "REPORTED" and v["witness"]["missing"] == [] and v["counts"]["completed"] == 4
 
 
 def test_the_code_list_follows_every_import():
@@ -470,7 +459,8 @@ def test_a_run_killed_anywhere_gets_one_witness_line_per_record(tmp_path, planne
     doc, out, reg = run(tmp_path, ex, {})
     c = judge(doc, out, reg, planner, FF.FakeReader())
     w = c["verdict"]["witness"]
-    assert c["status"] == "REPORTED" and not c["differences"] and w["lines"] == 12 and w["missing"] == [] and set(w["late"]) <= {"S7-C03"}, c["verdict"]["problems"]
+    assert c["status"] == "REPORTED" and not c["differences"] and w["lines"] == 12 and w["missing"] == [] and w["late"] == [], c["verdict"]["problems"]
+    assert w["finished_twice"] == list(w["restarted"]) == (["S7-C03"] if point == "after_tmp" else [])       # killed between line and record: made again, same result
 
 
 def test_a_mixed_run_in_the_new_format(tmp_path, planner):

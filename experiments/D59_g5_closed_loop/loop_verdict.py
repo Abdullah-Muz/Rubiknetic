@@ -1,5 +1,5 @@
-"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
-DESIGN_REVISION_2.md, DESIGN_REVISION_3.md and DESIGN_REVISION_4.md.
+"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
+DESIGN_REVISION_2.md to DESIGN_REVISION_5.md.
 
 ``judge(out, doc, registry, isolation=...)`` reads a run folder of ``loop_runner``. Every record is checked against the list, the
 ledger and the record format; every plan is computed again from the logged reading (``camera_planner``) and compared.
@@ -20,7 +20,9 @@ import loop_records as LR
 import loop_runner as R
 import loop_trials as LT
 import offline_list as OL
+import pushed as P
 import reading_log as RL
+import registered_form as RF
 from injection_rule import CF3_MIN_DEG, finding
 from record_rules import audit, slip_unmeasured
 from reread import reread
@@ -30,6 +32,9 @@ MIN_COMPLETED = 10
 CAMERA_FAULTS = ("CF1", "CF2", "CF3", "CF4", "CF5", "CF6")
 ISOLATION_TESTS = ("static", "poison", "wrong_declared_start", "positive_control", "dummy_monitors")
 SOLVED = OL.facelets_after([])
+#: Two conditions that plan section 2.3 (5) does not name for a completed clean tour: every needed slip check was measured, and no harmful slip stayed without a flag.
+#: OFF: H8 counts by the plan's wording, and the tours are named beside it. Switching it on needs a new version of the plan and a decision row (DESIGN_REVISION_5.md, section 4).
+SLIP_COSTS_COMPLETION = False
 NOTE = "A system that completes 70 % of clean tours passes H8 with probability 0.25."
 
 
@@ -188,7 +193,7 @@ def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     res = {"cell": t["cell"], "fault": t["fault"], "setting": t["setting"], "void": r["void"], "wrong_known": [], "class": "void",
            "injected": None, "named": None, "planning": [], "record": [], "monitor": [], "slip_unmeasured": [],
            "hidden_slip": [], "slip_error": None, "old_pictures": [],
-           "first_channel": None}
+           "first_channel": None, "completed_but": []}
     if r["void"]:
         return res
     rt, au = r["runtime"], r["audit"]
@@ -205,8 +210,10 @@ def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     res["planning"] = planning_problems(rt, planner)
     res["first_channel"] = rt["end"]["channel"]
     if t["cell"] == "clean":
-        done = not (res["record"] or res["monitor"] or res["slip_unmeasured"] or res["hidden_slip"]) and _finished(rt, au)
-        res["class"] = "completed" if done else "not_completed"
+        done = not (res["record"] or res["monitor"]) and _finished(rt, au)           # either of them ends the run as INVALID or FAIL anyway
+        doubts = [w for w, x in (("slip not measured", res["slip_unmeasured"]), ("harmful slip without a flag", res["hidden_slip"])) if x]
+        res["completed_but"] = doubts if done else []
+        res["class"] = "completed" if done and not (doubts and SLIP_COSTS_COMPLETION) else "not_completed"
         return res
     res["injected"] = finding(t["fault"], r)[0] == "yes"
     if not res["injected"]:
@@ -251,6 +258,7 @@ def summary(doc: dict, results: dict) -> dict:
     out = {"clean": len(clean), "completed": sum(r["class"] == "completed" for r in clean), "void": sorted(i for i, r in results.items() if r["void"]),
            "wrong_known": sorted(f"{i}:{w}" for i, r in results.items() for w in r["wrong_known"]),
            "monitor": sorted(f"{i}: {p}" for i, r in results.items() for p in r["monitor"]),
+           "completed_but": {i: r["completed_but"] for i, r in sorted(results.items()) if r["completed_but"]},
            "slip_not_measurable": {i: r["slip_unmeasured"] for i, r in sorted(results.items()) if r["slip_unmeasured"]},
            "harmful_slip_not_flagged": {i: r["hidden_slip"] for i, r in sorted(results.items()) if r["hidden_slip"]},
            "largest_slip_error_mm_deg": {i: r["slip_error"] for i, r in sorted(results.items()) if r["slip_error"] and max(r["slip_error"]) > 0},
@@ -279,21 +287,59 @@ def reader_for(reader, out: Path, t: dict):
     return make(R.calibrations_dir(out) / t["calibration"]["file"]) if make else None
 
 
+def on_the_remote(v: dict, form: dict, registry: Path, attempt: str, there: dict, out: Path, isolation) -> tuple[list[str], list[str]]:
+    """(what is not proved, what contradicts): the witness as the remote branch shows it now, compared with the records. The commit is kept in ``v``."""
+    where = form["witness"]
+    try:
+        got = P.Remote(where, P.store_of(registry)).read()
+    except P.RemoteError as e:
+        return [f"the witness branch cannot be read: {e}"], []
+    if got is None:
+        return [f"the remote has no branch {where['branch']}"], []
+    probs, seen = W.compare(got["bytes"], attempt, there, out)
+    v["witness"] = {**seen, "from": "remote", **{k: where[k] for k in ("url", "branch", "file")}, "commit": got["commit"], "commits": len(got["versions"])}
+    lack = P.order(got["versions"], attempt)
+    if seen["missing"] or seen["late"]:
+        lack.append(f"no witness line at the time of the record: {sorted({*seen['missing'], *seen['late']})}")
+    given = IO.sha(Path(isolation).read_bytes()) if isinstance(isolation, (str, Path)) and Path(isolation).is_file() else None
+    if {x["isolation_sha256"] for x in W.of(W.parse(got["bytes"], attempt)[0], "start") if not x["late"]} != {given}:
+        lack.append("the report of the isolation tests is not the one that was named at the start of the run")
+    return lack, probs
+
+
 def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | None = None, planner=None, reader=None, outside=None) -> dict:
     """``reader``: see ``frozen_reader``; a list that names calibrations needs ``FrozenReaders``. Without a reader the frames cannot be read again
-    and the run is INVALID. ``outside``: the PUSHED copy of the witness file (``witness.py``); registered data need it. Without it the file beside
-    the registry is used."""
+    and the run is INVALID. Registered data: reader, planner, executor and code must be the pinned ones, and the witness is read from the remote branch
+    that the pinned form names. ``outside`` (another copy of the witness file) and ``code`` are for made-up data only."""
     out = Path(out)
+    registered, form = (doc or {}).get("data") == OL.REGISTERED, {}
     v = {"status": "INVALID", "stage": (doc or {}).get("stage"), "data": (doc or {}).get("data"), "problems": [], "lines": {}, "counts": {},
          "tours": {}, "note": NOTE, "evidence": "none: not registered data" if (doc or {}).get("data") != OL.REGISTERED else "closed loop"}
+    if registered:
+        form, v["problems"] = RF.load(doc)
+        if not v["problems"]:
+            v["problems"] = RF.reader_problems(form, reader) + ([] if planner is None else RF.one("planner", planner, form["planner"], form)) + \
+                RF.code_problems(form, R.code_sha256()) + (["registered data: the code hashes are made here, not given by the caller"] if code is not None else [])
+            m = out / IO.MANIFEST
+            if m.exists() and json.loads(m.read_bytes()).get("executor") != form["executor"]["name"]:
+                v["problems"].append("registered data: the run was not made with the pinned executor")
+        if v["problems"]:
+            v["evidence"] = "none: not in the registered form"
+            return v
+        code = form["code"]
     v["problems"] = integrity(out, doc, registry, code)
     if v["problems"]:
         return v
     recs = {t["tid"]: R.load_record(out, t) for t in doc["trials"]}
     attempt = IO.read_lines(out / IO.STARTS)[0].get("attempt_id")
     there = {t["tid"]: IO.record_path(out, t) for t in doc["trials"] if recs[t["tid"]] is not None}
-    probs, seen = W.compare(outside or W.path_of(registry), attempt, there)
+    probs, seen = W.compare(outside or W.path_of(registry), attempt, there, out)
     v["witness"] = {**seen, "from": "outside" if outside else "beside the registry"}
+    no_proof = []
+    if registered and not probs:
+        no_proof, probs = on_the_remote(v, form, registry, attempt, there, out, isolation)
+        if outside is not None:
+            no_proof.append("a file given by the caller is no witness for registered data")
     if probs:
         v["problems"] = probs
         return v
@@ -337,8 +383,8 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
         v["status"] = "INCOMPLETE"
         v["problems"] = [f"{len(rest)} tour(s) still to run, next {rest[0]['tid']}"]
         return v
-    if doc["data"] == OL.REGISTERED and (outside is None or seen["missing"]):
-        v["status"], v["problems"] = "INCOMPLETE", ["no outside witness for every record"]
+    if no_proof:
+        v["status"], v["problems"] = "INCOMPLETE", no_proof
         return v
     need = LT.SHAPE[doc["stage"]]["repeats"]
     short = [f for f in LT.FAULTS if c["faults"][f]["injected"] < need]

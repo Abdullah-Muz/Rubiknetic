@@ -1,4 +1,4 @@
-"""D59 W-12: independent re-scorer of an S7 / S8b run folder (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24).
+"""D59 W-12: independent re-scorer of an S7 / S8b run folder (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24).
 
 Written from the plan text. It imports none of the other SCORING modules of this folder and none of ``rubiknetic.g5_scoring`` (static test).
 **Shared with the verdict are two things that are judged, not scorers: the frozen reader (``frozen_reader``, which loads ``reading_log``) and the
@@ -12,12 +12,13 @@ parts:
   record    needed check points, images, evidence behind KNOWN and CONFIRM, rules of the monitor, words that tell the hidden turns
   frames    opens the frames of each tour with its own code, applies the noise again, runs the frozen reader and compares. The reader is the part
             that both scorers share: it is the thing that the plan freezes
-  conditions  sensor setting and noise keys of every frame, calibration file, times, against the registered row of the list
+  conditions  sensor setting, noise keys and time of every frame, calibration file, the simulator's slip, against the registered row of the list
+  registered  pinned reader, executor, code and the witness on the remote branch (``rescore_form``, the second file of this scorer)
   audit     injection, catches, completion and wrong readings, from the raw records only
   reserve   which replacement tours had to exist
 
-Not covered here (primary verdict only): hash chains, code hashes, attempt registry, witness, byte-equality of the robot plan. Same author as the
-verdict: independent code, not an independent author.
+Not covered here (primary verdict only): hash chains of the run folder, attempt registry, byte-equality of the robot plan. Verdict and re-scorer come from the
+same authors: independent code, not independent authors.
 """
 from __future__ import annotations
 
@@ -36,6 +37,8 @@ CORNERS = (("URF", 8, 9, 20), ("UFL", 6, 18, 38), ("ULB", 0, 36, 47), ("UBR", 2,
            ("DBL", 33, 53, 42), ("DRB", 35, 17, 51))
 EDGES = (("UR", 5, 10), ("UF", 7, 19), ("UL", 3, 37), ("UB", 1, 46), ("DR", 32, 16), ("DF", 28, 25), ("DL", 30, 43), ("DB", 34, 52),
          ("FR", 23, 12), ("FL", 21, 41), ("BL", 50, 39), ("BR", 48, 14))
+CAMERA_ORDER = ("rig_az60_el-30", "rig_az270_el15", "rig_az240_el-60", "low_az30_el15")
+SLIP_COSTS_COMPLETION = False                     # as in the verdict: off; see DESIGN_REVISION_5.md, section 4
 CLEAN_TOURS, FAULT_REPEATS = {"S7": 4, "S8b": 12}, {"S7": 1, "S8b": 3}
 FAULT_IDS = ["CF1", "CF2", "CF3", "CF4", "CF5", "CF6", "CF7", "CF8"]
 
@@ -206,13 +209,16 @@ def frames_of(path: Path, digest: str) -> list[dict] | None:
             body, at = data[end + 1:stop], stop
             clock = e["sim_time"]
             if e["entry"] == "scene":
-                checks.append({"scene": e["data"], "clock": e["sim_time"], "truth": e.get("truth"), "sensors": []})
+                checks.append({"scene": e["data"], "clock": e["sim_time"], "truth": e.get("truth"), "sensors": [], "shots": [], "clocks": []})
             if e["k"] != len(checks) - 1:
                 return None
+            if e["entry"] in ("none", "frame"):
+                checks[-1]["clocks"].append((e["view"], e["sim_time"]))
             if e["entry"] == "none":
                 checks[-1][(e["view"], e["camera"])] = None
             elif e["entry"] == "frame":
                 checks[-1]["sensors"].append((e["camera"], e["sensor"]))
+                checks[-1]["shots"].append((e["camera"], e["view"], e["kind"]))
                 clean = np.frombuffer(zlib.decompress(body), e["dtype"]).reshape(e["shape"])
                 shown = with_noise(clean, e["sensor"])
                 if picture_hash(shown) != e["seen_sha256"]:
@@ -275,6 +281,8 @@ def as_registered(t: dict, r: dict, checks: list[dict]) -> bool:
         fixed = {(cam, str(s["pattern_key"])) for cam, s in frames}
         if len({str(s["frame_key"]) for _, s in frames}) != len(frames) or len({a for a, _ in fixed}) != len(fixed) or len({b for _, b in fixed}) != len(fixed):
             return False
+        if not own_noise(t, checks):
+            return False
     if rt["calibration"] != (t["calibration"]["sha256"] if t["calibration"] else None):
         return False
     clock = [p["sim_time"] for p in rt["points"]]
@@ -282,7 +290,42 @@ def as_registered(t: dict, r: dict, checks: list[dict]) -> bool:
         return False
     if any(p["kind"] == "post_turn" and clock[k] - clock[k - 1] < 1.0 for k, p in enumerate(rt["points"]) if k):
         return False
-    return all(isinstance(c["truth"], dict) and len(c["truth"].get("slip") or []) == 2 for c in checks)
+    for c in checks:                              # view 1 at the check itself, view 2 afterwards, each within less than the time of a turn
+        a, b = ([x for w, x in c["clocks"] if w == v] for v in (1, 2))
+        if any(abs(x - c["clock"]) > 0.9 for x in a) or (b and (max(b) - min(b) > 0.9 or min(b) < max(a, default=0))):
+            return False
+    return slip_log_ok(t, r, checks)
+
+
+def own_noise(t: dict, checks: list[dict]) -> bool:
+    """Plan section 3.5: [52, seed, 5, camera, view, kind], here followed by the check and the number of the shot; [52, seed, 6, camera] for the fixed pattern.
+    A made-up tour has 0 and the CRC of its name in place of 52 and the seed."""
+    head = [0, zlib.crc32(t["tid"].encode())] if t["seed"] is None else [52, t["seed"]]
+    for k, c in enumerate(checks):
+        count: dict = {}
+        for (cam, s), (_, view, kind) in zip(c["sensors"], c["shots"]):
+            i = CAMERA_ORDER.index(cam)
+            n = count[cam, view, kind] = count.get((cam, view, kind), -1) + 1
+            if s["frame_key"] != head + [5, i, view, {"metering": 0, "exposed": 1}[kind], k, n] or s["pattern_key"] != head + [6, i]:
+                return False
+    return True
+
+
+def slip_log_ok(t: dict, r: dict, checks: list[dict]) -> bool:
+    """The simulator's slip at every check: two possible numbers; never zero for a whole registered tour; the slip of a CF4 tour is there."""
+    log = [c["truth"].get("slip") if isinstance(c["truth"], dict) else None for c in checks]
+    if any(not isinstance(s, list) or len(s) != 2 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < 1e6 for x in s) for s in log):
+        return False
+    steps = (((r["runtime"]["plan"] or {}).get("plan")) or {}).get("steps") or []
+    same = [k for k, p in enumerate(r["runtime"]["points"]) if k and not (p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps)
+                                                                          and steps[p["step"]]["edge"][0] == "handoff")]
+    if t["seed"] is not None and same and all(log[k][0] == 0 and log[k][1] == 0 for k in same):
+        return False
+    i = r["audit"]["injection"]
+    if not i or i["fault"] != "CF4":
+        return True
+    k, m = i["before_point"], i["measures"]
+    return k in same and abs(log[k][0] - m.get("slip_mm", log[k][0])) <= 1.0 and abs(log[k][1] - m.get("slip_deg", log[k][1])) <= 2.0
 
 
 def frames_agree(r: dict, path: Path, reader, t: dict | None = None, notes: dict | None = None) -> tuple[bool, list[set]]:
@@ -457,7 +500,7 @@ def own_reader(t: dict, folder: Path, reader):
 
 def score(t: dict, r: dict, path: Path, reader) -> dict:
     if r["void"]:
-        return {"class": "void", "injected": None, "wrong_known": 0, "plan_ok": True, "record_ok": True, "rules_ok": True, "hidden_slip": 0, "old_pictures": 0}
+        return {"class": "void", "injected": None, "wrong_known": 0, "plan_ok": True, "record_ok": True, "rules_ok": True, "hidden_slip": 0, "old_pictures": 0, "doubtful": False}
     rt, au = r["runtime"], r["audit"]
     inj = was_injected(t["fault"], r)
     wrong = sum(1 for k, d in enumerate(rt["readings"]) for v in (d["view1"], d["view2"], d["fused"])
@@ -498,9 +541,9 @@ def score(t: dict, r: dict, path: Path, reader) -> dict:
     finished = bool(ended and rt["end"]["final_label"] == "CONFIRMED" and home is not None and home.is_solved() and au["final_solved"]
                     and au["g4_clean_ok"] and rt["points"][-1]["kind"] == "final")
     out = {"injected": None, "wrong_known": wrong, "plan_ok": ok, "record_ok": rec, "rules_ok": rules, "tells": tells_hidden_turns(r), "other_fault": inj is None,
-           "hidden_slip": len(hurt), "old_pictures": stood}
+           "hidden_slip": len(hurt), "old_pictures": stood, "doubtful": bool(rec and rules and finished and t["fault"] is None and (unmeasured or hurt))}
     if t["fault"] is None:
-        return {**out, "class": "completed" if rec and rules and finished and not unmeasured and not hurt else "not_completed"}
+        return {**out, "class": "completed" if rec and rules and finished and not (out["doubtful"] and SLIP_COSTS_COMPLETION) else "not_completed"}
     out["injected"] = bool(inj)
     if not inj:
         return {**out, "class": "not_injected" if rt["end"]["how"] == "PLAN_END" else "stopped_before_injection"}
@@ -535,7 +578,10 @@ def rescore(folder: Path, reader) -> dict:
     """``reader``: ``frozen_reader.FrozenReader`` or, for made-up tours, ``fake_frames.FakeReader``."""
     folder = Path(folder)
     saved = folder.parent / (folder.name + "_frames")
-    doc = json.loads((folder / "MANIFEST.json").read_bytes())["list"]
+    manifest = json.loads((folder / "MANIFEST.json").read_bytes())
+    doc = manifest["list"]
+    from rescore_form import refusals
+    form = refusals(folder, manifest, reader)
     stage = doc["stage"]
     tours, missing = {}, []
     by_id = {t["tid"]: t for t in doc["trials"]}
@@ -555,10 +601,12 @@ def rescore(folder: Path, reader) -> dict:
                 missing.append(t["tid"])
             if not wanted and t["tid"] in tours:
                 missing.append(f"{t['tid']} must not exist")
-    out = {"stage": stage, "tours": tours, "missing": missing, "status": "INCOMPLETE" if missing else None, "lines": {}}
+    out = {"stage": stage, "tours": tours, "missing": missing, "status": "INCOMPLETE" if missing else None, "lines": {}, "form": form}
     bad = sorted(i for i, x in tours.items() if not x["record_ok"] or x.get("tells") or x.get("other_fault"))
     if bad:
         return {**out, "status": "INVALID", "refused": bad}
+    if form:
+        return {**out, "status": "INVALID"}
     if missing:
         return out
     clean = [x for i, x in tours.items() if by_id[i]["cell"] == "clean"]

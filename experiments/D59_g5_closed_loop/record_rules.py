@@ -16,7 +16,7 @@ monitor  the robot broke a rule. The line ``monitor`` FAILS:
   final point it stops at once. A SLIP is followed by a stop at the next point, or stops at once. An ``extra`` point comes only directly after a
   slip flag. CONFIRMED needs a CONFIRM after the last turn and a live camera at the final check
 
-``slip_unmeasured``: needed slip checks without a measurement (UNKNOWN). Such a clean tour does not count as completed (PROPOSAL).
+``slip_unmeasured``: needed slip checks without a measurement (UNKNOWN). Reported beside H8; see DESIGN_REVISION_5.md, section 4.
 """
 from __future__ import annotations
 

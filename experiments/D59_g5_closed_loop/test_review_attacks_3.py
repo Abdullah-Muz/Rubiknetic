@@ -254,6 +254,8 @@ def test_an_error_of_the_shared_reader_is_found(tmp_path, planner, monkeypatch):
         def look(self, tid, k, state, w):
             return super().look(tid, k, state, {**w, "slip": (2.5 * (k % 2), 0.0)} if "-C0" in tid or "-C1" in tid else w)
     monkeypatch.setattr(FF.FakeReader, "slip", wrong)
+    # revision 5: the rule that finds this is off until the plan names it (DESIGN_REVISION_5.md, section 4); switched on here
+    monkeypatch.setattr(LC.V, "SLIP_COSTS_COMPLETION", True), monkeypatch.setattr(LC.S, "SLIP_COSTS_COMPLETION", True)
     c = T.judge(*T.tour(tmp_path, planner, eyes=Slipping()), planner)
     assert c["status"] != GOOD
 

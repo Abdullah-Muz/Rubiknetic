@@ -1,4 +1,4 @@
-"""D59 revision 4: camera frames saved by the SIMULATION side (DEVELOPMENT; UNSCORED; 2026-12-24).
+"""D59 revision 5: camera frames saved by the SIMULATION side (DEVELOPMENT; UNSCORED; 2026-12-24).
 
 One file per tour, ``<run>_frames/<tid>.frames``, append-only and hash-chained. The executor's simulation part calls it, and the check number is counted
 here, not by the runtime. **The robot's runtime must never get this object or its path.** Nothing in this folder enforces that: it is a duty of the real executor (W-6).
@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 
 CAMERAS = ("rig_az60_el-30", "rig_az270_el15", "rig_az240_el-60", "low_az30_el15")
+KINDS = ("metering", "exposed")
 SENSOR_KEYS = {"level", "frame_key", "pattern_key"}
 SENSOR_SETTING = ("wb_error", "corner_darkening", "dark_offset_dn")        # what a held-out sensor changes (plan section 3.3)
 NOT_CHECKED = object()
@@ -50,6 +51,15 @@ def setting_of(sensor: dict | None) -> dict | None:
     cfg = _noise_model().LEVELS[sensor["level"]]
     s = {k: sensor.get(k, getattr(cfg, k)) for k in SENSOR_SETTING}
     return {"level": sensor["level"], "wb_error": [float(x) for x in s["wb_error"]], "corner_darkening": float(s["corner_darkening"]), "dark_offset_dn": float(s["dark_offset_dn"])}
+
+
+def noise_keys(trial: dict, k: int, view: int, camera: str, kind: str, shot: int = 0) -> dict:
+    """{frame_key, pattern_key} of one frame: the streams of plan section 3.5, ``[52, seed, 5, camera, view, kind]`` and ``[52, seed, 6, camera]``. A tour has many
+    checks and may meter several times, so the frame stream goes on with the check ``k`` and the ``shot`` (0, 1, ... of the same check, view, camera and kind); PROPOSAL.
+    Made-up trials have no seed: [0, number made from the trial's name] stands for [52, seed]."""
+    base = [52, trial["seed"]] if trial["seed"] is not None else [0, zlib.crc32(trial["tid"].encode())]
+    cam = CAMERAS.index(camera)
+    return {"frame_key": [*base, 5, cam, view, KINDS.index(kind), k, shot], "pattern_key": [*base, 6, cam]}
 
 
 def deliver(clean: np.ndarray, sensor: dict | None) -> np.ndarray:
@@ -88,7 +98,7 @@ class FrameStore:
 
     def frame(self, view: int, camera: str, kind: str, sim_time: float, clean: np.ndarray, *, exposure: float = 1.0, pixel_format: str = "RGB8",
               sensor: dict | None = None) -> tuple[np.ndarray, str]:
-        if self.k < 0 or camera not in CAMERAS or kind not in ("metering", "exposed") or view not in (1, 2):
+        if self.k < 0 or camera not in CAMERAS or kind not in KINDS or view not in (1, 2):
             raise ValueError("a frame needs a check point, a known camera, view 1 or 2, and its kind")
         if sensor is not None and not SENSOR_KEYS <= set(sensor) <= SENSOR_KEYS | set(SENSOR_SETTING):
             raise ValueError("sensor: level, frame_key, pattern_key; wb_error, corner_darkening, dark_offset_dn where they differ from the level")

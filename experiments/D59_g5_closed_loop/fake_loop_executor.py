@@ -1,4 +1,4 @@
-"""D59 W-12: FAKE executor for S7 / S8b (tests only; revision 4, 2026-12-24). A cube of letters, no robot, no images, no physics.
+"""D59 W-12: FAKE executor for S7 / S8b (tests only; revision 5, 2026-12-24). A cube of letters, no robot, no images, no physics.
 
 It follows the steps of plan section 2.3: hidden turns, reading, planning (the real W-11 code), a check point after each handoff and
 reorientation, before and after each turn, a final check. ``FakeEyes`` (simulation side) makes pictures, which are
@@ -22,7 +22,7 @@ import fake_frames as FF
 import loop_records as LR
 import offline_list as OL
 import reading_log as RL
-from frame_store import NoStore
+from frame_store import NoStore, noise_keys
 from frozen_reader import Picture
 
 SOLVED = OL.facelets_after([])
@@ -147,7 +147,7 @@ class FakeLoopExecutor:
         rt = {"inputs": ["camera_images", "s1_calibration", "joint_encoders", "own_plan", "own_readings"], "calibration": None, "readings": [], "points": [],
               "plan": None, "commanded": [], "robot_stop": None, "end": None}
         au = {"hidden": hidden.split(), "states": [], "layer_off_deg": [], "injection": None, "final_solved": False, "g4_clean_ok": True}
-        confirmed, reference, grasp, true_first, n_frame = False, {}, (0, "A"), {}, 0
+        confirmed, reference, grasp, true_first = False, {}, (0, "A"), {}
         reader, file = self.reader, t.get("calibration")
         if file:                                                      # runtime side: loads the calibration of this tour
             reader = self.readers.for_calibration(file)
@@ -155,7 +155,6 @@ class FakeLoopExecutor:
 
         def observe():
             """Simulation side: pictures of the present state, saved before anybody reads them. Runtime side: the reading of these pictures."""
-            nonlocal n_frame
             k, time = len(rt["points"]), 10.0 * (len(rt["points"]) + 1)
             shown = self.eyes.look(tid, k, state, world)
             first = true_first.setdefault(grasp, self.eyes.shown)
@@ -168,9 +167,7 @@ class FakeLoopExecutor:
                         store.no_frame(v, cam, time)
                         pics[cam] = None
                     else:
-                        n_frame += 1
-                        noise = None if t.get("sensor") is None else {
-                            **t["sensor"], "frame_key": [886300, n_frame], "pattern_key": [886300, 0, RL.CAMERAS.index(cam)]}
+                        noise = None if t.get("sensor") is None else {**t["sensor"], **noise_keys(t, k, v, cam, "metering")}
                         im, sha = store.frame(v, cam, "metering", time, im, sensor=noise)
                         pics[cam] = Picture(im, sha)
                 reads[v] = reader.read(pics, {"note": "made up"})

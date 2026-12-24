@@ -7,9 +7,12 @@
 | Item | Design note | Files |
 |---|---|---|
 | W-11 offline planning test | `DESIGN_W11_OFFLINE_PLANNING.md` | `reading_log.py`, `planner_adapter.py`, `camera_planner.py`, `plan_worker.py`, `offline_list.py`, `offline_run.py`, `offline_verdict.py` |
-| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `frame_store.py`, `frozen_reader.py`, `reader_settings.json`, `reread.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`, `witness.py`; tests only: `fake_loop_executor.py`, `fake_frames.py` |
+| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `frame_store.py`, `frozen_reader.py`, `reader_settings.json`, `witness.py`, `pushed.py`, `registered_form.py`, `registered_form.json`, `rescore_form.py`, `reread.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`, `witness.py`; tests only: `fake_loop_executor.py`, `fake_frames.py` |
 | W-7 monitor | `DESIGN_W7_MONITOR.md` | `loop_monitor.py`, `slip_interface.py`; on paper: `SLIP_ACROSS_CARRIES.md`, `carry_counts.py` |
 | W-9 sensor errors | `DESIGN_W9_SENSOR.md` | `../D47_g5_perception/sensor_noise.py` (three new fields, off), `sensor_fixture.py` |
+
+**Revision 5 (2026-12-24)** answers the review of revision 4 (N1 to N8): a registered run is held to a pinned form (not filled yet) and its witness must stand on a remote branch
+during the run; H8 counts by the plan's wording again. See `DESIGN_REVISION_5.md`, also for what stays unprotected. `tests/test_d59_loop.py` has **not** been run on revisions 4 and 5.
 
 **Revision 4 (2026-12-24)** answers the last closure check (E1 to E7): the sensor setting and the calibration of every tour are registered and compared, times and true slip are
 logged, finished records are witnessed. See `DESIGN_REVISION_4.md`, also for the changed format and for the tests. `tests/test_d59_loop.py` has **not** been run on this version.
@@ -63,7 +66,7 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 - The re-scorer checks the turns (they solve the read state, smallest number) and the first grasp, not the whole robot plan. It has the same
   author as the verdict and reads the same record: what the record does not hold, neither can see.
 - **Stricter than the plan's text** (`PROPOSAL`): one incomplete or unsupported record makes the run INVALID, and one broken monitor rule fails the
-  line `monitor`. A clean tour with a needed slip check that could not be measured does not count as completed.
+  line `monitor`. Two further conditions for a completed clean tour are switched off since revision 5 and wait for a change of the plan (`DESIGN_REVISION_5.md`, section 4).
 - **The readings are made again from frames, but the frames of tours do not exist yet.** The closed-loop tests use made-up pictures. The real reader
   ran on 4 saved step-2 scenes only, without the robot mask.
 - **The robot mask matters.** With sensor noise and without the mask, each of the 4 scenes had one confident wrong letter (always white); every

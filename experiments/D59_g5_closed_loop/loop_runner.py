@@ -1,4 +1,4 @@
-"""D59 W-12: runner shell for S7 / S8b (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24). Never run with a real executor.
+"""D59 W-12: runner shell for S7 / S8b (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24). Never run with a real executor.
 
 Files, hash chains, atomic records and the attempt registry are D52's (``g5_scoring.runio``, ``g5_scoring.attempts``; imported
 unchanged). New here: the closed-loop list, the record format, and the replacement rule.
@@ -12,7 +12,10 @@ unchanged). New here: the closed-loop list, the record format, and the replaceme
     interrupted are moved to ``<run>_frames/_interrupted``
   * calibrations: the files that the list names are compared with their SHA-256 before a start is used, copied to ``<run>_calibrations`` and
     written into the manifest. The executor gets the path of the copy that belongs to the tour; both scorers read the same copy
-  * witness: one line per finished record beside the attempt registry (``witness.py``)
+  * witness: a line at every start, before every tour and before every record, beside the attempt registry (``witness.py``)
+  * registered data: executor, code, planner and settings must be the pinned ones (``registered_form.py``), the tree and the memory are looked at by the
+    runner itself, and the witness must stand on the remote branch before a tour begins and after its record (``pushed.py``). If the remote cannot
+    be reached, the run stops and is resumed later
   * ``MemoryError`` / ``OSError``: no record, resume later. Any other exception, or a body with format problems: a VOID record
 """
 from __future__ import annotations
@@ -29,7 +32,10 @@ from rubiknetic.g5_scoring import runio as IO
 
 import loop_records as LR
 import loop_trials as LT
+import offline_list as OL
 import planner_adapter as PA
+import pushed as P
+import registered_form as RF
 import witness as W
 from frame_store import FrameStore
 from injection_rule import injected
@@ -40,14 +46,15 @@ MANIFEST_SCHEMA = "d59-g5-loop-manifest-v4"
 CODE = tuple(f"experiments/D59_g5_closed_loop/{f}" for f in (
     "loop_trials.py", "loop_records.py", "loop_runner.py", "loop_verdict.py", "loop_rescore.py", "loop_combined.py", "injection_rule.py",
     "record_rules.py", "reread.py", "frame_store.py", "frozen_reader.py", "camera_planner.py", "planner_adapter.py", "reading_log.py", "offline_list.py",
-    "witness.py")) + (
+    "witness.py", "pushed.py", "registered_form.py", "rescore_form.py", "loop_monitor.py", "slip_interface.py")) + (
     "src/rubiknetic/g5_scoring/runio.py", "src/rubiknetic/g5_scoring/attempts.py", "src/rubiknetic/cube_solve/solver.py",
     "src/rubiknetic/perception/g6_adapter.py", "src/rubiknetic/perception/facelets.py", "src/rubiknetic/perception/estimator.py", "src/rubiknetic/perception/fusion.py",
     "src/rubiknetic/perception/hypothesis.py", "src/rubiknetic/g5_motion/monitor.py", "experiments/D59_g5_closed_loop/reader_settings.json",
     "experiments/D47_g5_perception/sensor_noise.py") + tuple(          # E6: everything that reader, planner and scorers load; a test follows the imports
     f"src/rubiknetic/perception/{m}.py" for m in ("__init__", "camera", "colour", "cube_model", "edge_pose", "exposure", "occlusion", "slip")) + tuple(
     f"src/rubiknetic/cube_logic/{m}.py" for m in ("__init__", "convert", "cubie", "geometric", "notation", "observe", "scramble", "transitions")) + (
-    "src/rubiknetic/g5_motion/__init__.py", "src/rubiknetic/g5_scoring/__init__.py")
+    "src/rubiknetic/g5_motion/__init__.py", "src/rubiknetic/g5_scoring/__init__.py", "src/rubiknetic/g5_motion/phases.py", "src/rubiknetic/g5_motion/schedule.py",
+    "src/rubiknetic/g5_motion/visibility.py")
 
 
 class Refusal(Exception):
@@ -133,13 +140,27 @@ def todo(recs: dict, doc: dict) -> list[dict]:
     return need
 
 
-def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, calibrations: Path | None = None, tree=tree_status, memory=free_gb, code: dict | None = None,
-            stop_after: int | None = None, stop_point: str | None = None, kill=None, log=lambda s: None) -> int:
-    """Runs or resumes the list. Returns the number of records written by this start. ``calibrations``: folder with the files that the list names."""
+def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, calibrations: Path | None = None, tree=None, memory=None, code: dict | None = None,
+            isolation: Path | None = None, stop_after: int | None = None, stop_point: str | None = None, kill=None, log=lambda s: None) -> int:
+    """Runs or resumes the list. Returns the number of records written by this start. ``calibrations``: folder with the files that the list names.
+    ``isolation``: the report of the isolation tests; its hash goes into the witness. ``tree``, ``memory``, ``code``: for tests with made-up data only."""
     out = Path(out)
     probs = LT.problems(doc)
     if probs:
         raise Refusal("trial list: " + "; ".join(probs))
+    registered, remote = doc["data"] == OL.REGISTERED, None
+    if registered:
+        form, probs = RF.load(doc)
+        if not probs:
+            probs = RF.executor_problems(form, executor) + RF.code_problems(form, code_sha256())
+        if (tree, memory, code) != (None, None, None):
+            probs.append("registered data: tree, memory and code are looked at here, not given by the caller")
+        if isolation is None or not Path(isolation).is_file():
+            probs.append("registered data: the report of the isolation tests is missing")
+        if probs:
+            raise Refusal("; ".join(probs))
+        code, remote = form["code"], P.Remote(form["witness"], P.store_of(registry))
+    tree, memory = tree or tree_status, memory or free_gb
     sha = LT.sha256(doc)
     dirty = tree()
     if dirty:
@@ -155,6 +176,26 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
         probs.append(f"{len(decl)} declarations of this list and folder; exactly one is needed")
     if probs:
         raise Refusal("; ".join(probs))
+    attempt, w = decl[0]["attempt_id"], W.path_of(registry)
+
+    def publish() -> None:
+        """Registered data: nothing goes on before the remote shows every line."""
+        if remote is not None:
+            try:
+                remote.publish(w.read_bytes())
+            except P.RemoteError as e:
+                raise Interrupted(f"the witness is not on the remote: {e}") from e
+    if remote is not None:
+        try:
+            seen = remote.read()
+        except P.RemoteError as e:
+            raise Refusal(f"the witness branch cannot be read: {e}") from e
+        if seen is not None and not (w.read_bytes() if w.exists() else b"").startswith(seen["bytes"]):
+            raise Refusal("the witness on the remote holds lines that the local file does not have")
+    if W.repair(registry, attempt):
+        log("half a witness line was cut off")
+    if W.read(w, attempt)[1]:
+        raise Refusal(W.read(w, attempt)[1][0])
     code = code if code is not None else code_sha256()
     body = {"schema": MANIFEST_SCHEMA, "gate": "G5", "status": "DRAFT; NOT IN FORCE", "list": doc, "registered_list_sha256": sha,
             "commit": commit, "code": code, "executor": executor.name, "calibrations": named}
@@ -181,6 +222,7 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
         probs += calibration_problems(calibrations_dir(out), named)
         plan = IO.plan_resume(out, doc["trials"], k)
         probs += plan["problems"]
+        probs += W.refusals(registry, attempt, {t["tid"]: IO.record_path(out, t) for t in doc["trials"] if IO.record_path(out, t).exists()})
         if probs:
             raise Refusal("resume: " + "; ".join(probs))
     first = {"attempt_id": decl[0]["attempt_id"], "registry_anchor": A.registry_anchor(registry, decl[0]["attempt_id"])} if k == 1 else {}
@@ -189,16 +231,17 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
     if k > 1:
         IO.apply_resume(out, plan, k)
     n, recs = 0, load_all(out, doc)
-    by_id, attempt = {t["tid"]: t for t in doc["trials"]}, decl[0]["attempt_id"]
-    known = W.read(W.path_of(registry), attempt)[0]
-    for tid in [i for i in recs if i not in known]:                  # killed between the record and its witness line
-        W.add(registry, attempt, tid, IO.record_path(out, by_id[tid]), k, late=True)
+    W.catch_up(registry, attempt, out, {t["tid"]: IO.record_path(out, t) for t in doc["trials"] if t["tid"] in recs}, k)
+    W.write(registry, "start", attempt, k=k, manifest_sha256=IO.sha(man.read_bytes()), isolation_sha256=IO.sha(Path(isolation).read_bytes()) if isolation else None)
+    publish()
     while True:
         rest = todo(recs, doc)
         if not rest:
             return n
         t = rest[0]
         IO.append_chained(out / IO.BEGUN, {"start": k, "tid": t["tid"], "time": IO.now(), "starts_sha256": IO.sha((out / IO.STARTS).read_bytes())})
+        W.write(registry, "begin", attempt, tid=t["tid"], start=k)
+        publish()
         void, body_t = None, None
         store = open_store(out, t, k)
         try:
@@ -209,6 +252,7 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
             if fp:
                 void = "record format: " + "; ".join(fp[:3])
         except (MemoryError, OSError) as e:
+            W.write(registry, "stopped", attempt, tid=t["tid"], start=k, reason=type(e).__name__)
             raise Interrupted(f"{t['tid']}: {type(e).__name__}") from e
         except Exception as e:  # noqa: BLE001
             void = f"exception: {type(e).__name__}: {e}"[:300]
@@ -217,8 +261,9 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
         rec = {"schema": LR.RECORD_SCHEMA, **{f: t[f] for f in LT.FIELDS}, "start": k, "time": IO.now(), "void": void is not None,
                "void_reason": void, "frames": frames, "runtime": None if void else body_t["runtime"], "audit": None if void else body_t["audit"]}
         n += 1
+        W.add(registry, attempt, t["tid"], rec, k)
         IO.write_record_files(out, t, rec, {}, k, stop_point if n == stop_after else None, kill)
-        W.add(registry, attempt, t["tid"], IO.record_path(out, t), k)
+        publish()
         recs[t["tid"]] = rec
         log(f"{t['tid']} written{' VOID' if void else ''}")
         if n == stop_after and stop_point is None:
