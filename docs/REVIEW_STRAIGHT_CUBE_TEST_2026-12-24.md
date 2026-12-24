@@ -240,3 +240,23 @@ As before: a real replay, `os.fork` with the simulator, Ctrl-C on a real run, me
 5. **One sentence to correct, does not hold up the run:** letter A "the risk would fall **at least** from 38 to 21 or from 58 to 40 %" should say "**could at best**". The figure assumes a perfectly straight cube; pressing reaches about three quarters of that (`REVIEW_REPAIR_DESIGN_2026-12-24.md`, sections 3 and 6). A share of 0.15 is therefore the lowest border for "a reason to try", not a promise.
 
 The author's 21 tests with stand-ins passed. Still not tried: a real replay, `os.fork` with the simulator, Ctrl-C on a real run.
+
+---
+
+# Check of the repair after the first start (`e9c6f253..96befe84`), 2026-12-24: READY
+
+This is the second reader's check that P-231 asks for. I opened no output of the first start. No MuJoCo. Compared part by part, and D51's `finish` run in a folder of my own with the repaired wrapper and a made-up result that holds a real `Observation` of the PR2 program.
+
+**1. Would every copy be saved now?** Yes, as far as it can be known without a run.
+- All five turns, one edited copy and the unchanged turn each: saved, read back, complete. The new writer also took number keys, NaN, bytes, functions, arrays of objects and an object that contains itself.
+- Line by line through `finish`: everything before the failing line 548 ran to its end in the first start for two real copies, because `rows.npz` is written after it (`INFERENCE` from P-230 and the page). After line 548 come only the pad forces (now inside the same guard), the reading back of the files, and the end of the copy.
+- The unchanged turn has one step more, the comparison with the record. It runs **before** the saving and was used in earlier replays; it has not run here. If it fails: exit 7, nothing further starts. That is why the quarter turn first is right: about half an hour at stake instead of more.
+
+**2. What changed?** Compared by structure: the turns, copies, factors, all limits, the edits, `grip`, `place`, `creep`, `read_turn`, `reading` and `analyse` are the same; `straight_cube_rule.py` and D51's file are the same to the byte. Changed: `extend` (writer, guard), `dry`, `outcome`, `main`; the rest is new code for saving and checking.
+One small inaccuracy on the page: whole numbers from NumPy and truth values are now written as `5` and `true` instead of `5.0` and `1.0`. No limit and no reading uses them.
+
+**3. Can the check show or use a value?** No. It prints names of files and fields and the type of an error, and throws the reading away. It also does not say whether a turn counts. A stop comes only from missing, unreadable or not finite data. The order is fixed in the launcher, the reading is printed once at the end. As before, somebody who opens the files by hand could look; nothing in the program prevents that.
+
+**4. Stop, sleep, second start.** Right by reading: finished turns are skipped; what an unfinished try left is renamed before the turn starts, also its log. The reading knows only the exact folder names, so the old folder is never mixed in; until s28156 t4 begins, it lies there without a summary of the unchanged turn and counts as "not run". P-219 is refused, P-231 is accepted.
+
+**Not checked:** a real copy saved to the end, memory at the end, Ctrl-C in a real run. The author's 51 tests were not run by me.
