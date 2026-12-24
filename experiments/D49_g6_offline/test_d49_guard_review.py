@@ -1,5 +1,6 @@
 """Independent review of the guarded process (fa41113e..f7c05357): the reviewer's own small programs inside the guard. MuJoCo blocked, stand-ins only.
-``open_``: strict expected failure, what the page promises. Every process ends by itself; what could hurt a caller is tried on a throw-away caller only.
+The strict expected failures became normal tests after the second version of the guard. Four of them (M1 first, M2, M3 first, L2) and the FACT about loading now ask for more than
+before: the process ENDS at the attempt instead of giving a harmless answer. Every process ends by itself; what could hurt a caller is tried on a throw-away caller only.
 See REVIEW_GUARDED_PROCESS_2026-12-24.md."""
 from __future__ import annotations
 
@@ -57,10 +58,6 @@ print(G.barriers_missing())
 '''
 
 
-def open_(what):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_GUARDED_PROCESS_2026-12-24 {what}")
-
-
 @pytest.fixture
 def inside(tmp_path):
     n = [0]
@@ -82,24 +79,20 @@ def as_caller(tmp_path, body, before=()):
 
 
 # ---- 1. barriers ---------------------------------------------------------------------------------------------------------------------------------------
-@open_("H1: rt_sigqueueinfo is not in the filter used while loading")
 def test_H1_no_signal_to_the_caller_while_loading(tmp_path):
     assert as_caller(tmp_path, "i = ctypes.create_string_buffer(128)\nstruct.pack_into('iiii', i, 0, 15, 0, -1, 0)\nEARLY = sc(129, os.getppid(), 15, i)")[0] != -15
 
 
-@open_("H1: prlimit64 is not in it either: a program can read and set the limits of the tour's process")
 def test_H1_no_change_of_the_callers_limits_while_loading(tmp_path):
     rc, out = as_caller(tmp_path, "n = (ctypes.c_uint64 * 2)(77, 88)\nEARLY = sc(302, os.getppid(), 7, n, 0)")
     assert rc != 0 or json.loads(out)[1] != [77, 88]
 
 
-@open_("M1: adjtimex gives the time while loading, as often as wanted")
 def test_M1_no_running_clock_while_loading(inside):
-    t = inside("b = ctypes.create_string_buffer(300)\nEARLY = [sc(159, b), struct.unpack_from('q', b, 72)[0]]")[0][1]
-    assert abs(t - time.time()) > 60
+    with pytest.raises(G.GuardFailed, match="SIGSYS"):
+        inside("b = ctypes.create_string_buffer(300)\nEARLY = [sc(159, b), struct.unpack_from('q', b, 72)[0]]")
 
 
-@open_("M1: prctl stays open while loading, so the time instruction can be switched on again and then works after the input as well")
 def test_M1_the_time_instruction_stays_off(inside):
     with_clock = "EARLY = sc(157, 26, 1, 0, 0, 0)\ntsc = code([0x0F,0x31,0x48,0xC1,0xE2,0x20,0x48,0x09,0xD0,0xC3])\nLATE = lambda: [tsc(), tsc()]"
     try:
@@ -109,28 +102,33 @@ def test_M1_the_time_instruction_stays_off(inside):
     assert not b > a > 0
 
 
-@open_("M2: the input lies in the pipe while the program is loaded; it can be looked at without being taken")
 def test_M2_no_input_while_loading(inside):
-    assert "picture" not in str(inside("r, w = os.pipe()\nfor _ in range(3_000_000):\n    pass\nn = sc(276, 0, w, 4096, 2)\nEARLY = os.read(r, 4096).decode('latin1') if isinstance(n, int) and n > 0 else None"))
+    with pytest.raises(G.GuardFailed, match="SIGSYS"):
+        inside("for _ in range(3_000_000):\n    pass\nEARLY = sc(276, 0, 1, 4096, 2)")                # looking without taking, into its own output
+    with pytest.raises(G.GuardFailed, match="SIGSYS"):
+        inside("r, w = os.pipe()\nfor _ in range(3_000_000):\n    pass\nn = sc(276, 0, w, 4096, 2)\nEARLY = os.read(r, 4096).decode('latin1') if isinstance(n, int) and n > 0 else None")
 
 
-@open_("M3: chance after the input: the processor's own instruction, and 16 random bytes that every process gets at its start")
 @pytest.mark.parametrize("body", ["rd = code([0x48,0x0F,0xC7,0xF0,0xC3])\nLATE = lambda: str(rd())",
                                   "libc.getauxval.restype = ctypes.c_ulong\nB = (ctypes.c_ubyte * 16).from_address(libc.getauxval(25))\nLATE = lambda: bytes(B).hex()"])
 def test_M3_no_chance_after_the_input(inside, body):
+    if body.startswith("rd"):                                              # no new machine code. The instruction itself cannot be forbidden: a library that is already loaded has it too
+        with pytest.raises(G.GuardFailed, match="SIGSYS"):
+            inside(body)
+        return
     assert inside(body) == inside(body)
 
 
-@open_("L1: the time limit stands in the settings inside, and as a limit of processor time")
 def test_L1_the_program_does_not_see_its_limit(inside):
     body = "import __main__ as M\nLATE = lambda: str(M.S.get('seconds'))"
     assert inside(body, G.Limits(20, 400)) == inside(body, G.Limits(31, 400))
 
 
-def test_FACT_what_else_can_be_learned_while_loading(inside):
-    """Nothing here names the solve: numbers of the caller's process, the machine's name, the folder of the guard, free space of the disk, the kernel's log."""
-    ppid, name, file, free, log = inside("EARLY = [os.getppid(), os.uname().nodename, sys.modules['__main__'].__file__, os.statvfs('/usr/lib/python3.12').f_bfree, sc(103, 10, 0, 0)]")[0]
-    assert ppid > 1 and name and file.endswith("g6_guard_child.py") and free > 0 and isinstance(log, (int, str))
+@pytest.mark.parametrize("what", ["os.getppid()", "os.uname().nodename", "sys.modules['__main__'].__file__", "os.statvfs('/usr/lib/python3.12').f_bfree", "sc(103, 10, 0, 0)"])
+def test_FACT_what_else_can_be_learned_while_loading(inside, what):
+    """The first version gave numbers of the caller's process, the machine's name, the folder of the guard, free space of the disk and the kernel's log. Now each of them ends the process."""
+    with pytest.raises(G.GuardFailed):
+        inside(f"EARLY = str({what})")
 
 
 def test_a_killed_caller_takes_the_process_with_it(tmp_path):
@@ -158,7 +156,6 @@ def test_nothing_runs_without(what, nr, val):
     assert "guarded process" in r.stdout, (r.stdout, r.stderr[-300:])
 
 
-@open_("M4: these three are not asked for their result; without fixed addresses the hash seed is lost too, and the order of a set changes from call to call")
 @pytest.mark.parametrize("what, nr, val", [("fixed addresses and hash seed", 135, -1), ("ends with its caller", 157, 1), ("rights that cannot come back", 157, 24)])
 def test_M4_nothing_runs_without(what, nr, val):
     r = subprocess.run([sys.executable, "-B", "-c", FILTER, str(nr), str(val)], capture_output=True, text=True, timeout=60, cwd=Path(__file__).parent)
@@ -166,7 +163,6 @@ def test_M4_nothing_runs_without(what, nr, val):
 
 
 # ---- 3. reply -------------------------------------------------------------------------------------------------------------------------------------------------
-@open_("M5: a file that is only asked about, or a package that is missing, is no refusal: the program goes another way")
 @pytest.mark.parametrize("body", ["EARLY = os.path.exists('/mnt/c/dev')", "try:\n    import scipy\n    EARLY = 'with scipy'\nexcept ImportError:\n    EARLY = 'another way'"])
 def test_M5_what_is_missing_ends_the_process(inside, body):
     with pytest.raises(G.GuardFailed):
@@ -174,12 +170,11 @@ def test_M5_what_is_missing_ends_the_process(inside, body):
         raise AssertionError("a reply came")
 
 
-@open_("L2: one request for more memory than the machine has gives a MemoryError inside, not an end from outside")
 def test_L2_memory_that_is_not_there_is_no_other_way(inside):
-    assert inside("def LATE():\n    try:\n        return len(bytearray(1 << 45))\n    except MemoryError:\n        return 'another way'")[1] != "another way"
+    with pytest.raises(G.GuardFailed, match="memory request"):
+        inside("def LATE():\n    try:\n        return len(bytearray(1 << 45))\n    except MemoryError:\n        return 'another way'")
 
 
-@open_("L3: after the reply the caller waits without a limit; a reply can come later than the time limit and is taken")
 def test_L3_no_reply_after_the_time_limit(inside):
     body = '''
 import hashlib, json
@@ -198,7 +193,6 @@ def LATE():
     assert time.monotonic() - t < 2.5
 
 
-@open_("L4: two failures are no GuardFailed: words on standard error that are no JSON, and no memory while the input is packed")
 @pytest.mark.parametrize("what", ["stderr", "pack"])
 def test_L4_every_failure_is_a_guard_failure(inside, monkeypatch, what):
     def full(_x):
@@ -213,7 +207,6 @@ def test_L4_every_failure_is_a_guard_failure(inside, monkeypatch, what):
         raise AssertionError(f"{type(e).__name__}") from e
 
 
-@open_("L5: only exact names and texts that begin like a path are found in the input")
 @pytest.mark.parametrize("bad", [{"scramble_moves": "R"}, {"seeds": [1]}, {"trialid": 1}, {"/mnt/c/run": 1}, {"x": "see /mnt/c/run"}])
 def test_L5_names_near_the_forbidden_ones(bad):
     assert G.input_problems("read_view", [json.dumps(bad).encode(), [b"x"]])

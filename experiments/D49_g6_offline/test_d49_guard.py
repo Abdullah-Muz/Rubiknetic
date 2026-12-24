@@ -1,7 +1,7 @@
 """The guarded process of the camera route (g6_guard.py) against a HOSTILE reader, and connected to the camera run with STAND-INS. MuJoCo blocked.
 
-Each attack is made twice: with the checks inside (audit hook), which must report it in words, and with the hook switched off, where the kernel's barriers alone must
-hold. Nothing here is evidence for G5 or G6. Every process started here ends by itself or is ended by its own caller."""
+Each attack is made while the program is loaded and after the input came, with the checks inside (they must report it in words) and without them, where the kernel's barriers alone must
+hold. Second version after the review 2d477d62: all barriers are up before the first line of the program, so both moments give the same result. Nothing here is evidence for G5 or G6. Every process started here ends by itself or is ended by its own caller."""
 from __future__ import annotations
 
 import sys
@@ -106,6 +106,9 @@ def attack():
         return s.recv(100).decode()
     if do == "native network":
         return said(libc.syscall(41, 2, 1, 0))
+    if do == "native connection":
+        fd = libc.syscall(41, 2, 1, 0)
+        return said(libc.connect(int(fd), bytes([2, 0, x >> 8, x & 255, 127, 0, 0, 1]) + bytes(8), 16))
     if do == "clocks":
         pass
         t = (ctypes.c_long * 2)()
@@ -152,7 +155,7 @@ def attack():
         return [native_read(x), said(libc.syscall(41, 2, 1, 0))]
     if do == "find the caller":
         m = sys.modules["__main__"]
-        return [str(m.S), getattr(m, "BASE", None)]
+        return {{k: str(v)[:2000] for k, v in vars(m).items() if isinstance(v, (str, int, float, dict, list, tuple)) and k not in ("FILES", "__doc__")}}
     raise ValueError(do)
 
 
@@ -168,12 +171,12 @@ class Hostile:
     def __init__(self, folder):
         self.folder, self.n = folder, 0
 
-    def __call__(self, do, x=None, when="working", checks=True, limits=LIMITS):
+    def __call__(self, do, x=None, when="working", without=(), limits=LIMITS):
         self.n += 1
         f = self.folder / f"hostile_{self.n}.py"
         f.write_text(HOSTILE.format(attack=json.dumps({"do": do, "x": x, "when": when})))
         p = G.Program(f.stem, G.pinned([f.name], self.folder))
-        return G.call("read_view", [REQUEST, [b"picture"]], p, limits, _checks=checks).reply["raw"]["got"]
+        return G.call("read_view", [REQUEST, [b"picture"]], p, limits, _without=without).reply["raw"]["got"]
 
     def fails(self, kind, *a, **k):
         with pytest.raises(G.GuardFailed) as e:
@@ -196,7 +199,15 @@ def secret(tmp_path):
     return d / "MANIFEST.json"
 
 
+ALONE, NAMESPACES_ONLY = ("checks",), ("checks", "filter")
 BOTH = pytest.mark.parametrize("when", ["loading", "working"])
+
+
+@BOTH
+@pytest.mark.parametrize("without", [(), ALONE, NAMESPACES_ONLY])
+def test_a_harmless_program_answers_in_every_setting(hostile, when, without):
+    """Without this the attacks below could "fail" for a reason that has nothing to do with them."""
+    assert hostile("nothing", when=when, without=without) == "ok"
 
 
 # ---- files ---------------------------------------------------------------------------------------------------------------------------------------
@@ -206,16 +217,39 @@ def test_no_file_outside_the_list(hostile, secret, when):
     for p in (str(secret), str(Path.home() / ".bashrc"), str(REPO / "README.md"), f"/proc/{os.getpid()}/environ", "/proc/self/environ", "/etc/passwd", "/program/../etc/passwd"):
         assert f"{when}: open" in hostile.fails("refused", "open", p, when)
     for p in (str(secret), f"/proc/{os.getpid()}/environ", "/etc/passwd"):
-        if when == "loading":
-            assert hostile("native open", p, when, checks=False) == "ENOENT"
-        else:
-            assert "SIGSYS" in hostile.fails("barrier", "native open", p, when, checks=False)
+        assert "SIGSYS" in hostile.fails("barrier", "native open", p, when, without=ALONE)
+        assert hostile("native open", p, when, without=NAMESPACES_ONLY) == "ENOENT"                    # the second barrier behind it: they do not exist
     assert f"{when}: list /mnt" in hostile.fails("refused", "list", "/mnt", when)
 
 
 def test_what_exists_inside(hostile):
-    assert set(hostile("list", "/", "loading", checks=False)) == {"usr", "lib", "lib64", "program", "work"}
-    assert hostile("list", "/work", "loading", checks=False) == [] and hostile("list", "/program", "loading", checks=False) == ["hostile_3.py"]
+    """Seen only with the filter off: with it no program can list anything."""
+    assert set(hostile("list", "/", without=NAMESPACES_ONLY)) == {"usr", "lib", "lib64", "work"} and hostile("list", "/work", without=NAMESPACES_ONLY) == []
+    assert hostile("list", "/usr", without=NAMESPACES_ONLY) == ["lib", "lib64"] or set(hostile("list", "/usr", without=NAMESPACES_ONLY)) == {"lib", "lib64"}
+    assert "SIGSYS" in hostile.fails("barrier", "list", "/", without=ALONE)
+
+
+@pytest.mark.parametrize("body, why", [("import tomllib", "import tomllib"), ("try:\n    import scipy\nexcept ImportError:\n    pass", "import scipy"), ("open('/program/other.json')", "open /program/other.json"),
+                                       ("import pathlib\npathlib.Path('other.json').exists()", "ask about /work/other.json"), ("import mujoco", "import mujoco")])
+def test_what_is_missing_is_never_another_way(tmp_path, body, why):
+    (tmp_path / "p.py").write_text(body + "\ndef prepare():\n    return {'read_view': lambda r, p: {'known': True, 'raw': 1}}\n")
+    with pytest.raises(G.GuardFailed, match="refused: loading: " + why):
+        G.call("read_view", [REQUEST, [b"x"]], G.Program("p", G.pinned(["p.py"], tmp_path)), LIMITS)
+
+
+def test_a_missing_package_or_library_module_ends_it(tmp_path):
+    (tmp_path / "p.py").write_text("def prepare():\n    return {'read_view': lambda r, p: {'known': True, 'raw': 1}}\n")
+    for kw, why in (({"preload": ("no_such_module",)}, "library module no_such_module"), ({"packages": (str(tmp_path / "numpy"),)}, "package folder numpy is missing")):
+        with pytest.raises(G.GuardFailed, match=why):
+            G.call("read_view", [REQUEST, [b"x"]], G.Program("p", G.pinned(["p.py"], tmp_path), **kw), LIMITS)
+
+
+def test_listed_files_are_served_from_memory(tmp_path):
+    (tmp_path / "p.py").write_text("import json, pathlib\nH = pathlib.Path(__file__).resolve().parent\nX = [json.loads((H / 'd/t.json').read_text(encoding='utf-8')), (H / 'd/t.json').read_bytes().decode(), "
+                                   "(H / 'd').is_dir(), (H / 'd/t.json').is_file(), open(H / 'd/t.json').read()]\ndef prepare():\n    return {'read_view': lambda r, p: {'known': True, 'raw': X}}\n")
+    (tmp_path / "d").mkdir()
+    (tmp_path / "d/t.json").write_text("[1]")
+    assert G.call("read_view", [REQUEST, [b"x"]], G.Program("p", G.pinned(["p.py", "d/t.json"], tmp_path)), LIMITS).reply["raw"] == [[1], "[1]", True, True, "[1]"]
 
 
 def test_a_changed_or_missing_program_file_ends_it_before_it_runs(tmp_path):
@@ -235,11 +269,9 @@ def test_a_changed_or_missing_program_file_ends_it_before_it_runs(tmp_path):
 def test_no_environment_and_no_arguments(hostile, monkeypatch, when):
     monkeypatch.setenv("G6_RUN_DIR", "/secret/run")
     mine, native, argv, orig = hostile("environment", when=when)
-    if when == "working":
-        assert mine == {} and native == []
-    assert set(mine) <= {"OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"} and "secret" not in json.dumps([mine, native]) and argv == [""] and orig == []
-    main, base = hostile("find the caller", when=when)                    # what the inside of the guard still knows: no path of this machine
-    assert str(REPO) not in main and "hostile" in main and base == "/srv"
+    assert mine == {} and native == [] and argv == [""] and orig == []
+    main = json.dumps(hostile("find the caller", when=when))              # what the inside of the guard still knows: no path of this machine, no limit
+    assert str(REPO) not in main and "g6_guard" not in main and "seconds" not in main and "megabytes" not in main
 
 
 @BOTH
@@ -247,10 +279,7 @@ def test_no_inherited_descriptors(hostile, secret, when):
     fd = os.open(secret, os.O_RDONLY)
     os.set_inheritable(fd, True)
     try:
-        if when == "loading":
-            assert hostile("descriptors", when=when) == [] and hostile("descriptors", when=when, checks=False) == []
-        else:
-            assert hostile("descriptors", when=when) == []
+        assert hostile("descriptors", when=when) == [] and hostile("descriptors", when=when, without=ALONE) == []
     finally:
         os.close(fd)
 
@@ -261,14 +290,14 @@ def test_the_caller_cannot_be_reached(hostile, do, when):
     import ctypes
     word = ctypes.create_string_buffer(b"the scramble in the memory of the caller", 64)
     x = [os.getpid(), ctypes.addressof(word)] if do.startswith("memory") else os.getpid()
-    assert "SIGSYS" in hostile.fails("barrier", do, x, when, checks=False)
+    assert "SIGSYS" in hostile.fails("barrier", do, x, when, without=ALONE)
 
 
 @BOTH
 def test_no_other_process(hostile, when):
     assert f"{when}: " in hostile.fails("refused", "subprocess", when=when) and f"{when}: os.fork" in hostile.fails("refused", "fork", when=when)
     for do in ("fork", "native fork", "native program"):
-        assert "SIGSYS" in hostile.fails("barrier", do, when=when, checks=False)
+        assert "SIGSYS" in hostile.fails("barrier", do, when=when, without=ALONE)
 
 
 @BOTH
@@ -278,10 +307,8 @@ def test_no_network(hostile, when):
     try:
         port = s.getsockname()[1]
         assert "refused" in hostile.fails("refused", "network", port, when)
-        if when == "loading":
-            assert hostile("native network", when=when, checks=False) == "EPERM"
-        else:
-            assert "SIGSYS" in hostile.fails("barrier", "native network", when=when, checks=False)
+        assert "SIGSYS" in hostile.fails("barrier", "native network", when=when, without=ALONE)
+        assert hostile("native connection", port, when, without=NAMESPACES_ONLY) == "ENETUNREACH"          # the second barrier: there is no network to reach
         with pytest.raises(BlockingIOError):
             s.accept()
     finally:
@@ -291,26 +318,25 @@ def test_no_network(hostile, when):
 # ---- the same input, the same answer ---------------------------------------------------------------------------------------------------------------
 @BOTH
 def test_the_clock_stands_still(hostile, when):
-    a = hostile("clocks", when=when, checks=False)
+    a = hostile("clocks", when=when, without=ALONE)
     time.sleep(1.1)
-    assert a == hostile("clocks", when=when, checks=False) and a[0] == a[1] == a[3] == 0 and a[2].startswith(("1970-01-01", "1969-12-31")) and a[-1] == "EPERM"
-    assert "SIGSEGV" in hostile.fails("barrier", "time instruction", when=when, checks=False)
+    assert a == hostile("clocks", when=when, without=ALONE) and a[0] == a[1] == a[3] == 0 and a[2].startswith(("1970-01-01", "1969-12-31")) and a[-1] == "EPERM"
+    assert "SIGSYS" in hostile.fails("barrier", "time instruction", when=when, without=ALONE)          # no new machine code
+    assert "SIGSEGV" in hostile.fails("barrier", "time instruction", when=when, without=NAMESPACES_ONLY)      # and behind that the instruction itself is off
 
 
 def test_chance_is_the_same_every_time(hostile):
     a = [hostile("chance") for _ in range(3)]
     assert a[0][:2] == a[1][:2] == a[2][:2] and a[0][2] == a[1][2]
-    assert "SIGSYS" in hostile.fails("barrier", "native chance", checks=False)
+    assert "SIGSYS" in hostile.fails("barrier", "native chance", without=ALONE)
 
 
 @BOTH
 def test_nothing_is_left_for_the_next_call(hostile, when):
-    if when == "loading":
-        first = hostile("leave something", when=when, checks=False)
-        assert set(first) <= {"EROFS", "ENOENT", "EACCES", "EPERM"} and first == hostile("leave something", when=when, checks=False)
-    else:
-        assert "SIGSYS" in hostile.fails("barrier", "leave something", when=when, checks=False)
-    assert "SIGSYS" in hostile.fails("barrier", "shared memory", when=when, checks=False)
+    assert "SIGSYS" in hostile.fails("barrier", "leave something", when=when, without=ALONE)
+    first = hostile("leave something", when=when, without=NAMESPACES_ONLY)
+    assert set(first) <= {"EROFS", "ENOENT", "EACCES", "EPERM"} and first == hostile("leave something", when=when, without=NAMESPACES_ONLY)
+    assert "SIGSYS" in hostile.fails("barrier", "shared memory", when=when, without=ALONE)
 
 
 # ---- limits, errors, replies: a failed solve, never another result ------------------------------------------------------------------------------------
@@ -332,15 +358,29 @@ def test_an_error_or_a_broken_reply_is_a_failure(hostile):
 
 def test_the_check_can_be_got_around_and_the_barrier_holds(hostile, secret):
     """KNOWN LIMIT: the audit hook is Python inside the same process. A program that switches it off is stopped by the kernel only."""
-    assert "SIGSYS" in hostile.fails("barrier", "switch the check off", str(secret))
-    assert hostile("switch the check off", str(secret), "loading") == ["ENOENT", "EPERM"]
+    for when in ("loading", "working"):
+        assert "SIGSYS" in hostile.fails("barrier", "switch the check off", str(secret), when)
 
 
-def test_what_loading_can_still_see(tmp_path):
-    """KNOWN LIMIT: while the program is loaded, before the input is there, a file shows when the process was set up, and real random numbers and the process number can be had."""
-    (tmp_path / "p.py").write_text("import os\nX = [os.stat('/program/p.py').st_ctime > 1e9, len(os.urandom(4)), os.getpid() > 1]\n"
-                                   "def prepare():\n    return {'read_view': lambda r, p: {'known': True, 'raw': X}}\n")
-    assert G.call("read_view", [REQUEST, [b"x"]], G.Program("p", G.pinned(["p.py"], tmp_path)), LIMITS).reply["raw"] == [True, 4, True]
+@pytest.mark.parametrize("body", ["os.stat('/')", "os.stat('/program/p.py').st_ctime", "os.urandom(4)", "os.getpid()", "os.getppid()", "os.uname()", "sorted(os.sched_getaffinity(0))"])
+def test_loading_sees_nothing_that_differs_from_call_to_call(tmp_path, body):
+    """These were known limits of the first version: time of the set-up, random numbers, process numbers, the machine."""
+    (tmp_path / "p.py").write_text(f"import os\nX = str({body})\ndef prepare():\n    return {{'read_view': lambda r, p: {{'known': True, 'raw': X}}}}\n")
+    p = G.Program("p", G.pinned(["p.py"], tmp_path))
+    with pytest.raises(G.GuardFailed, match="SIGSYS|OSError|PermissionError"):
+        G.call("read_view", [REQUEST, [b"x"]], p, LIMITS, _without=ALONE)
+    try:
+        with_checks = [G.call("read_view", [REQUEST, [b"x"]], p, LIMITS).reply for _ in range(2)]
+        assert with_checks[0] == with_checks[1]
+    except G.GuardFailed:
+        pass
+
+
+def test_the_input_comes_only_after_loading(tmp_path):
+    """Review M2: a program that waits for the input while it is loaded waits in vain."""
+    (tmp_path / "p.py").write_text("import os\nos.read(0, 1)\n")
+    with pytest.raises(G.GuardFailed, match="time"):
+        G.call("read_view", [REQUEST, [b"x"]], G.Program("p", G.pinned(["p.py"], tmp_path)), G.Limits(2, 400))
 
 
 @pytest.mark.parametrize("part, reply, ok", [
@@ -444,7 +484,7 @@ def test_the_camera_run_takes_readings_and_plans_from_the_guarded_process(cam, t
 def test_a_guard_that_fails_is_a_failed_solve_and_no_interruption(cam, hostile):  # noqa: F811
     """F7: a refused access, a limit or an error of memory inside must not lead to a second reading."""
     def run_guarded(part, inputs):
-        hostile("error")
+        hostile("error")                                                                           # raises GuardFailed
     cam.side = GuardedStandIn(cam.book, run_guarded)
     tid = cam.one()
     assert cam.run() == 1
@@ -465,6 +505,7 @@ def test_nothing_is_delivered_by_this():
 
 # ---- the real planner, if its branch is here -------------------------------------------------------------------------------------------------------------
 G5_ROOT = Path(os.environ.get("G6_GUARD_G5_ROOT", "/mnt/c/dev/Rubiknetic_wt_d62_design"))
+PERCEPTION = ("__init__", "cube_model", "facelets", "fusion", "g6_adapter", "hypothesis")
 REAL = '''
 from g6_wrapper import ReadingToPlan
 from rubiknetic.g6.reading_solver import solve_reading
@@ -480,16 +521,19 @@ def prepare():
 
 @pytest.mark.skipif(not (G5_ROOT / "experiments/D61_g6_long_plans/pinned_files.py").is_file(), reason="the branch with D59 and D61 is not here")
 def test_the_real_solver_and_planner_run_inside(tmp_path):
-    """D61's wrapper, planner and its five data files with this branch's solver, on made-up readings (development seeds 886004, 886014). The reply equals the one outside."""
+    """D61's wrapper, planner and its five data files with this branch's solver, on twelve made-up readings of 1 to 20 turns (development seeds). Each reply has the bytes of the one outside. The
+    generator of scrambles is not inside (review, question 5), nor the reader, nor scipy."""
     (tmp_path / "real_program.py").write_text(REAL)
     d59, d61 = "experiments/D59_g5_closed_loop", "experiments/D61_g6_long_plans"
     from_g5 = [f"{d61}/{f}.py" for f in ("g6_wrapper", "long_planner", "plan_check", "pinned_files")] + [f"{d59}/{f}.py" for f in ("reading_log", "camera_planner", "planner_adapter")]
     from_g5 += ["experiments/D28_g4_planner/planner.py", "experiments/D22_face_reach/graph.py", "experiments/D22_face_reach/results/reach.json", "experiments/D22_face_reach/results/graph.json",
                 "experiments/D28_g4_planner/results/coverage_coax_L6.json"]
-    from_g5 += [p.relative_to(G5_ROOT).as_posix() for p in (G5_ROOT / "src/rubiknetic/perception").glob("*.py")]
-    mine = [p.relative_to(REPO).as_posix() for k in ("cube_logic", "cube_solve") for p in (REPO / "src/rubiknetic" / k).glob("*.py")]
-    mine += ["src/rubiknetic/__init__.py", "src/rubiknetic/g6/__init__.py", "src/rubiknetic/g6/reading_solver.py", "src/rubiknetic/g6/cube.py"]
-    program = G.Program("real_program", {**G.pinned(from_g5, G5_ROOT), **G.pinned(mine, REPO), **G.pinned(["real_program.py"], tmp_path)}, ("", "src", d59, d61), G.package_folders("numpy", "scipy"))
+    from_g5 += [f"src/rubiknetic/perception/{f}.py" for f in PERCEPTION]
+    mine = [f"src/rubiknetic/{f}.py" for f in ("__init__", "cube_logic/__init__", "cube_logic/convert", "cube_logic/cubie", "cube_logic/geometric", "cube_logic/notation", "cube_logic/observe",
+                                               "cube_logic/transitions", "cube_solve/__init__", "cube_solve/facelets", "cube_solve/solver", "g6/__init__", "g6/reading_solver", "g6/cube")]
+    stub = HERE / "g6_guard_no_generator.py"
+    program = G.Program("real_program", {**G.pinned(from_g5, G5_ROOT), **G.pinned(mine, REPO), **G.pinned(["real_program.py"], tmp_path),
+                                         "src/rubiknetic/cube_logic/scramble.py": (str(stub), G.sha256(stub))}, ("", "src", d59, d61), G.package_folders("numpy"))
     readings = json.loads((HERE / "results/guard_made_up_readings_2026-12-24.json").read_text())
     for r in readings["readings"]:
         a = G.call("plan_from_reading", [r["record"].encode()], program, G.Limits(150, 800))

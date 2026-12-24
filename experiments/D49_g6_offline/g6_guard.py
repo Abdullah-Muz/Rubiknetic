@@ -7,8 +7,7 @@ Draft v3.1 section 3.4; ``G6_CAMERA_ROUTE_RUNNER_DESIGN.md`` sections 6 and 7; t
 
 **Not connected.** ``g6_camera_g5.run_guarded`` still refuses, and nothing here changes a switch. Each call is a new process that knows its input and nothing of the
 solve. Whatever goes wrong after the call began, a refused access, a limit, a crash, an error of the program or a reply in another form, raises ``GuardFailed``. That
-is a plain ``RuntimeError`` on purpose: ``run_job`` turns it into a failing record, while ``OSError`` and ``MemoryError`` would count as an interruption, after which
-the solve may be begun again (D61's review, F7).
+is a plain ``RuntimeError`` on purpose: for the runner it is an error of our own program, a failing record, and never the machine's fault.
 
 ``compile_plan`` is refused here: the compiler needs MuJoCo and a second guard (design only, section 6 of the text).
 Standard library only.
@@ -31,11 +30,19 @@ CHILD = Path(__file__).resolve().parent / "g6_guard_child.py"
 PYTHON = "/usr/bin/python3.12"
 STDLIB, LIBRARIES = "/usr/lib/python3.12", ("/usr/lib/x86_64-linux-gnu", "/usr/lib64")
 MAX_INPUT, MAX_REPLY = 64 << 20, 16 << 20
+READY = b"\0ready\0\0"
+# Loaded before the barriers go up, because afterwards there are no files. A program that needs another library module names it in ``Program.preload``; one that is
+# not there, or not named, ends the process: there is no "without it" (review M5).
+STANDARD = ("__future__", "abc", "argparse", "array", "ast", "base64", "bisect", "collections.abc", "contextlib", "copy", "csv", "dataclasses", "datetime", "decimal", "enum", "fractions", "functools", "gc",
+            "heapq", "inspect", "itertools", "locale", "logging", "math", "numbers", "operator", "pathlib", "pickle", "pprint", "re", "statistics", "string", "textwrap", "threading",
+            "traceback", "types", "typing", "unicodedata", "warnings", "weakref", "zlib", "encodings.ascii", "encodings.latin_1", "encodings.utf_8", "encodings.utf_16", "encodings.idna")
+WITH_PACKAGE = {"numpy": ("numpy", "numpy.fft", "numpy.lib.stride_tricks", "numpy.linalg", "numpy.ma", "numpy.polynomial", "numpy.random"),
+                "scipy": ("scipy", "scipy.interpolate", "scipy.ndimage", "scipy.optimize", "scipy.spatial", "scipy.spatial.transform", "scipy.special", "scipy.stats")}
 POLL_S = 0.02
 PARTS = {"read_view": (bytes, list), "finish_reading": (list,), "plan_from_reading": (bytes,)}
-# names that no input may carry: they lead to the solve, the list or a file (draft section 3.4: only a random ticket)
-NEVER_NAMED = {"tid", "trial", "trial_id", "seed", "draw", "draw_seed", "scramble", "cubie", "length", "run", "run_dir", "out", "path", "plan_path", "registry", "attempt", "attempt_id", "stage"}
-_PATH = re.compile(r"^(/|\\\\|[A-Za-z]:[\\/]|~|\.\.?[\\/])")
+# what no input may name: it leads to the solve, the list or a file (draft section 3.4: only a random ticket). Wider than exact names, as ``g6_compile.TELLS`` (review L5)
+TELLS = re.compile(r"scrambl|seed|draw|trial|stage|recolour|registry|attempt|solution|cubie|plan_?path|run_?(dir|folder|path)|^(r|tid|exp|length|run|out|path|draw)$", re.I)
+_PATH = re.compile(r"(^|[\s\"'=(,;])(/[A-Za-z0-9_.-]+(/|$)|\\\\|[A-Za-z]:[\\/]|~[/\\]|\.\.?[\\/])")
 
 
 class GuardFailed(RuntimeError):
@@ -55,11 +62,12 @@ class Limits:
 @dataclass(frozen=True)
 class Program:
     """``files``: {name inside the guard: (path here, SHA-256)}; nothing else of the project exists inside. ``program_path``: the folders inside that Python searches.
-    ``packages``: folders of the Python installation beside the standard library, for example numpy. ``module`` has ``prepare() -> {part: function}``."""
+    ``packages``: folders of the Python installation beside the standard library, for example numpy; the modules in WITH_PACKAGE are loaded with them. ``module`` has ``prepare() -> {part: function}``."""
     module: str
     files: dict
     program_path: tuple = ("",)
     packages: tuple = ()
+    preload: tuple = ()                     # library modules beyond STANDARD and WITH_PACKAGE
     text_line_ends: bool = True             # hashes with line ends as LF, as everywhere in G6
 
 
@@ -111,9 +119,9 @@ def input_problems(part: str, inputs: list) -> list[str]:
         except (ValueError, TypeError, RecursionError):
             return ["the input is not JSON"]
     for kind, v in _walk(texts):
-        if kind == "name" and (not isinstance(v, str) or v.lower() in NEVER_NAMED):
+        if kind == "name" and (not isinstance(v, str) or TELLS.search(v)):
             out.append(f"the input names {v!r}")
-        elif kind == "value" and isinstance(v, str) and _PATH.match(v):
+        if isinstance(v, str) and _PATH.search(v):
             out.append("the input holds a path")
     return out
 
@@ -172,11 +180,13 @@ def _peak_mb(pid: int) -> float | None:
     return None
 
 
-def _settings(program: Program, part: str, limits: Limits, checks: bool) -> bytes:
+def _settings(program: Program, part: str, limits: Limits, without: tuple = ()) -> bytes:
     runtime = [(STDLIB, STDLIB), *((d, d) for d in LIBRARIES if os.path.isdir(d)), *((p, f"/site/{Path(p).name}") for p in program.packages)]
-    return json.dumps({"files": {k: list(v) for k, v in program.files.items()}, "runtime": runtime, "python_path": [STDLIB, f"{STDLIB}/lib-dynload", "/site"],
-                       "program_path": list(program.program_path), "module": program.module, "part": part, "seconds": int(limits.seconds) + 1,
-                       "text_line_ends": program.text_line_ends, "checks": checks}).encode()
+    names = [Path(p).name for p in program.packages if not p.endswith(".libs")]
+    preload = [*STANDARD, *(m for n in names for m in WITH_PACKAGE.get(n, (n,))), *program.preload]
+    return json.dumps({"files": {k: list(v) for k, v in program.files.items()}, "runtime": runtime, "python_path": [STDLIB, f"{STDLIB}/lib-dynload", "/site"], "preload": preload,
+                       "program_path": list(program.program_path), "module": program.module, "part": part, "seconds": int(limits.seconds) + 1, "megabytes": int(limits.megabytes),
+                       "text_line_ends": program.text_line_ends, "checks": "checks" not in without, "filter": "filter" not in without}).encode()
 
 
 @dataclass
@@ -186,44 +196,60 @@ class Answer:
     peak_mb: float
 
 
-def call(part: str, inputs: list, program: Program, limits: Limits, *, _checks: bool = True) -> Answer:
-    """One guarded call. ``_checks=False`` switches the audit hook inside off: only for the tests that show what the kernel's barriers stop by themselves."""
+def call(part: str, inputs: list, program: Program, limits: Limits, *, _without: tuple = ()) -> Answer:
+    """One guarded call. ``_without``: "checks" switches the Python checks inside off, "filter" the filter for system calls; only for the tests that show what each layer
+    does alone. Every failure is a ``GuardFailed``."""
     if part == "compile_plan":
         raise GuardFailed("not_available", "the compiler needs MuJoCo and a guarded process of its own, which is not built")
     probs = input_problems(part, inputs)
     if probs:
         raise GuardFailed("input", "; ".join(sorted(set(probs))[:3]))
-    todo = memoryview(b"".join([_frame(_settings(program, part, limits, _checks)), *map(_frame, _pack(inputs))]))
-    if len(todo) > MAX_INPUT:
-        raise GuardFailed("input", "too large")
-    t0 = time.monotonic()
+    p, t0 = None, time.monotonic()
     try:
+        settings, todo = _frame(_settings(program, part, limits, _without)), b"".join(map(_frame, _pack(inputs)))
+        if len(todo) > MAX_INPUT:
+            raise GuardFailed("input", "too large")
         p = subprocess.Popen([PYTHON, "-S", "-s", "-P", "-B", str(CHILD)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={}, cwd="/", close_fds=True,
                              start_new_session=True, bufsize=0)
-    except (OSError, MemoryError) as e:
-        raise GuardFailed("not_available", f"the process could not be started: {type(e).__name__}") from None
-    try:
-        return _talk(p, part, todo, limits, t0)
-    except (OSError, MemoryError) as e:
-        raise GuardFailed("program", f"the talk with the process broke: {type(e).__name__}") from None
+        return _talk(p, part, settings, todo, limits, t0)
+    except GuardFailed:
+        raise
+    except Exception as e:  # noqa: BLE001  (OSError, MemoryError, ValueError: none of them may look like an interruption or go up as something else; review L4)
+        raise GuardFailed("program" if p else "not_available", f"{type(e).__name__} on the caller's side") from None
     finally:
-        if p.poll() is None:
-            p.kill()
-        p.wait()
-        for f in (p.stdin, p.stdout, p.stderr):
-            f.close()
+        if p is not None:
+            if p.poll() is None:
+                p.kill()
+            p.wait()
+            for f in (p.stdin, p.stdout, p.stderr):
+                f.close()
 
 
-def _talk(p, part: str, todo, limits: Limits, t0: float) -> Answer:
-    out, err, peak, whole = bytearray(), bytearray(), 0.0, None
+def _words(err: bytes) -> dict:
+    """The first line on standard error in the child's own form; anything else there is not looked at."""
+    for line in err.splitlines():
+        try:
+            x = json.loads(line)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(x, dict) and len(x) == 1:
+            return x
+    return {}
+
+
+def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, t0: float) -> Answer:
+    """The input is sent only after the child has said that its barriers are up and the program is loaded (review M2)."""
+    def in_time():
+        if time.monotonic() - t0 > limits.seconds:
+            raise GuardFailed("time", f"more than {limits.seconds:g} s")
+    out, err, peak, whole, ready, todo = bytearray(), bytearray(), 0.0, None, False, memoryview(settings)
     sel = selectors.DefaultSelector()
     for f, what in ((p.stdin, selectors.EVENT_WRITE), (p.stdout, selectors.EVENT_READ), (p.stderr, selectors.EVENT_READ)):
         os.set_blocking(f.fileno(), False)
         sel.register(f, what)
-    open_ = {p.stdout, p.stderr}
+    writing, open_ = True, {p.stdout, p.stderr}
     while open_:
-        if time.monotonic() - t0 > limits.seconds:
-            raise GuardFailed("time", f"more than {limits.seconds:g} s")
+        in_time()
         for key, _ in sel.select(POLL_S):
             f = key.fileobj
             if f is p.stdin:
@@ -233,6 +259,7 @@ def _talk(p, part: str, todo, limits: Limits, t0: float) -> Answer:
                     todo = todo[:0]
                 if not todo:
                     sel.unregister(f)                                  # stays open: closing it is the sign to end
+                    writing = False
                 continue
             b = os.read(f.fileno(), 1 << 16)
             if not b:
@@ -246,29 +273,36 @@ def _talk(p, part: str, todo, limits: Limits, t0: float) -> Answer:
         peak = max(peak, now or 0.0)
         if peak > limits.megabytes:
             raise GuardFailed("memory", f"more than {limits.megabytes} MB")
-        if whole is None and len(out) >= 8:
+        if not ready and len(out) >= len(READY):
+            if out[:len(READY)] != READY or writing:
+                raise GuardFailed("reply", "words before the reply")
+            del out[:len(READY)]
+            ready, writing, todo = True, True, memoryview(inputs)
+            sel.register(p.stdin, selectors.EVENT_WRITE)
+        if ready and whole is None and len(out) >= 8:
             whole = 40 + struct.unpack(">Q", out[:8])[0]
-            if whole > MAX_REPLY:
-                raise GuardFailed("reply", "too large")
-        if len(out) > MAX_REPLY:
+        if len(out) > MAX_REPLY or (whole or 0) > MAX_REPLY:
             raise GuardFailed("reply", "too large")
         if whole is not None and len(out) >= whole and not p.stdin.closed:
             if now is None:
                 raise GuardFailed("program", "the process ended before its memory could be measured")
+            if writing:
+                raise GuardFailed("reply", "a reply before the input was read")
             p.stdin.close()
-    p.wait()
+    while p.poll() is None:                                            # a reply counts only if the process has ended in time as well (review L3)
+        in_time()
+        time.sleep(POLL_S)
     seconds = time.monotonic() - t0
-    said = [json.loads(x) for x in bytes(err).splitlines() if x.startswith(b"{") and x.endswith(b"}")]
-    word = said[0] if said else {}
+    word = _words(bytes(err))
     if p.returncode:
         if p.returncode < 0:
             n = -p.returncode
             name = signal.Signals(n).name if n in signal.valid_signals() else str(n)
-            raise GuardFailed("barrier", {"SIGSYS": "SIGSYS: a system call that is not allowed", "SIGSEGV": "SIGSEGV: memory that is not there; also the clock and the time instruction end so",
+            raise GuardFailed("barrier", {"SIGSYS": "SIGSYS: a system call, a memory request or machine code that is not allowed", "SIGSEGV": "SIGSEGV: memory that is not there; also the clock and the time instruction end so",
                                           "SIGKILL": "SIGKILL: ended from outside, or processor time used up"}.get(name, name))
         kind = next(iter(word), "failed")
         raise GuardFailed({"refused": "refused", "no_barrier": "not_available"}.get(kind, "program"), str(word.get(kind, f"ended with code {p.returncode}")))
-    if whole is None or len(out) != whole or hashlib.sha256(out[40:]).digest() != out[8:40]:
+    if not ready or whole is None or len(out) != whole or hashlib.sha256(out[40:]).digest() != out[8:40]:
         raise GuardFailed("reply", "not one reply in the fixed frame")
     try:
         reply = json.loads(bytes(out[40:]), object_pairs_hook=_once, parse_constant=_no)

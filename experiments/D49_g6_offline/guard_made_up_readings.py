@@ -2,7 +2,7 @@
 
   PYTHONPATH=<worktree with D59, D61>/src python -B guard_made_up_readings.py G5_WORKTREE        writes results/guard_made_up_readings_2026-12-24.json
 
-Development seeds 886004 (4 turns) and 886014 (14 turns), made-up letters, no picture. No MuJoCo."""
+Twelve states of 1 to 20 turns, development seeds 886000 to 886099, made-up letters, no picture. No MuJoCo."""
 import sys
 
 sys.modules["mujoco"] = None
@@ -23,8 +23,10 @@ import rubiknetic  # noqa: E402
 rubiknetic.__path__.append(str(HERE.parents[1] / "src/rubiknetic"))
 from rubiknetic.g6.reading_solver import solve_reading  # noqa: E402
 
+# six numbers of turns as in the first version and the review (1 to 20), and six new ones; the seeds are the author's
+STATES = [(n, 886000 + n) for n in (1, 4, 8, 11, 14)] + [(20, 886000)] + [(n, 886040 + n) for n in (2, 6, 9, 13, 17, 19)]
 side, rows = W.ReadingToPlan(solve_reading, 10_000_000, 12_000_000), []
-for turns, seed in ((4, 886004), (14, 886014)):
+for turns, seed in STATES:
     d = M.reading(M.state_of(M.case(turns, seed)[0]))
     raw = RL.canonical({"schema": W.G6_SCHEMA, "pictures": ["ab" * 32], "fields": RL.choose(d).gate.record_fields(), "raw": d})
     r = side.plan_from_reading(raw)
