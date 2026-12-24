@@ -24,72 +24,97 @@ So the chance that neither happens is roughly **4 in 10**. **This is not worse t
 
 ## Annex 1. Preview: the two ways (to be chosen after the test)
 
+*Changed 2026-12-24, 10:49Z, after the review of the repair draft (`docs/REVIEW_REPAIR_DESIGN_2026-12-24.md`, `g4-decision-audit`, `b207994f`): the repair is tried first on the present robot, and it is judged by comparing the same turns. **All percentages here are estimates** from 105 recorded turns; they are good for comparing, not for the second digit.*
+
 | | **Way I: go on with the present robot** | **Way II: repair first** |
 |---|---|---|
-| What | Round 3 stays the base; state the risks; freeze; scored run | Joint ranges and joint speed as once approved, then **one** repair on top: pressing the cube straight. Tried on old development seeds. Then **exactly one** new practice round, which lifts "no fourth round" (P-209, P-210 (2)) |
-| Time until the scored result | about 1 to 2 weeks *(guess)* | about 3 to 5 weeks *(guess)* |
-| Extra machine time before the freeze | 6 to 14 h (D45) | about 115 to 135 h |
-| Chance that neither known danger strikes in the scored run | about 4 in 10 (15 to 65 %) | if pressing works as the records suggest: about 7 in 10, after a new round that must be passed first. If it does nothing: 4 in 10, weeks later |
+| What | Round 3 stays the base; state the risks; freeze; scored run | First **one** repair, pressing the cube straight, tried on the present robot in development. Only if it shows an effect: joint ranges and joint speed as once approved. Then **exactly one** new practice round, which lifts "no fourth round" (P-209, P-210 (2)) |
+| Time until the scored result | about 1 to 2 weeks *(guess)* | about 3 to 5 weeks *(guess)*. Whether pressing helps is known after about 1 to 2 weeks |
+| Extra machine time before the freeze | 6 to 14 h (D45) | about 100 to 130 h; 35 to 45 h until the first answer on pressing |
+| Chance that neither known danger strikes in the scored run | about 4 in 10 (15 to 65 %) | if pressing does what it can reach: about 2 in 3, after a new round that must be passed first. If it does nothing: 4 in 10, weeks later |
 | **Strongest objection** | "You start a run that you expect to fail more often than not. If it fails, you will repair and try again anyway." | "You change the robot until it passes, after promising that round 3 would be the last. And everything rests on one repair that nobody has tried." |
 
 A higher limit is not proposed: it would come after seeing the values (P-208 (4) already left it out).
 
-**What if pressing fails in development?** Nothing of the present robot is changed for the trials, so round 3 would still be valid and way I still open. The question would then be: way I with the risk written down, or end G4 here for now. A failure in the new practice round itself would be worse: then the changed robot has failed, and going back to the old one would look like
-choosing the better result.
+**What if pressing fails in development?** Then the present robot was never changed, round 3 stays valid and way I stays open. Checked against P-210 (2), which voids round 3 after "any change under the frozen controller paths":
+- `FACT`: development on a branch changes no frozen file on `main`. The tools compare `main` with round 3's launch commit (`post_pr3.sh`, step `postmerge`; P-212 (5)). The branch `g4-optionA-dev` has carried its 20 guarded lines in `seq_tour.py` since 2026-12-20, by P-208 (3), before and during round 3.
+- `INFERENCE`: so round 3 loses its role only when the changed program goes to `main` for the new round. The words of P-210 (2) do not mention branches; the decision row should say it.
 
-### 1.1 The only candidate: P, press the cube straight before a turn
+The question would then be: way I with the risk written down, or end G4 here for now. A failure in the new round itself would be worse: going back to the old robot would look like choosing the better result.
+
+### 1.1 From the test's result to the choice
+
+The test of question 2 measures which **share** of the twist goes away when the cube is straight about all axes. Pressing can reach about three quarters of that.
+
+| Measured share | What it means | Way I: no turn above 2.0 in the scored run | Way II: none in the new round **and** the scored run |
+|---|---|---|---|
+| **below 0.10** | **no reason for pressing.** Way II is worse, because the extra round is one more place to fail | 62 / 42 % | about 49 to 60 / 27 to 37 % |
+| **0.10 to 0.20** | about equal; way II costs weeks for little | the same | about 60 to 71 / 37 to 48 % |
+| **0.20 and more** | **a reason to try pressing** (from 0.35 a clear one) | the same | about 71 / 48 % and rising |
+
+*Estimates.* The two figures belong to the two curves that fit best (Rayleigh / Weibull). They concern the twist only: the drop check's 23 % comes on top in both ways, and weeks, a further round and new parts in the program speak against way II in every row. If the result's own range covers several rows, the test has not decided. No row says that pressing works.
+
+### 1.2 The only candidate: P, press the cube straight before a turn
 
 | | |
 |---|---|
 | How | arm B holds the cube loosely, two layers deep, across arm A's pads; A loosens; B pushes the cube flat; A closes again; then the turn as today. Prepared program: candidate A4 in D57 (`g4-optionA-dev`), **never run** |
-| What the records suggest | *inference, not a test:* about 11 % instead of about one in two for the twist; at best 2 %; another reading of the same records gives up to 21 % |
-| Against it | In single turns the part that does **not** point towards "straight" was 1.57, 1.35 and 1.31 degrees. D57's "1.06 to 1.55 left" came from five turns picked because they were large, four of them with the two-layer grip: do not lean on it |
-| New risks | arm A holds with little force for about 2 s: a drop is possible. The pressing twists the cube on purpose; that twist must be recorded and judged, or it hides the problem |
-| The claim | unchanged, but the pressing uses a two-layer grip although the claim is about one-layer receives: every report must say so |
-| Drop check | the present rule keeps deciding. The form "one more window before a stop" is only computed and logged. Straighter cubes may lower false stops too *(guess)* |
+| **What it can reach** | **about three quarters of the possible gain** *(estimate)*. From its side B can straighten two of three axes. At turns on side +x, 48 of 105, the crookedness across A's pads stays; the largest turn of round 3 was one of them. Risk of a turn above 2.0 in 20 tours: about 12 to 16 % instead of about one in two |
+| **It shifts the cube** | by about 0.5 to 1 mm in arm A's grip before every turn *(estimate)*. **No rule covers that yet,** and the controller does not correct for it. A limit must be named before the first run |
+| Other new risks | arm A holds with little force for about 2 s: a drop is possible. The pressing twists the cube on purpose; that twist is outside today's rule, so it must be recorded and judged, or it hides the problem |
+| Not checked | whether B has room for this grip at turns on the sides ±y, more than half of all turns |
+| The claim | **needs a row of its own.** P-211 (a) says that the controller code is unchanged, and its phrase speaks of one-layer receives. Proposed addition: "with a two-layer pressing grip before each turn". P-168 D-8 (a straightening step only if a pilot shows more than about 1 degree) is met and must be named |
+| Drop check | the present rule keeps deciding. The form "one more window before a stop" is only computed and logged |
+
+**With the new speed and joint ranges G4 would no longer make the turn that G2 tested.** G2 stays passed, but it then supports G4 only by similarity. G4's text must say so in its first section, or G2's turn trials are run again on the new version (3.2 h). The new turn must be an openly named G4 function, not a silent replacement, and the fault test TF4 must be shown to work with it.
 
 **Taken out:** "a half turn as two quarter turns" (named here until 10:13Z with 3 to 6 %). `FACT`, worked out again by me from the 105 one-layer turns: the mean square of the twist is 0.943 for half turns and 2 x 0.471 = 0.942 for two quarter turns. Judged as a whole the chance stays at 38 %.
 
-### 1.2 Development runs and their numbers (from the design draft)
+### 1.3 Development runs
 
-Order: old program unchanged with all switches off; then the new joint ranges and speed as the new base; then P alone on top.
-
-| Step | Machine-hours *(estimate on 2.34 h per tour)* |
+| Step | Machine-hours *(estimate, 2.34 h per tour)* |
 |---|---|
-| Old program unchanged | 1.5 |
-| New base, 6 tours | 15 |
-| Settings of P, short runs | 18 to 28 |
-| P, the same 6 tours | 16 |
-| Base and P, 6 more seeds, 12 tours | 32 |
-| **Together** | **83 to 93** |
+| Program unchanged when pressing is switched off | 1.5 |
+| Settings of the pressing, short runs | 18 to 28 |
+| First six tours with pressing, on the present robot | 16 |
+| **First answer** | **35 to 45** |
+| Six more tours with pressing | 14 to 16 |
+| **Decision on pressing** | **50 to 60** |
+| Only then: joint ranges and speed, with new plans, identity checks and a few tours | 20 to 30 |
+| **Together** | **70 to 90** |
 
-- **Go on only if** in the 12 tours with P no turn is above **1.5** degrees **and** the mean square of the half turns is at most **0.55** (today 0.94). By luck, with no improvement, about 0.4 % would pass; the first condition alone about 4 %, and that figure is itself uncertain (up to 47 %).
-- **Give up early** after 6 tours if the mean square is 0.80 or more, a turn is above 2.0, or the pressing causes a drop, a new contact or a new stop.
-- The rule is strict on purpose: a repair that makes everything only 15 % smaller would pass in one case of ten.
+**How pressing is judged: the same turns with and without it.**
+- The turns without pressing exist already: one-layer tours of round 2 (5) and round 3 (10), with plans, seeds and records. Round 2's are development data (P-212 (1)). **If round 3's tours are used, the row must say so;** round 3's own result does not change by that. D57's program accepts only its own seeds and must be adapted.
+- Judged is the difference per pair, with its range, and the wanted size of help, both fixed beforehand. **How much help is enough** is a question of value for you, for example "the risk at least halved".
+- *Estimate, rough:* twelve pairs would show a real share of 0.3 in about 64 % of cases, 0.5 in about 93 %.
+- **Hard stops stay:** a turn above 2.0, a drop, a new contact, a shift or a twist of the pressing above its limit.
+- **Why not the rule named here before** ("no turn above 1.5 in 12 tours, mean square at most 0.55"): it would throw away a repair that cuts the risk to a third in about 85 to 88 % of cases, and more tours make that worse. The 1.5 is still reported.
 - Even a full success proves little: 519 turns without a miss would be needed to show a chance below 50 %.
 
-### 1.3 Against an endless loop
+### 1.4 Against an endless loop
 
-- **One attempt.** There is one candidate, so there is no second. Budget for development: **100 machine-hours** (before: 120 for two attempts). When it is used up or the numbers are missed, the work stops and comes back to you.
-- Everything in writing before the first run, in one reviewed page with its own decision row: the changes, seeds, numbers, budget, the rule of the round **and the crash rule**, what replaces the comparison with old tours, the missing re-validation of the start sequence, whether G2 is run again.
+- **One attempt.** One candidate, one set of numbers fixed beforehand. Budget: **60 machine-hours until the decision on pressing, 90 for all development.** If pressing fails, or the hours are used up, the work stops and comes back to you, and joint ranges and speed are not built for G4 without a new decision.
+- Everything in writing before the first run, in one reviewed page with its own decision row: the changes, the pairs, the numbers, the limit for the shift, budget, the rule of the round **and the crash rule**, what replaces the comparison with old tours, the missing re-validation of the start sequence, whether G2 is run again.
 - The program is locked between the last development run and the round. The round is the last. The limit of 2.0 stays. Every report names all rounds and attempts.
 
-### 1.4 Calendar of way II
+### 1.5 Calendar of way II
 
 | Step | Days | How sure |
 |---|---|---|
-| Design page, programs, tests, reviews | 5 to 9 | *guess*; measured once: 6 days with three changes of the robot program |
-| Development runs, D45 on the changed program (6 to 14 h) | 4 to 6 | hours from 1.2, about 20 h a day |
+| Design page, pressing program, tests, reviews | 4 to 7 | *guess* |
+| Development runs until the decision on pressing (50 to 60 h) | 2.5 to 4 | about 20 h a day |
+| **Until it is known whether pressing helps** | **about 7 to 11** | |
+| Joint ranges and speed: program, plans, tests, runs (20 to 30 h); D45 on the changed program (6 to 14 h) | 3 to 5 | *guess*; measured once: 6 days for three changes of the robot program |
 | The round, plans included (24 to 28 h) | 1.5 to 2 | measured: 1.6 days for round 3 |
-| **Until the round is read** | **about 11 to 17** | |
+| **Until the round is read** | **about 11 to 18** | |
 | D-3, plan text, freeze, scored run | 7 to 14 | 74 to 100 machine-hours; the reviews are a *guess* |
 | **Until the scored result** | **about 3 to 5 weeks** | |
 
 ## Annex 2. Is way II still right with one candidate? Critical points
 
 1. **Not without the test.** I recommended way II when I believed there were two or three repairs, one of them cheap. One of them was an error of arithmetic, one more narrows the claim. What is left is a single untried idea.
-2. **As a plain bet, way II is not clearly better.** If pressing works as the records suggest, the new round and the scored run together avoid both dangers in about 57 % of cases (65 % at best), against 38 % for way I. So pressing would have to work with a chance of about **60 to 70 %** to be worth it. Nobody can give that number today.
-3. **What speaks for way II all the same:** if pressing fails already in development, way I is still open. Then only time is lost: about two weeks.
+2. **As a plain bet, way II is not clearly better** *(estimates)*. If pressing does what it can reach, the new round and the scored run together avoid both dangers in about 53 to 56 % of cases, against 38 % for way I. So pressing would have to work with a chance of about **70 %** to be worth it. Nobody can give that number today.
+3. **What speaks for way II all the same:** pressing is tried on the present robot. If it fails, way I is still open, and about 7 to 11 days are lost, not the base.
 4. **What speaks for way I:** a result in one to two weeks, at odds that you accepted before round 3. A failed scored run may be followed by a new attempt with a new plan and new seeds (P-188 D-6); the failure stays in the record.
 5. **The drop check stays a danger in both ways,** 23 % by itself, because the present rule keeps deciding.
 6. **The two dangers are taken as independent.** The review found that acceptable.
@@ -136,8 +161,8 @@ Both are marked `DIAGNOSTIC_STATE_EDIT` and never enter a scored path. Sources: 
 |---|---|
 | about one in two, 15 to 80 %; 24 %; the errors named above | `docs/REVIEW_CORE_ROTATION_RISK_2026-12-24.md` (`g4-decision-audit`, `09e8559f`), review of `CORE_ROTATION_RISK_2026-12-24.md` (`g5-plan-from-camera`). The two best curves, 38 and 58 %, worked out again by me |
 | 0.33-0.35 | `docs/G4_ROUND3_CONFIRMATION_SHEET.md` (`g4-post-pr3-plan`), last part, "given a PR3 pass, P(scored 30/30)"; read again |
-| 4 in 10; 15 to 65 %; 7 in 10; 57 and 65 % | (1 − twist)(1 − 0.23) with 50, 80, 15, 11 and 2 %; for the new round 10 instead of 20 tours; independence assumed |
-| 11, 2 and 21 %; hours and numbers in 1.2 | `experiments/D62_g4_repairs/DESIGN_DRAFT.md` (`g5-plan-from-camera`, `dfad6d51`) and the review, section 4 |
+| 4 in 10; 15 to 65 %; 2 in 3; 53 to 56 % | (1 − twist)(1 − 0.23) with 50, 80, 15, 12 and 16 %; for the new round 10 instead of 20 tours; independence assumed |
+| three quarters; 12 to 16 %; the shift; the table in 1.1; 64 and 93 %; order and hours in 1.3 | `docs/REVIEW_REPAIR_DESIGN_2026-12-24.md` (`g4-decision-audit`, `b207994f`), a review on paper of `experiments/D62_g4_repairs/DESIGN_DRAFT.md`; its calculation is not committed, and I did not repeat it, except the 12 % |
 | no undisturbed repeat with another seed exists for the second comparison | review, F4: those turns had an injected fault or followed one |
 | 23 %, 0 to 53 % | `RELEASE_CHECK_RISK_2026-12-24.md` (`g4-pr3-independent-look`); worked out again |
 | 2.34 h per tour, 1.6 days, 6 days; 74 to 100 h | records and launch times of rounds 1 to 3; runbook section 6 |
@@ -169,7 +194,7 @@ The hand is open then but still around the cube, which arm A holds; no contact e
 | **B1** The report files of PR2 and PR3 lack disclosures that P-210, P-211 (e) and P-203 ask for | to be added with the PR3 records; the technical report has them |
 | **B2** The repeats that should explain PR2's failures (P-208, P-209) are due now | 8 to 17 machine-hours. X4 belongs to them. **Corrected:** I wrote that no gate depends on them; with C5 they bear on the choice between the ways |
 
-A2 bears on way II: see 1.3.
+A2 bears on way II: see 1.4.
 
 ## Annex 7. Draft rows and withdrawn questions
 
