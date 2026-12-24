@@ -119,3 +119,51 @@ One process at a time, `nice -n 15`, at least 12,320 MB available. Mine: `test_d
 ## Not checked
 
 The author's total of 909 (I ran 8 of the files); `test_d49_review_v31_code.py`, by order; a real start or compile; the clock during sleep; whether MuJoCo itself can hang; PR3.
+
+---
+
+# Addendum: last check of the repairs 6994b207..56eba662
+
+**Verdict: READY WITH CHANGES.** No loosened check lets a false pass through in anything I tried. One check should move forward to the start (L1). The rest are small.
+C1, C2 and the three loose rows are closed (`FACT`, tested). My tests: `../D53_g6_s1_tools/test_d53_review_last_check.py`.
+
+## Open findings
+
+| No. | Severity | Finding | Where | Repair (`PROPOSAL`) |
+|---|---|---|---|---|
+| **L1** | Medium | `FACT`: a registered list that the freeze does not pin **starts**. The pin is asked only by the verdict, which then says INVALID, and the list cannot be started again. This costs up to the whole machine time of the stage (36 to 380 h) and its seeds, but gives no false pass. A freeze with `RESUME_ENABLED` still off starts too; its first interruption then ends the run for good | `g6_exec.py:378-380` | one line in `execute`, for a scored list that is not a re-run: `GI.pin_problems(...)`; and refuse a scored start while `RESUME_ENABLED` is off |
+| **L2** | Low | `FACT`: a second re-run that was interrupted from outside says "Resume with the same command", and that command (`reattempt`) is refused. The ordinary `run` command with the same folder does continue it, and the verdict accepts it | `real_start.py:301-303`, `g6_rerun.py:1100` | name the right command in the message and the README |
+| **L3** | Low | The person's rule does not say that "without looking at its results" cannot be checked by anybody. It also does not say that ending a **re-run** means "not reproduced" for good, so stage R never starts. `FACT`: in the preparation, a solve with five failed operations counts five; ended by hand it counts one, and the replacement solve adds good operations | `G6_TWO_DECISIONS_G32_G9.md:10-31`, draft §6.2, `g6_go_rule.py:56` | three sentences: it rests on trust; not for a re-run without the user; any preparation solve ended by hand is shown to the user before the go is used |
+| **L4** | Low | Rows that still pass `approval_problems`: "APPROVED (USER STANDING APPROVAL, P-214)", "(conditional)", "IN PRINCIPLE", "APPROVED unless ..."; and a row without a status cell that says "approved" anywhere. A withdrawal written as a new row with its own number is not seen. `s1_compile.sh` does not ask for the last cell, although the status file says it is the same rule | `d53_common.py:127-128`, `s1_compile.sh:122-125` | ask for "APPROVED (USER DECISION yyyy-mm-dd)", as `g6_go.py` does; write down that a withdrawal is made in the row itself. **The user decides whether P-214 is enough for a machine run** |
+| **L5** | Low | The status file's list "not walked for real" is too short. Also made up in the walk: the code hashes, the pose check (always "no failure"), the G4 clean-tree check, the go rule's limits (99 failures allowed), `PLANNED` (empty) and the worker process | `V31_CODE_STATUS.md`, `test_d53_whole_path.py:112-140` | add them to the sentence |
+
+## The seven questions
+
+1. **Start after the freeze.** Refused, tested: before `G6_FROZEN`, without the result of the go rule, without announcement, with changed code. By reading only: the approval row must quote the SHA-256 of the list, and the G4 pin must fit. Open: L1.
+2. **Pin of the re-run.** It cannot be borrowed. The one-solve list is computed again from the pinned list; another solve, setting, base list or a "smoke" copy gives NOT_REPRODUCED (four cases).
+3. **Verdict of stage S.** Refused: stale, replaced, edited, foreign, provisional, written before the re-run, INVALID, or with a changed log line. A later copy does not spoil the re-run of stage R. `FACT`: a hand-made verdict **with a hand-made log line** is accepted.
+   The chain shows that it was written, not that it is true. Somebody who can write the registry could do this; it stays visible, and anybody can compute stage S again from its folder. No repair needed, but "checked and not trusted" in the code says a little too much.
+4. **Second re-run.** At most one, for the same solve, declared before it begins. A refused start runs nothing, so nothing can be learned from it. A wrong cause or a real difference in the first re-run is refused.
+5. **Rows.** Of the 100 rows on `main` whose last cell says APPROVED, 63 would pass and 37 would be refused, mostly for "open", "proposal" or "pending" in the text. This costs nothing: the refusal names the word, and a short row with a new number solves it. Loose rows: L4.
+6. **Ending a solve by hand.** It cannot hide a solve: it stands in every verdict as "unproven" and failed, and two such cases ask for a cause analysis. It can lower the number of failures in the go rule (L3).
+7. **The walk.** The command lines, the registry, git and push, the announcement, the go file, the handing on of the verdict and the comparison of the re-run are real. It proves that the commands fit together. It proves nothing about a real solve (L5).
+
+**The changes to my test file were fair:** two marks removed because the tests pass, one mark added to a test that recorded a defect now repaired. No assertion was changed.
+
+## Overall judgement
+
+**Ready to wait for G4 and G5:** the plan (draft r9), the runner, the interruption rule, the go rule, both scorers, the re-run, the verdicts and the hand-over between the stages. L1 should be done now, because it is one line in pinned code; L2 to L5 can go with it.
+
+**Not ready, and known:** the camera route, the command that builds the registered lists, the compile launcher for the other seeds, the two decisions of the user (G-32, G-9), and everything only a real tour can show.
+
+**Another round now is not worth it.** The findings of this round cost time or concern wording; none could produce a false pass. The camera route will change the code anyway. The next useful checks are the machine checks with seed 52010 and the one review of the
+final code that the draft already plans (§10 step 4). L1 needs only the author's own test: my strict expected failures turn red when it is repaired.
+
+## Tests, exact counts
+
+One process at a time, `nice -n 15`, at least 11,462 MB available. Mine: `test_d53_review_last_check.py` 26 passed, 4 expected failures (L1 three, L2 one); `test_d49_review_planned_code.py` 22 passed, 3 expected failures. The author's: whole path and trial list 28,
+planned code 31, go and `s1_compile` 82, futility and interruptions 57, re-run 39. **Together 285 passed, 7 expected failures, 0 failed.** My first two runs had three failures and one failure; all came from mistakes in my own new tests, now corrected.
+
+## Not checked
+
+The author's total of 940 (I ran 8 of his files and mine); `test_d49_review_v31_code.py` and `test_d59_loop.py`, by order; a real start, compile or signal; the real approval and pin gate together with the walk; PR3.
