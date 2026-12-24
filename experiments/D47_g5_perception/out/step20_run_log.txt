@@ -12,3 +12,5 @@
 2026-12-24T22:29:46Z END set-b exit 0
 2026-12-24T22:29:54Z START fit-ab --approval P-232 P-235
 2026-12-24T22:32:27Z END fit-ab exit 0
+2026-12-24T22:32:41Z START score --approval P-232 P-235
+2026-12-24T22:34:05Z END score exit 0
