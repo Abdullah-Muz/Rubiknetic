@@ -1,0 +1,171 @@
+# G4: what is entered and done after the user's answers
+
+**Prepared text, 2026-12-24. The user has not answered. Nothing here is entered, merged or run, and no row below is in force.** The questions stand in [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).
+
+**How to use it.** Take version A for "yes" to all six, version B for "no" to question 2 and "yes" to the rest. For any other mix take the rows one by one: each names its question. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
+- Row numbers: `P-⟦n⟧`, given in the order below. `FACT`: the last row on `main` `49cac47f` is P-218. Look again before writing.
+- Two kinds of approval. "USER DECISION" only where the user was asked. Rows about which the user was **not** asked say "STANDING APPROVAL, P-214", so that no row claims an answer that was never given.
+- The speeds in row 6 were checked by another agent (`g5-plan-from-camera`, `515c8236`).
+
+---
+
+## Version A: yes to all six
+
+### A1. The rows, in this order
+
+**Row 1, rulings after the launch** (not asked)
+
+> | P-⟦n⟧ | **PR3 rulings made after launch and before any PR3 record was read.** ⟦the draft row of `docs/ROWS_AFTER_PR3_DRAFT.md` section 2, first one, word for word, on `g4-post-pr3-plan` `2849d71f`; its last sentence filled:⟧ PR3's reading under them: PASS, only with ruling V8 (next row) | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
+
+**Row 2, the exception V8** (decided by the user on 2026-12-22 local time, before any result)
+
+> | P-⟦n⟧ | **PR3 crash exception (ruling V8), decided by the user before any PR3 result was seen.** ⟦the V8 draft row of the same section, word for word, with its marks filled as follows⟧ | APPROVED BY THE USER before any PR3 record was opened (`PR3_CRASH_EXCEPTION_BEFORE_READING.md`), entered ⟦yyyy-mm-dd⟧ |
+
+| Mark in that draft | Filling |
+|---|---|
+| the reading of the cause file | external confirmed: a python process with 623.7 MB of its own was killed for lack of memory at 2026-12-23T00:57:11Z, 8 s before the stop; other processes held 96.6 % of the listed memory; that it was PR3's worker is an inference from name, size and time |
+| written / committed / ledger lines | 2026-12-23T04:42:03Z / 04:42:06Z (`356b4a7b`) / 2 |
+| pushed | ⟦time from GitHub; not looked up here⟧ |
+| end of start 3 | 2026-12-24T07:52:19Z |
+| review | `docs/REVIEW_V8_TOOLS_2026-12-23.md`, closure check 3 `4a103e54`, READY |
+| outcome and decision | PASS as read by the tools; V8 WAIVED |
+
+**Row 3, the result** (question 1)
+
+> | P-⟦n⟧ | **PR3 (round 3, the last pre-freeze pilot of G4) recorded: PASS under exception V8, 10 of 10 tours. The user accepts this reading: "⟦the user's words⟧".** UNSCORED; not a G4 result. Run code `49cac47f`, seeds 28163-28172, c1 one-layer receives only; run state COMPLETE, 10 records, all ledgered, start 3 ended 2026-12-24T07:52:19Z. **Without V8 it would not have passed:** the D36 report's kill-and-resume check reads FAIL in 2 of 10 items and stays so. Independent re-judge: AGREE, 10 of 10 (its git check was skipped before the commit; repeated after it: ⟦result⟧). D8 PASS on 164 handoffs, largest change 0.183 mm / 0.687°. 60 of 60 turns match the oracle; largest core rotation 1.751° of 2.0°. Failed operations 0 of 275 without the 10 t0 operations, 0 of 285 with them. Carry analysis required: 0 of 51. Peak memory 751 MB: `min_free_mem_gb` stays 2.0 (⟦confirmed by `pr3_pilot_final_v8_mem_threshold.json`⟧). Selfcheck record: `PR3/s28163`. The c1 restriction was chosen after all 10 PR2 records, the D51 analysis and the early look at 6 of 10 (P-203) had been read; PR2's c1 tours are not pooled with PR3 (P-210, P-211 (d)). Until the freeze the pre-registration's text on holds contradicts `scored_list.py` (P-211 (e)). In 5 of the 10 tours arm A's joint 2 is planned beyond the 1305 data sheet (row ⟦n of row 6⟧). Report: `experiments/D36_pilot_report/results/pr3_pilot_final_v8.md`, SHA-256 `dea920fd…57f2`; records ⟦commit 1⟧ | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 4, disclosures** (not asked; three rows, texts in `ROWS_AFTER_PR3_DRAFT.md` section 6, word for word)
+
+> | P-⟦n⟧ | **Disclosure: PR3's unplanned stop and the exception V8.** ⟦draft text; cause file status: external confirmed⟧ | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
+> | P-⟦n⟧ | **Disclosure: a stray run of the default test suite beside PR3.** ⟦draft text; the tour running then: s28163 (start 1 from 17:16:17Z, wall time 7,774 s, so until about 19:26Z at the earliest)⟧ | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
+> | P-⟦n⟧ | **Disclosure: the seed search was run once, by mistake, on the registered scored block.** ⟦draft text⟧ | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
+
+**Row 5, false stops** (not asked; it only discloses)
+
+> | P-⟦n⟧ | **Disclosure: the release check of G4 can stop a clean tour by mistake.** ⟦second row of annex 2 in `G4_DROP_CHECK_DECISION.md`, word for word⟧ Whether the check stays is not decided; the user decides after D45 and before the freeze | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
+
+**Row 6, joint ranges and speed** (question 2)
+
+> | P-⟦n⟧ | **G4: joint ranges and joint speed stay as simulated (changes P-17's clause "narrow J2/J4 to the 1305 spec if the arms are 1305+", and R2-15 and R2-17 as kept by P-97 (4)).** User: "⟦the user's words⟧". Both decisions had been approved and were not carried out; this was found and is changed **after** D10, PR2 and PR3 were known. The arms keep the ranges of the manufacturer's robot description (joint 2 to 120°, joint 4 to −11°) instead of those of the 1305 data sheet (116°, −6°), and joint speed is not limited: arm B's last joint turns back in one second, commanded at 283, 424 or 565°/s against 180°/s, with the hand open but still around the cube, which arm A holds (29 of PR3's 60 turns; 59 of G2's 128 scored trials). The fingers never exceed 225 mm/s (at most 139). Named as R2-15 asks: 2 of 6 tours of D10, 3 of 10 of PR2 and 5 of 10 of PR3 have planned postures of arm A's joint 2 outside the data sheet; for the scored run the number is reported. Every G4 report, the README and the plan's limits 19 and 20 say so. G2 stays signed off by its own plan (P-141, P-144); against the data sheet its margins at the grasp are 14.1° (arm B) and 23.9° (arm A). If the robot program is changed for another reason before the scored run, both are corrected in the same round. Source: `JOINT_RANGE_DECISION_2026-12-24.md` (`515c8236`) | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 7, order** (question 3)
+
+> | P-⟦n⟧ | **G4: D45 stage 0 runs before the D-3 fault smoke tours** (changes only the order in P-201 (3), P-210 (3) and P-212 (6)). User: "⟦the user's words⟧". Both still run before the freeze (P-198, P-188 D-3 a). What each D45 result means was committed before the run (`STAGE0_READINGS_BEFORE_RUN.md`, ⟦commit used⟧). The thresholds are not re-tuned on D45 (P-201 (2)). The drop check is decided between D45 and D-3 | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 8, what counts as a drop** (question 4)
+
+> | P-⟦n⟧ | **D45: a second way to count a real drop** (adds to the labels approved in P-201 (2)). User: "⟦the user's words⟧". A release that the approved rules leave "unclear" counts as a drop if for at least 0.1 s no gripper supports the cube and it is more than 5 mm lower than at the start of the release. Fixed before D45 started; both readings are always printed; an approved label is never changed. The rule was made after seeing the six recorded drops and has no independent test | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 9, beside the other project** (question 5)
+
+> | P-⟦n⟧ | **The Rubiknetic jobs after PR3 may run while the user's other projects run (extends P-218 (1) beyond PR3).** User: "⟦the user's words⟧". ⟦`ROWS_AFTER_PR3_DRAFT.md` section 4, word for word⟧ | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 10, two test files** (question 6)
+
+> | P-⟦n⟧ | **One run each of `test_d59_loop.py` (G5) and `test_d49_camera_processes.py` (G6).** User: "⟦the user's words⟧". Without MuJoCo, on a quiet machine, when no run of this project is active. The second starts up to three Python processes and stops only its own. The result is reported as it is; a repeat needs a reason that is written down | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+**Row 11, order of one patch** (not asked)
+
+> | P-⟦n⟧ | **SC1_01 is applied with merge 2, not in the freeze commit (amends P-217's wording for item (1)).** ⟦`ROWS_AFTER_PR3_DRAFT.md` section 3, word for word; outcome: PASS⟧ | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
+
+*Not entered now:* the time limit (row 4b), the crash rules (C1 to C9), the drop check itself, the G1 limitation 13, what happens to the re-validation of B1c. Each comes later, some only with the user's own answer.
+
+### A2. The commands
+
+C = the assistant, U = the user. WSL unless Git Bash is named. **Each step waits for the one before; exit 10 of `post_pr3.sh` is a planned stop, 2 a refusal: stop and report.**
+
+```bash
+PP=/mnt/c/dev/Rubiknetic_wt_post_pr3/tools/post_pr3.sh; W=/mnt/c/dev/Rubiknetic_wt_post_pr3
+P=/home/fwdev/.venvs/rubiknetic/bin/python; N=pr3_pilot_final_v8; R=experiments/D36_pilot_report/results
+cd /mnt/c/dev/Rubiknetic
+# 1. C: is PR3 over? exit 0 needed
+$P -B $W/experiments/D58_pr3_rca/tools/run_ended.py --pilot-ended /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs
+# 2. C: memory value, selfcheck key, filled candidate; ends at STOP "commit"
+bash $PP --from derive --name $N --outcome PASS
+```
+
+**3. C, Git Bash: the commits on `main`.** The STOP's list, plus the ledger file that it does not name:
+
+```bash
+cd /c/dev/Rubiknetic && git status --short --untracked-files=no                     # must print nothing
+D=experiments/D36_pilot_report/results/pr3_pilot_final_v8; L=experiments/E9_scored_g4/pilot_r3
+git add $L/run/results                                                              # 34 files, 252.7 MB
+git add -f $L/logs/HEAD_at_launch.txt $L/logs/PILOT_DONE $L/logs/start1.log $L/logs/start2.log $L/logs/start3.log
+git add $D.json $D.md ${D}_d31_ledger.json ${D}_criteria_dump.json ${D}_rejudge.txt ${D}_rejudge.json ${D}_pr3_check.json ${D}_mem_threshold.json
+git diff --cached --stat | tail -1                                                  # 47 files
+git commit -m "PR3 records, logs and D36 report (UNSCORED smoke; 10 of 10; PASS as read by the tools only under exception V8)"
+git add experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr3_pilot_final_v8_filled.md experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr3_pilot_final_v8_filled.json
+git commit -m "Revision-3 candidate filled from PR3 (not in force)"
+git add docs/DECISION_LOG.md && git commit -m "P-⟦first⟧ to P-⟦last⟧: PR3 accepted under V8, disclosures, joint ranges, D45 order"     # rows 1 to 11
+```
+
+```bash
+# 4. C, WSL: the re-judge once more, now with its git check; its result goes into row 3 (before the third commit) or into the next row
+$P -B tools/verify_g4.py --results experiments/E9_scored_g4/pilot_r3/run/results --trials experiments/E9_scored_g4/pilot_r3/trials.json
+# 5. C: the readings fixed before PR3, then the brief
+bash $W/experiments/D58_pr3_rca/tools/readings_pr3.sh --name $N
+$P -B $W/experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3 $R/$N.json --check $R/${N}_pr3_check.json --outcome PASS \
+   --readings $W/experiments/D58_pr3_rca/results/${N}_readings.json --rulings $W/experiments/D58_pr3_rca/results/${N}_readings_ruled.json \
+   --out $W/docs/G4_SCOPE_BRIEF_PR3.md
+```
+
+**6. C, Git Bash:** commit these three files on `g4-post-pr3-plan` (worktree `C:\dev\Rubiknetic_wt_post_pr3`) and push. Fill the 13 open places of the technical report on `g7-techreport-update`, take the marks away, run its check again, push.
+
+**7. `bash $PP --from merge2 --name $N --outcome PASS`, then merge 2 in this order** (Git Bash; the check before each merge: `MERGE_REHEARSAL_2026-12-23.md` section 3; its tests: section 6):
+
+| Step | What | Head when rehearsed |
+|---|---|---|
+| 1 | `g4-post-pr3-plan` (with the readings) | `2849d71f` |
+| **1b** | `g4-pr3-independent-look` | `833272f9` |
+| 2 | `g4-freeze-prep` | `0f0258a4` |
+| 3 | `g4-d45-inject` | `d086e72f` |
+| **3b** | `g4-d45-readings` | `f598fe7e` |
+| 4, 5, 6 | `g4-tour-gif`, `g4-postpilot-prep`, `g4-freeze-r3` | `e67d2a63`, `3c04385f`, `acacdb5f` |
+| 7 | patches T1, T2, T3, then SC1_01, then E4A with E7A, own commits | hashes in `APPLY_ORDER_VARIANT_B.md` |
+| 8 | `g7-techreport-update` | `f80fa701` |
+| 9 | LS1, LS2, LS3 in one commit (row 9; runbook P4b) | `tools/launcher_scope/SHA256SUMS` |
+
+`FACT`, rehearsed on 2026-12-24 with git only: 0 conflicts, all patches apply, 0 of 41 controller paths change. No test was run on the merged tree. `post_pr3.sh` does not name 1b and 3b.
+
+```bash
+# 8. C: checks after merge 2
+bash $PP --from postmerge --name $N --outcome PASS
+# 9. U, own terminal, one job at a time: D45 (6 to 14 h), after the point below
+bash experiments/D45_drop_injection/run_stage0.sh --approval P-201
+# 10. C: read D45 against the page that was fixed before
+$P -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_drop_injection/runs
+```
+
+- **Before step 9, because of row 8:** `score_options.py` and the page say "the approved labels count". With a "yes" to question 4 the other column counts. That is a small change on `g4-d45-readings`, by its author, with its test, **committed before D45 starts**. Revision 3 of the page has had no second review; I recommend one short look at both together.
+- **After step 10:** the user decides on the drop check (A keep, B change, C allow a number). **Only then D-3** (runbook P5, P6). `post_pr3.sh` names the video and the freeze after its D45 step; it does not remind of D-3.
+- If the check stays: D-3, seed search, scored plans, the plan text with limits 19 to 27, freeze. If it changes: version B from its row 6 on.
+
+---
+
+## Version B: "no" to question 2, "yes" to the others
+
+### B1. The rows
+
+Rows 1 to 5 and 8 to 10 as in version A, with these differences:
+- **Row 3** ends with: "PR3 stays reported as passed under V8. It will not be the pilot of record, because the robot is changed by the user's decision (row ⟦n of row 6⟧)".
+- **Row 7** is entered with this sentence more: "D45 runs on the present robot, before the change; its first step compares with an old tour bit for bit, which a changed robot would not pass (`INFERENCE`)".
+- **Row 11 (SC1_01) is not entered now.** It belongs to a freeze that is not next.
+
+**Row 6, instead of the one above** (question 2)
+
+> | P-⟦n⟧ | **G4: joint ranges, joint speed and the release check are corrected at once; one more practice round (changes P-209, P-210 (2) and P-212 (5)).** User: "⟦the user's words⟧". Carried out now: P-17's narrower ranges (joint 2 to 116°, joint 4 to −6°) and R2-17 (joint speed at most 3.14 rad/s) as kept by P-97 (4). The release check becomes ⟦exact rule, or "stays as in P-198"⟧ (changes P-198). A change of controller paths voids PR3 as the pilot of record (P-210 (2)); PR3, PR2 and D10 stay reported. The cap of 3 rounds (P-209) becomes 4; the fourth is the last: ten c1 tours on ⟦ten seeds of the reserve 28173-28199 with their draws⟧, 10 of 10 to pass, no top-up, counting and stop rules as P-212. Its launch commit becomes the base for the zero-diff check, its records the source of the selfcheck record and of the memory value. The robot model gets a new file name; G2's files, its model and its sign-off stay untouched. Decided after D10, PR2 and PR3 were known | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+### B2. What follows
+
+1. Steps 1 to 5 of version A as they are: every pilot is reported (P-193 (e)). In step 2 the outcome is still PASS; the filled candidate is kept as a record only.
+2. **No merge 2, no freeze.** `post_pr3.sh` is not continued after its commit step. The branches `g4-freeze-prep`, `g4-postpilot-prep`, `g4-freeze-r3` and the patches name PR3 in many places and wait.
+   `PROPOSAL`: merge only steps 1, 1b, 3 and 3b (records, tools and D45; no frozen file), each after its check. *This shorter order was not rehearsed.*
+3. D45 on the present robot (steps 9 and 10 above), if the drop check is to be chosen with its help.
+4. **Before any plan is computed,** in one design page with its own row, as P-212 was for round 3: the exact rule of the check in all its copies (`seq_tour.py`, `criteria.py`, `tools/verify_g4.py`); the new model file and where it is named; the speed limit in `two_arm.py`, a G2 file that may not be edited (P-141), so in a new copy, and how a test proves it (about 3.8 s more per tour); what replaces the bit-for-bit tests against old tours, which a new start posture would break; the seed audit; whether the start sequence B1c is re-validated in the same go (P-160, P-163, P-164 (7)); whether G2 is run again (3.2 h).
+5. Then code, tests, an independent review, plans (1 to 1.5 h of computing), the round (about 23 h of tours), the same reading as for PR3. Only after its acceptance merge 2 and the freeze, with the new round in the place of PR3.
+
+---
+
+## Not checked
+
+The commands were read from the runbook and the scripts, not run. The push time of the cause file. Whether `verify_g4.py` passes its git check on the committed records. The rows were not compared with a log format checker.

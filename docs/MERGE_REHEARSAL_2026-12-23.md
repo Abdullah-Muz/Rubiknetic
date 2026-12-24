@@ -13,6 +13,8 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 - `g5-plan-from-camera` moved to `5851b6bc` (4 more files in `experiments/D61_g6_long_plans/`): 0 conflicts. The checks of section 5 were not repeated for these four.
 - **Order D-3 and D45:** D45 stage 0 also works before D-3, but three decision rows say the other order: `docs/G4_DROP_CHECK_DECISION.md`, annex 1.
 
+- **Sixth pass, 09:20Z, for merge 2 with `g4-d45-readings` (`f598fe7e`) as step 3b and `g4-pr3-independent-look` at `833272f9`:** 0 conflicts, all patches and LS1 to LS3 apply, 0 of 41 controller paths changed, no test files with the same name. The steps after the freeze also merge without conflict; `g5-plan-from-camera` had moved again.
+
 *Fourth rehearsal, same day, about 08:10Z (kept):*
 
 **Fourth rehearsal, 2026-12-24, about 08:10Z, for the PASS order.** PR3 has ended; the mechanical reading is PASS under exception V8. **The user has not accepted it yet, so nothing is merged.**
@@ -36,9 +38,10 @@ G6 only after the G4 freeze. The rest is my proposal.
 | Step | Branch | Commit | When | Conflicts | Files |
 |---|---|---|---|---|---|
 | 1 | `g4-post-pr3-plan` | `2849d71f` | merge 2, after the PR3 records, the row and the readings are committed | 0 | 48 new, 7 changed |
-| 1b | `g4-pr3-independent-look` (contains step 1) | `1e0ed04a` | merge 2, right after step 1 | 0 | 17 new |
+| 1b | `g4-pr3-independent-look` (contains step 1) | `833272f9` | merge 2, right after step 1 | 0 | 19 new |
 | 2 | `g4-freeze-prep` | `0f0258a4` | merge 2 | 0 | 3 new, 10 changed |
 | 3 | `g4-d45-inject` | `d086e72f` | merge 2 | 0 | 5 new, 1 changed |
+| 3b | `g4-d45-readings` (contains step 3) | `f598fe7e` | merge 2, right after step 3 | 0 | 7 new |
 | 4 | `g4-tour-gif` | `e67d2a63` | merge 2 | 0 | 4 new |
 | 5 | `g4-postpilot-prep` | `3c04385f` | merge 2 | 0 | 37 new, 1 changed |
 | 6 | `g4-freeze-r3` | `acacdb5f` | merge 2 | 0 | 32 new, 1 changed |
