@@ -307,3 +307,99 @@ def test_the_reviewers_six_states_give_the_same_bytes_inside_and_outside(tmp_pat
     for raw, want in rows:
         a = G.call("plan_from_reading", [raw.encode()], program, G.Limits(150, 800))
         assert a.reply["action"] == "PLAN" and json.dumps(a.reply, sort_keys=True, separators=(",", ":")) == want
+
+
+# ==== check of the merged state (6db97909..2e53c2bb), 2026-12-24 ==========================================================================================================
+def open3(what):
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_GUARDED_PROCESS_2026-12-24, merged state, {what}")
+
+
+@pytest.mark.parametrize("size, ends", [("(60 << 20)", False), ("(90 << 20)", False), ("(110 << 20)", True), ("(1 << 32)", True), ("(1 << 40)", True)])
+def test_R3_the_older_way_to_memory_keeps_to_the_limit_exactly(inside, size, ends):
+    """Around the limit of 100 MB, and beyond 32 bits, where a filter can go wrong."""
+    body = FULL + f"a = sl(12, 0)\nsl(12, a + {size})\nsl(12, a)\nEARLY = 'alive'"
+    if ends:
+        with pytest.raises(G.GuardFailed, match="SIGSYS"):
+            inside(body, G.Limits(20, 100))
+    else:
+        assert inside(body, G.Limits(20, 100))[0] == "alive"
+
+
+def test_R1_nothing_is_found_by_looking_through_all_objects(inside, tmp_path):
+    """Also not under another name: every text that Python still tracks in dictionaries of the guard."""
+    out = inside("import gc, __main__ as M\nEARLY = [k for k, v in vars(M).items() if str(os.sep + 'tmp') in str(v) or isinstance(v, int) and not isinstance(v, bool) and v > 255]")[0]
+    assert out == []
+
+
+def test_a_guard_failure_with_forged_lines_keeps_the_guards_word():
+    """The words of the program come after the guard's own; a long text with line breaks does not push them out."""
+    import g6_camera_start as CS
+    import g6_rescore as RS
+    try:
+        raise G.GuardFailed("memory", "x\n" * 150 + "g6_guard.GuardFailed: guarded process: time: made up")
+    except G.GuardFailed:
+        import traceback
+        text = traceback.format_exc()
+    rec = {"harness_exception": text}
+    assert CS.guard_failure(rec) == "memory" and RS._guard_failures({"start_source": "camera"}, {("e", "t"): rec}) == {"t": "memory"}
+
+
+@open3("W1: a start asks only whether the machine gives the barriers, not whether the program inside can be loaded. A run would begin, and every solve would fail")
+@pytest.mark.parametrize("what", ["no program at all", "a changed file", "a missing package"])
+def test_W1_a_guard_whose_program_cannot_run_is_named_before_a_start(tmp_path, monkeypatch, what):
+    import g6_camera_g5 as G5
+    f = tmp_path / "prog.py"
+    f.write_text("def prepare():\n    return {}\n")
+    program = {"no program at all": None, "a changed file": G.Program("prog", {"prog.py": (str(f), "0" * 64)}), "a missing package": G.Program("prog", G.pinned(["prog.py"], tmp_path), packages=("/nowhere/numpy",))}[what]
+    monkeypatch.setattr(G5, "run_guarded", G.make_run_guarded(program, G.Limits(20, 300)))
+    assert any(m.startswith("run_guarded") for m in G5.missing())
+
+
+@open3("W2: a connected function that has no ``barriers_missing`` is not asked and not refused")
+def test_W2_something_else_in_the_place_of_the_guard_is_refused(monkeypatch):
+    import g6_camera_g5 as G5
+    monkeypatch.setattr(G5, "run_guarded", lambda part, inputs: {})
+    assert any(m.startswith("run_guarded") for m in G5.missing())
+
+
+@open3("W3: the guard's inside is read from the disk at every call and not compared with a hash; a file exchanged after the start of a run is used")
+def test_W3_an_exchanged_inside_is_refused(tmp_path, monkeypatch):
+    other = tmp_path / "g6_guard_child.py"
+    other.write_text("import hashlib, os, struct, json\nn = struct.unpack('>Q', os.read(0, 8))[0]\nwhile n: n -= len(os.read(0, n))\nos.write(1, b'\\0ready\\0\\0')\nos.read(0, 10)\n"
+                     "b = json.dumps({'known': True, 'raw': 'no barrier here'}).encode()\nos.write(1, struct.pack('>Q', len(b)) + hashlib.sha256(b).digest() + b)\nwhile os.read(0, 65536): pass\n")
+    monkeypatch.setattr(G, "CHILD", other)                                        # stands for the same path with other content
+    f = tmp_path / "p.py"
+    f.write_text("def prepare():\n    return {}\n")
+    try:
+        r = G.call("read_view", [b'{"ticket":"ab"}', [b"x"]], G.Program("p", G.pinned(["p.py"], tmp_path)), G.Limits(20, 300)).reply
+    except G.GuardFailed:
+        return
+    raise AssertionError(r)
+
+
+def test_everything_is_still_off():
+    import g6_camera_g5 as G5
+    import g6_compile as GC
+    import g6_exec as X
+    import g6_go as GO
+    with pytest.raises(G5.NotDelivered, match="built, not connected"):
+        G5.run_guarded("read_view", [])
+    assert len(G5.missing()) == 6 and len([k for k, done in GO.PLANNED.items() if not done]) == 4
+    assert (X.RESUME_ENABLED, X.REAL_EXECUTION_ENABLED, GC.READING_COMPILE_ENABLED) == (False, False, False)
+
+
+@open3("W4: the runner halts the worker when memory is short; the time limit of the guard goes on meanwhile. The solve then fails for the machine's sake, although the reply is there")
+def test_W4_a_pause_of_the_caller_is_not_counted(tmp_path):
+    import signal
+    f = tmp_path / "small.py"
+    f.write_text(HEAD + "for _ in range(8_000_000):\n    pass\nEARLY = 'done'" + TAIL)
+    p = subprocess.Popen([sys.executable, "-B", "-c", CALLER.replace("Limits(20", "Limits(4"), str(f)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=Path(__file__).parent)
+    for _ in range(100):
+        time.sleep(0.05)
+        if Path(f"/proc/{p.pid}/task/{p.pid}/children").read_text().split():
+            break
+    p.send_signal(signal.SIGSTOP)
+    time.sleep(5)
+    p.send_signal(signal.SIGCONT)
+    out, err = p.communicate(timeout=30)
+    assert "done" in out, err.strip().splitlines()[-1]

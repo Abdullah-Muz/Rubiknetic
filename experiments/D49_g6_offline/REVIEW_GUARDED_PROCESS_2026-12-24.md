@@ -95,3 +95,32 @@ Same reviewer, same limits, nothing repaired. UNSCORED; NOT IN FORCE. `FACT` unl
 **Tests:** my file 62 passed, 4 strict expected failures (R1 two, R2, R3); 27 of these cases are new. The author's file: 64 passed.
 
 **Not checked:** the real reader and the library modules it needs, another machine or kernel, a call from a thread, numpy and scipy themselves, the other test files of the branch.
+
+---
+
+# Check of the merged state (`6db97909..2e53c2bb`), 2026-12-24
+
+Same reviewer, same limits, nothing repaired. UNSCORED; NOT IN FORCE. `FACT` unless marked. Cases: end of `test_d49_guard_review.py`.
+
+**Verdict: the merge is sound and everything is still off.** W1 and W4 should be settled before the guard is connected.
+
+**1. R1 to R3 are repaired, nothing was weakened.** My four cases pass unchanged. New: `brk` around the limit and beyond 32 bits; a search through all names of the guard's module. The number of allowed calls is still 18. **The three sentences of the page are exact now.**
+`INFERENCE`: the process always stays on the lowest processor that it may use. If another job keeps that one busy, the solver becomes slower, and the time limit counts.
+
+**2. Failures.** No failure of the guard becomes an interruption, a kinder reason or a repeat: eight kinds, each a failed solve with its own reason, the same in both checks (author's tests, run again). Lines forged by the program do not change the kind (mine).
+The other direction happens: **W4.** An end from outside, for example by the system when memory is short, is called `guard_barrier` and also costs the solve (read in the code). That is strict, not kinder.
+
+**3. Start.** Today none is possible. Once the guard is connected:
+
+| No. | Severity | Finding | Repair (`PROPOSAL`) |
+|---|---|---|---|
+| **W1** | Medium | The question before a start tries only the small probe program. A guard with no program, with a changed file or with a missing package is not named. The run would begin, and every solve would fail | load the real program once before the start, without an input |
+| **W4** | Medium | When memory is short, the runner halts the worker; the time limit of the guard goes on. A caller halted for 5 s with a limit of 4 s failed with `time`, although the program had long been ready. Draft §6.2 says that logged pauses do not count against a cap | leave out the time in which the caller stood still |
+| **W3** | Low | The file `g6_guard_child.py` is read from the disk at every call and not compared with its hash. One exchanged after the start is used. The pinned list finds it only if it is still exchanged when the hashes are compared (`INFERENCE`) | compare it at every call, as the program's files are |
+| **W2** | Low | A connected function without `barriers_missing` is neither asked nor refused. It could get there only by a change of a pinned file | refuse a function that is not the guard's |
+
+**4. Off.** `run_guarded` refuses ("built, not connected"), six parts are missing, four items of `PLANNED` are open, `RESUME_ENABLED`, `REAL_EXECUTION_ENABLED` and `READING_COMPILE_ENABLED` are False.
+
+**Tests:** my file 74 passed, 6 strict expected failures (W1 three, W2, W3, W4). The author's: 13 passed for the whole way, 64 of 65 for the guard; the long one with twelve readings was not run again.
+
+**Not checked:** the other tests of the branch, the real reader, a real memory pause.
