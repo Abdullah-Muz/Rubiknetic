@@ -79,6 +79,7 @@ Seeds: 886000-886099, symbolic only. `FACT`: not found on any branch, neither in
 - The made-up solutions are slightly cheaper than real ones: G6's study had 99.4 operations for uniform states (91 to 110), here 95.6.
 - PR3 has no failure in 164 handoffs, 60 turns and 51 carries; nothing shows which kind of operation is the weakest. PR3 ended with a mechanical PASS under exception V8; the user has not accepted it yet.
 - A cube read as solved stops (`PROPOSAL`), as in G6's runner.
+- Joint ranges: the model allows arm A more than the data sheet of its revision, and an approved choice about it was not carried out; see `JOINT_RANGE_DECISION_2026-12-24.md` (6 tests in `test_d61_joint_ranges.py`).
 - Not tested: another machine, Python or numpy version.
 
 ## 5. Which arm moves are new? (finding R1)
