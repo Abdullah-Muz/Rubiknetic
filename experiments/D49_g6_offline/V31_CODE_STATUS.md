@@ -244,3 +244,24 @@ So the program still refuses the first preparation list.
 **Synthetic report:** `results/d10_dry_verdict_2026-12-23.json` is the old one made again with today's code; only the number of compared fields changed (40 to 47). The old report stays, because drafts v1 and v2 quote it.
 
 **Tests on the final code, one file at a time:** every D49 and D53 test file except `test_d49_review_v31_code.py` (it crashes real processes), 54 files: 881 passed, 0 failed, 5 skipped, 7 expected failures (all older, rule G-24 (iv)).
+
+## Repairs after the review of the planned code (2026-12-24)
+
+All seven findings were right. `REVIEW_PLANNED_CODE_2026-12-24.md` holds them.
+
+| Finding | Commit | Repair |
+|---|---|---|
+| F1 verdict command broken | `3d0ddf8a` | the stop functions stand above the main guard. One test runs the verdict as a program, one checks all command files of D49 and D53; no other file had the mistake |
+| F4 a stop for time | `616e33bd` | the runner logs why it ends a solve: memory, pause or time. "Time" is always our own fault and never restarted. A stop without a reason proves nothing. The limit itself is not built |
+| F5, F6 | `ea235559` | the reason is gone from the hand-stated ones. A registered list holds one stage, and stage R all 30 solves; asked at the start and by the verdict |
+| F3 two long plans | `010f8589` | planned offline (105 and 96 operations) and pinned in `s1_compile.sh`; nothing was compiled |
+| F2 seeds | `8c46ff17` | the list builder accepts exactly the seven preparation seeds, and only with a committed decision-log row that approves exactly the seeds of the list |
+| F7, comment, rule b | `8952b759` | the page for the user has the corrected rate, its limit and a new recommendation for hanging solves |
+
+**Reviewer's tests:** the marks of F1, F2, F3 and F4 (two cases) are removed; all five pass. `test_FACT_the_stop_can_be_recorded_by_hand_and_then_voids_an_honest_run` recorded the defect F5. Its text is unchanged and it is now an expected
+refusal; the new behaviour is tested in `test_F5_the_stop_of_stage_r_cannot_be_stated_by_hand`.
+
+**Open:** no seeds are named for the machine checks (draft §10, step 2). They must be others than the preparation seeds, and the list builder accepts only those.
+
+**Tests on the final code (`8952b759`), one file at a time:** 55 files, 909 passed, 0 failed, 5 skipped, 8 expected failures (seven older ones about rule G-24 (iv), one for F5). Not run, by order: `test_d49_review_v31_code.py`. Two of its cases
+ask about a stop by the runner; read against the new code, both should still hold (`INFERENCE`).
