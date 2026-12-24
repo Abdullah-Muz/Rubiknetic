@@ -18,6 +18,7 @@ import step20_pictures as PI  # noqa: E402
 import step20_score_r1 as SC  # noqa: E402
 
 CLOSED = "| P-228 | **PR3 (round-3 pre-freeze pilot) result recorded: PASS.** run state COMPLETE | **APPROVED (USER STANDING APPROVAL, P-214)** |\n"
+RULE2 = "| P-241 | **R1: the trial check is corrected after it stopped the run, then R1 goes on.** text | **APPROVED (USER DECISION 2026-12-25)** |\n"
 ROW = "| P-240 | **R1 may run** `experiments/D47_g5_perception/run_r1.sh`, beside the other project | **APPROVED (USER DECISION 2026-12-25)** |\n"
 
 
@@ -28,6 +29,48 @@ def test_only_the_users_own_yes_for_this_launcher_counts(row, ok):
     assert not G.approval_row(CLOSED + row, "")
 
 
+@pytest.mark.parametrize("row,ok", [(RULE2, True), (RULE2.replace("USER DECISION 2026-12-25", "USER STANDING APPROVAL, P-214"), False), (ROW.replace("P-240", "P-241"), False), ("", False)])
+def test_the_second_rule_needs_its_own_yes(row, ok):
+    assert G.second_rule_row(CLOSED + row, "P-241") is ok
+
+
+def test_the_readers_word_must_be_about_exactly_this_check(monkeypatch):
+    name = G.CS.blob((D47 / G.CHECK).read_bytes())[:12]
+    said = {"aaaaaaa": f"I agree with the trial check {name}.", "bbbbbbb": "I agree with the trial check 0123456789ab.", "ccccccc": f"I do not agree with {name}.", "ddddddd": f"Read: {name}."}
+    monkeypatch.setattr(G.CS, "_git", lambda *a: said[a[1].split(":")[0]])
+    assert [G.reader_agrees(c) for c in said] == [True, False, False, False] and not G.reader_agrees("") and not G.reader_agrees("HEAD")
+
+
+def test_a_stopped_trial_is_passed_only_by_the_second_rule(tmp_path, monkeypatch):
+    import step20_trial_check as TC
+    (tmp_path / "out").mkdir()
+    monkeypatch.setattr(G, "HERE", tmp_path)
+    monkeypatch.setattr(G, "committed", lambda n: (tmp_path / n).exists())
+    (tmp_path / G.CHECK).write_bytes((D47 / G.CHECK).read_bytes())
+    (tmp_path / "step18_T_p0_manifest.json").write_text(json.dumps({"images_sha256": "x"}))
+    two, ok = tmp_path / "out/step20_trial_rule2.json", tmp_path / "out/step20_trial_ok.json"
+    good = {"rule": 2, "ok": True, "tests": {t: True for t in TC.TESTS}, "pictures_sha256": "x", "check_blob": G.CS.blob((D47 / G.CHECK).read_bytes())}
+
+    def put(a, b=None):
+        two.write_text(json.dumps(a))
+        ok.write_text(json.dumps(a if b is None else b))
+        return G.trial_problems()
+    assert len(G.trial_problems()) == 2                                  # nothing there
+    ok.write_text(json.dumps({"ok": True}))
+    assert G.trial_problems()                                            # a file made by hand or by the first rule
+    assert put(good) == []
+    for bad in ({"rule": 1}, {"check_blob": "0"}, {"pictures_sha256": "y"}, {"tests": {**good["tests"], TC.TESTS[0]: False}}):
+        assert put({**good, **bad})
+    assert put(good, {**good, "problems": []})                           # the two files differ
+    assert "no third rule" in put({**good, "ok": False}, good)[0]        # a failure stays a failure, whatever else is there
+    import render_step18 as RS
+    monkeypatch.setattr(P, "refusals", lambda: [])
+    monkeypatch.setitem(sys.modules, "mujoco", None)
+    for part in (0, 1):
+        with pytest.raises(SystemExit, match="no third rule"):
+            RS.render("R1", part, None)
+
+
 @pytest.fixture
 def state(monkeypatch, tmp_path):
     """An empty experiment folder in which a file counts as committed as soon as it is written with ``put``."""
@@ -36,6 +79,7 @@ def state(monkeypatch, tmp_path):
     monkeypatch.setattr(G, "HERE", tmp_path)
     monkeypatch.setattr(G, "OUT", tmp_path / "out")
     monkeypatch.setattr(G, "committed", lambda n: n in files)
+    monkeypatch.setattr(G, "trial_problems", lambda: [] if "out/step20_trial_ok.json" in files else ["trial"])
 
     def put(*names, status=None, commit=True):
         for n in names:
@@ -48,8 +92,10 @@ def state(monkeypatch, tmp_path):
 def test_steps_follow_each_other_and_need_committed_files(state):
     a, ab, led = "out/step18_s1_R1_p0_nominal.json", "out/step18_s1_R1_p0+1_nominal.json", "out/step18_s1_ledger.jsonl"
     can = lambda: {s for s in G.STEPS if not G.order(s, True)}  # noqa: E731
+    assert can() == set()
+    state(*G.rendered("step18_T_p0"))
     assert can() == {"trial"}
-    state(*G.rendered("step18_T_p0"), "out/step20_trial_ok.json")
+    state("out/step20_trial_rule2.json", "out/step20_trial_ok.json")
     assert can() == {"walk"}
     state("out/step20_walk_ok.json")
     assert can() == {"set-a"} and any("look at" in x for x in G.order("set-a", False))
@@ -68,7 +114,7 @@ def test_steps_follow_each_other_and_need_committed_files(state):
 
 
 def test_after_an_accepted_set_a_only_the_score_is_open(state):
-    state(*G.rendered("step18_T_p0"), "out/step20_trial_ok.json", "out/step20_walk_ok.json", *G.rendered("step18_R1_p0"))
+    state(*G.rendered("step18_T_p0"), "out/step20_trial_rule2.json", "out/step20_trial_ok.json", "out/step20_walk_ok.json", *G.rendered("step18_R1_p0"))
     state("out/step18_s1_R1_p0_nominal.json", "out/step18_s1_ledger.jsonl", status="CALIBRATED")
     assert {s for s in G.STEPS if not G.order(s, True)} == {"score"}
 
@@ -79,14 +125,18 @@ def test_exit_codes_and_reasons_of_the_gate(state, monkeypatch):
     monkeypatch.setattr(G, "robot_root", lambda: None)
     monkeypatch.setattr(P, "live_runners", lambda: [])
     monkeypatch.setattr(P, "available_gb", lambda: 8.0)
-    go = lambda log=CLOSED + ROW: G.gate("trial", "P-240", False, log)  # noqa: E731
+    state(*G.rendered("step18_T_p0"), "out/step20_trial_rule2.json", "out/step20_trial_ok.json", "out/step20_walk_ok.json")
+    monkeypatch.setattr(G, "reader_agrees", lambda c: c == "abcdef1")
+    (G.HERE / G.CHECK).write_text("x")
+    go = lambda log=CLOSED + ROW + RULE2, reader="abcdef1": G.gate("set-a", ["P-240", "P-241"], True, log, reader)  # noqa: E731
     assert go()[0] == 4                                                   # no checksums of the robot model yet
     (G.HERE / G.ROBOT_LIST.name).write_text(json.dumps({"files": {"a": "1"}}))
     monkeypatch.setattr(G, "ROBOT_LIST", G.HERE / G.ROBOT_LIST.name)
     old = G.committed
     monkeypatch.setattr(G, "committed", lambda n: n in (G.ROBOT_LIST.name, "run_r1.sh") or old(n))
     assert go() == (0, [])
-    assert go(ROW)[0] == 4 and go(CLOSED)[0] == 4                         # PR3 open; no yes
+    assert go(ROW + RULE2)[0] == 4 and go(CLOSED + RULE2)[0] == 4 and go(CLOSED + ROW)[0] == 4                # PR3 open; no yes for R1; none for the rule
+    assert "second reader" in go(reader="")[1][0] and G.gate("set-a", ["P-240"], True, CLOSED + ROW + RULE2, "abcdef1")[0] == 4
     monkeypatch.setattr(G, "robot_files", lambda root: {"a": "2"})
     assert go()[0] == 4 and "not the recorded one" in go()[1][0]
     monkeypatch.setattr(G, "robot_files", lambda root: {"a": "1"})

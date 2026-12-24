@@ -83,6 +83,10 @@ def set_b_allowed(out: Path = HERE / "out") -> None:
 
 
 def render(run: str, part: int, calibration: str | None) -> None:
+    if run == "R1":
+        import step20_gate as G
+        if G.trial_problems():                                               # also without the launcher a stopped trial cannot be passed over
+            raise SystemExit("R1 is not rendered: " + "; ".join(G.trial_problems()))
     if run == "R1" and part == 1:
         set_b_allowed()
     if run in ("R2", "R3", "R4"):

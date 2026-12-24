@@ -4,7 +4,8 @@ Rules: `STEP20_R1_PROTOCOL.md`; its addenda §9 and §10 count first. **One step
 
 ## Before the first step
 
-- The user's own yes for R1 is on `main` as a row that names `run_r1.sh` (text: `STEP20_R1_QUESTION.md`). It is **P-232** (2026-12-24).
+- The user's own yes for R1 is **P-232**, his yes for the second rule of the trial check **P-235**. Both are given to every step.
+- **Set A also needs the second reader's word** about exactly the committed `step20_trial_check.py`: a line in his file that names its git name (first 12 signs) and says "agree". The gate prints this name.
 - No other run of this project, **and no Python of this project at all while rendering**, agents and tests included: one that starts ends the render part. The user's other project is ignored and not touched.
 - 6 GB free for renders (protocol), 5 GB for the other steps. Mains power; no sleep.
 
@@ -12,7 +13,7 @@ Paste once into Git Bash:
 
 ```bash
 cd /c/dev/Rubiknetic_wt_g5_perception_kickoff
-A=P-232          # the user's row of 2026-12-24
+A="P-232 P-235"   # the user's rows of 2026-12-24; written without quotes below on purpose
 r1() { MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/run_r1.sh "$@"; echo "exit $?"; }
 O=experiments/D47_g5_perception/out; E=experiments/D47_g5_perception
 keep() { git add "$@" $O/step20_run_log.txt && git commit -m "$MSG" && git push origin g5-perception-kickoff; }
@@ -29,18 +30,16 @@ r1 status        # what is done, what comes next; never while a render runs, it 
 
 Times are for a quiet machine. Beside the other project a render step may take two to three times as long.
 
-## 1. Trial: 4 pictures (about 1 minute, 1 GB)
+## 1. Trial: second rule on the four stored pictures (under 1 minute, no render)
+
+The trial was rendered on 2026-12-24 and stopped by its first, wrong check. The corrected check is applied **once** to the same pictures (§11.1).
 
 ```bash
 r1 trial --approval $A
+MSG="D47 step 20: second rule of the trial check applied to the stored pictures"; keep $O/step20_trial_rule2.json $( [ -f $O/step20_trial_ok.json ] && echo $O/step20_trial_ok.json )
 ```
 
-Expected: `T/0/0 renders 4`, `TRIAL OK`, exit 0. **Look at** `out/step18_T_p0_cam0.png` to `cam3.png`: upright, arm A holds the cube, cube visible (partly covered in cam3 is allowed), light normal. A wrong picture is a STOP, also after `TRIAL OK`. A dark or strange low camera changes nothing in the
-settings (§10.3).
-
-```bash
-MSG="D47 step 20: trial render, technical check passed"; keep $O/step18_T_p0_{inputs.json,labels.json,render_log.txt} $E/step18_T_p0_manifest.json $O/step20_trial_ok.json
-```
+Expected: `TRIAL OK by the second rule`, exit 0. **`TRIAL FAILED`: STOP. There is no third rule.** Commit the result in both cases. Looking at `out/step18_T_p0_cam0.png` to `cam3.png` was done on 2026-12-24 (coordinator: nothing broken).
 
 ## 2. Walk-through of the trial files to the very end (about 2 minutes)
 
@@ -54,7 +53,7 @@ Expected: `WALK-THROUGH OK`. It prints one refusal; that is expected and says no
 ## 3. Set A: 160 pictures (about 3 minutes, 1 GB)
 
 ```bash
-r1 set-a --approval $A --looked
+r1 set-a --approval $A --looked --reader-agreed COMMIT      # the commit with the second reader's word
 MSG="D47 step 20: set A rendered, pictures and labels not opened"; keep $O/step18_R1_p0_{inputs.json,labels.json,render_log.txt} $E/step18_R1_p0_manifest.json
 ```
 
@@ -67,7 +66,7 @@ r1 fit-a --approval $A
 MSG="D47 step 20: verdict of d3 on set A"; keep $O/step18_s1_R1_p0_nominal.json $O/step18_s1_ledger.jsonl
 ```
 
-`CALIBRATED`: go to step 7. `NOT_CALIBRATED` (the likely case): step 5. `NO VALID PICTURES`: STOP, no reading.
+`CALIBRATED`: go to step 7. `NOT_CALIBRATED` (about even or more likely for set A alone): step 5. `NO VALID PICTURES`: STOP, no reading.
 
 ## 5. Set B, only after a refusal (about 3 minutes)
 
@@ -105,4 +104,4 @@ An error in the scoring does not touch the verdict. The scoring may be repaired 
 
 - Stop: Ctrl-C in the same window; wait for `STEP ... STOPPED`, then check with `r1 status` that nothing goes on. A render part that was stopped saved nothing; same command again. A fit that was stopped without a result: same command again. **With a verdict: never again.** Files named `step18_s1_*` are never deleted or changed.
 - After a power cut: `r1 status`, then the step it names. Sleep only pauses a step.
-- A trial that failed and was repaired: rename its files to `failed1_step18_T_p0_*` (also `step20_trial_ok.json` and `step20_walk_ok.json`, if they exist), commit the repair, then step 1 again (4 more renders, reported).
+- A trial that fails by the second rule is not repeated.

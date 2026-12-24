@@ -176,3 +176,22 @@ means "step finished"; a refusal by d3 is a finished step.
 
 - Looked at by eye (coordinator): upright, arm A holds the cube, nothing broken; the cube is small, the fingers cover a good part, and it is dark in cameras 1 and 3.
 - By the run card this is a STOP. Set A stays closed until the cause is written down and the next step is decided. The analysis is in `STEP20_TRIAL_ANALYSIS.md`.
+
+### 11.1 The second rule of the trial check, 2026-12-24 (P-235)
+
+**The first check was wrong: it did not count covering. This rule was written after the trial had stopped and after its pictures were seen; its limits, too, were chosen after seeing them** (wording: second reader, `docs/REVIEW_R1_PREPARATION_2026-12-24.md`,
+`g4-decision-audit` `7cacaac7`). Every report of R1 says so. Set A did not exist then. It replaces the tests of §9.2 by program; looking at the pictures stays.
+
+An edge counts if it lies inside a face, nothing covers it, and the sticker is not seen too flat; this is worked out from labels and shapes only. Passed if, on the same four pictures:
+
+1. in at least three cameras: 8 or more such edges, at least 75 % found;
+2. in at least three cameras: common shift, scale and turn of the found free edges, fitted together, each at most 0.25 px (scale and turn at 40 px from the cube's middle; at least 8 found free edges are needed for the fit);
+3. in **every** camera: at least 90 % of the free stickers show the colour that the labels name;
+4. as before: four different pictures, right size, none black, shapes readable.
+
+The check must stop every spoiled copy of the list in `tests/test_perception_step20_trial.py` and pass the unchanged pictures. **A pass shows that rendering, labels and cameras fit together, nothing about R1.**
+
+- **It is applied once,** to the four stored pictures, without a new render. **If it fails: STOP. There is no third rule.**
+- By design it lets pass: a shift of 0.2 px, a blur of 0.5 px. **It also does not notice one single camera that is 1 mm or 1 degree off,** because three cameras are enough for tests 1 and 2. The four cameras come from one list in one program, so a fault in only one is unlikely.
+- A stopped trial can be passed over only this way: the gate and the render script ask for a pass of this rule, made by the committed check on the four stored pictures. The gate also asks for the user's rows P-232 and P-235, and before set A for the commit in which the second reader agrees with exactly this check.
+- **How likely is a refusal?** The words "the likely outcome" at the top of this protocol are out of date. After the trial: **open. Set A alone about even or worse, both sets together better, start values unknown.**

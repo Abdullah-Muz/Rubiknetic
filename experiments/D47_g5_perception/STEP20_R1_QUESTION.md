@@ -33,3 +33,10 @@ Next free number on `main` today: P-232.
 ```
 
 The launcher reads this row: the number must match, the status must begin with `APPROVED (USER DECISION`, and the text must name `run_r1.sh`.
+
+## Note of 2026-12-24, after the answer
+
+The question above stays as it was asked. Two of its statements are out of date or too short:
+
+- "The likely result" for a refusal: now **open**. Set A alone about even or worse, both sets together better, start values unknown.
+- If R1 is refused, R1 is not passed, and the next picture tests (R2-R4) cannot start. If it works, it worked once, with a simulated arm that is exact.

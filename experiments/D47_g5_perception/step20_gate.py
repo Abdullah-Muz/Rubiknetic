@@ -1,7 +1,8 @@
 """D47 step 20 (DEVELOPMENT; UNSCORED): may this step of R1 start now? Used by run_r1.sh. Reads the decision log on main, the process list, free memory, the
 files of earlier steps and the checksums of the robot model. Starts nothing, renders nothing, opens no label (only asks whether files are committed).
 
-  python step20_gate.py STEP --approval P-xxx [--looked]     exit 0: go; 3: not now, ask again later; 4: not allowed in this state
+  python step20_gate.py STEP --approval P-232 P-235 [--looked --reader-agreed COMMIT]     exit 0: go; 3: not now, ask again later; 4: not allowed
+      P-232: the user's yes for R1; P-235: his yes for the second rule of the trial check. set-a also needs the commit in which the second reader agrees.
   python step20_gate.py status                               what is done so far
   python step20_gate.py robot-files                          writes the checksums of the robot model (once, before the trial)"""
 from __future__ import annotations
@@ -23,9 +24,10 @@ import step20_code_state as CS  # noqa: E402
 OUT, REL = HERE / "out", "experiments/D47_g5_perception"
 ROBOT_LIST = HERE / "results_step20_robot_files.json"
 STEPS = ("trial", "walk", "set-a", "fit-a", "set-b", "fit-ab", "score")
-RENDERS = ("trial", "set-a", "set-b")
+RENDERS = ("set-a", "set-b")                                             # the trial is not rendered again (P-235)
 MIN_MB = 5000
 OTHER_PROJECT = "polypanda"
+CHECK, READER_FILE = "step20_trial_check.py", "docs/REVIEW_R1_PREPARATION_2026-12-24.md"
 
 
 def approval_row(log: str, number: str) -> bool:
@@ -35,6 +37,27 @@ def approval_row(log: str, number: str) -> bool:
         if len(c) >= 3 and c[0] == number and re.fullmatch(r"P-\d+", number):
             return bool(re.match(r"\**APPROVED \(USER DECISION 20\d\d-\d\d-\d\d\)", c[-1])) and "run_r1.sh" in " ".join(c[1:-1])
     return False
+
+
+def second_rule_row(log: str, number: str) -> bool:
+    """The user's own decision that the trial check is corrected after it stopped the run (P-235)."""
+    for line in log.splitlines():
+        c = [x.strip() for x in line.strip().strip("|").split(" | ")]
+        if len(c) >= 3 and c[0] == number and re.fullmatch(r"P-\d+", number):
+            return bool(re.match(r"\**APPROVED \(USER DECISION 20\d\d-\d\d-\d\d\)", c[-1])) and bool(re.match(r"\*\*R1: the trial check is corrected", c[1]))
+    return False
+
+
+def reader_agrees(commit: str) -> bool:
+    """Does the second reader's file, at this commit, agree with exactly the committed trial check (its git name, first 12 signs)?"""
+    if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        return False
+    try:
+        text = CS._git("show", f"{commit}:{READER_FILE}")
+    except CS.subprocess.CalledProcessError:
+        return False
+    name = CS.blob((HERE / CHECK).read_bytes())[:12]
+    return any(name in x and re.search(r"\bagree[sd]?\b", x, re.I) and not re.search(r"\b(not|disagree[sd]?)\b", x, re.I) for x in text.splitlines())
 
 
 # ------------------------------------------------------------------------------------------- files
@@ -70,16 +93,38 @@ def verdict(parts: str) -> str | None:
     return json.loads(f.read_text(encoding="utf-8"))["status"] if f.exists() else None
 
 
+def trial_problems() -> list[str]:
+    """Why the trial does not count as passed; empty: it does. The trial stopped once (2026-12-24), so only the second rule, made by the committed check on the same
+    four pictures, opens the way (protocol section 11.1)."""
+    names = ("out/step20_trial_rule2.json", "out/step20_trial_ok.json")
+    if (HERE / names[0]).exists() and json.loads((HERE / names[0]).read_text(encoding="utf-8")).get("ok") is not True:
+        return ["the trial failed by the second rule: STOP, there is no third rule"]
+    out = [f"{n} is missing or not committed" for n in names if not committed(n)]
+    if out:
+        return out
+    a, b = ((HERE / n).read_bytes() for n in names)
+    r = json.loads(b)
+    if a != b or r.get("rule") != 2 or r.get("ok") is not True or not all(r["tests"].values()) or len(r["tests"]) != 4:
+        out.append("out/step20_trial_ok.json is not a pass of the second rule")
+    if not committed(CHECK) or r.get("check_blob") != CS.blob((HERE / CHECK).read_bytes()):
+        out.append("the trial was not judged by the committed trial check")
+    if r.get("pictures_sha256") != json.loads((HERE / "step18_T_p0_manifest.json").read_text(encoding="utf-8"))["images_sha256"]:
+        out.append("the trial result does not belong to the four stored pictures")
+    return out
+
+
 # ------------------------------------------------------------------------------------------- order
 def order(step: str, looked: bool) -> list[str]:
     """What is missing before ``step``; empty: it is the next one."""
     a, ab = verdict("0"), verdict("0+1")
     led = "out/step18_s1_ledger.jsonl"
-    need = {"trial": [], "walk": [*rendered("step18_T_p0"), "out/step20_trial_ok.json"], "set-a": ["out/step20_trial_ok.json", "out/step20_walk_ok.json"],
+    need = {"trial": rendered("step18_T_p0"), "walk": rendered("step18_T_p0"), "set-a": ["out/step20_walk_ok.json"],
             "fit-a": rendered("step18_R1_p0"), "set-b": ["out/step18_s1_R1_p0_nominal.json", led], "fit-ab": [*rendered("step18_R1_p1"), "out/step18_s1_R1_p0_nominal.json", led],
             "score": ["out/step18_s1_R1_p0_nominal.json", led] + ([] if a == "CALIBRATED" else ["out/step18_s1_R1_p0+1_nominal.json"])}[step]
     out = [f"{n} is missing or not committed" for n in need if not committed(n)]
-    done = {"trial": "out/step20_trial_ok.json", "walk": "out/step20_walk_ok.json", "set-a": "out/step18_R1_p0_inputs.json", "fit-a": "out/step18_s1_R1_p0_nominal.json",
+    if step != "trial":
+        out += trial_problems()
+    done = {"trial": "out/step20_trial_rule2.json", "walk": "out/step20_walk_ok.json", "set-a": "out/step18_R1_p0_inputs.json", "fit-a": "out/step18_s1_R1_p0_nominal.json",
             "set-b": "out/step18_R1_p1_inputs.json", "fit-ab": "out/step18_s1_R1_p0+1_nominal.json", "score": "results_step20_r1_score_nominal.json"}[step]
     if (HERE / done).exists():
         out.append(f"this step is done ({done} exists)")
@@ -92,9 +137,13 @@ def order(step: str, looked: bool) -> list[str]:
     return out
 
 
-def gate(step: str, number: str, looked: bool, log: str | None = None) -> tuple[int, list[str]]:
+def gate(step: str, numbers: list[str], looked: bool, log: str | None = None, reader: str = "") -> tuple[int, list[str]]:
     log = P.main_decision_log(P.MAIN_REPO) if log is None else log
-    never = [] if approval_row(log, number) else [f"{number} on main is not the user's own decision for run_r1.sh"]
+    never = [] if any(approval_row(log, n) for n in numbers) else [f"none of {numbers} on main is the user's own decision for run_r1.sh"]
+    if not any(second_rule_row(log, n) for n in numbers):
+        never.append(f"none of {numbers} on main is the user's own decision that the trial check is corrected")
+    if step == "set-a" and not reader_agrees(reader):
+        never.append(f"set A starts only after the second reader agrees with this trial check ({CS.blob((HERE / CHECK).read_bytes())[:12]}): --reader-agreed COMMIT")
     if not P.pr3_closing_row(log):
         never.append("PR3 is not closed in the decision log on main")
     never += order(step, looked)
@@ -131,7 +180,8 @@ def other_project(proc: Path = Path("/proc")) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=(*STEPS, "status", "robot-files"))
-    ap.add_argument("--approval", default="")
+    ap.add_argument("--approval", nargs="+", default=[])
+    ap.add_argument("--reader-agreed", default="", metavar="COMMIT")
     ap.add_argument("--looked", action="store_true")
     a = ap.parse_args()
     if a.step == "robot-files":
@@ -145,7 +195,7 @@ def main() -> int:
         for s in STEPS:
             print(f"{s:7s}", order(s, True) or "NEXT, or possible now")
         return 0
-    code, why = gate(a.step, a.approval, a.looked)
+    code, why = gate(a.step, a.approval, a.looked, reader=a.reader_agreed)
     print(f"other project ({OTHER_PROJECT}): {other_project()} processes, not ours, ignored and not touched")
     print({0: "GO", 3: "NOT NOW", 4: "NOT ALLOWED"}[code], *why, sep="\n  ")
     return code

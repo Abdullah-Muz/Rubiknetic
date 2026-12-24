@@ -35,7 +35,7 @@ def make(out: Path, part: int, run: str = "R1", n: int = 40) -> None:
             rows[P.CAMS[i]] = {"e0.4": len(rgb)}
             rgb.append(SY.cast(c, R, t, Rg @ SY.R_GT0, Rg @ SY.T_GT0 + tg, light, gain=P.S1_EXPOSURE))
         st.append({"pose": k, "rows": rows, "exposure": {c: [P.S1_EXPOSURE] for c in P.CAMS}, "gripper_pose": {"R": Rg.tolist(), "t": tg.tolist()}})
-        lb.append({"cube_pose": {"R": R.tolist(), "t": t.tolist()}, "cube_in_gripper": {"R": (Rg.T @ R).tolist(), "t": (Rg.T @ (t - tg)).tolist()}})
+        lb.append({"truth_facelets": "".join(f for f, _ in SY.SLOTS), "cube_pose": {"R": R.tolist(), "t": t.tolist()}, "cube_in_gripper": {"R": (Rg.T @ R).tolist(), "t": (Rg.T @ (t - tg)).tolist()}})
         F = Rg @ SY.R_GT0
         mat.append([F] * len(boxes))
         pos.append([F @ ((a + b) / 2) + Rg @ SY.T_GT0 + tg for a, b in boxes])

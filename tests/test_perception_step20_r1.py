@@ -184,7 +184,7 @@ def test_trial_check_accepts_a_right_picture_and_refuses_wrong_ones(tmp_path, sp
     M.make(tmp_path, 0, "T", 1)
     f = tmp_path / "step18_T_p0_images.npz"
     a = np.load(f)["rgb"]
-    a = {None: a, "flip": a[:, ::-1], "shift": np.roll(a, 1, 2), "black": a // 60}[spoil]
+    a = {None: a, "flip": a[:, ::-1], "shift": np.roll(a, 1, 2), "black": a // 60}[spoil]                       # the second rule, on ray-cast pictures
     np.savez_compressed(f, rgb=a)
     r = TC.check(tmp_path)
     assert r["ok"] is (spoil is None), r

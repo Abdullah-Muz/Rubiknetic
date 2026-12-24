@@ -31,10 +31,10 @@ The check expects every sticker edge that faces the camera. **It does not know w
 | usable pictures | 36, 38, 40, 23 | 75, 75, 80, 49 | at least 12 |
 | pictures with too low a share | 12 % | 10 % | at most 20 % |
 | two s.d. against the line, worst value: ideal | 0.65 | 0.42 | at most 1 |
-| the same, scaled from the synthetic rigs | about 0.9 (0.7-1.9) | about 0.7 (0.5-1.3) | at most 1 |
 
 - **A refusal for too few edges is unlikely.** The trial pose is a bad one for the low camera.
-- **A refusal for uncertainty stays possible:** about even for set A alone, less likely for both sets. This is milder than the reviewer's 4 of 5.
+- **A refusal for uncertainty stays possible.** The second reader ran d3's own fit on simulated edge distances at the planned poses: set A accepted in 6 of 10 runs, or 2 of 10 if some errors repeat; both sets together in 5 of 5, or 7 of 8. So: **open. Set A alone about even or
+  worse, both together better, start values unknown.** (Corrected 2026-12-24. A line "scaled from the synthetic rigs, about 0.9" was removed: its calculation was in no script.)
 - Weak points: rates from one pose and one light; edge errors taken as independent (0.10 px); the start value is not forecast. A forecast is not a result.
 
 ## 3. What may be changed now?
@@ -49,6 +49,8 @@ The trial pictures have been seen, set A has not. §10.3: nothing in the setting
 | d | Go on without a check, or lower the number 20 until it passes | Not honest | not offered |
 
 A repeated trial of the same pose gives the same pictures. A trial of another pose costs 4 renders and would exceed the 324 of P-232 if set B is needed.
+
+**Decided on 2026-12-24:** option a, by the user (P-235), with the second reader's stricter wording instead of the one above: protocol §11.1.
 
 ## 4. Recommendation (`PROPOSAL`)
 

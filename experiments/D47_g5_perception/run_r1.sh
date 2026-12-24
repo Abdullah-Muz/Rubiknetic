@@ -1,6 +1,6 @@
 #!/bin/bash
 # D47 step 20, R1: ONE step per call, in WSL, in the foreground. STEP20_R1_PROTOCOL.md section 10.7, STEP20_RUN_CARD.md.
-#   bash run_r1.sh STEP --approval P-xxx [--looked]     STEP: trial | walk | set-a | fit-a | set-b | fit-ab | score
+#   bash run_r1.sh STEP --approval P-232 P-235 [--looked --reader-agreed COMMIT]     STEP: trial | walk | set-a | fit-a | set-b | fit-ab | score
 #   bash run_r1.sh status                                what is done, what comes next
 # Exit: 0 step finished (a refusal by d3 is a finished step)   1 the step failed: STOP and report   2 wrong call
 #       3 not now (lock, memory, another run of this project): ask again later   4 not allowed (order, approval, files)   124 time limit
@@ -24,7 +24,7 @@ run() { nice -n 10 timeout --foreground "$1" "$PY" -B "$D/$2" "${@:3}" 9>&-; }
 echo "$(date -u +%FT%TZ) START $STEP $*" >> "$LOG"
 trap 'echo "interrupted by Ctrl-C"' INT       # so that the end is still logged
 case "$STEP" in
-  trial)  { [ -f "$D/out/step18_T_p0_inputs.json" ] || run 2400 render_step18.py T --part 0; } && run 1200 step20_trial_check.py ;;
+  trial)  run 1200 step20_trial_check.py ;;        # the four stored pictures, no new render (P-235)
   walk)   run 1200 step20_walk.py ;;
   set-a)  run 2400 render_step18.py R1 --part 0 ;;
   fit-a)  run 1200 step18_s1_from_renders.py R1 0 nominal ;;
