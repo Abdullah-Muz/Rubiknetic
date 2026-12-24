@@ -1,0 +1,1685 @@
+{
+ "check_of_the_check": {
+  "pads of both arms on one face, 25 mm deep: 56.8 - 30 - 25 mm": {
+   "believed": 1.95,
+   "contact list with body_margin set": 1.95,
+   "real": 1.95
+  },
+  "the same, 30 mm deep: in each other": {
+   "believed": -3.05,
+   "contact list with body_margin set": -3.05,
+   "real": -3.05
+  },
+  "pads across, one layer: free": {
+   "believed": 60.0,
+   "contact list with body_margin set": 19.99,
+   "real": 24.62
+  },
+  "arm to table, from the mesh points and asked directly": [
+   223.76,
+   223.76
+  ],
+  "with and without leaving pairs out by their spheres": {
+   "arm_arm": [
+    24.616,
+    24.616
+   ],
+   "self_A": [
+    38.513,
+    38.513
+   ],
+   "self_B": [
+    28.161,
+    28.161
+   ]
+  },
+  "random postures, class by class: collisions": {
+   "both see it": 189,
+   "only the contact list": 0,
+   "only asked directly": 0,
+   "neither": 1811,
+   "deepest one that the contact list missed, mm": 0.0
+  },
+  "random postures without a collision, contact list as it is: minus real gap, mm": {
+   "values": 726,
+   "more than 1 mm too large": 21,
+   "more than 1 mm too small": 0,
+   "smallest": -0.1,
+   "largest": 39.9
+  },
+  "random postures without a collision, contact list with body_margin set: minus real gap, mm": {
+   "values": 726,
+   "more than 1 mm too large": 0,
+   "more than 1 mm too small": 0,
+   "smallest": -0.9,
+   "largest": 0.3
+  },
+  "remade_check_against_the_values_stored_in_the_plans_mm": {
+   "compared": 4420,
+   "largest_difference": 0.000499
+  }
+ },
+ "paths": 2660,
+ "poses_per_waypoint": "0.01 rad per joint at most",
+ "no_inverse_kinematics": 0,
+ "by_path": {
+  "B's line to its grasp": {
+   "paths": 442,
+   "believed_least_mm": 9.146,
+   "real_least_mm": 9.146,
+   "largest_overstatement_mm": 46.7,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 221,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "transit": {
+   "paths": 442,
+   "believed_least_mm": 10.891,
+   "real_least_mm": 10.285,
+   "largest_overstatement_mm": 42.9,
+   "below_the_planners_limit": 16,
+   "of_these_flown": 4,
+   "limit_mm": [
+    10.0,
+    15.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "A leaves its old grasp": {
+   "paths": 442,
+   "believed_least_mm": 11.234,
+   "real_least_mm": 11.237,
+   "largest_overstatement_mm": 46.7,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": false
+  },
+  "A goes to its new grasp": {
+   "paths": 442,
+   "believed_least_mm": 19.117,
+   "real_least_mm": 19.117,
+   "largest_overstatement_mm": 26.1,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": false
+  },
+  "carry": {
+   "paths": 286,
+   "believed_least_mm": 0.865,
+   "real_least_mm": 0.613,
+   "largest_overstatement_mm": 37.2,
+   "below_the_planners_limit": 6,
+   "of_these_flown": 3,
+   "limit_mm": [
+    10.0
+   ],
+   "below_10_mm": 6,
+   "below_5_mm": 6,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "B's line to the turn": {
+   "paths": 78,
+   "believed_least_mm": 14.025,
+   "real_least_mm": 14.018,
+   "largest_overstatement_mm": 37.0,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "turn": {
+   "paths": 168,
+   "believed_least_mm": 14.686,
+   "real_least_mm": 12.95,
+   "largest_overstatement_mm": 47.0,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "B leaves its pre-grasp": {
+   "paths": 90,
+   "believed_least_mm": 14.686,
+   "real_least_mm": 14.686,
+   "largest_overstatement_mm": 17.8,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "B's way to the turn": {
+   "paths": 90,
+   "believed_least_mm": 14.686,
+   "real_least_mm": 14.686,
+   "largest_overstatement_mm": 10.2,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    14.65,
+    15.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "B goes in": {
+   "paths": 90,
+   "believed_least_mm": 14.686,
+   "real_least_mm": 14.686,
+   "largest_overstatement_mm": 0.1,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": true
+  },
+  "B's last 40 mm to the turn": {
+   "paths": 90,
+   "believed_least_mm": 14.025,
+   "real_least_mm": 14.013,
+   "largest_overstatement_mm": 22.0,
+   "below_the_planners_limit": 0,
+   "of_these_flown": 0,
+   "limit_mm": [
+    0.0
+   ],
+   "below_10_mm": 0,
+   "below_5_mm": 0,
+   "touching": 0,
+   "looked_at_by_the_compiler": false
+  }
+ },
+ "ten_smallest": [
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": false,
+   "step": 4,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 1.2,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": null
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": true,
+   "step": 4,
+   "path": "carry",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 1.2,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 2
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": false,
+   "step": 12,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": null
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": true,
+   "step": 12,
+   "path": "carry",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 2
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528147",
+   "tour": "s28147",
+   "flown": true,
+   "step": 4,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 1,
+    "robot_block": 0,
+    "phases": 2
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528147",
+   "tour": "s28147",
+   "flown": false,
+   "step": 4,
+   "path": "carry",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": null
+  },
+  {
+   "plan": "pilot_r2/seq_528151",
+   "tour": "s28151",
+   "flown": true,
+   "step": 23,
+   "path": "B's line to its grasp",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 9.1,
+   "believed_mm": 9.1,
+   "class": "arm_arm",
+   "parts": [
+    "xarm_gripper_base_link/mesh",
+    "B_right_finger/mesh"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   }
+  },
+  {
+   "plan": "pilot_r2/seq_528153",
+   "tour": "s28153",
+   "flown": false,
+   "step": 21,
+   "path": "B's line to its grasp",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 9.1,
+   "believed_mm": 9.1,
+   "class": "arm_arm",
+   "parts": [
+    "xarm_gripper_base_link/mesh",
+    "B_right_finger/mesh"
+   ],
+   "logged_contacts": null
+  },
+  {
+   "plan": "pilot_r2/seq_528153",
+   "tour": "s28153",
+   "flown": false,
+   "step": 27,
+   "path": "B's line to its grasp",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 9.1,
+   "believed_mm": 9.1,
+   "class": "arm_arm",
+   "parts": [
+    "xarm_gripper_base_link/mesh",
+    "B_right_finger/mesh"
+   ],
+   "logged_contacts": null
+  },
+  {
+   "plan": "pilot_r2/seq_528155",
+   "tour": "s28155",
+   "flown": true,
+   "step": 19,
+   "path": "B's line to its grasp",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 9.1,
+   "believed_mm": 9.1,
+   "class": "arm_arm",
+   "parts": [
+    "xarm_gripper_base_link/mesh",
+    "B_right_finger/mesh"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   }
+  }
+ ],
+ "ten_smallest_kinds": [
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": false,
+   "step": 4,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 1.2,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": null,
+   "paths_like_this": 3
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": true,
+   "step": 4,
+   "path": "carry",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 1.2,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 2
+   },
+   "paths_like_this": 3
+  },
+  {
+   "plan": "pilot_r2/seq_528151",
+   "tour": "s28151",
+   "flown": true,
+   "step": 23,
+   "path": "B's line to its grasp",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 9.1,
+   "believed_mm": 9.1,
+   "class": "arm_arm",
+   "parts": [
+    "xarm_gripper_base_link/mesh",
+    "B_right_finger/mesh"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "paths_like_this": 99
+  },
+  {
+   "plan": "pilot_r2/seq_528151",
+   "tour": "s28151",
+   "flown": true,
+   "step": 0,
+   "path": "B's line to its grasp",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 9.9,
+   "believed_mm": 10.5,
+   "class": "robot_cube",
+   "parts": [
+    "B_left_finger/B_left_fingertip_c1",
+    "cube_full/cube_full"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "paths_like_this": 122
+  },
+  {
+   "plan": "pilot_r2/seq_528151",
+   "tour": "s28151",
+   "flown": false,
+   "step": 12,
+   "path": "transit",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": null,
+   "paths_like_this": 3
+  },
+  {
+   "plan": "pilot_r2/seq_528151",
+   "tour": "s28151",
+   "flown": true,
+   "step": 12,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "paths_like_this": 3
+  },
+  {
+   "plan": "pilot_r2/seq_528152",
+   "tour": "s28152",
+   "flown": true,
+   "step": 5,
+   "path": "transit",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 10.9,
+   "believed_mm": 10.9,
+   "class": "self_A",
+   "parts": [
+    "link2/mesh",
+    "link5/mesh"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "paths_like_this": 34
+  },
+  {
+   "plan": "pilot_r2/seq_528152",
+   "tour": "s28152",
+   "flown": false,
+   "step": 5,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 10.9,
+   "believed_mm": 10.9,
+   "class": "self_A",
+   "parts": [
+    "link2/mesh",
+    "link5/mesh"
+   ],
+   "logged_contacts": null,
+   "paths_like_this": 34
+  },
+  {
+   "plan": "pilot_r2/seq_528152",
+   "tour": "s28152",
+   "flown": true,
+   "step": 5,
+   "path": "A leaves its old grasp",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 11.2,
+   "believed_mm": 11.2,
+   "class": "self_A",
+   "parts": [
+    "link2/mesh",
+    "link5/mesh"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "paths_like_this": 34
+  },
+  {
+   "plan": "pilot_r2/seq_528152",
+   "tour": "s28152",
+   "flown": false,
+   "step": 5,
+   "path": "A leaves its old grasp",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 11.2,
+   "believed_mm": 11.2,
+   "class": "self_A",
+   "parts": [
+    "link2/mesh",
+    "link5/mesh"
+   ],
+   "logged_contacts": null,
+   "paths_like_this": 34
+  }
+ ],
+ "below_the_planners_limits": [
+  {
+   "plan": "pilot_r2/seq_528151",
+   "tour": "s28151",
+   "flown": false,
+   "step": 12,
+   "path": "transit",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "robot_table": {
+     "real": 10.285,
+     "believed": 16.323,
+     "limit": 15.0,
+     "parts": [
+      "left_finger/mesh",
+      "world/table"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r2/seq_528151",
+   "tour": "s28151",
+   "flown": true,
+   "step": 12,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "classes": {
+    "robot_table": {
+     "real": 10.285,
+     "believed": 16.323,
+     "limit": 15.0,
+     "parts": [
+      "left_finger/mesh",
+      "world/table"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r2/seq_528154",
+   "tour": "s28154",
+   "flown": false,
+   "step": 18,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r2/seq_528154",
+   "tour": "s28154",
+   "flown": false,
+   "step": 25,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": false,
+   "step": 4,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 1.2,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "robot_stand": {
+     "real": 0.613,
+     "believed": 1.224,
+     "limit": 10.0,
+     "parts": [
+      "left_inner_knuckle/mesh",
+      "world/stand"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": true,
+   "step": 4,
+   "path": "carry",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 1.2,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 2
+   },
+   "classes": {
+    "robot_stand": {
+     "real": 0.613,
+     "believed": 1.224,
+     "limit": 10.0,
+     "parts": [
+      "left_inner_knuckle/mesh",
+      "world/stand"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": false,
+   "step": 12,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "robot_stand": {
+     "real": 0.613,
+     "believed": 0.865,
+     "limit": 10.0,
+     "parts": [
+      "left_inner_knuckle/mesh",
+      "world/stand"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": true,
+   "step": 12,
+   "path": "carry",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 2
+   },
+   "classes": {
+    "robot_stand": {
+     "real": 0.613,
+     "believed": 0.865,
+     "limit": 10.0,
+     "parts": [
+      "left_inner_knuckle/mesh",
+      "world/stand"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528146",
+   "tour": "s28146",
+   "flown": true,
+   "step": 28,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528147",
+   "tour": "s28147",
+   "flown": true,
+   "step": 4,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 1,
+    "robot_block": 0,
+    "phases": 2
+   },
+   "classes": {
+    "robot_stand": {
+     "real": 0.613,
+     "believed": 0.865,
+     "limit": 10.0,
+     "parts": [
+      "left_inner_knuckle/mesh",
+      "world/stand"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528147",
+   "tour": "s28147",
+   "flown": false,
+   "step": 4,
+   "path": "carry",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "robot_stand": {
+     "real": 0.613,
+     "believed": 0.865,
+     "limit": 10.0,
+     "parts": [
+      "left_inner_knuckle/mesh",
+      "world/stand"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528149",
+   "tour": "s28149",
+   "flown": false,
+   "step": 13,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528149",
+   "tour": "s28149",
+   "flown": false,
+   "step": 20,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r2/seq_528156",
+   "tour": "s28156",
+   "flown": false,
+   "step": 12,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r2/seq_528156",
+   "tour": "s28156",
+   "flown": false,
+   "step": 20,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r3/seq_528163",
+   "tour": "s28163",
+   "flown": true,
+   "step": 26,
+   "path": "transit",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "classes": {
+    "robot_table": {
+     "real": 10.285,
+     "believed": 16.323,
+     "limit": 15.0,
+     "parts": [
+      "left_finger/mesh",
+      "world/table"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r3/seq_528163",
+   "tour": "s28163",
+   "flown": false,
+   "step": 26,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "robot_table": {
+     "real": 10.285,
+     "believed": 16.323,
+     "limit": 15.0,
+     "parts": [
+      "left_finger/mesh",
+      "world/table"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r3/seq_528166",
+   "tour": "s28166",
+   "flown": false,
+   "step": 19,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r3/seq_528167",
+   "tour": "s28167",
+   "flown": true,
+   "step": 15,
+   "path": "transit",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 7
+   },
+   "classes": {
+    "robot_table": {
+     "real": 10.285,
+     "believed": 16.323,
+     "limit": 15.0,
+     "parts": [
+      "left_finger/mesh",
+      "world/table"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r3/seq_528167",
+   "tour": "s28167",
+   "flown": false,
+   "step": 15,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 10.3,
+   "believed_mm": 16.3,
+   "class": "robot_table",
+   "parts": [
+    "left_finger/mesh",
+    "world/table"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "robot_table": {
+     "real": 10.285,
+     "believed": 16.323,
+     "limit": 15.0,
+     "parts": [
+      "left_finger/mesh",
+      "world/table"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r3/seq_528168",
+   "tour": "s28168",
+   "flown": false,
+   "step": 20,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  },
+  {
+   "plan": "pilot_r3/seq_528168",
+   "tour": "s28168",
+   "flown": false,
+   "step": 27,
+   "path": "transit",
+   "hold": "straddle",
+   "move": null,
+   "side": null,
+   "real_mm": 14.3,
+   "believed_mm": 22.0,
+   "class": "arm_arm",
+   "parts": [
+    "right_finger/mesh",
+    "B_left_outer_knuckle/mesh"
+   ],
+   "logged_contacts": null,
+   "classes": {
+    "arm_arm": {
+     "real": 14.267,
+     "believed": 22.008,
+     "limit": 15.0,
+     "parts": [
+      "right_finger/mesh",
+      "B_left_outer_knuckle/mesh"
+     ]
+    }
+   }
+  }
+ ],
+ "operations_below_a_limit": 16,
+ "largest_change_of_a_real_gap_by_sampling_a_carry_finer_mm": 0.16,
+ "how_wrong_the_contact_list_is": {
+  "arm_arm": {
+   "paths": 2660,
+   "more_than_1_mm_too_large": 1776,
+   "more_than_0.1_mm_too_small": 0,
+   "smallest_real_mm": 9.1,
+   "smallest_believed_mm": 9.1
+  },
+  "robot_table": {
+   "paths": 2660,
+   "more_than_1_mm_too_large": 6,
+   "more_than_0.1_mm_too_small": 0,
+   "smallest_real_mm": 10.3,
+   "smallest_believed_mm": 16.3
+  },
+  "self_A": {
+   "paths": 2660,
+   "more_than_1_mm_too_large": 0,
+   "more_than_0.1_mm_too_small": 48,
+   "smallest_real_mm": 10.9,
+   "smallest_believed_mm": 10.9
+  },
+  "self_B": {
+   "paths": 2660,
+   "more_than_1_mm_too_large": 0,
+   "more_than_0.1_mm_too_small": 0,
+   "smallest_real_mm": 15.6,
+   "smallest_believed_mm": 15.6
+  },
+  "robot_cube": {
+   "paths": 2660,
+   "more_than_1_mm_too_large": 473,
+   "more_than_0.1_mm_too_small": 0,
+   "smallest_real_mm": 9.9,
+   "smallest_believed_mm": 10.5
+  },
+  "robot_stand": {
+   "paths": 286,
+   "more_than_1_mm_too_large": 280,
+   "more_than_0.1_mm_too_small": 0,
+   "smallest_real_mm": 0.6,
+   "smallest_believed_mm": 0.9
+  }
+ },
+ "flown_with_contact": [
+  {
+   "plan": "pilot_d10/seq_528147",
+   "tour": "s28147",
+   "flown": true,
+   "step": 4,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 0.6,
+   "believed_mm": 0.9,
+   "class": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "logged_contacts": {
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 1,
+    "robot_block": 0,
+    "phases": 2
+   }
+  },
+  {
+   "plan": "pilot_d10/seq_528149",
+   "tour": "s28149",
+   "flown": true,
+   "step": 14,
+   "path": "carry",
+   "hold": "c1",
+   "move": null,
+   "side": null,
+   "real_mm": 14.7,
+   "believed_mm": 14.7,
+   "class": "robot_cube",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "cube_full/cube_full"
+   ],
+   "logged_contacts": {
+    "arm_arm": 1,
+    "robot_table": 0,
+    "robot_cube_nonpad": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "phases": 2
+   }
+  }
+ ],
+ "contacts_logged_in_the_simulation": {
+  "s28151": {
+   "operations_done": 32,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28152": {
+   "operations_done": 26,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28153": {
+   "operations_done": 11,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28154": {
+   "operations_done": 27,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28155": {
+   "operations_done": 22,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28145": {
+   "operations_done": 22,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28146": {
+   "operations_done": 30,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28147": {
+   "operations_done": 22,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 1,
+   "robot_block": 0
+  },
+  "s28148": {
+   "operations_done": 10,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28149": {
+   "operations_done": 15,
+   "arm_arm": 1,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28150": {
+   "operations_done": 7,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28156": {
+   "operations_done": 25,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28157": {
+   "operations_done": 26,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28158": {
+   "operations_done": 30,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28159": {
+   "operations_done": 27,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28160": {
+   "operations_done": 28,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28163": {
+   "operations_done": 28,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28164": {
+   "operations_done": 25,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28165": {
+   "operations_done": 30,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28166": {
+   "operations_done": 28,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28167": {
+   "operations_done": 25,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28168": {
+   "operations_done": 33,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28169": {
+   "operations_done": 29,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28170": {
+   "operations_done": 25,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28171": {
+   "operations_done": 26,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  },
+  "s28172": {
+   "operations_done": 26,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_cube_nonpad": 0,
+   "robot_stand": 0,
+   "robot_block": 0
+  }
+ },
+ "flown_paths": 1369,
+ "flown_paths_with_a_logged_contact": 2,
+ "least_flown_mm": 0.6
+}
