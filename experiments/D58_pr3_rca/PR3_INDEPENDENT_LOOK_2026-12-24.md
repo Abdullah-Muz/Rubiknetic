@@ -21,9 +21,9 @@ unsupported moment. The result is narrower than it sounds in four ways (findings
 1. **The pass was partly lucky with sensor noise.** `FACT`: at s28166 handoff 13 the first release window had a load of 0.035 N
    (0.11 N needed) and was re-checked only because its slope was 3.16 N/s (above 2.5 needed). Without the noise the slope is
    2.91 N/s. `INFERENCE`: with the noise drawn again on the recorded forces, this release is stopped as a "drop" in 17 % of
-   draws, although B held the cube with at least 18.0 N per finger. s28170 k7 gives 2.7 %, s28170 k5 0.2 %, the other 79 about 0.
+   draws, although B held the cube with at least 18.0 N per finger. s28170 k7 gives 2.9 %, s28170 k5 0.2 %, the other 79 about 0.
    Same ten tours, new noise: about 19 % chance of at least one false stop, which fails the tour. Nearly all of it comes from one
-   release, so the rate for new tours is very uncertain. `FACT`: 9 of 82 first windows lie below 0.216 N, the clean minimum
+   release, so the rate for new tours is very uncertain (exact calculation and options: `RELEASE_CHECK_RISK_2026-12-24.md`). `FACT`: 9 of 82 first windows lie below 0.216 N, the clean minimum
    behind the 0.11 N threshold (P-182).
 2. **Ten tours say little about the tour failure rate.** See "Statistics".
 3. **The turn angle rests on one measuring program.** `FACT`: the traces hold no cubie or layer angle. Both scorers read the
