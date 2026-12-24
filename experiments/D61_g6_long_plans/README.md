@@ -114,7 +114,7 @@ the planned way. Never made in the other nine tours: 3 of 142, at every limit.
    after 180 degrees (280) and half turns on side -y after 180 degrees (65). `INFERENCE`: B unrolls before it moves to the cube, as in PR3's five quarter turns on -y, so the risk looks small.
 2. `INFERENCE` (from the code and the recorded corrections; the angle itself is not recorded): a half turn on side +x after 180 degrees commands this joint to at most 357.3 degrees in PR3. If its limit is
    360 degrees, 2.7 degrees are left. PR3 did 9 such turns without a failure; a solve of a random state has about 2.3. The small correction before each handoff (at most 0.7 degrees in PR3) uses the same room.
-   **To check in the simulator before long solves.**
+   **Followed up in `ARM_B_LAST_JOINT_2026-12-24.md`** (limit, worst case, records, scored draws, the other joints; 8 more tests in `test_d61_last_joint.py`).
 
 ## 6. What the connection to G6 needs (`PROPOSAL`)
 
