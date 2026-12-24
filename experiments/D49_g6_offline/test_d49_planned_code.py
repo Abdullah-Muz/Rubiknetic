@@ -426,3 +426,14 @@ def test_F6_the_start_refuses_such_a_list_but_not_its_rerun(case):
         with pytest.raises(X.Refusal) as e:
             X.execute(case.out, doc, info, "c", T.ENV, "c", r10_log=r10, **kw)
         assert ("registered list: exactly one stage" in str(e.value)) is want
+
+
+def test_F3_the_two_long_plan_files_are_what_their_draws_give():
+    """Rebuilt from the draw and planned again, without a simulator. No compile was started."""
+    planner = P.Planner()
+    for draw, ops in ((880020, 105), (880021, 96)):
+        spec = json.loads((GO.HERE / "s0_dryrun" / "specs" / f"spec_{draw}.json").read_text(encoding="utf-8"))
+        g = spec["g6"]
+        assert P.verify_plan_spec(spec, planner=planner) == [] and g["draw_seed"] == draw and g["draw_rule"]["kind"] == X.STAGE_R
+        assert (g["status"], g["counts"]["ops_incl_t0"]) == ("PLANNED_NOT_COMPILED", ops) and GO.LONG_TURNS[0] <= g["counts"]["turns"] <= GO.LONG_TURNS[1]
+        assert "never to be reused" in g["label"] and SA.registry_rows(g["trial_seed"], g["trial_seed"], "seed")[0].status == "used"

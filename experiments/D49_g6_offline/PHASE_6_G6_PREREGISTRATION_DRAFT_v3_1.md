@@ -160,7 +160,7 @@ The clock stood still while the plan was computed." Every claim also carries "(c
 
 | Step | Content | Counts for the result? |
 |---|---|---|
-| S1 part 1 | compile only: the 10 prepared short plans and 2 long plans (draws 880020 and 880021, development draws already used for planning). All must compile | no |
+| S1 part 1 | compile only: the 10 prepared short plans and 2 long plans (draws 880020 and 880021, development draws already used for planning). All must compile. The launcher `s1_compile.sh` holds these twelve; about 4.6 to 6.1 CPU-hours | no |
 | S1 part 2 | 3 short solves (10-move scrambles, about 50 operations; seeds 52000-52002), then **2 repeats of one of them** (§4.3) | no |
 | P | 3 more short solves (seeds 52100-52102) | no |
 | L | 1 long solve (random state, about 100 operations; seed 52003). Tests length, memory and time; need not pass | no |

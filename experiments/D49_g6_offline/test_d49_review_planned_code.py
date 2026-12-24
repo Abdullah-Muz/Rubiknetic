@@ -178,7 +178,6 @@ def test_FACT_four_items_are_open_and_the_first_list_is_refused(case):
         GO.announce(case.reg, case.doc, "now")
 
 
-@open_("F3")
 def test_F3_the_pinned_launcher_already_holds_the_two_long_plans():
     text = (Path(GO.HERE) / "s1_compile.sh").read_text(encoding="utf-8")
     assert "880020" in text and "880021" in text

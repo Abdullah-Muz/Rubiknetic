@@ -1,14 +1,15 @@
 #!/bin/bash
 # D49 S1 compile launcher (G6 stage S1; UNSCORED; PREPARED, NOT RUN; DRAFT PROPOSAL).
 #
-# Would compile the 10 S0 stage-S plan specs (s0_dryrun/specs/spec_938000-938009.json: random_scramble(10, draw),
-# draws registered as offline planning only, README §15.3) with
-#   g6_compile.py --specs <10 specs> --keep OUTDIR/plans --out OUTDIR/summary.json --workers 3 --confirm-compile
+# Would compile 12 plan specs of s0_dryrun/specs (draft v3.1 §4.1, S1 part 1): the 10 S0 stage-S specs (spec_938000-938009.json:
+# random_scramble(10, draw), draws registered as offline planning only, README §15.3) and 2 long ones (spec_880020 and spec_880021.json:
+# random states, 105 and 96 operations, development draws, never G6 trial draws) with
+#   g6_compile.py --specs <12 specs> --keep OUTDIR/plans --out OUTDIR/summary.json --workers 3 --confirm-compile
 # (G4 round-2 compile semantics: k 8, ranks 5/6/8 excluded, 10 mm stand gate, P1 0.2 rad; README §10.1), after a
 # --dry-run preflight of the same specs, with the compile's stdout/stderr going through the run_logged copy in this
 # folder (run_logged.sh) into OUTDIR/s1_compile.log, so a compile worker left behind cannot hang the launcher.
-# A real compile needs MuJoCo kinematics: about 3.2-4.3 CPU-h, 1.3-1.7 h wall on 3 workers, about 2 GB RSS
-# (INFERENCE, s0_dryrun/compile_dryrun_cli.txt). It has NEVER run through this launcher.
+# A real compile needs MuJoCo kinematics: about 4.6-6.1 CPU-h, 2.0-2.6 h wall on 3 workers, about 2 GB RSS
+# (INFERENCE, s0_dryrun/compile_dryrun_cli.txt for the ten, plus 1.3-1.8 CPU-h for the two). It has NEVER run through this launcher.
 #
 # It REFUSES (exit 2, nothing written) unless ALL of these hold, checked in this order:
 #   R1 --confirm-compile is given (prepared only);
@@ -25,7 +26,7 @@
 #   R5 the checkout is clean: `git status --porcelain` (untracked files included) is empty; if git cannot read the tree
 #      (WSL git cannot follow a Windows worktree link, so git.exe through WSL interop is tried) it refuses;
 #   R6 OUTDIR does not exist or is empty;
-#   R7 the 10 spec files exist with the SHA-256s pinned below (the files the approval is about);
+#   R7 the 12 spec files exist with the SHA-256s pinned below (the files the approval is about);
 #   R8 the g6_compile.py --dry-run preflight reports no problem (exit 0).
 #
 # Usage (WSL; any working directory; the checkout is this script's ../..):
@@ -78,6 +79,8 @@ spec_938006.json 3bb2287c6e3511816db4454d206516f508b08636815502056d1a99fadabdf3d
 spec_938007.json aa0a6862f107a2824afa7701195245d6a5187166d2aea40e586dace39126f01f
 spec_938008.json 9fba08374c05a916c688dc4b102826fca346edf600adbeb4558f90337dfd0341
 spec_938009.json f45cb3abbb70908b722d4a98b0917c2c3a32f8e6dd41cebcb86515c40972db86
+spec_880020.json c2d381ba45dd4ecc8c4817c086a76e36737d62b35badc8e1380ac8021b00ecf3
+spec_880021.json 45cc969d0200f14cae47e4232e129711d8cb5fab06c510685e20c54a16850458
 "
 JOB_RE='seq_tour\.py|(^|[ /])run\.py( |$)|run_pilot\.sh|compile_batch\.py|replay\.py|inject\.py|run_stage0\.sh|plan_provenance\.py|g6_compile\.py|g6_exec\.py|c13_probe\.sh'
 

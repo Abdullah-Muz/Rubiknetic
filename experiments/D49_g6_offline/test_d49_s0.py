@@ -15,7 +15,7 @@ D = S0.HERE / "s0_dryrun"
 
 @pytest.fixture(scope="module")
 def specs():
-    fs = sorted((D / "specs").glob("spec_*.json"))
+    fs = sorted((D / "specs").glob("spec_9380*.json"))
     assert len(fs) == 10
     return [json.loads(f.read_text(encoding="utf-8")) for f in fs]
 

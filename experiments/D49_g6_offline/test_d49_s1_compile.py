@@ -67,7 +67,7 @@ def env(tmp_path):
     """A clean fake checkout + every other condition met; returns (env dict, paths)."""
     root = tmp_path / "repo"
     (root / SPEC_REL).mkdir(parents=True)
-    for f in sorted((HERE / "s0_dryrun" / "specs").glob("spec_9380*.json")):
+    for f in sorted((HERE / "s0_dryrun" / "specs").glob("spec_*.json")):
         shutil.copyfile(f, root / SPEC_REL / f.name)
     (root / "docs").mkdir()
     (root / "docs" / "DECISION_LOG.md").write_text(f"# log\n\n| ID | Decision |\n|---|---|\n{APPROVED}\n{UNRELATED}\n")
@@ -117,8 +117,8 @@ def test_pinned_spec_hashes_match_committed_specs():
     text = LAUNCHER.read_text(encoding="utf-8")
     block = text.split('SPECS_SHA256="', 1)[1].split('"', 1)[0]
     pinned = dict(line.split() for line in block.strip().splitlines())
-    files = sorted((HERE / "s0_dryrun" / "specs").glob("spec_9380*.json"))
-    assert len(pinned) == len(files) == 10
+    files = sorted((HERE / "s0_dryrun" / "specs").glob("spec_*.json"))
+    assert len(pinned) == len(files) == 12 and {"spec_880020.json", "spec_880021.json"} <= set(pinned)      # ten short, two long (draft v3.1 §4.1)
     for f in files:
         assert pinned[f.name] == hashlib.sha256(f.read_bytes()).hexdigest()
 
@@ -132,7 +132,7 @@ def test_happy_path_fake_compile(env):
     real = calls[1]["argv"]
     assert real[real.index("--workers") + 1] == "3" and "--allow-concurrent" not in real
     specs = real[real.index("--specs") + 1].split(",")
-    assert [Path(s).name for s in specs] == [f"spec_93800{i}.json" for i in range(10)]
+    assert [Path(s).name for s in specs] == [*(f"spec_93800{i}.json" for i in range(10)), "spec_880020.json", "spec_880021.json"]
     out = (p["tmp"] / "out").resolve()
     assert real[real.index("--keep") + 1] == str(out / "plans")
     assert real[real.index("--out") + 1] == str(out / "summary.json")
@@ -141,7 +141,7 @@ def test_happy_path_fake_compile(env):
     log = (out / "s1_compile.log").read_text()
     assert "approval=P-901 source=docs/DECISION_LOG.md (checkout)" in log
     assert "COMPILED_OK 10 / 10 (fake)" in log                      # through run_logged
-    assert "fake=1" in log and "exit=0" in log and log.count("S1_COMPILE spec ") == 10
+    assert "fake=1" in log and "exit=0" in log and log.count("S1_COMPILE spec ") == 12
     assert "g4_signoff=HEAD:docs/DECISION_LOG.md freeze_commit=" in log
 
 
