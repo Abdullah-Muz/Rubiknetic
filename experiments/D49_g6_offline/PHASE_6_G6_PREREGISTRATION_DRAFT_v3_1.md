@@ -13,8 +13,8 @@ scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six part
 (one stage and 30 solves per registered list; rule b as a proposal), §5.4 (a stop for time is our own fault) and §10 (seeds and their approval). **Revision r9 (2026-12-24), after the closing check:** §4.1 (how the verdict of
 stage S opens stage R), §6.2 (solves that take too long) and §10 (seed 52010). **Revision r10 (2026-12-24), after the last check:** the same sections (what is refused
 at a start, the user's own yes, what the rule for a person cannot do). **Revision r11 (2026-12-24):** §4.2 (one command for plan files), §6.1 and §6.2 (when registered plans are
-compiled; one cap and one mark for each list). **Wording corrected (2026-12-24, no rule changed):** V3-1, V3-14 and V3-17 are recommendations that the user answers; G-32 and G-9 are covered by P-214 and wait for their rows. The plan is
-otherwise closed.
+compiled; one cap and one mark for each list). **Wording corrected (2026-12-24, no rule changed):** V3-1, V3-14 and V3-17 are recommendations that the user answers; G-32 and G-9 are covered by P-214 and wait for their rows. **Revision r12 (2026-12-24), after the review of the
+camera route:** §3 (practice solves use the cameras) and §4.2 (one solver rule from the reading alone). Both go ahead under the user's standing approval P-214; they are not answers of the user. The plan is otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -78,7 +78,8 @@ recomputed."* No code, no effect on PR3.
 ## 3. How the gate can be passed [RECOMMENDED V3-1, the user answers]
 
 **Route:** the scramble is shown on the stickers of a second, visual model. The physics model stays as signed off. The solver and the planner work only from a camera
-reading. The registered stages S and R start after G5 is signed off. Preparation needs no camera (G-14, P-215).
+reading. The registered stages S and R start after G5 is signed off. **The practice solves use the cameras too** [choice N, under P-214; changes G-14, P-215], so that no counted solve
+is the first one with cameras. The program refuses a counted list whose practice solves used another route.
 
 ### 3.1 Which boxes may be ticked
 
@@ -180,7 +181,8 @@ The clock stood still while the plan was computed." Every claim also carries "(c
 
 ### 4.2 Unchanged from v2
 
-Executor: the signed-off G4 controller, hold c1 (v2 §2, §3.2). Solver and planner (v2 §3.3); plan files of G6 seeds are made only with `s1p2_preflight.py specs`, which uses the solver rule of each stage. Seeds 52000-52999, draws 752000-757999 (v2 §3.4); only 52000-52099 are in the registry
+Executor: the signed-off G4 controller, hold c1 (v2 §2, §3.2). Solver and planner (v2 §3.3); plan files of G6 seeds are made only with `s1p2_preflight.py specs`, which uses the solver rule of each stage. **That holds for lists with compiled plans only. With cameras [choice K, under P-214]:** one solver rule for all solves, made from the reading alone. It looks for a solution of at most 10 turns
+within a fixed number of search steps, then for one of at most 20 turns within a second fixed number. It never stops by seconds and is never told the stage or the length of the scramble. The two numbers are set in an offline test before the first practice solve. Seeds 52000-52999, draws 752000-757999 (v2 §3.4); only 52000-52099 are in the registry
 today, the rest should be added now [OPEN V3-10]. Independent re-scorer (v2 §7.5). Bitwise re-run of one trial per stage (v2 §7.6). Storage (v2 §7.8). Exact intervals (v2 §6.1).
 
 ### 4.3 Pose log [TAKEN V3-2]

@@ -9,7 +9,6 @@
 | **Before the first G6 plans are computed, after G4** | May G6 run beside your other project, up to 489 hours for the counted solves and about 100 for preparation? (question 8b; V3-3, V3-5, V3-7) | Yes, later; you get a new estimate from measured times | G6 waits until the other project is not running | **yes** |
 | | Is the scramble shown by coloured stickers and read by cameras, while the clock stands still for planning? (question 4; V3-1) | Yes; every claim says so | Only the version without cameras is left; it can never pass G6 | **yes** |
 | **Before the first practice solve** | May a solve start again once after a crash that provably came from outside? (question 6; V3-14, V3-17) | Yes; every other crash counts as a failure | Every interrupted solve counts as failed | **yes** |
-| | Must the practice solves use the cameras too, and may the solver use only what the camera saw? (two choices found on 2026-12-24) | Yes to both; otherwise the camera start would run for the first time in a counted solve, and the solver would be told the length of the scramble | No camera solve can start | **yes** |
 | | What happens to a solve that hangs? (G-32) | It is only marked; a person may end it after 19 h (short) or 37 h (long), and it then counts as failed | No practice solve can start | no |
 | | How often may a gripper try again in one solve? (G-9) | 3 times, as in G4 | No practice solve can start | no |
 | | Seven practice solves with a fixed limit on failures before the long solves, and a stop if the first ten long ones all fail? (V3-4) | Yes to both | The programs do it, but it is not on record | no |
@@ -24,6 +23,9 @@
 
 **The nine list values I recommend:** (1) with cameras; (2) 10 and 30 solves; (3) at most 71 and 418 hours; (4) seeds from 52200 and from 52210; (5) names B1, G6S, G6R; (6) in the order of the seeds; (7) a mark after 19 and 37 hours;
 (8) 6 GB of free memory; (9) 5 GB of free disk. Names and order must be fixed before any result, because they decide which solve is repeated. The row to copy is in `G6_OPEN_CHOICES_LISTS_2026-12-24.md`, section 1.
+
+**Goes ahead under your general approval, unless you object** (you have not answered on it): the practice solves use the cameras too, and the solver knows only what the cameras saw. Otherwise the camera start would run for the first time in a
+counted solve, and the solver would be told how long the scramble is. Details: `G6_OPEN_CHOICES_LISTS_2026-12-24.md`, section 6, K and N.
 
 **Already taken, only to be written into the log:** V3-2, V3-10, V3-13, V3-15, V3-16, V3-18, V3-19, V3-20.
 

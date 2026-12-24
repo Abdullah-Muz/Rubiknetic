@@ -65,7 +65,7 @@ rounds). I expect one to two hours before G5, and a review after it. After G5 th
 
 ## 6. As built, and where the design was wrong
 
-**Files:** `g6_camera_run.py` (start, files, order, first check), `g6_camera_g5.py` (the five parts that G5 owes; each refuses), second check in `g6_rescore.py`, tests in `test_d49_camera_run.py`, stand-ins for tests in `g6_camera_standin.py`.
+**Files:** `g6_camera_run.py` (start, files, order, first check), `g6_camera_g5.py` (the six parts that are still owed; each refuses), second check in `g6_rescore.py`, tests in `test_d49_camera_run.py`, stand-ins for tests in `g6_camera_standin.py`.
 
 | The design said | Why it was wrong | Built |
 |---|---|---|
@@ -74,9 +74,25 @@ rounds). I expect one to two hours before G5, and a review after it. After G5 th
 | folder `starts/TID/` inside the run folder | the frozen G4 file check makes every unknown folder INVALID | a folder `RUN_camera` beside the run folder, one subfolder for each attempt |
 | the leak search covers every text | five digits of a seed can stand in a SHA-256 by chance, and a good solve would fail | full hashes are not searched |
 | the G5 question is asked in `freeze_start_problems` | that function has no committed decision log | asked in `real_start.py`, where the approval is checked; `signed_off` moved to the pinned `d53_common.py` |
-| **the solver uses "the rule of each stage"** | for short solves that rule contains the length of the scramble (ten turns). A robot that only sees the cube cannot know it | **not built, needs a choice:** `G6_OPEN_CHOICES_LISTS_2026-12-24.md`, section 6 |
+| **the solver uses "the rule of each stage"** | for short solves that rule contains the length of the scramble (ten turns). A robot that only sees the cube cannot know it | not built. Goes ahead under P-214 (not an answer of the user): one rule from the reading alone, limited by search steps, never by seconds; `G6_OPEN_CHOICES_LISTS_2026-12-24.md`, section 6, K |
+| the file guard was only named in the text | no program asked for it: with the five parts of G5 a start would have gone through, and a reader inside the tour's process could take the scramble from the run folder (review H1) | the guarded separate process is a part of its own (`run_guarded`); without it nothing is read and no start is allowed |
 
-**Left for after G5:** the five parts in `g6_camera_g5.py` (pausing tour, reader, joining two views, planner for up to 20 turns, compiler) and the file guard around reader and planner (draft §3.4); the G5 code on the pinned list; a check that the stored G5 reading and the six fields made from it
+**Left for after G5:** the six parts in `g6_camera_g5.py`: the guarded separate process (own process, empty environment, only its input bytes, draft §3.4), pausing tour, reader, joining two views, planner for up to 20 turns, compiler; the step-limited solver (K); the pictures and the reading at the
+end of the solve (draft §3.1: the cube is seen at the start and at the end; so far only the start is built); the G5 code on the pinned list; a check that the stored G5 reading and the six fields made from it
 agree; the turn of the whole cube for the second view in the pose log check; a builder for practice lists with cameras; the wording of the gate statement; machine checks with a real tour. Only then `PLANNED` becomes True.
 
-**Limits:** no process was split in two in the tests (the answer between worker and runner was tested with two threads); no picture was ever made. The second check does not look at the pose log. Both checks were written by the same author.
+**After the review (`REVIEW_CAMERA_ROUTE_2026-12-24.md`):** each picture is kept in the attempt folder before it is read, without notes (a PNG keeps only its pixels); both checks compare the pictures with the request, the readings of two attempts with each
+other, and the views with the pose log; half-written files of a crashed attempt are allowed by exact name and reported; a request has one fixed form (names of views, hashes, numbers).
+
+**Disk space for the pictures** (`INFERENCE`): a picture of 640 x 480 pixels takes about 80 kB as PNG (26 example files of G5: 45 to 108 kB), at most about 0.9 MB. A start needs at most 2 views x 4 cameras x 2 pictures (one to set the exposure, one to read) = 16.
+
+| | expected | upper bound |
+|---|---|---|
+| one start | 1.3 MB | 15 MB |
+| stage R with its repeat, 31 starts | 40 MB | 0.46 GB |
+| the same, every solve started twice | 80 MB | 0.91 GB |
+
+The pictures at the end of a solve would double this. All of it fits into the 5 GB that a start asks for.
+
+**Limits:** worker and runner as two real processes were never run: `test_d49_camera_processes.py` holds the five cases of the review, skipped by default, and only its set-up was tested. No real picture was ever made. The leak search finds literal copies only: it is a help, not a proof. Both checks were written by
+the same author.

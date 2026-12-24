@@ -376,3 +376,32 @@ order. The other files were not run again. Nothing was compiled; no real plan fi
 them accepted a row that said "signed off" and "SIGNED OFF: FAIL" together.
 
 **Tests on the final code, one file at a time:** 59 files, 1087 passed, 0 failed, 5 skipped, 19 expected failures (all older). Not run, by order: `test_d49_review_v31_code.py`. Nothing was simulated, rendered or compiled.
+
+## After the independent review of the camera route (2026-12-24)
+
+`REVIEW_CAMERA_ROUTE_2026-12-24.md`; the reviewer's cases are in `../D53_g6_s1_tools/test_d53_review_camera_route.py`. I agree with every finding.
+
+| Finding | Repair |
+|---|---|
+| H1 | the guarded separate process is the sixth part of `g6_camera_g5.py` and part of the `PLANNED` item. Reader and planner can be reached only through it. A start with any five of the six parts is refused in both modes. **Interface and refusal only; the guard is built after G5** |
+| M1 | both checks compare the readings of the two attempts, each with its own code |
+| M2 | every picture is kept before it is read; both checks compare its hash. Disk space: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, section 6 |
+| M3 | the exact names of half-written files are allowed in an attempt without a record, and every verdict lists them. Any other foreign file still makes the run INVALID |
+| M4 | one rule for all three checks: the last row that begins like a sign-off must be the one agreed text, with the full commit and the user's yes; its number is used once; no later row takes it back. The same for G5. The agreed text was compared byte by byte with `FREEZE_COMMIT_EDITS.md` section 2.10 (`ad2f1dd7`) |
+| K, N | go ahead under P-214, not as an answer of the user; draft r12. The solver is not built |
+| L1 | the same line is never written twice; another file under the same question is an error |
+| L2 | the worker looks once more before it gives up |
+| L3 | a request has one fixed form, `robot_belief` holds numbers only, a PNG keeps only its pixels; the text says that the leak search is a help, not a proof |
+| L4 | the second check looks at the pose log as well |
+| real processes | `test_d49_camera_processes.py`, cases (a) to (e), **skipped by default and never run**; the switch stands in its first lines |
+
+**What remains of M4:** a later row that takes the sign-off back is found by words ("superseded", "withdrawn", "no longer" and similar), because such a row has no agreed text. A row in other words would be missed.
+
+**Reviewer's cases:** the marks of all 20 are removed because they pass. One line was changed: the freeze pin is now asked with the whole log instead of its first line, as the pin itself does. Two cases that recorded the old behaviour (names inside the stand-in's pictures; the second check without the
+pose log) are marked "no longer so"; their text is unchanged. In the older probe file two made-up rows were completed; one of its cases has failed since the rule about the last cell (`40c845fb`; read from the message, not run on the old commit), unnoticed, because that folder was not in my test runs.
+
+**Found on the way:** `src/rubiknetic/cube_solve` was not on the pinned list, although the camera start uses it. It is now.
+
+**Pinned files changed:** `g6_camera_run.py`, `g6_camera_g5.py`, `g6_camera_start.py`, `g6_exec.py`, `g6_integrity.py`, `g6_rescore.py`, `g6_go.py`, `s1_compile.sh` (D49); `d53_common.py` (D53); `src/rubiknetic/g6/g4_freeze.py`. New on the list: the three files of `cube_solve` (now 116 files).
+
+**Tests on the final code, one file at a time:** 62 files, 1162 passed, 0 failed, 9 skipped (4 of them the real-process cases), 21 expected failures (19 older, 2 "no longer so"). Not run, by order: `test_d49_review_v31_code.py`. Nothing was simulated, rendered or compiled.

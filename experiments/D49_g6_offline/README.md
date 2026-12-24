@@ -1516,7 +1516,7 @@ If stage R says that the verdict file was "edited, from another registry, or rep
 ### Lists for the camera route (2026-12-24)
 
 - A list with `start_source: "camera"` holds no solution, no plan and no compile summary. Built by `g6_registered_list.py` (route camera). The route is part of the SHA-256 that the freeze pins.
-- During the solve the runner writes one folder for each attempt in `RUN_camera`: the requests to the reader, the reading, the planning result, the plan, and the start that names all of them. The reading is logged in the attempt registry before anything is planned, the start before the arms move on.
+- During the solve the runner writes one folder for each attempt in `RUN_camera`: the requests to the reader, the pictures it was given, the reading, the planning result, the plan, and the start that names all of them. The reading is logged in the attempt registry before anything is planned, the start before the arms move on.
 - `g6_integrity.py` and, with code of its own, `g6_rescore.py` check these files. A missing, late, edited, swapped or repeated reading, or a plan that does not come from it, makes the run INVALID. A wrong or missing reading is a failed solve.
-- **No such list can be started for real today:** `g6_camera_g5.py` lists the five parts that G5 still owes; each refuses. A registered list also needs the row "G5 SIGNED OFF: PASS".
+- **No such list can be started for real today:** `g6_camera_g5.py` lists the six parts that are still owed, the guarded separate process first; each refuses. A registered list also needs the row "G5 SIGNED OFF: PASS".
 - Tests use stand-ins (`g6_camera_standin.py`). A real start, a registered run and the go rule refuse them, and a verdict over them is never final. Tests: `test_d49_camera_run.py`, one solve in `test_d53_whole_path.py`.
