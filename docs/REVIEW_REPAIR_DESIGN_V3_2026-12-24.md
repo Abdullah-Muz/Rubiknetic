@@ -128,3 +128,40 @@ It claims nothing that the user has not said; words and date are left open. It l
 ## Not checked
 
 Whether P works at all; the friction figures at small forces (scaled, not measured); the real lever of the push; the room check was read, not run again; the tests were read, not run.
+
+# Version 4 (`DESIGN_V4.md`, `press_forces.py`, `02003d3f`), 2026-12-24
+
+Same reviewer. Paper and records only; the author's force model was run with other values, no simulation. The programs were not reviewed.
+
+**In short:** the forecast is fair, and I withdraw my grid. **A stronger reason than the forces speaks against the test: even a perfectly pressed cube would probably miss G = 0.25.**
+
+## 1. Is the force model fair?
+
+- **Levers: yes, mine was wrong.** B's fingertips are 14 mm deep, not 25. That gives 31 and 17 mm, not 36.
+- **Joint friction: fair, perhaps a little gloomy.** I had left it out. 10 to 13 N holds if the hand moves exactly sideways; if it may turn a little, less is enough. For the new push it hardly matters, because the force is felt at the wrist. The calculation itself is not in the committed files; it should be.
+- **Friction in proportion to the holding force:** the usual assumption. With soft pads it is uncertain below 8 N, in both directions.
+- **"A longer push makes it worse": right** for a tip that does not face the middle of A's grip. **I do not keep 4, 6, 8 N with 1, 2, 3 mm.**
+- Tips with less friction do not help in the model (0.4 instead of 0.8: the same; 0.1: worse).
+
+## 2. A variant that the model finds clearly better
+
+**On +y and -y: B's fingertips about 10 mm deeper, so that they face the middle of A's grip, and a push both ways.** With 4 N and 1.0 mm the model gives 0.67 to **0.26** instead of 0.46, with at most 0.2 mm of shift. It needs about 35 mm of depth; room not checked. On +x this is not possible, the middle of A's grip lies on the far side. Section 3 holds for it as well.
+
+## 3. Would I spend 6 to 9 hours? No (`PROPOSAL`)
+
+**New (`docs/G4_SOURCE_OF_THE_CROOKED_CUBE_2026-12-24.md`):** a half turn twists the cube towards a fixed place beside straight. With P-233's own factor (`INFERENCE`), for the 29 one-layer half turns of rounds 2 and 3:
+
+| Pressing | G |
+|---|---|
+| perfect, on the axes P reaches | **0.12** (-0.08 to 0.32) |
+| perfect, on all axes | 0.20 (0.01 to 0.38) |
+| the four known turns alone | 0.43 |
+| **all others** | **-0.04** |
+
+With other factors (0.8 to 1.5) the first line gives 0.22 to 0.03, never 0.25. The page's 0.25 ("even if the best setting were allowed") uses P-233's 0.53 for all half turns; that share belongs to the four large ones.
+
+- **What the test would teach:** whether pads and arms behave as in the model, and how far the cube shifts. Useful for the simulator, not for the choice before the user.
+- **What it would not teach:** whether G4 gets better, unless a setting passes, and then 30 to 50 hours follow with a small chance.
+- **For it:** my number rests on four measured turns too, and nobody has ever pressed. If it is run, the trial alone (about 45 minutes) already tests the force model.
+
+**The question to the user (section 9)** must therefore change before it is asked: "even if pressing works perfectly, the gain is probably below what we ask for". Without that sentence it is not complete.
