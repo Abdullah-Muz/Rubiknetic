@@ -308,23 +308,53 @@ say("the audit's second reading says the same", all(x_ in aud for x_ in ("would 
     "No simulated result depends on it", "B1c was checked only in unscored runs", "P-160, P-163 and P-164 (7) was not carried out")), "AUDIT_SECOND_OPINION", "2.1, 6.5")
 words("re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out", "AUDIT_SECOND_OPINION 2", True)
 
+# after the acceptance: readings, memory rule, decision-log rows
+rr = json.loads(rd(CAU + "/experiments/D58_pr3_rca/results/pr3_pilot_final_v8_readings_ruled.json"))
+json.loads(rd(CAU + "/experiments/D58_pr3_rca/results/pr3_pilot_final_v8_readings.json"))
+pop = {k_[:2]: v_ for k_, v_ in rr["ruled"]["population"].items()}
+say("readings: no failure event; P1, P2, P5, P6 held, P3 not tested, P4 and P7 falsified; rulings change nothing",
+    rr["ruled"]["set_reading"]["reading"] == "NO_FAILURE_EVENT_IN_RECORDS" and rr["n_differences"] == 0
+    and {k_: v_["outcome"] for k_, v_ in pop.items()} == {"P1": "HELD", "P2": "HELD", "P3": "NOT_TESTED", "P4": "FALSIFIED", "P5": "HELD", "P6": "HELD", "P7": "FALSIFIED"},
+    "_readings_ruled.json")
+say("the readings used the committed D36 report", rr["inputs"]["report_sha256"] == hashlib.sha256(open(D36 + ".json", "rb").read()).hexdigest(), "_readings_ruled.json; D36 .json")
+p1, p4, p5, p6, p7 = (pop[k_] for k_ in ("P1", "P4", "P5", "P6", "P7"))
+words(f"at most {p1['max_mm']:.2f} mm | largest {p1['observed_max_mm']:.2f} mm, {p1['n']} closings", "_readings_ruled.json")
+words(f"no stop by the check of B's grip | {pop['P2']['n_A2I1_stops']} |", "_readings_ruled.json")
+words(f"offset of the cube of at least {pop['P3']['min_a_par_deg']:.1f}°", "_readings_ruled.json")
+words(f"twist the core at least {p4['min_diff_deg']}° more than quarter turns | **{p4['diff_deg']:.3f}° more** ({p4['mean_y_half_deg']:.3f}° on {p4['n_y_half']} against {p4['mean_quarter_deg']:.3f}° on {p4['n_quarter']})", "_readings_ruled.json")
+words(f"(slope {p5['slope_range'][0]} to {p5['slope_range'][1]}, spread below {p5['sd_ratio_max_excl']:.0f}) | slope {p5['slope']:.3f}, spread {p5['sd_ratio']:.3f}", "_readings_ruled.json")
+words(f"(correlation at least {p6['min_corr']}) | {p6['corr_core_abs_y0']:.2f} on {p6['n_plus_x_prime']}", "_readings_ruled.json")
+words(f"slope below {p7['slope_max_excl']:.1f}, intercept below {p7['intercept_max_excl']}° | **slope {p7['slope']:.2f}**, intercept {p7['intercept_deg']:.2f}°, {p7['n_plus_x_half']} turns", "_readings_ruled.json")
+words(f"misses the line by {p4['min_diff_deg'] - p4['diff_deg']:.3f}°", "_readings_ruled.json")
+mt = json.loads(rd(D36 + "_mem_threshold.json"))
+say("the derived memory value is the present one", mt["change_from_2_0"] is False and mt["peak_rss_mb"]["used"] == max(mt["peak_rss_mb"]["PR2"], mt["peak_rss_mb"]["PR3"]), "_mem_threshold.json")
+words(f"**{mt['min_free_mem_gb']} GB, unchanged.**", "_mem_threshold.json")
+log = {m_.group(1): m_.group(0) for m_ in re.finditer(r"^\| (P-2(?:19|2\d)) \|.*$", rd(PR3 + "/docs/DECISION_LOG.md"), re.M)}
+say("P-223: accepted by the user, not the freeze, not the scored run", "APPROVED (USER DECISION 2026-12-24)" in log["P-223"] and "PASS under exception V8" in log["P-223"]
+    and "approves neither merge 2 nor the freeze nor the scored run" in log["P-223"], "DECISION_LOG.md", "report")
+say("P-222 is the exception V8, P-219 the straight-cube test, P-224 to P-227 disclosures", "ruling V8" in log["P-222"] and "straight-cube test may run" in log["P-219"]
+    and all("Disclosure" in log[f"P-{n_}"] for n_ in range(224, 228)), "DECISION_LOG.md", "report")
+words("45 input files tracked and unchanged, 0 frozen paths changed since `49cac47`", "P-223 (its own statement)")
+say("P-223 says the same", "45 input files tracked and unchanged, 0 frozen paths changed since `49cac47f`" in log["P-223"], "DECISION_LOG.md")
+words('"Yes to all three", to "Do you accept round 3 as a passed practice round, with the crash exception stated in every report?"', "P-223")
+say("P-223 has the question and the words", "Yes to all three" in log["P-223"] and "Do you accept round 3 as a passed practice round, with the crash exception stated in every report?" in log["P-223"], "DECISION_LOG.md")
+
 # short statements elsewhere in the report
 say("every place outside 4.4.9 says PASS only under the exception", all(x in whole for x in (
     "10 of 10 tours, PASS only under that exception (4.4.9)", "PASS **only under an exception** to its own rules",
     "10 of 10 tours passed, unscored; PASS only under that exception", "10 of 10 tours, PASS only under exception V8 (4.4.9)",
-    "PR3: 10 of 10 tours, PASS only under an exception.")), "report", "report")
+    "PR3: 10 of 10 tours, PASS only under an exception, accepted on these terms (P-223)")), "report", "report")
 say("no '_v8'-less file name of the PR3 report left", re.findall(r"pr3_pilot_final(?!_v8)", whole) == ["pr3_pilot_final"], "report (one: the note in A.1)", "report")
-nopen = len(re.findall(r"⟦PR3", whole)) - 3
-say(f"13 open PR3 placeholders (found {nopen}, without the 3 explanations of the mark)", nopen == 13, "report", "A.1")
+say("no open PR3 place and no mark NOT ACCEPTED left", re.findall(r"⟦PR3[^⟧]*⟧|⟦NOT ACC[^⟧]*⟧", whole) == ["⟦PR3: …⟧"], "report (one: the note of 2026-12-22)", "report")
 
 # numbers of 4.4.9 that no check covers: references are taken out first
 ref = left
 for pat in (r"`[^`]*`", r"P-\d{3}( \(\d+\))?( \([a-e]\))?(-style)?", r"\bB\d+(-B\d+)?\b", r"\b4\.4\.\d+(\.\d)?", r"\bs28\d{3}\b", r"\bV[28]\b", r"\bPR[23]\b",
-            r"\bD(8|10|36|45|58|-3)\b", r"\bG4\b", r"\bc1\b", r"\bt0\b", r"\bF1-F6\b|\bP1-P7\b", r"P-200 \(1\)", r"\bG-21\b", r"SHA-256", r"g4-pr3\S*",
+            r"\bD(8|10|36|45|58|-3)\b", r"\bG4\b", r"\bc1\b", r"\bt0\b", r"\bF1-F6\b|\bP1-P7\b", r"\bP[1-7]\b", r"\bC[15]\b", r"P-200 \(1\)", r"\bG-21\b", r"SHA-256", r"g4-pr3\S*",
             r"sections 2\.1 and 2\.2", r"\bstart [23]\b", r"[Ss]tart 3", r"(?<= )\d{1,2}\. \*\*", r"2026-12-2[234]", r"\bSTAGE 0|stage 0", r"revision 3", r"95 %"):
     ref = re.sub(pat, " ", ref)
 nums = [(x.group(), ref[max(0, x.start() - 45):x.end() + 25].strip()) for x in re.finditer(r"\d[\d.,/]*", ref)]
-allowed = {"P-2xx": "row number open", "turns over 2.0°": "row title", "releases in the 10 plans": "row title", "30 scored plans": "P-187",
+allowed = {"turns over 2.0°": "row title", "releases in the 10 plans": "row title", "30 scored plans": "P-187",
            "(10 of 10 needed)": "rule",
            "10 of 10. It adds": "checked above", "10 of 10 was in part": "checked above"}
 rest = [(a_, c_) for a_, c_ in nums if not any(k.strip() in c_ for k in allowed)]

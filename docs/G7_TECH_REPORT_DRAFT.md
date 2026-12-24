@@ -1,13 +1,15 @@
 # Rubiknetic technical report (G7 skeleton): contact-driven Rubik's cube manipulation by two simulated arms
 
-> **Revision 2026-12-24 (after the end of PR3; no simulation).** Changed:
-> - PR3 has ended. Its numbers are in 4.4.9, with the disclosure of the exception (V8), what the result supports, and the margins;
-> - every place that states PR3's outcome carries the mark **`⟦NOT ACCEPTED⟧`**: it is a mechanical reading, and the user has not accepted it;
-> - 10 of the 23 PR3 placeholders are filled, 13 are open (A.1); the steps after a pass are in the runbook's order (4.4.9, 4.4.10);
-> - the margins from an independent look at the raw records, and the finding that the release check can stop a good tour by mistake (4.4.9);
-> - the PR3 numbers are checked by a script (appendix C).
+> **Revision 2026-12-24, evening (PR3 accepted; no simulation).** Changed:
+> - the user has accepted PR3 as a passed practice round under exception V8 (P-223; the exception is P-222, the disclosures P-224 to P-227). The mark "not accepted" is gone, and all PR3 places are filled;
+> - what was stated before PR3 and did not hold: P4 and P7 (4.4.9), with what that means for the causes (4.4.4);
+> - **the acceptance approves neither the merges nor the freeze nor the scored run.** A test with a straight cube comes first (P-219), then the choice between the present robot program and a repair (4.4.9, 4.4.10);
+> - the PR3 numbers were checked again against the committed files (appendix C).
 >
-> The two revision notes below are kept as written; where they conflict with this one, this one is newer.
+> **Revision 2026-12-24, earlier (after the end of PR3; no simulation).** Changed: PR3's numbers, the disclosure of V8, what the result supports, and the margins (4.4.9); the margins from an independent look at the raw records, and the finding that the
+> release check can stop a good tour by mistake.
+>
+> The two revision notes below are kept as written; where they conflict with these, these are newer.
 
 > **Revision 2026-12-23 (sceptical read-through; no simulation; PR3 still running, no result known).** Changed:
 > - section 1 has a table of all results, negative ones included;
@@ -49,7 +51,7 @@
 >   10 of 10 to pass) is the last pre-freeze round (P-209 to P-212). It was launched 2026-12-22T17:16:02Z at `main` `49cac47` and
 >   ended 2026-12-24T07:52:19Z. **It was interrupted once and resumed by hand under an exception to its own rules, granted
 >   after launch** (4.4.9.1). Result: 10 of 10 tours, PASS only under that exception (4.4.9).
->   ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user.
+>   **Accepted by the user on 2026-12-24 as a passed practice round, under this exception (P-223, P-222).** Nothing further is approved by that.
 > - G5, G6 and G7: development work only, no pre-registration in force, nothing scored (4.5 to 4.7).
 >
 > **Status (2026-12-20, kept as written):**
@@ -82,7 +84,7 @@
 | Learned residual control (G3) | no | **no gain over the classical controller**; closed as neutral, not passed | 4.3 |
 | First multi-move pilot, D10 (G4) | no | **failed, 2 of 6 tours** | 4.4.2 |
 | Second multi-move pilot, PR2 (G4) | no | **failed, 7 of 10 tours** (10 needed); cause not established | 4.4.3, 4.4.4 |
-| Third pilot, PR3 (G4) | no | 10 of 10 tours; PASS **only under an exception** to its own rules, made after a crash; narrowed to c1 receives **after** PR2's results. ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user | 4.4.7, 4.4.9 |
+| Third pilot, PR3 (G4) | no | 10 of 10 tours; PASS **only under an exception** to its own rules, made after a crash; narrowed to c1 receives **after** PR2's results. Accepted by the user on these terms (P-223) | 4.4.7, 4.4.9 |
 | Camera calibration from images, step 17 (G5) | no | **failed**: cube position 0.8-0.9 mm off, limit 0.7 mm | 4.5, 6.6 |
 | Camera calibration, step 18 (G5; made-up data) | no | **failed: 0 of 10 rigs accepted** | 4.5, 6.6 |
 | Complete cube solve (G6) | no | **never attempted** | 4.6 |
@@ -109,7 +111,7 @@
   record existed (4.4.8). PR3 ran from 2026-12-22 to 2026-12-24. During the third tour a worker process was
   killed, by our reading from outside; one resume by hand was allowed under an exception written after launch (4.4.9.1).
   **PR3 result:** 10 of 10 tours passed, unscored; PASS only under that exception (4.4.9).
-  ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user. Accepted outcome: ⟦PR3: outcome⟧.
+  **Accepted by the user on 2026-12-24 as a passed practice round, under this exception (P-223, P-222).**
   See section 4.4.
 - **G5, G6, G7:** development only; no pre-registration in force; nothing scored (sections 4.5-4.7). Both G5
   calibration tests so far missed their targets (6.6).
@@ -166,8 +168,8 @@ solve has been attempted (G6 pending).
 > scored and signed off. The scope decision after the PR2 FAIL is taken (P-208 to P-212, 4.4.6): every PR3 tour and
 > every scored trial uses hold c1 (P-211 (a)), and any G4 pass carries the phrase "(c1 one-layer receives only,
 > narrowed after PR2)" (P-211 (b)). PR3: 10 of 10 tours, PASS only under exception V8 (4.4.9);
-> ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user. Accepted outcome:
-> ⟦PR3: outcome⟧, then (only on a pass) the steps of 4.4.9 up to the freeze, and the scored run.
+> **Accepted by the user on 2026-12-24 as a passed practice round, under this exception (P-223, P-222).**
+> Next: the straight-cube test (P-219), the choice described in 4.4.9, then the steps up to the freeze, and the scored run.
 >
 > The development-stage methods are summarised in section 4.4.1: planner, compiler, executor and audits, runner and
 > second scorer.
@@ -891,7 +893,7 @@ force (P-209 to P-212) followed the independent review of the round-3 proposal
   A-to-B releases of 82 A-to-B handoffs** (reported from plan content before any tour ran, as P-212 (2) requires);
   the trial list (`pilot_r3/trials.json`) is s28163-s28172, label PR3, hold c1, unscored, draws 528163-528172.
 - **Launched 2026-12-22T17:16:02Z at `main` `49cac47`; interrupted once, resumed by hand, ended 2026-12-24T07:52:19Z** (4.4.9). Launch time and
-  commit are confirmed by `pilot_r3/logs/HEAD_at_launch.txt` (read 2026-12-24, not committed yet). The file `PILOT_DONE` does not show the end
+  commit are confirmed by `pilot_r3/logs/HEAD_at_launch.txt` (read 2026-12-24; committed in `4b5c2d7d`). The file `PILOT_DONE` does not show the end
   of PR3: it was already written when the interrupted start stopped.
 - **Concurrency** (P-218, `docs/DECISION_LOG.md:297`): PR3 may run while another project's MuJoCo processes run
   (an exception to P-201 (3) for PR3 only); no other Rubiknetic MuJoCo job runs during PR3. P-218 records as
@@ -939,34 +941,34 @@ What is fixed in advance (`d58:` §2-§4; `INFERENCE` meanings as D58 states the
   and cosines are recomputed from the committed D51 ten-tour tables in appendix B (B17-B19, B25-B28).
 - Any later reading that departs from these is to be labelled post hoc (`d58:` §6).
 
-#### 4.4.9 PR3 result ⟦NOT ACCEPTED⟧ (UNSCORED pilot; c1 receives only; PASS as read by the tools, only under exception V8)
+#### 4.4.9 PR3 result (UNSCORED pilot; c1 receives only; PASS only under exception V8, accepted on these terms: P-223)
 
-**⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user: PASS, 10 of 10 tours, only under exception V8.**
+**PASS, 10 of 10 tours, only under exception V8.** **Accepted by the user on 2026-12-24 as a passed practice round, under this exception (P-223, P-222).**
 Under the rules in force when the run crashed, it would not have passed. The run's own kill-and-resume check says FAIL, and that
 stays in the report. The disclosure below belongs to this result and must not be separated from it.
 
 What PR3 is: an unscored pilot. It is not a G4 result. It covers c1 one-layer receives only. That restriction was chosen
 after all PR2 results were known (P-210, P-211). PR3 is not pooled with PR2 (P-211 (d)).
 
-Read on 2026-12-24 from the main working tree, before the files were committed. **R** = `experiments/D36_pilot_report/results/pr3_pilot_final_v8`
+Read on 2026-12-24; the files are committed on `main` in `4b5c2d7d`. **R** = `experiments/D36_pilot_report/results/pr3_pilot_final_v8`
 (`.md`, `.json` and the endings named below). The checker of appendix C prints the SHA-256 of each file it read, so that the committed files can be compared.
 
 | Item | Value | Source |
 |---|---|---|
 | Run state; records / ledgered; end of start 3 | COMPLETE; 10 records, all 10 ledgered; start 3 ended 2026-12-24T07:52:19Z, exit 0 | **R** `.md`; `_pr3_check.json` |
-| Exception V8: did its conditions hold to the end? | yes, as the tool reads them: cause read as "external confirmed", no second stop, all other kill-and-resume items pass; decision WAIVED. ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user | **R** `_pr3_check.json` (`v8`); decision-log row open |
+| Exception V8: did its conditions hold to the end? | yes, as the tool reads them: cause read as "external confirmed", no second stop, all other kill-and-resume items pass; decision WAIVED | **R** `_pr3_check.json` (`v8`); P-222 |
 | Tours passed (10 of 10 needed) | 10 of 10 | **R** `.json`, `_rejudge.json` |
-| P-200 (1)-style verdict (P-212 (2)), as accepted or corrected by the user | read by the tool: PASS. ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user. Accepted: ⟦PR3: PASS / FAIL / INCOMPLETE⟧ | **R** `_pr3_check.json`; decision-log row ⟦PR3: P-2xx⟧ |
+| P-200 (1)-style verdict (P-212 (2)), as accepted or corrected by the user | read by the tool: PASS, V8 WAIVED. Accepted by the user: "Yes to all three", to "Do you accept round 3 as a passed practice round, with the crash exception stated in every report?" | **R** `_pr3_check.json`; P-223 |
 | Kill-and-resume check; D8 gate | kill-and-resume **FAIL** in 2 of 10 items (both waived by V8 in the reading, not in the check); D8 PASS, 164 handoffs judged, largest change 0.183 mm and 0.687° | **R** `.md` |
 | Failing tours and first failures | none; 0 safe stops, 0 void tours, 0 exceptions inside a tour | **R** `.md` |
 | Turns matched by the oracle; largest core rotation; turns over 2.0° | 60 of 60; 1.75° (s28169, t18); 0 | **R** `.md`; records |
 | Per-operation failures (exposure without t0) | 0 of 275: receives by B 0/82, receives by A 0/82, turns 0/60, carries 0/51. With the 10 t0 grasps: 0 of 285 | **R** `.md` |
 | Carry slip after a carry (trigger for an analysis, not a failure) | 0 of 51 over 0.10 mm; largest 0.035 mm | **R** `.md` |
 | E_z releases in the 10 plans (reported before any tour ran) | 33 E_z A-to-B releases of 82 (known before the run); all 33 carried out | `pilot_r3/plan_check.json`, `612fa6c` (B47); **R** `.md` |
-| `min_free_mem_gb` re-derived from max(PR2, PR3) peak RSS (P-212 (5); a change goes into the freeze commit, P-217 (3)) | ⟦PR3: derived value⟧. Known: PR3's largest memory was 751 MB, and the D36 report gives 2.0 GB for PR3 alone, the present value | **R** `_mem_threshold.json` (does not exist yet) |
+| `min_free_mem_gb` re-derived from max(PR2, PR3) peak RSS (P-212 (5); a change goes into the freeze commit, P-217 (3)) | **2.0 GB, unchanged.** PR3's largest memory was 751 MB, and the D36 report gives 2.0 GB for PR3 alone, the present value | **R** `_mem_threshold.json` |
 | Wall-clock figures (contended, P-218) | 23.41 h for the ten tours, 1.72 to 3.56 h each; measured under contention, standby not included (below) | **R** `.md` |
-| Independent re-judge agreement | 10 of 10 tours agree. Its git check was skipped, because the records were not committed; to be repeated after the commit | **R** `_rejudge.json`, `_rejudge.txt` |
-| D58 readings F1-F6 (set reading) and P1-P7 outcomes | ⟦PR3: D58 readings⟧ | `experiments/D58_pr3_rca/results/pr3_pilot_final_v8_readings.json`, `…_readings_ruled.json` (do not exist yet) |
+| Independent re-judge agreement | 10 of 10 tours agree. Its git check was skipped, because the records were not committed; repeated at `a91ccb17`: 45 input files tracked and unchanged, 0 frozen paths changed since `49cac47` | **R** `_rejudge.json`, `_rejudge.txt`; P-223 |
+| D58 readings F1-F6 (set reading) and P1-P7 outcomes | set reading: no failure event. P1, P2, P5, P6 held; P3 not tested; **P4 and P7 falsified** (below). The rulings changed none of them | `experiments/D58_pr3_rca/results/pr3_pilot_final_v8_readings.json`, `…_readings_ruled.json` (`g4-post-pr3-plan`, `4c450fbf`) |
 | Statement that the PR3 design was chosen after PR2 (P-210) and the PREREG/`scored_list.py` hold contradiction (P-211 (e)) | stated in 4.4.7 | – |
 
 **What must be said with this result** (full texts and evidence in 4.4.9.1):
@@ -992,6 +994,23 @@ Read on 2026-12-24 from the main working tree, before the files were committed. 
 10. **A second breach.** On 2026-12-22, about 19:05 to 19:14Z, an assistant session ran the project's test suite beside PR3, against P-218 (2), during
     tour s28163. It may have lengthened that tour's wall time; that it did not change its result is an `INFERENCE`.
 11. **A misleading marker.** The file `pilot_r3/logs/PILOT_DONE` was written when the crashed start 2 ended, not at the end of the run.
+
+**What was stated before PR3, and what came out** (`FACT` for the numbers; run after the acceptance, thresholds fixed on 2026-12-22 before any PR3 record existed, 4.4.8):
+
+| | Stated beforehand | Found in PR3 | Outcome |
+|---|---|---|---|
+| P1 | every first closing of B's fingers at most 55.90 mm | largest 55.53 mm, 82 closings | held |
+| P2 | no stop by the check of B's grip | 0 | held |
+| P3 | every turn that fails has an offset of the cube of at least 1.0° | no turn failed | not tested |
+| **P4** | half turns on the sides ±y twist the core at least 0.3° more than quarter turns | **0.285° more** (0.873° on 10 against 0.588° on 22) | **falsified** |
+| P5 | the offset of the cube carries over from one turn to the next (slope 0.5 to 0.95, spread below 1) | slope 0.866, spread 0.899 | held |
+| P6 | in +x quarter turns the twist goes with the offset (correlation at least 0.5) | 0.55 on 15 | held |
+| **P7** | in +x half turns a line fitted on earlier data: slope below -1.0, intercept below -0.2° | **slope -0.77**, intercept -0.32°, 10 turns | **falsified** |
+
+What the two failed statements mean, by the text fixed beforehand:
+- **P4 weakens the reading that the half turn itself is the cause of the twist** (cause C5, 4.4.4). The difference has the stated direction and misses the line by 0.015°, but the line was set in advance and is not moved now.
+- **P7 withdraws the line** that said a +x half turn pushes the core past square. It had been fitted to nine turns after the fact and did not hold on new ones. The +x half turns still show a part of it.
+- P5 and P6, which speak for the other cause, the offset of the cube in arm A's hand (C1), held. P3, its sharpest test, needs a failure and was not tested. **No cause is established.** The straight-cube test (P-219) asks this question directly.
 
 **What no failures in so few trials supports, and what not** (`INFERENCE`; exact binomial bounds):
 
@@ -1062,19 +1081,20 @@ separate code, appendix C). When arm A lets go, B's force sensor must feel the c
 pause was noted. Real time can be longer than recorded time.
 
 **What comes next.**
-- **⟦PR3: if PASS⟧** (only after the user has accepted the reading), in the order of the runbook (`docs/G4_AFTER_PR3_RUNBOOK.md`, sections 2.1 and 2.2, branch
+- **Not approved by the acceptance** (P-223): the merges, the freeze and the scored run.
+- **First the straight-cube test** (P-219, UNSCORED; the cube's state is set by hand to find a cause, never in a run that counts): how much of a large twist goes away when the cube lies straight in arm A's hand. No result is known here.
+- **Then the owner chooses:** go on with the present robot program, with PR3 as the base; or first try one repair, pressing the cube straight before a turn, and then run one more practice round. In the second case PR3 loses its role as the base and is still reported.
+- *If the present program is kept,* in the order of the runbook (`docs/G4_AFTER_PR3_RUNBOOK.md`, sections 2.1 and 2.2, branch
   `g4-post-pr3-plan`, `2849d71`): merges, tool patches and their tests; checks that the controller is unchanged; D-3 (five fault smoke tours: compile, then run);
   D45 stage 0; seed search and compile of the 30 scored plans; plan check; revision 3 of the pre-registration, rewritten to c1 and
   reviewed; **then** the freeze and its tests; the scored run; two repeat runs; verdict and records. D-3 and D45 come **before** the freeze: P-212 (6)
   names the freeze first, and the runbook reads that as a list, not an order (its gap G-21). Every statement of a G4 pass carries the P-211 (b) phrase.
-- **⟦PR3: if FAIL or INCOMPLETE⟧** (if the user corrects the reading) no fourth round (P-209, P-210 (2)); PR3 is kept as a negative result with PR2 and D10;
-  RCA from the records with the D58 readings as stated; the scope returns to the user.
 
 ##### 4.4.9.1 The crash during PR3 and the exception granted for it (written before any PR3 result; must stay in every version)
 
 Sources: `experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md` and `PR3_V8_CAUSE.json` in the same folder, and
-`docs/REVIEW_V8_TOOLS_2026-12-23.md`, all on the public branch `g4-post-pr3-plan` (`8a616fc`). The ruling, called V8, is to be
-copied into the decision log when PR3 has ended.
+`docs/REVIEW_V8_TOOLS_2026-12-23.md`, all on the public branch `g4-post-pr3-plan` (`8a616fc`). The ruling, called V8, stands in
+the decision log as P-222; its disclosure is P-224.
 
 **What happened** (`FACT` from those files):
 - PR3's second start ended at 2026-12-23T00:57:19Z, during the third tour. The runner reported that a worker process had
@@ -1135,42 +1155,29 @@ exception would mislead. This report follows that.
 - Whether the interruption could change a tour's result was not tested for this event. The interrupted tour starts again
   from its beginning. In PR2 a resume left the recorded tour untouched (4.4.3); no tour was run twice to compare.
 
-##### 4.4.9.2 Text for each possible outcome (**NOT CHOSEN YET**: exactly one will be kept, the other three deleted, after the owner has accepted the reading; the mechanical reading points to PASS)
+##### 4.4.9.2 The outcome in one paragraph
 
-> **[NOT CHOSEN] PASS.** PR3 met its rule: all ten tours passed, with c1 one-layer receives only. It did so **under an
+*Four texts were written before any result was known: PASS, FAIL, UNDECIDABLE and INCOMPLETE. The first is kept, with one sentence changed after P-223 (marked); the others are deleted. They stand in this file at `b75d1be6`.*
+
+> PR3 met its rule: all ten tours passed, with c1 one-layer receives only. It did so **under an
 > exception to its own rules**. During the third tour a worker process was killed, by our reading from outside, and one resume by hand was
 > allowed. The rules in force at the time said that such a run could not pass; that rule was loosened after launch and
 > after the crash, and, by the project's account, before any result was seen (4.4.9.1). Under the original rule this run
-> would have failed its kill-and-resume check. PR3 is an unscored pilot. It allows the project to freeze the code and
-> start the scored run. It is not a G4 pass, it says nothing about two-layer receives, and it does not explain PR2's
+> would have failed its kill-and-resume check. PR3 is an unscored pilot. *[Changed:]* The user has accepted it on these terms (P-223); this approves
+> neither the freeze nor the scored run. It is not a G4 pass, it says nothing about two-layer receives, and it does not explain PR2's
 > failures. The c1 restriction was chosen after PR2's results were seen, and PR3 is not pooled with PR2.
 
-> **[NOT CHOSEN] FAIL.** PR3 did not meet its rule. ⟦PR3: which tours or which checks failed⟧. Every pre-freeze pilot of G4
-> has now failed: D10, PR2 and PR3. No fourth round is allowed (P-209, P-210), and the next step is a scope decision by the
-> project owner. The narrowing to c1 receives, chosen after PR2, did not lead to a pilot that passed. The run also crashed
-> once and was resumed under an exception (4.4.9.1). ⟦PR3: state whether the failure lies in a tour or in the run check; if
-> only the run check failed, say so, and do not present the tours as a pass⟧. PR3 is kept as a negative result.
-
-> **[NOT CHOSEN] UNDECIDABLE.** The run ended, but the rules give neither PASS nor FAIL. ⟦PR3: the reason printed by the
-> tools: for example the two scorers disagree, or the conditions of the exception could not be shown to hold⟧. **This is not
-> a pass and will not be reported as one.** The tour results are published with the reason. The project owner decides what
-> follows, and that decision is made with the results known, which this report will say.
-
-> **[NOT CHOSEN] INCOMPLETE.** PR3 did not finish: not all ten tours have a record. The exception covered one interruption
-> only and does not cover another. PR3 therefore cannot pass on this basis. The tours that did finish are reported, but they
-> are not a result for the ten, and no pass rate is drawn from them. No fourth round is allowed (P-210). The project owner
-> decides whether the run is abandoned; this report will state that decision and what was known when it was made.
-
-#### 4.4.10 What is pending, in order (`FACT` from P-207 to P-218, `docs/DECISION_LOG.md:286-297`)
+#### 4.4.10 What is pending, in order (`FACT` from P-207 to P-227, `docs/DECISION_LOG.md`)
 
 1. ~~PR2 `PILOT_DONE`, its D36 report, the P-200 verdict.~~ Done: committed in `c1a0584`, FAIL recorded as P-207.
 2. ~~The RCA re-run on all tours and the scoring of T1-T7.~~ Done at `baeb035` on `g4-pr2-rca` (4.4.4).
 3. ~~The scope decision.~~ Taken: P-208 to P-212 (4.4.6, 4.4.7).
 4. PR3: ~~compile, plan gate, trial list and launch inputs~~ (done, `612fa6c`); launched 2026-12-22T17:16:02Z at
    `49cac47`, interrupted at 2026-12-23T00:57:19Z, resumed by hand (start 3), ended 2026-12-24T07:52:19Z; ~~D36 report and
-   `post_pr3.sh` reading~~ (done, not committed). **Now:** the user's acceptance, decision-log rows for the result and for exception V8 (⟦PR3⟧).
+   `post_pr3.sh` reading~~; ~~the user's acceptance and the rows~~ (P-221 to P-227, 2026-12-24); ~~records and report committed~~ (`4b5c2d7d`); ~~D58 readings~~ (`4c450fbf`).
+   **Now:** the straight-cube test (P-219), then the choice between the present robot program and a repair (4.4.9).
 5. The replays (deferred until after PR3, P-209).
-6. Only if PR3 is accepted as passed, in the runbook's order (4.4.9): merges, D-3 fault smoke tours, D45 stage 0, compile of the scored
+6. Only if the present program is kept, in the runbook's order (4.4.9), each step with its own approval: merges, D-3 fault smoke tours, D45 stage 0, compile of the scored
    plans, revision 3 rewritten to c1 only (P-211 (e)) and reviewed, freeze, scored run, G4 report and sign-off.
 
 **Not done here:** no G4 claim; nothing under `pilot_r2/` or `pilot_r3/` written. PR3's files were read only after the run had ended.
@@ -1306,9 +1313,8 @@ there):
 - PR2 failed, 7 of 10 (P-200 (1) FAIL, P-207), after an early look at 6 of 10 by the user's choice (P-203, P-204);
 - T1-T7 held or were undecidable, without power to separate the leading causes; no cause is established (4.4.4);
 - the c1-only round 3 is a post-hoc scope narrowing, disclosed as such (P-211 (d), 4.4.7); a PR3 pass would not
-  cover straddle receives. PR3: 10 of 10 tours, PASS only under an exception.
-  ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user.
-  ⟦PR3: outcome; if FAIL, it joins this list⟧;
+  cover straddle receives. PR3: 10 of 10 tours, PASS only under an exception, accepted on these terms (P-223);
+- two of the statements written down before PR3 did not hold, P4 and P7 (4.4.9);
 - the release check can stop a clean tour by mistake: about 23 % for 20 new tours, range 0 to 53 %, and it missed 1 of 6 recorded real drops (4.4.9);
 - PR3 crashed once and went on under an exception that loosened its rules after launch (4.4.9.1). This stays in the list
   whatever the outcome;
@@ -1507,7 +1513,7 @@ rebuilt in principle. That has never been shown.
 | G1 | A contact-driven cube model whose regime of validity was set by a pre-registered battery, including the configurations where it fails; detents come from a modelled passive magnet force law | S1, S2, S13, S14, S5, S11 | **Survives, narrowed.** Do not claim a contact-driven simulated cube is new. The distinguishing points are the validation evidence and the magnet detents (S13 uses contact cams; S1 and S11 have no detents). **Correction needed:** the novelty search's sharpest proposed distinction, that no hinge defines a layer axis (§1.3), does not hold for the code. `src/rubiknetic/cube_physics/m1_model.py:189` puts each centre cubie on a hinge about its face normal, as OpenAI does (S1). §2.1 above, first copied from `docs/writeup/G1_G2_DRAFT.md:124` ("each on a ball joint"), is corrected with the code citation (2026-12-19); the writeup's correction and a list of the other places that say so are in `docs/POST_PR2_DOC_FIXES.md` §1 (to apply after PR2). |
 | G2 | In simulation, two parallel-jaw arms turn a layer of a fully contact-driven cube, with controllers that never read cube state, and with a pre-registered reliability bound | G4-01 to G4-03 (hardware, same grasp split); S14 (simulation, contact, but the cost reads face angles); S7 (simulation, one arm) | **Survives, narrowed** to simulation and to the reliability evidence. Use the wording proposed in novelty search §1.2 claim 2. Do not write "first two-arm cube turn" or "first contact-driven robot turn in simulation". |
 | G3 | A narrow, task-specific negative result: residual SAC did not beat the classical controller | S47, S48 (S48 reports improvement in MuJoCo tasks) | **Survives as a narrow negative.** Cite the methods. |
-| G4 | (pending PR3 and the scored run; any pass statement carries "(c1 one-layer receives only, narrowed after PR2)", P-211 (b)) Multi-move tours with handoffs between two parallel grippers on a contact-driven cube | G4-01 to G4-03 (hardware); G4-10, G4-12 (kinematic planners); S15 (bimanual humanoid cube in Isaac Lab, student page, mechanics not described) | **Open.** The G4 note (§1 item 7) found no simulation of contact-driven turns plus parallel-gripper handoffs (2026-11-28). The later novelty search adds S15 and S7, neither with a contact-driven cube and parallel jaws. Re-search before any G4 claim. |
+| G4 | (pending the scored run; any pass statement carries "(c1 one-layer receives only, narrowed after PR2)", P-211 (b)) Multi-move tours with handoffs between two parallel grippers on a contact-driven cube | G4-01 to G4-03 (hardware); G4-10, G4-12 (kinematic planners); S15 (bimanual humanoid cube in Isaac Lab, student page, mechanics not described) | **Open.** The G4 note (§1 item 7) found no simulation of contact-driven turns plus parallel-gripper handoffs (2026-11-28). The later novelty search adds S15 and S7, neither with a contact-driven cube and parallel jaws. Re-search before any G4 claim. |
 | G5 | (pending) State from fixed cameras with grippers occluding the cube during manipulation | G5#1, G5#2, G5#3 | **Open.** G5 note §1: no published system covers that combination. Each source covers part of it. |
 | G6 | (pending) Integrated solves | S1, G4-02, S5 (hardware); S7 (simulation and hardware, 79 %) | **Open.** Simulated full solves exist (S7), so any G6 claim must rest on the contact-driven cube, the parallel-jaw embodiment and pre-registered numbers. |
 
@@ -1521,7 +1527,8 @@ Before publication, still to do:
 ## 11. What would change the conclusions (`INFERENCE` unless cited; stated 2026-12-22, before any PR3 result)
 
 *Added 2026-12-24:* the text below is kept as it was written before PR3's result. Since then: 10 of 10 tours, PASS only under exception V8 (4.4.9).
-⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user. G4 is still not passed. Item 2 waits for the D58 readings.
+The user accepted it on these terms (P-223). G4 is still not passed. **Item 1:** the pass is there, and item 1's "would let G4 proceed" now waits for the straight-cube test and the owner's choice. **Item 2:** no failure event, so F6 says nothing about the causes at c1;
+P4 is falsified, which weakens cause 5, and P7 is falsified, which withdraws the T10 line; P1 and P2 held; P3 was not tested.
 
 Current conclusions in short: G1 and G2 passed (simulation only); G3 is a neutral comparison; G4 is not passed, with
 two failed pre-freeze pilots and no established cause; G5-G7 are development only. Each item below names evidence that
@@ -1564,48 +1571,18 @@ would change one of these, and in which direction.
 
 | Section | Waits for |
 |---|---|
-| 1, 2.3, 4.4.9, 4.4.9.2, 4.4.10, 6.4 (marked **`⟦PR3: …⟧`**) | the user's answer on the reading and its decision-log rows (P-212 (5); result and exception V8); the memory file of step `derive`; the D58 checker output; the choice of one text in 4.4.9.2. Details in A.1 |
-| 4.4.4 (replays) | the replays, deferred until after PR3 (P-209) |
-| 3 (G4 additions), 4.4 (scored), 7 (G4) | only on a PR3 pass: revision 3 rewritten to c1 only (P-211 (e)), freeze, scored run, G4 report and sign-off |
+| 4.4.4 (replays) | the replays of P-208 and P-209; the straight-cube test (P-219) comes first and takes the place of C5 |
+| 3 (G4 additions), 4.4 (scored), 7 (G4) | the owner's choice (4.4.9), then: revision 3 rewritten to c1 only (P-211 (e)), freeze, scored run, G4 report and sign-off |
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | a G4 pass and freeze, then the G6 pre-registration in force, scored solves, report (P-215) |
 | 4.7, 8 (verifiers), 9 | the verify_g4 run on the scored G4 folder; verifiers for G5 and G6; decisions G7-4, G7-5, G7-9; the release decisions D1-D9 and the P-213 artifact release (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
 | 5 (A8-A14) | G5/G6-era runs or G4 scored data; decisions G7-1, G7-2 |
 | 10.2 (G4-G6 rows) | G4-G6 results and a re-run of the novelty-search queries |
 
-### A.1 The 23 PR3 placeholders: 10 filled, 13 open
+### A.1 The 23 PR3 placeholders: all closed (2026-12-24)
 
-Written 2026-12-23, before any PR3 result was known; brought up to date 2026-12-24, after PR3 had ended. The report name is **`pr3_pilot_final_v8`** (the walk with exception V8);
-the older name `pr3_pilot_final` is not used. **R** = `experiments/D36_pilot_report/results/pr3_pilot_final_v8`, **L** = `experiments/E9_scored_g4/pilot_r3/logs/`,
-**D** = `experiments/D58_pr3_rca/results/pr3_pilot_final_v8`, **row** = the decision-log row that records the PR3 result.
-
-**Filled on 2026-12-24**, from files that were not committed yet. After their commit, run the checker of appendix C again and compare the checksums.
-
-| Place | No. | From |
-|---|---|---|
-| 4.4.7, launch commit and time | 1 | **L** `HEAD_at_launch.txt` |
-| 4.4.9, run state | 1 | **R** `.md`, `_pr3_check.json` |
-| 4.4.9, exception V8 (as the tool reads it) | 1 | **R** `_pr3_check.json` (entry `v8`) |
-| 4.4.9, tours passed | 1 | **R** `.json`, `_rejudge.json` |
-| 4.4.9, kill-and-resume and D8 | 1 | **R** `.md`, `_pr3_check.json` |
-| 4.4.9, failing tours; turns and core rotation; per-operation failures | 3 | **R** `.md`, `.json` |
-| 4.4.9, wall clock | 1 | **R** `.md` |
-| 4.4.9, re-judge | 1 | **R** `_rejudge.json`, `_rejudge.txt` |
-
-**Still open** (search for `⟦PR3:`):
-
-| Place | No. | Waits for |
-|---|---|---|
-| 1 Summary; 2.3; 6.4 | 3 | row (the outcome as the user accepts it; the mechanical reading is stated beside it) |
-| 4.4.9, verdict as accepted; the row's number | 2 | row |
-| 4.4.9, `min_free_mem_gb` | 1 | step `derive` of `tools/post_pr3.sh`: **R** `_mem_threshold.json` |
-| 4.4.9, D58 readings | 1 | **D** `_readings.json` and `_readings_ruled.json` (`experiments/D58_pr3_rca/tools/readings_pr3.sh`) |
-| 4.4.9, "if PASS" and "if FAIL or INCOMPLETE" | 2 | row: keep the one that applies, delete the other |
-| 4.4.9.2, text FAIL (2) and text UNDECIDABLE (1) | 3 | row: deleted with their texts if PASS is accepted |
-| 4.4.10, step 4 | 1 | the numbers of the result row and of the V8 row in `docs/DECISION_LOG.md` |
-
-**Other marks.** `⟦NOT ACCEPTED⟧` stands at every place that states the mechanical reading; when the user has accepted or corrected it, one search finds them all.
-The place for the independent look at the margins (4.4.9) was filled on 2026-12-24 from `g4-pr3-independent-look` (`1e0ed04a`).
+10 were filled on 2026-12-24 before the files were committed, 10 after the acceptance (P-223) from the committed files, the rows P-221 to P-227, the step `derive` and the D58 readings; 3 went with the deleted texts for FAIL and UNDECIDABLE. The report name is **`pr3_pilot_final_v8`**; the
+older name `pr3_pilot_final` is not used. The place for the independent look at the margins (4.4.9) was filled from `g4-pr3-independent-look` (`1e0ed04a`).
 
 Not done here: no edit to the cited write-ups, `docs/VALIDATION_PLAN.md`, `docs/DECISION_LOG.md` or the
 specification; no simulation. The 2026-12-22 revision's numbers are checked in appendix B; text kept from 2026-12-19/20
@@ -1678,6 +1655,7 @@ occurrence. After these fixes: 0 mismatches. No number in the report was changed
 Checked by `experiments/G7_techreport_checks/verify_pr3_numbers_2026-12-24.py` (standard library only; no simulation; reads the PR3 files, writes nothing).
 It computes each number from its source, looks for the exact words in this report, and lists every number of section 4.4.9 that no check covers. Output with
 the SHA-256 of each source file: `experiments/G7_techreport_checks/verify_pr3_out_2026-12-24.md`. Not covered: the texts of 4.4.9.1, which were read by hand on 2026-12-23.
+Run again on 2026-12-24 after the acceptance, against the files as committed on `main` (`4b5c2d7d`, `b5c4bc9d`) and the readings (`4c450fbf`): 108 checks, 0 mismatches, no number of 4.4.9 uncovered.
 The figures on false stops were calculated a second time by `recompute_false_stop_2026-12-24.py` in the same folder (needs numpy; output beside it).
 The core rotations by round and hold were counted again by `recount_core_rotation_2026-12-24.py` (same folder, needs numpy, output beside it).
 The joint angles and speeds of 6.5 were counted again by `recount_joint_ranges_2026-12-24.py` (same folder, output beside it).

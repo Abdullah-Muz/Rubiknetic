@@ -1,6 +1,6 @@
 # PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24
 
-**90 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
+**108 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
 
 | # | Words or fact checked | Where | Result | Source |
 |---|---|---|---|---|
@@ -91,9 +91,27 @@
 | 85 | the wall over the corner magnets would be 0.175 mm, against the 0.4 mm of the simulated piece | report | OK | AUDIT_SECOND_OPINION 1.4 |
 | 86 | the audit's second reading says the same | 2.1, 6.5 | OK | AUDIT_SECOND_OPINION |
 | 87 | re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out | report | OK | AUDIT_SECOND_OPINION 2 |
-| 88 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
-| 89 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
-| 90 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
+| 88 | readings: no failure event; P1, P2, P5, P6 held, P3 not tested, P4 and P7 falsified; rulings change nothing | 4.4.9 | OK | _readings_ruled.json |
+| 89 | the readings used the committed D36 report | 4.4.9 | OK | _readings_ruled.json; D36 .json |
+| 90 | at most 55.90 mm / largest 55.53 mm, 82 closings | 4.4.9 | OK | _readings_ruled.json |
+| 91 | no stop by the check of B's grip / 0 / | 4.4.9 | OK | _readings_ruled.json |
+| 92 | offset of the cube of at least 1.0° | 4.4.9 | OK | _readings_ruled.json |
+| 93 | twist the core at least 0.3° more than quarter turns / **0.285° more** (0.873° on 10 against 0.588° on 22) | 4.4.9 | OK | _readings_ruled.json |
+| 94 | (slope 0.5 to 0.95, spread below 1) / slope 0.866, spread 0.899 | 4.4.9 | OK | _readings_ruled.json |
+| 95 | (correlation at least 0.5) / 0.55 on 15 | 4.4.9 | OK | _readings_ruled.json |
+| 96 | slope below -1.0, intercept below -0.2° / **slope -0.77**, intercept -0.32°, 10 turns | 4.4.9 | OK | _readings_ruled.json |
+| 97 | misses the line by 0.015° | 4.4.9 | OK | _readings_ruled.json |
+| 98 | the derived memory value is the present one | 4.4.9 | OK | _mem_threshold.json |
+| 99 | **2.0 GB, unchanged.** | 4.4.9 | OK | _mem_threshold.json |
+| 100 | P-223: accepted by the user, not the freeze, not the scored run | report | OK | DECISION_LOG.md |
+| 101 | P-222 is the exception V8, P-219 the straight-cube test, P-224 to P-227 disclosures | report | OK | DECISION_LOG.md |
+| 102 | 45 input files tracked and unchanged, 0 frozen paths changed since `49cac47` | 4.4.9 | OK | P-223 (its own statement) |
+| 103 | P-223 says the same | 4.4.9 | OK | DECISION_LOG.md |
+| 104 | "Yes to all three", to "Do you accept round 3 as a passed practice round, with the crash exception stated in every report?" | 4.4.9 | OK | P-223 |
+| 105 | P-223 has the question and the words | 4.4.9 | OK | DECISION_LOG.md |
+| 106 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
+| 107 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
+| 108 | no open PR3 place and no mark NOT ACCEPTED left | report | OK | report (one: the note of 2026-12-22) |
 
 ## Numbers not covered
 
@@ -101,10 +119,12 @@ none
 
 ## Files read (SHA-256)
 
+- `docs/DECISION_LOG.md` 1bc1b0cdd861b383e0a70ed44b2bf73ea4ba11989292d6a73fb5dccd2df394f1
 - `experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json` 268783989d90d66f4d1de0b7c4b11d3af17d45893f34e59dd01efff72e1adb92
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.json` ec87e0e6285cc91e29cf5e1bc0610cff01db735c0b951398b2ff1e1b7edfeb3f
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.md` dea920fde3525662f8f583d285e695921f2dd5faffd8350997fe3402369357f2
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8_criteria_dump.json` 5b683f37d91369ab29863689b9af32604238f5c2a2a0d9d3e6d96c441cdd5dd1
+- `experiments/D36_pilot_report/results/pr3_pilot_final_v8_mem_threshold.json` 1f0051910a1eb9ef2c20868e4d556b66466483ee72eb0a78c7339493838e6076
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8_pr3_check.json` 8e68c1dbc7c7325fef417ba8c98c13f7f827d721c719f8682f4dbeb61934db09
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8_rejudge.json` 71d4572c6669d68276d411179f7e1f8606b6e7df17c9d6b94285256834ba01ad
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8_rejudge.txt` 8db32f5682b6d0dea803c555c9867f1e02b6761a65705fdf31a1d3b952c484ac
@@ -143,5 +163,7 @@ none
 - `g4-post-pr3-plan: docs/ROWS_AFTER_PR3_DRAFT.md` f337029d50da603c620de2b4517f3190d2ede95187feff3aeab9ec7e5d63086d
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md` b7d6da830ef60a157b94171c0c6cb20d98f50adfe556b75e16efb36f94bb140e
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_V8_CAUSE.json` 77ed83dd75f68a48c241f748f8751135bc9af5ce68eada75c375267a7b8c0c0e
+- `g4-post-pr3-plan: experiments/D58_pr3_rca/results/pr3_pilot_final_v8_readings.json` f64a03251576b7ffd149cfda24f7c37fec741faa73f8595b09a361072cf87079
+- `g4-post-pr3-plan: experiments/D58_pr3_rca/results/pr3_pilot_final_v8_readings_ruled.json` b91c9e7f5517a28a148047e9fd09548fa60baf62c713cac2bba607ee08abfcc4
 - `g4-pr3-independent-look: experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md` 3afecbd44377da5d2f8c55486a792f91e2280905e49960908bb22d9917acebf9
 - `g4-pr3-independent-look: experiments/D58_pr3_rca/RELEASE_CHECK_RISK_2026-12-24.md` c403e1f4f6d0db4b9149228569249e252abd9aa24eb7c4b9308ea7beab6a0cfd
