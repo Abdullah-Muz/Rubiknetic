@@ -19,7 +19,7 @@
 | the switch for restarts (`RESUME_ENABLED`) | a paused tour that gives the same result as one without a pause |
 | the other open decisions of draft §9 | the user |
 
-**Next steps, in this order**
+**Next steps, in this order** (one line each with who, how long and what blocks it: [`G6_READY_LIST_2026-12-24.md`](G6_READY_LIST_2026-12-24.md))
 1. G4: round 3, then the scored run and the sign-off. If G4 fails, G6 waits and its scope is decided again. **Before the G4 freeze** V3-12 must be recorded (G4's cube states are
    labels; recommended: accept that with one sentence). The standing approval is enough for it.
 2. Rows on `main` for the decisions taken so far (V3-1 to V3-20, G-32, G-9).
