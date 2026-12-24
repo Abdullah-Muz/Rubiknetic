@@ -42,8 +42,8 @@ What it does:
   without simulation.
 - It re-counts the numbers behind G3's closure (B0 24/33, pilot 1 7/33 and 12/33, pilot 2 22/33, fixed/broken pairs,
   the P-155 Stop) from the committed G3 records, without simulation. G3 is closed neutral (P-166), not passed.
-- It re-judges G4 tour records with its own code (`tools/verify_g4.py`). Today the only committed G4 runner records
-  are the D10 pre-freeze pilot (6 smoke tours, P-193): **D10 development records only; scored G4 not yet run.**
+- It re-judges G4 tour records with its own code (`tools/verify_g4.py`). The committed G4 runner records are the D10
+  pre-freeze pilot (6 smoke tours, P-193) and the PR2 pilot (10 smoke tours, P-207; §0.6): **unscored pilot records only; scored G4 not yet run.**
 - Nothing about G3-G6 here is a gate result.
 
 Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main` `da155ab`):
@@ -61,8 +61,8 @@ Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main
 | Python | system 3.12.3 (`/usr/bin/python3.12`) | Python 3.12 (`requires-python ==3.12.*`) |
 | Packages | `uv.lock`; the record venv equals its Linux resolution (29 distributions) | uv 0.13.5, then `uv sync --locked` (§1.3). Core: `mujoco==4.0.1`, `numpy==2.5.4`, `scipy==1.18.1`; `pytest==9.2.0` in the default `dev` group. The `rl` group is needed for G3 work only. |
 | Disk | – | a clone downloads about 2.0 GiB and takes 4.9 GB on disk with its files (2026-12-24). It took 16.5 min on 2026-12-20. An interrupted `git clone` starts again from zero. |
-| RAM | 14.8 GB visible to WSL | about 2.1 GB free for the G1 re-check (it has no low-memory mode); 150 MB is enough for G2, G3 and G4 |
-| `MUJOCO_GL` | `egl` for offscreen renders | **not needed** for the verdict re-checks or for re-simulation, which build no renderer. The scripts that render set `MUJOCO_GL=egl` themselves (`os.environ.setdefault`): `docs/media/make_gif.py`, `docs/paper/figs/render_scene.py`, `experiments/D21_camera_placement/camera_study.py`, `experiments/D27_colour_reader/render.py`. They need a working EGL driver; which system packages provide it on the record host was not recorded (`NOT MEASURED`). |
+| RAM | 14.8 GB visible to WSL | about 2.1 GB free for the G1 re-check |
+| `MUJOCO_GL` | `egl` for offscreen renders | **not needed** for the verdict re-checks or for re-simulation, which build no renderer. The scripts that render set `MUJOCO_GL=egl` themselves (`os.environ.setdefault`): `docs/media/make_gif.py`, `docs/media/render_scene.py`, `experiments/D21_camera_placement/camera_study.py`, `experiments/D27_colour_reader/render.py`. They need a working EGL driver; which system packages provide it on the record host was not recorded (`NOT MEASURED`). |
 
 ```bash
 # Ubuntu 24.04 / WSL2; a clone outside OneDrive (PROPOSAL: §1.3 has not been run on a clean machine)
@@ -96,6 +96,7 @@ Both tools write nothing:
 
 Run them from the repository root, with `PY` set as in §0.1. What each needs: `verify_g3.py` only Python 3.12, no
 package at all; `verify_g4.py` also numpy; `verify_g1.py` and `verify_g2.py` the whole environment of §0.1.
+`verify_g1.py` needs about 2.1 GB of free memory and has no low-memory mode; for the others 150 MB is enough.
 
 ```bash
 $PY -B tools/verify_g1.py                    # G1 (M7)
@@ -108,13 +109,13 @@ extracted archive), `--full` (print the whole report), `--max-diff N`. `verify_g
 Exit codes: 0 identical to the committed verdict; 1 different (or a write attempt or a frozen-path difference for G2);
 2 an input is missing.
 
-The expected outputs below were made at older commits. In your output `HEAD` is your own commit. The verdict, the counts
-and the "equal to committed" lines must be the same.
-
 `verify_g1.py` and `verify_g2.py` import the MuJoCo package, because the committed runner modules they load import it.
 They build no model and simulate nothing. `verify_g3.py` and `verify_g4.py` run without MuJoCo.
 
 **Expected output (`FACT`, 2026-12-19, tracked files only).**
+
+The expected outputs were made at older commits. In your output `HEAD` is your own commit. The verdict, the counts
+and the "equal to committed" lines must be the same.
 
 `verify_g1.py`: exit 0, 85.7 s wall, 2,031 MB peak RSS. The output:
 ```
@@ -924,7 +925,7 @@ Corrected on this page on 2026-12-24:
 | Where | It said | It says now |
 |---|---|---|
 | §0.1 | download 1.7 GiB; nothing on time | 2.0 GiB, 4.9 GB on disk, 16.5 min, an interrupted clone starts again |
-| §0.1, §0.3 | nothing on what each check needs | memory and packages per check; G1 and G2 load MuJoCo but simulate nothing |
+| §0.3 | nothing on what each check needs | memory and packages per check; G1 and G2 load MuJoCo but simulate nothing |
 | §0.3 | exit 2 of `verify_g2.py` without saying whether that is a fault | expected on every public clone |
 | §0.3 | G4 commands with `--skip-git-check` | without it on an ordinary clone |
 | §0.3 | outputs of older commits, not explained | which lines must be equal |
