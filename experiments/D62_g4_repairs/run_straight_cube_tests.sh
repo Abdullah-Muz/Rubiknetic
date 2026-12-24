@@ -2,7 +2,7 @@
 # D62: how much of a large twist goes away with a straight cube? One replay after another, in the foreground (UNSCORED, DIAGNOSTIC state edits; prepared 2026-12-24, NOT RUN).
 #   bash run_straight_cube_tests.sh --dry-run                      checks machine and inputs; starts nothing
 #   bash run_straight_cube_tests.sh --straight --approval P-NNN    the test: half turns s28156 t4, s28160 t8, s28154 t4 and t6, then the quarter turn s28156 t2.
-#                                                                  P-NNN: the row of the decision log with the user's yes to the "straight-cube test". A yes to C5 or X4 is not that row
+#                                                                  P-NNN: the row in the MAIN tree's docs/DECISION_LOG.md with the user's yes; its text is in C5_X4_READINGS_BEFORE_RUN.md
 #   bash run_straight_cube_tests.sh --x4                           D51's X4 as prepared (P-208 (1), after PR3 by P-209)
 # Before every job it refuses (exit 2) while another run of THIS project is active; other projects are named and ignored. It needs 5 GB available memory.
 # Stop: Ctrl-C. Start the same command again: finished jobs are skipped, an interrupted job begins from its start. A copy that crashes costs only that copy.
@@ -22,10 +22,17 @@ DRY=0; A=; C=; ROW=
 while [ $# -gt 0 ]; do case "$1" in --dry-run) DRY=1;; --straight) A="s28156_t4 s28160_t8 s28154_t4 s28154_t6 s28156_t2";; --x4) C=x4;; --approval) ROW=${2:-}; shift;; *) usage;; esac; shift; done
 JOBS=$(echo $A $C)
 if [ -z "$JOBS" ]; then [ "$DRY" = 1 ] && JOBS="s28156_t4 s28160_t8 s28154_t4 s28154_t6 s28156_t2 x4" || usage; fi
-if [ -n "$A" ] && [ "$DRY" = 0 ]; then
-  [[ "$ROW" =~ ^P-[0-9]+$ ]] || { echo "REFUSED: --straight needs --approval P-NNN"; exit 2; }
-  grep -E "^\| $ROW \|" "$DECISIONS" 2> /dev/null | grep -qi "straight-cube test" || { echo "REFUSED: $ROW in $DECISIONS does not name the straight-cube test"; exit 2; }
-fi
+approved() {  # exactly one row of that number, naming the test, with the status cell APPROVED (USER DECISION date), no "not approved" and no unfilled <...>
+  local r
+  [[ "$ROW" =~ ^P-[0-9]+$ ]] || { echo "REFUSED: --straight needs --approval P-NNN"; return 1; }
+  r=$(grep -E "^\| $ROW \|" "$DECISIONS" 2> /dev/null | tr -d '\r')
+  [ -n "$r" ] && [ "$(echo "$r" | wc -l)" = 1 ] || { echo "REFUSED: $DECISIONS does not have exactly one row $ROW"; return 1; }
+  echo "$r" | grep -q "straight-cube test" || { echo "REFUSED: $ROW does not name the straight-cube test"; return 1; }
+  echo "$r" | grep -qE '\| \*\*APPROVED \(USER DECISION 20[0-9]{2}-[0-9]{2}-[0-9]{2}\)\*\* \|[[:space:]]*$' || { echo "REFUSED: the status of $ROW is not **APPROVED (USER DECISION yyyy-mm-dd)**"; return 1; }
+  ! echo "$r" | grep -qiE "not approved|<[^>]*>" || { echo "REFUSED: $ROW says \"not approved\" or still has an unfilled <...>"; return 1; }
+}
+if [ -n "$A" ] && { [ "$DRY" = 0 ] || [ -n "$ROW" ]; }; then approved || exit 2; echo "approval row $ROW: found"
+elif [ "$DRY" = 1 ]; then echo "approval row: NOT CHECKED (give --straight --approval P-NNN); without it --straight will not start"; fi
 
 mine() {  # is process $1 this script or a child of it?
   local q=$1
@@ -87,6 +94,6 @@ for j in $JOBS; do
   fi
   case "$rc" in 0|4) date -u +%FT%TZ > "$LOGS/$j.ok";; *) echo "STOPPED: $j: the unchanged turn failed, see $LOGS/$j.log; nothing further was started"; exit 1;; esac
 done
-[ -z "$AGAIN" ] || echo "ONE MORE TRY: a copy was killed from outside in:$AGAIN. Start the same command again."
+[ -z "$AGAIN" ] || { echo "ONE MORE TRY: a copy was killed from outside in:$AGAIN. Start the same command again. No reading before that."; exit 4; }
 [ -n "$C" ] && "$PY" -B /mnt/c/dev/Rubiknetic_wt_pr2_rca/experiments/D51_pr2_rca/x_t18_variants.py analyse --variant x4      # D51's own reading of X4
 "$PY" -B "$HERE/straight_cube_tests.py" analyse | tee "$LOGS/reading.json"

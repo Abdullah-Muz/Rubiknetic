@@ -74,7 +74,7 @@ def write(folder: Path, share=1.0, twist=None, crooked=None, moving=(), force=No
         np.savez(d / "rows.npz", phase_names=np.array([X.FORK_PHASE, X.STOP_PHASE_END]), phase=np.array([[0], [0], [0], [1]]), t=np.array([[9.0], [9.5], [10.0], [18.0]]), baseA_R=np.array([np.eye(3).ravel()] * 4),
                  core_R=np.array([before.ravel(), before.ravel(), R0.ravel(), R1.ravel()]))
         f = (force or {}).get(v, 39.8)
-        np.savez(d / "grip.npz", t_padforces_N=np.array([[9.9, f / 2, f / 2], [10.0, f / 2, f / 2], [10.5, 0, 0]]), edit_t=8.0)
+        np.savez(d / "grip.npz", t_place_in_A_mm=np.array([[9.9, 0, 0, 0], [10.0, 0.0 if v == "control" else 0.3, 0, 0], [10.5, 9, 9, 9]]), t_padforces_N=np.array([[9.9, f / 2, f / 2], [10.0, f / 2, f / 2], [10.5, 0, 0]]), edit_t=8.0)
     return folder
 
 
@@ -95,6 +95,9 @@ def test_what_does_not_count(tmp_path):
         r = turn(name, **k)
         assert r["counts"] and why in r["left_out"][copy] and abs(r["fit"]["share"] - 1) < 1e-6, (name, r)
     assert not turn("h", crash=("c5_sq",))["counts"] and not turn("i", crash=("half", "mirror"))["counts"] and not turn("j", pen=1.4)["counts"]
+    assert abs(r["shifted_mm"]["c5_sq"] - 0.3) < 1e-9
+    r = turn("l", crash=("zero",))
+    assert r["counts"] and "missing" in r["note"]
     r = turn("k", moving=("control", "mirror"))                       # the control moves as well: not the edit's doing
     assert not r["left_out"]
 
@@ -110,18 +113,35 @@ def made_up(shares, sigma=0.0, seed=1, push=0.0):
     return fits
 
 
-def test_letters_are_ranges_of_the_share():
-    for share, letter in [(0.0, "B"), (0.2, "B"), (0.35, "C"), (0.5, "C"), (0.65, "C"), (0.8, "A"), (1.0, "A")]:
+def test_letters_by_what_the_share_would_do_to_the_scored_risk():
+    for share, letter in [(-0.1, "B"), (0.0, "B"), (0.05, "B"), (0.125, "C"), (0.2, "A"), (0.3, "A"), (0.5, "A"), (1.0, "A")]:
         r = Rule.together(made_up([share] * 4, 0.01))
         assert r["reading"] == letter and abs(r["share"] - share) < 0.02, r
-    assert sum(" or " in Rule.together(made_up([0.7] * 4, 0.05, seed=i))["reading"] for i in range(100)) >= 88      # on a border both letters are named
-    assert Rule.together(made_up([1.0] * 4, 0.01, push=1.0))["reading"] == "C"           # the crooked part goes, but as much twist stays in another direction
+    assert Rule.together(made_up([0.1] * 4, 0.05))["reading"] == "C" and Rule.together(made_up([0.0] * 4, 0.4))["range_95"][1] > 0.10
 
 
-def test_the_review_case_of_a_share_between_30_and_70_percent():
-    """Review 0247a6b4, S1: the first version read shares of 30 and 40 % as "the turn itself"."""
-    for share in (0.4, 0.5, 0.6):
-        assert Rule.together(made_up([share] * 4, 0.05))["reading"] == "C"
+def test_share_and_straight_copy_disagree():
+    """Review f2a0d70d, N2: the twist follows the SIZE of the crookedness. The line finds no share, but the straight cube does not twist: never "no reason for P"."""
+    def by_size(m, sigma=0.02):
+        rng, fits = np.random.default_rng(3), []
+        for _ in range(4):
+            t = rng.normal(size=3)
+            t *= 1.5 / np.linalg.norm(t)
+            fits.append(Rule.fit(t, {n: ((1 - m) + abs(x) * m) * t + sigma * rng.normal(size=3) for n, x in Rule.DOSE.items()}))
+        return Rule.together(fits)
+    r = by_size(1.0)
+    assert r["share"] < -0.3 and r["fall_of_the_straight_copies"] > 0.95 and r["reading"] == "C" and "disagree" in r["in_words"]
+    assert "disagree" in by_size(0.3)["in_words"]
+    r = Rule.together(made_up([1.0] * 4, 0.01, push=1.0))               # the other way round: the crooked part goes, but as much twist stays in another direction
+    assert r["reading"] == "C" and "disagree" in r["in_words"]
+
+
+def test_risk_against_the_review_and_the_records():
+    for share, ray, wei in [(0, 38, 58), (0.10, 26, 46), (0.15, 21, 40), (0.20, 16, 34), (0.30, 9, 23), (0.50, 2, 7), (0.70, 2, 3)]:
+        r = Rule.risk(share)
+        assert abs(100 * r["Rayleigh"] - ray) <= 0.6 and abs(100 * r["Weibull"] - wei) <= 0.6, (share, r)
+    c = json.loads((HERE / "results/choose_turns_v3_2026-12-24.json").read_bytes())["constants"]
+    assert c == {"TURNS": Rule.TURNS, "MEAN_SQUARE": Rule.MEAN_SQUARE, "WEIBULL": {k: list(v) for k, v in Rule.WEIBULL.items()}}
 
 
 def test_range_holds_the_truth_and_edited_copies_only():
@@ -136,7 +156,7 @@ def test_only_half_turns_give_the_reading():
     def rows(half, quarter, out=()):
         fits = dict(zip((*SC.HALF, SC.QUARTER), made_up([*half, quarter], 0.01)))
         return {k: {"counts": k not in out, "why": "x", "fit": f} for k, f in fits.items()}
-    r = SC.reading(rows([0.1] * 4, 1.0))
+    r = SC.reading(rows([0.0] * 4, 1.0))
     assert r["reading"] == "B" and r["quarter_turn_beside"]["reading"] == "A"
     assert SC.reading(rows([0.9] * 4, 0.0))["reading"] == "A" and SC.reading(rows([0.9] * 4, 0.0, out=SC.HALF[:1]))["turns"] == 3
     assert SC.reading(rows([0.9] * 4, 0.9, out=SC.HALF[:2]))["reading"].startswith("none: only 2")
@@ -161,7 +181,13 @@ def bench(tmp_path):
     fake.write_text(f'#!/bin/bash\necho "$*" >> {tmp_path}/calls\ncase "$*" in *run*--turn\\ ${{FAIL:-none}}*) exit ${{STUB_RC:-1}};; esac\nexit 0\n')
     fake.chmod(0o755)
     (tmp_path / "proc").mkdir()
-    (tmp_path / "log.md").write_text("| P-900 | **C5 and X4 may run** | APPROVED |\n| P-901 | **The straight-cube test may run** | made up |\n")
+    page = (HERE / "C5_X4_READINGS_BEFORE_RUN.md").read_text(encoding="utf-8")
+    ROW = next(line for line in page.splitlines() if line.startswith("| P-NNN |"))
+    good = ROW.replace("P-NNN", "P-901").replace("<user's words>", "made up").replace("<yyyy-mm-dd>", "2026-12-25")
+    log = [good, ROW.replace("P-NNN", "P-902"), good.replace("P-901", "P-903").replace("made up", "this is not approved"), good.replace("P-901", "P-904").replace("APPROVED (USER", "REJECTED (USER"),
+           good.replace("P-901", "P-905").replace("USER DECISION 2026-12-25", "USER STANDING APPROVAL, P-214"), good.replace("P-901", "P-906").replace("traight-cube test", "traight cube test"),
+           good.replace("P-901", "P-907"), good.replace("P-901", "P-907"), "| P-900 | **C5 and X4 may run** | **APPROVED (USER DECISION 2026-12-25)** |"]
+    (tmp_path / "log.md").write_text("\n".join(log) + "\n", encoding="utf-8")
 
     def process(pid, cmd, cwd, maps=""):
         d = tmp_path / "proc" / str(pid)
@@ -186,9 +212,11 @@ ORDER = ["s28156_t4", "s28160_t8", "s28154_t4", "s28154_t6", "s28156_t2"]
 
 def test_launcher_needs_the_right_row(bench):
     assert bench.start().rc == 2 and bench.start("--with-c5").rc == 2
-    for wrong in (["--straight"], ["--straight", "--approval"], ["--straight", "--approval", "P-900"], ["--straight", "--approval", "P-90"], ["--straight", "--approval", "yes"]):
+    for wrong in (["--straight"], ["--straight", "--approval"], ["--straight", "--approval", "P-900"], ["--straight", "--approval", "P-90"], ["--straight", "--approval", "yes"],
+                  *(["--straight", "--approval", f"P-{n}"] for n in range(902, 909))):
         r = bench.start(*wrong)
         assert r.rc == 2 and r.calls == [], (wrong, r.out)
+    assert "found" in bench.start("--dry-run", *GO).out and "NOT CHECKED" in bench.start("--dry-run").out
 
 
 def test_launcher_order_and_resume(bench):
@@ -200,7 +228,7 @@ def test_launcher_order_and_resume(bench):
 
 def test_a_killed_copy_gets_one_more_try_and_blocks_nothing(bench):
     r = bench.start(*GO, FAIL="s28160_t8", STUB_RC="4")
-    assert r.rc == 0 and r.runs == ORDER and "ONE MORE TRY" in r.out, r.out
+    assert r.rc == 4 and r.runs == ORDER and "ONE MORE TRY" in r.out and not any(c.endswith("analyse") for c in r.calls), r.out
     r = bench.start(*GO, FAIL="s28160_t8", STUB_RC="4")
     assert r.rc == 0 and r.runs == ["s28160_t8"] and "ONE MORE TRY" not in r.out, r.out
     assert bench.start(*GO).runs == []

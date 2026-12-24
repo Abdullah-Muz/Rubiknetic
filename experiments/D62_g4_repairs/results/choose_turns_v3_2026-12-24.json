@@ -1,0 +1,1304 @@
+{
+ "half_turns_above_1.2": [
+  {
+   "turn": "D10 s28145 t12",
+   "move": "U2",
+   "side": "-y",
+   "size": 1.82,
+   "crooked": 1.37,
+   "simulated_s": 412,
+   "twist": [
+    -0.86,
+    1.59,
+    0.2
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.86,
+    -1.59,
+    -0.2
+   ],
+   "straight_if_share_half": [
+    -0.43,
+    0.79,
+    0.1
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.86,
+    1.59,
+    0.2
+   ]
+  },
+  {
+   "turn": "PR3 s28169 t18",
+   "move": "R2",
+   "side": "+x",
+   "size": 1.75,
+   "crooked": 1.13,
+   "simulated_s": 548,
+   "twist": [
+    -1.5,
+    -0.9,
+    -0.14
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    1.5,
+    0.9,
+    0.14
+   ],
+   "straight_if_share_half": [
+    -0.75,
+    -0.45,
+    -0.07
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -1.5,
+    -0.9,
+    -0.14
+   ]
+  },
+  {
+   "turn": "PR2 s28160 t8",
+   "move": "R2",
+   "side": "+x",
+   "size": 1.56,
+   "crooked": 0.69,
+   "simulated_s": 259,
+   "twist": [
+    -1.12,
+    -1.08,
+    -0.12
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    1.12,
+    1.08,
+    0.12
+   ],
+   "straight_if_share_half": [
+    -0.56,
+    -0.54,
+    -0.06
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -1.12,
+    -1.08,
+    -0.12
+   ]
+  },
+  {
+   "turn": "PR2 s28154 t4",
+   "move": "R2",
+   "side": "-y",
+   "size": 1.48,
+   "crooked": 0.48,
+   "simulated_s": 133,
+   "twist": [
+    -0.95,
+    1.13,
+    -0.07
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.95,
+    -1.13,
+    0.07
+   ],
+   "straight_if_share_half": [
+    -0.48,
+    0.57,
+    -0.03
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.95,
+    1.13,
+    -0.07
+   ]
+  },
+  {
+   "turn": "PR2 s28154 t6",
+   "move": "L2",
+   "side": "+y",
+   "size": 1.47,
+   "crooked": 0.4,
+   "simulated_s": 207,
+   "twist": [
+    -0.21,
+    -1.39,
+    -0.44
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.21,
+    1.39,
+    0.44
+   ],
+   "straight_if_share_half": [
+    -0.1,
+    -0.7,
+    -0.22
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.21,
+    -1.39,
+    -0.44
+   ]
+  },
+  {
+   "turn": "PR2 s28156 t4",
+   "move": "F2",
+   "side": "-y",
+   "size": 1.44,
+   "crooked": 0.95,
+   "simulated_s": 145,
+   "twist": [
+    -1.22,
+    0.72,
+    -0.27
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    1.22,
+    -0.72,
+    0.27
+   ],
+   "straight_if_share_half": [
+    -0.61,
+    0.36,
+    -0.14
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -1.22,
+    0.72,
+    -0.27
+   ]
+  },
+  {
+   "turn": "D10 s28147 t8",
+   "move": "B2",
+   "side": "-y",
+   "size": 1.42,
+   "crooked": 0.85,
+   "simulated_s": 288,
+   "twist": [
+    -0.83,
+    1.16,
+    -0.01
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.83,
+    -1.16,
+    0.01
+   ],
+   "straight_if_share_half": [
+    -0.42,
+    0.58,
+    -0.01
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.83,
+    1.16,
+    -0.01
+   ]
+  },
+  {
+   "turn": "PR3 s28164 t6",
+   "move": "L2",
+   "side": "-y",
+   "size": 1.4,
+   "crooked": 0.71,
+   "simulated_s": 204,
+   "twist": [
+    -0.93,
+    1.04,
+    -0.08
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.93,
+    -1.04,
+    0.08
+   ],
+   "straight_if_share_half": [
+    -0.46,
+    0.52,
+    -0.04
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.93,
+    1.04,
+    -0.08
+   ]
+  },
+  {
+   "turn": "PR3 s28166 t16",
+   "move": "D2",
+   "side": "-y",
+   "size": 1.37,
+   "crooked": 1.25,
+   "simulated_s": 530,
+   "twist": [
+    0.0,
+    1.34,
+    -0.25
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.0,
+    -1.34,
+    0.25
+   ],
+   "straight_if_share_half": [
+    0.0,
+    0.67,
+    -0.12
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    0.0,
+    1.34,
+    -0.25
+   ]
+  },
+  {
+   "turn": "PR3 s28169 t2",
+   "move": "L2",
+   "side": "-y",
+   "size": 1.32,
+   "crooked": 0.59,
+   "simulated_s": 72,
+   "twist": [
+    -0.77,
+    1.07,
+    -0.08
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.77,
+    -1.07,
+    0.08
+   ],
+   "straight_if_share_half": [
+    -0.38,
+    0.53,
+    -0.04
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.77,
+    1.07,
+    -0.08
+   ]
+  },
+  {
+   "turn": "D10 s28145 t10",
+   "move": "L2",
+   "side": "+x",
+   "size": 1.27,
+   "crooked": 0.57,
+   "simulated_s": 345,
+   "twist": [
+    -0.98,
+    -0.81,
+    -0.08
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.98,
+    0.81,
+    0.08
+   ],
+   "straight_if_share_half": [
+    -0.49,
+    -0.4,
+    -0.04
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.98,
+    -0.81,
+    -0.08
+   ]
+  },
+  {
+   "turn": "D10 s28149 t6",
+   "move": "B2",
+   "side": "+y",
+   "size": 1.24,
+   "crooked": 1.58,
+   "simulated_s": 219,
+   "twist": [
+    -0.35,
+    1.14,
+    -0.36
+   ],
+   "straight_if_share_1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mirrored_if_share_1": [
+    0.35,
+    -1.14,
+    0.36
+   ],
+   "straight_if_share_half": [
+    -0.17,
+    0.57,
+    -0.18
+   ],
+   "mirrored_if_share_half": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "straight_and_mirrored_if_share_0": [
+    -0.35,
+    1.14,
+    -0.36
+   ]
+  }
+ ],
+ "quarter_turn": {
+  "turn": "PR2 s28156 t2",
+  "move": "R'",
+  "side": "+x",
+  "size": 1.29,
+  "crooked": 1.08,
+  "simulated_s": 80,
+  "twist": [
+   1.05,
+   0.76,
+   -0.05
+  ],
+  "straight_if_share_1": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mirrored_if_share_1": [
+   -1.05,
+   -0.76,
+   0.05
+  ],
+  "straight_if_share_half": [
+   0.52,
+   0.38,
+   -0.03
+  ],
+  "mirrored_if_share_half": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "straight_and_mirrored_if_share_0": [
+   1.05,
+   0.76,
+   -0.05
+  ]
+ },
+ "scatter_per_axis_if_every_edit_draws_the_turn_anew": {
+  "half": 0.39,
+  "quarter": 0.33
+ },
+ "constants": {
+  "TURNS": {
+   "half": 32,
+   "quarter": 88
+  },
+  "MEAN_SQUARE": {
+   "half": 0.943,
+   "quarter": 0.471
+  },
+  "WEIBULL": {
+   "half": [
+    1.705,
+    0.934
+   ],
+   "quarter": [
+    1.912,
+    0.68
+   ]
+  }
+ },
+ "scored_risk_by_share": {
+  "0.0": {
+   "Rayleigh": 0.382,
+   "Weibull": 0.579
+  },
+  "0.05": {
+   "Rayleigh": 0.322,
+   "Weibull": 0.522
+  },
+  "0.1": {
+   "Rayleigh": 0.264,
+   "Weibull": 0.463
+  },
+  "0.15": {
+   "Rayleigh": 0.211,
+   "Weibull": 0.402
+  },
+  "0.2": {
+   "Rayleigh": 0.163,
+   "Weibull": 0.341
+  },
+  "0.25": {
+   "Rayleigh": 0.122,
+   "Weibull": 0.282
+  },
+  "0.3": {
+   "Rayleigh": 0.089,
+   "Weibull": 0.227
+  },
+  "0.5": {
+   "Rayleigh": 0.024,
+   "Weibull": 0.074
+  },
+  "0.7": {
+   "Rayleigh": 0.018,
+   "Weibull": 0.034
+  },
+  "1.0": {
+   "Rayleigh": 0.018,
+   "Weibull": 0.033
+  }
+ },
+ "sets": {
+  "1: s28156 t4": {
+   "scatter 0.1": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 29.3,
+     "C": 70.7,
+     "disagree": 0.3,
+     "half_width": 0.14
+    },
+    "share 0.3": {
+     "A": 54.0,
+     "B": 0.0,
+     "C": 46.0,
+     "disagree": 0.1,
+     "half_width": 0.14
+    },
+    "share 0.5": {
+     "A": 99.8,
+     "B": 0.0,
+     "C": 0.2,
+     "disagree": 0.0,
+     "half_width": 0.14
+    }
+   },
+   "scatter 0.4": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 3.6,
+     "C": 96.4,
+     "disagree": 2.8,
+     "half_width": 0.56
+    },
+    "share 0.3": {
+     "A": 4.6,
+     "B": 0.0,
+     "C": 95.4,
+     "disagree": 3.6,
+     "half_width": 0.56
+    },
+    "share 0.5": {
+     "A": 21.1,
+     "B": 0.0,
+     "C": 78.9,
+     "disagree": 2.0,
+     "half_width": 0.56
+    }
+   }
+  },
+  "2: and s28160 t8": {
+   "scatter 0.1": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 62.3,
+     "C": 37.7,
+     "disagree": 0.0,
+     "half_width": 0.09
+    },
+    "share 0.3": {
+     "A": 89.8,
+     "B": 0.0,
+     "C": 10.2,
+     "disagree": 0.0,
+     "half_width": 0.09
+    },
+    "share 0.5": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.09
+    }
+   },
+   "scatter 0.4": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 5.7,
+     "C": 94.3,
+     "disagree": 4.2,
+     "half_width": 0.35
+    },
+    "share 0.3": {
+     "A": 10.7,
+     "B": 0.0,
+     "C": 89.3,
+     "disagree": 3.1,
+     "half_width": 0.35
+    },
+    "share 0.5": {
+     "A": 48.4,
+     "B": 0.0,
+     "C": 51.6,
+     "disagree": 0.8,
+     "half_width": 0.35
+    }
+   }
+  },
+  "3: and s28154 t4": {
+   "scatter 0.1": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 78.1,
+     "C": 21.9,
+     "disagree": 0.1,
+     "half_width": 0.07
+    },
+    "share 0.3": {
+     "A": 98.1,
+     "B": 0.0,
+     "C": 1.9,
+     "disagree": 0.0,
+     "half_width": 0.07
+    },
+    "share 0.5": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.07
+    }
+   },
+   "scatter 0.4": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 6.7,
+     "C": 93.3,
+     "disagree": 3.9,
+     "half_width": 0.28
+    },
+    "share 0.3": {
+     "A": 14.9,
+     "B": 0.0,
+     "C": 85.1,
+     "disagree": 2.9,
+     "half_width": 0.28
+    },
+    "share 0.5": {
+     "A": 66.8,
+     "B": 0.0,
+     "C": 33.2,
+     "disagree": 0.4,
+     "half_width": 0.28
+    }
+   }
+  },
+  "4: and s28154 t6 (FINAL)": {
+   "scatter 0.1": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 90.0,
+     "C": 10.0,
+     "disagree": 0.0,
+     "half_width": 0.06
+    },
+    "share 0.3": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.06
+    },
+    "share 0.5": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.06
+    }
+   },
+   "scatter 0.4": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 10.4,
+     "C": 89.6,
+     "disagree": 2.8,
+     "half_width": 0.24
+    },
+    "share 0.3": {
+     "A": 19.4,
+     "B": 0.0,
+     "C": 80.6,
+     "disagree": 2.3,
+     "half_width": 0.24
+    },
+    "share 0.5": {
+     "A": 76.7,
+     "B": 0.0,
+     "C": 23.3,
+     "disagree": 0.3,
+     "half_width": 0.24
+    }
+   }
+  },
+  "5: and D10 s28145 t12": {
+   "scatter 0.1": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 96.5,
+     "C": 3.5,
+     "disagree": 0.0,
+     "half_width": 0.05
+    },
+    "share 0.3": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.05
+    },
+    "share 0.5": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.05
+    }
+   },
+   "scatter 0.4": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 12.9,
+     "C": 87.1,
+     "disagree": 2.3,
+     "half_width": 0.21
+    },
+    "share 0.3": {
+     "A": 26.7,
+     "B": 0.0,
+     "C": 73.3,
+     "disagree": 2.1,
+     "half_width": 0.21
+    },
+    "share 0.5": {
+     "A": 90.4,
+     "B": 0.0,
+     "C": 9.6,
+     "disagree": 0.0,
+     "half_width": 0.21
+    }
+   }
+  },
+  "6: and PR3 s28169 t18": {
+   "scatter 0.1": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 98.5,
+     "C": 1.5,
+     "disagree": 0.0,
+     "half_width": 0.05
+    },
+    "share 0.3": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.05
+    },
+    "share 0.5": {
+     "A": 100.0,
+     "B": 0.0,
+     "C": 0.0,
+     "disagree": 0.0,
+     "half_width": 0.05
+    }
+   },
+   "scatter 0.4": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 15.3,
+     "C": 84.7,
+     "disagree": 3.3,
+     "half_width": 0.19
+    },
+    "share 0.3": {
+     "A": 30.4,
+     "B": 0.0,
+     "C": 69.6,
+     "disagree": 1.6,
+     "half_width": 0.19
+    },
+    "share 0.5": {
+     "A": 95.7,
+     "B": 0.0,
+     "C": 4.3,
+     "disagree": 0.0,
+     "half_width": 0.19
+    }
+   }
+  },
+  "quarter turn s28156 t2 alone": {
+   "scatter 0.1": {
+    "share 0.0": {
+     "A": 0.0,
+     "B": 24.0,
+     "C": 76.0,
+     "disagree": 1.1,
+     "half_width": 0.16
+    },
+    "share 0.3": {
+     "A": 46.1,
+     "B": 0.0,
+     "C": 53.9,
+     "disagree": 0.1,
+     "half_width": 0.16
+    },
+    "share 0.5": {
+     "A": 98.7,
+     "B": 0.0,
+     "C": 1.3,
+     "disagree": 0.0,
+     "half_width": 0.16
+    }
+   },
+   "scatter 0.4": {
+    "share 0.0": {
+     "A": 0.3,
+     "B": 3.6,
+     "C": 96.1,
+     "disagree": 2.9,
+     "half_width": 0.62
+    },
+    "share 0.3": {
+     "A": 5.4,
+     "B": 0.0,
+     "C": 94.6,
+     "disagree": 2.9,
+     "half_width": 0.62
+    },
+    "share 0.5": {
+     "A": 19.2,
+     "B": 0.0,
+     "C": 80.8,
+     "disagree": 1.9,
+     "half_width": 0.62
+    }
+   }
+  }
+ },
+ "final": {
+  "scatter 0.05": {
+   "share 0.0": {
+    "A": 0.0,
+    "B": 100.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 0.05": {
+    "A": 0.0,
+    "B": 90.0,
+    "C": 10.0,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 0.1": {
+    "A": 0.0,
+    "B": 3.2,
+    "C": 96.8,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 0.15": {
+    "A": 2.4,
+    "B": 0.0,
+    "C": 97.6,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 0.2": {
+    "A": 87.7,
+    "B": 0.0,
+    "C": 12.3,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 0.3": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 0.5": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 1.0": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "by size only 0.15": {
+    "A": 0.0,
+    "B": 46.2,
+    "C": 53.8,
+    "disagree": 53.8,
+    "half_width": 0.04
+   },
+   "by size only 0.3": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 100.0,
+    "half_width": 0.07
+   },
+   "by size only 1.0": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 100.0,
+    "half_width": 0.21
+   },
+   "share 0, 0.4 chance of the pick": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 100.0,
+    "half_width": 0.03
+   },
+   "share 0.3, 0.4 chance of the pick": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.03
+   },
+   "share 1 beside an equal push across": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 100.0,
+    "half_width": 0.03
+   }
+  },
+  "scatter 0.1": {
+   "share 0.0": {
+    "A": 0.0,
+    "B": 90.0,
+    "C": 10.0,
+    "disagree": 0.0,
+    "half_width": 0.06
+   },
+   "share 0.05": {
+    "A": 0.0,
+    "B": 38.8,
+    "C": 61.2,
+    "disagree": 0.0,
+    "half_width": 0.06
+   },
+   "share 0.1": {
+    "A": 0.0,
+    "B": 2.5,
+    "C": 97.5,
+    "disagree": 0.7,
+    "half_width": 0.06
+   },
+   "share 0.15": {
+    "A": 2.2,
+    "B": 0.0,
+    "C": 97.8,
+    "disagree": 0.2,
+    "half_width": 0.06
+   },
+   "share 0.2": {
+    "A": 34.9,
+    "B": 0.0,
+    "C": 65.1,
+    "disagree": 0.2,
+    "half_width": 0.06
+   },
+   "share 0.3": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.06
+   },
+   "share 0.5": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.06
+   },
+   "share 1.0": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.06
+   },
+   "by size only 0.15": {
+    "A": 0.0,
+    "B": 47.8,
+    "C": 52.2,
+    "disagree": 52.0,
+    "half_width": 0.07
+   },
+   "by size only 0.3": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 100.0,
+    "half_width": 0.09
+   },
+   "by size only 1.0": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 100.0,
+    "half_width": 0.22
+   },
+   "share 0, 0.4 chance of the pick": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 90.0,
+    "half_width": 0.06
+   },
+   "share 0.3, 0.4 chance of the pick": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.06
+   },
+   "share 1 beside an equal push across": {
+    "A": 0.1,
+    "B": 0.0,
+    "C": 99.9,
+    "disagree": 99.9,
+    "half_width": 0.06
+   }
+  },
+  "scatter 0.2": {
+   "share 0.0": {
+    "A": 0.0,
+    "B": 37.7,
+    "C": 62.3,
+    "disagree": 1.1,
+    "half_width": 0.12
+   },
+   "share 0.05": {
+    "A": 0.0,
+    "B": 11.5,
+    "C": 88.5,
+    "disagree": 1.7,
+    "half_width": 0.12
+   },
+   "share 0.1": {
+    "A": 0.0,
+    "B": 2.2,
+    "C": 97.8,
+    "disagree": 1.0,
+    "half_width": 0.12
+   },
+   "share 0.15": {
+    "A": 1.4,
+    "B": 0.1,
+    "C": 98.5,
+    "disagree": 1.6,
+    "half_width": 0.12
+   },
+   "share 0.2": {
+    "A": 11.5,
+    "B": 0.0,
+    "C": 88.5,
+    "disagree": 1.2,
+    "half_width": 0.12
+   },
+   "share 0.3": {
+    "A": 64.3,
+    "B": 0.0,
+    "C": 35.7,
+    "disagree": 0.2,
+    "half_width": 0.12
+   },
+   "share 0.5": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.12
+   },
+   "share 1.0": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.12
+   },
+   "by size only 0.15": {
+    "A": 0.0,
+    "B": 32.3,
+    "C": 67.7,
+    "disagree": 38.5,
+    "half_width": 0.12
+   },
+   "by size only 0.3": {
+    "A": 0.0,
+    "B": 1.2,
+    "C": 98.8,
+    "disagree": 90.5,
+    "half_width": 0.14
+   },
+   "by size only 1.0": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 100.0,
+    "half_width": 0.24
+   },
+   "share 0, 0.4 chance of the pick": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 38.8,
+    "half_width": 0.12
+   },
+   "share 0.3, 0.4 chance of the pick": {
+    "A": 64.5,
+    "B": 0.0,
+    "C": 35.5,
+    "disagree": 0.0,
+    "half_width": 0.12
+   },
+   "share 1 beside an equal push across": {
+    "A": 7.8,
+    "B": 0.0,
+    "C": 92.2,
+    "disagree": 92.2,
+    "half_width": 0.12
+   }
+  },
+  "scatter 0.4": {
+   "share 0.0": {
+    "A": 0.0,
+    "B": 10.4,
+    "C": 89.6,
+    "disagree": 2.8,
+    "half_width": 0.24
+   },
+   "share 0.05": {
+    "A": 0.0,
+    "B": 5.0,
+    "C": 95.0,
+    "disagree": 1.9,
+    "half_width": 0.24
+   },
+   "share 0.1": {
+    "A": 0.1,
+    "B": 1.6,
+    "C": 98.3,
+    "disagree": 2.3,
+    "half_width": 0.24
+   },
+   "share 0.15": {
+    "A": 1.2,
+    "B": 0.2,
+    "C": 98.6,
+    "disagree": 2.2,
+    "half_width": 0.24
+   },
+   "share 0.2": {
+    "A": 3.7,
+    "B": 0.1,
+    "C": 96.2,
+    "disagree": 3.1,
+    "half_width": 0.24
+   },
+   "share 0.3": {
+    "A": 19.4,
+    "B": 0.0,
+    "C": 80.6,
+    "disagree": 2.3,
+    "half_width": 0.24
+   },
+   "share 0.5": {
+    "A": 76.7,
+    "B": 0.0,
+    "C": 23.3,
+    "disagree": 0.3,
+    "half_width": 0.24
+   },
+   "share 1.0": {
+    "A": 100.0,
+    "B": 0.0,
+    "C": 0.0,
+    "disagree": 0.0,
+    "half_width": 0.24
+   },
+   "by size only 0.15": {
+    "A": 0.0,
+    "B": 10.8,
+    "C": 89.2,
+    "disagree": 16.7,
+    "half_width": 0.24
+   },
+   "by size only 0.3": {
+    "A": 0.0,
+    "B": 5.2,
+    "C": 94.8,
+    "disagree": 37.6,
+    "half_width": 0.25
+   },
+   "by size only 1.0": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 100.0,
+    "disagree": 92.9,
+    "half_width": 0.32
+   },
+   "share 0, 0.4 chance of the pick": {
+    "A": 0.0,
+    "B": 0.2,
+    "C": 99.8,
+    "disagree": 13.0,
+    "half_width": 0.24
+   },
+   "share 0.3, 0.4 chance of the pick": {
+    "A": 21.7,
+    "B": 0.0,
+    "C": 78.3,
+    "disagree": 0.0,
+    "half_width": 0.24
+   },
+   "share 1 beside an equal push across": {
+    "A": 26.0,
+    "B": 0.0,
+    "C": 74.0,
+    "disagree": 74.0,
+    "half_width": 0.24
+   }
+  }
+ }
+}

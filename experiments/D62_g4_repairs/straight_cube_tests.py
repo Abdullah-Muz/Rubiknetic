@@ -111,7 +111,8 @@ def extend(X) -> None:
         h = R.AUD.h
         if h is not None and X.State.fork_t is not None:
             tr = np.array(h.trace, dtype=float)
-            np.savez_compressed(out / X.State.role / "grip.npz", t_padforces_N=tr[tr[:, 0] > X.State.fork_t - 1.0][:, [0, 3, 4]], edit_t=X.State.fork_t)
+            np.savez_compressed(out / X.State.role / "grip.npz", t_padforces_N=tr[tr[:, 0] > X.State.fork_t - 1.0][:, [0, 3, 4]],
+                                t_place_in_A_mm=tr[tr[:, 0] > X.State.fork_t - 1.0][:, [0, 7, 8, 9]], edit_t=X.State.fork_t)
         return rc
     X.apply_edit, X.finish = apply_edit, finish_and_grip
 
@@ -176,6 +177,14 @@ def grip(folder: Path, before_turn_t: float) -> float | None:
     return float(a[:, 1:].sum(1).mean()) if len(a) else None
 
 
+def place(folder: Path, before_turn_t: float) -> np.ndarray | None:
+    """Where the cube's centre sits in arm A's grip (mm) at the last stored moment before the turn."""
+    with np.load(folder / "grip.npz") as z:
+        a = z["t_place_in_A_mm"]
+    a = a[a[:, 0] <= before_turn_t]
+    return a[-1, 1:] if len(a) else None
+
+
 def creep(folder: Path, X) -> float:
     """How far (degrees) the cube still turned in arm A's grip during the last 0.5 s before the turn."""
     with np.load(folder / "rows.npz") as z:
@@ -202,7 +211,7 @@ def read_turn(X, key: str, folder: Path | None = None, record: dict | None = Non
     if not repeated(S) or control["exception"] or control.get("core_rot_deg") is None or abs(control["core_rot_deg"] - record["deg"]) > X.V1C_TOL_DEG:
         return {**out, "why": "the unchanged turn did not repeat the record"}
     crooked, still = np.array(control["r0_TA_end_deg"]), creep(folder / "control", X)
-    out.update(record_deg=record["deg"], twist={"control": control["turn_rotvec_A_deg"]}, left_out={}, pad_force_N={"control": grip(folder / "control", record["t"])}, creep_deg={"control": still})
+    out.update(record_deg=record["deg"], twist={"control": control["turn_rotvec_A_deg"]}, left_out={}, pad_force_N={"control": grip(folder / "control", record["t"])}, shifted_mm={}, creep_deg={"control": still})
     for v in copies:
         why = None
         if not (folder / v / "summary.json").is_file():
@@ -214,6 +223,8 @@ def read_turn(X, key: str, folder: Path | None = None, record: dict | None = Non
             continue
         f, c = grip(folder / v, record["t"]), creep(folder / v, X)
         out["pad_force_N"][v], out["creep_deg"][v], out["twist"][v] = f, c, r["turn_rotvec_A_deg"]
+        home, now = place(folder / "control", record["t"]), place(folder / v, record["t"])
+        out["shifted_mm"][v] = None if home is None or now is None else float(np.linalg.norm(now - home))       # reported only: no limit was set
         aim = {"zero": 1.0, "x6_px": 1.0}.get(v, 1 - FACTOR.get(v, 1.0)) * crooked
         if f is None or f < LOST_N:
             why = "arm A lost its grip"
@@ -225,6 +236,8 @@ def read_turn(X, key: str, folder: Path | None = None, record: dict | None = Non
             why = "the cube was still moving when the turn began"
         if why:
             out["left_out"][v] = why
+    if "zero" in copies and "zero" in out["left_out"]:
+        out["note"] = "the check for program errors (zero copy) is missing"
     if "zero" in copies and "zero" not in out["left_out"] and np.linalg.norm(np.subtract(out["twist"]["zero"], out["twist"]["control"])) > ZERO:
         return {**out, "why": "the edit with angle zero changes the twist: program error"}
     good = {v: out["twist"][v] for v in COPIES if v not in out["left_out"]}
@@ -252,7 +265,8 @@ def reading(rows: dict) -> dict:
     good = [rows[k]["fit"] for k in HALF if rows[k]["counts"]]
     if len(good) < ENOUGH:
         return {"reading": f"none: only {len(good)} half turns count", **q}
-    return {**together(good), **q}
+    notes = [f"{k}: {rows[k]['note']}" for k in HALF if rows[k].get("note")]
+    return {**together(good), **({"notes": notes} if notes else {}), **q}
 
 
 def analyse() -> int:

@@ -1,13 +1,15 @@
 # The straight-cube test: turns, readings and limits, fixed before any run
 
-2026-12-24, **second version**. DEVELOPMENT, UNSCORED. **Nothing on this page has been run.** Every edited copy sets the simulated cube's state by hand: a diagnostic, never part of an evaluation. The user has answered nothing on this test.
+2026-12-24, **third version**. DEVELOPMENT, UNSCORED. **Nothing on this page has been run.** Every edited copy sets the simulated cube's state by hand: a diagnostic, never part of an evaluation. The user has answered nothing on this test.
 
-The first version (commit 5a4ee1a2) was reviewed as NOT READY (`docs/REVIEW_STRAIGHT_CUBE_TEST_2026-12-24.md`, 0247a6b4). Its readings, its choice of turns and its counter-check no longer hold. Section 8 lists every change.
+The first version (commit 5a4ee1a2) was reviewed as NOT READY (`docs/REVIEW_STRAIGHT_CUBE_TEST_2026-12-24.md`, 0247a6b4). Its readings, its choice of turns and its counter-check no longer hold. The second version (8195d7ae) got two more corrections (closing check, f2a0d70d): the borders of the letters, and the straight copy's own value. Section 8 lists every change.
 
 **In short.**
 - Question: **how much of a large twist goes away when the cube lies straight?** The answer is a share with its uncertainty, not a yes or no.
 - Turns: **all four one-layer half turns of PR2 above 1.2 degrees**: s28156 t4, s28160 t8, s28154 t4, s28154 t6. One quarter turn, s28156 t2, stands beside them and does not count.
-- Error chances (made-up results, not runs): for a true share of 0 or 1 the opposite letter never came up in 1500 tries each. The 95 % range misses the true share in 5 to 6 %. In the worst case the range is 0.24 wide on each side, and about one result in three names two neighbouring letters.
+- **The borders follow the scored risk, not the words.** A share of 0.30 would already lower the risk from 38 to 9 % or from 58 to 23 %. So: **A, a reason to try repair P**, if the whole range is at 0.15 or above. **B, no reason for P**, if the whole range is at 0.10 or below. **C, open**, otherwise.
+- **The test can give a reason to try P. It can rule P out only if the copies lie close to a line:** if the true share is 0, B comes out in 90 % of cases at a scatter of 0.1 degrees, in 38 % at 0.2 and in 10 % in the worst case, 0.4.
+- Wrong letters (made-up results, not runs): A although the share is 0.10 or less, at most 0.1 %. B although it is 0.15 or more, at most 0.2 % if the effect follows a line, up to 5 % if only the size of the crookedness counts with 0.30; with 0.15, exactly on the border, up to 48 %.
 - Time: **3.3 to 5.8 hours** for all five turns, 3.0 to 5.2 for the four half turns.
 
 ## 1. The question for the user
@@ -15,8 +17,16 @@ The first version (commit 5a4ee1a2) was reviewed as NOT READY (`docs/REVIEW_STRA
 > May the **straight-cube test** run? It repeats five recorded turns of practice round 2: the half turns s28156 t4, s28160 t8, s28154 t4 and s28154 t6, and the quarter turn s28156 t2. Shortly before each turn the simulated cube is set **by hand** into other positions in arm A's grip: straight, half as crooked, and crooked the other way. This is only for finding a cause and never part of a run that counts. It takes 3.3 to 5.8 hours and would run beside your other project.
 
 - **A yes to question 2 of `G4_DECISIONS_AFTER_PR3.md` (C5 and X4) does not cover this.** C5 is one of these turns with one position; this test has five turns and four positions.
-- **"Beside your other project" needs its own yes.** `FACT`: P-218 names a rule of one MuJoCo job at a time, P-201 (3), and makes an exception for round 3 only.
-- The launcher asks for the number of the decision-log row and refuses if that row does not contain the words "straight-cube test".
+- **One yes covers both,** the test and running it beside the other project, because the question names both. `FACT`: P-218 names a rule of one MuJoCo job at a time, P-201 (3), and makes an exception for round 3 only; the row below makes one for this test.
+- The answer will be a share, not a yes or no; it may stay open, and it does not choose between the ways. Without an answer nothing runs, and the choice rests on what is known today.
+
+**The row to enter after a yes.** It must stand in the **main tree**, `C:\dev\Rubiknetic\docs\DECISION_LOG.md`, on one line. The number, the user's words and the date (twice the same) are open:
+
+```
+| P-NNN | **The straight-cube test may run (UNSCORED; diagnostic state edits)** (user, <yyyy-mm-dd>: "<user's words>") One run of `experiments/D62_g4_repairs/run_straight_cube_tests.sh --straight` as fixed in `C5_X4_READINGS_BEFORE_RUN.md`: PR2 half turns s28156 t4, s28160 t8, s28154 t4 and s28154 t6 and quarter turn s28156 t2, the simulated cube set by hand to find a cause, never in a run that counts. It may run beside the user's other project: exception to P-201 (3) for this test only. No other MuJoCo job of this project runs meanwhile. | **APPROVED (USER DECISION <yyyy-mm-dd>)** |
+```
+
+The launcher takes exactly one such row. It refuses another status, "not approved" anywhere in the row, an open `<...>`, or a row that does not say "straight-cube test". Checked with a filled copy and seven wrong ones.
 
 ## 2. What is measured
 
@@ -56,16 +66,16 @@ The middle column shows why the first version was wrong: at a share of one half 
 
 **What each further turn buys** (worst case: every edit draws the turn anew, scatter 0.4 degrees per axis; measured scatter of the records 0.39):
 
-| Half turns | Range, each side | Exactly one letter, if s is 0 or 1 | Hours, together |
-|---|---|---|---|
-| s28156 t4 | 0.56 | 18 to 20 % | 0.7 to 1.1 |
-| + s28160 t8 | 0.35 | 37 to 40 % | 1.6 to 2.8 |
-| + s28154 t4 | 0.28 | 54 % | 2.2 to 3.8 |
-| **+ s28154 t6** | **0.24** | **64 to 69 %** | **3.0 to 5.2** |
-| + D10 s28145 t12 | 0.21 | 79 to 80 % | 4.5 to 7.8 |
-| + PR3 s28169 t18 | 0.19 | 88 % | 6.4 to 11.2 |
+| Half turns | Range, each side | A, if the share is 0.5 | B, if the share is 0 | the same at scatter 0.1: A at 0.3 / B at 0 | Hours, together |
+|---|---|---|---|---|---|
+| s28156 t4 | 0.56 | 21 % | 4 % | 54 / 29 % | 0.7 to 1.1 |
+| + s28160 t8 | 0.35 | 48 % | 6 % | 90 / 62 % | 1.6 to 2.8 |
+| + s28154 t4 | 0.28 | 67 % | 7 % | 98 / 78 % | 2.2 to 3.8 |
+| **+ s28154 t6** | **0.24** | **77 %** | **10 %** | **100 / 90 %** | **3.0 to 5.2** |
+| + D10 s28145 t12 | 0.21 | 90 % | 13 % | 100 / 97 % | 4.5 to 7.8 |
+| + PR3 s28169 t18 | 0.19 | 96 % | 15 % | 100 / 99 % | 6.4 to 11.2 |
 
-If the copies lie well on a line (scatter 0.1), one turn gives 0.14 and four give 0.06.
+**More turns do not help to rule P out in the worst case:** 15 instead of 10 %.
 
 ## 4. When a turn counts
 
@@ -73,38 +83,65 @@ If the copies lie well on a line (scatter 0.1), one turn gives 0.14 and four giv
 2. A copy is left out, and named, if it crashed, if the pads are more than 1.0 mm in the cube after the edit, if the cube is more than 0.2 degrees away from the position it was set to when the turn begins, or if it still turned in the last 0.5 s by more than 0.02 degrees **more than in the unchanged turn**.
 3. The turn counts with the straight copy and at least two others.
 4. At least three of the four half turns must count. Otherwise there is no reading.
-5. Only in s28156 t4 there are two more copies: the edit with angle zero (more than 0.05 degrees away from the unchanged turn: program error, no reading at all) and the cube moved by 1e-9 m (reported only).
+5. Only in s28156 t4 there are two more copies: the edit with angle zero (more than 0.05 degrees away from the unchanged turn: program error, no reading at all) and the cube moved by 1e-9 m (reported only). If the zero copy itself crashes, the result says that this check is missing.
 
 **The pad-force check is gone as a proof.** The review is right: a force limit presses the fingers, 39.8 N whatever the cube does. The force now only shows a lost grip (below 30 N). Whether the cube came to rest is checked by point 2; that check can fail.
+
+**Not caught:** a cube that shifted sideways in the grip. The shift against the unchanged turn is stored and reported (`shifted_mm`), without a limit.
 
 **Does the edit change the contact?** Yes, at that moment: 1 degree moves the cube's surface by 0.17 mm per 10 mm from the pad's centre, and the pads are only 0.35 to 0.53 mm in. All copies but the unchanged one have this in common, and the fit compares only them.
 
 ## 5. The reading, fixed now
 
-The share over the counting half turns, with its 95 % range (`straight_cube_rule.py`). The letters are only names for ranges of the share:
+**What a share would do to the scored run** (`straight_cube_rule.risk`; my own code, same numbers as the review): chance that at least one of the 20 clean tours has a turn above 2.0 degrees.
 
-| Letter | Share | In words |
+| Share | Rayleigh | Weibull |
 |---|---|---|
-| **B** | 0.30 or less | mostly the turn itself |
-| **C** | 0.30 to 0.70 | both; the number says how much |
-| **A** | 0.70 or more, **and** with a straight cube at most half of the recorded size is left | mostly the crooked cube |
+| 0 (today) | 38 % | 58 % |
+| 0.05 | 32 % | 52 % |
+| **0.10** | **26 %** | **46 %** |
+| **0.15** | **21 %** | **40 %** |
+| 0.20 | 16 % | 34 % |
+| 0.25 | 12 % | 28 % |
+| 0.30 | 9 % | 23 % |
+| 0.50 | 2 % | 7 % |
+| 0.70 or more | 2 % | 3 % |
 
-- **Every letter that the 95 % range touches is named.** "B or C" is a proper result. "B or C or A" means: undecided.
-- The page of results always gives the number first, then each turn's own share.
-- A second, wider range treats the four turns as a sample of all large half turns. It is reported, not used for the letter.
-- The quarter turn is reported in the same way, and never changes the reading.
+`ASSUMPTION`: the share comes off the mean square of all half turns, quarter turns stay as they are, pressing makes the cube perfectly straight and does no harm, and the tails have these shapes. Good for the size of the borders, not for the second digit. Why the mean square: if push and crooked part are independent, the share measured on turns picked for being large equals, in the mean,
+the crooked part's share of the mean square.
 
-| True share | Scatter 0.1 | Scatter 0.4 (worst case) |
+**The letters.** Share = mean over the counting half turns, with its 95 % range. Fall = how much smaller the straight copies are than the records (root mean squares, scatter taken off).
+
+| Letter | Rule | Meaning |
 |---|---|---|
-| 0 | B 100 % | B 69, B or C 31 % |
-| 0.15 | B 99.8 % | B 24, B or C 76 % |
-| 0.40 | C 88, B or C 12 % | B or C 85, C 12, undecided 2, B 0.5 % |
-| 0.50 | C 100 % | B or C 48, C 22, undecided 18, C or A 12 % |
-| 0.60 | C 89, C or A 11 % | C or A 55, undecided 23, B or C 13, C 9 % |
-| 0.85 | A 99.8 % | C or A 78, A 21, undecided 1 % |
-| 1 | A 100 % | A 64, C or A 36 % |
+| **A** | the **whole** range at 0.15 or above, **and** fall at least 0.10 | **a reason to try P:** the risk would fall at least from 38 to 21 or from 58 to 40 % |
+| **B** | the **whole** range at 0.10 or below, **and** fall below 0.15 | **no reason for P:** at the very best 38 to 26 or 58 to 46 % |
+| **C** | everything else | **open** |
 
-On a border (0.30 or 0.70) the wrong side alone is named in 2.5 to 3 %. `ASSUMPTION`: scatter equal on all axes and independent between copies; the share is the same in the four turns.
+- **If share and straight copy disagree, the letter is C and the reading says "disagree".** Two cases: (1) the range says B, but the straight copies are 0.15 or more smaller. Then only the size of the crookedness may count, not its direction, or the picked value was partly chance; the test cannot tell which. (2) The range says A, but the straight cube twists about as much, in another direction.
+- The result always gives: the share and its range, the risk at both ends of the range, the fall, each turn's own share, and each straight copy's twist beside the record.
+- A second, wider range treats the four turns as a sample of all large half turns. It is reported, not used for the letter. The quarter turn is reported in the same way and never changes the reading.
+
+**Chances** (1000 made-up results per case; `results/choose_turns_v3_2026-12-24.json`):
+
+| Truth | Scatter 0.1 (range 0.06) | Scatter 0.2 (range 0.12) | Scatter 0.4, worst case (range 0.24) |
+|---|---|---|---|
+| share 0 | B 90, C 10 % | B 38, C 62 % | B 10, C 90 % |
+| share 0.05 | B 39, C 61 % | B 12, C 88 % | B 5, C 95 % |
+| share 0.10 | B 2.5, C 97.5 % | B 2, C 98 % | B 2, C 98, A 0.1 % |
+| share 0.15 | A 2, C 98 % | A 1, C 98.5, B 0.1 % | A 1, C 98.6, B 0.2 % |
+| share 0.20 | A 35, C 65 % | A 12, C 88 % | A 4, C 96, B 0.1 % |
+| share 0.30 | A 100 % | A 64, C 36 % | A 19, C 81 % |
+| share 0.50 | A 100 % | A 100 % | A 77, C 23 % |
+| share 1 | A 100 % | A 100 % | A 100 % |
+| only the size counts, 0.15 of the twist (on the border) | C 52, **B 48 %** | C 68, B 32 % | C 89, B 11 % |
+| only the size counts, 0.30 of the twist | C 100 % | C 99, B 1 % | C 95, **B 5 %** |
+| only the size counts, all of the twist | C 100 % | C 100 % | C 100 % |
+| share 0, and 0.4 of the twist was chance of the pick | C 100 % | C 100 % | C 99.8, B 0.2 % |
+
+- **Can the test rule P out?** Only if the scatter is small and the share is close to 0. In the worst case almost never, and never if part of the picked size was chance. A result of C must therefore not be read as "P does not help".
+- **Can it give a reason for P?** Yes, for a share of 0.5 in at least 77 %, for 0.3 between 19 and 100 %. For 0.2 usually not.
+- `ASSUMPTION`: scatter equal on all axes and independent between copies; the share is the same in the four turns.
 
 **The counter-check is dropped** (small turn s28152 t4). `FACT` (review, recomputed there): it vetoed about a third of the true "crooked cube" results, 93 down to 62 %, because a turn picked for being small is expected to rise. Its purpose, seeing that an edit alone does not lower a picked value, is met by leaving the unchanged turn out of the fit. Veto now: 0 %.
 
@@ -112,10 +149,9 @@ On a border (0.30 or 0.70) the wrong side alone is named in 2.5 to 3 %. `ASSUMPT
 
 | | Way I (go on with today's robot) | Way II (repair first) | Repair P (press the cube straight) |
 |---|---|---|---|
-| **A** | its chance does not change: about one in two, 15 to 80 % | its repair has a reason to be tried | at most the share times the twist can go away. Not shown: that pressing makes the cube straight and does no harm |
-| **C** | unchanged | part of the twist can be repaired this way; the number says how much | the same |
+| **A** | its chance does not change: about one in two, 15 to 80 % | has a repair with a reason to be tried | worth trying. The table in section 5 gives what the measured share could bring at best. Not shown: that pressing makes the cube straight and does no harm |
 | **B** | unchanged | loses the reason for pressing; joint ranges and speed are untouched | no good reason |
-| undecided or none | unchanged | nothing learned | nothing learned |
+| **C** | unchanged | nothing decided; the share and its range still say what is likely | open. If share and straight copy disagree, straightness may still help |
 
 No result says which way to choose. **Not shown in any case:** the chance of staying below 2.0 degrees; anything about D10's or PR3's code; anything about turns that are small today. The four turns come from three tours.
 
@@ -136,7 +172,7 @@ bash /mnt/c/dev/Rubiknetic_wt_g5_plan/experiments/D62_g4_repairs/run_straight_cu
 | s28156 t2 (quarter turn) | 80 + 27 s | 21 to 37 min |
 
 - `--dry-run` checks everything and starts nothing. Ctrl-C stops; the same command goes on with the first unfinished turn, which starts from its beginning.
-- **A crashed copy costs only that copy.** The job is done as long as the unchanged turn is good. A copy killed from outside (for example for lack of memory) gets one more try at the next start; the other turns go on meanwhile. Only a failed unchanged turn stops the test.
+- **A crashed copy costs only that copy.** The job is done as long as the unchanged turn is good. A copy killed from outside (for example for lack of memory) gets one more try at the next start; the other turns go on meanwhile, and **no reading is printed before that try**. Only a failed unchanged turn stops the test.
 - It refuses while another simulation of this project runs, below 5 GB of available memory, or if any input differs. It looks before each job, not during one: start nothing else of this project by hand.
 - Memory: 850 to 950 MB measured in earlier replays, up to twice that while a copy runs (estimate).
 - Outputs go to `experiments/D51_pr2_rca/out/` in the worktree of g4-pr2-rca. They are not committed; copy them away after the run.
@@ -149,7 +185,7 @@ other project (patch LS4 not applied) and takes the file `PILOT_DONE` as the end
 
 | Review | Change |
 |---|---|
-| S1 mirrored copy not neutral | Agreed. Vectors instead of sizes, two more positions, share with range. A share of 30 to 70 % is now C and no longer "the turn itself". **One difference to the proposal:** the crooked part is not half the difference of unchanged and mirrored. Case: a turn of 1.5 degrees of which 0.6 is chance of the pick, 0.5 crooked part, 0.4 push. Unchanged and mirrored would then give a share of 0.53, the edited copies 0.33, which is right |
+| S1 mirrored copy not neutral | Agreed. Vectors instead of sizes, two more positions, share with range. A partial share is no longer read as "the turn itself". **One difference to the proposal:** the crooked part is not half the difference of unchanged and mirrored. Case: a turn of 1.5 degrees of which 0.6 is chance of the pick, 0.5 crooked part, 0.4 push. Unchanged and mirrored would then give a share of 0.53, the edited copies 0.33, which is right |
 | S2 reading from quarter turns alone | Agreed. Half turns only; the quarter turn beside |
 | S3 counter-check | Agreed, dropped |
 | S4 pad force | Agreed, replaced by "has the cube come to rest" |
@@ -157,9 +193,12 @@ other project (patch LS4 not applied) and takes the file `PILOT_DONE` as the end
 | S6 s28160 t8 | Agreed, taken; my omission |
 | S7 the user's yes | Agreed, the launcher asks for the row; question in section 1 |
 | S8 | No longer arises |
+| N1 the letters' meaning for P (closing check) | Agreed. Second version: B up to 0.30, "no good reason for P". Wrong, because 0.30 would bring the risk from 38 to 9 %. New borders 0.10 and 0.15, taken from the risk; the letter needs the whole range, so two letters are never named any more: that case is C |
+| N2 effect of the size only | Agreed. The straight copies' fall stands beside the share; if they disagree, C. **Stricter than proposed:** the review wanted no B if the straight copy keeps less than half. Case: size alone makes 0.30 of the twist; the straight copy keeps 0.70, so B would stand, although P would bring the risk down to 9 %. My limit is a fall of 0.15 |
+| N3 approval row, N4 reading before the second try, N5 crashed zero copy | Agreed, repaired |
 | "0.3 to 9 %" and "0.4 %" wrong answers | Withdrawn. They left out the counter-check and the case of a partial cause |
 
 ## 9. Checked and not checked
 
-Checked with stand-ins, without MuJoCo: the edits' geometry, the share for known mixtures, each reason to leave out a copy, the ranges, the launcher's order, restart, crash handling, approval row and refusals (`test_d62_straight_cube.py`). The dry run on the real inputs said READY. **Not checked:** a real replay, `os.fork` with this program, Ctrl-C during a real replay, memory, time beside the other project, and whether 0.2, 0.02, 0.05 degrees and 1.0 mm are well chosen; they are judgement, set before any result.
-A curved effect of crookedness would widen the range but not be named.
+Checked with stand-ins, without MuJoCo: the edits' geometry, the share for known mixtures, the risk against the review's table, each reason to leave out a copy, the ranges, the launcher's order, restart, crash handling, approval row and refusals (`test_d62_straight_cube.py`). The dry run on the real inputs said READY. **Not checked:** a real replay, `os.fork` with this program, Ctrl-C during a real replay, memory, time beside the other project, and whether 0.2, 0.02, 0.05 degrees and 1.0 mm are well chosen; they are judgement, set before any result.
+A curved effect of crookedness widens the range; it is named only through "disagree".
