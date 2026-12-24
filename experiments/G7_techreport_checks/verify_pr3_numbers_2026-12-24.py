@@ -4,10 +4,11 @@ Plain Python, standard library only; no simulation; reads files, writes nothing 
 Each check computes a value from its source, builds the exact words from it and looks for them in the report. At the end
 every number in the result section 4.4.9 (up to 4.4.9.1) that no check covers is listed.
 
-Usage: python3 -I verify_pr3_numbers_2026-12-24.py REPORT_REPO PR3_REPO CAUSE_REPO > out.md
+Usage: python3 -I verify_pr3_numbers_2026-12-24.py REPORT_REPO PR3_REPO CAUSE_REPO LOOK_REPO > out.md
   REPORT_REPO  checkout that holds the report
   PR3_REPO     checkout that holds the PR3 records, logs and D36 report (pr3_pilot_final_v8*)
   CAUSE_REPO   checkout of g4-post-pr3-plan (PR3_CRASH_EXCEPTION_BEFORE_READING.md, PR3_V8_CAUSE.json)
+  LOOK_REPO    checkout of g4-pr3-independent-look (the two reports of 2026-12-24)
 Exit 0 = every check found its words and no number is left uncovered; 1 otherwise.
 """
 import datetime as dt
@@ -18,7 +19,7 @@ import os
 import re
 import sys
 
-REP, PR3, CAU = (os.path.abspath(a) for a in sys.argv[1:4])
+REP, PR3, CAU, LOOK = (os.path.abspath(a) for a in sys.argv[1:5])
 D36 = PR3 + "/experiments/D36_pilot_report/results/pr3_pilot_final_v8"
 RUN = PR3 + "/experiments/E9_scored_g4/pilot_r3"
 REC = RUN + "/run/results/PR3"
@@ -230,6 +231,36 @@ say("PR2: the three turns over 2.0° are two-layer receives", len(hi) == 3 and {
 words(f"larger than any c1 turn of PR2 ({max(x for x, h in p2 if h == 'c1'):.3f}°, B11). PR2 failed on the same limit three times, at "
       f"{hi[0][0]:.3f}° to {hi[-1][0]:.3f}°", "PR2 records")
 
+# independent look and false stops
+look = norm(rd(LOOK + "/experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md"))
+risk = norm(rd(LOOK + "/experiments/D58_pr3_rca/RELEASE_CHECK_RISK_2026-12-24.md"))
+fs = json.loads(rd(REP + "/experiments/G7_techreport_checks/recompute_false_stop_out_2026-12-24.json"))
+ho = [(w_, t_, L["k"], n_) for t_, r in recs.items() for L in r["A7d_log"] for n_, w_ in enumerate(L["windows"])]
+okw = min((x for x in ho if x[0]["decision"] == "ok"), key=lambda x: x[0]["mean_N"])
+words(f'accepted as "B holds the cube" | {okw[0]["mean_N"]:.3f} N ({okw[1]}, handoff {okw[2]}) | at least 0.11 N |', "records, A7d_log")
+rew = min((x for x in ho if x[0]["decision"] == "recheck" and x[0]["mean_N"] >= -0.11), key=lambda x: x[0]["slope_N_s"])
+words(f"allowed a second look | {rew[0]['slope_N_s']:.2f} N/s ({rew[1]}, handoff {rew[2]}) | above 2.5 N/s |", "records, A7d_log")
+apb = [(d["aperture_end_mm"], t_, int(d["phase"].split("_")[1])) for t_, r in recs.items() for d in r["online_decisions"]
+       if d["rule"] == "A2" and d["phase"].startswith("H2_")]
+nar = min(apb, key=lambda x: min(x[0] - 54.68, 56.18 - x[0]))
+words(f"B's fingers closed | {nar[0]:.3f} mm ({nar[1]}, handoff {nar[2]}) | 54.68 to 56.18 mm |", "records, online_decisions (limits: G4 plan, quoted in the look)")
+x = top("pen_pad_mm")[0]
+words(f"sink up to {x[0]:.3f} mm into the cube ({x[1]}, {x[2]})", "records")
+say("the look gives the same four values", all(s_ in look for s_ in ("0.144 N", "3.16 N/s", "54.969 mm", "1.915 mm", "Nothing found contradicts")), "PR3_INDEPENDENT_LOOK")
+w1 = fs["PR3_worst"][0]
+words(f"at {w1['tour']}, handoff {w1['k']}, the first reading was {rew[0]['mean_N']:.3f} N, below the 0.11 N needed", "records, A7d_log")
+words(f"stopped in {100 * w1['p']:.0f} % of cases. For the same ten tours with new noise, the chance of at least one false stop is "
+      f"{100 * fs['at_least_one_in_PR3_ten_again']:.0f} %", "recompute_false_stop_out")
+a20 = fs["at_least_one_in_20"]
+words(f"For **20 new clean tours**, as in the scored run: **about {100 * a20[0]:.0f} %, with a range of {100 * a20[1]:.0f} to {100 * a20[2]:.0f} %** "
+      f"(bootstrap over the {fs['tours']} c1 tours", "recompute_false_stop_out")
+words(f"Without that one release it would be {100 * fs['without_s28166_20']:.0f} %", "recompute_false_stop_out (whole tour s28166 left out; its other releases are near 0)")
+say("the risk report gives the same: 23 %, 0 to 53 %, 16.5 %, 19.1 %, 4 %, one of six", all(s_ in risk for s_ in (
+    "**23 %**", "0 to 53 %", "16.5 %", "19.1 %", "0.2 % | 4 %", "1 of 6 (28143)")), "RELEASE_CHECK_RISK")
+d43 = json.loads(rd(PR3 + "/experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json"))["A7d_log"]
+words(f"missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour "
+      f'{d43[2]["t_decision"] - d43[1]["t_decision"]:.1f} s after the check had said "ok"', "RELEASE_CHECK_RISK; record of 28143")
+
 # short statements elsewhere in the report
 say("every place outside 4.4.9 says PASS only under the exception", all(x in whole for x in (
     "10 of 10 tours, PASS only under that exception (4.4.9)", "PASS **only under an exception** to its own rules",
@@ -247,7 +278,8 @@ for pat in (r"`[^`]*`", r"P-\d{3}( \(\d+\))?( \([a-e]\))?(-style)?", r"\bB\d+(-B
     ref = re.sub(pat, " ", ref)
 nums = [(x.group(), ref[max(0, x.start() - 45):x.end() + 25].strip()) for x in re.finditer(r"\d[\d.,/]*", ref)]
 allowed = {"P-2xx": "row number open", "turns over 2.0°": "row title", "releases in the 10 plans": "row title", "30 scored plans": "P-187",
-           "(10 of 10 needed)": "rule"}
+           "(10 of 10 needed)": "rule",
+           "10 of 10. It adds": "checked above", "10 of 10 was in part": "checked above"}
 rest = [(a_, c_) for a_, c_ in nums if not any(k.strip() in c_ for k in allowed)]
 print("# PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24\n")
 print(f"**{len(rows)} checks, {bad} mismatches; {len(rest)} numbers of section 4.4.9 not covered.**\n")

@@ -4,6 +4,7 @@
 > - PR3 has ended. Its numbers are in 4.4.9, with the disclosure of the exception (V8), what the result supports, and the margins;
 > - every place that states PR3's outcome carries the mark **`⟦NOT ACCEPTED⟧`**: it is a mechanical reading, and the user has not accepted it;
 > - 10 of the 23 PR3 placeholders are filled, 13 are open (A.1); the steps after a pass are in the runbook's order (4.4.9, 4.4.10);
+> - the margins from an independent look at the raw records, and the finding that the release check can stop a good tour by mistake (4.4.9);
 > - the PR3 numbers are checked by a script (appendix C).
 >
 > The two revision notes below are kept as written; where they conflict with this one, this one is newer.
@@ -1020,8 +1021,28 @@ Read on 2026-12-24 from the main working tree, before the files were committed. 
   largest is 1.398°, and 8 of 60 turns are above 1.0°.
 - It is also larger than any c1 turn of PR2 (1.563°, B11). PR2 failed on the same limit three times, at 2.155° to 2.263°, all with two-layer receives
   (B5-B7, B10).
-- ⟦MARGINS: result of the independent look at the raw records (branch `g4-pr3-independent-look`): the narrowest margins over all criteria⟧. Until then this
-  table covers only the quantities named in it.
+- **An independent look at the raw records** (a second assistant session with its own code; `experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md`, branch
+  `g4-pr3-independent-look`, `1e0ed04a`) found nothing that contradicts 10 of 10. It adds three narrow margins:
+
+| Quantity | Closest value | Limit |
+|---|---|---|
+| Release check: load that was accepted as "B holds the cube" | 0.144 N (s28165, handoff 17) | at least 0.11 N |
+| Release check: rise of the load that allowed a second look | 3.16 N/s (s28166, handoff 13) | above 2.5 N/s |
+| Width at which B's fingers closed | 54.969 mm (s28170, handoff 9) | 54.68 to 56.18 mm |
+
+- **What it could not confirm:** the turn angles, the drift and the pressing of cubies into each other come from one measuring program only; the
+  saved traces do not hold them.
+- **A value without a limit:** the finger pads sink up to 1.915 mm into the cube (s28166, t10). No criterion judges this, so a pass does not say that it is realistic.
+
+**The release check can stop a good tour by mistake** (`INFERENCE` from recorded data, no simulation; `RELEASE_CHECK_RISK_2026-12-24.md`, same branch; the main figures were calculated a second time with
+separate code, appendix C). When arm A lets go, B's force sensor must feel the cube's weight, otherwise the robot stops with "drop suspected". Sometimes A still touches the cube and carries part of the weight.
+- It did not happen in PR3, but it was close: at s28166, handoff 13, the first reading was 0.035 N, below the 0.11 N needed, while B held the cube firmly. With other sensor noise this
+  release would be stopped in 17 % of cases. For the same ten tours with new noise, the chance of at least one false stop is 19 %. **PR3's 10 of 10 was in part luck with the noise.**
+- For **20 new clean tours**, as in the scored run: **about 23 %, with a range of 0 to 53 %** (bootstrap over the 15 c1 tours of PR2 and PR3, which were not used to choose the rule; used together here only for
+  the sensor noise, not to judge PR3). Without that one release it would be 4 %. The range is too narrow, because it cannot contain a release worse than those seen.
+- One false stop fails a clean tour, and with it the scored run. This risk comes on top of the general failure rate above.
+- **The check can also miss a real drop:** it missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour 2.4 s after the check had said "ok".
+- Whether the rule stays, changes, or a stated number of such stops is allowed is the owner's decision and is open. A change after PR3 would be a loosening and will be reported as one.
 
 **Wall time.** Start 3 counted 69,628 s, but 107,977 s passed between its start and its end. A standby of the laptop on 2026-12-23 (06:28:29Z to
 16:48:44Z, 37,215 s) explains most of the difference (`INFERENCE`). Recorded hours therefore leave standby out, against what had been expected when the
@@ -1275,6 +1296,7 @@ there):
   cover straddle receives. PR3: 10 of 10 tours, PASS only under an exception.
   ⟦NOT ACCEPTED⟧ mechanical reading, not yet accepted by the user.
   ⟦PR3: outcome; if FAIL, it joins this list⟧;
+- the release check can stop a clean tour by mistake: about 23 % for 20 new tours, range 0 to 53 %, and it missed 1 of 6 recorded real drops (4.4.9);
 - PR3 crashed once and went on under an exception that loosened its rules after launch (4.4.9.1). This stays in the list
   whatever the outcome;
 - the first PR2 RCA's withdrawn correlation evidence;
@@ -1552,8 +1574,8 @@ the older name `pr3_pilot_final` is not used. **R** = `experiments/D36_pilot_rep
 | 4.4.9.2, text FAIL (2) and text UNDECIDABLE (1) | 3 | row: deleted with their texts if PASS is accepted |
 | 4.4.10, step 4 | 1 | the numbers of the result row and of the V8 row in `docs/DECISION_LOG.md` |
 
-**Other marks.** `⟦NOT ACCEPTED⟧` stands at every place that states the mechanical reading; when the user has accepted or corrected it, one search finds them all. The mark
-`⟦MARGINS: …⟧` (4.4.9, one place) waits for the branch `g4-pr3-independent-look`.
+**Other marks.** `⟦NOT ACCEPTED⟧` stands at every place that states the mechanical reading; when the user has accepted or corrected it, one search finds them all.
+The place for the independent look at the margins (4.4.9) was filled on 2026-12-24 from `g4-pr3-independent-look` (`1e0ed04a`).
 
 Not done here: no edit to the cited write-ups, `docs/VALIDATION_PLAN.md`, `docs/DECISION_LOG.md` or the
 specification; no simulation. The 2026-12-22 revision's numbers are checked in appendix B; text kept from 2026-12-19/20
@@ -1626,3 +1648,4 @@ occurrence. After these fixes: 0 mismatches. No number in the report was changed
 Checked by `experiments/G7_techreport_checks/verify_pr3_numbers_2026-12-24.py` (standard library only; no simulation; reads the PR3 files, writes nothing).
 It computes each number from its source, looks for the exact words in this report, and lists every number of section 4.4.9 that no check covers. Output with
 the SHA-256 of each source file: `experiments/G7_techreport_checks/verify_pr3_out_2026-12-24.md`. Not covered: the texts of 4.4.9.1, which were read by hand on 2026-12-23.
+The figures on false stops were calculated a second time by `recompute_false_stop_2026-12-24.py` in the same folder (needs numpy; output beside it).

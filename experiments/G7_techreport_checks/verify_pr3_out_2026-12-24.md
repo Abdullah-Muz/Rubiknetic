@@ -1,6 +1,6 @@
 # PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24
 
-**57 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
+**68 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
 
 | # | Words or fact checked | Where | Result | Source |
 |---|---|---|---|---|
@@ -58,9 +58,20 @@
 | 52 | the next largest is 1.398°, and 8 of 60 turns are above 1.0° | 4.4.9 | OK | records |
 | 53 | PR2: the three turns over 2.0° are two-layer receives | 4.4.9 | OK | PR2 records |
 | 54 | larger than any c1 turn of PR2 (1.563°, B11). PR2 failed on the same limit three times, at 2.155° to 2.263° | 4.4.9 | OK | PR2 records |
-| 55 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
-| 56 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
-| 57 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
+| 55 | accepted as "B holds the cube" / 0.144 N (s28165, handoff 17) / at least 0.11 N / | 4.4.9 | OK | records, A7d_log |
+| 56 | allowed a second look / 3.16 N/s (s28166, handoff 13) / above 2.5 N/s / | 4.4.9 | OK | records, A7d_log |
+| 57 | B's fingers closed / 54.969 mm (s28170, handoff 9) / 54.68 to 56.18 mm / | 4.4.9 | OK | records, online_decisions (limits: G4 plan, quoted in the look) |
+| 58 | sink up to 1.915 mm into the cube (s28166, t10) | 4.4.9 | OK | records |
+| 59 | the look gives the same four values | 4.4.9 | OK | PR3_INDEPENDENT_LOOK |
+| 60 | at s28166, handoff 13, the first reading was 0.035 N, below the 0.11 N needed | 4.4.9 | OK | records, A7d_log |
+| 61 | stopped in 17 % of cases. For the same ten tours with new noise, the chance of at least one false stop is 19 % | 4.4.9 | OK | recompute_false_stop_out |
+| 62 | For **20 new clean tours**, as in the scored run: **about 23 %, with a range of 0 to 53 %** (bootstrap over the 15 c1 tours | 4.4.9 | OK | recompute_false_stop_out |
+| 63 | Without that one release it would be 4 % | 4.4.9 | OK | recompute_false_stop_out (whole tour s28166 left out; its other releases are near 0) |
+| 64 | the risk report gives the same: 23 %, 0 to 53 %, 16.5 %, 19.1 %, 4 %, one of six | 4.4.9 | OK | RELEASE_CHECK_RISK |
+| 65 | missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour 2.4 s after the check had said "ok" | 4.4.9 | OK | RELEASE_CHECK_RISK; record of 28143 |
+| 66 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
+| 67 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
+| 68 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
 
 ## Numbers not covered
 
@@ -68,6 +79,7 @@ none
 
 ## Files read (SHA-256)
 
+- `experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json` 268783989d90d66f4d1de0b7c4b11d3af17d45893f34e59dd01efff72e1adb92
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.json` ec87e0e6285cc91e29cf5e1bc0610cff01db735c0b951398b2ff1e1b7edfeb3f
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.md` dea920fde3525662f8f583d285e695921f2dd5faffd8350997fe3402369357f2
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8_criteria_dump.json` 5b683f37d91369ab29863689b9af32604238f5c2a2a0d9d3e6d96c441cdd5dd1
@@ -101,3 +113,5 @@ none
 - `g4-post-pr3-plan: docs/ROWS_AFTER_PR3_DRAFT.md` f337029d50da603c620de2b4517f3190d2ede95187feff3aeab9ec7e5d63086d
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md` b7d6da830ef60a157b94171c0c6cb20d98f50adfe556b75e16efb36f94bb140e
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_V8_CAUSE.json` 77ed83dd75f68a48c241f748f8751135bc9af5ce68eada75c375267a7b8c0c0e
+- `/mnt/c/dev/Rubiknetic_wt_pr3_look/experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md` 3afecbd44377da5d2f8c55486a792f91e2280905e49960908bb22d9917acebf9
+- `/mnt/c/dev/Rubiknetic_wt_pr3_look/experiments/D58_pr3_rca/RELEASE_CHECK_RISK_2026-12-24.md` 9ef12513a0a453c086dfa4dfc912ee8f55611020227fd78f285c4fb888bb3ccd
