@@ -1,6 +1,6 @@
 # PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24
 
-**70 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
+**79 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
 
 | # | Words or fact checked | Where | Result | Source |
 |---|---|---|---|---|
@@ -70,10 +70,19 @@
 | 64 | the risk report gives the same: 23 %, 0 to 53 %, 16.5 %, 19.1 %, 4 %, one of six | 4.4.9 | OK | RELEASE_CHECK_RISK |
 | 65 | missed 1 of 6 recorded ones (28143, the cube rested on B's open finger). A second watch, added because of that case (P-184), stopped the repeated tour 2.4 s after the check had said "ok" | 4.4.9 | OK | RELEASE_CHECK_RISK; record of 28143 |
 | 66 | 17 of 132 carries in 10 of 26 pilot tours were planned with arm A's joint 2 exactly at 120.0°; in PR3 9 of 51 carries in 5 of 10 tours | report | OK | recount_joint_ranges_out |
-| 67 | about 283°/s after a half turn and up to 565°/s after 360° | report | OK | recount_joint_ranges_out |
-| 68 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
-| 69 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
-| 70 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
+| 67 | The commanded peak is 283, 424 or 565°/s for a way back of 180, 270 or 360° | report | OK | recount_joint_ranges_out |
+| 68 | half turns in PR3 counted in the records equal the speed study's; the same three peaks | 6.5 | OK | records; joint_speed_study |
+| 69 | In PR3 this concerns 29 of 60 turns (20 half turns and 9 quarter turns), in all ten tours | report | OK | joint_speed_study |
+| 70 | in all ten tours | 6.5 | OK | joint_speed_study |
+| 71 | in G2 59 of the 128 scored trials contain such a way back | report | OK | joint_speed_study |
+| 72 | the recorded torque shows at least 334°/s for the 360° cases | report | OK | joint_speed_study |
+| 73 | the wrong words are gone | report | OK | report |
+| 74 | the wall over the corner magnets would be 0.175 mm, against the 0.4 mm of the simulated piece | report | OK | AUDIT_SECOND_OPINION 1.4 |
+| 75 | the audit's second reading says the same | 2.1, 6.5 | OK | AUDIT_SECOND_OPINION |
+| 76 | re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out | report | OK | AUDIT_SECOND_OPINION 2 |
+| 77 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
+| 78 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
+| 79 | 13 open PR3 placeholders (found 13, without the 3 explanations of the mark) | A.1 | OK | report |
 
 ## Numbers not covered
 
@@ -112,8 +121,10 @@ none
 - `experiments/E9_scored_g4/pilot_r3/run/results/PR3/s28170.json` 530bd526cb69826df8f1e25bcf7bb9c9bbbdefd93899ac58e69c0ad84f465164
 - `experiments/E9_scored_g4/pilot_r3/run/results/PR3/s28171.json` e00d0f89460aee82f26fb6bfa9e0364ba21c1f2ac45667a83f41c49d57f9bea7
 - `experiments/E9_scored_g4/pilot_r3/run/results/PR3/s28172.json` 98060a24f8cc9d04f3251bb40a69860d152fae19203d4e74b325b88fe8ebed0f
+- `g4-decision-audit: docs/AUDIT_SECOND_OPINION_2026-12-24.md` 492a48f76bf52d8584f25cb89c287fb1d1c623825ae93e77079a3043ec1d9196
+- `g5-plan-from-camera: experiments/D61_g6_long_plans/results/joint_speed_study_2026-12-24.json` 05937e10027d66d8f10b1db10a6e7960bb6361ed4cc8616e43a72626e120af9e
 - `g4-post-pr3-plan: docs/ROWS_AFTER_PR3_DRAFT.md` f337029d50da603c620de2b4517f3190d2ede95187feff3aeab9ec7e5d63086d
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_CRASH_EXCEPTION_BEFORE_READING.md` b7d6da830ef60a157b94171c0c6cb20d98f50adfe556b75e16efb36f94bb140e
 - `g4-post-pr3-plan: experiments/D58_pr3_rca/PR3_V8_CAUSE.json` 77ed83dd75f68a48c241f748f8751135bc9af5ce68eada75c375267a7b8c0c0e
-- `/mnt/c/dev/Rubiknetic_wt_pr3_look/experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md` 3afecbd44377da5d2f8c55486a792f91e2280905e49960908bb22d9917acebf9
-- `/mnt/c/dev/Rubiknetic_wt_pr3_look/experiments/D58_pr3_rca/RELEASE_CHECK_RISK_2026-12-24.md` c403e1f4f6d0db4b9149228569249e252abd9aa24eb7c4b9308ea7beab6a0cfd
+- `g4-pr3-independent-look: experiments/D58_pr3_rca/PR3_INDEPENDENT_LOOK_2026-12-24.md` 3afecbd44377da5d2f8c55486a792f91e2280905e49960908bb22d9917acebf9
+- `g4-pr3-independent-look: experiments/D58_pr3_rca/RELEASE_CHECK_RISK_2026-12-24.md` c403e1f4f6d0db4b9149228569249e252abd9aa24eb7c4b9308ea7beab6a0cfd

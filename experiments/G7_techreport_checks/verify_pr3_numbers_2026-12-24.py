@@ -4,11 +4,13 @@ Plain Python, standard library only; no simulation; reads files, writes nothing 
 Each check computes a value from its source, builds the exact words from it and looks for them in the report. At the end
 every number in the result section 4.4.9 (up to 4.4.9.1) that no check covers is listed.
 
-Usage: python3 -I verify_pr3_numbers_2026-12-24.py REPORT_REPO PR3_REPO CAUSE_REPO LOOK_REPO > out.md
+Usage: python3 -I verify_pr3_numbers_2026-12-24.py REPORT_REPO PR3_REPO CAUSE_REPO LOOK_REPO SPEED_REPO AUDIT_REPO > out.md
   REPORT_REPO  checkout that holds the report
   PR3_REPO     checkout that holds the PR3 records, logs and D36 report (pr3_pilot_final_v8*)
   CAUSE_REPO   checkout of g4-post-pr3-plan (PR3_CRASH_EXCEPTION_BEFORE_READING.md, PR3_V8_CAUSE.json)
   LOOK_REPO    checkout of g4-pr3-independent-look (the two reports of 2026-12-24)
+  SPEED_REPO   checkout of g5-plan-from-camera (joint_speed_study_2026-12-24.json)
+  AUDIT_REPO   checkout of g4-decision-audit (AUDIT_SECOND_OPINION_2026-12-24.md)
 Exit 0 = every check found its words and no number is left uncovered; 1 otherwise.
 """
 import datetime as dt
@@ -19,7 +21,7 @@ import os
 import re
 import sys
 
-REP, PR3, CAU, LOOK = (os.path.abspath(a) for a in sys.argv[1:5])
+REP, PR3, CAU, LOOK, SPD, AUD = (os.path.abspath(a) for a in sys.argv[1:7])
 D36 = PR3 + "/experiments/D36_pilot_report/results/pr3_pilot_final_v8"
 RUN = PR3 + "/experiments/E9_scored_g4/pilot_r3"
 REC = RUN + "/run/results/PR3"
@@ -267,7 +269,26 @@ p3, sp = jr["per_round"]["PR3"], jr["peak_speed_way_back_deg_per_s"]
 words(f"{jr['carries_with_joint_2_above_116']} of {jr['carries']} carries in {jr['tours_with_such_a_carry']} of {jr['tours']} pilot tours were planned with arm A's "
       f"joint 2 exactly at {jr['largest_joint_2_deg']:.1f}°; in PR3 {p3['carries_above']} of {p3['carries']} carries in {p3['tours_above']} of {p3['tours']} tours",
       "recount_joint_ranges_out", True)
-words(f"about {sp['180']:.0f}°/s after a half turn and up to {int(sp['360'])}°/s after 360°", "recount_joint_ranges_out", True)
+words(f"The commanded peak is {sp['180']:.0f}, {sp['270']:.0f} or {int(sp['360'])}°/s for a way back of 180, 270 or 360°", "recount_joint_ranges_out", True)
+sv = json.loads(rd(SPD + "/experiments/D61_g6_long_plans/results/joint_speed_study_2026-12-24.json"))["commands"]
+wb, g2 = sv["way_back"], sv["g2"]["scored"]
+half = sum(v_ for k_, v_ in wb["by_angle"].items() if k_.startswith("half"))
+quick = wb["by_angle"]["quarter turn, back 270 degrees"]
+own = sum(1 for *_, mv in turns if mv["move"].endswith("2"))
+say("half turns in PR3 counted in the records equal the speed study's; the same three peaks", own == half == 20 and all(abs(wb["peak_deg_s"][a_] - sp[a_]) < 0.1 for a_ in sp),
+    "records; joint_speed_study", "6.5")
+words(f"In PR3 this concerns {half + quick} of {wb['turns']} turns ({half} half turns and {quick} quarter turns), in all ten tours", "joint_speed_study", True)
+say("in all ten tours", len(sv["added_seconds_per_tour"]["each"]) == 10 and min(sv["added_seconds_per_tour"]["each"]) > 0, "joint_speed_study", "6.5")
+words(f"in G2 {g2['trials_with_a_half_turn']} of the {g2['trials']} scored trials contain such a way back", "joint_speed_study", True)
+words(f"the recorded torque shows at least {wb['real_speed_at_least_deg_s']['360'][0]}°/s for the 360° cases", "joint_speed_study", True)
+say("the wrong words are gone", "away from the cube" not in whole.replace("hand is away from the cube and named", ""), "report", "report")
+
+# start sequence and magnets
+aud = norm(rd(AUD + "/docs/AUDIT_SECOND_OPINION_2026-12-24.md"))
+words("the wall over the corner magnets would be 0.175 mm, against the 0.4 mm of the simulated piece", "AUDIT_SECOND_OPINION 1.4", True)
+say("the audit's second reading says the same", all(x_ in aud for x_ in ("would be 0.175 mm in the one CAD mechanism examined, against the 0.4 mm of the simulated piece",
+    "No simulated result depends on it", "B1c was checked only in unscored runs", "P-160, P-163 and P-164 (7) was not carried out")), "AUDIT_SECOND_OPINION", "2.1, 6.5")
+words("re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out", "AUDIT_SECOND_OPINION 2", True)
 
 # short statements elsewhere in the report
 say("every place outside 4.4.9 says PASS only under the exception", all(x in whole for x in (
@@ -302,5 +323,7 @@ print("\n## Files read (SHA-256)\n")
 for p, h in sorted(used.items()):
     if p.startswith(REP):
         continue
-    print(f"- `{p.replace(PR3 + '/', '').replace(CAU + '/', 'g4-post-pr3-plan: ')}` {h}")
+    for root_, name_ in ((CAU, 'g4-post-pr3-plan: '), (LOOK, 'g4-pr3-independent-look: '), (SPD, 'g5-plan-from-camera: '), (AUD, 'g4-decision-audit: '), (PR3, '')):
+        p = p.replace(root_ + '/', name_)
+    print(f"- `{p}` {h}")
 sys.exit(1 if bad or rest else 0)

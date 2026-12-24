@@ -138,7 +138,9 @@ solve has been attempted (G6 pending).
 - Rounded edges R 2.5 mm, replacing a 45° 1.4 mm chamfer that caused a ~6° catch and one jam (`:129`).
 - 48 point-dipole-equivalent 4×2 mm N35 magnets from precomputed near-field tables, applied as a passive force
   callback, validated regime near-pair tilt ≤ 5°, no collision geometry (`:130-134`), within the P-16 rule for passive
-  internal mechanisms (`docs/writeup/G1_G2_SUMMARY.md:15-17`).
+  internal mechanisms (`docs/writeup/G1_G2_SUMMARY.md:15-17`). Their fit in a real piece was not settled: by calculation from the one CAD mechanism
+  examined, the wall over the corner magnets would be 0.175 mm, against the 0.4 mm of the simulated piece, and a decision agreed in P-69 on this was not taken before the
+  scored run; no simulated result depends on it (`docs/AUDIT_SECOND_OPINION_2026-12-24.md`, branch `g4-decision-audit`, `ae985864`).
 - MuJoCo implicitfast at 0.5 ms with `noslip_iterations = 10`; NoSlip is "a numerical choice, not a physical law"
   (`:135-138`).
 - G1 turned layers with a test rig (pads plus a torque-limited actuator, clip 1 N·m), not a robot (`:139-140`).
@@ -1321,10 +1323,15 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
   A robot with the narrower range could not carry out these plans as they are. The difference had been noted before the two-arm work
   (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md:89-90`, `:127`). P-17 (`docs/DECISION_LOG.md:95`) approved the narrower ranges for 1305+ arms; they exist in the model as a switch, which is off, and no later row says why.
 - **The wrist turns back faster than the real arm can** (`INFERENCE` from the code: every way back takes one second). After each turn arm B's
-  last joint returns with the hand open, away from the cube. The peak speed is about 283°/s after a half turn and up to 565°/s after 360°; the maker states at most 180°/s.
-  G2's scored half turns use the same way back. At half turns on side +x after two changes of the pads, the same joint is commanded to 3.4° from its end stop of
+  last joint returns with the hand open but still around the cube, which arm A holds. The commanded peak is 283, 424 or 565°/s for a way back of 180, 270 or 360°; the maker
+  states at most 180°/s. In PR3 this concerns 29 of 60 turns (20 half turns and 9 quarter turns), in all ten tours; in G2 59 of the 128 scored trials contain such a
+  way back. Real joint speeds are not recorded; the recorded torque shows at least 334°/s for the 360° cases. The project had itself accepted this speed limit
+  (R2-17, kept by P-97 (4)) and did not carry it out. At half turns on side +x after two changes of the pads, the same joint is commanded to 3.4° from its end stop of
   360°; the angle is not recorded and no code checks it. No sign of a joint held at its stop was found in the 18 such turns of the pilots.
-  Sources: `experiments/D61_g6_long_plans/ARM_B_LAST_JOINT_2026-12-24.md` (branch `g5-plan-from-camera`, `8bd29c74`); counts and speeds worked out again, appendix C.
+  Sources: `experiments/D61_g6_long_plans/ARM_B_LAST_JOINT_2026-12-24.md` and `JOINT_RANGE_DECISION_2026-12-24.md` section 8 (branch `g5-plan-from-camera`, `515c8236`); numbers checked, appendix C.
+  *(Corrected 2026-12-24: an earlier version said that the hand is away from the cube and named half turns only.)*
+- **The start sequence of all G4 tours was never re-validated** (`FACT`): each tour begins with the start B1c, not with the start B0 that passed G2; B1c was checked only in unscored runs, and the separate
+  re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out (`docs/AUDIT_SECOND_OPINION_2026-12-24.md` section 2, `ae985864`).
 - Whether a rebuilt robot model or magnet table reproduces the manifest hashes has not been checked
   (`docs/writeup/G1_G2_DRAFT.md:472-474`).
 - Second-host bit identity of re-simulation: not tested (decision G7-9 open, `docs/G7_PLAN_DRAFT.md:155`).
