@@ -1,0 +1,216 @@
+{
+ "label": "UNSCORED; D58 rulings R1-R7 beside the pre-stated readings; written 2026-12-22 after PR3 launched (17:16:02Z) and before any PR3 record was read; rulings of PR3_RULINGS_BEFORE_READING.md (f526cb5), made after launch and before any record was read",
+ "apply_rulings_sha256": "89c5b3ffd494d71a2aaba6b66f21bf4b667ca1043ddb39493861cdeb374e3e1b",
+ "rulings_file_sha256": "c86aa1b35782ac56f1c648e6dc71ac364739e9d7ba791864a0e8066b412b5274",
+ "checker_sha256": "dc57851bd2df168fbc1c3c999b4c2680e7d79b3f0dcfcc521d8cb491f626ee85",
+ "is_pr3_set": true,
+ "records_dir": "experiments/E9_scored_g4/pilot_r3/run/results/PR3",
+ "trials": [
+  "s28163",
+  "s28164",
+  "s28165",
+  "s28166",
+  "s28167",
+  "s28168",
+  "s28169",
+  "s28170",
+  "s28171",
+  "s28172"
+ ],
+ "failing_tours": [],
+ "omitted_trials": [],
+ "checker": {
+  "set_reading": {
+   "reading": "NO_FAILURE_EVENT_IN_RECORDS",
+   "labels": [],
+   "n_events": 0,
+   "n_unexplained": 0,
+   "missing_records": [],
+   "hold_issues": [],
+   "flag_mismatches": 0
+  },
+  "population": {
+   "P1_c1_closures_le_55p90": "HELD",
+   "P2_no_A2I1_safe_stop": "HELD",
+   "P3_T4_failures_have_offset": "NOT_TESTED",
+   "P4_T5a_y_half_vs_quarter": "FALSIFIED",
+   "P5_T6_offset_persistence": "HELD",
+   "P6_T5b_plus_x_prime_offset": "HELD",
+   "P7_T10_plus_x_half_line": "FALSIFIED"
+  }
+ },
+ "ruled": {
+  "set_reading": {
+   "reading": "NO_FAILURE_EVENT_IN_RECORDS",
+   "n_events": 0,
+   "n_explained": 0,
+   "n_unexplained": 0,
+   "n_not_decidable": 0,
+   "labels": [],
+   "failing_tours_without_event": [],
+   "missing_records": [],
+   "omitted_trials": [],
+   "hold_issues": [],
+   "rulings": []
+  },
+  "population": {
+   "P1_c1_closures_le_55p90": {
+    "n": 82,
+    "max_mm": 55.9,
+    "min_n": 10,
+    "observed_max_mm": 55.526179220447204,
+    "mean_mm": 55.170051721117524,
+    "outcome": "HELD",
+    "rulings": []
+   },
+   "P2_no_A2I1_safe_stop": {
+    "n_A2I1_stops": 0,
+    "outcome": "HELD",
+    "readings": [],
+    "rulings": []
+   },
+   "P3_T4_failures_have_offset": {
+    "min_a_par_deg": 1.0,
+    "failures": [],
+    "outcome": "NOT_TESTED",
+    "why": "no core-rotation or drift failure",
+    "rulings": []
+   },
+   "P4_T5a_y_half_vs_quarter": {
+    "n_y_half": 10,
+    "n_quarter": 22,
+    "min_diff_deg": 0.3,
+    "min_n": 3,
+    "mean_y_half_deg": 0.8725867652696792,
+    "mean_quarter_deg": 0.5876828799668112,
+    "diff_deg": 0.2849038853028679,
+    "outcome": "FALSIFIED",
+    "rulings": []
+   },
+   "P5_T6_offset_persistence": {
+    "n": 60,
+    "slope_range": [
+     0.5,
+     0.95
+    ],
+    "sd_ratio_max_excl": 1.0,
+    "min_n": 8,
+    "slope": 0.8662705751838642,
+    "sd_ratio": 0.8988184960272075,
+    "outcome": "HELD",
+    "rulings": []
+   },
+   "P6_T5b_plus_x_prime_offset": {
+    "n_plus_x_prime": 15,
+    "min_corr": 0.5,
+    "min_n": 4,
+    "corr_core_abs_y0": 0.5536621445278167,
+    "outcome": "HELD",
+    "rulings": []
+   },
+   "P7_T10_plus_x_half_line": {
+    "n_plus_x_half": 10,
+    "slope_max_excl": -1.0,
+    "intercept_max_excl": -0.2,
+    "min_n": 5,
+    "intercept_deg": -0.316423374874035,
+    "slope": -0.7658182173994802,
+    "outcome": "FALSIFIED",
+    "rulings": []
+   }
+  },
+  "events": [],
+  "hand_check": []
+ },
+ "side_by_side": [
+  {
+   "item": "F6 set reading",
+   "checker": "NO_FAILURE_EVENT_IN_RECORDS",
+   "ruled": "NO_FAILURE_EVENT_IN_RECORDS",
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "F6 events not explained by a PR2 mechanism",
+   "checker": 0,
+   "ruled": 0,
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "F6 failing tours without an event (R5)",
+   "checker": "not listed",
+   "ruled": "none",
+   "rulings": [
+    "R5"
+   ],
+   "differs": false
+  },
+  {
+   "item": "flag mismatches for a hand check (R2)",
+   "checker": 0,
+   "ruled": 0,
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "P1_c1_closures_le_55p90",
+   "checker": "HELD",
+   "ruled": "HELD",
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "P2_no_A2I1_safe_stop",
+   "checker": "HELD",
+   "ruled": "HELD",
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "P3_T4_failures_have_offset",
+   "checker": "NOT_TESTED",
+   "ruled": "NOT_TESTED",
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "P4_T5a_y_half_vs_quarter",
+   "checker": "FALSIFIED",
+   "ruled": "FALSIFIED",
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "P5_T6_offset_persistence",
+   "checker": "HELD",
+   "ruled": "HELD",
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "P6_T5b_plus_x_prime_offset",
+   "checker": "HELD",
+   "ruled": "HELD",
+   "rulings": [],
+   "differs": false
+  },
+  {
+   "item": "P7_T10_plus_x_half_line",
+   "checker": "FALSIFIED",
+   "ruled": "FALSIFIED",
+   "rulings": [],
+   "differs": false
+  }
+ ],
+ "differences": [],
+ "n_differences": 0,
+ "inputs": {
+  "readings": "/mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/results/pr3_pilot_final_v8_readings.json",
+  "readings_sha256": "f64a03251576b7ffd149cfda24f7c37fec741faa73f8595b09a361072cf87079",
+  "report": "experiments/D36_pilot_report/results/pr3_pilot_final_v8.json",
+  "report_sha256": "ec87e0e6285cc91e29cf5e1bc0610cff01db735c0b951398b2ff1e1b7edfeb3f",
+  "pilot_done": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs/PILOT_DONE"
+ },
+ "v8_disclosure": "PR3's start 2 was killed at 2026-12-23T00:57:19Z (BrokenProcessPool) and the run was resumed once (start 3). Ruling V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md), decided after launch and before any result was seen, may waive two kill-and-resume items in post_pr3.sh's reading only; it does not change these readings, and the D36 report's kill-and-resume FAIL stays. Every PR3 report carries the disclosure."
+}

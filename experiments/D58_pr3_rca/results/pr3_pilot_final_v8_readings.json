@@ -1,0 +1,212 @@
+{
+ "label": "UNSCORED; D58 readings stated before PR3 (PR3_PRESTATED_READINGS.md); set PR3",
+ "checker_sha256": "dc57851bd2df168fbc1c3c999b4c2680e7d79b3f0dcfcc521d8cb491f626ee85",
+ "records_dir": "experiments/E9_scored_g4/pilot_r3/run/results/PR3",
+ "trials": [
+  "s28163",
+  "s28164",
+  "s28165",
+  "s28166",
+  "s28167",
+  "s28168",
+  "s28169",
+  "s28170",
+  "s28171",
+  "s28172"
+ ],
+ "is_pr3_set": true,
+ "expect_hold": "c1",
+ "plans": {
+  "s28163": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528163.json",
+   "sha256_matches_record": true
+  },
+  "s28164": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528164.json",
+   "sha256_matches_record": true
+  },
+  "s28165": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528165.json",
+   "sha256_matches_record": true
+  },
+  "s28166": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528166.json",
+   "sha256_matches_record": true
+  },
+  "s28167": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528167.json",
+   "sha256_matches_record": true
+  },
+  "s28168": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528168.json",
+   "sha256_matches_record": true
+  },
+  "s28169": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528169.json",
+   "sha256_matches_record": true
+  },
+  "s28170": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528170.json",
+   "sha256_matches_record": true
+  },
+  "s28171": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528171.json",
+   "sha256_matches_record": true
+  },
+  "s28172": {
+   "path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528172.json",
+   "sha256_matches_record": true
+  }
+ },
+ "per_trial": {
+  "s28163": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28164": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28165": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28166": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28167": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28168": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28169": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28170": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28171": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  },
+  "s28172": {
+   "hold": "c1",
+   "experiment": "PR3",
+   "n_events": 0,
+   "first_event": null,
+   "n_turns": 6,
+   "n_unscorable_turns": 0
+  }
+ },
+ "events": [],
+ "population": {
+  "P1_c1_closures_le_55p90": {
+   "n": 82,
+   "max_mm": 55.9,
+   "min_n": 10,
+   "observed_max_mm": 55.526179220447204,
+   "mean_mm": 55.170051721117524,
+   "outcome": "HELD"
+  },
+  "P2_no_A2I1_safe_stop": {
+   "n_A2I1_stops": 0,
+   "outcome": "HELD",
+   "readings": []
+  },
+  "P3_T4_failures_have_offset": {
+   "min_a_par_deg": 1.0,
+   "failures": [],
+   "outcome": "NOT_TESTED",
+   "why": "no core-rotation or drift failure"
+  },
+  "P4_T5a_y_half_vs_quarter": {
+   "n_y_half": 10,
+   "n_quarter": 22,
+   "min_diff_deg": 0.3,
+   "min_n": 3,
+   "mean_y_half_deg": 0.8725867652696792,
+   "mean_quarter_deg": 0.5876828799668112,
+   "diff_deg": 0.2849038853028679,
+   "outcome": "FALSIFIED"
+  },
+  "P5_T6_offset_persistence": {
+   "n": 60,
+   "slope_range": [
+    0.5,
+    0.95
+   ],
+   "sd_ratio_max_excl": 1.0,
+   "min_n": 8,
+   "slope": 0.8662705751838642,
+   "sd_ratio": 0.8988184960272075,
+   "outcome": "HELD"
+  },
+  "P6_T5b_plus_x_prime_offset": {
+   "n_plus_x_prime": 15,
+   "min_corr": 0.5,
+   "min_n": 4,
+   "corr_core_abs_y0": 0.5536621445278167,
+   "outcome": "HELD"
+  },
+  "P7_T10_plus_x_half_line": {
+   "n_plus_x_half": 10,
+   "slope_max_excl": -1.0,
+   "intercept_max_excl": -0.2,
+   "min_n": 5,
+   "intercept_deg": -0.316423374874035,
+   "slope": -0.7658182173994802,
+   "outcome": "FALSIFIED"
+  }
+ },
+ "set_reading": {
+  "reading": "NO_FAILURE_EVENT_IN_RECORDS",
+  "labels": [],
+  "n_events": 0,
+  "n_unexplained": 0,
+  "missing_records": [],
+  "hold_issues": [],
+  "flag_mismatches": 0
+ }
+}
