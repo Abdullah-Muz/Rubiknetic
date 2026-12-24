@@ -7,8 +7,9 @@
 ``solve_reading(state, short_limit, long_limit)``; its answer must have ``to_record()``. The limits have no default, they are not registered yet.
 
 G6's record is {"schema", "pictures", "fields", "raw"}: ``raw`` is the logged reading of D59, ``fields`` the same state in G6's cube format. The wrapper takes the
-logged reading, works ``fields`` out again and compares. Order of the stops, each with its own reason, the solver asked only after all of the first five:
+logged reading, works ``fields`` out again and compares. Order of the stops, each with its own reason, the solver asked only after all up to cube_read_as_solved:
 
+  planner_files_changed                                      a file of the planner is not the pinned one (``long_planner``)
   malformed_g6_record / malformed_reading / state_unknown    nothing that can be planned from
   fields_differ_from_logged_reading                          the two halves of the record do not say the same
   start_after_second_view_not_supported                      the plan would begin in another grasp than the compiler (W-14)
@@ -19,6 +20,7 @@ logged reading, works ``fields`` out again and compares. Order of the stops, eac
 The result has the names G6 reads (``action``, ``reason``, ``solver.solution``, ``plan``) and two hashes with different names: ``g6_reading_sha256`` (the bytes that came
 in) and ``logged_reading_sha256`` (the logged reading inside). ``solver`` is the solver's full record with both limits, also if the planner stops afterwards, so G6 does
 not take a planner's stop for "no solution". An error of the solver itself is not turned into a stop: it ends the process.
+Whoever runs this must count ANY error after the reading, MemoryError and OSError too, as a failed solve and never read or plan again (review finding F7).
 """
 from __future__ import annotations
 
@@ -46,6 +48,8 @@ class ReadingToPlan:
             out["reason"] = why
             return out
 
+        if self.planner.changed:                                     # the planner's own stop, before the solver is asked
+            return stop(self.planner.plan(b"", "")["reason"])
         try:
             g6 = json.loads(reading)
             whole = isinstance(g6, dict) and set(g6) == G6_FIELDS and g6["schema"] == G6_SCHEMA and RL.canonical(g6) == reading

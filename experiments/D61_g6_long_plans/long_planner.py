@@ -9,6 +9,7 @@ Returns a dictionary:
   SAFE_STOP  anything else, with a reason and no plan
 
 It has no other input: no scramble, seed, trial name, clock, random number or environment value, and no solver. It does not know the true cube.
+Before anything else the planner's five files are compared with fixed hashes (``pinned_files.py``); a changed or missing one is the stop ``planner_files_changed``.
 ``files`` names the planner's files and data with their SHA-256 (line ends as LF); the plan depends on them. A reading that is KNOWN but wrong gives a plan for the cube that was read; only somebody who knows the true cube can see that.
 
 The planner is the G4-frozen D28 planner with the G4 round-2 edge set, reached through D59's ``planner_adapter`` (both unchanged). It has no limit on the
@@ -33,8 +34,9 @@ for p in (HERE, HERE.parent / "D59_g5_closed_loop"):
 
 import reading_log as RL  # noqa: E402
 from camera_planner import solution_solves  # noqa: E402
+import pinned_files as PF  # noqa: E402
 from plan_check import HOLD, PlanCheck  # noqa: E402
-from planner_adapter import EDGE_TAG, GRAPH, NOT_COMPILED, FrozenPlanner  # noqa: E402
+from planner_adapter import GRAPH, NOT_COMPILED, FrozenPlanner  # noqa: E402
 
 from rubiknetic.cube_logic import parse, to_string  # noqa: E402
 
@@ -68,12 +70,19 @@ def counts(steps: list) -> dict:
 
 class LongPlanner:
     def __init__(self, planner=None, check=None):
+        self.changed = PF.changed(PF.on_disk())                       # before anything of them is loaded or run
+        if self.changed:
+            self.planner, self.check, self.files, self.edge_set = None, None, PF.on_disk(), None
+            return
         self.planner = planner if planner is not None else self._frozen()
         self.check = check if check is not None else PlanCheck()
         used = getattr(self.planner, "files", {})
         if any(used.get(k, v) != v for k, v in self.check.files.items()):
             raise RuntimeError("planner and check did not read the same data files")
         self.files = {**self.check.files, **used}
+        self.edge_set = self.check.edge_set
+        edges = getattr(self.planner, "allowed", self.check.allowed)
+        self.changed = PF.changed(self.files) or ([] if self.edge_set == PF.edge_set_name(edges) and self.edge_set in PF.EDGE_SETS.values() else ["allowed steps"])
 
     @staticmethod
     def _frozen() -> FrozenPlanner:
@@ -100,6 +109,8 @@ class LongPlanner:
             out["reason"] = why
             return out
 
+        if self.changed:
+            return stop(f"planner_files_changed: {', '.join(self.changed)}")
         if hold != HOLD:
             return stop("hold_not_covered_by_g4")
         try:
@@ -124,7 +135,7 @@ class LongPlanner:
             return stop("no_plan")
         if [s["move"] for s in p["steps"] if s["kind"] == "turn"] != solution.split():
             return stop("plan_turns_differ_from_solution")
-        plan = {**p, "turns": solution.split(), "edge_set": EDGE_TAG, "counts": counts(p["steps"]), "hold": HOLD}
+        plan = {**p, "turns": solution.split(), "edge_set": self.edge_set, "counts": counts(p["steps"]), "hold": HOLD}
         wrong = self._problem(plan)
         if wrong is not None:
             return stop(f"plan_check_failed: {wrong}")

@@ -1,7 +1,7 @@
 """D61: independent check of a long plan (DEVELOPMENT; UNSCORED; 2026-12-24).
 
 ``check(plan)`` returns a list of problems ([] = none). It imports neither the planner (D28 ``planner.py``), nor its graph (D22 ``graph.py``), nor D59,
-nor ``long_planner``; it reads the committed DATA files ``reach.json`` (which grasps, handoffs and turns passed the static collision and reach check),
+nor ``long_planner`` (only the fixed hashes and names of ``pinned_files.py``); it reads the committed DATA files ``reach.json`` (which grasps, handoffs and turns passed the static collision and reach check),
 ``graph.json`` (the tour that was executed) and ``coverage_coax_L6.json`` (ranked extra edges). So it finds errors of the search and of the bookkeeping,
 but not errors in those data. ``files``: their SHA-256 (line ends as LF).
 
@@ -9,7 +9,7 @@ but not errors in those data. ``files``: their SHA-256 (line ends as LF).
    worked out from the cube's orientation and the side on which the turning arm grips, NOT read from the step; then it is compared with the step's move.
    Matrices are compared as they stand, nothing is rounded.
 2. The statements beside the steps: ``hold`` (c1 only: P-211 limits G4 to one-layer receives), ``edge_set``, ``counts``, ``cost``, ``unrun_edges`` are worked
-   out again from the steps.
+   out again from the steps. Plan and steps have exactly the known fields.
 3. ``least_cost``: an own search for the cheapest plan (handoffs first, then carries) over the allowed steps. A plan that costs more has needless steps.
 
 ``turned_faces`` gives the moves worked out from the geometry, so that a cube model can be turned with them.
@@ -23,11 +23,15 @@ from pathlib import Path
 
 import numpy as np
 
+from pinned_files import edge_set_name
+
 REPO = Path(__file__).resolve().parents[2]
 REACH = REPO / "experiments/D22_face_reach/results/reach.json"
 COVERAGE = REPO / "experiments/D28_g4_planner/results/coverage_coax_L6.json"
 TOUR = REPO / "experiments/D22_face_reach/results/graph.json"
-HOLD, EDGE_SET = "c1", "k8-x568"
+HOLD = "c1"
+PLAN_FIELDS = {"start_grasp", "already_done", "cost", "steps", "unrun_edges", "turns", "edge_set", "counts", "hold"}
+STEP_FIELDS = {"handoff": {"kind", "edge"}, "turn": {"kind", "edge", "move", "face_dir", "orientation"}, "reorient": {"kind", "edge", "to", "R_before", "R_after"}}
 
 AXIS = {s + a: np.eye(3, dtype=int)["xyz".index(a)] * (1 if s == "+" else -1) for s in "+-" for a in "xyz"}
 FACE = {"U": "+z", "D": "-z", "R": "+x", "L": "-x", "F": "-y", "B": "+y"}         # cube frame, cube_logic/notation.py
@@ -90,6 +94,7 @@ class PlanCheck:
         self.run = _run_edges()
         self.files = {p.relative_to(REPO).as_posix(): file_sha256(p) for p in (REACH, TOUR, COVERAGE)}
         self.allowed = self.run | {tuple(int(x) if x.isdigit() else x for x in ranked[k - 1][0]) for k in (1, 2, 3, 4, 7)}
+        self.edge_set = edge_set_name(self.allowed)                               # from the edges themselves, not a label
 
     def _can_hold(self, arm: str, grasp: str) -> bool:
         g = self.grasps.get(grasp)
@@ -172,7 +177,7 @@ class PlanCheck:
         n = {"a_to_b": sum(x[:2] == ("handoff", "A") for x in e), "b_to_a": sum(x[:2] == ("handoff", "B") for x in e),
              "carry": sum(x[0] == "reorient" for x in e), "turn": sum(x[0] == "turn" for x in e)}
         cost = [n["a_to_b"] + n["b_to_a"], n["carry"]]
-        want = {"hold": HOLD, "edge_set": EDGE_SET, "counts": n, "cost": cost, "unrun_edges": [[str(v) for v in x] for x in e if x not in self.run]}
+        want = {"hold": HOLD, "edge_set": self.edge_set, "counts": n, "cost": cost, "unrun_edges": [[str(v) for v in x] for x in e if x not in self.run]}
         bad = [f"{k}: the plan says {plan.get(k)!r}, not {v!r}" for k, v in want.items() if plan.get(k) != v]
         least = self.least_cost(plan["start_grasp"], plan["already_done"], plan["turns"])
         return bad if least == cost else [*bad, f"the cheapest plan has {least} handoffs and carries, this one {cost}"]
@@ -205,8 +210,15 @@ class PlanCheck:
                 heapq.heappush(todo, (*nxt[:2], no, *nxt[2:]))
         return None
 
+    @staticmethod
+    def _fields(plan: dict) -> list:
+        """Nothing missing and nothing that does not belong there."""
+        done = [("before the plan", plan["already_done"])] if plan.get("already_done") else []
+        return ([] if set(plan) == PLAN_FIELDS else [f"fields of the plan: {sorted(set(plan) ^ PLAN_FIELDS)}"]) + [
+            f"{at}: fields {sorted(set(s) ^ STEP_FIELDS.get(s['kind'], set()))}" for at, s in [*done, *((f"step {i}", s) for i, s in enumerate(plan["steps"]))] if set(s) != STEP_FIELDS.get(s["kind"])]
+
     def check(self, plan: dict) -> list:
-        return self.follow(plan)[0] + self._statements(plan)
+        return self._fields(plan) + self.follow(plan)[0] + self._statements(plan)
 
     def turned_faces(self, plan: dict) -> list:
         return self.follow(plan)[1]

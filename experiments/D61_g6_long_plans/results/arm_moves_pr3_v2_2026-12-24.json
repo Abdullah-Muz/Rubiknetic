@@ -1,0 +1,273 @@
+{
+ "limit_rad": 0.2,
+ "tours_used": [
+  "s28163",
+  "s28164",
+  "s28165",
+  "s28166",
+  "s28167",
+  "s28168",
+  "s28169",
+  "s28170",
+  "s28171",
+  "s28172"
+ ],
+ "tours_left_out": {},
+ "each_tour_against_the_others": {
+  "arm_A_moves, way": {
+   "0.02": {
+    "moves": 133,
+    "made_before": 119,
+    "never": 14,
+    "cannot_be_compared": 0,
+    "once": 33
+   },
+   "0.05": {
+    "moves": 133,
+    "made_before": 119,
+    "never": 14,
+    "cannot_be_compared": 0,
+    "once": 33
+   },
+   "0.1": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 31
+   },
+   "0.2": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 29
+   },
+   "0.3": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 29
+   },
+   "0.5": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 26
+   },
+   "1.0": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 26
+   }
+  },
+  "arm_A_moves, ends": {
+   "0.02": {
+    "moves": 133,
+    "made_before": 119,
+    "never": 14,
+    "cannot_be_compared": 0,
+    "once": 33
+   },
+   "0.05": {
+    "moves": 133,
+    "made_before": 119,
+    "never": 14,
+    "cannot_be_compared": 0,
+    "once": 33
+   },
+   "0.1": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 29
+   },
+   "0.2": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 29
+   },
+   "0.3": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 29
+   },
+   "0.5": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 26
+   },
+   "1.0": {
+    "moves": 133,
+    "made_before": 123,
+    "never": 10,
+    "cannot_be_compared": 0,
+    "once": 26
+   }
+  },
+  "arm_A_moves, way, whole turns ignored": {
+   "0.02": {
+    "moves": 133,
+    "made_before": 121,
+    "never": 12,
+    "cannot_be_compared": 0,
+    "once": 29
+   },
+   "0.05": {
+    "moves": 133,
+    "made_before": 121,
+    "never": 12,
+    "cannot_be_compared": 0,
+    "once": 29
+   },
+   "0.1": {
+    "moves": 133,
+    "made_before": 125,
+    "never": 8,
+    "cannot_be_compared": 0,
+    "once": 27
+   },
+   "0.2": {
+    "moves": 133,
+    "made_before": 125,
+    "never": 8,
+    "cannot_be_compared": 0,
+    "once": 25
+   },
+   "0.3": {
+    "moves": 133,
+    "made_before": 125,
+    "never": 8,
+    "cannot_be_compared": 0,
+    "once": 25
+   },
+   "0.5": {
+    "moves": 133,
+    "made_before": 125,
+    "never": 8,
+    "cannot_be_compared": 0,
+    "once": 22
+   },
+   "1.0": {
+    "moves": 133,
+    "made_before": 125,
+    "never": 8,
+    "cannot_be_compared": 0,
+    "once": 18
+   }
+  },
+  "arm_A_stands, way": {
+   "0.02": {
+    "moves": 142,
+    "made_before": 127,
+    "never": 15,
+    "cannot_be_compared": 0,
+    "once": 36
+   },
+   "0.05": {
+    "moves": 142,
+    "made_before": 127,
+    "never": 15,
+    "cannot_be_compared": 0,
+    "once": 36
+   },
+   "0.1": {
+    "moves": 142,
+    "made_before": 131,
+    "never": 11,
+    "cannot_be_compared": 0,
+    "once": 27
+   },
+   "0.2": {
+    "moves": 142,
+    "made_before": 131,
+    "never": 11,
+    "cannot_be_compared": 0,
+    "once": 27
+   },
+   "0.3": {
+    "moves": 142,
+    "made_before": 131,
+    "never": 11,
+    "cannot_be_compared": 0,
+    "once": 27
+   },
+   "0.5": {
+    "moves": 142,
+    "made_before": 131,
+    "never": 11,
+    "cannot_be_compared": 0,
+    "once": 24
+   },
+   "1.0": {
+    "moves": 142,
+    "made_before": 131,
+    "never": 11,
+    "cannot_be_compared": 0,
+    "once": 24
+   }
+  },
+  "arm_B_moves, way": {
+   "0.02": {
+    "moves": 142,
+    "made_before": 24,
+    "never": 3,
+    "cannot_be_compared": 115,
+    "once": 4
+   },
+   "0.05": {
+    "moves": 142,
+    "made_before": 24,
+    "never": 3,
+    "cannot_be_compared": 115,
+    "once": 4
+   },
+   "0.1": {
+    "moves": 142,
+    "made_before": 24,
+    "never": 3,
+    "cannot_be_compared": 115,
+    "once": 4
+   },
+   "0.2": {
+    "moves": 142,
+    "made_before": 24,
+    "never": 3,
+    "cannot_be_compared": 115,
+    "once": 4
+   },
+   "0.3": {
+    "moves": 142,
+    "made_before": 24,
+    "never": 3,
+    "cannot_be_compared": 115,
+    "once": 4
+   },
+   "0.5": {
+    "moves": 142,
+    "made_before": 24,
+    "never": 3,
+    "cannot_be_compared": 115,
+    "once": 4
+   },
+   "1.0": {
+    "moves": 142,
+    "made_before": 24,
+    "never": 3,
+    "cannot_be_compared": 115,
+    "once": 4
+   }
+  }
+ }
+}

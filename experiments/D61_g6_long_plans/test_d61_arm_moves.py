@@ -30,14 +30,14 @@ AX, AY, BX, BZ = "COAX-p97:n-x:y+y", "COAX-p97:n-y:y+z", "COAX-c1:n+x:y+y", "COA
 # ---- a made-up compiled plan: turn, carry, to B, back to A, turn on the side +y ----------------------------------------------------------------------
 def made_up(q1=Q1, q2=Q2, b_grasp=BX, mid=None) -> dict:
     way1 = [Q0, mid or list(np.mean([Q0, q1], axis=0)), q1]
-    steps = [{"kind": "turn", "edge": ["turn", AX, BX, 1]}, {"kind": "reorient", "edge": ["reorient", "A", AX, AY]}, {"kind": "handoff", "edge": ["handoff", "A", AY, "B", b_grasp]},
-             {"kind": "handoff", "edge": ["handoff", "B", b_grasp, "A", AY]}, {"kind": "turn", "edge": ["turn", AY, "COAX-c1:n+y:y+x", 2]}]
+    steps = [{"kind": "turn", "move": "R", "face_dir": "+x", "edge": ["turn", AX, BX, 1]}, {"kind": "reorient", "edge": ["reorient", "A", AX, AY]}, {"kind": "handoff", "edge": ["handoff", "A", AY, "B", b_grasp]},
+             {"kind": "handoff", "edge": ["handoff", "B", b_grasp, "A", AY]}, {"kind": "turn", "move": "B2", "face_dir": "+y", "edge": ["turn", AY, "COAX-c1:n+y:y+x", 2]}]
     fk = lambda q: {"kind": "fk", "q": q}  # noqa: E731
-    ops = [{"op": "turn", "side": "+x", "nomA": fk(Q0), "plan": {"chosen": {"q_grasp": Q0}}},
-           {"op": "carry", "nomA": fk(q1), "plan": {"chosen": {"waypoints": way1, "q_end": q1}}},
-           {"op": "b_receive", "nomA": fk(q1), "plan": {"ok": True}},
-           {"op": "a_receive", "nomA": fk(q2), "plan": {"qA_start": q1, "qA_retreat": q1, "chosen": {"waypoints": [q1, q2], "q_app": q2, "q_grasp": q2}}},
-           {"op": "turn", "side": "+y", "nomA": fk(q2), "plan": {"chosen": {"waypoints": [Q0, Q1], "q_grasp": Q1}}}]
+    ops = [{"op": "turn", "move": "R", "side": "+x", "A_gid": AX, "nomA": fk(Q0), "plan": {"chosen": {"q_grasp": Q0}}},
+           {"op": "carry", "A_gid": AY, "nomA": fk(q1), "plan": {"chosen": {"waypoints": way1, "q_end": q1}}},
+           {"op": "b_receive", "A_gid": AY, "B_gid": b_grasp, "nomA": fk(q1), "plan": {"ok": True}},
+           {"op": "a_receive", "A_gid": AY, "B_gid": b_grasp, "nomA": fk(q2), "plan": {"qA_start": q1, "qA_retreat": q1, "chosen": {"waypoints": [q1, q2], "q_app": q2, "q_grasp": q2}}},
+           {"op": "turn", "move": "B2", "side": "+y", "A_gid": AY, "nomA": fk(q2), "plan": {"chosen": {"waypoints": [Q0, Q1], "q_grasp": Q1}}}]
     return {"meta": {"moves": "R B2"}, "steps": steps, "ops": ops, "fail": None}
 
 
@@ -56,7 +56,8 @@ def known(*plans) -> dict:
 
 def test_the_same_plan_is_known_and_each_move_was_made_once():
     r = A.report(A.moves(made_up()), known(made_up()))
-    assert [(r[k]["moves"], r[k]["never"], r[k]["once"]) for k in ("arm_A_moves", "arm_A_stands", "arm_B_moves")] == [(2, 0, 2), (3, 0, 3), (3, 0, 3)]
+    assert [(r[k]["moves"], r[k]["never"], r[k]["once"]) for k in ("arm_A_moves", "arm_A_stands", "arm_B_moves")] == [(2, 0, 2), (3, 0, 3), (3, 0, 1)]
+    assert {k: r["arm_B_moves"][k] for k in ("made_before", "never", "cannot_be_compared")} == {"made_before": 1, "never": 0, "cannot_be_compared": 2}
     r = A.report(A.moves(made_up()), known(made_up(), made_up()))
     assert all(r[k]["never"] == r[k]["once"] == 0 and r[k]["list"] == [] for k in r)
 
@@ -103,7 +104,7 @@ def test_a_new_move_that_comes_back_is_listed_each_time_but_counted_once():
     p = made_up(q1=shifted(Q1, 3, 1.0))
     back = {"kind": "reorient", "edge": ["reorient", "A", AY, AX]}
     old = p["ops"][1]["plan"]["chosen"]["waypoints"]
-    op = {"op": "carry", "plan": {"chosen": {"waypoints": old[::-1]}}}
+    op = {"op": "carry", "A_gid": AX, "plan": {"chosen": {"waypoints": old[::-1]}}}
     p["steps"][2:2], p["ops"][2:2] = [back, p["steps"][1]], [op, p["ops"][1]]
     r = A.report(A.moves(p), known(made_up()))["arm_A_moves"]
     assert (r["never"], r["different_never"]) == (4, 3) and [x["same_as_step"] for x in r["list"]] == [None, None, 1, None]
@@ -165,9 +166,11 @@ def test_the_reviewers_count_comes_out_by_another_way(pr3):
     """Review R1: 10 of 39 different moves occurred only once, found by grouping end postures. Here: each move against the other nine tours, over the whole way.
     The review groups all tours, so a move made twice in one tour only is no "once" there; here it would be new for the other nine."""
     t = A.among_themselves(pr3[0])
-    assert t["arm_A_moves, way"]["0.2"] == {"moves": 133, "never": 10, "once": 26}
+    assert t["arm_A_moves, way"]["0.2"] == {"moves": 133, "made_before": 123, "never": 10, "cannot_be_compared": 0, "once": 29}
     assert t["arm_A_moves, ends"]["0.2"]["never"] == 10
     assert (t["arm_A_stands, way"]["0.2"]["never"], t["arm_B_moves, way"]["0.2"]["never"]) == (11, 3)
+    b = t["arm_B_moves, way"]["0.2"]
+    assert b["made_before"] + b["never"] + b["cannot_be_compared"] == b["moves"] == 142 and b["made_before"] <= 142 - 117
 
 
 @needs_pr3
@@ -181,3 +184,22 @@ def test_a_pr3_plan_given_as_a_new_plan_holds_nothing_new_and_a_bent_one_does(pr
         w[3] += 0.7                                                  # joint 4 bends further in the middle of the way
     r = A.report(A.moves(p), pr3[0])["arm_A_moves"]
     assert [x["step"] for x in r["list"] if x["made_in_pr3"] == 0] == [i] and r["ends_only"]["never"] == 0
+
+
+def test_an_unknown_step_of_arm_b_is_new_even_without_joint_angles():
+    r = A.report(A.moves(made_up(b_grasp=BZ)), known(made_up()))["arm_B_moves"]
+    assert (r["made_before"], r["never"], r["cannot_be_compared"]) == (0, 2, 1)
+
+
+@pytest.mark.parametrize("i,key", [(0, "move"), (0, "side"), (0, "A_gid"), (1, "A_gid"), (2, "A_gid"), (2, "B_gid"), (3, "A_gid"), (3, "B_gid"), (4, "move")])
+def test_every_name_of_an_operation_must_fit_its_step(i, key):
+    for spoil in (lambda o: o.update({key: "other"}), lambda o: o.pop(key)):
+        p = made_up()
+        spoil(p["ops"][i])
+        with pytest.raises(ValueError, match="name different things"):
+            A.moves(p)
+
+
+def test_the_largest_distance_that_counted_is_reported():
+    r = A.report(A.moves(made_up(q1=shifted(Q1, 3, 0.15))), known(made_up()))["arm_A_moves"]
+    assert r["never"] == 0 and r["largest_counted_as_the_same_rad"] == 0.15

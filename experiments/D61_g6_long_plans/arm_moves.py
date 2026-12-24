@@ -1,4 +1,4 @@
-"""D61, finding R1: which arm moves of a compiled long plan did PR3 never make, and which only once? (DEVELOPMENT; UNSCORED; 2026-12-24)
+"""D61, finding R1: which arm moves of a compiled long plan did PR3 never make, and which in one tour only? (DEVELOPMENT; UNSCORED; 2026-12-24)
 
   python -B arm_moves.py --plans DIR --records DIR [--tol 0.2] [LONG_PLAN.json ...]        prints JSON
 
@@ -18,7 +18,7 @@ While arm B turns or receives, arm A stands still: that step together with A's p
 
 Arm B: PR3's records hold no joint angles of arm B, the plans hold them only for turns on the sides +y and -y. What can be compared is the step, how far B's last
 joint has been rolled since the last turn (B rolls by +90 degrees each time its pads change between y and z, and only a turn brings it back), and for +-y turns
-the planned way. The rolls are worked out from the plan and compared with those the records hold.
+the planned way. **All other moves of arm B whose step PR3 knows are ``cannot_be_compared``**, neither made before nor new. The rolls are worked out from the plan and compared with those the records hold.
 
 A tour counts only if its record shows that this very plan was carried out to the end with hold c1, without retry, stop or shift by a whole turn.
 """
@@ -94,6 +94,12 @@ def moves(plan: dict) -> tuple[list, list, list]:
     want = [{"turn": "turn", "reorient": "carry"}.get(s["kind"]) or ("b_receive" if s["edge"][1] == "A" else "a_receive") for s in steps]
     if [o["op"] for o in ops] != want:
         raise ValueError("steps and operations differ")
+    for i, (s, o) in enumerate(zip(steps, ops)):                     # the operation must be made for this very step: same turn, same grasps
+        e = s["edge"]
+        said, meant = {"turn": ((s.get("move"), s.get("face_dir"), e[1]), (o.get("move"), o.get("side"), o.get("A_gid"))), "carry": ((e[-1],), (o.get("A_gid"),)),
+                       "b_receive": ((e[2], e[-1]), (o.get("A_gid"), o.get("B_gid"))), "a_receive": ((e[2], e[-1]), (o.get("B_gid"), o.get("A_gid")))}[o["op"]]
+        if None in said or said != meant:
+            raise ValueError(f"step {i} and its operation name different things: {said} and {meant}")
     a, stands, b = [], [], []
     here = None                              # arm A's posture
     rolled = {i: (roll, total) for i, roll, total in rolls_of_b(steps)}
@@ -164,22 +170,35 @@ def compare(new: list, known: dict, ends: bool = False, whole_turns: bool = Fals
         for tour, old in known.items():
             for o in old:
                 if o["name"] == m["name"]:
-                    d.append((0.0 if m["way"] is None else apart(m["way"], o["way"], ends, whole_turns), tour, o["step"]))
-        out.append({"step": m["step"], "name": m["name"], "found": sorted(d)})
+                    d.append((None if m["way"] is None or o["way"] is None else apart(m["way"], o["way"], ends, whole_turns), tour, o["step"]))
+        out.append({"step": m["step"], "name": m["name"], "found": sorted(d, key=lambda x: (x[0] is None, x[0] or 0.0, *x[1:]))})
     return out
 
 
+def tours_with(row: dict, tol: float) -> int | None:
+    """In how many TOURS this move was made. None: the step is known, but there are no joint angles to compare."""
+    n = len({t for d, t, _ in row["found"] if d is not None and d <= tol})
+    return None if n == 0 and any(d is None for d, *_ in row["found"]) else n
+
+
 def table(rows: list, tol: float) -> dict:
-    n = [sum(d <= tol for d, *_ in r["found"]) for r in rows]
-    return {"moves": len(n), "never": sum(k == 0 for k in n), "once": sum(k == 1 for k in n)}
+    """moves = made_before + never + cannot_be_compared; ``once``: made before, but in one tour only."""
+    n = [tours_with(r, tol) for r in rows]
+    return {"moves": len(n), "made_before": sum(bool(k) for k in n), "never": n.count(0), "cannot_be_compared": n.count(None), "once": n.count(1)}
+
+
+def largest_counted(rows: list, tol: float) -> float | None:
+    """The largest distance (rad) at which a move still counted as made before: its nearest match."""
+    d = [r["found"][0][0] for r in rows if tours_with(r, tol)]
+    return round(max(d), 3) if d else None
 
 
 def listing(new: list, rows: list, tol: float) -> list:
-    """The moves that PR3 never made or made once. ``same_as_step``: an earlier step of this plan with the same move, else None."""
+    """The moves that PR3 never made or made in one tour only (``made_in_pr3``: number of tours). ``same_as_step``: an earlier step of this plan with the same move, else None."""
     out = []
     for i, (m, r) in enumerate(zip(new, rows)):
-        k = sum(d <= tol for d, *_ in r["found"])
-        if k < 2:
+        k = tours_with(r, tol)
+        if k is not None and k < 2:
             twin = next((x["step"] for x in new[:i] if x["name"] == m["name"] and (m["way"] is None or apart(m["way"], x["way"]) <= tol)), None)
             d, tour, step = r["found"][0] if r["found"] else (None, None, None)
             out.append({"step": r["step"], "move": r["name"], "made_in_pr3": k, "nearest_rad": None if d is None else round(d, 3), "nearest": tour and f"{tour} step {step}",
@@ -193,7 +212,7 @@ def report(plan_moves, known: dict, tol: float = TOL) -> dict:
         new, old = plan_moves[k], {t: v[k] for t, v in known.items()}
         rows = compare(new, old)
         found = listing(new, rows, tol)
-        out[who] = {**table(rows, tol), "different_never": sum(x["made_in_pr3"] == 0 and x["same_as_step"] is None for x in found), "list": found,
+        out[who] = {**table(rows, tol), "different_never": sum(x["made_in_pr3"] == 0 and x["same_as_step"] is None for x in found), "largest_counted_as_the_same_rad": largest_counted(rows, tol), "list": found,
                     "by_limit_rad": {str(t): table(rows, t) for t in TOLS}}
         if k == 0:
             out[who]["ends_only"] = table(compare(new, old, ends=True), tol)
@@ -209,7 +228,7 @@ def among_themselves(known: dict) -> dict:
             if k and label != "way":
                 continue
             rows = [compare(v[k], {t: w[k] for t, w in known.items() if t != tour}, **kw) for tour, v in known.items()]
-            out[f"{who}, {label}"] = {str(t): {x: sum(table(r, t)[x] for r in rows) for x in ("moves", "never", "once")} for t in TOLS}
+            out[f"{who}, {label}"] = {str(t): {x: sum(table(r, t)[x] for r in rows) for x in ("moves", "made_before", "never", "cannot_be_compared", "once")} for t in TOLS}
     return out
 
 

@@ -154,3 +154,11 @@ def test_the_input_is_not_changed(planner):
     keep = copy.deepcopy(raw)
     run(planner, raw)
     assert raw == keep
+
+
+def test_changed_planner_files_stop_before_the_solver(monkeypatch):
+    PF = M.LP.PF
+    disk = {**PF.on_disk(), next(iter(PF.PINNED)): "0" * 64}
+    monkeypatch.setattr(PF, "on_disk", lambda: disk)
+    r = W.ReadingToPlan(lambda *a: pytest.fail("the solver was asked"), 1, 2).plan_from_reading(record(M.reading(STATE)))
+    assert r["action"] == "SAFE_STOP" and r["reason"].startswith("planner_files_changed: ") and r["plan"] is None and r["solver"] == {"solution": None}

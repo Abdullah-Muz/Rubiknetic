@@ -113,7 +113,9 @@ def test_check_finds_a_changed_plan(full, what):
 def test_check_imports_no_planner_code():
     names = {a.name.split(".")[0] for n in ast.walk(ast.parse((HERE / "plan_check.py").read_text())) if isinstance(n, ast.Import) for a in n.names}
     names |= {n.module.split(".")[0] for n in ast.walk(ast.parse((HERE / "plan_check.py").read_text())) if isinstance(n, ast.ImportFrom)}
-    assert names == {"__future__", "hashlib", "heapq", "json", "pathlib", "numpy"}
+    assert names == {"__future__", "hashlib", "heapq", "json", "pathlib", "numpy", "pinned_files"}
+    src = (HERE / "pinned_files.py").read_text()                     # only fixed hashes and names: no planner code comes in through it
+    assert {n.module if isinstance(n, ast.ImportFrom) else n.names[0].name for n in ast.walk(ast.parse(src)) if isinstance(n, (ast.Import, ast.ImportFrom))} == {"__future__", "hashlib", "json", "pathlib"}
 
 
 @pytest.mark.parametrize("change", [lambda m: [[v + 1e-9 for v in row] for row in m], lambda m: [[-v for v in row] for row in m], lambda m: m[:2], lambda m: None,
@@ -330,7 +332,7 @@ def test_no_clock_and_no_random_module_is_imported_and_no_seed_is_named():
     src = (HERE / "long_planner.py").read_text()
     names = {a.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Import) for a in n.names}
     names |= {f"{n.module}.{a.name}" for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert names == {"__future__.annotations", "json", "sys", "pathlib.Path", "reading_log", "camera_planner.solution_solves", "planner_adapter.EDGE_TAG",
+    assert names == {"__future__.annotations", "json", "sys", "pathlib.Path", "reading_log", "camera_planner.solution_solves", "pinned_files",
                      "planner_adapter.NOT_COMPILED", "planner_adapter.FrozenPlanner", "planner_adapter.GRAPH", "plan_check.HOLD", "plan_check.PlanCheck", "rubiknetic.cube_logic.parse", "rubiknetic.cube_logic.to_string"}
 
 
@@ -342,3 +344,35 @@ def test_g5_keeps_its_own_limit_of_6_turns():
 def test_mujoco_is_blocked():
     with pytest.raises(ImportError):
         import mujoco  # noqa: F401
+
+
+# ---- review finding F1: the planner's files are pinned -------------------------------------------------------------------------------------
+@pytest.mark.parametrize("name", list(M.LP.PF.PINNED))
+@pytest.mark.parametrize("how", ["one byte more", "missing"])
+def test_a_changed_planner_file_is_a_safe_stop_before_it_is_loaded(name, how, monkeypatch):
+    disk = {**M.LP.PF.on_disk(), name: "missing" if how == "missing" else "0" * 64}
+    monkeypatch.setattr(M.LP.PF, "on_disk", lambda: disk)
+    monkeypatch.setattr(M.LP.LongPlanner, "_frozen", staticmethod(lambda: pytest.fail("the changed planner was loaded")))
+    r = M.LP.LongPlanner().plan(M.raw(STATE20), SOL20)
+    assert (r["action"], r["reason"], r["plan"]) == ("SAFE_STOP", f"planner_files_changed: {name}", None) and r["files"][name] == disk[name]
+
+
+def test_line_ends_do_not_count_as_a_change(tmp_path, monkeypatch):
+    for f in M.LP.PF.PINNED:
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_bytes((M.LP.PF.REPO / f).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(M.LP.PF, "REPO", tmp_path)
+    assert M.LP.PF.changed(M.LP.PF.on_disk()) == []
+    (tmp_path / f).unlink()
+    assert M.LP.PF.changed(M.LP.PF.on_disk()) == [f]
+
+
+def test_the_name_of_the_edge_set_follows_from_the_edges(planner):
+    PF, edges = M.LP.PF, set(planner.planner.allowed)
+    assert PF.edge_set_name(edges) == "k8-x568" == planner.edge_set
+    for other in (edges - {min(edges, key=str)}, edges | {("turn", "a", "b", 1)}):
+        assert PF.edge_set_name(other).startswith("not_approved-")
+
+    class OneMore:                                                   # right files, but other steps allowed
+        files, allowed = planner.planner.files, edges | {("turn", "a", "b", 1)}
+    assert M.LP.LongPlanner(OneMore()).plan(M.raw(STATE20), SOL20)["reason"] == "planner_files_changed: allowed steps"

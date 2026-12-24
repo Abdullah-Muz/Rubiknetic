@@ -1,4 +1,4 @@
-"""Independent review of D61's repairs R1 to R4 and of the wrapper (range 5851b6bc..fcccb9a3). Strict expected failures are the open findings F1 to F5.
+"""Independent review of D61's repairs R1 to R4 and of the wrapper (range 5851b6bc..fcccb9a3). The tests of F1 to F5 were strict expected failures; after the repairs of 2026-12-24 they are normal tests with unchanged conditions.
 DEVELOPMENT; UNSCORED; made-up readings; MuJoCo blocked. Two tests need G6's worktree (D61_G6_ROOT), three need PR3's plans (D61_PR3_ROOT); both are only read."""
 import sys
 
@@ -30,10 +30,6 @@ PR3 = Path(os.environ.get("D61_PR3_ROOT", "/mnt/c/dev/Rubiknetic"))
 PLANS, RECORDS = PR3 / "experiments/D28_g4_planner/results/compiled/pilot_r3", PR3 / "experiments/E9_scored_g4/pilot_r3/run/results/PR3"
 needs_g6 = pytest.mark.skipif(not (G6 / "src/rubiknetic/g6/reading_solver.py").is_file(), reason="G6's worktree is not here")
 needs_pr3 = pytest.mark.skipif(not (PLANS.is_dir() and RECORDS.is_dir()), reason="PR3's plans and records are not here")
-
-
-def finding(why):
-    return pytest.mark.xfail(strict=True, reason=why, raises=(AssertionError, pytest.fail.Exception))
 
 
 @pytest.fixture(scope="module")
@@ -118,7 +114,8 @@ def test_real_solver_and_g6_take_the_result_as_it_is(fit):
 
 @needs_g6
 def test_the_14_reasons_are_all_mapped_and_none_reads_as_run(fit):
-    m = fit["reasons"]
+    m = dict(fit["reasons"])
+    assert m.pop("planner_files_changed") in (None, "planner_files_changed")        # new with the repair of F1; until G6 knows the name it becomes planner_stop_not_known, a failed solve
     assert len(m) == 14 and None not in m.values() and fit["both_g6_tables_equal"]
     assert [r for r in m if m[r] == "no_solution"] == ["no_solution_within_limit"]
     assert {m["plan_turns_differ_from_solution"], m["plan_check_failed"]} == {"plan_check_failed"}
@@ -133,8 +130,7 @@ def test_scramble_and_seed_cannot_change_the_plan(planner):
     assert {k for k in a if a[k] != c[k]} == {"g6_reading_sha256", "logged_reading_sha256"}
 
 
-# ---- open findings ------------------------------------------------------------------------------------------------------------------------
-@finding("F1: planner and check read the same changed data file; the plan then uses a turn outside the approved set and still says k8-x568")
+# ---- findings F1 to F5, repaired ------------------------------------------------------------------------------------------------------------------------
 def test_f1_a_changed_data_file_is_refused(tmp_path):
     for d in ("src/rubiknetic", "experiments/D61_g6_long_plans", "experiments/D59_g5_closed_loop"):
         shutil.copytree(REPO / d, tmp_path / d, ignore=shutil.ignore_patterns("results", "__pycache__", "*.md"))
@@ -165,7 +161,6 @@ def test_in_pr3_the_same_move_really_is_the_same(known):
 
 
 @needs_pr3
-@finding("F2: 117 of 142 moves of arm B have no way to compare; they count as made in PR3 with distance 0.0, and the report does not say so")
 def test_f2_the_report_names_moves_of_arm_b_that_could_not_be_compared(known):
     first, *rest = known
     rep = A.report(known[first], {t: known[t] for t in rest})["arm_B_moves"]
@@ -177,14 +172,12 @@ def one_move(where):
     return {"step": 0, "name": "x", "way": A.way([[where] * 7])}
 
 
-@finding("F3: 'once' counts occurrences, not tours: a move made twice in one single tour is not listed as rare")
 def test_f3_two_times_in_one_tour_is_one_tour():
     rows = A.compare([one_move(0.0)], {"t1": [one_move(0.0), one_move(0.0)], "t2": []})
     assert A.table(rows, A.TOL)["once"] == 1
 
 
 @needs_pr3
-@finding("F4: a compiled plan whose operations name other turns than its steps is compared all the same")
 def test_f4_steps_and_operations_must_name_the_same_turns():
     p = json.loads(sorted(PLANS.glob("seq_*.json"))[0].read_bytes())
     for o in p["ops"]:
@@ -194,7 +187,6 @@ def test_f4_steps_and_operations_must_name_the_same_turns():
         A.moves(p)
 
 
-@finding("F5: the check does not look for fields that do not belong to a plan or a step")
 @pytest.mark.parametrize("add", [lambda p: p.update(scramble="R U"), lambda p: p["steps"][3].update(retry=3)])
 def test_f5_a_field_too_many_is_found(planner, add):
     p = planned(planner, 5, 886005)
