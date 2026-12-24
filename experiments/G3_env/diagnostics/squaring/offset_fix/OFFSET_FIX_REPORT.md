@@ -94,7 +94,8 @@ are recorded in `docs/DECISION_LOG.md` only after the user approves them.
 - `devsum.py`: summary with the real void functions.
 - `queue.sh`, `jobs_*.txt`: job lists.
 - `delta3.py`, `paired.py`, `summ.py`, `trace_dx.py`: earlier helpers.
-- Raw records in `runs/` and logs in `logs/` (git-ignored). Library versions are those of the WSL venv
+- Raw records in `runs/` (committed since 2026-12-24, `e4db7f8f`; they were git-ignored before)
+  and logs in `logs/` (git-ignored). Library versions are those of the WSL venv
   `~/.venvs/rubiknetic`, as P-159.
 
 sha256 at freeze:

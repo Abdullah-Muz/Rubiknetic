@@ -207,3 +207,5 @@ cd /mnt/c/dev/Rubiknetic/experiments/D22_face_reach
 ```
 MuJoCo 4.0.1. The seeds are fixed (D18 seeds + `default_rng(22)`). Logs are in `logs/`. `reach.py --L/--H` changes the
 layout.
+
+**Not in the repository (note, 2026-12-24):** the files in `logs/` named on this page. They are git-ignored. Run times and messages quoted from them cannot be checked from a clone.

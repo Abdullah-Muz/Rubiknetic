@@ -102,3 +102,5 @@ Rough capacity per pad, for rotation about its normal:
 4. **For G4:** the pad twist parameter is not a calibration blocker. P-168's condition is met, and D26 may start.
    Margins under external pushes are sensitive at the 10–17 % level. Any G4 failure cluster near a 2° limit should be
    re-checked across this bracket before it is used to choose an RL skill (R-3).
+
+**Not in the repository (note, 2026-12-24):** the nine traces `runs/*.npz` and the logs. What reads them cannot be repeated from a clone; new runs need the robot model.

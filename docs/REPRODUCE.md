@@ -1041,19 +1041,31 @@ Repeated on 2026-12-24 in a new clone of this branch (1.6 GB with the folders ne
 
 How: the counts of D33, D35 and D38 were made with the scripts' own functions, taken from their source, because the scripts load MuJoCo when they start.
 
+**The G3 diagnostics' single-run records are committed too:** 1,329 `.json` files, 5.6 MB (`e4db7f8f`, 2026-12-24; git-ignored until then). Repeated in a new clone of
+this branch (36 MB with `/experiments/G3_env/` and `/tools/` only), without MuJoCo; each command is run in its folder under `experiments/G3_env/diagnostics/`:
+
+| Command | Stated result | Repeated? |
+|---|---|---|
+| `squaring/fresh_check_b1c`: `fresh_analyze.py` | P-163: HOLDS; void starts **12 of 140** for B0 and 12 of 140 for B1c; pairs 33 and 38 of 38 passed | **yes,** `verdict.json` byte-identical |
+| `squaring/fresh_check`: `fresh_analyze.py` | P-160: HOLDS; void starts 14 of 140 for B0 and 16 of 140 for the cage; 4 of 36 pairs fixed, 0 broken | **yes,** the same |
+| `stress_b1c`: `stress_analyze.py` | P-165: the stress map selects dist80 | **yes,** `map.json` byte-identical |
+| `oracle_dist80`: `oracle_driver.py --phase A` | P-165: gate failed, 23 of 37 = 0.62 | **yes,** `phaseA.json` byte-identical |
+| `oracle_dist57`: the same | gate failed, 3 of 32 = 0.09 | **yes,** the same |
+
+The six `.csv` files that these programs write are equal too, but get Windows line ends; `git diff` shows no difference. The records come from simulations and were not made again.
+
 **What remains**
 
-| Files | Size | Private? | What rests on them | Proposal |
+| Files | Size | Private? | What rests on them | State or proposal |
 |---|---|---|---|---|
-| G3 diagnostics: records of single runs (`runs/`, `baseline_runs/`, `validation_runs/`), 1,329 `.json` files | 5.6 MB | no name, path or address found | the committed `starts.csv`, `paired_A.csv`, `verdict.json`, `phaseA.json` (P-160 to P-165, for example 12 of 140 void starts). Not needed by `verify_g3.py` | **commit.** Small, and nothing else shows the single runs |
-| the same folders: 22 `.npz` traces | 31.1 MB | arrays, not opened | plots and cause analysis (`rca_*`) | cannot be repeated from a clone; say so. New runs need the robot model |
-| D41 `out/R1`, `R2`, `R2c`, `R3`: `audit.npz` | 199 MB, 41 to 56 MB each | arrays, not opened | the per-step analysis of the replays, cited by the technical report; each run's `summary.json` is committed | **not in git;** offer them in the release package. New runs: `run.sh replay.py --preset R1` and so on, about 3 h, with the robot model |
-| D41 `out/smoke/audit.npz` | 31.5 MB | arrays | nothing but a size estimate | leave out |
-| D43 `cache.npz`, `cache_rows.json` | 11.1 MB | no | the comparison of drop-check options | **nothing to upload:** rebuilt from committed records in 18 s; after that `evaluate.py` gives `results.json` and `evaluate_out.txt` byte-identical (tested 2026-12-24, fixed path replaced) |
-| D27 `images/` | 6.6 MB | rendered pictures of the simulated cube | colour reading, `results.json` | rebuild with `render.py`, as its README says; needs a simulation and a graphics driver |
-| D23 `results/*_trace.npz` | 21.2 MB | arrays | time traces; the metrics are committed | rebuild with `sweep.py`, as its README says; needs the robot model |
-| D14 `diag_catch/raw/` | 166 MB (its README says 65) | not searched | `catch_summary.json` | rebuild with its two scripts and the magnet table; correct the size |
-| `logs/` of D18, D22, D23, D26, D28 | below 1 MB | **22 files hold local paths** | some run times and exit codes | leave out; say that those times cannot be checked |
+| G3 diagnostics: 22 `.npz` traces (9 in `rca_core_physics/runs`, 9 in `rca_torsion/runs`, 4 in `rca_dist`) | 31.1 MB | arrays, not opened | plots and cause analysis; the tables are committed | **cannot be repeated from a clone.** New runs need the robot model. Said in `RCA_PHYSICS_REPORT.md` and the `rca_torsion` README |
+| D41 `out/R1`, `R2`, `R2c`, `R3`: `audit.npz` | 53,223,571 + 55,936,145 + 48,674,458 + 40,761,647 bytes = 199 MB | arrays, not opened | the per-step analysis of the replays, cited by the technical report; `summary.json` and `analysis.json` of the runs are committed | **the only upload still proposed: with the release package, not in git.** SHA-256 in D41's README. New runs take about 3 h with the robot model |
+| D41 `out/smoke/audit.npz` | 31.5 MB | arrays | nothing but a size | left out |
+| D43 `cache.npz`, `cache_rows.json` | 11.1 MB | no | the comparison of drop-check options | nothing to upload: rebuilt from committed records in 18 s; then `evaluate.py` gives `results.json` and `evaluate_out.txt` byte-identical (tested 2026-12-24, fixed path replaced) |
+| D27 `images/` | 6.6 MB | rendered pictures of the simulated cube | colour reading, `results.json` | its README tells how to rebuild; needs a simulation and a graphics driver |
+| D23 `results/*_trace.npz` | 21.2 MB | arrays | time traces; the metrics are committed | its README tells how to rebuild; needs the robot model |
+| D14 `diag_catch/raw/` | 166 MB | not searched | `catch_summary.json` | its README tells how to rebuild; the size there is corrected. Needs the magnet table |
+| `logs/` of D18, D22, D23, D26, D28 | below 1 MB | **22 files hold local paths** | some run times and exit codes | left out; notes in the READMEs of D18, D22, D23 and D28 say so |
 
 - **Technical report:** no file that it cites by name is git-ignored. What it takes from D41's replays rests on ignored arrays.
 - **Fixed paths:** at least 10 scripts of D40, 6 of D42, 4 of D43, 2 of D44 and 2 of D45 read from `/mnt/c/dev/Rubiknetic…` directly. In another folder replace the path in a copy, for example
