@@ -63,6 +63,8 @@ limit on failures come before the long ones. (V3-12) One sentence in G4's limits
 **Why this split.** By its words P-214 covers every recommendation you do not object to. Your own answer is asked for where a rule or claim gets easier, a row you approved yourself changes, days of your laptop are used,
 something is published, or a rule names you. The coordinator has accepted this split; where two pages differed, the stricter one was taken.
 
+**Limits of G4 found after PR3,** with one approved choice (P-17, joint ranges) that seems to have been left out: `docs/G4_LIMITS_FOUND_AFTER_PR3.md`.
+
 **G4's other rows** are in `docs/ROWS_AFTER_PR3_DRAFT.md` (`g4-post-pr3-plan`; A2 is its section 4, A3 its row 4b) and in `FREEZE_COMMIT_EDITS.md` section 2.10 (`g4-freeze-r3`; A4). Merges: `docs/MERGE_REHEARSAL_2026-12-23.md`.
 
 ## 1c. V3-12: the sentence for G4's limits (P-214)
