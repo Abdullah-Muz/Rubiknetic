@@ -1,0 +1,102 @@
+{
+ "seed": 50624,
+ "arm": "cage",
+ "mode": "start",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006
+ },
+ "spec": {
+  "seed": 50624,
+  "mis_bound_deg": 5.286518255782214,
+  "overrides": {
+   "misalign_override": {
+    "U": -4.1145956165550555,
+    "D": -4.093240244258718,
+    "F": -1.035985006208949,
+    "B": 4.11864955635021,
+    "L": -3.72612826144188,
+    "R": 3.647140090051339
+   }
+  },
+  "moves": "U' U U2"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.2659727904994696,
+  "pad_split_N": {
+   "pad22_D": 11.897,
+   "pad22_E": 8.686,
+   "pad28_D": 7.215,
+   "pad28_E": 13.364
+  },
+  "split_frac": 0.6137005684179816,
+  "t0_offset_world_mm": [
+   1.0652,
+   0.4553,
+   0.6602
+  ],
+  "t0_offset_axial_mm": 1.0652269624426003,
+  "t0_offset_norm_mm": 1.333399195487074,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8841753795152701,
+   "stand_load_after_grasp_N": 1.0216356354104503,
+   "settle_on_stand_mm": 1.0114162756411467,
+   "settle_rot_deg": 1.4787457312598082,
+   "grasp_shift_mm": 1.9038719368766313,
+   "grasp_rot_deg": 1.7065906093918557,
+   "stand_drop_shift_mm": 0.1803456394644984,
+   "stand_drop_rot_deg": 0.017096207589693213,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 1.3333991954870739
+  },
+  "start_contacts": {
+   "pen_cubie": 0.2933757057972519,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.30235870149097904,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.0045,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.49869235398322803
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.0039,
+     2e-05
+    ]
+   ]
+  ]
+ },
+ "wall_s": 98.36891444899993
+}

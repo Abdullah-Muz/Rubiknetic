@@ -1,0 +1,135 @@
+{
+ "seed": 50612,
+ "arm": "b1c",
+ "mode": "start",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006,
+  "recentre_pre": [
+   0.69,
+   0.44,
+   -0.44
+  ]
+ },
+ "spec": {
+  "seed": 50612,
+  "mis_bound_deg": 4.359941275223373,
+  "overrides": {
+   "misalign_override": {
+    "U": -2.7438897868003065,
+    "D": -2.9182170764417004,
+    "F": -3.566685976789544,
+    "B": -3.6919931073496737,
+    "L": -1.215315367744076,
+    "R": 2.5074497776478184
+   }
+  },
+  "moves": "U U2 U"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.6851485621091611,
+  "pad_split_N": {
+   "pad22_D": 6.526,
+   "pad22_E": 13.732,
+   "pad28_D": 12.034,
+   "pad28_E": 8.238
+  },
+  "split_frac": 0.63574116957546,
+  "t0_offset_world_mm": [
+   1.0656,
+   0.1777,
+   -0.4728
+  ],
+  "t0_offset_axial_mm": 1.0656376548058288,
+  "t0_offset_norm_mm": 1.1792925014889273,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8838306510754842,
+   "stand_load_after_grasp_N": 0.1918142364521258,
+   "settle_on_stand_mm": 0.5695127728580097,
+   "settle_rot_deg": 0.22352739219235152,
+   "grasp_shift_mm": 1.5296648051044097,
+   "grasp_rot_deg": 0.6178671356209791,
+   "stand_drop_shift_mm": 0.09190893772417556,
+   "stand_drop_rot_deg": 0.022052079985153114,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 1.1792925014889273
+  },
+  "start_contacts": {
+   "pen_cubie": 0.08415425544292296,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.3023588635971765,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.0045,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.4622955950790669
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00386,
+     2e-05
+    ]
+   ],
+   [
+    "move_base",
+    5.6999999999995605,
+    [
+     -0.69,
+     -0.44,
+     0.44
+    ],
+    [
+     -0.5,
+     -0.33,
+     0.129
+    ],
+    [
+     -0.574,
+     -0.304,
+     0.091
+    ]
+   ],
+   [
+    "recentred_pre",
+    5.89999999999945,
+    [
+     0.69,
+     0.44,
+     -0.44
+    ]
+   ]
+  ]
+ },
+ "wall_s": 102.1518932050003
+}

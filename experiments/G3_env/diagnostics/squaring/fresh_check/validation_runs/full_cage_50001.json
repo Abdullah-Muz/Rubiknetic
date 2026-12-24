@@ -1,0 +1,187 @@
+{
+ "seed": 50001,
+ "arm": "cage",
+ "mode": "full",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006
+ },
+ "spec": {
+  "seed": 50001,
+  "mis_bound_deg": 5.3059053835529575,
+  "overrides": {
+   "misalign_override": {
+    "U": 3.4146235130053775,
+    "D": -1.62731513074498,
+    "F": -3.399613157285743,
+    "B": 4.881983151989932,
+    "L": -1.5567226127458205,
+    "R": -2.030429176810201
+   }
+  },
+  "moves": "U U' U"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.23981686412465336,
+  "pad_split_N": {
+   "pad22_D": 11.205,
+   "pad22_E": 8.908,
+   "pad28_D": 6.995,
+   "pad28_E": 13.112
+  },
+  "split_frac": 0.604606788326712,
+  "t0_offset_world_mm": [
+   2.5125,
+   0.4649,
+   -1.2646
+  ],
+  "t0_offset_axial_mm": 2.512456326275503,
+  "t0_offset_norm_mm": 2.8509178538311897,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.88425199169413,
+   "stand_load_after_grasp_N": 1.0294533440300337,
+   "settle_on_stand_mm": 0.24137589686018193,
+   "settle_rot_deg": 2.765732120577345,
+   "grasp_shift_mm": 1.975641970878958,
+   "grasp_rot_deg": 2.9591808734175253,
+   "stand_drop_shift_mm": 0.21021157448843297,
+   "stand_drop_rot_deg": 0.01659866896571948,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 2.85091785383119
+  },
+  "start_contacts": {
+   "pen_cubie": 0.12222407762944029,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.30235870149097904,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.00451,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.4793560546253525
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00391,
+     2e-05
+    ]
+   ]
+  ]
+ },
+ "wall_s": 218.3053695249837,
+ "g2_pass": true,
+ "fail_reasons": [],
+ "per_move": [
+  {
+   "move": "U",
+   "turn_error_deg": -0.013653639402861018,
+   "grasp_err_mm": 0.6415990144283023,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.006752397556073043,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.03408365970216998,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.0667045547492214,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.2127913455830295,
+   "ft_tau_z_max_Nm": 0.19397823457590394,
+   "nontarget_drift_deg": 0.08581839351879123,
+   "pen_cubie_mm": 0.09836169317444617,
+   "pen_pad_mm": 1.1312561028949695,
+   "max_roll_torque_Nm": 6.079676883766668,
+   "max_tool_torque_on_layer_Nm": 0.18698456018382825,
+   "t_tip_force_s": 9.300499999999875,
+   "t_layer_motion_rel_core_s": 9.317999999999897,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 1.4143214863035463,
+   "core_slip_mm": 0.09387557614163267,
+   "core_rot_deg": 0.11763244258497055,
+   "observed_move": "U",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": true,
+   "ok_all": true
+  }
+ ],
+ "guard_stops": [],
+ "trial": {
+  "core_slip_total_mm": 0.09362677620361677,
+  "core_rot_total_deg": 0.12080675450112649,
+  "residual_end_deg": [
+   0.17784308657563888,
+   0.2837790523646582,
+   0.49774587502157946,
+   0.13032727553020462,
+   0.21015559362599712,
+   0.22320976201735823,
+   0.17261293292042712,
+   0.2683062951933853,
+   0.35068322575107536,
+   0.1346558720558379,
+   0.03972345210030164,
+   0.35374785636078776,
+   0.009861285725235576,
+   0.04148561813345725,
+   0.10238326655411528,
+   0.1477400181014576,
+   0.4767035546342342,
+   0.30096188997458695,
+   0.409852409187088,
+   0.3630600438150016,
+   0.17152117085742233,
+   0.03818387148831544,
+   0.41618159641650077,
+   0.2735581422058713,
+   0.31257763499788715,
+   0.76965163174203
+  ]
+ },
+ "aborted": null,
+ "audit_violations": [],
+ "numerical_failures": []
+}

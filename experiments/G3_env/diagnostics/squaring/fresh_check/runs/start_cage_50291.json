@@ -1,0 +1,102 @@
+{
+ "seed": 50291,
+ "arm": "cage",
+ "mode": "start",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006
+ },
+ "spec": {
+  "seed": 50291,
+  "mis_bound_deg": 4.130149081028145,
+  "overrides": {
+   "misalign_override": {
+    "U": 3.2695664978557284,
+    "D": -1.5298455212581437,
+    "F": -0.7361193712900147,
+    "B": 1.610742994372135,
+    "L": 2.36457873377734,
+    "R": 0.28486150201772364
+   }
+  },
+  "moves": "U2 U U'"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.27273707510495754,
+  "pad_split_N": {
+   "pad22_D": 9.713,
+   "pad22_E": 10.445,
+   "pad28_D": 8.873,
+   "pad28_E": 11.288
+  },
+  "split_frac": 0.5390247128041628,
+  "t0_offset_world_mm": [
+   2.5391,
+   0.5306,
+   -0.6819
+  ],
+  "t0_offset_axial_mm": 2.5391066990545497,
+  "t0_offset_norm_mm": 2.682087401535799,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8837995390221609,
+   "stand_load_after_grasp_N": 1.0798073364241196,
+   "settle_on_stand_mm": 0.887757689531728,
+   "settle_rot_deg": 1.0909150382654393,
+   "grasp_shift_mm": 2.014369239902947,
+   "grasp_rot_deg": 1.1921336554562048,
+   "stand_drop_shift_mm": 0.207159840868841,
+   "stand_drop_rot_deg": 0.015544070504953137,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 2.6820874015357985
+  },
+  "start_contacts": {
+   "pen_cubie": 0.06371923036261458,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.30235887695991304,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.0045,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.45465556802281404
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00391,
+     2e-05
+    ]
+   ]
+  ]
+ },
+ "wall_s": 98.79173991997959
+}

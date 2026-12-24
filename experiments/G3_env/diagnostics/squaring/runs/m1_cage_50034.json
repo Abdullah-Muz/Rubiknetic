@@ -1,0 +1,179 @@
+{
+ "seed": 50034,
+ "cand": "cage",
+ "shift": 0.006,
+ "qcage": 0.3,
+ "tag": "m1_cage_50034",
+ "spec": {
+  "seed": 50034,
+  "mis_bound_deg": 4.467263959291437,
+  "overrides": {
+   "misalign_override": {
+    "U": -2.711251138839752,
+    "D": 1.6085975194564899,
+    "F": -1.8719265662389395,
+    "B": -0.887376377404915,
+    "L": 3.130823658734502,
+    "R": 3.9265483437108992
+   }
+  },
+  "moves": "U U U"
+ },
+ "t0only": false,
+ "model_edit": {},
+ "wall_s": 334.1247126570088,
+ "delta0_deg": 0.27756413544390396,
+ "delta0_vec_core_deg": [
+  0.11,
+  -0.255,
+  -0.0
+ ],
+ "pad_split_N": {
+  "pad22_D": 11.35,
+  "pad22_E": 9.05,
+  "pad28_D": 7.3,
+  "pad28_E": 13.14
+ },
+ "core_offset_world_mm": [
+  1.37,
+  0.374,
+  -0.053
+ ],
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8836621414565357,
+  "stand_load_after_grasp_N": 1.086047884892994,
+  "settle_on_stand_mm": 1.260012291477438,
+  "settle_rot_deg": 2.884214642761637,
+  "grasp_shift_mm": 1.8629858453011439,
+  "grasp_rot_deg": 3.0999956975704124,
+  "stand_drop_shift_mm": 0.1905050998564397,
+  "stand_drop_rot_deg": 0.014518076814481895,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 1.5111198446029293
+ },
+ "start_contacts": {
+  "pen_cubie": 0.09509508194562455,
+  "robot_cube_nonpad": 0,
+  "arm_arm": 0,
+  "robot_table": 0,
+  "robot_stand": 0,
+  "robot_block": 0,
+  "cube_stand": 0
+ },
+ "events": [
+  [
+   "cage",
+   2.6000000000000356,
+   0.3023587014909791,
+   0.0
+  ],
+  [
+   "shiftA",
+   3.1000000000002026,
+   0.006,
+   [
+    -5e-05,
+    0.00452,
+    -2e-05
+   ]
+  ],
+  [
+   "pushed",
+   3.3000000000002694,
+   0.47558315437430676
+  ],
+  [
+   "shiftA",
+   3.8000000000004364,
+   -1.0,
+   [
+    6e-05,
+    -0.00391,
+    2e-05
+   ]
+  ]
+ ],
+ "pass": true,
+ "fail_reasons": [],
+ "per_move": [
+  {
+   "move": "U",
+   "turn_error_deg": -0.1971593548289725,
+   "grasp_err_mm": 0.6415990144283024,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.008667459253245911,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.057945344290715406,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.06560141898953728,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.212791346155776,
+   "ft_tau_z_max_Nm": 0.1647139000416913,
+   "nontarget_drift_deg": 0.11035915091975383,
+   "pen_cubie_mm": 0.09810431034750448,
+   "pen_pad_mm": 0.9198636456327348,
+   "max_roll_torque_Nm": 6.131653752902749,
+   "max_tool_torque_on_layer_Nm": 0.2790607482655456,
+   "t_tip_force_s": 9.293499999999867,
+   "t_layer_motion_rel_core_s": 9.309999999999887,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 1.1552486715102408,
+   "core_slip_mm": 0.08497922346096193,
+   "core_rot_deg": 0.10352476582894156,
+   "observed_move": "U",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": true,
+   "ok_all": true
+  }
+ ],
+ "trial": {
+  "core_slip_total_mm": 0.0764048914465058,
+  "core_rot_total_deg": 0.10094598778289325,
+  "residual_end_deg": [
+   0.1433362536428272,
+   0.2597896752073785,
+   0.7648625692917496,
+   0.1692903484089695,
+   0.18927765190564935,
+   0.46157749640221496,
+   0.21367583715361385,
+   0.27533474178937795,
+   0.41036274682015567,
+   0.14416995226254453,
+   0.1318471355210217,
+   0.42839508297893775,
+   0.08804504045756624,
+   0.05382803813141365,
+   0.14669124309576342,
+   0.007777976326909164,
+   0.3960009549632069,
+   0.2574377337278591,
+   0.3316348358290204,
+   0.3253612812062255,
+   0.186182094392021,
+   0.172383632390069,
+   0.3103253062410244,
+   0.3473439617329822,
+   0.41825345993815466,
+   0.6062224659253492
+  ]
+ }
+}

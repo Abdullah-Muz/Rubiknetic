@@ -1,0 +1,102 @@
+{
+ "seed": 50640,
+ "arm": "cage",
+ "mode": "start",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006
+ },
+ "spec": {
+  "seed": 50640,
+  "mis_bound_deg": 3.796543632943071,
+  "overrides": {
+   "misalign_override": {
+    "U": -1.3289509246865494,
+    "D": -3.3519515012678145,
+    "F": 1.6680794236619283,
+    "B": -0.8631632203593638,
+    "L": -1.3793436722604833,
+    "R": -2.3052766897247774
+   }
+  },
+  "moves": "U U2 U2"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.2060738175245068,
+  "pad_split_N": {
+   "pad22_D": 11.352,
+   "pad22_E": 9.473,
+   "pad28_D": 8.603,
+   "pad28_E": 12.211
+  },
+  "split_frac": 0.5658932388175795,
+  "t0_offset_world_mm": [
+   -1.0074,
+   0.5046,
+   -0.7989
+  ],
+  "t0_offset_axial_mm": -1.0073654974160906,
+  "t0_offset_norm_mm": 1.3812056632560792,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8837720314781854,
+   "stand_load_after_grasp_N": 1.1504226413053575,
+   "settle_on_stand_mm": 1.105345574748329,
+   "settle_rot_deg": 1.0670429120028355,
+   "grasp_shift_mm": 1.1864418217939277,
+   "grasp_rot_deg": 0.9266815664547001,
+   "stand_drop_shift_mm": 0.1394572661602248,
+   "stand_drop_rot_deg": 0.018761603399181374,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 1.3812056632560792
+  },
+  "start_contacts": {
+   "pen_cubie": 0.08582295853138634,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.3023596473690685,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.00448,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.5835787065769098
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00387,
+     2e-05
+    ]
+   ]
+  ]
+ },
+ "wall_s": 94.75545457699991
+}
