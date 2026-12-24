@@ -118,4 +118,4 @@ No, if only the trial check changes. The fit, finder, d3, picture loader, scorin
 ## Not checked, and slips
 
 - Not checked: start values, the walk-through on these files, the author's tests, light or shadows in other poses.
-- My limit for a command was passed four times: two scripts were too slow and ended at their own time limit, one of them after it had been moved to the background. One command contained an empty Windows Python call that hung, although this is not allowed; I stopped it. I did not measure the memory of my processes. My scripts are only in my scratch folder.
+- Two commands ran past the 3-minute limit and were moved to the background: a script of mine that was too slow (it ended at its own time limit), and one with an empty Windows Python call that hung. Such a call is not allowed; I stopped it. Two more runs were too slow and ended at 150 seconds. I did not measure the memory of my processes. My scripts are only in my scratch folder.
