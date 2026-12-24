@@ -1321,10 +1321,6 @@ def interruption_cli(a) -> int:
     return EXIT_OK
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
-
 # ----------------------------------------------- draft v3.1 §5.3: stage R stops after ten failures at its beginning
 STAGE_R_STOP, STAGE_R_STOP_AFTER = RUN_STOP_REASONS[2], 10
 
@@ -1394,3 +1390,7 @@ def stage_r_stop_report(out: Path, reg, attempt_registry, plan_root: Path, integ
         r["statement"] = (f"Stage R was stopped by the rule: {STAGE_R_STOP_AFTER} run, all failed, {len(reg['trials']) - STAGE_R_STOP_AFTER} not run. The solves not run "
                           "count as failures. Gate item 5 stays open")
     return r
+
+
+if __name__ == "__main__":
+    sys.exit(main())

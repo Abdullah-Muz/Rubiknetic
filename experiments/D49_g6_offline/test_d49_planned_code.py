@@ -315,3 +315,34 @@ def test_the_figures_of_the_two_open_decisions():
         assert [float(c) for c in cells] == [over(30, p, 3), over(60, p, 3), over(60, p, 5), abs(over(60, p, 10))], rate
     assert (math.ceil(3 * 6.2), math.ceil(3 * 12.2)) == (19, 37) and "19 h (short), 37 h (long)" in text
     assert sorted(k.split(":")[0].split(" ")[0] for k, v in GO.PLANNED.items() if not v) == ["G4", "camera", "retry", "time"]
+
+
+# ---- repairs after REVIEW_PLANNED_CODE_2026-12-24.md ---------------------------------------------------------------------------------------
+def test_F1_no_program_defines_anything_below_its_main_guard():
+    """Such code is missing when the file runs as a program, and importing it hides that. Every command-line file of D49 and D53."""
+    import ast
+    n = 0
+    for d in (GO.HERE, GO.HERE.parent / "D53_g6_s1_tools"):
+        for f in sorted(d.rglob("*.py")):
+            body = ast.parse(f.read_text(encoding="utf-8")).body
+            at = [i for i, x in enumerate(body) if isinstance(x, ast.If) and "__main__" in ast.unparse(x.test)]
+            n += len(at)
+            assert not at or at == [len(body) - 1], f"{f.name}: {ast.unparse(body[at[0] + 1])[:80]}"
+    assert n > 20
+
+
+def test_F1_the_verdict_runs_as_a_program_and_shows_the_stop(stage_r, monkeypatch, capsys):
+    """Run the way a person runs it. The rule is off here (a program reads its own constants), so the shown verdict is about the list as it is."""
+    import runpy
+    c = stage_r
+    c.doc["trials"] = [*c.ok]
+    c.run()
+    lst = c.tmp / "list.json"
+    lst.write_text(json.dumps(c.doc), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["g6_exec.py", "verdict", "--out", str(c.out), "--trials", str(lst), "--base", str(c.d), "--attempt-registry", str(c.reg)])
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as e:
+        runpy.run_path(X.__file__, run_name="__main__")
+    v = json.loads(capsys.readouterr().out)
+    assert v["stage_r_stop"]["rule"].startswith("stage R stops when its first 10") and v["trials"]
+    assert e.value.code == 4 and v["aggregate"]["status"] == "INVALID"      # the replayed run names made-up code: found, not crashed

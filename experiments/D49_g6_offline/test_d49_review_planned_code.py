@@ -32,7 +32,6 @@ def open_(what):
 
 
 # ---- 1. the counts ---------------------------------------------------------------------------------------------------------
-@open_("F1")
 def test_F1_the_verdict_command_line_still_works(case, monkeypatch, capsys):
     """New functions stand below ``if __name__ == "__main__"``: run as a program, g6_exec.py does not know them yet."""
     case.run()
