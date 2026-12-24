@@ -159,3 +159,20 @@ means "step finished"; a refusal by d3 is a finished step.
 - **Set A refused and no joint verdict** (set B has no valid pictures, a fault, or nobody goes on): **no reading**, reported together with the refusal of A. B is always rendered after a refusal.
 - **A finished score is final.** The scoring may be repaired only while no score file exists. After that the first score stays, and an error found later is reported beside it. The same sets are never scored a second time.
 - **The walk-through (§10.5) also sends the trial's four real pictures through start values, edge fit and uncertainty,** as "runs to its end and can be saved" only. One state cannot give a calibration, so the numbers mean nothing. They are not printed and not kept, and nobody is told whether a start value was found.
+
+## 11. Trial stopped, 2026-12-24
+
+**The trial ran at 21:09Z (16:09 local) under P-232 and stopped by its own check, exit 1.** 4 pictures were rendered in 9.9 s by the committed code `2c140029`. **Set A was not rendered. No value of set A or B exists, and nothing was fitted.** Settings, sets and limits are unchanged.
+
+- Rendering works: four different pictures, right size, none black, coloured stickers in all four cameras, 36 robot shapes readable.
+- Two of five tests failed: "sticker edges found in at least three cameras" and "edges where the label cameras expect them" (the second one also asks for three cameras with 20 edges).
+
+| Camera | Edges found | Mean distance |
+|---|---|---|
+| 0 | 19 of 54 | 0.019 px |
+| 1 | 22 of 72 | 0.077 px |
+| 2 | 36 of 36 | 0.029 px |
+| 3 | 13 of 80 | 0.14 px |
+
+- Looked at by eye (coordinator): upright, arm A holds the cube, nothing broken; the cube is small, the fingers cover a good part, and it is dark in cameras 1 and 3.
+- By the run card this is a STOP. Set A stays closed until the cause is written down and the next step is decided. The analysis is in `STEP20_TRIAL_ANALYSIS.md`.

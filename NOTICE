@@ -14,7 +14,7 @@ This repository includes third-party material that keeps its own licence:
   (https://github.com/xArm-Developer/xarm_ros2), BSD-3-Clause, Copyright (c) 2018, UFACTORY Inc. The model files
   themselves are not in this repository; see docs/THIRD_PARTY_LICENSES.md.
 
-- experiments/D47_g5_perception/png/*.png: renders of the same UFACTORY models, same sources and licence (BSD-3-Clause,
+- experiments/D47_g5_perception/png/*.png and out/*.png in the same folder: renders of the same UFACTORY models, same sources and licence (BSD-3-Clause,
   Copyright (c) 2018, UFACTORY Inc.).
 
 Third-party CAD used during development (for example from GrabCAD) is not part of this repository and is not covered

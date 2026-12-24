@@ -1,0 +1,2 @@
+2026-12-24T21:09:07Z START trial --approval P-232
+2026-12-24T21:09:27Z END trial exit 1
