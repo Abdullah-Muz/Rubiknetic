@@ -285,8 +285,7 @@ ask about a stop by the runner; read against the new code, both should still hol
 7. The stop of stage R was announced as "compute cap".
 
 **Found and still open. None of these files is pinned, so they can follow later without voiding the preparation solves:**
-- No command builds the registered lists of stages S and R (mode, block, result of the go rule, SHA-256 of the stage S list).
-- `s1p2_compile.sh` compiles only short solves of seeds 52000-52099: not the long solve 52003, not 52100-52102, not the registered plans.
+- (Closed on 2026-12-24:) no command built the registered lists; `s1p2_compile.sh` did not cover 52003, 52100-52102 and the registered plans.
 - The paused machine check has no command: a person halts and continues the worker with `kill -STOP` and `kill -CONT`.
 - While `RESUME_ENABLED` is off, any interruption ends a run for good.
 - The runs need a normal checkout: git in WSL cannot read a worktree made by Windows git, and the G4 checks use that git.
@@ -324,10 +323,28 @@ which may not import the D53 folder; it was moved and both files were run again.
 
 These words anywhere in the row refuse it: open, pending, proposed, proposal, await, undecided, not yet, conditional, in principle, unless, subject to, standing approval, and every word that takes an approval back.
 
-**Known and left:** `s1p2_compile.sh`, which compiles and runs no solve, still asks only that its row names G6 and the SHA-256 of its list of plans.
+(Closed on 2026-12-24:) `s1p2_compile.sh` now follows the same rule for its row.
 
 **Reviewer's tests:** the marks of the three cases of L1 are removed because they pass. The case of L2 stays an expected failure: the same command is still refused, and the message now names the right one. Eight cases that recorded the
 old behaviour (one of L1, seven of L4) are now marked "no longer so"; their text is unchanged. In `test_d49_review_planned_code.py` the last cell of the made-up good row was brought up to the new rule; every row that had to be refused still is.
 
 **Tests on the final code (`663a6baa`), one file at a time:** 57 files, 978 passed, 0 failed, 5 skipped, 19 expected failures: seven older ones about rule G-24 (iv), eleven recorded behaviours that no longer hold (three loose rows, eight above),
 and the case of L2. Not run, by order: `test_d49_review_v31_code.py`.
+
+## The registered lists and the other seeds (2026-12-24)
+
+| Piece | Where | Commit |
+|---|---|---|
+| builder of the lists of stages S and R | `g6_registered_list.py` (D53 folder) | `2afc2401` |
+| independent check, no shared code, numbers copied from the draft | `g6_list_check.py` (D53 folder) | `2afc2401` |
+| compile launcher for 52003, 52010, 52100-52102 and the registered plans of route paper; plan files only for approved seeds | `s1p2_compile.sh`, `s1p2_preflight.py` | `7a7ef2ec` |
+| open values and disagreements, for the user | `G6_OPEN_CHOICES_LISTS_2026-12-24.md` | |
+
+**No pinned file changed** since `7e63aecb` (compared by name with all 111 files that the go rule compares), and none of the new files is on that list.
+
+**The walk** now builds both registered lists with the real command. **Still a stand-in there:** route paper with replayed plans (camera lists cannot be started), the draw rule and the seeds of the replayed tours, the missing origin note
+of their plans, the two rows of the decision log, and everything named under "Not walked for real" above. The independent check is therefore run on finished camera lists of test draws, not on the lists of the walk.
+
+**Not done:** nothing was compiled; no scramble of a preparation or registered seed was computed.
+
+**Tests, one file at a time:** 18 files, 417 passed, 0 failed, 1 skipped, 12 expected failures (all older). The other D49 files were not run again: no program file they use has changed since their last full run (978 passed).

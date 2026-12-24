@@ -6,6 +6,7 @@
 - the plan, draft v3.1 (revision r10, `PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md`)
 - the runner, the memory and interruption rule, the go rule, both scorers, the re-run, the verdicts, the hand-over from stage S to stage R
 - the compile launcher for the first twelve plans; the list builder for the preparation seeds and the machine checks
+- the builder of the registered lists with an independent check; the compile launcher for all other seeds (nothing was compiled)
 - one walk through all commands, from preparation to the last verdict (`README.md`, last section)
 
 **Still missing**
@@ -14,7 +15,7 @@
 | the camera route: a pause for reading, the painted model, the way back to a grasp | G5 |
 | the G4 scope words and thresholds in every verdict | the end of G4 |
 | rows for G-32 (mark only) and G-9 (3 retries); the texts are in `V31_CODE_STATUS.md` | `main`, which must not change while round 3 runs |
-| the command that builds the registered lists; compiling for the other seeds | work, no waiting; these files are not pinned |
+| nine open values for the registered lists, in one row of the user, and ten smaller differences between draft and code: `G6_OPEN_CHOICES_LISTS_2026-12-24.md` | the user |
 | the switch for restarts (`RESUME_ENABLED`) | a paused tour that gives the same result as one without a pause |
 | the other open decisions of draft §9 | the user |
 

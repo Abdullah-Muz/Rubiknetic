@@ -314,3 +314,14 @@ def test_FACT_the_long_preparation_solve_does_not_fit_the_present_settings_of_it
     print("busy estimate, hours: long", long, "short", short)
     assert short < TL.S1P2_CONFIG["per_solve_wall_cap_h"] == 8.0 < long and TL.S1P2_CONFIG["min_free_mem_gb"] == 4.0 and TL.S1P2_CONFIG["compute_cap_h"] == 25.0
     assert "start_source" not in GI.REGISTERED_LIST_FIELDS + GI.G29_TIE_FIELDS          # the route is not part of the pinned SHA-256
+
+
+def test_the_row_offered_to_the_user_is_the_one_the_builder_reads():
+    text = (C.D49 / "G6_OPEN_CHOICES_LISTS_2026-12-24.md").read_text(encoding="utf-8")
+    (row,) = re.findall(r"^`(\| P-NNN \|.*\|)`$", text, flags=re.M)
+    ch, probs = RL.read_choices([("log", row.replace("P-NNN", "P-960").replace("yyyy-mm-dd", "2027-01-01") + "\n")], "P-960")
+    assert probs == [] and WORDS in row and (ch["route"], ch["seeds_S"][0], ch["seeds_R"][-1], ch["mark_R"]) == ("camera", 52200, 52239, 37)
+    assert RL.read_choices([("log", row.replace("P-NNN", "P-960") + "\n")], "P-960")[0] is None              # as printed there it approves nothing
+    for kb, mb in ((150 * 4.3, "0.6 MB"), (99 * 4.3, "0.4 MB"), (50 * 4.3, "0.2 MB"), (500 * 4.3, "2 MB"), (30 * 99 * 4.3, "13 MB")):
+        assert f"{kb / 1000:.1f} MB" == mb or f"{round(kb / 1000)} MB" == mb, (kb, mb)
+        assert mb in text

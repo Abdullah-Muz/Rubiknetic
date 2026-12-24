@@ -1501,7 +1501,8 @@ A scored start that names later preparation runs asks for them in `runs_after_go
 
 1. `g6_go.py --announce LIST`, then `g6_exec.py smoke --trials LIST --out RUN --base BASE --approval P-NNN` for each preparation list
 2. `g6_go.py --trials LIST ... --base BASE`
-3. the freeze: the five switches, with both registered lists pinned
+3. the registered lists, before the freeze: `g6_registered_list.py --stage S --choices P-NNN --out S.json`, then the same for R with `--stage-s-list S.json`; each is checked by
+   `g6_list_check.py`. With anything missing nothing is written; `--preview` shows what is missing, in a file that cannot be started. Then the freeze: the five switches, with both lists pinned
 4. stage S: `g6_go.py --announce`, `g6_exec.py scored`, `g6_rerun.py run`
 5. `g6_combined.py --out RUN --trials LIST --rerun-out AGAIN --base BASE --write S_VERDICT` writes the whole verdict and logs its SHA-256
 6. stage R: `g6_go.py --announce`, `g6_exec.py scored ... --stage-s-verdict S_VERDICT`, `g6_rerun.py run ... --stage-s-verdict S_VERDICT`
