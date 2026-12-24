@@ -175,7 +175,7 @@ def pin_problems(git, pin: dict, decision_log_text: str | None = None) -> list[s
 def signoff_row_problems(row: str, pid: str, commit: str) -> list[str]:
     """P7 (review D53-M4): ``row`` is the G4 sign-off of ``commit``."""
     probs = []
-    if SIGNOFF_PHRASE not in row or "not signed off" in row.lower():
+    if SIGNOFF_PHRASE not in row or "not signed off" in row.lower() or re.search(r"G4 SIGNED OFF: (?!PASS\b)", row):
         probs.append(f"decision row {pid} is not a G4 sign-off row (it must contain '{SIGNOFF_PHRASE}' and "
                      f"'freeze commit <40-hex>'; a row that only mentions G4 is not a sign-off)")
     if commit not in [m for m in _SIGNOFF_COMMIT.findall(row)]:

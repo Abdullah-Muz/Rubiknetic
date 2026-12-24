@@ -8,7 +8,7 @@ The builder reads all of them from one decision-log row of the user and refuses 
 
 | No. | Choice | What the draft says | Rec. |
 |---|---|---|---|
-| 1 | route: cameras, or the older paper design | cameras (V3-1, taken, not logged). Paper can never close G6 | cameras |
+| 1 | route: cameras, or the older paper design | cameras (V3-1, recommended; the user answers). Paper can never close G6 | cameras |
 | 2 | number of solves | 10 and 30 (V3-9, open) | as the draft |
 | 3 | time caps | 71 h and 418 h, "to be recomputed from measured times" (V3-5, open) | as the draft, recomputed after the preparation solves |
 | 4 | first seeds | inside 52200-52999, S and R disjoint and contiguous | S from 52200, R from 52210 |
@@ -64,7 +64,7 @@ For G4 the programs look for other words, as before: `**G4 signed off; freeze co
 ## 5. Where the page for the user and `docs/ROWS_AFTER_PR3_G5_G6_G7.md` (`4333866e`, branch `g7-stranger-test`) differ
 
 1. The rows page says ten planned pieces of code are missing. Today it is four: the camera part, G4's final wording, and the rows for G-32 and G-9.
-2. Its questions 4 and 6 need your own answer; the G6 draft calls the same points "taken". I follow the stricter version. In the same way it asks you to answer V3-7 inside question 8b.
+2. Its questions 4 and 6 need your own answer; the G6 draft called the same points "taken" (corrected on 2026-12-24). In the same way it asks you to answer V3-7 inside question 8b.
 3. The rows page asks for your own yes only for every **further** practice set. The newer G6 rule asks for it for **every** run, the first set and the machine checks included. The stricter rule is built.
 4. V3-12: my status page said that you must decide it; that page puts it under your general approval. I corrected mine.
 5. It lets questions 4, 6 and 8b wait until G5 is further. Question 8b comes earlier: the first G6 plans can be computed soon after G4.

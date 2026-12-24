@@ -30,10 +30,11 @@ def row(start):
 
 def test_status_and_marks():
     assert "DRAFT v3.1 — NOT IN FORCE. UNSCORED. Requires G4 sign-off" in DOC.splitlines()[2]
-    table = dict(re.findall(r"^\| \*\*(V3-\d+)\*\* \|[^|]*\| (taken|open)", DOC, flags=re.M))
+    table = dict(re.findall(r"^\| \*\*(V3-\d+)\*\* \|[^|]*\| (taken|open|recommended)", DOC, flags=re.M))
     assert list(table) == [f"V3-{i}" for i in range(1, 21)]
-    for state, ident in re.findall(r"\[(OPEN|TAKEN) (V3-\d+)", DOC):
+    for state, ident in re.findall(r"\[(OPEN|TAKEN|RECOMMENDED) (V3-\d+)", DOC):
         assert table[ident] == state.lower(), ident
+    assert {k for k, v in table.items() if v == "recommended"} == {"V3-1", "V3-14", "V3-17"}      # the user answers these (rows page, questions 4 and 6)
     assert "recorded in the\ndecision log after PR3" in DOC.replace("**to be recorded", "to be recorded")
 
 

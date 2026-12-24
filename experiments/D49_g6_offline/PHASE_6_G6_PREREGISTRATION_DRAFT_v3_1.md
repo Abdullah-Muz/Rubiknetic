@@ -13,11 +13,12 @@ scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six part
 (one stage and 30 solves per registered list; rule b as a proposal), §5.4 (a stop for time is our own fault) and §10 (seeds and their approval). **Revision r9 (2026-12-24), after the closing check:** §4.1 (how the verdict of
 stage S opens stage R), §6.2 (solves that take too long) and §10 (seed 52010). **Revision r10 (2026-12-24), after the last check:** the same sections (what is refused
 at a start, the user's own yes, what the rule for a person cannot do). **Revision r11 (2026-12-24):** §4.2 (one command for plan files), §6.1 and §6.2 (when registered plans are
-compiled; one cap and one mark for each list). The plan is otherwise closed.
+compiled; one cap and one mark for each list). **Wording corrected (2026-12-24, no rule changed):** V3-1, V3-14 and V3-17 are recommendations that the user answers; G-32 and G-9 are covered by P-214 and wait for their rows. The plan is
+otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
-decision log after PR3, not in force before that.** **[OPEN V3-n]** = still open. "P-nnn" is a row of `docs/DECISION_LOG.md`.
+decision log after PR3, not in force before that.** **[OPEN V3-n]** = still open. **[RECOMMENDED V3-n, the user answers]** = my recommendation; the standing approval does not cover it. "P-nnn" is a row of `docs/DECISION_LOG.md`.
 
 ## 0. The plan in short
 
@@ -74,7 +75,7 @@ labels, and the scored tours cannot get the pose log after the freeze. Recommend
 states in the records are labels read by the simulator's oracle. The poses behind them are not saved, so the states can be checked against the moves but not
 recomputed."* No code, no effect on PR3.
 
-## 3. How the gate can be passed [TAKEN V3-1]
+## 3. How the gate can be passed [RECOMMENDED V3-1, the user answers]
 
 **Route:** the scramble is shown on the stickers of a second, visual model. The physics model stays as signed off. The solver and the planner work only from a camera
 reading. The registered stages S and R start after G5 is signed off. Preparation needs no camera (G-14, P-215).
@@ -119,7 +120,7 @@ The list is registered with the draws, the seeds and the scrambles X. **It holds
 
 ### 3.3 No reset between the reading and the tour
 
-**One simulation [TAKEN V3-1].** Reading and tour share one running simulation. It stops the clock while the pictures are read, solved, planned and compiled; then the same
+**One simulation [RECOMMENDED V3-1, the user answers].** Reading and tour share one running simulation. It stops the clock while the pictures are read, solved, planned and compiled; then the same
 simulation goes on. My earlier idea of two processes is withdrawn: it could hide a reset.
 
 - **Why not simply read before anything moves?** `FACT` (G5 draft v2.1, step results): one view identified the state in 25 of 78 cases, two views with one turn of the
@@ -282,7 +283,7 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
 - **Weak point:** it assumes that a long solve fails at the same rate per operation as a short one. One long solve can show only a gross difference. A robot between the two (2 %) passes in
   about 4 of 10 cases.
 
-### 5.4 Interrupted solves [TAKEN V3-14]
+### 5.4 Interrupted solves [RECOMMENDED V3-14, the user answers]
 
 Written before any G6 run, after the PR3 crash; revised after the code review.
 
@@ -305,7 +306,7 @@ pinned). Ending it would only turn unrelated solves into failures and waste up t
 
 Code: `g6_interruptions.py`, wired into the runner, the integrity check, the verdict and the re-scorer. **Every resume is still refused (`RESUME_ENABLED = False`)** until the conditions of the review are met.
 
-### 5.5 A crash of the reproducibility re-run [TAKEN V3-17]
+### 5.5 A crash of the reproducibility re-run [RECOMMENDED V3-17, the user answers]
 
 If the re-run itself crashes, it is started again once, but only after a proven outside crash (§5.4). Otherwise the run is final and says **"not reproduced"**: its count stands, reproducibility was not shown,
 and no further re-run is allowed. A stage S that is not reproduced does not open stage R (G-29 asks for a reproduced one).
@@ -353,7 +354,7 @@ moves for the second view; waiting for memory; restarts.
 - Logged memory pauses do not count against a cap.
 - If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time". **Built:** the count is always shown, but
   without a rate or an interval, and the report says that k of N is the result (the stricter reading). A stop for another reason is shown under its own name.
-- **A solve that takes too long (G-32, open; recommended: a):** it is only marked; no program ends it. A person may end it only after three times its expected time on a slow machine (19 h short, 37 h long) and without
+- **A solve that takes too long (G-32: a, recommended and covered by P-214; in force once its row is on `main`):** it is only marked; no program ends it. A person may end it only after three times its expected time on a slow machine (19 h short, 37 h long) and without
   looking at its results. It then counts as failed ("unproven"), is never repeated, and the run goes on. Before ending it, the person writes down the solve, its start, the time used and that no result was looked at.
   Reasons: the tour program has no open-ended loop, no hanging tour is known, and every automatic limit is a new way to fail a good solve. Steps and rejected alternatives: `G6_TWO_DECISIONS_G32_G9.md`. Nobody can check that no result was looked at; the rule rests on trust. A re-run ended by hand is "not reproduced" for good, so stage R could
   never start: not without the user. A bad preparation solve ended by hand counts as one failure, however many operations had failed; it stays visible, and the user sees it before a "go" is used.
@@ -363,7 +364,7 @@ moves for the second view; waiting for memory; restarts.
 **Beside the user's other project [OPEN V3-3]:** `FACT`: P-201 (3) allows one MuJoCo job at a time; P-218 makes an exception for PR3 only. Recommended: the same exception for G6. No second job
 of **this** project runs beside a solve, tests of our own agents included. Times are planned for 1.9 times slower. `s1_compile.sh` and S-8 of the S1 plan are reworded to match.
 
-**Memory [TAKEN V3-14]:** `FACT`: five minutes before PR3 broke off, 343 MB were available and falling fast. The old check (2 GB, only before a tour) could not help.
+**Memory [RECOMMENDED V3-14, the user answers]:** `FACT`: five minutes before PR3 broke off, 343 MB were available and falling fast. The old check (2 GB, only before a tour) could not help.
 
 | When | Rule |
 |---|---|
@@ -399,7 +400,7 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 
 | Id | Question | State |
 |---|---|---|
-| **V3-1** | route: stickers on a visual model, planning only from a reading, registered runs after G5, one simulation | taken (P-214), to be logged after PR3; changes G-1 (P-215) and later the statement of G-31 |
+| **V3-1** | route: stickers on a visual model, planning only from a reading, registered runs after G5, one simulation | recommended; **the user answers** (question 4). Before the first practice solve; changes G-1 (P-215) and later the statement of G-31 |
 | **V3-2** | pose log in G6 only; missing or incomplete = not solved | taken, to be logged |
 | **V3-3** | may G6 run beside the other project? | open; recommended: yes, as §6.3. Before S1 |
 | **V3-4** | go rule and 10-failure stop | open; recommended: both. Before the first preparation solve |
@@ -412,15 +413,15 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | **V3-11** | PR3 fails or is abandoned | open; recommended: nothing runs, G4's scope is decided first |
 | **V3-12** | G4's cube states are labels: accept with one sentence, or add the log to `run.py` | open; recommended: the sentence. **Before the G4 freeze** |
 | **V3-13** | item 5 only after all registered solves of its stage | taken, to be logged |
-| **V3-14** | memory rule; one restart after an outside crash as defined in §5.4; a restart of WSL fails the solve; the proof is an inference and is named so | taken, to be logged. The numbers 6, 3, 2 and 1 GB are my proposal |
+| **V3-14** | memory rule; one restart after an outside crash as defined in §5.4; a restart of WSL fails the solve; the proof is an inference and is named so | recommended; **the user answers** (question 6). The numbers 6, 3, 2 and 1 GB are my proposal |
 | **V3-15** | a repair starts a new set of seven; every further set needs the user's row; earlier sets reported first | taken, to be logged after PR3 |
 | **V3-16** | a preparation solve ended by signal 15 or by any stop of ours counts as a failure unless an outside crash is proven | taken, to be logged |
-| **V3-17** | a crashed re-run: once again after a proven outside crash, otherwise final and "not reproduced" | taken, to be logged |
+| **V3-17** | a crashed re-run: once again after a proven outside crash, otherwise final and "not reproduced" | recommended; **the user answers** (question 6) |
 | **V3-18** | all planned code before the first preparation solve; machine checks are not evidence; the final camera code gets its own set, not counted as a repair | taken, to be logged |
 | **V3-19** | every run is announced, committed and pushed before it starts; every announced solve is run, or the user's row says why not | taken, to be logged |
 | **V3-20** | the user's row is his own explicit yes for that set, in fixed words; P-214 does not count | taken, to be logged |
 
-**Waiting for others, as in v2 §9:** G-9, G-33, G-32, W-1 to W-3, and one approval row for each machine run.
+**Waiting for others, as in v2 §9:** G-33, W-1 to W-3, and one approval row for each machine run. **Covered by P-214, row not yet in the log:** G-32 (a, mark only) and G-9 (a, 3 retries).
 
 ## 10. Still to be built or shown
 

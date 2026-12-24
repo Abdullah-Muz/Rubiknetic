@@ -132,7 +132,7 @@ SIGNOFF=""
 SIGNOFF_SRC=""
 for rev in HEAD main; do
   LOG_TEXT=$("${GIT[@]}" show "$rev:docs/DECISION_LOG.md" 2> /dev/null | tr -d '\r')
-  SIGNOFF=$(grep -E "^\| P-[0-9]+ \|" <<< "$LOG_TEXT" | grep -F "G4 signed off" | grep -vi "not signed off" | grep -m1 -E "$FREEZE_RE")
+  SIGNOFF=$(grep -E "^\| P-[0-9]+ \|" <<< "$LOG_TEXT" | grep -F "G4 signed off" | grep -viE "not signed off|G4 signed off: ([^p]|p[^a])" | grep -m1 -E "$FREEZE_RE")
   ! grep -qi "G4 sign-off withdrawn" <<< "$LOG_TEXT" || refuse "a decision-log row ($rev) says that the G4 sign-off was withdrawn"
   [ -n "$SIGNOFF" ] && SIGNOFF_SRC="$rev:docs/DECISION_LOG.md" && break
 done

@@ -10,7 +10,7 @@ user, in the words of ``CHOICES`` (``CHOICE_WORDS``). The settings and the hold 
 start compares them anyway. A list is written only if nothing is missing; otherwise every missing item is named and nothing is written.
 The same inputs give the same bytes: no time, no path of this machine, no random name.
 
-Route "camera" (draft §3.1, taken as V3-1): the list holds the draws, the seeds and the scrambles, but no solution and no plan (§3.2). ``FACT``: no
+Route "camera" (draft §3.1; V3-1, recommended, the user answers): the list holds the draws, the seeds and the scrambles, but no solution and no plan (§3.2). ``FACT``: no
 program can start such a list today. Route "paper" (the design of draft v2, which cannot close G6): every solve has its compiled plan.
 ``g6_list_check.py`` checks the finished file without any of this code.
 """
@@ -59,8 +59,9 @@ def signed_off(texts, gate: str) -> bool:
     own yes, no word that takes it back), and no row begins with "... sign-off withdrawn". A row that only mentions a sign-off never counts."""
     rows = [(m.group(1), m.group(2)) for _, t in texts for x in t.replace("\r", "").splitlines() for m in [re.match(r"\| (P-\d+) \| (.*)$", x)] if m]
     hits = [pid for pid, text in rows if SIGNED[gate].match(text)]
+    failed = any(re.search(rf"\b{gate} SIGNED OFF: (?!PASS\b)", text) for pid, text in rows if pid in hits)
     gone = any(re.match(rf"\*\*{gate} sign-off withdrawn", text, re.I) for _, text in rows)
-    return len(hits) == 1 and not gone and not C.approval_problems(texts, hits[0], must_mention=(gate,), require_approved=True)[0]
+    return len(hits) == 1 and not gone and not failed and not C.approval_problems(texts, hits[0], must_mention=(gate,), require_approved=True)[0]
 
 
 def read_choices(texts, pid) -> tuple[dict | None, list[str]]:

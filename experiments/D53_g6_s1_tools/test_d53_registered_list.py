@@ -354,3 +354,31 @@ def test_the_old_plan_command_refuses_g6_seeds(tmp_path, capsys):
         assert "s1p2_preflight.py specs" in capsys.readouterr().err
     assert P.main(["spec", "--kind", "random_moves", "--length", "4", "--offset", "842000", "--seed", "38930", "--out", str(tmp_path / "dev.json")]) == 0
     assert "one fixed solver setting" in capsys.readouterr().out
+
+
+# the one agreed text of the G4 sign-off row: FREEZE_COMMIT_EDITS.md section 2.10 on g4-freeze-r3 (ad2f1dd7); only number, commit and date are filled in
+G4_ROW = ("| P-NNN | **G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), "
+          "with the limitations of the G4 report | **APPROVED (USER DECISION yyyy-mm-dd)** |")
+
+
+def launcher_accepts(row: str) -> bool:
+    """The real lines of ``s1_compile.sh`` that look for the sign-off row, run on this text."""
+    import subprocess
+    lines = (C.D49 / "s1_compile.sh").read_text(encoding="utf-8").splitlines()
+    (rule,), (find,) = [[x.strip() for x in lines if x.strip().startswith(k)] for k in ("FREEZE_RE=", "SIGNOFF=$(")]
+    r = subprocess.run(["bash", "-c", f"LOG_TEXT=$(cat)\n{rule}\n{find}\n[ -n \"$SIGNOFF\" ]"], input=row + "\n", text=True, timeout=20)
+    return r.returncode == 0
+
+
+def test_the_three_checks_accept_the_agreed_g4_row_and_nothing_near_it():
+    from rubiknetic.g6 import g4_freeze as FZ
+    commit = "0123456789abcdef0123456789abcdef01234567"                         # made up
+    row = G4_ROW.replace("P-NNN", "P-900").replace("FULL-40-CHARACTER-COMMIT", commit).replace("yyyy-mm-dd", "2027-01-01")
+    checks = {"builder": lambda r: RL.signed_off([("log", r + "\n")], "G4"), "freeze pin": lambda r: not FZ.signoff_row_problems(r, "P-900", commit), "launcher": launcher_accepts}
+    assert {k: f(row) for k, f in checks.items()} == dict.fromkeys(checks, True)
+    refused = {"not signed off": row.replace("G4 signed off", "G4 is NOT signed off"), "both forms negated": row.replace("G4 signed off", "G4 NOT signed off").replace("SIGNED OFF: PASS", "NOT SIGNED OFF"),
+               "no commit": row.replace(commit, ""), "short commit": row.replace(commit, commit[:12]), "template": G4_ROW,
+               "fail": row.replace("G4 signed off; freeze", "G4 NOT PASSED; freeze").replace("SIGNED OFF: PASS", "SIGNED OFF: FAIL"),
+               "signed off and FAIL": row.replace("SIGNED OFF: PASS", "SIGNED OFF: FAIL")}
+    for name, r in refused.items():
+        assert {k: f(r) for k, f in checks.items()} == dict.fromkeys(checks, False), name
