@@ -163,3 +163,105 @@ It trusts no file on the laptop, and a power failure costs one more tour, not G5
 11. `tests/test_d59_loop.py` on the final version, best in one run together with all others. **No further review of D59 before it may run.**
 
 **Tests of this check:** 14 of my 20 cases passed, 2 are strict expected failures (T1, T2); the four slow ones of N1 and N5 were not run again. The author's files were not run again.
+
+# Revisions 7 and 8: the usual slide in the slip check (2026-12-24, `366ee4ea..243c041e`)
+
+Same reviewer, nothing repaired. DEVELOPMENT; UNSCORED; NOT IN FORCE. `FACT` unless marked. Own code: `review_slide_check.py` (numpy, records read-only). Cases: `test_review_revision8.py`. No test suite was run, because the straight-cube test was running.
+
+**In short:** the table is much better than a new reference after every carry, and its numbers are right. It is not a blind test, and it does change what the plan calls slip. That needs the user's own answer. Three gaps are open (U1 to U3).
+
+## 1. Is the table tested on data that did not make it?
+
+**The numbers: yes. The rule: no.** The table from D10 and PR2 holds no number of PR3. But PR3 was read before the rule was made: revision 7 (09:49) already used all 26 tours, and its section 7 rejected an expected slide. The split by roll, which makes the table work, came at 10:17, after that. The least counts (5 carries, 3 tours) are proposals from the same time.
+Without the roll the same test is 1.41 mm off instead of 0.27 mm. The roll has a good physical reason (the sideways slide changes its sign with it), so I do not think that it was fitted to PR3 (`INFERENCE`).
+The saved table is made from all three parts. **No unseen data is left:** the first blind test will be the next tours of G4. They should be compared with the table frozen today.
+
+**Own numbers, 122 carries, all outward, 0.69 to 1.84 mm:**
+
+| Kind | D10 / PR2 / PR3 | Slide x, y, z in PR3 (mm) | x from ... to, all parts |
+|---|---|---|---|
+| +y +z to +x +y | 8 / 31 / 18 | -1.02, 0.09, 0.85 | -1.12 ... -0.82 |
+| +y -z to -z +y | 4 / 5 / 11 | 0.14, 0.21, 1.15 | 0.11 ... 0.21 |
+| +x -y to -z +y | 1 / 6 / 9 | 1.00, 0.05, 0.83 | 0.97 ... 1.04 |
+| +y +z to -z -y | 2 / 3 / 8 | 0.54, -0.14, 0.55 | 0.52 ... 0.64 |
+| +x +y to -z -y | 1 / 5 / 5 | -1.13, 0.00, 1.24 | -1.35 ... -0.99 |
+
+- D10 and PR2 on PR3: 51 of 51 known, beside the table 0.06 / 0.18 / **0.27 mm** (middle / 95 % / most), 0.16 degrees. The author's numbers hold.
+- **False flags:** none in 51 carries x 400 draws at E = 0, 0.10 and 0.35 mm. The old check stops 2 of 6, 4 of 10 and 4 of 10 tours (D10, PR2, PR3).
+
+| Slip in a carry (along an axis) | Found, E = 0.10 mm | Found, E = 0.35 mm | Worst direction reads, without noise, E = 0.35 mm |
+|---|---|---|---|
+| 1.8 mm | 98 to 100 % | 79 to 88 % | 1.03 mm |
+| 2.0 mm | 100 % | **93 to 99.6 %** | 1.23 mm |
+| 2.5 mm | 100 % | 100 % | 1.73 mm |
+| 3.0 mm | 100 % | 100 % | 2.23 mm |
+
+"2.5 mm always" is right along the axes. In the worst direction, with noise, it is certain only from about 2.9 mm, as the author's page says.
+
+## 2. "Limits and claim unchanged"?
+
+**The numbers are unchanged; what they are measured from is not.** Plan section 2.4 measures the change of the cube in the gripper since the first look of the grasp. Now it is the change *beyond the usual slide*. A cube may therefore sit up to about 3.3 mm (one carry) or 4.6 mm (two carries) from where it was gripped without a flag. Before, it was 1.5 mm.
+
+- **Yes, a constant harmful slide counts as normal.** Two carries in one grasp add up to 3.0 to 3.1 mm in 5 of 7 cases. That is above "harmful" (2 mm) by the plan's old measure.
+- **U3 (medium):** the table has no upper line. A usual slide of 6 mm is accepted.
+- The simulator's own log and both scorers use the same table. **If the table is wrong, all three are wrong together and none reports it.**
+- Slip against the usual slide is judged more strictly than its place in the gripper deserves. That is on the safe side.
+
+**Are 0.7 to 1.8 mm harmless?** The evidence is indirect: PR3 passed 10 of 10 with them, and no stop in the pilots is known to come from them. s28149, the only cube lost in a carry, had usual slides before; a jump in the joint path is the recorded cause (P-195). The turner grasp was verified with a start error of 2 mm along its axis and 1 mm sideways (P-106).
+The largest offset across the pads at the end of a carry was 3.17 mm, and that tour went on. **So: harmless in this simulator as far as seen, not shown by a test made for it.** `INFERENCE`.
+
+`PROPOSAL`: (a) log the whole slide as well, not only the rest; (b) an upper line on the whole slide in one grasp, for example 4 mm, fixed before S7; (c) words for the claim: "slip beyond the slide of 0.7 to 1.8 mm that every carry makes in this model".
+
+## 3. What makes the table old, and does the code notice?
+
+To be measured again after any change of: the turner or the grip of way II, joint ranges or joint paths, carry time or speed limits, grip force, pads, friction, solver or time step, mass or size of the cube, the set of grasps (new kinds or rolls), re-centring before a carry.
+
+**U1 (high for a later run, harmless today): the code does not refuse an old table.** The hash in the code list proves that the *file* is the committed one. The file does not say for which model, force and carry time it was made, and nothing compares that. After way II the old table would be pinned and used. False flags or, worse, hidden slip would follow.
+`PROPOSAL`: write the SHA-256 of model and carry settings into the table; the runner refuses at a difference.
+
+**U2 (low to medium):** a look without a gripper pose is left out of the way. Two carries are then taken for one: +y+z to +x+y to -z-y becomes the known kind +y+z to -z-y, which is **3.05 mm beside**. A clean tour gets a slip flag. It should be UNKNOWN. The scorers' reader does the same (read in the code). The joint encoders are always there in the simulator, so it should not occur.
+
+## 4. C5 and the stricter line for S1
+
+C5 stays open rightly: at the plan's limit of 0.35 mm an *allowed* slip of 1 mm in the worst direction can read 1.7 mm. In clean tours this does no harm (no false flag above). H10 and H11 are not touched as long as their pairs show one pose of the gripper (`ASSUMPTION`: the plan does not say so).
+**For the plan:** without the line, a harmful slip of 2 mm in a carry is found in about 94 of 100 cases; with it, in nearly all. No row of the plan tests slip in a carry on its own; only CF4 could.
+**The user should be told, but need not decide it alone:** it is an extra hurdle for us, about 8 minutes per calibration, and S1 has no fallback, so missing it would stop G5. That is the reason to try it in a development run first.
+
+## 5. H8 now
+
+**My 45 % is withdrawn.** It left out the carries from the start grasp. In 300 made-up second parts (own seeds, the frozen planner) 70 begin with such a carry and 18 have two carries in one grasp, 87 have one or both; each of these is above 1.5 mm in every record. That alone gives 28 % for 10 of 12. Other carries of the same kind come on top; the author's 7 % counts them and is the better number.
+
+| With the table (`INFERENCE`; independent, equal chances) | 10 of 12 |
+|---|---|
+| usual slide | no stop |
+| carries of an unknown kind (2 of 122, 2.4 per tour) | 99 % |
+| the same, and 0.4 % missing poses (12 per tour) | **93 %** |
+| ... 1 % missing poses | 74 % |
+| ... 4.1 % (all that is excluded today) | 7 % |
+
+Slip no longer decides H8. **The share of missing poses does.** These are chances of this condition alone, not of H8.
+
+## 6. Do the two rows need the user's own answer?
+
+- **Row 1 (usual slide in the reference): yes.** It changes a measure of the plan and what gate item 5 says, it was made after the data were seen, and it allows more than before. It also touches answer (b), "the claim is not narrowed". The standing approval (P-214) should not carry that alone. Its sentence "No limit and no claim changes" should be replaced by the words of point 2.
+- **Row 2 (stricter S1 line): no.** It only makes passing harder; the standing approval is enough, and the user is told.
+
+## My earlier points on revision 7
+
+| Point | Now |
+|---|---|
+| a new reference after each carry is a loosening, against answer (b) | settled: switched off |
+| C5 and CF4 rewritten for that rule | settled: both in their first form |
+| no test asked for a harmful slip in a carry | settled: the author's tests do (read, not run) |
+| T1, T2 | closed in the code (read); a file cut to its first whole picture is still a true beginning, so the counting rule is still needed |
+| smallest slide not saved | settled: 0.69 mm |
+
+## Still to be run later, when the machine is free
+
+1. `tests/test_d59_revision7.py`, `tests/test_d59_monitor.py`, `tests/test_d59_frozen_reader.py`, `tests/test_d59_revision4.py` to `6.py`.
+2. `test_review_attacks.py`, `_2`, `_3` (C4 closed, C5 open), `test_review_revision4.py`, `test_review_revision5.py` (T1, T2), `test_review_revision8.py` under pytest.
+3. `tests/test_d59_loop.py`, once, on the final version, not beside other work.
+4. The saved table, unchanged, against the next tours of G4: the only blind test.
+5. Slip in a carry with real pictures. So far the camera's error is only added to true poses.
+
+**Checked by calling the cases directly:** U1, U2 and U3 fail as described; two usual carries with all looks are no slip, as they should be. I did not run `carry_slide_study.py` again.
