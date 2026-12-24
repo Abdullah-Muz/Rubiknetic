@@ -344,7 +344,6 @@ def test_a_guard_failure_with_forged_lines_keeps_the_guards_word():
     assert CS.guard_failure(rec) == "memory" and RS._guard_failures({"start_source": "camera"}, {("e", "t"): rec}) == {"t": "memory"}
 
 
-@open3("W1: a start asks only whether the machine gives the barriers, not whether the program inside can be loaded. A run would begin, and every solve would fail")
 @pytest.mark.parametrize("what", ["no program at all", "a changed file", "a missing package"])
 def test_W1_a_guard_whose_program_cannot_run_is_named_before_a_start(tmp_path, monkeypatch, what):
     import g6_camera_g5 as G5
@@ -355,14 +354,12 @@ def test_W1_a_guard_whose_program_cannot_run_is_named_before_a_start(tmp_path, m
     assert any(m.startswith("run_guarded") for m in G5.missing())
 
 
-@open3("W2: a connected function that has no ``barriers_missing`` is not asked and not refused")
 def test_W2_something_else_in_the_place_of_the_guard_is_refused(monkeypatch):
     import g6_camera_g5 as G5
     monkeypatch.setattr(G5, "run_guarded", lambda part, inputs: {})
     assert any(m.startswith("run_guarded") for m in G5.missing())
 
 
-@open3("W3: the guard's inside is read from the disk at every call and not compared with a hash; a file exchanged after the start of a run is used")
 def test_W3_an_exchanged_inside_is_refused(tmp_path, monkeypatch):
     other = tmp_path / "g6_guard_child.py"
     other.write_text("import hashlib, os, struct, json\nn = struct.unpack('>Q', os.read(0, 8))[0]\nwhile n: n -= len(os.read(0, n))\nos.write(1, b'\\0ready\\0\\0')\nos.read(0, 10)\n"
@@ -388,7 +385,6 @@ def test_everything_is_still_off():
     assert (X.RESUME_ENABLED, X.REAL_EXECUTION_ENABLED, GC.READING_COMPILE_ENABLED) == (False, False, False)
 
 
-@open3("W4: the runner halts the worker when memory is short; the time limit of the guard goes on meanwhile. The solve then fails for the machine's sake, although the reply is there")
 def test_W4_a_pause_of_the_caller_is_not_counted(tmp_path):
     import signal
     f = tmp_path / "small.py"

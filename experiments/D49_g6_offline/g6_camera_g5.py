@@ -65,8 +65,12 @@ PARTS = ("run_guarded", "run_camera_tour", "read_view", "finish_reading", "plan_
 
 def missing() -> list[str]:
     owed = [f"{n}: {globals()[n].waits_for}" for n in PARTS if hasattr(globals()[n], "waits_for")]
-    ask = getattr(run_guarded, "barriers_missing", None)            # a connected guard: does this machine give every barrier? (``g6_guard.make_run_guarded``)
-    return owed + ([f"run_guarded: {x}" for x in ask()] if ask else [])
+    if hasattr(run_guarded, "waits_for"):
+        return owed
+    import g6_guard                                      # connected: is it the guard, does this machine give every barrier, does the real program run in it?
+    if not isinstance(run_guarded, g6_guard.RunGuarded):
+        return [*owed, "run_guarded: this is not the guarded process of g6_guard.py"]
+    return owed + [f"run_guarded: {x}" for x in run_guarded.start_problems(reader=not (hasattr(read_view, "waits_for") or hasattr(finish_reading, "waits_for")))]
 
 
 class Side:

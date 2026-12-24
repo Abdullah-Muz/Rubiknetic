@@ -482,3 +482,5 @@ Branch `g6-guard-review` (`6ab4a524`). Page: `G6_GUARDED_PROCESS_2026-12-24.md`;
 - **Does the interface fit?** Yes, tested on the whole way with stand-ins and, for the planner, with the real one. Three things were missing and are added: a failure of the guard has its own reason in both checks (before: only "harness"); a connected guard is asked for its barriers before every start; the gate no longer says that G5 owes our own part.
 - **R1 to R3** of the closing check are repaired; the four strict expected failures are normal tests, their text unchanged.
 - Pinned files changed for it: `g6_camera_g5.py`, `g6_camera_run.py`, `g6_camera_start.py`, `g6_reasons.py`, `g6_rescore.py`, `g6_integrity.py`.
+- **W1 to W4** of the reviewer's check of the merged state (`76ee65ca`) are repaired: the real program is tried once before a start; only the guard itself is accepted in its place; its inside is compared before every call; halts of the worker are not counted, the program's processor time always is.
+  The six strict expected failures are normal tests, unchanged. The made-up readings are pinned too (now 125 files). Still not connected.

@@ -27,6 +27,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CHILD = Path(__file__).resolve().parent / "g6_guard_child.py"
+# the guard's own files, compared before every use (review W3); a test compares the values with the files
+CHILD_SHA256 = "7b8baaa6c2ebdda881cf6fee99da095d8b577d28345b9aeb8fa8458c4b7ae63c"
+PROBE_SHA256 = "a3933906b7771dde2723277d1c0e305296d3be920b9b6913c0bd429b4f354182"
+MADE_UP = CHILD.parent / "results/guard_made_up_readings_2026-12-24.json"      # pinned; tried before a start (review W1)
+TRIAL_TURNS = 4
+READING_SCHEMA = "g6-start-reading-v1"                                    # of ``g6_camera_run``
 PYTHON = "/usr/bin/python3.12"
 STDLIB, LIBRARIES = "/usr/lib/python3.12", ("/usr/lib/x86_64-linux-gnu", "/usr/lib64")
 MAX_INPUT, MAX_REPLY = 64 << 20, 16 << 20
@@ -39,6 +45,7 @@ STANDARD = ("__future__", "abc", "argparse", "array", "ast", "base64", "bisect",
 WITH_PACKAGE = {"numpy": ("numpy", "numpy.fft", "numpy.lib.stride_tricks", "numpy.linalg", "numpy.ma", "numpy.polynomial", "numpy.random"),
                 "scipy": ("scipy", "scipy.interpolate", "scipy.ndimage", "scipy.optimize", "scipy.spatial", "scipy.spatial.transform", "scipy.special", "scipy.stats")}
 POLL_S = 0.02
+HALT_S = 1.0                            # the caller looks every POLL_S; a longer gap means that it stood still (halted by the runner when memory is short)
 PARTS = {"read_view": (bytes, list), "finish_reading": (list,), "plan_from_reading": (bytes,)}
 # what no input may name: it leads to the solve, the list or a file (draft section 3.4: only a random ticket). Wider than exact names, as ``g6_compile.TELLS`` (review L5)
 TELLS = re.compile(r"scrambl|seed|draw|trial|stage|recolour|registry|attempt|solution|cubie|plan_?path|run_?(dir|folder|path)|^(r|tid|exp|length|run|out|path|draw)$", re.I)
@@ -55,7 +62,7 @@ class GuardFailed(RuntimeError):
 
 @dataclass(frozen=True)
 class Limits:
-    seconds: float                          # of wall time for the whole process, loading included
+    seconds: float                          # for the whole process, loading included: wall time without halts of the caller, and in any case processor time
     megabytes: int                          # largest resident memory, as the kernel counts it (VmHWM)
 
 
@@ -180,6 +187,29 @@ def _peak_mb(pid: int) -> float | None:
     return None
 
 
+def _processor_s(pid: int) -> float:
+    try:
+        f = Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()
+        return (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
+    except (OSError, IndexError, ValueError):
+        return 0.0
+
+
+class _Clock:
+    """Time used, without the halts of the caller (review W4). The program inside runs on during such a halt; what it uses then is counted as processor time."""
+
+    def __init__(self):
+        self.begin = self.last = time.monotonic()
+        self.halted = 0.0
+
+    def used(self) -> float:
+        now = time.monotonic()
+        if now - self.last >= HALT_S:
+            self.halted += now - self.last
+        self.last = now
+        return now - self.begin - self.halted
+
+
 def _settings(program: Program, part: str, limits: Limits, without: tuple = ()) -> bytes:
     runtime = [(STDLIB, STDLIB), *((d, d) for d in LIBRARIES if os.path.isdir(d)), *((p, f"/site/{Path(p).name}") for p in program.packages)]
     names = [Path(p).name for p in program.packages if not p.endswith(".libs")]
@@ -194,6 +224,7 @@ class Answer:
     reply: dict
     seconds: float
     peak_mb: float
+    halted: float = 0.0                     # seconds in which the caller stood still; not in ``seconds``
 
 
 def call(part: str, inputs: list, program: Program, limits: Limits, *, _without: tuple = ()) -> Answer:
@@ -204,14 +235,16 @@ def call(part: str, inputs: list, program: Program, limits: Limits, *, _without:
     probs = input_problems(part, inputs)
     if probs:
         raise GuardFailed("input", "; ".join(sorted(set(probs))[:3]))
-    p, t0 = None, time.monotonic()
+    p, clock = None, _Clock()
     try:
+        if sha256(CHILD) != CHILD_SHA256:
+            raise GuardFailed("refused", "the guard's own inside is not the pinned file")
         settings, todo = _frame(_settings(program, part, limits, _without)), b"".join(map(_frame, _pack(inputs)))
         if len(todo) > MAX_INPUT:
             raise GuardFailed("input", "too large")
         p = subprocess.Popen([PYTHON, "-S", "-s", "-P", "-B", str(CHILD)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={}, cwd="/", close_fds=True,
                              start_new_session=True, bufsize=0)
-        return _talk(p, part, settings, todo, limits, t0)
+        return _talk(p, part, settings, todo, limits, clock)
     except GuardFailed:
         raise
     except Exception as e:  # noqa: BLE001  (OSError, MemoryError, ValueError: none of them may look like an interruption or go up as something else; review L4)
@@ -237,10 +270,10 @@ def _words(err: bytes) -> dict:
     return {}
 
 
-def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, t0: float) -> Answer:
+def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _Clock) -> Answer:
     """The input is sent only after the child has said that its barriers are up and the program is loaded (review M2)."""
     def in_time():
-        if time.monotonic() - t0 > limits.seconds:
+        if clock.used() > limits.seconds:
             raise GuardFailed("time", f"more than {limits.seconds:g} s")
     out, err, peak, whole, ready, todo = bytearray(), bytearray(), 0.0, None, False, memoryview(settings)
     sel = selectors.DefaultSelector()
@@ -270,6 +303,8 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, t0: floa
             else:
                 err += b[:4096 - len(err)]
         now = _peak_mb(p.pid)
+        if _processor_s(p.pid) > limits.seconds:
+            raise GuardFailed("time", f"more than {limits.seconds:g} s of processor time")
         peak = max(peak, now or 0.0)
         if peak > limits.megabytes:
             raise GuardFailed("memory", f"more than {limits.megabytes} MB")
@@ -292,7 +327,7 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, t0: floa
     while p.poll() is None:                                            # a reply counts only if the process has ended in time as well (review L3)
         in_time()
         time.sleep(POLL_S)
-    seconds = time.monotonic() - t0
+    seconds = clock.used()
     word = _words(bytes(err))
     if p.returncode:
         if p.returncode < 0:
@@ -311,23 +346,70 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, t0: floa
     probs = reply_problems(part, reply)
     if probs:
         raise GuardFailed("reply", probs[0])
-    return Answer(reply, seconds, peak)
+    return Answer(reply, seconds, peak, clock.halted)
 
 
-def make_run_guarded(program: Program, limits: Limits, log=lambda part, answer: None):
-    """``run_guarded(part, inputs)`` in the form of ``g6_camera_g5``."""
-    def run_guarded(part: str, inputs: list) -> dict:
-        a = call(part, list(inputs), program, limits)
-        log(part, a)
+class RunGuarded:
+    """``run_guarded(part, inputs)`` in the form of ``g6_camera_g5``. Nothing else is taken for the guard there (review W2)."""
+
+    def __init__(self, program: Program, limits: Limits, log, reading, pictures):
+        self.program, self.limits, self.log, self.reading, self.pictures = program, limits, log, reading, pictures
+
+    def __call__(self, part: str, inputs: list) -> dict:
+        a = call(part, list(inputs), self.program, self.limits)
+        self.log(part, a)
         return a.reply
-    run_guarded.barriers_missing = barriers_missing          # ``g6_camera_g5.missing`` asks before every start
-    return run_guarded
+
+    def start_problems(self, reader: bool) -> list[str]:
+        """Asked before every start (review W1): the barriers, and then the real program once, with the limits of a solve, on something made up. ``reader``: G5 has delivered it;
+        then made-up pictures are needed, before that a made-up reading is enough."""
+        if not isinstance(self.program, Program):
+            return ["there is no program for the guarded process"]
+        p = barriers_missing()
+        if p:
+            return p
+        if reader and self.pictures is None:
+            return ["no made-up pictures to try the reader with"]
+        try:
+            for what, reading, want in self._readings(reader):
+                r = call("plan_from_reading", [reading], self.program, self.limits).reply
+                if r["action"] != "PLAN":
+                    p.append(f"trial with {what}: no plan ({r['reason'][:80]})")
+                elif want is not None and hashlib.sha256(json.dumps(r, sort_keys=True, separators=(",", ":")).encode()).hexdigest() != want:
+                    p.append(f"trial with {what}: another plan than outside the guard")
+        except GuardFailed as e:
+            p.append(f"trial before the start: {e}")
+        except Exception as e:  # noqa: BLE001  (a start is refused, whatever is wrong here)
+            p.append(f"trial before the start: {type(e).__name__}")
+        return p
+
+    def _readings(self, reader: bool):
+        """(what, bytes of a reading, SHA-256 of the reply outside the guard or None)"""
+        yield ("a made-up reading", *(self.reading or made_up_reading()))
+        if reader:
+            request, pictures = self.pictures
+            view = call("read_view", [request, list(pictures)], self.program, self.limits).reply
+            if not view["known"]:
+                raise GuardFailed("reply", "the reader does not know the made-up pictures")
+            r = call("finish_reading", [[view]], self.program, self.limits).reply
+            d = {"schema": READING_SCHEMA, "pictures": [hashlib.sha256(x).hexdigest() for x in pictures], "fields": r["fields"], "raw": r["raw"]}
+            yield "made-up pictures", (json.dumps(d, sort_keys=True, separators=(",", ":")) + "\n").encode(), None
+
+
+def made_up_reading() -> tuple[bytes, str]:
+    r = next(x for x in json.loads(MADE_UP.read_text(encoding="utf-8"))["readings"] if x["turns"] == TRIAL_TURNS)
+    return r["record"].encode(), r["reply_outside_sha256"]
+
+
+def make_run_guarded(program: Program, limits: Limits, log=lambda part, answer: None, *, reading: tuple | None = None, pictures: tuple | None = None) -> RunGuarded:
+    """``reading`` = (bytes, SHA-256 of the reply or None) and ``pictures`` = (request, [bytes]): what is tried before a start; without ``reading`` the pinned made-up one."""
+    return RunGuarded(program, limits, log, reading, pictures)
 
 
 def barriers_missing() -> list[str]:
     """Empty if this machine gives every barrier; asked before a start, so that no solve is begun without them."""
     try:
-        call("finish_reading", [[{"probe": 1}]], Program("g6_guard_probe", {"g6_guard_probe.py": (str(CHILD.with_name("g6_guard_probe.py")), sha256(CHILD.with_name("g6_guard_probe.py")))}), Limits(20, 200))
+        call("finish_reading", [[{"probe": 1}]], Program("g6_guard_probe", {"g6_guard_probe.py": (str(Path(__file__).with_name("g6_guard_probe.py")), PROBE_SHA256)}), Limits(20, 200))
     except GuardFailed as e:
         return [str(e)]
     return []

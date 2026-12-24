@@ -495,9 +495,14 @@ def test_five_of_the_six_parts_are_not_enough(monkeypatch, absent, mode):
     """H1. The guarded process is a part like the others, and reader and planner cannot be reached around it."""
     ex = type("E", (), {"camera_side": G5.Side, "run_camera_tour": staticmethod(G5.run_camera_tour)})()
     doc = {"start_source": "camera", "mode": mode}
+    import g6_guard
+
+    class Tried(g6_guard.RunGuarded):                    # only the guard is taken in its place; its own questions are tested in test_d49_guard_whole_way.py
+        start_problems = staticmethod(lambda reader: [])
+    delivered = {n: Tried(None, None, None, None, None) if n == "run_guarded" else (lambda *a: "delivered") for n in G5.PARTS}
     for n in G5.PARTS:
         if n != absent:
-            monkeypatch.setattr(G5, n, lambda *a: "delivered")
+            monkeypatch.setattr(G5, n, delivered[n])
     assert [p for p in CR.start_problems(doc, ex)] and all(absent in p for p in CR.start_problems(doc, ex))
     if absent == "run_guarded":
         for n in ("read_view", "finish_reading", "plan_from_reading", "compile_plan"):
@@ -506,7 +511,7 @@ def test_five_of_the_six_parts_are_not_enough(monkeypatch, absent, mode):
     around = type("Around", (), {"read_view": staticmethod(lambda *a: None)})
     ex.camera_side = around
     assert any("only through g6_camera_g5.Side" in p for p in CR.start_problems(doc, ex))
-    monkeypatch.setattr(G5, absent, lambda *a: "delivered")
+    monkeypatch.setattr(G5, absent, delivered[absent])
     ex.camera_side = G5.Side
     assert CR.start_problems(doc, ex) == []                                      # all six; the other gates are not asked here
 

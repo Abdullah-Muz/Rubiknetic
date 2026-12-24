@@ -131,14 +131,110 @@ def test_the_kind_is_the_guards_word_and_not_what_the_program_said():
     assert RS._guard_failures({}, {}) is None and set(CS.GUARD_KINDS) == set(FAILURES)
 
 
-def test_a_connected_guard_is_asked_for_its_barriers_before_a_start(monkeypatch):
-    """Not connected today: the part refuses. If it were connected, a machine without the barriers would refuse the start."""
-    assert "built, not connected" in G5.missing()[0] and len(G5.missing()) == 6
-    run = G.make_run_guarded(None, None)
+def small(d, body="return {}"):
+    f = d / "small.py"
+    f.write_text(f"import json\ndef prepare():\n    {body}\n")
+    return G.Program("small", G.pinned([f.name], d))
+
+
+def owed(monkeypatch, run, reader=False):
     monkeypatch.setattr(G5, "run_guarded", run)
-    assert len(G5.missing()) == 5 and not any(m.startswith("run_guarded") for m in G5.missing())     # every barrier is here
-    run.barriers_missing = lambda: ["guarded process: not_available: namespaces: EPERM"]
-    assert G5.missing()[-1] == "run_guarded: guarded process: not_available: namespaces: EPERM"
+    if reader:
+        for n in ("read_view", "finish_reading"):
+            monkeypatch.setattr(G5, n, lambda *a: None)
+    return [m for m in G5.missing() if m.startswith("run_guarded")]
+
+
+PLANS = "return {'plan_from_reading': lambda r: {'action': 'PLAN', 'reason': 'made up', 'solver': {'solution': 'R'}, 'plan': {}}%s}"
+STOPS = "return {'plan_from_reading': lambda r: {'action': 'SAFE_STOP', 'reason': 'no_plan', 'solver': {'solution': None}, 'plan': None}}"
+READS = ", 'read_view': lambda r, p: {'known': %s, 'raw': 1}, 'finish_reading': lambda v: {'fields': {}, 'raw': v}"
+SHOWN = (b'{"ticket":"ab"}', [b"made up"])
+
+
+def test_a_connected_guard_is_tried_before_a_start(monkeypatch, tmp_path):
+    """Not connected today: the part refuses, and nothing is tried. Connected: the barriers and then one made-up reading; every failure is named."""
+    assert "built, not connected" in G5.missing()[0] and len(G5.missing()) == 6
+    run = lambda body, **k: G.make_run_guarded(small(tmp_path, body), A.LIMITS, **k)  # noqa: E731
+    made = {"reading": (b"{}", None)}
+    assert owed(monkeypatch, run(PLANS % "", **made)) == []
+    assert "no plan (no_plan)" in owed(monkeypatch, run(STOPS, **made))[0]
+    assert "another plan than outside the guard" in owed(monkeypatch, run(PLANS % ""))[0]                     # against the pinned made-up reading and its known reply
+    assert "KeyError" in owed(monkeypatch, run("return {}", **made))[0]
+    assert "more than 2 s" in owed(monkeypatch, G.make_run_guarded(small(tmp_path, "\n    while True: pass"), G.Limits(2, 400), **made))[0]        # with the limits of a solve
+    monkeypatch.setattr(G, "barriers_missing", lambda: ["guarded process: not_available: namespaces: EPERM"])
+    assert owed(monkeypatch, run(PLANS % "", **made)) == ["run_guarded: guarded process: not_available: namespaces: EPERM"]
+
+
+def test_a_delivered_reader_must_read_made_up_pictures_before_a_start(monkeypatch, tmp_path):
+    def run(known, **k):
+        return G.make_run_guarded(small(tmp_path, PLANS % (READS % known)), A.LIMITS, reading=(b"{}", None), **k)
+    assert owed(monkeypatch, run("True"), reader=True) == ["run_guarded: no made-up pictures to try the reader with"]
+    assert owed(monkeypatch, run("True", pictures=SHOWN), reader=True) == []
+    assert "does not know the made-up pictures" in owed(monkeypatch, run("False", pictures=SHOWN), reader=True)[0]
+    assert "KeyError" in owed(monkeypatch, G.make_run_guarded(small(tmp_path, PLANS % ""), A.LIMITS, reading=(b"{}", None), pictures=SHOWN), reader=True)[0]
+    assert G.READING_SCHEMA == CR.READING_SCHEMA
+
+
+@pytest.mark.skipif(not (A.G5_ROOT / "experiments/D61_g6_long_plans/pinned_files.py").is_file(), reason="the branch with D59 and D61 is not here")
+def test_the_real_solver_and_planner_pass_the_trial(monkeypatch, tmp_path):
+    p = A.real_program(tmp_path)
+    assert owed(monkeypatch, G.make_run_guarded(p, G.Limits(150, 800))) == []
+    name = "experiments/D28_g4_planner/results/coverage_coax_L6.json"
+    other = tmp_path / "changed.json"
+    other.write_bytes(open(p.files[name][0], "rb").read() + b" ")
+    q = G.Program(p.module, {**p.files, name: (str(other), p.files[name][1])}, p.program_path, p.packages)
+    assert "is not the pinned one" in owed(monkeypatch, G.make_run_guarded(q, G.Limits(150, 800)))[0]
+
+
+# ---- the guard's own files, and a caller that is halted ------------------------------------------------------------------------------------------------
+def test_the_guards_own_files_are_compared_before_every_use(monkeypatch, tmp_path):
+    assert (G.sha256(G.CHILD), G.sha256(G.CHILD.with_name("g6_guard_probe.py"))) == (G.CHILD_SHA256, G.PROBE_SHA256)
+    p, ask = small(tmp_path, PLANS % ""), lambda q: G.call("plan_from_reading", [b"{}"], q, A.LIMITS)
+    assert ask(p).reply["action"] == "PLAN"
+    child = tmp_path / "g6_guard_child.py"
+    child.write_bytes(G.CHILD.read_bytes())
+    monkeypatch.setattr(G, "CHILD", child)
+    assert ask(p).reply["action"] == "PLAN"                                                        # the same content at another place
+    child.write_bytes(child.read_bytes() + b"# exchanged between two calls\n")
+    with pytest.raises(G.GuardFailed, match="refused: the guard's own inside is not the pinned file"):
+        ask(p)
+    child.unlink()
+    with pytest.raises(G.GuardFailed, match="not_available"):
+        ask(p)
+
+
+HALTED = '''
+import sys, time
+from pathlib import Path
+import g6_guard as G
+f = Path(sys.argv[1])
+try:
+    a = G.call("read_view", [b'{"ticket":"ab"}', [b"x"]], G.Program(f.stem, G.pinned([f.name], f.parent)), G.Limits(3, 400))
+    print("answer", a.seconds < 3, round(a.halted))
+except G.GuardFailed as e:
+    print("failed", e)
+'''
+
+
+@pytest.mark.parametrize("work, says", [("time.perf_counter()", "answer True 5"), ("any(False for _ in range(2_000_000_000))", "failed guarded process: time: more than 3 s of processor time")],
+                         ids=["quick", "too slow"])
+def test_a_halt_of_the_caller_is_not_counted_and_gives_a_slow_solve_no_more_time(tmp_path, work, says):
+    """W4. The program inside runs on while its caller is halted; its processor time counts then."""
+    import signal
+    import subprocess
+    import time
+    from pathlib import Path
+    f = tmp_path / "p.py"
+    f.write_text(f"import time\ndef prepare():\n    return {{'read_view': work}}\ndef work(r, p):\n    {work}\n    return {{'known': True, 'raw': 1}}\n")
+    p = subprocess.Popen([sys.executable, "-B", "-c", HALTED, str(f)], stdout=subprocess.PIPE, text=True, cwd=A.HERE)
+    for _ in range(200):
+        time.sleep(0.02)
+        if Path(f"/proc/{p.pid}/task/{p.pid}/children").read_text().split():
+            break
+    p.send_signal(signal.SIGSTOP)
+    time.sleep(5)
+    p.send_signal(signal.SIGCONT)
+    assert says in p.communicate(timeout=30)[0]
 
 
 @pytest.mark.skipif(not (A.G5_ROOT / "experiments/D61_g6_long_plans/pinned_files.py").is_file(), reason="the branch with D59 and D61 is not here")

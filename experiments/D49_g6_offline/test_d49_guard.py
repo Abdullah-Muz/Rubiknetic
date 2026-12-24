@@ -12,6 +12,7 @@ import json  # noqa: E402
 import os  # noqa: E402
 import re  # noqa: E402
 import socket  # noqa: E402
+import subprocess  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -519,9 +520,11 @@ def test_nothing_is_delivered_by_this():
         G5.run_guarded("read_view", [])
     assert any(x.startswith("run_guarded") for x in G5.missing()) and X.RESUME_ENABLED is False
     assert [k for k in GO.PLANNED if "guarded separate process" in k and GO.PLANNED[k]] == []
-    pinned_files = GO.solve_files()                                                                 # since the merge the guard is pinned; no pinned file loads it
+    pinned_files = GO.solve_files()                                                                 # since the merge the guard is pinned; one pinned file loads it, and only once it is connected
     assert {f for f in pinned_files if "g6_guard" in f} == {f"experiments/D49_g6_offline/g6_guard{n}.py" for n in ("", "_child", "_probe", "_no_generator")}
-    assert not [f for f in pinned_files if f.endswith(".py") and "g6_guard" not in f and re.search(r"^\s*(import|from)\s.*g6_guard|import_module\(.*g6_guard", (REPO / f).read_text(encoding="utf-8"), re.M)]
+    assert [f for f in pinned_files if f.endswith(".py") and "g6_guard" not in f and re.search(r"^\s*(import|from)\s.*g6_guard|import_module\(.*g6_guard", (REPO / f).read_text(encoding="utf-8"), re.M)] == ["experiments/D49_g6_offline/g6_camera_g5.py"]
+    code = "import sys, g6_camera_g5 as G5; assert len(G5.missing()) == 6 and 'g6_guard' not in sys.modules"
+    assert subprocess.run([sys.executable, "-B", "-c", code], cwd=HERE, timeout=60).returncode == 0
 
 
 # ---- the real planner, if its branch is here -------------------------------------------------------------------------------------------------------------
