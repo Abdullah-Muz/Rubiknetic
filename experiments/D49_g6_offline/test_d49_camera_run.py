@@ -407,7 +407,9 @@ def test_no_real_start_reaches_a_stand_in(cam, monkeypatch):
 
 def test_the_route_is_part_of_the_pinned_hash_and_an_unknown_route_is_refused(cam, fixture_list):  # noqa: F811
     d, doc, _ = fixture_list
-    paper = GI.registered_list_sha256(doc)
+    older = {k: v for k, v in doc.items() if k != "planner_data_sha256"}           # a list from before the planner's data files were named in it
+    assert GI.registered_list_sha256(doc) != GI.registered_list_sha256(older)
+    paper = GI.registered_list_sha256(older)
     assert paper == GI._sha(json.dumps({**{f: doc.get(f) for f in GI.REGISTERED_LIST_FIELDS}, "trials": [{f: t.get(f) for f in GI.TRIAL_FIELDS} for t in doc["trials"]]},
                                        sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())     # the older lists keep their hash
     c = {k: v for k, v in cam.doc.items() if k != "start_source"}
