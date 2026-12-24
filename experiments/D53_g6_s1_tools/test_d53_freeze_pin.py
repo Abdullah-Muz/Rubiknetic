@@ -105,7 +105,9 @@ def test_decision_row_must_be_a_g4_sign_off_quoting_the_full_commit(repo):
     assert probs(f"| P-900 | G4 signed off; freeze commit {c} |") and probs(U.signoff_row("P-900", c).replace(c, f"`{c}`"))      # near the agreed text is not enough
     good = U.signoff_row("P-900", c)
     assert probs(good) == [] and probs(good + f"\n| P-901 | **G4 sign-off record: the fields of docs/VALIDATION_PLAN.md for row P-900.** open items: none | **RECORDED** |") == []
-    assert any("takes the G4 sign-off P-900 back" in x for x in probs(good + "\n| P-901 | **P-900 is superseded** | x |"))
+    late = good + "\n| P-901 | **P-900 is superseded** | x |"                             # another row never takes it back; it is a warning
+    assert probs(late) == [] and len(G4F.signoff_warnings(late)) == 1 and G4F.signoff_warnings(good + "\n| P-902 | a row about something else | x |") == []
+    assert probs(good.replace("| **G4", "| WITHDRAWN **G4"))                               # its own row does
     assert any("no longer the last" in x for x in probs(good + "\n" + U.signoff_row("P-901", "1" * 40)))      # a newer freeze needs a newer pin
 
 

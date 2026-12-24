@@ -207,8 +207,11 @@ def test_signoff_must_be_committed_exist_and_stand(env):
     _assert_refused(_launch(_ok_args(p), e), p, "G4 is not signed off")      # working copy only
     _log(p["root"], SIGNED.replace("SHA", "a" * 40))
     _assert_refused(_launch(_ok_args(p), e), p, "does not exist")
-    _log(p["root"], SIGNED.replace("SHA", p["freeze"]), "| P-905 | G4 sign-off withdrawn |")
-    _assert_refused(_launch(_ok_args(p), e), p, "withdrawn")
+    _log(p["root"], SIGNED.replace("SHA", p["freeze"]).replace("| **G4", "| WITHDRAWN **G4"))      # in its own row: refused
+    _assert_refused(_launch(_ok_args(p), e), p, "G4 is not signed off")
+    _log(p["root"], SIGNED.replace("SHA", p["freeze"]), "| P-905 | G4 sign-off withdrawn |")          # in another row: a warning only
+    r = _launch(_ok_args(p), e)
+    assert "WARNING: row P-905" in r.stderr and "G4 is not signed off" not in r.stderr
 
 
 @pytest.mark.parametrize("mark", ["E9_SCORED_G4_RESULTS", "D49_G6_RESULTS"])

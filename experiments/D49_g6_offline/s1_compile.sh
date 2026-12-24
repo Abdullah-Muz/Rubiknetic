@@ -129,9 +129,9 @@ YES_RE='\|[[:space:]]*\**APPROVED \(USER DECISION [0-9]{4}-[0-9]{2}-[0-9]{2}\)\*
 [ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT, so the G4 sign-off is unknown ($(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' '))"
 FREEZE_RE='freeze commit [0-9a-f]{40}'
 # The one agreed text (FREEZE_COMMIT_EDITS.md section 2.10, ad2f1dd7), the same rule as g4_freeze.signoff_problems: the last row that begins like a sign-off
-# must be this text, its number used once, and no later row may take it back.
+# must be this text, and its number used once. A sign-off is taken back only by changing its own row; later rows give a warning, never a refusal.
 AGREED='^\| P-[0-9]+ \| \*\*G4 signed off; freeze commit [0-9a-f]{40}\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives only, narrowed after PR2\), with the limitations of the G4 report \| \*\*APPROVED \(USER DECISION [0-9]{4}-[0-9]{2}-[0-9]{2}\)\*\* \|$'
-TAKEN_BACK='supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off'
+TAKEN_BACK='supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off|void|mistake|error|suspend|replac|reopen|open again'
 signoff_of() {  # stdin: a decision log; prints the sign-off row that stands
   local log last n pid
   log=$(grep -E '^\| P-[0-9]+ \|')
@@ -141,7 +141,8 @@ signoff_of() {  # stdin: a decision log; prints the sign-off row that stands
   grep -qE "$AGREED" <<< "$last" || return 1
   pid=$(grep -oE 'P-[0-9]+' <<< "$last" | head -1)
   [ "$(grep -cE "^\| $pid \|" <<< "$log")" = 1 ] || return 1
-  ! tail -n +$((n + 1)) <<< "$log" | grep -iE "\b$pid\b|\bG4\b[^|]{0,60}\bsign(ed)?[ -]?off" | grep -qiE "$TAKEN_BACK" || return 1
+  tail -n +$((n + 1)) <<< "$log" | grep -iE "\b$pid\b|\bG4\b[^|]{0,60}\b(sign(ed)?[ -]?off|gate|open)" | grep -iE "$TAKEN_BACK" \
+    | sed -E "s/^\| (P-[0-9]+) .*/WARNING: row \1 talks about the G4 sign-off $pid in words that may take it back. It does not count: a sign-off is taken back only by changing its own row/" >&2
   echo "$last"
 }
 SIGNOFF=""
@@ -149,10 +150,9 @@ SIGNOFF_SRC=""
 for rev in HEAD main; do
   LOG_TEXT=$("${GIT[@]}" show "$rev:docs/DECISION_LOG.md" 2> /dev/null | tr -d '\r')
   SIGNOFF=$(signoff_of <<< "$LOG_TEXT")
-  ! grep -qi "G4 sign-off withdrawn" <<< "$LOG_TEXT" || refuse "a decision-log row ($rev) says that the G4 sign-off was withdrawn"
   [ -n "$SIGNOFF" ] && SIGNOFF_SRC="$rev:docs/DECISION_LOG.md" && break
 done
-[ -n "$SIGNOFF" ] || refuse "G4 is not signed off: no committed decision-log row holds the one agreed text with 'G4 signed off; freeze commit <40-hex>', or a later row takes it back (a PILOT_DONE file proves nothing)"
+[ -n "$SIGNOFF" ] || refuse "G4 is not signed off: no committed decision-log row holds the one agreed text with 'G4 signed off; freeze commit <40-hex>' as the last sign-off row (a PILOT_DONE file proves nothing)"
 FREEZE_SHA=$(grep -oE "$FREEZE_RE" <<< "$SIGNOFF" | grep -oE "[0-9a-f]{40}" | head -1)
 "${GIT[@]}" cat-file -e "$FREEZE_SHA^{commit}" 2> /dev/null || refuse "the sign-off row names freeze commit $FREEZE_SHA, which does not exist in $ROOT"
 

@@ -124,6 +124,7 @@ def test_a_finished_camera_list_is_accepted_and_still_cannot_be_started_today(pa
     (lambda d: d["trials"][3].update(scramble=d["trials"][4]["scramble"]), "not the one of its draw"),
     (lambda d: d["trials"][3]["scramble"]["cubie"]["cp"].reverse(), "disagree"), (lambda d: d.update(block=""), "no block"),
     (lambda d: d["trials"][3].update(tid="G6S_52200"), "used twice"), (lambda d: d.update(mode="preview"), "not a finished"),
+    (lambda d: d["trials"][3].update(scramble={"cubie": {"cp": list(range(8)), "co": [0] * 8, "ep": list(range(12)), "eo": [0] * 12}, "moves": ""}), "nothing to solve"),
     (lambda d: d.update(skipped_draws=[{"seed": 1}]), "redraws"), (lambda d: [t.update(seed=t["seed"] - 100) for t in d["trials"]], "outside 52200-52999")])
 def test_the_independent_check_finds_each_change(pair, change, needle):
     d = copy.deepcopy(pair["s"])
@@ -182,7 +183,7 @@ def test_every_missing_item_is_named_and_nothing_is_written(monkeypatch, tmp_pat
 
 @pytest.mark.parametrize("texts,needle", [
     (log(gates=("G5",)), "G4 is not signed off"), (log(gates=("G4",)), "G5 is not signed off"),
-    (log(WORDS, f"| P-970 | **G4 sign-off withdrawn** {YES}"), "G4 is not signed off"),
+    (log(WORDS, f"| P-970 | **G4 signed off again, by mistake** {YES}"), "G4 is not signed off"),       # a second row that begins like a sign-off
     (log(last="| **APPROVED (USER STANDING APPROVAL, P-214)** |"), "own yes"), (log(WORDS.replace("; disk 5 GB", "")), "does not state the open values"),
     (log(WORDS + "; " + WORDS), "does not state the open values once"), (log(WORDS.replace("52210", "52250")), "contiguous"),
     (log(WORDS.replace("52200", "52100").replace("52210", "52110")), "outside the registered seeds"), (log(WORDS.replace("G6R", "G6S")), "different names")])
@@ -331,7 +332,7 @@ def test_the_row_offered_to_the_user_is_the_one_the_builder_reads():
 
 
 # ---- the words that sign a gate off (item I) --------------------------------------------------------------------------------------------------------
-def test_the_exact_words_sign_off_g5_and_nothing_passes_by_accident():
+def test_the_exact_words_sign_off_g5_and_nothing_passes_by_accident(capsys):
     good = f"| P-900 | **G5 SIGNED OFF: PASS** for the simulation, with the limits of the report {YES}"
     ask = lambda *rows, g="G5": RL.signed_off([("log", "\n".join(rows) + "\n")], g)  # noqa: E731
     assert ask(good) and ask("| P-1 | something else | **RECORDED** |", good)
@@ -341,8 +342,11 @@ def test_the_exact_words_sign_off_g5_and_nothing_passes_by_accident():
                 good.replace(YES, "|"), "  " + good, good.replace("PASS**", "PASSABLE**"), good.replace("**G5 SIGNED", "**(draft) G5 SIGNED"),
                 good.replace(" for the", " unless PR3 fails, for the")):
         assert not ask(bad), bad
-    for more in (f"| P-901 | **G5 SIGN-OFF WITHDRAWN** {YES}", "| P-901 | **G5 sign-off withdrawn** after an error | **RECORDED** |", good, f"| P-900 | another row {YES}"):
-        assert not ask(good, more), more                                    # withdrawn, said twice, or a number used twice: no sign-off
+    for more in (good, f"| P-900 | another row {YES}", good.replace("P-900", "P-901").replace("PASS", "FAIL")):
+        assert not ask(good, more), more                                    # said twice, a number used twice, or a second row that begins like a sign-off
+    capsys.readouterr()
+    assert ask(good, "| P-901 | **G5 sign-off withdrawn** after an error | **RECORDED** |") and "WARNING: row P-901" in capsys.readouterr().err       # only a warning (review A1)
+    assert not ask(good.replace("**G5", "WITHDRAWN **G5"))                  # taken back in its own row
     freeze = "a" * 40
     g4 = f"| P-900 | {SIGNED['G4']} {YES}"
     assert ask(g4, g="G4") and not ask(g4.replace(freeze, "a" * 39), g="G4") and not ask(g4.replace("G4 signed off;", "G4 not signed off;"), g="G4")

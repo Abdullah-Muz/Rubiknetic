@@ -58,7 +58,8 @@ The earlier gates were signed off in the form "G2 SIGNED OFF: PASS" (rows P-95, 
 `| P-NNN | **G5 SIGNED OFF: PASS** for the simulation, with the limits of the report | **APPROVED (USER DECISION yyyy-mm-dd)** |`
 
 The row must begin with these words, be the only one with its number, and end with the user's own yes. A row that only mentions a sign-off, says "NOT signed off", "FAIL", "after G5 ..." or carries a condition does not count.
-A row that begins "**G5 SIGN-OFF WITHDRAWN**" takes it back. Tested in `test_d53_registered_list.py`.
+**The rule for taking a sign-off back (G4 and G5):** A sign-off is taken back only by changing its own row: any change makes it differ from the agreed text, and every check then refuses it; a later row that only talks about it does not count.
+The programs print a warning if a later row names the sign-off in words such as "void" or "withdrawn". A second row that begins like a sign-off is still refused. Tested in `test_d53_registered_list.py` and `test_d53_review_camera_repairs.py`.
 For G4 the programs look for other words, as before: `**G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT**`, in this spelling. A row "G4 SIGNED OFF: PASS" alone would not be found.
 
 ## 5. Where the page for the user and `docs/ROWS_AFTER_PR3_G5_G6_G7.md` (`4333866e`, branch `g7-stranger-test`) differ
@@ -91,4 +92,10 @@ frozen path. Needed: (1) a fixed limit of steps that is checked by the count alo
 `reading_solver.py` in `src/rubiknetic/g6/` that calls the search of `solver.py` with a counter that ends it; the old file stays as it is, because older results name it. It runs inside the guarded process, behind `plan_from_reading`. Not built.
 Since today `cube_solve` is on the pinned list; before, a change of it would not have been noticed.
 
+**Now built (not connected):** `src/rubiknetic/g6/reading_solver.py`; limits and study in `READING_SOLVER_2026-12-24.md`. Proposed: 10,000,000 steps for at most 10 turns, 12,000,000 for at most 20. They stay proposals and are fixed before the first practice solve.
+
 **Row for the log (K and N):** `| P-NNN | **G6: practice solves use the cameras; the solver works from the reading alone, with one rule for all solves, limited by a fixed number of search steps.** Amends G-14 (P-215) and, for camera lists, G-4 | **APPROVED (USER STANDING APPROVAL, P-214)** |`
+
+**Choice O: the first solution or the cheapest one (open; not built).** The solver takes the first solution it finds. The reviewer's numbers (`FACT`, cost study of 2026-12-20, 20 random states): the first solution needs 99.4 robot operations on average, the cheapest one with up to two more
+turns 89.7, although it has 20.8 turns instead of 20.1. `INFERENCE`: if 1 % of the operations fail, a whole solve then works in 41 % of cases instead of 37 %; at 2 % in 16 % instead of 13 %. It would be built without a clock: collect solutions up to a fixed number of steps and take the one with
+the fewest planned operations. **My recommendation:** decide when G4's scored result shows how often an operation really fails, and in any case before the first practice solve, because it changes pinned code. If operations fail less often than about 0.5 %, leave it.

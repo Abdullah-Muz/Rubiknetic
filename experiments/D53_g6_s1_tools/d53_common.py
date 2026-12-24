@@ -147,6 +147,10 @@ def planned_decision_problems(texts, pid, item: str) -> list[str]:
 
 # ---- the sign-off rows of G4 and G5, read by the list builder and by the start of a camera list
 def signed_off(texts, gate: str) -> bool:
-    """The one rule of ``g4_freeze.signoff_problems``, also used by the freeze pin: the agreed text and nothing else, not taken back by a later row."""
+    """The one rule of ``g4_freeze.signoff_problems``, also used by the freeze pin: the agreed text and nothing else; it is taken back in its own row only. Later
+    rows that may mean a withdrawal are printed as a warning."""
     from rubiknetic.g6 import g4_freeze as G4F
-    return not G4F.signoff_problems("\n".join(t for _, t in texts), gate)
+    text = "\n".join(t for _, t in texts)
+    for w in G4F.signoff_warnings(text, gate):
+        print(w, file=sys.stderr, flush=True)
+    return not G4F.signoff_problems(text, gate)

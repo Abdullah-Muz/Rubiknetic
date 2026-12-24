@@ -49,7 +49,10 @@ SIGNOFF_TEXT = {
     "G4": re.compile(r"\| (?P<pid>P-\d+) \| \*\*G4 signed off; freeze commit (?P<commit>[0-9a-f]{40})\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives "
                      r"only, narrowed after PR2\), with the limitations of the G4 report " + _YES),
     "G5": re.compile(r"\| (?P<pid>P-\d+) \| \*\*G5 SIGNED OFF: PASS\*\* for the simulation, with the limits of the report " + _YES)}
-TAKEN_BACK = re.compile(r"supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off", re.I)     # only for LATER rows
+SIGNOFF_RULE = ("A sign-off is taken back only by changing its own row: any change makes it differ from the agreed text, and every check then refuses it; a later row "
+                "that only talks about it does not count.")
+# only for a printed WARNING about later rows, never a reason to refuse (review A1: words miss some withdrawals and block honest rows)
+TAKEN_BACK = re.compile(r"supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off|void|mistake|error|suspend|replac|reopen|open again", re.I)
 _SIGNOFF_COMMIT = re.compile(r"freeze commit `?([0-9a-f]{7,40})`?")
 IMPORTABLE_SUFFIXES = (".py", ".pyc", ".pyo", ".so", ".pyd")
 _PID = re.compile(r"P-\d+")
@@ -181,8 +184,8 @@ def pin_problems(git, pin: dict, decision_log_text: str | None = None) -> list[s
 
 def signoff_problems(text: str, gate: str = "G4", pid: str | None = None, commit: str | None = None) -> list[str]:
     """P7, and the same question for the list builder and for the start of a camera list: is ``gate`` signed off in this decision log? The LAST row that
-    begins like a sign-off of the gate must be the agreed text, its number must be used once, and no later row that names the gate's sign-off or that
-    number may take it back. ``pid`` / ``commit``: it must be this row and this freeze commit."""
+    begins like a sign-off of the gate must be the agreed text, and its number must be used once. ``SIGNOFF_RULE``: it is taken back in its own row only; what
+    later rows say about it is a warning (``signoff_warnings``). ``pid`` / ``commit``: it must be this row and this freeze commit."""
     rows = [(m.group(1), m.group(2), m.group(0)) for m in re.finditer(r"^\| (P-\d+) \| (.*)$", (text or "").replace("\r", ""), re.M)]
     heads = [i for i, (_, body, _r) in enumerate(rows) if re.match(rf"[\s*]*{gate}[\s*]+signed[ -]?off", body, re.I)]
     i = heads[-1] if heads else None
@@ -197,10 +200,18 @@ def signoff_problems(text: str, gate: str = "G4", pid: str | None = None, commit
     probs += _commit_problems(row, p, commit)
     if sum(q == p for q, _, _r in rows) != 1:
         probs.append(f"the number {p} is used for more than one row")
-    for q, _, r in rows[i + 1:]:
-        if (re.search(rf"\b{p}\b", r) or re.search(rf"\b{gate}\b[^|]{{0,60}}\bsign(ed)?[ -]?off", r, re.I)) and TAKEN_BACK.search(r):
-            probs.append(f"a later row, {q}, takes the {gate} sign-off {p} back")
     return probs
+
+
+def signoff_warnings(text: str, gate: str = "G4") -> list[str]:
+    """Later rows that name the standing sign-off and hold a word that may mean a withdrawal. Printed for a person to read; never a refusal."""
+    rows = [(m.group(1), m.group(2)) for m in re.finditer(r"^\| (P-\d+) \| (.*)$", (text or "").replace("\r", ""), re.M)]
+    heads = [i for i, (_, body) in enumerate(rows) if re.match(rf"[\s*]*{gate}[\s*]+signed[ -]?off", body, re.I)]
+    if not heads:
+        return []
+    p = rows[heads[-1]][0]
+    return [f"WARNING: row {q} talks about the {gate} sign-off {p} in words that may take it back. It does not count: {SIGNOFF_RULE}" for q, r in rows[heads[-1] + 1:]
+            if (re.search(rf"\b{p}\b", r) or re.search(rf"\b{gate}\b[^|]{{0,60}}\b(sign(ed)?[ -]?off|gate|open)", r, re.I)) and TAKEN_BACK.search(r)]
 
 
 def _commit_problems(row: str, pid: str, commit: str | None) -> list[str]:

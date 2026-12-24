@@ -26,15 +26,19 @@ def open_(what):
     return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_CAMERA_REPAIRS_AND_SOLVER_2026-12-24 {what}")
 
 
+def gone(what):
+    """Added by the author after the repair: the recorded behaviour is no longer so. The text of the case is unchanged."""
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"no longer so since the repair of {what}")
+
+
 # ---- M4: the sign-off rule -------------------------------------------------------------------------------------------------------------
-@open_("A1: a withdrawal in other words is not seen by any of the three checks")
+@open_("A1, settled the other way as the review proposed: a later row never takes a sign-off back, it only gives a warning (g4_freeze.SIGNOFF_RULE)")
 @pytest.mark.parametrize("words", ["P-900 is void", "P-900 was a mistake and does not count", "G4 is open again (see P-900)", "P-900 is suspended until the fault block is repeated",
                                    "P-900 is replaced by a new gate review", "The sign-off in P-900 was given in error", "G4 gate reopened; all runs that rest on P-900 stop"])
 def test_A1_a_later_row_in_other_words_takes_the_sign_off_back(words):
     assert accepted(ROW + f"\n| P-901 | **{words}** {YES2}") == []
 
 
-@open_("A1: an ordinary later row that names the sign-off and has one of the words in another sense blocks G6; the log is not edited afterwards")
 @pytest.mark.parametrize("words", ["G6 stage S list approved; it rests on the G4 sign-off P-900. P-212 is superseded for seeds",
                                    "P-900 stands. The old draft v2 is superseded", "Report of G4 (signed off, P-900): the straddle hold is no longer used"])
 def test_A1_an_honest_later_row_does_not_undo_the_sign_off(words):
@@ -129,6 +133,7 @@ def test_reader_and_planner_are_reached_only_through_the_guard(monkeypatch):
 
 
 # ---- part B, question 4 ------------------------------------------------------------------------------------------------------------------------
+@gone("part B, question 4: the reason has its own name now, start_read_as_solved")
 def test_FACT_a_start_read_as_solved_is_a_failed_solve_under_the_reason_no_solution(cam, monkeypatch):  # noqa: F811
     import g6_camera_standin as SI
     solved = {"cp": list(range(8)), "co": [0] * 8, "ep": list(range(12)), "eo": [0] * 12}
@@ -145,3 +150,14 @@ def test_FACT_a_ten_turn_practice_scramble_with_a_seven_turn_solution_is_neither
     """Found in 2 of 723 fresh ten-turn scrambles (review_tests/reading_solver_check.py). With cameras nobody can see it beforehand."""
     import g6_go as GO
     assert GO.length_class({"solution": "R U F L D B R"}) == "between" and GO.length_class({"solution": "R U F L D B R U"}) == "short"
+
+
+def test_every_wording_of_the_review_gives_a_warning_and_changes_nothing():
+    """Added by the author: the same rows as above, asked for the warning."""
+    from rubiknetic.g6 import g4_freeze as FZ
+    for words in ("P-900 is void", "P-900 was a mistake and does not count", "G4 is open again (see P-900)", "P-900 is suspended until the fault block is repeated", "P-900 is replaced by a new gate review",
+                  "The sign-off in P-900 was given in error", "G4 gate reopened; all runs that rest on P-900 stop"):
+        log = ROW + f"\n| P-901 | **{words}** {YES2}"
+        assert accepted(log) == ["builder", "freeze pin", "launcher"] and len(FZ.signoff_warnings(log)) == 1, words
+        assert "own row" in FZ.signoff_warnings(log)[0]
+    assert FZ.signoff_warnings(ROW + f"\n| P-901 | a row about something else {YES2}") == []

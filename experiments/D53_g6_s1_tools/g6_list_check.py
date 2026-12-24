@@ -114,6 +114,7 @@ def check(d: dict, stage: str, go_bytes: bytes | None, s: dict | None = None) ->
         else:
             need(x == draw_state(t["draw_seed"]), f"{n}: the state is not the one of its draw")
         need(turn(HOME, t["scramble"]["moves"]) == x, f"{n}: scramble moves and cube state disagree")
+        need(x != HOME, f"{n}: the scramble is a solved cube; there is nothing to solve")
         if camera:
             need(all(t[k] is None for k in AFTER_READING), f"{n}: holds a solution or a plan, although a camera reads the start")
         else:

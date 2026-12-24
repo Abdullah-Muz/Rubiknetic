@@ -258,7 +258,8 @@ def test_M4_a_g4_row_that_does_not_say_pass_is_refused_by_all_three_checks(words
 
 
 @pytest.mark.parametrize("second", [ROW.replace("P-900", "P-901").replace(PASS_, "G4 SIGNED OFF: FAIL"),
-                                    f"| P-901 | **P-900 is superseded: G4 is not signed off any more** {YES2}", f"| P-901 | **G4 sign-off withdrawn** {YES2}"])
+                                    pytest.param(f"| P-901 | **P-900 is superseded: G4 is not signed off any more** {YES2}", marks=gone("A1 (next review): only a change of the row itself takes it back")),
+                                    pytest.param(f"| P-901 | **G4 sign-off withdrawn** {YES2}", marks=gone("A1 (next review): only a change of the row itself takes it back"))])
 def test_M4_a_later_row_that_takes_the_sign_off_back_is_seen_by_all_three_checks(second):
     assert accepted(ROW + "\n" + second) == []
 
