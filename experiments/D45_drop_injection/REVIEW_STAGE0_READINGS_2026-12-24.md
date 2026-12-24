@@ -1,0 +1,54 @@
+# Independent review of the D45 stage-0 readings and their scorer (`6815ee04`)
+
+2026-12-24. UNSCORED. The reviewer wrote neither. D45 has not run and nobody has a result. No simulation; all records were only read. Nothing here records a decision of the user.
+Tests: `tests/test_d45_review_readings.py`. Own calculation, no shared code: `review_recompute.py`.
+
+**Verdict: NOT READY to run D45 against this page yet.** The scorer's calculations are right. The page has two readings that could be used in somebody's favour (H1, H2) and five unclear outcomes. All can be closed by changes to the page and the scorer. The 20 trials themselves need no change.
+
+## Findings
+
+| No. | Severity | Finding | Where | Repair (`PROPOSAL`) |
+|---|---|---|---|---|
+| **H1** | High | **R7 cannot fail.** `FACT` (tested with 3,000 random cases): a real drop needs 0.1 s without B's support; "B held the cube with both fingers throughout" needs support at every sample of the same time. No trial can be both. Still the page would say "the wording held on these", as if choice C had passed a test. The author's own test of "TEST FAILS" uses a hand-made result that no trial can produce | page §4 R7, §5; `score_options.py:369-373` | say: "D45 says nothing about C's wording; it is true by definition". What could hurt C is a cube that B holds but that has moved: report these trials against C, with their distance |
+| **H2** | High | The added height rule can turn "says nothing" into **"adequate"**, and only the reading **with** the rule is printed. `FACT` (tested): five drops that brush A's pads once are all "unclassified" under the approved labels, and the scorer says ADEQUATE. The page says both labels are printed; it does not say that the readings may differ | page §2; `score_options.py:334-375` | print R1 to R7 twice, under the approved labels and with the rule. If they differ, the less favourable one counts |
+| **M1** | Medium | A likely outcome is missing: the cube falls onto B's lower finger, the check says "ok", then B closes and grips it, too low. `FACT` (tested): the scorer calls it a drop that nothing stopped, so UNSAFE. The page does not name the case; afterwards one could say "B caught it, so no drop" | page §2, §5 | add the row. It should count as a missed drop: G4 asks for a stop in this fault |
+| **M2** | Medium | There is one overall word for different kinds of drop. `FACT` (tested): five A/D drops stopped in time plus one lost cube with B closed, which `DESIGN.md` expects, gives UNSAFE. One side will quote the word, the other "only for that kind" | page §4; `score_options.py:341-352` | one reading each for A/D and C0; no overall word |
+| **M3** | Medium | Page and scorer disagree on two-layer trials. §1 says that the numbers count c1 trials; §6 counts a two-layer **miss** for R1; nothing is said about a two-layer **late** stop. The scorer says TOO SLOW because of it (tested). R5 counts both kinds | page §1, §4, §6 (2); `score_options.py:341-354` | judge one-layer trials; list two-layer ones beside them, for R1, R2 and R5 alike |
+| **M4** | Medium | `FACT` (tested): a trial that broke off by itself (harness error, numerical failure) or was stopped for a reason the scorer does not know counts as "nothing stopped the drop", so UNSAFE. Folders of unfinished trials are only listed. The page does not mention either | `score_options.py:304-321`, `:425` | two more outcomes: "trial broke off: no reading" and "stopped for another reason: named, no reading" |
+| **M5** | Medium | "Resting" and "clear" differ only by 0.1 s of **unbroken** finger contact. `FACT` (tested): the same cube, stopped by the watch at the same moment, is "adequate" if its contact is steady and "unsafe" if it trembles, because R1 calls every clear drop that the check passes unsafe, even if the watch stops it in time | page §4 R1 against R5 | R1: only drops that **nothing** stops. A drop that the check passes and the watch stops in time belongs to R5, whatever its label |
+| **M6** | Medium | Three of the six other forms (S = 2.0, 1.5, 1.0) are the present rule with another limit. To print for each "blocked" or "not blocked" on D45's trials and to choose one afterwards would be a choice of the limit with D45's help, which P-201 (2) excludes. The page says "not a reason to choose it", but does not forbid the choice | page §4 R6, §8 | name **one** form of B before the run, or write: "after D45 no value of S is chosen on these trials" |
+| **L1** | Low | "Adequate" needs 5 one-layer drops. Only **five** A/D trials are one-layer, so all five must give a usable drop, or C0 must add some, of another kind. "Says nothing" is the most likely result; the page should say so first | page §3, §4 R3 | one sentence |
+| **L2** | Low | R5 with few drops: 3 of 3 past the check gives "no sign" | page §4 R5 | "with fewer than 4 A/D drops: says nothing" |
+| **L3** | Low | If the check stops the robot while the cube still lies on the finger, no last contact exists. Here that "says nothing" and also blocks R3; in a scored fault tour G4 would call the same tour failed (`criteria.py`, "NOT_CHECKABLE") | page §4 R4 | say so in the page |
+| **L4** | Low | "The finished trials are read as they are" allows stopping after a good row of trials | page §5, last row | R3 only if all 20 trials ran, or if the launcher's own stop rule ended the series |
+
+## The questions
+
+**1. The height rule.** `FACT`:
+- It cannot call a cube "held", and it never changes an approved label; it only adds drops where the approved rules say "unclear".
+- It cannot call a cube a drop that B grips all the time (tested). It asks for 0.1 s without a supporting gripper and more than 5 mm of fall.
+- It uses fingertip forces and height only, not the wrist force, the apertures or a decision (read). So it is independent of the check it judges.
+- My own version finds 6 of 6 known drops and 0 of 189 recorded normal releases (D10 33, PR2 74, PR3 82; the author's 186 leaves out three that the old rule had stopped).
+
+Its weakness is its origin: 5 mm and 0.1 s come from the approved rules, but the change of the reference height was made on the same six drops. It has no independent test.
+**Approval:** P-201 (2) names the labels of `DESIGN.md` §3 "as the pre-stated scoring". A new way to become a "real drop" changes that scoring. `INFERENCE`: it needs a row of its own before the run. Because it can turn "says nothing" into "adequate", I would put it to the user and not settle it under the general approval. With H2
+repaired, D45 could also run without that row: the approved reading would count, the other would be shown beside it.
+
+**2. The numbers.** The percentages are right (recalculated: 0.5 to 39 %, 55 %, 74 %, 19 %, 22 to 78 %, 75 %, 85 %). 1, 0.2 s and 5 are reasonable. Combinations tried: H1, H2, M1 to M5, L2 and L3 above; every other combination I built gave what the page says.
+
+**3. The scorer.** `FACT`: same answers and times as my own calculation for all six drops, to the sample: 0.020, 0.095, 0.075, -1.745 and -0.050 s; 28143 passes the check and the watch stops it at 0.040 s (the scorer's value, not recalculated). It reads the 0.2 s as G4 does: from the first sample at which all four fingertips stay below
+0.05 N for 0.1 s, searched from the first moment without support; a stop before that is in time.
+
+**4. "One more look only where the present rule stops".** `FACT`: with my own program all 82 PR3 and 40 PR2 one-layer releases read "ok", at the recorded time, and the same with one more look; also PR2's 34 two-layer releases. The code supports the reason (`seq_tour.py` at `49cac47f`: the check draws nothing at random, commands nothing,
+and its result is used after the release phase). What is not proven is stated plainly: no program with the change exists, the new part was never used, and P-210 (2) voids PR3 after any change of that file. One addition: with one more look, two of the five drops that the check itself stops come at 0.245 and 0.225 s, over the limit.
+So R6 will block this form as soon as one cube falls clear just as the pads part. That is known already and should not look like a finding of D45.
+
+**5. Tuning.** The limits 0.11 N and 2.5 N/s are not fitted anywhere. The open door is M6.
+
+## Tests, exact counts
+
+One process at a time, `nice -n 15`, at least 10,254 MB available. Mine: 8 passed, 9 expected failures. The author's: scorer 31, `test_d45_inject.py` 125 (2 skipped). **Together 164 passed, 9 expected failures, 2 skipped, 0 failed.**
+
+## Not checked
+
+The simulation side of D45, its launcher and the first comparison run; real D45 folders (none exist); the exact chances under new sensor noise; the 23 % estimate; `RELEASE_CHECK_RISK` beyond the drops and releases above.
