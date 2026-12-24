@@ -5,13 +5,13 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 
 ## 1. Result
 
-- **One conflict: `NOTICE`, at step 13,** in the PASS order and in the FAIL order (`FACT`, second rehearsal). All other steps are free of conflicts. It is new: `71a5fdba` and `main` changed the same line.
-- **Open before a merge** (section 4): that `NOTICE` conflict (R3), the placeholders of the tech report (R2) and the folder number `D52` (R4). **R1, the switched-off MuJoCo, is repaired** in
+- **No conflict in any step,** in the PASS order and in the FAIL order (`FACT`, third rehearsal, 2026-12-24). The `NOTICE` conflict of the second rehearsal is gone: the G5 branch was repaired in `325ba557`.
+- **Open before a merge** (section 4): the placeholders of the tech report (R2) and the folder number `D52` (R4). **R1, the switched-off MuJoCo, is repaired** in
   `71a5fdba` (confirmed by reading; the full test run has not been made).
 - **Module names that exist twice do no harm** when the tests run as in section 6 (section 8).
 - **The list of eight branches is not complete.** After a PASS the runbook also merges `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif` and `g4-postpilot-prep` before `g4-freeze-r3`.
   The first three are not contained in `g4-freeze-r3`, and git gives no warning if they are forgotten: the patches T1 to T3 apply without them too.
-- This is the **second rehearsal, the same day,** with the commits below. `main` first gets the PR3 records and rows, and `g4-post-pr3-plan` the readings. **Repeat section 3's check just before each merge.**
+- This is the **third rehearsal, 2026-12-24,** with the commits below. `main` first gets the PR3 records and rows, and `g4-post-pr3-plan` the readings. **Repeat section 3's check just before each merge.**
 
 ## 2. Order
 
@@ -31,22 +31,22 @@ G6 only after the G4 freeze. The rest is my proposal.
 | 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | – | own commits, as the runbook says | all six apply | – |
 | 8 | `g7-techreport-update` | `8cc8be02` | end of merge 2, **after repair R2** | 0 | 3 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
-| 9 | `g7-repro-guide` | `66ea5340` | after the freeze | 0 | 13 new, 1 changed |
+| 9 | `g7-repro-guide` | `4a1dd3fa` | after the freeze | 0 | 22 new, 2 changed |
 | 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 6 new, 3 changed |
-| 11 | `g6-offline-tools` | `04c43d5c` | after the freeze | 0 | 204 new |
+| 11 | `g6-offline-tools` | `9c8a37a9` | after the freeze | 0 | 219 new |
 | 12 | `g6-scaling-bench` (not in the list; optional) | `310604b7` | after the freeze | 0 | 9 new |
-| 13 | `g5-perception-kickoff` | `71a5fdba` | after the freeze, **after R3** | **1: `NOTICE`** (0 after R3) | 314 new, 1 changed |
+| 13 | `g5-perception-kickoff` | `325ba557` | after the freeze | 0 | 314 new, 1 changed |
 | 14 | `g5-plan-from-camera` | `491d7e07` | right after step 13, with R4 | 0 | 94 new, 1 changed |
 
-- `g7-stranger-test` contains `g7-repro-guide`; `g5-plan-from-camera` contains `g5-s2-harness` and `g5-s3-motion`; `g6-offline-tools` contains `g6-s1-tools`; `g4-freeze-r3`
-  contains `g4-postpilot-prep`. Those need no merge of their own (steps 5 and 9 are kept for a readable history).
-- The given eight alone, in any of the two orders tried, give the same single conflict.
+- `g7-stranger-test` holds only an old state of `g7-repro-guide` (`66ea5340`): **both must be merged,** in this order; the result then has the new package tools. `g5-plan-from-camera` contains `g5-s2-harness` and `g5-s3-motion`; `g6-offline-tools` contains `g6-s1-tools`; `g4-freeze-r3`
+  contains `g4-postpilot-prep`. Those need no merge of their own (step 5 is kept for a readable history).
+- The eight branches of the first request alone were not rehearsed again.
 - **Never:** `g4-optionA-dev`, `paper-draft3`, `privacy-username-redaction`.
 
 **After a PR3 FAIL or an abandoned run.** The runbook stops: no merge 2, no freeze, and the next step is the user's scope decision. `g4-freeze-r3` and steps 2 to 7 are not merged.
 - G7 may go first: `g7-techreport-update` (after R2), `g7-repro-guide`, `g7-stranger-test`.
 - `g4-post-pr3-plan` (readings, brief, analysis tools) only with the scope decision's row, because the runbook has no merge after a FAIL.
-- G5 and G6 need a new row: P-201 (3) ties them to a freeze that will not come (question 10). Rehearsed in this order: only the `NOTICE` conflict.
+- G5 and G6 need a new row: P-201 (3) ties them to a freeze that will not come (question 10). Rehearsed in this order: 0 conflicts.
 
 ## 3. Commands
 
@@ -62,7 +62,6 @@ git merge --no-ff origin/$B -m "Merge $B into main (P-<row>)"                   
 
 **A conflict or a red test: stop.** `git merge --abort` before the commit; do not repair in the merge.
 
-**Resolution for `NOTICE`** (only if R3 was not done on the branch): keep `main`'s line, which names `docs/media/fingertips_*.png`, and add the D47 path. Neither side alone is complete.
 
 **A conflict to expect later** (`FACT`, tried): `README.md`, if the PR3 status is written into the table row of question 5 (line 42) before step 10. Edits of line 9 and
 of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the newer status on `main` and take the stranger branch's other changes of that row.
@@ -73,11 +72,14 @@ of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the
 |---|---|---|---|
 | **R1** | **Repaired in `71a5fdba`.** The G5 tests switched MuJoCo off for the whole test run. Now the switch is set only when a D47 script runs as a program, and `tests/test_perception_no_leaks.py` guards it. `FACT` (read): no file in `tests/` of the merged tree, and no D47 module they import, switches it off on import any more | – | None. The full CI command after step 13 is still the proof |
 | **R2** | **`g7-techreport-update` holds 23 unfilled `⟦PR3: …⟧` places.** The wrong file name is corrected (`8cc8be02`), and appendix A.1 of the report lists what fills each place and from which file. Still stale: the "if PASS" sentence of 4.4.9 puts the freeze before D-3 and D45; the runbook has it after them | step 8 | Fill them on the branch from the committed PR3 files, correct that order, then merge |
-| **R3** | **`NOTICE` conflicts.** The G5 branch started before `main` added `docs/media/fingertips_*.png` to the line that both now change | step 13 | On the G5 branch, restore the old lines and name the D47 images in an entry of their own, after the UFACTORY entry: "- experiments/D47_g5_perception/png/*.png: renders of the same UFACTORY models, same sources and licence (BSD-3-Clause, Copyright (c) 2018, UFACTORY Inc.)." `FACT`: tried, then steps 13 and 14 merge without conflict |
+| **R3** | **Repaired in `325ba557`:** the D47 images have an entry of their own in `NOTICE`; steps 13 and 14 merge without conflict (`FACT`) | – | None |
 | **R4** | **Two folders `D52`:** `D52_receive_squaring` on `main`, `D52_g5_scored` in step 14. `D50` doubles as well (`D50_verify_g4`, `D50_tour_gif`), but is cited in the G4 tools: leave it | step 14 | Rename the second to `D60_g5_scored`. All references: section 9 |
 | **R5** | **A computer name** (`DESKTOP-…`) stands in `experiments/D49_g6_offline/results/solver_lengths_2026-12-19.json`. The branch is already public, and one file on `main` has it too | step 11, optional | Belongs to the postponed privacy work. Decide there |
 
 ## 5. Checks per branch (`FACT`)
+
+Made again on 2026-12-24 for the new heads of steps 8, 9, 11 and 13: no file under the G2 and G4 frozen paths, no new file under `src` beside those counted below, `RUBIKNETIC_MASTER_SPEC.md` and the decision log untouched, no file over 5 MB,
+no test files with the same name, and the same 29 script names in two folders as before (section 8).
 
 | Check | Result |
 |---|---|
@@ -112,7 +114,7 @@ $P -B tools/freeze_groups.py list > /dev/null; echo "groups exit $?"        # af
 | 3, 4 | `M tests/test_d45_inject.py` (blocks MuJoCo itself); `T experiments/D50_tour_gif/test_make_tour_gif.py` |
 | 5, 6, 7 | `T` on `tools/test_apply_freeze_patches.py`, `test_post_pr2.py`, `test_freeze_patch_03r.py`, `test_scored_run_recorder.py`, `test_scored_ledger_beacon.py`, `test_check_lost_tour_reruns.py`; after 7 also `test_fill_scored_trials.py`, `test_run_scored.py`, `test_seed_search.py`, `test_pr2_mem_threshold.py` in `experiments/E9_scored_g4/`. Before SC1_01 the fill tests are expected to be red (runbook) |
 | 8, 10 | `$P -B tools/check_readme_claims.py` (20 of 20; it also fails if a quoted README phrase was reworded); read the changed pages once |
-| 9 | `T tools/test_build_artifact_bundle.py` |
+| 9 | `T tools/test_build_artifact_bundle.py tools/test_install_artifact_bundle.py tools/test_review_package_tools.py tools/test_review_package_tools_2.py` (expected: 178 passed, 1 skipped, 1 expected failure) |
 | 11 | `T` on the test files of `experiments/D49_g6_offline` and `experiments/D53_g6_s1_tools`, **file by file**, as their author ran them. `test_d49_review_v31_code.py` only on a quiet machine: it crashes processes on purpose |
 | 12 | `T experiments/D55_scaling_bench/tests` |
 | 13 | `T` on each `tests/test_perception_*.py` and `tests/test_g5_prereg_docs.py`, **except four files with `M`:** `test_perception_step13.py`, `test_perception_step14.py` and `test_perception_step15b.py` (one test in each loads `evaluate_noise`, which reaches `render_probe` and so MuJoCo) and `test_perception_real_pose.py`. **The last one was not run by the author of `71a5fdba`.** Then the full CI command once |

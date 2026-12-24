@@ -1,35 +1,108 @@
-# Decision-log rows needed after PR3 for G5, G6 and G7: drafts
+# Decision-log rows needed after PR3 for G4, G5, G6 and G7: the user's page and the drafts
 
-**Everything here is a `PROPOSAL`; nothing is in force.** First version 2026-12-23 (`60554223`), brought up to date the same day while PR3 ran and `main` stayed at
-`49cac47f`. No PR3 result was known. The coordinator copies rows into `docs/DECISION_LOG.md` after PR3 has ended. `P-⟦n⟧` is a number to fill in.
+**Everything here is a `PROPOSAL`; nothing is in force, and nothing was answered by the user on this page.** Written while round 3 (PR3) ran; its result was not known. Last change 2026-12-24, in agreement
+with the G6 pages of `g6-offline-tools` at `9c8a37a9`. The coordinator copies rows into `docs/DECISION_LOG.md` after PR3 has ended.
 
-**Reading guide.** Section 1 is for the user (3 minutes). Sections 2 to 4 hold the row texts. Merges: `docs/MERGE_REHEARSAL_2026-12-23.md`.
+## 1. What you are asked after round 3
 
-**G4 is not here.** Its rows are in `docs/ROWS_AFTER_PR3_DRAFT.md` (`g4-post-pr3-plan`) and in `FREEZE_COMMIT_EDITS.md` section 2.10 (`g4-freeze-r3`). Two G4
-questions there are also the user's own: the compute cap (row 4b), and what follows if PR3 fails (P-210 (2)).
+**If it PASSES: 2 questions on the first day**
 
-## 1. For the user: seven questions that need your own answer
-
-| # | Question | Recommendation | If you say no |
+| | Question | My recommendation | If nothing is decided |
 |---|---|---|---|
-| **2** | May G5 use about 105 to 151 machine-hours for its last two stages, and up to 70 more for replaced tours? | **Yes in principle;** you get a new estimate before they start | The two closed-loop stages do not run and G5 stays open. The work before them can go on |
-| **3** | May two older rules change, for G5 only? The robot may also stop because of a camera reading, and another tour is recorded for development | **Yes;** G4 stays as it is | In G5 the camera may watch but not stop the robot. The gate asks for faults to be caught by it, so the G5 plan has to be rewritten |
-| **4** | Is the G6 scramble shown by coloured stickers, read by camera, while the clock stands still for planning? Counted solves wait for G5 | **Yes,** and every claim says so | The older plan stays: a scramble on paper, no cameras. It cannot meet the gate item "observes, plans and executes" |
-| **6** | After a crash in G6 proven to come from outside, may that solve (or the repeat run) start again once? | **Yes;** every other crash fails the solve | Every interrupted solve counts as failed, even if another program caused it. Stricter, and simpler to explain |
-| **8b** | May G6 run beside your other project, with up to 489 hours (20 days) for the counted solves at slow speed, preparation extra? | **Yes, later;** nothing can start yet | G6 waits until the other project is not running, and needs new time limits |
-| **9** | Do we publish G1 to G4 before G5 and G6 are done, openly as unfinished? With it: where the 35 missing files go, and a new wording of the item "learned against classical control" | **Yes,** once G4 has an outcome | Nothing citable until G7 is done, and outsiders cannot repeat the simulations. With the old wording that item stays open, because G3 ended without a scored comparison |
-| **10** | Only if PR3 fails: may the G5 and G6 code be merged without a G4 freeze? | **Yes for the code;** it allows no new runs | The code stays on its branches, public but apart from `main`, and drifts further from it |
+| A1 | Do you accept the result as the tools read it? The page you get says if it rests on the exception made after the crash | after you have seen it | Nothing follows: no merge, no freeze, no G5 pictures |
+| A2 | May the next G4 jobs run beside your other project? | Yes; one job of ours at a time | They wait until the other project is not running |
 
-**Needed first:** 9 and 10 after the PR3 result; 3 before the G5 tour is recorded; 2 before stage S7. Questions 4, 6 and 8b wait until G5 is further.
+The long runs are started by you, as before. *Days later, before G4 is frozen:* A3, what happens at the time limit of 120 hours; A4, fixed rules for crashes in the scored run. Undecided, today's rules stay.
 
-**Never under P-214:** every further set of practice solves in G6 needs your own explicit yes to that one set (row G6-I). Nothing to answer now.
+**If it FAILS: 2 questions on the first day**
 
-**Covered by P-214, recorded and told to you; each is stricter than today:** (1) G5 stays open if the cameras cannot notice a slipped cube, or if the robot does not plan from what they
-read; one count in row G5-3 is easier than in an older draft. (5) A wrong camera reading is a failed solve. (7) The last two G6 boxes need a pass at the first attempt, and all planned
-solves done; a tick is reported to you first in any case. (8a) A fixed test of seven practice solves comes before the long ones.
+A1 as above. A2 as above, for the repeat simulations that look for the cause. *After the analysis:* A5, how G4 goes on. There is no fourth round, and G6 does nothing until you have decided.
 
-**Why this split** (confirmed by the coordinator on 2026-12-23; it is not your decision yet). By its words P-214 covers every recommendation you do not object to. Your own answer is asked
-for where a rule or claim gets easier, a row you approved yourself changes, days of your laptop are used, something is published, or a rule names you.
+**If it stops half way, or the tools cannot decide:** 1 question. A1 then reads: how does it go on, or is it ended? Undecided, it stays as it is.
+
+**What can wait, in this order**
+
+| When | Questions (numbers: section 1b) |
+|---|---|
+| Before a G5 tour is recorded; before the last two G5 stages | may the camera stop the robot (3); machine hours for G5 (2) |
+| Soon after G4 is signed off, before the first G6 plans are computed | may G6 run beside your other project, and how long (8b) |
+| Before the first G6 practice solve | scramble shown by stickers (4); a second start after an outside crash (6); your yes to exactly that run |
+| Before the counted G6 solves | how many, and the other list values (13); is G5 passed (14); which solve is repeated (15); your yes to each list |
+| Any time once G4 has an outcome; nothing is published without you | publish early (9); the licence entry "TODO" (11); the 3 mm value (12) |
+| Only after a failed round 3 | merge the G5 and G6 code without a freeze (10); G6 until then (16) |
+
+## 1b. All questions that only you can answer
+
+P-214 does not cover these. No answer is recorded here.
+
+| # | Question | Recommendation | If nothing is decided |
+|---|---|---|---|
+| **A3** | G4, compute cap (row 4b): report the hours at the cap and go on, instead of stopping at 120 hours? With it, please confirm again: a stopped run without a failed tour counts as "not passed" | Yes to both; you first see the hours measured in round 3 | At 120 hours the run stops and you are asked |
+| **A4** | G4, crashes in the scored run (rows C1 to C4, C6): fixed rules instead of your choice after each stop? One crash of our own code then ends the run as "not passed" | Yes | You choose after each stop, as today |
+| **A5** | G4 after a failed round 3: how does it go on (P-210 (2))? | after the analysis | G4 stays open; nothing runs |
+| **2** | May G5 use about 105 to 151 machine-hours for its last two stages, and up to 70 more for replaced tours? | Yes in principle; new estimate before they start | The two stages do not run; G5 stays open |
+| **3** | May two older rules change, for G5 only? The robot may also stop because of a camera reading, and another tour is recorded | Yes; G4 stays as it is | The camera may watch but not stop the robot. G5 cannot be passed as planned |
+| **4** | Is the G6 scramble shown by coloured stickers and read by cameras, while the clock stands still for planning? | Yes; every claim says so | Only the version without cameras is left. It can never pass G6 |
+| **6** | May a G6 solve, or the repeat run, start again once after a crash that provably came from outside? | Yes; every other crash counts as failed | Every interrupted solve counts as failed |
+| **8b** | May G6 run beside your other project, up to 489 hours for the counted solves and about 100 for preparation? With it: the partial solve is dropped, two long plans are computed instead | Yes, later; new estimate from measured times | G6 waits until the other project is not running |
+| **9** | Do we publish G1 to G4 before G5 and G6 are done, openly as unfinished, and with a new wording of the item "learned against classical control"? | Yes, once G4 has an outcome | Nothing is published |
+| **10** | Only if round 3 fails: may the G5 and G6 code be merged without a G4 freeze? | Yes for the code; no new runs by that | The code stays on its branches |
+| **11** | The package with the 35 missing files: UFACTORY's licence entry for the package that holds the meshes says "TODO"; 25 of the files depend on it. Publish all the same, or ask first? | Ask first; a draft of the question is ready and not posted | The package is not built and not published |
+| **12** | The same package: our robot model holds a length of 3 mm, measured on a UFACTORY drawing file for which we found no licence. Publish that number? | Yes; the notice in the package says where it comes from | As in 11 |
+| **13** | G6: how many counted solves, and the other eight values of the two lists (row G6-L)? | 10 short and 30 long. **Another number than 30 must be said before the first practice solve** | The lists cannot be built |
+| **14** | Is G5 passed? | only after its scored runs | The program refuses to build the G6 lists |
+| **15** | G6: if the solve chosen for the repeat run has no record, may the next one that has a record be repeated? (V3-8) | Yes | After an early stop, about two repeat runs in three give no final result |
+| **16** | G6 after a failed round 3 (V3-11)? | Nothing runs; first G4's scope | Nothing runs |
+| **each run** | G6: do you approve these seeds and exactly this list? Also for the machine checks, the first practice set, and every re-run | after its check | That run cannot start |
+
+**Covered by P-214: they count unless you object; the rows must not say that you answered.** (1) G5 stays open if the cameras cannot notice a slipped cube, or the robot does not plan from what they read; one count
+in row G5-3 is easier than in an older draft. (5) A wrong camera reading is a failed solve. (7) The last two G6 boxes need a first attempt that passed, and all planned solves done. (8a) Seven practice solves with a
+limit on failures come before the long ones. (V3-12) One sentence in G4's limits. (G-32) A hanging solve is only marked. (G-9) Three retries per solve. 25 hours as the limit of the machine checks.
+
+**Why this split.** By its words P-214 covers every recommendation you do not object to. Your own answer is asked for where a rule or claim gets easier, a row you approved yourself changes, days of your laptop are used,
+something is published, or a rule names you. The coordinator has accepted this split; where two pages differed, the stricter one was taken.
+
+**G4's other rows** are in `docs/ROWS_AFTER_PR3_DRAFT.md` (`g4-post-pr3-plan`; A2 is its section 4, A3 its row 4b) and in `FREEZE_COMMIT_EDITS.md` section 2.10 (`g4-freeze-r3`; A4). Merges: `docs/MERGE_REHEARSAL_2026-12-23.md`.
+
+## 1c. V3-12: the sentence for G4's limits (P-214)
+
+**The decision:** G4 stores the cube's state as labels, not as positions; this is accepted and said in one sentence. It must be recorded before the G4 freeze and lapses without a PR3 pass.
+
+> The cube states in the records are labels read by the simulator's oracle. The poses behind them are not saved, so the states can be checked against the moves but not recomputed.
+
+**Has it a place? (`FACT`, read 2026-12-24)**
+- **Freeze series (`g4-freeze-r3`, `e01518be`): yes, but narrower.** Row C8 and patch `RW8_prereg_limitation_18_stored_state.patch` add limitation 18. They speak only of the *final* state (`final_observed_state`). The records also hold labels for
+  the start and after every turn (`seq_tour.py`), and the G4 criteria use them.
+- **Runbook (`docs/G4_AFTER_PR3_RUNBOOK.md`, `g4-post-pr3-plan`, `5c0dcaeb`): no.** Neither RW8, C8 nor limitation 18 is named there. If the patch were forgotten, no check of the runbook would show it.
+
+**Change 1, `g4-freeze-r3` (`PROPOSAL`, not made).** In RW8, the five added lines become:
+
+```text
++18. **The cube states are stored readings** (⟦FILL: stored-state row⟧; decided under P-214 after the G6 closure review,
++    `experiments/D49_g6_offline/REVIEW_DRAFT_v3_CLOSURE.md` §2 (d)): the cube states in the records (at the start, after
++    each turn, at the end) are labels read by the simulator's oracle, which the controller does not use. The poses behind
++    them are not saved, so the states can be checked against the moves but not recomputed; for that the tour has to be
++    run again (§7.6).
+```
+
+Everything else in the patch stays. Tried with git in a temporary index: it applies after series S and gives candidate `1acd3bff` (today's RW8: `ab12e969`, as that page says). The new patch file has SHA-256
+`0d6afbc1a31d086223a9c563a67cf3d746ee472eca34dbb71b229ce520436ffb`. In `FREEZE_COMMIT_EDITS.md` 2.10 the SHA-256 of RW8, the five blob numbers of the combinations with RW8, and the text of row C8 change with it.
+**If change 1 is not made,** the freeze still states the gap for the final state, but V3-12 is only partly met.
+
+**Change 2, runbook, section 2.2 (`PROPOSAL`, not made).** After the paragraph "Cap decision …", before "P13 Freeze", insert:
+
+```text
+**Stored states (row C8; V3-12 of G6), first round of the review branch.** After RB (and after RW4A or RW4B, if any): check the SHA-256 of
+`experiments/E9_scored_g4/patches/freeze_commit/RW8_prereg_limitation_18_stored_state.patch` (`FREEZE_COMMIT_EDITS.md` section 2.10), then
+`git apply --check` and `git apply --index`, and fill `⟦FILL: stored-state row⟧` with the number of row C8. This does not depend on RW7 or on
+the user's answer to rows C1 to C4 and C6. Stop condition: no freeze (P13) while limitation 18 is missing in the draft or row C8 in the log.
+```
+
+And in the table of section 2.1, row P12, last column: add "; row C8 (RW8)".
+
+| Row | Text | Amends | Source | Approval |
+|---|---|---|---|---|
+| **G4-S** (= C8) | **G4: the cube states in the scored records are labels (V3-12).** They are read by the simulator's oracle at the start, after each turn and at the end. The poses behind them are not saved, so the states can be checked against the moves but not recomputed. G4's text says so as limitation 18. G6 saves the poses itself | replaces the text of C8 | `9c8a37a9` §2; `FREEZE_COMMIT_EDITS.md` 2.10 | P-214 |
 
 ## 2. G5 rows
 
@@ -63,8 +136,8 @@ the pilot closed, and a status that begins "APPROVED (USER". An approval under P
 
 ## 3. G6 rows
 
-Source unless named otherwise: `experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md` at `04c43d5c` (`g6-offline-tools`, "v3.1"). **No practice solve can
-start today:** ten planned code changes are missing, the camera route among them (`FACT`, `V31_CODE_STATUS.md`).
+Source unless named otherwise: `experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md` (revision r11) at `9c8a37a9` (`g6-offline-tools`, "v3.1"). The draft still calls V3-1, V3-14 and V3-17
+"taken"; here they need the user (questions 4 and 6). **No practice solve can start today** (section 3.1).
 
 | Row | Text | Amends | Source | Approval |
 |---|---|---|---|---|
@@ -73,18 +146,48 @@ start today:** ten planned code changes are missing, the camera route among them
 | **G6-C** | **G6: interrupted solves.** (1) After a crash proven to come from outside a solve starts again once, from its beginning. (2) Proven = logged by the living runner: it ended the solve itself (below 1 GB, or 6 h of pause), or the worker got signal 9 while in the last minute the kill counter rose, under 2 GB was free and the worker was at most 1.5 times its plan. Reports call this an inference. (3) Own crash, unclear cause, second interruption, or any restart of the machine or WSL: that solve has failed. (4) The other solves go on. (5) Every attempt is reported; a pass after a restart is not a first attempt. (6) Memory: 6 GB free for 10 minutes before a solve, pause below 2 GB, end below 1 GB. (7) A crashed repeat run starts again once under (2); otherwise the result stands as "not reproduced" | P-215 G-27 | §5.4, §5.5, §6.3; V3-14, V3-17 | **USER** (6) |
 | **G6-D** | **G6: gate items 4 and 5.** Item 4 only for a stage-R solve that passed on its first attempt. Item 5 only when every registered solve of the stage has a record or has failed under G6-C. A stage R stopped after 10 failures leaves item 5 open. First-attempt passes are reported beside k of N | adds to P-215 G-2 c, G-5 | §3.1, §5.2; V3-6, V3-13 | P-214 (7) |
 | **G6-E** | **G6: go rule before stage R.** Seven preparation solves (6 short, 1 long), all with a record, at least 200 operations begun, failures at most 2 for 100, 3 for 150, 4 for 200, 5 for 300, 6 for 350, 7 for 399 begun operations (between: `g6_go_rule.py`). A solve that ends without a record counts as one failure unless an outside crash is proven; signal 15 and any stop of ours count too. No go: no stage R under this plan. In stage R: stop if the first 10 solves all fail | adds to P-202 (3), G-29 | §5.3; V3-4, V3-16 | P-214 (8a) |
-| **G6-F** | **G6: machine time and other jobs.** (1) A G6 solve may run beside the user's other project; no second job of this project does. (2) Limits at 1.9 times slower: S 71 h, R 418 h, P 20 h; compiling 9 and 40 CPU-hours; S1 9 CPU-hours, S1 part 2 with the long solve 60 h. (3) The partial solve S2 is dropped; two long plans are compiled in S1 | P-201 (3), P-218; P-215 G-11, G-13 | §6; V3-3, V3-5, V3-7 | **USER** (8b) |
+| **G6-F** | **G6: machine time and other jobs.** (1) A G6 solve may run beside the user's other project; no second job of this project does. (2) Limits at 1.9 times slower: S 71 h, R 418 h, P 20 h; compiling at most 9 CPU-hours for S1, 9 for the preparation, and 40 for stages S and R together, which with cameras is all compiling during the runs; S1 part 2 with the long solve 60 h. Several lists share a limit; a person adds up their hours. (3) The partial solve S2 is dropped; two long plans are compiled in S1 | P-201 (3), P-218; P-215 G-11, G-13 | §6 (r11); V3-3, V3-5, V3-7 | **USER** (8b) |
 | **G6-G** | **G6: pose log, in G6 only.** The pose of every piece is saved at each reading and separate code recomputes the cube state. Log missing: not solved. Contradiction: RERUN_REQUIRED | new, stricter | §4.3, V3-2 | P-214 |
 | **G6-H** | **G6: seeds** 52100 to 52999 are reserved in the seed registry | carries out P-215 G-7 | §4.2, V3-10 | P-214 |
-| **G6-I** | **G6: order, sets and announcements.** (1) All planned code first, then the preparation set (V3-18). (2) Machine checks are announced as such before the first set; they are shown, never counted, and their seeds and scrambles are not used again (V3-18). (3) A repair ends a set and starts a new one with new seeds; earlier sets are reported first (V3-15). (4) **Every further set needs the user's own explicit yes to that set. P-214 does not count.** The row says "explicit yes of the user to preparation set ⟦n⟧, not under P-214" and ends "APPROVED (USER DECISION yyyy-mm-dd)" (V3-20). (5) Camera code that changes after a "go" gets one set of its own, without such a row (V3-18). (6) Every run is announced, committed and pushed before it starts, with seed, solution and plan hash; every announced solve is run, or a row of the user says why not (V3-19). (7) G6 runs from one folder and one branch | new, stricter | §5.3; `27cc059a`, `adb3a977`, `04c43d5c` | P-214 for the rule (8a); each set: **USER** |
+| **G6-I** | **G6: order, sets and announcements.** (1) All planned code first, then the preparation set (V3-18). (2) Machine checks are announced as such before the first set; they are shown, never counted, and their seeds and scrambles are not used again (V3-18). (3) A repair ends a set and starts a new one with new seeds; earlier sets are reported first (V3-15). (4) **Every run needs the user's own yes to exactly that list: machine checks, the first practice set, every further set, stages S and R, every re-run. P-214 does not count.** A further set also needs the words "explicit yes of the user to preparation set ⟦n⟧, not under P-214" (V3-20). (5) Camera code that changes after a "go" gets one set of its own, without the words for a further set (V3-18). (6) Every run is announced, committed and pushed before it starts, with seed, solution and plan hash; every announced solve is run, or a row of the user says why not (V3-19). (7) G6 runs from one folder and one branch | new, stricter | §5.3, §10; `V31_CODE_STATUS.md` L4 | P-214 for the rule (8a); each run: **USER** |
+| **G6-M** | **G6: machine checks.** One short solve, seed 52010, in three lists: with the pose log, without it, and with a pause. They test the machine, are never counted, and may use at most 25 hours of machine time. This row starts nothing | new; the draft names no limit | §10; `G6_OPEN_CHOICES_LISTS_2026-12-24.md` F | P-214 for the 25 hours; seed and each list: **USER** |
+| **G6-P** | **G6: the next solve that has a record may be repeated (V3-8, G-24 (iv) b).** Text: `docs/ROWS_AFTER_PR3_DRAFT.md` section 5 (`g4-post-pr3-plan`) | P-215, G-24 | §5.3; that section | **USER** (15) |
+| **G6-Q** | **G6 after a failed PR3 (V3-11): nothing runs** until the user has decided what G4 may still claim. Only after a FAIL | – | §2 | **USER** (16) |
 
-**The go rule is closed (`FACT`).** The last check (`adb3a977`) left R1 and R2; both are repaired in `04c43d5c` and the reviewer's cases pass. No further review until the
-planned code is built. `RESUME_ENABLED` stays off until a paused and an unpaused tour are compared bit for bit and row G6-C is recorded.
+### 3.1 Rows whose words the G6 programs read
 
-**V3-12 belongs to G4 (P-214).** Recommended: accept that G4's saved cube states are labels, and say so in one sentence. This is row C8 of `FREEZE_COMMIT_EDITS.md` 2.10.
-**It must be recorded before the G4 freeze;** without a PR3 pass it lapses.
+Copy each as **one** line, with a number that occurs only once. The programs refuse a run row that holds words such as "open", "pending", "proposal", "not yet", "unless" or "standing approval" (`V31_CODE_STATUS.md`).
 
-**Two intended differences from G4:** an own crash ends the G4 scored run, but in G6 fails only that solve (G4 needs all 30 tours, G6 reports k of N). A restart of
+**Under P-214** (they start nothing; the user has not answered on them, and the rows must not say so). Each closes one of the four missing pieces:
+
+```text
+| P-NNN | **G6 G-32: option a, mark only.** No program ends a solve for its time. A person may end one only after 19 h (short) or 37 h (long) and without looking at its results; it counts as failed and is not repeated. | **APPROVED (USER STANDING APPROVAL, P-214)** |
+| P-NNN | **G6 G-9: option a, the retry budget stays 3 per solve.** To be looked at again after G4's scored tours and before the first preparation solve. | **APPROVED (USER STANDING APPROVAL, P-214)** |
+```
+
+**Only after the user's own answer** (templates, **not approved today**; the date is the day of the answer):
+
+```text
+G6-L, the nine list values (question 13; recommended values):
+| P-NNN | **G6 registered lists: route camera; block B1; stage S 10 solves from seed 52200, names G6S_SEED; stage R 30 solves from seed 52210, names G6R_SEED; in the order of the seeds; caps 71 h and 418 h; marks 19 h and 37 h; memory 6 GB; disk 5 GB** | **APPROVED (USER DECISION yyyy-mm-dd)** |
+The seed of the machine checks:
+| P-NNN | **G6: machine-check seeds 52010 approved** | **APPROVED (USER DECISION yyyy-mm-dd)** |
+The seeds of a preparation list:
+| P-NNN | **G6: preparation seeds 52000, 52001, 52002 approved** | **APPROVED (USER DECISION yyyy-mm-dd)** |
+Every run:
+| P-NNN | **G6: run approved; registered list SHA-256-OF-THE-LIST** | **APPROVED (USER DECISION yyyy-mm-dd)** |
+G5 passed (question 14):
+| P-NNN | **G5 SIGNED OFF: PASS** for the simulation, with the limits of the report | **APPROVED (USER DECISION yyyy-mm-dd)** |
+```
+
+- **The nine values:** route; 10 and 30 solves; 71 and 418 hours; first seeds; names; order; marks at 19 and 37 hours; 6 GB of memory; 5 GB of disk. Names and order must stand before any result, because they decide which solve is
+  repeated. The hours are computed again from the times measured in the preparation.
+- **Trap at the G4 sign-off:** the G6 programs look for the words `**G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT**`. A row "G4 SIGNED OFF: PASS" alone is not found. The G4 row should hold both.
+
+**Four pieces are missing before a practice solve can start (`FACT`, `STATUS.md`):** the camera route (waits for G5), G4's final wording and thresholds (wait for the end of G4), and the rows G-32 and G-9 above. The go rule is closed.
+`RESUME_ENABLED` stays off until a paused tour gives the same result as one without a pause and row G6-C is recorded.
+
+**Two intended differences from G4** (today's G4 drafts, question A4)**:** an own crash ends the G4 scored run, but in G6 fails only that solve (G4 needs all 30 tours, G6 reports k of N). A restart of
 the machine is an outside cause in G4, not in G6.
 
 ## 4. G7 rows
@@ -92,10 +195,12 @@ the machine is an outside cause in G4, not in G6.
 | Row | Text | Amends | Source | Approval |
 |---|---|---|---|---|
 | **G7-A** | **G7: an earlier release.** Once G4 has an outcome, G1 to G4 are released with their failures as `v0.1.0`. It says that G5 and G6 are open and that it is not a passed G7. The user creates the tag and the release | – | `docs/G7_WHAT_IS_LEFT.md` §3 (`105500ce`) | **USER** (9) |
-| **G7-B** | **G7: where the 35 files go.** On the GitHub release; in an archive with a DOI only if the paper needs one. The robot file with the +3 mm pad value is included, with one sentence that says so | completes P-213 (2) | `docs/release/G7_RELEASE_CHECKLIST.md` U-R1, U-R5 (`66ea5340`) | **USER** (9) |
+| **G7-B** | **G7: where the 35 files go.** On the GitHub release; in an archive with a DOI only if the paper needs one. Never in the repository. Builder, installer and pages are ready; no package was built | completes P-213 (2) | `docs/release/G7_RELEASE_CHECKLIST.md` U-R1 (`4a1dd3fa`) | **USER** (9) |
+| **G7-F** | **G7: the open licence entry.** In UFACTORY's xarm_ros2, the package that holds the meshes says "TODO: License declaration"; the only licence file of that repository is the BSD-3-Clause text at its root. 25 of the 35 files depend on that package: 16 unchanged meshes, 7 converted ones, the robot model and its calibration. ⟦the user's decision: ask first / publish all the same / do not publish⟧. The sources do not answer the question, and the package says so | new | `BUNDLE_NOTICE.txt` section 4; `docs/release/QUESTION_TO_UFACTORY_DRAFT.md` (`4a1dd3fa`; not posted) | **USER** (11) |
+| **G7-G** | **G7: the 3 mm value.** The robot model holds one length, 3 mm at the finger pads, measured on a UFACTORY G2 STEP file for which no licence was found. ⟦the user's decision: publish the number / do not publish⟧. The STEP file itself is never published | new | `build_model.py` lines 81-84; checklist U-R5 (`4a1dd3fa`) | **USER** (12) |
 | **G7-C** | **G7: the item "Classical/RL ablations"** becomes: "a classical against RL comparison where a skill qualifies under P-168 R-3; otherwise the qualification screen, its data and the neutral result are reported" | gate text in `VALIDATION_PLAN.md` | `docs/G7_PLAN_DRAFT.md`, G7-1 a | **USER** (9) |
 | **G7-D** | **G7: checks from a public copy.** `verify_g1.py` and `verify_g2.py` may load MuJoCo with model building blocked, once each. After the package is built: unpack it in a fresh copy, expect 7 of 10 for PR2 and all checksums right | P-213 (V1) | `docs/STRANGER_TEST_2026-12-22.md` §2.2 | P-214 |
-| **G7-E** | **Merges.** Order, conditions and repairs as in `docs/MERGE_REHEARSAL_2026-12-23.md`. After a PR3 pass: the G4 branches in the runbook's order, then `g7-techreport-update`; G7, G6 and G5 branches after the freeze. `D52_g5_scored` becomes `D60_g5_scored`; `NOTICE` gains the G5 robot images | replaces the order in the first version of this row | rehearsal of 2026-12-23 | P-214; without a freeze **USER** (10) |
+| **G7-E** | **Merges.** Order, conditions and repairs as in `docs/MERGE_REHEARSAL_2026-12-23.md`. After a PR3 pass: the G4 branches in the runbook's order, then `g7-techreport-update`; G7, G6 and G5 branches after the freeze. `D52_g5_scored` becomes `D60_g5_scored`; `NOTICE` names the G5 robot images (done, `325ba557`) | replaces the order in the first version of this row | rehearsal of 2026-12-23 | P-214; without a freeze **USER** (10) |
 
 ## 5. Not decided yet: no row
 
@@ -103,7 +208,13 @@ the machine is an outside cause in G4, not in G6.
 |---|---|
 | **Slip across a carry.** A calibration that passes today's limit can hide a slip of 2.0 to 2.2 mm at a 180° turn of the gripper. Recommended: limit 0.10 mm at the cube, and test pairs with carries. The weaker fallback narrows the claim: **user** (`SLIP_ACROSS_CARRIES.md` §3) | S1 and S5 of G5 |
 | Limits for the faults CF6 to CF8; the strict line on complete records (D59 `DESIGN_REVISION_2.md`) | the S8b freeze |
-| 10 short and 30 long registered solves (V3-9), with measured times; G-24 (iv) b (V3-8, row in the G4 draft) | the G6 freeze |
-| What G6 does if PR3 fails (V3-11; recommended: nothing runs) | only then |
-| G6 rows that wait for PR3 or G4: G-9, G-32, G-33, W-1 to W-3, and one approval per machine run | as in v3.1 §9 |
-| Release tasks outside: second computer, human reviewer, GrabCAD terms, notice text, citation file | the release |
+| G6: G-33 and W-1 to W-3, which wait for G4 | as in v3.1 §9 |
+| Release tasks outside: second computer, human reviewer, GrabCAD terms, text of the package notice, citation file | the release |
+
+## 6. Where the sources still differ
+
+1. **V3-12:** the sentence of the G6 draft speaks of all cube states, limitation 18 in the G4 series only of the final one (section 1c).
+2. **"Taken" or yours:** the G6 draft marks V3-1, V3-14 and V3-17 as taken; its page for the user and this page ask you. The stricter version holds.
+3. **G-32** is still "open" in the G6 draft (§6.2), while its row above rests on P-214. The programs accept the row.
+4. **Jobs beside your other project:** the G4 draft (section 4 of `ROWS_AFTER_PR3_DRAFT.md`) leaves the kind of approval blank; round 3 itself ran that way under P-214. For G6 the same point is yours, so A2 is treated as yours too.
+5. **Words of the G4 sign-off:** see the trap in section 3.1.
