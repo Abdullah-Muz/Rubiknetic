@@ -5,6 +5,15 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 
 ## 1. Result
 
+**The tests have now been run on a merged tree** (`docs/MERGE_TEST_RUN_2026-12-24.md`, `g4-decision-audit`, `1bf49df7`; done by another agent in a rehearsal worktree that is never pushed; PASS order, steps 1 to 7 with 1b and 3b, without the technical report, G5, G6 and G7).
+
+- **No conflict, and no test failed because of the merge:** 2,917 passed, 5 failed, 20 skipped. The 5 need MuJoCo, which was blocked; they fail the same way on `main`'s code. `freeze_groups.py list` ends with 0 after every single step; the `postmerge` check of `post_pr3.sh` passes.
+- **Warning: do not set `GIT_OPTIONAL_LOCKS=0` for the test step.** With it, `test_frozen_status_reads_real_git_without_rewriting_the_index` fails although nothing is wrong. (`git --no-optional-locks` in single read-only commands is not affected.)
+- `tools/test_sim_import_graph.py::test_tool_is_stdlib_only` fails under the guard `sys.modules['mujoco'] = None`, which the function `T` of section 6 uses. Run that file without this guard, or with one that refuses the import.
+- The D-3 pin on 82 frozen paths is **green** until the freeze series is applied. If it is red before that, it is a real finding.
+- `tools/test_post_pr3.py` needs about 3.5 minutes. Still not run: everything that needs MuJoCo, the freeze series, D-3 and D45.
+- **When:** merge 2 waits for the user's choice between way I and way II (`G4_DECISIONS_AFTER_PR3.md`), also after round 3 has been accepted.
+
 **Fifth rehearsal, 2026-12-24, about 08:40Z: PASS order with `g4-freeze-r3` at `acacdb5f` and the new branch `g4-pr3-independent-look` (`1e0ed04a`).**
 
 - **No conflict in any step** (steps 1 to 14, git only; the big `.npz` files were left out of the stand-in for the PR3 records). All six patches apply, hashes as listed. After merge 2: 0 of 41 controller paths changed. The new sentence in `FREEZE_COMMIT_EDITS.md` changes no patch.
@@ -141,7 +150,7 @@ $P -B tools/freeze_groups.py list > /dev/null; echo "groups exit $?"        # af
 
 ## 7. Not checked
 
-- Any test on a merged tree, and CI. That R1 is repaired, and all of section 8, comes from reading the code. Whether the three `M` files of steps 13, 14 and 15b pass on CI, without the robot model, is unknown.
+- CI, and on a merged tree every test that needs MuJoCo (the others: section 1). That R1 is repaired, and all of section 8, comes from reading the code. Whether the three `M` files of steps 13, 14 and 15b pass on CI, without the robot model, is unknown.
 - The freeze commit itself. (Series S, SC1_02, FC1 to FC3, RW4A, RW7, RW8 and FC4A were applied in a temporary index on 2026-12-24 without an error; no test was run on the result.)
 - The step `derive` and the readings of the PR3 records (they come after the user's answer). Size and privacy of the records: `docs/PR3_RESULT_TEXTS_DRAFT.md` section 5.
 - 25 of the 26 G5 images; the contents of the 48 D47 logs beyond a search for names, addresses and paths.

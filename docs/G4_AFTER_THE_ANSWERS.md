@@ -1,55 +1,103 @@
 # G4: what is entered and done after the user's answers
 
-**Prepared text, 2026-12-24. The user has not answered. Nothing here is entered, merged or run, and no row below is in force.** The questions stand in [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md) (fourth version, three questions).
+**Prepared text, 2026-12-24. The user has not answered. Nothing here is entered, merged or run, and no row below is in force.** The questions stand in [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md) (fifth version: questions 1 and 3; question 2 is on hold).
 
-**How to use it.** Version 1 is for the three questions asked now. Versions 2 (way I) and 3 (way II) are kept for the choice **after** the two tests; both must be read again then. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
+**How to use it.** Part 1 is for question 1 alone, part 2 for question 3 alone. Each can be carried out without the other. Part 3 says what waits. Versions 2 (way I) and 3 (way II) are kept for the choice after the test; both must be read again then. A row is entered only if its question was answered, with the date and the user's own words in place of the marks `⟦…⟧`.
 - Row numbers: `P-⟦n⟧`, given in the order below. `FACT`: the last row on `main` `49cac47f` is P-218. Look again before writing.
 - Two kinds of approval. "USER DECISION" only where the user was asked. Rows about which the user was **not** asked say "STANDING APPROVAL, P-214", so that no row claims an answer that was never given.
 
 ---
 
-## Version 1: the three questions of now
+## Part 1: question 1 alone ("round 3 is accepted as a passed practice round under V8")
 
-### 1.1 The rows, in this order
+### 1.1 Does this bind the user to way I? No.
 
-**Rows 1 and 2** (rulings after the launch; exception V8) and **row 4** (three disclosures): word for word as in version 2.
+`FACT`, read in `tools/post_pr3.sh`, `post_pr3_lib.py`, `fill_rev3_pilot.py` and the runbook (`g4-post-pr3-plan`, `2849d71f`):
+- `--outcome PASS` only repeats the reading. The script refuses any other word than the one in its own check file.
+- **derive** writes new files and changes none: the memory value, and a copy of the plan text filled with round 3's numbers, which is not in force. It prints the key for the self-check.
+- **commit** only prints a list. The records are committed for every outcome, also after a failure (runbook S4, P-193 (e)).
+- After it the script names `merge2` as the next step, but that is a stop of its own, which the user must approve. Nothing goes on by itself.
 
-**Row 3, the result** (question 1): the text of row 3 in version 2, with this end:
+**Two things need care, because they could be read as more:**
+- By P-212 (6), "if PR3 passes", merge 2, the freeze and the scored run are the next steps of the plan, P-202 (1) approved the same steps in advance for round 2, and P-214 is a general approval. So row 3 says in words that this acceptance approves none of them.
+- `INFERENCE`: way II stays open. It needs its own row in any case, because P-209 and P-210 (2) must be changed for a further round.
 
-> … Whether PR3 stays the base for the freeze is decided after the tests C5 and X4 (row ⟦n of row 6⟧) | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+### 1.2 The rows, in this order
+
+**Rows 1 and 2** (rulings after the launch; exception V8) and **row 4** (three disclosures): word for word as in version 2 below.
+
+**Row 3, the result:** the text of row 3 in version 2, without its sentence on row 6, and with this end:
+
+> … In 5 of the 10 tours arm A's joint 2 is planned beyond the 1305 data sheet; what follows from that is not decided. **This acceptance approves neither merge 2 nor the freeze nor the scored run.** The user chooses first between going on with the present robot and repairing it; until then PR3 is neither confirmed nor given up as the base for the freeze | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
 
 **Row 5, two risks** (not asked; it only discloses)
 
 > | P-⟦n⟧ | **Disclosure: two risks for G4's scored run, described after PR3.** (1) The release check can stop a clean tour by mistake: about 23 % for at least one stop in 20 clean one-layer tours (bootstrap 0 to 53 %), most of it from one release; at first look it missed one of six recorded drops (28143). (2) A turn can twist the whole cube in arm A's hand by more than the limit of 2.0°: about one in two for at least one such turn in 20 clean tours; anything from about 15 to 80 % fits the data. Largest one-layer values so far 1.817° (D10) and 1.751° (PR3). The size of the risk is not new: the round 3 confirmation sheet gave the scored run about 0.33-0.35. Sources: `RELEASE_CHECK_RISK_2026-12-24.md` (`g4-pr3-independent-look`), `CORE_ROTATION_RISK_2026-12-24.md` (`g5-plan-from-camera`) with its review `REVIEW_CORE_ROTATION_RISK_2026-12-24.md` (`09e8559f`). The limit of 2.0° is not changed | APPROVED (USER STANDING APPROVAL, P-214), ⟦yyyy-mm-dd⟧ |
 
-**Row 6, the two tests** (question 2)
+*Not entered:* joint ranges and speed, D45, the test of question 2, way I or way II, SC1_01, runs beside the other project.
 
-> | P-⟦n⟧ | **G4: the diagnostic tests C5 and X4 run before the choice between way I and way II.** User: "⟦the user's words⟧". C5: PR2 s28154, turn t4, the cube set straight before the half turn (not named in the log so far). X4: PR2 s28151, turn t18, the same edit (P-208 (1), due after PR3 by P-209). Both are state edits for finding a cause (`DIAGNOSTIC_STATE_EDIT`), disclosed wherever they are quoted, never in a scored path. The readings are those written on 2026-12-20 (`OPTION_TESTS_READY.md` section 8): C5 1.0° or more "cause 5" (the half turn), 0.5° or less "cause 1" (the crooked cube), otherwise "mixed"; X4 as written there. An invalid run gives no reading. One turn shows a direction, not a rate. Both may run while the user's other project runs, one job of this project at a time; this permission covers these two tests only. The results are reported whatever they are; the choice between the ways is then the user's | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+### 1.3 The commands
 
-**Row 7, two test files** (question 3): as row 10 of version 2.
-
-*Not entered now:* joint ranges and speed, D45, way II, SC1_01, longer runs beside the other project.
-
-### 1.2 The commands
-
-1. Commands 1 to 5 of version 2, as they are: every pilot is reported (P-193 (e)). `post_pr3.sh` is not continued after its commit step: **no merge 2 before the choice.**
-2. **C5 and X4** (WSL, the user's own terminal, foreground; C prepares and reads). The queue refuses when it sees a MuJoCo job of any project. To run beside the other project it needs patch LS4 (`tools/launcher_scope/`, `g4-post-pr3-plan`) on `g4-pr2-rca`, checked and committed there first.
+C = the assistant, U = the user. WSL unless Git Bash is named. Each step waits for the one before; exit 10 of `post_pr3.sh` is a planned stop, 2 a refusal: stop and report.
 
 ```bash
-Q=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_queue.sh; C=/mnt/c/dev/Rubiknetic_wt_pr2_rca/tools/after_pilot_option_tests.conf
-bash $Q --review-order --config $C --only-config --enable c5_s28154_squared,c5_analyse --dry-run      # must refuse nothing
-bash $Q --review-order --config $C --only-config --enable c5_s28154_squared,c5_analyse                # 27 to 40 minutes
-bash $Q --review-order --config $C --only-config --enable x4_t18_squared,x4_analyse                   # 1.8 to 2.7 hours
+PP=/mnt/c/dev/Rubiknetic_wt_post_pr3/tools/post_pr3.sh; W=/mnt/c/dev/Rubiknetic_wt_post_pr3
+P=/home/fwdev/.venvs/rubiknetic/bin/python; N=pr3_pilot_final_v8; R=experiments/D36_pilot_report/results
+cd /mnt/c/dev/Rubiknetic
+# 1. C: is PR3 over? exit 0 needed
+$P -B $W/experiments/D58_pr3_rca/tools/run_ended.py --pilot-ended /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/logs
+# 2. C: memory value, selfcheck key, filled candidate; ends at STOP "commit"
+bash $PP --from derive --name $N --outcome PASS
 ```
 
-   `INFERENCE` from reading the script and its config: these options do this; no dry run was made here. With LS4 the option `--project-only` is added, as the patch says. Results: `out/C5/c5_checks.json`, `out/X4/x4_checks.json` in `experiments/D51_pr2_rca/` of that worktree.
-3. C reports both results with the disclosure and the readings fixed on 2026-12-20, brings the decision page up to date, and asks for the choice.
+**3. C, Git Bash: the commits on `main`.** The STOP's list, plus the ledger file that it does not name:
+
+```bash
+cd /c/dev/Rubiknetic && git status --short --untracked-files=no                     # must print nothing
+D=experiments/D36_pilot_report/results/pr3_pilot_final_v8; L=experiments/E9_scored_g4/pilot_r3
+git add $L/run/results                                                              # 34 files, 252.7 MB
+git add -f $L/logs/HEAD_at_launch.txt $L/logs/PILOT_DONE $L/logs/start1.log $L/logs/start2.log $L/logs/start3.log
+git add $D.json $D.md ${D}_d31_ledger.json ${D}_criteria_dump.json ${D}_rejudge.txt ${D}_rejudge.json ${D}_pr3_check.json ${D}_mem_threshold.json
+git diff --cached --stat | tail -1                                                  # 47 files
+git commit -m "PR3 records, logs and D36 report (UNSCORED smoke; 10 of 10; PASS as read by the tools only under exception V8)"
+git add experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr3_pilot_final_v8_filled.md experiments/E9_scored_g4/PREREG_REV3_CANDIDATE_pr3_pilot_final_v8_filled.json
+git commit -m "Revision-3 candidate filled from PR3 (not in force)"
+git add docs/DECISION_LOG.md && git commit -m "P-⟦first⟧ to P-⟦last⟧: PR3 accepted as a passed practice round under V8; disclosures"     # rows 1 to 5
+```
+
+```bash
+# 4. C, WSL: the re-judge once more, now with its git check; its result goes into row 3 (before the third commit) or into the next row
+$P -B tools/verify_g4.py --results experiments/E9_scored_g4/pilot_r3/run/results --trials experiments/E9_scored_g4/pilot_r3/trials.json
+# 5. C: the readings fixed before PR3 (the brief of the runbook waits: its text leads on to merge 2)
+bash $W/experiments/D58_pr3_rca/tools/readings_pr3.sh --name $N
+```
+
+**6. C, Git Bash:** commit the two files with the readings on `g4-post-pr3-plan` (worktree `C:\dev\Rubiknetic_wt_post_pr3`) and push; push `main`.
+
+**Then stop. Merge 2 waits for the choice between the ways.** `post_pr3.sh` is not called with `--from merge2`, and the technical report keeps its marks for the open base.
 
 ---
 
-## Version 2: way I, for the choice after the tests
+## Part 2: question 3 alone (two test files)
 
-*For the choice after the tests, and the source of the rows and commands that version 1 cites. Written for the first page with six questions (`6d34abd9`): rows 6 to 9 belong to questions that would be asked again. Row 5 is replaced by row 5 of version 1.*
+> | P-⟦n⟧ | **One run each of `test_d59_loop.py` (G5) and `test_d49_camera_processes.py` (G6).** User: "⟦the user's words⟧". Without MuJoCo, on a quiet machine, when no run of this project is active. The second starts up to three Python processes and stops only its own. The result is reported as it is; a repeat needs a reason that is written down | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+- It depends on nothing in part 1. If part 1 is not carried out, this row is a commit of its own on `main`.
+- The files are on branches, not on `main`: `experiments/D59_g5_closed_loop/tests/test_d59_loop.py` on `g5-plan-from-camera`, `experiments/D49_g6_offline/test_d49_camera_processes.py` on `g6-offline-tools`. Each is run in its branch's worktree, one after the other, with the row's number in the report.
+- The second needs its switch `RUBIKNETIC_REAL_PROCESSES=1` and the Linux disk (its first lines give the command). Its duration is not known. **U starts them in the user's own terminal,** because one of them was refused by the permission system before; the answer does not lift that refusal.
+
+---
+
+## Part 3: what waits
+
+- **Question 2** (the straight-cube test): no row is prepared, because its turns and readings may still change. The row for C5 and X4 that stood here is withdrawn (`5495fa56`).
+- **The choice between way I and way II,** and with it merge 2, D-3, D45, the drop check, joint ranges and speed: versions 2 and 3.
+
+---
+
+## Version 2: way I, for the choice after the test
+
+*For the choice after the test, and the source of the rows that part 1 cites. Written for the first page with six questions (`6d34abd9`): rows 6 to 9 belong to questions that would be asked again. Row 5 is replaced by row 5 of part 1. What part 1 has entered and committed is not done again.*
 
 ### 2.1 The rows, in this order
 
@@ -184,13 +232,13 @@ $P -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_dro
 
 ---
 
-## Version 3: way II, for the choice after the tests (preview)
+## Version 3: way II, for the choice after the test (preview)
 
-*Must be brought in line with the tests and with a reviewed design page before use.*
+*Must be brought in line with the test and with a reviewed design page before use.*
 
 ### 3.1 The rows, in this order
 
-Rows 1 to 5 and the row of the test files stand in the log already (version 1).
+Rows 1 to 5 and the row of the test files stand in the log already (parts 1 and 2).
 
 **The row of the choice**
 
@@ -202,7 +250,7 @@ Rows 1 to 5 and the row of the test files stand in the log already (version 1).
 
 ### 3.2 What follows
 
-1. The PR3 records are committed already (version 1).
+1. The PR3 records are committed already (part 1).
 2. **No merge 2, no freeze.** `post_pr3.sh` is not continued after its commit step. `g4-freeze-prep`, `g4-postpilot-prep`, `g4-freeze-r3` and the patches name PR3 in many places and wait until round 4 is accepted; then they are brought up to date and reviewed again.
    `PROPOSAL`: merge only `g4-post-pr3-plan`, `g4-pr3-independent-look`, `g4-d45-inject` and `g4-d45-readings` (records, tools, tests; no frozen file). *This shorter order was not rehearsed.*
 3. Write and review the design page; enter its row.

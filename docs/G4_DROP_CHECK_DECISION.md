@@ -1,6 +1,6 @@
 # G4: the check that decides whether the cube was dropped (for the user)
 
-**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.** *(2026-12-24, 10:13Z: two short tests are proposed first; whether this check is kept or changed is asked after them. The recommendation below was made before the risk from the twisting cube was described.)*
+**The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.** *(2026-12-24, 10:13Z: a short test is proposed first; whether this check is kept or changed is asked after it. The recommendation below was made before the risk from the twisting cube was described.)*
 
 **`PROPOSAL`, 2026-12-24. Nothing is decided, no answer is recorded here, no code was changed.** PR3 counts as passed only if you accept the reading under exception V8 (question A1).
 

@@ -7,7 +7,7 @@ merged and nothing goes on `main`. Numbers, the full disclosure and the texts: `
 
 ## 1. What you are asked now
 
-**The G4 questions now stand on one page, three in all (2026-12-24, 10:13Z; the earlier six and four are withdrawn): [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).** A1 is question 1; new are 2 (two short tests before the choice between way I and way II) and 3 (two test files). A2 (longer runs beside the other project), A6 (D45 before D-3) and A7 (the drop check) are asked again after the choice. The table below is kept as it was.
+**The G4 questions now stand on one page (2026-12-24, 10:35Z; all earlier sets are withdrawn): [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).** To be answered now: 1 (A1, accept round 3) and 3 (two test files). Question 2, a short test before the choice between way I and way II, is on hold. A2 (longer runs beside the other project), A6 (D45 before D-3) and A7 (the drop check) are asked again after the choice. The table below is kept as it was.
 
 **3 questions**
 
