@@ -265,3 +265,42 @@ refusal; the new behaviour is tested in `test_F5_the_stop_of_stage_r_cannot_be_s
 
 **Tests on the final code (`8952b759`), one file at a time:** 55 files, 909 passed, 0 failed, 5 skipped, 8 expected failures (seven older ones about rule G-24 (iv), one for F5). Not run, by order: `test_d49_review_v31_code.py`. Two of its cases
 ask about a stop by the runner; read against the new code, both should still hold (`INFERENCE`).
+
+## Repairs after the closing check, and the walk through the whole path (2026-12-24)
+
+| Point | Commit | Repair |
+|---|---|---|
+| C2, C1 | `bcc461b7` | `g6_combined.py --write` writes the verdict of stage S and logs its SHA-256; `--stage-s-verdict` hands it to stage R and its re-runs through both real start paths. The start checks it: last logged verdict of that list, unchanged, stage S, final, a pass, same code and settings. The run records the file. The second re-run is exempt from the 30 solves, and it is declared only after the last check, so a refused start does not use it up |
+| F2 | `7ada59f4` | a decision row counts only if it is the only one with its number, says approved without a word that takes it back, and its last cell says APPROVED. The same in the list builder, the real start, `s1_compile.sh` and, for the number, `g6_go.py`. A seed row may name no other seed |
+| machine-check seed | `7ada59f4` | `MACHINE_CHECK_SEEDS` holds 52010, with its own words in its own row; `--machine-check` and `--no-pose-log`. The seed table needs no change. This approves no run |
+| G-32 | `e353de25` | recommendation "mark only", with the rule for a person. The code needed no repair: cause "unproven", failed, never repeated, the run goes on, one failure in the go rule, counted by the stop of stage R |
+
+**Found by walking the path at the command line** (preparation, go, freeze, stage S, re-run, verdict, stage R, re-run, verdict). Repaired, all in pinned code:
+1. No command wrote the full combined verdict to a file; the printed one is shortened.
+2. No command handed it to stage R (C2).
+3. Every registered start was still refused after the freeze: `execute` did not look at `G6_FROZEN`.
+4. Every re-run of a frozen list counted as INVALID, because its one-solve list is not itself pinned. It now counts as pinned if the registered list is.
+5. The one allowed second re-run had no command.
+6. `g6_go.py --trials` could not be told the base folder of the lists.
+7. The stop of stage R was announced as "compute cap".
+
+**Found and still open. None of these files is pinned, so they can follow later without voiding the preparation solves:**
+- No command builds the registered lists of stages S and R (mode, block, result of the go rule, SHA-256 of the stage S list).
+- `s1p2_compile.sh` compiles only short solves of seeds 52000-52099: not the long solve 52003, not 52100-52102, not the registered plans.
+- The paused machine check has no command: a person halts and continues the worker with `kill -STOP` and `kill -CONT`.
+- While `RESUME_ENABLED` is off, any interruption ends a run for good.
+- The runs need a normal checkout: git in WSL cannot read a worktree made by Windows git, and the G4 checks use that git.
+
+**Not walked for real:** the approval and pin gate (tested on its own), the real executor, the check that registered draws are unused, and one threshold that the old replayed records do not carry.
+
+**What closes the last two items of `PLANNED`.** Both stay False until the row below is in the committed decision log on `main`. Then one commit sets the item to True and names the row; no other code changes.
+- G-32: `| P-NNN | **G6 G-32: option a, mark only.** No program ends a solve for its time. A person may end one only after 19 h (short) or 37 h (long) and without looking at its results; it counts as failed and is not repeated. | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+- G-9: `| P-NNN | **G6 G-9: option a, the retry budget stays 3 per solve.** To be looked at again after G4's scored tours and before the first preparation solve. | **APPROVED (USER DECISION yyyy-mm-dd)** |`
+
+If the user chooses otherwise, code must be built first, and the item stays False until it is tested.
+
+**Reviewer's tests:** the marks of C1 and C2 are removed; both pass. `test_F2_FACT_loose_rows_that_still_pass` (three cases) recorded the loose rows. Its text is unchanged and it is now an expected failure; the new behaviour is tested in
+the D53 file for the list builder.
+
+**Tests on the final code, one file at a time:** 56 files, 940 passed, 0 failed, 5 skipped, 10 expected failures (seven older ones about rule G-24 (iv), three loose rows). One failure on the way: the walk test first stood in the D49 folder,
+which may not import the D53 folder; it was moved and both files were run again. Not run, by order: `test_d49_review_v31_code.py`.

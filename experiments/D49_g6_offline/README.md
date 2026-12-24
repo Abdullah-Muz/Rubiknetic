@@ -1494,3 +1494,18 @@ A scored start that names later preparation runs asks for them in `runs_after_go
 - **Pinned files:** `g6_compile.py`, `s1_compile.sh` and `run_logged.sh` are in every manifest.
 - **Seeds:** the whole G6 block is entered in `seed_audit.py`.
 - **For the user:** `G6_TWO_DECISIONS_G32_G9.md`. Tests: `test_d49_planned_code.py`.
+
+### From preparation to the last verdict: the commands (2026-12-24)
+
+`test_d53_whole_path.py` walks this path once with replayed records. After every step the attempt registry is committed and pushed.
+
+1. `g6_go.py --announce LIST`, then `g6_exec.py smoke --trials LIST --out RUN --base BASE --approval P-NNN` for each preparation list
+2. `g6_go.py --trials LIST ... --base BASE`
+3. the freeze: the five switches, with both registered lists pinned
+4. stage S: `g6_go.py --announce`, `g6_exec.py scored`, `g6_rerun.py run`
+5. `g6_combined.py --out RUN --trials LIST --rerun-out AGAIN --base BASE --write S_VERDICT` writes the whole verdict and logs its SHA-256
+6. stage R: `g6_go.py --announce`, `g6_exec.py scored ... --stage-s-verdict S_VERDICT`, `g6_rerun.py run ... --stage-s-verdict S_VERDICT`
+7. `g6_combined.py` as in step 5
+
+If a first re-run was spoilt by one of the listed causes: `g6_rerun.py reattempt --first-rerun-out AGAIN --cause NAME ...`, once. A start that is refused before the declaration does not use it up.
+If stage R says that the verdict file was "edited, from another registry, or replaced by a later one": use the file that was written last, or write it again under a new name. A resume keeps the file of its first start.

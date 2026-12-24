@@ -13,6 +13,7 @@ from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
 
+import d53_common  # noqa: E402,F401  (puts D49 on the path)
 import g6_combined as GC  # noqa: E402
 import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
@@ -24,12 +25,11 @@ import g6_rerun as RR  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 import g6_runner as RN  # noqa: E402
 import g6_verdict as V  # noqa: E402
+import real_start as RSTART  # noqa: E402
 import test_d49_interruptions as T  # noqa: E402
 from test_d49_go import CODE  # noqa: E402
 from test_d49_planned_code import six  # noqa: E402,F401
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "D53_g6_s1_tools"))
-import real_start as RSTART  # noqa: E402
 
 PREP, S_LIST, R_LIST = (28147, 28148), (28145, 28149), (28146, 28150)          # one pass in S, one in R
 
