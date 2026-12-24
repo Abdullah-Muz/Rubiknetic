@@ -12,7 +12,7 @@
 **Still missing**
 | What | Waits for |
 |---|---|
-| the camera route: a pause for reading, the painted model, the way back to a grasp. Design: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`; its larger part can be built before G5 | G5 |
+| the second half of the camera route: the pausing tour, the reader, the planner for up to 20 turns, the compiler. The first half (lists without plans, order, binding, both checks, repeat run) is built: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, section 6 | G5 |
 | the G4 scope words and thresholds in every verdict | the end of G4 |
 | rows for G-32 (mark only) and G-9 (3 retries); the texts are in `V31_CODE_STATUS.md` | `main`, which must not change while round 3 runs |
 | every open decision, on one page: `G6_DECISIONS_FOR_USER_2026-12-24.md` (details of the registered lists: `G6_OPEN_CHOICES_LISTS_2026-12-24.md`) | the user |
@@ -23,7 +23,7 @@
 1. G4: round 3, then the scored run and the sign-off. If G4 fails, G6 waits and its scope is decided again. **Before the G4 freeze** V3-12 must be recorded (G4's cube states are
    labels; recommended: accept that with one sentence). The standing approval is enough for it.
 2. Rows on `main` for the decisions taken so far (V3-1 to V3-20, G-32, G-9).
-3. Finish the camera route with G5 and the last items of `PLANNED`.
+3. Connect the five parts from G5 (`g6_camera_g5.py`) and finish the last items of `PLANNED`.
 4. Compile the twelve plans. Machine checks with seed 52010. Then the switch for restarts.
 5. One review of the final code. Seven preparation solves. The go rule.
 6. Freeze. Stage S, its re-run, its verdict. Stage R, its re-run, the last verdict.

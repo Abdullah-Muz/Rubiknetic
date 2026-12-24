@@ -351,15 +351,23 @@ def test_after_an_outside_crash_the_cube_is_read_again_and_must_look_the_same(ca
     assert cam.start(tid, 1).is_dir() and cam.start(tid, 2).is_dir()             # both readings stay
 
 
-def test_the_repeat_run_reads_and_plans_again_and_is_compared_by_content(cam, tmp_path):
+@pytest.mark.parametrize("case, status", [("same", "REPRODUCED"), ("other pixels", "REPRODUCED"), ("other state", "NOT_REPRODUCED")])
+def test_the_repeat_run_reads_and_plans_again_and_is_compared_by_content(cam, tmp_path, case, status):
     assert cam.run() == 3
-    kw = dict(executor=cam.executor(), base=cam.d, env=T.ENV, head="c", code=T.CODE, log=lambda s: None, in_process=True, check_git=False, mem_available=lambda: 10.0,
+    if case == "other pixels":
+        cam.ex = {"noise": " grain"}
+    ex = cam.executor()
+    if case == "other state":
+        tid = RR.select_subset(cam.doc)["tids"][0]
+        ex.camera_side = SI.StandInSide(cam.book, "wrong", next(t for t in cam.doc["trials"] if t["tid"] != tid)["scramble"]["cubie"])
+    kw = dict(executor=ex, base=cam.d, env=T.ENV, head="c", code=T.CODE, log=lambda s: None, in_process=True, check_git=False, mem_available=lambda: 10.0,
               find_workers=lambda o: [], sleep=lambda s: cam.t.__setitem__(0, cam.t[0] + s), clock=lambda: cam.t[0], attempt_registry=cam.reg)
     RR.run_rerun(cam.out, cam.doc, tmp_path / "again", **kw)
-    again = CR.folder(tmp_path / "again")
-    assert len(list(again.iterdir())) == 1
+    assert len(list(CR.folder(tmp_path / "again").iterdir())) == 1
     v = cam.verdict(rerun_out=tmp_path / "again")
-    assert v["rerun_status"] == "REPRODUCED", v["rerun"]["mismatches"]
+    assert v["rerun_status"] == status, v["rerun"]["mismatches"]
+    assert any("pictures of the repeat" in n for n in v["rerun"]["notes"]) is (case == "other pixels")
+    assert v["combined_status"] == ("INVALID" if status == "NOT_REPRODUCED" else "REPORTED")
     ro = json.loads(next((cam.out / "G6fake").glob("*.json")).read_text())
     other = json.loads(json.dumps(ro))
     other["g6"]["camera"]["ops_sha256"] = "0" * 64

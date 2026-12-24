@@ -356,3 +356,23 @@ The builder of the registered lists now also asks for exactly one sign-off row t
 
 **Tests, one file at a time:** 22 files, 391 passed, 0 failed, 5 skipped, 12 expected failures (all older). They are the files that use the changed programs or read the changed documents, except `test_d49_review_v31_code.py`, not run by
 order. The other files were not run again. Nothing was compiled; no real plan file was made with either command.
+
+## The camera route, first half (2026-12-24)
+
+**Half done.** The part of the runner that needs no G5 is built and tested with stand-ins; `PLANNED` still says False for the camera route, and no preparation solve can start.
+
+| Built | Still missing (waits for G5) |
+|---|---|
+| lists without plans; the route in the pinned SHA-256; an unknown route is refused | the tour that pauses for pictures and takes its plan in the middle (W-6, W-15) |
+| reading, plan and start written once and logged in order by the runner | the painted model, the reader, the join of two views |
+| both checks and both scorers; a failed start as a failed solve with its reason | a solver and planner for up to 20 turns from the reading alone (choice K) |
+| repeat run and restart read again | the compiler for such a plan, also from the grasp after a second view (W-14) |
+| the real start asks for the five parts and for "G5 SIGNED OFF: PASS", and refuses stand-ins | the file guard around reader and planner; the G5 files on the pinned list; practice lists with cameras (choice N) |
+
+**Pinned files changed** (no preparation solve exists, so nothing is voided): `g6_exec.py`, `g6_integrity.py`, `g6_rescore.py`, `g6_verdict.py`, `g6_reasons.py`, `g6_rerun.py`, `g6_go.py`, `g6_draws.py`, `g6_camera_start.py`, `s1_compile.sh` (D49); `real_start.py`,
+`d53_common.py` (D53); `src/rubiknetic/g6/g4_freeze.py`. **New on the pinned list:** `g6_camera_run.py`, `g6_camera_g5.py` (now 113 files).
+
+**The sign-off row of G4:** all three checks (freeze pin, `s1_compile.sh`, list builder) accept exactly the text agreed in `FREEZE_COMMIT_EDITS.md` section 2.10 (`ad2f1dd7`) and refuse "NOT signed off", "SIGNED OFF: FAIL" and a row without the full commit. Before, two of
+them accepted a row that said "signed off" and "SIGNED OFF: FAIL" together.
+
+**Tests on the final code, one file at a time:** 59 files, 1087 passed, 0 failed, 5 skipped, 19 expected failures (all older). Not run, by order: `test_d49_review_v31_code.py`. Nothing was simulated, rendered or compiled.

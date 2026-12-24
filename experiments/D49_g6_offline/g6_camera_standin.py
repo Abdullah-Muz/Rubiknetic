@@ -73,16 +73,16 @@ class StandInCameraExecutor(F.FakeExecutor):
     """The replayed tour starts with a pause: pictures of the painted cube, a reading, a plan. Then the D10 record with that plan's operations is replayed."""
     STAND_IN = True
 
-    def __init__(self, source_of: dict, side: StandInSide, *, pose: bool = False, break_at: str | None = None, **kw):
+    def __init__(self, source_of: dict, side: StandInSide, *, pose: bool = False, break_at: str | None = None, noise: str = "", **kw):
         super().__init__(source_of, **kw)
-        self.camera_side, self.pose, self.break_at, self.moved = side, pose, break_at, 0
+        self.camera_side, self.pose, self.break_at, self.noise, self.moved = side, pose, break_at, noise, 0
 
     def moment(self) -> dict:
         return {"time": 0.0, "steps": 0, "state_sha256": CR.sha(f"home{self.moved}".encode())}
 
     def run_camera_tour(self, view: dict, guard_seeds, paint: dict, session) -> tuple[dict, dict]:
         for _ in range(CR.MAX_VIEWS):
-            shots = [{"camera": c, "data": picture(paint, c, view["tid"])} for c in ("left", "right")]
+            shots = [{"camera": c, "data": picture(paint, c, view["tid"] + self.noise)} for c in ("left", "right")]
             if session.look(shots, "c" * 64, [0.1, 0.2], {"grasp": "start"}, self.moment):
                 break
         if self.break_at == "after_reading":

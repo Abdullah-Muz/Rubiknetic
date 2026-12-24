@@ -26,10 +26,10 @@ The builder reads all of them from one decision-log row of the user and refuses 
 
 | No. | Finding (`FACT` unless marked) | Rec. |
 |---|---|---|
-| A | A finished camera list cannot be started: the runner asks for a compiled plan and a compile record for every solve. Known (§10), waits for the camera route | build with the camera route; design in `G6_CAMERA_ROUTE_RUNNER_DESIGN.md` |
-| B | The route (`start_source`) is not part of the SHA-256 that the freeze pins. Pinned code | add it together with A, before the first preparation solve |
+| A | **Done for the part before G5:** the runner accepts a camera list; plan and compile record are made during the run and bound to the reading. A real start is refused until G5 has delivered five parts (`G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, section 6) | nothing |
+| B | The route (`start_source`) is not part of the SHA-256 that the freeze pins. Pinned code | **done** |
 | C | The draft has a compile cap for "registered plans" (§6.2) and a compile time for them (§6.1), but §3.2 allows no plan before the reading. The launcher compiles registered plans only for route paper | **done:** the draft (r11) says that these numbers hold for compiling during the run |
-| D | "Registered runs start after G5" (§3) is asked by the builder, not by the start | enough for now; add it to A |
+| D | "Registered runs start after G5" (§3) is asked by the builder, not by the start | **done:** every real start of a registered camera list asks for it |
 | E | All planned code must be finished before any preparation solve, so route paper also waits for the camera route (`PLANNED`) | decide only if G5 fails |
 | F | **Done:** the builder of the preparation lists now uses the numbers of the draft: 60 h for S1 part 2 with L, 20 h for P, 6 GB, marks of 19 h and 37 h. The long solve 52003 is accepted with its estimate of 10.5 h. **Left over:** the draft names no cap for the machine checks; the builder keeps 25 h. The 60 h hold for several lists together, but each run counts only its own hours: a person must add them up | name a cap for the machine checks; add up the hours of the lists by hand |
 | G | Draft v2 §3.3 allows redraws for route paper. The builder refuses a list with redraws, because it does not write the evidence for skipped draws | build it only if route paper is chosen |
@@ -71,3 +71,16 @@ For G4 the programs look for other words, as before: `**G4 signed off; freeze co
 6. It has no rows yet for the nine values, the machine checks, the G5 words, G-32 and G-9.
 7. Its limit of 40 processor hours "for registered plans" now also covers planning during the run (draft r11).
 8. It leaves open who decides V3-8, V3-9 and V3-11. "Only you" there is my reading of its own rule: the user's answer is needed where a rule gets easier or days of machine time are used.
+
+**Update (2026-12-24):** the rows page at `ed0782bd` has taken over all points above and is the agreed version. New since then, and not yet on it: choices K and N below.
+
+## 6. Choices found while the camera route was built (2026-12-24)
+
+| No. | Choice | Rec. | Built today |
+|---|---|---|---|
+| K | How does the solver search, when it knows only the camera reading? The older rule is told that a short scramble has ten turns; a robot cannot know that | one rule for all solves, made from the reading alone: search for at most 10 turns for a fixed time, then for at most 20. Short solves stay short. The time limits need a test | nothing; the planner is one of the parts G5 owes |
+| L | After an outside crash the cube is read again. What if the second reading is different? | the solve has failed: the same simulation must look the same | this, the stricter choice. Different pictures with the same state are allowed |
+| M | The repeat run takes new pictures. Must they be the same bit for bit? | no; the state read, the solution and every operation must be equal. Different pictures are reported. `ASSUMPTION`: pictures may differ slightly even on one machine; never tested | this |
+| N | Must the seven practice solves use the cameras? The draft says that preparation needs none, so the camera start could run for the first time in a counted solve | yes, at least for the set that opens the long solves; otherwise the most complicated new part is never practised | nothing; the list builder for practice solves makes only lists with compiled plans |
+
+K and N change the plan (draft §3 and §5.3), so they belong to the user before the first practice solve. L and M are the stricter or the necessary choice; they count unless the user objects.

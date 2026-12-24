@@ -1,6 +1,6 @@
 # G6: how the camera route changes the runner
 
-2026-12-24. DESIGN ONLY; nothing here is built; NOT IN FORCE. Points A, B and D of `G6_OPEN_CHOICES_LISTS_2026-12-24.md`. Everything is a `PROPOSAL` unless marked. G5 files were read on `g5-plan-from-camera` (`491d7e07`) and
+2026-12-24. **The part that does not need G5 is built (`1b899405` and later); section 6 says where this design was wrong. The part that needs G5 is still design only.** NOT IN FORCE. Points A, B and D of `G6_OPEN_CHOICES_LISTS_2026-12-24.md`. Everything is a `PROPOSAL` unless marked. G5 files were read on `g5-plan-from-camera` (`491d7e07`) and
 `g5-perception-kickoff` (`325ba557`); `src/rubiknetic/perception/` is the same on both, the folder `D59_g5_closed_loop` exists only on the first.
 
 ## 1. The change
@@ -57,6 +57,26 @@ rounds). I expect one to two hours before G5, and a review after it. After G5 th
 
 ## 5. Open questions (not decided here)
 
+(As built: 1. the same state must be read again, pictures may differ; 2. reading and plan are compared, picture differences are only reported. Both still to be confirmed.)
+
 1. **After a crash from outside** the solve begins again and reads again. Recommended: the second reading must equal the first, byte for byte; otherwise the solve has failed. Both are kept.
 2. **The repeat run:** must pictures be equal bit for bit? `ASSUMPTION`: rendering repeats exactly on the same machine; never tested. Recommended: reading and plan must be equal; different picture hashes are reported.
 3. **Building the first part now** changes seven pinned files. No preparation solve exists yet, so nothing is lost. The last part changes pinned code again, so `PLANNED` keeps the preparation solves waiting for it.
+
+## 6. As built, and where the design was wrong
+
+**Files:** `g6_camera_run.py` (start, files, order, first check), `g6_camera_g5.py` (the five parts that G5 owes; each refuses), second check in `g6_rescore.py`, tests in `test_d49_camera_run.py`, stand-ins for tests in `g6_camera_standin.py`.
+
+| The design said | Why it was wrong | Built |
+|---|---|---|
+| the runner makes the start step before the tour, in `g6_exec.py` | reading and tour are one simulation (draft §3.3), so no plan can exist when the tour begins | the tour calls the runner's start step from inside its pause |
+| the start's hash goes into the attempt registry, without saying who writes it | the tour runs in a worker process while the runner also writes the registry; two writers would break its chain | the worker asks by a file, the runner logs the hash and answers; the arms wait. The reading is logged on its own, before anything is planned |
+| folder `starts/TID/` inside the run folder | the frozen G4 file check makes every unknown folder INVALID | a folder `RUN_camera` beside the run folder, one subfolder for each attempt |
+| the leak search covers every text | five digits of a seed can stand in a SHA-256 by chance, and a good solve would fail | full hashes are not searched |
+| the G5 question is asked in `freeze_start_problems` | that function has no committed decision log | asked in `real_start.py`, where the approval is checked; `signed_off` moved to the pinned `d53_common.py` |
+| **the solver uses "the rule of each stage"** | for short solves that rule contains the length of the scramble (ten turns). A robot that only sees the cube cannot know it | **not built, needs a choice:** `G6_OPEN_CHOICES_LISTS_2026-12-24.md`, section 6 |
+
+**Left for after G5:** the five parts in `g6_camera_g5.py` (pausing tour, reader, joining two views, planner for up to 20 turns, compiler) and the file guard around reader and planner (draft §3.4); the G5 code on the pinned list; a check that the stored G5 reading and the six fields made from it
+agree; the turn of the whole cube for the second view in the pose log check; a builder for practice lists with cameras; the wording of the gate statement; machine checks with a real tour. Only then `PLANNED` becomes True.
+
+**Limits:** no process was split in two in the tests (the answer between worker and runner was tested with two threads); no picture was ever made. The second check does not look at the pose log. Both checks were written by the same author.

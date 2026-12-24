@@ -1057,6 +1057,9 @@ def _compare_one(out: Path, rerun_out: Path, sel: dict, sub: dict, plan_root, re
         ro, rn = json.loads(po.read_bytes()), json.loads(pr.read_bytes())
         for side, r in (("original", ro), ("re-run", rn)):     # review IR-11: order only from g6.execution_order
             row["diffs"] += [f"{side} record: {x}" for x in RORD.order_problems(r)]
+        shots = [(((r.get("g6") or {}).get("camera")) or {}).get("pictures") for r in (ro, rn)]
+        if shots[0] != shots[1]:                       # camera route: what was read and planned is compared; pictures are only reported
+            notes.append(f"{tid}: the pictures of the repeat are not bit-identical; the state read and the plan are what is compared")
         co, cn = comparable(ro), comparable(rn)
         row["fields_compared"] = len(set(co) | set(cn))
         row["diffs"] += [f"record {x}" for x in leaf_diffs(co, cn)]
