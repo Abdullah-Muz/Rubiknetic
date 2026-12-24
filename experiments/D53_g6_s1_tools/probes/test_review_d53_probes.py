@@ -190,9 +190,13 @@ def test_M3_rerun_under_another_pin_than_the_original_run_is_refused(started):
         RS.rerun_real_start(_rerun_args(s, s["tmp"] / "never_run", "P-950"), log=lambda m: None, execute_kw=ekw,
                             **s["prep"])
     assert not (s["tmp"] / "r10").exists()
-    # positive control: the original pin and an approval quoting the original list
+    # positive control: the original pin and an approval quoting the original list. Without the newer sign-off row: since 2026-12-24 a pin whose row is
+    # not the last sign-off row is refused as well (g4_freeze.signoff_problems)
+    with pytest.raises(X.Refusal, match="no longer the last G4 sign-off row"):
+        RS.rerun_real_start(_rerun_args(s, out, "P-954"), log=lambda m: None, execute_kw=ekw, **{**s["prep"], "texts": [("log", log2)]})
+    log4 = log2.replace(U.signoff_row("P-901", newer["commit"]) + "\n", "")
     assert RS.rerun_real_start(_rerun_args(s, out, "P-954"), log=lambda m: None, execute_kw=ekw,
-                               **{**s["prep"], "texts": [("log", log2)]}) == X.EXIT_OK
+                               **{**s["prep"], "texts": [("log", log4)]}) == X.EXIT_OK
 
 
 def test_L1_resume_after_the_approval_row_was_rewritten_is_refused(started):
@@ -200,7 +204,7 @@ def test_L1_resume_after_the_approval_row_was_rewritten_is_refused(started):
     out = s["tmp"] / "run"
     assert _start(s, out) == X.EXIT_OK
     row = U.approval_row("P-950", s["sha"])
-    amended = s["log"].replace(row, row[:-2] + " (amended: one trial only) |")
+    amended = s["log"].replace(row, row.replace("(test row)", "(test row, amended: one trial only)"))      # the last cell stays the user's yes
     withdrawn = s["log"].replace(row, row[:-2] + " WITHDRAWN |")
     assert amended != s["log"] and withdrawn != s["log"]
     with pytest.raises(X.Refusal, match="changed since the first start"):

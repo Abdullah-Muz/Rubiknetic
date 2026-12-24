@@ -65,8 +65,9 @@ def freeze_repo(root: Path, extra_log_rows: str = "") -> dict:
 
 
 def signoff_row(pid: str, commit: str) -> str:
-    """A G4 sign-off row as g4_freeze P7 requires it (review D53-M4)."""
-    return f"| {pid} | **G4 signed off; freeze commit `{commit}`** (test row) |"
+    """A G4 sign-off row in the one agreed text (g4_freeze.SIGNOFF_TEXT)."""
+    return (f"| {pid} | **G4 signed off; freeze commit {commit}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the "
+            "limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |")
 
 
 def approval_row(pid: str, list_sha256: str, what: str = "G6 S1 Part 2 machine time approved") -> str:

@@ -14,7 +14,7 @@ with ``ast``; nothing is imported or executed) and the git object id of every fr
      file, no git-ignored file such as a sourceless ``.pyc``; review D53-L3). Entries inside a ``__pycache__`` folder
      are not counted: Python loads a cached ``__pycache__/*.pyc`` only for its existing source, never on its own;
   P7 (when the decision log text is given) the decision row exists and is a G4 SIGN-OFF row (review D53-M4): it
-     contains ``SIGNOFF_PHRASE`` ("G4 signed off"), no "not signed off", and quotes the full 40-hex commit as
+     is, character by character, the one agreed text (``SIGNOFF_TEXT``), quotes the full 40-hex commit as
      ``freeze commit <commit>`` (backticks allowed). A row that merely mentions G4 and a commit prefix (a pilot or
      interim row) is refused.
 
@@ -42,7 +42,14 @@ RUN_REL = "experiments/E9_scored_g4/run.py"
 DECISION_LOG_REL = "docs/DECISION_LOG.md"
 ENTRY_FIELDS = ("schema", "commit", "decision", "frozen_paths_sha256")
 _HEX40 = re.compile(r"[0-9a-f]{40}")
-SIGNOFF_PHRASE = "G4 signed off"
+# The one agreed text of each sign-off row; only number, commit and date are filled in. G4: FREEZE_COMMIT_EDITS.md section 2.10 (g4-freeze-r3, ad2f1dd7);
+# G5: G6_OPEN_CHOICES_LISTS_2026-12-24.md section 4 (PROPOSAL). Nothing is searched for bad words: any other text is no sign-off (review M4).
+_YES = r"\| \*\*APPROVED \(USER DECISION \d{4}-\d{2}-\d{2}\)\*\* \|"
+SIGNOFF_TEXT = {
+    "G4": re.compile(r"\| (?P<pid>P-\d+) \| \*\*G4 signed off; freeze commit (?P<commit>[0-9a-f]{40})\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives "
+                     r"only, narrowed after PR2\), with the limitations of the G4 report " + _YES),
+    "G5": re.compile(r"\| (?P<pid>P-\d+) \| \*\*G5 SIGNED OFF: PASS\*\* for the simulation, with the limits of the report " + _YES)}
+TAKEN_BACK = re.compile(r"supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off", re.I)     # only for LATER rows
 _SIGNOFF_COMMIT = re.compile(r"freeze commit `?([0-9a-f]{7,40})`?")
 IMPORTABLE_SUFFIXES = (".py", ".pyc", ".pyo", ".so", ".pyd")
 _PID = re.compile(r"P-\d+")
@@ -168,20 +175,43 @@ def pin_problems(git, pin: dict, decision_log_text: str | None = None) -> list[s
         if row is None:
             probs.append(f"decision {p['decision']} is not a row of {DECISION_LOG_REL}")
         else:
-            probs += signoff_row_problems(row, p["decision"], c)
+            probs += signoff_problems(decision_log_text, "G4", p["decision"], c)
     return probs
+
+
+def signoff_problems(text: str, gate: str = "G4", pid: str | None = None, commit: str | None = None) -> list[str]:
+    """P7, and the same question for the list builder and for the start of a camera list: is ``gate`` signed off in this decision log? The LAST row that
+    begins like a sign-off of the gate must be the agreed text, its number must be used once, and no later row that names the gate's sign-off or that
+    number may take it back. ``pid`` / ``commit``: it must be this row and this freeze commit."""
+    rows = [(m.group(1), m.group(2), m.group(0)) for m in re.finditer(r"^\| (P-\d+) \| (.*)$", (text or "").replace("\r", ""), re.M)]
+    heads = [i for i, (_, body, _r) in enumerate(rows) if re.match(rf"[\s*]*{gate}[\s*]+signed[ -]?off", body, re.I)]
+    i = heads[-1] if heads else None
+    if pid is not None and pid in [p for p, _, _r in rows] and (i is None or rows[i][0] != pid):
+        what = "is not a" if pid not in [rows[h][0] for h in heads] else "is no longer the last"
+        return [f"decision row {pid} {what} {gate} sign-off row"] + _commit_problems(next(r for p, _, r in rows if p == pid), pid, commit)
+    if i is None:
+        return [f"{gate} is not signed off: no row begins with the agreed text"]
+    p, _, row = rows[i]
+    m = SIGNOFF_TEXT[gate].fullmatch(row)
+    probs = [] if m else [f"decision row {p} is not a {gate} sign-off row in the one agreed text (nothing may be changed or added in it)"]
+    probs += _commit_problems(row, p, commit)
+    if sum(q == p for q, _, _r in rows) != 1:
+        probs.append(f"the number {p} is used for more than one row")
+    for q, _, r in rows[i + 1:]:
+        if (re.search(rf"\b{p}\b", r) or re.search(rf"\b{gate}\b[^|]{{0,60}}\bsign(ed)?[ -]?off", r, re.I)) and TAKEN_BACK.search(r):
+            probs.append(f"a later row, {q}, takes the {gate} sign-off {p} back")
+    return probs
+
+
+def _commit_problems(row: str, pid: str, commit: str | None) -> list[str]:
+    if commit is None or commit in _SIGNOFF_COMMIT.findall(row):
+        return []
+    return [f"decision row {pid} does not quote the freeze commit {commit[:12]} in full as 'freeze commit {commit}'"]
 
 
 def signoff_row_problems(row: str, pid: str, commit: str) -> list[str]:
-    """P7 (review D53-M4): ``row`` is the G4 sign-off of ``commit``."""
-    probs = []
-    if SIGNOFF_PHRASE not in row or "not signed off" in row.lower() or re.search(r"G4 SIGNED OFF: (?!PASS\b)", row):
-        probs.append(f"decision row {pid} is not a G4 sign-off row (it must contain '{SIGNOFF_PHRASE}' and "
-                     f"'freeze commit <40-hex>'; a row that only mentions G4 is not a sign-off)")
-    if commit not in [m for m in _SIGNOFF_COMMIT.findall(row)]:
-        probs.append(f"decision row {pid} does not quote the freeze commit {commit[:12]} in full as "
-                     f"'freeze commit {commit}'")
-    return probs
+    """One row alone, without the rows after it (``pin_problems`` asks ``signoff_problems`` with the whole log)."""
+    return signoff_problems(row, "G4", pid, commit)
 
 
 def _in_pycache(status_line: str) -> bool:

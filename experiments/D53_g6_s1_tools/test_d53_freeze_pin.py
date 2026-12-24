@@ -102,8 +102,11 @@ def test_decision_row_must_be_a_g4_sign_off_quoting_the_full_commit(repo):
     assert any("does not quote the freeze commit" in x for x in probs("| P-900 | G4 signed off; freeze commit abc |"))
     assert any("in full" in x for x in probs(f"| P-900 | G4 signed off; freeze commit {c[:10]} |"))
     assert any("in full" in x for x in probs(f"| P-900 | G4 signed off at {c} |"))          # no 'freeze commit'
-    assert probs(f"| P-900 | G4 signed off; freeze commit {c} |") == []
-    assert probs(U.signoff_row("P-900", c)) == []                                         # backticks allowed
+    assert probs(f"| P-900 | G4 signed off; freeze commit {c} |") and probs(U.signoff_row("P-900", c).replace(c, f"`{c}`"))      # near the agreed text is not enough
+    good = U.signoff_row("P-900", c)
+    assert probs(good) == [] and probs(good + f"\n| P-901 | **G4 sign-off record: the fields of docs/VALIDATION_PLAN.md for row P-900.** open items: none | **RECORDED** |") == []
+    assert any("takes the G4 sign-off P-900 back" in x for x in probs(good + "\n| P-901 | **P-900 is superseded** | x |"))
+    assert any("no longer the last" in x for x in probs(good + "\n" + U.signoff_row("P-901", "1" * 40)))      # a newer freeze needs a newer pin
 
 
 def test_ignored_pycache_is_information_only(repo):

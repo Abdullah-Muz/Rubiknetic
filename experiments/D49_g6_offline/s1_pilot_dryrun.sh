@@ -61,7 +61,7 @@ git -C "$F/repo" init -q -b work && git -C "$F/repo" add -A \
   && git -C "$F/repo" -c user.name=t -c user.email=t@t commit -q -m "fake checkout"
 printf 'python\0-u\0train_policy.py\0' > "$F/proc/4242/cmdline"
 FZ=$(git -C "$F/repo" rev-parse HEAD)
-printf '| P-903 | **G4 signed off; freeze commit %s** (fake row) | ... |\n' "$FZ" >> "$F/repo/docs/DECISION_LOG.md"
+printf '| P-903 | **G4 signed off; freeze commit %s.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |\n' "$FZ" >> "$F/repo/docs/DECISION_LOG.md"
 git -C "$F/repo" -c user.name=t -c user.email=t commit -q -am "fake sign-off"
 cat > "$F/fake_compile.py" <<'PYEOF'
 import json, sys

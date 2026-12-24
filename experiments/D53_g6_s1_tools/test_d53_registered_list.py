@@ -33,11 +33,12 @@ SETTINGS = {"retry_max_tour": 3, "seed_guard": "runner_seeds", "pose_log": True,
             "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "workers": 1}
 
 
-SIGNED = {"G4": f"G4 signed off; freeze commit `{'a' * 40}`", "G5": "G5 SIGNED OFF: PASS"}
+SIGNED = {"G4": f"**G4 signed off; freeze commit {'a' * 40}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 "
+                "report", "G5": "**G5 SIGNED OFF: PASS** for the simulation, with the limits of the report"}
 
 
 def log(words=WORDS, *rows, gates=("G4", "G5"), last=YES):
-    out = [f"| P-90{i} | **{SIGNED[g]}** (test row) {YES}" for i, g in enumerate(gates)]
+    out = [f"| P-90{i} | {SIGNED[g]} {YES}" for i, g in enumerate(gates)]
     return [("log", "\n".join([*out, f"| P-960 | **G6 {words}** {last}", *rows]) + "\n")]
 
 
@@ -343,7 +344,7 @@ def test_the_exact_words_sign_off_g5_and_nothing_passes_by_accident():
     for more in (f"| P-901 | **G5 SIGN-OFF WITHDRAWN** {YES}", "| P-901 | **G5 sign-off withdrawn** after an error | **RECORDED** |", good, f"| P-900 | another row {YES}"):
         assert not ask(good, more), more                                    # withdrawn, said twice, or a number used twice: no sign-off
     freeze = "a" * 40
-    g4 = f"| P-900 | **G4 signed off; freeze commit `{freeze}`** {YES}"
+    g4 = f"| P-900 | {SIGNED['G4']} {YES}"
     assert ask(g4, g="G4") and not ask(g4.replace(freeze, "a" * 39), g="G4") and not ask(g4.replace("G4 signed off;", "G4 not signed off;"), g="G4")
     text = (C.D49 / "G6_OPEN_CHOICES_LISTS_2026-12-24.md").read_text(encoding="utf-8")
     (row,) = re.findall(r"^`(\| P-NNN \| \*\*G5.*\|)`$", text, flags=re.M)
@@ -368,16 +369,19 @@ G4_ROW = ("| P-NNN | **G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT.** 
 
 
 def launcher_accepts(row: str) -> bool:
-    """The real lines of ``s1_compile.sh`` that look for the sign-off row, run on this text."""
+    """The real lines of ``s1_compile.sh`` that look for the sign-off row, run on this text (one row or a whole log)."""
     import subprocess
-    lines = (C.D49 / "s1_compile.sh").read_text(encoding="utf-8").splitlines()
-    (rule,), (find,) = [[x.strip() for x in lines if x.strip().startswith(k)] for k in ("FREEZE_RE=", "SIGNOFF=$(")]
-    r = subprocess.run(["bash", "-c", f"LOG_TEXT=$(cat)\n{rule}\n{find}\n[ -n \"$SIGNOFF\" ]"], input=row + "\n", text=True, timeout=20)
+    text = (C.D49 / "s1_compile.sh").read_text(encoding="utf-8")
+    rule = text[text.index("AGREED="):text.index("\n}\n", text.index("signoff_of() {")) + 3]
+    assert "SIGNOFF=$(signoff_of <<< \"$LOG_TEXT\")" in text
+    r = subprocess.run(["bash", "-c", f"{rule}\nLOG_TEXT=$(cat)\nSIGNOFF=$(signoff_of <<< \"$LOG_TEXT\")\n[ -n \"$SIGNOFF\" ]"], input=row + "\n", text=True, timeout=20)
     return r.returncode == 0
 
 
 def test_the_three_checks_accept_the_agreed_g4_row_and_nothing_near_it():
     from rubiknetic.g6 import g4_freeze as FZ
+    template = G4_ROW.replace("P-NNN", "P-1").replace("FULL-40-CHARACTER-COMMIT", "a" * 40).replace("yyyy-mm-dd", "2027-01-01")
+    assert FZ.SIGNOFF_TEXT["G4"].fullmatch(template) and not any(FZ.SIGNOFF_TEXT["G4"].fullmatch(template[:i] + "~" + template[i + 1:]) for i in range(len(template)))
     commit = "0123456789abcdef0123456789abcdef01234567"                         # made up
     row = G4_ROW.replace("P-NNN", "P-900").replace("FULL-40-CHARACTER-COMMIT", commit).replace("yyyy-mm-dd", "2027-01-01")
     checks = {"builder": lambda r: RL.signed_off([("log", r + "\n")], "G4"), "freeze pin": lambda r: not FZ.signoff_row_problems(r, "P-900", commit), "launcher": launcher_accepts}

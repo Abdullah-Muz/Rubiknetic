@@ -20,7 +20,8 @@ LAUNCHER = HERE / "s1_compile.sh"
 SPEC_REL = Path("experiments/D49_g6_offline/s0_dryrun/specs")
 APPROVED = "| P-901 | **G6: S1 compile of the 10 S0 stage-S plans approved (UNSCORED)** (test row) | **APPROVED (USER DECISION 2027-01-01)** |"
 UNRELATED = "| P-902 | **G4: something else** | ... |"
-SIGNED = "| P-903 | **G4 signed off; freeze commit `SHA`** (test row) | ... |"
+SIGNED = ("| P-903 | **G4 signed off; freeze commit SHA.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of "
+          "the G4 report | **APPROVED (USER DECISION 2027-01-01)** |")
 
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
 

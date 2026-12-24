@@ -8,7 +8,7 @@ command line. Nothing here has run against a real G4 freeze: G4 is not signed of
   check   exit 0 if the G4 frozen paths at HEAD are the pinned freeze (P1-P7 of g4_freeze), else exit 2 with the
           problems (fails closed when git cannot read the tree).
 The decision row (P7) is read from the COMMITTED HEAD:docs/DECISION_LOG.md only (D53-M1) and must be a G4 sign-off
-row: it contains "G4 signed off" and "freeze commit <full 40-hex commit>" (D53-M4; g4_freeze.SIGNOFF_PHRASE).
+row in the one agreed text with the full 40-hex freeze commit, not taken back by a later row (g4_freeze.signoff_problems).
 
 Usage (WSL, worktree root, PYTHONPATH=src):
   python -B experiments/D53_g6_s1_tools/g4_freeze_pin.py record --commit <sha> --decision P-NNN

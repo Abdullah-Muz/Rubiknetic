@@ -234,7 +234,7 @@ def test_FACT_every_switch_is_off_and_four_delivered_parts_are_not_enough(monkey
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 ROW = G4_ROW.replace("P-NNN", "P-900").replace("FULL-40-CHARACTER-COMMIT", COMMIT).replace("yyyy-mm-dd", "2027-01-01")
 CHECKS = {"builder": lambda log: C.signed_off([("log", log + "\n")], "G4"),
-          "freeze pin": lambda log: not FZ.signoff_row_problems(log.splitlines()[0], "P-900", COMMIT),
+          "freeze pin": lambda log: not FZ.signoff_problems(log, "G4", "P-900", COMMIT),      # the whole log, as pin_problems asks since the repair
           "launcher": lambda log: launcher_accepts(log) and "g4 sign-off withdrawn" not in log.lower()}       # its next line, for the withdrawal
 PASS_ = "G4 SIGNED OFF: PASS in simulation"
 YES2 = "| **APPROVED (USER DECISION 2027-01-02)** |"
@@ -249,21 +249,18 @@ def test_FACT_the_agreed_row_is_accepted_and_two_other_ways_to_write_fail_are_re
     assert accepted(ROW.replace(PASS_, "G4 SIGNED OFF:  FAIL")) == accepted(ROW.replace(PASS_, "G4 SIGNED OFF: **FAIL**")) == []
 
 
-@open_("M4: rows that do not say PASS are still accepted")
 @pytest.mark.parametrize("words", ["G4 Signed Off: Fail in simulation", "G4 signed off: fail in simulation", "G4 SIGNED OFF:FAIL in simulation", "G4 SIGNED OFF : FAIL",
                                    "G4 SIGNED OFF - FAIL", "The gate FAILED in simulation", "G4 SIGNED OFF: PASS for c1, FAIL for the fault block", "G4 SIGNED OFF: PASS WITHHELD"])
 def test_M4_a_g4_row_that_does_not_say_pass_is_refused_by_all_three_checks(words):
     assert accepted(ROW.replace(PASS_, words)) == []
 
 
-@open_("M4: a second or later row is not seen by all of them")
 @pytest.mark.parametrize("second", [ROW.replace("P-900", "P-901").replace(PASS_, "G4 SIGNED OFF: FAIL"),
                                     f"| P-901 | **P-900 is superseded: G4 is not signed off any more** {YES2}", f"| P-901 | **G4 sign-off withdrawn** {YES2}"])
 def test_M4_a_later_row_that_takes_the_sign_off_back_is_seen_by_all_three_checks(second):
     assert accepted(ROW + "\n" + second) == []
 
 
-@open_("M4: the same for G5, whose only check is ``signed_off``")
 @pytest.mark.parametrize("text", ["PASS** for the simulation; stage 2 FAIL", "PASS WITHHELD** for the simulation", "PASS** for the simulation, only after W-15 is shown"])
 def test_M4_a_g5_row_with_another_meaning_is_refused(text):
     assert not C.signed_off([("log", f"| P-902 | **G5 SIGNED OFF: {text} | **APPROVED (USER DECISION 2027-01-01)** |\n")], "G5")
