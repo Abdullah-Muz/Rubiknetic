@@ -311,11 +311,16 @@ def test_the_figures_of_the_two_open_decisions():
     def over(h, p, budget):
         return round(100 * (1 - math.fsum(math.comb(h, k) * p ** k * (1 - p) ** (h - k) for k in range(budget + 1))), 1)
     rows = re.findall(r"^\| ([\d.]+) \| ([\d.]+) % \| ([\d.]+) % \| ([\d.]+) % \| ([\d.]+) % \|$", text, flags=re.M)
-    assert len(rows) == 5
+    assert len(rows) == 7
     for rate, *cells in rows:
         p = float(rate) / 100
         assert [float(c) for c in cells] == [over(30, p, 3), over(60, p, 3), over(60, p, 5), abs(over(60, p, 10))], rate
-    assert (math.ceil(3 * 6.2), math.ceil(3 * 12.2)) == (19, 37) and "19 h (short), 37 h (long)" in text
+    from scipy.stats import beta, binom
+    up = beta.ppf(0.95, 2, 148)                                              # one retry in 149 handoffs
+    assert (round(100 / 149, 2), round(100 * up, 1)) == (0.67, 3.1) and round(100 * binom.sf(3, 60, up)) == 12 and round(100 * binom.sf(3, 30, up)) == 1
+    assert "1 retry in 149 handoffs" in text and "about 12 %" in text and "0.67 per 100" in text and "3.1 per 100" in text
+    turn = [12.2 * 60 / 19.9, 6.2 * 60 / 10]                                 # minutes per turn on a slow machine: long, short
+    assert all(36 <= x <= 41 for x in turn) and 8.5 <= 360 / max(turn) <= 10 and "every 40 minutes" in text and "nine times" in text
     assert sorted(k.split(":")[0].split(" ")[0] for k, v in GO.PLANNED.items() if not v) == ["G4", "camera", "retry", "time"]
 
 

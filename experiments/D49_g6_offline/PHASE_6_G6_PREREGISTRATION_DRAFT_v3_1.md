@@ -9,7 +9,8 @@ compiled or rendered for this text. **After this version the plan is closed unti
 of the re-run), and rows V3-15 to V3-17. **Revision r4 (2026-12-23), after the closure check of `g6_go.py`:** §5.3 (order of work, sets, announcement), rows V3-15, V3-18 and
 V3-19, and the order in §10. **Revision r5 (2026-12-23), after the last closure check:** §5.3 (machine checks, nothing announced is left out, every further set needs the user, the
 user's row), rows V3-15, V3-18 to V3-20, and §10. **Revision r6 (2026-12-23), after the check of these repairs:** §5.3 only (the same solution, plan and
-scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six parts of the planned code that need no simulator are built; §3.5, §5.2, §5.3, §6.2 and §10 say how. The plan is otherwise closed.
+scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six parts of the planned code that need no simulator are built; §3.5, §5.2, §5.3, §6.2 and §10 say how. **Revision r8 (2026-12-24), after their review:** §4.1 (twelve plans in the launcher), §5.3
+(one stage and 30 solves per registered list; rule b as a proposal), §5.4 (a stop for time is our own fault) and §10 (seeds and their approval). The plan is otherwise closed.
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -240,7 +241,8 @@ as a narrower result; that is fixed here, not decided after seeing the numbers.
   resumed. Every verdict shows it. **Stricter readings:** a stop that the records do not bear out makes the run INVALID, and so do solves begun after ten failures. The rule cannot raise k: at that
   point k is 0, and the solves not run count as failures. It applies only to registered lists of stage R. **So that it cannot be avoided,** a registered list holds exactly one stage,
   and stage R is one list of 30 solves; any other list is refused at the start and never gets a final verdict. (If V3-9 changes the number 30, the code changes with it, before the first preparation solve.)
-- **After such a stop** the re-run may pick a solve that was never run. With G-24 (iv) rule a the run then stays without a final verdict; rule b (V3-8) takes the next solve that has a record.
+- **After such a stop** the re-run may pick a solve that was never run. With G-24 (iv) rule a the run then stays without a final verdict; rule b (V3-8) takes the next solve that has a record. About two re-runs in three would
+  meet this case (`INFERENCE`: 20 of 30 never ran). `PROPOSAL`, not decided: switch on rule b at the freeze. It is one of the five switches and needs no new code, only its decision-log row.
 - With the 10-failure stop on top, a good robot is stopped in at most about 9 % of cases. If cameras also misread one start in five, this rises to about 11 %.
 - **Why 200 and not 300 operations** (the review proposed 300): if every failure ends its solve, a good robot has fewer than 300 operations in 47 % of cases and would be stopped for
   that alone. With 200 it is stopped in 9 % in all.
@@ -428,7 +430,8 @@ In this order:
      freeze. The list builder (`s1_trial_list.py`) accepts exactly the preparation seeds of §4.1 (52000-52003, 52100-52102), and only if a committed decision-log row, named by its number, approves
      exactly the seeds of that list in the words "preparation seeds 52000, 52001, 52002". The status "reserved" alone is never an approval. **Open:** no seeds are named yet for the machine checks of step 2;
      they must be others, because the seeds of a machine check are never used again
-   - two decisions of the user, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9). Options and recommendation: `G6_TWO_DECISIONS_G32_G9.md`
+   - two decisions of the user, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9). Options and recommendation: `G6_TWO_DECISIONS_G32_G9.md`. A limit on clock time would go against §6.3; the page therefore recommends to end a solve only if no turn was
+     finished for a long time
    - the camera route (waits for G5): the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record
      against reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).
 2. **Machine checks, after the G4 sign-off and with an approval row** (§5.3; no evidence, never counted): the pose log against a real tour (names, joint addresses, bit identity), and a paused tour against the
