@@ -120,3 +120,94 @@ The user's decisions of the checklist (release channel, the 3 mm value, the noti
 `verify_g2.py`; macOS; `THIRD_PARTY_NOTICES.md` line by line.
 
 **READY WITH CHANGES**
+
+---
+
+# Addendum: closing review of the repairs (`d2d48e10..431812ee`), 2026-12-23
+
+Same reviewer, same limits: made-up files, no real archive, nothing published, nobody contacted, no MuJoCo, nothing of round 3 opened. Private names are not repeated here.
+
+## A1. Result
+
+**READY WITH CHANGES for a real build.** All findings of the first part are closed. Today's 35 files are clean, the notice is now complete and correct, and the installer did well on
+a full walk. Two things should change first, because they concern what the archive says or how it fails: the name search builds even when it knows no name (Q1), and the
+open licence entry is not said by the builder nor in `BUNDLE_MANIFEST.json` (L1, L2).
+
+## A2. Tests (`FACT`, WSL, made-up files)
+
+| Files | Result |
+|---|---|
+| the three files of `tools/` (author's two and my first) | **127 passed, 1 skipped, 1 expected failure**: as the author says. The skipped one is the Windows junction |
+| `tools/test_review_package_tools_2.py` (new) | **7 passed, 22 expected failures**, each checked with `--runxfail` |
+| junction case, run by hand on Windows (Python 3.14.7) | closed: `differs`, nothing written outside |
+| dry run on the real files (`main` `49cac47f`), Windows login given as `--refuse-name` | 35 of 35, 8,730,218 bytes, 6 licence files OK, nothing written |
+
+## A3. The 15 cases
+
+14 hold now without a changed assertion. The 15th (full disk) was solved in another way: the run removes what it wrote and ends with code 3. That is better than what I had asked for.
+**Can this clean-up harm a file that was there before?**
+
+| Situation | Result |
+|---|---|
+| full disk or Ctrl-C in a second run over a half filled copy | files, times and even empty folders of the owner stay as they were; the next run finishes |
+| crash or power cut | no clean-up happens. The next run stops and names the half-written file; it does not touch it |
+| file changed or replaced *while* the installer runs | **J2 (low):** the clean-up removes by name, so a file that the owner put there in these seconds is lost |
+| two installs at once | **J1 (low):** the second reports 35 of 35, then the first one stops and removes the files that the second had counted. The copy is left with gaps after a "success" |
+
+`install_artifact_bundle.py:170-177`. *Fix for both:* if a file is already there with the right content, go on; before removing, compare the content with what was written.
+**So: a file that was there before the start is never removed or changed.** The sentence "never overwrites or deletes a file of yours" is true apart from J2.
+
+## A4. Privacy: ways around the search
+
+**The real files, checked more strictly than the tool does it** (every part of every private name known here, without word borders, also as UTF-16 and inside the table; more path forms):
+**0 finds in 39 files.** The contents are fixed by checksum, so a build today cannot leak through them. Archive owners and times are neutral. A found name is never shown.
+
+The gaps concern the next list of files, and the claim that the tool stops when in doubt:
+
+- **Q1 (medium). It does not fail closed** (`build_artifact_bundle.py:194`, `:201`, `:455`). If login, computer name and git names cannot be read, it searches for **0** names and builds. A build without
+  `--refuse-name` does not say that the Windows login was not searched for. *Fix:* `--write` needs at least one `--refuse-name`, and refuses if login or git name is unknown.
+- **Q2 (medium).** An automatic name of fewer than four letters is left out without a word (`:207`). A short `--refuse-name` is refused, which is right.
+- **Q3 (medium).** First name or family name alone is not found, only both together (`:210`).
+- **Q4 (low).** Names with letters outside a-z: other letter case, Latin-1 and UTF-16 are missed.
+- **Q5 (low).** A digit or letter directly beside the name hides it.
+- **Q6 (low).** Gzip content and a zip inside a zip are passed without a word. Compressed text in pictures would be too (by reading); the list has no picture.
+- **Q7 (low).** Times and owner numbers inside an `.npz` are not looked at. In the real table they are neutral (1980, none).
+- **Q8 (low).** `/users/…` in small letters, `/media/…`, `/Volumes/…`, `/c/dev/…`, `C:\name` are not known as local paths (`:89`).
+
+## A5. Licences: what the sources show (accessed 2026-12-23)
+
+- **The notice covers all 35 files** (25 unchanged, 9 modified, 1 own), names every modified file, both commits and the open entry. Findings N1-N4 are closed.
+- **The list of changes is right.** I compared the generated model with Menagerie's `xarm7.xml` at the pinned commit, element by element: every difference is in the notice. The conversion report
+  confirms 159 fragments and 300 faces for `base_link_g2.stl` and none for the other six.
+- `package.xml` on branch `humble` still says `TODO: License declaration`. The root `LICENSE` is the only licence file in the tree.
+- **No STEP or GrabCAD material is included.** Whether the 25 files that depend on `xarm_description` (16 unchanged, 7 converted, the model with its calibration) and the 3 mm may be passed on is
+  **not answered by the sources**. That is a decision of the user.
+- **L1 (medium). The builder does not stop for this and does not mention it.** It is said only in the notice inside the archive and in row 4 of the maintainer's page, which speaks of 16 files, not 25. *Fix:* a
+  switch such as `--licence-entry-open-accepted`, without which `--write` refuses and prints the point.
+- **L2 (low).** `BUNDLE_MANIFEST.json` in the archive gives plain "BSD-3-Clause" for these groups (`:106` ff.), without the open point.
+
+## A6. The reader's page, walked with a made-up package
+
+Steps 3 to 5 work word for word in WSL with the system's `python3`: 0 of 35, then 35 of 35, then an empty `git status`. The messages for a foreign file and a damaged download are those of the
+table. A download that the browser renamed to `… (1).gz` works too. **A stranger can follow the page**, with two repairs:
+
+- **W1 (medium, before the tag).** The page says "Not available yet … no release and no download today". Nothing reminds the maintainer to remove this before tagging, so readers of the release would see it.
+- **W2 (low).** "About 5 GB": the tracked files are 3.0 GB and the packed history 2.0 GB here, so 5 GB is the bare minimum. Say 6 GB.
+
+Not walked: step 1 and 2 (no release exists) and the PowerShell line.
+
+## A7. The question to UFACTORY
+
+Accurate: the quoted entry, the branch, the root licence and both folder names are right today. It holds no name, address, project name or link. The remark that the posting account is visible is correct.
+It has not been posted, and I contacted nobody.
+
+## A8. Order
+
+1. **Before a real build:** Q1, L1, L2.
+2. **Before the tag:** W1, W2, Q2, Q3.
+3. **When convenient:** J1, J2, Q4-Q8.
+
+**Not checked:** a real archive and its size; the PowerShell line; an install into a real copy; macOS; rebuilding the 10 files made by the project; the G2 manual; `verify_g2.py`; real parallel processes
+(J1 was shown inside one process).
+
+**READY WITH CHANGES**
