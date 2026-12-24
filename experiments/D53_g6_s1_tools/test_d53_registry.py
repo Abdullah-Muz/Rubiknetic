@@ -83,12 +83,13 @@ def test_run_check_on_a_synthetic_tree_excludes_pilot_r2(tmp_path, monkeypatch):
 
 def test_patched_registry_holds_the_rows():
     """Patch 0004 applied (P-215, G-7): the registry holds exactly the T-5 rows, status reserved as P-215 states, and
-    the S1 trial-list builder still refuses the sub-block (D53-L5: a reserved row is not a decided use)."""
+    that status approves nothing: the S1 trial-list builder refuses the seeds without a decision-log row of their own (D53-L5; review of 2026-12-24)."""
     import s1_trial_list as TL
     assert tuple(e for e in SA.REGISTRY if "D53 T-5" in e.source) == T5.PROPOSED_ROWS
     assert all(e.status == "reserved" for e in T5.PROPOSED_ROWS)
-    probs = TL.registry_problems([52000, 52002])
-    assert len(probs) == 2 and all("'reserved'" in p for p in probs)
+    assert TL.registry_problems([52000, 52002]) == []                   # held for G6 ...
+    (p,) = TL.seed_decision_problems([52000, 52002], None, [])
+    assert "'reserved' in the seed table is no approval" in p            # ... and not approved
 
 
 def test_proposed_rows_carry_one_g6_block_tag(monkeypatch):

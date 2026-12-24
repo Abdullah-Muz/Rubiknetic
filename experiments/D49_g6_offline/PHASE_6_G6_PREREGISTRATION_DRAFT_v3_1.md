@@ -425,7 +425,9 @@ In this order:
    - the G4 scope words and the signed-off thresholds in every verdict (v2 §10, item 9); waits for G4's outcome
    - the status of the registered seeds in `seed_audit.py`: **built**. Seeds 52100-52199 (more preparation solves) and 52200-52999 (registered solves) and their draws are entered as "reserved", and this
      status is final: it says who holds the numbers and approves no run (the stricter reading). A run is opened by its decision-log row and its registered list, so nothing in this file changes at the
-     freeze. Only the older rows for 52000-52099 still need "approved-unused" with a decision number, because the list builder asks for it: **before the first preparation list**
+     freeze. The list builder (`s1_trial_list.py`) accepts exactly the preparation seeds of §4.1 (52000-52003, 52100-52102), and only if a committed decision-log row, named by its number, approves
+     exactly the seeds of that list in the words "preparation seeds 52000, 52001, 52002". The status "reserved" alone is never an approval. **Open:** no seeds are named yet for the machine checks of step 2;
+     they must be others, because the seeds of a machine check are never used again
    - two decisions of the user, with their code if they need any: a time limit inside a solve (G-32) and the retry budget (G-9). Options and recommendation: `G6_TWO_DECISIONS_G32_G9.md`
    - the camera route (waits for G5): the executor with a pause (G5 W-6, W-15), the painted model, the way back to a usable grasp after the second view (open in G5 too, the largest unknown), and the check of record
      against reading in `g6_integrity.py` and `g6_rescore.py`, which still expect the solution in the list. Until then a camera list is refused at the start (`FACT`: no plan, no start).

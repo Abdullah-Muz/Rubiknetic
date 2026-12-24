@@ -13,9 +13,9 @@ runner is then called with the same ``--base``). For every spec, in the given or
     ``g6_gates_failed``); the summary lists its specs (``meta.specs``; missing = refusal, D53-L4) and the spec's
     SHA-256 is among them. ``build(fixture=True)`` (tests only; no command-line switch) relaxes the two provenance
     checks to warnings for the D49 fixture plans, and the registration records ``fixture``;
-  * (``seed_check="dev_block"``, the CLI default) the trial seed lies in the development sub-block 52000-52099 AND
-    its ``seed_audit.REGISTRY`` row is decided: status ``approved-unused`` / ``used`` with a ``P-NNN`` in its source
-    (review D53-L5; the ``reserved`` row of patch 0004 is not enough: G-7 must be decided first).
+  * (``seed_check="dev_block"``, the CLI default) the trial seeds are preparation seeds of draft v3.1 §4.1 (``PREP_SEEDS``) that
+    ``seed_audit.REGISTRY`` holds for G6, AND a committed decision-log row, named with ``--seed-decision P-NNN``, approves exactly
+    these seeds (``seed_decision_problems``). A row of the seed table alone, whatever its status, approves nothing (D53-L5).
 It writes the trial entries (``g6_runner.TRIAL_FIELDS``: hold = g6_runner.DECLARED_HOLD, R7; ``scored`` False), ``skipped_draws``
 [] (a failed draw is refused, not replaced: the r + 1 rule G-8 is not applied by this builder), the compile summary as
 ``compile_summaries`` [{path, sha256}] and the Part-2 config of ``S1_PILOT_PLAN.md`` §4 (``compute_cap_h`` 25,
@@ -26,7 +26,7 @@ SHA-256 (``g6_integrity.registered_list_sha256``) in a registration file beside 
 
 Usage (WSL, worktree root, PYTHONPATH=src):
   python -B experiments/D53_g6_s1_tools/s1_trial_list.py --base OUT_P2 --specs specs/spec_752000.json,... \
-      --summary compile_summary.json --plans plans --out trials.json
+      --summary compile_summary.json --plans plans --out trials.json --seed-decision P-NNN
 """
 from __future__ import annotations
 
@@ -49,8 +49,9 @@ S1P2_CONFIG = {"min_free_mem_gb": 4.0, "min_free_disk_gb": 5.0, "void_policy": "
                "pose_log": True, "interruption_rule": "v3.1",   # draft v3.1: a real start needs both
                "seed_guard": "runner_seeds",
                "retry_max_tour": GX.RETRY_MAX_TOUR_IN_FORCE}
-REGISTRY_MARK = "G6 development sub-block"
-REGISTRY_STATUSES_OK = ("approved-unused", "used")     # D53-L5: 'reserved' (patch 0004 as written, pre-G-7) is not enough
+REGISTRY_MARK, PILOT_BLOCK = "G6 development sub-block", "G6-pilot-52100"
+PREP_SEEDS = (52000, 52001, 52002, 52003, 52100, 52101, 52102)      # draft v3.1 §4.1: S1 part 2, L, P
+SEED_WORDS = "preparation seeds {}"                     # what the decision-log row must say, e.g. "preparation seeds 52000, 52001, 52002"
 SEED_CHECKS = ("dev_block", "none")
 
 
@@ -66,25 +67,35 @@ def _rel(p: Path, base: Path) -> str:
 
 
 def registry_problems(seeds: list[int]) -> list[str]:
-    """Every seed is in the development sub-block and its seed_audit.REGISTRY row is DECIDED: status
-    ``approved-unused`` / ``used`` and a decision id ``P-NNN`` in its source (review D53-L5: the ``reserved`` row
-    patch 0004 adds before the G-7 decision does not let a list be built)."""
+    """Are these preparation seeds that the seed table holds for G6 under a decision number? An empty answer means "held", never "approved": the
+    approval is the decision-log row (``seed_decision_problems``), so the pinned table needs no edit (review F2)."""
     probs = []
     for s in seeds:
-        if not C.in_dev_block(s):
-            probs.append(f"seed {s} outside the development sub-block {C.DEV_SUB_BLOCK} (G-7 (iii))")
+        if s not in PREP_SEEDS:
+            where = "is not a preparation seed" if C.in_dev_block(s) else "outside the development sub-block and no preparation seed"
+            probs.append(f"seed {s} {where} of draft v3.1 §4.1 {PREP_SEEDS}")
             continue
-        rows = [e for e in SA.REGISTRY if e.space == "seed" and e.lo <= s <= e.hi and REGISTRY_MARK in e.use]
+        rows = [e for e in SA.REGISTRY if e.space == "seed" and e.lo <= s <= e.hi and (REGISTRY_MARK in e.use or e.block == PILOT_BLOCK)]
         if not rows:
-            probs.append(f"seed {s}: no seed_audit.REGISTRY row for the {REGISTRY_MARK} (apply patch 0004, T-5)")
-        elif not any(e.status in REGISTRY_STATUSES_OK and re.search(r"\bP-\d+", e.source) for e in rows):
-            probs.append(f"seed {s}: the {REGISTRY_MARK} row is {rows[0].status!r} without a decision id; the G-7 "
-                         f"decision row must flip it to 'approved-unused' and name its P-NNN in the source (D53-L5)")
+            probs.append(f"seed {s}: no seed_audit.REGISTRY row holds it for G6")
+        elif not any(re.search(r"\bP-\d+", e.source) for e in rows):
+            probs.append(f"seed {s}: its registry row ({rows[0].status!r}) names no decision P-NNN in its source (D53-L5)")
     return probs
 
 
+def seed_decision_problems(seeds: list[int], pid: str | None, texts=None) -> list[str]:
+    """The committed decision-log row ``pid`` approves exactly these seeds. ``texts``: the committed log (tests); None reads it through git."""
+    want = SEED_WORDS.format(", ".join(str(s) for s in sorted(seeds)))
+    if not pid:
+        return [f"no --seed-decision P-NNN given: a committed row of docs/DECISION_LOG.md must approve '{want}' for G6; 'reserved' in the seed table "
+                "is no approval"]
+    probs, row, _src = C.approval_problems(C.decision_log_texts() if texts is None else texts, pid, must_mention=("G6",), must_quote=(want,))
+    return probs + ([f"decision-log row {pid} names more seeds than this list: exactly '{want}' is needed"]
+                    if want in row and re.match(r",? ?\d", row.split(want, 1)[1]) else [])
+
+
 def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp: str = "S1P2",
-          tid_prefix: str = "s1p2", config_over: dict | None = None, seed_check: str = "dev_block",
+          tid_prefix: str = "s1p2", config_over: dict | None = None, seed_check: str = "dev_block", seed_decision: str | None = None, log_texts=None,
           fixture: bool = False) -> tuple[dict, dict]:
     """(trials document, report). Raises BuildError(problems). ``fixture`` (TESTS ONLY, no command-line switch): the
     D49 fixture plans / summary lack g6_compile's provenance (plan ``g6.spec_sha256``, summary ``meta.specs``);
@@ -161,7 +172,7 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
         hashes[t["tid"]] = {"plan_spec_sha256": spec_sha, "plan_sha256": t["plan_sha256"]}
     seeds = [t["seed"] for t in trials]
     if seed_check == "dev_block":
-        probs += registry_problems(seeds)
+        probs += registry_problems(seeds) or seed_decision_problems(seeds, seed_decision, log_texts)
     if len(set(seeds)) != len(seeds):
         probs.append(f"duplicate trial seeds {seeds}")
     if not trials and not probs:
@@ -179,7 +190,7 @@ def build(specs: list[Path], summary: Path, plans_dir: Path, base: Path, *, exp:
     except (ValueError, KeyError, TypeError) as e:     # validate_trials can raise on a malformed spec (FACT, tested)
         raise BuildError([f"the runner's own check refuses the list (it raised {type(e).__name__}: {e})"]) from e
     rep = {"label": LABEL, "registered_list_sha256": GI.registered_list_sha256(doc), "n_trials": len(trials),
-           "trials": hashes, "compile_summary": doc["compile_summaries"][0], "seed_check": seed_check,
+           "trials": hashes, "compile_summary": doc["compile_summaries"][0], "seed_check": seed_check, "seed_decision": seed_decision,
            "fixture": bool(fixture),
            "warnings": warns + list(info["warnings"]), "totals": info.get("totals"),
            "runner_check": "g6_exec.load_g6_trials passed (UNSCORED; no execution)"}
@@ -194,6 +205,7 @@ def main(argv=None) -> int:
     ap.add_argument("--plans", type=Path, required=True, help="the g6_compile --keep folder")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--exp", default="S1P2")
+    ap.add_argument("--seed-decision", help="P-NNN: the committed decision-log row that approves exactly these preparation seeds")
     a = ap.parse_args(argv)
     reg = a.out.with_name(a.out.stem + "_registration.json")
     for p in (a.out, reg):
@@ -201,7 +213,8 @@ def main(argv=None) -> int:
             print(f"refused: {p} exists (never overwritten)", file=sys.stderr)
             return 2
     try:
-        doc, rep = build([Path(x) for x in a.specs.split(",") if x.strip()], a.summary, a.plans, a.base, exp=a.exp)
+        doc, rep = build([Path(x) for x in a.specs.split(",") if x.strip()], a.summary, a.plans, a.base, exp=a.exp,
+                         seed_decision=a.seed_decision)
     except BuildError as e:
         print("refused:\n  " + "\n  ".join(e.args[0]), file=sys.stderr)
         return 2

@@ -238,7 +238,7 @@ So the program still refuses the first preparation list.
 **Known limits**
 1. After a stop of stage R the re-run may pick a solve that never ran. With rule a of G-24 (iv) such a run gets no final verdict; rule b (open, V3-8) avoids that.
 2. The second scorer checks which solves were begun before the stop; that all ten failed is checked by the first scorer and by the comparison of each solve.
-3. The seeds 52000-52099 still need the status "approved-unused" with a decision number before the first preparation list.
+3. (Closed on 2026-12-24, review F2: the list builder accepts the preparation seeds with a decision-log row; the seed table needs no edit.)
 4. The test of the stop uses a rule of three solves on six replayed tours; the numbers in the code are ten and thirty.
 
 **Synthetic report:** `results/d10_dry_verdict_2026-12-23.json` is the old one made again with today's code; only the number of compared fields changed (40 to 47). The old report stays, because drafts v1 and v2 quote it.

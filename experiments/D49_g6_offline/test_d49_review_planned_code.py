@@ -163,7 +163,6 @@ def test_FACT_the_five_switches_of_the_freeze_are_no_change_of_the_code():
         assert GO.comparable(rel, text) == now[rel]
 
 
-@open_("F2")
 def test_F2_the_preparation_lists_of_the_draft_can_be_built_with_the_seed_rows_as_they_are():
     """Draft v3.1 §4.1: seeds 52000-52003 and 52100-52102. PLANNED says the status of the seeds is done."""
     sys.path.insert(0, str(D53))

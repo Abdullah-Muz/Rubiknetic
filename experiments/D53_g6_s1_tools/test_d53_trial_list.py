@@ -131,17 +131,53 @@ def test_the_runner_check_is_part_of_the_build(fx):
 
 
 def test_dev_block_seed_check(monkeypatch):
-    """L5: the row must be decided (approved-unused / used with a P-NNN); 'reserved' as patch 0004 writes it is not."""
-    assert TL.registry_problems([52000, 52002]) == [] or all("apply patch 0004" in p or "reserved" in p
-                                                              for p in TL.registry_problems([52000, 52002]))
+    """L5 since the review of 2026-12-24: the table says who holds a seed (with a decision number); the approval is the decision-log row."""
+    assert TL.PREP_SEEDS == (52000, 52001, 52002, 52003, 52100, 52101, 52102) and TL.registry_problems(list(TL.PREP_SEEDS)) == []
     assert "outside the development sub-block" in TL.registry_problems([38000])[0]
+    for s in (52004, 52099, 52103, 52199, 52200, 52999):                    # exactly the seeds of the draft, no neighbour, no registered seed
+        assert "preparation seed" in TL.registry_problems([s])[0], s
     base = tuple(e for e in SA.REGISTRY if not (e.space == "seed" and e.lo <= 52000 <= e.hi))
+    assert "holds it for G6" in _with(monkeypatch, base)[0]
     for status, src, ok in (("reserved", "D53 T-5", False), ("approved-unused", "G-7 (no id)", False),
                             ("approved-unused", "G6_DECISIONS_SHEET.md G-7; P-999", True), ("used", "P-998", True)):
-        monkeypatch.setattr(SA, "REGISTRY", base + (SA.Entry(52000, 52099, "seed", status,
-                                                             "G6 development sub-block (test)", src),))
-        assert (TL.registry_problems([52000, 52099]) == []) is ok, (status, src)
-    assert TL.registry_problems([52100])
+        got = _with(monkeypatch, base + (SA.Entry(52000, 52099, "seed", status, "G6 development sub-block (test)", src),))
+        assert (got == []) is ok, (status, src)
+
+
+def _with(monkeypatch, registry):
+    monkeypatch.setattr(SA, "REGISTRY", registry)
+    return TL.registry_problems([52000, 52002])
+
+
+def _log(*rows):
+    return [("test", "\n".join(rows) + "\n")]
+
+
+GOOD = "| P-950 | **G6: preparation seeds 52000, 52001, 52002 approved for S1 part 2** | **APPROVED** |"
+
+
+def test_the_seeds_need_a_named_row_that_approves_exactly_them():
+    ask = lambda pid, *rows, seeds=(52002, 52000, 52001): TL.seed_decision_problems(list(seeds), pid, _log(*rows))  # noqa: E731
+    assert ask("P-950", GOOD) == []
+    assert "'reserved' in the seed table is no approval" in ask(None, GOOD)[0]                # held, but nobody approved a run
+    assert "not a row of the committed" in ask("P-951", GOOD)[0] and "not a decision-log id" in ask("950", GOOD)[0]
+    for bad in (GOOD.replace("52001, ", ""), GOOD.replace("52002 approved", "52002, 52003 approved"), GOOD.replace("52000, 52001, 52002", "52000-52002"),
+                GOOD.replace("approved for", "proposed for").replace("APPROVED", "OPEN"), GOOD.replace("APPROVED", "REFUSED"), GOOD.replace("G6", "G4")):
+        assert ask("P-950", bad), bad
+    assert ask("P-950", GOOD, seeds=(52000, 52001)) and ask("P-950", GOOD, seeds=(52000, 52001, 52002, 52003))
+
+
+def test_the_builder_asks_for_the_row(fx, monkeypatch):
+    """The fixture's seeds stand in for the preparation seeds."""
+    seeds = sorted(SEEDS.values())
+    monkeypatch.setattr(TL, "PREP_SEEDS", tuple(seeds))
+    monkeypatch.setattr(SA, "REGISTRY", tuple(SA.REGISTRY) + (SA.Entry(seeds[0], seeds[-1], "seed", "reserved", "test", "P-999", block=TL.PILOT_BLOCK),))
+    with pytest.raises(TL.BuildError) as e:
+        _build(fx, seed_check="dev_block")
+    assert len(e.value.args[0]) == 1 and "no --seed-decision" in e.value.args[0][0]
+    row = f"| P-950 | **G6: preparation seeds {', '.join(map(str, seeds))} approved** | **APPROVED** |"
+    doc, rep = _build(fx, seed_check="dev_block", seed_decision="P-950", log_texts=_log(row))
+    assert rep["seed_decision"] == "P-950" and sorted(t["seed"] for t in doc["trials"]) == seeds
 
 
 def test_fixture_seeds_are_refused_by_the_default_seed_check(fx):
