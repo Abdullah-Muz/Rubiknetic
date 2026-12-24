@@ -44,7 +44,7 @@ What a program can still learn while loading, besides what the page names: the c
 - I found no failure that is taken for an interruption, L4 included. The page's reason for `GuardFailed` is out of date: a `MemoryError` or `OSError` of our own program is a failed solve and is not started again (tested on `g6-review-2`; I had first said otherwise in D61's review, F7).
 - A refused read ends the process and cannot be caught, with the exception of M5.
 
-**4. Same bytes.** Six made-up states of 1 to 20 turns, real solver and planner: the same reply inside and outside each time, 3.2 to 5.9 s, 115 to 116 MB. Five smaller time and memory limits gave a failure each time and never another reply; a limit of 120 MB gave the same reply.
+**4. Same bytes.** Six made-up states of 1 to 20 turns, real solver and planner: the same reply inside and outside each time, 3.2 to 5.9 s, 115 to 116 MB. Seven smaller limits (four of memory, three of time) gave a failure each time and never another reply; a limit of 120 MB gave the same reply.
 
 **5. The list of files** (as the test builds it).
 - **Complete** for solver and planner.
