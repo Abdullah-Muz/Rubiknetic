@@ -1,13 +1,30 @@
 # Decision-log rows needed after PR3 for G4, G5, G6 and G7: the user's page and the drafts
 
-**Everything here is a `PROPOSAL`; nothing is in force, and nothing was answered by the user on this page.** Last change 2026-12-24.
+**Everything here is a `PROPOSAL`; nothing is in force, and nothing was answered by the user on this page.** Last change 2026-12-24 (G5 brought up to date; table in section 0).
 
 **Round 3 (PR3) has ended.** The tools read it as **PASS, but only under exception V8**: 10 of 10 tours passed; two of ten kill-and-resume items failed and are waived by V8. **You have not accepted this yet.** Until you answer A1, nothing is
 merged and nothing goes on `main`. Numbers, the full disclosure and the texts: `docs/PR3_RESULT_TEXTS_DRAFT.md`.
 
+## 0. What you will be asked, in this order
+
+*Only the first line is asked now, in chat; nothing on this page has been answered.* Numbers: section 1b.
+
+| Order | Question | What a yes opens |
+|---|---|---|
+| **1. Now** | G4: the three questions of [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md) | round 3's records on `main`; the straight-cube test; the two test files |
+| 2. After that test | G4: way I (go on with the present robot) or way II (repair first) | I: merge 2 and the way to the freeze. II: development, then one more practice round |
+| 3. After the test and a second look at the program | G5: one proof tour of the pausing version, 2.2 h (18) | next: the same tour with cameras and planning in the pauses |
+| 4. Before the G4 freeze | G4: drop test D45 and drop check (A6, A7), time limit (A3), crash rules (A4) | the freeze, then G4's scored run, which you start |
+| 5. After the scored run | G4's sign-off; publish G1 to G4 (9) and the licence points (11, 12) | release `v0.1.0`; the first G6 plans |
+| 6. Before G5's last two stages | G5: camera may stop the robot (3); stopped tours (17); machine hours (2). *Told, not asked:* stricter "completed" (H8) | the stages S7 and S8b |
+| 7. After G4, before the first G6 plans | G6: beside your other project (8b); limits for computing plans (19); scramble shown by stickers (4) | the first two long plans |
+| 8. Before the first G6 practice solve | G6: second start after an outside crash (6); seeds and exactly this run | machine checks, then practice solves |
+| 9. After S8b | G5's sign-off (14) | the lists of the counted G6 solves |
+| 10. Before the counted G6 solves | G6: how many and the other list values (13); repeat run (15); each list | the counted solves; after them G7 |
+
 ## 1. What you are asked now
 
-**The G4 questions now stand on one page (2026-12-24, 10:35Z; all earlier sets are withdrawn): [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).** To be answered now: 1 (A1, accept round 3) and 3 (two test files). Question 2, a short test before the choice between way I and way II, is on hold. A2 (longer runs beside the other project), A6 (D45 before D-3) and A7 (the drop check) are asked again after the choice. The table below is kept as it was.
+**The G4 questions now stand on one page (2026-12-24, 10:35Z; all earlier sets are withdrawn): [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).** To be answered now: 1 (A1, accept round 3), 2 (the straight-cube test, before the choice between way I and way II) and 3 (two test files). A2 (longer runs beside the other project), A6 (D45 before D-3) and A7 (the drop check) are asked again after the choice. The table below is kept as it was.
 
 **3 questions**
 
@@ -25,7 +42,7 @@ The long runs are started by you, as before. *Days later, before G4 is frozen:* 
 
 | When | Questions (numbers: section 1b) |
 |---|---|
-| Before a G5 tour is recorded; before the last two G5 stages | may the camera stop the robot (3); machine hours for G5 (2) |
+| Before a G5 tour is recorded; before the last two G5 stages | may the camera stop the robot (3); one proof tour (18); what a stopped tour counts (17); machine hours for G5 (2) |
 | Soon after G4 is signed off, before the first G6 plans are computed | may G6 run beside your other project, and how long (8b) |
 | Before the first G6 practice solve | scramble shown by stickers (4); a second start after an outside crash (6); your yes to exactly that run |
 | Before the counted G6 solves | how many, and the other list values (13); is G5 passed (14); which solve is repeated (15); your yes to each list |
@@ -43,7 +60,7 @@ P-214 does not cover these. No answer is recorded here.
 | **A5** | *Not needed now.* G4 after a failed round 3: how does it go on (P-210 (2))? | after the analysis | G4 stays open; nothing runs |
 | **A6** | G4: may D45 (the robot drops the cube on purpose) run before D-3 (P-201 (3), P-210 (3), P-212 (6) change only in the order)? | Yes; then a change of the drop check would not mean a second D-3 | D-3 first |
 | **A7** | G4: the drop check can stop a clean tour by mistake (about 23 % for 20 tours, range 0 to 53 %). Keep it, change it with a fourth practice round, or allow a stated number of such stops? Page: `docs/G4_DROP_CHECK_DECISION.md` | Keep it for now; decide after D45 and before the freeze | The rule stays; one false stop fails the scored run |
-| **2** | May G5 use about 105 to 151 machine-hours for its last two stages, and up to 70 more for replaced tours? | Yes in principle; new estimate before they start | The two stages do not run; G5 stays open |
+| **2** | May G5 use about 135 to 170 machine-hours for its last two stages, and up to 85 more for replaced tours, 255 at most? **This estimate is being checked by a reviewer; it may change before you are asked.** *Old, too low: 105 to 151, and up to 70 more* | Yes in principle; new estimate before they start | The two stages do not run; G5 stays open |
 | **3** | May two older rules change, for G5 only? The robot may also stop because of a camera reading, and another tour is recorded | Yes; G4 stays as it is | The camera may watch but not stop the robot. G5 cannot be passed as planned |
 | **4** | Is the G6 scramble shown by coloured stickers and read by cameras, while the clock stands still for planning? | Yes; every claim says so | Only the version without cameras is left. It can never pass G6 |
 | **6** | May a G6 solve, or the repeat run, start again once after a crash that provably came from outside? | Yes; every other crash counts as failed | Every interrupted solve counts as failed |
@@ -56,9 +73,14 @@ P-214 does not cover these. No answer is recorded here.
 | **14** | Is G5 passed? | only after its scored runs | The program refuses to build the G6 lists |
 | **15** | G6: if the solve chosen for the repeat run has no record, may the next one that has a record be repeated? (V3-8) | Yes | After an early stop, about two repeat runs in three give no final result |
 | **16** | *Not needed now.* G6 after a failed round 3 (V3-11)? | Nothing runs; first G4's scope | Nothing runs |
+| **17** | G5: what does a tour count that was stopped and started again (row G5-K)? Proposal: it counts only if two complete repeats are the same, byte for byte; if they differ, the whole run is invalid | Yes; it must be decided before any registered G5 run | Such a run stays INCOMPLETE; S7 does not start |
+| **18** | G5: may one proof tour run, about 2.2 hours (row G5-L)? It repeats round 3's tour s28163 with a pause before every operation. And when: before or after G4's freeze? | Yes, after the straight-cube test and a second look at the program. The time is your choice; before the freeze it needs your word, because G5 waits for the freeze today (P-201 (3)). No file of G4 changes either way | It does not run; that a pause leaves the tour unchanged stays unproven |
+| **19** | G6: longer limits for computing the robot plans (P)? Figures and reason only in [`G6_DECISIONS_FOR_USER_2026-12-24.md`](https://github.com/Abdullah-Muz/Rubiknetic/blob/g6-offline-tools/experiments/D49_g6_offline/G6_DECISIONS_FOR_USER_2026-12-24.md) (`g6-offline-tools`) | as there | as there |
 | **each run** | G6: do you approve these seeds and exactly this list? Also for the machine checks, the first practice set, and every re-run | after its check | That run cannot start |
 
-**Covered by P-214: they count unless you object; the rows must not say that you answered.** (1) G5 stays open if the cameras cannot notice a slipped cube, or the robot does not plan from what they read; one count
+**All other G6 choices** are in the same file, `G6_DECISIONS_FOR_USER_2026-12-24.md`; where it and this page differ on who decides, the stricter one holds.
+
+**Covered by P-214: they count unless you object; the rows must not say that you answered.** (H8) In G5 a clean tour is no longer "completed" if a harmful slip went unnoticed or a needed slip check was not measured (row G5-M; you were told, you have not answered). (1) G5 stays open if the cameras cannot notice a slipped cube, or the robot does not plan from what they read; one count
 in row G5-3 is easier than in an older draft. (5) A wrong camera reading is a failed solve. (7) The last two G6 boxes need a first attempt that passed, and all planned solves done. (8a) Seven practice solves with a
 limit on failures come before the long ones. (V3-12) One sentence in G4's limits. (G-32) A hanging solve is only marked. (G-9) Three retries per solve. 25 hours as the limit of the machine checks.
 
@@ -93,7 +115,7 @@ pasting: G5-8 and G5-11 are labelled P-214 but belong to question 3; and G5-13 m
 | Row | Text | Amends | Source | Approval |
 |---|---|---|---|---|
 | **G5-A** | **G5: strict reading of two gate items (draft v2.1, not in force).** (1) If the camera slip test for arm A's grip fails or does not exist, the item "injected failures detected or appropriately safe-stopped" is not met and G5 stays open; the claim is not narrowed. (2) "No simulator cubie truth supplied to final perception-based planner" needs a robot that plans and executes from its own camera reading. (3) Rows G5-3, G5-10, G5-14, G5-16 and G5-17 are adopted with this reading | nothing; gate text unchanged | `056a34e` | P-214 (1) |
-| **G5-B** | **G5: machine time.** S7 and S8b may use about 105 to 139 machine-hours, about 115 to 151 with second plans and camera work, and 53 to 70 more for up to 24 replacement tours. Approval in principle: a fresh estimate goes to the user before S7 starts | words in G5-13 | `056a34e` | **USER** (2) |
+| **G5-B** | **G5: machine time.** S7 and S8b may use about 135 to 170 machine-hours, second plans, compiling and pictures included, and up to 85 more for up to 24 replacement tours; 255 at most. Approval in principle: a fresh estimate goes to the user before S7 starts. ⟦**BEING CHECKED:** the figures are an estimate (`INFERENCE`) from round 3's tours; fill in after the review. Old figures, superseded because the way back of the cube was not counted: 105 to 139, 115 to 151 with second plans, 53 to 70 more⟧ | words in G5-13 | `s8b_hours_2026-12-24.json` and `DESIGN.md` section 8 in `experiments/D63_pausing_tour/` (`g5-pausing-tour`, `5e64cad3`); old: `056a34e` | **USER** (2) |
 | **G5-C** | **G5: two older rows change for G5 only.** (1) P-181 R1: in G5 tours the camera record may also stop the tour (row G5-11). The oracle stays audit only. (2) P-202 (1): the development tour is the c1 tour s28158, not 28146 (row G5-8) | P-181 R1; P-202 (1) | `056a34e` | **USER** (3) |
 | **G5-D** | **G5: after the second view arm A does not go back.** Planning starts from the grasp it then holds, known from the robot's own command; the reorientation is written into the plan as done | draft v2.1 §2.3 | `b6ff3d02` | P-214 |
 | **G5-E** | **G5: an OK never clears a slip flag.** A flagged slip ends in a safe stop, whether or not it is confirmed | G5-10, more precise | `b6ff3d02` | P-214 |
@@ -101,16 +123,30 @@ pasting: G5-8 and G5-11 are labelled P-214 but belong to question 3; and G5-13 m
 | **G5-G** | **G5: a fault stopped under the wrong name** counts as caught, not as recognised. Reports give three counts: named correctly, named otherwise, UNKNOWN | draft v2.1 §4.2 | `b6ff3d02` | P-214 |
 | **G5-H** | **G5: calibration set and acceptance rule.** 40 target poses (not 20), exposure 0.4, edge finder on native colour samples, acceptance settings d3. Disclosed: both choices followed failures on made-up data; exposure 0.4 missed its line (94.1 % of regions right, line 95 %); the new finder missed one of three lines (edges found) | draft v2.1 §2.2, S1; G5-17 | `e6d5be01`, `58ec9a63`, `e2fa5e05` | P-214 |
 | **G5-I** | **G5: rules for R1, the first real test of the calibration.** One trial state (4 pictures, never fitted), then set A. One fit. Set B only if A is refused, then one joint fit. The verdict is final and is never repeated; labels stay closed until then. R2 to R4 are rendered only if R1 is accepted **and** scored good. Limit R1 to R4: 1,732 pictures. A refusal is reported as "S1 not passed"; new poses or cameras need a new written step | draft v2.1, S1 | `0f00bdb7`, `785bff29`, `5e2ce57b`, `fb1be198` | P-214 |
-| **G5-J** | **G5: how camera readings are scored.** The simulation side saves the frames of every check; verdict and re-scorer each make the readings again from them. The method is not used to score S8b until the open findings below are closed | draft v2.1, S7, S8b | `18e6a950`, `491d7e07` | P-214 |
+| **G5-J** | **G5: how camera readings are scored.** The simulation side saves the frames of every check; verdict and re-scorer each make the readings again from them. The method is not used to score S8b until the list in `0fd8eebd` is done | draft v2.1, S7, S8b | `18e6a950`, `491d7e07`; `70740637`, `0fd8eebd` | P-214 |
+| **G5-K** | **G5: tours that were begun more than once.** "A tour that was begun more than once counts only if, after the last stop, it is run to its end twice with the same frames and the same result, byte for byte; if the two differ, the run is INVALID." **Strongest objection:** two equal repeats show that the simulator repeats itself now; they cannot show that the lost first run was the same, so a rare difference could still be used. *Not taken:* the author's rule (count it if the earlier pictures are a true beginning of the last run's). It trusts a file on the laptop of the person who may want to choose | new version of the plan, before any registered G5 run | reviewer's proposal, `0fd8eebd` (`g5-d59-review2`), end of `REVIEW_REVISION_4_2026-12-24.md`; the author's: `DESIGN_REVISION_6.md` section 3 (`g5-d59-rev5`, `70740637`) | **USER** (17) |
+| **G5-L** | **G5: one proof tour of the pausing version (UNSCORED).** Round 3's tour s28163 once more, with a pause before every operation, compared bit for bit with the stored tour; `RUN_CARD_PROOF_TOUR.md`. About 2.2 h (1.9 to 2.8), one process, nothing beside it. ⟦before / after⟧ G4's freeze. It shows nothing about pictures, planning or success rates | ⟦if before the freeze: the order in P-201 (3), for this tour only⟧ | `g5-pausing-tour`, `5e64cad3`; never run, switched off | **USER** (18) |
+| **G5-M** (H8) | the row below, word for word | plan section 2.3 (5), H8 | `DESIGN_REVISION_6.md` section 4 (`70740637`); wording confirmed in `0fd8eebd` | P-214; told, not answered |
+
+**Row G5-M, the stricter "completed" (H8).** The sentence for the plan:
+
+> "A clean tour does not count as completed if, at any check inside a grasp of arm A after the first, the simulator's log shows a harmful slip (section 2.4) that this check did not flag, or if a slip check that section 2.4 asks for could not be measured. Slip in arm B's hand or across a handoff is not covered."
+
+```text
+| P-NNN | **G5 plan: two conditions added to "completed" (H8)** <the user's words and date>. In a clean tour, a harmful slip that the check at that moment did not flag (checks inside a grasp of arm A after the first), or a needed slip check that was not measured, costs the completion. H8's number (10 of 12) is unchanged; fewer tours can pass. Decided before any S7 or S8b tour. Code: SLIP_COSTS_COMPLETION in loop_verdict.py and loop_rescore.py becomes True. | <status> |
+```
+
+- Under P-214 `<the user's words and date>` becomes "(standing approval; the user was told on ⟦date⟧ and has not answered)", and the status "APPROVED (USER STANDING APPROVAL, P-214)". The row never says that the user answered.
+- **Before it is entered** the reviewer asks to measure how often a slip check cannot be measured. If one check in 300 fails, about 3 % of the clean tours are lost by the second condition alone (`INFERENCE`, made-up rate). Until the row stands, the switch stays off.
 
 **State of the work (`FACT`, all UNSCORED):**
 - **Step 19 (`e2fa5e05`), made-up pictures only:** d3 accepted 28 of 30 good calibrations and 0 of 78 bad ones. **Review (`d3faf9d3`): READY WITH CHANGES.** Without cases R1 cannot
   have it is 0 of 48 (at most 6.1 %). All 110 disturbed rigs were refused, good or bad. No rate may be claimed for rendered pictures.
 - **R1 is prepared, not run.** The review of the preparation (`785bff29`) was READY WITH CHANGES; its points were applied in `fb1be198` and not reviewed again. Run card:
   `STEP20_RUN_CARD.md`. **A refusal is the likely outcome** (review).
-- **D59 revision 3 (`18e6a950`), closure check (`491d7e07`): READY WITH CHANGES.** All 7 earlier attacks are blocked, 6 of 16 new cases get through. **Two high findings are open:**
-  E5, the held-out sensor setting cannot be saved in the format; E7, one calibration for the whole run, although every moved-camera tour has its own. Before a
-  scored run also: a witness outside the run's files (E2) and one complete test run. The reviewer did not run `test_d59_loop.py` (113 tests).
+- **D59, the program that judges G5's tours, is at revision 6** (`70740637`, `g5-d59-rev5`). Last check (`0fd8eebd`): the findings S1 to S5 are closed, two small ones are open (T1, T2). It may stay as development code. **No registered run can start.** The one list of what is missing
+  (decisions, work, tests) is at the end of `REVIEW_REVISION_4_2026-12-24.md`. `test_d59_loop.py` has still not been run (question 3 of the G4 page).
+- **D63, the tour that can pause,** is written and switched off (`5e64cad3`, `g5-pausing-tour`); 144 tests with stand-ins pass. A second look at the repairs is open.
 
 **The PR3 result row opens the G5 renders** (`FACT`, `STEP19_RESULTS.md` §1). The guard reads `main` and wants a title in the form of P-207, the run state COMPLETE or
 the pilot closed, and a status that begins "APPROVED (USER". An approval under P-214 counts. Other wording keeps all renders blocked.
@@ -127,7 +163,7 @@ Source unless named otherwise: `experiments/D49_g6_offline/PHASE_6_G6_PREREGISTR
 | **G6-C** | **G6: interrupted solves.** (1) After a crash proven to come from outside a solve starts again once, from its beginning. (2) Proven = logged by the living runner: it ended the solve itself (below 1 GB, or 6 h of pause), or the worker got signal 9 while in the last minute the kill counter rose, under 2 GB was free and the worker was at most 1.5 times its plan. Reports call this an inference. (3) Own crash, unclear cause, second interruption, or any restart of the machine or WSL: that solve has failed. (4) The other solves go on. (5) Every attempt is reported; a pass after a restart is not a first attempt. (6) Memory: 6 GB free for 10 minutes before a solve, pause below 2 GB, end below 1 GB. (7) A crashed repeat run starts again once under (2); otherwise the result stands as "not reproduced" | P-215 G-27 | §5.4, §5.5, §6.3; V3-14, V3-17 | **USER** (6) |
 | **G6-D** | **G6: gate items 4 and 5.** Item 4 only for a stage-R solve that passed on its first attempt. Item 5 only when every registered solve of the stage has a record or has failed under G6-C. A stage R stopped after 10 failures leaves item 5 open. First-attempt passes are reported beside k of N | adds to P-215 G-2 c, G-5 | §3.1, §5.2; V3-6, V3-13 | P-214 (7) |
 | **G6-E** | **G6: go rule before stage R.** Seven preparation solves (6 short, 1 long), all with a record, at least 200 operations begun, failures at most 2 for 100, 3 for 150, 4 for 200, 5 for 300, 6 for 350, 7 for 399 begun operations (between: `g6_go_rule.py`). A solve that ends without a record counts as one failure unless an outside crash is proven; signal 15 and any stop of ours count too. No go: no stage R under this plan. In stage R: stop if the first 10 solves all fail | adds to P-202 (3), G-29 | §5.3; V3-4, V3-16 | P-214 (8a) |
-| **G6-F** | **G6: machine time and other jobs.** (1) A G6 solve may run beside the user's other project; no second job of this project does. (2) Limits at 1.9 times slower: S 71 h, R 418 h, P 20 h; compiling at most 9 CPU-hours for S1, 9 for the preparation, and 40 for stages S and R together, which with cameras is all compiling during the runs; S1 part 2 with the long solve 60 h. Several lists share a limit; a person adds up their hours. (3) The partial solve S2 is dropped; two long plans are compiled in S1 | P-201 (3), P-218; P-215 G-11, G-13 | §6 (r11); V3-3, V3-5, V3-7 | **USER** (8b) |
+| **G6-F** | **G6: machine time and other jobs.** (1) A G6 solve may run beside the user's other project; no second job of this project does. (2) Limits at 1.9 times slower: S 71 h, R 418 h, P 20 h; compiling at most 9 CPU-hours for S1, 9 for the preparation, and 40 for stages S and R together, which with cameras is all compiling during the runs ⟦these compile limits change if question 19 is answered with yes⟧; S1 part 2 with the long solve 60 h. Several lists share a limit; a person adds up their hours. (3) The partial solve S2 is dropped; two long plans are compiled in S1 | P-201 (3), P-218; P-215 G-11, G-13 | §6 (r11); V3-3, V3-5, V3-7 | **USER** (8b) |
 | **G6-G** | **G6: pose log, in G6 only.** The pose of every piece is saved at each reading and separate code recomputes the cube state. Log missing: not solved. Contradiction: RERUN_REQUIRED | new, stricter | §4.3, V3-2 | P-214 |
 | **G6-H** | **G6: seeds** 52100 to 52999 are reserved in the seed registry | carries out P-215 G-7 | §4.2, V3-10 | P-214 |
 | **G6-I** | **G6: order, sets and announcements.** (1) All planned code first, then the preparation set (V3-18). (2) Machine checks are announced as such before the first set; they are shown, never counted, and their seeds and scrambles are not used again (V3-18). (3) A repair ends a set and starts a new one with new seeds; earlier sets are reported first (V3-15). (4) **Every run needs the user's own yes to exactly that list: machine checks, the first practice set, every further set, stages S and R, every re-run. P-214 does not count.** A further set also needs the words "explicit yes of the user to preparation set ⟦n⟧, not under P-214" (V3-20). (5) Camera code that changes after a "go" gets one set of its own, without the words for a further set (V3-18). (6) Every run is announced, committed and pushed before it starts, with seed, solution and plan hash; every announced solve is run, or a row of the user says why not (V3-19). (7) G6 runs from one folder and one branch | new, stricter | §5.3, §10; `V31_CODE_STATUS.md` L4 | P-214 for the rule (8a); each run: **USER** |
