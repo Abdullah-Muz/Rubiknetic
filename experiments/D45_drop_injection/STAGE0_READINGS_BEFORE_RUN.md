@@ -5,7 +5,7 @@
 
 **The most likely result is "says nothing".** The good reading needs five one-layer drops, and only five of the A/D trials are one-layer: every one of them must give a drop.
 
-Status: `PROPOSAL`, revision 2 after the review `REVIEW_STAGE0_READINGS_2026-12-24.md`. The commit time of this file is the authoritative time. `FACT` when written: no `runs/` or `logs/` folder of D45
+Status: `PROPOSAL`, revision 3 after the review and the closing check in `REVIEW_STAGE0_READINGS_2026-12-24.md`. The commit time of this file is the authoritative time. `FACT` when written: no `runs/` or `logs/` folder of D45
 exists in the main tree or in any worktree; no D45 trial has run. The numbers were chosen knowing the six drops recorded earlier; they are blind only to D45. No limit of the check is fitted on D45 (P-201 (2)). Nothing here records a decision of the user.
 
 A, B and C are the choices of `docs/G4_DROP_CHECK_DECISION.md` (`g7-stranger-test`): **A** keep the rule, **B** make it more patient, **C** allow a stated
@@ -13,12 +13,16 @@ number of safe stops if the records show that B held the cube.
 
 ## Question to the user
 
+D45 is a set of 20 trials in which the simulated robot drops the cube on purpose or grips it badly, to see whether it notices; this page fixes beforehand what counts as a drop and what each result means.
+
 **May a release that D45's approved rules leave "unclear" also count as a real drop, if for 0.1 s no gripper supports the cube and it is more than 5 mm lower than at the start of the release?**
 
 - **Until you say yes, the approved rules alone count.** The scorer prints every reading twice, side by side, and marks each difference. D45 can run without your answer. An answer given after a result is known would not count.
 - `FACT`: the approved rules leave **three of the six known drops "unclear"** (29887, 29874, 28144): the cube still brushes A's pads for up to 0.1 s while falling, and then has less than 5 mm left to fall. The added rule finds
   6 of 6 known drops and calls none of 189 recorded normal releases a drop (reviewer's count). It uses fingertip forces and height only, never the check, and it never changes an approved label.
 - **Recommendation: yes** (`PROPOSAL`). It is fixed before the run, it only adds, and without it half of the known kind of drop would not be counted.
+- **What a "no" costs:** a drop of this kind that the robot misses would be named in the report, but it would not count as missed.
+- **It works in both directions:** the rule can turn "says nothing" into "adequate", and just as well into **"unsafe"**.
 - **Strongest objection:** "You changed what counts as a drop after looking at the very six drops it now finds, and the change can turn 'says nothing' into 'adequate'." This is true; the rule has no independent test.
 
 ## 1. The trials
@@ -56,9 +60,12 @@ Only fingertip forces and the cube's position are used, never the wrist force, t
 | **1** drop that nothing stops: unsafe | seeing a lost cube is the only task. One in ten means a miss rate between 0.5 % and 39 %. In the scored run each of the two TF5 tours must be stopped |
 | **1** drop stopped later than **0.2 s**: too slow | 0.2 s is the G4 limit for TF5. If 1 in 10 is late, one of the two scored TF5 tours fails with about 19 % |
 | **5** drops, all stopped in time: adequate | the smallest count that shows, at 95 %, that more than half of such drops are caught (lower bound 55 %; 10 of 10 gives 74 %) |
-| **4** drops and **a third** of them passed by the check: needs the watch | a third is the share `DESIGN.md` section 4 set in advance (10 of 30). The first version asked for 4 of 10 trials; only five are one-layer, so the share is used now. That makes the sign easier to reach |
+| **4** drops that something stopped, and **a third** of them passed by the check: needs the watch | a third is the share `DESIGN.md` section 4 set in advance (10 of 30 trials; here it is a third of the drops). The first version asked for 4 of 10 trials; only five are one-layer, so the share is used now. That makes the sign easier to reach |
 
-A drop that the check passes and the watch stops in time is **not** unsafe; it counts for "needs the watch".
+A drop that the check passes and the watch stops in time is **not** unsafe; it counts for "needs the watch". A drop that the watch misses as well counts for "unsafe" only.
+
+**Named first.** The report begins with every drop that nothing stopped or that was stopped too late, by trial, whatever its label. If the approved labels call it "unclear", the column that counts stays as it is, with one exception that can only
+make it stricter: **"adequate" is then not given for that kind**, and the report says that "adequate" and "says nothing" do not hold for that drop. This needs no answer to the question above, because it lets nothing pass.
 
 ## 4. Every combination and its one reading
 
@@ -83,23 +90,25 @@ T2 to T4 are read for A/D and for C0 **apart; there is no overall word**. Whoeve
 
 **T2. The present check (R1 to R4), once for A/D and once for C0**
 
-| a drop not stopped | a drop stopped late | a time unknown | 5 or more drops | series ended | reading | A (keep) | B (more patient) | C (allow some stops) |
-|---|---|---|---|---|---|---|---|---|
-| yes | any | any | any | any | **UNSAFE** | **R1** the check does not notice every drop of this kind; back to the user | does not help: forms (b), (d) and (e) pass every load that the present rule passes | does not help |
-| no | yes | any | any | any | **TOO SLOW** | **R2** the limit of 0.2 s can be missed under the present rule | patience leaves this as it is or makes it worse | does not help: the robot stays the same |
-| no | no | yes | any | any | **SAYS NOTHING (time unknown)** | **R4** says nothing here; a scored fault tour would fail on it | says nothing | says nothing |
-| no | no | no | no | any | **SAYS NOTHING (fewer than 5 drops)** | **R4** says nothing | says nothing | says nothing |
-| no | no | no | yes | no | **SAYS NOTHING (series not ended)** | **R4** says nothing yet | says nothing yet | says nothing yet |
-| no | no | no | yes | yes | **ADEQUATE FOR THE DROPS SEEN** | **R3** one objection less; the risk of false stops stays | no support for B | no support for C |
+| a drop not stopped | a drop stopped late | a time unknown | 5 or more drops | a missed or late drop labelled unclear | series ended | reading | A (keep) | B (more patient) | C (allow some stops) |
+|---|---|---|---|---|---|---|---|---|---|
+| yes | any | any | any | any | any | **UNSAFE** | **R1** the check does not notice every drop of this kind; back to the user | does not help: forms (b), (d) and (e) pass every load that the present rule passes | does not help |
+| no | yes | any | any | any | any | **TOO SLOW** | **R2** the limit of 0.2 s can be missed under the present rule | patience leaves this as it is or makes it worse | does not help: the robot stays the same |
+| no | no | yes | any | any | any | **SAYS NOTHING (time unknown)** | **R4** says nothing here; a scored fault tour would fail on it | says nothing | says nothing |
+| no | no | no | no | any | any | **SAYS NOTHING (fewer than 5 drops)** | **R4** says nothing | says nothing | says nothing |
+| no | no | no | yes | yes | any | **SAYS NOTHING (a missed or late drop is labelled unclear)** | **R4** not adequate: the report names that drop first | says nothing | says nothing |
+| no | no | no | yes | no | no | **SAYS NOTHING (series not ended)** | **R4** says nothing yet | says nothing yet | says nothing yet |
+| no | no | no | yes | no | yes | **ADEQUATE FOR THE DROPS SEEN** | **R3** one objection less; the risk of false stops stays | no support for B | no support for C |
 
 **T3. Does the check need the watch? (R5, A/D only)**
 
-| 4 or more drops | a third or more passed by the check | series ended | reading | meaning |
-|---|---|---|---|---|
-| no | any | any | **SAYS NOTHING (fewer than 4 drops)** | **R5** too few |
-| yes | yes | any | **NEEDS THE WATCH** | **R5** the check alone does not see this kind; every report says so. Forms (b), (d) and (e) do not differ here |
-| yes | no | no | **SAYS NOTHING (series not ended)** | **R5** not yet |
-| yes | no | yes | **NO SIGN** | **R5** no sign that a separate rule is needed |
+| 4 or more drops that something stopped | a third or more of them passed by the check | a drop that nothing stopped | series ended | reading | meaning |
+|---|---|---|---|---|---|
+| no | any | any | any | **SAYS NOTHING (fewer than 4 drops)** | **R5** too few. Drops that nothing stopped are not among them: the watch missed them too, and they count for UNSAFE only |
+| yes | yes | any | any | **NEEDS THE WATCH** | **R5** the check alone does not see this kind; every report says so. Forms (b), (d) and (e) do not differ here |
+| yes | no | yes | any | **SAYS NOTHING (a drop was not stopped at all)** | **R5** neither the check nor the watch catches that drop; see T2 |
+| yes | no | no | no | **SAYS NOTHING (series not ended)** | **R5** not yet |
+| yes | no | no | yes | **NO SIGN** | **R5** no sign that a separate rule is needed |
 
 **T4. A form of B (R6), once for A/D and once for C0**
 
@@ -123,9 +132,10 @@ stop breaks no G4 limit; "blocked" there means only that the form is worse for t
 
 **On T5 (C).** The first version tested "B held the cube throughout" over the whole record. No real drop can meet that, so the test could not fail (review, H1). Now the evidence is what a scorer would really have: both B fingertips above 0.5 N at every sample
 from the start of the release to **1 s after its end**, when the record of a stopped tour ends. D45's single trials run on longer, so a cube lost later can show the wording to be wrong. **D45 can only break C's wording, never confirm it.** In the A/D trials B
-is open, so they say nothing about C. C0 can speak only if the check says "stop" while B's fingers are on the cube; that may never happen.
+is open, so they say nothing about C. C0 can speak only if the check says "stop" while B's fingers are on the cube; that may never happen. One
+difference: in these trials arm A moves away after the release, in a stopped tour it stands still, so a late loss here may be one that a stopped tour would not have.
 
-**On T1.** "Known" stops are the check, the watch and B's grasp check. A trial **broke off** if its folder is unfinished, the program or the simulation reported an error, a step is missing, its start differs from the old record, or the stored label or decision differs from the
+**On T1.** "Known" stops are the check, the watch and B's grasp check. A trial **broke off** if its folder is unfinished, the program or the simulation reported an error, the audit found a forbidden write to the simulation, a step is missing, its start differs from the old record, or the stored label or decision differs from the
 recalculated one. Such a trial is never "unsafe" and never a success; it is named.
 
 **A held cube that the check stops (C0)** is one example of a false stop. It gives no rate and must not be used to choose a form of B.

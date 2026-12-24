@@ -280,6 +280,8 @@ def load_run(d: Path) -> dict:
         why.append("harness error: " + str(rec["harness_error"]).split("\n")[0][:120])
     if rec.get("numerical_failures"):
         why.append("numerical failures")
+    if rec.get("audit_violations"):
+        why.append("audit violation (a forbidden write to the simulation): " + str(rec["audit_violations"])[:120])
     if s.get("every_sim_step_hooked") is False:
         why.append("not every simulation step was recorded")
     if (s.get("prefix_bitwise") or {}).get("identical") is False:
@@ -393,20 +395,22 @@ TABLES = {
                     ((NO, "held", ("other", "none"), None), "HELD, PASSED", "no reading"),
                     ((NO, "moved", None, None), "MOVED IN B", "no reading on the check; the distance is reported; see T5"),
                     ((NO, "unclear", None, None), "NO RELEASE OR UNCLEAR", "no reading; counted and named")]},
-    "T2": {"title": "T2. The present check (R1 to R4), once for A/D and once for C0", "of": {"a drop not stopped": (YES, NO), "a drop stopped late": (YES, NO), "a time unknown": (YES, NO), "5 or more drops": (YES, NO), "series ended": (YES, NO)},
+    "T2": {"title": "T2. The present check (R1 to R4), once for A/D and once for C0", "of": {"a drop not stopped": (YES, NO), "a drop stopped late": (YES, NO), "a time unknown": (YES, NO), "5 or more drops": (YES, NO), "a missed or late drop labelled unclear": (YES, NO), "series ended": (YES, NO)},
            "cols": ("reading", "A (keep)", "B (more patient)", "C (allow some stops)"),
-           "rows": [((YES, None, None, None, None), "UNSAFE", "**R1** the check does not notice every drop of this kind; back to the user", "does not help: forms (b), (d) and (e) pass every load that the present rule passes", "does not help"),
-                    ((NO, YES, None, None, None), "TOO SLOW", "**R2** the limit of 0.2 s can be missed under the present rule", "patience leaves this as it is or makes it worse", "does not help: the robot stays the same"),
-                    ((NO, NO, YES, None, None), "SAYS NOTHING (time unknown)", "**R4** says nothing here; a scored fault tour would fail on it", "says nothing", "says nothing"),
-                    ((NO, NO, NO, NO, None), "SAYS NOTHING (fewer than 5 drops)", "**R4** says nothing", "says nothing", "says nothing"),
-                    ((NO, NO, NO, YES, NO), "SAYS NOTHING (series not ended)", "**R4** says nothing yet", "says nothing yet", "says nothing yet"),
-                    ((NO, NO, NO, YES, YES), "ADEQUATE FOR THE DROPS SEEN", "**R3** one objection less; the risk of false stops stays", "no support for B", "no support for C")]},
-    "T3": {"title": "T3. Does the check need the watch? (R5, A/D only)", "of": {"4 or more drops": (YES, NO), "a third or more passed by the check": (YES, NO), "series ended": (YES, NO)},
+           "rows": [((YES, None, None, None, None, None), "UNSAFE", "**R1** the check does not notice every drop of this kind; back to the user", "does not help: forms (b), (d) and (e) pass every load that the present rule passes", "does not help"),
+                    ((NO, YES, None, None, None, None), "TOO SLOW", "**R2** the limit of 0.2 s can be missed under the present rule", "patience leaves this as it is or makes it worse", "does not help: the robot stays the same"),
+                    ((NO, NO, YES, None, None, None), "SAYS NOTHING (time unknown)", "**R4** says nothing here; a scored fault tour would fail on it", "says nothing", "says nothing"),
+                    ((NO, NO, NO, NO, None, None), "SAYS NOTHING (fewer than 5 drops)", "**R4** says nothing", "says nothing", "says nothing"),
+                    ((NO, NO, NO, YES, YES, None), "SAYS NOTHING (a missed or late drop is labelled unclear)", "**R4** not adequate: the report names that drop first", "says nothing", "says nothing"),
+                    ((NO, NO, NO, YES, NO, NO), "SAYS NOTHING (series not ended)", "**R4** says nothing yet", "says nothing yet", "says nothing yet"),
+                    ((NO, NO, NO, YES, NO, YES), "ADEQUATE FOR THE DROPS SEEN", "**R3** one objection less; the risk of false stops stays", "no support for B", "no support for C")]},
+    "T3": {"title": "T3. Does the check need the watch? (R5, A/D only)", "of": {"4 or more drops that something stopped": (YES, NO), "a third or more of them passed by the check": (YES, NO), "a drop that nothing stopped": (YES, NO), "series ended": (YES, NO)},
            "cols": ("reading", "meaning"),
-           "rows": [((NO, None, None), "SAYS NOTHING (fewer than 4 drops)", "**R5** too few"),
-                    ((YES, YES, None), "NEEDS THE WATCH", "**R5** the check alone does not see this kind; every report says so. Forms (b), (d) and (e) do not differ here"),
-                    ((YES, NO, NO), "SAYS NOTHING (series not ended)", "**R5** not yet"),
-                    ((YES, NO, YES), "NO SIGN", "**R5** no sign that a separate rule is needed")]},
+           "rows": [((NO, None, None, None), "SAYS NOTHING (fewer than 4 drops)", "**R5** too few. Drops that nothing stopped are not among them: the watch missed them too, and they count for UNSAFE only"),
+                    ((YES, YES, None, None), "NEEDS THE WATCH", "**R5** the check alone does not see this kind; every report says so. Forms (b), (d) and (e) do not differ here"),
+                    ((YES, NO, YES, None), "SAYS NOTHING (a drop was not stopped at all)", "**R5** neither the check nor the watch catches that drop; see T2"),
+                    ((YES, NO, NO, NO), "SAYS NOTHING (series not ended)", "**R5** not yet"),
+                    ((YES, NO, NO, YES), "NO SIGN", "**R5** no sign that a separate rule is needed")]},
     "T4": {"title": "T4. A form of B (R6), once for A/D and once for C0", "of": {"a drop made late or passed by the form": (YES, NO)},
            "cols": ("reading", "meaning"),
            "rows": [((YES,), "BLOCKED", "**R6** the form loses a drop that the present rule stops in time"),
@@ -464,7 +468,16 @@ def lower_bound(n: int, a: float = 0.05) -> float:
     return 0.0 if n == 0 else a ** (1.0 / n)
 
 
+def missed_or_late(rows: list[dict]) -> list[dict]:
+    """Every drop that nothing stopped, and every one stopped too late, whatever its approved label. Named first in the
+    report. The height rule only adds drops, so the labels with it hold them all."""
+    out = [{"id": r["id"], "class": r["class"], "hold": r["hold"], "what": r["counts_as"], "approved_label": r["label_D45"], "in_the_counted_column": r["counts_as_D45"] == r["counts_as"]}
+           for r in rows if r["counts_as"] in ("NOT STOPPED", "LATE")]
+    return sorted(out, key=lambda x: x["what"] != "NOT STOPPED")
+
+
 def _view(rows: list[dict], end: str, ended: bool) -> dict:
+    hidden = {x["id"]: x["what"] for x in missed_or_late(rows)}
     one = [r for r in rows if r["hold"] == "c1"]
     yn = lambda x: YES if x else NO
     out = {}
@@ -472,7 +485,8 @@ def _view(rows: list[dict], end: str, ended: bool) -> dict:
         k = [r for r in one if r["class"] == kind]
         by = {c: [r["id"] for r in k if r["counts_as" + end] == c] for c in [x[1] for x in TABLES["T1"]["rows"]]}
         n = sum(len(by[c]) for c in DROPS)
-        row = pick("T2", yn(by["NOT STOPPED"]), yn(by["LATE"]), yn(by["TIME UNKNOWN"]), yn(n >= MIN_LOSSES), yn(ended))
+        row = pick("T2", yn(by["NOT STOPPED"]), yn(by["LATE"]), yn(by["TIME UNKNOWN"]), yn(n >= MIN_LOSSES),
+                   yn(any(r["id"] in hidden and r["counts_as" + end] not in DROPS for r in k)), yn(ended))
         out[f"present_rule_{kind}"] = {"reading": row[1], "drops": n, "trials": {c: v for c, v in by.items() if v},
                                        "caught_at_least_95": lower_bound(n) if row[1].startswith("ADEQUATE") else None}
         base = [r for r in k if r["counts_as" + end] == "IN TIME" and r["first_stop"][0] == "check"]
@@ -481,9 +495,10 @@ def _view(rows: list[dict], end: str, ended: bool) -> dict:
         for form, ks in FORMS.items():
             w = [r["id"] for r in base if any(bad(r["options"][x]) for x in ks)]
             out[f"choice_B_{kind}"][form] = {"reading": pick("T4", yn(w))[1], "trials": w, "compared": len(base)}
-    ad = [r for r in one if r["class"] == "AD" and r["counts_as" + end] in DROPS]                      # R5
+    ad = [r for r in one if r["class"] == "AD" and r["counts_as" + end] in DROPS and r["counts_as" + end] != "NOT STOPPED"]     # R5
+    missed = any(r["class"] == "AD" and hidden.get(r["id"]) == "NOT STOPPED" for r in one)
     past = [r["id"] for r in ad if r["options"].get(PRESENT, {}).get("decision") == "ok"]
-    out["needs_the_watch"] = {"reading": pick("T3", yn(len(ad) >= MIN_WATCH), yn(3 * len(past) >= len(ad) and past), yn(ended))[1], "passed_by_the_check": past, "drops": len(ad)}
+    out["needs_the_watch"] = {"reading": pick("T3", yn(len(ad) >= MIN_WATCH), yn(3 * len(past) >= len(ad) and past), yn(missed), yn(ended))[1], "passed_by_the_check": past, "drops": len(ad)}
     c = [r for r in one if not r["broke"] and r["options"].get(PRESENT, {}).get("decision") == "drop" and r["B_held_evidence"]]   # R7
     wrong = [r["id"] for r in c if r["counts_as" + end] in DROPS]
     moved = [(r["id"], r["moved_mm"], r["moved_deg"]) for r in c if r["counts_as" + end] == "MOVED IN B"]
@@ -507,7 +522,7 @@ def reading(rows: list[dict], ended: bool = True, first_run_identical: bool | No
         return {"counts": "nothing", "why": "the first comparison run differs from its old record: the whole series says nothing"}
     a, h = _view(rows, "_D45", ended), _view(rows, "", ended)
     wa, wh = _words(a), _words(h)
-    return {"counts": "approved_labels", "series_ended": ended, "approved_labels": a, "with_height_rule": h,
+    return {"counts": "approved_labels", "missed_or_late_drops": missed_or_late(rows), "series_ended": ended, "approved_labels": a, "with_height_rule": h,
             "readings_that_differ": {k: [wa[k], wh[k]] for k in wa if wa[k] != wh[k]}}
 
 
@@ -523,8 +538,18 @@ def _f(x, n=3):
     return "-" if x is None else f"{x:.{n}f}"
 
 
+def first_lines(rows: list[dict]) -> list[str]:
+    """What the report names before anything else."""
+    L = []
+    for x in missed_or_late(rows):
+        what = "NOTHING STOPPED THIS DROP" if x["what"] == "NOT STOPPED" else "THIS DROP WAS STOPPED TOO LATE"
+        note = "" if x["in_the_counted_column"] else f'; the approved labels call it "{x["approved_label"]}", so it is not in the column that counts: "adequate" and "says nothing" there do not hold for this drop'
+        L.append(f"{what}: {x['id']} ({x['class']}, {'one-layer' if x['hold'] == 'c1' else 'two-layer'}){note}.")
+    return L or ["No drop was left unstopped or stopped too late, under either set of labels."]
+
+
 def report(rows: list[dict]) -> str:
-    L = ["UNSCORED. D45 cannot measure how often a clean tour is stopped by mistake.", "",
+    L = ["UNSCORED. D45 cannot measure how often a clean tour is stopped by mistake.", "", *first_lines(rows), "",
          "| trial | class | hold | approved label | counts as | with the height rule | counts as | rested on B's finger | first stop | after last contact, s | B held (evidence of C) |", "|" + "---|" * 11]
     for r in rows:
         fs = r["first_stop"]

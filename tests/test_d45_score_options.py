@@ -377,7 +377,7 @@ def test_every_combination_has_exactly_one_reading_on_the_page_and_the_scorer_gi
         for state in itertools.product(*t["of"].values()):
             assert so.pick(name, *state)[1] == page_says(name, *state)
             n += 1
-    assert n == 2 * 4 * 3 * 3 + 2 ** 5 + 2 ** 3 + 2 + 2 ** 2
+    assert n == 2 * 4 * 3 * 3 + 2 ** 6 + 2 ** 4 + 2 + 2 ** 2
 
 
 def test_every_trial_state_is_put_where_the_page_says():
@@ -393,22 +393,28 @@ def test_every_trial_state_is_put_where_the_page_says():
 
 def stub(i, cat, kind="AD", check="drop", ev=False, late_form=False):
     e = {"decision": check, "after_last_contact_s": 0.1}
-    return {"id": f"S{i}", "class": kind, "hold": "c1", "broke": [], "counts_as": cat, "counts_as_D45": cat, "first_stop": ("check", 1.0), "B_held_evidence": ev, "moved_mm": 1.5, "moved_deg": 0.0,
+    return {"id": f"S{i}", "class": kind, "hold": "c1", "broke": [], "counts_as": cat, "counts_as_D45": cat, "label_D45": "dropped", "first_stop": ("check", 1.0), "B_held_evidence": ev, "moved_mm": 1.5, "moved_deg": 0.0,
             "options": {k: ({"decision": "drop", "after_last_contact_s": 0.3} if late_form and k == "d" else e) for k in O}}
 
 
 @pytest.mark.parametrize("kind", ["AD", "C0"])
 def test_readings_of_every_combination_of_trials_match_the_page(kind):
     yn = lambda x: "yes" if x else "no"
-    for miss, late, unk, five, end in itertools.product((True, False), repeat=5):
+    for miss, late, unk, five, hidden, end in itertools.product((True, False), repeat=6):
         cats = ["NOT STOPPED"] * miss + ["LATE"] * late + ["TIME UNKNOWN"] * unk
         cats += ["IN TIME"] * ((5 if five else 4) - len(cats))
-        got = approved([stub(i, c, kind) for i, c in enumerate(cats)], ended=end)[f"present_rule_{kind}"]["reading"]
-        assert got == page_says("T2", *map(yn, (miss, late, unk, five, end)))
-    for n, past, end in itertools.product((3, 4, 5), range(6), (True, False)):
+        r = [stub(i, c, kind) for i, c in enumerate(cats)]
+        for what in ("NOT STOPPED", "LATE") if hidden else ():
+            r.append({**stub(20, what, kind), "id": what, "label_D45": "unclassified", "counts_as_D45": "NO RELEASE OR UNCLEAR"})
+        q = so.reading(r, ended=end)
+        got = q["approved_labels"][f"present_rule_{kind}"]["reading"]
+        assert got == page_says("T2", *map(yn, (miss, late, unk, five, hidden, end)))
+        assert [x["id"] for x in q["missed_or_late_drops"] if not x["in_the_counted_column"]] == (["NOT STOPPED", "LATE"] if hidden else [])
+    for n, past, missed, end in itertools.product((3, 4, 5), range(6), (True, False), (True, False)):
         if past <= n:
             r = [stub(i, "IN TIME", check="ok" if i < past else "drop") for i in range(n)]
-            assert approved(r, ended=end)["needs_the_watch"]["reading"] == page_says("T3", yn(n >= 4), yn(past / n >= 1 / 3), yn(end))
+            r += [stub(30 + i, "NOT STOPPED", check="ok") for i in range(3 * missed)]     # never counted among the n
+            assert approved(r, ended=end)["needs_the_watch"]["reading"] == page_says("T3", yn(n >= 4), yn(past / n >= 1 / 3), yn(missed), yn(end))
     for bad in (True, False):
         assert approved([stub(0, "IN TIME", kind, late_form=bad)])[f"choice_B_{kind}"]["d"]["reading"] == page_says("T4", yn(bad))
     for drop, moved in itertools.product((True, False), repeat=2):
@@ -421,7 +427,7 @@ def test_the_page_and_the_code_use_the_same_numbers():
     for r in ("R1", "R2", "R3", "R4", "R5", "R6", "R7"):
         assert f"**{r}**" in page, r
     assert (so.LIMIT_S, so.MIN_LOSSES, so.MIN_WATCH, so.SETTLE_S) == (0.2, 5, 4, 1.0)
-    for x in ("later than **0.2 s**", "| **5** drops", "| **4** drops and **a third**", "**1 s after its end**", "no value of S is chosen on these trials", "the approved rules alone count"):
+    for x in ("later than **0.2 s**", "| **5** drops", "| **4** drops that something stopped, and **a third**", "**\"adequate\" is then not given for that kind**", "What a \"no\" costs", "just as well into **\"unsafe\"**", "**1 s after its end**", "no value of S is chosen on these trials", "the approved rules alone count"):
         assert x in page, x
     assert "cannot measure" in page.split("\n")[2] and "most likely result is \"says nothing\"" in page
 
@@ -482,3 +488,22 @@ def test_no_mujoco_no_gate_code_no_frozen_path():
     for f in ("score_options.py", "STAGE0_READINGS_BEFORE_RUN.md"):
         assert not inj.under_frozen(f"experiments/D45_drop_injection/{f}", frozen)
     assert not inj.under_frozen("tests/test_d45_score_options.py", frozen)
+
+
+# ---- what the report names first ----------------------------------------------------------------------------------------------------
+def test_missed_and_late_drops_are_named_first_whatever_their_label():
+    r = [stub(0, "IN TIME"), {**stub(1, "LATE", "C0"), "label_D45": "dropped"}, {**stub(2, "NOT STOPPED"), "label_D45": "unclassified", "counts_as_D45": "NO RELEASE OR UNCLEAR"},
+         {**stub(3, "NOT STOPPED"), "hold": "straddle", "label_D45": "partial_load"}]
+    a, b, c = so.first_lines(r)
+    assert a.startswith("NOTHING STOPPED THIS DROP: S2 (AD, one-layer)") and '"unclassified"' in a and '"adequate" and "says nothing" there do not hold for this drop' in a
+    assert b == "NOTHING STOPPED THIS DROP: S3 (AD, two-layer)." and c == "THIS DROP WAS STOPPED TOO LATE: S1 (C0, one-layer)."
+    assert so.first_lines(r[:1]) == ["No drop was left unstopped or stopped too late, under either set of labels."]
+
+
+def test_the_report_begins_with_the_missed_drop(tmp_path, capsys):
+    first_run(tmp_path / "runs")
+    write_run(tmp_path / "runs", "clear", tid="A07")
+    write_run(tmp_path / "runs", "rest_forever", tid="A09")
+    assert so.main(["--runs", str(tmp_path / "runs")]) == 0
+    text = capsys.readouterr().out
+    assert text.index("NOTHING STOPPED THIS DROP: A09") < text.index("| trial |") and text.index("NOTHING STOPPED") < 100

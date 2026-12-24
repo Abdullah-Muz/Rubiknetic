@@ -1,5 +1,6 @@
 """Closing check of the D45 stage-0 readings, revision 2 (a651eda2..fc218cfd): the reviewer's cases. No MuJoCo, no D45 result (none exists).
-``open_``: strict expected failure, the behaviour asked for; FACT: what page and scorer do today."""
+The reviewer's three strict expected failures (N1 to N3) are normal tests since revision 3 of the page; its author removed no condition and added some.
+The tables T2 and T3 have one more condition each since then, so there are 158 combinations instead of 118. FACT: what page and scorer do today."""
 from __future__ import annotations
 
 import importlib.util
@@ -12,10 +13,6 @@ _spec = importlib.util.spec_from_file_location("d45_review_1", Path(__file__).wi
 R = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R)
 so, trial, good, PAGE = R.so, R.trial, R.good, R.T.D45 / "STAGE0_READINGS_BEFORE_RUN.md"
-
-
-def open_(what):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_STAGE0_READINGS_2026-12-24, closing check, {what}")
 
 
 def page_tables() -> dict:
@@ -35,8 +32,8 @@ def page_tables() -> dict:
     return out
 
 
-def test_the_page_alone_gives_one_reading_for_each_of_the_118_combinations_and_the_scorer_the_same():
-    values = {"T1": [("yes", "no"), ("drop", "held", "moved", "unclear"), ("known", "other", "none"), ("in time", "late", "unknown")], "T2": [("yes", "no")] * 5, "T3": [("yes", "no")] * 3,
+def test_the_page_alone_gives_one_reading_for_each_of_the_158_combinations_and_the_scorer_the_same():
+    values = {"T1": [("yes", "no"), ("drop", "held", "moved", "unclear"), ("known", "other", "none"), ("in time", "late", "unknown")], "T2": [("yes", "no")] * 6, "T3": [("yes", "no")] * 4,
               "T4": [("yes", "no")], "T5": [("yes", "no")] * 2}
     page, n = page_tables(), 0
     assert set(page) == set(values)
@@ -45,7 +42,7 @@ def test_the_page_alone_gives_one_reading_for_each_of_the_118_combinations_and_t
             hit = [word for cond, word in page[t] if len(cond) == len(state) and all(c == "any" or x in c.split(" or ") for c, x in zip(cond, state))]
             assert len(hit) == 1 and so.pick(t, *state)[1] == hit[0], (t, state, hit)
             n += 1
-    assert n == 118
+    assert n == 158
 
 
 def both(rows, name="present_rule_AD"):
@@ -65,26 +62,38 @@ def test_FACT_a_missed_drop_can_stand_only_in_the_column_that_does_not_count(tmp
     assert both([*good(tmp_path, 4), missed_but_unclear(tmp_path, "A11", "AD")]) == ("SAYS NOTHING (fewer than 5 drops)", "UNSAFE")
 
 
-@open_("N1: a missed drop that the approved labels call unclear leaves 'adequate' standing in the column that counts (reachable in C0 only: A/D has just five one-layer trials)")
+# repaired: N1: a missed drop that the approved labels call unclear leaves 'adequate' standing in the column that counts (reachable in C0 only: A/D has just five one-layer trials)
 def test_N1_adequate_does_not_stand_beside_a_missed_drop(tmp_path):
     five = [trial(tmp_path, "clear", tid=f"C{i}", cls="C0") for i in range(5)]
     a, h = both([*five, missed_but_unclear(tmp_path, "C0-13-1", "C0")], "present_rule_C0")
     if h != "UNSAFE":
         raise RuntimeError("the case was not set up")
     assert not a.startswith("ADEQUATE")
+    assert a == "SAYS NOTHING (a missed or late drop is labelled unclear)"
+    text = so.report([*five, missed_but_unclear(tmp_path / "b", "C0-13-1", "C0")])
+    assert text.index("NOTHING STOPPED THIS DROP: C0-13-1") < text.index("| trial |")
+    late = trial(tmp_path, "late", tid="C0-13-2", cls="C0", change=R.brush)            # stopped too late and labelled unclear: the same
+    if (late["label_D45"], late["counts_as"]) != ("unclassified", "LATE"):
+        raise RuntimeError("the case was not set up")
+    assert both([*five, late], "present_rule_C0") == (a, "TOO SLOW")
 
 
-@open_("N2: 'needs the watch' is said although the watch did not stop these drops either")
+# repaired: N2: 'needs the watch' is said although the watch did not stop these drops either
 def test_N2_needs_the_watch_is_not_said_where_the_watch_failed_too(tmp_path):
     q = so.reading([trial(tmp_path, "rest_forever", tid=f"W{i}") for i in range(4)])["approved_labels"]
     if q["present_rule_AD"]["reading"] != "UNSAFE":
         raise RuntimeError("the case was not set up")
     assert q["needs_the_watch"]["reading"] != "NEEDS THE WATCH"
+    assert q["needs_the_watch"]["drops"] == 0
+    q = so.reading([*good(tmp_path, 4), trial(tmp_path, "rest_forever", tid="W9")])["approved_labels"]
+    assert (q["present_rule_AD"]["reading"], q["needs_the_watch"]["reading"]) == ("UNSAFE", "SAYS NOTHING (a drop was not stopped at all)")      # nor "no sign"
 
 
-@open_("N3: a run in which the audit found a forbidden write to the simulation counts like any other")
+# repaired: N3: a run in which the audit found a forbidden write to the simulation counts like any other
 def test_N3_an_audit_violation_breaks_a_trial_off(tmp_path):
-    assert trial(tmp_path, "clear", audit_violations=["qpos written"])["counts_as_D45"] == "BROKE OFF"
+    r = trial(tmp_path, "clear", audit_violations=["qpos written"])
+    assert r["counts_as_D45"] == "BROKE OFF"
+    assert "qpos written" in r["broke"][0] and "qpos written" in so.report([r]) and so.reading([r])["approved_labels"]["present_rule_AD"]["drops"] == 0
 
 
 def test_the_command_line_gives_no_adequate_without_the_first_comparison_run(tmp_path, capsys):
