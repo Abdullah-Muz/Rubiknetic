@@ -328,3 +328,6 @@ These words anywhere in the row refuse it: open, pending, proposed, proposal, aw
 
 **Reviewer's tests:** the marks of the three cases of L1 are removed because they pass. The case of L2 stays an expected failure: the same command is still refused, and the message now names the right one. Eight cases that recorded the
 old behaviour (one of L1, seven of L4) are now marked "no longer so"; their text is unchanged. In `test_d49_review_planned_code.py` the last cell of the made-up good row was brought up to the new rule; every row that had to be refused still is.
+
+**Tests on the final code (`663a6baa`), one file at a time:** 57 files, 978 passed, 0 failed, 5 skipped, 19 expected failures: seven older ones about rule G-24 (iv), eleven recorded behaviours that no longer hold (three loose rows, eight above),
+and the case of L2. Not run, by order: `test_d49_review_v31_code.py`.
