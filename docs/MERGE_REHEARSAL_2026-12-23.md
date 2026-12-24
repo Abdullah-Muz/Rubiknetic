@@ -1,9 +1,13 @@
 # Merge rehearsal of 2026-12-23: order, commands, conflicts, checks
 
-**`PROPOSAL` for the order; nothing was merged.** First written while PR3 ran. `main` = `49cac47f`. The rehearsal used `git merge-tree --write-tree` and `git commit-tree` only:
+**`PROPOSAL` for the order; nothing was merged.** First written while PR3 ran, with `main` at `49cac47f`; **newest pass: `main` at `302d522f`** (section 1). The rehearsal used `git merge-tree --write-tree` and `git commit-tree` only:
 no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts and questions: `docs/ROWS_AFTER_PR3_G5_G6_G7.md`.
 
 ## 1. Result
+
+**Eighth pass, 2026-12-24, `main` at `302d522f`** (P-228, P-229 and five README corrections; git only): **one conflict, in step 10, `README.md`; none in the other 14 branches.** Heads as in the table below, but `g6-offline-tools` is at `03d68627`.
+- *Place:* the table of research questions, rows 4 and 5. `main` changed row 4 (round 3), `g7-stranger-test` changed row 5 (camera figures); they stand next to each other.
+- *Resolution:* row 4 from `main`, row 5 from `g7-stranger-test`. Everything else in the README merges by itself.
 
 **Seventh pass, 2026-12-24, with the new `main` `876bc59e`** (PR3's records, rows P-219 to P-227, new README; git only): **0 conflicts,** each branch alone and all 15 one after the other in the order of section 2, the six patches left out.
 
@@ -18,7 +22,7 @@ no checkout, no branch, no tag. **No test was run on a merged tree.** Row texts 
 | `g4-postpilot-prep` | `3c04385f` | `g5-plan-from-camera` | `e9c6f253` |
 | `g4-freeze-r3` | `acacdb5f` | | |
 
-- The README merges cleanly too, although both sides changed it. `main` has changed no controller path since `49cac47f`. No test was run; the checks of section 5 were not repeated for branches that moved.
+- The README merged cleanly in this pass; since `d58ff09d` it does not (eighth pass). `main` has changed no controller path since `49cac47f`. No test was run; the checks of section 5 were not repeated for branches that moved.
 - **Merge 2 is not approved** (P-223). It waits for the choice between way I and way II ([`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md)). R2 is done: the technical report has no open PR3 place any more.
 
 **The tests have now been run on a merged tree** (`docs/MERGE_TEST_RUN_2026-12-24.md`, `g4-decision-audit`, `1bf49df7`; done by another agent in a rehearsal worktree that is never pushed; PASS order, steps 1 to 7 with 1b and 3b, without the technical report, G5, G6 and G7).
@@ -139,7 +143,7 @@ of the "Next" paragraph (lines 208 to 212) merge cleanly. *Resolution:* keep the
 | Id | Finding | Before | Proposed repair |
 |---|---|---|---|
 | **R1** | **Repaired in `71a5fdba`.** The G5 tests switched MuJoCo off for the whole test run. Now the switch is set only when a D47 script runs as a program, and `tests/test_perception_no_leaks.py` guards it. `FACT` (read): no file in `tests/` of the merged tree, and no D47 module they import, switches it off on import any more | – | None. The full CI command after step 13 is still the proof |
-| **R2** | **`g7-techreport-update` still holds 13 open `⟦PR3: …⟧` places** (10 of 23 filled at `96cd6bfd`, file names with `_v8`, and the order after a pass corrected). They wait for the accepted reading and its rows, for the memory file of step `derive`, and for the D58 readings; appendix A.1 of the report lists them. The mark `⟦NOT ACCEPTED⟧` stands at every place that states the mechanical reading | step 8 | After the answer A1: fill them, remove the marks, run `experiments/G7_techreport_checks/verify_pr3_numbers_2026-12-24.py` again and compare the checksums (it then expects the marks and must be adapted), then merge |
+| **R2** | **Done in `4bfa52d1`** (2026-12-24): the 13 open PR3 places of `g7-techreport-update` are filled or deleted, the marks for "not accepted" are gone, and the number check ran against the committed files (108 checks, 0 mismatches) | – | None |
 | **R3** | **Repaired in `325ba557`:** the D47 images have an entry of their own in `NOTICE`; steps 13 and 14 merge without conflict (`FACT`) | – | None |
 | **R4** | **Two folders `D52`:** `D52_receive_squaring` on `main`, `D52_g5_scored` in step 14. `D50` doubles as well (`D50_verify_g4`, `D50_tour_gif`), but is cited in the G4 tools: leave it | step 14 | Rename the second to `D60_g5_scored`. All references: section 9 |
 | **R5** | **A computer name** (`DESKTOP-…`) stands in `experiments/D49_g6_offline/results/solver_lengths_2026-12-19.json`. The branch is already public, and one file on `main` has it too | step 11, optional | Belongs to the postponed privacy work. Decide there |

@@ -2,7 +2,7 @@
 
 **The open G4 questions are now put together on one page: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md). This page is an annex to it.** *(2026-12-24, 10:13Z: a short test is proposed first; whether this check is kept or changed is asked after it. The recommendation below was made before the risk from the twisting cube was described.)*
 
-**`PROPOSAL`, 2026-12-24. Nothing is decided, no answer is recorded here, no code was changed.** PR3 counts as passed only if you accept the reading under exception V8 (question A1).
+**`PROPOSAL`, 2026-12-24. Nothing is decided, no answer is recorded here, no code was changed.** You accepted PR3 as a passed practice round under exception V8 (P-223). The question of this page is still open; it comes after the choice between way I and way II.
 
 ## The problem
 
@@ -55,6 +55,8 @@ run means **G4 not passed**.
 
 **A cheaper form of B, for completeness.** If the check only looks once more before it stops, PR3 would have run exactly the same: the change acts only where the old rule stops, and PR3 had no stop (`INFERENCE` from reading the code). One could keep PR3 and change P-210 (2) and
 P-212 (5) instead. I do not recommend it: the new part of the rule would never have been used in a practice round.
+
+*The disclosure of the false-stop risk is on `main` since 2026-12-24 as part of P-227; its draft row below is not entered again.*
 
 ## Annex 2. Draft rows (**not answered**; for `docs/DECISION_LOG.md` only after your answer)
 

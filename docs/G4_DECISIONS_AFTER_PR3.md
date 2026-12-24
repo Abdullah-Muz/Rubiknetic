@@ -5,11 +5,11 @@
 | Question | Your answer | Row on `main` | What follows |
 |---|---|---|---|
 | **1** round 3 accepted under V8 | yes | **P-223**; exception P-222, rulings P-221, disclosures P-224 to P-227 | records, report and filled plan text are on `main` (`4b5c2d7d`, `a91ccb17`) |
-| **2** straight-cube test | yes | **P-219** | you start it; 3.3 to 5.8 hours. **No result is known on this page** |
-| **3** two test files | yes | **P-220** | one run each, on a quiet machine, not while the test of question 2 runs |
+| **2** straight-cube test | yes | **P-219** | started; 3.3 to 5.8 hours. **No result is known on this page** |
+| **3** two test files | yes | **P-220** | G6's file ran: 5 of 6 cases passed, one failed (**P-229**); repaired, one repeat with a written reason follows. G5's file has not run yet. Both wait until the test of question 2 has ended |
 
 **Not approved by these answers** (P-223 says so): merge 2, the freeze, the scored run.
-**Next:** the reading of the test, fixed beforehand. Then one question: way I or way II. The page for it is prepared in three versions, one for each possible result, without guessing one: [`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md).
+**Next:** the reading of the test, fixed beforehand. Then one question: way I or way II. The page for it is prepared in four versions, one for each possible result and one for "no reading", without guessing one: [`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md).
 
 *Below: the page as it was when you answered (sixth version, `696928c3`), with the words of the three questions unchanged.*
 
