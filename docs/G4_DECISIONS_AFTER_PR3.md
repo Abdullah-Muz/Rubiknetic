@@ -100,6 +100,6 @@ A2 bears on this page: a new round (way II) would have to carry the re-validatio
 | 6 | **One run each of `test_d59_loop.py` and `test_d49_camera_processes.py`,** without MuJoCo, on a quiet machine, when no run of ours is active; the second starts up to three Python processes and stops only its own. A failure is reported and nothing is repeated without a word | ⟦not answered⟧ |
 
 **On question 6:** the first file has 113 tests. Its author reported all passed; the reviewer's run was refused by the permission system, and nobody tried another way. The second was never run; it is switched off by default. Its duration is not known.
-**On question 4:** the page for D45 is on `g4-d45-readings`. The closing check says "ready to run" (`6ce78122`); its three small points are closed in revision 3 (`f598fe7e`). **Revision 3 has had no second review.** With a "yes" the scorer needs one small change before D45 starts, because today it counts only the approved rule.
+**On question 4:** the page for D45 is on `g4-d45-readings`. The closing check says "ready to run" (`6ce78122`); its three small points are closed in revision 3 (`f598fe7e`). **Revision 3 and the switch added after it (`7d7becc3`) have had no second review.** The scorer counts the approved rule alone; the added rule counts only by a row with your dated "yes" that stood in the decision log before D45 started. Both readings are always printed.
 
 What is entered and done after your answers is prepared, as text only, in [`G4_AFTER_THE_ANSWERS.md`](G4_AFTER_THE_ANSWERS.md).

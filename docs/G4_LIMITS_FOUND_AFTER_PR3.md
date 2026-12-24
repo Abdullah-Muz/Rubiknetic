@@ -8,7 +8,7 @@
 ## 1. Result
 
 - **New to the freeze text: nine limits** (19 to 27 below; 27 added later the same day). **Four existing limits need a correction:** 7, 10, 15 and 16. Limit 18 (RW8) stays as it is.
-- **One statement in the freeze text is wrong, in two places:** limit 16 says "no E_z drop has been recorded", and section 0.17 (d) says "No recorded E_z drop exists". The missed drop 28143 was one (`FACT`: its plan has arm A gripping from above, `p97:n+z`; D45 `DESIGN.md` section 1 says the same).
+- **One statement in the freeze text is wrong, in three places:** limit 16 says "no E_z drop has been recorded"; section 0.17 (d) and section 11 item 32 say "No recorded E_z drop exists". The missed drop 28143 was one (`FACT`: its plan has arm A gripping from above, `p97:n+z`; D45 `DESIGN.md` section 1 says the same).
 - **An approved choice seems to have been left out.** P-17 approved "narrow J2/J4 to the 1305 spec if the arms are 1305+". P-96 then set the model to revision 1305+. The narrower ranges exist as a switch in `build_model.py`, but it is off, and I found no row that drops the choice.
   Turning it on now would change the robot model and all plans and end PR3's role (P-210 (2)). **The user should hear this before the freeze,** not only read it in a list of limits.
 
@@ -60,6 +60,8 @@ stand after 18 and name the difference, as below. For both the tour would have t
 >
 > 15: to be rewritten for three rounds: D10 2 of 6, PR2 7 of 10, PR3 ⟦FILL: result as accepted⟧ with c1 only, chosen after PR2, and with exception V8 (one resume by hand after a crash, two check items waived, decided after launch).
 >
+> 0.17 (d) and 11 item 32, instead of "No recorded E_z drop exists, so C2c's detection in the E_z geometry (item 32: C2c's E_z detection) is untested": "The only recorded E_z drop is 28143, which C2c's window missed; more tests in that geometry are missing".
+>
 > 16, instead of "no E_z drop has been recorded, so detection in that geometry rests on": "the only recorded E_z drop is 28143, which this check missed; the second watch (P-184 (3)) stopped the repeated tour 0.04 s after the last contact. That watch is off in normal releases. More evidence in that geometry rests on".
 
 ## 4. Which patch, and what must be hashed again
@@ -69,13 +71,13 @@ stand after 18 and name the difference, as below. For both the tour would have t
 | Sentence | Goes into | Hashed again |
 |---|---|---|
 | 19 to 27 | RW9, right after limit 18, so it needs RW8 first | only RW9 (new) and the results after it. RW4A, RW4B, RW7, RW8 and the series keep their hashes |
-| 7, 10, 16 | RW9 as well | the same |
+| 7, 10, 16; 0.17 (d); 11 item 32 | RW9 as well | the same |
 | 15 | the hand-written rewrite, beside P1 to P3, because the user's answer decides the text | none; add it to the list P1 to P13 |
 
-- *Tried in a temporary index, nothing kept in the branch:* limits 19 to 27 with the changes of 7, 10 and 16 (tried again 09:27Z with limit 27 and the new words of 20) apply cleanly after RW8, with and without RW4A and RW7, in three orders with the same end result where the same patches are used; without RW8 they do not apply. RW4B (another time limit) was not tried. `fill_check.py` will stop the freeze while a new `⟦FILL⟧` mark is left.
+- *Tried in a temporary index, nothing kept in the branch:* limits 19 to 27 with the changes of 7, 10, 16, 0.17 (d) and 11 item 32 (last tried 09:31Z) apply cleanly after RW8, with and without RW4A and RW7, in three orders with the same end result where the same patches are used; without RW8 they do not apply. RW4B (another time limit) was not tried. `fill_check.py` will stop the freeze while a new `⟦FILL⟧` mark is left.
 - *If the text went into RW8 instead:* RW8's SHA-256 (`801f0dab…`), the four result blobs that contain it (`a53712b2`, `caa0315b`, `f630e59e`, `42427a5a`), row C8 and the runbook step P12 would all change.
 - *If 01R were changed* (it wrote part of limit 16 and limit 17): its hash, the base blob `17ff6ac8`, and with it RW4A, RW4B, RW7 and RW8, the pins in `apply_freeze_patches.sh` and its tests. **Do not.**
-- **Also needed:** one row, `P-⟦n⟧ | G4 limits 19 to 27 and corrections of 7, 10, 16; adds disclosure only |` ⟦not recorded; P-214 may cover it⟧, and fills for the two `⟦FILL⟧` marks. The draft in `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` gets the text through the usual copy (section 2.8 there).
+- **Also needed:** one row, `P-⟦n⟧ | G4 limits 19 to 27 and corrections of 7, 10, 16, 0.17 (d), 11 item 32; adds disclosure only |` ⟦not recorded; P-214 may cover it⟧, and fills for the two `⟦FILL⟧` marks. The draft in `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` gets the text through the usual copy (section 2.8 there).
 - **Two places outside section 12** should be made exact in the rewrite: the evidence for "Planner generates only feasible ... actions" (section 1: add "within the model's joint ranges, limit 19") and "recomputes every criterion" (sections 5 and 7.5: add "from the stored values; limit 22").
 
 ## 5. Do older texts claim that the plans suit the real xArm7?

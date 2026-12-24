@@ -54,7 +54,9 @@
 
 **Row 8, what counts as a drop** (question 4)
 
-> | P-⟦n⟧ | **D45: a second way to count a real drop** (adds to the labels approved in P-201 (2)). User: "⟦the user's words⟧". A release that the approved rules leave "unclear" counts as a drop if for at least 0.1 s no gripper supports the cube and it is more than 5 mm lower than at the start of the release. Fixed before D45 started; both readings are always printed; an approved label is never changed. The rule was made after seeing the six recorded drops and has no independent test | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+> | P-⟦n⟧ | **D45: a second way to count a real drop** (adds to the labels approved in P-201 (2)): for at least 0.1 s no gripper supports the cube, and it is more than 5 mm lower than at the start of the release. User: "⟦the user's words⟧". The rule is used only where the approved labels leave a release "unclear". Fixed before D45 started; both readings are always printed; an approved label is never changed. The rule was made after seeing the six recorded drops and has no independent test | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+
+The first sentence must stay word for word: the scorer looks for it, and for the date, and refuses the row otherwise.
 
 **Row 9, beside the other project** (question 5)
 
@@ -119,10 +121,10 @@ $P -B $W/experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3 $R/$N.json --ch
 | **1b** | `g4-pr3-independent-look` | `833272f9` |
 | 2 | `g4-freeze-prep` | `0f0258a4` |
 | 3 | `g4-d45-inject` | `d086e72f` |
-| **3b** | `g4-d45-readings` | `f598fe7e` |
+| **3b** | `g4-d45-readings` | `f598fe7e`; now `7d7becc3`, the same files |
 | 4, 5, 6 | `g4-tour-gif`, `g4-postpilot-prep`, `g4-freeze-r3` | `e67d2a63`, `3c04385f`, `acacdb5f` |
 | 7 | patches T1, T2, T3, then SC1_01, then E4A with E7A, own commits | hashes in `APPLY_ORDER_VARIANT_B.md` |
-| 8 | `g7-techreport-update` | `f80fa701` |
+| 8 | `g7-techreport-update` | `7464fed8` |
 | 9 | LS1, LS2, LS3 in one commit (row 9; runbook P4b) | `tools/launcher_scope/SHA256SUMS` |
 
 `FACT`, rehearsed on 2026-12-24 with git only: 0 conflicts, all patches apply, 0 of 41 controller paths change. No test was run on the merged tree. `post_pr3.sh` does not name 1b and 3b.
@@ -133,10 +135,10 @@ bash $PP --from postmerge --name $N --outcome PASS
 # 9. U, own terminal, one job at a time: D45 (6 to 14 h), after the point below
 bash experiments/D45_drop_injection/run_stage0.sh --approval P-201
 # 10. C: read D45 against the page that was fixed before
-$P -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_drop_injection/runs
+$P -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_drop_injection/runs --height-rule-row P-⟦n of row 8⟧
 ```
 
-- **Before step 9, because of row 8:** `score_options.py` and the page say "the approved labels count". With a "yes" to question 4 the other column counts. That is a small change on `g4-d45-readings`, by its author, with its test, **committed before D45 starts**. Revision 3 of the page has had no second review; I recommend one short look at both together.
+- **Before step 9, because of row 8:** row 8 must be committed on `main` before D45 starts; the scorer checks this for every trial. The switch is built (`7d7becc3`): in step 10 add `--height-rule-row P-⟦n of row 8⟧`. Without it the approved labels count. Revisions 3 and 4 of the page have had no second review; I recommend one short look before D45.
 - **After step 10:** the user decides on the drop check (A keep, B change, C allow a number). **Only then D-3** (runbook P5, P6). `post_pr3.sh` names the video and the freeze after its D45 step; it does not remind of D-3.
 - If the check stays: D-3, seed search, scored plans, the plan text with limits 19 to 27, freeze. If it changes: version B from its row 6 on.
 
