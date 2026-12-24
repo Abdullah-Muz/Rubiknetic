@@ -221,3 +221,92 @@ from rubiknetic.cube_logic import SOLVED, random_scramble
 shown = SOLVED.apply_all(random_scramble(10, 886042))                          # what a reading would show
 LATE = lambda: [[s, n] for s in range(886000, 886100) for n in (10,) if SOLVED.apply_all(random_scramble(n, s)) == shown]'''
     assert inside(body, files=files, path=("", "src"), packages=G.package_folders("numpy"))[1] == [[886042, 10]]
+
+
+# ==== closing check of the second version (e6e5ceb2), 2026-12-24 =====================================================================================================
+def open2(what):
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"REVIEW_GUARDED_PROCESS_2026-12-24, closing check, {what}")
+
+
+FULL = "\ndef sl(n, *a):\n    r = libc.syscall(ctypes.c_long(n), *[ctypes.c_long(x) for x in a])\n    return r if r >= 0 else errno.errorcode.get(ctypes.get_errno())\n"
+
+
+@pytest.mark.parametrize("call", ["72, 1, 3, 0", "16, 0, 0x541B, 0", "5, 0, 0", "32, 1", "7, 0, 0, 0", "19, 0, 0, 0", "9, 0, 4096, 5, 0x22, -1, 0", "329, 0, 0, 4, 0", "158, 0x2003, 0", "135, 0x400000", "0x40000001, 1, 0, 0",
+                                  "157, 26, 1, 0, 0, 0", "302, 0, 7, 0, 0", "129, 1, 15, 0", "276, 0, 1, 10, 2", "318, 0, 0, 0", "257, -100, 0, 0"],
+                         ids=["fcntl", "ioctl", "fstat", "dup", "poll", "readv", "executable memory", "pkey_mprotect", "arch_prctl", "personality", "x32 write", "prctl", "prlimit", "sigqueue", "tee", "getrandom", "openat"])
+def test_calls_that_are_not_on_the_list_end_it_while_loading(inside, call):
+    with pytest.raises(G.GuardFailed, match="SIGSYS"):
+        inside(FULL + f"EARLY = sl({call})")
+
+
+@pytest.mark.parametrize("body, says", [("m = sl(9, 0, 4096, 3, 0x22, -1, 0)\nEARLY = sl(25, m, 4096, 1 << 40, 1, 0)", "SIGSYS"), ("p = ctypes.cast(libc.getpid, ctypes.c_void_p).value & ~4095\nsl(10, p, 4096, 3)\nEARLY = sl(10, p, 4096, 5)", "SIGSYS"),
+                                        ("EARLY = ctypes.CFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(0xffffffffff600400)(None)", "SIG"), ("os.write(1, b'x' * 30)", "words before the reply"),
+                                        ("os.write(1, b'\\0ready\\0\\0' + b'x' * 60)\nos._exit(0)", "")], ids=["larger piece of memory", "changed library code", "the old page with the time", "words before ready", "own ready and nonsense"])
+def test_the_allowed_calls_are_no_way_out(inside, body, says):
+    with pytest.raises(G.GuardFailed, match=says):
+        inside(FULL + body)
+
+
+@open2("R1: the settings are gone, but names of the guard's own module still hold the memory limit and the process number of the caller")
+@pytest.mark.parametrize("name", ["limit", "caller"])
+def test_R1_nothing_of_the_caller_is_left_in_the_guards_module(inside, name):
+    assert inside(f"import __main__ as M\nEARLY = str(getattr(M, {name!r}, None))")[0] == "None"
+
+
+@open2("R2: the C library keeps the number of the processor in memory, and the kernel renews it without any system call")
+def test_R2_the_processor_number_is_not_there(inside):
+    n = inside("libc.pthread_self.restype = ctypes.c_ulong\noff = ctypes.c_long.in_dll(libc, '__rseq_offset').value\nC = (ctypes.c_uint32 * 8).from_address(libc.pthread_self() + off)\nLATE = lambda: C[1]")[1]
+    assert not 0 <= n < 4096
+
+
+@open2("R3: the limit for one request holds for mmap and mremap, not for brk")
+def test_R3_no_single_request_above_the_limit_by_brk(inside):
+    try:
+        got = inside(FULL + "a = sl(12, 0)\nEARLY = sl(12, a + (3 << 30)) - a\nsl(12, a)", G.Limits(20, 400))[0]
+    except G.GuardFailed:
+        return
+    assert got < 400 << 20
+
+
+G5_ROOT = Path("/mnt/c/dev/Rubiknetic_wt_d62_design")
+SIX = ((1, 886001), (4, 886004), (9, 886009), (14, 886014), (20, 886000), (18, 886018))
+OUTSIDE = '''
+import sys, json, hashlib
+sys.modules["mujoco"] = None
+G5, REPO, STATES = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
+sys.path.insert(0, G5 + "/experiments/D61_g6_long_plans")
+import g6_wrapper as W, made_up as M, reading_log as RL, rubiknetic
+rubiknetic.__path__.append(REPO + "/src/rubiknetic")
+from rubiknetic.g6.reading_solver import solve_reading
+side, rows = W.ReadingToPlan(solve_reading, 10_000_000, 12_000_000), []
+for turns, seed in STATES:
+    d = M.reading(M.state_of(M.case(turns, seed)[0]))
+    raw = RL.canonical({"schema": W.G6_SCHEMA, "pictures": ["ab" * 32], "fields": RL.choose(d).gate.record_fields(), "raw": d})
+    rows.append([raw.decode(), json.dumps(side.plan_from_reading(raw), sort_keys=True, separators=(",", ":"))])
+print(json.dumps(rows))
+'''
+
+
+@pytest.mark.skipif(not (G5_ROOT / "experiments/D61_g6_long_plans/pinned_files.py").is_file(), reason="the branch with D59 and D61 is not here")
+def test_the_reviewers_six_states_give_the_same_bytes_inside_and_outside(tmp_path):
+    """Made-up readings, development draws. The reply outside is made here, in another process, not read from a file."""
+    import os
+
+    import test_d49_guard as A
+    o = subprocess.run([sys.executable, "-B", "-c", OUTSIDE, str(G5_ROOT), str(REPO), json.dumps(SIX)], capture_output=True, text=True, timeout=140, env={**os.environ, "PYTHONPATH": str(G5_ROOT / "src")})
+    assert o.returncode == 0, o.stderr[-400:]
+    (tmp_path / "real_program.py").write_text(A.REAL)
+    d59, d61 = "experiments/D59_g5_closed_loop", "experiments/D61_g6_long_plans"
+    from_g5 = [f"{d61}/{f}.py" for f in ("g6_wrapper", "long_planner", "plan_check", "pinned_files")] + [f"{d59}/{f}.py" for f in ("reading_log", "camera_planner", "planner_adapter")]
+    from_g5 += ["experiments/D28_g4_planner/planner.py", "experiments/D22_face_reach/graph.py", "experiments/D22_face_reach/results/reach.json", "experiments/D22_face_reach/results/graph.json",
+                "experiments/D28_g4_planner/results/coverage_coax_L6.json"] + [f"src/rubiknetic/perception/{f}.py" for f in A.PERCEPTION]
+    mine = [f"src/rubiknetic/{f}.py" for f in ("__init__", "cube_logic/__init__", "cube_logic/convert", "cube_logic/cubie", "cube_logic/geometric", "cube_logic/notation", "cube_logic/observe",
+                                               "cube_logic/transitions", "cube_solve/__init__", "cube_solve/facelets", "cube_solve/solver", "g6/__init__", "g6/reading_solver", "g6/cube")]
+    stub = A.HERE / "g6_guard_no_generator.py"
+    program = G.Program("real_program", {**G.pinned(from_g5, G5_ROOT), **G.pinned(mine, REPO), **G.pinned(["real_program.py"], tmp_path),
+                                         "src/rubiknetic/cube_logic/scramble.py": (str(stub), G.sha256(stub))}, ("", "src", d59, d61), G.package_folders("numpy"))
+    rows = json.loads(o.stdout)
+    assert len(rows) == 6
+    for raw, want in rows:
+        a = G.call("plan_from_reading", [raw.encode()], program, G.Limits(150, 800))
+        assert a.reply["action"] == "PLAN" and json.dumps(a.reply, sort_keys=True, separators=(",", ":")) == want

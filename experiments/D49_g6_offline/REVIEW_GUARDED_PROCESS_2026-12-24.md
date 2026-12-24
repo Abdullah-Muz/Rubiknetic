@@ -61,3 +61,37 @@ Mine: 13 passed, 22 strict expected failures (H1 two, M1 two, M2 one, M3 two, M4
 ## Not checked
 
 The real reader and real pictures; long solves; another machine or kernel; a call from a thread; the list of calls one by one (more than the ones above may be missing in the first filter); section 6 of the page (the compiler, design only).
+
+---
+
+# Closing check of the second version (`2d477d62..e6e5ceb2`), 2026-12-24
+
+Same reviewer, same limits, nothing repaired. UNSCORED; NOT IN FORCE. `FACT` unless marked; tested on this machine only.
+
+**Verdict: it may be merged into `g6-offline-tools`, still not connected.** The merge only adds files and has no conflict. `INFERENCE`: nothing in the old route can change by it. Before it is connected: R1 and the sentences of the page named under question 4 (`PROPOSAL`).
+
+**1. Findings.** H1, M1, M2, M4, M5, L2 to L5: **closed.** M3: closed as far as it can be, and the page says so. L1: closed for time, **not for memory** (R1).
+**The adapted cases are fair.** They ask for more than before: the process must end, where a harmless answer had been enough. The one for the processor's random instruction now shows only that new machine code is refused; the page says that too.
+
+| No. | Severity | New finding | Repair (`PROPOSAL`) |
+|---|---|---|---|
+| **R1** | Low | The settings are gone, but the guard's own module keeps names of its own: `limit` (the memory limit), `caller` (the process number of the tour), the path of the last program file on this machine, user and group number. A program can read them. None of them names the solve | delete these names before the program is loaded |
+| **R2** | Low | The number of the processor stands in the memory of the C library and is renewed by the kernel without a system call. It can differ from call to call | name it beside limit 1 |
+| **R3** | Low | The limit for one request does not hold for `brk`: 3 GB were granted with a limit of 400 MB. The caller's limit still ends the process as soon as the memory is used. Python itself takes large pieces another way, which is limited | a sentence, or a test of the argument |
+
+**2. The 18 allowed calls.** I found none that leads out.
+- 17 calls that are not on the list were tried while loading; each ended the process.
+- Allowed calls: memory cannot be made executable, nor library code changed. `mremap` keeps to the limit, `brk` does not (R3). `futex` can wait but shows no time. The old fixed page with the time ends the process.
+- Descriptors: only the three pipes exist; asking about them, copying them or looking into them is not allowed.
+- Words written before "ready" are refused. A program can say "ready" itself (limit 4 of the page); I found no gain in it.
+
+**3. My six states** are now a test: 1 to 20 turns, real solver and planner. The reply outside is made in the same test by another process. **Six of six have the same bytes.**
+
+**4. The page** now claims little more than the tests show. "The libraries are trusted, not compared by hash" is said openly, in section 2 and as limit 2. Not exact:
+- "The program does not see the limits" and process numbers as a barrier (R1);
+- "One request for more memory than the limit: barrier" (R3);
+- "It has not been reviewed again" is out of date with this section.
+
+**Tests:** my file 62 passed, 4 strict expected failures (R1 two, R2, R3); 27 of these cases are new. The author's file: 64 passed.
+
+**Not checked:** the real reader and the library modules it needs, another machine or kernel, a call from a thread, numpy and scipy themselves, the other test files of the branch.
