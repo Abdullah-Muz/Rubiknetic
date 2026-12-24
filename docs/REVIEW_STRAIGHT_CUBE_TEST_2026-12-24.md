@@ -228,3 +228,15 @@ Clear and nearly complete. It names the turns, says that the cube is set **by ha
 ## Not checked
 
 As before: a real replay, `os.fork` with the simulator, Ctrl-C on a real run, memory, time beside the other project. The table in section 2 is an estimate with strong assumptions, good for the size of the border, not for its second digit. My calculation is not committed.
+
+---
+
+# Confirmation of the third version (`8260e6e2`), 2026-12-24: READY to run after the user's yes
+
+1. **Ranges:** as I meant them. `FACT`, own calculation (20,000 tries): B at a true share of 0 in 89 / 35 / 10 % for a scatter of 0.1 / 0.2 / 0.4 (page: 90 / 38 / 10). A at a share of 0.10: at most 0.3 % (page: 0.1).
+2. **Effect of size only:** if it makes up the whole twist, never B any more (0 %; before: always). At 0.30 of the twist: B in 0 / 1 / 4 %. On the border, 0.15: 47 / 32 / 10 %, as the page says. N2 is closed.
+3. **The row:** checked on a copy of the log outside the main tree. The filled row is accepted. Refused: no row, the same row twice, "not approved" in the words, another status, an open date, a row for C5 and X4 only.
+4. **The question:** right and complete.
+5. **One sentence to correct, does not hold up the run:** letter A "the risk would fall **at least** from 38 to 21 or from 58 to 40 %" should say "**could at best**". The figure assumes a perfectly straight cube; pressing reaches about three quarters of that (`REVIEW_REPAIR_DESIGN_2026-12-24.md`, sections 3 and 6). A share of 0.15 is therefore the lowest border for "a reason to try", not a promise.
+
+The author's 21 tests with stand-ins passed. Still not tried: a real replay, `os.fork` with the simulator, Ctrl-C on a real run.
