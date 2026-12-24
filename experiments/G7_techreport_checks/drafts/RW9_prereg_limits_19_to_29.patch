@@ -1,0 +1,185 @@
+diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+index a53712b2..678a4959 100644
+--- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
++++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+@@ -454,7 +454,8 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
+     (D42, D43): P4 fires on 0 of 100 held recorded carries (margins 0.588/0.618 mm on aperture, max 0.554 N, max
+     3.255 mm) and on 3 of 3 lost carries (s28149 at 280.0555 s); "A empty": lowest holding aperture 55.107 mm over
+     497 decisions, empty 4.37-4.63 mm; P2 shifts only s28149 op 14 of 22 D10 carries and slows none of 910 compiled
+-    carries; C2c: 0 of 193 clean false positives, 5 of 6 recorded drops detected with unchanged latency, clean
++    carries; C2c: 0 of 193 clean false positives in recorded runs (not the rate to expect: §12 item 25), 5 of 6
++    recorded drops detected with unchanged latency, clean
+     decisions at 0.15 s (max 0.30 s). Dynamic checks (development seeds): the P-194 regression (29899 c1 to handoff
+     5, all of F1/F2/P1/P2/P4) is bit-identical (`04365de`); D46 (`3d5f039`): the C2c executor is bit-identical on the
+     same prefix, and D10 tour s28148 no longer stops at k7 (window 1 mean −0.648 N, slope 10.6 N/s → re-check;
+@@ -469,7 +470,8 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
+     partial-load drops of the 28143 type (an E_z early release onto B's open lower fingertip, so B carries part of the
+     load) are missed by C2c as by the previous rule V0 (28143: window mean +0.507 N, slope −7.1 N/s, so "ok", D45
+     `DESIGN.md` §1); a real drop whose first window is reversed or rising would be delayed 0.15 s per re-check (none
+-    recorded). No recorded E_z drop exists, so C2c's detection in the E_z geometry is untested. The D45 stage 0
++    recorded). The only recorded E_z drop is 28143, which C2c's window missed; it has not been tested further in the
++    E_z geometry. The D45 stage 0
+     injection tests run after the round-2 pilot and before the freeze, subject to a separate approval of machine time
+     and the `inject.py` wrapper (P-198): ⟦FILL: D45 stage 0 result — if approved and run before the freeze: trials,
+     drops detected / missed by C2c per injection type (including the 28143-type partial load), latencies against
+@@ -485,7 +487,7 @@ retry or a safe stop decided from robot signals only?
+ | G4 item (`docs/VALIDATION_PLAN.md` lines 76-80) | Measurement / criterion (`PROPOSAL`) | Evidence today (`FACT`) |
+ |---|---|---|
+ | 1. Unique cube/orientation/arm frames; no ambiguous notation | `tests/test_g4_frames.py` frozen and run with 0 skipped; every scored turn's observed move equals the commanded move (§5.2) | 26 tests (commit `dcc9db0`); they pin D22 and D26 `tour.py` tables, not `compile.py` output (§11 item 7) |
+-| 2. Planner generates only feasible, collision-checked actions | every op of every scored plan passes `compile.py`'s static checks (recorded clearances, checked in scored mode, §3.3 (2)); executed with no judged contact (§5.2, §5.3); plan and compile failures counted and reported (§3.3) | 1000/1000 scored draws plannable with the allowed set (`results/coverage_x56_533000.json`); D10 pilot plans compiled 6/6 (`a01ce92`); scored plans not yet compiled; static only |
++| 2. Planner generates only feasible, collision-checked actions | every op of every scored plan passes `compile.py`'s static checks (feasible = within the joint ranges of the model, §12 item 19; recorded clearances, checked in scored mode, §3.3 (2)); executed with no judged contact (§5.2, §5.3); plan and compile failures counted and reported (§3.3) | 1000/1000 scored draws plannable with the allowed set (`results/coverage_x56_533000.json`); D10 pilot plans compiled 6/6 (`a01ce92`); scored plans not yet compiled; static only |
+ | 3. Regrasp, support transfer, role swap without teleportation | every handoff and reorient: 0 unsupported steps, empty edit audit, clean model audit, no judged contact (§5.1, §5.3). Role swap = holder swap (P-168 D-6); **"turner/stabiliser swap not demonstrated" is stated with any result** | 3c and step-3 pilot tours: 0 unsupported steps |
+ | 4. Physical/logical continuity across multiple nonparallel moves | per-turn oracle (observed = commanded, state = expected), final state = symbolic expectation, end misalignment (§5.2, §5.4). `FACT` (code, `src/rubiknetic/cube_logic/scramble.py`): `random_scramble` forbids a repeat of the same face and an X, opposite-X, X pattern, so every six-move draw turns faces on at least two axes | 3c: 12/12 turns, final states as expected |
+ | 5. Failed manipulations -> bounded retry/replan/stop, no hidden reset | fault block TF1-TF5 (§4, §5.5); robot-signal-only control flow with the oracle as audit (P-181 R1); control-flow independence check at the frozen code; static controller-blindness test; edit audit; missed detections zero-tolerance | fault pilot 8/10 PASS (`1a78321`); after P-184, reruns of 28143, 28134, 28144 PASS (`49c989a`, `0e77962`); `indep_check.py` PASS at the P-184 code (`ec99c3d`) and after the P-185 merge (`460cec1`); fault block sizes n = 2 per fault (P-187 #11 a) |
+@@ -834,8 +836,10 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by
+   not detected by C2c's window and relies on branch (ii) or the watch (§0.17 (d)).
+ 
+ ## 5. Criteria (stated before any scored data; `PROPOSAL`)
+-The worker records raw values; the independent verdict script (`criteria.py`, §7.5) recomputes every criterion from
+-them with its own copy of the limits. **A trial passes only if all apply.** Zero tolerance wherever G2 used it.
++The worker records raw values; the independent verdict script (`criteria.py`, §7.5) judges every criterion from them
++with its own copy of the limits. Turn angle, drift, cubie penetration, core rotation and core slip are measured once,
++by the executor; the script reads these stored values and does not measure them again (§12 item 22). **A trial passes
++only if all apply.** Zero tolerance wherever G2 used it.
+ 
+ ### 5.1 Integrity (every trial; as G2 §4.1)
+ - no harness exception, numerical failure, edit-audit violation (`audit_violations` empty), or model-audit finding
+@@ -1323,7 +1327,8 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in
+ - The verdict script is `experiments/E9_scored_g4/criteria.py` (`a1c2a7e`; `tests/test_g4_criteria.py`). `FACT`: it
+   imports nothing from the executor (`seq_tour`, `handoff`, `signals`, `two_arm`), holds its own copy of every limit
+   (a test checks each copy against the executor's or `analyze_faults.py`'s value, or lists it as documented-only),
+-  recomputes each criterion from raw record values (never the stored `ok_*` flags), and recomputes the expected final
++  judges each criterion from the stored record values, never the stored `ok_*` flags (what it cannot measure again:
++  §12 item 22), and recomputes the expected final
+   state from the move string with `cube_logic`. It loads `analyze_faults.py` from source (after checking its imports)
+   for S1-S6 and replaces the two `ok_*`-based checks (§5.5). For TF5 it needs the record's trace array.
+ - It was written from this text and the record format, not from the executor's logic, as `analyze_faults.py` was (D28
+@@ -1917,8 +1922,9 @@ any round-2 record; §0.12, §0.17):**
+     alarms on that edge. A detector calibrated on so few releases of one geometry is a gap that the pilot of record
+     alone cannot close (§0.16 `INFERENCE`; research brief P3.3). **Since P-198:** C2c removes the three D10 false
+     alarms offline and in D46 (s28148), and P-196's E_z floor guarantees at least 15 E_z releases in the pilot of
+-    record; the calibration basis is still small (C2c "rests on 3 FP + 5 drops", D43 commit `76927e6`), no E_z drop is
+-    recorded, and the injection tests (D45) are deferred to after the pilot (§0.17, §11 item 32).
++    record; the calibration basis is still small (C2c "rests on 3 FP + 5 drops", D43 commit `76927e6`), the only
++    recorded E_z drop (28143) was missed, and the injection tests (D45) are deferred to after the pilot (§0.17, §11
++    item 32).
+ 29. (2026-12-12, D10; D40 `carry_s28149`) The compiler's static checks did not catch the 2π J3 wrap mismatch between
+     `q_app` and `q_grasp` (`compile.py` unwinds both by the same 2π multiple; the next op chains from `q_grasp`), and
+     R10's provenance recompile (§3.3 (2)) checks only that a plan is reproduced byte-identically, so it would reproduce
+@@ -1937,7 +1943,8 @@ any round-2 record; §0.12, §0.17):**
+ 32. (2026-12-18; P-198, D43, D45) **Partial-load drops are not detected by A7d's window.** A 28143-type drop (E_z
+     early release onto B's open lower fingertip) leaves B with part of the load, so the window mean stays above
+     0.11 N (28143: +0.507 N, slope −7.1 N/s); V0 and C2c both read "ok". In the recorded TF5 case the P-184 watch /
+-    branch (ii) path stopped the tour (§4.1). No recorded E_z drop exists, so C2c's E_z detection is untested;
++    branch (ii) path stopped the tour (§4.1). The only recorded E_z drop is 28143, which C2c's window missed; it has
++    not been tested further there;
+     D45 stage 0 (deferred, needs approval) is the planned test (§0.17 (d), §12 item 16).
+ 33. (2026-12-18) The A7d watch (P-184 (3)) keeps the V0 window rule with no re-check (DISCREPANCIES D-3);
+     `INFERENCE`: a reversed window during the watch (the D10 false-alarm signature) would stop the tour at once. The
+@@ -1956,21 +1963,26 @@ any round-2 record; §0.12, §0.17):**
+     was found on `main` `aea37cc` (grep); both remain open review-1 items (§10 item 3).
+ 
+ ## 12. Limitations (to be stated with any G4 result)
+-1. Simulation only; every `ASSUMPTION` of §0.6 applies.
++1. Simulation only; every `ASSUMPTION` of §0.6 applies, with the limits of G1 and G2, including the unsettled fit of
++   the magnets in a real piece.
+ 2. Arm A always holds and arm B always turns (D28 README); the role swap shown is the holder swap (P-168 D-6). Turner /
+    stabiliser swap not demonstrated.
+ 3. Coax grasps and six-move sequences only; uniform over `random_scramble` restricted to the eligible set (§3.1), not
+    solves (G6). Edges 5 and 6 excluded (P-183 D1, P-184 (1)), their causes not fixed. Rank 8 excluded by the 10 mm
+    carry stand gate, decided before any D10 record on static evidence only (P-188 G-1 c; §0.14, §3.1); it costs about
+-   2.7 handoffs and 0.21 modelled h per draw (D35 §4 (a)).
++   2.7 handoffs and 0.21 modelled h per draw (D35 §4 (a)). Arm B receives the cube only with the one-layer grip (c1),
++   a restriction made after PR2's results (P-211). Nothing is claimed for the two-layer grip, which failed 3 of 5 PR2
++   tours.
+ 4. The planner's checks are static; dynamics are tested only by execution.
+ 5. No camera state; recovery after an UNKNOWN state is out of scope (G5). No replanning after a failure.
+ 6. Faults are injected early in the tour (first eligible operation, D7), n = 2 per fault (P-187 #11 a); detection on
+    n instances is not a detection rate.
+ 7. Controllers and monitor thresholds were set on development and pilot seeds; margins (A5-tau on straddle at
+    0.103-0.104 N·m against 0.1 log-only; TF5 +0.04 s against +0.2 s in 28143) are stated, not guaranteed. The
+-   thinnest judged margins on allowed edges: core rotation 1.389° against 2.0° (28128 t10, D31); handoff translation
+-   0.315 mm against 1 mm (FRP §0). The A7d C2c rule and the P2/P4 thresholds were chosen after seeing the D10
++   thinnest judged margins on allowed edges: core rotation 1.817° against 2.0° (D10 s28145 t12, one-layer grip); in
++   PR3 1.751° (s28169 t18; the next largest 1.398°); in PR2's two-layer tours it was exceeded three times (up to
++   2.263°). Handoff: 0.343 mm against 1 mm (PR2) and 0.687° against 2° (PR3). The A7d C2c rule and the P2/P4
++   thresholds were chosen after seeing the D10
+    records (§0.17); their offline margins (C2c clean decisions within 0.30 s; P4 0.588/0.618 mm on aperture, 0.554 N
+    against 5 N, 3.255 mm against 10 mm on 100 held carries; "A empty" 55.107 mm against 45 mm) are stated, not
+    guaranteed.
+@@ -1978,8 +1990,10 @@ any round-2 record; §0.12, §0.17):**
+    latency is reported beside it.
+ 9. The run shares the machine with another project's jobs (P-185 (3)); wall time and real-time factor are affected.
+ 10. During every carry the cube slides about 1-2 mm in arm A's grip (0.77-1.83 mm per carry; 2.71 mm over two
+-    consecutive carries in one holding segment), along A's approach axis and in the pad plane, in this simulation's
+-    contact model. It is reported, not judged (§5.3), and it is removed when A releases at the next handoff. Its driver
++    consecutive carries in one holding segment; in PR3 up to 1.84 mm per carry and 3.33 mm over two carries), along
++    A's approach axis and in the pad plane, in this simulation's
++    contact model. It is reported, not judged (§5.3); there is no limit for it, so a larger slip would not fail a tour
++    by itself; and it is removed when A releases at the next handoff. Its driver
+     is not identified: not gravity on compliant pads (net motion against gravity in 67/68 carries, D32). D32's four-arm
+     replay is authorised after the pilot, not blocking the freeze (P-187 N-R3-7 a): ⟦RESULT: N-R3-7 four-arm replay —
+     "the four-arm replay found <…>" (with its results commit) if it ran before the freeze, else "the four-arm replay
+@@ -2008,7 +2022,9 @@ any round-2 record; §0.12, §0.17):**
+     change and the carry fixes were tested on one pilot of record of ⟦FILL: number of tours and handoffs of the pilot of record⟧ only.
+ 16. **A7d detector limits** (P-198): partial-load drops of the 28143 type are missed by C2c's window, as by the earlier
+     rule; a real drop whose first window is reversed or rising is delayed 0.15 s per re-check (up to the 0.6 s
+-    fail-safe), which can exceed TF5's 0.2 s; no E_z drop has been recorded, so detection in that geometry rests on
++    fail-safe), which can exceed TF5's 0.2 s; the only recorded E_z drop is 28143, which this check missed; the second
++    watch (P-184 (3)) stopped the repeated tour 0.04 s after the last contact. That watch is off in normal releases.
++    More evidence in that geometry rests on
+     the D45 injection tests if they run before the freeze (§0.17 (d)), otherwise on no test. C2c's calibration rests
+     on 3 false positives and 5 detected drops (D43). The P-184 (3) watch (A separated before B's check) keeps the earlier
+     rule, a drop on any 0.15 s window mean below 0.11 N with no re-check (`seq_tour.py:367-376`; P-198 does not change it;
+@@ -2022,6 +2038,51 @@ any round-2 record; §0.12, §0.17):**
+     start, after each turn, at the end) are labels read by the simulator's oracle, which the controller does not use.
+     The poses behind them are not saved, so the states can be checked against the moves but not recomputed; for that
+     the tour has to be run again (§7.6).
++19. **Joint ranges of the maker's robot description, not of its data sheet.** The model lets joint 2 go to 120° and
++    joint 4 to −11°. Both values are the maker's own (robot description, developer manual); its data sheet for the
++    current xArm7 ends at 116° and −6°. The narrower ranges had been approved (P-17, P-97 (4)) and were not applied;
++    ⟦FILL: joint range and speed row⟧. In the unscored pilots 17 of 132 carries, in 10 of 26 tours, were planned with
++    arm A's joint 2 exactly at 120.0° (PR3: 9 of 51 carries, 5 of 10 tours). A robot with the narrower range could not
++    carry out these plans as they are. "Feasible" in this text means: within the joint ranges of the model. In the
++    scored plans: ⟦FILL: number of carries and tours with arm A's joint 2 above 116°⟧.
++20. **In the simulation the wrist of arm B turns back faster than the real one can.** After each turn arm B's last
++    joint turns back in one second, with the hand open but still around the cube, which arm A holds. The commanded
++    peak is 283, 424 or 565°/s for a way back of 180, 270 or 360°. The maker states at most 180°/s, and the project's
++    own limit of the same size (R2-17, kept by P-97 (4)) was not built in. In PR3 this concerned 29 of 60 turns. The
++    real speed is not recorded. The same joint comes close to its end stop: a half turn on arm B's nearest side (+x),
++    after two handoffs for which B had turned its fingers by 90° each, is commanded to 3.4° from the stop, with
++    corrections to 2.2° so far. No code checks this angle and no record holds it. At the stop a turn would end short,
++    or the tour would stop.
++21. **Commands the real arm does not take.** Both arms are controlled by joint torques. The real xArm accepts only
++    positions or speeds (P-134).
++22. **One measuring program.** The angle of a turn, the rotation and the slip of the cube in arm A's hand, the drift
++    of the other layers and the pressing of cubies into each other are measured by one program during the run and
++    stored, and both scorers read the stored values. That both scorers agree therefore does not test the measurement.
++    The trace holds no rotation of the cube and no angle of a cubie. Rotation and slip of the cube in the hand can be
++    worked out again from the poses stored at the end of each phase (done after PR3: the same values in all 140 turns
++    of the three pilots); these poses come from the same run. Turn angle, drift and pressing cannot be worked out
++    again without a new run. (The cube states of limit 18 can at least be checked against the moves.)
++23. **Sinking pads are not judged.** The finger pads sink into the cube by up to 2.0 mm in the pilots (PR3: 1.9 mm).
++    This is recorded, no criterion judges it, and it is not shown that real pads do the same.
++24. **Not visible in the records:** force peaks shorter than 5 ms, the forces between cubies, and the first seconds of
++    each tour (the pick-up from the stand), for which only summary values exist.
++25. **The release check can stop a good tour by mistake.** One such stop fails the tour, and with it G4. From recorded
++    data, the chance of at least one false stop in 20 clean tours was estimated before the scored run at about 23 %
++    (bootstrap range 0 to 53 %; the true value is above 0). The figure rests on 15 one-layer tours; one single release
++    makes most of it (without it about 4 %). An "ok" means that B carries weight, not that A has let go: in 59 of 82
++    releases of PR3 A still touched the cube. The robot acts on the check only when the release phase has ended, 1.2
++    to 1.9 s after the decision in the six recorded drops; the 0.2 s limit judges the recorded decision, not the
++    reaction. All six drops recorded at a release had B's hand open.
++26. **Tested length.** No tour before the scored run had more than 33 operations or 20 handoffs; the planned scored
++    tours can have up to 24 handoffs (§0.3). Of 39 different movements of arm A in PR3 (counted as different if any
++    joint ends more than 0.2 rad apart), 10 occurred only once, and a new one still appeared in the ninth tour.
++27. **The start sequence.** Each tour begins with the start B1c (arm A first closes to a wide cage, squares the cube,
++    then grips), not with the start B0 that passed G2. B1c was checked only in unscored runs; the separate
++    re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out. The scored run tests B1c for G4's start
++    range only (within 1 mm and 1 degree), and only as part of a whole tour.
++28. **Assumed noise of the force sensor.** The release check was built and judged with noise of 0.1 N, independent in
++    each sample, without drift. A real sensor may behave differently.
++29. **One computer.** That a run repeats exactly was shown on one computer with one set of versions only.
+ 
+ ## Appendix A. Failure-reason table (P-187 #8 a; order P-188 F-order a; FRP Q2; report only)
+ The runner records `OTHER` for a harness exception or a void start (with the traceback or `void_reasons`). For every

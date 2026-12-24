@@ -14,7 +14,7 @@ UNSCORED: PR3 is a pilot, never a G4 verdict.
 | Run state | COMPLETE: 10 records, all in the ledger; launch commit `49cac47f` |
 | Independent re-judge (`verify_g4.py`) | AGREE, 10 of 10 tours; its git check was skipped, because the records are not committed yet |
 | Turns, handoffs, carries | 60 of 60 turns match the oracle; 164 of 164 handoffs; 51 carries |
-| Largest core rotation in a turn | 1.75° (limit 2.0°) |
+| Largest core rotation in a turn | 1.75° (limit 2.0°). Not the narrowest so far: D10 had 1.82° in a one-layer tour that passed, and PR2's two-layer tours were over the limit three times |
 | Largest change of the cube in a handoff | 0.183 mm and 0.687° (limits 1 mm and 2°) |
 | Carry slip above the review limit | 0 of 51 |
 | Safe stops, void tours, exceptions in a tour | 0 |

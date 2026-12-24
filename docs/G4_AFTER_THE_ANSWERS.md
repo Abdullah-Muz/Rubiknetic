@@ -32,7 +32,7 @@
 
 **Row 3, the result** (question 1)
 
-> | P-⟦n⟧ | **PR3 (round 3, the last pre-freeze pilot of G4) recorded: PASS under exception V8, 10 of 10 tours. The user accepts this reading: "⟦the user's words⟧".** UNSCORED; not a G4 result. Run code `49cac47f`, seeds 28163-28172, c1 one-layer receives only; run state COMPLETE, 10 records, all ledgered, start 3 ended 2026-12-24T07:52:19Z. **Without V8 it would not have passed:** the D36 report's kill-and-resume check reads FAIL in 2 of 10 items and stays so. Independent re-judge: AGREE, 10 of 10 (its git check was skipped before the commit; repeated after it: ⟦result⟧). D8 PASS on 164 handoffs, largest change 0.183 mm / 0.687°. 60 of 60 turns match the oracle; largest core rotation 1.751° of 2.0°. Failed operations 0 of 275 without the 10 t0 operations, 0 of 285 with them. Carry analysis required: 0 of 51. Peak memory 751 MB: `min_free_mem_gb` stays 2.0 (⟦confirmed by `pr3_pilot_final_v8_mem_threshold.json`⟧). Selfcheck record: `PR3/s28163`. The c1 restriction was chosen after all 10 PR2 records, the D51 analysis and the early look at 6 of 10 (P-203) had been read; PR2's c1 tours are not pooled with PR3 (P-210, P-211 (d)). Until the freeze the pre-registration's text on holds contradicts `scored_list.py` (P-211 (e)). In 5 of the 10 tours arm A's joint 2 is planned beyond the 1305 data sheet (row ⟦n of row 6⟧). Report: `experiments/D36_pilot_report/results/pr3_pilot_final_v8.md`, SHA-256 `dea920fd…57f2`; records ⟦commit 1⟧ | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
+> | P-⟦n⟧ | **PR3 (round 3, the last pre-freeze pilot of G4) recorded: PASS under exception V8, 10 of 10 tours. The user accepts this reading: "⟦the user's words⟧".** UNSCORED; not a G4 result. Run code `49cac47f`, seeds 28163-28172, c1 one-layer receives only; run state COMPLETE, 10 records, all ledgered, start 3 ended 2026-12-24T07:52:19Z. **Without V8 it would not have passed:** the D36 report's kill-and-resume check reads FAIL in 2 of 10 items and stays so. Independent re-judge: AGREE, 10 of 10 (its git check was skipped before the commit; repeated after it: ⟦result⟧). D8 PASS on 164 handoffs, largest change 0.183 mm / 0.687°. 60 of 60 turns match the oracle; largest core rotation 1.751° of 2.0° (D10 had 1.817° in a one-layer tour that passed). Failed operations 0 of 275 without the 10 t0 operations, 0 of 285 with them. Carry analysis required: 0 of 51. Peak memory 751 MB: `min_free_mem_gb` stays 2.0 (⟦confirmed by `pr3_pilot_final_v8_mem_threshold.json`⟧). Selfcheck record: `PR3/s28163`. The c1 restriction was chosen after all 10 PR2 records, the D51 analysis and the early look at 6 of 10 (P-203) had been read; PR2's c1 tours are not pooled with PR3 (P-210, P-211 (d)). Until the freeze the pre-registration's text on holds contradicts `scored_list.py` (P-211 (e)). In 5 of the 10 tours arm A's joint 2 is planned beyond the 1305 data sheet (row ⟦n of row 6⟧). Report: `experiments/D36_pilot_report/results/pr3_pilot_final_v8.md`, SHA-256 `dea920fd…57f2`; records ⟦commit 1⟧ | APPROVED (USER DECISION ⟦yyyy-mm-dd⟧) |
 
 **Row 4, disclosures** (not asked; three rows, texts in `ROWS_AFTER_PR3_DRAFT.md` section 6, word for word)
 
@@ -124,7 +124,7 @@ $P -B $W/experiments/D58_pr3_rca/tools/fill_brief.py --pilot PR3 $R/$N.json --ch
 | **3b** | `g4-d45-readings` | `f598fe7e`; now `7d7becc3`, the same files |
 | 4, 5, 6 | `g4-tour-gif`, `g4-postpilot-prep`, `g4-freeze-r3` | `e67d2a63`, `3c04385f`, `acacdb5f` |
 | 7 | patches T1, T2, T3, then SC1_01, then E4A with E7A, own commits | hashes in `APPLY_ORDER_VARIANT_B.md` |
-| 8 | `g7-techreport-update` | `7464fed8` |
+| 8 | `g7-techreport-update` | `b75d1be6` |
 | 9 | LS1, LS2, LS3 in one commit (row 9; runbook P4b) | `tools/launcher_scope/SHA256SUMS` |
 
 `FACT`, rehearsed on 2026-12-24 with git only: 0 conflicts, all patches apply, 0 of 41 controller paths change. No test was run on the merged tree. `post_pr3.sh` does not name 1b and 3b.
@@ -140,7 +140,7 @@ $P -B experiments/D45_drop_injection/score_options.py --runs experiments/D45_dro
 
 - **Before step 9, because of row 8:** row 8 must be committed on `main` before D45 starts; the scorer checks this for every trial. The switch is built (`7d7becc3`): in step 10 add `--height-rule-row P-⟦n of row 8⟧`. Without it the approved labels count. Revisions 3 and 4 of the page have had no second review; I recommend one short look before D45.
 - **After step 10:** the user decides on the drop check (A keep, B change, C allow a number). **Only then D-3** (runbook P5, P6). `post_pr3.sh` names the video and the freeze after its D45 step; it does not remind of D-3.
-- If the check stays: D-3, seed search, scored plans, the plan text with limits 19 to 27, freeze. If it changes: version B from its row 6 on.
+- If the check stays: D-3, seed search, scored plans, the plan text with limits 19 to 29 (RW9 right after RW8), freeze. If it changes: version B from its row 6 on.
 
 ---
 

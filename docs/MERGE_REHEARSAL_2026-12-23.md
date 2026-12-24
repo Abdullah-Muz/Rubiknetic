@@ -46,7 +46,7 @@ G6 only after the G4 freeze. The rest is my proposal.
 | 5 | `g4-postpilot-prep` | `3c04385f` | merge 2 | 0 | 37 new, 1 changed |
 | 6 | `g4-freeze-r3` | `acacdb5f` | merge 2 | 0 | 32 new, 1 changed |
 | 7 | patches T1, T2, T3, SC1_01, then E4A with E7A | `dc8fd1c6…`, `ecd821f9…`, `22fb76a7…`, `04f70eeb…`, `d88bda2b…`, `f2a22a66…` | own commits, as the runbook says | all six apply, hashes right | 6 changed |
-| 8 | `g7-techreport-update` | `7464fed8` | end of merge 2, **after repair R2** | 0 | 9 new, 1 changed |
+| 8 | `g7-techreport-update` | `b75d1be6` | end of merge 2, **after repair R2** | 0 | 11 new, 1 changed |
 | – | D-3, D45 stage 0, freeze | – | runbook P3 to P13 | not rehearsed | – |
 | 9 | `g7-repro-guide` | `e3215615` | after the freeze | 0 | 23 new, 2 changed |
 | 10 | `g7-stranger-test` | this branch | after the freeze | 0 | 7 new, 3 changed |
