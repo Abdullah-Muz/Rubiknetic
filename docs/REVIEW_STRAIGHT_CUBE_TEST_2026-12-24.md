@@ -128,3 +128,103 @@ Points 1 and 2 must be fixed in writing **before** any result exists. After that
 
 A real replay, `os.fork` with the simulator, Ctrl-C on a real run, memory during a copy, time beside the other project. My two pictures (drawn anew, additive) are simplified; the truth may lie between. The predictions for the copies rest on a rule that explains less than half of the twist. My calculations for this page are not committed (only this file
 was asked for); the additive table follows from the formula given.
+
+---
+
+# Closing check of the second version (`8195d7ae`), 2026-12-24
+
+Read: the page, `straight_cube_rule.py`, `straight_cube_tests.py`, the launcher, `choose_turns.py`, the tests. Own calculation from the PR2 records, sharing no code with the author. Tests with stand-ins run by me: 20 passed. Dry run: READY. No simulation.
+
+## Verdict: NOT YET. Two corrections on paper, then ready after the user's yes.
+
+The program, the copies, the turns and the launcher are ready; everything needed is stored by the copies. Only the **reading** still has two faults (N1, N2). Both can be corrected in a few lines and must stand in writing before the first start. I see no need for another full review after that.
+
+| | Severity | Finding |
+|---|---|---|
+| N1 | **HIGH** | **Letter B is given a meaning it does not have.** The page says for a share up to 0.30: "no good reason" for pressing, way II "loses the reason". But a share of 0.30 would lower the risk about as much as one could wish: from 38 to 9 %, or from 58 to 23 % |
+| N2 | **MEDIUM** | **If the effect is not a straight line, B can come out although the straight cube does not twist at all.** The straight copy itself is never compared with the record |
+| N3 | LOW | The approval row: an honest yes can be refused, and a "no" can be accepted (section 5) |
+| N4 | LOW | After a killed copy the reading is printed **before** the second try. The page should say that only the reading after the last try counts |
+| N5 | LOW | If the "zero" copy crashes, its check is silently skipped |
+
+## 1. S1 to S8
+
+| | State |
+|---|---|
+| S1 | **closed** for effects on a straight line; open for others (N2) |
+| S2, S3, S4, S5, S6, S8 | **closed** |
+| S7 | closed in the launcher, with N3 |
+
+**The share.** `FACT`, own estimator: without bias for shares from 0 to 1. The 95 % range misses the true share in 4.7 to 5.3 %. It stays honest when something is missing:
+
+| Missing | Mean at a true share of 0.50 | Range, each side | Misses |
+|---|---|---|---|
+| nothing | 0.50 | 0.24 | 5.0 % |
+| one copy of one turn | 0.50 | 0.29 | 5.0 % |
+| one copy in every turn | 0.50 | 0.37 | 5.0 % |
+| one whole turn | 0.50 | 0.29 | 4.9 % |
+
+**Leaving the unchanged turn out of the fit: I agree.** My proposal (half the difference of unchanged and mirrored) was wrong in the author's case: 0.53 instead of 0.33, recalculated. If the remainder of the picked turn stays after an edit, leaving it out costs only precision, no correctness.
+
+**N2.** `FACT` (calculated, scatter 0.05 to 0.2): if the twist depends on the **size** of the crookedness and not on its direction, straightening removes 100 %, but the fitted share is -0.4 to -0.5 and the reading is **B in every try**. The range does become wider (0.2), as the page says, but it does not prevent the wrong letter. `INFERENCE`: this shape
+is not far-fetched; the average line of the records is written in just that size. `PROPOSAL`: next to the share, always report the straight copy's own twist against the record; and give no B if the straight copy keeps less than half of the recorded size. Letter A already has the same kind of guard.
+
+## 2. Can four half turns carry the decision?
+
+`FACT`: they are all PR2 half turns above 1.2 degrees; the next one has 0.57. The limit of 1.2 therefore decided nothing. They come from three tours and one program version.
+
+What a share is worth (`INFERENCE`; the mean square of all half turns falls by the share, pressing makes the cube perfectly straight and does no harm; 20 clean tours, one-layer turns):
+
+| Share | Rayleigh | Weibull |
+|---|---|---|
+| 0 | 38 % | 58 % |
+| 0.10 | 26 % | 46 % |
+| 0.15 | 21 % | 40 % |
+| 0.20 | 16 % | 34 % |
+| 0.24 | 13 % | 29 % |
+| **0.30** | **9 %** | **23 %** |
+| 0.50 | 2 % | 7 % |
+| 0.70 | 2 % | 3 % |
+
+- **Smallest share that would justify trying repair P: about 0.15 to 0.25** (it halves the risk).
+- **Largest share that would rule it out: about 0.10**, and only if the **upper end** of the range lies there.
+- **The page does not say this.** Its border of 0.30 is right for the words "mostly the turn itself", but wrong for the decision. The tail is steep, so a small share is enough.
+- **What the four turns can do:** they can give a reason to try P. They can hardly rule it out: with the worst scatter the upper end is 0.24 above the estimate, so not even a measured 0 would do. With a scatter of 0.1 (range 0.06) a share of 0.04 or less would.
+
+`PROPOSAL`: keep the letters as words, but take the decision from the range: upper end at 0.10 or below: no reason for P. Lower end at 0.15 or above: a reason to try P. Otherwise: open. Change row B of the table in section 6 accordingly.
+
+## 3. The stated chances
+
+Reproduced with my own code (20,000 tries each; 200,000 for the first row):
+
+| | Page | Mine |
+|---|---|---|
+| share 0 or 1, opposite letter | 0 in 1,500 | 0 in 200,000 at share 0; one in 200,000 at share 1 |
+| range, scatter 0.4 / 0.1 | 0.24 / 0.06 | 0.24 / 0.06 |
+| two letters at share 0 / 1 | 31 / 36 % | 34 / 33 % |
+| share 0.5, scatter 0.4: B or C / C / all three / C or A | 48 / 22 / 18 / 12 | 47 / 24 / 17 / 12 |
+
+All hold only for effects on a straight line.
+
+## 4. "Has the cube come to rest"
+
+`FACT`: it can fail; the limit is 0.02 degrees more than in the unchanged turn, over the last 0.5 s. In the records the cube is really at rest there: it moves by at most 0.0023 mm. Together with "at most 0.2 degrees from the position it was set to" it catches what matters most: a grip that turns the cube back.
+Not caught: a cube that has **shifted** sideways in the grip. The place of the cube is not among the stored values of the copies. `PROPOSAL`: name this as a limit; `grip.npz` could also keep the three columns for it (columns 7 to 9 of the trace).
+
+## 5. Restart and approval
+
+- **Crash:** closed. By reading and by the tests: a crashed copy is left out, the job is done, the others go on. Only a failed unchanged turn stops the test.
+- **The row.** The launcher reads the file `C:\dev\Rubiknetic\docs\DECISION_LOG.md` in the **main tree** as it lies there, committed or not. It wants one line that begins with `| P-NNN |` and contains "straight-cube test". `FACT`: no row contains these words today.
+- **An honest yes is refused if** the row stands only on a branch, or if it says "straight cube test" without the hyphen. **A row that should not count is accepted** if it only contains the words, such as "the straight-cube test is not approved".
+- `PROPOSAL`: write into the page: which file, main tree, and the exact text of a row to copy; and let the launcher also ask for "APPROVED" in the same row. The dry run should check the row as well: it says READY today without one.
+
+## 6. The question for the user
+
+Clear and nearly complete. It names the turns, says that the cube is set **by hand**, only to find a cause and never in a run that counts, and gives the hours. The time is right (999 simulated seconds, 3.3 to 5.8 h). Three additions would help:
+1. **One yes or two?** The question includes "beside your other project", and the text below says that this needs its own yes. Say that this yes covers both (P-201 (3)), or ask twice.
+2. **What it can bring:** a share, not a yes or no; it may stay open; it does not choose between the ways.
+3. **What happens without an answer:** nothing runs, and the choice rests on what is known today.
+
+## Not checked
+
+As before: a real replay, `os.fork` with the simulator, Ctrl-C on a real run, memory, time beside the other project. The table in section 2 is an estimate with strong assumptions, good for the size of the border, not for its second digit. My calculation is not committed.
