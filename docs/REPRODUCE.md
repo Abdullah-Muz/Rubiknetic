@@ -1,5 +1,16 @@
 # Reproducing Rubiknetic's recorded results
 
+**What a reader can do with a public clone.** 35 files are not in the repository: 34 files of the robot model and 1 table
+of magnet forces (§0.2). A release package with them is planned, not published.
+
+| You want to | Possible today? | What you need | Section |
+|---|---|---|---|
+| **Check the results from the records** (G1, G2, G3, pilots D10 and PR2) | **Yes.** Two things stay open without the 35 files: whether these files are the original ones, and the overall "integrity holds" of the G4 pilots, which reads INVALID | Python 3.12 and the locked packages; 150 MB of memory, 2.1 GB for G1. For G2, G3 and G4 a clone of 0.7 GB is enough (§0.1) | §0.3, §0.6 |
+| **Repeat a simulation of the cube alone** (G1) | In principle; not shown on a clean machine | the locked packages and the magnet table, rebuilt in about 8 min; equal physics is expected, equal bytes are not | §0.2, §5.3 |
+| **Repeat a simulation with the robot arms** (G2, G4) | **Not with the clone alone** | the magnet table and the robot model | §5.1, §5.2 |
+| **Rebuild the robot model** | In principle; **nobody has done it from scratch and compared the result** | two public UFACTORY sources at fixed versions, two packages outside the lock (trimesh, pycollada), two scripts of this repository | §1.4 |
+| Measure the gripper or the cube CAD again | **No** | private or unlicensed CAD files; the measured numbers are committed | §0.4 |
+
 **Status (2026-12-10):** groundwork for G7 ([`VALIDATION_PLAN.md`](VALIDATION_PLAN.md) §G7,
 [`../phases/PHASE_7_EVALUATION.md`](../phases/PHASE_7_EVALUATION.md)). This is **not** a G7 pass. It covers the two
 passed gates (G1 for M7, P-95; G2 128/128, P-144) and where the unscored development work since then is kept. Section 7
@@ -74,6 +85,25 @@ PY=~/.venvs/rubiknetic/bin/python
 
 `CI` (`.github/workflows/ci.yml`) runs `uv sync --locked` on GitHub's Ubuntu image. That is the existing evidence that
 the lock installs cleanly (RELEASE_READINESS §2.2 item 3).
+
+**Small clone, enough to check G2, G3 and G4** (`FACT`, tested 2026-12-24 at `main` `49cac47`): 0.7 GB instead of 4.9 GB
+(history 333 MB, files 365 MB), 1 minute. It needs git 2.25 or newer (tested with 2.43).
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/Abdullah-Muz/Rubiknetic.git ~/src/Rubiknetic && cd ~/src/Rubiknetic
+git sparse-checkout set --no-cone '/*.*' /tools/ /src/ /docs/ '/experiments/*/*.py' /experiments/E8_scored_g2/ \
+    /experiments/G3_env/ /experiments/E9_scored_g4/ /experiments/D28_g4_planner/results/ /experiments/D32_carry_slip/ \
+    '/experiments/D8_alignment/results/d8_1b_checks*.json' /experiments/D42_carry_fixes/d10_rejudge.json /experiments/D50_verify_g4/
+git checkout main
+```
+
+- `verify_g2.py --no-artifacts`, `verify_g3.py`, `g4_criteria_dump.py` and `verify_g4.py --compare` (D10 and PR2, git checks
+  on) end with exit 0 and print the same lines as in the full clone, apart from folder names and times. Nothing more was
+  downloaded during the checks.
+- **Do not use `--depth 1`:** the checks compare with older commits, which such a clone does not have.
+- Not enough for: G1 (its records are another 0.9 GB; `git sparse-checkout add /experiments/E7_scored_m7/` should bring them,
+  `INFERENCE`, not tested), the D36 report, the D31 ledger, the test suite, simulations.
+- The full clone is a single download of 2.0 GiB.
 
 ### 0.2 What is in git and what is not
 
@@ -939,6 +969,31 @@ Corrected on this page on 2026-12-24:
 | §6 | D31 ledger identical | one block differs on a clone |
 
 Not corrected here: `README.md` on `main` does not link to this page (done on branch `g7-stranger-test`).
+
+### 7.2 Why the D31 ledger differs on a clone, and what would repair it (2026-12-24)
+
+- **Cause (`FACT`):** `experiments/D28_g4_planner/.gitignore` excludes `results/compiled/batch*/`. These plans were never
+  committed. The ledger looks into a plan to see on which carry edge a recorded carry ran. Without the plan it counts
+  that carry nowhere in its "edge 6" block, and says nothing. Only the run 28128 remains, because its plan is committed.
+- **Repair, tested (`FACT`):** with four plans in place the ledger is **byte-identical** to the committed one:
+
+  | File in `experiments/D28_g4_planner/results/compiled/batch/` | For the run | Bytes | SHA-256 |
+  |---|---|---|---|
+  | `seq_178003.json` | 28136, two carries | 120,432 | `84cd59ce8b3e136feabb50822e0940cd7b87d7beed08b3916e06bb76c650f256` |
+  | `seq_178008.json` | 28140 | 128,644 | `ac5012305af46631234486b2fb0585578b2c23799f2dfd6678741f1c201d1629` |
+  | `seq_178009.json` | 28142 | 105,557 | `4578e7b2ab1c5c1778a934b37240046fae2855fae95593a0fbcbcc72f1e0f915` |
+  | `seq_178010.json` | 28143 | 109,914 | `e72467bfb2f089dad04e846a4af6f3e1316ae3d7126d7f4145bc93710214450f` |
+
+  Privacy: no user name, path, address or e-mail; they hold moves, grasp names, joint angles and timings, in the same form as
+  the plans in `compiled/dev/` that are public already.
+- **What rests on the 6 (`FACT`):** the statement "edge 6 touched the stand in 4 of 6 runs": P-184 (1), D28 and D30
+  READMEs, D31 README, the G4 plan drafts, the technical report. On a clone the four contacts themselves can be read in
+  the records, and `results/compile_batch_k8_L6.json` shows that all four plans use edge 6. That these carries, and six in
+  all, ran on it can be checked only with the plans.
+- **What does not rest on it:** the ruling on reinforcement learning (P-168 R-3). All rates and flags of the ledger are equal
+  on a clone; the edge-6 block is marked "NOT a rate". No gate result uses it.
+- `PROPOSAL`: commit these four files, 0.46 MB (`git add -f`, because of the ignore rule). Leave `ledger.py` as it is: it is on the
+  list of G4's frozen files.
 
 ---
 

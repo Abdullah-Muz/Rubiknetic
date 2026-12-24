@@ -17,6 +17,12 @@ Reproduce (WSL, repo root): `python -B experiments/D31_rl_qualification/ledger.p
 For a G4 runner folder (the D10 pilot when it exists): add `--runner experiments/E9_scored_g4/pilot_d10/run/results
 --runner-source D10_pilot` (repeatable). `--no-catalog` reads the runner folder alone.
 
+**On a public clone one block cannot be repeated (2026-12-24).** The "edge-6 check" shows 1 run instead of 6 (0 instead of 4
+contacts), without a warning. Four compiled plans that name the edge of these carries are git-ignored
+(`D28_g4_planner/results/compiled/batch/seq_178003.json`, `seq_178008.json`, `seq_178009.json`, `seq_178010.json`). With
+them the output is byte-identical. All other rows, rates and R-3 flags are equal without them. Details:
+`docs/REPRODUCE.md` §7.2.
+
 ## 1. Sources, roles and the dedup rule (`FACT` from the READMEs cited; rules are this ledger's)
 
 | Source | Records in rates | Controller | Seeds |
