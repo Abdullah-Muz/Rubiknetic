@@ -1,0 +1,11 @@
+{
+ "what": "P-243: trial and step 1 of DESIGN_AIM_V2.md; nothing else can be started. sim_s: simulated seconds from the plans and records' times (replay up to the last branch point plus the branches)",
+ "cap_hours": 5.0,
+ "seconds_per_simulated_second_reckoned_with": 22,
+ "jobs": {
+  "trial": {"round": "PR3", "tour": "s28171", "tags": ["t2"], "cells": ["zero", "aimed"], "sim_s": 132},
+  "step1_s28164": {"round": "PR3", "tour": "s28164", "tags": ["t2", "t6"], "cells": ["aimed"], "sim_s": 290},
+  "step1_s28163": {"round": "PR3", "tour": "s28163", "tags": ["t4", "t8"], "cells": ["aimed"], "sim_s": 326}
+ },
+ "steps": {"trial": ["trial"], "step1": ["step1_s28164", "step1_s28163"]}
+}

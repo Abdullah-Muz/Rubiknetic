@@ -1,0 +1,495 @@
+{
+ "what": "static geometry, no step",
+ "limit_mm": 10,
+ "all_reached_and_at_least_10_mm": true,
+ "rows": [
+  {
+   "tour": "s28171",
+   "tag": "t2",
+   "side": "+x",
+   "hand_deg": [
+    0.2249,
+    0.4591,
+    0.0
+   ],
+   "angle zero": {
+    "reached": true,
+    "miss_mm": 0.0005,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 0.0,
+    "largest_joint_step_rad": 0.034,
+    "joint_margin_deg": 23.7,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 14.0,
+      "kind": "robot_cube",
+      "parts": [
+       "left_finger/left_fingertip_p97",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.9
+     },
+     {
+      "part": "both closed",
+      "least_mm": 14.7,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 24.6
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 14.7,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.0
+     }
+    ]
+   },
+   "with the angle": {
+    "reached": true,
+    "miss_mm": 0.0005,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 1.53,
+    "largest_joint_step_rad": 0.033,
+    "joint_margin_deg": 23.6,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 13.9,
+      "kind": "robot_cube",
+      "parts": [
+       "right_finger/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.7
+     },
+     {
+      "part": "both closed",
+      "least_mm": 14.6,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 24.5
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 14.6,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 37.9
+     }
+    ]
+   }
+  },
+  {
+   "tour": "s28164",
+   "tag": "t2",
+   "side": "+x",
+   "hand_deg": [
+    0.2249,
+    0.4591,
+    0.0
+   ],
+   "angle zero": {
+    "reached": true,
+    "miss_mm": 0.0005,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 0.0,
+    "largest_joint_step_rad": 0.034,
+    "joint_margin_deg": 23.7,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 14.0,
+      "kind": "robot_cube",
+      "parts": [
+       "left_finger/left_fingertip_p97",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.9
+     },
+     {
+      "part": "both closed",
+      "least_mm": 14.7,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 24.6
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 14.7,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.0
+     }
+    ]
+   },
+   "with the angle": {
+    "reached": true,
+    "miss_mm": 0.0005,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 1.53,
+    "largest_joint_step_rad": 0.033,
+    "joint_margin_deg": 23.6,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 13.9,
+      "kind": "robot_cube",
+      "parts": [
+       "right_finger/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.7
+     },
+     {
+      "part": "both closed",
+      "least_mm": 14.6,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 24.5
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 14.6,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 37.9
+     }
+    ]
+   }
+  },
+  {
+   "tour": "s28164",
+   "tag": "t6",
+   "side": "-y",
+   "hand_deg": [
+    0.6058,
+    -0.7956,
+    0.0
+   ],
+   "angle zero": {
+    "reached": true,
+    "miss_mm": 0.001,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 0.0,
+    "largest_joint_step_rad": 0.024,
+    "joint_margin_deg": 47.3,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 12.1,
+      "kind": "robot_stand",
+      "parts": [
+       "right_finger/right_fingertip_p97",
+       "world/stand"
+      ],
+      "arm_arm_mm": 23.4
+     },
+     {
+      "part": "both closed",
+      "least_mm": 13.3,
+      "kind": "arm_arm",
+      "parts": [
+       "right_finger/mesh",
+       "B_right_finger/mesh"
+      ],
+      "arm_arm_mm": 13.3
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 13.3,
+      "kind": "arm_arm",
+      "parts": [
+       "xarm_gripper_base_link/mesh",
+       "B_right_finger/mesh"
+      ],
+      "arm_arm_mm": 13.3
+     }
+    ]
+   },
+   "with the angle": {
+    "reached": true,
+    "miss_mm": 0.001,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 2.99,
+    "largest_joint_step_rad": 0.025,
+    "joint_margin_deg": 47.2,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 12.1,
+      "kind": "robot_stand",
+      "parts": [
+       "right_finger/right_fingertip_p97",
+       "world/stand"
+      ],
+      "arm_arm_mm": 22.8
+     },
+     {
+      "part": "both closed",
+      "least_mm": 12.8,
+      "kind": "arm_arm",
+      "parts": [
+       "right_finger/mesh",
+       "B_right_finger/mesh"
+      ],
+      "arm_arm_mm": 12.8
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 12.5,
+      "kind": "arm_arm",
+      "parts": [
+       "xarm_gripper_base_link/mesh",
+       "B_right_finger/mesh"
+      ],
+      "arm_arm_mm": 12.5
+     }
+    ]
+   }
+  },
+  {
+   "tour": "s28163",
+   "tag": "t4",
+   "side": "+x",
+   "hand_deg": [
+    0.347,
+    0.4702,
+    0.0
+   ],
+   "angle zero": {
+    "reached": true,
+    "miss_mm": 0.0005,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 0.0,
+    "largest_joint_step_rad": 0.034,
+    "joint_margin_deg": 23.7,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 14.0,
+      "kind": "robot_cube",
+      "parts": [
+       "left_finger/left_fingertip_p97",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.9
+     },
+     {
+      "part": "both closed",
+      "least_mm": 14.7,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 24.6
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 14.7,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.0
+     }
+    ]
+   },
+   "with the angle": {
+    "reached": true,
+    "miss_mm": 0.0005,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 1.75,
+    "largest_joint_step_rad": 0.033,
+    "joint_margin_deg": 23.6,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 13.9,
+      "kind": "robot_cube",
+      "parts": [
+       "right_finger/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 38.7
+     },
+     {
+      "part": "both closed",
+      "least_mm": 14.5,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 24.5
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 14.5,
+      "kind": "robot_cube",
+      "parts": [
+       "left_inner_knuckle/mesh",
+       "cube_full/cube_full"
+      ],
+      "arm_arm_mm": 37.8
+     }
+    ]
+   }
+  },
+  {
+   "tour": "s28163",
+   "tag": "t8",
+   "side": "+y",
+   "hand_deg": [
+    0.078,
+    -0.2979,
+    0.0
+   ],
+   "angle zero": {
+    "reached": true,
+    "miss_mm": 0.001,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 0.0,
+    "largest_joint_step_rad": 0.024,
+    "joint_margin_deg": 59.3,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 12.1,
+      "kind": "robot_stand",
+      "parts": [
+       "left_finger/left_fingertip_p97",
+       "world/stand"
+      ],
+      "arm_arm_mm": 23.4
+     },
+     {
+      "part": "both closed",
+      "least_mm": 13.3,
+      "kind": "arm_arm",
+      "parts": [
+       "left_finger/mesh",
+       "B_left_finger/mesh"
+      ],
+      "arm_arm_mm": 13.3
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 13.3,
+      "kind": "arm_arm",
+      "parts": [
+       "xarm_gripper_base_link/mesh",
+       "B_left_finger/mesh"
+      ],
+      "arm_arm_mm": 13.3
+     }
+    ]
+   },
+   "with the angle": {
+    "reached": true,
+    "miss_mm": 0.001,
+    "miss_deg": 0.0,
+    "hand_moved_mm": 0.92,
+    "largest_joint_step_rad": 0.025,
+    "joint_margin_deg": 59.0,
+    "gaps": [
+     {
+      "part": "A moves in, open",
+      "least_mm": 12.0,
+      "kind": "robot_stand",
+      "parts": [
+       "left_finger/left_fingertip_p97",
+       "world/stand"
+      ],
+      "arm_arm_mm": 23.2
+     },
+     {
+      "part": "both closed",
+      "least_mm": 13.2,
+      "kind": "arm_arm",
+      "parts": [
+       "right_finger/mesh",
+       "B_left_finger/mesh"
+      ],
+      "arm_arm_mm": 13.2
+     },
+     {
+      "part": "B open and back",
+      "least_mm": 13.0,
+      "kind": "arm_arm",
+      "parts": [
+       "xarm_gripper_base_link/mesh",
+       "B_left_finger/mesh"
+      ],
+      "arm_arm_mm": 13.0
+     }
+    ]
+   }
+  }
+ ],
+ "check_of_the_check": {
+  "pads of both arms on one face, 25 mm deep: 56.8 - 30 - 25 mm": {
+   "believed": 1.95,
+   "contact list with body_margin set": 1.95,
+   "real": 1.95
+  },
+  "the same, 30 mm deep: in each other": {
+   "believed": -3.05,
+   "contact list with body_margin set": -3.05,
+   "real": -3.05
+  },
+  "pads across, one layer: free": {
+   "believed": 60.0,
+   "contact list with body_margin set": 19.99,
+   "real": 24.62
+  },
+  "random postures, class by class: collisions": {
+   "both see it": 189,
+   "only the contact list": 0,
+   "only asked directly": 0,
+   "neither": 1811,
+   "deepest one that the contact list missed, mm": 0.0
+  },
+  "random postures without a collision, contact list as it is: minus real gap, mm": {
+   "values": 726,
+   "more than 1 mm too large": 21,
+   "more than 1 mm too small": 0,
+   "smallest": -0.1,
+   "largest": 39.9
+  },
+  "random postures without a collision, contact list with body_margin set: minus real gap, mm": {
+   "values": 726,
+   "more than 1 mm too large": 0,
+   "more than 1 mm too small": 0,
+   "smallest": -0.9,
+   "largest": 0.3
+  }
+ }
+}

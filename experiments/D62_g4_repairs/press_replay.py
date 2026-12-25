@@ -65,18 +65,18 @@ def blobs() -> dict:
     return {p: s for s, p in (line.split("\t", 1) for line in (HERE / "press_blobs_49cac47f.tsv").read_text(encoding="utf-8").splitlines())}
 
 
-def tour_module(code: Path):
-    """``seq_tour_press.py`` as the module ``seq_tour``, with the place of the frozen file, so that its neighbours come from CODE."""
-    text = (HERE / "seq_tour_press.py").read_bytes()
+def tour_module(code: Path, name: str = "seq_tour_press.py"):
+    """``name`` as the module ``seq_tour``, with the place of the frozen file, so that its neighbours come from CODE."""
+    text = (HERE / name).read_bytes()
     old = (code / FROZEN).read_bytes()
     if blob(old) != blobs()[FROZEN]:
         raise SystemExit(f"REFUSED: {code / FROZEN} is not round 3's version")
     if inserted(text.decode(), old.decode().replace("\r\n", "\n")) is None:
-        raise SystemExit("REFUSED: seq_tour_press.py is not the frozen file with lines added")
+        raise SystemExit(f"REFUSED: {name} is not the frozen file with lines added")
     m = types.ModuleType("seq_tour")
     m.__file__ = str(code / FROZEN)
     sys.modules["seq_tour"] = m
-    exec(compile(text, str(HERE / "seq_tour_press.py"), "exec"), m.__dict__)
+    exec(compile(text, str(HERE / name), "exec"), m.__dict__)
     return m
 
 
