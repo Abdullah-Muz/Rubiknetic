@@ -1226,14 +1226,14 @@ value was read. The second start needed the owner's new approval (P-231).
 
 **The correction** (P-238; `docs/G4_SOURCE_OF_THE_CROOKED_CUBE_2026-12-24.md`, branch `g5-d59-review2`, `a4d190a4`; `INFERENCE` from the records of D10, PR2 and PR3, on paper). The four turns had been picked *because* they were large. P-233 and the question to the owner used their share for all half turns.
 
-| Over all 37 one-layer half turns | Share taken away | Estimated risk of a turn above 2.0° in the scored run |
+| Over all 37 one-layer half turns | Share taken away | Estimated risk of a turn above 2.0° in the scored run, by curve 1 / curve 2 |
 |---|---|---|
-| today | – | 38 or 58 %, by two fitted curves |
-| perfectly straight cube, **as first stated** | 0.53 | 2 to 6 % **(withdrawn)** |
-| perfectly straight cube, **corrected** | **0.25** (0.09 to 0.38) | **12 to 28 %** |
+| today | – | 38 / 58 % |
+| perfectly straight cube, **as first stated** | 0.53 | 2 / 6 % **(withdrawn)** |
+| perfectly straight cube, **corrected** | **0.25** (0.09 to 0.38) | **12 / 28 %** |
 | perfect pressing, on the axes it can reach | 0.12 (-0.08 to 0.32) | not estimated in the source |
 
-- 38 and 58 % are two curves, not a range. What the data allow is **"about one in two; anything from about 15 to 80 %"** for at least one such turn in 20 clean tours (P-227; `docs/REVIEW_CORE_ROTATION_RISK_2026-12-24.md`, branch `g4-decision-audit`, `09e8559f`).
+- **Each pair gives the results of two fitted curves, not a range.** P-233, P-238 and the questions to the owner had called them ranges ("38 to 58 %", "2 to 6 %", "12 to 28 %"); corrected in P-242. The pairs compare cases and do not forecast; each is at least as uncertain as today's figure. For today the data allow **"about one in two; anything from about 15 to 80 %"** for at least one such turn in 20 clean tours (P-227; `docs/REVIEW_CORE_ROTATION_RISK_2026-12-24.md`, branch `g4-decision-audit`, `09e8559f`).
 - **The repair, pressing the cube straight, was approved** as a first step of at most 60 machine-hours (P-234) **and has not been started** (P-238). No machine-hours were used for runs. Its design asks for a gain of 0.25. By the author's own force model it would leave about 0.7 of the crookedness, where its rule allows half
   (P-238; `DESIGN_V4.md`, branch `g4-repair-design`, `bc039b13`). Author and reviewer both expect it to fail.
 - **A new observation, seen once and after the fact** (`INFERENCE`): a half turn twists the cube towards a fixed place about 0.7° beside straight, a different one per side. So straight is not the best start. If arm A received the cube with a small calculated turn ("aiming"), the half turns' mean square would fall by 0.45 (0.02 to 0.64) on PR3
@@ -1260,7 +1260,7 @@ cameras are simulated. The work is on public development branches, not on `main`
 - *Draft plans and test tools* for the scored run. The plan is not in force. The test file of the program that runs and judges G5's tours passed 113 of 113 in its one approved run (P-236). It uses stand-ins, no simulator and no camera, and says nothing about real pictures.
 
 **What was tested on made-up data only.** It shows how the code behaves on its own assumptions, not that it works on images:
-- the third calibration method (step 19): 28 of 30 good made-up rigs accepted, 0 of 78 bad ones; 30 of those 78 were sets that R1 does not use, so 0 of 48. A review found that no rate may be claimed from this for rendered pictures (6.6);
+- the third calibration method (step 19): 28 of 30 good made-up rigs accepted, 0 of 48 bad ones with 40 poses, at most 6.1 % (one-sided 95 %; the "0 of 78" first stated held 30 narrow sets of 20 poses; P-242). A review found that no rate may be claimed from this for rendered pictures (6.6);
 - the second calibration method and the slip alarm (step 18). The calibration **failed: 0 of 10 made-up camera rigs were
   accepted**. The slip alarm met its targets, with mild noise (6.6);
 - the rules for reading during motion (D54, branch `g5-s3-motion`, `89799a9`);
@@ -1451,7 +1451,7 @@ simulator images).
 - One earlier setting accepted two made-up rigs with a camera just outside the 1 mm limit (1.03 and 1.04 mm).
 
 **Step 19: a third method and a new check, called d3, on made-up data** (`STEP19_RESULTS.md`, `e2fa5e05`, with its note after the review `d3faf9d3`).
-- d3 accepted 28 of 30 good rigs and none of 78 bad ones. 30 of the 78 were narrow sets that R1 does not use; without them it is 0 of 48, at most 6.1 % (one-sided 95 %).
+- d3 accepted 28 of 30 good rigs and, with 40 poses, 0 of 48 bad ones: at most 6.1 % (one-sided 95 %; P-242). The "0 of 78" first stated counted 30 narrow sets of 20 poses as well, which R1 does not use.
 - d3 also refused all 32 disturbed rigs whose calibration was good. One line of the new edge finder was missed, and so was one line on the exposure.
 
 **R1: the first test on newly rendered pictures. Not passed** (`FACT`; P-232, P-235, P-237; `STEP20_R1_RESULTS.md`, `3e861456`).
@@ -1465,7 +1465,7 @@ simulator images).
 - **The reason first given was wrong.** P-240 stopped R1b because d3 had accepted a rig whose camera had moved, 1.89 times a line off. That rig had been judged against the camera's place before the movement. Against its place afterwards, where the calibration is used, it is good (0.92 of the line), and the stop rule would not have been met (P-241;
   `docs/REVIEW_D5_PROTOCOL_2026-12-24.md` section 0, branch `g4-decision-audit`, `1785849a`).
 - R1b stays not run all the same: a stop rule is not read anew after its result because the new reading suits us, and d3 has no test that compares a camera before and after.
-- So "none of 78 bad rigs accepted" holds for slipped cubes, wrong poses and narrow sets with at most 40 poses, not for wrong arm lengths or moved cameras.
+- So "no bad rig accepted" holds for slipped cubes and wrong poses at 40 poses (0 of 48) and for narrow sets of 20 (0 of 30), not for wrong arm lengths or moved cameras (P-242 corrects P-240 here).
 - A new check, d5, is in development; it was made after R1 had been seen, no counted rig has been tried, and it proves nothing yet (`STEP22_D5_PROTOCOL.md`, `d024c6e5`).
 
 `INFERENCE`: until a calibration passes on rendered pictures, G5 cannot start its scored run.
@@ -1749,7 +1749,7 @@ The joint angles and speeds of 6.5 were counted again by `recount_joint_ranges_2
 
 ## Appendix D. Additions of 2026-12-24, night: sources
 
-Read by hand from the decision log on `main` (`4eba0ac4`) and the files named in the text; **no script checked them.** The checkers of appendices B and C were not run again. Rows used: P-219, P-224 to P-228, P-229 to P-241.
+Read by hand from the decision log on `main` (`4c40fd53`) and the files named in the text; **no script checked them.** The checkers of appendices B and C were not run again. Rows used: P-219, P-224 to P-228, P-229 to P-242.
 
 | Where | Rows | Files compared with the rows |
 |---|---|---|
