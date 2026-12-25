@@ -9,7 +9,7 @@ Draft v3.1 section 3.4; ``G6_CAMERA_ROUTE_RUNNER_DESIGN.md`` sections 6 and 7; t
 solve. Whatever goes wrong after the call began, a refused access, a limit, a crash, an error of the program or a reply in another form, raises ``GuardFailed``. That
 is a plain ``RuntimeError`` on purpose: for the runner it is an error of our own program, a failing record, and never the machine's fault.
 
-``compile_plan`` is refused here: the compiler needs MuJoCo and a second guard (design only, section 6 of the text).
+``compile_plan`` needs a program with ``disk=True`` (two phases: G6_COMPILER_GUARD_2026-12-24.md). Built with a stand-in; the real compiler has never been started in it.
 Standard library only.
 """
 from __future__ import annotations

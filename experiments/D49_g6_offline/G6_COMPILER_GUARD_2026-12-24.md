@@ -29,7 +29,7 @@
 | Phase | Allowed | Input there? |
 |---|---|---|
 | 1. loading: compiler, robot model, planner's tables, the stand's scene, which the compiler would otherwise open at its first carry | the 18 calls **and reading files,** but only the pinned ones: they are compared with their SHA-256, copied into the new root, and that root is made read-only. No other file exists there. Opening for writing ends the process | **no** |
-| 2. from "ready" on: compiling | the 18 calls only, the same list as for the reader. Any file, even a pinned one, ends the process | yes |
+| 2. from "ready" on: compiling | the 18 calls only, the same list as for the reader. Opening any file, even a pinned one, ends the process | yes |
 
 Before it sends the input, the caller looks from outside whether the second filter is really on (the kernel counts the filters of a process).
 
