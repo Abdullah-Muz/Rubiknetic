@@ -116,4 +116,4 @@ DEVELOPMENT; UNSCORED. Second reader. Made-up distances and R1's spent pictures 
 ## Not checked, and slips
 
 - Not checked: the renders and hours for S8a, two cameras moving together, the size of the cube as an alarm, the code of stage 2 (not written). My movements were tried once each, with one set of edge errors.
-- Slips: three calculations ran longer than three minutes and went on in the background; one ended at its own limit of 280 s. During one of them I started the next, so for less than a minute two of my processes ran at once, against the rule. Largest memory 376 MB. My scripts are only in my scratch folder.
+- Slips: two calculations ran longer than three minutes and went on in the background; one ended at its own limit of 280 s. During one of them I started the next, so for less than a minute two of my processes ran at once, against the rule. Largest memory 376 MB. My scripts are only in my scratch folder.
