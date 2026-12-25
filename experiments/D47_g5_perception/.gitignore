@@ -18,3 +18,7 @@ out/step20_walk/
 out/step20_forecast_state.npz
 out/step20_options_state_*.npz
 out/step21_*_state*.npz
+out/step24_poses_state.json
+out/R6/rig*/*_images.npz
+out/R6/rig*/*_robot_labels.npz
+out/R6/alive.json

@@ -1,0 +1,127 @@
+# D47 step 24, R6: checker d5 with three slightly moved camera setups
+
+**DEVELOPMENT; UNSCORED; `PROPOSAL`. Written on 2026-12-25, before any picture of it. The user has not been asked about this trial. Nothing starts without his own word.**
+
+## 1. Purpose, and what it cannot do
+
+d5 has accepted one calibration from rendered pictures (R5, P-249) for **one** placement of the cameras. The large test S8a moves the cameras 60 times. R6 asks: **does the way from pictures to verdict also work when the cameras stand a little elsewhere, and does a program carry it through several setups by itself?**
+
+**Three setups give no rate.** Three out of three is compatible with a true rate of refusals of up to 63 % (one-sided 95 %). R6 can stop a bad plan; it cannot prove a good one.
+
+**Said openly, in every report:**
+1. R1 was **not passed** (P-237). d5 is the **third development** after that result had been seen, and would accept R1.
+2. R5: accepted and good **once**; one camera moved on purpose was noticed. A pass there was expected in about 9 of 10 cases.
+3. In R1 and in R5 the **size of the cube came out 0.25 and 0.24 % too small** although the arm is exact. The cause is unknown. d5 refuses above 0.5 %.
+4. The pose lists are **checked beforehand** (section 3); the result holds only for such lists.
+5. Arms: not measured, exact in the simulation.
+6. The first poses shown again have nothing to find: no camera moves during a setup.
+7. The plan's 1 mm line for each camera no longer decides (P-247). Its true errors are reported, and accepted setups that break the old lines are **counted in the summary.**
+8. The cameras are moved by at most **1.5 degrees and 1.5 %.** The 2 to 5 of S8a were not tried and not looked at.
+9. No gate item is met; S1 of the plan is not passed by this.
+
+## 2. The three setups
+
+- Seeds **34736, 34737, 34738** of the development block, never used before for poses or pictures. From the seed of a setup come, by separate streams of run "R2" of the old render plan: its poses, the unknown grasp of the cube, and **the movement of its cameras.** Every camera is moved on its own, evenly drawn: azimuth and elevation up to +-1.5 degrees, distance up to +-1.5 %; it still looks at the same point.
+- The movements are fixed by the seeds. Nobody has calculated or looked at them; they stand in the label files after the run.
+- Per setup: **80 poses and the first 8 again, 352 pictures**, one grasp, one fit, one verdict. In all **1,056 pictures.** Exposure, light, picture size and sensor level as in R5; noise and the fixed pattern of the sensors are drawn anew for every setup.
+- The drawing itself is the code that R5 used, unchanged (`step18_render._render`). A pose in which something touches is replaced by its next draw; the number is reported.
+
+## 3. Pose lists: checked for the planned place, not for the true one
+
+**Rule** (as in R5): the draws of the seed in order, the first 80 that arm A reaches. Taken if every camera is expected to find at least **0.18** of a picture's edges (median). Otherwise the next 80, at most three lists. Made by `step24_poses.py`, no picture:
+
+| Setup | Draws | Planned share, cameras 0 to 3 |
+|---|---|---|
+| 0 | 1 to 106 | 0.51 / 0.43 / 0.70 / **0.20** |
+| 1 | 0 to 108 | 0.48 / 0.43 / 0.64 / 0.23 |
+| 2 | 0 to 94 | 0.55 / 0.43 / 0.64 / 0.24 |
+
+**What the check does not know.** A real system knows where its cameras were meant to stand, not where they stand; that is what the calibration is for. So the check uses the planned places for all three setups. If a camera really stands elsewhere, two things can happen:
+- The camera sees the cube less than planned. Then d3's old test ("too few edges explained", limit 0.15 of the edges really seen) refuses. **This costs a refusal, it does not make a wrong acceptance.** Such a refusal counts like any other (section 5).
+- It sees the cube better. Nothing happens.
+
+How much does it matter? `INFERENCE` from geometry only, with random movements of the same size that are **not** those of the trial: for the list with the least room (setup 0) five movements of camera 3 gave shares of 0.21 to 0.22 instead of 0.20; one movement for the other two lists changed them by 0.00 and +0.01. For 1.5 degrees the check
+holds. For the 2 to 5 degrees of S8a this was not calculated, on purpose. In R5 the pictures showed camera 3 more edges (0.36) than planned (0.23).
+
+## 4. Verdict and lines
+
+As in R5, nothing changed: d5 exactly as in `585c3edc`; d3 beside it, decides nothing. **Good** = cube at most 0.35 mm off at 29 places within 120 mm, stickers at most 3 px (mean shift) and 0.5 px (rest), outline of the robot at most 2 px, each against the true cameras of the labels.
+
+## 5. Outcomes, fixed now
+
+**One setup:** as in R5. PASS (accepted and good); **FAIL, SERIOUS** (accepted and bad); FAIL (refused, good or bad); NO READING (accepted, a line cannot be measured; or no verdict exists).
+
+**The three together:**
+
+| Outcomes | Name | What follows |
+|---|---|---|
+| any FAIL, SERIOUS | **SERIOUS** | the program ends at once, the remaining setups are not drawn. d5 is not used any more, all tests that need a calibration stop, cause first |
+| 3 PASS | **ALL ACCEPTED AND GOOD** | planning of S8a goes on. No proof, no rate |
+| 2 PASS, 1 FAIL | **MIXED** | the cause of the refusal is explained in writing, and read by the second reader, before S8a is planned further. If it was good and refused: how often would that happen in 60? If it was bad and refused: d5 was right, but why was the calibration bad? |
+| 2 or 3 FAIL, whatever the third | **NOT THIS WAY** | S8a is not planned with d5 as it is. Another idea needs its own page |
+| at least one NO READING, at most 1 FAIL, none serious | **NOT FINISHED** | section 6; if it stays so, reported as not finished, never as a pass |
+
+- **No setup is repeated after its verdict,** no other poses, no other limit, no fourth setup to improve the count.
+- `INFERENCE` If d5 accepts each with 9 in 10: all three 73 %, mixed 24 %, not this way 3 %. The true chance for moved cameras is not known.
+- Nobody looks at pictures, labels, verdicts or scores before the program has ended. It shows only which steps are done.
+
+## 6. The program, and what happens when it stops
+
+`run_rigs.sh` starts `step24_run.py`. It takes the setups one after the other: pictures in three parts, verdict, score, then the next. Every step is a process of its own, never two at a time.
+
+- **Journal** (`out/R6/journal.jsonl`): one line per event with the checksum of the line before; for every finished step the checksums of its files. A changed file or line is noticed, and the program refuses.
+- **Going on:** the same command. Finished steps are never touched. A step that was cut off starts again; a repeated part must give the same pictures. A verdict that was written counts, even if the program died before noting it. **There is never a second verdict.**
+- **Limits:** 15 / 15 / 5 / 15 / 10 minutes for the five steps (about five times the time of R5), 2 hours in all with lost time, 6 starts.
+- **Stopped by hand, killed for lack of memory, power failure, or "not now":** same command later.
+- **A step that fails by itself** (error, time limit, missing files, no valid pictures): the program refuses to go on with the same code. A repair needs a new word of the second reader. **One repair in all.** Verdicts that exist stay. If the repaired code fails too: NOT FINISHED.
+- **Quiet machine:** a step does not start while another run of this project is alive or less than 6 GB are free, and a render part stops if one starts. Beside the user's other project only if his row says so.
+- **Gate, at every start:** (1) the user's own row on `main`, APPROVED (USER DECISION date), with the words **`run_rigs.sh R6`** and **"three moved camera setups"**, and, if allowed, "beside the user's other project"; the standing approval (P-214) is not enough. (2) In `docs/REVIEW_R6_PREPARATION.md` on the second reader's branch the line
+  `agree: protocol <first 12 signs of this file's git name>, code <commit he has read>`; since then no program, no list and not this page has changed. (3) d5 as in `585c3edc`, the programs of R5 as in `36da2c94`, no uncommitted program, robot model with its recorded checksums. (4) Lists and a passed rehearsal are committed.
+
+**For S8a later.** The program takes any list of setups; a new test brings its own entry in `step24_plan.py`, its own rules in the gate and its own page. Not built now: reading the cube after a calibration, stronger movements, seeds outside the development block (the old render plan refuses them), saving to git in between. **Repaired against R5's program:** the cameras that d5
+has judged are always saved (`cams_judged`), so the comparison of two calibrations is right also after a refusal by d3 and d5. R5's own files stay as they are.
+
+## 7. Rehearsal (`step24_rehearsal.py`), before the second reader's word
+
+With the real watching, verdict and score programs; only pictures come from elsewhere:
+
+| Setup | Pictures | Has to come out |
+|---|---|---|
+| 0 | R5 | accepted and good, **every number as in R5** |
+| 1 | R5, the poses shown again from R5M | **refused and bad**, every number as in R5M; the calibration recognised as that of setup 0. R5's rehearsal had no refusal in it |
+| 2 | stand-ins for MuJoCo through the real render step, moved cameras, a seed outside the trial (34739) | reaches its end; no answer is expected |
+
+The first start is cut off in the middle of setup 0's verdict; the second one goes on. R5's pictures are spent, and their answers are in committed files.
+
+## 8. Run card
+
+Before: mains power, no sleep, no other run of this project, no agent with Python. Git Bash:
+
+```bash
+cd /c/dev/Rubiknetic_wt_g5_perception_kickoff
+MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/run_rigs.sh R6 --approval P-NNN --reader-agreed COMMIT; echo "exit $?"
+```
+
+- One command for everything, about **30 minutes** on a quiet machine (per setup 5.3 minutes of pictures, 2.7 of verdict, about 1 of score, `FACT` R5), up to 45 on a slower one. About **1 GB** while drawing, 0.4 GB for the verdict; 6 GB must be free. In a second window, any time: the same with `R6 --status`.
+- Exit 0: finished. 1: a step failed, **STOP**, report. 3: later, same command. 4: not allowed, read the lines. 5: a limit is reached, report.
+- Afterwards, also after exit 1 or 5, commit everything small (pictures and robot shapes are ignored by git; about 1 MB in all):
+
+```bash
+E=experiments/D47_g5_perception
+git add $E/out/R6 $( [ -f $E/results_step24_r6.json ] && echo $E/results_step24_r6.json )
+git commit -m "D47 R6: three moved camera setups, as the program left them" && git push origin g5-perception-kickoff
+```
+
+Then `results_step24_r6.json` may be opened.
+
+## 9. Draft for the user (**he has not been asked**)
+
+> May I run a small trial with three moved camera setups?
+> - So far the new camera check has worked once, with the cameras in one place. Now each of the four cameras is moved a little, three times, and each time the system has to find out again where the cube is.
+> - About 1,060 simulated pictures, about 30 minutes, alone on the machine. It counts for no gate.
+> - **All three work:** we go on planning the big camera test. Three cases are no proof. **One says "not sure":** we first find out why. **Two or three say "not sure":** the big test is not planned this way. **A wrong one is accepted:** the most important bad news; all tests that need the cameras stop.
+
+## 10. State
+
+**2026-12-25.** Lists: made (section 3). Tests: `tests/test_perception_step24_rigs.py` passes. The new scoring gives every measured value of R5 again from R5's files. **Not run yet: the rehearsal** (about 15 minutes of computing; it waits until the aiming run of G4 has ended). The render step with moved cameras has never run
+with MuJoCo itself; an error there would show in the first part of setup 0.
