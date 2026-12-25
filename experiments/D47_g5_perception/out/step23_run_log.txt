@@ -8,3 +8,5 @@
 2026-12-25T16:56:44Z END render-1 exit 0
 2026-12-25T16:56:54Z START render-2 --approval P-247 --reader-agreed 80ff9cf9
 2026-12-25T16:57:29Z END render-2 exit 0
+2026-12-25T16:57:47Z START verdict --approval P-247 --reader-agreed 80ff9cf9
+2026-12-25T17:00:27Z END verdict exit 0
