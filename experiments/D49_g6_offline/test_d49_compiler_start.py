@@ -202,7 +202,7 @@ def test_all_files_of_the_real_list_lie_in_the_guard_as_they_are_here(tmp_path):
                  "    return {'loaded': lambda: {'loaded': True, 'seen': seen}}\n" % sorted(real.files))
     p = dataclasses.replace(real, module="compare", files={**real.files, **G.pinned([f.name], tmp_path)}, program_path=("",), packages=())
     r = G.call("loaded", [], dataclasses.replace(p, preload=()), G.Limits(60, 500)).reply["seen"]
-    assert r == {n: h for n, (_, h) in real.files.items()} and len(r) == 82
+    assert r == {n: h for n, (_, h) in real.files.items()} and len(r) == 83
     assert real.module == "g6_compile_inside" and real.disk and all(Path(x).is_dir() for x in real.packages)
 
 
@@ -319,6 +319,8 @@ def start(tmp_path, monkeypatch, capsys):
          "load_outside": {"answer": {"loaded": True, "stand_m": [0.25], "posture_m": {"arm_arm": -0.5}}}}
     (tmp_path / "list.json").write_text(json.dumps(d))
     monkeypatch.setattr(CS, "busy", lambda: None)
+    monkeypatch.setattr(CS, "reach_problems", lambda d: [])                  # asked in test_d49_compiler_reach.py
+    monkeypatch.setattr(CS, "rehearse", lambda d, files: ([], {"programs": [], "meshes": 1}))
 
     def go(answer, out="result.json"):
         def call(part, inputs, p, limits):

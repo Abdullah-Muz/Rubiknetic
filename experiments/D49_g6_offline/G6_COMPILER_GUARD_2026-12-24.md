@@ -6,7 +6,8 @@
 |---|---|
 | **Built** | stage 1: the two phases, the compile step cut in two halves, tests |
 | **Has run** | the guard with a **stand-in** for the compiler; the real planner; two real plans of round 3 and the largest of round 2, handed out by the stand-in |
-| **Has never run** | **the real compiler and MuJoCo inside the guard.** Whether they live with the allowed calls is not known |
+| **Has failed once** | **the short real start, 2026-12-25 (P-248, P-250):** ended after 2.5 s because one of our own files was missing on the list (section 8). MuJoCo had been imported, but no model was built, so it says nothing about models, clock or limits |
+| **Has never run** | **a model or a plan of the real compiler inside the guard.** Whether they live with the allowed calls is not known |
 | **Outside the guard** | compiler and robot model were loaded **once,** without a plan or a step, to learn what they need (section 6) |
 | **Connected** | no. `READING_COMPILE_ENABLED` is off, `g6_camera_g5` still lists the part as missing |
 
@@ -115,13 +116,13 @@ Before it sends the input, the caller looks from outside whether the second filt
 | 3 | round 3's plans inside against the stored ones, byte for byte | the user's yes; 11 to 21 minutes for each plan of six turns | open |
 | 4 | connection, then a review | G5's parts | open |
 
-### The short real start (stage 2; prepared, NOT run)
+### The short real start (stage 2; tried once, failed; a second try needs the user's yes)
 
 ```
 cd /mnt/c/dev/Rubiknetic_wt_g6_offline_tools
 nice -n 15 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_compiler_start.py --model /mnt/c/dev/Rubiknetic --start
 ```
-Without `--start` it only compares all files with the list; that was done on 2026-12-25, all 82 are the pinned ones.
+Without `--start` it only compares all files with the list (83, all are the pinned ones). `--rehearse` also walks the source and goes through the start with stand-ins (section 8); **a start does both first and does not begin if a file is missing** (code 22, the try is not used up).
 
 **What it does:** loads compiler, robot model and tables in the guard, closes the files, asks one question (collisions of one fixed posture, the stand's check once more), compares the numbers with those from outside, ends. No plan, no step, no picture.
 
@@ -129,13 +130,13 @@ Without `--start` it only compares all files with the list; that was done on 202
 
 **The result** is printed and written to `results/g6_compiler_start_<time>.json`: kind of failure, forbidden call, the first lines of the error output, seconds, memory. Names of private files and paths of this machine are replaced in both.
 
-**Expected** (`INFERENCE` from the load outside): about half a minute, below 1 GB.
+**Expected** (`INFERENCE` from the load outside): about half a minute, below 1 GB; the checks before it take about 15 s.
 
 **The one load outside (2026-12-25), `FACT`:** 35 s and 1,202 MB in all, with every model built twice. Program files are the modules it loaded.
 - **Threads:** all 9 models are the same byte for byte with and without them. In MuJoCo's source (4.0.1, `user_model.cc`) the switch only decides whether the same function runs for the meshes side by side or one after the other. So `usethread` is off in the guard. It costs about 5.4 s more for each start (7.8 against 2.4 s for the 9 models). The plans themselves are compared in stage 3.
 - **What it did not show:** which files are opened, and whether one is wanted late. **A record of what Python opened does not exist:** the program writes one now, but the load was made with the version before it (its kept output has only the empty lists of the file watch). It was not repeated. The kernel's file watch reports nothing on a Windows disk, which I had tried on a Linux folder only. So tables were read in the source (a test compares them with what the real planner opens), model files from the model's own text. If one is missing, the start ends and names the program's file or the call.
 
-**The list:** 48 files of ours and 34 private ones (robot model, calibration, 32 meshes; 8 MB), these under neutral names with hashes only. The generator of scrambles is replaced by the stand-in file. No file names a draw of G6; lists, plans and draws are refused by name. Library modules: those the programs import, tried in the guard without MuJoCo.
+**The list:** 49 files of ours and 34 private ones (robot model, calibration, 32 meshes; 8 MB), these under neutral names with hashes only. The generator of scrambles is replaced by the stand-in file. No file names a draw of G6; lists, plans and draws are refused by name. Library modules: those the programs import, tried in the guard without MuJoCo.
 
 **To know:** MuJoCo writes warnings into `MUJOCO_LOG.TXT`. In the guard this is a forbidden call, so one warning is a failed solve. Safe, but a cost.
 
@@ -165,3 +166,27 @@ Without `--start` it only compares all files with the list; that was done on 202
 **Reports.** If a process ends itself, the message says so and does not leave only a call number. Its own words come with the result, but not into a solve's record, because they can name a private file.
 
 **Not checked:** that these are all. Only the real start can show it.
+
+## 8. Why the first try failed, and what covers it now
+
+**What happened.** `E4_scored_m4/run.py` loads `E1_scored/run.py` **by its path** and does not enter it among Python's modules. The list had been made from the modules. So this file was missing, and the start ended with its name.
+
+**Why nobody saw it.** The load outside had all files at hand, so nothing failed there. The tests compared the list with itself: they showed that every listed file arrives, not that every needed file is listed. The one test with a stand-in used a short stand-in for the compiler, which does not have this chain of programs. The looks, as far as their pages say, compared data files with the source and took the list of programs as given.
+
+**A second fault of mine, found by the rehearsal below:** private files were looked up by their hash, and the first file with that content was taken. Three of the 34 lie in two folders; they would have been put where the robot model does not look. That would have ended the next try inside MuJoCo.
+
+| Now | What it does | Result |
+|---|---|---|
+| **Walk over the source** (`g6_compiler_reach.py`) | begins at the compiler's start, follows every import and every path to a program or data file, in code that runs and in every function whose name is used anywhere in it. Runs nothing | 57 programs reached because it is deliberately too broad; **after 23 explained places, exactly one file was missing: `E1_scored/run.py`** |
+| **Questions it cannot answer** (a path made at run time, a search for files) | must be explained by hand, by place; a new one fails the test | all explained, each was read |
+| **Rehearsal in the guard** (`--rehearse`) | the real files, with stand-ins for MuJoCo **and** the planner: every program is loaded as in the real start, tables and calibration are read, the model and its 32 meshes are opened by C code at the place where the model looks | all of it passes |
+| **Before every start** | both, automatically | a missing file refuses the start |
+| **Tests** (`test_d49_compiler_reach.py`) | each program and table is taken off the list in turn: every one is missed by the walk. Five are taken away in the rehearsal, one mesh too | |
+
+No folder is let in as a whole, and the guard itself is unchanged.
+
+**What only the real start can show**
+- already shown by the failed try (`INFERENCE` from the order: MuJoCo is imported before the first program is loaded): the import of MuJoCo goes through in the guard, and with it the clock at that point. No model was begun
+- everything after the imports: the compiler's constructor, nine models, the clock, the timer, `gettid`, memory, time, the question after "ready"
+- the planner's own program and tables in this chain: it was replaced by a stand-in here. It did run in the guard in earlier tests, with a stand-in for the compiler
+- names that a program makes at run time, and files that MuJoCo opens beyond the model's own text. The walk does not see them

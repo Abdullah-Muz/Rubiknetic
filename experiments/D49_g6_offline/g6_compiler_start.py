@@ -1,11 +1,14 @@
 """The compiler's program for its guarded process: the list of its files with hashes, and the short real start (UNSCORED; PROPOSAL; NOT CONNECTED; G6_COMPILER_GUARD_2026-12-24.md, section 6).
 
   python -B g6_compiler_start.py --model CHECKOUT                  compares every file with the list; MuJoCo is not loaded, nothing is started
+  python -B g6_compiler_start.py --model CHECKOUT --rehearse       the same, then the way of the start in the guard with stand-ins for MuJoCo and the planner (g6_compiler_rehearsal.py)
   python -B g6_compiler_start.py --model CHECKOUT --start          THE SHORT REAL START: loads the compiler in the guard, asks one question, ends. No plan, no step, no picture. One try for each command
   python -B g6_compiler_start.py --model CHECKOUT --write-list F   one ordinary load OUTSIDE the guard: which programs and library modules, which files Python opens, time, memory. Same limits
 
 CHECKOUT holds ``third_party_cad`` (robot model and meshes, which git does not follow); it is only read.
-Private files stand in the list under a neutral name with their hash. Where they lie is found again by the hash, in CHECKOUT.
+Private files stand in the list under a neutral name with their hash. Where they lie is read in the robot model's own text, in CHECKOUT; the hashes must be those of the list.
+
+A start first does what ``--rehearse`` does, and does not begin if a file is missing. Until 2026-12-25 it did not, and the first try was lost to one (P-250).
 
 Stop rule of a start: over after 300 s or 1,500 MB, or at the first forbidden call, whose number is named. It is never repeated by itself.
 Exit code: 0 loaded, same numbers as outside; 21 did not load; 22 refused before anything began; 23 loaded, but other numbers (how much is said).
@@ -26,6 +29,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import g6_compiler_reach as RE  # noqa: E402
 import g6_guard as GU  # noqa: E402
 
 REPO = HERE.parents[1]
@@ -36,6 +40,7 @@ DATA = tuple(f"experiments/{f}.json" for f in ("D22_face_reach/results/reach", "
 LATE = tuple(f"src/rubiknetic/cube_solve/{f}.py" for f in ("__init__", "facelets", "solver"))      # wanted only when a planning result is read, so a load without a plan does not show them
 MODEL = "third_party_cad/robot/generated/xarm7_g2_1305+"              # .xml with its meshes, and the gripper's calibration (D18 layout.py). Private: git does not follow them
 PATHS = ("experiments/D49_g6_offline", "experiments/D28_g4_planner", "experiments/D22_face_reach", "src")
+STANDIN, REHEARSAL, PLANNER = HERE / "g6_compiler_standin.py", HERE / "g6_compiler_rehearsal.py", "experiments/D28_g4_planner/planner.py"
 GENERATOR, INSTEAD = "src/rubiknetic/cube_logic/scramble.py", HERE / "g6_guard_no_generator.py"
 NOT_INSIDE = re.compile(r"(trials|MANIFEST|recolour|g6_draws|compiled/|_registry|seed_audit)")      # lists, plans and draws: never in the compiler's process
 FOUND, NOT_LOADED, REFUSED, OTHER_NUMBERS = 0, 21, 22, 23
@@ -45,16 +50,16 @@ FOUND, NOT_LOADED, REFUSED, OTHER_NUMBERS = 0, 21, 22, 23
 def places(d: dict, model: Path) -> dict:
     """{name inside the guard: (file here, SHA-256)}; ``ValueError`` names what is missing or changed."""
     files, bad = {n: (str(INSTEAD if n == GENERATOR else REPO / n), h) for n, h in d["files"].items()}, []
-    want = {x["sha256"]: x["name"] for x in d["private"]}
-    have = {}
-    for f in sorted((Path(model) / "third_party_cad").rglob("*")):
-        if want.keys() - have.keys() and f.is_file():
-            have.setdefault(GU.sha256(f), f)
-    for h, name in want.items():
-        if h in have:
-            files[have[h].relative_to(model).as_posix()] = (str(have[h]), h)
-        else:
-            bad.append(f"{name} was not found by its hash")
+    try:
+        have = {f.relative_to(model).as_posix(): (str(f), GU.sha256(f)) for f in model_files(model)}      # at the places that the model's own text names. Not "the first file with this hash":
+    except (OSError, ValueError) as e:                                                                     # some lie in two folders, and then the compiler would have looked in the other one
+        have = {}
+        bad.append(f"the robot model cannot be read ({type(e).__name__})")
+    files |= have
+    got = sorted(h for _, h in have.values())
+    bad += [f"{x['name']} was not found by its hash" for x in d["private"] if x["sha256"] not in got]
+    if not bad and got != sorted(x["sha256"] for x in d["private"]):
+        bad.append("the robot model has other files than the list")
     for n, (f, h) in files.items():
         if not Path(f).is_file() or GU.sha256(Path(f)) != h:
             bad.append(f"{n} is missing or not the pinned file")
@@ -68,6 +73,31 @@ def places(d: dict, model: Path) -> dict:
 def program(d: dict, model: Path) -> GU.Program:
     site = Path(next(p for p in sys.path if p.endswith("site-packages")))
     return GU.Program("g6_compile_inside", places(d, model), tuple(d["program_path"]), tuple(str(site / p) for p in d["packages"]), tuple(d["preload"]), disk=True)
+
+
+# ---- nothing may be missing -----------------------------------------------------------------------------------------------------------------------------------------------
+def reach_problems(d: dict, walk=None) -> list[str]:
+    """What the source reaches, by name or by path, and the list does not hold (``g6_compiler_reach``)."""
+    r = RE.differences(set(d["files"]), walk or RE.Walk())
+    return ([f"{f} is reached from {places[0][0]}, {places[0][1]}, and is not on the list" for f, places in sorted(r["missing"].items())]
+            + [f"open question: {p}, {w}: {what} ({why})" for (p, w, what), why in sorted(r["open"].items())]
+            + [f"an explanation that nobody needs any more: {x}" for x in r["unused"]] + [f"{f} is listed, but nothing reaches it" for f in r["not reached"] if f not in RE.NOT_NEEDED])
+
+
+def rehearse(d: dict, files: dict) -> tuple[list[str], dict]:
+    """(problems, what the rehearsal reports)"""
+    import dataclasses
+    own = {**files, PLANNER: (str(STANDIN), GU.sha256(STANDIN)), "standin/mujoco/__init__.py": (str(STANDIN), GU.sha256(STANDIN)), "standin/g6_compiler_rehearsal.py": (str(REHEARSAL), GU.sha256(REHEARSAL))}
+    p = GU.Program("g6_compiler_rehearsal", own, (*d["program_path"], "standin"), GU.package_folders("numpy", "scipy"), tuple(d["preload"]), disk=True)
+    try:
+        r = GU.call("loaded", [], p, GU.Limits(120, 800)).reply
+    except GU.GuardFailed as e:
+        return [f"rehearsal: {e}"], {}
+    want = {f for f in files if f.endswith(".py")} - set(RE.NOT_NEEDED)
+    bad = [f"rehearsal: {f} was not loaded" for f in sorted(want - set(r["programs"]))]
+    bad += [f"rehearsal: {what}" for what, ok in (("a table is empty", all(r["tables"])), ("no calibration", r["calibration"]), ("the robot model cannot be opened", r["model"]),
+                                                  (f"{r['meshes_missing']} of {r['meshes']} meshes cannot be opened", r["meshes"] > 0 and not r["meshes_missing"])) if not ok]
+    return bad, r
 
 
 def clean(text: str, d: dict, files: dict, model: Path) -> str:
@@ -231,6 +261,7 @@ def to_list(raw: dict, model: Path, git=followed) -> dict:
     """The list that is kept: programs (the modules that were loaded), tables, the model's files under neutral names, and the library modules that must be loaded beforehand."""
     model = Path(model).resolve()
     own = {Path(x).relative_to(REPO).as_posix() for x in raw["modules"].values() if x and Path(x).is_relative_to(REPO)} | set(DATA) | set(LATE)
+    own |= {f for f in RE.differences(own, RE.Walk())["missing"]}                                    # programs that are loaded by path and never entered among the modules (P-250)
     own -= {f"{HERE.relative_to(REPO).as_posix()}/{n}" for n in (Path(__file__).name, "g6_guard.py")}
     hidden = own - git(sorted(own))
     if hidden:
@@ -256,6 +287,7 @@ def main(argv=None) -> int:
     ap.add_argument("--result", type=Path, help="with --start: where the result is written (a new file)")
     do = ap.add_mutually_exclusive_group()
     do.add_argument("--start", action="store_true")
+    do.add_argument("--rehearse", action="store_true")
     do.add_argument("--write-list", type=Path, metavar="NEW_FILE")
     a = ap.parse_args(argv)
     why = busy() if a.start or a.write_list else None
@@ -285,7 +317,15 @@ def main(argv=None) -> int:
         print("REFUSED:", e)
         return REFUSED
     print(f"{len(p.files)} files are the pinned ones ({len(d['private'])} of them private); packages {', '.join(d['packages'])}")
-    if not a.start:
+    if not a.start and not a.rehearse:
+        return FOUND
+    bad = reach_problems(d)
+    more, r = rehearse(d, p.files) if not bad else ([], {})
+    if bad or more:
+        print("REFUSED, the start was not tried:\n  " + "\n  ".join(clean(x, d, p.files, a.model) for x in [*bad, *more]))
+        return REFUSED
+    print(f"the source reaches nothing that is missing; rehearsal: {len(r['programs'])} programs loaded, {r['meshes']} meshes opened")
+    if a.rehearse:
         return FOUND
     out = a.result or HERE / "results" / f"g6_compiler_start_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
     try:

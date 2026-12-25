@@ -28,6 +28,7 @@
   "experiments/D49_g6_offline/g6_compile_inside.py": "aef5febccb0eeb7a367a0fa2853055c07444bdff50a86af1ec670d9b875d8991",
   "experiments/D8_alignment/d8_1b_stage1.py": "67222ed6aba2eb79e345d37abd3bf6a8b2da0b1699e03c4c06a905c0b542a7f6",
   "experiments/D8_alignment/magnets.py": "bf37b06eb4fe476e72ae9da44ff7d6e5ab92522a51c40b1635346cb1962aa2b5",
+  "experiments/E1_scored/run.py": "4892daf3beaca26b3273c8f660ee4173671b60201c3f829af3a653e85548038a",
   "experiments/E4_scored_m4/run.py": "00bfc24186cb0132bd3ce86bc9a1e8eb1b62932a1b5801c3f23224435d6e638c",
   "experiments/E5_scored_m5/run.py": "00c93cc0dfcd8769819896217cab6c30be80216c842c940f38df77a27b5e5731",
   "experiments/E7_scored_m7/run.py": "1636a3e15f8bedcd5962c54e237656f92ccc1b5ca9a4951a8ee46fbdcb5d4c6f",
