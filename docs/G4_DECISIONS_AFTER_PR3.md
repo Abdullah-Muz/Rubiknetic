@@ -6,11 +6,11 @@
 |---|---|---|---|
 | **1** round 3 accepted under V8 | yes | **P-223**; exception P-222, rulings P-221, disclosures P-224 to P-227 | records, report and filled plan text are on `main` (`4b5c2d7d`, `a91ccb17`) |
 | **2** straight-cube test | yes | **P-219** | read: **letter A,** a reason to try the repair (**P-233**), corrected in **P-238** |
-| **3** two test files | yes | **P-220** | G5's file: 113 of 113 passed (**P-236**, with stand-ins only). G6's file: 5 of 6 cases passed, one failed (**P-229**); repaired, one repeat with a written reason follows |
+| **3** two test files | yes | **P-220** | G5's file: 113 of 113 passed (**P-236**, with stand-ins only). G6's file: 5 of 6 cases passed, one failed (**P-229**); repaired since. **The repeat was refused, so the repair is not shown with real processes; open** |
 
 **Not approved by these answers** (P-223 says so): merge 2, the freeze, the scored run.
 **Since then:** you were asked way I or way II ([`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md)) and approved the first step of way II, pressing, up to 60 hours (**P-234**).
-**CORRECTION, 2026-12-24 (P-238): the gain from a straight cube was overstated.** Over all half turns a perfectly straight cube takes away about 0.25 of the twist (risk about 12 to 28 % instead of 38 to 58 %), perfect pressing about 0.12, not three quarters of 0.53. **Every figure below on what pressing "can reach" is too good:** "about 2 in 3", "12 to 16 %", "three quarters", 53 to 56 %. They are left as you saw them.
+**CORRECTION, 2026-12-24 (P-238): the gain from a straight cube was overstated.** Over all half turns a perfectly straight cube takes away about 0.25 of the twist (risk of a turn above 2.0 degrees 12 / 28 % instead of 38 / 58 %, by two fitted curves; you were told "12 to 28" and "38 to 58" as if they were ranges, corrected in P-242; for today use: about one in two, 15 to 80 % fits the data), perfect pressing about 0.12, not three quarters of 0.53. **Every figure below on what pressing "can reach" is too good:** "about 2 in 3", "12 to 16 %", "three quarters", 53 to 56 %. They are left as you saw them.
 The pressing has not been started. **A new question is open:** aim the hand instead of pressing, or go on with the present robot. No answer to it is recorded here.
 
 *Below: the page as it was when you answered (sixth version, `696928c3`), with the words of the three questions unchanged.*

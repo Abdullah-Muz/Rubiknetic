@@ -7,24 +7,24 @@ Numbers and the full disclosure: `docs/PR3_RESULT_TEXTS_DRAFT.md`.
 
 ## 0. What you will be asked, in this order
 
-*Brought up to date after P-239 (2026-12-24). Answered so far: the first two lines. Asked now: lines 3 and 4, no answer recorded here.* Numbers: section 1b.
+*Brought up to date after P-242 (2026-12-24). Answered so far: the first two lines. Asked now: line 3 only, no answer recorded here.* Numbers: section 1b.
 
 | Order | Question | What a yes opens |
 |---|---|---|
-| ~~1.~~ **Answered** | G4: the three questions of [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md): yes to all (P-219, P-220, P-223) | done: PR3's records are on `main`; the straight-cube test is read (P-233, corrected in P-238); `test_d59_loop.py` 113 of 113 (P-236); G6's file 5 of 6 (P-229), one repeat follows |
+| ~~1.~~ **Answered** | G4: the three questions of [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md): yes to all (P-219, P-220, P-223) | done: PR3's records are on `main`; the straight-cube test is read (P-233, corrected in P-238); `test_d59_loop.py` 113 of 113 (P-236); G6's file 5 of 6 (P-229); its repeat was refused and stays open |
 | ~~2.~~ **Answered** | G4: way I or the first step of way II, pressing the cube straight, up to 60 hours: yes to the first step (P-234). G5: R1 and its corrected check (P-232, P-235) | the pressing **has not begun:** its gain was overstated (P-238). R1 has run: **not passed** (P-237) |
 | **3. Asked now** | G4: **aim the hand instead of pressing, or go on with the present robot?** ([`G4_CHOICE_AFTER_THE_TEST.md`](G4_CHOICE_AFTER_THE_TEST.md), correction at the top) | aiming: a design page with its own row, then development runs. The present robot: merge 2 and the way to the freeze, each with its own approval |
-| **4. Asked now** | G5: **R1b,** one new calibration test with 160 new camera poses, the acceptance rule d3 unchanged (`STEP21_R1B_PROTOCOL.md`, `g5-perception-kickoff`, `0f5f2674`) | the test only. R2 to R4 stay blocked until a calibration is accepted |
+| 4. Before any new camera pictures are judged | G5: **may a camera be more than 1 mm off its stated place, if the cube is still seen in the right place?** The new check d5 would drop the plan's 1 mm line (`STEP22_D5_PROTOCOL.md` section 6, `g5-perception-kickoff`; d5 is in development, made after R1 was seen). *Withdrawn: R1b (P-240, P-241)* | d5 may judge a successor of R1; new renders need a yes of their own |
 | 5. After line 3 | G5: one proof tour of the pausing version, about 2.3 h (18). It is ready; a changed robot program would make a repeat necessary | next: the same tour with cameras and planning in the pauses |
-| 6. Before the G4 freeze | G4: drop test D45 and drop check (A6, A7), time limit (A3), crash rules (A4). *Told, not asked:* a separate gap check of every scored plan (P-239); what happens to a plan below 15 mm is fixed before anybody looks | the freeze, then G4's scored run, which you start |
+| 6. Before the G4 freeze | G4: drop test D45 and drop check (A6, A7), time limit (A3), crash rules (A4). *Told, not asked:* a separate gap check of every scored plan (P-239); what happens to a plan below 15 mm is fixed before anybody looks, and the list of the plans, with their SHA-256 **and turns,** is committed in the step that makes them | the freeze, then G4's scored run, which you start |
 | 7. After the scored run | G4's sign-off; publish G1 to G4 (9) and the licence points (11, 12) | release `v0.1.0`; the first G6 plans |
 | 8. Before any registered G5 run | G5: the usual slide of the cube (20); camera may stop the robot (3); stopped tours (17); machine hours (2). *Told, not asked:* stricter "completed" (H8), stricter calibration line (S1) | the stages S7 and S8b |
 | 9. After G4, before the first G6 plans | G6: beside your other project (8b); limits for computing plans (19); scramble shown by stickers (4) | the first two long plans |
-| 10. Before the first G6 practice solve | G6: second start after an outside crash (6); seeds and exactly this run | machine checks, then practice solves |
+| 10. Before the first G6 practice solve | G6: second start after an outside crash (6); **24 instead of 20 hours for the practice list, because the compiling lies inside the solves (choice R)**; seeds and exactly this run | machine checks, then practice solves |
 | 11. After S8b | G5's sign-off (14) | the lists of the counted G6 solves |
-| 12. Before the counted G6 solves | G6: how many and the other list values (13); repeat run (15); each list | the counted solves; after them G7 |
+| 12. Before the counted G6 solves | G6: how many and the other list values (13); repeat run (15); each list. *To be fixed before (`PROPOSAL`):* counted plans are accepted only from a list with turns that is committed first | the counted solves; after them G7 |
 
-## 1. What you are asked now: lines 3 and 4 above
+## 1. What you are asked now: line 3 above
 
 **The G4 questions stand on one page, with your answers: [`G4_DECISIONS_AFTER_PR3.md`](G4_DECISIONS_AFTER_PR3.md).** A1 is answered (P-223). A2 (longer runs beside the other project), A6 (D45 before D-3) and A7 (the drop check) are asked after line 3 is answered. The table below is kept as it was.
 
@@ -81,7 +81,7 @@ P-214 does not cover these. No answer is recorded here.
 | **20** | G5: **When the arm turns the whole cube over, the cube always slides 1 to 2 mm in the gripper, each time in the same way. May the camera check treat this usual slide as normal and stop only for what goes beyond it?** (row G5-N; asked before any registered G5 run, not now) | **Yes,** with a hard stop at 4 mm or 4 degrees, and with the slide named in what we claim. *Price:* a cube may sit about 3.3 mm, after two such moves up to 4 mm, from where it was gripped without a stop; so far 1.5 mm. *Strongest objection:* we would call normal what has only gone well so far. No test shows that 3 to 4 mm do no harm, and the rule was made after we had seen the data | **A no means:** the check as planned stops about 4 of 10 good tours, and G5 can hardly pass; first the cause of the slide would have to be found and removed in G4 |
 | **each run** | G6: do you approve these seeds and exactly this list? Also for the machine checks, the first practice set, and every re-run | after its check | That run cannot start |
 
-**All other G6 choices** are in the same file, `G6_DECISIONS_FOR_USER_2026-12-24.md`; where it and this page differ on who decides, the stricter one holds.
+**All other G6 choices** are in the same file, `G6_DECISIONS_FOR_USER_2026-12-24.md`, and choice R in `G6_OPEN_CHOICES_LISTS_2026-12-24.md` (same branch; `PROPOSAL`). The list with turns: `docs/REVIEW_G6_GAP_AND_LIST_2026-12-24.md` (`g5-d59-review2`); where it and this page differ on who decides, the stricter one holds.
 
 **Covered by P-214: they count unless you object; the rows must not say that you answered.** (H8) In G5 a clean tour is no longer "completed" if a harmful slip went unnoticed or a needed slip check was not measured (row G5-M; you were told, you have not answered). (S1) The calibration of the cameras gets a stricter line of our own, 0.20 mm and 0.25 degrees between the gripper poses of a carry (row G5-O; told, not asked). (1) G5 stays open if the cameras cannot notice a slipped cube, or the robot does not plan from what they read; one count
 in row G5-3 is easier than in an older draft. (5) A wrong camera reading is a failed solve. (7) The last two G6 boxes need a first attempt that passed, and all planned solves done. (8a) Seven practice solves with a
@@ -220,7 +220,7 @@ G5 passed (question 14):
   It passes the three checks of the G6 programs (tried with a made-up commit). **Nothing is added to it:** the sign-off fields of `VALIDATION_PLAN.md` go into the next row, because a word like "open" in this row makes the list builder refuse it.
 
 **The approved process test of G6 (P-220) ran once: 5 of 6 cases passed, case (f) failed (P-229).** A worker outlived its dead runner, and the test waited for the end of its output. Both are repaired (`g6-offline-tools`, `03d68627`), shown so far with a made-up runner only.
-**One repeat,** under P-220, not yet made, with this written reason: "Case (f) failed because a worker outlived its dead runner and the test waited for its output; both are repaired, and only real processes can show that the worker now ends by itself."
+**The repeat was refused and is open.** The repair is therefore not shown with real processes. If it is allowed later, the written reason that P-229 asks for is ready: "Case (f) failed because a worker outlived its dead runner and the test waited for its output; both are repaired, and only real processes can show that the worker now ends by itself."
 
 **Four pieces are missing before a practice solve can start (`FACT`, `STATUS.md`):** the camera route (waits for G5), G4's final wording and thresholds (wait for the end of G4), and the rows G-32 and G-9 above. The go rule is closed.
 `RESUME_ENABLED` stays off until a paused tour gives the same result as one without a pause and row G6-C is recorded.

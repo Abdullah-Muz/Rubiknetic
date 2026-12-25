@@ -5,12 +5,13 @@
 > - **What was wrong.** The share of 0.53 is measured correctly, but only for four half turns, and these had been picked *because* they were large. I used it for all turns.
 > - **Corrected** *(estimates from the records of all three rounds, on paper; `docs/G4_SOURCE_OF_THE_CROOKED_CUBE_2026-12-24.md`, `g5-d59-review2`, `a4d190a4`)*:
 >
-> | Over all 37 one-layer half turns | Share taken away | Risk of a turn above 2.0 degrees in the scored run |
+> | Over all 37 one-layer half turns | Share taken away | Risk of a turn above 2.0 degrees in the scored run, by curve 1 / curve 2 |
 > |---|---|---|
-> | today | – | about 38 to 58 % |
-> | a **perfectly straight** cube | about **0.25** (0.09 to 0.38) | about **12 to 28 %** |
-> | **perfect pressing,** on the axes it reaches | about **0.12** (-0.08 to 0.32) | not given by the source; by the test's own table between 0.10 and 0.15, so about 21 to 26 % on one curve and 40 to 46 % on the other *(my reading)* |
+> | today | – | 38 / 58 %; **the figure to use: about one in two, anything from about 15 to 80 % fits the data** |
+> | a **perfectly straight** cube | about **0.25** (0.09 to 0.38) | **12 / 28 %** |
+> | **perfect pressing,** on the axes it reaches | about **0.12** (-0.08 to 0.32) | not given by the source; read from the test's own table: about 24 / 44 % *(my reading)* |
 >
+> - **Second correction, P-242: the two figures of a pair are the results of two fitted curves, not the ends of a range.** You were told "38 to 58 %", "2 to 6 %" and "12 to 28 %", also in the question on aiming. That was wrong. The pairs only compare cases; they are no forecast, and each is at least as uncertain as today's.
 > - So **5 / 16 %, 73 / 65 % and 62 / 52 % must not be used.** With 0.12 pressing brings about as much as the extra round costs, not more *(my reading of the table at the end)*. The authors of the repair and of its review both expect pressing to fail.
 > - **Your answer stands as you gave it:** "Recommendations are approved" (P-234), to trying the repair, first step only, up to 60 hours. **The pressing has not been started** and is not started before you have decided on the corrected numbers. None of the 60 hours was used for runs.
 > - **New, seen once and never tried:** a half turn twists the cube towards a fixed place about 0.7 degrees beside straight, so straight is not the best start. The hand could *aim* instead: arm A receives the cube with a small calculated turn. On paper this takes away 0.45 (0.02 to 0.64) in one test and 0.75 (0.50 to 0.84) in the other. The numbers come from the true cube pose, which only the simulation knows.
