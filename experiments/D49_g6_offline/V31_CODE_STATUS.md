@@ -536,3 +536,5 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 **After the second look `65d31f8a` (2026-12-25):** the clock (S1) and three more points of its kind are repaired; G2 asks for all 14 geometry programs; the short start keeps its result in a file. `G6_COMPILER_GUARD_2026-12-24.md`, section 7. Pinned files changed: `g6_guard.py`, `g6_guard_child.py`, `g6_compile_inside.py`, `gap_check.py`. For reader, solver and planner nothing changes.
 
 **After the failed start (P-250, 2026-12-25):** `E1_scored/run.py` is on the list, private files lie where the model looks, and `g6_compiler_reach.py`, `g6_compiler_rehearsal.py`, `g6_compiler_standin.py` find a missing file before a start (page, section 8). The guard and all pinned files are unchanged.
+
+**After the fourth look `2277faec` (ready for a second try):** `g6_mujoco_tiny.py` and `g6_mujoco_tiny_inside.py`, a tiny test of real MuJoCo in the guard with a made-up model; prepared, not run (page, section 9). No pinned file changed.

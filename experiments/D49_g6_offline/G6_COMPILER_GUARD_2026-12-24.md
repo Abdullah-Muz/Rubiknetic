@@ -188,5 +188,41 @@ No folder is let in as a whole, and the guard itself is unchanged.
 **What only the real start can show**
 - already shown by the failed try (`INFERENCE` from the order: MuJoCo is imported before the first program is loaded): the import of MuJoCo goes through in the guard, and with it the clock at that point. No model was begun
 - everything after the imports: the compiler's constructor, nine models, the clock, the timer, `gettid`, memory, time, the question after "ready"
-- the planner's own program and tables in this chain: it was replaced by a stand-in here. It did run in the guard in earlier tests, with a stand-in for the compiler
+- the planner's tables in this chain: in the rehearsal the planner was replaced by a stand-in. Its program was imported in the failed try, before the missing file (fourth look), and it ran in the guard in earlier tests with a stand-in for the compiler
 - names that a program makes at run time, and files that MuJoCo opens beyond the model's own text. The walk does not see them
+
+## 9. A tiny test before the second try (prepared, NOT run; needs the user's yes)
+
+Recommended in the fourth look (`2277faec`): it can answer most open questions without using up the real start.
+
+```
+cd /mnt/c/dev/Rubiknetic_wt_g6_offline_tools
+nice -n 19 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_mujoco_tiny.py --run
+```
+**What the user is asked for:** MuJoCo is loaded **twice** with a small made-up model: once **outside** the guard, for the numbers to compare with, and once inside. No robot, compiler, planner or private file, no step, no picture. It does not begin beside another simulation of this project, and looks again before the second half. Expected (`INFERENCE`): 10 to 15 seconds in all, 150 to 350 MB (with the stand-in: 2 s and 99 MB). Limits: 60 s and 500 MB inside, 60 s and 2,000 MB outside.
+
+**Outcomes, fixed beforehand** (result in a new file `results/g6_mujoco_tiny_<time>.json`)
+
+| Code | Word | Meaning |
+|---|---|---|
+| 0 | SAME | same numbers inside as outside, to the last digit. The open questions about calls are answered for these ways |
+| 31 | ENDED | the process ended; the result names the call or the error lines, and how far it came (four stages). The real start would very probably have ended there too |
+| 33 | OTHER | it answered with other numbers; the result says where and how much |
+| 34 | OUTSIDE | the made-up model does not work even outside. Says nothing about the guard |
+| 32 | REFUSED | nothing was loaded inside the guard: another simulation, too little memory, a changed file |
+
+**The model** (made in the program, 37 KB): the same kinds of elements as the robot's file, compared one by one: an L-shaped mesh as binary STL, an egg of 222 corners as OBJ, boxes, a cylinder, a table plane, joints, a tendon, equalities, actuators, a sensor. Two arms are read, changed and joined with the calls of the real scene. Overlaps are placed so that these pairs should meet: mesh and mesh, mesh and box, mesh and plane, box and box, cylinder and box. Which ones did stands in the result.
+
+| | Real start | Tiny test |
+|---|---|---|
+| guard, library modules, packages, `one_thread`, `no_timer`, phases | | the same functions and files |
+| models | 9, up to 64 meshes of real size | 2, up to 16 geometries and 4 small meshes |
+| after "ready" | one posture, the stand's check | collisions and one distance |
+| limits | 300 s, 1,500 MB | 60 s, 500 MB |
+| the compiler, its constructor and its search for postures, the planner, the tables | yes | **no** |
+
+**Calls** (`FACT`, from the machine code: all direct calls below the functions used): 98 of the library's 164 system functions can be reached by reading, changing, building and asking a model. The tiny test uses the same functions, so it can reach the same 98; which of them really happen depends on the model. It does bring about what was found by reading: the clock and the number of processors for every model, `gettid`, reading mesh files, the hull program with its own questions for the time, and the timer called from C into Python, before and after "ready". Not seen by this count: calls through a pointer; MuJoCo picks the function for a pair of shapes that way, so the pairs above matter.
+
+**What it cannot show:** memory and time with the real meshes; the compiler's own code after the imports; whether the real numbers agree to the last digit; shapes and mesh faults that only the robot's files have. If it says SAME, the real start can still fail for these reasons.
+
+**Tried so far with a stand-in for MuJoCo only:** all outcomes, both processes, the real guard (`test_d49_mujoco_tiny.py`). Whether MuJoCo accepts the made-up model is not known; its elements and attributes were compared with MuJoCo's own reference text.
