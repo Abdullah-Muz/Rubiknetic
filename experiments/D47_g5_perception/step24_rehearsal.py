@@ -127,7 +127,7 @@ def main() -> int:
         (home / "poses.json").write_text(json.dumps({**x, "rigs": x["rigs"] * 3}), encoding="utf-8")
         return go(home, True)
     if what == "go":
-        return go(home, False)
+        return 0 if RN.Journal(trial(home).folder / "journal.jsonl", look=True).of("end") else go(home, False)
     if what != "check":
         raise SystemExit("start, go or check")
     tests, t = {k: bool(v) for k, v in check(home).items()}, trial(home)
