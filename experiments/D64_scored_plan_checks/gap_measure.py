@@ -11,8 +11,9 @@ Paths of an operation, in the order in which the arms are there. ``seen``: the p
   carry      B goes up (not seen, new); the carry; B comes down (not seen, new); if B's hand is still rolled for upright pads, the carry again with that hand (not seen, new: the planner assumes the other roll)
   b_receive  B's roll and line to its grasp
   turn, +x   B's line to the turn; the turn.   turn, +y or -y   B leaves its pre-grasp; B's way to the turn; B goes in; B's last 40 mm (not seen); the turn
+             after every turn B's open hand rolls back beside the cube (not seen, new; here B's fingertips count as well, because they are meant to be free)
   before a b_receive or a turn: B's hand rolls back at its pre-grasp, if it has to (not seen, new)
-Samples: at most 0.01 rad per joint between two postures (the planner's step; in carries the planner looked at 37 postures only); the turn every 10 degrees (planner: 30).
+Samples: at most 0.01 rad per joint between two postures (the planner's step; in carries the planner looked at 37 postures only); the turn every 10 degrees (planner: 30), the open hand every 5. Both senses of a turn are measured, as the planner does; a tour uses one of them.
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ FAR = 0.060                                                     # m, as the plan
 JUDGED = ("arm_arm", "robot_table", "self_A", "self_B", "robot_cube", "robot_stand", "cube_table", "cube_stand")
 CLASSES = JUDGED + ("finger_hull_cube",)                        # the last one: the extra hull of the own finger beside the cube it grips; never judged
 PLANNER = ("arm_arm", "robot_table", "self_A", "self_B", "robot_cube")
-TURN_DEG = 10
+TURN_DEG, OPEN_DEG = 10, 5
 JUMP_RAD = 0.2                                                  # as compile.py CONTINUITY_TOL: a path that begins further than this from where the arm is, is named
 
 
@@ -328,4 +329,11 @@ class Measure:
             self.pose({"A": "grasp", "B": "grasp"}, corotating="B", at=["degrees", ang])
         rows.append(self.end("turn", stored={"smallest": min(v for a, v in o["plan"]["turn_check"]["sweep_min_clear_m"].items() if abs(int(a)) <= half)}))
         sc.set_cube("full")
+        self.begin()
+        for ang in range(-half, half + 1, OPEN_DEG):
+            q = qg.copy()
+            q[6] += np.radians(ang)
+            sc.set_arm("B", q, "open")
+            self.pose(one, at=["degrees", ang])
+        rows.append(self.end("B's open hand rolls back after the turn", seen=False, new=True))
         return rows, qA

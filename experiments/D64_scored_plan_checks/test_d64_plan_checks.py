@@ -152,7 +152,7 @@ def test_provenance_report_must_name_every_plan(code, tmp_path):
 class Stand:
     step, limits = 0.01, {"transit": 0.015}
     TT = SimpleNamespace(DEPTHS={"c1": 0.014, "straddle": 0.025})
-    gap, stop_at = 20.0, None
+    gap, stop_at, late = 20.0, None, []
 
     def plan(self, ops, depths):
         if Stand.stop_at is not None:
@@ -164,6 +164,9 @@ class Stand:
 
     def model_bytes(self):
         return b"m"
+
+    def further_files(self):
+        return Stand.late
 
 
 @pytest.fixture
@@ -228,6 +231,23 @@ def test_a_plan_or_program_that_changes_during_the_run_gives_no_result(go, monke
     with pytest.raises(C.Refused, match="does not agree"):
         go()
     assert not (go.tmp / "r.json").exists()
+
+
+def test_files_that_the_checksums_do_not_cover_give_no_result(go, monkeypatch):
+    monkeypatch.setattr(Stand, "late", ["b.py"])
+    with pytest.raises(C.Refused, match="further files"):
+        go()
+    assert not (go.tmp / "r.json").exists()
+
+
+def test_a_linked_folder_counts_as_part_of_the_checkout(tmp_path):
+    (tmp_path / "real").mkdir()
+    (tmp_path / "real/shape.txt").write_text("x")
+    (tmp_path / "code").mkdir()
+    os.symlink(tmp_path / "real", tmp_path / "code/shapes")
+    os.symlink(tmp_path / "code", tmp_path / "link")
+    for d in ("code", "link"):
+        assert C.used_files(tmp_path / d, {str(tmp_path / d / "shapes/shape.txt")}) == ["shapes/shape.txt"]
 
 
 def test_changed_list_or_plan_is_refused_before_anything_is_measured(go):

@@ -51,12 +51,12 @@ class Opened:
 
 
 def used_files(code: Path, opened: set) -> list:
-    root, out = code.resolve(), set()
+    """Paths inside ``code``. A folder that is only linked into the checkout (the robot's shapes) counts as inside."""
+    roots, out = {code.resolve(), Path(os.path.abspath(code))}, set()
     for f in {*opened, *(getattr(m, "__file__", None) or "" for m in list(sys.modules.values()))}:
-        if not f:
-            continue
-        p = Path(f).resolve()
-        if p.is_file() and p.is_relative_to(root) and p.suffix != ".pyc":
+        p = Path(os.path.abspath(f)) if f else None
+        root = p and next((r for r in roots if p.is_relative_to(r)), None)
+        if root and p.is_file() and p.suffix != ".pyc":
             r = p.relative_to(root).as_posix()
             if not r.startswith(".git/") and "/results/compiled/" not in r:
                 out.add(r)
@@ -118,7 +118,7 @@ def summary(plans: dict) -> dict:
                 if r["word"] == NOT:
                     continue
                 if r["limit_mm"]:
-                    t["limits_mm"] = [min(r["limit_mm"].values()), max(r["limit_mm"].values())]
+                    t["limits_mm"] = [min([*(t["limits_mm"] or []), *r["limit_mm"].values()]), max([*(t["limits_mm"] or []), *r["limit_mm"].values()])]
                 if t["smallest_mm"] is None or r["nearest"]["mm"] < t["smallest_mm"]:
                     t["smallest_mm"], t["smallest"] = r["nearest"]["mm"], {"plan": name, "step": r["op"], "grip_depth": r["grip_depth"], "gap": r["nearest"]["gap"], "parts": r["nearest"]["parts"]}
         out[which] = table
@@ -164,8 +164,8 @@ def begin(code: Path, planner_view: bool):
     """The measuring program and the checksums of what it rests on."""
     opened = Opened()
     M = G.Measure(code, planner_view)
-    opened.on = False
     files = used_files(code, opened.files)
+    M.further_files = lambda: sorted(set(used_files(code, opened.files)) - set(files))                  # read or loaded only later: they would not be in the checksums
     inputs, bad = inputs_of(code, files, M.model_bytes())
     if bad:
         raise Refused(bad)
@@ -178,7 +178,7 @@ def measure(a, make=begin) -> int:
     table, table_sha = table_checked(a.code, a.table)
     t0 = time.time()
     M, files, inputs = make(a.code, a.planner_view)
-    settings = {"grip_depths": a.grip_depths, "planner_view": bool(a.planner_view), "step_rad": M.step, "turn_every_degrees": G.TURN_DEG, "asked_up_to_mm": 1e3 * G.FAR, "limits_mm": {k: round(1e3 * v, 3) for k, v in M.limits.items()}, "jump_named_from_rad": G.JUMP_RAD}
+    settings = {"grip_depths": a.grip_depths, "planner_view": bool(a.planner_view), "step_rad": M.step, "turn_every_degrees": G.TURN_DEG, "open_hand_every_degrees": G.OPEN_DEG, "asked_up_to_mm": 1e3 * G.FAR, "limits_mm": {k: round(1e3 * v, 3) for k, v in M.limits.items()}, "jump_named_from_rad": G.JUMP_RAD}
     print_ = T.sha(canonical({"kind": KIND, "inputs": inputs, "settings": settings, "table": table_sha}))
     todo = [r for r in table["plans"] if r["use"] != "skipped draw"]
     if not todo:
@@ -212,6 +212,8 @@ def measure(a, make=begin) -> int:
         n = {w: sum(x["word"] == w for x in rows) for w in (TOUCH, BELOW, FREE, NOT)}
         print(f"{r['plan'].split('/')[-2]}/{r['draw']}: {len(rows)} paths, {n}, {time.time() - t1:.0f} s", flush=True)
     # nothing may have changed meanwhile
+    if (late := M.further_files()):
+        raise Refused(f"the planner read {len(late)} further files during the run, which the checksums do not cover")
     if table_checked(a.code, a.table)[1] != table_sha:
         raise Refused("the plan list changed during the run")
     after, bad = inputs_of(a.code, files, M.model_bytes())
