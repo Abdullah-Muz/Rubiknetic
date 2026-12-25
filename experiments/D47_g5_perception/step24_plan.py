@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -77,9 +78,20 @@ def reach_file(trial: Trial, n: int) -> dict:
     return {"poses": {f"{RUN}/{trial.seeds[n]}": [poses.get(k) for k in range(max(poses) + 1)]}, "carries": {}}
 
 
+def patient(f, tries: int = 20, wait: float = 0.25):
+    """``f()``; on a Windows disk another program (virus scan, search index) can hold a file for a moment, so a refusal is tried again for some seconds."""
+    for i in range(tries):
+        try:
+            return f()
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(wait)
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
-    with open(path, "rb") as f:
+    with patient(lambda: open(path, "rb")) as f:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()

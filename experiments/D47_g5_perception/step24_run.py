@@ -77,7 +77,7 @@ class Journal:
 
     def write(self, **x) -> None:
         line = json.dumps({**x, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "before": self.last}).encode()
-        with open(self.path, "ab") as f:
+        with PL.patient(lambda: open(self.path, "ab")) as f:
             f.write(line + b"\n")
             f.flush()
             os.fsync(f.fileno())
@@ -142,6 +142,13 @@ class Runner:
             raise Stop(FAILED, f"rig {n}, {step}: files are missing: {missing}", final=second)
         self.j.write(event="done", rig=n, step=step, seconds=round(seconds, 1), files={x: PL.sha256(home / x) for x in outputs(step)}, code=self.code, **more)
 
+    def starts(self) -> int:
+        """Starts that count toward the limit. One that ended with a harmless "not now", or because of a commit, does not."""
+        n = 0
+        for x in self.j.rows:
+            n += (x["event"] == "start") - (x["event"] in ("later", "commit"))
+        return n
+
     # ------------------------------------------------------------------------------------------- start
     def lost_time(self) -> None:
         """The last start was cut off inside a step: its time counts up to the last sign of life; if that cannot be read, the full limit of the step counts."""
@@ -166,7 +173,7 @@ class Runner:
             raise Stop(REFUSED, f"rig {broken[-1]['rig']}, {broken[-1]['step']} has failed with this code ({broken[-1]['why']}): repair it and let the second reader read it again")
         if len({x["code"] for x in broken}) >= 2:
             raise Stop(REFUSED, "a repair was made once already and failed too; there is no second one", final=True)
-        if len(self.j.of("start")) >= self.trial.max_starts:
+        if self.starts() >= self.trial.max_starts:
             raise Stop(LIMIT, f"{self.trial.max_starts} starts are used up", final=True)
         self.at = self.commit()
         self.j.write(event="start", number=len(self.j.of("start")) + 1, code=self.code, commit=self.at, lists=PL.sha256(self.trial.poses))
@@ -174,17 +181,19 @@ class Runner:
             raise Stop(REFUSED, "the pose lists are not those of the first start")
 
     # ------------------------------------------------------------------------------------------- one step
-    def step(self, n: int, step: str) -> None:
+    def step(self, n: int, step: str, closing: bool = False) -> None:
+        """``closing``: the score of an existing verdict before the trial ends; no limit of the trial stops it."""
         home = self.trial.rig(n)
         if (home / last_file(step)).exists():                            # finished, but the note is missing: take it as it is. Never a second verdict
             self.note_done(n, step, 0.0, found=True)
             return
         left = 3600 * self.trial.max_hours - self.used()
-        if left <= 0:
+        if left <= 0 and not closing:
             raise Stop(LIMIT, f"{self.trial.max_hours} hours are used up", final=True)
-        if self.commit() != self.at:
+        if not closing and self.commit() != self.at:
+            self.j.write(event="commit", rig=n, step=step)
             raise Stop(LATER, "a commit was made while the trial ran; the same command looks at the programs again and goes on")
-        limit = min(self.seconds[step], left)
+        limit = self.seconds[step] if closing else min(self.seconds[step], left)
         home.mkdir(parents=True, exist_ok=True)
         self.j.write(event="begin", rig=n, step=step)
         t0, why, before = time.monotonic(), None, memory()
@@ -192,7 +201,7 @@ class Runner:
             p = subprocess.Popen(self.command(self.trial, n, step), stdout=log, stderr=subprocess.STDOUT, cwd=str(HERE.parents[1]))
             try:
                 while True:
-                    self.sign(time.monotonic() - t0)
+                    self.sign(time.monotonic() - t0, log)
                     try:
                         rc = p.wait(timeout=min(self.beat, max(0.05, limit - (time.monotonic() - t0))))
                         break
@@ -206,6 +215,9 @@ class Runner:
                 self.end(p)
                 self.j.write(event="stopped", rig=n, step=step, seconds=round(time.monotonic() - t0, 1), why="stopped by hand")
                 raise Stop(LATER, "stopped by hand; the same command goes on") from None
+            except BaseException:                                        # whatever goes wrong here: no step runs on without its watcher
+                self.end(p)
+                raise
         sec, after = time.monotonic() - t0, memory()
         if rc == 0 or (home / last_file(step)).exists():                 # a verdict that was written counts, whatever came after it
             self.note_done(n, step, sec, **({} if rc == 0 else {"exit": rc}))
@@ -229,11 +241,16 @@ class Runner:
         self.j.write(event="failed", rig=n, step=step, seconds=round(sec, 1), why=why, code=self.code)
         raise Stop(FAILED, f"rig {n}, {step}: {why} (see {step}.log)" + ("; the one repair is used up" if second else ""), final=second)
 
-    def sign(self, seconds: float) -> None:
-        """Sign of life. Written beside and exchanged, so that a power failure never leaves half a file."""
+    def sign(self, seconds: float, log=None) -> None:
+        """Sign of life. Written beside and exchanged, so that a power failure never leaves half a file. If that is refused for a moment, the next beat tries again; one missed beat is harmless."""
         tmp = self.alive.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"seconds": seconds}), encoding="utf-8")
-        os.replace(tmp, self.alive)
+        try:
+            tmp.write_text(json.dumps({"seconds": seconds}), encoding="utf-8")
+            os.replace(tmp, self.alive)
+        except OSError as e:
+            if log is not None:
+                log.write(f"[watcher] the sign of life at {seconds:.0f} s could not be written ({type(e).__name__}); tried again at the next beat\n".encode())
+                log.flush()
 
     @staticmethod
     def end(p: subprocess.Popen) -> None:
@@ -256,15 +273,36 @@ class Runner:
         v = json.loads((home / PL.VERDICT).read_text(encoding="utf-8"))
         good = v["status"] == "CALIBRATED"
         return {"outcome": "NO READING" if good else "FAIL", "not_scored": True, "good": None, "d5": {k: v.get(k) for k in ("status", "reasons", "values")}, "plan_camera_lines_decide_nothing": {"all_met": None},
-                "words": "accepted, never scored: it is not known whether this accepted calibration was good" if good else "refused, never scored: a refusal is a FAIL, whether or not the scoring ends"}
+                "words": "accepted, never scored: it is not known whether this accepted calibration was good; until it is known, d5 is not used further" if good else "refused, never scored: a refusal is a FAIL, whether or not the scoring ends"}
+
+    def unscored(self) -> list[int]:
+        """Rigs with a verdict that nobody has scored. Files that were written but not noted, because the program died in between, are noted first."""
+        rigs = range(len(self.trial.seeds))
+        for n in rigs:
+            for s in ("verdict", "score"):
+                if not self.done(n, s) and (self.trial.rig(n) / last_file(s)).exists():
+                    self.note_done(n, s, 0.0, found=True)
+        bad = {x[:2] for x in self.changed()}
+        return [n for n in rigs if self.done(n, "verdict") and (n, "verdict") not in bad and not self.done(n, "score")]
+
+    def score_rest(self, by_hand: bool = False) -> None:
+        """Before the trial ends: a verdict that can be scored is scored, whatever limit is reached. Otherwise an accepted bad setup could end unseen. Left out only if the scoring itself has failed: with these programs, or for
+        the second time, or if a person closes instead of repairing. If the scoring is ended from outside, the trial stays open and the next start tries again."""
+        for n in self.unscored():
+            f = [x["code"] for x in self.j.of("failed") if (x["rig"], x["step"]) == (n, "score")]
+            if f and (by_hand or self.code in f or len(self.j.of("failed")) >= 2):
+                continue
+            print(f"rig {n}: its verdict is scored before the trial ends", flush=True)
+            try:
+                self.step(n, "score", closing=True)
+            except Stop as e:
+                if not e.final:                                          # ended from outside, or a first failure that can be repaired: the trial stays open
+                    raise
 
     def finish(self, summary, why: str | None = None) -> dict:
         """Writes the summary by the table of the protocol from whatever exists, and ends the trial for good."""
         rigs = range(len(self.trial.seeds))
-        for n in rigs:
-            for s in ("verdict", "score"):                               # written, but the program died before it was noted
-                if not self.done(n, s) and (self.trial.rig(n) / last_file(s)).exists():
-                    self.note_done(n, s, 0.0, found=True)
+        self.unscored()
         times = [{s: self.done(n, s)["seconds"] for s in STEPS if self.done(n, s)} for n in rigs]
         r = summary(self.trial, [self.standing(n) for n in rigs],
                     {"ended_early": why, "files_changed_after_they_were_saved": [f"rig {n}: {name}" for n, _, name in self.changed()], "seconds_per_rig": times, "minutes_in_all": round(self.used() / 60, 1), "starts": len(self.j.of("start")), "steps_lost_or_repeated": sum(len(self.j.of(x)) for x in ("lost", "stopped", "failed")),
@@ -272,7 +310,7 @@ class Runner:
         if not self.trial.summary.exists():
             tmp = self.trial.summary.with_suffix(".tmp")
             tmp.write_text(json.dumps(r, indent=1, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
-            os.replace(tmp, self.trial.summary)
+            PL.patient(lambda: os.replace(tmp, self.trial.summary))
         self.j.write(event="end", outcome=r["outcome"], why=why, summary=PL.sha256(self.trial.summary))
         return r
 
@@ -287,12 +325,13 @@ class Runner:
         self.lost_time()
         failed = [x for x in self.j.of("failed") + self.j.of("invalid") if not self.done(x["rig"], x["step"])]
         why = f"rig {failed[-1]['rig']}, {failed[-1]['step']} failed and was not repaired" if failed else None
-        if len(self.j.of("start")) >= self.trial.max_starts:
+        if self.starts() >= self.trial.max_starts:
             why = why or f"{self.trial.max_starts} starts are used up"
         if self.used() >= 3600 * self.trial.max_hours:
             why = why or f"{self.trial.max_hours} hours are used up"
         if not why and not because:
             raise Stop(REFUSED, "the trial can still go on with the same command; to give it up, say why: --because TEXT")
+        self.score_rest(by_hand=True)
         return self.finish(summary, "; ".join(x for x in (why, because and f"given up: {because}") if x))
 
     def run(self, summary) -> dict:
@@ -301,6 +340,7 @@ class Runner:
             self.rigs()
         except Stop as e:
             if e.final:
+                self.score_rest()
                 r = self.finish(summary, str(e))
                 print(f"The trial ends here: {r['outcome']} - {r['words']}", flush=True)
             raise
@@ -318,7 +358,7 @@ class Runner:
 
 def status(trial: PL.Trial) -> None:
     r = Runner(trial, "", look=True)
-    print(f"{len(r.j.of('start'))} of {trial.max_starts} starts, {r.used() / 60:.1f} of {60 * trial.max_hours:.0f} minutes, finished: {bool(r.j.of('end'))}")
+    print(f"{r.starts()} of {trial.max_starts} starts, {r.used() / 60:.1f} of {60 * trial.max_hours:.0f} minutes, finished: {bool(r.j.of('end'))}")
     for n in range(len(trial.seeds)):                                    # steps only; verdicts and outcomes are not shown before the end
         print(f"rig {n}:", ", ".join(s for s in STEPS if r.done(n, s)) or "nothing yet")
     print("last:", {k: v for k, v in r.j.rows[-1].items() if k != "files"} if r.j.rows else None)
@@ -341,15 +381,21 @@ def main() -> int:
         import step24_gate as G
         import step24_score as SC
         if a.close:
-            if alive := [x for x in G.P.live_runners() if "step24_" in x]:       # other runs do not matter here: nothing is drawn
-                raise Stop(LATER, f"a step may still be running: {alive}")
-            r = Runner(trial, "").close(SC.summary, a.because)
+            if alive := G.steps_alive():                                 # other runs do not matter here: nothing is drawn
+                raise Stop(LATER, f"a step of this trial is still running: {alive}")
+            r = Runner(trial, "")
+            begun = r.j.of("start")
+            if begun and r.unscored() and (x := G.G23.uncommitted() + G.programs_since(begun[-1]["code"])):
+                raise Stop(REFUSED, f"a verdict still has to be scored, and with the programs that were read: {x}")
+            r = r.close(SC.summary, a.because)
             print("CLOSED:", r["outcome"], "-", r["words"], "|", r["outcomes"])
             return DONE
         code, why, read = G.gate(trial, a.approval, a.reader_agreed)
         print({0: "GO", LATER: "NOT NOW", REFUSED: "NOT ALLOWED"}[code], *why, sep="\n  ", flush=True)
         if code:
             return code
+        for x in G.heavy():                                              # only shown here, written nowhere: names of other programs are nobody's business
+            print("  WARNING, another program is busy:", x, flush=True)
         r = Runner(trial, read, commit=head).run(SC.summary)
         print("FINISHED:", r["outcome"], "-", r["words"], "|", r["outcomes"])
         return DONE

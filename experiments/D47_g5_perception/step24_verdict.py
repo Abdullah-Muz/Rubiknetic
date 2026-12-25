@@ -31,7 +31,8 @@ def write_once(path: Path, d: dict) -> None:
         f.write(json.dumps(d, allow_nan=False))
         f.flush()
         os.fsync(f.fileno())
-    os.link(tmp, path)                                                   # fails if there is a verdict
+    from step24_plan import patient
+    patient(lambda: os.link(tmp, path))                                  # fails if there is a verdict
     tmp.unlink()
 
 

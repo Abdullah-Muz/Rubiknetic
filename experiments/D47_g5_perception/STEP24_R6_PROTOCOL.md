@@ -1,7 +1,7 @@
 # D47 step 24, R6: checker d5 with three slightly moved camera setups
 
 **DEVELOPMENT; UNSCORED. Written on 2026-12-25, before any picture of it. Approved by the user in P-254 (`main`, 2026-12-25): once, after the rehearsal works and the second reader agrees, not beside his other projects.** What he was told about the outcomes stands in that row; nothing here is softer.
-Version 2, after the second reader's first look (`docs/REVIEW_R6_FIRST_LOOK_2026-12-25.md`, `fdb62b15`): all six points and the small ones taken over, section 10. Version 1: `65008682`.
+Version 3, after the second reader's two looks (the second: `577f9485`, `docs/REVIEW_R6_SECOND_LOOK_2026-12-25.md`). Version 2 (`c698285b`), after his first look (`docs/REVIEW_R6_FIRST_LOOK_2026-12-25.md`, `fdb62b15`): all six points and the small ones taken over, section 10. Version 1: `65008682`.
 
 ## 1. Purpose, and what it cannot do
 
@@ -58,7 +58,7 @@ As in R5, nothing changed: d5 exactly as in `585c3edc`; d3 beside it, decides no
 | accepted, a line is missed | **FAIL, SERIOUS** |
 | refused, whether good or bad, and also if a line cannot be measured **or the scoring never ends** | FAIL |
 | accepted, a line cannot be measured | NO READING |
-| **accepted, and the scoring never ends** | NO READING, and in every report the sentence: **"it is not known whether this accepted calibration was good"** |
+| **accepted, and the scoring itself fails** (twice, or it is not repaired) | NO READING, and in every report the sentence: **"it is not known whether this accepted calibration was good; until it is known, d5 is not used further"** |
 | no verdict | NO READING |
 
 The cameras have to be the same in all parts of a setup, as in R5; if the labels say otherwise, the scoring stops. If the poses shown again are not the same pictures although nothing moved, the result says so in words.
@@ -75,6 +75,7 @@ The cameras have to be the same in all parts of a setup, as in R5; if the labels
 
 - **No setup is repeated after its verdict,** no other poses, no other limit, no fourth setup to improve the count.
 - `INFERENCE` If d5 accepts each with 9 in 10: all three 73 %, mixed 24 %, not this way 3 %. The true chance for moved cameras is not known.
+- **An accepted setup never ends unseen.** If starts or hours are used up while a verdict is not scored, or if somebody closes by hand, the program first scores that verdict, whatever the limits say, and then ends the trial. Only a scoring that fails itself leaves it out.
 - **Every end has an outcome.** The table is applied to whatever exists: two refusals are NOT THIS WAY and an accepted bad setup is SERIOUS, also if the rest never came. The program does this by itself when the trial can never go on (section 6).
 - Nobody looks at pictures, labels, verdicts or scores before the trial is closed. The program shows only which steps are done. Files that are committed after a stop are **committed, not opened**. Whoever repairs reads only the log of the failed step.
 
@@ -84,16 +85,16 @@ The cameras have to be the same in all parts of a setup, as in R5; if the labels
 
 - **Journal** (`out/R6/journal.jsonl`): one line per event with the checksum of the line before; for every finished step the checksums of its files. A changed file or line is noticed, and the program refuses.
 - **Going on:** the same command. Finished steps are never touched. A step that was cut off starts again; a repeated part must give the same pictures. A verdict that was written counts, even if the program died before noting it. **There is never a second verdict.**
-- **Limits:** 15 / 15 / 5 / 15 / 10 minutes for the five steps (about five times the time of R5), 2 hours in all with lost time, 6 starts.
-- **Ended from outside:** stopped by hand, power failure, "not now", or a step ended by SIGKILL, SIGTERM, SIGINT or SIGHUP. Same command later. No program can send itself a SIGKILL by a fault, so it always comes from somebody else; the journal notes the free memory, and names lack of memory if the system's own counter of processes ended for that reason has gone up. Who else sent it
-  cannot be known. After a power failure the lost time counts up to the last sign of life; if that cannot be read, the full limit of the step.
+- **Limits:** 15 / 15 / 5 / 15 / 10 minutes for the five steps (about five times the time of R5), 2 hours in all with lost time, 6 starts. **A "not now" and a commit during the run do not count as starts** and never close the trial; their time counts.
+- **Ended from outside:** stopped by hand, power failure, "not now", or a step ended by SIGKILL, SIGTERM, SIGINT or SIGHUP. Same command later. No program sends itself a SIGKILL by a fault, so it always comes from somebody else. **But the system also sends it to a step that uses up all memory by a fault of its own; such a step is started again too,** at most six times; the journal notes the free memory, and names lack of memory if the system's own counter of processes ended for that reason has gone up. Who else sent it
+  cannot be known. After a power failure the lost time counts up to the last sign of life; if that cannot be read, the full limit of the step. A sign of life that cannot be written for a moment is tried again and noted in the log of the step. If the watching program itself breaks, it ends its step first.
 - **A step that fails by itself:** an error, a **crash** (SIGSEGV, SIGABRT and every other signal), a time limit, missing files, and also "no memory" reported by the program itself. The program refuses to go on with the same code. A repair needs a new word of the second reader. **One repair in all.** Verdicts that exist stay.
 - **No valid pictures:** the trial ends. No repair, nothing is drawn again. (The part stands as finished; drawing it again would be a choice made afterwards.)
 - **The trial ends for good, and the program works out its outcome by itself,** when the repaired code fails too, pictures are not valid, six starts or two hours are used up. If the two hours end inside a step, that is a limit and not a failure.
 - **Closing by hand:** `run_rigs.sh R6 --close` does the same if a failure is not repaired. As long as the trial could go on, it asks for a reason (`--because TEXT`), which stands in the result. A closed trial never starts again. Files that no longer have their checksum are not used and are named.
 - **A commit while it runs** stops it before the next step (exit 3); the next start looks at the programs again.
-- **Quiet machine:** a step does not start while another run of this project is alive or less than 6 GB are free, and a render part stops if one starts. Beside the user's other project only if his row says so.
-- **Gate, at every start:** (1) the user's own row on `main`, APPROVED (USER DECISION date), with the words **`run_rigs.sh R6`** and **"three moved camera setups"**, and, if allowed, "beside the user's other project"; the standing approval (P-214) is not enough. (2) In `docs/REVIEW_R6_PREPARATION.md` on the second reader's branch the line
+- **Quiet machine:** a step does not start while another run of this project is alive or less than 6 GB are free, and a render part stops if one starts. **Not beside other projects of the user (P-254).** The gate knows only one of them by name; so a person looks before and after (section 8), and the program shows busy other programs in WSL as a warning. The warning refuses nothing and is written nowhere.
+- **Gate, at every start:** (1) the user's own row on `main`, APPROVED (USER DECISION date), with the words **`run_rigs.sh R6`** and **"three moved camera setups"**, ; the standing approval (P-214) is not enough. (2) In `docs/REVIEW_R6_PREPARATION.md` on the second reader's branch the line
   `agree: protocol <first 12 signs of this file's git name>, code <commit he has read>`; since then no program, no list and not this page has changed. (3) d5 as in `585c3edc`, the programs of R5 as in `36da2c94`, no uncommitted program, robot model with its recorded checksums. (4) Lists and a passed rehearsal are committed, and **no program has changed since that rehearsal.**
 
 **For S8a later.** The program takes any list of setups; a new test brings its own entry in `step24_plan.py`, its own rules in the gate and its own page. Not built now: reading the cube after a calibration, stronger movements, seeds outside the development block (the old render plan refuses them), saving to git in between. **Repaired against R5's program:** the cameras that d5
@@ -115,7 +116,23 @@ The first start is cut off in the middle of setup 0's verdict; the second one go
 
 ## 8. Run card
 
-Before: mains power, no sleep, no other run of this project, no agent with Python. Git Bash:
+**Before the start a person looks what else runs,** and again right after the end. Mains power, no sleep, no agent with Python. In Git Bash, one line for WSL and one for Windows:
+
+```bash
+MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- ps -eo pid,etimes,pcpu,rss,args --sort=-pcpu | head -20 | cut -c1-150
+powershell.exe -NoProfile -Command "Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Where-Object { \$_.PercentProcessorTime -gt 25 -and \$_.Name -notmatch '^(_Total|Idle)\$' } | Sort-Object PercentProcessorTime -Descending | Select-Object -First 10 Name,IDProcess,PercentProcessorTime"
+```
+
+| Seen | Then |
+|---|---|
+| WSL: only `init`, `systemd`, shells, `ps` itself. Windows: `vmmem`, Claude, Explorer, browser, virus scan | start |
+| any simulation, training, compiler or long calculation of another project, busy **or paused**, in WSL or Windows | **not now.** Wait until it has ended by itself; never stop it |
+| any other run of this project | not now (the gate says so too) |
+| not clear whose it is | not now, ask the user |
+
+If something of another project starts while the trial runs: let the present step end or press Ctrl-C (that uses up one of the six starts), and go on later. **The report says what was seen before and after,** without the names of the user's other projects, for example "nothing else" or "one other program from the third setup on".
+
+Start, in Git Bash:
 
 ```bash
 cd /c/dev/Rubiknetic_wt_g5_perception_kickoff
@@ -123,7 +140,7 @@ MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perce
 ```
 
 - One command for everything, about **30 minutes** on a quiet machine (per setup 5.3 minutes of pictures, 2.7 of verdict, about 1 of score, `FACT` R5), up to 45 on a slower one. About **1 GB** while drawing, 0.4 GB for the verdict; 6 GB must be free. **While it runs, start nothing of this project, not even `R6 --status`:** a render part takes that for another run and stops (exit 3, same command again). Looking is allowed without WSL: `grep -o '"done", "rig": ., "step": "[a-z0-9-]*"' $E/out/R6/journal.jsonl` with `E` as below. `R6 --status` is for afterwards.
-- Exit 0: finished. 1: a step failed, **STOP**, report. 3: later, same command (a "not now" inside a drawing part uses up one of the six starts, so keep other Python away). 4: not allowed, read the lines. 5: a limit is reached, the trial is closed, report.
+- Exit 0: finished. 1: a step failed, **STOP**, report. 3: later, same command. 4: not allowed, read the lines. 5: a limit is reached, the trial is closed, report.
 - Never commit while it runs. Afterwards, also after exit 1 or 5, commit everything small (pictures and robot shapes are ignored by git; about 1 MB in all). **After exit 1: committed, not opened.** Only `<step>.log` of the failed step may be read:
 
 ```bash
@@ -134,6 +151,8 @@ git commit -m "D47 R6: three moved camera setups, as the program left them" && g
 
 `results_step24_r6.json` exists only when the trial is closed; then it may be opened, and the rest too.
 
+**The report of R6 has to name:** all points of section 1; every outcome and the number of accepted setups that break the old camera lines; replaced poses, lost and repeated steps, a repair; what else ran on the machine; and **the changes that the second reader asked for between the user's yes (P-254, page `65008682`) and the first picture** (section 10).
+
 ## 9. What the user was asked (draft of version 1; his answer is P-254)
 
 > May I run a small trial with three moved camera setups?
@@ -143,7 +162,7 @@ git commit -m "D47 R6: three moved camera setups, as the program left them" && g
 
 ## 10. State
 
-**2026-12-25, version 2.** Lists: made, unchanged (section 3). **Not run yet: the rehearsal** (about 15 minutes of computing; it waits until the aiming run of G4 has ended). The render step with moved cameras has never run with MuJoCo itself; an error there would show in the first part of setup 0.
+**2026-12-25, version 3.** Lists: made, unchanged (section 3). **Not run yet: the rehearsal** (about 15 minutes of computing; it waits until the aiming run of G4 has ended). The render step with moved cameras has never run with MuJoCo itself; an error there would show in the first part of setup 0.
 
 Tried so far: the new scoring gives every measured value of R5 again from R5's files. The verdict and score programs of version 1 ran to their end on a cut-down set of R5's and R5M's pictures (20 poses and 8 again): refused, because of the camera moved on purpose.
 
@@ -159,4 +178,17 @@ Tried so far: the new scoring gives every measured value of R5 again from R5's f
 | B3 no valid pictures | the trial ends |
 | small | rehearsal only with the present programs; commit during the run; two hours inside a step; the test that calculated the movements; committed, not opened; comment in the leak test; seeds of R3 and R4 |
 
-**Left open, known:** (1) a "not now" inside a drawing part uses up one of the six starts; (2) whole lines cut off at the end of the journal by hand are not noticed: the program guards against mistakes, not against intent; (3) who sent a SIGKILL is not known if it was not the system; (4) whether two hours are enough beside heavy load is not tried.
+**What his second look changed:**
+
+| Point | Now |
+|---|---|
+| N1 other projects | a person looks before and after, with commands and a table; busy other programs in WSL are shown as a warning |
+| N2 "not now", commit | count no start, close nothing |
+| N3 unscored verdict | is scored before the trial ends, also when it is closed by hand |
+| N4 sign of life | tried again, noted in the log; no step runs on without its watcher |
+| N5 closing | sees a step without its watcher, however long the path |
+| neighbours | the journal, the summary, checksums and the one writing of a verdict also try again if a file is held for a moment: before, a verdict could have been lost after it was made |
+
+None of these changes touches d5, the lines, the setups, the lists or the table of outcomes. The changes of the first look made the outcomes stricter or complete, none softer.
+
+**Left open, known:** (1) whole lines cut off at the end of the journal by hand are not noticed: the program guards against mistakes, not against intent; (2) who sent a SIGKILL is not known if it was not the system; (3) a program of the user in Windows, or one that pauses, is seen only by the person who looks; (4) whether two hours are enough beside heavy load is not tried.

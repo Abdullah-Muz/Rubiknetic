@@ -1,6 +1,8 @@
 """D47 step 24: several camera setups one after the other. The program that watches is tested with small stand-in programs; no picture, no MuJoCo, no result of the trial is needed."""
 import json
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -128,7 +130,8 @@ def test_one_repair_goes_on(tmp_path):
 
 
 def test_not_now_too_slow_too_many_starts_too_many_hours(tmp_path):
-    b = Bench(tmp_path / "a", plan={(0, "pictures-0"): ["later"] * 9}, max_starts=2) if (tmp_path / "a").mkdir() is None else None
+    (tmp_path / "a").mkdir()
+    b = Bench(tmp_path / "a", plan={(0, "pictures-0"): ["die"] * 9}, max_starts=2)
     b.stops(RN.LATER)
     b.stops(RN.LATER)
     b.stops(RN.LIMIT, match="2 starts")
@@ -140,6 +143,7 @@ def test_not_now_too_slow_too_many_starts_too_many_hours(tmp_path):
     b.stops(RN.LATER)
     RN.Journal(b.trial.folder / "journal.jsonl").write(event="lost", rig=0, step="score", seconds=3600.0)
     b.stops(RN.LIMIT, match="hours")
+    assert json.loads(b.trial.summary.read_text())["outcomes"] == ["PASS", None, None]                  # the verdict that was there has been scored
 
 
 def test_changed_files_and_a_changed_journal_are_noticed(tmp_path):
@@ -245,6 +249,123 @@ def test_limits_end_the_trial_with_an_outcome(tmp_path):
     assert r["outcome"] == "NOT FINISHED" and r["failed_steps"] == []
 
 
+@pytest.mark.parametrize("what", ["later", "commit"])
+def test_not_now_and_a_commit_count_no_start_and_close_nothing(tmp_path, what):
+    b = Bench(tmp_path, plan={(0, "pictures-1"): ["later"] * 8} if what == "later" else None, max_starts=2)
+    for i in range(8):
+        n = iter(["a", "b"])
+        b.stops(RN.LATER, **({"commit": lambda n=n: next(n)} if what == "commit" else {}))
+    r = RN.Runner(b.trial, "", look=True)
+    assert r.starts() == 0 and len(r.j.of("start")) == 8 and not b.trial.summary.exists() and r.used() > 0 or what == "commit"
+    assert b.run()["outcome"] == "ALL ACCEPTED AND GOOD"
+
+
+@pytest.mark.parametrize("limit", ["starts", "hours"])
+def test_an_accepted_bad_rig_is_scored_before_a_limit_ends_the_trial(tmp_path, limit):
+    b = Bench(tmp_path, ("PASS", "PASS", "SERIOUS"), plan={(2, "score"): ["die"] * 2}, max_starts=2 if limit == "starts" else 9)
+    b.stops(RN.LATER)
+    b.stops(RN.LATER)
+    if limit == "hours":
+        RN.Journal(b.trial.folder / "journal.jsonl").write(event="lost", rig=2, step="score", seconds=3600.0)
+    b.stops(RN.LIMIT)
+    r = json.loads(b.trial.summary.read_text())
+    assert r["outcome"] == "SERIOUS" and r["verdict_but_no_score"] == {}
+
+
+def test_scoring_before_the_end_can_itself_be_stopped_or_fail(tmp_path):
+    b = Bench(tmp_path, ("PASS", "PASS", "SERIOUS"), plan={(2, "score"): ["die", "die", "bad"]}, max_starts=1)
+    b.stops(RN.LATER)
+    b.stops(RN.LATER)                                                    # the start is used up; the score is tried and killed: still open
+    b.stops(RN.FAILED)                                                   # tried again, an error of the program: may be repaired
+    assert not b.trial.summary.exists()
+    b.stops(RN.REFUSED, match="second reader")
+    b.stops(RN.LIMIT, code="bbbbbbb")
+    assert json.loads(b.trial.summary.read_text())["outcome"] == "SERIOUS"
+
+
+def test_only_a_scoring_that_has_failed_twice_leaves_a_verdict_unscored(tmp_path):
+    b = Bench(tmp_path, ("PASS", "PASS", "SERIOUS"), plan={(2, "score"): ["die", "bad", "bad"]}, max_starts=1)
+    b.stops(RN.LATER)
+    b.stops(RN.FAILED)
+    b.stops(RN.LIMIT, code="bbbbbbb")
+    r = json.loads(b.trial.summary.read_text())
+    assert r["outcome"] == "NOT FINISHED" and "d5 is not used further" in r["verdict_but_no_score"]["2"]
+
+
+def test_closing_by_hand_scores_first_too(tmp_path):
+    b = Bench(tmp_path, ("PASS", "SERIOUS", "PASS"), plan={(1, "score"): ["die"]})
+    b.stops(RN.LATER)
+    r = RN.Runner(b.trial, "", b.command, beat=0.05).close(SC.summary, because="no time")
+    assert r["outcome"] == "SERIOUS"
+
+
+def test_a_missed_sign_of_life_is_said_and_harmless(tmp_path, monkeypatch):
+    real, n = RN.os.replace, iter(range(10 ** 6))
+
+    def refuse(a, c):
+        if str(c).endswith("alive.json") and next(n) % 2 == 0:
+            raise PermissionError(13, "held by another program")
+        return real(a, c)
+    monkeypatch.setattr(RN.os, "replace", refuse)
+    b = Bench(tmp_path)
+    assert b.run()["outcome"] == "ALL ACCEPTED AND GOOD"
+    assert "the sign of life" in (b.trial.rig(0) / "pictures-0.log").read_text()
+
+
+def test_no_step_runs_on_when_the_watcher_breaks(tmp_path, monkeypatch):
+    b, kept, pop = Bench(tmp_path, plan={(0, "pictures-0"): ["slow"]}), [], RN.subprocess.Popen
+    monkeypatch.setattr(RN.subprocess, "Popen", lambda *a, **k: kept.append(pop(*a, **k)) or kept[-1])
+    monkeypatch.setattr(RN.Runner, "sign", lambda *a: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        b.run()
+    assert kept[0].poll() is not None
+
+
+def test_a_file_that_is_held_for_a_moment_is_tried_again(tmp_path):
+    n = iter([1, 1, 0])
+
+    def f():
+        if next(n):
+            raise PermissionError(13, "held")
+        return "ok"
+    assert PL.patient(f, wait=0.01) == "ok"
+    with pytest.raises(PermissionError):
+        PL.patient(lambda: (_ for _ in ()).throw(PermissionError(13, "held")), tries=2, wait=0.01)
+    with pytest.raises(FileExistsError):
+        PL.patient(lambda: (_ for _ in ()).throw(FileExistsError()), wait=9.0)
+
+
+def test_a_step_without_its_watcher_is_seen_however_long_the_path_is(tmp_path):
+    f = tmp_path / "rubiknetic" / ("x" * 150) / "step24_verdict.py"
+    f.parent.mkdir(parents=True)
+    f.write_text("import time\ntime.sleep(20)\n")
+    p = subprocess.Popen([sys.executable, "-B", str(f), "R6", "0"])
+    try:
+        time.sleep(0.3)
+        assert [x for x in G.steps_alive() if x.startswith(f"{p.pid}:")] and not [x for x in P.live_runners() if x.startswith(f"{p.pid}:") and "step24_" in x]
+    finally:
+        p.kill()
+        p.wait()
+    assert not [x for x in G.steps_alive() if x.startswith(f"{p.pid}:")]
+
+
+def test_a_busy_program_of_somebody_else_is_shown_but_refuses_nothing(tmp_path):
+    f = tmp_path / "other.py"
+    f.write_text("while True: pass\n")
+    py = "/usr/bin/python3"                                              # not the interpreter of this project, whose path names it
+    p = subprocess.Popen([py, "-B", str(f)], cwd="/")
+    q = subprocess.Popen([py, "-c", "import time; time.sleep(20)"], cwd="/")
+    try:
+        time.sleep(0.2)
+        x = G.heavy(seconds=0.5)
+        assert [y for y in x if y.startswith(f"process {p.pid},")] and not [y for y in x if y.startswith(f"process {q.pid},")]
+    finally:
+        for y in (p, q):
+            y.kill()
+            y.wait()
+    assert "heavy" not in __import__("inspect").getsource(G.gate)
+
+
 def test_pictures_that_are_not_valid_end_the_trial(tmp_path):
     b = Bench(tmp_path, ("PASS", "PASS", "PASS"), plan={(1, "verdict"): ["invalid"]})
     b.stops(RN.FAILED, match="no valid pictures")
@@ -285,8 +406,8 @@ def test_closing_with_a_reason_also_when_a_file_was_changed(tmp_path):
     (b.trial.rig(1) / PL.SCORE).write_text(json.dumps(OUT["PASS"]) + " ")
     with pytest.raises(RN.Stop, match="not the file"):
         RN.Runner(b.trial, "").close(SC.summary)
-    r = RN.Runner(b.trial, "").close(SC.summary, because="file lost")
-    assert r["outcomes"] == ["PASS", None, "NO READING"] and len(r["files_changed_after_they_were_saved"]) == 2 and "given up: file lost" in r["ended_early"]
+    r = RN.Runner(b.trial, "", b.command, beat=0.05).close(SC.summary, because="file lost")
+    assert r["outcomes"] == ["PASS", None, "PASS"] and len(r["files_changed_after_they_were_saved"]) == 2 and "given up: file lost" in r["ended_early"]
 
 
 def test_a_repair_that_worked_is_no_reason_to_close(tmp_path):

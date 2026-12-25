@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import time
 from pathlib import Path
 
 if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
@@ -39,6 +41,44 @@ def reader_agrees(commit: str, protocol: str, file: str, before) -> tuple[str, s
         return want, ""
     late = [x for x in changed if x.endswith((".py", ".sh")) or x.rsplit("/", 1)[-1] in (*before, protocol)]
     return (f"changed after the second reader has read it: {late}", "") if late else ("", read[-1])
+
+
+def _others(proc: Path):
+    """(pid, whole command line) of every process that is not this one or one of its parents."""
+    mine = P._ancestors(proc, os.getpid())
+    for d in proc.iterdir():
+        if d.name.isdigit() and int(d.name) not in mine:
+            try:
+                cmd = (d / "cmdline").read_bytes().decode(errors="replace").replace("\0", " ").strip()
+            except OSError:
+                continue
+            if cmd:
+                yield int(d.name), cmd
+
+
+def steps_alive(proc: Path = Path("/proc")) -> list[str]:
+    """Steps or watchers of step 24 that run now, also without their watcher. The whole command line is looked at; ``live_runners`` cuts it."""
+    return [f"{pid}: {m[0]}" for pid, cmd in _others(proc) if (m := re.search(r"step24_(run|render|verdict|score|rehearsal)\.py.*", cmd)) and "python" in cmd]
+
+
+def heavy(seconds: float = 1.0, cpu: float = 0.25, mb: int = 1000, proc: Path = Path("/proc")) -> list[str]:
+    """Programs in WSL, not of this project, that use a quarter of a processor or 1 GB now. A hint for the person who starts, never a reason to refuse: programs in Windows are not seen, nor is one that pauses."""
+    def ticks(pid: int) -> tuple[int, int] | None:
+        try:
+            x = (proc / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()
+            return int(x[11]) + int(x[12]), int(x[21]) * os.sysconf("SC_PAGE_SIZE") // 2 ** 20
+        except (OSError, IndexError, ValueError):
+            return None
+    first = {pid: (cmd, ticks(pid)) for pid, cmd in _others(proc) if "rubiknetic" not in cmd.lower()}
+    time.sleep(seconds)
+    out = []
+    for pid, (cmd, a) in first.items():
+        b = ticks(pid)
+        if a and b:
+            use = (b[0] - a[0]) / os.sysconf("SC_CLK_TCK") / seconds
+            if use >= cpu or b[1] >= mb:
+                out.append(f"process {pid}, {100 * use:.0f} % of a processor, {b[1]} MB: {cmd[:60]}")
+    return out
 
 
 def programs_since(commit: str) -> list[str]:

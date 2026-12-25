@@ -96,7 +96,8 @@ def summary(trial: PL.Trial, per_rig: list[dict | None], more: dict) -> dict:
     return {"status": "UNSCORED DEVELOPMENT (D47 step 24)", "trial": trial.name, "outcome": name, "words": words, "outcomes": o, "accepted_rigs_that_break_the_plans_camera_lines": broken,
             "verdict_but_no_score": {str(i): per_rig[i]["words"] for i in lone}, "poses_shown_again_were_other_pictures": {str(i): AGAIN_DIFFER for i in differ},
             "beside": [S23.BESIDE, "R5 (2026-12-25): accepted and good once, for the unmoved cameras; a camera moved on purpose was noticed. The size of the cube came out 0.24 % too small there and 0.25 % in R1, cause unknown.",
-                       f"{n} setups give no rate. The cameras were moved by at most 1.5 degrees and 1.5 %; the 2 to 5 of S8a were not tried."], "rigs": per_rig, **more}
+                       f"{n} setups give no rate. The cameras were moved by at most 1.5 degrees and 1.5 %; the 2 to 5 of S8a were not tried.",
+                       "After the user's yes (P-254, page 65008682) and before the first picture the second reader asked for changes; they are listed in STEP24_R6_PROTOCOL.md section 10 and have to be named in the report."], "rigs": per_rig, **more}
 
 
 if __name__ == "__main__":
