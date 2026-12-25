@@ -341,7 +341,7 @@ def main() -> int:
         import step24_gate as G
         import step24_score as SC
         if a.close:
-            if alive := G.P.live_runners():
+            if alive := [x for x in G.P.live_runners() if "step24_" in x]:       # other runs do not matter here: nothing is drawn
                 raise Stop(LATER, f"a step may still be running: {alive}")
             r = Runner(trial, "").close(SC.summary, a.because)
             print("CLOSED:", r["outcome"], "-", r["words"], "|", r["outcomes"])
