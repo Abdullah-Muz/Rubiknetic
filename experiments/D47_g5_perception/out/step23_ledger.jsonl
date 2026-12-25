@@ -1,2 +1,4 @@
 {"run": "R5", "start": true, "commit": "36da2c94df01a5ec1316f2f75840f830fca69144"}
 {"run": "R5", "verdict": "CALIBRATED"}
+{"run": "R5M", "start": true, "commit": "1771c3d7d47b85f48a78b26c4900077bcda82f25"}
+{"run": "R5M", "verdict": "NOT_CALIBRATED"}
