@@ -1,0 +1,404 @@
+{
+ "status": "UNFINISHED: 22 of 28 development plans measured; not a result of gap_check.py, only a comparison of its finished parts with the numbers of 2026-12-24",
+ "plans_missing": [
+  "pilot_r3/seq_528167",
+  "pilot_r3/seq_528168",
+  "pilot_r3/seq_528169",
+  "pilot_r3/seq_528170",
+  "pilot_r3/seq_528171",
+  "pilot_r3/seq_528172"
+ ],
+ "plans": 22,
+ "fingerprints": [
+  "f5d32ed271ef8dc1715155fd61a7398654522ca26548691a4c099053a29a1bf5"
+ ],
+ "paths": 3114,
+ "paths_measured_then_too": 2094,
+ "compared": {
+  "below limit real": 18,
+  "below limit planner view": 18,
+  "below limit same parts": 18,
+  "stand real": 516,
+  "stand planner view": 516
+ },
+ "reference_entries_below_a_limit_in_plans_not_measured": [
+  [
+   "pilot_r3/seq_528167",
+   15,
+   "transit",
+   "c1"
+  ],
+  [
+   "pilot_r3/seq_528167",
+   15,
+   "transit",
+   "straddle"
+  ],
+  [
+   "pilot_r3/seq_528168",
+   20,
+   "transit",
+   "straddle"
+  ],
+  [
+   "pilot_r3/seq_528168",
+   27,
+   "transit",
+   "straddle"
+  ]
+ ],
+ "differences": [],
+ "planner_view_vs_stored": {
+  "compared": 2860,
+  "largest_mm": 0.0
+ },
+ "kinds": {
+  "B's line to its grasp": {
+   "paths": 344,
+   "words": {
+    "free": 344
+   },
+   "smallest_mm": 9.146,
+   "gap": "arm_arm",
+   "parts": [
+    "xarm_gripper_base_link/mesh",
+    "B_right_finger/mesh (extra hull)"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    13,
+    "straddle"
+   ],
+   "new": false
+  },
+  "A leaves its old grasp": {
+   "paths": 344,
+   "words": {
+    "free": 344
+   },
+   "smallest_mm": 11.237,
+   "gap": "self_A",
+   "parts": [
+    "link2/mesh",
+    "link5/mesh"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    8,
+    "c1"
+   ],
+   "new": false
+  },
+  "transit": {
+   "paths": 344,
+   "words": {
+    "free": 332,
+    "below the planner's limit": 12
+   },
+   "smallest_mm": 10.285,
+   "gap": "robot_table",
+   "parts": [
+    "left_finger/mesh (extra hull)",
+    "world/table"
+   ],
+   "where": [
+    "pilot_r2/seq_528151",
+    12,
+    "c1"
+   ],
+   "new": false
+  },
+  "A goes to its new grasp": {
+   "paths": 344,
+   "words": {
+    "free": 344
+   },
+   "smallest_mm": 12.075,
+   "gap": "robot_stand",
+   "parts": [
+    "right_finger/right_fingertip_p97",
+    "world/stand"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    1,
+    "c1"
+   ],
+   "new": false
+  },
+  "B leaves after A took the cube": {
+   "paths": 344,
+   "words": {
+    "free": 344
+   },
+   "smallest_mm": 9.146,
+   "gap": "arm_arm",
+   "parts": [
+    "xarm_gripper_base_link/mesh",
+    "B_left_finger/mesh (extra hull)"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    4,
+    "straddle"
+   ],
+   "new": true
+  },
+  "B leaves its pre-grasp": {
+   "paths": 76,
+   "words": {
+    "free": 76
+   },
+   "smallest_mm": 14.686,
+   "gap": "robot_cube",
+   "parts": [
+    "right_inner_knuckle/mesh",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    2,
+    null
+   ],
+   "new": false
+  },
+  "B's way to the turn": {
+   "paths": 76,
+   "words": {
+    "free": 76
+   },
+   "smallest_mm": 14.686,
+   "gap": "robot_cube",
+   "parts": [
+    "right_inner_knuckle/mesh",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    2,
+    null
+   ],
+   "new": false
+  },
+  "B goes in": {
+   "paths": 76,
+   "words": {
+    "free": 76
+   },
+   "smallest_mm": 14.686,
+   "gap": "robot_cube",
+   "parts": [
+    "right_inner_knuckle/mesh",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    2,
+    null
+   ],
+   "new": false
+  },
+  "B's last 40 mm to the turn": {
+   "paths": 76,
+   "words": {
+    "free": 76
+   },
+   "smallest_mm": 14.013,
+   "gap": "robot_cube",
+   "parts": [
+    "B_left_finger/mesh (extra hull)",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    2,
+    null
+   ],
+   "new": false
+  },
+  "turn": {
+   "paths": 132,
+   "words": {
+    "free": 132
+   },
+   "smallest_mm": 12.95,
+   "gap": "arm_arm",
+   "parts": [
+    "right_finger/right_fingertip_p97",
+    "B_left_finger/B_left_fingertip_c1"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    2,
+    null
+   ],
+   "new": false
+  },
+  "B's open hand rolls back after the turn": {
+   "paths": 132,
+   "words": {
+    "free": 132
+   },
+   "smallest_mm": 2.23,
+   "gap": "robot_cube",
+   "parts": [
+    "B_right_finger/mesh (extra hull)",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    2,
+    null
+   ],
+   "new": true
+  },
+  "B goes up before the carry": {
+   "paths": 226,
+   "words": {
+    "free": 226
+   },
+   "smallest_mm": 14.686,
+   "gap": "robot_cube",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    6,
+    "c1"
+   ],
+   "new": true
+  },
+  "carry": {
+   "paths": 226,
+   "words": {
+    "free": 220,
+    "below the planner's limit": 6
+   },
+   "smallest_mm": 0.613,
+   "gap": "robot_stand",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "world/stand"
+   ],
+   "where": [
+    "pilot_d10/seq_528146",
+    4,
+    "c1"
+   ],
+   "new": false
+  },
+  "B comes down after the carry": {
+   "paths": 226,
+   "words": {
+    "free": 226
+   },
+   "smallest_mm": 14.686,
+   "gap": "robot_cube",
+   "parts": [
+    "left_inner_knuckle/mesh",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    6,
+    "c1"
+   ],
+   "new": true
+  },
+  "B's hand rolls back": {
+   "paths": 92,
+   "words": {
+    "free": 92
+   },
+   "smallest_mm": 14.687,
+   "gap": "robot_cube",
+   "parts": [
+    "right_inner_knuckle/mesh",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    15,
+    "c1"
+   ],
+   "new": true
+  },
+  "B's line to the turn": {
+   "paths": 56,
+   "words": {
+    "free": 56
+   },
+   "smallest_mm": 14.018,
+   "gap": "robot_cube",
+   "parts": [
+    "B_left_finger/mesh (extra hull)",
+    "cube_full/cube_full"
+   ],
+   "where": [
+    "pilot_d10/seq_528145",
+    15,
+    null
+   ],
+   "new": false
+  }
+ },
+ "below": {
+  "('carry', False)": [
+   "528146/4/c1",
+   "528146/12/c1",
+   "528147/4/straddle"
+  ],
+  "('carry', True)": [
+   "528146/4/straddle",
+   "528146/12/straddle",
+   "528147/4/c1"
+  ],
+  "('transit', True)": [
+   "528146/28/straddle",
+   "528151/12/straddle",
+   "528163/26/c1"
+  ],
+  "('transit', False)": [
+   "528149/13/straddle",
+   "528149/20/straddle",
+   "528151/12/c1",
+   "528154/18/straddle",
+   "528154/25/straddle",
+   "528156/12/straddle",
+   "528156/20/straddle",
+   "528163/26/straddle",
+   "528166/19/straddle"
+  ]
+ },
+ "jumps": [
+  [
+   "pilot_d10/seq_528149",
+   14,
+   "carry",
+   "c1",
+   6.2832
+  ],
+  [
+   "pilot_d10/seq_528149",
+   14,
+   "carry",
+   "straddle",
+   6.2832
+  ]
+ ],
+ "reference_smallest": {
+  "B's line to its grasp": 9.146,
+  "transit": 10.285,
+  "A leaves its old grasp": 11.237,
+  "A goes to its new grasp": 19.117,
+  "carry": 0.613,
+  "B's line to the turn": 14.018,
+  "turn": 12.95,
+  "B leaves its pre-grasp": 14.686,
+  "B's way to the turn": 14.686,
+  "B goes in": 14.686,
+  "B's last 40 mm to the turn": 14.013
+ }
+}

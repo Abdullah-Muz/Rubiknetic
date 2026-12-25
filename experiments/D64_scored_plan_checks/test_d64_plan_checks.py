@@ -148,6 +148,30 @@ def test_provenance_report_must_name_every_plan(code, tmp_path):
         assert T.check_provenance(t, x), x
 
 
+def test_provenance_report_as_the_projects_own_program_writes_it(code, tmp_path):
+    """``plan_provenance.run`` itself, with a stand-in for the compiler that hands back the files as they are: no plan is compiled."""
+    sys.path.insert(0, str(REPO))
+    try:
+        from experiments.E9_scored_g4 import plan_provenance as PP
+        from experiments.E9_scored_g4 import scored_list as SL
+    finally:
+        sys.path.remove(str(REPO))
+    t = json.loads(table(code, tmp_path).read_bytes())
+    doc = json.loads((code / LIST).read_bytes())
+    entry = {"compiler_commit": "a" * 40, "allowed_set": SL.ALLOWED_SET_LABEL, "args": {**SL.COMPILE_ARGS, "allowed_tag": "x", "note": "y"}}
+    doc["compile_provenance"] = {f"{x['exp']}/{x['tid']}": entry for x in doc["trials"]}
+
+    def files(draw, args, more=b""):
+        b = (code / PLANS / f"seq_{draw}.json").read_bytes()
+        return {"plannable": True, "fail": None, "moves": json.loads(b)["meta"]["moves"], "bytes": b + more, "loaded": ["experiments/D28_g4_planner/compile.py"]}
+
+    def git_says(*a):
+        return 0, "a" * 40 if a[0] == "rev-parse" else ""
+    assert T.check_provenance(t, json.loads(json.dumps(PP.run(doc, code, compile_fn=files, git=git_says), default=str))) == []
+    other = PP.run(doc, code, compile_fn=lambda d, a: files(d, a, b" "), git=git_says)
+    assert any("does not give this file" in x for x in T.check_provenance(t, json.loads(json.dumps(other, default=str))))
+
+
 # ---- the run, with a stand-in for the geometry ------------------------------------------------------------------------------------------------------------------
 class Stand:
     step, limits = 0.01, {"transit": 0.015}
