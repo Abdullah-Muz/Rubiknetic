@@ -532,3 +532,5 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 - Compiler and robot model were loaded once outside the guard for the list of files; no plan, no step. The start inside was not made.
 - A list of compiled plans now carries `gaps`; the pinned list has `gap_check.py`.
 - Pinned files changed: `g6_guard.py`, `g6_compile.py`, `g6_compile_inside.py`, `g6_camera_start.py`, `g6_camera_run.py`, `g6_camera_g5.py`, `g6_rescore.py`, `g6_integrity.py`, `g6_exec.py`, `gap_check.py`.
+
+**After the second look `65d31f8a` (2026-12-25):** the clock (S1) and three more points of its kind are repaired; G2 asks for all 14 geometry programs; the short start keeps its result in a file. `G6_COMPILER_GUARD_2026-12-24.md`, section 7. Pinned files changed: `g6_guard.py`, `g6_guard_child.py`, `g6_compile_inside.py`, `gap_check.py`. For reader, solver and planner nothing changes.

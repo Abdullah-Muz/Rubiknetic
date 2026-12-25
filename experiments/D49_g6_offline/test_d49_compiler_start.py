@@ -38,6 +38,7 @@ class Spec:
 def made_up_mujoco():
     mj = types.ModuleType("mujoco")
     mj.MjSpec = type("MjSpec", (Spec,), {})
+    mj.set_mjcb_time = lambda f: setattr(mj, "timer", f)
     mj.mj_getCache, mj.mj_clearCache = lambda: None, lambda c: None
     mj.mj_sizeModel = lambda m: len(m.raw)
     mj.mj_saveModel = lambda m, f, b: b.__setitem__(slice(None), list(m.raw))
@@ -59,7 +60,7 @@ def test_threads_are_off_for_every_model_and_the_comparison_would_see_a_differen
         s = mj.MjSpec()
         assert s.compile().raw == bytes([7, 0]) and s.compiler.usethread == 0 and built[0]["same_bytes"] is not torn and built[0]["usethread_was"] == 1
     monkeypatch.setitem(sys.modules, "mujoco", None)
-    I.one_thread()                                                            # a stand-in without MuJoCo: nothing to do
+    I.one_thread(), I.no_timer()                                              # a stand-in without MuJoCo: nothing to do
 
 
 def test_no_start_beside_another_simulation_or_without_memory(monkeypatch, capsys):
@@ -118,7 +119,7 @@ def test_the_list_program_from_the_load_to_the_list_with_a_made_up_compiler(tmp_
         CS.places(d, tmp_path)
     d["files"] = {n: h for n, h in d["files"].items() if not CS.NOT_INSIDE.search(n)}
     files = CS.places(d, tmp_path)
-    assert files["third_party_cad/robot/mesh.stl"] == (str(mesh), G.sha256(mesh)) and files[CS.GENERATOR][0] == str(CS.INSTEAD)
+    assert set(CS.LATE) <= set(files) and files["third_party_cad/robot/mesh.stl"] == (str(mesh), G.sha256(mesh)) and files[CS.GENERATOR][0] == str(CS.INSTEAD)
     mesh.write_text("another mesh")
     with pytest.raises(ValueError, match="private_0[123] was not found by its hash"):
         CS.places(d, tmp_path)
@@ -201,5 +202,162 @@ def test_all_files_of_the_real_list_lie_in_the_guard_as_they_are_here(tmp_path):
                  "    return {'loaded': lambda: {'loaded': True, 'seen': seen}}\n" % sorted(real.files))
     p = dataclasses.replace(real, module="compare", files={**real.files, **G.pinned([f.name], tmp_path)}, program_path=("",), packages=())
     r = G.call("loaded", [], dataclasses.replace(p, preload=()), G.Limits(60, 500)).reply["seen"]
-    assert r == {n: h for n, (_, h) in real.files.items()} and len(r) == 79
+    assert r == {n: h for n, (_, h) in real.files.items()} and len(r) == 82
     assert real.module == "g6_compile_inside" and real.disk and all(Path(x).is_dir() for x in real.packages)
+
+
+# ---- the clock (second look 65d31f8a, S1), the timer, the number of the thread -----------------------------------------------------------------------------------------------
+ASKS = '''
+NOW, TOLD = ctypes.create_string_buffer(16), []
+libc.__errno_location.restype = ctypes.POINTER(ctypes.c_int)
+ERR, CLOCK, CALL = libc.__errno_location, libc.clock_gettime, libc.syscall
+def clock():
+    """As the C++ library asks: [0, seconds] or [-1, reason]"""
+    r = CLOCK(1, NOW)
+    return [r, int.from_bytes(NOW.raw[:8], "little") if r == 0 else ERR()[0]]
+def thread():
+    r = CALL(186)
+    return [r, ERR()[0] if r < 0 else 0]
+'''
+
+
+@TC.pytestmark
+def test_the_clock_answers_while_loading_and_is_refused_from_ready_on(tmp_path):
+    import time
+    before = int(time.clock_gettime(time.CLOCK_MONOTONIC))
+    r = TC.small(tmp_path, ASKS + "import time\nEARLY = [clock(), time.time(), time.monotonic()]", "[clock(), time.time()]")
+    (code, seconds), *python = r["early"]
+    assert code == 0 and before <= seconds <= before + 60 and python == [0.0, 0.0]                      # a real time, for C code only: Python's own clocks stand still in both phases
+    assert r["late"] == [[-1, 1], 0.0]                                       # 1: not permitted
+    r = TC.small(tmp_path, ASKS + "EARLY = clock()[0]", "clock()", without=("checks",))                  # the kernel says it, not a check in words
+    assert r["early"] == 0 and r["late"] == [-1, 1]
+
+
+@TC.pytestmark
+def test_the_number_of_the_thread_is_refused_without_a_signal_for_programs_with_files_only(tmp_path):
+    """MuJoCo's C++ library asks for it at the first use of a static variable (read in the machine code: ``__cxa_guard_acquire``). It gets no answer and does not need one; the call is not carried out."""
+    r = TC.small(tmp_path, ASKS + "EARLY = thread()", "thread()")
+    assert r["early"] == [-1, 1] == r["late"]
+
+
+@TC.pytestmark
+def test_programs_without_files_are_as_they_were(tmp_path):
+    f = tmp_path / "v.py"
+
+    def ask(body):
+        f.write_text(TC.SMALL % (ASKS + body, "None") + "\ndef prepare():\n    return {'loaded': lambda: {'loaded': True, 'early': EARLY, 'late': clock()}}\n")
+        return G.call("loaded", [], G.Program("v", G.pinned([f.name], tmp_path)), G.Limits(20, 300)).reply
+    r = ask("EARLY = clock()")
+    assert r["early"] == [-1, 1] == r["late"]
+    with pytest.raises(G.GuardFailed, match=r"SIGSYS.*call 186 \(gettid\)"):
+        ask("EARLY = thread()")
+
+
+@TC.pytestmark
+def test_a_program_that_ends_itself_is_reported_so_that_nobody_takes_it_for_a_forbidden_call(tmp_path):
+    words = "libc++abi: terminating: clock_gettime(CLOCK_MONOTONIC) failed"
+    with pytest.raises(G.GuardFailed, match="a program that ends itself, for example with abort") as e:
+        TC.small(tmp_path, f"W(2, {(words + chr(10)).encode()!r}, {len(words) + 1})\nlibc.abort()")
+    assert e.value.kind == "barrier" and e.value.said == words and "clock" not in str(e.value)           # its words stand apart: the text goes into records, and such words can name a private file
+    with pytest.raises(G.GuardFailed) as e:
+        TC.small(tmp_path, "libc.socket(2, 1, 0)")
+    assert "ends itself" not in str(e.value) and e.value.said == ""
+
+
+def test_the_timer_that_asks_the_clock_is_replaced(monkeypatch):
+    mj = made_up_mujoco()
+    monkeypatch.setitem(sys.modules, "mujoco", mj)
+    I.no_timer()
+    assert mj.timer() == 0.0 and mj.timer is not None                        # None would bring MuJoCo's own timer back
+    import inspect
+    order = [w for w in ("G._cb()", "one_thread()", "no_timer()", "import rubiknetic.cube_solve.facelets", "G.prepare_inside()") if w in inspect.getsource(I.prepare)]
+    text = inspect.getsource(I.prepare)
+    assert len(order) == 5 and [text.index(w) for w in order] == sorted(text.index(w) for w in order)     # before the first model is built
+
+
+# ---- what is wanted only when a plan arrives -------------------------------------------------------------------------------------------------------------------------------
+def test_the_list_holds_all_programs_of_the_whole_way():
+    d = json.loads(CS.LIST.read_text(encoding="utf-8"))
+    assert set(TC.FILES) <= set(d["files"]) and set(CS.LATE) <= set(d["files"])
+
+
+@TC.pytestmark
+@pytest.mark.skipif(not (CHECKOUT / f"{CS.MODEL}.xml").is_file(), reason="the robot model is not on this machine")
+def test_a_planning_result_can_be_read_after_ready_with_the_real_files(tmp_path):
+    """The first thing that happens to a plan inside. No planner, no compiler, no MuJoCo. The planning result is made from a stored plan of round 3."""
+    import dataclasses
+    import g6_camera_run as CR
+    import g6_compile as GC
+    from rubiknetic.cube_logic import SOLVED, invert, parse
+    from rubiknetic.cube_solve.facelets import cubie_to_facelets
+    s = json.loads((REPO / "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528164.json").read_text())
+    sol = s["meta"]["moves"]
+    raw = CR.canon({"schema": "g6-start-plan-v1", "reading_sha256": "a" * 64, "result": {
+        "schema": "d61-g6-plan-from-reading-v1", "g6_reading_sha256": "a" * 64, "logged_reading_sha256": "b" * 64, "action": "PLAN", "reason": "planned_from_reading", "used": "view1",
+        "read_state": "".join(cubie_to_facelets(SOLVED.apply_all(invert(parse(sol))))), "compiled": "NOT_COMPILED", "files": {},
+        "plan": {"start_grasp": GC.START_GRASP, "already_done": None, "cost": s["plan_cost"], "steps": s["steps"], "unrun_edges": s["unrun_edges"], "turns": sol.split(), "edge_set": GC.EDGE_SET,
+                 "counts": GC._plan_counts(s["steps"]), "hold": "c1"},
+        "solver": {"status": "SOLVED", "solution": sol, "length": len(sol.split()), "steps": 5, "short_steps": 5, "long_steps": 0, "short_limit_reached": False, "direction": None, "short_limit": 1, "long_limit": 1}}})
+    f = tmp_path / "only_read.py"
+    f.write_text("import g6_compile as G\nimport rubiknetic.cube_solve.facelets\ndef prepare():\n    return {'compile_plan': lambda raw: {'meta': {'moves': G.read_reading_plan(raw)['solution']}, 'ops': [], 'fail': None}}\n")
+    real = CS.program(json.loads(CS.LIST.read_text(encoding="utf-8")), CHECKOUT)
+
+    def ask(files):
+        p = dataclasses.replace(real, module="only_read", files={**files, **G.pinned([f.name], tmp_path)}, program_path=("", *real.program_path), packages=G.package_folders("numpy"))
+        return G.call("compile_plan", [raw], p, G.Limits(60, 500)).reply["meta"]["moves"]
+    assert ask(real.files) == sol
+    with pytest.raises(G.GuardFailed, match="cube_solve"):                    # as the list was before
+        ask({n: v for n, v in real.files.items() if n not in CS.LATE})
+
+
+# ---- the result of the one try ------------------------------------------------------------------------------------------------------------------------------------------------
+@pytest.fixture
+def start(tmp_path, monkeypatch, capsys):
+    """``--start`` with everything real but the process: ``GU.call`` is replaced, so nothing is started."""
+    mesh = made_up_model(tmp_path)
+    d = {"files": {}, "private": [{"name": f"private_{i:02d}", "sha256": G.sha256(f), "kb": 0} for i, f in enumerate(CS.model_files(tmp_path), 1)], "mujoco": "4.0.1", "program_path": [], "packages": [], "preload": [],
+         "load_outside": {"answer": {"loaded": True, "stand_m": [0.25], "posture_m": {"arm_arm": -0.5}}}}
+    (tmp_path / "list.json").write_text(json.dumps(d))
+    monkeypatch.setattr(CS, "busy", lambda: None)
+
+    def go(answer, out="result.json"):
+        def call(part, inputs, p, limits):
+            assert (part, inputs, limits) == ("loaded", [], CS.LIMITS)
+            if isinstance(answer, Exception):
+                raise answer
+            return G.Answer(answer, 21.3, 700.0)
+        monkeypatch.setattr(CS.GU, "call", call)
+        capsys.readouterr()
+        rc = CS.main(["--model", str(tmp_path), "--list", str(tmp_path / "list.json"), "--start", "--result", str(tmp_path / out)])
+        return rc, capsys.readouterr().out
+    return tmp_path, mesh, d["load_outside"]["answer"], go
+
+
+def test_the_result_is_kept_and_its_code_says_which_of_three_it_is(start):
+    d, _, answer, go = start
+    rc, out = go(answer)
+    r = json.loads((d / "result.json").read_text())
+    assert rc == 0 == r["exit_code"] and r["largest_difference"] == 0 and r["answer"] == answer and (d / "result.json").read_text() in out
+    assert go(answer)[0] == CS.REFUSED                                       # never written over, and then nothing is started
+    rc, _ = go({**answer, "stand_m": [0.25 + 1e-12]}, "two.json")
+    r = json.loads((d / "two.json").read_text())
+    assert rc == CS.OTHER_NUMBERS == 23 and r["result"].startswith("LOADED, but other numbers") and 0 < r["largest_difference"] < 1e-11
+    assert go({"loaded": True}, "three.json")[0] == CS.OTHER_NUMBERS and json.loads((d / "three.json").read_text())["largest_difference"] is None
+
+
+def test_an_error_does_not_carry_private_names_into_the_result(start):
+    d, mesh, _, go = start
+    text = f"loading: ValueError: Error opening file '/program/third_party_cad/robot/{mesh.name}': mesh 'a' and {CS.MODEL}.xml, third_party_cad/robot/other.obj, {mesh}"
+    rc, out = go(G.GuardFailed("program", text, f"MuJoCo: cannot read {mesh.name}\n/home/somebody/x and {mesh.stem}"))
+    kept = (d / "result.json").read_text()
+    assert rc == CS.NOT_LOADED == 21 and json.loads(kept)["result"] == "DID NOT LOAD" and json.loads(kept)["error_output"][0].startswith("MuJoCo: cannot read private_0")
+    for t in (kept, out):
+        assert not CS.re.search(r"mesh\.stl|1305|other\.obj|third_party|/home|somebody", t) and str(d) not in t and "private_0" in t and "ValueError: Error opening file" in t
+
+
+def test_the_gap_check_asks_for_every_geometry_program_of_the_list():
+    import gap_check as GAP
+    d = json.loads(CS.LIST.read_text(encoding="utf-8"))
+    folders = ("D17_", "D18_", "D22_", "D26_", "D28_", "D33_", "P2_")
+    want = {f for f in d["files"] if f.endswith(".py") and (f.startswith(tuple(f"experiments/{x}" for x in folders)) or f.endswith("cube_physics/m1_model.py"))} - {"experiments/D28_g4_planner/compile_batch.py"}
+    assert set(GAP.MUST) == want and len(want) == 14                         # compile_batch.py: the gap check has no use for it

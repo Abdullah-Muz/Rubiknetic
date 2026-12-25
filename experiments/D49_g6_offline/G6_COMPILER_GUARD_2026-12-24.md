@@ -1,6 +1,6 @@
 # G6: the guarded process for the compiler
 
-2026-12-24, state of 2026-12-25. UNSCORED; `PROPOSAL`; NOT IN FORCE. **Reviewed once** (`27331c66` on `g4-decision-audit`: guard READY as it stands, real start NOT READY, connection not before W1); the repairs below wait for the second look. It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
+2026-12-24, state of 2026-12-25. UNSCORED; `PROPOSAL`; NOT IN FORCE. **Reviewed once** (`27331c66` on `g4-decision-audit`: guard READY as it stands, real start NOT READY, connection not before W1); the repairs were seen again (`65d31f8a`: W1, W2, W4, G1, G3 closed, W3 accepted, real start NOT READY because of the clock). The clock is repaired since (section 7) and waits for a short look. It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
 
 | | |
 |---|---|
@@ -29,8 +29,8 @@
 
 | Phase | Allowed | Input there? |
 |---|---|---|
-| 1. loading: compiler, robot model, planner's tables, the stand's scene, which the compiler would otherwise open at its first carry | the 18 calls **and reading files,** but only the pinned ones: they are compared with their SHA-256, copied into the new root, and that root is made read-only. No other file exists there. Opening for writing ends the process | **no** |
-| 2. from "ready" on: compiling | the 18 calls only, the same list as for the reader. Opening any file, even a pinned one, ends the process | yes |
+| 1. loading, the import of MuJoCo included: compiler, robot model, planner's tables, the stand's scene, which the compiler would otherwise open at its first carry | the 18 calls, **the kernel's clock** (section 7) **and reading files,** but only the pinned ones: they are compared with their SHA-256, copied into the new root, and that root is made read-only. No other file exists there. Opening for writing ends the process | **no** |
+| 2. from "ready" on: compiling | the 18 calls only, the same list as for the reader; the clock is refused. Opening any file, even a pinned one, ends the process | yes |
 
 Before it sends the input, the caller looks from outside whether the second filter is really on (the kernel counts the filters of a process).
 
@@ -58,6 +58,7 @@ Before it sends the input, the caller looks from outside whether the second filt
 | open handles, also one the caller hands on | yes | three pipes; nothing waits in the input while the program loads |
 | all readable memory of the process, all Python objects | yes, both phases | nothing |
 | everything handed over, recorded on the caller's side | yes | the same for every solve but for the planning result |
+| the clock after "ready" | yes | refused; the process itself checks it before it says "ready" |
 | 31 calls to the kernel (caller's memory, sockets, shared memory, key store, name of the machine, threads, ...) | yes, both phases | each ends the process |
 | error text, exit code, words on the error output | yes | go outwards only, at most 400 letters; never a plan |
 | something left behind for the next call | yes | not possible |
@@ -69,7 +70,7 @@ Before it sends the input, the caller looks from outside whether the second filt
 **What the process does know, and must:** the solver's own solution. Turned round it is the state **that was read** (`read_state` in the same input adds nothing). If the camera read rightly, that is the true state. It cannot know whether the reading was right, or how the cube was scrambled.
 
 **Two things found, left open** (each has a test that states it; neither says anything about the cube):
-1. While loading, the time of day can be learned from the date of a file. To close it, asking for file dates must be forbidden; whether MuJoCo needs that is a question for stage 2.
+1. While loading, C code can learn the time of day and how long the machine has been running: from the date of a file and, since 2026-12-25, from the clock itself. **No input exists then.** It tells when the process was started, nothing about the cube. Python's own clocks stand still in both phases.
 2. A pinned file that the program left open while loading can still be read afterwards.
 
 ### Saving and reading back
@@ -86,9 +87,9 @@ Before it sends the input, the caller looks from outside whether the second filt
 
 | Point | What was done |
 |---|---|
-| **W1** static gate can be forgotten | **repaired.** The process says `NOT_CHECKED`. Only `checked_outside` writes `COMPILED`, only for a plan that passed the gate and only together with the planning result that was sent. `RunGuarded` calls it itself, so the only way in (`g6_camera_g5.Side`) cannot leave it out. The start and the re-scorer refuse any other word |
+| **W1** static gate can be forgotten | **repaired.** The process says `NOT_CHECKED`. On the camera route only `checked_outside` writes `COMPILED`, only for a plan that passed the gate and only together with the planning result that was sent. `RunGuarded` calls it itself, so the only way in (`g6_camera_g5.Side`) cannot leave it out. The start and the re-scorer refuse any other word. (For plans compiled beforehand `g6_compile.py:230` and `g6_pipeline.py:405` write it before their gate; there `s1_trial_list.py:178` refuses a draw whose gate failed) |
 | **W2** start check does not know the compiler | **repaired:** a program and limits of its own; once connected, it must load before every start |
-| **W3** a program that means harm can meet the count of filters | **stays, known.** It installs a filter of its own and leaves the second one out. Gain: its own listed files stay open; nothing of the caller is there. Accepted, because the compiler's files are frozen and compared by hash |
+| **W3** a program that means harm can meet the count of filters | **stays, known.** It installs a filter of its own and leaves the second one out. Gain: its own listed files stay open; nothing of the caller is there. Since the repair of the clock the reviewer's own example is caught, because the clock must be gone as well; a cleverer one would not be. Accepted, because the compiler's files are frozen and compared by hash |
 | **W4** a plan was compared with its own words only | **repaired:** hash of the planning result, reading, turns and steps are compared with what was sent |
 
 ## 5. Files
@@ -120,20 +121,47 @@ Before it sends the input, the caller looks from outside whether the second filt
 cd /mnt/c/dev/Rubiknetic_wt_g6_offline_tools
 nice -n 15 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_compiler_start.py --model /mnt/c/dev/Rubiknetic --start
 ```
-Without `--start` it only compares all files with the list; that was done on 2026-12-25, all 79 are the pinned ones.
+Without `--start` it only compares all files with the list; that was done on 2026-12-25, all 82 are the pinned ones.
 
 **What it does:** loads compiler, robot model and tables in the guard, closes the files, asks one question (collisions of one fixed posture, the stand's check once more), compares the numbers with those from outside, ends. No plan, no step, no picture.
 
-**Stop rule:** one try for each command, never repeated by itself. It ends after 300 s, at 1,500 MB, or at the first forbidden call, which is named with its number. It does not begin beside another simulation of this project or with less than 5,000 MB free. After a failed try: stop, report the call, change nothing without a review. Codes: 0 loaded with the same numbers, 21 not, 22 refused before anything began.
+**Stop rule:** one try for each command, never repeated by itself. It ends after 300 s, at 1,500 MB, or at the first forbidden call, which is named with its number. It does not begin beside another simulation of this project or with less than 5,000 MB free. After a failed try: stop, report the call, change nothing without a review. Codes: 0 loaded, same numbers as outside; 21 did not load; 22 refused before anything began; 23 loaded, but other numbers (how much is said).
+
+**The result** is printed and written to `results/g6_compiler_start_<time>.json`: kind of failure, forbidden call, the first lines of the error output, seconds, memory. Names of private files and paths of this machine are replaced in both.
 
 **Expected** (`INFERENCE` from the load outside): about half a minute, below 1 GB.
 
 **The one load outside (2026-12-25), `FACT`:** 35 s and 1,202 MB in all, with every model built twice. Program files are the modules it loaded.
-- **Threads:** all 9 models are the same byte for byte with and without them. In MuJoCo's source (4.0.1, `user_model.cc`) the switch only decides whether the same function runs for the meshes side by side or one after the other. So `usethread` is off in the guard. It costs about 7 s more for each start. The plans themselves are compared in stage 3.
-- **What it did not show:** which files are opened, and whether one is wanted late. The kernel's file watch reports nothing on a Windows disk, which I had tried on a Linux folder only. So tables were read in the source (a test compares them with what the real planner opens), model files from the model's own text. If one is missing, the start ends and names the program's file or the call.
+- **Threads:** all 9 models are the same byte for byte with and without them. In MuJoCo's source (4.0.1, `user_model.cc`) the switch only decides whether the same function runs for the meshes side by side or one after the other. So `usethread` is off in the guard. It costs about 5.4 s more for each start (7.8 against 2.4 s for the 9 models). The plans themselves are compared in stage 3.
+- **What it did not show:** which files are opened, and whether one is wanted late. **A record of what Python opened does not exist:** the program writes one now, but the load was made with the version before it (its kept output has only the empty lists of the file watch). It was not repeated. The kernel's file watch reports nothing on a Windows disk, which I had tried on a Linux folder only. So tables were read in the source (a test compares them with what the real planner opens), model files from the model's own text. If one is missing, the start ends and names the program's file or the call.
 
-**The list:** 45 files of ours and 34 private ones (robot model, calibration, 32 meshes; 8 MB), these under neutral names with hashes only. The generator of scrambles is replaced by the stand-in file. No file names a draw of G6; lists, plans and draws are refused by name. Library modules: those the programs import, tried in the guard without MuJoCo.
+**The list:** 48 files of ours and 34 private ones (robot model, calibration, 32 meshes; 8 MB), these under neutral names with hashes only. The generator of scrambles is replaced by the stand-in file. No file names a draw of G6; lists, plans and draws are refused by name. Library modules: those the programs import, tried in the guard without MuJoCo.
 
 **To know:** MuJoCo writes warnings into `MUJOCO_LOG.TXT`. In the guard this is a forbidden call, so one warning is a failed solve. Safe, but a cost.
 
-**Still open for stage 4:** halting the compiler's process when memory is short; the start program and its list on the pinned list.
+**Still open for stage 4:** halting the compiler's process when memory is short; the start program and its list on the pinned list; an error of MuJoCo in Python form can name a mesh in a solve's record (the short start replaces such names, a solve does not yet).
+
+## 7. The clock, and what else MuJoCo asks for (second look, S1)
+
+**The finding was right, and it was not the only one of its kind.** Read in the installed library (4.0.1) with `readelf` and `objdump` and in MuJoCo's source; nothing was loaded.
+
+| What | When | In the guard before | Now, for programs with files only |
+|---|---|---|---|
+| **clock** (`clock_gettime`, call 228): the C++ library ends the process if there is no answer | building every model (S1) **and already at `import mujoco`,** where the Python part starts a timer | refused: the end, before the first model | answers until "ready", refused afterwards |
+| **the same clock after "ready"**: `mj_collision` asks that timer several times in every call | the question of the short start, and every plan | the end | `g6_compile_inside.no_timer` puts in a timer that always says 0. It fills only MuJoCo's own statistics. `set_mjcb_time(None)` would bring the clock back |
+| **number of the thread** (`gettid`, call 186): asked at the first use of a static variable, in the library and its Python parts | any time, both phases | a signal: the end, "call 186" | **refused without a signal,** as the number of the processor. The call is not carried out. The library compares the answer only with itself, and there is one thread |
+| **files for reading a planning result** (`rubiknetic.cube_solve`) | when the first plan arrives | missing on the list, because a load without a plan does not want them: the end in stage 3 | on the list, loaded before "ready", tried with a stored plan's data |
+
+**`gettid` is a choice to be looked at:** no further call is allowed, but one more is refused quietly.
+
+**Looked at, no obstacle** (`FACT` from the library's full list of 164 system functions and their callers)
+- number of processors: only while a model is built. No model is built after "ready" (read in the compiler's source; all are built in its beginning and by the warm-up)
+- threads: only with `usethread` on, or in batches, which are not used
+- files: opened for reading while loading only. Writing: only the log file, at a warning; that ends the process
+- the library's mesh program (qhull) asks for time and processor time and goes on without an answer; no instruction for time or chance is used
+- library modules: all that the programs import are there, compared with the load outside; numpy and scipy compute in both phases
+- calls that no Python event shows (number of the process, name of the machine, chance without a seed): the programs use them only in functions the compiler does not call
+
+**Reports.** If a process ends itself, the message says so and does not leave only a call number. Its own words come with the result, but not into a solve's record, because they can name a private file.
+
+**Not checked:** that these are all. Only the real start can show it.

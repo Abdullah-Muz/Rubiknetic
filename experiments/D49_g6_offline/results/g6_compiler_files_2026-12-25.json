@@ -25,7 +25,7 @@
   "experiments/D33_edge_precheck/precheck.py": "8f6c34e317a0ab3b5ebcd93a54a921158bbc76984196100e3ba3a803b2b38255",
   "experiments/D49_g6_offline/d49_readonly.py": "8616f3362ed1bf771ee96985828a0557c47030e8a3028bd013cdf89825b26ef8",
   "experiments/D49_g6_offline/g6_compile.py": "e393b5ac307797178791aea8fa3cbe0e9f12ff4e7fadec4df74a56c168fc66dd",
-  "experiments/D49_g6_offline/g6_compile_inside.py": "c26c3327200b5c9b86ff3c6d2d10b2f88a2d697c48b9ba8783e09cfbc03fce2e",
+  "experiments/D49_g6_offline/g6_compile_inside.py": "aef5febccb0eeb7a367a0fa2853055c07444bdff50a86af1ec670d9b875d8991",
   "experiments/D8_alignment/d8_1b_stage1.py": "67222ed6aba2eb79e345d37abd3bf6a8b2da0b1699e03c4c06a905c0b542a7f6",
   "experiments/D8_alignment/magnets.py": "bf37b06eb4fe476e72ae9da44ff7d6e5ab92522a51c40b1635346cb1962aa2b5",
   "experiments/E4_scored_m4/run.py": "00bfc24186cb0132bd3ce86bc9a1e8eb1b62932a1b5801c3f23224435d6e638c",
@@ -46,7 +46,10 @@
   "src/rubiknetic/cube_physics/magnets.py": "191b35b38464d8683ff657c57fbc392a36abb2c1200a8eedb7840a4cc91a2988",
   "src/rubiknetic/cube_physics/readout.py": "4895dd422c297ac15749c09f9fb0e6c96bedbe3283a57c66b11680361c719538",
   "src/rubiknetic/cube_physics/rig.py": "794d4eb763f2b7dabbb8750b76b732a3a78dece78fa9b5f9aa1570c951fb10da",
-  "src/rubiknetic/cube_physics/scored.py": "d0eaff3b7ce2a8a79a9dc78e3af7922674c4940d96e68f8d472423ac35164ca0"
+  "src/rubiknetic/cube_physics/scored.py": "d0eaff3b7ce2a8a79a9dc78e3af7922674c4940d96e68f8d472423ac35164ca0",
+  "src/rubiknetic/cube_solve/__init__.py": "73d46a3ddbc76e92380c42317ec46534ca5f843ddbf81e4d5c822539d0cbe0c4",
+  "src/rubiknetic/cube_solve/facelets.py": "eabd5ce56946d00ada34b41ddf0eafffec73d6d789c51d06c8be3eb0136090fe",
+  "src/rubiknetic/cube_solve/solver.py": "c1637c32a6ba406ebf037cb169ebec881d6761acfab456a07ddd53fdac4c749f"
  },
  "private": [
   {

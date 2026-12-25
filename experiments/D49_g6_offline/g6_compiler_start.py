@@ -7,7 +7,9 @@
 CHECKOUT holds ``third_party_cad`` (robot model and meshes, which git does not follow); it is only read.
 Private files stand in the list under a neutral name with their hash. Where they lie is found again by the hash, in CHECKOUT.
 
-Stop rule of a start: over after 300 s or 1,500 MB, or at the first forbidden call, whose number is named. It is never repeated by itself. Exit code: 0 loaded, 21 did not load, 22 refused before anything began."""
+Stop rule of a start: over after 300 s or 1,500 MB, or at the first forbidden call, whose number is named. It is never repeated by itself.
+Exit code: 0 loaded, same numbers as outside; 21 did not load; 22 refused before anything began; 23 loaded, but other numbers (how much is said).
+The result is printed and written to a new file, ``results/g6_compiler_start_<time>.json`` or ``--result FILE``. Names of private files and paths of this machine are replaced in both: an error may name a mesh."""
 from __future__ import annotations
 
 import argparse
@@ -31,11 +33,12 @@ LIST = HERE / "results/g6_compiler_files_2026-12-25.json"
 LIMITS = GU.Limits(300, 1500)
 LOAD_SECONDS, LOAD_MB, MIN_MB = 290, 3000, 5000
 DATA = tuple(f"experiments/{f}.json" for f in ("D22_face_reach/results/reach", "D22_face_reach/results/graph", "D28_g4_planner/results/coverage_coax_L6"))      # what the loaded programs open (read in the source; a test compares)
+LATE = tuple(f"src/rubiknetic/cube_solve/{f}.py" for f in ("__init__", "facelets", "solver"))      # wanted only when a planning result is read, so a load without a plan does not show them
 MODEL = "third_party_cad/robot/generated/xarm7_g2_1305+"              # .xml with its meshes, and the gripper's calibration (D18 layout.py). Private: git does not follow them
 PATHS = ("experiments/D49_g6_offline", "experiments/D28_g4_planner", "experiments/D22_face_reach", "src")
 GENERATOR, INSTEAD = "src/rubiknetic/cube_logic/scramble.py", HERE / "g6_guard_no_generator.py"
 NOT_INSIDE = re.compile(r"(trials|MANIFEST|recolour|g6_draws|compiled/|_registry|seed_audit)")      # lists, plans and draws: never in the compiler's process
-FOUND, NOT_LOADED, REFUSED = 0, 21, 22
+FOUND, NOT_LOADED, REFUSED, OTHER_NUMBERS = 0, 21, 22, 23
 
 
 # ---- the program ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -65,6 +68,35 @@ def places(d: dict, model: Path) -> dict:
 def program(d: dict, model: Path) -> GU.Program:
     site = Path(next(p for p in sys.path if p.endswith("site-packages")))
     return GU.Program("g6_compile_inside", places(d, model), tuple(d["program_path"]), tuple(str(site / p) for p in d["packages"]), tuple(d["preload"]), disk=True)
+
+
+def clean(text: str, d: dict, files: dict, model: Path) -> str:
+    """Without names of private files and of folders on this machine."""
+    names, secret = {x["sha256"]: x["name"] for x in d["private"]}, {}
+    for n, (_, h) in files.items():
+        if h in names:
+            secret |= {n: names[h], Path(n).name: names[h], Path(n).stem: names[h]}
+    try:
+        secret |= {m: "private_mesh" for m in re.findall(r'<mesh[^>]*\bname="([^"]+)"', (Path(model) / f"{MODEL}.xml").read_text(encoding="utf-8")) if m not in secret}
+    except OSError:
+        pass
+    for s in sorted((s for s in secret if len(s) > 3), key=len, reverse=True):
+        text = re.sub(rf"(?<![A-Za-z0-9_]){re.escape(s)}(?![A-Za-z0-9_])", secret[s], text)
+    text = re.sub(r"third_party_cad[^\s'\":,;)]*", "<private>", text)
+    return re.sub(r"/(?:mnt|home|tmp|Users|root)/[^\s'\":,;)]*", "<path>", text)
+
+
+def difference(a, b) -> float | None:
+    """The largest difference of two answers with the same names; None if the names differ."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        d = [difference(a[k], b[k]) for k in a] if a.keys() == b.keys() else [None]
+    elif isinstance(a, list) and isinstance(b, list):
+        d = [difference(x, y) for x, y in zip(a, b)] if len(a) == len(b) else [None]
+    elif all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (a, b)):
+        return abs(a - b)
+    else:
+        return 0.0 if a == b else None
+    return None if None in d else max(d, default=0.0)
 
 
 # ---- before anything is loaded ----------------------------------------------------------------------------------------------------------------------------------------
@@ -198,7 +230,7 @@ def imported(files: list) -> set:
 def to_list(raw: dict, model: Path, git=followed) -> dict:
     """The list that is kept: programs (the modules that were loaded), tables, the model's files under neutral names, and the library modules that must be loaded beforehand."""
     model = Path(model).resolve()
-    own = {Path(x).relative_to(REPO).as_posix() for x in raw["modules"].values() if x and Path(x).is_relative_to(REPO)} | set(DATA)
+    own = {Path(x).relative_to(REPO).as_posix() for x in raw["modules"].values() if x and Path(x).is_relative_to(REPO)} | set(DATA) | set(LATE)
     own -= {f"{HERE.relative_to(REPO).as_posix()}/{n}" for n in (Path(__file__).name, "g6_guard.py")}
     hidden = own - git(sorted(own))
     if hidden:
@@ -221,6 +253,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", type=Path, required=True)
     ap.add_argument("--list", type=Path, default=LIST)
+    ap.add_argument("--result", type=Path, help="with --start: where the result is written (a new file)")
     do = ap.add_mutually_exclusive_group()
     do.add_argument("--start", action="store_true")
     do.add_argument("--write-list", type=Path, metavar="NEW_FILE")
@@ -254,15 +287,30 @@ def main(argv=None) -> int:
     print(f"{len(p.files)} files are the pinned ones ({len(d['private'])} of them private); packages {', '.join(d['packages'])}")
     if not a.start:
         return FOUND
+    out = a.result or HERE / "results" / f"g6_compiler_start_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
     try:
-        r = GU.call("loaded", [], p, LIMITS)
-    except GU.GuardFailed as e:
-        print("DID NOT LOAD:", e)
-        return NOT_LOADED
-    same = r.reply == d["load_outside"]["answer"]
-    print(f"LOADED in {r.seconds:.0f} s, {r.peak_mb:.0f} MB; the answer is {'the same as' if same else 'ANOTHER than'} outside the guard")
-    print(json.dumps(r.reply))
-    return FOUND if same else NOT_LOADED
+        f = open(out, "x", encoding="utf-8", newline="\n")                    # first: there is one try, and its result must have a place
+    except OSError as e:
+        print("REFUSED: the result cannot be written:", type(e).__name__)
+        return REFUSED
+    said = {"what": "short start of the compiler in its guarded process: loaded only, no plan, no step (UNSCORED)", "begun": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "mujoco": d["mujoco"],
+            "list_sha256": GU.sha256(a.list), "guard_sha256": GU.sha256(Path(GU.__file__)), "inside_sha256": GU.CHILD_SHA256}
+    with f:
+        t = time.monotonic()
+        try:
+            r = GU.call("loaded", [], p, LIMITS)
+        except GU.GuardFailed as e:
+            code = NOT_LOADED
+            said.update(result="DID NOT LOAD", kind=e.kind, text=clean(str(e), d, p.files, a.model), error_output=clean(e.said, d, p.files, a.model).splitlines(), seconds=round(time.monotonic() - t, 1))
+        else:
+            far = difference(r.reply, d["load_outside"]["answer"])
+            code = FOUND if far == 0 else OTHER_NUMBERS
+            said.update(result="LOADED, same numbers as outside" if far == 0 else "LOADED, but other numbers than outside", largest_difference=far, answer=r.reply, seconds=round(r.seconds, 1), peak_mb=round(r.peak_mb))
+        said["exit_code"] = code
+        f.write(json.dumps(said, indent=1) + "\n")
+    print(json.dumps(said, indent=1))
+    print("written to", out.name)
+    return code
 
 
 if __name__ == "__main__":

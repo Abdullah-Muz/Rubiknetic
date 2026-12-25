@@ -28,7 +28,7 @@ from pathlib import Path
 
 CHILD = Path(__file__).resolve().parent / "g6_guard_child.py"
 # the guard's own files, compared before every use (review W3); a test compares the values with the files
-CHILD_SHA256 = "c678ab7bcb12e46398d9442a848720c82c4171fd63ff3f215024934cdaf2d4a7"
+CHILD_SHA256 = "5c711c0d79556bc7df6eb87ac6435f2b135b50cdf371ce6155a41785cb509da3"
 PROBE_SHA256 = "a3933906b7771dde2723277d1c0e305296d3be920b9b6913c0bd429b4f354182"
 MADE_UP = CHILD.parent / "results/guard_made_up_readings_2026-12-24.json"      # pinned; tried before a start (review W1)
 TRIAL_TURNS = 4
@@ -55,9 +55,9 @@ _PATH = re.compile(r"(^|[\s\"'=(,;])(/[A-Za-z0-9_.-]+(/|$)|\\\\|[A-Za-z]:[\\/]|~
 class GuardFailed(RuntimeError):
     """The solve has failed. ``kind``: refused / barrier / time / memory / program / reply / input / not_available."""
 
-    def __init__(self, kind: str, text: str):
+    def __init__(self, kind: str, text: str, said: str = ""):
         super().__init__(f"guarded process: {kind}: {text}")
-        self.kind = kind
+        self.kind, self.said = kind, said                   # ``said``: what the process wrote on its error output before a signal ended it. Not in the text, so in no record: it may name a private file
 
 
 @dataclass(frozen=True)
@@ -293,9 +293,16 @@ def forbidden_call(since: float) -> str:
         found = {(pid, int(n)) for t, pid, n in re.findall(r"\btype=1326 audit\(([0-9.]+):[0-9]+\):.*?\bpid=([0-9]+) .*?\bsig=31 .*?\bsyscall=([0-9]+)", log) if float(t) >= since - 0.01}
         if found:
             names = sorted({f"call {n} ({CALL_NAMES.get(n, 'no name here')})" for _, n in found})
-            return ", ".join(names) + (" (more than one process was ended in this time)" if len(found) > 1 else "")
+            itself = "; a program that ends itself, for example with abort(), ends with this call" if {n for _, n in found} & {39, 186, 200, 234} else ""
+            return ", ".join(names) + itself + (" (more than one process was ended in this time)" if len(found) > 1 else "")
         time.sleep(0.05)
     return "the kernel's log does not say which"
+
+
+def _said(err: bytes) -> str:
+    """The first lines on standard error that are not the child's own form."""
+    lines = [x.strip() for x in err.decode("utf-8", "replace").splitlines() if x.strip() and not x.startswith("{")]
+    return "\n".join(lines[:5])[:600]
 
 
 def _filters(pid: int) -> int:
@@ -348,7 +355,7 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
         if not ready and len(out) >= len(READY):
             if out[:len(READY)] != READY or writing:
                 raise GuardFailed("reply", "words before the reply")
-            if two_phases and _filters(p.pid) != 3:                    # clock, loading, working: looked at from outside, before the input is sent
+            if two_phases and _filters(p.pid) != 2:                    # loading, working: looked at from outside, before the input is sent
                 raise GuardFailed("barrier", "the filter that closes the files is not on")
             del out[:len(READY)]
             ready, writing, todo = True, True, memoryview(inputs)
@@ -373,7 +380,7 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
             n = -p.returncode
             name = signal.Signals(n).name if n in signal.valid_signals() else str(n)
             raise GuardFailed("barrier", {"SIGSYS": "SIGSYS: a system call, a memory request or machine code that is not allowed" + (f": {forbidden_call(since)}" if n == signal.SIGSYS else ""), "SIGSEGV": "SIGSEGV: memory that is not there; also the clock and the time instruction end so",
-                                          "SIGKILL": "SIGKILL: ended from outside, or processor time used up"}.get(name, name))
+                                          "SIGKILL": "SIGKILL: ended from outside, or processor time used up"}.get(name, name), _said(bytes(err)))
         kind = next(iter(word), "failed")
         raise GuardFailed({"refused": "refused", "no_barrier": "not_available"}.get(kind, "program"), str(word.get(kind, f"ended with code {p.returncode}")))
     if not ready or whole is None or len(out) != whole or hashlib.sha256(out[40:]).digest() != out[8:40]:

@@ -286,7 +286,9 @@ def origin(files: list) -> list[dict]:
 
 
 MODEL = "third_party_cad/robot/generated/xarm7_g2_1305+"      # .xml, _gripper_calibration.json; git does not follow it, so no commit names it
-MUST = tuple(f"experiments/{f}.py" for f in ("D28_g4_planner/compile", "D22_face_reach/reach", "D33_edge_precheck/precheck", "D17_real_holder_m7/hold", "D18_two_arm_m7/layout"))
+MUST = tuple(f"experiments/{f}.py" for f in ("D17_real_holder_m7/hold", "D17_real_holder_m7/turn", "D18_two_arm_m7/layout", "D18_two_arm_m7/two_arm", "D22_face_reach/graph", "D22_face_reach/reach",
+                                              "D26_handoff_pilot/tour_plan", "D26_handoff_pilot/transit", "D26_handoff_pilot/turn_plan", "D28_g4_planner/compile", "D28_g4_planner/planner",
+                                              "D33_edge_precheck/precheck", "P2_robot_model/build_model")) + ("src/rubiknetic/cube_physics/m1_model.py",)       # all geometry programs of results/g6_compiler_files_2026-12-25.json (a test compares)
 
 
 def text_sha(f: Path) -> str:

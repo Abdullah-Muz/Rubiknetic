@@ -22,6 +22,15 @@ def one_thread() -> None:
     mj.MjSpec.compile = compile
 
 
+def no_timer() -> None:
+    """MuJoCo's Python part starts a timer that asks the kernel's clock. ``mj_collision`` asks it several times in every call, and without an answer the process ends itself; after "ready" there is no
+    answer. So a timer that always says 0 takes its place. Its numbers are only MuJoCo's own statistics (``MjData.timer``). FACT (4.0.1, python/mujoco/callbacks.cc): ``set_mjcb_time(None)`` would bring the
+    clock back."""
+    mj = sys.modules.get("mujoco")
+    if mj is not None:
+        mj.set_mjcb_time(lambda: 0.0)
+
+
 def ask_model() -> dict:
     """One harmless question after the files are closed: collisions of one fixed posture, and the stand's check once more. Positions and distances only. A file or thread that is wanted late shows here,
     not in the first solve. The numbers can be compared with those from outside the guard."""
@@ -40,5 +49,7 @@ def ask_model() -> dict:
 def prepare() -> dict:
     G._cb()                                            # loads the compiler's program, and MuJoCo with it; no model yet
     one_thread()
+    no_timer()
+    import rubiknetic.cube_solve.facelets  # noqa: F401  (``read_reading_plan`` wants it when the plan arrives; if its file is missing, that shows here)
     G.prepare_inside()
     return {"loaded": ask_model, "compile_plan": G.compile_inside}

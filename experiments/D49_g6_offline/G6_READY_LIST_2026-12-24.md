@@ -34,7 +34,7 @@ State: evening of 2026-12-24, decision log up to P-240. `PROPOSAL`; starts nothi
 | 1 | The rows of item 3 | 1 h | rows for the user's own questions wait for his answers |
 | 2 | Gap rule and gap check for G6's plans, and the wording above | **done, not reviewed** | its row waits for a yes |
 | 3 | List builder for practice solves with cameras (`g6_practice_camera_list.py` in D53) | **done, not reviewed** | writes nothing before the camera route is connected, G4 is signed off and the user's row is there. Found: the cap of 20 hours for list P is too small with cameras ([choice R](G6_OPEN_CHOICES_LISTS_2026-12-24.md)) |
-| 4 | Guarded process for the compiler | **stage 1 done, reviewed, repaired** | next: second look, then load the real compiler once in the guard (half a minute, no plan; command on the page); needs a free machine and a yes |
+| 4 | Guarded process for the compiler | **stage 1 done, reviewed, repaired** | second look done, the clock repaired; next: a short look at that, then load the real compiler once in the guard (half a minute, no plan; command on the page); needs a free machine and a yes |
 | 5 | Compile two long made-up plans: does it work at all, how long, how large are the gaps? **The largest unknown:** every compiled plan so far has six turns | half a day and 2 to 3 machine hours | needs a yes; holds for today's robot, to be repeated if joint ranges change |
 
 **What comes after practice:** seven solves (32 to 62 hours), the go rule, the freeze, the counted solves: [draft v3.1, sections 6.1 and 10](PHASE_6_G6_PREREGISTRATION_DRAFT_v3_1.md). G5 need not be passed for practice, only its parts must work (`INFERENCE` from the programs).

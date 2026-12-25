@@ -13,7 +13,8 @@ Python library, numpy, scipy. Those are loaded first, by step 4, while there are
   5. the filter for system calls: a short list of ALLOWED calls, everything else ends the process. No file, process, signal, network, clock, random numbers, limits;
      no new machine code; no single request for more memory than the limit
      For a program that needs real files while it loads (``disk``; the compiler, because of MuJoCo): its files are also written into the new root in step 3, and step 5 has two halves. While the
-     program loads, reading files is allowed as well; before "ready" the short list alone holds. The caller counts the filters from outside (G6_COMPILER_GUARD_2026-12-24.md)
+     program loads, reading files is allowed as well, and the kernel's clock answers, because MuJoCo asks it when it is imported and for every model and ends itself without an answer; before
+     "ready" the short list alone holds, and the clock is refused. The caller counts the filters from outside (G6_COMPILER_GUARD_2026-12-24.md)
   6. load the program from memory; "ready"; only then the caller sends the input; one call; one reply; wait until the caller has measured the memory; end
 Each setting of steps 1 and 3 is asked for its result, and read back where the kernel can tell it. If one is missing, nothing runs.
 
@@ -209,6 +210,8 @@ WORK = (0, 1, 3, 11, 13, 14, 15, 24, 28, 60, 131, 202, 219, 231)   # read write 
 
 
 READ_ONLY = (4, 5, 6, 8, 16, 17, 21, 32, 72, 79, 89, 217, 262, 267, 269, 332, 439)      # while a program with files loads: stat fstat lstat lseek ioctl pread access dup fcntl getcwd readlink getdents newfstatat readlinkat faccessat statx faccessat2
+NAME = (186,)                                                          # gettid, for a program with files: refused without a signal, in both halves. C++ asks for it at the first use of a static variable and compares it only
+                                                                       # with itself; there is one thread, so "no answer" is as good as a number
 OPEN = {2: 24, 257: 32}                                                # open, openat: the place of the argument that says for what
 
 
@@ -254,8 +257,11 @@ for a, b in CLOCK_PAGES:                                               # empty p
     must(libc.mmap(ctypes.c_void_p(a), ctypes.c_size_t(b - a), 1, 0x32, -1, ctypes.c_long(0)), "taking the clock pages away")
 must(libc.prctl(PR_SET_TSC, 2, 0, 0, 0), "switching the time instruction off")
 need(prctl_int(PR_GET_TSC) == 2, "switching the time instruction off")
-filter_calls((), {}, CLOCKS, ALLOW)
-need(libc.time(None) in (0, -1) and libc.clock_gettime(0, ctypes.create_string_buffer(16)) == -1, "the clock stands still")
+if DISK:                                                               # refused from "ready" on (step 6)
+    need(libc.clock_gettime(1, ctypes.create_string_buffer(16)) == 0, "the clock that MuJoCo needs while it loads")
+else:
+    filter_calls((), {}, CLOCKS, ALLOW)
+    need(libc.time(None) in (0, -1) and libc.clock_gettime(0, ctypes.create_string_buffer(16)) == -1, "the clock stands still")
 for n in ("time", "monotonic", "perf_counter", "process_time", "thread_time"):          # the solver looks at the clock and compares it with "never"
     setattr(time, n, lambda: 0.0)
     setattr(time, n + "_ns", lambda: 0)
@@ -374,16 +380,16 @@ def lists(most: int) -> dict:
 
 
 def second_filter(most: int):
-    return lambda: filter_calls(WORK, lists(most), CLOCKS + PLACES, KILL)
+    return lambda: filter_calls(WORK, lists(most), CLOCKS + PLACES + NAME, KILL)
 
 
 close_files = second_filter(limit) if DISK and with_filter else None
-if with_filter and DISK:                                               # phase 1: the same list and reading files; and the one call that sets the second filter
-    filter_calls(WORK + READ_ONLY, {**lists(limit), **{n: bits(at, 0o1 | 0o2 | 0o100 | 0o1000 | 0o2000) for n, at in OPEN.items()}, 157: [(0x20, 0, 0, 16), (0x15, 1, 0, PR_SET_SECCOMP), answer(KILL)]}, CLOCKS + PLACES, KILL)
+if with_filter and DISK:                                               # phase 1: the same list, reading files and the clock; and the one call that sets the second filter
+    filter_calls(WORK + READ_ONLY + CLOCKS, {**lists(limit), **{n: bits(at, 0o1 | 0o2 | 0o100 | 0o1000 | 0o2000) for n, at in OPEN.items()}, 157: [(0x20, 0, 0, 16), (0x15, 1, 0, PR_SET_SECCOMP), answer(KILL)]}, PLACES + NAME, KILL)
 elif with_filter:
     filter_calls(WORK, lists(limit), CLOCKS + PLACES, KILL)
 # review R1: nothing of the caller and no limit stays in this module: every plain value goes, but for the names that are still needed (S is empty)
-KEEP = (*(("WORK", "CLOCKS", "PLACES", "KILL", "ALLOW", "QUIET", "NO_CODE", "PR_SET_SECCOMP") if DISK else ()), "FILES", "FOLDERS", "NEVER_EVENTS", "WHERE", "READY", "END", "FAILED", "REFUSED", "NO_BARRIER", "module", "wanted", "KEEP", "S")
+KEEP = (*(("WORK", "CLOCKS", "PLACES", "NAME", "KILL", "ALLOW", "QUIET", "NO_CODE", "PR_SET_SECCOMP") if DISK else ()), "FILES", "FOLDERS", "NEVER_EVENTS", "WHERE", "READY", "END", "FAILED", "REFUSED", "NO_BARRIER", "module", "wanted", "KEEP", "S")
 for n in [n for n, v in globals().items() if isinstance(v, (int, float, str, bytes, tuple, list, dict, set)) and n not in KEEP and not n.startswith("__")]:
     del globals()[n]
 globals().pop("n", None)
@@ -393,8 +399,9 @@ try:
     part = importlib.import_module(module).prepare()[wanted]
 except Exception as e:  # noqa: BLE001
     leave("failed", f"loading: {type(e).__name__}: {e}", FAILED)
-if close_files is not None:                                            # phase 2, before the input exists: no files any more
+if close_files is not None:                                            # phase 2, before the input exists: no files any more, no clock any more
     close_files()
+    need(libc.clock_gettime(1, ctypes.create_string_buffer(16)) == -1, "the clock stands still")
 os.write(1, READY)
 head = json.loads(frame())
 blobs = [frame() for _ in range(head["blobs"])]
