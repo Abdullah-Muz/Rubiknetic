@@ -1,0 +1,14 @@
+{
+ "what": "short start of the compiler in its guarded process: loaded only, no plan, no step (UNSCORED)",
+ "begun": "2026-12-25T16:50:46Z",
+ "mujoco": "4.0.1",
+ "list_sha256": "bf0e5a228f3013a2a634583f66e3a13673430c3f97361086474b12b86bcadf7c",
+ "guard_sha256": "3dfdeb5fb2dca381ffde60284eef3669baf570390ea2d8c621952a5d0470c098",
+ "inside_sha256": "5c711c0d79556bc7df6eb87ac6435f2b135b50cdf371ce6155a41785cb509da3",
+ "result": "DID NOT LOAD",
+ "kind": "program",
+ "text": "guarded process: program: loading: OSError: /program/experiments/E1_scored/run.py",
+ "error_output": [],
+ "seconds": 2.5,
+ "exit_code": 21
+}
