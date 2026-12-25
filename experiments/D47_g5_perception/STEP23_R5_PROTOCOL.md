@@ -98,18 +98,18 @@ keep() { git add "$@" $O/step23_run_log.txt && git commit -m "$MSG" && git push 
 | 1 | `r5 trial-render` | under 1 min | `$O/step18_T5_p0_{inputs.json,labels.json,render_log.txt} $E/step18_T5_p0_manifest.json` |
 | 2 | `r5 trial` | under 1 min | `$O/step23_trial.json $O/step23_trial_ok.json` |
 | 3 to 5 | `r5 render-0`, `render-1`, `render-2` | 2.5, 2.5 and 1 min, 1 GB | `$O/step18_R5_pN_{inputs.json,labels.json,render_log.txt} $E/step18_R5_pN_manifest.json` |
-| 6 | `r5 verdict` | about 4 min (from the rehearsal) | `$O/step18_s1_R5_p0+1_nominal.json $O/step23_ledger.jsonl` |
+| 6 | `r5 verdict` | about 3.5 min (rehearsal) | `$O/step18_s1_R5_p0+1_nominal.json $O/step23_ledger.jsonl` |
 | 7 | `r5 score` | about 2 min | `$E/results_step23_r5_score.json` |
 | 8 | `r5 moved-render` | under 1 min | `$O/step18_R5M_p0_{inputs.json,labels.json,render_log.txt} $E/step18_R5M_p0_manifest.json` |
-| 9 | `r5 moved-verdict` | about 4 min | `$O/step23_moved_nominal.json $O/step23_ledger.jsonl` |
+| 9 | `r5 moved-verdict` | about 3.5 min | `$O/step23_moved_nominal.json $O/step23_ledger.jsonl` |
 | 10 | `r5 moved-score` | under 1 min | `$E/results_step23_r5_moved.json` |
 
 In all about 20 minutes with the commits, at most **388 renders** (4 + 352 + 32), repeats of a lost part not counted. Exit codes as in the launcher: 1, 4 and 124 mean STOP, 3 means later. A stopped render part has saved nothing: same command again. A verdict program that stopped without a verdict: same command again. With a verdict: never again.
-What is done: the launcher with the single word `status`, never while a render runs.
+What is done: the launcher with the single word `status`, never while a render runs. It looks only at files and their order; "possible now" there says nothing about the user's row or the reader's word, which every step checks itself.
 
 ## 7. How long is one rig of S8a?
 
-R5 is one such rig from the first picture to the verdict, except that its cameras are not moved. Its times are in `step23_run_log.txt` and in the verdict file; the rehearsal gives the part after the pictures beforehand. Until then, `INFERENCE`: 352 pictures at 0.91 to 0.96 s (R1) are 5.4 to 5.6 minutes, the rest about 3 to 4 minutes, together about 9 minutes; 60 rigs
+R5 is one such rig from the first picture to the verdict, except that its cameras are not moved. Its times are in `step23_run_log.txt` and in the verdict file; the rehearsal gives the part after the pictures beforehand. `FACT` (rehearsal, section 10): 3.4 minutes from the pictures to the verdict. Until R5's own time is known, `INFERENCE`: 352 pictures at 0.91 to 0.96 s (R1) are 5.4 to 5.6 minutes, together about 9 minutes; 60 rigs
 about 9 hours, and with the 6.2 to 9.0 hours of S8a itself 15 to 18. **That is above the cap of 16.** The new cap is asked for after R5's time is known, not before, and S8a does not start in the hope of the lower end. Also to be fixed then: what a refused rig means in S8a.
 
 ## 8. The two questions to the user (draft; asked by the coordinator; **no answer exists**)
@@ -138,8 +138,36 @@ The row must contain `run_r5.sh`, "1 mm line is dropped", "one camera moved on p
 
 ## 9. State of the programs
 
-Written on 2026-12-24 **without running any of them**, because no Python was allowed. Before the reader's word on the code: the tests (`tests/test_perception_step23_r5.py` and those of steps 18, 20, 21, 22), the list, the rehearsal. Repairs before the reader's word are listed here.
+**What has run stands in section 10.** Written on 2026-12-24 **without running any of them**, because no Python was allowed. Before the reader's word on the code: the tests (`tests/test_perception_step23_r5.py` and those of steps 18, 20, 21, 22), the list, the rehearsal. Repairs before the reader's word are listed here.
 
 **Version 2 (2026-12-24, also only by reading; still nothing run).** Errors found by the second reader, checked and repaired: (1) `step23_poses.py` took the pair (joint angles, gaps) for the joint angles; (2) the way for differing trial pictures always failed, because the copied files still carried the name of the other run;
 (3) the reader's word was asked only before renders; (4) the rehearsal kept a verdict on R1's pictures and accepted uncommitted code; (5) the sentence "nothing to find" was fixed text and now follows from the comparison. Found on reading again: (6) the gate saw only programs that it loads itself, so a changed scoring would have passed; now it compares all.
 Tests were written for (1), (2), (3) and for the new outcome; they have not run.
+
+## 10. What has run, 2026-12-25, 00:50 to 01:25 local time
+
+No render, no picture of R5 or R5M, `run_r5.sh` not started, MuJoCo not loaded. The user has not answered; nothing here is an approval.
+
+**Tests:** all passed, none skipped, nothing had to be repaired and no limit was changed: step 23 (35, one of them written today: the reader's word opens the gate only for this protocol and unchanged code), step 18 (52), step 20 (102), step 21 (10), step 22 (19), the test that the scripts of steps 17 to 23 leave MuJoCo alone (41).
+
+**Pose list** (`results_step23_poses.json`, `507e9621`): the first seed, **34732**, meets the rule. 80 of its first 102 draws are reached by arm A. Planned median share of found edges: 0.53 / 0.43 / 0.67 / **0.23** for cameras 0 to 3 (limit 0.18). Calculated a second time from the saved joint angles: the same shares; every pose is the drawn one within 0.0001 mm; smallest distance to
+a joint limit 7.9 degrees. Camera 3 is expected to see nothing in 4 of the 80 poses, one of them among the first 8. For the poses shown again about 140 of its edges should be found both times (at least 30 are needed).
+
+**Rehearsal** (`results_step23_rehearsal.json`): **reached its end, all four steps passed, all on the committed code of `507e9621`.** The folder is deleted; verdict and errors on R1's pictures were neither shown nor kept.
+
+| Step | With | Seconds | Memory |
+|---|---|---|---|
+| render script: T5, R5 parts 0 and 2, R5M | stand-ins for MuJoCo, 228 ray-cast pictures | 62 | 530 MB |
+| verdict: 80 poses and the first 8 again | R1's real pictures, full size | 208 (loading and noise 81, fit 107, d5 12) | 391 MB |
+| second verdict, name of the moved camera | the same, nothing moved | 204 | 392 MB |
+| both scores, saving, deleting | the same | 99 | 464 MB |
+
+**Still open for the second reader:**
+
+1. His word on the code (section 5), after reading the programs as they are now. Since the version he has read, all programs of step 23 were changed, and small parts of `render_step18.py`, `step18_render_plan.py` and `step20_pictures.py`.
+2. **Never tried with MuJoCo itself:** the new ways of the render script (T5, R5, R5M). How many poses are replaced for contact is therefore not known. An error there would show at the trial or at the first pose of part 0.
+3. **Never tried on pictures:** a moved camera. The rehearsal shows only that this way runs to its end and that an unmoved camera is not called noticed.
+4. Part 1 of R5 (poses 40 to 79) was not rendered with stand-ins; it takes the same way as part 0.
+5. The trial's second rule on differing pictures was tried with stand-in pictures only (test).
+
+**Found wrong in earlier work of the author:** `step21_gate.py` (R1b, withdrawn) compares the code with the commit of the reader's file, which lies on another branch; it would have refused for the wrong reason. It is not used and not repaired. The gate of R5 compares with the commit that the reader names.
