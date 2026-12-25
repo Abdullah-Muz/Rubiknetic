@@ -106,6 +106,8 @@ My three old ones now come out as `NOT_MEASURED` (refused by questions 1 and 2, 
 | **harmless: 2** | a number written as text, "true" instead of 1: the same values |
 | **OK: 2** | **a half turn made a quarter turn everywhere in the file; the last three operations left out, with steps, cost and turns set right** |
 
+*How far tried:* the missing stored gaps stopped my own script with an error; that the program turns this into `NOT_MEASURED` I read in its code. The two harmless copies passed questions 1 and 2; I did not measure them.
+
 The last two are whole plans for another cube. No look at the plan alone can find that; the author names this limit. If the list holds the turns, as a run's manifest does, both are found (tried: "made for another cube").
 
 ## 2. Where does the SHA-256 come from? (G6, MEDIUM)
