@@ -12,3 +12,5 @@
 2026-12-25T17:00:27Z END verdict exit 0
 2026-12-25T17:00:40Z START score --approval P-247 --reader-agreed 80ff9cf9
 2026-12-25T17:01:58Z END score exit 0
+2026-12-25T17:02:18Z START moved-render --approval P-247 --reader-agreed 80ff9cf9
+2026-12-25T17:02:55Z END moved-render exit 0
