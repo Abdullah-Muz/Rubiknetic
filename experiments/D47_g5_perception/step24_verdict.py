@@ -78,6 +78,17 @@ def verdict(folder: Path, parts: list[dict], out: Path, real: bool = True) -> di
     return d
 
 
+def as_step(f) -> None:
+    """Runs ``f`` as a program of its own. Pictures that are not valid are no error of the program: exit 6, and the trial ends (protocol section 6)."""
+    try:
+        f()
+    except SystemExit as e:
+        if isinstance(e.code, str) and e.code.startswith("NO VALID PICTURES"):
+            print(e.code)
+            raise SystemExit(6) from None
+        raise
+
+
 def parts_of(trial, n: int) -> list[dict]:
     import step24_plan as PL
     return [{"run": PL.RUN, "part": p, "stem": PL.stem(p), "n_poses": k, "noise": trial.noise(n, p), "pattern": trial.pattern(n)} for p, k in enumerate(PL.PARTS)]
@@ -86,4 +97,4 @@ def parts_of(trial, n: int) -> list[dict]:
 if __name__ == "__main__":
     import step24_plan as PL
     t, rig = PL.TRIALS[sys.argv[1]], int(sys.argv[2])
-    verdict(t.rig(rig), parts_of(t, rig), t.rig(rig) / PL.VERDICT)
+    as_step(lambda: verdict(t.rig(rig), parts_of(t, rig), t.rig(rig) / PL.VERDICT))

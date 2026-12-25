@@ -19,6 +19,7 @@ import step24_plan as PL  # noqa: E402
 import step24_verdict as V  # noqa: E402
 
 CAMERA = S23.PLAN_CAMERA
+AGAIN_DIFFER = "NOT the same pictures although nothing moved: name it in the report"
 
 
 def measure(cams: list[dict], labels: list[dict], shapes: list[Path], edge_residual: float) -> tuple[dict, list]:
@@ -50,7 +51,8 @@ def measure(cams: list[dict], labels: list[dict], shapes: list[Path], edge_resid
     return v, per.tolist()
 
 
-def score(folder: Path, stems: list[str], verdict: Path) -> dict:
+def score(folder: Path, stems: list[str], verdict: Path, may_move: bool = False) -> dict:
+    """``may_move``: only for the rehearsal, whose second rig has a camera moved on purpose."""
     if not verdict.exists():
         raise SystemExit("labels stay closed: this rig has no verdict")
     raw = verdict.read_bytes()
@@ -60,6 +62,9 @@ def score(folder: Path, stems: list[str], verdict: Path) -> dict:
     if any(np.abs(R - grip[0][0]).max() > 1e-6 or np.abs(t - grip[0][1]).max() > 1e-6 for R, t in grip):
         raise SystemExit("the cube is not at one place in the gripper")
     moved = [max(1e3 * float(np.linalg.norm(np.subtract(x["cameras"][i]["pos"], lab[-1]["cameras"][i]["pos"]))) for x in lab) for i in range(4)]
+    if max(moved) > 0 and not may_move:
+        raise SystemExit(f"the cameras are not the same in all parts (mm: {np.round(moved, 4).tolist()})")
+    a = d["pictures_shown_again"]
     v, per = measure(d["cams_judged"], lab, [folder / f"{s}_robot_labels.npz" for s in stems[:-1]], d["diagnostics"].get("rms_px_unrounded")) if d["cams_judged"] else ({}, [])
     inside, good = S23.judge(v)
     name, words = S23.OUTCOMES[(d["status"], good)]
@@ -67,7 +72,7 @@ def score(folder: Path, stems: list[str], verdict: Path) -> dict:
     return {"status": "UNSCORED DEVELOPMENT (D47 step 24)", "outcome": name, "words": words, "good": good, "d5": {k: d[k] for k in ("status", "reasons", "values")}, "values": {k: None if x is None else round(x, 4) for k, x in v.items()},
             "lines": S23.LINES, "inside": inside, "d3_decides_nothing": d["d3"], "plan_camera_lines_decide_nothing": {"all_met": None if None in plan.values() else all(plan.values()), **plan},
             "camera_errors": {"columns": list(CAMERA), "per_camera": np.round(per, 4).tolist()}, "camera_moves_deg_deg_rel": lab[0].get("rig_move_deg_deg_rel"), "cameras_moved_during_the_rig_mm": np.round(moved, 4).tolist(),
-            "poses_replaced_for_contact": sum(s["attempt"] > 0 for x in lab[:-1] for s in x["states"]), "pictures_shown_again": d["pictures_shown_again"], "verdict_sha256": SC.hashlib.sha256(raw).hexdigest(), "seconds_of_the_verdict": d["seconds"]}
+            "poses_replaced_for_contact": sum(s["attempt"] > 0 for x in lab[:-1] for s in x["states"]), "pictures_shown_again": {**a, "meaning": "the same pictures: this test of d5 had nothing to find" if a["same_bit_for_bit"] == a["of"] else AGAIN_DIFFER}, "verdict_sha256": SC.hashlib.sha256(raw).hexdigest(), "seconds_of_the_verdict": d["seconds"]}
 
 
 def summary(trial: PL.Trial, per_rig: list[dict | None], more: dict) -> dict:
@@ -81,11 +86,15 @@ def summary(trial: PL.Trial, per_rig: list[dict | None], more: dict) -> dict:
     elif passes == n:
         name, words = "ALL ACCEPTED AND GOOD", "planning of S8a goes on; no rate follows from so few"
     elif passes + fails == n:
-        name, words = "MIXED", "one setup was refused: its cause is explained in writing before S8a is planned further; it is not repeated"
+        name, words = "MIXED", ("one setup was refused: its cause is explained in writing, from the files of this trial, and read before S8a is planned further; if the cause is not found, S8a is planned further only with the user's word; "
+                                "the setup is not repeated and d5 is not changed")
     else:
         name, words = "NOT FINISHED", "at least one setup has no reading"
     broken = [i for i, r in enumerate(per_rig) if r and r["d5"]["status"] == "CALIBRATED" and r["plan_camera_lines_decide_nothing"]["all_met"] is False]
+    differ = [i for i, r in enumerate(per_rig) if r and (a := r.get("pictures_shown_again")) and a["same_bit_for_bit"] != a["of"]]
+    lone = [i for i, r in enumerate(per_rig) if r and r.get("not_scored")]
     return {"status": "UNSCORED DEVELOPMENT (D47 step 24)", "trial": trial.name, "outcome": name, "words": words, "outcomes": o, "accepted_rigs_that_break_the_plans_camera_lines": broken,
+            "verdict_but_no_score": {str(i): per_rig[i]["words"] for i in lone}, "poses_shown_again_were_other_pictures": {str(i): AGAIN_DIFFER for i in differ},
             "beside": [S23.BESIDE, "R5 (2026-12-25): accepted and good once, for the unmoved cameras; a camera moved on purpose was noticed. The size of the cube came out 0.24 % too small there and 0.25 % in R1, cause unknown.",
                        f"{n} setups give no rate. The cameras were moved by at most 1.5 degrees and 1.5 %; the 2 to 5 of S8a were not tried."], "rigs": per_rig, **more}
 

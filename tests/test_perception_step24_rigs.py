@@ -19,7 +19,7 @@ import step24_score as SC  # noqa: E402
 import step24_verdict as V  # noqa: E402
 
 PASS = {"outcome": "PASS", "d5": {"status": "CALIBRATED"}, "plan_camera_lines_decide_nothing": {"all_met": True}}
-OUT = {"PASS": PASS, "BROKEN": {**PASS, "plan_camera_lines_decide_nothing": {"all_met": False}}, "FAIL": {**PASS, "outcome": "FAIL", "d5": {"status": "NOT_CALIBRATED"}},
+OUT = {"PASS": {**PASS, "pictures_shown_again": {"same_bit_for_bit": 32, "of": 32}}, "DIFFER": {**PASS, "pictures_shown_again": {"same_bit_for_bit": 31, "of": 32}}, "BROKEN": {**PASS, "plan_camera_lines_decide_nothing": {"all_met": False}}, "FAIL": {**PASS, "outcome": "FAIL", "d5": {"status": "NOT_CALIBRATED"}},
        "SERIOUS": {**PASS, "outcome": "FAIL, SERIOUS"}, "NONE": {**PASS, "outcome": "NO READING"}}
 # writes what a step has to write, notes that it has run, then does what the test asks for
 CHILD = """
@@ -30,6 +30,10 @@ if what == "die": os.kill(os.getpid(), signal.SIGKILL)
 if what == "slow": time.sleep(60)
 if what == "later": sys.exit(3)
 if what == "bad": sys.exit(1)
+if what == "invalid": sys.exit(6)
+if what in ("SIGSEGV", "SIGABRT", "SIGBUS", "SIGTERM", "SIGHUP", "SIGINT"):
+    signal.signal(getattr(signal, what), signal.SIG_DFL)
+    os.kill(os.getpid(), getattr(signal, what))
 for x in names[:-1] if what == "missing" else names: open(os.path.join(home, x), "w").write(content)
 if what == "die after": os.kill(os.getpid(), signal.SIGKILL)
 """
@@ -48,7 +52,7 @@ class Bench:
         todo = self.plan.get((n, step), [])
         names = RN.outputs(step)
         names = [x for x in names if x != RN.last_file(step)] + [RN.last_file(step)]
-        return [sys.executable, "-c", CHILD, str(self.trial.rig(n)), json.dumps(names), json.dumps(OUT[self.outcomes[n]]) if step == "score" else f"{n} {step}", str(self.log), todo[seen] if seen < len(todo) else "", f"{n} {step}"]
+        return [sys.executable, "-c", CHILD, str(self.trial.rig(n)), json.dumps(names), json.dumps(OUT[self.outcomes[n]]) if step == "score" else json.dumps({"status": OUT[self.outcomes[n]]["d5"]["status"], "reasons": []}) if step == "verdict" else f"{n} {step}", str(self.log), todo[seen] if seen < len(todo) else "", f"{n} {step}"]
 
     def ran(self):
         return self.log.read_text().splitlines() if self.log.exists() else []
@@ -112,7 +116,7 @@ def test_a_failed_step_needs_a_repair_that_was_read_and_only_one(tmp_path):
     b.stops(RN.FAILED, match="exit 1")
     b.stops(RN.REFUSED, match="second reader")
     b.stops(RN.FAILED, code="bbbbbbb")
-    b.stops(RN.REFUSED, code="ccccccc", match="no second one")
+    b.stops(RN.REFUSED, code="ccccccc", match="finished")
     assert b.ran().count("0 verdict") == 2
 
 
@@ -175,11 +179,168 @@ def test_outcome_of_the_whole_trial(o, want):
     assert "R1" in r["beside"][0] and "third development" in r["beside"][0] and "0.24" in r["beside"][1] and "no rate" in r["beside"][2]
 
 
+@pytest.mark.parametrize("left", ["", '{"seco', '{"other": 1}', None])
+def test_a_sign_of_life_that_cannot_be_read_does_not_block_the_trial(tmp_path, left):
+    b = Bench(tmp_path, plan={(0, "verdict"): ["die"]})
+    b.stops(RN.LATER)
+    j, alive = b.trial.folder / "journal.jsonl", b.trial.folder / "alive.json"
+    lines = j.read_bytes().splitlines(keepends=True)
+    j.write_bytes(b"".join(lines[:max(i for i, x in enumerate(lines) if b'"begin"' in x) + 1]))          # as after a power failure in the verdict
+    alive.unlink() if left is None else alive.write_text(left)
+    assert b.run()["outcome"] == "ALL ACCEPTED AND GOOD"
+    x = RN.Journal(j).of("lost")[0]
+    assert x["time_unknown"] is True and x["seconds"] == RN.SECONDS["verdict"] and not alive.with_suffix(".tmp").exists()
+
+
+@pytest.mark.parametrize("what", ["SIGSEGV", "SIGABRT", "SIGBUS"])
+def test_a_crash_is_a_failure_of_the_program(tmp_path, what):
+    b = Bench(tmp_path, plan={(0, "pictures-0"): [what]})
+    b.stops(RN.FAILED, match=what)
+    b.stops(RN.REFUSED, match="second reader")
+    assert b.ran() == ["0 pictures-0"]
+
+
+@pytest.mark.parametrize("what", ["die", "SIGTERM", "SIGHUP", "SIGINT"])
+def test_only_these_signals_come_from_outside(tmp_path, what):
+    b = Bench(tmp_path, plan={(0, "pictures-0"): [what]})
+    b.stops(RN.LATER, match="SIGKILL" if what == "die" else what)
+    x = RN.Journal(b.trial.folder / "journal.jsonl").of("stopped")[0]
+    assert x["available_mb"] > 0 and b.run()["outcome"] == "ALL ACCEPTED AND GOOD"
+
+
+def test_a_kill_for_lack_of_memory_is_named(tmp_path, monkeypatch):
+    n = iter([{"oom_kills": 3, "available_mb": 9}, {"oom_kills": 4, "available_mb": 9}])
+    monkeypatch.setattr(RN, "memory", lambda: next(n))
+    Bench(tmp_path, plan={(0, "pictures-0"): ["die"]}).stops(RN.LATER, match="no memory left")
+    monkeypatch.undo()
+    assert set(RN.memory()) == {"oom_kills", "available_mb"}
+
+
+@pytest.mark.parametrize("o, where, want", [
+    (("FAIL", "FAIL", "PASS"), (2, "pictures-0"), "NOT THIS WAY"), (("PASS", "FAIL", "PASS"), (2, "pictures-0"), "NOT FINISHED"), (("PASS", "FAIL", "FAIL"), (2, "score"), "NOT THIS WAY"),
+    (("PASS", "PASS", "FAIL"), (2, "score"), "MIXED"), (("PASS", "PASS", "PASS"), (2, "score"), "NOT FINISHED"), (("FAIL", "FAIL", "PASS"), (2, "score"), "NOT THIS WAY")])
+def test_after_a_second_failure_the_trial_has_an_outcome(tmp_path, o, where, want):
+    b = Bench(tmp_path, o, plan={where: ["bad", "bad"]})
+    b.stops(RN.FAILED)
+    assert not b.trial.summary.exists()
+    b.stops(RN.FAILED, code="bbbbbbb", match="repair is used up")
+    r = json.loads(b.trial.summary.read_text())
+    assert r["outcome"] == want and "exit 1" in r["ended_early"] and len(r["failed_steps"]) == 2
+    if where == (2, "score"):
+        assert r["outcomes"][2] == ("FAIL" if o[2] == "FAIL" else "NO READING") and ("not known whether" in r["verdict_but_no_score"]["2"]) is (o[2] == "PASS")
+    b.stops(RN.REFUSED, code="ccccccc", match="finished")
+
+
+def test_limits_end_the_trial_with_an_outcome(tmp_path):
+    (tmp_path / "a").mkdir()
+    b = Bench(tmp_path / "a", ("PASS", "FAIL", "FAIL"), plan={(2, "score"): ["die"] * 2}, max_starts=2)
+    b.stops(RN.LATER)
+    b.stops(RN.LATER)
+    b.stops(RN.LIMIT)
+    assert json.loads(b.trial.summary.read_text())["outcome"] == "NOT THIS WAY"
+    (tmp_path / "b").mkdir()
+    b = Bench(tmp_path / "b", plan={(0, "pictures-0"): ["slow"]}, max_hours=1.0 / 3600)
+    b.stops(RN.LIMIT, match="hours are used up")                         # inside a step: a limit, not a failure
+    r = json.loads(b.trial.summary.read_text())
+    assert r["outcome"] == "NOT FINISHED" and r["failed_steps"] == []
+
+
+def test_pictures_that_are_not_valid_end_the_trial(tmp_path):
+    b = Bench(tmp_path, ("PASS", "PASS", "PASS"), plan={(1, "verdict"): ["invalid"]})
+    b.stops(RN.FAILED, match="no valid pictures")
+    r = json.loads(b.trial.summary.read_text())
+    assert r["outcome"] == "NOT FINISHED" and r["outcomes"] == ["PASS", None, None] and "no valid pictures" in r["ended_early"]
+    b.stops(RN.REFUSED, code="bbbbbbb", match="finished")
+
+
+def test_not_valid_noted_but_not_ended(tmp_path):
+    b = Bench(tmp_path, plan={(1, "verdict"): ["invalid"]})
+    b.stops(RN.FAILED)
+    f = b.trial.folder / "journal.jsonl"
+    f.write_bytes(b"".join(f.read_bytes().splitlines(keepends=True)[:-1]))
+    b.trial.summary.unlink()
+    b.stops(RN.FAILED, match="no valid pictures")
+    assert json.loads(b.trial.summary.read_text())["outcome"] == "NOT FINISHED" and b.ran().count("1 verdict") == 1
+
+
+def test_closing_by_hand(tmp_path):
+    b = Bench(tmp_path, ("FAIL", "PASS", "PASS"), plan={(1, "verdict"): ["die"], (2, "score"): ["bad"]})
+    close = lambda **kw: RN.Runner(b.trial, "").close(SC.summary, **kw)  # noqa: E731
+    with pytest.raises(RN.Stop, match="nothing was started"):
+        close()
+    b.stops(RN.LATER)
+    with pytest.raises(RN.Stop, match="can still go on"):
+        close()
+    b.stops(RN.FAILED)
+    r = close()                                                          # a failure that nobody repairs
+    assert r["outcome"] == "NOT FINISHED" and r["outcomes"] == ["FAIL", "PASS", "NO READING"] and "not repaired" in r["ended_early"] and "2" in r["verdict_but_no_score"]
+    with pytest.raises(RN.Stop, match="finished"):
+        close(because="x")
+
+
+def test_closing_with_a_reason_also_when_a_file_was_changed(tmp_path):
+    b = Bench(tmp_path, plan={(2, "score"): ["die"]})
+    b.stops(RN.LATER)
+    (b.trial.rig(1) / PL.VERDICT).write_text("changed")
+    (b.trial.rig(1) / PL.SCORE).write_text(json.dumps(OUT["PASS"]) + " ")
+    with pytest.raises(RN.Stop, match="not the file"):
+        RN.Runner(b.trial, "").close(SC.summary)
+    r = RN.Runner(b.trial, "").close(SC.summary, because="file lost")
+    assert r["outcomes"] == ["PASS", None, "NO READING"] and len(r["files_changed_after_they_were_saved"]) == 2 and "given up: file lost" in r["ended_early"]
+
+
+def test_a_repair_that_worked_is_no_reason_to_close(tmp_path):
+    b = Bench(tmp_path, plan={(0, "verdict"): ["bad"], (1, "verdict"): ["die"]})
+    b.stops(RN.FAILED)
+    b.stops(RN.LATER, code="bbbbbbb")
+    with pytest.raises(RN.Stop, match="can still go on"):
+        RN.Runner(b.trial, "").close(SC.summary)
+
+
+def test_a_commit_during_the_run_stops_before_the_next_step(tmp_path):
+    b, n = Bench(tmp_path), iter(["a", "a", "a", "b"])
+    b.stops(RN.LATER, match="a commit was made", commit=lambda: next(n))
+    assert b.ran() == ALL[:2] and b.run()["starts"] == 2
+
+
+def test_other_pictures_of_the_poses_shown_again_are_said_in_words():
+    r = SC.summary(PL.R6, [OUT["PASS"], OUT["DIFFER"], OUT["PASS"]], {})
+    assert list(r["poses_shown_again_were_other_pictures"]) == ["1"] and "NOT the same pictures" in r["poses_shown_again_were_other_pictures"]["1"] and r["outcome"] == "ALL ACCEPTED AND GOOD"
+
+
+def test_a_refusal_whose_cause_is_not_found_goes_to_the_user():
+    assert "only with the user's word" in SC.summary(PL.R6, [OUT["PASS"], OUT["FAIL"], OUT["PASS"]], {})["words"]
+
+
+def test_cameras_that_differ_between_the_parts_stop_the_scoring(tmp_path):
+    lab = json.loads((HERE / "out/step18_R5M_p0_labels.json").read_text(encoding="utf-8"))               # camera 3 moved on purpose; spent
+    for i, src in enumerate(("R5_p0", "R5_p1")):
+        (tmp_path / f"p{i}_labels.json").write_bytes((HERE / f"out/step18_{src}_labels.json").read_bytes())
+    (tmp_path / "p2_labels.json").write_text(json.dumps(lab))
+    (tmp_path / "v.json").write_text(json.dumps({"cams_judged": None, "diagnostics": {}, "status": "NOT_CALIBRATED", "reasons": [], "values": {}, "d3": {}, "seconds": {}, "pictures_shown_again": {"same_bit_for_bit": 24, "of": 32}}))
+    args = tmp_path, ["p0", "p1", "p2"], tmp_path / "v.json"
+    with pytest.raises(SystemExit, match="not the same in all parts"):
+        SC.score(*args)
+    r = SC.score(*args, may_move=True)
+    assert r["cameras_moved_during_the_rig_mm"] == [0, 0, 0, 1.2] and r["pictures_shown_again"]["meaning"] == SC.AGAIN_DIFFER and r["outcome"] == "FAIL"
+
+
+def test_exit_of_the_verdict_program():
+    def say(text):
+        raise SystemExit(text)
+    with pytest.raises(SystemExit) as e:
+        V.as_step(lambda: say("NO VALID PICTURES, this is not a verdict: {}"))
+    assert e.value.code == RN.INVALID
+    with pytest.raises(SystemExit) as e:
+        V.as_step(lambda: say("no verdict with uncommitted code"))
+    assert e.value.code == "no verdict with uncommitted code"
+
+
 # ------------------------------------------------------------------------------------------- lists, movements, streams
 def test_seeds_and_movements():
     assert set(PL.R6.seeds) <= set(P.SEEDS) and not set(PL.R6.seeds) & {*range(34722, 34736)}
-    m = np.array([np.abs(P.rig_move(s)) for s in P.SEEDS])
-    assert (m <= PL.MOVE_LIMIT).all() and (P.RIG_MOVE_DEG, P.RIG_MOVE_REL) == (1.5, 0.015)
+    m = np.array([np.abs(P.rig_move(s)) for s in P.SEEDS if s not in PL.R6.seeds])                       # nobody calculates the movements of the trial
+    assert len(m) == 15 and (m <= PL.MOVE_LIMIT).all() and (P.RIG_MOVE_DEG, P.RIG_MOVE_REL) == (1.5, 0.015)
 
 
 def test_items_of_a_rig(tmp_path):
@@ -287,6 +448,13 @@ def test_the_readers_word(monkeypatch, tmp_path):
     assert G.reader_agrees(*args)[0] == ""
     said["x"] = f"I do not agree: protocol {name}, code abcdef12"
     assert "second reader" in G.reader_agrees(*args)[0]
+
+
+def test_a_rehearsal_with_other_programs_does_not_count(monkeypatch):
+    monkeypatch.setattr(G.CS, "_git", lambda *a: "experiments/D47_g5_perception/step24_run.py\nexperiments/D47_g5_perception/STEP24_R6_PROTOCOL.md\n")
+    assert G.programs_since("abc") == ["experiments/D47_g5_perception/step24_run.py"]
+    monkeypatch.undo()
+    assert G.programs_since("HEAD") == [] and "unknown" in G.programs_since("0123456789abcdef")[0]
 
 
 def test_programs_of_r5_are_untouched():

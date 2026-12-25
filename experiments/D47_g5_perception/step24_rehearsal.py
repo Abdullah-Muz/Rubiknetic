@@ -69,10 +69,10 @@ def child(home: Path, n: int, step: str, cut: bool) -> None:
         pictures(t, n, int(step[-1]))
     elif step == "verdict":
         import step24_verdict as V
-        V.verdict(t.rig(n), parts(t, n), t.rig(n) / PL.VERDICT)
+        V.as_step(lambda: V.verdict(t.rig(n), parts(t, n), t.rig(n) / PL.VERDICT))
     else:
         import step24_score as SC
-        SC.V.write_once(t.rig(n) / PL.SCORE, SC.score(t.rig(n), [PL.stem(p) for p in range(len(PL.PARTS))], t.rig(n) / PL.VERDICT))
+        SC.V.write_once(t.rig(n) / PL.SCORE, SC.score(t.rig(n), [PL.stem(p) for p in range(len(PL.PARTS))], t.rig(n) / PL.VERDICT, may_move=n == 1))
 
 
 def go(home: Path, cut: bool) -> int:
@@ -82,7 +82,7 @@ def go(home: Path, cut: bool) -> int:
     def command(_, n: int, step: str) -> list[str]:
         return [sys.executable, "-B", str(HERE / "step24_rehearsal.py"), "_child", str(home), str(n), step, *(["cut"] if cut and (n, step) == (0, "verdict") else [])]
     try:
-        r = RN.Runner(t, code, command).run(SC.summary)
+        r = RN.Runner(t, code, command, commit=RN.head).run(SC.summary)
         print("finished:", r["outcome"], r["outcomes"])
         return 0
     except RN.Stop as e:
@@ -107,6 +107,7 @@ def check(home: Path) -> dict:
             "rig 2: drawn with moved cameras, one verdict, one score": any(any(x) for x in s[2]["camera_moves_deg_deg_rel"]) and s[2]["outcome"] in ("PASS", "FAIL", "FAIL, SERIOUS", "NO READING") and max(s[2]["cameras_moved_during_the_rig_mm"]) == 0,
             "rig 2: the poses shown again are the same pictures": v[2]["pictures_shown_again"]["same_bit_for_bit"] == 32,
             "the first start was cut in rig 0's verdict and the second went on": len(j.of("start")) >= 2 and [(x["rig"], x["step"]) for x in j.of("stopped")][:1] == [(0, "verdict")],
+            "the camera moved on purpose is noticed by the scoring too": s[1]["cameras_moved_during_the_rig_mm"] == r5m["moved_mm_per_camera"] and list(total["poses_shown_again_were_other_pictures"]) == ["1"],
             "no step was done twice": len(done) == len(set(done)) == 15, "the whole trial has an outcome": total["outcome"] in ("MIXED", "NOT THIS WAY", "SERIOUS", "NOT FINISHED") and total["outcomes"][:2] == ["PASS", "FAIL"],
             "the end is noted": len(j.of("end")) == 1}
 

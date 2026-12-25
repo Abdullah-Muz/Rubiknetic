@@ -41,6 +41,14 @@ def reader_agrees(commit: str, protocol: str, file: str, before) -> tuple[str, s
     return (f"changed after the second reader has read it: {late}", "") if late else ("", read[-1])
 
 
+def programs_since(commit: str) -> list[str]:
+    """Programs that were changed after ``commit``."""
+    try:
+        return [x for x in CS._git("diff", "--name-only", commit, "HEAD", "--", G.REL, "src/rubiknetic").split() if x.endswith((".py", ".sh"))]
+    except CS.subprocess.CalledProcessError:
+        return [f"commit {commit or 'missing'} is unknown"]
+
+
 def changed_since(commit: str, files) -> list[str]:
     tree = {x.split("\t", 1)[1]: x.split()[2] for x in CS._git("ls-tree", commit, "--", *files).splitlines()}
     return [f for f in files if tree.get(f) != CS.blob((CS.REPO / f).read_bytes())]
@@ -58,8 +66,12 @@ def gate(trial: PL.Trial, numbers: list[str], reader: str, log: str | None = Non
     never += [why] if why else []
     never += [f"{x} is missing or not committed" for x in (r["protocol"], *r["before"], "run_rigs.sh", "step24_run.py", G.ROBOT_LIST.name) if not G.committed(x)]
     f = HERE / "results_step24_rehearsal.json"
-    if f.exists() and json.loads(f.read_text(encoding="utf-8")).get("ok") is not True:
-        never.append("the rehearsal did not pass")
+    if f.exists():
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("ok") is not True:
+            never.append("the rehearsal did not pass")
+        elif x := programs_since(d.get("commit", "")):
+            never.append(f"the rehearsal was made with other programs: {x}")
     if x := G23.d5_changed():
         never.append(f"not the d5 of {G23.D5_COMMIT}: {x}")
     if x := changed_since(R5_COMMIT, R5_FILES):

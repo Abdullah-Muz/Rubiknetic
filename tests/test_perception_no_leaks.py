@@ -15,7 +15,7 @@ D47 = ROOT / "experiments" / "D47_g5_perception"
 TESTS = sorted(p.stem for p in (*(ROOT / "tests").glob("test_perception*.py"), *(ROOT / "tests").glob("test_g5*.py")) if p.name != Path(__file__).name)
 NEEDS_MUJOCO = ["test_perception_real_pose"]
 STEPS = sorted(p for n in ("step17", "step18", "step19", "step20", "step21", "step22", "step23", "step24") for p in D47.glob(f"{n}_*.py"))
-OWN_GUARD = {"step17_estimate", "step18_s1_from_renders", "step23_verdict", "step24_verdict", "step24_render"}               # block it in main() with install_guard(), tested in step 17 and step 20
+OWN_GUARD = {"step17_estimate", "step18_s1_from_renders", "step23_verdict", "step24_verdict", "step24_render"}               # block it in main() with install_guard(), tested in step 17 and step 20; not step24_render: it draws, so it needs MuJoCo and must not block it
 RUNS_ON_IMPORT = {"step19_edge_compare", "step19_parts"}                # plain scripts, never imported
 
 CHILD = """
