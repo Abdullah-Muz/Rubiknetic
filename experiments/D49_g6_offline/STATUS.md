@@ -13,7 +13,7 @@
 | What | Waits for |
 |---|---|
 | the second half of the camera route: the guarded separate process (built and reviewed, not connected; the one for the compiler is not built), the pausing tour, the reader, the planner for up to 20 turns, the compiler. The first half (lists without plans, order, binding, both checks, repeat run) is built: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, section 6 | G5 |
-| the G4 scope words and thresholds in every verdict | the end of G4 (PR3 ended with a mechanical PASS under exception V8; the user has not accepted it yet) |
+| the G4 scope words and thresholds in every verdict | the end of G4 (PR3 accepted by the user on 2026-12-24 as a passed practice round under exception V8, P-223) |
 | rows for G-32 (mark only) and G-9 (3 retries); the texts are in `V31_CODE_STATUS.md` | `main`, which must not change while round 3 runs |
 | every open decision, on one page: `G6_DECISIONS_FOR_USER_2026-12-24.md` (details of the registered lists: `G6_OPEN_CHOICES_LISTS_2026-12-24.md`) | the user |
 | the switch for restarts (`RESUME_ENABLED`) | a paused tour that gives the same result as one without a pause |
