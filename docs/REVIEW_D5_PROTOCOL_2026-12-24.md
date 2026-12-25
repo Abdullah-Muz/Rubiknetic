@@ -117,3 +117,77 @@ DEVELOPMENT; UNSCORED. Second reader. Made-up distances and R1's spent pictures 
 
 - Not checked: the renders and hours for S8a, two cameras moving together, the size of the cube as an alarm, the code of stage 2 (not written). My movements were tried once each, with one set of edge errors.
 - Slips: two calculations ran longer than three minutes and went on in the background; one ended at its own limit of 280 s. During one of them I started the next, so for less than a minute two of my processes ran at once, against the rule. Largest memory 376 MB. My scripts are only in my scratch folder.
+
+---
+
+# The counted test of d5 (`a1e1fd0c..558de7fa`, settings `585c3edc`), 2026-12-24
+
+DEVELOPMENT; UNSCORED; synthetic distances, no picture. Read, and recalculated from the data file with my own script; no rig was made again by me.
+
+**Verdict: the pass stands as written: d5 meets all lines of version 2 on made-up errors.** No sign of anything changed after counting began. Two things must be said beside it: one rule added late helped to pass (section 2), and the question to the user is not yet complete (section 6).
+
+## 1. Points A to F
+
+All closed, none weakened. A: truth is the camera after the last picture, late movement is a kind, the first 8 poses are shown again. B: own line for the camera group, arms outside the count, true numbers beside each line. C: judged against the arm that takes the cube, single links and joint zeros a stated limit. D: said at the top of both pages. E: the robot's outline is back in "bad". F: no render is judged before the user's answer. The kinds I had missed are there: turning, two cameras together, two disturbances.
+
+## 2. Was anything changed after the first counted rig?
+
+**No** (`FACT`). Checker, test, page and `src` are the same in `585c3edc` and `558de7fa`; the data file names `585c3edc`, and its limits and sizes are those of the code. The second commit adds only the results.
+
+**Two changes between my review and the first counted rig make passing easier:**
+
+- **The rule for the pose list (section 5.1).** It does not touch the wrong acceptances: it takes no bad rig out and loosens no test. **It does help the line "at most 3 good rigs refused".** Without it 2 of 20 tuning rigs were refused for too few edges; at that rate about 6 of 60 would be expected, and d5 would probably have failed that line.
+  I accept it: it follows from planned geometry before any picture, it was written before counting, and it is open. **The price:** the result holds only for lists checked in this way. That belongs in every statement, and the check must be part of the program for real use, not of the test alone.
+- **Limit for the repeated poses 0.25 to 0.55 px.** Allowed on tuning rigs, and needed: 26 of the 59 good rigs lie above 0.25. The late movements are still refused, the weakest at 1.6 times the limit.
+
+## 3. The numbers
+
+All right (`FACT`):
+
+| | Result | Limit, 95 % one-sided |
+|---|---|---|
+| near rigs | 0 of 65 accepted | 4.5 % |
+| near, sudden / slow / late camera | 0 of 31 | 9.2 % |
+| above 1.5 times a line | 0 of 56 | 5.2 % |
+| undisturbed good rigs refused | 2 of 59 | 10.3 % |
+| accepted, but outside the plan's camera lines | 14 of 69 (without the arm kinds 11 of 60) | |
+
+- 320 rigs: 60 undisturbed, 10 kinds with 20, 3 arm kinds with 20. No doubles. **None was added:** both numbers (59 and 30) were reached with the last rig of round 20.
+- **The outline line, which is a little too strict, did not carry the result.** Without it: 0 of 66 near, 0 of 31 in the camera group, 0 of 56 gross. 95 of the 97 bad rigs are bad because of the cube.
+- **Refused clearly:** every bad rig passes the limit of at least one test by a factor of 1.5 or more.
+- The limits hold for this mixture of kinds, not for each kind: 0 of 5 for a sudden camera still allows 45 %. The page says so.
+- **Little room for good rigs,** in two tests, not one: the repeated poses (to 0.52 px in accepted rigs, limit 0.55) and the **size of the cube** (undisturbed to -0.48 %, limit 0.5; the page does not mention it). If the unknown error of the edge finder is a little larger on other pictures than in R1, d5 will refuse good rigs.
+- Small mismatch: section 5.1 says 133 tuning rigs, the results 148. The files hold 148; 15 came after that sentence and before the commit.
+
+## 4. The slip
+
+No effect that I can find. A rig depends only on its number and kind, so two programs make the same one; the file has no gap and no double; the stop rule was never near. I did not make the five rigs again myself.
+
+## 5. What may be said
+
+**Yes:** "On 320 made-up rigs with errors like those of R1, d5 accepted none of 97 bad ones and refused 2 of 59 good ones, for one camera placement and with pose lists checked beforehand."
+
+**No:**
+- that d5 works on pictures, or that camera calibration works. R1 stays not passed.
+- that wrong arms are found. A common factor is found only by a plate that exists as made-up numbers; single links and joint zeros are a stated limit. In this test d5 accepted no arm that was bad for arm A, but six arms with the cube up to 0.61 mm off in the room.
+- that it holds for S8a: other camera placements, never tested.
+- "d5 is better than d3": d3 refused all 320, so the comparison says nothing.
+
+## 6. The question to the user
+
+Plain, and my six points are in it. **Not yet complete.** To change:
+
+1. **Missing: "The new check has been tried only on made-up numbers, not yet on pictures."**
+2. The numbers are older than the test: "off by up to 1.5 mm, cube right to about 0.05 mm" becomes "off by up to **1.8 mm**, cube right to about **0.1 mm**".
+3. Missing: **"About one accepted setup in five would break the 1 mm promise."**
+4. The hours of both choices for the final test (below).
+
+**S8a and the cap of 16 hours**
+- `FACT` R1 needed 0.91 to 0.96 s per picture beside the other project. So 21,120 pictures take about 5.5 hours, at the lower end of 5.5 to 7.1.
+- **But the estimate counts only the pictures.** The fits are missing: the joint fit of 80 poses took 154 s in the review of step 20. `INFERENCE`: with d5's own tests about 3 minutes per rig, **3 hours more for 60 rigs.** Then S8a is at about 15 to 19 hours, not 11.7 to 16.1.
+- Also missing: what happens when d5 refuses a good rig. In 60 rigs that means about 2, at most about 6. Fixed beforehand: refused counts as refused, or one new list of poses, once.
+- **The honest way** (`PROPOSAL`): measure one rig from the first picture to the verdict, then ask the user for a new cap with some reserve, about 22 hours, **before** S8a starts. Fewer poses would need a new test of d5; fewer rigs would weaken the registered claim. Do not start in the hope of the lower end, and drop nothing on the way.
+
+## Not checked
+
+The five repeated rigs, the author's tests, the truth calculation against a second program (read only), hours of S8a itself.
