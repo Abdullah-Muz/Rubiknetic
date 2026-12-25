@@ -87,3 +87,48 @@ So 20 hours are not surely too small, but there is no margin. **24 hours are rig
 ## Not checked
 
 The other eight plans of round 3 (compared by the author); long plans; the behaviour with another robot model; the announcement and the runner beyond the lines named; no test file was run.
+
+# Second look: after the repair (`6f4291f5..8f69310e`), 2026-12-24
+
+Same reviewer, same limits, nothing repaired. `FACT` unless marked. No test file was run.
+
+**In short: `gap_check.py` is READY as a measuring tool** for plans that a trusted list names. **READY WITH CHANGES as proof for counted plans:** the list itself must be tied down (G6), and nothing in the code stops a registration yet (G7).
+
+## 1. Damaged plans
+
+My three old ones now come out as `NOT_MEASURED` (refused by questions 1 and 2, read in the stored run; the case of 6 operations and the moved grasp point are among the author's 40).
+**17 new ones of mine,** which the author does not have, with a list that vouches for the changed file:
+
+| Result | Copies |
+|---|---|
+| **refused before measuring: 11** | elbow turned with the hand at the same place (4 ways), two joints exchanged, arm A's nominal direction turned by 1 degree, the turned-over grasp named, a way moved aside, the end of a way with one joint a whole turn further, carry backwards, carry with every point twice |
+| **refused by the measuring: 2** | one joint of one point a whole turn further (53 mm difference to the stored value); stored gaps taken away (a missing value) |
+| **harmless: 2** | a number written as text, "true" instead of 1: the same values |
+| **OK: 2** | **a half turn made a quarter turn everywhere in the file; the last three operations left out, with steps, cost and turns set right** |
+
+The last two are whole plans for another cube. No look at the plan alone can find that; the author names this limit. If the list holds the turns, as a run's manifest does, both are found (tried: "made for another cube").
+
+## 2. Where does the SHA-256 come from? (G6, MEDIUM)
+
+**From a file that the caller names. Yes, plan and checksum can be changed together without being noticed.** Tried: the plan with the quarter turn and a new line of `sha256sum`: **OK, exit 0.**
+
+- **A run's manifest or a trial list with turns** is good: the turns must fit too, and the list has its own hash in the registry or the commit. But the program does not check that; it takes any file of that form.
+- **A plain `sha256sum` list has no turns and no origin.** That is the form proposed for **G4's 30 scored plans.** It is only worth something if it is made in the same step as the plans and committed at once.
+- **The output names the list by its path only,** not by its hash. Afterwards nobody can say which version was used.
+
+`PROPOSAL`: write the list's own SHA-256 into the output; for counted plans accept only a list that is committed, or whose hash stands in the registry; for G4 a list with file, SHA-256 **and turns**. This is protection against a mistake (a plan compiled again, the wrong folder), which is likelier than intent.
+
+## 3. Exit codes, NEAR, registration
+
+- **Codes: closed.** 0, 11 to 16. An output folder that is missing: refused, 15, before anything is measured. A crash has its own code (read).
+- **NEAR below 5 mm: closed.** It also holds on paths for which the compiler has no limit. The order touches, not measured, near, below is right.
+- **G7 (LOW now, needed before a registered list): "stops the registration" stands only in the text.** No program that builds, registers or announces a list reads the result of the gap check. For the camera route that is right. For lists with compiled plans the builder should ask for the result file, or a person must be named in the plan who does.
+
+## 4. PR3's plans
+
+528163 `BELOW` and 528166 `OK`, measured again with the run's manifest as the list: all 106 and 112 rows equal those of the first version, and the places below a limit those of `228aa114`. 28 seconds each, 601 MB.
+
+## 5. "One user row, one list"
+
+**Closed.** Tried with nine rows: another name, no name, two names in one row, and a name that only begins the same are all refused; the right ones pass.
+**L4 (LOW):** the pose log is not part of the words. A row for "list S1P2_again" allows this list with the log or without it. Whoever writes the row should give the list without the log its own name, as the draft's example does.
