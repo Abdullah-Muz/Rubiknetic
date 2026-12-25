@@ -52,3 +52,12 @@ Written: list of poses, render, fit and score steps for R1b, launcher `run_r1b.s
 577 MB, above the 500 MB asked for.
 
 Tuning before the counted rigs: three versions of the error model with seeds 0, 1 and 1000 (protocol section 3.1). Every counted rig is in the data file. The runs with 80 poses came after the stop rule was met.
+
+## 6. Correction, 2026-12-24 (P-241; second reader, `docs/REVIEW_D5_PROTOCOL_2026-12-24.md` section 0, `1785849a`)
+
+- `FACT` **The deciding camera rig was judged against the wrong place.** My program took the camera's place **before** it moved as the truth (1.89 times a line). The calibration is used afterwards, when the camera stands at its new place;
+  against that it is good (0.92, cube 0.06 mm). The rule of section 3 had not said which place counts, and I did not notice. **Judged so, the stop rule would not have been met,** and "1 of 8 bad rigs with a moved camera accepted" falls away.
+- The other accepted camera rig (0.97 mm late, "good" at 0.31) is 0.90 against the place after: still good.
+- `FACT` The wrong picture size (960 x 720) changed no number: no edge lies outside the real picture.
+- What stays: 9 of 12 rigs with wrong arm lengths accepted, and no test in d3 that compares a camera before and after. R1b stays withdrawn: a stop rule is not read anew after its result because the new reading suits us.
+- In all tables above, "good" and "bad" of the kind "camera" mean the place before the movement. They are not recalculated here.
