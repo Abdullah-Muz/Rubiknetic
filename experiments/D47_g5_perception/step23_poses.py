@@ -43,9 +43,9 @@ def reached(arm, seed: int, qA, home, b_points):
     C0 = p0 + A.HOLD_M * R0[:, 2]
     for k in range(MOST_DRAWS):
         dc, dR = P.arm_target(seed, "R5", k, 0)
-        q, _ = A.solve(arm, dR @ R0, C0 + dc + dR @ (p0 - C0), home, b_points)
-        if q is not None:
-            yield k, q
+        sol, _ = A.solve(arm, dR @ R0, C0 + dc + dR @ (p0 - C0), home, b_points)
+        if sol is not None:
+            yield k, sol[0]                                               # (joint angles, gaps)
 
 
 def main() -> None:

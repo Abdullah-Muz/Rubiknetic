@@ -74,7 +74,7 @@ def load(run: str, parts: list[int], level: str, exposure: float, out: Path = OU
     """{"images", "grippers", "R_gt0", "t_gt0", "size"} for ``step18_rig_fit.calibrate``; the parts one after the other. "facts": per part the
     checksum of the unchanged pictures and their problems."""
     images, grippers, nominal, size, facts = [], [], None, None, {}
-    key = {"T": 9, "R1b": 11}.get(run) or int(run[1])                               # random stream of the sensor noise
+    key = {"T": 9, "R1b": 11, "R5M": 12}.get(run) or int(run[1])                               # random stream of the sensor noise
     for part in parts:
         stem = f"step18_{run}_p{part}"
         d = json.loads((out / f"{stem}_inputs.json").read_text(encoding="utf-8"))
@@ -100,7 +100,7 @@ def load(run: str, parts: list[int], level: str, exposure: float, out: Path = OU
                 fact.add(im)
                 if cfg is not None:
                     if maps is None:
-                        maps = [SN.pattern_maps(cfg, im.shape, np.random.default_rng([47, 18, 31, key, 0 if run in ("R1", "R1b", "R5") else part, c]))
+                        maps = [SN.pattern_maps(cfg, im.shape, np.random.default_rng([47, 18, 31, 5 if run == "R5M" else key, 0 if run in ("R1", "R1b", "R5", "R5M") else part, c]))
                                 for c in range(len(s["rows"]))]
                     im = SN.apply(im, cfg, np.random.default_rng([47, 18, 30, key, part, s["pose"], i]), maps[i])
                 size = (im.shape[1], im.shape[0])

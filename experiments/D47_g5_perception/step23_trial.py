@@ -30,8 +30,11 @@ def trial(home: Path) -> dict:
     f = out / "step23_trial_pictures"                                    # the check of step 20 reads the names of the first trial
     shutil.rmtree(f, ignore_errors=True)
     f.mkdir()
-    for x in ("images.npz", "inputs.json", "labels.json", "robot_labels.npz"):
+    for x in ("images.npz", "robot_labels.npz"):
         shutil.copy(out / f"step18_T5_p0_{x}", f / f"step18_T_p0_{x}")
+    for x in ("inputs.json", "labels.json"):                              # the loader compares the name of the run inside the file
+        d = json.loads((out / f"step18_T5_p0_{x}").read_text(encoding="utf-8"))
+        (f / f"step18_T_p0_{x}").write_text(json.dumps({**d, "run": "T"}), encoding="utf-8")
     c = TC.check(f)
     return {**r, "ok": c["ok"] is True, "by": "second rule on new pictures that differ from the stored ones", "second_rule": c}
 

@@ -1,7 +1,7 @@
 """D47 step 23, R5 (DEVELOPMENT; UNSCORED): may this step start now? Used by run_r5.sh. STEP23_R5_PROTOCOL.md section 5. Starts nothing, renders nothing, opens no label (only asks whether files are committed).
 
-  python step23_gate.py STEP --approval P-NNN [P-NNN] [--reader-agreed COMMIT]     exit 0: go; 3: not now, ask again later; 4: not allowed
-      P-NNN: the user's own rows (R5 may run; the 1 mm line is dropped). The render steps also need the commit of the second reader's word.
+  python step23_gate.py STEP --approval P-NNN [P-NNN] --reader-agreed COMMIT     exit 0: go; 3: not now, ask again later; 4: not allowed
+      P-NNN: the user's own rows (R5 may run; the 1 mm line is dropped; one camera moved on purpose). Every step also needs the commit of the second reader's word.
   python step23_gate.py status"""
 from __future__ import annotations
 
@@ -19,15 +19,17 @@ import step18_render_plan as P  # noqa: E402
 import step20_code_state as CS  # noqa: E402
 import step20_gate as G  # noqa: E402
 
-RENDERS = ("trial-render", "render-0", "render-1", "render-2")
-STEPS = ("trial-render", "trial", "render-0", "render-1", "render-2", "verdict", "score")
+RENDERS = ("trial-render", "render-0", "render-1", "render-2", "moved-render")
+MOVED = ("moved-render", "moved-verdict", "moved-score")
+STEPS = ("trial-render", "trial", "render-0", "render-1", "render-2", "verdict", "score", *MOVED)
 VERDICT, LEDGER, SCORE = "out/step18_s1_R5_p0+1_nominal.json", "out/step23_ledger.jsonl", "results_step23_r5_score.json"
+MOVED_VERDICT, MOVED_SCORE = "out/step23_moved_nominal.json", "results_step23_r5_moved.json"
 PROTOCOL, READER_FILE = "STEP23_R5_PROTOCOL.md", "docs/REVIEW_R5_PREPARATION.md"
 BEFORE = (PROTOCOL, "results_step23_poses.json", "results_step23_rehearsal.json", "results_step20_r1_score_nominal.json")
 D5_COMMIT = "585c3edc"
-D5_FILES = tuple(f"{G.REL}/{x}.py" for x in ("step22_d5", "step18_rig_fit", "step19_native", "step19_accept", "step19_rigs", "sensor_noise")) + tuple(
+D5_FILES = tuple(f"{G.REL}/{x}.py" for x in ("step17_estimate", "step22_d5", "step18_rig_fit", "step19_native", "step19_accept", "step19_rigs", "sensor_noise")) + tuple(
     f"src/rubiknetic/perception/{x}.py" for x in ("edge_pose", "camera", "cube_model", "facelets"))
-YES, BESIDE = ("run_r5.sh", "1 mm line is dropped"), "beside the user's other project"
+YES, YES_MOVED, BESIDE = ("run_r5.sh", "1 mm line is dropped"), "one camera moved on purpose", "beside the user's other project"
 
 
 def user_rows(log: str, numbers: list[str]) -> str:
@@ -64,6 +66,16 @@ def d5_changed() -> list[str]:
     return [f for f in D5_FILES if tree.get(f) != CS.blob((CS.REPO / f).read_bytes())]
 
 
+def uncommitted() -> list[str]:
+    """Every program of this experiment and of the package that is not the one of the last commit (also those that no gate loads, such as the scoring)."""
+    out = []
+    for x in CS._git("ls-tree", "-r", "HEAD", "--", G.REL, "src/rubiknetic").splitlines():
+        meta, name = x.split("\t", 1)
+        if name.endswith((".py", ".sh")) and not ((CS.REPO / name).exists() and CS.blob((CS.REPO / name).read_bytes()) == meta.split()[2]):
+            out.append(name)
+    return out
+
+
 def trial_problems() -> list[str]:
     out = [f"{n} is missing or not committed" for n in ("out/step23_trial.json", "out/step23_trial_ok.json") if not G.committed(n)]
     if not out and json.loads((HERE / "out/step23_trial_ok.json").read_text(encoding="utf-8")).get("ok") is not True:
@@ -75,8 +87,9 @@ def order(step: str) -> list[str]:
     """What is missing before ``step``; empty: it is the next one."""
     trial = G.rendered("step18_T5_p0")
     parts = [G.rendered(f"step18_R5_p{p}") for p in range(3)]
-    n = {"trial-render": 0, "trial": 0, "render-0": 0, "render-1": 1, "render-2": 2, "verdict": 3, "score": 3}[step]
-    need = [*BEFORE, *([] if step == "trial-render" else trial), *[x for p in parts[:n] for x in p], *([VERDICT, LEDGER] if step == "score" else [])]
+    n = {"trial-render": 0, "trial": 0, "render-0": 0, "render-1": 1, "render-2": 2}.get(step, 3)
+    need = [*BEFORE, *([] if step == "trial-render" else trial), *[x for p in parts[:n] for x in p], *([VERDICT, LEDGER] if step in ("score", *MOVED) else []), *([SCORE] if step in MOVED else []),
+            *(G.rendered("step18_R5M_p0") if step in MOVED[1:] else []), *([MOVED_VERDICT] if step == "moved-score" else [])]
     out = [f"{x} is missing or not committed" for x in need if not G.committed(x)] + G.trial_problems()
     if step not in ("trial-render", "trial"):
         out += trial_problems()
@@ -84,7 +97,7 @@ def order(step: str) -> list[str]:
     if f.exists() and json.loads(f.read_text(encoding="utf-8")).get("ok") is not True:
         out.append("the rehearsal did not pass")
     done = {"trial-render": "out/step18_T5_p0_inputs.json", "trial": "out/step23_trial.json", "render-0": "out/step18_R5_p0_inputs.json", "render-1": "out/step18_R5_p1_inputs.json",
-            "render-2": "out/step18_R5_p2_inputs.json", "verdict": VERDICT, "score": SCORE}[step]
+            "render-2": "out/step18_R5_p2_inputs.json", "verdict": VERDICT, "score": SCORE, "moved-render": "out/step18_R5M_p0_inputs.json", "moved-verdict": MOVED_VERDICT, "moved-score": MOVED_SCORE}[step]
     if (HERE / done).exists():
         out.append(f"this step is done ({done} exists)")
     return out
@@ -93,19 +106,18 @@ def order(step: str) -> list[str]:
 def gate(step: str, numbers: list[str], reader: str = "", log: str | None = None) -> tuple[int, list[str]]:
     log = P.main_decision_log(P.MAIN_REPO) if log is None else log
     text = user_rows(log, numbers)
-    never = [f"no row of the user's own decision among {numbers} says \"{w}\"" for w in YES if w not in text]
+    never = [f"no row of the user's own decision among {numbers} says \"{w}\"" for w in (*YES, *((YES_MOVED,) if step in MOVED else ())) if w not in text]
     if not P.pr3_closing_row(log):
         never.append("PR3 is not closed in the decision log on main")
-    if step in RENDERS and (why := reader_agrees(reader)):
+    if why := reader_agrees(reader):                                     # before every step, not only the renders
         never.append(why)
     never += order(step)
     if x := d5_changed():
         never.append(f"not the d5 of {D5_COMMIT}: {x}")
-    code = CS.code_state()
-    if not code["clean"]:
-        never.append(f"uncommitted code: {code['differs']}")
-    if not G.committed("run_r5.sh"):
-        never.append("run_r5.sh is changed or not committed")
+    if x := uncommitted():
+        never.append(f"uncommitted code: {x}")
+    if not (G.committed("run_r5.sh") and G.committed("step23_gate.py")):
+        never.append("run_r5.sh or step23_gate.py is not committed")
     if step in RENDERS:
         if not G.committed(G.ROBOT_LIST.name):
             never.append(f"{G.ROBOT_LIST.name} is missing or not committed")

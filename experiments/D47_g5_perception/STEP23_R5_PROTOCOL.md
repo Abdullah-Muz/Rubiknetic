@@ -1,6 +1,7 @@
 # D47 step 23, R5: one calibration test on rendered pictures with checker d5
 
 **DEVELOPMENT; UNSCORED; written on 2026-12-24, before any picture, any pose and any run of the programs named here. The user has been asked two things (dropping the 1 mm line; this run). There is no answer. Nothing starts without it.**
+Version 2, after the second reader's look (`docs/REVIEW_R5_PROTOCOL_2026-12-24.md`, `1a6529fe`: NOT READY, small repairs; all points taken over, section 9). Version 1: `45fb3d4f`.
 R5 is the successor of R1. R1b was withdrawn (P-240, P-241). R2 to R4 are other tests and stay closed.
 
 ## 1. Said openly, in every report and every claim
@@ -10,9 +11,12 @@ R5 is the successor of R1. R1b was withdrawn (P-240, P-241). R2 to R4 are other 
 3. d5 was tried **only on made-up numbers** (320 rigs, P-244), never on pictures.
 4. **The rule for the pose list** (every camera must see the cube, section 2) was added after tuning and before counting. d5's result holds only for lists checked in this way.
 5. **Arms: not measured, exact in the simulation.** Wrong arm lengths would not be noticed.
-6. **The first poses shown again have nothing to find here.** In the simulation no camera moves and the same state gives the same picture; only the sensor noise is new. They are made so that the program and the time are the real ones. R5 does not test whether d5 sees a moving camera.
+6. **The first poses shown again have nothing to find here.** In the simulation no camera moves and the same state should give the same picture; only the sensor noise is new. The verdict program compares the pictures bit for bit and reports the result. They are made so that the program and the time are the real ones.
+   For this reason section 4.1 adds **one** case with a camera moved on purpose. That is one case, moved by us, after the poses; it says nothing about movements during the poses, slip or wrong arms.
 7. d5 drops the plan's line of 1 mm for each camera's place. The true errors of all cameras are reported.
 8. One run, one placement of the cameras (that of R1), simulation: **no rate follows, and no gate item is met.**
+9. **A pass is a confirmation, not a strong test:** d5 would accept R1, and about 9 in 10 is expected. What it may claim (second reader): "Once, in simulation, for the camera placement of R1 and a pose list checked beforehand, checker d5 accepted a calibration from rendered pictures, and it placed the cube correctly to within 0.35 mm.
+   One bad setup was shown to it, with a camera moved on purpose [noticed / not noticed]. R1 before it was not passed."
 
 ## 2. What is rendered
 
@@ -30,7 +34,7 @@ R5 is the successor of R1. R1b was withdrawn (P-240, P-241). R2 to R4 are other 
 |---|---|
 | place of the cube, at the middle and 28 places within 120 mm | at most 0.35 mm |
 | stickers, mean shift / rest | at most 3 px / 0.5 px |
-| outline of the robot near the cube, 99 % | at most 2 px |
+| outline of the robot near the cube, 99 % | at most 2 px. Measured as in R1: only the part across the outline. The counted test took the whole shift, so this is a little milder |
 
 - **The plan's camera lines** (place 1 mm, two angles, middle of the picture, focal length) are printed and decide nothing. `INFERENCE` from the made-up rigs: about one accepted setup in five misses them.
 - `INFERENCE` Chance that d5 accepts: about 9 in 10 if pictures behave like the made-up edges. Little room in two tests: the size of the cube (R1 -0.25 %, good made-up rigs to -0.31, limit 0.5) and the poses again.
@@ -43,24 +47,38 @@ R5 is the successor of R1. R1b was withdrawn (P-240, P-241). R2 to R4 are other 
 | d5 accepts, a line is missed | **FAIL, SERIOUS** | d5 is not safe on pictures. d5 is not used any more, S8a and all tests that need a calibration stop, cause first |
 | d5 refuses, all four lines met | **FAIL** | the calibration was good and could not be shown to be |
 | d5 refuses, a line is missed | **FAIL** | the calibration was bad and d5 saw it |
-| d5 refuses, a line cannot be measured | **FAIL** | reported as refused |
+| d5 refuses, a line cannot be measured, or the scoring never ends | **FAIL** | a refusal is a FAIL, whether or not the scoring ends |
 | d5 accepts, a line cannot be measured, no other is missed | **NO READING** | the scoring may be repaired while no score file exists |
-| no valid pictures; a repeated part gives other pictures; a program stops and is not repaired; no verdict exists | **NO READING** | reported with its cause, never as a pass or a fail |
+| no verdict exists: no valid pictures; a repeated part gives other pictures; a program stops and is not repaired | **NO READING** | reported with its cause, never as a pass or a fail |
 | the trial fails, or no list is good enough | **STOPPED** | nothing of R5 exists; report |
+
+**After NO READING without a verdict:** only while no verdict exists and nobody has seen a picture or a label of R5: repair, a new word of the second reader, the **same** list, rendered again. **Once.** Otherwise R5 ends without a reading, and another list is a new test with its own page. With a verdict nothing is rendered again.
 
 **After any FAIL there is no further try with the same idea:** no other or more poses of this kind, no other limit in d5, no other checker made after looking at these pictures, for this placement of cameras, light and finder. What is left is another idea (other cameras, other light, another finder) with its own page, or the statement that camera calibration is
 not solved in this project. **A verdict and a score are final.** The pictures of R5 are spent after its score.
 
 What may be looked at: the 4 trial pictures by anyone; the pictures and labels of R5 by nobody before the verdict.
 
+### 4.1 One camera moved on purpose (R5M, 32 pictures, after the score of R5)
+
+- **Fixed now:** the first 8 poses of R5 once more, with **camera 3 shifted by 1.2 mm to its own right**, across its line of sight, not turned. The other three cameras, cube, arm and light as before. Camera 3 is the one that sees the fewest edges, so this is the hard choice, not the easy one. New sensor noise, same sensors.
+- d5 gets the **same 80 poses** and these pictures in place of the unmoved repeat. The calibration must come out as in the first verdict; the program compares it. **d5 has to refuse because of camera 3.**
+- Made in every case in which R5 has a verdict and a score, also after a FAIL. It has its own outcome and **cannot change the first one.**
+
+| | Outcome | What follows |
+|---|---|---|
+| d5 refuses, its value for camera 3 is above the limit (0.55 px) and was not above it before | **NOTICED** | one case, moved by us. Said with it: the size, or that the pictures agreed with no single movement; whether the setup was really bad (cube more than 0.35 mm off against the moved camera) |
+| the value for camera 3 stays at or below the limit, whatever the verdict says | **NOT NOTICED, SERIOUS** | as serious as "accepted and bad": d5 is not used any more, S8a and all tests that need a calibration stop, cause first |
+| camera 3 was above the limit already when nothing had moved; no fit; no valid pictures; a program stops | **NO READING** | reported with its cause. Repair and one repetition only while no verdict on these pictures exists, with the reader's word |
+
 ## 5. Before the first picture
 
-1. **The user's own row or rows on `main`** (APPROVED (USER DECISION date)). Together they must contain the words `run_r5.sh` and "1 mm line is dropped". If the user says no to the second, R5 does not run. His standing approval (P-214) is not enough.
+1. **The user's own row or rows on `main`** (APPROVED (USER DECISION date)). Together they must contain the words `run_r5.sh` and "1 mm line is dropped", and for section 4.1 "one camera moved on purpose". If he does not drop the 1 mm line, R5 does not run. His standing approval (P-214) is not enough.
 2. **The second reader's word**, in `docs/REVIEW_R5_PREPARATION.md` on his branch, one line in this form (the gate prints the first name):
-   `agree: protocol <first 12 signs of this file's git name>, code <commit he has read>`. After that commit no program and no list may change.
+   `agree: protocol <first 12 signs of this file's git name>, code <commit he has read>`. After that commit no program and no list may change. **The gate checks this before every step,** not only before the renders, and it compares every program with the last commit.
 3. **The list** and **the rehearsal** exist and are committed. The rehearsal (`step23_rehearsal.py`) runs the render script with stand-ins, and the verdict and score programs **with real files of full size to the very end**: R1's 80 rendered poses and their first 8 again, under R5's names, in a separate folder. No verdict and no error of it is shown or kept, only that every
-   step ended and saved, and how long it took.
-4. **Trial, 4 pictures:** the state of R1's trial is rendered once more with the changed script. The pictures have to be the stored ones **bit for bit**; those passed the second rule (P-235). If they differ, the second rule, unchanged, decides once about the new ones. Fails: STOPPED.
+   step ended and saved, and how long it took. The last step deletes the folder. Uncommitted code does not count. A picture of a moved camera does not exist before R5M; that way is rehearsed with stand-ins and with the unmoved pictures.
+4. **Trial, 4 pictures:** the state of R1's trial is rendered once more with the changed script. The pictures have to be the stored ones **bit for bit**; those passed the second rule (P-235). The trial does not go through the script's new way for R5's own list; only the stand-ins do. If they differ, the second rule, unchanged, decides once about the new ones. Fails: STOPPED.
 5. **Quiet machine.** No other run of this project, agents and tests included, from the first render to the score; an active one makes the gate say "not now", and one that starts ends the render part. The aiming run (P-243) goes first. Beside the user's other project only if his row says "beside the user's other project".
 6. At least 6 GB free for renders, 5 GB otherwise. Mains power, no sleep. Robot model and meshes are compared with their recorded checksums.
 
@@ -70,21 +88,24 @@ One step per call; commit after each; at every STOP change nothing and report.
 
 ```bash
 cd /c/dev/Rubiknetic_wt_g5_perception_kickoff
-r5() { MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/run_r5.sh "$@"; echo "exit $?"; }
-E=experiments/D47_g5_perception; O=$E/out; A="P-NNN"; C=COMMIT-OF-THE-READER
+E=experiments/D47_g5_perception; O=$E/out; A="P-NNN"; C=COMMIT-OF-THE-READER      # several rows: A="P-NNN P-MMM"
+r5() { MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/$E/run_r5.sh "$1" --approval $A --reader-agreed $C; echo "exit $?"; }
 keep() { git add "$@" $O/step23_run_log.txt && git commit -m "$MSG" && git push origin g5-perception-kickoff; }
 ```
 
 | Step | Command | Time (quiet) | Files to commit |
 |---|---|---|---|
-| 1 | `r5 trial-render --approval $A --reader-agreed $C` | under 1 min | `$O/step18_T5_p0_{inputs.json,labels.json,render_log.txt} $E/step18_T5_p0_manifest.json` |
-| 2 | `r5 trial --approval $A` | under 1 min | `$O/step23_trial.json $O/step23_trial_ok.json` |
-| 3 to 5 | `r5 render-0`, `render-1`, `render-2`, each with `--approval $A --reader-agreed $C` | 2.5, 2.5 and 1 min, 1 GB | `$O/step18_R5_pN_{inputs.json,labels.json,render_log.txt} $E/step18_R5_pN_manifest.json` |
-| 6 | `r5 verdict --approval $A` | about 4 min (from the rehearsal) | `$O/step18_s1_R5_p0+1_nominal.json $O/step23_ledger.jsonl` |
-| 7 | `r5 score --approval $A` | about 2 min | `$E/results_step23_r5_score.json` |
+| 1 | `r5 trial-render` | under 1 min | `$O/step18_T5_p0_{inputs.json,labels.json,render_log.txt} $E/step18_T5_p0_manifest.json` |
+| 2 | `r5 trial` | under 1 min | `$O/step23_trial.json $O/step23_trial_ok.json` |
+| 3 to 5 | `r5 render-0`, `render-1`, `render-2` | 2.5, 2.5 and 1 min, 1 GB | `$O/step18_R5_pN_{inputs.json,labels.json,render_log.txt} $E/step18_R5_pN_manifest.json` |
+| 6 | `r5 verdict` | about 4 min (from the rehearsal) | `$O/step18_s1_R5_p0+1_nominal.json $O/step23_ledger.jsonl` |
+| 7 | `r5 score` | about 2 min | `$E/results_step23_r5_score.json` |
+| 8 | `r5 moved-render` | under 1 min | `$O/step18_R5M_p0_{inputs.json,labels.json,render_log.txt} $E/step18_R5M_p0_manifest.json` |
+| 9 | `r5 moved-verdict` | about 4 min | `$O/step23_moved_nominal.json $O/step23_ledger.jsonl` |
+| 10 | `r5 moved-score` | under 1 min | `$E/results_step23_r5_moved.json` |
 
-In all about 15 minutes with the commits, at most 356 renders, repeats of a lost part not counted. Exit codes as in the launcher: 1, 4 and 124 mean STOP, 3 means later. A stopped render part has saved nothing: same command again. A verdict program that stopped without a verdict: same command again. With a verdict: never again.
-`r5 status` never while a render runs.
+In all about 20 minutes with the commits, at most **388 renders** (4 + 352 + 32), repeats of a lost part not counted. Exit codes as in the launcher: 1, 4 and 124 mean STOP, 3 means later. A stopped render part has saved nothing: same command again. A verdict program that stopped without a verdict: same command again. With a verdict: never again.
+What is done: the launcher with the single word `status`, never while a render runs.
 
 ## 7. How long is one rig of S8a?
 
@@ -107,12 +128,18 @@ about 9 hours, and with the 6.2 to 9.0 hours of S8a itself 15 to 18. **That is a
 >
 > **2. May I run one new test with simulated pictures (R5)?** Only if the answer to 1 is yes.
 >
-> - 80 new positions of the cube, about 356 pictures, about 15 minutes; two to three times that beside your other project. May it run beside it?
-> - **It works:** the calibration has worked once in simulation; R1's failure is named beside it. **It is refused:** we do not try again with the same idea. **It is accepted but wrong:** the check is not safe; the picture tests stop.
+> - 80 new positions of the cube, 388 pictures in all, about 20 minutes; two to three times that beside your other project. May it run beside it?
+> - First the new check gets one good setup. It should accept it, and the cube must then be in the right place.
+> - Then we move one of the four cameras by about 1 mm on purpose and show 8 positions again (32 of the 388 pictures). The check must notice. **That is one single case; it does not show how often it would notice.**
+> - **It works:** the calibration has worked once in simulation; R1's failure is named beside it. **It is refused:** we do not try again with the same idea. **It is accepted but wrong, or the moved camera is not noticed:** the check is not safe; the picture tests stop.
 > - It counts for no gate.
 
-The row must contain `run_r5.sh`, "1 mm line is dropped" and, if allowed, "beside the user's other project". If only one of the two is approved, the row must not contain the words of the other.
+The row must contain `run_r5.sh`, "1 mm line is dropped", "one camera moved on purpose" (without it R5 runs without section 4.1) and, if allowed, "beside the user's other project". If only one of the two is approved, the row must not contain the words of the other.
 
 ## 9. State of the programs
 
 Written on 2026-12-24 **without running any of them**, because no Python was allowed. Before the reader's word on the code: the tests (`tests/test_perception_step23_r5.py` and those of steps 18, 20, 21, 22), the list, the rehearsal. Repairs before the reader's word are listed here.
+
+**Version 2 (2026-12-24, also only by reading; still nothing run).** Errors found by the second reader, checked and repaired: (1) `step23_poses.py` took the pair (joint angles, gaps) for the joint angles; (2) the way for differing trial pictures always failed, because the copied files still carried the name of the other run;
+(3) the reader's word was asked only before renders; (4) the rehearsal kept a verdict on R1's pictures and accepted uncommitted code; (5) the sentence "nothing to find" was fixed text and now follows from the comparison. Found on reading again: (6) the gate saw only programs that it loads itself, so a changed scoring would have passed; now it compares all.
+Tests were written for (1), (2), (3) and for the new outcome; they have not run.

@@ -1,5 +1,6 @@
 """D47 step 23: list, rules and gate of R5. No MuJoCo, no picture; needs no result of R5."""
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -33,6 +34,48 @@ def test_list_of_r5(poses):
     assert P.plan("T5")[0]["seed"] == P.TRIAL_SEED and {k: v for k, v in P.plan("T5")[0].items() if k != "id"} == {k: v for k, v in P.plan("T")[0].items() if k != "id"}
 
 
+def test_the_moved_camera_gets_the_first_poses_only(poses):
+    a, m = P.plan("R5"), P.plan("R5M")
+    assert P.check({"R5M": m}) == {"R5M": 32} and [{k: v for k, v in x.items() if k not in ("id", "part")} for x in m] == [{k: v for k, v in x.items() if k not in ("id", "part")} for x in a[:8]]
+    assert P.MOVED == (3, 1.2)
+
+
+def arm():
+    try:
+        return PO.A.Arm()
+    except StopIteration:
+        pytest.skip("robot model file not present (third_party_cad is not in git)")
+
+
+def test_a_real_draw_gives_joint_angles_that_reach_it():
+    a, qA = arm(), np.array(PO.A.stored()["A"]["q"])
+    k, q = next(PO.reached(a, PO.SEEDS[0], qA, [qA, qA + 0.3, qA - 0.3], PO.A.b_away_points(a)))
+    assert q.shape == (7,) and json.dumps(np.round(q, 7).tolist())
+    (R0, p0), _ = a.fk(qA)
+    C0 = p0 + PO.A.HOLD_M * R0[:, 2]
+    dc, dR = P.arm_target(PO.SEEDS[0], "R5", k, 0)
+    (R, p), _ = a.fk(q)
+    assert np.linalg.norm(p + PO.A.HOLD_M * R[:, 2] - (C0 + dc)) < 2e-5 and np.abs(R - dR @ R0).max() < 1e-4
+
+
+def test_trial_with_other_pictures_takes_the_second_rule_to_its_end(tmp_path, monkeypatch):
+    arm()
+    import step20_rehearsal as RH
+    home = tmp_path / "x"
+    out = RH.render_trial(home, False, monkeypatch.setitem, monkeypatch.setattr)
+    for f in [*out.glob("step18_T_p0_*"), home / "step18_T_p0_manifest.json"]:                           # the same files as those of run T5
+        g = f.with_name(f.name.replace("_T_", "_T5_"))
+        if f.suffix == ".json":
+            g.write_text(json.dumps({**json.loads(f.read_text()), "run": "T5"}))
+        else:
+            shutil.copy(f, g)
+    assert T.trial(home)["by"].startswith("bit for bit")
+    m = home / "step18_T_p0_manifest.json"
+    m.write_text(json.dumps({**json.loads(m.read_text()), "images_sha256": "other"}))
+    r = T.trial(home)
+    assert r["ok"] is True and r["same_pictures"] is False and r["second_rule"]["rule"] == 2 and json.dumps(r, allow_nan=False)
+
+
 def test_seeds_are_new_and_the_stream_is_its_own():
     assert set(PO.SEEDS) <= set(P.SEEDS) and not set(PO.SEEDS) & {*P.R1_SEEDS, P.TRIAL_SEED, 34723, 34724, 34725, 34728, 34729, 34730, 34731}
     assert np.linalg.norm(P.arm_target(34732, "R5", 0, 0)[0] - P.arm_target(34732, "R1", 0, 0)[0]) > 1e-3
@@ -64,11 +107,23 @@ def test_one_verdict_and_closed_labels(tmp_path):
         SC.final_parts(tmp_path, "R5")
     with pytest.raises(SystemExit):
         S.score(tmp_path)
-    V.note(tmp_path, start=True)
+    V.note(tmp_path, run="R5", start=True)
     V.allowed(tmp_path)                                                   # a stopped start is no verdict
-    V.note(tmp_path, verdict="NOT_CALIBRATED")
+    with pytest.raises(SystemExit, match="after the verdict"):
+        V.allowed(tmp_path, "R5M")
+    V.note(tmp_path, run="R5", verdict="NOT_CALIBRATED")
     with pytest.raises(SystemExit):
         V.allowed(tmp_path)
+    (tmp_path / V.NAMES["R5"]).write_text("{}")
+    V.allowed(tmp_path, "R5M")                                            # the second verdict is its own
+
+
+@pytest.mark.parametrize("status, before, after, want", [
+    ("NOT_CALIBRATED", 0.3, 1.1, "NOTICED"), ("NOT_CALIBRATED", 0.3, 99.0, "NOTICED"), ("CALIBRATED", 0.3, 0.5, "NOT NOTICED, SERIOUS"), ("NOT_CALIBRATED", 0.3, 0.5, "NOT NOTICED, SERIOUS"),
+    ("NOT_CALIBRATED", 0.6, 1.1, "NO READING"), ("NOT_CALIBRATED", None, 1.1, "NO READING")])
+def test_noticed_or_not(status, before, after, want):
+    assert S.noticed(status, [9.0, 9.0, 9.0, before], [9.0, 9.0, 9.0, after], 0.55)[0] == want
+    assert S.noticed(status, None, [0, 0, 0, after], 0.55)[0] == "NO READING"
 
 
 def test_trial_needs_the_same_four_pictures():
@@ -88,6 +143,14 @@ def test_only_the_users_own_rows_count(row, ok):
 def test_gate_is_closed_without_rows_and_reader():
     code, why = G.gate("render-0", ["P-250"], log="")
     assert code == 4 and any("run_r5.sh" in w for w in why) and any("second reader" in w for w in why)
+
+
+@pytest.mark.parametrize("step", G.STEPS)
+def test_every_step_needs_the_readers_word(step, monkeypatch):
+    monkeypatch.setattr(G, "order", lambda s: [])
+    code, why = G.gate(step, ["P-250"], log=ROW)
+    assert code == 4 and any("second reader" in w for w in why)
+    assert any("one camera moved on purpose" in w for w in why) is (step in G.MOVED)
 
 
 def test_the_checker_is_the_counted_one():
