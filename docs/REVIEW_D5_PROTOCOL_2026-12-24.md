@@ -156,7 +156,7 @@ All right (`FACT`):
 - **The outline line, which is a little too strict, did not carry the result.** Without it: 0 of 66 near, 0 of 31 in the camera group, 0 of 56 gross. 95 of the 97 bad rigs are bad because of the cube.
 - **Refused clearly:** every bad rig passes the limit of at least one test by a factor of 1.5 or more.
 - The limits hold for this mixture of kinds, not for each kind: 0 of 5 for a sudden camera still allows 45 %. The page says so.
-- **Little room for good rigs,** in two tests, not one: the repeated poses (to 0.52 px in accepted rigs, limit 0.55) and the **size of the cube** (undisturbed to -0.48 %, limit 0.5; the page does not mention it). If the unknown error of the edge finder is a little larger on other pictures than in R1, d5 will refuse good rigs.
+- **Little room for good rigs** in the repeated poses (to 0.52 px in accepted rigs, limit 0.55). (Corrected 2026-12-24: I had named the size of the cube as a second one, with -0.48 %. That value belongs to the one undisturbed rig that came out bad; the 59 good ones reach -0.31 %, limit 0.5.) If the unknown error of the edge finder is larger on other pictures than in R1, d5 will refuse good rigs.
 - Small mismatch: section 5.1 says 133 tuning rigs, the results 148. The files hold 148; 15 came after that sentence and before the commit.
 
 ## 4. The slip
