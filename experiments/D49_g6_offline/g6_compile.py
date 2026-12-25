@@ -569,12 +569,27 @@ def compile_from_reading(raw: bytes) -> dict:
     and the planning result. Input is ``raw`` alone. The frozen planner plans the solution once more; other steps than those in ``raw`` are refused, so what is
     compiled is what the first way in would compile for the same turns. The same static gate follows. A plan that does not compile comes back with ``fail``;
     the search limit of the frozen compiler is named, because its own reason then only tells how far it came."""
+    import g6_draws as GD
+    if READING_COMPILE_ENABLED and GD.planner_data_problems():
+        raise ReadingPlanRefused("; ".join(GD.planner_data_problems()))
+    return checked_outside(compile_inside(raw))
+
+
+def prepare_inside() -> None:
+    """Everything that needs a file, before the input exists: compiler, robot model, planner's tables, and the stand's scene, which the compiler otherwise opens at its first carry."""
+    CB = _cb()
+    if not CB.W:
+        _init(G4_R2["k"], list(G4_R2["exclude_ranks"]))
+    c, warm = CB.W["C"], getattr(CB.W["C"], "carry_stand_clear", None)
+    if warm is not None:
+        warm([c.sol["A"]["q"], c.sol["A"]["q"]])
+
+
+def compile_inside(raw: bytes) -> dict:
+    """The half that may run in the guarded process (``g6_compile_inside.py``): plan the solution again, compare, compile. It reads no other plan and draws nothing."""
     p = read_reading_plan(raw)
     if not READING_COMPILE_ENABLED:                    # whatever was loaded before in this process (review F4)
         raise ReadingPlanRefused("switched off (READING_COMPILE_ENABLED = False): no plan made from a reading is compiled before G5 is connected")
-    import g6_draws as GD
-    if GD.planner_data_problems():
-        raise ReadingPlanRefused("; ".join(GD.planner_data_problems()))
     CB = _cb()
     if not CB.W:
         _init(G4_R2["k"], list(G4_R2["exclude_ranks"]))
@@ -588,14 +603,20 @@ def compile_from_reading(raw: bytes) -> dict:
     c = W["C"].compile(again["steps"])
     out = {"meta": {"moves": p["solution"], "allowed": G4_R2["allowed_tag"], "hold": PLAN_HOLD, "note": READING_NOTE}, "plan_cost": again["cost"], "steps": again["steps"],
            "unrun_edges": unrun, **c}
-    if c["fail"] is None:
-        gates = gate_compiled(json.loads(json.dumps(out, default=float)), p["solution"])["gates_failed"]
-        if gates:
-            out["fail"] = {"kind": "g6_gate", "why": gates}
     out["g6"] = {"schema": READING_COMPILED_SCHEMA, "reading_sha256": p["reading_sha256"], "plan_result_sha256": p["plan_result_sha256"], "compile_semantics": dict(G4_R2),
                  "compile_batch_sha256": sha256_file(CB_PATH), "status": "COMPILED" if out["fail"] is None else "COMPILE_FAILED",
                  "search_limit_reached": ((c.get("search") or {}).get("expansions") or 0) >= EXPANSION_LIMIT}
     return json.loads(json.dumps(out, default=float))
+
+
+def checked_outside(out: dict) -> dict:
+    """The other half, in the caller: the static gate. It reads the plans of D10 and PR2 for arm A's start posture, so it must not run inside."""
+    if out["fail"] is None:
+        gates = gate_compiled(json.loads(json.dumps(out)), out["meta"]["moves"])["gates_failed"]
+        if gates:
+            out["fail"] = {"kind": "g6_gate", "why": gates}
+            out["g6"]["status"] = "COMPILE_FAILED"
+    return out
 
 
 if __name__ == "__main__":

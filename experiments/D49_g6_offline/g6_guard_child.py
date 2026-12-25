@@ -12,6 +12,8 @@ Python library, numpy, scipy. Those are loaded first, by step 4, while there are
   4. load the library modules and packages that the program names. One that is missing ends the process
   5. the filter for system calls: a short list of ALLOWED calls, everything else ends the process. No file, process, signal, network, clock, random numbers, limits;
      no new machine code; no single request for more memory than the limit
+     For a program that needs real files while it loads (``disk``; the compiler, because of MuJoCo): its files are also written into the new root in step 3, and step 5 has two halves. While the
+     program loads, reading files is allowed as well; before "ready" the short list alone holds. The caller counts the filters from outside (G6_COMPILER_GUARD_2026-12-24.md)
   6. load the program from memory; "ready"; only then the caller sends the input; one call; one reply; wait until the caller has measured the memory; end
 Each setting of steps 1 and 3 is asked for its result, and read back where the kernel can tell it. If one is missing, nothing runs.
 
@@ -140,7 +142,9 @@ def mount(src, dst, kind, flags, data=None):
 mount(None, "/", None, MS_REC | MS_PRIVATE)
 base = next((d for d in ("/srv", "/media", "/opt") if os.path.isdir(d)), None)
 need(base, "no folder to build the new root on")
-mount("none", base, "tmpfs", MS_NOSUID | MS_NODEV, "size=1m,mode=755")
+DISK = S.pop("disk")                                                   # the compiler: MuJoCo reads the model with its own C code, so the program's files must really be there while it loads
+ROOT = f"size={(sum(map(len, FILES.values())) >> 20) * 2 + 2 if DISK else 1}m,mode=755"
+mount("none", base, "tmpfs", MS_NOSUID | MS_NODEV, ROOT)
 for src, inside in S["runtime"]:                                       # folders of the Python installation, read-only
     if not os.path.isdir(src):
         leave("refused", f"package folder {os.path.basename(src)} is missing", REFUSED)
@@ -153,12 +157,17 @@ for src, inside in S["runtime"]:                                       # folders
 for link, target in (("lib", "usr/lib"), ("lib64", "usr/lib64")):
     os.symlink(target, f"{base}/{link}")
 os.makedirs(f"{base}/work")
+if DISK:                                                               # what was read once and compared, and nothing else; the root is read-only from here on
+    for name, raw in FILES.items():
+        os.makedirs(os.path.dirname(base + name), exist_ok=True)
+        with open(base + name, "xb") as f:
+            f.write(raw)
 os.chdir(base)
 must(libc.syscall(155, b".", b"."), "pivot_root")
 must(libc.umount2(b".", 2), "leaving the old root")
 os.chdir("/")
-mount(None, "/", None, MS_REMOUNT | MS_RDONLY | MS_NOSUID | MS_NODEV, "size=1m,mode=755")
-need(os.statvfs("/").f_flag & MS_RDONLY and set(os.listdir("/")) <= {"usr", "lib", "lib64", "site", "work"}, "the new root")
+mount(None, "/", None, MS_REMOUNT | MS_RDONLY | MS_NOSUID | MS_NODEV, ROOT)
+need(os.statvfs("/").f_flag & MS_RDONLY and set(os.listdir("/")) <= {"usr", "lib", "lib64", "site", "work"} | ({"program"} if DISK else set()), "the new root")
 os.chdir("/work")
 for what, soft in ((resource.RLIMIT_CORE, 0), (resource.RLIMIT_FSIZE, 0), (resource.RLIMIT_NOFILE, 256), (resource.RLIMIT_CPU, S.pop("seconds") + 5)):
     try:
@@ -199,6 +208,10 @@ PLACES = (204, 237, 239, 309)                                          # which p
 WORK = (0, 1, 3, 11, 13, 14, 15, 24, 28, 60, 131, 202, 219, 231)   # read write close munmap sigaction sigprocmask sigreturn yield madvise exit sigaltstack futex restart exit_group
 
 
+READ_ONLY = (4, 5, 6, 8, 16, 17, 21, 32, 72, 79, 89, 217, 262, 267, 269, 332, 439)      # while a program with files loads: stat fstat lstat lseek ioctl pread access dup fcntl getcwd readlink getdents newfstatat readlinkat faccessat statx faccessat2
+OPEN = {2: 24, 257: 32}                                                # open, openat: the place of the argument that says for what
+
+
 def answer(value: int) -> tuple:
     return (0x06, 0, 0, value)
 
@@ -212,6 +225,10 @@ def at_most(at: int, most: int) -> list:
     """The same for an address, which may need more than 32 bits."""
     high, low = most >> 32, most & 0xFFFFFFFF
     return [(0x20, 0, 0, at + 4), (0x25, 3, 0, high), (0x15, 0, 3, high), (0x20, 0, 0, at), (0x25, 0, 1, low), answer(KILL)]
+
+
+def bits(at: int, forbidden: int) -> list:
+    return [(0x20, 0, 0, at), (0x45, 0, 1, forbidden), answer(KILL)]
 
 
 NO_CODE = [(0x20, 0, 0, 32), (0x45, 0, 1, 4), answer(KILL)]            # third argument: memory may not be made executable
@@ -352,10 +369,21 @@ else:                                                                  # only fo
     sys.meta_path.insert(0, type("P", (), {"find_spec": staticmethod(lambda name, path=None, target=None: Program.find_spec(name, path) if f"/program/{name}.py" in FILES else None)}))
 
 # ---- 5: from here on the kernel allows the short list only -------------------------------------------------------------------------------
-if with_filter:
-    filter_calls(WORK, {9: length(24, limit) + NO_CODE, 10: NO_CODE, 12: at_most(16, libc.syscall(12, ctypes.c_long(0)) + limit), 25: length(32, limit)}, CLOCKS + PLACES, KILL)
+def lists(most: int) -> dict:
+    return {9: length(24, most) + NO_CODE, 10: NO_CODE, 12: at_most(16, libc.syscall(12, ctypes.c_long(0)) + most), 25: length(32, most)}
+
+
+def second_filter(most: int):
+    return lambda: filter_calls(WORK, lists(most), CLOCKS + PLACES, KILL)
+
+
+close_files = second_filter(limit) if DISK and with_filter else None
+if with_filter and DISK:                                               # phase 1: the same list and reading files; and the one call that sets the second filter
+    filter_calls(WORK + READ_ONLY, {**lists(limit), **{n: bits(at, 0o1 | 0o2 | 0o100 | 0o1000 | 0o2000) for n, at in OPEN.items()}, 157: [(0x20, 0, 0, 16), (0x15, 1, 0, PR_SET_SECCOMP), answer(KILL)]}, CLOCKS + PLACES, KILL)
+elif with_filter:
+    filter_calls(WORK, lists(limit), CLOCKS + PLACES, KILL)
 # review R1: nothing of the caller and no limit stays in this module: every plain value goes, but for the names that are still needed (S is empty)
-KEEP = ("FILES", "FOLDERS", "NEVER_EVENTS", "WHERE", "READY", "END", "FAILED", "REFUSED", "NO_BARRIER", "module", "wanted", "KEEP", "S")
+KEEP = (*(("WORK", "CLOCKS", "PLACES", "KILL", "ALLOW", "QUIET", "NO_CODE", "PR_SET_SECCOMP") if DISK else ()), "FILES", "FOLDERS", "NEVER_EVENTS", "WHERE", "READY", "END", "FAILED", "REFUSED", "NO_BARRIER", "module", "wanted", "KEEP", "S")
 for n in [n for n, v in globals().items() if isinstance(v, (int, float, str, bytes, tuple, list, dict, set)) and n not in KEEP and not n.startswith("__")]:
     del globals()[n]
 globals().pop("n", None)
@@ -365,6 +393,8 @@ try:
     part = importlib.import_module(module).prepare()[wanted]
 except Exception as e:  # noqa: BLE001
     leave("failed", f"loading: {type(e).__name__}: {e}", FAILED)
+if close_files is not None:                                            # phase 2, before the input exists: no files any more
+    close_files()
 os.write(1, READY)
 head = json.loads(frame())
 blobs = [frame() for _ in range(head["blobs"])]

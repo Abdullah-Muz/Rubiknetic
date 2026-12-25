@@ -28,7 +28,7 @@ from pathlib import Path
 
 CHILD = Path(__file__).resolve().parent / "g6_guard_child.py"
 # the guard's own files, compared before every use (review W3); a test compares the values with the files
-CHILD_SHA256 = "7b8baaa6c2ebdda881cf6fee99da095d8b577d28345b9aeb8fa8458c4b7ae63c"
+CHILD_SHA256 = "c678ab7bcb12e46398d9442a848720c82c4171fd63ff3f215024934cdaf2d4a7"
 PROBE_SHA256 = "a3933906b7771dde2723277d1c0e305296d3be920b9b6913c0bd429b4f354182"
 MADE_UP = CHILD.parent / "results/guard_made_up_readings_2026-12-24.json"      # pinned; tried before a start (review W1)
 TRIAL_TURNS = 4
@@ -46,7 +46,7 @@ WITH_PACKAGE = {"numpy": ("numpy", "numpy.fft", "numpy.lib.stride_tricks", "nump
                 "scipy": ("scipy", "scipy.interpolate", "scipy.ndimage", "scipy.optimize", "scipy.spatial", "scipy.spatial.transform", "scipy.special", "scipy.stats")}
 POLL_S = 0.02
 HALT_S = 1.0                            # the caller looks every POLL_S; a longer gap means that it stood still (halted by the runner when memory is short)
-PARTS = {"read_view": (bytes, list), "finish_reading": (list,), "plan_from_reading": (bytes,)}
+PARTS = {"read_view": (bytes, list), "finish_reading": (list,), "plan_from_reading": (bytes,), "compile_plan": (bytes,), "loaded": ()}      # "loaded": asks only whether the program can be loaded
 # what no input may name: it leads to the solve, the list or a file (draft section 3.4: only a random ticket). Wider than exact names, as ``g6_compile.TELLS`` (review L5)
 TELLS = re.compile(r"scrambl|seed|draw|trial|stage|recolour|registry|attempt|solution|cubie|plan_?path|run_?(dir|folder|path)|^(r|tid|exp|length|run|out|path|draw)$", re.I)
 _PATH = re.compile(r"(^|[\s\"'=(,;])(/[A-Za-z0-9_.-]+(/|$)|\\\\|[A-Za-z]:[\\/]|~[/\\]|\.\.?[\\/])")
@@ -76,6 +76,7 @@ class Program:
     packages: tuple = ()
     preload: tuple = ()                     # library modules beyond STANDARD and WITH_PACKAGE
     text_line_ends: bool = True             # hashes with line ends as LF, as everywhere in G6
+    disk: bool = False                      # the files are really there while the program loads, read-only: the compiler (G6_COMPILER_GUARD_2026-12-24.md)
 
 
 def sha256(p: Path, text: bool = True) -> str:
@@ -126,7 +127,7 @@ def input_problems(part: str, inputs: list) -> list[str]:
         except (ValueError, TypeError, RecursionError):
             return ["the input is not JSON"]
     for kind, v in _walk(texts):
-        if kind == "name" and (not isinstance(v, str) or TELLS.search(v)):
+        if kind == "name" and (not isinstance(v, str) or TELLS.search(v) and not (part == "compile_plan" and v in ("solution", "length"))):      # a planning result holds the solver's own
             out.append(f"the input names {v!r}")
         if isinstance(v, str) and _PATH.search(v):
             out.append("the input holds a path")
@@ -164,6 +165,10 @@ def reply_problems(part: str, r) -> list[str]:
         ok = set(r) == {"known", "raw"} and isinstance(r["known"], bool)
     elif part == "finish_reading":
         ok = set(r) == {"fields", "raw"} and isinstance(r["fields"], dict)
+    elif part == "loaded":
+        ok = r.get("loaded") is True
+    elif part == "compile_plan":
+        ok = isinstance(r.get("meta"), dict) and isinstance(r["meta"].get("moves"), str) and isinstance(r.get("ops"), list) and "fail" in r
     else:
         s, p = r.get("solver"), r.get("plan")
         ok = r.get("action") in ("PLAN", "SAFE_STOP") and isinstance(r.get("reason"), str) and isinstance(s, dict) and "solution" in s and (s["solution"] is None or isinstance(s["solution"], str)) \
@@ -216,7 +221,7 @@ def _settings(program: Program, part: str, limits: Limits, without: tuple = ()) 
     preload = [*STANDARD, *(m for n in names for m in WITH_PACKAGE.get(n, (n,))), *program.preload]
     return json.dumps({"files": {k: list(v) for k, v in program.files.items()}, "runtime": runtime, "python_path": [STDLIB, f"{STDLIB}/lib-dynload", "/site"], "preload": preload,
                        "program_path": list(program.program_path), "module": program.module, "part": part, "seconds": int(limits.seconds) + 1, "megabytes": int(limits.megabytes),
-                       "text_line_ends": program.text_line_ends, "checks": "checks" not in without, "filter": "filter" not in without}).encode()
+                       "text_line_ends": program.text_line_ends, "disk": program.disk, "checks": "checks" not in without, "filter": "filter" not in without}).encode()
 
 
 @dataclass
@@ -230,8 +235,8 @@ class Answer:
 def call(part: str, inputs: list, program: Program, limits: Limits, *, _without: tuple = ()) -> Answer:
     """One guarded call. ``_without``: "checks" switches the Python checks inside off, "filter" the filter for system calls; only for the tests that show what each layer
     does alone. Every failure is a ``GuardFailed``."""
-    if part == "compile_plan":
-        raise GuardFailed("not_available", "the compiler needs MuJoCo and a guarded process of its own, which is not built")
+    if part == "compile_plan" and not (isinstance(program, Program) and program.disk):
+        raise GuardFailed("not_available", "the compiler needs MuJoCo and a guarded process of its own, which is not connected")
     probs = input_problems(part, inputs)
     if probs:
         raise GuardFailed("input", "; ".join(sorted(set(probs))[:3]))
@@ -244,7 +249,7 @@ def call(part: str, inputs: list, program: Program, limits: Limits, *, _without:
             raise GuardFailed("input", "too large")
         p = subprocess.Popen([PYTHON, "-S", "-s", "-P", "-B", str(CHILD)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={}, cwd="/", close_fds=True,
                              start_new_session=True, bufsize=0)
-        return _talk(p, part, settings, todo, limits, clock)
+        return _talk(p, part, settings, todo, limits, clock, program.disk and "filter" not in _without)
     except GuardFailed:
         raise
     except Exception as e:  # noqa: BLE001  (OSError, MemoryError, ValueError: none of them may look like an interruption or go up as something else; review L4)
@@ -270,7 +275,15 @@ def _words(err: bytes) -> dict:
     return {}
 
 
-def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _Clock) -> Answer:
+def _filters(pid: int) -> int:
+    """How many filters for system calls the kernel holds for this process."""
+    try:
+        return int(re.search(r"^Seccomp_filters:\s*([0-9]+)", Path(f"/proc/{pid}/status").read_text(), re.M).group(1))
+    except (OSError, AttributeError):
+        return 0
+
+
+def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _Clock, two_phases: bool = False) -> Answer:
     """The input is sent only after the child has said that its barriers are up and the program is loaded (review M2)."""
     def in_time():
         if clock.used() > limits.seconds:
@@ -311,6 +324,8 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
         if not ready and len(out) >= len(READY):
             if out[:len(READY)] != READY or writing:
                 raise GuardFailed("reply", "words before the reply")
+            if two_phases and _filters(p.pid) != 3:                    # clock, loading, working: looked at from outside, before the input is sent
+                raise GuardFailed("barrier", "the filter that closes the files is not on")
             del out[:len(READY)]
             ready, writing, todo = True, True, memoryview(inputs)
             sel.register(p.stdin, selectors.EVENT_WRITE)
