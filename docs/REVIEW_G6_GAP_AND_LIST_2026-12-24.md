@@ -86,4 +86,4 @@ So 20 hours are not surely too small, but there is no margin. **24 hours are rig
 
 ## Not checked
 
-The other nine plans of round 3 (compared by the author); long plans; the behaviour with another robot model; the announcement and the runner beyond the lines named; no test file was run.
+The other eight plans of round 3 (compared by the author); long plans; the behaviour with another robot model; the announcement and the runner beyond the lines named; no test file was run.
