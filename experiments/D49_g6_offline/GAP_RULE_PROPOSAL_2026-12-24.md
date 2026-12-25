@@ -14,6 +14,8 @@
 - Judged is the grip that is flown (one layer). What lies below a limit only with the two-layer grip is listed. The output names gaps and operations, **never a move**, because whoever checks scored plans before a freeze must not see them.
 - About 26 seconds and 0.6 GB for a six-turn plan (`FACT`, table below); about 1.5 minutes for a long one (`INFERENCE`).
 - *Not looked at:* the arms' real motion (1 to 2 mm of tracking error and more), and the stand during arm A's moves without the cube (12.1 mm there, D35).
+- **For plans that count** (`--counted`): the list must also name the turns of every cube and the commit it was made at; otherwise `NOT_MEASURED`. The compile summary now does; `gap_check.py --make-list` writes such a list for other plans. The result names each list with its SHA-256.
+- **The registration step reads the result itself** (`g6_registered_list.py --gaps`) and works every word out again from the stored rows and the plans. `TOUCHES`, `NEAR`, `NOT_MEASURED`, a missing plan or another list than the compile summary: no list is written. `BELOW` is printed and registered.
 - *Known limit:* a plan cut everywhere in the same way is a smaller genuine plan. Only the list (hash, turns) shows that it is not the one that is meant.
 - G4's `indep_check.py` is no help here: it runs the simulation twice to test the controller and looks at no plan (`FACT`, read).
 

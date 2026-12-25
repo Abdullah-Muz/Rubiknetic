@@ -467,6 +467,7 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
             "allowed_tag": G4_R2["allowed_tag"], "workers": workers, "driver": "D49 g6_compile.py (UNSCORED)",
             "compile_batch_sha256": sha256_file(CB_PATH), "specs": prov}
     import g6_draws as GD
+    meta["commit"] = commit_now()
     meta[GD.PLANNER_DATA_FIELD] = GD.planner_data_now()      # after the last plan: a file changed meanwhile shows here, and no list takes such a summary
     summary = {"meta": meta, "compiled_ok": len(tasks) - len(fails),
                "fail_by_kind": {f"{k[0]}: {k[1]}": v for k, v in Counter(
@@ -484,6 +485,21 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
 
 
 # ------------------------------------------------------------------ camera route: a plan made from a reading (draft v3.1 §3)
+def commit_now(folder: Path = RO.REPO) -> str:
+    """For the compile summary: the commit the plans were made at. "+changed" if files that git follows are changed, "unknown" without git; neither is taken for plans that count (gap_check.py --counted)."""
+    import subprocess
+    folder = Path(folder).resolve()
+    for exe in ("git.exe", "git") if str(folder).startswith("/mnt/") else ("git",):      # FACT: on a Windows disk git of WSL needs minutes for "status", git.exe a moment
+        try:
+            root = str(folder) if exe == "git" else subprocess.run(["wslpath", "-w", str(folder)], capture_output=True, text=True, check=True).stdout.strip()
+            head, changed = (subprocess.run([exe, "--no-optional-locks", "-c", "safe.directory=*", "-C", root, *a], capture_output=True, text=True, check=True, timeout=300).stdout.strip()
+                             for a in (("rev-parse", "HEAD"), ("status", "--porcelain", "--untracked-files=no")))
+            return head + ("+changed" if changed else "")
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return "unknown"                                   # a missing git must not lose hours of compiling
+
+
 # The second way in. The first one (specs of known draws, everything above) is not changed by it and shares only the frozen planner and compiler.
 READING_COMPILE_ENABLED = False        # no plan is compiled this way until G5 is connected; tests switch it on and hand in a made-up compiler
 READING_PLAN_SCHEMAS = ("g6-start-plan-v1", "d61-g6-plan-from-reading-v1")       # our stored planning result; inside it what the wrapper of D61 returns

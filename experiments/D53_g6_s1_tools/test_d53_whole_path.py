@@ -76,7 +76,7 @@ class Path_:
         """The registered list as the real builder makes it (route paper: the only one that can be started today)."""
         f, seeds = self.tmp / f"{stage}.json", S_LIST if stage == "S" else R_LIST
         assert RL.main(["--stage", stage, "--choices", "P-960", "--out", str(f), "--base", str(self.d), "--specs", ",".join(str(self.d / f"spec_{s}.json") for s in seeds),
-                        "--summary", str(self.d / "compile_summary.json"), "--plans", str(self.d / "plans"), *more]) == 0
+                        "--summary", str(self.d / "compile_summary.json"), "--plans", str(self.d / "plans"), "--gaps", str(self.d / "gaps.json"), *more]) == 0
         return f
 
     def announce(self, f):
@@ -117,6 +117,7 @@ def op(six, tmp_path, monkeypatch):
         monkeypatch.setattr(m, "stage_of", lambda t: stage[t["seed"]])
     for m, n, v in ((GO, "NEED", {"short": 2}), (GO, "SHORT_TURNS", (1, 10)), (GO, "PLANNED", {}), (RULE, "PLANNED_SOLVES", 2), (RULE, "MIN_OPS", 1),
                     (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (RL.C, "decision_log_texts", lambda *a, **k: [("log", ROWS)]),
+                    (RL, "gap_problems", lambda *a: ([], [])),      # the plans of this walk are of D10, older than the stand gate and never measured; the question itself: test_d53_registration_gaps.py
                     (RL, "rule_of", lambda stage: {"kind": "inverse_of_g4_draw", "offset": 500000, "length": 6, "step": 1000}),
                     (RL.SA, "own_block_tags", lambda s: {RL.BLOCK_TAG}),
                     (RL.TL, "build", lambda *a, _b=RL.TL.build, **k: _b(*a, fixture=True, **k)), (PR, "run_failures", lambda out, doc: {}),

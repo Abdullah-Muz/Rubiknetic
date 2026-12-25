@@ -2,6 +2,9 @@
 
   python -B gap_check.py --code CHECKOUT --known FILE [FILE ...] --out NEW_FILE.json --plans PLAN.json [PLAN.json ...]
 
+  ... --counted ...                                        for plans that will count: the list must also name the turns of every cube and the commit it was made at
+  python -B gap_check.py --make-list LIST.json --plans PLAN.json [PLAN.json ...]          writes such a list; to be made in the same step as the plans, and committed at once
+
 CHECKOUT: has the robot model and G4's files; only read. FILE: says which plan has which SHA-256: a run's MANIFEST.json, a trial list, a compile summary of g6_compile.py, a camera solve's START.json, or the
 output of ``sha256sum`` made when the plans were compiled.
 
@@ -34,6 +37,7 @@ import json
 import math
 import re
 import resource
+import subprocess
 import sys
 import time
 import traceback
@@ -263,6 +267,55 @@ def fits(p: dict, M) -> list[str]:
     return why
 
 
+COMMIT = re.compile(r"([0-9a-f]{40})(\+smoke)?")          # a manifest writes "+smoke"; "+changed" (g6_compile.py: the checkout had changes) is no commit
+
+
+def origin(files: list) -> list[dict]:
+    """[{"file", "sha256", "commit" or None}] of the lists themselves, for the output: afterwards somebody must be able to say which version was used (second look, G6)."""
+    out = []
+    for f in files:
+        raw = Path(f).read_bytes()
+        try:
+            d = json.loads(raw)
+        except ValueError:
+            d = {}
+        c = (d.get("commit") or (d.get("meta") if isinstance(d.get("meta"), dict) else {}).get("commit")) if isinstance(d, dict) else None
+        m = COMMIT.fullmatch(str(c))
+        out.append({"file": str(f), "sha256": hashlib.sha256(raw).hexdigest(), "commit": m.group(1) if m else None})
+    return out
+
+
+def not_tied(name: str, known: dict, lists: list) -> list[str]:
+    """For plans that count: what the list lacks. ``name``: as in ``known``."""
+    k = known.get(name)
+    if k is None:
+        return []                                                              # ``meant`` says so
+    at = next(x["commit"] for x in lists if x["file"] == k["from"])
+    return ([] if k["moves"] else ["the list does not name the turns of this cube"]) + ([] if at else ["the list does not name the commit it was made at"])
+
+
+def make_list(plans: list, out: Path) -> dict:
+    """{"commit", "plans": [{"file", "sha256", "moves"}]}. The commit is asked for where the plans lie; without git, or with changed files there that git follows, there is no list."""
+    where = plans[0].resolve().parent
+    for exe in ("git.exe", "git") if str(where).startswith("/mnt/") else ("git",):          # FACT: on a Windows disk git of WSL needs minutes for "status", git.exe a moment
+        try:
+            root = str(where) if exe == "git" else subprocess.run(["wslpath", "-w", str(where)], capture_output=True, text=True, check=True).stdout.strip()
+            ask = lambda *a: subprocess.run([exe, "--no-optional-locks", "-c", "safe.directory=*", "-C", root, *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: B023,E731
+            commit, changed = ask("rev-parse", "HEAD"), ask("status", "--porcelain", "--untracked-files=no")
+            break
+        except (OSError, subprocess.CalledProcessError):
+            continue
+    else:
+        raise ValueError("git does not say at which commit the plans were made")
+    if changed:
+        raise ValueError("files that git follows are changed: the plans belong to no commit")
+    rows = [{"file": f.name, "sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "moves": read_plan(f.read_bytes())["meta"]["moves"]} for f in plans]
+    d = {"what": "compiled plans with their SHA-256 and turns, made with gap_check.py --make-list", "commit": commit, "plans": rows}
+    with open(out, "x", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(d, indent=1) + "\n")
+    return d
+
+
 def known_plans(files: list) -> dict:
     """{name of the plan file, or folder/name: {"sha256", "moves" or None, "from"}} from every list that names plans with their hashes. Two different hashes for one name: an error."""
     out: dict = {}
@@ -273,10 +326,13 @@ def known_plans(files: list) -> dict:
         old = out.get(name)
         if old and old["sha256"] != sha:
             raise ValueError(f"{name} has two different SHA-256 in {old['from']} and {src}")
-        out[name] = {"sha256": sha, "moves": moves or (old or {}).get("moves"), "from": str(src)}
+        if old and old["moves"] and moves and old["moves"] != moves:
+            raise ValueError(f"{name} is for two different cubes in {old['from']} and {src}")
+        named[0] += 1
+        out[name] = {"sha256": sha, "moves": moves or (old or {}).get("moves"), "from": old["from"] if old and old["moves"] and not moves else str(src)}
     for f in files:
         f, text = Path(f), Path(f).read_text(encoding="utf-8")
-        n = len(out)
+        named = [0]
         try:
             d = json.loads(text)
         except ValueError:
@@ -287,6 +343,8 @@ def known_plans(files: list) -> dict:
                 add(Path(m.group(2)).name, m.group(1), None, f)
             d = {}
         if isinstance(d, dict):
+            for t in d.get("plans") if isinstance(d.get("plans"), list) else []:         # --make-list
+                add(Path(t["file"]).name, t["sha256"], t["moves"], f)
             for t in d.get("trials") or []:
                 if isinstance(t, dict) and t.get("plan") and t.get("plan_sha256"):
                     add(Path(t["plan"]).name, t["plan_sha256"], t.get("sequence") or t.get("solution"), f)
@@ -297,7 +355,7 @@ def known_plans(files: list) -> dict:
                 add(Path(name).name, sha, next((r.get("moves") for r in d.get("records") or [] if name == f"seq_{r.get('seed')}.json"), None), f)
             if d.get("plan_sha256") and "ticket" in d:                         # the start of a camera solve; its plan lies beside it
                 add(f"{f.resolve().parent.name}/plan.json", d["plan_sha256"], d.get("solution"), f)
-        if len(out) == n and n == 0:
+        if not named[0]:
             raise ValueError(f"{f} names no plan with its SHA-256")
     return out
 
@@ -432,17 +490,19 @@ def available_mb() -> int:
     return int(re.search(r"^MemAvailable:\s*([0-9]+)", Path("/proc/meminfo").read_text(), re.M).group(1)) // 1024
 
 
-def check(files: list, known: dict, hold: str, M, report, test: list[str], out: Path, head: dict) -> dict:
+def check(files: list, known: dict, hold: str, M, report, test: list[str], out: Path, head: dict, lists: list | None = None) -> dict:
     """``M``: the measuring object, or None if ``test`` says that it cannot be trusted. The file is written again after every plan."""
     plans: dict = {}
     for f in files:
         t0, r, rows = time.monotonic(), None, []
         name = f.stem if f.stem not in plans else str(f)
+        key = f"{f.resolve().parent.name}/{f.name}"
+        tied = not_tied(key if key in known else f.name, known, lists) if lists is not None else []
         raw = b""
         try:
             raw = f.read_bytes()
             p = read_plan(raw)
-            why = test or meant(f, raw, p, known) + whole(p) or fits(p, M)
+            why = test or meant(f, raw, p, known) + tied + whole(p) or fits(p, M)
             if not why:
                 rows = measure_plan(M, p)
                 r = judge(p["ops"], rows, hold, report)
@@ -459,13 +519,26 @@ def check(files: list, known: dict, hold: str, M, report, test: list[str], out: 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--plans", nargs="+", type=Path, required=True)
-    ap.add_argument("--known", nargs="+", type=Path, required=True)
-    ap.add_argument("--code", type=Path, required=True)
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--known", nargs="+", type=Path)
+    ap.add_argument("--code", type=Path)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--counted", action="store_true", help="the plans will count: their list must name turns and commit")
+    ap.add_argument("--make-list", type=Path, metavar="LIST.json")
     ap.add_argument("--hold", choices=DEPTHS, default="c1")
     a = ap.parse_args(argv)
+    if a.make_list:
+        try:
+            d = make_list(a.plans, a.make_list)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print("REFUSED:", e)
+            return REFUSED
+        print(f"{len(d['plans'])} plans listed at commit {d['commit']}. Commit {a.make_list} now.")
+        return 0
+    if not (a.known and a.code and a.out):
+        ap.error("--known, --code and --out are needed")
     try:
         measuring, report, known = tool("clearance_remeasure"), tool("clearance_report"), known_plans(a.known)
+        lists = origin(a.known)
     except (OSError, RuntimeError, ValueError) as e:
         print("REFUSED:", e)
         return REFUSED
@@ -479,8 +552,8 @@ def main(argv=None) -> int:
         why = [f"check of the check: {x}" for x in test_problems(test)]
     except Exception as e:  # noqa: BLE001
         M, test, why = None, {}, [f"the measuring program does not run: {type(e).__name__}: {e}"[:300]]
-    head = {"what": "real gaps of compiled plans; static geometry, no step (UNSCORED)", "tools": TOOLS, "code": str(a.code), "hold": a.hold, "known": [str(f) for f in a.known], "check_of_the_check": test}
-    plans = check(a.plans, known, a.hold, M, report, why, a.out, head)
+    head = {"what": "real gaps of compiled plans; static geometry, no step (UNSCORED)", "tools": TOOLS, "code": str(a.code), "hold": a.hold, "counted": a.counted, "known": lists, "check_of_the_check": test}
+    plans = check(a.plans, known, a.hold, M, report, why, a.out, head, lists if a.counted else None)
     print(table(plans))
     s, mb = worst(plans), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     print(f"{s}: {sum(r['state'] == OK for r in plans.values())} of {len(plans)} plans ok; peak memory {mb:.0f} MB" + (f" (more than {MOST_MB})" if mb > MOST_MB else ""))

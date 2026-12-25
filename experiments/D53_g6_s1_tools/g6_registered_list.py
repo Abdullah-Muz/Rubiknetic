@@ -2,7 +2,7 @@
 
   g6_registered_list.py --stage S --choices P-NNN --out S.json [--base DIR]
   g6_registered_list.py --stage R --choices P-NNN --stage-s-list S.json --out R.json [--base DIR]
-  route "paper" only: --specs A.json,B.json,... --summary SUMMARY.json --plans DIR   (compiled plans, no redraws)
+  route "paper" only: --specs A.json,B.json,... --summary SUMMARY.json --plans DIR --gaps GAPS.json   (compiled plans, no redraws)
   --preview: writes the list as far as it is known, with every missing item marked; no program can start such a file
 
 It decides nothing. What the draft fixes is written here with its section. What the draft leaves open is read from ONE decision-log row of the
@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 import d53_common as C
+import gap_check as GAP  # noqa: E402
 import g6_camera_start as CS  # noqa: E402
 import g6_exec as GX  # noqa: E402
 import g6_go as GO  # noqa: E402
@@ -111,10 +112,40 @@ def camera_trials(stage: str, ch: dict, hold: str) -> list[dict]:
     return out
 
 
+def gap_problems(gaps: Path, trials: list[dict], summary: Path, hold: str, base: Path) -> tuple[list[str], list[str]]:
+    """(problems, places below a limit): no list is registered over a plan that touches, comes nearer than 5 mm, or was not measured (GAP_RULE_PROPOSAL_2026-12-24.md). The result file is not believed:
+    it must come from the tools of today, for plans that count, with this compile summary as its list; and every word is worked out again from its rows and the plan itself."""
+    try:
+        d = json.loads(Path(gaps).read_text(encoding="utf-8"))
+        report = GAP.tool("clearance_report")
+        p = [f"gaps: {w}" for w, ok in (("made with other measuring programs", d["tools"] == GAP.TOOLS), ("not finished", d["complete"] is True), (f"not measured for hold {hold}", d["hold"] == hold),
+                                       ("not made with --counted", d["counted"] is True)) if not ok] + [f"gaps: check of the check: {x}" for x in GAP.test_problems(d["check_of_the_check"])]
+        if not any(x["sha256"] == C.sha256_file(summary) and GAP.COMMIT.fullmatch(str(x["commit"])) for x in d["known"]):
+            p.append("gaps: the list they were made with is not this compile summary, or it names no commit")
+        by, below = {r["sha256"]: r for r in d["plans"].values()}, []
+        for t in trials:
+            r = by.get(t["plan_sha256"])
+            if r is None:
+                p.append(f"{t['tid']}: NOT_MEASURED: its plan is not in {Path(gaps).name}")
+                continue
+            plan = GAP.read_plan((Path(base) / t["plan"]).read_bytes())
+            why = list(r["not_measured"]) + GAP.whole(plan) + ([] if plan["meta"]["moves"] == t["solution"] else ["made for another cube"])
+            again = GAP.judge(plan["ops"], r["rows"], hold, report)
+            state = GAP.NOT_MEASURED if why and again["state"] != GAP.TOUCHES else again["state"]
+            if state not in (GAP.OK, GAP.BELOW):
+                p.append(f"{t['tid']}: {state}: " + "; ".join([f"operation {x['operation']}, {x['path']}, {x['real_mm']:.1f} mm" for x in again["touches"] + again["near"]][:3] + (why + again["not_measured"])[:3]))
+            elif state != r["state"]:
+                p.append(f"{t['tid']}: NOT_MEASURED: the file says {r['state']}, its own rows give {state}")
+            below += [f"{t['tid']}: operation {x['operation']}, {x['path']}, {x['real_mm']:.1f} mm (limit {x['limit_mm']:g})" for x in again["below"]]
+        return p, below
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError, StopIteration) as e:
+        return [f"gaps: {gaps} cannot be used ({type(e).__name__}: {e})"[:300]], []
+
+
 def paper_trials(stage: str, ch: dict, hold: str, cfg: dict, base: Path, paper: dict) -> tuple[list, list, list[str]]:
     """(trials, compile summaries, problems): checked by the builder of the preparation lists, then marked as registered."""
-    if not all(paper.get(k) for k in ("specs", "summary", "plans")):
-        return [], [], ["route paper needs --specs, --summary and --plans (compiled plans; draft v2 §3.3)"]
+    if not all(paper.get(k) for k in ("specs", "summary", "plans", "gaps")):
+        return [], [], ["route paper needs --specs, --summary and --plans (compiled plans; draft v2 §3.3), and --gaps (their measured gaps)"]
     try:
         doc, _ = TL.build(paper["specs"], paper["summary"], paper["plans"], base, exp=ch[f"name_{stage}"], tid_prefix=ch[f"name_{stage}"],
                           config_over={**cfg, "compute_cap_h": 1e6}, seed_check="none")
@@ -129,7 +160,10 @@ def paper_trials(stage: str, ch: dict, hold: str, cfg: dict, base: Path, paper: 
             probs.append(f"{t['tid']}: draw rule {t['draw_rule']} is not that of stage {stage}")
         if t["r"] != 0:
             probs.append(f"{t['tid']}: r = {t['r']}; this builder does not write the evidence of skipped draws (draft v2 §3.3)")
-    return [{**t, "scored": True, "hold": hold} for t in trials], doc["compile_summaries"], probs
+    more, below = gap_problems(paper["gaps"], trials, paper["summary"], hold, base)
+    for x in below:
+        print("below a limit, flown as it is and named in the report:", x)
+    return [{**t, "scored": True, "hold": hold} for t in trials], doc["compile_summaries"], probs + more
 
 
 def stage_s_problems(path, ch: dict, cfg_s: dict) -> tuple[str | None, list[str]]:
@@ -198,12 +232,13 @@ def main(argv=None) -> int:
     ap.add_argument("--specs", help="route paper: comma-separated plan specs")
     ap.add_argument("--summary", type=Path, help="route paper: the compile summary")
     ap.add_argument("--plans", type=Path, help="route paper: the folder of compiled plans")
+    ap.add_argument("--gaps", type=Path, help="route paper: the output of gap_check.py --counted over these plans")
     ap.add_argument("--preview", action="store_true", help="show the list with its missing items; the file cannot be started")
     a = ap.parse_args(argv)
     if a.out.exists():
         print(f"REFUSED: {a.out} exists (never overwritten)", file=sys.stderr)
         return 2
-    paper = {"specs": [Path(x) for x in (a.specs or "").split(",") if x.strip()], "summary": a.summary, "plans": a.plans}
+    paper = {"specs": [Path(x) for x in (a.specs or "").split(",") if x.strip()], "summary": a.summary, "plans": a.plans, "gaps": a.gaps}
     doc, miss = build(a.stage, texts=C.decision_log_texts(), choices_pid=a.choices, reg_path=GO.registry_of_record(), base=a.base,
                       stage_s_list=a.stage_s_list, paper=paper, preview=a.preview)
     if miss and not a.preview:

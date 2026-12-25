@@ -520,3 +520,10 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 - **G1** a plan must be whole, genuine and named by a list before its gaps count (`whole`, `fits`, `meant` in `gap_check.py`); 40 damaged plans refused, 300 of 300 small changes found. **G2** codes from 10 on, a crash has its own. **G3** the stand is compared too. **G4, G5** `NEAR` below 5 mm; a touching or near plan stops the registration.
 - **L1** the user's row must name the one list. **L2** the common 60 hours are added up by hand; the draft says so. **L3** reason of choice R corrected.
 - Pinned file changed: `g6_compile.py` writes the SHA-256 of every plan file into its summary.
+
+## The compiler's guarded process, stage 1, and the registration conditions (2026-12-24)
+
+- Guard for the compiler: `G6_COMPILER_GUARD_2026-12-24.md`. Built with a stand-in; the real compiler and MuJoCo were never started in it. Not connected, not reviewed.
+- Second look of the gap check, G6 and G7: lists for counted plans name turns and commit; the registration step stops on touching, near and not measured plans. Not built: L4 (low), the pose log among the words of a row.
+- Found in the gap check while doing this: a **second** list that named no plan was passed over in silence; two lists that gave one plan to two cubes were accepted. Both are refused now.
+- Pinned files changed: `g6_compile.py` (names its commit in the summary, two halves), `g6_guard.py`, `g6_guard_child.py`, `g6_integrity.py`; new on the list `g6_compile_inside.py`.

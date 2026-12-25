@@ -1,6 +1,13 @@
 # G6: the guarded process for the compiler
 
-2026-12-24. **UNFINISHED.** UNSCORED; `PROPOSAL`; NOT IN FORCE. **Stage 1: page, code and tests with a stand-in compiler. Not connected; the real compiler and MuJoCo were never started in it.** It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
+2026-12-24. UNSCORED; `PROPOSAL`; NOT IN FORCE; **not reviewed.** It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
+
+| | |
+|---|---|
+| **Built** | stage 1: the two phases, the compile step cut in two halves, tests |
+| **Has run** | the guard with a **stand-in** for the compiler; the real planner; two real plans of round 3 and the largest of round 2, handed out by the stand-in |
+| **Has never run** | **the real compiler and MuJoCo inside the guard.** Whether they live with the allowed calls is not known |
+| **Connected** | no. `READING_COMPILE_ENABLED` is off, `g6_camera_g5` still lists the part as missing |
 
 ## 1. What it must stop
 
@@ -35,7 +42,47 @@ Before it sends the input, the caller looks from outside whether the second filt
 5. **When memory gets short, the runner halts its worker, not this process.** It goes on computing within its own limit (proposal 1,500 MB; compiling alone needs about 660 MB). To halt it as well, `g6_interruptions.py` would have to know it: stage 2.
 6. That a compile inside gives the same bytes as outside. That is the test of stage 2: the ten plans of round 3. It compiles, so it needs the user's yes.
 
-## 4. Files
+## 4. What was tried
+
+### Ways to learn the true state, the scramble or its solution
+
+`test_d49_compiler_guard_leaks.py`: a caller holds a secret in all the places below; a hostile stand-in looks for it while loading and after the input came, and reports what it finds. Two callers with different secrets get the same report to the last letter. A secret put into the input on purpose is found, so the search works.
+
+| Way | Tried | Result |
+|---|---|---|
+| arguments, also those the kernel keeps on the stack | yes | only the guard's own two words |
+| environment | yes | empty; at the start two settings of the guard |
+| working folder | yes | `/work`, empty |
+| files: run folder, list, manifest, other plans, start record, log, timing file, `/proc`, `/tmp`, shared memory | yes | not there. The whole tree was listed: the program's own files and the Python installation |
+| open handles, also one the caller hands on | yes | three pipes; nothing waits in the input while the program loads |
+| all readable memory of the process, all Python objects | yes, both phases | nothing |
+| everything handed over, recorded on the caller's side | yes | the same for every solve but for the planning result |
+| 31 calls to the kernel (caller's memory, sockets, shared memory, key store, name of the machine, threads, ...) | yes, both phases | each ends the process |
+| error text, exit code, words on the error output | yes | go outwards only, at most 400 letters; never a plan |
+| something left behind for the next call | yes | not possible |
+| program files that name a draw or list of G6, or make scrambles | yes | none among the stand-in's files; **to be repeated for the real compiler's longer list of files** |
+| what MuJoCo or the real compiler could do | **no** | they were not started |
+| a helper outside that signals on purpose (load, locks on shared files, timing) | **no** | the guard is built against mistakes, not against two programs that work together |
+| a fault of the kernel, or a changed Python, numpy or scipy | **no** | trusted |
+
+**What the process does know, and must:** the solver's own solution. Turned round it is the state **that was read** (`read_state` in the same input adds nothing). If the camera read rightly, that is the true state. It cannot know whether the reading was right, or how the cube was scrambled.
+
+**Two things found, left open** (each has a test that states it; neither says anything about the cube):
+1. While loading, the time of day can be learned from the date of a file. To close it, asking for file dates must be forbidden; whether MuJoCo needs that is a question for stage 2.
+2. A pinned file that the program left open while loading can still be read afterwards.
+
+### Saving and reading back
+
+`test_d49_compiler_guard_data.py`: three stored plans in numpy's number types go out of the process, through the real gate, into `plan.json` by the real session, and back. Every field equals the stored plan, 1 and 1.0 told apart; the real check of the files and the gap check accept the result. 95 and more operations pass by size (put together from a real plan). Taking the conversion line out makes a test fail. `FACT`: none of the 285 stored plans holds NaN or infinity; if one ever came, the solve fails with the reason named, before an arm moves.
+
+**Still covered by stand-ins only**
+- the search for a plan, and the types it returns: taken from reading the frozen source, not seen
+- loading MuJoCo and the robot model in the guard; calls, threads, memory, time
+- a plan of 20 turns: none has ever been compiled
+- camera and reader
+
+## 5. Files
+## 5. Files
 
 | File | Change |
 |---|---|
@@ -47,11 +94,15 @@ Before it sends the input, the caller looks from outside whether the second filt
 
 **No frozen, planner or controller file changes.** They are read, pinned by hash, and copied into the process.
 
-## 5. Stages
+## 6. Stages
 
 | Stage | Content | Needs | State |
 |---|---|---|---|
-| 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner | nothing | **UNFINISHED, paused:** page, code and 30 tests are there and pass; two older guard test files were not run again on the last state; not reviewed |
+| 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner, attempts to break it, real plans saved and read back | nothing | **done, not reviewed** |
 | 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | open |
 | 3 | round 3's plans inside against the stored ones, byte for byte | the user's yes; 11 to 21 minutes for each plan of six turns | open |
 | 4 | connection, then a review | G5's parts | open |
+
+**A short real start (stage 2, not run).** `G.call("loaded", [], program, Limits(300, 1500))` with the real compiler's files loads compiler, robot model and tables, answers "loaded", and ends. No plan goes in and none is compiled. Expected: one to three minutes for each try (*guess*; it has not been timed), below 1 GB. Several tries are likely, because each forbidden call ends one try. Needs first: the list of the real compiler's files with their hashes, robot model and meshes included. It loads MuJoCo, so it needs a free machine and a yes.
+
+**For the reviewer:** is the count of filters from outside enough? Are the two open points acceptable? Is the list of ways complete?
