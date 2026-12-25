@@ -13,8 +13,6 @@ import pytest
 import seed_audit as SA
 
 REPO = SA.REPO
-PILOT_R2_SKIP = ("reads experiments/E9_scored_g4/pilot_r2/trials.json, which is not read while the G4 round-2 pilot runs "
-                 "(P-203); set RUBIKNETIC_READ_PILOT_R2=1 once its report is final")
 
 
 def _tree(tmp_path):
@@ -213,7 +211,6 @@ def test_registry_is_well_formed():
         assert e.use and e.source
 
 
-@pytest.mark.skipif(os.environ.get("RUBIKNETIC_READ_PILOT_R2") != "1", reason=PILOT_R2_SKIP)
 def test_registry_matches_committed_constants():
     """PR2 trials (committed trials.json; the run folder is never opened), the seq_tour guard, the G4 scored block
     and the G4 draw offset, all read as text."""

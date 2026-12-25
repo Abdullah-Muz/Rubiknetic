@@ -117,6 +117,7 @@ def op(six, tmp_path, monkeypatch):
         monkeypatch.setattr(m, "stage_of", lambda t: stage[t["seed"]])
     for m, n, v in ((GO, "NEED", {"short": 2}), (GO, "SHORT_TURNS", (1, 10)), (GO, "PLANNED", {}), (RULE, "PLANNED_SOLVES", 2), (RULE, "MIN_OPS", 1),
                     (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (RL.C, "decision_log_texts", lambda *a, **k: [("log", ROWS)]),
+                    (RL, "gap_record", lambda g, trials: {"file": g.name, "sha256": "0" * 64, "words": {t["tid"]: "OK" for t in trials}}),
                     (RL, "gap_problems", lambda *a: ([], [])),      # the plans of this walk are of D10, older than the stand gate and never measured; the question itself: test_d53_registration_gaps.py
                     (RL, "rule_of", lambda stage: {"kind": "inverse_of_g4_draw", "offset": 500000, "length": 6, "step": 1000}),
                     (RL.SA, "own_block_tags", lambda s: {RL.BLOCK_TAG}),
@@ -341,3 +342,30 @@ def test_one_camera_solve_is_walked_with_stand_ins_for_g5(op, monkeypatch, capsy
     assert len(list(CR.folder(op.tmp / "cam_run").iterdir())) == 2 and len(list(CR.folder(op.tmp / "cam_again").iterdir())) == 1
     ex = SI.StandInCameraExecutor({}, side)
     assert any("stand-in" in p for p in RSTART.camera_gate(doc, ex, []))         # the gate that is made up above would have refused it
+
+
+def test_a_gap_problem_ends_the_command_without_a_list(op, monkeypatch, capsys):
+    """Taken over from the review 27331c66 (question 4): the walk above has a stand-in for the question, so this asks the command itself. Code 2, the reason in words, no list."""
+    for i, s in enumerate(PREP):
+        f = op.list(f"prep{i}", (s,), "smoke")
+        op.announce(f)
+        assert op.start("smoke", f, f"prep{i}_run") == 0
+    assert GO.main(["--trials", str(op.tmp / "prep0.json"), str(op.tmp / "prep1.json"), "--base", str(op.d)]) == 0
+    op.push()
+
+    def ask(*gaps):
+        capsys.readouterr()
+        rc = RL.main(["--stage", "S", "--choices", "P-960", "--out", str(op.tmp / "S1.json"), "--base", str(op.d), "--specs", ",".join(str(op.d / f"spec_{s}.json") for s in S_LIST),
+                      "--summary", str(op.d / "compile_summary.json"), "--plans", str(op.d / "plans"), *gaps])
+        assert rc == 2 and not (op.tmp / "S1.json").exists()
+        return capsys.readouterr().err
+    gaps = ("--gaps", str(op.d / "gaps.json"))
+    monkeypatch.setattr(RL, "gap_problems", lambda *a: (["t: TOUCHES: made up"], []))
+    assert "TOUCHES: made up" in ask(*gaps)
+    monkeypatch.setattr(RL, "gap_problems", REAL_QUESTION)
+    assert "--gaps" in ask() and "cannot be used" in ask("--gaps", str(op.d / "none.json"))
+    (op.d / "gaps.json").write_text("{}")
+    assert "cannot be used" in ask(*gaps)
+
+
+REAL_QUESTION = RL.gap_problems

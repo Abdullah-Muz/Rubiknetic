@@ -285,6 +285,81 @@ def origin(files: list) -> list[dict]:
     return out
 
 
+MODEL = "third_party_cad/robot/generated/xarm7_g2_1305+"      # .xml, _gripper_calibration.json; git does not follow it, so no commit names it
+MUST = tuple(f"experiments/{f}.py" for f in ("D28_g4_planner/compile", "D22_face_reach/reach", "D33_edge_precheck/precheck", "D17_real_holder_m7/hold", "D18_two_arm_m7/layout"))
+
+
+def text_sha(f: Path) -> str:
+    return hashlib.sha256(Path(f).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def versions(repo: Path) -> dict:
+    """{"mujoco": version, "robot_model_sha256": one hash over the robot model, its calibration and every mesh it names}; None for what is not there. MuJoCo is not loaded for it."""
+    import importlib.metadata as md
+    try:
+        mj = md.version("mujoco")
+    except md.PackageNotFoundError:
+        mj = None
+    try:
+        xml, more = Path(repo) / f"{MODEL}.xml", Path(repo) / f"{MODEL}_gripper_calibration.json"
+        text = xml.read_text(encoding="utf-8")
+        folder = xml.parent / (re.search(r'meshdir="([^"]+)"', text) or [0, "."])[1]
+        files = [xml, more, *(folder / m for m in sorted(set(re.findall(r'<mesh[^>]*file="([^"]+)"', text))))]
+        model = hashlib.sha256("".join(hashlib.sha256(f.read_bytes()).hexdigest() for f in files).encode()).hexdigest()
+    except OSError:
+        model = None
+    return {"mujoco": mj, "robot_model_sha256": model}
+
+
+def made_with(code: Path) -> dict:
+    """What measured (review 27331c66, G2): this program, MuJoCo, the robot model, and every program file that was loaded from ``code``, with its commit."""
+    code, loaded = Path(code).resolve(), set()
+    for m in list(sys.modules.values()):
+        f = getattr(m, "__file__", None)
+        if f and Path(f).resolve().is_relative_to(code):
+            loaded.add(Path(f).resolve())
+    try:
+        commit = commit_of(code)
+    except ValueError as e:
+        commit = f"none: {e}"
+    return {"gap_check_sha256": text_sha(__file__), "code_commit": commit, "code_files_sha256": {f.relative_to(code).as_posix(): text_sha(f) for f in sorted(loaded)}, **versions(code)}
+
+
+def made_with_problems(made, summary: dict, repo: Path) -> list[str]:
+    """Is it the program of today, and are robot model and MuJoCo those that compiled the plans? The commit of ``--code`` must be one that exists without changes; it may be a later one than that of the plans,
+    because what matters is compared file by file."""
+    if not isinstance(made, dict) or not {"gap_check_sha256", "code_commit", "code_files_sha256", "mujoco", "robot_model_sha256"} <= set(made):
+        return ["it does not say with which program, robot model and MuJoCo it was measured"]
+    want, p = (summary.get("meta") or {}).get("compiled_with") or {}, []
+    if made["gap_check_sha256"] != text_sha(__file__):
+        p.append("made with another gap_check.py")
+    if not COMMIT.fullmatch(str(made["code_commit"])):
+        p.append(f"the measured code has no commit ({made['code_commit']})")
+    for k in ("mujoco", "robot_model_sha256"):
+        if not want.get(k) or made[k] != want[k]:
+            p.append(f"{k}: the plans were compiled with {want.get(k)}, measured with {made[k]}")
+    files = made["code_files_sha256"]
+    p += [f"{f} is not among the files it was measured with" for f in MUST if f not in files]
+    p += [f"measured with another {f}" for f, h in files.items() if not (Path(repo) / f).is_file() or text_sha(Path(repo) / f) != h]
+    return p
+
+
+def commit_of(folder: Path) -> str:
+    """The commit of the checkout that holds ``folder``; ``ValueError`` without git or with changed files that git follows."""
+    where = Path(folder).resolve()
+    for exe in ("git.exe", "git") if str(where).startswith("/mnt/") else ("git",):          # FACT: on a Windows disk git of WSL needs minutes for "status", git.exe a moment
+        try:
+            root = str(where) if exe == "git" else subprocess.run(["wslpath", "-w", str(where)], capture_output=True, text=True, check=True).stdout.strip()
+            commit, changed = (subprocess.run([exe, "--no-optional-locks", "-c", "safe.directory=*", "-C", root, *a], capture_output=True, text=True, check=True).stdout.strip()
+                               for a in (("rev-parse", "HEAD"), ("status", "--porcelain", "--untracked-files=no")))
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        if changed:
+            raise ValueError("files that git follows are changed: the plans belong to no commit")
+        return commit
+    raise ValueError("git does not say at which commit the plans were made")
+
+
 def not_tied(name: str, known: dict, lists: list) -> list[str]:
     """For plans that count: what the list lacks. ``name``: as in ``known``."""
     k = known.get(name)
@@ -296,19 +371,7 @@ def not_tied(name: str, known: dict, lists: list) -> list[str]:
 
 def make_list(plans: list, out: Path) -> dict:
     """{"commit", "plans": [{"file", "sha256", "moves"}]}. The commit is asked for where the plans lie; without git, or with changed files there that git follows, there is no list."""
-    where = plans[0].resolve().parent
-    for exe in ("git.exe", "git") if str(where).startswith("/mnt/") else ("git",):          # FACT: on a Windows disk git of WSL needs minutes for "status", git.exe a moment
-        try:
-            root = str(where) if exe == "git" else subprocess.run(["wslpath", "-w", str(where)], capture_output=True, text=True, check=True).stdout.strip()
-            ask = lambda *a: subprocess.run([exe, "--no-optional-locks", "-c", "safe.directory=*", "-C", root, *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: B023,E731
-            commit, changed = ask("rev-parse", "HEAD"), ask("status", "--porcelain", "--untracked-files=no")
-            break
-        except (OSError, subprocess.CalledProcessError):
-            continue
-    else:
-        raise ValueError("git does not say at which commit the plans were made")
-    if changed:
-        raise ValueError("files that git follows are changed: the plans belong to no commit")
+    commit = commit_of(plans[0].resolve().parent)
     rows = [{"file": f.name, "sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "moves": read_plan(f.read_bytes())["meta"]["moves"]} for f in plans]
     d = {"what": "compiled plans with their SHA-256 and turns, made with gap_check.py --make-list", "commit": commit, "plans": rows}
     with open(out, "x", encoding="utf-8", newline="\n") as fh:
@@ -385,6 +448,36 @@ def expected(op: dict) -> list[tuple]:
     return [(p, None) for p in (*way, "turn")]
 
 
+def in_plan(op: dict, path: str, depth) -> dict | None:
+    """The compiler's values that the measuring program copies into this row, taken from the plan itself (review 27331c66, G3)."""
+    p, ch = op.get("plan") or {}, (op.get("plan") or {}).get("chosen") or {}
+    if op["op"] == "a_receive":
+        return ch["per_class_min"] if path == "transit" else None
+    if op["op"] == "carry":
+        return {**ch["per_class"], "robot_stand": ch.get("stand_clear_no_hull_m")}
+    if op["op"] == "b_receive":
+        return p["line_min"][depth]
+    if path == "turn":
+        most = 180 if op["move"].endswith("2") else 90
+        return {"sweep": min(v for a, v in p["turn_check"]["sweep_min_clear_m"].items() if abs(int(a)) <= most)}
+    return p["approach_line_min"] if path == "B's line to the turn" else {"clear_m": ch["clear_m"]} if path == "B's way to the turn" else None
+
+
+def of_another_plan(ops: list, rows: list) -> list[str]:
+    out = []
+    for r in rows:
+        if r.get("no_ik"):
+            continue
+        try:
+            op = ops[r["op"]]
+            same = r["op"] >= 0 and r["kind"] == op["op"] and r.get("side") == op.get("side") and r.get("stored") == in_plan(op, r["path"], r.get("hold"))
+        except (KeyError, IndexError, TypeError, ValueError):
+            same = False
+        if not same:
+            out.append(f"operation {r['op']}, {r['path']}: the row does not belong to this plan")
+    return out
+
+
 def stored_differences(rows: list, block: tuple) -> list[float]:
     """Millimetres between the compiler's values worked out again and those that the plan holds; as in ``clearance_report.main``."""
     out, both = [], {}
@@ -406,6 +499,7 @@ def judge(ops: list, rows: list, hold: str, report) -> dict:
         why += [f"operation {i} ({op['op']}): {p}{f', {k}' if k else ''} is missing" for p, k in expected(op) if (p, k) not in have]
         if len(have) != len(set(have)):
             why.append(f"operation {i}: a path twice")
+    why += of_another_plan(ops, rows)[:3]
     good = []
     for r in rows:
         if r.get("no_ik"):
@@ -552,7 +646,7 @@ def main(argv=None) -> int:
         why = [f"check of the check: {x}" for x in test_problems(test)]
     except Exception as e:  # noqa: BLE001
         M, test, why = None, {}, [f"the measuring program does not run: {type(e).__name__}: {e}"[:300]]
-    head = {"what": "real gaps of compiled plans; static geometry, no step (UNSCORED)", "tools": TOOLS, "code": str(a.code), "hold": a.hold, "counted": a.counted, "known": lists, "check_of_the_check": test}
+    head = {"what": "real gaps of compiled plans; static geometry, no step (UNSCORED)", "tools": TOOLS, "code": str(a.code), "hold": a.hold, "counted": a.counted, "made_with": made_with(a.code) if M else None, "known": lists, "check_of_the_check": test}
     plans = check(a.plans, known, a.hold, M, report, why, a.out, head, lists if a.counted else None)
     print(table(plans))
     s, mb = worst(plans), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024

@@ -1475,6 +1475,8 @@ def _camera_attempt(out: Path, d: Path, k: tuple, n: int, trial: dict, rec, log:
         want = "plan_not_compiled"
     elif turns != sol.split() or (plan.get("meta") or {}).get("moves") != sol:
         want = "plan_does_not_match_solution"
+    elif (plan.get("g6") or {}).get("status") != "COMPILED":
+        want = "plan_not_compiled"
     else:
         want = None
     if want in ("start_not_read", "start_reading_illegal", "start_read_as_solved") and (pr or plan):

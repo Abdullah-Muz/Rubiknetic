@@ -527,3 +527,8 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 - Second look of the gap check, G6 and G7: lists for counted plans name turns and commit; the registration step stops on touching, near and not measured plans. Not built: L4 (low), the pose log among the words of a row.
 - Found in the gap check while doing this: a **second** list that named no plan was passed over in silence; two lists that gave one plan to two cubes were accepted. Both are refused now.
 - Pinned files changed: `g6_compile.py` (names its commit in the summary, two halves), `g6_guard.py`, `g6_guard_child.py`, `g6_integrity.py`; new on the list `g6_compile_inside.py`.
+
+**After the review `27331c66` (2026-12-25; second look open):** W1, W2, W4, G1, G2, G3 repaired, W3 written down; two outdated skips in `test_d49_compile.py` and one in `test_d49_seed_audit.py` are switched on and pass. The guard names a forbidden call from the kernel's log.
+- Compiler and robot model were loaded once outside the guard for the list of files; no plan, no step. The start inside was not made.
+- A list of compiled plans now carries `gaps`; the pinned list has `gap_check.py`.
+- Pinned files changed: `g6_guard.py`, `g6_compile.py`, `g6_compile_inside.py`, `g6_camera_start.py`, `g6_camera_run.py`, `g6_camera_g5.py`, `g6_rescore.py`, `g6_integrity.py`, `g6_exec.py`, `gap_check.py`.

@@ -175,6 +175,8 @@ def start_outcome(reading: dict, solution, plan, solves) -> tuple[str, str | Non
     if (plan.get("meta") or {}).get("moves") != solution or [
             o.get("move") for o in plan["ops"] if o.get("op") == "turn"] != solution.split():
         return "FAILED", "plan_does_not_match_solution"
+    if (plan.get("g6") or {}).get("status") != "COMPILED":                   # nobody asked the static gate (review 27331c66, W1)
+        return "FAILED", "plan_not_compiled"
     return "RUN", None
 
 

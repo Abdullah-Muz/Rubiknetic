@@ -467,7 +467,8 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
             "allowed_tag": G4_R2["allowed_tag"], "workers": workers, "driver": "D49 g6_compile.py (UNSCORED)",
             "compile_batch_sha256": sha256_file(CB_PATH), "specs": prov}
     import g6_draws as GD
-    meta["commit"] = commit_now()
+    import gap_check as GAP                             # not inside the guard, so not at the top
+    meta["commit"], meta["compiled_with"] = commit_now(), GAP.versions(RO.REPO)      # what the gap check must have used as well
     meta[GD.PLANNER_DATA_FIELD] = GD.planner_data_now()      # after the last plan: a file changed meanwhile shows here, and no list takes such a summary
     summary = {"meta": meta, "compiled_ok": len(tasks) - len(fails),
                "fail_by_kind": {f"{k[0]}: {k[1]}": v for k, v in Counter(
@@ -588,7 +589,10 @@ def compile_from_reading(raw: bytes) -> dict:
     import g6_draws as GD
     if READING_COMPILE_ENABLED and GD.planner_data_problems():
         raise ReadingPlanRefused("; ".join(GD.planner_data_problems()))
-    return checked_outside(compile_inside(raw))
+    return checked_outside(compile_inside(raw), raw)
+
+
+NOT_CHECKED = "NOT_CHECKED"             # the word of the inner half; a start with it is refused (``g6_camera_start.start_outcome``, ``g6_rescore.py``)
 
 
 def prepare_inside() -> None:
@@ -620,18 +624,28 @@ def compile_inside(raw: bytes) -> dict:
     out = {"meta": {"moves": p["solution"], "allowed": G4_R2["allowed_tag"], "hold": PLAN_HOLD, "note": READING_NOTE}, "plan_cost": again["cost"], "steps": again["steps"],
            "unrun_edges": unrun, **c}
     out["g6"] = {"schema": READING_COMPILED_SCHEMA, "reading_sha256": p["reading_sha256"], "plan_result_sha256": p["plan_result_sha256"], "compile_semantics": dict(G4_R2),
-                 "compile_batch_sha256": sha256_file(CB_PATH), "status": "COMPILED" if out["fail"] is None else "COMPILE_FAILED",
+                 "compile_batch_sha256": sha256_file(CB_PATH), "status": NOT_CHECKED if out["fail"] is None else "COMPILE_FAILED",
                  "search_limit_reached": ((c.get("search") or {}).get("expansions") or 0) >= EXPANSION_LIMIT}
     return json.loads(json.dumps(out, default=float))
 
 
-def checked_outside(out: dict) -> dict:
-    """The other half, in the caller: the static gate. It reads the plans of D10 and PR2 for arm A's start posture, so it must not run inside."""
+def checked_outside(out: dict, raw: bytes | None = None) -> dict:
+    """The other half, in the caller: the static gate. It reads the plans of D10 and PR2 for arm A's start posture, so it must not run inside. **Only here a plan gets the word COMPILED,** and only together
+    with ``raw``, the planning result that was handed in: the plan must be the one for it. Without ``raw`` the gate is asked, but the word stays NOT_CHECKED (review 27331c66, W1 and W4)."""
+    g6 = out.get("g6") if isinstance(out.get("g6"), dict) else {}
+    if g6.get("status") != (NOT_CHECKED if out.get("fail") is None else "COMPILE_FAILED"):
+        raise ReadingPlanRefused(f"the compiler hands out a plan with the word {g6.get('status')!r}; only the check outside may say more than {NOT_CHECKED}")
+    if raw is not None:
+        p = read_reading_plan(raw)
+        if (g6.get("plan_result_sha256"), g6.get("reading_sha256"), out["meta"].get("moves")) != (p["plan_result_sha256"], p["reading_sha256"], p["solution"]) or out.get("steps") != p["steps"]:
+            raise ReadingPlanRefused("the compiled plan is not the one for this planning result")
     if out["fail"] is None:
         gates = gate_compiled(json.loads(json.dumps(out)), out["meta"]["moves"])["gates_failed"]
         if gates:
             out["fail"] = {"kind": "g6_gate", "why": gates}
             out["g6"]["status"] = "COMPILE_FAILED"
+        elif raw is not None:
+            out["g6"]["status"] = "COMPILED"
     return out
 
 

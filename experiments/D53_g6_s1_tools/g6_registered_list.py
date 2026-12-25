@@ -116,17 +116,23 @@ def gap_problems(gaps: Path, trials: list[dict], summary: Path, hold: str, base:
     """(problems, places below a limit): no list is registered over a plan that touches, comes nearer than 5 mm, or was not measured (GAP_RULE_PROPOSAL_2026-12-24.md). The result file is not believed:
     it must come from the tools of today, for plans that count, with this compile summary as its list; and every word is worked out again from its rows and the plan itself."""
     try:
-        d = json.loads(Path(gaps).read_text(encoding="utf-8"))
+        d, made = GAP.read_plan(Path(gaps).read_bytes()), json.loads(Path(summary).read_text(encoding="utf-8"))      # a name given twice is an error
         report = GAP.tool("clearance_report")
         p = [f"gaps: {w}" for w, ok in (("made with other measuring programs", d["tools"] == GAP.TOOLS), ("not finished", d["complete"] is True), (f"not measured for hold {hold}", d["hold"] == hold),
                                        ("not made with --counted", d["counted"] is True)) if not ok] + [f"gaps: check of the check: {x}" for x in GAP.test_problems(d["check_of_the_check"])]
         if not any(x["sha256"] == C.sha256_file(summary) and GAP.COMMIT.fullmatch(str(x["commit"])) for x in d["known"]):
             p.append("gaps: the list they were made with is not this compile summary, or it names no commit")
-        by, below = {r["sha256"]: r for r in d["plans"].values()}, []
+        p += [f"gaps: {x}" for x in GAP.made_with_problems(d.get("made_with"), made, C.REPO)]
+        by, below, compiled = {}, [], set((made.get("plan_files_sha256") or {}).values())
+        for r in d["plans"].values():
+            by.setdefault(r["sha256"], []).append(r)
         for t in trials:
-            r = by.get(t["plan_sha256"])
-            if r is None:
-                p.append(f"{t['tid']}: NOT_MEASURED: its plan is not in {Path(gaps).name}")
+            if len(by.get(t["plan_sha256"], [])) != 1:
+                p.append(f"{t['tid']}: NOT_MEASURED: its plan is " + ("not in" if t["plan_sha256"] not in by else "more than once in") + f" {Path(gaps).name}")
+                continue
+            (r,) = by[t["plan_sha256"]]
+            if t["plan_sha256"] not in compiled:
+                p.append(f"{t['tid']}: NOT_MEASURED: the compile summary does not name this plan")
                 continue
             plan = GAP.read_plan((Path(base) / t["plan"]).read_bytes())
             why = list(r["not_measured"]) + GAP.whole(plan) + ([] if plan["meta"]["moves"] == t["solution"] else ["made for another cube"])
@@ -140,6 +146,13 @@ def gap_problems(gaps: Path, trials: list[dict], summary: Path, hold: str, base:
         return p, below
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError, StopIteration) as e:
         return [f"gaps: {gaps} cannot be used ({type(e).__name__}: {e})"[:300]], []
+
+
+def gap_record(gaps: Path, trials: list[dict]) -> dict:
+    """What the list says about its gaps, under the list's own hash (review 27331c66, G1): the file, and the word of every plan. Asked for only after ``gap_problems`` found nothing."""
+    raw = Path(gaps).read_bytes()
+    words = {r["sha256"]: r["state"] for r in GAP.read_plan(raw)["plans"].values()}
+    return {"file": Path(gaps).name, "sha256": C.sha256_bytes(raw), "words": {t["tid"]: words[t["plan_sha256"]] for t in trials}}
 
 
 def paper_trials(stage: str, ch: dict, hold: str, cfg: dict, base: Path, paper: dict) -> tuple[list, list, list[str]]:
@@ -211,6 +224,8 @@ def build(stage: str, *, texts, choices_pid, reg_path: Path, base: Path = C.REPO
     else:
         doc["trials"], doc["compile_summaries"], miss = paper_trials(stage, ch, hold, cfg, base, paper or {})
         doc["planner_data_sha256"] = dict(GI.GD.PLANNER_DATA)      # the runner's check below refuses a compile summary with other values
+        if not miss:
+            doc["gaps"] = gap_record(paper["gaps"], doc["trials"])
     if not miss:                                          # the runner's own checks, and those of a registered start
         miss = [f"runner check: {p}" for p in RN.validate_trials(doc, base=base)["problems"] + GX.g6_config_problems(cfg, doc["trials"])
                 + GX.missing_rule_items(doc)]

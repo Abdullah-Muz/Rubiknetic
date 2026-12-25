@@ -91,7 +91,7 @@ def test_a_planning_result_is_compiled_inside_as_outside(cb, tmp_path):  # noqa:
         raw = CR.canon(RC.result(cb, turns))
         a = G.call("compile_plan", [raw], program(tmp_path), LIMITS)
         d = json.loads(raw)["result"]
-        r = GC.checked_outside(json.loads(json.dumps(a.reply)))
+        r = GC.checked_outside(json.loads(json.dumps(a.reply)), raw)
         assert r["fail"] is None and r["meta"]["moves"] == d["solver"]["solution"] and [o["move"] for o in r["ops"] if o["op"] == "turn"] == d["plan"]["turns"] and len(r["ops"]) == len(d["plan"]["steps"])
         assert r["g6"]["plan_result_sha256"] == CR.sha(raw) and r["ops"][0]["plan"]["chosen"]["model"] == "robot model" and a.peak_mb < 300
         assert G.call("compile_plan", [raw], program(tmp_path), LIMITS).reply == a.reply                     # the same bytes give the same plan
@@ -106,7 +106,7 @@ def test_the_switch_holds_inside_too_and_a_wrong_result_is_refused(cb, tmp_path)
     bad["result"]["plan"]["steps"].pop()
     with pytest.raises(G.GuardFailed, match="ReadingPlanRefused"):
         G.call("compile_plan", [CR.canon(bad)], program(tmp_path), LIMITS)
-    assert G.call("loaded", [], program(tmp_path), LIMITS).reply == {"loaded": True}                         # can it be loaded? Asked without a plan
+    assert G.call("loaded", [], program(tmp_path), LIMITS).reply == {"loaded": True, "stand_m": []}                         # can it be loaded? Asked without a plan
 
 
 def test_nothing_that_names_the_solve_goes_in(cb, tmp_path):  # noqa: F811

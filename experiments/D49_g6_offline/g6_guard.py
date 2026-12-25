@@ -168,7 +168,8 @@ def reply_problems(part: str, r) -> list[str]:
     elif part == "loaded":
         ok = r.get("loaded") is True
     elif part == "compile_plan":
-        ok = isinstance(r.get("meta"), dict) and isinstance(r["meta"].get("moves"), str) and isinstance(r.get("ops"), list) and "fail" in r
+        ok = isinstance(r.get("meta"), dict) and isinstance(r["meta"].get("moves"), str) and isinstance(r.get("ops"), list) and "fail" in r \
+            and (r.get("g6") or {}).get("status") != "COMPILED"                # that word is given outside only (``g6_compile.checked_outside``)
     else:
         s, p = r.get("solver"), r.get("plan")
         ok = r.get("action") in ("PLAN", "SAFE_STOP") and isinstance(r.get("reason"), str) and isinstance(s, dict) and "solution" in s and (s["solution"] is None or isinstance(s["solution"], str)) \
@@ -275,6 +276,28 @@ def _words(err: bytes) -> dict:
     return {}
 
 
+CALL_NAMES = {0: "read", 1: "write", 2: "open", 4: "stat", 5: "fstat", 9: "mmap", 10: "mprotect", 12: "brk", 16: "ioctl", 20: "writev", 25: "mremap", 35: "nanosleep", 39: "getpid", 41: "socket", 56: "clone",
+              57: "fork", 59: "execve", 62: "kill", 63: "uname", 72: "fcntl", 83: "mkdir", 87: "unlink", 89: "readlink", 97: "getrlimit", 98: "getrusage", 99: "sysinfo", 102: "getuid", 110: "getppid", 137: "statfs",
+              157: "prctl", 186: "gettid", 200: "tkill", 203: "sched_setaffinity", 217: "getdents64", 218: "set_tid_address", 230: "clock_nanosleep", 234: "tgkill", 257: "openat", 262: "newfstatat", 273: "set_robust_list",
+              290: "eventfd2", 302: "prlimit64", 318: "getrandom", 319: "memfd_create", 332: "statx", 334: "rseq", 435: "clone3"}
+
+
+def forbidden_call(since: float) -> str:
+    """Which call ended the process, from the kernel's own log; nothing inside the guard is changed for it. ``since``: when the call began (time of day). The number of the process does not help: inside WSL it
+    is another one than in the log. If more than one process was ended so in this time, all calls are named; if the log does not say, that is said."""
+    for _ in range(6):                                                         # the line may come a moment later
+        try:
+            log = subprocess.run(["/usr/bin/dmesg"], capture_output=True, text=True, errors="replace", timeout=5, env={}).stdout[-400_000:]
+        except (OSError, subprocess.SubprocessError):
+            break
+        found = {(pid, int(n)) for t, pid, n in re.findall(r"\btype=1326 audit\(([0-9.]+):[0-9]+\):.*?\bpid=([0-9]+) .*?\bsig=31 .*?\bsyscall=([0-9]+)", log) if float(t) >= since - 0.01}
+        if found:
+            names = sorted({f"call {n} ({CALL_NAMES.get(n, 'no name here')})" for _, n in found})
+            return ", ".join(names) + (" (more than one process was ended in this time)" if len(found) > 1 else "")
+        time.sleep(0.05)
+    return "the kernel's log does not say which"
+
+
 def _filters(pid: int) -> int:
     """How many filters for system calls the kernel holds for this process."""
     try:
@@ -288,6 +311,7 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
     def in_time():
         if clock.used() > limits.seconds:
             raise GuardFailed("time", f"more than {limits.seconds:g} s")
+    since = time.time()
     out, err, peak, whole, ready, todo = bytearray(), bytearray(), 0.0, None, False, memoryview(settings)
     sel = selectors.DefaultSelector()
     for f, what in ((p.stdin, selectors.EVENT_WRITE), (p.stdout, selectors.EVENT_READ), (p.stderr, selectors.EVENT_READ)):
@@ -348,7 +372,7 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
         if p.returncode < 0:
             n = -p.returncode
             name = signal.Signals(n).name if n in signal.valid_signals() else str(n)
-            raise GuardFailed("barrier", {"SIGSYS": "SIGSYS: a system call, a memory request or machine code that is not allowed", "SIGSEGV": "SIGSEGV: memory that is not there; also the clock and the time instruction end so",
+            raise GuardFailed("barrier", {"SIGSYS": "SIGSYS: a system call, a memory request or machine code that is not allowed" + (f": {forbidden_call(since)}" if n == signal.SIGSYS else ""), "SIGSEGV": "SIGSEGV: memory that is not there; also the clock and the time instruction end so",
                                           "SIGKILL": "SIGKILL: ended from outside, or processor time used up"}.get(name, name))
         kind = next(iter(word), "failed")
         raise GuardFailed({"refused": "refused", "no_barrier": "not_available"}.get(kind, "program"), str(word.get(kind, f"ended with code {p.returncode}")))
@@ -367,17 +391,27 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
 class RunGuarded:
     """``run_guarded(part, inputs)`` in the form of ``g6_camera_g5``. Nothing else is taken for the guard there (review W2)."""
 
-    def __init__(self, program: Program, limits: Limits, log, reading, pictures):
-        self.program, self.limits, self.log, self.reading, self.pictures = program, limits, log, reading, pictures
+    def __init__(self, program: Program, limits: Limits, log, reading, pictures, compiler: tuple | None = None):
+        self.program, self.limits, self.log, self.reading, self.pictures, self.compiler = program, limits, log, reading, pictures, compiler
 
     def __call__(self, part: str, inputs: list) -> dict:
-        a = call(part, list(inputs), self.program, self.limits)
+        program, limits = self.compiler if part == "compile_plan" and self.compiler else (self.program, self.limits)
+        a = call(part, list(inputs), program, limits)
         self.log(part, a)
-        return a.reply
+        return a.reply if part != "compile_plan" else self._checked(a.reply, inputs[0])
 
-    def start_problems(self, reader: bool) -> list[str]:
+    @staticmethod
+    def _checked(plan: dict, raw: bytes) -> dict:
+        """The only way in which a compiled plan leaves the guard: through the static gate, with the word COMPILED or with its fault (review 27331c66, W1)."""
+        try:
+            import g6_compile
+            return g6_compile.checked_outside(plan, raw)
+        except Exception as e:  # noqa: BLE001  (a check that cannot be made is a failure of our own program, like every other failure here)
+            raise GuardFailed("reply", f"the check of the compiled plan: {type(e).__name__}: {e}"[:400]) from None
+
+    def start_problems(self, reader: bool, compiler: bool = False) -> list[str]:
         """Asked before every start (review W1): the barriers, and then the real program once, with the limits of a solve, on something made up. ``reader``: G5 has delivered it;
-        then made-up pictures are needed, before that a made-up reading is enough."""
+        then made-up pictures are needed, before that a made-up reading is enough. ``compiler``: the compiler is connected; then it must load in its own guarded process (review 27331c66, W2)."""
         if not isinstance(self.program, Program):
             return ["there is no program for the guarded process"]
         p = barriers_missing()
@@ -385,7 +419,11 @@ class RunGuarded:
             return p
         if reader and self.pictures is None:
             return ["no made-up pictures to try the reader with"]
+        if compiler and self.compiler is None:
+            return ["there is no program for the compiler's guarded process"]
         try:
+            if compiler:
+                call("loaded", [], *self.compiler)
             for what, reading, want in self._readings(reader):
                 r = call("plan_from_reading", [reading], self.program, self.limits).reply
                 if r["action"] != "PLAN":
@@ -416,9 +454,10 @@ def made_up_reading() -> tuple[bytes, str]:
     return r["record"].encode(), r["reply_outside_sha256"]
 
 
-def make_run_guarded(program: Program, limits: Limits, log=lambda part, answer: None, *, reading: tuple | None = None, pictures: tuple | None = None) -> RunGuarded:
-    """``reading`` = (bytes, SHA-256 of the reply or None) and ``pictures`` = (request, [bytes]): what is tried before a start; without ``reading`` the pinned made-up one."""
-    return RunGuarded(program, limits, log, reading, pictures)
+def make_run_guarded(program: Program, limits: Limits, log=lambda part, answer: None, *, reading: tuple | None = None, pictures: tuple | None = None, compiler: tuple | None = None) -> RunGuarded:
+    """``reading`` = (bytes, SHA-256 of the reply or None) and ``pictures`` = (request, [bytes]): what is tried before a start; without ``reading`` the pinned made-up one.
+    ``compiler`` = (Program with ``disk=True``, Limits): the compiler has a process, files and limits of its own."""
+    return RunGuarded(program, limits, log, reading, pictures, compiler)
 
 
 def barriers_missing() -> list[str]:

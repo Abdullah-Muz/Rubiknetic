@@ -136,6 +136,8 @@ def detail(result: dict | None, plan: dict | None, reason: str | None) -> str | 
         return None
     if plan is not None and plan.get("fail") is not None:
         return ("search limit of the compiler reached; it came as far as: " if (plan.get("g6") or {}).get("search_limit_reached") else "") + json.dumps(plan["fail"], sort_keys=True)[:300]
+    if plan is not None and reason == "plan_not_compiled":
+        return f"the plan did not go through the check outside the compiler's process: {(plan.get('g6') or {}).get('status')!r}"
     r = (result or {}).get("result") or {}
     return str(r["reason"])[:300] if r.get("action") != "PLAN" and r.get("reason") else None
 

@@ -47,7 +47,7 @@ def reading_of(moves, label="KNOWN", legal=True):
 
 
 def plan_for(solution):
-    return {"fail": None, "meta": {"moves": solution}, "ops": [{"op": "turn", "move": m} for m in solution.split()]}
+    return {"fail": None, "g6": {"status": "COMPILED"}, "meta": {"moves": solution}, "ops": [{"op": "turn", "move": m} for m in solution.split()]}
 
 
 # ---- D2: nothing that follows from the reading can refuse, redraw or drop a trial ------------------------------------

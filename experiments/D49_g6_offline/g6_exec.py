@@ -216,7 +216,7 @@ def seed_guard_record(cfg: dict) -> dict:
 
 def manifest_body(doc: dict, info: dict, commit: str, env: dict, arts: dict | None, code: dict) -> dict:
     return {"gate": "G6", "status": "UNSCORED DRAFT (D49): not a registered G6 run", "runner": RUNNER_NAME,
-            "mode": doc["mode"], **{q: doc[q] for q in ("start_source", "planner_data_sha256") if q in doc}, "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
+            "mode": doc["mode"], **{q: doc[q] for q in ("start_source", "planner_data_sha256", "gaps") if q in doc}, "commit": commit, "environment": env, "environment_compared": list(R4.ENV_COMPARED),
             "frozen_paths": list(R4.FROZEN_PATHS), "artifacts": arts or {}, "config": doc["config"],
             "skipped_draws": doc["skipped_draws"], "compile_summaries": doc["compile_summaries"],
             "trials": [manifest_trial(t) for t in doc["trials"]],

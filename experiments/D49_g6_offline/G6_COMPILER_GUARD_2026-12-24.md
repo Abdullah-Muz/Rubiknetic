@@ -1,12 +1,13 @@
 # G6: the guarded process for the compiler
 
-2026-12-24. UNSCORED; `PROPOSAL`; NOT IN FORCE; **not reviewed.** It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
+2026-12-24, state of 2026-12-25. UNSCORED; `PROPOSAL`; NOT IN FORCE. **Reviewed once** (`27331c66` on `g4-decision-audit`: guard READY as it stands, real start NOT READY, connection not before W1); the repairs below wait for the second look. It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
 
 | | |
 |---|---|
 | **Built** | stage 1: the two phases, the compile step cut in two halves, tests |
 | **Has run** | the guard with a **stand-in** for the compiler; the real planner; two real plans of round 3 and the largest of round 2, handed out by the stand-in |
 | **Has never run** | **the real compiler and MuJoCo inside the guard.** Whether they live with the allowed calls is not known |
+| **Outside the guard** | compiler and robot model were loaded **once,** without a plan or a step, to learn what they need (section 6) |
 | **Connected** | no. `READING_COMPILE_ENABLED` is off, `g6_camera_g5` still lists the part as missing |
 
 ## 1. What it must stop
@@ -81,7 +82,15 @@ Before it sends the input, the caller looks from outside whether the second filt
 - a plan of 20 turns: none has ever been compiled
 - camera and reader
 
-## 5. Files
+### After the review `27331c66`
+
+| Point | What was done |
+|---|---|
+| **W1** static gate can be forgotten | **repaired.** The process says `NOT_CHECKED`. Only `checked_outside` writes `COMPILED`, only for a plan that passed the gate and only together with the planning result that was sent. `RunGuarded` calls it itself, so the only way in (`g6_camera_g5.Side`) cannot leave it out. The start and the re-scorer refuse any other word |
+| **W2** start check does not know the compiler | **repaired:** a program and limits of its own; once connected, it must load before every start |
+| **W3** a program that means harm can meet the count of filters | **stays, known.** It installs a filter of its own and leaves the second one out. Gain: its own listed files stay open; nothing of the caller is there. Accepted, because the compiler's files are frozen and compared by hash |
+| **W4** a plan was compared with its own words only | **repaired:** hash of the planning result, reading, turns and steps are compared with what was sent |
+
 ## 5. Files
 
 | File | Change |
@@ -89,8 +98,10 @@ Before it sends the input, the caller looks from outside whether the second filt
 | `g6_guard.py`, `g6_guard_child.py` | the two phases, for a program that says it needs files (`disk=True`). For reader, solver and planner nothing changes |
 | `g6_compile.py` | `compile_from_reading` in two halves: inside (plan again, compile) and outside (the check that reads other plans). Its switch stays False |
 | `g6_compile_inside.py` (new) | what is loaded inside |
+| `g6_camera_start.py`, `g6_rescore.py`, `g6_camera_run.py`, `g6_camera_g5.py` | the word `COMPILED`; the compiler's own program (W1, W2) |
 | `g6_integrity.py` | the new file on the pinned list |
-| later, for the connection: `g6_camera_g5.py`, `g6_interruptions.py` | not changed now |
+| `g6_compiler_start.py`, `results/g6_compiler_files_2026-12-25.json` (new) | the list of files and the short real start. Not on the pinned list yet: that belongs to the connection |
+| later, for the connection: `g6_interruptions.py` | not changed now |
 
 **No frozen, planner or controller file changes.** They are read, pinned by hash, and copied into the process.
 
@@ -98,11 +109,31 @@ Before it sends the input, the caller looks from outside whether the second filt
 
 | Stage | Content | Needs | State |
 |---|---|---|---|
-| 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner, attempts to break it, real plans saved and read back | nothing | **done, not reviewed** |
+| 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner, attempts to break it, real plans saved and read back | nothing | **done, reviewed, repaired;** second look open |
 | 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | open |
 | 3 | round 3's plans inside against the stored ones, byte for byte | the user's yes; 11 to 21 minutes for each plan of six turns | open |
 | 4 | connection, then a review | G5's parts | open |
 
-**A short real start (stage 2, not run).** `G.call("loaded", [], program, Limits(300, 1500))` with the real compiler's files loads compiler, robot model and tables, answers "loaded", and ends. No plan goes in and none is compiled. Expected: one to three minutes for each try (*guess*; it has not been timed), below 1 GB. Several tries are likely, because each forbidden call ends one try. Needs first: the list of the real compiler's files with their hashes, robot model and meshes included. It loads MuJoCo, so it needs a free machine and a yes.
+### The short real start (stage 2; prepared, NOT run)
 
-**For the reviewer:** is the count of filters from outside enough? Are the two open points acceptable? Is the list of ways complete?
+```
+cd /mnt/c/dev/Rubiknetic_wt_g6_offline_tools
+nice -n 15 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_compiler_start.py --model /mnt/c/dev/Rubiknetic --start
+```
+Without `--start` it only compares all files with the list; that was done on 2026-12-25, all 79 are the pinned ones.
+
+**What it does:** loads compiler, robot model and tables in the guard, closes the files, asks one question (collisions of one fixed posture, the stand's check once more), compares the numbers with those from outside, ends. No plan, no step, no picture.
+
+**Stop rule:** one try for each command, never repeated by itself. It ends after 300 s, at 1,500 MB, or at the first forbidden call, which is named with its number. It does not begin beside another simulation of this project or with less than 5,000 MB free. After a failed try: stop, report the call, change nothing without a review. Codes: 0 loaded with the same numbers, 21 not, 22 refused before anything began.
+
+**Expected** (`INFERENCE` from the load outside): about half a minute, below 1 GB.
+
+**The one load outside (2026-12-25), `FACT`:** 35 s and 1,202 MB in all, with every model built twice. Program files are the modules it loaded.
+- **Threads:** all 9 models are the same byte for byte with and without them. In MuJoCo's source (4.0.1, `user_model.cc`) the switch only decides whether the same function runs for the meshes side by side or one after the other. So `usethread` is off in the guard. It costs about 7 s more for each start. The plans themselves are compared in stage 3.
+- **What it did not show:** which files are opened, and whether one is wanted late. The kernel's file watch reports nothing on a Windows disk, which I had tried on a Linux folder only. So tables were read in the source (a test compares them with what the real planner opens), model files from the model's own text. If one is missing, the start ends and names the program's file or the call.
+
+**The list:** 45 files of ours and 34 private ones (robot model, calibration, 32 meshes; 8 MB), these under neutral names with hashes only. The generator of scrambles is replaced by the stand-in file. No file names a draw of G6; lists, plans and draws are refused by name. Library modules: those the programs import, tried in the guard without MuJoCo.
+
+**To know:** MuJoCo writes warnings into `MUJOCO_LOG.TXT`. In the guard this is a forbidden call, so one warning is a failed solve. Safe, but a cost.
+
+**Still open for stage 4:** halting the compiler's process when memory is short; the start program and its list on the pinned list.

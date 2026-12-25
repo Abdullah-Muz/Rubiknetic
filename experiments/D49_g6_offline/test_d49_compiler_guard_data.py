@@ -105,7 +105,7 @@ def test_a_real_plan_comes_out_is_saved_and_read_back_unchanged(plan, tmp_path):
             return {**made["result"], "g6_reading_sha256": CR.sha(reading), "logged_reading_sha256": CR.sha(reading)}
 
         def compile_plan(self, raw):
-            return GC.checked_outside(G.call("compile_plan", [raw], prog, TC.LIMITS).reply)
+            return GC.checked_outside(G.call("compile_plan", [raw], prog, TC.LIMITS).reply, raw)
     shown = {k: list(getattr(state, k)) for k in ("cp", "co", "ep", "eo")}
     trial = {"tid": "made_up", "seed": 880961, "draw_seed": 880962, "scramble": {"moves": to_string(invert(parse(stored["meta"]["moves"])))}, "solution": stored["meta"]["moves"]}
     s = CR.Session(tmp_path / "run", ("e", "made_up"), 1, 1, trial, Side({}), log=lambda d: CR.serve(d, lambda k, **f: {"seq": 1, "prev_attempt_sha256": "0"}))

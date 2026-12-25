@@ -74,7 +74,7 @@ def draw_state(seed: int) -> tuple:
 
 def list_sha256(d: dict) -> str:
     """The SHA-256 that the freeze pins, computed again."""
-    body = {k: d.get(k) for k in HASHED} | {k: d[k] for k in ("block", "stage_s_registered_list_sha256", "planner_data_sha256") if k in d}
+    body = {k: d.get(k) for k in HASHED} | {k: d[k] for k in ("block", "stage_s_registered_list_sha256", "planner_data_sha256", "gaps") if k in d}
     body["trials"] = [{k: t.get(k) for k in TRIAL} for t in d["trials"]]
     if "start_source" in d:
         body["start_source"] = d["start_source"]             # the route
@@ -124,6 +124,9 @@ def check(d: dict, stage: str, go_bytes: bytes | None, s: dict | None = None) ->
         else:
             need(all(t[k] for k in AFTER_READING) and turn(x, t["solution"] or "") == HOME, f"{n}: no plan, or its solution does not solve the scramble")
     need(bool(d.get("compile_summaries")) is not camera, "compile summaries do not fit the route")
+    g = d.get("gaps")
+    need(g is None if camera else isinstance(g, dict) and set(g) == {"file", "sha256", "words"} and len(str(g["sha256"])) == 64 and set(g["words"]) == {t["tid"] for t in d["trials"]}
+         and set(g["words"].values()) <= {"OK", "BELOW"}, "the list does not name the measured gaps of its plans, or not all are fit to fly")
     need(d.get("planner_data_sha256") == (None if camera else PLANNER_DATA), "the planner's data files are not named, or not the pinned ones")
     try:
         go = json.loads(go_bytes)

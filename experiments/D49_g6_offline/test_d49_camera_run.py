@@ -498,7 +498,7 @@ def test_five_of_the_six_parts_are_not_enough(monkeypatch, absent, mode):
     import g6_guard
 
     class Tried(g6_guard.RunGuarded):                    # only the guard is taken in its place; its own questions are tested in test_d49_guard_whole_way.py
-        start_problems = staticmethod(lambda reader: [])
+        start_problems = staticmethod(lambda reader, compiler=False: [])
     delivered = {n: Tried(None, None, None, None, None) if n == "run_guarded" else (lambda *a: "delivered") for n in G5.PARTS}
     for n in G5.PARTS:
         if n != absent:

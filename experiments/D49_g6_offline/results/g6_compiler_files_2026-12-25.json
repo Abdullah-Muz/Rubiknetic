@@ -1,0 +1,381 @@
+{
+ "what": "files of the compiler's guarded process (UNSCORED). Programs: the modules of one ordinary load outside the guard, no plan, no step. Tables: read in the source. Robot model: from its own text",
+ "mujoco": "4.0.1",
+ "files": {
+  "experiments/D10_m5_rest_diagnostic/d10_rest.py": "56ea07064306ce6f8b3e9696da42a84fe14d46dfe4e076088a406514ad615b59",
+  "experiments/D11_rest_slip_count/d11_analyze.py": "0fae68ee60a113515160fb3d3098ff5f3ae044215575a76f4a0223e82749219d",
+  "experiments/D13_rest_slip_mechanism/d13_analyze.py": "5ef5e2780f8f799c86d8a69c12bceb175dd7874c1a8e8d91ab5982652dd80e9a",
+  "experiments/D13_rest_slip_mechanism/d13_run.py": "155ac382e6bd559e61a24d233597a3602bab88d0201290788bc93d4b5e914073",
+  "experiments/D16_free_core_m7/grip_probe.py": "c293a54c1a834342873962de488771be747ee141e29befe320e8045dd26e740c",
+  "experiments/D17_real_holder_m7/hold.py": "eb486e13d64999edac5fc13f7d6cb9176f4257cc047a01f465d9c7ede7554b6a",
+  "experiments/D17_real_holder_m7/turn.py": "5eaa76d1b030d43295a0197d7687387a831462f034cec2a9339a05a8ff14fde5",
+  "experiments/D18_two_arm_m7/layout.py": "66e3891791669fd11b1ed9fc0c467c6751aefa0298bd3851830342809e492f0c",
+  "experiments/D18_two_arm_m7/two_arm.py": "a5a97c8a9f24f4a6247e6ac84bdf50ccaa9db4ef85d0a6998e1c5b3a8ad46d6c",
+  "experiments/D22_face_reach/graph.py": "115de6128f8fa55540d53917f8441b386af2641e287f5745b9e7d00a0cdbf83a",
+  "experiments/D22_face_reach/reach.py": "b7cfa1663eb09e9a8391b1ad1a195d7ee61d7f4f7b9d83dd871615df079d2fb1",
+  "experiments/D22_face_reach/results/graph.json": "444b7c53b46f11bdd38562b902496decd11086d8fd470b47480a88e400492e28",
+  "experiments/D22_face_reach/results/reach.json": "dbb0487d56293899778700a963515e0a15bd6591f927ac128ffe783cd8efdcb2",
+  "experiments/D26_handoff_pilot/tour_plan.py": "16339c9c15c80ef15ef41fdfe78bd8d0637e94b8ce2854ce8bde4f9e6e37e857",
+  "experiments/D26_handoff_pilot/transit.py": "f4e09255d195495c841dac0d4e097d88282d635e0f475673d5824327a185cd5f",
+  "experiments/D26_handoff_pilot/turn_plan.py": "bcd29687837b2b16b22c86a840045c9e9be08885d3e1ba98d8938e19a3278033",
+  "experiments/D28_g4_planner/compile.py": "ef19af509a112ed9d1d2d04599528c25b7ed514fff8777eee23b9c663981be8c",
+  "experiments/D28_g4_planner/compile_batch.py": "d50f7def717016f46e1c984a86e89223fc4eaefd3d71f00f86d684b7594e2113",
+  "experiments/D28_g4_planner/planner.py": "72b57f47037e6f5e562dd5b42c26af5957cfb9f1faca0674966847637a7d0900",
+  "experiments/D28_g4_planner/results/coverage_coax_L6.json": "65149d0ba7a2594be9cb33ca546addc025dfa440087be6dfc9ebd3e4e7c18bed",
+  "experiments/D33_edge_precheck/precheck.py": "8f6c34e317a0ab3b5ebcd93a54a921158bbc76984196100e3ba3a803b2b38255",
+  "experiments/D49_g6_offline/d49_readonly.py": "8616f3362ed1bf771ee96985828a0557c47030e8a3028bd013cdf89825b26ef8",
+  "experiments/D49_g6_offline/g6_compile.py": "e393b5ac307797178791aea8fa3cbe0e9f12ff4e7fadec4df74a56c168fc66dd",
+  "experiments/D49_g6_offline/g6_compile_inside.py": "c26c3327200b5c9b86ff3c6d2d10b2f88a2d697c48b9ba8783e09cfbc03fce2e",
+  "experiments/D8_alignment/d8_1b_stage1.py": "67222ed6aba2eb79e345d37abd3bf6a8b2da0b1699e03c4c06a905c0b542a7f6",
+  "experiments/D8_alignment/magnets.py": "bf37b06eb4fe476e72ae9da44ff7d6e5ab92522a51c40b1635346cb1962aa2b5",
+  "experiments/E4_scored_m4/run.py": "00bfc24186cb0132bd3ce86bc9a1e8eb1b62932a1b5801c3f23224435d6e638c",
+  "experiments/E5_scored_m5/run.py": "00c93cc0dfcd8769819896217cab6c30be80216c842c940f38df77a27b5e5731",
+  "experiments/E7_scored_m7/run.py": "1636a3e15f8bedcd5962c54e237656f92ccc1b5ca9a4951a8ee46fbdcb5d4c6f",
+  "experiments/P2_robot_model/build_model.py": "dac476f2507d4160a83f234830227f5e612bb79b5f73fc81e44091682f679d61",
+  "src/rubiknetic/__init__.py": "4b337456ffa59083c069405c38f5372e4dc43d85aa2268774492c6f823580f7d",
+  "src/rubiknetic/cube_logic/__init__.py": "37644f16f90d24a479b17aeb1bf427514f919bfa4f0aa89421c982e07f5226e2",
+  "src/rubiknetic/cube_logic/convert.py": "7611260e3f7df43bca135d41e352df5b84ec719e7a3b866ceb3785000e0ba1aa",
+  "src/rubiknetic/cube_logic/cubie.py": "d588fbd3641caeba3fcedab87831b38545a3e867e100b45ef9fdd0c769b64a0f",
+  "src/rubiknetic/cube_logic/geometric.py": "a728581c3874775d34895ba9eaddaae0379972e394aa087eddffbc4afb1fbaea",
+  "src/rubiknetic/cube_logic/notation.py": "be3d90aad68b682631c61aaf912bbd5a28d1f893274a117f38ad8be315dc334a",
+  "src/rubiknetic/cube_logic/observe.py": "e3c046629e3479da58374ba983dead6e579039d8efd0f193777220feb15b6d1a",
+  "src/rubiknetic/cube_logic/scramble.py": "d5bff396201fbac8acf2b201aba0d91e26e996171ab2c338454034b5b198a56c",
+  "src/rubiknetic/cube_logic/transitions.py": "8e6ba5e7c4c102b42333a23acedc7926a72f9728d2a4bed1ed1f4ae995e4b0df",
+  "src/rubiknetic/cube_physics/__init__.py": "3bfe73545827ee1f12cdd63986a5f71b5d4682bb6823d18b1c25f5e77e58ef5b",
+  "src/rubiknetic/cube_physics/m1_model.py": "e66671b9dfcf3adf4c5a90d6a7e1589534539a0c1d90d80cd2e5e362556159da",
+  "src/rubiknetic/cube_physics/magnets.py": "191b35b38464d8683ff657c57fbc392a36abb2c1200a8eedb7840a4cc91a2988",
+  "src/rubiknetic/cube_physics/readout.py": "4895dd422c297ac15749c09f9fb0e6c96bedbe3283a57c66b11680361c719538",
+  "src/rubiknetic/cube_physics/rig.py": "794d4eb763f2b7dabbb8750b76b732a3a78dece78fa9b5f9aa1570c951fb10da",
+  "src/rubiknetic/cube_physics/scored.py": "d0eaff3b7ce2a8a79a9dc78e3af7922674c4940d96e68f8d472423ac35164ca0"
+ },
+ "private": [
+  {
+   "name": "private_01",
+   "sha256": "004e7468df4530bf28275b4f701d62a7118982f414a0915d5b971fd5d62a1052",
+   "kb": 226
+  },
+  {
+   "name": "private_02",
+   "sha256": "033f5b027de7d1eec614270b39a1b21c65ffc9be1229d367795efbc45fc91b41",
+   "kb": 72
+  },
+  {
+   "name": "private_03",
+   "sha256": "0dcdb9546d41e5adc9e42e8ec1ca3c376bf9174da5683c563a1e0ca0c455cdfd",
+   "kb": 236
+  },
+  {
+   "name": "private_04",
+   "sha256": "2c55021f99e7f32b5dd6a3357d4a6244c8a099c84ae1c793ec32047ad1d36896",
+   "kb": 0
+  },
+  {
+   "name": "private_05",
+   "sha256": "31ad8e2cf2dac7276a7f3223505c3129c59f3da80065d1c11e155e9a6a180630",
+   "kb": 85
+  },
+  {
+   "name": "private_06",
+   "sha256": "3204976412ebbdc82cfbfe0d9e211b4f0e1909a28ec4d77e7a7a45f3aa92611c",
+   "kb": 237
+  },
+  {
+   "name": "private_07",
+   "sha256": "34b541122df84d2ef5fcb91b715eb19659dc15ad8d44a191dde481f780265636",
+   "kb": 179
+  },
+  {
+   "name": "private_08",
+   "sha256": "37665db1aeacfbd95bc1e64ee19e5db8e67f1b78b60b93ca1d3700b0faefde33",
+   "kb": 21
+  },
+  {
+   "name": "private_09",
+   "sha256": "50fab87b0c4c054da8c5c839c6d1033e6b74f128b7ae37c3589a8904f97c8c2c",
+   "kb": 87
+  },
+  {
+   "name": "private_10",
+   "sha256": "51b150c149f975396dfef1a80463d8cf39e0cc8d76dc5c0a0d2571a9bdac3e64",
+   "kb": 550
+  },
+  {
+   "name": "private_11",
+   "sha256": "530ca99d2c01c512cd0e8ae17ca98dba7510331665c4026a94ea1db9113f414b",
+   "kb": 236
+  },
+  {
+   "name": "private_12",
+   "sha256": "54bee3bc5db07343131d9e9fcae8a6e410c63f1a161c656bd1b492a646349009",
+   "kb": 357
+  },
+  {
+   "name": "private_13",
+   "sha256": "5b075219e3bb72d4619e234c166fc5f71ee45a0d94b0d2a6ba91b3e08102191b",
+   "kb": 21
+  },
+  {
+   "name": "private_14",
+   "sha256": "6af85f65f81897ac003c2dda095d2242f8d84d61f5b37cff2e725996b9a56615",
+   "kb": 64
+  },
+  {
+   "name": "private_15",
+   "sha256": "7604bde7881dc09ce16db57007bfc03e3885abe9d12da18e63b91cb1569d6d4f",
+   "kb": 197
+  },
+  {
+   "name": "private_16",
+   "sha256": "80c82de2d3429765c97f9f8a17c107c3b830869fe1d8a8c681b2593f4fe21fc4",
+   "kb": 146
+  },
+  {
+   "name": "private_17",
+   "sha256": "85b320aa420497827223d16d492bba8de091173374e361396fc7a5dad7bdb0cb",
+   "kb": 390
+  },
+  {
+   "name": "private_18",
+   "sha256": "890b340654579243f381694cffa149998e823adcee2a42d97907cf8c00d3e0ae",
+   "kb": 116
+  },
+  {
+   "name": "private_19",
+   "sha256": "8b6621cd3371670b77773db07dea9d7af3bc24c9c6b09ad2a7ae9242c1cb8b4f",
+   "kb": 264
+  },
+  {
+   "name": "private_20",
+   "sha256": "8ca41d66bcf38d6f12af70a9d8a4c5aafccd0ce541b011853f44a97490f830e4",
+   "kb": 234
+  },
+  {
+   "name": "private_21",
+   "sha256": "9e2798e7946dd70046c95455d5ba96392d0b54a6069caba91dc4ca66e1379b42",
+   "kb": 231
+  },
+  {
+   "name": "private_22",
+   "sha256": "a3c5a181d32b52915442dbf0940f226c58dcc85fca49ffd3047ca50cf2e6b011",
+   "kb": 121
+  },
+  {
+   "name": "private_23",
+   "sha256": "a7a031b4811c7c01d1138286b9489478620fef3b041d7512fafc4c8e6e8097da",
+   "kb": 15
+  },
+  {
+   "name": "private_24",
+   "sha256": "aa269f7379ea559fe744eb70112e784632268d6fcd0d39c7690846adb832a44b",
+   "kb": 144
+  },
+  {
+   "name": "private_25",
+   "sha256": "b0c995fec942f63983444b7278144e9f32898d06f537cd5cb9e182bc73cbb393",
+   "kb": 134
+  },
+  {
+   "name": "private_26",
+   "sha256": "bf98fadb0e5ab43755faec8069f257541664117839cdc6ba33be9c4f3cca1cc6",
+   "kb": 2447
+  },
+  {
+   "name": "private_27",
+   "sha256": "ce9fdbb2256eb218aa5f87f4062c8d85731436324334cb66ec1b81a2a2a9cdfb",
+   "kb": 357
+  },
+  {
+   "name": "private_28",
+   "sha256": "cf52275a913a0977595f5d12373f06583513e26fe18b8cf2827c74da94a4f0be",
+   "kb": 297
+  },
+  {
+   "name": "private_29",
+   "sha256": "d56738276a5d3484c733af4d7b69e63087e4e340756d67d17354b6c82dc0b4d8",
+   "kb": 238
+  },
+  {
+   "name": "private_30",
+   "sha256": "e06112781cdd615b7df536569f50addb445a6f4b4acced6d53b0742018b6c768",
+   "kb": 12
+  },
+  {
+   "name": "private_31",
+   "sha256": "e9a5fcd0a6e8859fe148911daf7fccb7c83180e46bf099ad5c35ff40bb45573f",
+   "kb": 223
+  },
+  {
+   "name": "private_32",
+   "sha256": "f68f76b787a1d36797d157c8cc92a65825b4b1f3b8fac9011cbbb35d000f6210",
+   "kb": 106
+  },
+  {
+   "name": "private_33",
+   "sha256": "f9602a3cbd1d094482de44a4245ee046be3bd1290c16296865968e8e721690c1",
+   "kb": 205
+  },
+  {
+   "name": "private_34",
+   "sha256": "fd2d8d24db99ea686a2a03dab4fe35c71adc26b82b3d3238d3ef5c612b4d7081",
+   "kb": 220
+  }
+ ],
+ "program_path": [
+  "experiments/D49_g6_offline",
+  "experiments/D28_g4_planner",
+  "experiments/D22_face_reach",
+  "src"
+ ],
+ "packages": [
+  "mujoco",
+  "numpy",
+  "numpy.libs",
+  "scipy",
+  "scipy.libs"
+ ],
+ "preload": [
+  "collections",
+  "concurrent.futures",
+  "concurrent.futures._base",
+  "concurrent.futures.process",
+  "concurrent.futures.thread",
+  "glob",
+  "gzip",
+  "hashlib",
+  "importlib.util",
+  "io",
+  "json",
+  "json.decoder",
+  "json.encoder",
+  "json.scanner",
+  "multiprocessing",
+  "multiprocessing.connection",
+  "multiprocessing.context",
+  "multiprocessing.process",
+  "multiprocessing.queues",
+  "multiprocessing.reduction",
+  "multiprocessing.util",
+  "os",
+  "platform",
+  "re._casefix",
+  "re._compiler",
+  "re._constants",
+  "re._parser",
+  "shutil",
+  "subprocess",
+  "time",
+  "typing.io",
+  "typing.re",
+  "xml.etree.ElementTree"
+ ],
+ "load_outside": {
+  "seconds": {
+   "imports": 5.9,
+   "models, each built twice": 16.7,
+   "question": 0.13
+  },
+  "peak_mb": 1202,
+  "models": [
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.312,
+    "seconds_without": 0.969,
+    "meshes": 32,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.267,
+    "seconds_without": 0.796,
+    "meshes": 32,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.245,
+    "seconds_without": 0.801,
+    "meshes": 32,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.27,
+    "seconds_without": 0.867,
+    "meshes": 32,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.227,
+    "seconds_without": 0.793,
+    "meshes": 32,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.228,
+    "seconds_without": 0.754,
+    "meshes": 32,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.173,
+    "seconds_without": 0.709,
+    "meshes": 32,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.352,
+    "seconds_without": 1.06,
+    "meshes": 64,
+    "same_bytes": true
+   },
+   {
+    "usethread_was": 1,
+    "seconds_with": 0.3,
+    "seconds_without": 1.055,
+    "meshes": 64,
+    "same_bytes": true
+   }
+  ],
+  "answer": {
+   "loaded": true,
+   "posture_m": {
+    "arm_arm": -0.0015477194705568464,
+    "robot_table": 0.06,
+    "self_A": 0.038513499047947125,
+    "self_B": 0.03784577984002076,
+    "robot_cube": 0.014024853518105965,
+    "finger_hull_cube": 2.4868254032223147e-05,
+    "pad_cube_min": 2.5048410760653584e-05
+   },
+   "stand_m": [
+    0.06
+   ]
+  },
+  "events_the_guard_would_refuse": [
+   "imports: os.listdir in __init__.py:7",
+   "imports: os.listdir in build_model.py:27",
+   "imports: os.listdir in build_model.py:30",
+   "imports: os.listdir in compile.py:36",
+   "imports: os.listdir in compile.py:41",
+   "imports: os.listdir in compile_batch.py:21",
+   "imports: os.listdir in convert.py:13",
+   "imports: os.listdir in d11_analyze.py:9",
+   "imports: os.listdir in g6_compile.py:57",
+   "imports: os.listdir in g6_compile.py:66",
+   "imports: os.listdir in g6_compile.py:72",
+   "imports: os.listdir in hold.py:36",
+   "imports: os.listdir in layout.py:29",
+   "imports: os.listdir in magnets.py:5",
+   "imports: os.listdir in magnets.py:57",
+   "imports: os.listdir in reach.py:51",
+   "imports: os.listdir in run.py:46",
+   "imports: os.scandir in build_model.py:30",
+   "imports: subprocess.Popen in build_model.py:30",
+   "models: os.listdir in compile.py:145"
+  ]
+ }
+}

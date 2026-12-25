@@ -70,6 +70,7 @@ class StandInSide:
     def compile_plan(self, plan_result: bytes) -> dict:
         self.got.append(("compile_plan", plan_result))
         plan = self.book[json.loads(plan_result)["result"]["solver"]["solution"]]
+        plan = {**plan, "g6": {**(plan.get("g6") or {}), "status": "NOT_CHECKED" if self.fault == "not_checked" else "COMPILED"}}      # the stand-in speaks for the check outside as well
         return {**plan, "fail": {"kind": "ik"}, "ops": []} if self.fault == "not_compiled" else plan
 
 

@@ -53,7 +53,7 @@ def compile_plan(plan_result: bytes) -> dict:
 
 
 @_waits("the guarded separate process", "G6's own part: g6_guard.py, reviewed 2026-12-24, for reader, solver and planner; it waits for G5's program files and their hashes. The compiler "
-        "needs a second one, which is not built", "built, not connected:")
+        "has a second one (g6_compiler_start.py), tried with a stand-in only", "built, not connected:")
 def run_guarded(part: str, inputs: list):
     """Runs one of ``read_view``, ``finish_reading``, ``plan_from_reading``, ``compile_plan`` in a process of its own: a new Python process, not a fork of the
     tour; an EMPTY environment (the tour's names the run folder, whose manifest holds every scramble); only the input bytes on its standard input;
@@ -70,7 +70,8 @@ def missing() -> list[str]:
     import g6_guard                                      # connected: is it the guard, does this machine give every barrier, does the real program run in it?
     if not isinstance(run_guarded, g6_guard.RunGuarded):
         return [*owed, "run_guarded: this is not the guarded process of g6_guard.py"]
-    return owed + [f"run_guarded: {x}" for x in run_guarded.start_problems(reader=not (hasattr(read_view, "waits_for") or hasattr(finish_reading, "waits_for")))]
+    return owed + [f"run_guarded: {x}" for x in run_guarded.start_problems(reader=not (hasattr(read_view, "waits_for") or hasattr(finish_reading, "waits_for")),
+                                                                          **({} if hasattr(compile_plan, "waits_for") else {"compiler": True}))]
 
 
 class Side:
