@@ -153,6 +153,27 @@ def test_every_step_needs_the_readers_word(step, monkeypatch):
     assert any("one camera moved on purpose" in w for w in why) is (step in G.MOVED)
 
 
+def test_the_readers_word_opens_the_gate_only_for_this_protocol_and_unchanged_code(monkeypatch):
+    real, name = G.CS._git, G.CS.blob((G.HERE / G.PROTOCOL).read_bytes())[:12]
+    said, changed = {}, {"x": ""}
+
+    def git(*a):
+        return said["x"] if a[0] == "show" else changed["x"] if a[0] == "diff" else real(*a)
+    monkeypatch.setattr(G.CS, "_git", git)
+    said["x"] = f"# Review\n- agree: protocol {name}, code abcdef12\n"
+    assert G.reader_agrees("1234567") == ""
+    changed["x"] = "experiments/D47_g5_perception/out/step23_run_log.txt\nexperiments/D47_g5_perception/results_step23_r5_score.json\n"
+    assert G.reader_agrees("1234567") == ""                               # results of the run itself
+    for x in ("experiments/D47_g5_perception/step23_score.py", "experiments/D47_g5_perception/run_r5.sh", "src/rubiknetic/perception/edge_pose.py", "experiments/D47_g5_perception/results_step23_poses.json"):
+        changed["x"] = x + "\n"
+        assert x in G.reader_agrees("1234567")
+    changed["x"] = ""
+    for bad in (f"I do not agree: protocol {name}, code abcdef12", "agree: protocol 000000000000, code abcdef12", f"agree: protocol {name}", ""):
+        said["x"] = bad
+        assert "second reader" in G.reader_agrees("1234567")
+    assert "second reader" in G.reader_agrees("")
+
+
 def test_the_checker_is_the_counted_one():
     assert G.d5_changed() == []
 
