@@ -11,7 +11,7 @@ Own tests: `docs/review_g6_compiler_guard_2026-12-24/test_fifth_look.py`, 18, al
 
 ## 1. Is it what the user allowed?
 
-**Yes, apart from the size of the model.** One ordinary load outside, one inside. No robot model, private file, compiler, planner, step or picture (files and calls checked; 15 files are handed in, 3 of them made up, all numbers made up).
+**Yes, apart from the size of the model.** One ordinary load outside, one inside. No robot model, private file, compiler, planner, step or picture (files and calls checked; 16 files are handed in, 3 of them the made-up model, all numbers made up).
 The user was told "two boxes, one simple shape". It is two small arms with four joints each, two mesh shapes, boxes, a disc and a table plane. The difference is in the size **and in the form:** it copies the structure of the real scene (kinds of parts, order of calls), not its data. I would say it to him so: "a small made-up scene with two simple arms, built like the real one, without any robot data".
 
 ## 2. Will MuJoCo take the model? Very likely (`INFERENCE`)
@@ -31,7 +31,7 @@ If it is rejected all the same, the code is 34 and the guard was not tried. By P
 **Yes:** guard, packages, library modules, `one_thread`, `no_timer`, the order, the two phases. The guard's files are unchanged. The page's table is right. **Not said there:**
 - Threads are off and the timer says 0 **outside as well** (the same file runs twice). So SAME shows what the guard does to the numbers, not what these two switches do. For threads there is the earlier comparison of nine models; for the timer nothing yet. The real start compares with numbers made with MuJoCo's own timer.
 - The real programs also call `MagnetSystem.uninstall`, which sets MuJoCo's passive callback to none. The tiny test does not.
-- The real start reads tables and calibration and loads 40 more programs first. That part was rehearsed.
+- The real start reads tables and calibration and loads more than 30 further programs first. That part was rehearsed.
 
 ## 4. The outcomes
 
