@@ -12,6 +12,7 @@ FOLDER is named g5_r6_rehearsal and lies outside the experiment folder."""
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import signal
 import sys
@@ -64,7 +65,8 @@ def pictures(t: PL.Trial, n: int, part: int) -> None:
 def child(home: Path, n: int, step: str, cut: bool) -> None:
     t = trial(home)
     if cut:
-        signal.alarm(CUT_S)                                              # ends this process from outside, as the memory protection would
+        signal.signal(signal.SIGALRM, lambda *_: os.kill(os.getpid(), signal.SIGKILL))                    # as the memory protection would end it
+        signal.alarm(CUT_S)
     if step.startswith("pictures"):
         pictures(t, n, int(step[-1]))
     elif step == "verdict":
@@ -106,7 +108,7 @@ def check(home: Path) -> dict:
             "the calibration of rig 1 is recognised as that of rig 0": V.same_calibration(v[0], v[1]) is True, "and that of rig 2 is not": V.same_calibration(v[0], v[2]) is not True,
             "rig 2: drawn with moved cameras, one verdict, one score": any(any(x) for x in s[2]["camera_moves_deg_deg_rel"]) and s[2]["outcome"] in ("PASS", "FAIL", "FAIL, SERIOUS", "NO READING") and max(s[2]["cameras_moved_during_the_rig_mm"]) == 0,
             "rig 2: the poses shown again are the same pictures": v[2]["pictures_shown_again"]["same_bit_for_bit"] == 32,
-            "the first start was cut in rig 0's verdict and the second went on": len(j.of("start")) >= 2 and [(x["rig"], x["step"]) for x in j.of("stopped")][:1] == [(0, "verdict")],
+            "the first start was cut in rig 0's verdict and the second went on": len(j.of("start")) >= 2 and [(x["rig"], x["step"], x["why"][:14]) for x in j.of("stopped")][:1] == [(0, "verdict", "signal SIGKILL")] and not j.of("failed"),
             "the camera moved on purpose is noticed by the scoring too": s[1]["cameras_moved_during_the_rig_mm"] == r5m["moved_mm_per_camera"] and list(total["poses_shown_again_were_other_pictures"]) == ["1"],
             "no step was done twice": len(done) == len(set(done)) == 15, "the whole trial has an outcome": total["outcome"] in ("MIXED", "NOT THIS WAY", "SERIOUS", "NOT FINISHED") and total["outcomes"][:2] == ["PASS", "FAIL"],
             "the end is noted": len(j.of("end")) == 1}
