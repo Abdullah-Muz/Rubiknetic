@@ -83,7 +83,7 @@ G4_R2 = {"k": 8, "exclude_ranks": [5, 6, 8], "allowed_tag": "k8-x568-sg10", "gat
 R2_NOTE = ("G4 pre-freeze pilot round 2 (P-193 (b),(e)); allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate "
            "(P-188 G-1 c); P1 continuity 0.2 rad (P-195)")
 G6_NOTE = ("G6 solve-plan compile (D49 g6_compile; UNSCORED); allowed = run + greedy ranks 1-4,7; 10 mm carry stand "
-           "gate (P-188 G-1 c); P1 continuity 0.2 rad (P-195)")
+           "gate as the compiler measures it (P-188 G-1 c, P-239); P1 continuity 0.2 rad (P-195)")
 CPU_S_PER_OP = (24.2, 32.2)            # D48 §1.1: CPU-s per compiled op, one process per plan (FACT, 3 summaries)
 COMPILE_RSS_GB = 0.66                  # pilot_r2 README: a gated compile uses about 659 MB per process (D39, D42)
 G4_JOB_MARKERS = ("seq_tour.py", "E9_scored_g4/run.py", "compile_batch.py", "run_pilot.sh", "g6_compile.py")
@@ -487,7 +487,7 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
 READING_COMPILE_ENABLED = False        # no plan is compiled this way until G5 is connected; tests switch it on and hand in a made-up compiler
 READING_PLAN_SCHEMAS = ("g6-start-plan-v1", "d61-g6-plan-from-reading-v1")       # our stored planning result; inside it what the wrapper of D61 returns
 READING_COMPILED_SCHEMA = "g6-compiled-from-reading-v1"
-READING_NOTE = "G6 solve plan made from a camera reading; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate (P-188 G-1 c); P1 continuity 0.2 rad (P-195)"
+READING_NOTE = "G6 solve plan made from a camera reading; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate as the compiler measures it (P-188 G-1 c, P-239); P1 continuity 0.2 rad (P-195)"
 PLAN_HOLD, START_GRASP, EDGE_SET, MAX_SOLUTION_TURNS = "c1", "COAX-p97:n-x:y+y", "k8-x568", 20
 RESULT_KEYS = {"schema", "g6_reading_sha256", "logged_reading_sha256", "action", "reason", "used", "read_state", "solver", "plan", "compiled", "files"}
 SOLVER_KEYS = {"status", "solution", "length", "steps", "short_steps", "long_steps", "short_limit_reached", "direction", "short_limit", "long_limit"}

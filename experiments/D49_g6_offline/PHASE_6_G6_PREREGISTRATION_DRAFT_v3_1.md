@@ -167,7 +167,7 @@ The clock stood still while the plan was computed." Every claim also carries "(c
 
 | Step | Content | Counts for the result? |
 |---|---|---|
-| S1 part 1 | compile only: the 10 prepared short plans and 2 long plans (draws 880020 and 880021, development draws already used for planning). All must compile. The launcher `s1_compile.sh` holds these twelve; about 4.6 to 6.1 CPU-hours | no |
+| S1 part 1 | compile only: the 10 prepared short plans and 2 long plans (draws 880020 and 880021, development draws already used for planning). All must compile, and then the real gaps of all twelve are measured (§8, item 6): "compiles" does not mean that 15 or 10 mm are kept. The launcher `s1_compile.sh` holds these twelve; about 4.6 to 6.1 CPU-hours | no |
 | S1 part 2 | 3 short solves (10-move scrambles, about 50 operations; seeds 52000-52002), then **2 repeats of one of them** (§4.3) | no |
 | P | 3 more short solves (seeds 52100-52102) | no |
 | L | 1 long solve (random state, about 100 operations; seed 52003). Tests length, memory and time; need not pass | no |
@@ -182,7 +182,7 @@ The clock stood still while the plan was computed." Every claim also carries "(c
 
 ### 4.2 Unchanged from v2
 
-Executor: the signed-off G4 controller, hold c1 (v2 §2, §3.2). Solver and planner (v2 §3.3); plan files of G6 seeds are made only with `s1p2_preflight.py specs`, which uses the solver rule of each stage. **That holds for lists with compiled plans only. With cameras [choice K, under P-214]:** one solver rule for all solves, made from the reading alone. It looks for a solution of at most 10 turns
+Executor: the signed-off G4 controller, hold c1 (v2 §2, §3.2). Solver and planner (v2 §3.3; the "carry gate 10 mm" there holds only as the compiler measures gaps, §8, item 6); plan files of G6 seeds are made only with `s1p2_preflight.py specs`, which uses the solver rule of each stage. **That holds for lists with compiled plans only. With cameras [choice K, under P-214]:** one solver rule for all solves, made from the reading alone. It looks for a solution of at most 10 turns
 within a fixed number of search steps, then for one of at most 20 turns within a second fixed number. It never stops by seconds and is never told the stage or the length of the scramble. The two numbers are set in an offline test before the first practice solve. Seeds 52000-52999, draws 752000-757999 (v2 §3.4); only 52000-52099 are in the registry
 today, the rest should be added now [OPEN V3-10]. Independent re-scorer (v2 §7.5). Bitwise re-run of one trial per stage (v2 §7.6). Storage (v2 §7.8). Exact intervals (v2 §6.1).
 
@@ -398,6 +398,8 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 3. v2 §7.6 cites `g6_rerun.py:91` and `:92`; correct are 97 and 98.
 4. v3 §4.3 made the only re-run without the pose log; that would have voided the run. v3 §5.3's S3b rule is replaced. v3 §3 ticked item 5 after 10 of 30 solves.
 5. `POSE_LOG_PATCH/README.md` said that G4 needs no decision before the freeze. It needs one (§2). `N1_ROUTES_TO_A_G6_PASS.md` proposed two processes; withdrawn (§3.3).
+6. **"Carry gate 10 mm" (v2 §2, planner and compiler) and the 15 mm for transits are limits of the compiler's own measuring, not real gaps** (P-239). It can miss near misses: a real 10.3 mm was read as 16.3 mm. Collisions are found. No verdict of G6 reads a gap.
+   [PROPOSED] `gap_check.py` measures all plans again; every result is reported, none is used to choose a cube or a plan (`GAP_RULE_PROPOSAL_2026-12-24.md`).
 
 ## 9. Decisions
 

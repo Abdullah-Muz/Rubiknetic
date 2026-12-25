@@ -25,14 +25,14 @@ State: evening of 2026-12-24, decision log up to P-240. `PROPOSAL`; starts nothi
 - **Which way to go (the planner) is not affected:** it counts handoffs and carries and uses only "touches or not"; collisions are found. **The compiler is affected:** its limits of 15 mm (transits), 10 mm (carries) and 10 mm to the stand use gaps that can be too large.
 - **What rests on it in G6:** the words "carry gate 10 mm" (draft v2, planner and compiler; v3.1 §4.2 takes them over; G-19 in P-215; the notes written into every plan) and the condition that all twelve plans of S1 compile. They are true only "as the compiler measured them". **No verdict, no scorer and not the go rule reads a gap**; they judge contacts.
 - `INFERENCE`: with the one-layer grip 3 of 221 measured transits lie below 15 mm (10.3 mm to the table). A long plan has about 27 transits, so about one long plan in three may hold such a place. None touched.
-- **Missing: a rule, fixed before anybody looks,** for a plan with a real gap below the limit. With cameras the plan is made in the middle of a solve, so the check must run there or be left out openly.
+- **Check and rule are written** ([proposal](GAP_RULE_PROPOSAL_2026-12-24.md)): `gap_check.py` gives round 3's numbers again exactly. Rule for G6: every plan is measured and reported, none is replaced because of a gap, because that would favour easy cubes. It is not in force; G4's rule comes with its freeze.
 
-## What can be prepared now (needs neither G4's way nor G5's calibration; none begun)
+## What can be prepared now (needs neither G4's way nor G5's calibration)
 
 | | What | Effort | Limit |
 |---|---|---|---|
 | 1 | The rows of item 3 | 1 h | rows for the user's own questions wait for his answers |
-| 2 | Gap rule and gap check for G6's plans, and the wording above | 1 day | tried on stored plans; loads MuJoCo, simulates nothing |
+| 2 | Gap rule and gap check for G6's plans, and the wording above | **done, not reviewed** | its row waits for a yes |
 | 3 | List builder for practice solves with cameras | half a day | tested with stand-ins only |
 | 4 | Guarded process for the compiler | 1 to 2 days | must be tried with MuJoCo on a free machine |
 | 5 | Compile two long made-up plans: does it work at all, how long, how large are the gaps? **The largest unknown:** every compiled plan so far has six turns | half a day and 2 to 3 machine hours | needs a yes; holds for today's robot, to be repeated if joint ranges change |
