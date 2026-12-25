@@ -109,6 +109,8 @@ With the real watching, verdict and score programs; only pictures come from else
 | 1 | R5, the poses shown again from R5M | **refused and bad**, every number as in R5M; the calibration recognised as that of setup 0. R5's rehearsal had no refusal in it |
 | 2 | stand-ins for MuJoCo through the real render step, moved cameras, a seed outside the trial (34739) | reaches its end; no answer is expected |
 
+One command, about 15 minutes, no render: `MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/rehearse_r6.sh`; then commit `results_step24_rehearsal.json`.
+
 The first start is cut off in the middle of setup 0's verdict; the second one goes on. R5's pictures are spent, and their answers are in committed files.
 
 ## 8. Run card
