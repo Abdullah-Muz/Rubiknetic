@@ -1,0 +1,367 @@
+{
+ "what": "gap_check.py against damaged plans, with the real robot model (UNSCORED; static geometry; review 298c1b51, G1). Run by hand; the tests read its result.",
+ "named": {
+  "genuine": {
+   "state": "OK",
+   "measured": true,
+   "why": []
+  },
+  "review: only the first 6 of 25 operations": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "6 operations for 25 steps"
+   ]
+  },
+  "review: the same, and the field fail removed": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "the compiler did not say that it is complete (the field 'fail' must be there and empty)"
+   ]
+  },
+  "review: arm B's grasp point of a side turn moved by 20 mm": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 10: grasp point and grasp do not agree"
+   ]
+  },
+  "the last operation missing": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "24 operations for 25 steps"
+   ]
+  },
+  "first 6 operations and steps": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "the turns of the steps are not those that the plan names",
+    "handoffs and carries are not those that the plan counts"
+   ]
+  },
+  "field fail removed": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "the compiler did not say that it is complete (the field 'fail' must be there and empty)"
+   ]
+  },
+  "fail not empty": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "the compiler did not say that it is complete (the field 'fail' must be there and empty)"
+   ]
+  },
+  "two operations exchanged": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 3 is not that of step 3: ['move']",
+    "operation 7 is not that of step 7: ['move']"
+   ]
+  },
+  "two steps exchanged": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "step 3: the named face does not point to +x",
+    "operation 3 is not that of step 3: ['move']",
+    "step 7: the named face does not point to +x"
+   ]
+  },
+  "two operations and their steps exchanged": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "step 3: the named face does not point to +x",
+    "step 7: the named face does not point to +x",
+    "the turns of the steps are not those that the plan names"
+   ]
+  },
+  "an operation twice": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "26 operations for 25 steps",
+    "operation 4 is not that of step 4: ['op', 'A_gid', 'to']",
+    "operation 5 is not that of step 5: ['op', 'B_gid', 'not compiled', 'recv']"
+   ]
+  },
+  "an operation and its step twice": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "the turns of the steps are not those that the plan names"
+   ]
+  },
+  "an operation of another plan": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2 is not that of step 2: ['A_gid', 'B_gid', 'to']"
+   ]
+  },
+  "the operations of another plan": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "28 operations for 25 steps",
+    "operation 0 is not that of step 0: ['op', 'A_gid', 'not compiled', 'to']",
+    "operation 1 is not that of step 1: ['op', 'A_gid', 'B_gid', 'not compiled', 'recv']"
+   ]
+  },
+  "the turns named are those of another cube": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "the turns of the steps are not those that the plan names"
+   ]
+  },
+  "another face turned, everywhere in the text": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "step 3: the named face does not point to +x"
+   ]
+  },
+  "the cost changed": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "handoffs and carries are not those that the plan counts"
+   ]
+  },
+  "the cube turned otherwise by a carry": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "step 3: the named face does not point to +x",
+    "step 4: a carry that does not follow from the step before"
+   ]
+  },
+  "arm A's grasp point moved by 20 mm": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: grasp point and grasp do not agree",
+    "operation 2: arm A's grasp: the joints are 20.000 mm and 0.000 degrees away",
+    "operation 2: place before arm A's grasp: the joints are 20.000 mm and 0.000 degrees away"
+   ]
+  },
+  "arm A's grasp joints moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: arm A's grasp: the joints are 23.585 mm and 2.865 degrees away",
+    "operation 4: beginning of the carry and arm A's posture do not agree"
+   ]
+  },
+  "arm A's place before the grasp moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: end of the way and place before the grasp do not agree",
+    "operation 2: place before arm A's grasp: the joints are 12.318 mm and 5.730 degrees away"
+   ]
+  },
+  "a point in the middle of arm A's way moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: a point of the way lies 22.625 mm beside its line, or the line is not 80 mm long"
+   ]
+  },
+  "a point of arm A's way missing": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: the way has not 18 points"
+   ]
+  },
+  "a point of a carry moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 0: point 18 of the carry moves the cube's centre by 4.256 mm, or lies at 88.93 degrees"
+   ]
+  },
+  "arm B's grasp joints of a side turn moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 10: arm B's grasp: the joints are 10.680 mm and 1.146 degrees away"
+   ]
+  },
+  "arm B's way to a side turn moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 10: a point of the way lies 16.664 mm beside its line, or the line is not 80 mm long"
+   ]
+  },
+  "arm B's joints of a front turn moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 3: arm B's joints and its grasp do not agree"
+   ]
+  },
+  "another grasp named": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: another grasp than the step's",
+    "operation 2: grasp point and grasp do not agree",
+    "operation 2: direction and grasp do not agree"
+   ]
+  },
+  "arm B's pads named wrongly": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 1: arm B's grasp and its pads do not agree"
+   ]
+  },
+  "arm A's nominal place moved by 5 mm": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: arm A's nominal place and grasp point do not agree",
+    "operation 3: arm A's nominal place is not the one of the operation before"
+   ]
+  },
+  "arm B's posture beside arm A's way moved": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "operation 2: arm B's posture and its grasp do not agree"
+   ]
+  },
+  "a number that is none": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "ValueError: NaN is no number"
+   ]
+  },
+  "a value of the compiler changed: another model": {
+   "state": "NOT_MEASURED",
+   "measured": true,
+   "why": [
+    "another model than the plan was compiled with: the compiler's own values differ by up to 1.000 mm"
+   ]
+  },
+  "the stored distance to the stand changed: another model": {
+   "state": "NOT_MEASURED",
+   "measured": true,
+   "why": [
+    "another model than the plan was compiled with: the compiler's own values differ by up to 1.000 mm"
+   ]
+  },
+  "an empty file": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   ]
+  },
+  "an empty object": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "no operations, or no steps to compare them with"
+   ]
+  },
+  "a list": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "no operations, or no steps to compare them with"
+   ]
+  },
+  "half a file": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "JSONDecodeError: Expecting ',' delimiter: line 1 column 52017 (char 52016)"
+   ]
+  },
+  "a number too large": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "a value is no number"
+   ]
+  },
+  "a field given twice": {
+   "state": "NOT_MEASURED",
+   "measured": false,
+   "why": [
+    "ValueError: a name twice"
+   ]
+  }
+ },
+ "one number changed a little": {
+  "flown numbers in the plan": 2661,
+  "tried": 300,
+  "missed": [],
+  "tried and found by kind": {
+   "a_receive q_app": [
+    8,
+    8
+   ],
+   "carry waypoints": [
+    143,
+    143
+   ],
+   "a_receive waypoints": [
+    105,
+    105
+   ],
+   "turn waypoints": [
+    10,
+    10
+   ],
+   "carry nomA": [
+    4,
+    4
+   ],
+   "a_receive q_grasp": [
+    3,
+    3
+   ],
+   "turn nomA": [
+    5,
+    5
+   ],
+   "a_receive nomA": [
+    2,
+    2
+   ],
+   "turn q_grasp": [
+    4,
+    4
+   ],
+   "b_receive nomA": [
+    6,
+    6
+   ],
+   "turn R_grasp": [
+    3,
+    3
+   ],
+   "a_receive R_grasp": [
+    5,
+    5
+   ],
+   "a_receive p_grasp": [
+    2,
+    2
+   ]
+  }
+ }
+}

@@ -474,6 +474,7 @@ def run_compile(tasks: list[Task], workers: int, out: Path, prov: list[dict], no
                "records": recs, "g6_gates": gates,
                "g6_gates_failed": sorted(s for s, g in gates.items() if g["gates_failed"])}
     summary["s1_reading"] = s1_reading(summary)
+    summary["plan_files_sha256"] = {plan_file(t.keep, t.seed).name: sha256_file(plan_file(t.keep, t.seed)) for t in tasks if t.keep and plan_file(t.keep, t.seed).exists()}      # gap_check.py --known
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "x", encoding="utf-8") as fh:
         fh.write(json.dumps(summary, indent=1, default=float))

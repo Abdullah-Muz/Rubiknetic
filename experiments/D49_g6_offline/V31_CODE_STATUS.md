@@ -515,3 +515,8 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 - `gap_check.py` (P-239): D62's measuring program unchanged, one word for each plan, never "ok" for what was not measured. Rule as a proposal: `GAP_RULE_PROPOSAL_2026-12-24.md`. Pinned file changed for the wording: `g6_compile.py` (two notes).
 - `../D53_g6_s1_tools/g6_practice_camera_list.py`: the lists S1, its two repeats, P, L and the machine check for solves with cameras. Everything is fixed by the draft; without `--out` it shows only what is missing. It writes no scramble before the planned code is finished, the camera route is connected, G4 is signed off and the user's row
   names exactly these seeds. No scramble of the plan's own seeds was made for its tests. No pinned file uses it.
+
+**After the review `298c1b51` (gap check NOT READY, rule READY WITH CHANGES, list builder READY):** every point was checked and is right; all are repaired, not reviewed again.
+- **G1** a plan must be whole, genuine and named by a list before its gaps count (`whole`, `fits`, `meant` in `gap_check.py`); 40 damaged plans refused, 300 of 300 small changes found. **G2** codes from 10 on, a crash has its own. **G3** the stand is compared too. **G4, G5** `NEAR` below 5 mm; a touching or near plan stops the registration.
+- **L1** the user's row must name the one list. **L2** the common 60 hours are added up by hand; the draft says so. **L3** reason of choice R corrected.
+- Pinned file changed: `g6_compile.py` writes the SHA-256 of every plan file into its summary.

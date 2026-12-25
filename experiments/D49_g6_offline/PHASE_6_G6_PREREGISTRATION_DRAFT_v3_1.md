@@ -352,7 +352,7 @@ moves for the second view; waiting for memory; restarts.
 ### 6.2 Caps [OPEN V3-5]
 
 - A slow machine must not turn into failed solves. Block cap = number of trials × (solve + compiling) at 1.9 times slower: **71 h for stage S, 418 h for stage R**, to be recomputed from measured times.
-- S1 part 2 and L together 60 h (G-11): they need 43 h at 1.9 times slower. **P: 20 h.** Compile caps: 9 CPU-h for S1, 9 for preparation, 40 for the registered plans (with cameras: for all compiling during the registered runs).
+- S1 part 2 and L together 60 h (G-11): they need 43 h at 1.9 times slower (with cameras about 50 h, compiling included). They are four lists (S1, two repeats, L) and the runner counts each by itself; the hours are added up by hand before each start. **P: 20 h.** Compile caps: 9 CPU-h for S1, 9 for preparation, 40 for the registered plans (with cameras: for all compiling during the registered runs).
   One list has one cap and one mark: P, S1 part 2 and the long solve 52003 each get a list of their own. Marks: 19 h for short, 37 h for long solves.
 - Logged memory pauses do not count against a cap.
 - If a cap still stops the run, never-started trials stay failures in k of N, and passes over started trials are reported beside it with the reason "machine time". **Built:** the count is always shown, but

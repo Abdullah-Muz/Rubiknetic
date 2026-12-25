@@ -6,7 +6,9 @@ import sys
 sys.modules["mujoco"] = None
 
 import copy  # noqa: E402
+import hashlib  # noqa: E402
 import json  # noqa: E402
+import subprocess  # noqa: E402
 import re  # noqa: E402
 import types  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -14,13 +16,17 @@ from pathlib import Path  # noqa: E402
 import pytest  # noqa: E402
 
 import gap_check as GC  # noqa: E402
+import gap_check_damaged as GD  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 RESULT = json.loads((HERE / "results/gap_check_pr3_2026-12-24.json").read_text())
 REFERENCE = json.loads((GC.D62 / "results/clearance_remeasure_2026-12-24.json").read_text())
 REPORT = GC.tool("clearance_report")
 ROWS = RESULT["plans"]["seq_528163"]["rows"]
-PLAN = {"fail": None, "ops": [{"op": k, "side": s, "move": m} for _, k, s, m in sorted({(r["op"], r["kind"], r["side"] or "", r["move"] or "") for r in ROWS})]}      # what the judging needs of the plan
+RAW = (GC.HERE.parents[1] / "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528163.json").read_bytes()
+PLAN = json.loads(RAW)
+OTHER = json.loads((GC.HERE.parents[1] / "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528164.json").read_bytes())
+DAMAGED = json.loads((HERE / "results/gap_check_damaged_2026-12-24.json").read_text())
 
 
 def judged(rows=None, ops=None, hold="c1"):
@@ -67,6 +73,14 @@ def test_a_touch_is_a_touch_also_where_the_compiler_does_not_look():
     assert judged(changed((26, "transit", "c1"), finger_hull_cube=-3.0))["state"] == GC.BELOW                 # the finger's extra hull on the held cube is no contact
 
 
+def test_near_is_a_word_of_its_own():
+    """Review G4: 1 mm and 14.9 mm are not the same."""
+    for v, state in ((4.999, GC.NEAR), (0.001, GC.NEAR), (5.0, GC.BELOW), (0.0, GC.TOUCHES)):
+        assert judged(changed((26, "transit", "c1"), robot_table=v))["state"] == state, v
+    r = judged(changed((26, "A goes to its new grasp", "c1"), arm_arm=3.0))                                   # also where the compiler has no limit
+    assert r["state"] == GC.NEAR and r["near"][0]["path"] == "A goes to its new grasp" and GC.NEAR_MM == 5.0
+
+
 def test_the_limits_are_the_planners():
     good = changed((26, "transit", "c1"), robot_table=15.0)
     assert judged(good)["state"] == GC.OK
@@ -78,7 +92,7 @@ def test_the_limits_are_the_planners():
             assert judged(rows)["state"] == state, (pick, c, v)
 
 
-@pytest.mark.parametrize("what", ["a row missing", "an operation missing", "a row twice", "no joints", "nan", "no value", "another model", "no stored values", "stored value missing"])
+@pytest.mark.parametrize("what", ["a row missing", "an operation missing", "a row twice", "no joints", "nan", "no value", "another model", "another stand", "no stored values", "stored value missing"])
 def test_what_was_not_measured_is_never_ok(what):
     rows = changed((26, "transit", "c1"), robot_table=15.0)
     assert judged(rows)["state"] == GC.OK
@@ -99,6 +113,9 @@ def test_what_was_not_measured_is_never_ok(what):
     if what == "another model":
         for x in rows:
             x["believed_mm"]["arm_arm"] += 0.02 if x["path"] == "transit" else 0
+    if what == "another stand":                                                                               # review G3
+        for x in rows:
+            x["believed_mm"]["robot_stand"] = 60.0
     if what == "no stored values":
         for x in rows:
             x["stored"] = None
@@ -113,10 +130,68 @@ def test_what_was_not_measured_is_never_ok(what):
         assert judged(rows)["state"] == GC.TOUCHES and judged(rows)["not_measured"]                            # the worse word, and the reasons stay
 
 
-def test_plans_that_cannot_be_measured():
-    assert GC.plan_problems(PLAN) == []
-    for bad in (None, [], {}, {"ops": []}, {**PLAN, "fail": {"kind": "ik"}}, {**PLAN, "ops": [*PLAN["ops"], {"op": "pause"}]}, {**PLAN, "ops": ["turn"]}):
-        assert GC.plan_problems(bad), bad
+# ---- whole and genuine ------------------------------------------------------------------------------------------------------------------------------------------------
+def test_the_genuine_plans_are_whole():
+    assert GC.whole(PLAN) == [] == GC.whole(OTHER)
+    for bad in (None, [], {}, "x", {"ops": []}, {**PLAN, "steps": None}, {**PLAN, "ops": ["turn"] * len(PLAN["ops"])}, {**PLAN, "steps": [1] * len(PLAN["steps"])}, {**PLAN, "meta": None}, {**PLAN, "meta": {}}):
+        assert GC.whole(bad), bad
+
+
+NO_MODEL = ("review: only the first 6 of 25 operations", "review: the same, and the field fail removed", "the last operation missing", "first 6 operations and steps", "field fail removed", "fail not empty",
+            "two operations exchanged", "two steps exchanged", "two operations and their steps exchanged", "an operation twice", "an operation and its step twice", "an operation of another plan", "the operations of another plan",
+            "the turns named are those of another cube", "another face turned, everywhere in the text", "the cost changed", "the cube turned otherwise by a carry", "a number that is none", "an empty file", "an empty object",
+            "a list", "half a file", "a number too large", "a field given twice")
+
+
+@pytest.mark.parametrize("name", NO_MODEL)
+def test_damaged_plans_are_refused_without_a_model(name):
+    raw = json.dumps(OTHER).encode()
+    b = GD.make(name, GD.damages(PLAN)[name], raw)
+    assert b != raw
+    try:
+        p = GC.read_plan(b)
+    except ValueError:
+        return
+    assert GC.whole(p), name
+
+
+def test_every_damaged_plan_was_refused_with_the_real_model_although_the_list_vouched_for_it():
+    """The run of gap_check_damaged.py: static geometry, by hand."""
+    n = DAMAGED["named"]
+    assert set(n) == {"genuine", *GD.damages(PLAN)} and len(n) == 41 and n["genuine"]["state"] == GC.OK
+    assert {v["state"] for k, v in n.items() if k != "genuine"} == {GC.NOT_MEASURED} and all(v["why"] for k, v in n.items() if k != "genuine")
+    assert sorted(k for k, v in n.items() if v["measured"]) == ["a value of the compiler changed: another model", "genuine", "the stored distance to the stand changed: another model"]      # all others before any gap
+    s = DAMAGED["one number changed a little"]
+    assert s["tried"] == 300 and s["missed"] == [] and s["flown numbers in the plan"] == len(GD.flown_numbers(OTHER))
+
+
+def test_a_shorter_plan_that_is_whole_in_itself_is_found_by_the_list_only(tmp_path):
+    """KNOWN LIMIT of question 1: cut everywhere in the same way, a plan is a smaller genuine plan. The hash and the turns in the list say that it is not the one that is meant."""
+    p = copy.deepcopy(OTHER)
+    i = next(i for i, o in enumerate(p["ops"]) if o["op"] == "turn") + 1
+    p.update(ops=p["ops"][:i], steps=p["steps"][:i], plan_cost=[2, 1], meta={**p["meta"], "moves": p["ops"][i - 1]["move"]})
+    assert GC.whole(p) == []
+    raw, f = json.dumps(p).encode(), tmp_path / "seq_528164.json"
+    f.write_bytes(raw)
+    k = {f.name: {"sha256": hashlib.sha256(raw).hexdigest(), "moves": OTHER["meta"]["moves"], "from": "list"}}
+    assert "another cube" in GC.meant(f, raw, p, k)[0]
+    assert "SHA-256 differs" in GC.meant(f, raw, p, {f.name: {"sha256": "0" * 64, "moves": None, "from": "list"}})[0] and "nobody names" in GC.meant(f, raw, p, {})[0]
+
+
+def test_the_lists_that_name_plans(tmp_path):
+    a, b = "a" * 64, "b" * 64
+    write = lambda n, x: ((tmp_path / n).parent.mkdir(exist_ok=True), (tmp_path / n).write_text(x if isinstance(x, str) else json.dumps(x)), tmp_path / n)[2]  # noqa: E731
+    man = write("MANIFEST.json", {"artifacts": {"experiments/x/compiled/p/seq_1.json": a, "model.xml": b}, "trials": [{"plan": "x/seq_1.json", "plan_sha256": a, "sequence": "R U"}]})
+    assert GC.known_plans([man])["seq_1.json"] == {"sha256": a, "moves": "R U", "from": str(man)}
+    assert GC.known_plans([write("list.json", {"trials": [{"plan": "p/seq_2.json", "plan_sha256": b, "solution": "F"}]})])["seq_2.json"]["moves"] == "F"
+    assert GC.known_plans([write("summary.json", {"plan_files_sha256": {"seq_3.json": a}, "records": [{"seed": 3, "moves": "D2"}]})])["seq_3.json"]["moves"] == "D2"
+    assert GC.known_plans([write("solve_1/START.json", {"ticket": "t", "plan_sha256": b, "solution": "L"})]) == {"solve_1/plan.json": {"sha256": b, "moves": "L", "from": str(tmp_path / "solve_1/START.json")}}
+    assert GC.known_plans([write("sums.txt", f"{a}  dir/seq_4.json\n{b} *seq_5.json\n")])["seq_5.json"]["sha256"] == b
+    for bad in (write("x1.json", {}), write("x2.txt", "nothing"), write("x3.json", {"trials": [{"plan": "p", "plan_sha256": "short"}]})):
+        with pytest.raises(ValueError):
+            GC.known_plans([bad])
+    with pytest.raises(ValueError, match="two different SHA-256"):
+        GC.known_plans([man, write("other.json", {"trials": [{"plan": "seq_1.json", "plan_sha256": b}]})])
 
 
 def test_the_check_of_the_check_must_hold():
@@ -137,7 +212,7 @@ class Measuring:
 
     def __init__(self, rows=None, error=None):
         self.c = types.SimpleNamespace(sol={"A": {"q": [0.0] * 7}})
-        self.rows, self.error, self.i = rows, error, 0
+        self.rows, self.error, self.i = rows, error, 0      # question 2 needs the real model: switched off in ``command``, its results are in DAMAGED
 
     def test(self):
         return RESULT["check_of_the_check"]
@@ -145,7 +220,7 @@ class Measuring:
     def op(self, o, q):
         if self.error:
             raise self.error
-        got = [{k: v for k, v in r.items() if k not in ("op", "kind", "move", "side")} for r in self.rows if r["op"] == self.i % len(PLAN["ops"])]
+        got = [{k: v for k, v in r.items() if k not in ("op", "kind", "side")} for r in self.rows if r["op"] == self.i % len(PLAN["ops"])]
         self.i += 1
         return got, q
 
@@ -153,15 +228,17 @@ class Measuring:
 def command(monkeypatch, tmp_path, measuring, *files):
     real = GC.tool
     monkeypatch.setattr(GC, "tool", lambda n: types.SimpleNamespace(Measure=lambda code: measuring) if n == "clearance_remeasure" else real(n))
-    out = tmp_path / f"out_{len(list(tmp_path.iterdir()))}.json"
-    rc = GC.main(["--code", str(tmp_path), "--out", str(out), *map(str, files)])
+    monkeypatch.setattr(GC, "fits", lambda p, M: [])
+    out, sums = tmp_path / f"out_{len(list(tmp_path.iterdir()))}.json", tmp_path / "sums.txt"
+    sums.write_text("".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in files if f.exists()))
+    rc = GC.run(["--code", str(tmp_path), "--known", str(sums), "--out", str(out), "--plans", *map(str, files)])
     return rc, json.loads(out.read_text()) if out.exists() else None
 
 
 @pytest.fixture
 def plan(tmp_path):
     f = tmp_path / "seq_1.json"
-    f.write_text(json.dumps(PLAN))
+    f.write_bytes(RAW)
     return f
 
 
@@ -171,9 +248,12 @@ def test_plans_in_table_out_exit_code(monkeypatch, tmp_path, plan, capsys):
     assert rc == 0 and d["result"] == GC.OK and "OK: 1 of 1 plans ok" in capsys.readouterr().out
     rc, d = command(monkeypatch, tmp_path, Measuring(ROWS), plan)
     text = capsys.readouterr().out
-    assert rc == 1 and "real 10.3, the compiler thought 16.3, limit 15" in text and d["plans"]["seq_1"]["sha256"]
+    assert rc == 11 and "real 10.3, the compiler thought 16.3, limit 15" in text and d["plans"]["seq_1"]["sha256"]
     rc, d = command(monkeypatch, tmp_path, Measuring(changed((26, "transit", "c1"), arm_arm=-0.1)), plan)
-    assert rc == 2 and "TOUCHES" in capsys.readouterr().out
+    assert rc == 13 and "TOUCHES" in capsys.readouterr().out
+    rc, d = command(monkeypatch, tmp_path, Measuring(changed((26, "transit", "c1"), arm_arm=1.0)), plan)
+    assert rc == 12 and "NEAR" in capsys.readouterr().out
+    assert not any("move" in r for r in d["plans"]["seq_1"]["rows"]) and PLAN["meta"]["moves"] not in json.dumps(d)          # whoever checks scored plans sees gaps, no moves
 
 
 def test_one_plan_that_was_not_measured_is_enough(monkeypatch, tmp_path, plan, capsys):
@@ -182,29 +262,57 @@ def test_one_plan_that_was_not_measured_is_enough(monkeypatch, tmp_path, plan, c
     broken.write_text("{")
     for bad in (broken, tmp_path / "nowhere.json"):
         rc, d = command(monkeypatch, tmp_path, Measuring(good), plan, bad)
-        assert rc == 3 and d["complete"] and [r["state"] for r in d["plans"].values()] == [GC.OK, GC.NOT_MEASURED] and "1 of 2 plans ok" in capsys.readouterr().out
+        assert rc == 14 and d["complete"] and [r["state"] for r in d["plans"].values()] == [GC.OK, GC.NOT_MEASURED] and "1 of 2 plans ok" in capsys.readouterr().out
     rc, d = command(monkeypatch, tmp_path, Measuring(error=RuntimeError("static geometry only")), plan)
-    assert rc == 3 and "static geometry only" in d["plans"]["seq_1"]["not_measured"][0]
+    assert rc == 14 and "static geometry only" in d["plans"]["seq_1"]["not_measured"][0]
     m = Measuring(good)
     m.test = lambda: {}
     rc, d = command(monkeypatch, tmp_path, m, plan)
-    assert rc == 3 and "check of the check" in d["plans"]["seq_1"]["not_measured"][0]
+    assert rc == 14 and "check of the check" in d["plans"]["seq_1"]["not_measured"][0]
+
+
+def test_a_plan_that_nobody_names_is_not_measured(monkeypatch, tmp_path, plan):
+    good = changed((26, "transit", "c1"), robot_table=15.0)
+    other = tmp_path / "seq_2.json"
+    other.write_bytes(RAW)
+    monkeypatch.setattr(GC, "known_plans", lambda files: {"seq_1.json": {"sha256": "0" * 64, "moves": None, "from": "list"}})
+    rc, d = command(monkeypatch, tmp_path, Measuring(good), plan, other)
+    assert rc == 14 and all(r["state"] == GC.NOT_MEASURED and r["rows"] == [] for r in d["plans"].values())
+    assert "differs" in d["plans"]["seq_1"]["not_measured"][0] and "nobody names" in d["plans"]["seq_2"]["not_measured"][0]
+
+
+def test_a_crash_has_a_code_of_its_own(monkeypatch, tmp_path, plan, capsys):
+    """Review G2: 1 was "below a limit" and Python's own code for a crash."""
+    monkeypatch.setattr(GC, "check", lambda *a: 1 / 0)
+    rc, _ = command(monkeypatch, tmp_path, Measuring(ROWS), plan)
+    assert rc == GC.CRASHED == 16 and "no result" in capsys.readouterr().out
+    codes = [*GC.CODE.values(), GC.REFUSED, GC.CRASHED]
+    assert len(set(codes)) == len(codes) and not {1, 2} & set(codes) and [c for c in codes if c < 10] == [0]
+    for args in (["gap_check.py"], ["-c", "import gap_check, sys; sys.exit(1/0)"]):                             # Python's own ends: a wrong command line, a crash outside
+        assert subprocess.run([sys.executable, "-B", *args], cwd=HERE, capture_output=True, timeout=60).returncode in (1, 2)
 
 
 def test_refusals(monkeypatch, tmp_path, plan, capsys):
+    main = lambda o: GC.run(["--code", str(tmp_path), "--known", str(sums), "--out", str(o), "--plans", str(plan)])  # noqa: E731
+    sums = tmp_path / "sums.txt"
+    sums.write_text(f"{hashlib.sha256(RAW).hexdigest()}  seq_1.json\n")
+    assert main(tmp_path / "no folder" / "x.json") == GC.REFUSED and "is not there" in capsys.readouterr().out
     out = tmp_path / "there.json"
     out.write_text("old")
-    assert GC.main(["--code", str(tmp_path), "--out", str(out), str(plan)]) == GC.REFUSED and out.read_text() == "old"
+    assert main(out) == GC.REFUSED and out.read_text() == "old"
+    sums.write_text("")
+    assert main(tmp_path / "new.json") == GC.REFUSED and "names no plan" in capsys.readouterr().out
+    sums.write_text(f"{hashlib.sha256(RAW).hexdigest()}  seq_1.json\n")
     monkeypatch.setattr(GC, "available_mb", lambda: 4999)
-    assert GC.main(["--code", str(tmp_path), "--out", str(tmp_path / "new.json"), str(plan)]) == GC.REFUSED and not (tmp_path / "new.json").exists()
+    assert main(tmp_path / "new.json") == GC.REFUSED and not (tmp_path / "new.json").exists()
     monkeypatch.setitem(GC.TOOLS, "clearance_report", "0" * 64)
-    assert GC.main(["--code", str(tmp_path), "--out", str(tmp_path / "new.json"), str(plan)]) == GC.REFUSED and "228aa114" in capsys.readouterr().out
+    assert main(tmp_path / "new.json") == GC.REFUSED and "228aa114" in capsys.readouterr().out
 
 
 def test_the_order_of_the_words():
     w = lambda *s: GC.worst({i: {"state": x} for i, x in enumerate(s)})  # noqa: E731
-    assert w("OK", "BELOW") == "BELOW" and w("BELOW", "NOT_MEASURED") == "NOT_MEASURED" and w("NOT_MEASURED", "TOUCHES") == "TOUCHES" and w() == "NOT_MEASURED"
-    assert sorted(GC.CODE.values()) == [0, 1, 2, 3] and GC.CODE["OK"] == 0
+    assert w("OK", "BELOW") == "BELOW" and w("BELOW", "NEAR") == "NEAR" and w("NEAR", "NOT_MEASURED") == "NOT_MEASURED" and w("NOT_MEASURED", "TOUCHES") == "TOUCHES" and w() == "NOT_MEASURED"
+    assert GC.CODE["OK"] == 0
 
 
 # ---- the texts ----------------------------------------------------------------------------------------------------------------------------------------------------

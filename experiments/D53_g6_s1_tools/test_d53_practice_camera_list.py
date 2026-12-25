@@ -33,8 +33,8 @@ def log(words: str, last="**APPROVED (USER DECISION 2027-01-02)**", *more) -> li
     return [("log", "\n".join([G4, f"| P-950 | **G6: the practice solves with the {words} may run** | {last} |", *more]) + "\n")]
 
 
-def words(step, seeds=None):
-    return (TL.MACHINE_WORDS if step == "MC" else TL.SEED_WORDS).format(", ".join(map(str, seeds or TEST[step][0])))
+def words(step, seeds=None, name=None):
+    return PL.row_words(step, list(seeds or TEST[step][0]), name or TEST[step][2])
 
 
 @pytest.fixture
@@ -48,7 +48,7 @@ def ready(monkeypatch):
 
 
 def make(step, **k):
-    k.setdefault("texts", log(words(step, [k["repeat"]] if k.get("repeat") else None)))
+    k.setdefault("texts", log(words(step, [k["repeat"]] if k.get("repeat") else None, k.get("exp"))))
     return PL.build(step, decision="P-950", **k)
 
 
@@ -127,8 +127,18 @@ def test_the_users_row_must_name_exactly_these_seeds(ready, texts):
     assert doc is None and rep["missing"]
 
 
+def test_one_yes_is_one_list(ready):
+    """Review L1: the row for S1 must not allow the same seeds again under another name."""
+    row = log(words("S1"))
+    assert PL.build("S1", decision="P-950", texts=row)[0] is not None
+    doc, rep = PL.build("S1", decision="P-950", texts=row, exp="S1again")
+    assert doc is None and "list S1again" in rep["missing"][-1]
+    for t in (words("S1") + "x", words("S1") + "-2", words("S1") + " and list S1again", TL.SEED_WORDS.format("180020, 180021, 180022"), words("S1").replace("list S1P2", "list P")):
+        assert PL.build("S1", decision="P-950", texts=log(t))[0] is None, t
+
+
 def test_a_machine_check_needs_its_own_words(ready):
-    assert PL.build("MC", decision="P-950", texts=log(TL.SEED_WORDS.format("180040")))[0] is None and make("MC")[0] is not None
+    assert PL.build("MC", decision="P-950", texts=log(TL.SEED_WORDS.format("180040") + ", list MC"))[0] is None and make("MC")[0] is not None
     assert PL.build("S1", decision=None, texts=log(words("S1")))[0] is None
 
 
@@ -168,7 +178,7 @@ def test_the_plans_own_seeds_give_a_preview_only(monkeypatch, capsys, step, tmp_
 def test_the_cap_of_p_is_named_as_too_small_for_a_slow_machine():
     assert PL.warnings(PL.SHORT, 3, 60.0) == [] == PL.warnings(PL.LONG, 1, 60.0) == PL.warnings(PL.SHORT, 1, 25.0)
     (w,) = PL.warnings(PL.SHORT, 3, 20.0)
-    assert "choice R" in w and "Choice R" in (C.D49 / "G6_OPEN_CHOICES_LISTS_2026-12-24.md").read_text(encoding="utf-8")
+    assert "choice R" in w and "no margin" in w and "Choice R" in (C.D49 / "G6_OPEN_CHOICES_LISTS_2026-12-24.md").read_text(encoding="utf-8")
 
 
 def test_the_command_writes_once(ready, monkeypatch, tmp_path, capsys):

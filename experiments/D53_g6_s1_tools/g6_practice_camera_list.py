@@ -12,11 +12,13 @@
 | L | 1 long, 52003 | 60 h, 37 h |
 | MC | 1 short, 52010 | 25 h, 19 h |
 
+The draft's 60 hours are meant for S1, its two repeats and L TOGETHER (§6.2). These are four lists, and the runner counts each by itself: whoever starts one adds up the hours of the others (review L2).
+
 Seeds, draws, caps, marks and settings are fixed by the draft and taken from ``s1_trial_list.py``, the builder for lists with compiled plans; nothing can be chosen here but names, which solve of S1 is
 repeated, and the pose log of a repeat or a machine check. A list is written only if nothing is missing:
   * the planned code is finished (``g6_go.PLANNED``) and the camera route is connected (``g6_camera_g5.missing``): a scramble is not written down before the code that solves it stands
   * G4 is signed off
-  * the user's row for exactly these seeds
+  * the user's row for exactly these seeds **and this list by its name**: it must hold the words of ``row_words``, for example "preparation seeds 52000, 52001, 52002, list S1P2". So one yes is one list
   * the runner's own check of the list (``g6_exec.load_g6_trials``)
 G5 need not be signed off: practice is no result. Afterwards the list is announced (``g6_go.py --announce``) like any other.
 """
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -64,19 +67,28 @@ def choice_problems(step: str, seeds: tuple, repeat, exp: str | None, pose_log: 
     return p
 
 
-def missing(step: str, seeds: list, decision: str | None, texts) -> list[str]:
+def row_words(step: str, seeds: list, name: str) -> str:
+    return (TL.MACHINE_WORDS if step == "MC" else TL.SEED_WORDS).format(", ".join(map(str, sorted(seeds)))) + f", list {name}"
+
+
+def missing(step: str, seeds: list, name: str, decision: str | None, texts) -> list[str]:
     """What must be there before a scramble is written down."""
     p = [f"planned code is not finished: {k}" for k, done in GO.PLANNED.items() if not done]
     p += [f"camera route: {x}" for x in G5.missing()]
     p += [] if C.signed_off(texts, "G4") else ["G4 is not signed off"]
     mc = step == "MC"
-    return p + (TL.registry_problems(seeds, TL.MACHINE_CHECK_SEEDS if mc else TL.PREP_SEEDS) or TL.seed_decision_problems(seeds, decision, texts, TL.MACHINE_WORDS if mc else TL.SEED_WORDS))
+    row = TL.registry_problems(seeds, TL.MACHINE_CHECK_SEEDS if mc else TL.PREP_SEEDS) or TL.seed_decision_problems(seeds, decision, texts, TL.MACHINE_WORDS if mc else TL.SEED_WORDS)
+    if not row:                                          # review L1: the same row must not allow the same seeds again under another name
+        text = C.find_row(texts, decision)[0]
+        if re.search(re.escape(row_words(step, seeds, name)) + r"(?![A-Za-z0-9_-])", text) is None or len(re.findall(r"\blist [A-Za-z0-9_-]+", text)) != 1:
+            row = [f"decision-log row {decision} must name this one list in the words '{row_words(step, seeds, name)}'"]
+    return p + row
 
 
 def warnings(kind: str, n: int, cap_h: float) -> list[str]:
     """With cameras the plan is compiled in the middle of the solve, and that time counts for the cap."""
     need = n * (SLOW_H[kind] + sum(v for k, v in CS.PLANNING_COUNTS[kind].items() if k != "t0") * COMPILE_S_PER_OPERATION / 3600)
-    return [f"on a slow machine these {n} solves need about {need:.1f} h with compiling, more than the cap of {cap_h:g} h: the last one might not be started (G6_OPEN_CHOICES_LISTS_2026-12-24.md, choice R)"] if need > cap_h else []
+    return [f"on a slow machine these {n} solves need about {need:.1f} h with compiling, more than the cap of {cap_h:g} h: there is no margin, and the last one is not started if the first ones are slower still (G6_OPEN_CHOICES_LISTS_2026-12-24.md, choice R)"] if need > cap_h else []
 
 
 def trials(seeds: list, kind: str, exp: str) -> list[dict]:
@@ -94,7 +106,7 @@ def build(step: str, *, decision: str | None = None, texts=None, repeat: int | N
     miss = choice_problems(step, seeds, repeat, exp, pose_log)
     seeds, name = [repeat] if repeat is not None else list(seeds), exp or name
     limits, more = TL.config_for(seeds, {kind}, machine_check=step == "MC")
-    miss += more if miss else more + missing(step, seeds, decision, C.decision_log_texts() if texts is None else texts)
+    miss += more if miss else more + missing(step, seeds, name, decision, C.decision_log_texts() if texts is None else texts)
     cfg = {**TL.S1P2_CONFIG, **limits, "pose_log": pose_log, "seed_ranges": [[min(seeds), max(seeds)]]}
     rep = {"label": LABEL, "step": step, "seeds": seeds, "kind": kind, "name": name, "machine_check": step == "MC", "repeat_of": repeat, "seed_decision": decision, "pose_log": pose_log,
            "config": cfg, "missing": miss, "warnings": warnings(kind, len(seeds), cfg["compute_cap_h"])}
