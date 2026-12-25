@@ -2,3 +2,5 @@
 2026-12-25T16:51:21Z END trial-render exit 0
 2026-12-25T16:51:39Z START trial --approval P-247 --reader-agreed 80ff9cf9
 2026-12-25T16:51:40Z END trial exit 0
+2026-12-25T16:51:51Z START render-0 --approval P-247 --reader-agreed 80ff9cf9
+2026-12-25T16:54:13Z END render-0 exit 0
