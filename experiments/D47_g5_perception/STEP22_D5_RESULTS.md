@@ -65,3 +65,11 @@ Single links and joint zeros stay a stated limit: many are caught by the single 
 - **Added after the second reader's look and before the first counted rig:** a pose list has to show the cube to every camera (planned share at least 0.18; protocol section 5.1). Without it d3's old test would refuse about one good rig in ten.
 - **Slip:** for about three minutes two counting processes ran at once, against the rule, because my waiting script misread an old line; I stopped the second. Both make the same rigs from the same seeds. 320 rows, none double; five rigs from that time made again are identical. Two or three short looks at the table ran beside the
   counting as well. Largest memory 167 MB per process.
+
+## 7. Added after the second reader's check (`59e26862`), 2026-12-24
+
+- **The size of the cube:** the -0.48 % (limit 0.5) that the reader names belongs to the one undisturbed rig that came out bad; the 59 good ones reach -0.31 %. Still: if the unknown error of the edge finder is a little larger on other pictures than in R1, d5 will refuse good rigs.
+- **The rule for the pose list helped to meet the line for good rigs.** Without it about 6 of 60 would have been refused and d5 would probably have missed that line. The result holds only for lists checked in this way.
+- The hours for S8a in the protocol count only pictures. With the fits it is about 15 to 19 hours.
+- Protocol section 5.1 says 133 tuning rigs; 15 more came after that sentence and before the commit: 148.
+- All 320 rigs were refused by d3, so "better than d3" cannot be said.

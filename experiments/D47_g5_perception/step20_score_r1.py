@@ -39,6 +39,10 @@ def final_parts(out: Path, run: str = "R1") -> list[int]:
         if not (out / "step18_s1_R1b_p0+1+2+3_nominal.json").exists():
             raise SystemExit("labels stay closed: the 160 poses of R1b have not been fitted")
         return [0, 1, 2, 3]
+    if run == "R5":                                                      # 80 poses, one verdict (STEP23); the pictures shown again are part 2
+        if not (out / "step18_s1_R5_p0+1_nominal.json").exists():
+            raise SystemExit("labels stay closed: R5 has no verdict")
+        return [0, 1]
     a, ab = out / "step18_s1_R1_p0_nominal.json", out / "step18_s1_R1_p0+1_nominal.json"
     if not a.exists():
         raise SystemExit("labels stay closed: set A has not been fitted")

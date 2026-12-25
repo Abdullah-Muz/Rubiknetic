@@ -145,6 +145,8 @@ committed and pushed; **only then the first counted rig.** The program refuses t
 
 **What a pass would show.** That d5 refuses these made-up errors on made-up edges for one camera placement. Not that it works on pictures: for that the successor of R1 is needed, with the user's yes. Not covered: the moved rigs of S8a, a camera that moves after S1, single links and joint zeros, an error of the edge finder that looks like a size of the cube (cause of R1's -0.25 % unknown).
 
+**The question below is out of date** (numbers and three missing points, second reader `59e26862` section 6). The current draft is `STEP23_R5_PROTOCOL.md` section 8.
+
 ## 6. Question to the user (draft; **no answer exists**; to be asked before any new render is judged by d5)
 
 > **May a camera be more than 1 mm off its stated place, if the cube is still seen in the right place?**

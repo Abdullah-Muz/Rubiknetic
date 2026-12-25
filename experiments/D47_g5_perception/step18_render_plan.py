@@ -18,7 +18,7 @@ import numpy as np
 SEEDS = tuple(range(34722, 34740))              # registered, never rendered before; the only seeds this module may use
 CAMS = ("cam0", "cam1", "cam2", "cam3")
 MAX_PER_PROCESS = 160
-LIMITS = {"T": 4, "R1": 320, "R2": 480, "R3": 288, "R4": 640, "R1b": 640}
+LIMITS = {"T": 4, "R1": 320, "R2": 480, "R3": 288, "R4": 640, "R1b": 640, "R5": 352, "T5": 4}
 TOTAL_LIMIT = 1732                              # 1568 + set B of R1 + one trial state (STEP20)
 S_PER_RENDER = (0.94, 1.21)                     # measured in earlier steps
 S1_EXPOSURE = 0.4                               # one fixed exposure (STEP19): metering would need the calibration that S1 makes
@@ -26,7 +26,8 @@ N_POSES, MOVE_M, TILT_DEG, CANDIDATES = 40, 0.12, 35.0, 30
 RIG_MOVE_DEG, RIG_MOVE_REL = 1.5, 0.015         # below the 2-5 deg and 2-5 % reserved for S8a
 R1_SEEDS = (34722, 34726)                       # set A; set B, rendered only if A is refused (STEP20_R1_PROTOCOL.md)
 TRIAL_SEED = 34727                              # one state outside both sets, never fitted, never scored (STEP20 section 9.2)
-PARTS = {"T": 1, "R1": 2, "R2": 3, "R3": 2, "R4": 4, "R1b": 4}
+PARTS = {"T": 1, "R1": 2, "R2": 3, "R3": 2, "R4": 4, "R1b": 4, "R5": 3, "T5": 1}
+R5_POSES = Path(__file__).with_name("results_step23_poses.json")     # STEP23: 80 poses and the first 8 again; T5 is the trial state once more; not part of TOTAL_LIMIT
 R1B_POSES = Path(__file__).with_name("results_step21_poses.json")   # STEP21: 160 chosen draws of the R1 stream; not part of TOTAL_LIMIT, it needs its own yes
 ARM_B = ("B_grasp_open", "B_away", "B_mid")     # the three development postures
 MAIN_REPO = Path("/mnt/c/dev/Rubiknetic")       # its branch main holds the decision log
@@ -102,14 +103,19 @@ def plan(r: str) -> list[dict]:
     """One entry per image set of four cameras. ``frames`` are upper bounds for R3 and R4: the exposed frame is
     left out when the metering frame is not over-exposed."""
     out = []
-    if r in ("T", "R1", "R2"):
-        for g, seed in enumerate({"T": (TRIAL_SEED,), "R1": R1_SEEDS, "R2": SEEDS[1:4]}[r]):
-            for k in range(1 if r == "T" else N_POSES):
+    if r in ("T", "T5", "R1", "R2"):
+        for g, seed in enumerate({"T": (TRIAL_SEED,), "T5": (TRIAL_SEED,), "R1": R1_SEEDS, "R2": SEEDS[1:4]}[r]):
+            for k in range(1 if r in ("T", "T5") else N_POSES):
                 out.append({"id": f"{r}/{g}/{k}", "part": g, "seed": seed, "rig": g, "pose": k, "state": "solved", "arm_B": "B_away",
                             "frames": [(c, f"e{S1_EXPOSURE}") for c in CAMS]})
     elif r == "R1b":                                                     # one set of 160 poses, one grasp; "draw" and "q" as chosen by step21_poses.py
         for i, x in enumerate(json.loads(R1B_POSES.read_text(encoding="utf-8"))["poses"]):
             out.append({"id": f"R1b/{i // N_POSES}/{i % N_POSES}", "part": i // N_POSES, "seed": x["seed"], "pose": i % N_POSES, "draw": x["k"], "q": x["q"], "state": "solved", "arm_B": "B_away",
+                        "frames": [(c, f"e{S1_EXPOSURE}") for c in CAMS]})
+    elif r == "R5":                                                      # one set, one grasp; part 2 shows the first poses of part 0 again
+        x = json.loads(R5_POSES.read_text(encoding="utf-8"))
+        for i, y in enumerate([*x["poses"], *x["poses"][:x["again"]]]):
+            out.append({"id": f"R5/{i // N_POSES}/{i % N_POSES}", "part": i // N_POSES, "seed": x["seed"], "pose": i % N_POSES, "draw": y["k"], "q": y["q"], "state": "solved", "arm_B": "B_away",
                         "frames": [(c, f"e{S1_EXPOSURE}") for c in CAMS]})
     elif r == "R3":
         for i, seed in enumerate(SEEDS):

@@ -8,6 +8,7 @@ and before every state, unless the decision log on main closes PR3, no runner of
   python render_step18.py T --part 0                       trial: one state, never fitted or scored (STEP20 section 9.2)
   python render_step18.py R1|R2 --part P                   S1 target set (R2: three moved rigs)
   python render_step18.py R1b --part P                     second try of R1 with 160 chosen poses, parts 0 to 3 (STEP21_R1B_PROTOCOL.md)
+  python render_step18.py T5 --part 0; R5 --part P         the trial state once more; successor of R1, parts 0 to 2 (STEP23_R5_PROTOCOL.md)
   python render_step18.py R3|R4 --part P --calibration F   pose test / slip pairs; F = calibration made by step18_s1_from_renders.py
 
 Outputs in out/: step18_<R>_p<P>_images.npz (not committed), ..._inputs.json (estimator side) and ..._labels.json (scoring side:
@@ -84,10 +85,12 @@ def set_b_allowed(out: Path = HERE / "out") -> None:
 
 
 def render(run: str, part: int, calibration: str | None) -> None:
-    if run in ("R1", "R1b"):
+    if run in ("R1", "R1b", "R5"):
         import step20_gate as G
         if G.trial_problems():                                               # also without the launcher a stopped trial cannot be passed over
             raise SystemExit(f"{run} is not rendered: " + "; ".join(G.trial_problems()))
+    if run == "R5" and not (HERE / "out/step23_trial_ok.json").exists():
+        raise SystemExit("R5 is not rendered before its trial has passed")
     if run == "R1" and part == 1:
         set_b_allowed()
     if run in ("R2", "R3", "R4"):
@@ -95,7 +98,7 @@ def render(run: str, part: int, calibration: str | None) -> None:
     why = P.refusals()
     if why:
         raise SystemExit("REFUSED: " + "; ".join(why))
-    P.check({r: P.plan(r) for r in ((run,) if run == "R1b" else RUNS)})
+    P.check({r: P.plan(r) for r in ((run,) if run in ("R1b", "R5", "T5") else RUNS)})
     items = [x for x in P.plan(run) if x["part"] == part]
     if not items:
         raise SystemExit("no such part")
@@ -117,7 +120,7 @@ def render(run: str, part: int, calibration: str | None) -> None:
 
 
 def _render(run: str, part: int, items: list[dict], stem: Path, est_cams, log) -> None:
-    target_set, stream = run in ("T", "R1", "R1b", "R2"), "R1" if run in ("T", "R1b") else run       # T, R1b: poses of the R1 kind
+    target_set, stream = run in ("T", "T5", "R1", "R1b", "R5", "R2"), "R1" if run in ("T", "T5", "R1b") else run       # T, T5, R1b: poses of the R1 kind
     os.environ.setdefault("MUJOCO_GL", "egl")
     import mujoco
 
@@ -207,7 +210,7 @@ def _render(run: str, part: int, items: list[dict], stem: Path, est_cams, log) -
     def reach(x: dict):
         """Joint angles of arm A for a pose: the draw found by step19_arm.py or step21_poses.py, or the first later draw without contact."""
         seed, k = x["seed"], x.get("draw", x["pose"])
-        known = {"attempt": 0, "q": x["q"]} if run == "R1b" else plan["poses"][f"{run}/{seed}"][k]
+        known = {"attempt": 0, "q": x["q"]} if run in ("R1b", "R5") else plan["poses"][f"{'T' if run == 'T5' else run}/{seed}"][k]
         for a in range(known["attempt"], P.CANDIDATES):
             dc, dR = P.arm_target(seed, stream, k, a)
             q = place(dR @ Rg0, C0 + dc + dR @ (pg0 - C0), [known["q"], ik0["A"]["q"]])
@@ -258,7 +261,7 @@ def _render(run: str, part: int, items: list[dict], stem: Path, est_cams, log) -
         if target_set:
             qa, attempt = reach(x)
             cube, O = GeometricCube(), np.eye(3)
-            off = P.grip_offset(P.R1_SEEDS[0] if run == "R1" else P.plan(run)[0]["seed"] if run == "R1b" else seed, stream)     # one grasp per rig; all parts of R1, and of R1b, share it
+            off = P.grip_offset(P.R1_SEEDS[0] if run == "R1" else P.plan(run)[0]["seed"] if run in ("R1b", "R5") else seed, stream)     # one grasp per rig; all parts of R1, and of R1b, share it
         else:
             cube, O = GeometricCube().apply_all(list(random_scramble(25, seed))), rots[x["orientation"]]
             off = P.grip_offset(seed, run, x["view"]) if run == "R3" else P.grip_offset(seed, run, x["k"])
@@ -325,7 +328,7 @@ def _render(run: str, part: int, items: list[dict], stem: Path, est_cams, log) -
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("run", choices=(*RUNS, "R1b", "all"))
+    ap.add_argument("run", choices=(*RUNS, "R1b", "R5", "T5", "all"))
     ap.add_argument("--part", type=int)
     ap.add_argument("--calibration")
     ap.add_argument("--dry-run", action="store_true")

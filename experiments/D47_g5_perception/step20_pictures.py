@@ -100,7 +100,7 @@ def load(run: str, parts: list[int], level: str, exposure: float, out: Path = OU
                 fact.add(im)
                 if cfg is not None:
                     if maps is None:
-                        maps = [SN.pattern_maps(cfg, im.shape, np.random.default_rng([47, 18, 31, key, 0 if run in ("R1", "R1b") else part, c]))
+                        maps = [SN.pattern_maps(cfg, im.shape, np.random.default_rng([47, 18, 31, key, 0 if run in ("R1", "R1b", "R5") else part, c]))
                                 for c in range(len(s["rows"]))]
                     im = SN.apply(im, cfg, np.random.default_rng([47, 18, 30, key, part, s["pose"], i]), maps[i])
                 size = (im.shape[1], im.shape[0])
