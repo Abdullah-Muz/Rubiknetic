@@ -135,6 +135,14 @@ Beside every line the report gives the true number of rigs and the limit that fo
 **Seeds.** Tuning 3001 to 3040, counted 4001 onwards; streams `[47, seed, 22, kind]`. On the tuning rigs only these may be changed: 0.20 px, 0.25 px, 0.15 mm, 0.04 %, the 0.10 mm of the stamp, and the ranges of the sizes. All tried values are listed. Then settings, code and size ranges are
 committed and pushed; **only then the first counted rig.** The program refuses to count while its own files differ from the last commit.
 
+### 5.1 Fixed after 133 tuning rigs and before the first counted one, 2026-12-24
+
+- **Limit for the poses shown again: 0.55 px** (0.25 and 0.45 were tried). 26 undisturbed tuning rigs reach 0.11 to 0.52 px; the page had set 0.25 without data. The other limits stay: 0.20 px, 0.15 mm, 0.04 %, 0.10 mm.
+- **The list of poses has to show the cube to every camera (new, not in version 2, not seen by the second reader).** 2 of 20 undisturbed tuning rigs were refused by d3's own old test "too few edges explained" (limit 0.15): random lists of 80 can show camera 3 too little. That is known from the geometry before any
+  picture. So a list is drawn anew while the planned median share of any camera is below **0.18** (about one list in six). The same holds for a real use of d5: the list is checked before it is rendered. The list chosen in step 21 has 0.28. d3's test itself is unchanged.
+- **Sizes:** see `SIZES` in `step22_test.py`; the first ranges gave too few rigs near the line. "Narrow" cannot be made bad at the cube: below 0.36 the tilts are too small and there is no fit, above it the largest error on tuning rigs was 0.46 of a line. It will be reported as not tested.
+- A slip, drift or late movement is refused by several tests at once; the late movement by the repeated poses alone.
+
 **What a pass would show.** That d5 refuses these made-up errors on made-up edges for one camera placement. Not that it works on pictures: for that the successor of R1 is needed, with the user's yes. Not covered: the moved rigs of S8a, a camera that moves after S1, single links and joint zeros, an error of the edge finder that looks like a size of the cube (cause of R1's -0.25 % unknown).
 
 ## 6. Question to the user (draft; **no answer exists**; to be asked before any new render is judged by d5)
