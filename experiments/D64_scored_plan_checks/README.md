@@ -27,7 +27,7 @@ python -B gap_check.py verify  --code CODE --table plans.json --result gaps.json
 One process, about 0.7 GB of memory at its peak (one plan, without `--planner-view`; not measured for a whole run). About 40 s for a plan with `--planner-view` and both grip depths, about 10 s for one grip depth without it (one plan tried). `--minutes M` ends in time before the next plan.
 While another program of the project runs that refuses to start beside a second simulation (`aim_launch.py` looks for "rubiknetic" in the command line or working folder of every process that has MuJoCo loaded), use a working folder and paths without that word.
 
-Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 30 tests: 29 passed together on 2026-12-25, among them the 8 with the robot's shapes; the 30th (provenance report) was written afterwards and passed alone.
+Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 30 tests: 29 passed together on 2026-12-25, among them the 7 with the robot's shapes; the 30th (provenance report) was written afterwards and passed alone.
 
 ## 3. What the list holds and checks (`plan_table.py`)
 
