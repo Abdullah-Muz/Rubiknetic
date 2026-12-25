@@ -1,10 +1,10 @@
-# Run card: aiming, trial and step 1 (P-243)
+# Run card: aiming, step 2 (P-246)
 
-DEVELOPMENT; UNSCORED. **Nothing has been run. Before the first run somebody else must have reviewed page and programs.**
+DEVELOPMENT; UNSCORED. The trial and step 1 (P-243) are done (P-245, `results/REPORT_aim_step1_2026-12-25.json`); their run card is in `edc88419`. **Step 2 has not been started. Before the start a second reader must have checked this version.**
 
 > Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.
 
-Page: `DESIGN_AIM_V2.md` (`e64d63f1`). At most 5.0 machine-hours in all, counted from the trial on, failed starts too. After step 1 the work stops.
+Page: `DESIGN_AIM_V2.md` (`e64d63f1`), unchanged. At most 10.0 machine-hours for step 2, counted apart from step 1, failed and cut-off starts too.
 
 ## Commands
 
@@ -13,54 +13,60 @@ In WSL (Ubuntu-24.04), in the foreground:
 ```bash
 cd /mnt/c/dev/Rubiknetic_wt_d62_design/experiments/D62_g4_repairs
 PY=/home/fwdev/.venvs/rubiknetic/bin/python
-$PY -B aim_launch.py --step trial --dry-run                                        # checks everything, prints the checksum of the programs
-$PY -B aim_launch.py --step trial --approval P-243 --reviewed <checksum>           # 0.6 hours (slow machine 0.8)
-$PY -B aim_launch.py --step step1 --approval P-243 --reviewed <checksum>           # 2.6 hours (slow machine 3.8)
+$PY -B aim_launch.py --step step2 --dry-run                                        # starts nothing; prints the checksum of the programs
+$PY -B aim_launch.py --step step2 --approval P-246 --reviewed <checksum>           # the run; the same command goes on after a stop
 ```
 
-`<checksum>`: the one the reviewer has written down. After any change of a program it no longer fits, and the change needs a new look.
-Nothing else can be started: no step 2, no other row.
+`<checksum>`: the one the second reader has written down. Every other step is refused, the trial and step 1 too.
 
 ## What it does
 
-| Job | Tour | Branches | Simulated seconds |
-|---|---|---|---|
-| trial | s28171 | before the receive of t2: angle zero, then the angle of the table | 132 |
-| step1_s28164 | s28164 | t2, t6 | 290 |
-| step1_s28163 | s28163 | t4, t8 | 326 |
+| Job, in this order | Half turns | Simulated seconds | Hours as in step 1 (13.4 s) | Page, usual (15 s) | Slow (22 s) |
+|---|---|---|---|---|---|
+| step2_s28167 | t2 | 104 | 0.4 | 0.4 | 0.6 |
+| step2_s28166 | t4 | 152 | 0.6 | 0.6 | 0.9 |
+| step2_s28171 | t2, t10, t14 | 543 | 2.0 | 2.3 | 3.3 |
+| step2_s28169 | t2, t6, t16, t18 | 734 | 2.7 | 3.1 | 4.5 |
+| **together** | nine | 1533 | **5.7** | 6.4 | 9.4 |
 
-It reads the program and the records in `/mnt/c/dev/Rubiknetic` and changes nothing there. Everything it writes lies in `out/aim/` (not committed). Files called `SEALED_...` hold the twist: **nobody opens them before step 2 is done or dropped.**
+Memory: about 0.7 GB for the replay (rounds' records), at most about twice that while a branch runs; it does not start below 5000 MB. Disk: some 20 MB; 500 GB are free.
+Files called `SEALED_...` hold the twist. **Nobody opens them.** After the last job the reading program does, and writes `out/aim/REPORT_step2.json`. The launcher prints where it lies, not what it says. It is committed unchanged; then the work stops and the user decides.
 
-## What is shown
+## If it is ended from outside
 
-Names, times, hours, "complete: yes" or what is missing, "hard stop: no" or its kinds. After step 1 `out/aim/REPORT_step1.json` with what section 4 of the page allows; commit it unchanged.
+- **The longest piece without a break is step2_s28169: about 2.7 hours, slow 4.5.** Lost is only the running job, from its start; finished jobs stay.
+- **Ctrl-C, `kill -TERM`, a closed window:** the replay and its branch are ended too, the time is written down. Exit 3.
+- **Killed without warning** (as on 2026-12-24 by the low-memory protection): the kernel ends the replay and its branch at once. At the next start the lost time is counted up to the last sign of life (every 15 s) and gets a line of its own in `HOURS_step2.jsonl`. Nothing has to be added by hand.
+- **Should a replay still run,** the start is refused with its process number, and its time keeps counting.
+- **Go on:** the same command. The interrupted job begins from its start; its old files are renamed, not read. The third interruption of a job pauses the work.
+- **At 10.0 hours** the running job is ended (exit 2). The sealed files stay closed.
 
 ## Exit codes and what follows
 
 | Code | Meaning | What to do |
 |---|---|---|
-| 0 | done | trial: start step 1. Step 1: read the report, stop, tell the user |
-| 2 | refused, or the hours are used up | read the reason; nothing was started, or the running job was ended |
-| 3 | stopped from outside (Ctrl-C, SIGTERM) | same command again |
-| 4 | a branch was killed from outside (memory?) | look at the memory, same command again |
-| 5 | program error, replay or zero branch not equal to the record | nothing further. Repair in the open, new commit, new look, new checksum |
-| 6 | hard stop | the work ends here and is reported |
-| 7 | something could not be saved or read | as 5 |
+| 0 | all done, report written | commit the report unchanged, stop, tell the user |
+| 2 | refused, or the hours are used up | read the reason |
+| 3 | stopped from outside | same command again |
+| 4 | a replay or branch was killed from outside (memory?) | look at the memory, same command again |
+| 5 | program error, or a replay not equal to its record | nothing further. Repair in the open, new commit, new look, new checksum |
+| 6 | hard stop | the work ends here and is reported by kind; the sealed files stay closed |
+| 7 | something could not be saved or read | as 5. If only the report failed: the same command makes only the report again |
 
-**Stop:** Ctrl-C in the window, or `kill -TERM` to the launcher; it ends the replay too. **Go on:** the same command. Finished jobs are skipped, an interrupted one begins from its start; its old files are renamed `...__interrupted_<time>` and not read. The third interruption of a job pauses the work.
-**It refuses to start** while another simulation of this project runs, below 5000 MB of memory, or if a job could end above 5.0 hours at 22 s per simulated second.
+## Words after step 2 (page, section 6; unchanged)
 
-## Where the programs had to decide something the page leaves open
+LESS TWIST IN SEEN TOURS / DOES NOT HELP / NOT DECIDED, or STOP. Over all 13 half turns of both steps.
 
-1. **The trial has two branches.** The page has one. The branch with angle zero is added so that branching itself is shown to repeat the record bit for bit. Cost: 0.2 hours; the trial needs 0.6 (0.8) instead of 0.4 (0.5) hours. All together 3.1, on a slow machine 4.5.
-2. **Hard stops in the trial are shown too.** The page says for the trial "only complete: yes or no" and also "any time: STOP". A dropped cube must not stay unsaid, so its kind is shown, without a value.
-3. **"The cube followed"** is judged at the end of the re-centring before the turn, as the change of the cube's direction in A's hand against the record. The value after arm B has left stands beside it.
-4. In a single branch an axis with less than 0.1 degrees of angle gets no followed part; it still counts in the sums.
+## For the second reader: what the page leaves open
 
-## Reach and gaps (static, `aim_geometry.py`, `results/aim_geometry_2026-12-24.json`)
+1. **Range of the slope.** The page says "whole 95 % range", whole tours drawn. The program uses the function that the page's numbers were made with (`aim_numbers_v2.py`, 300 draws, fixed seed), line for line. The report also gives the range over all 46,656 possible draws and says whether both agree. The first one decides.
+2. **Hours used up before all nine are done:** version 2 of the page says nothing. (Version 1: the last tour falls away and the word is NOT DECIDED.) The program gives **no word** and leaves the files closed; then it has to be decided.
+3. **After a hard stop** the twist is not read out either; the page does not say more than STOP.
+4. **s28171 t2** was already flown in the trial. P-246 names it, so it is flown again. The trial's branch is not one of the 13; the reading program only says whether both are the same.
+5. **"After the next handoff"** is read in arm B's hand, which then holds the cube. s28169 t18 has no next handoff, so that line rests on 12 half turns.
+6. **Lost time:** each job is reckoned with 22 s per simulated second before it may start. If more than about 2.5 hours are lost before the last job, its start is refused although 13 s would do. This is step 1's rule, unchanged.
+7. **Rehearsed only with played-back data, never in the simulation:** a branch that flies to the end of its tour (s28169 t18), and the death signal inside a real replay (it was tested with real processes and a real kill, but with a stand-in for the simulation).
 
-All five targets are reached. The hand moves by 0.9 to 3.0 mm. Smallest real gap on the way in, with both hands closed and while arm B leaves: 12.0 mm (12.1 with angle zero; the page asks for 10). Taken with a straight cube at its planned place.
+## Reach and gaps (static, `aim_geometry.py`, `results/aim_geometry_step2_2026-12-25.json`)
 
-## Words after step 1
-
-REPORT, or "THE HAND DOES NOT CARRY THE CUBE: end", or STOP. Rules: page, section 6. Whatever the word: the work stops and the user decides again.
+All nine targets are reached. The hand moves by 0.3 to 3.0 mm. Smallest real gap 12.1 mm (the page asks for 10), with a straight cube at its planned place.

@@ -1,6 +1,6 @@
 """D62, aiming (P-243): can arm A's hand reach the turned targets, and what are the real gaps? (DEVELOPMENT; UNSCORED; 2026-12-24.) Static geometry: ``mj_step`` raises an error; distances asked directly (P-239).
 
-  python -B aim_geometry.py --code CODE --out FILE
+  python -B aim_geometry.py --code CODE --out FILE [--table aim_table_step2.json]
 
 Per receive of the angle table, once with angle zero and once with the angle: arm A from the end of its way (planned joints) through the 40 mm to the grasp, fingers open, as ``r1`` of the tour program sends it (small steps of
 inverse kinematics from the last joints); fingers closed; arm B open and back by 40 mm. The cube is taken to be where the plan has it, straight, in B's one-layer grip. Limit of the page: no gap below 10 mm.
@@ -15,6 +15,7 @@ import numpy as np
 ap = argparse.ArgumentParser()
 ap.add_argument("--code", type=Path, required=True)
 ap.add_argument("--out", type=Path, required=True)
+ap.add_argument("--table", default="aim_table.json", help="aim_table_step2.json for step 2")
 a = ap.parse_args()
 HERE = Path(__file__).resolve().parent
 argv, sys.argv = sys.argv, ["clearance_remeasure.py", "measure", "--code", str(a.code), "--out", str(a.out)]
@@ -46,7 +47,7 @@ def least(name, at_least=None):
 
 
 rows = []
-for r in json.loads((HERE / "aim_table.json").read_bytes())["rows"]:
+for r in json.loads((HERE / a.table).read_bytes())["rows"]:
     ops = json.loads((a.code / f"experiments/D28_g4_planner/results/compiled/pilot_r3/seq_{500000 + int(r['tour'][1:])}.json").read_bytes())["ops"]
     o = [x for x in ops if x["op"] in ("a_receive", "b_receive")][r["receive"] - 1]
     ch = o["plan"]["chosen"]

@@ -1,0 +1,148 @@
+{
+ "what": "Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.",
+ "row": "P-246",
+ "page": "DESIGN_AIM_V2.md",
+ "axes": "hand_deg: turn of arm A's hand at the receive, in the hand's own axes: across the pads, pads' normal, approach",
+ "limit_deg": 1.0,
+ "fixed_numbers_from": {
+  "file": "aim_table.json",
+  "sha256": "d14ab6f510b64d9457d776e17e69722420a32056693cea5c72175dda0bf036f3"
+ },
+ "rows": [
+  {
+   "step": "step2",
+   "tour": "s28167",
+   "tag": "t2",
+   "move": "R2",
+   "side": "+y",
+   "receive": 2,
+   "hand_deg": [
+    0.0833,
+    0.0444,
+    0.0
+   ],
+   "without_limit_deg": 0.0944,
+   "plan_sha256": "98876e45a3aad66bf29bafb6b179cf5f5520ca9deee179c3acb16a8a071d6e61"
+  },
+  {
+   "step": "step2",
+   "tour": "s28166",
+   "tag": "t4",
+   "move": "B2",
+   "side": "+y",
+   "receive": 4,
+   "hand_deg": [
+    0.1511,
+    0.3003,
+    0.0
+   ],
+   "without_limit_deg": 0.3362,
+   "plan_sha256": "644a6f70810c53fa298136d7ee0daf74cca55943ec18038d3d5bd382e158be6c"
+  },
+  {
+   "step": "step2",
+   "tour": "s28171",
+   "tag": "t2",
+   "move": "F2",
+   "side": "+x",
+   "receive": 2,
+   "hand_deg": [
+    0.2249,
+    0.4591,
+    0.0
+   ],
+   "without_limit_deg": 0.5112,
+   "plan_sha256": "f59d233c55448c42595a4498f0f8e084382179bebcf022a45b2174ae52cfb0ba"
+  },
+  {
+   "step": "step2",
+   "tour": "s28171",
+   "tag": "t10",
+   "move": "R2",
+   "side": "+x",
+   "receive": 10,
+   "hand_deg": [
+    0.7099,
+    -0.1324,
+    0.0
+   ],
+   "without_limit_deg": 0.7222,
+   "plan_sha256": "f59d233c55448c42595a4498f0f8e084382179bebcf022a45b2174ae52cfb0ba"
+  },
+  {
+   "step": "step2",
+   "tour": "s28171",
+   "tag": "t14",
+   "move": "L2",
+   "side": "+x",
+   "receive": 14,
+   "hand_deg": [
+    0.1014,
+    -0.4718,
+    0.0
+   ],
+   "without_limit_deg": 0.4826,
+   "plan_sha256": "f59d233c55448c42595a4498f0f8e084382179bebcf022a45b2174ae52cfb0ba"
+  },
+  {
+   "step": "step2",
+   "tour": "s28169",
+   "tag": "t2",
+   "move": "L2",
+   "side": "-y",
+   "receive": 2,
+   "hand_deg": [
+    0.7532,
+    -0.6028,
+    0.0
+   ],
+   "without_limit_deg": 0.9647,
+   "plan_sha256": "1b0f98726dfb2b1e6027122edb8da7bcf84aedcd15775871132a39ea17cf7bb6"
+  },
+  {
+   "step": "step2",
+   "tour": "s28169",
+   "tag": "t6",
+   "move": "D2",
+   "side": "+x",
+   "receive": 6,
+   "hand_deg": [
+    0.1512,
+    0.3986,
+    0.0
+   ],
+   "without_limit_deg": 0.4263,
+   "plan_sha256": "1b0f98726dfb2b1e6027122edb8da7bcf84aedcd15775871132a39ea17cf7bb6"
+  },
+  {
+   "step": "step2",
+   "tour": "s28169",
+   "tag": "t16",
+   "move": "D2",
+   "side": "+y",
+   "receive": 16,
+   "hand_deg": [
+    -0.1105,
+    -0.3435,
+    0.0
+   ],
+   "without_limit_deg": 0.3609,
+   "plan_sha256": "1b0f98726dfb2b1e6027122edb8da7bcf84aedcd15775871132a39ea17cf7bb6"
+  },
+  {
+   "step": "step2",
+   "tour": "s28169",
+   "tag": "t18",
+   "move": "R2",
+   "side": "+x",
+   "receive": 18,
+   "hand_deg": [
+    0.9894,
+    -0.1453,
+    0.0
+   ],
+   "without_limit_deg": 1.4182,
+   "plan_sha256": "1b0f98726dfb2b1e6027122edb8da7bcf84aedcd15775871132a39ea17cf7bb6"
+  }
+ ]
+}

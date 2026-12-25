@@ -5,6 +5,9 @@ it is meant to make the twist during a half turn smaller, it does not make the c
 
   python -B aim_read.py check --job NAME --code CODE --out DIR      prints "complete: yes" or what is missing, and "hard stop: no" or its kinds
   python -B aim_read.py step1 --code CODE --out DIR                 the report after step 1, prints JSON
+  python -B aim_read.py step2 --code CODE --out DIR                 the report after step 2 (P-246), prints JSON: the only place where the twist is read out. It refuses before all nine half turns are complete
+
+After ``check`` and ``step1``:
 
 Shown (page, section 4): how the cube lies in arm A's hand after arm B has left and before the turn, branch against record, across the pads and about the pads' normal apart; grip widths; smallest pad forces; contacts; how far
 the cube moves in both handoffs; the checks for receive and release; hard stops; hours. NOT shown and not printed anywhere: the twist of the turn, the cube's direction after the turn or after the next handoff, G, the slope.
@@ -19,7 +22,9 @@ sys.dont_write_bytecode = True
 
 import argparse  # noqa: E402
 import copy  # noqa: E402
+import itertools  # noqa: E402
 import json  # noqa: E402
+from collections import defaultdict  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -116,7 +121,7 @@ def shown(C, old: dict, old_trace: np.ndarray, raw: dict, trace: np.ndarray, cal
         out[name]["followed_part"] = {x: (float(c / v) if abs(v) >= 0.1 else None) for x, c, v in zip(AXES, change, h)}
     move = {h["k"]: h for h in C.handoff_pose_changes(merged(old, raw))["handoffs"]}, {h["k"]: h for h in C.handoff_pose_changes(old)["handoffs"]}
     out["handoffs"] = {}
-    for q, name, close, hold, col, pads, last in ((k, "A receives", f"R3_{k}", f"R4_{k}", 17, (3, 4), f"R6_{k}"), (k + 1, "next: B receives", f"H3_{k + 1}", f"H4_{k + 1}", 18, (5, 6), f"H6_{k + 1}")):
+    for q, name, close, hold, col, pads, last in filter(lambda x: x[-1] in P, ((k, "A receives", f"R3_{k}", f"R4_{k}", 17, (3, 4), f"R6_{k}"), (k + 1, "next: B receives", f"H3_{k + 1}", f"H4_{k + 1}", 18, (5, 6), f"H6_{k + 1}"))):                        # the last half turn of a tour has no next handoff
         w = {}
         for who, poses, tr, m in (("record", O, old_trace, move[1]), ("with the angle", P, trace, move[0])):
             w[who] = {"cube_moved_mm": m[q]["translation_mm"], "cube_turned_deg": m[q]["rotation_deg"], "grip_width_mm": width(tr, poses[close]["t"], col, cal), "smallest_force_on_a_pad_N": least(tr, poses[close]["t"], poses[last]["t"], pads)}
@@ -182,12 +187,104 @@ def step1(C, code: Path, out: Path) -> dict:
     return {"what": SENTENCE, "row": "P-243", "page": "DESIGN_AIM_V2.md", "unscored": True, "not_shown": "the twist of the turn and the cube's direction after the turn and after the next handoff; they stay sealed", **verdict(rows), "branches": rows}
 
 
+# ---- after step 2 (page, section 6) -------------------------------------------------------------------------------------------------------------------------
+NEEDED, NOTHING, WEAKEST = 0.25, 0.10, -0.4
+BIG = (("s28169", "t18"), ("s28169", "t2"), ("s28164", "t6"))                    # the three largest recorded twists, named on the page
+ALWAYS = "Same tours, seen before. New tours have not been tried, and drops are not settled."
+
+
+def gone(P: list) -> float:
+    """G: the part of the mean square twist that goes away. ``P``: (record, with the angle), degrees."""
+    return 1 - sum(b * b for _, b in P) / sum(a * a for a, _ in P)
+
+
+def slope(X: dict, resamples: int = 300, rng=None) -> tuple:
+    """Change of the twist against measured change of the start, both axes across the approach, through zero; 95 % range from drawing whole tours."""
+    T = defaultdict(lambda: np.zeros(2))
+    for k, (dc, dw) in X.items():
+        T[k[0]] += [dc @ dw, dc @ dc]
+    M = np.array(list(T.values()))
+    pick = M[(rng or np.random.default_rng(3)).integers(0, len(M), (resamples, len(M)))].sum(1)
+    return float(M[:, 0].sum() / M[:, 1].sum()), *np.percentile(pick[:, 0] / pick[:, 1], [2.5, 97.5]).tolist()
+
+
+def every_draw(M: np.ndarray) -> np.ndarray:
+    """Sums over every way to draw as many tours as there are, with putting back."""
+    return M[np.array(list(itertools.product(range(len(M)), repeat=len(M))))].sum(1)
+
+
+def word2(P: dict, X: dict) -> dict:
+    """The word after step 2 from the 13 half turns; ``P``: twist (record, with the angle); ``X``: (change of the start, change of the twist), both across the approach. Keys (tour, half turn), step 1 first, as on the page."""
+    T = defaultdict(list)
+    for k, v in P.items():
+        T[k[0]].append(v)
+    g, b = gone(list(P.values())), slope(X)
+    without = {t: gone([v for u in T if u != t for v in T[u]]) for t in T}
+    rest = gone([v for k, v in P.items() if k not in BIG])
+    met = {"G at least 0.25": g >= NEEDED, "G above 0 whichever tour is left out": min(without.values()) > 0, "slope below -0.4 with its whole 95 % range": b[2] < WEAKEST, "G without the three largest recorded turns above 0": rest > 0}
+    S = np.array([[sum(np.dot(*X[k]) for k in X if k[0] == t), sum(X[k][0] @ X[k][0] for k in X if k[0] == t)] for t in T])
+    Q2 = np.array([[sum(a * a for a, _ in T[t]), sum(c * c for _, c in T[t])] for t in T])
+    s, q = every_draw(S), every_draw(Q2)
+    exact = np.percentile(s[:, 0] / s[:, 1], [2.5, 97.5])
+    return {"word": "LESS TWIST IN SEEN TOURS" if all(met.values()) else "DOES NOT HELP" if g <= NOTHING else "NOT DECIDED", "conditions": met, "G": g, "G_range_95": np.percentile(1 - q[:, 1] / q[:, 0], [2.5, 97.5]).tolist(), "G_without_one_tour": without,
+            "G_without_the_three_largest_recorded_turns": rest, "slope": b[0], "slope_range_95": list(b[1:]), "slope_range_95_over_every_possible_draw": exact.tolist(), "both_ways_of_drawing_agree": bool((exact[1] < WEAKEST) == (b[2] < WEAKEST)),
+            "half_turns_with_less_twist": [sum(c < a for a, c in P.values()), len(P)]}
+
+
+def turn_values(old: dict, raw: dict) -> dict:
+    """What was sealed, for one half turn: start, twist and end of the cube in arm A's hand; and how it lies in arm B's hand after the next handoff."""
+    k, tag, out = raw["receive"], raw["tag"], {}
+    for who, poses, log in (("record", old["phase_end_core_pose"], old["turn_logs"][tag]), ("aimed", raw["poses"], raw["turn"])):
+        R = lambda p, s: np.array(poses[p][s]["R"], float)  # noqa: E731,B023
+        w = rotation(R(f"TURN_{tag}", "A"), R(f"TA_{tag}", "A"))
+        if abs(np.linalg.norm(w) - log["move"]["core_rot_deg"]) > 1e-6:
+            raise ValueError("the twist from the places and from the turn itself differ")
+        out[who] = {"before": Q.crooked(R(f"TA_{tag}", "A")), "twist": w, "after": Q.crooked(R(f"TURN_{tag}", "A")), "next": Q.crooked(R(f"H6_{k + 1}", "B")) if f"H6_{k + 1}" in poses else None}
+    return out
+
+
+def step2(C, code: Path, out: Path) -> dict:
+    p = A.plan()
+    names = p["steps"]["step1"] + p["steps"]["step2"]
+    miss = [n for n in names if not (out / f"{n}.ok").is_file()]
+    if miss:
+        raise RuntimeError("not all half turns are complete")
+    head = {"what": SENTENCE, "row": "P-246", "page": "DESIGN_AIM_V2.md", "unscored": True}
+    rows, V = [], {}
+    for n in names:
+        _, old, tr, raws, cal = inputs(code, out, n)
+        for r, z in raws:
+            rows.append(shown(C, old, tr, r, z["trace"], cal))
+            V[(r["tour"], r["tag"])] = (old, r)
+    if any(r["hard_stops"] for r in rows):
+        return {**head, **verdict(rows), "branches": rows}
+    V = {k: turn_values(*v) for k, v in V.items()}
+    size = lambda x: float(np.linalg.norm(x))  # noqa: E731
+    P = {k: (size(v["record"]["twist"]), size(v["aimed"]["twist"])) for k, v in V.items()}
+    X = {k: ((v["aimed"]["before"] - v["record"]["before"])[:2], (v["aimed"]["twist"] - v["record"]["twist"])[:2]) for k, v in V.items()}
+    res = word2(P, X)
+    table = {}
+    for name, key in (("crookedness before the turn", "before"), ("twist in the turn", "twist"), ("crookedness after the turn", "after"), ("crookedness after the next handoff, in arm B's hand", "next")):
+        L = [v for v in V.values() if v["record"][key] is not None and v["aimed"][key] is not None]
+        table[name] = {**{who: float(np.mean([v[who][key][:2] @ v[who][key][:2] for v in L])) for who in ("record", "aimed")}, "half_turns": len(L)}
+    paper = json.loads((HERE / "results/aim_numbers_2026-12-24.json").read_bytes())["paper_twist_deg_record_and_aimed"]
+    for r in rows:
+        k = (r["tour"], r["turn"])
+        r["twist_deg"] = {"record": P[k][0], "with the angle": P[k][1], "forecast on paper": paper[" ".join(k)][1]}
+    again = None
+    if (out / "trial.ok").is_file():                                                             # the trial flew s28171 t2 with the same angle; it is not one of the 13, but it must have given the same
+        a, b = F.load(out / "trial", A.name_of("t2", "aimed"))[0], F.load(out / "step2_s28171", A.name_of("t2", "aimed"))[0]
+        again = a["poses"] == b["poses"]
+    return {**head, **({"always_with_it": ALWAYS} if res["word"].startswith("LESS") else {}), **res, "mean_square_across_the_approach_deg2": table, "note": "The cube does not lie better in the hand; a part of the movement is shifted from the turn into the handoff before it.",
+            "follows_the_hand": {k: v for k, v in verdict(rows).items() if k != "word"}, "s28171_t2_as_in_the_trial": again, "branches": rows}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    c, s = sub.add_parser("check"), sub.add_parser("step1")
+    c, s, s2 = sub.add_parser("check"), sub.add_parser("step1"), sub.add_parser("step2")
     c.add_argument("--job", required=True)
-    for x in (c, s):
+    for x in (c, s, s2):
         x.add_argument("--code", type=Path, required=True)
         x.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
@@ -200,7 +297,7 @@ def main() -> int:
         print("hard stop: " + ("no" if not kinds else "YES: " + "; ".join(kinds)))
         return 3 if kinds else 0
     try:
-        res = step1(C, a.code, a.out)
+        res = {"step1": step1, "step2": step2}[a.cmd](C, a.code, a.out)
     except Exception as e:  # noqa: BLE001
         print(f"the report fails: {A.where(e)}", file=sys.stderr)
         return 7

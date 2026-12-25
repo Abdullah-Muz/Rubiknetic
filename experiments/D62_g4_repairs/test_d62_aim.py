@@ -64,7 +64,7 @@ def test_the_table_is_the_one_of_the_page():
 
 
 def test_every_text_carries_the_sentence():
-    for f in ("aim_table.py", "aim_hand.py", "aim_replay.py", "aim_read.py", "RUN_CARD_AIM.md"):
+    for f in ("aim_table.py", "aim_hand.py", "aim_replay.py", "aim_read.py", "RUN_CARD_AIM.md", "aim_table_step2.py"):
         assert SENTENCE in " ".join((HERE / f).read_text(encoding="utf-8").split()), f
     assert SENTENCE in TABLE["what"] and SENTENCE in Q.SENTENCE
 
@@ -130,8 +130,8 @@ def observation():
 class Tour:
     """Plays a record phase by phase and asks ``AIM`` where the real tour does. In a branch the cube follows the turned hand by ``follow`` (across, normal), and the turn ends ``end`` degrees elsewhere."""
 
-    def __init__(self, rec, aim, follow=(0.5, 0.85), end=0.123456, spoil=None):
-        self.rec, self.aim, self.follow, self.end_, self.spoil, self.turn_of = rec, aim, follow, end, spoil, None
+    def __init__(self, rec, aim, follow=(0.5, 0.85), end=0.123456, spoil=None, answer=None):
+        self.rec, self.aim, self.follow, self.end_, self.spoil, self.turn_of, self.answer = rec, aim, follow, end, spoil, None, answer
         self.h = NS(trace=[], d=NS(time=np.float64(0)), mon=NS(online=[]), arm=NS(sim=NS(violations=[], numerical_failures=[])))
         self.phases, self.poses, self.pose_t, self.turns, self.logs = {}, {}, {}, {}, {}
 
@@ -154,7 +154,12 @@ class Tour:
             if b and any(b["hand_deg"]) and not name.startswith("T1"):
                 f = np.r_[self.follow, 0] * -np.array(b["hand_deg"])
                 late = name.startswith(("TURN_", "TR_", "H", "P1", "Z_")) and self.turn_of
-                P["A"] = (P["A"][0], H.small_turn(np.r_[0, self.end_, 0] if late else f) @ P["A"][1])
+                was = P["A"][1]
+                P["A"] = (P["A"][0], H.small_turn(np.r_[0, self.end_, 0] if late else f) @ was)
+                if self.answer and name in (f"TURN_{b['tag']}", f"TR_{b['tag']}"):                    # a made-up twist: ``answer`` gives it from the record's twist and the change of the start
+                    a0, a1 = np.array(pe[f"TA_{b['tag']}"]["A"]["R"]), self.poses[f"TA_{b['tag']}"]["A"][1]
+                    w = np.asarray(self.answer(Q.rotation(np.array(pe[f"TURN_{b['tag']}"]["A"]["R"]), a0), PQ.crooked(a1) - PQ.crooked(a0)))
+                    P["A"] = (P["A"][0], H.small_turn(w) @ a1)
             self.phases[name], self.poses[name], self.pose_t[name] = copy.deepcopy(rec["phases"][name]), {**P, "res": 0.4}, t
             self.h.mon.online += copy.deepcopy(on.get(name, []))
             if name.startswith("TURN_") and b:
@@ -164,6 +169,8 @@ class Tour:
                 out["move"]["obs"] = observation()
                 if b and any(b["hand_deg"]):
                     out["move"]["core_rot_deg"] = np.float64(0.987654321)
+                    if self.answer:
+                        out["move"]["core_rot_deg"] = np.float64(np.linalg.norm(Q.rotation(self.poses[f"TURN_{b['tag']}"]["A"][1], self.poses[f"TA_{b['tag']}"]["A"][1])))
                 self.turns[name[3:]] = out
             if (m := re.fullmatch(r"T1_(\d+)", name)):
                 self.aim.before_receive(int(m[1]))
@@ -192,6 +199,9 @@ def rehearse(tmp: Path, job: str, same=True, whole=True, **kw) -> int:
             t = Tour(rec, d, **kw)
             try:
                 t.play()
+                if d.role == "branch":                                                             # the tour is over and had no next handoff
+                    A.finish_at_the_end(d, {"safe_stop": None, "phases": t.phases, "turn_logs": t.turns, "handoff_logs": t.logs, "carry_logs": {},
+                                            "phase_end_core_pose": {p: {"t": t.pose_t[p], **{s: {"p_mm": (np.array(v[s][0]) * 1e3).tolist(), "R": np.array(v[s][1]).tolist()} for s in ("A", "B")}} for p, v in t.poses.items()}}, {})
             except J.StopTour:
                 F.write(tmp / job / "replay.json", b"{}\n")
                 code = 0
@@ -256,6 +266,140 @@ def test_words_after_step_1(tmp_path, C, follow, word):
     both(tmp_path, follow=follow)
     r = Q.step1(C, ROOT, tmp_path)
     assert r["word"] == word and (follow != (0.1, 1.0) or r["axes_that_hardly_follow"] == ["across the pads"])
+
+
+# ---- step 2 --------------------------------------------------------------------------------------------------------------------------------------------------
+def test_the_table_of_step_2_has_the_angles_of_the_page():
+    import aim_table_step2 as T2
+    two, page = json.loads(T2.TABLE.read_bytes()), json.loads((HERE / "results/aim_numbers_2026-12-24.json").read_bytes())["hand"]
+    assert [(r["tour"], r["tag"]) for r in two["rows"]] == T2.AIMED and len(T2.AIMED) == 9 and two["row"] == "P-246" and SENTENCE in two["what"]
+    for r in two["rows"]:
+        o = page[f"{r['tour']} {r['tag']}"]
+        assert np.allclose(np.round(r["hand_deg"][:2], 2), o["hand_across_and_about_pad_normal_deg"], atol=0.0101) and round(r["without_limit_deg"], 2) == o["without_the_limit_deg"] and (r["side"], r["move"]) == (o["side"], o["move"])
+    trial = TABLE["rows"][0]
+    assert {k: v for k, v in next(r for r in two["rows"] if (r["tour"], r["tag"]) == ("s28171", "t2")).items() if k != "step"} == {k: v for k, v in trial.items() if k != "step"}
+    assert hashlib.sha256(T.TABLE.read_bytes()).hexdigest() == "d14ab6f510b64d9457d776e17e69722420a32056693cea5c72175dda0bf036f3" == two["fixed_numbers_from"]["sha256"]      # the table of step 1 is untouched
+
+
+@need
+def test_the_table_of_step_2_does_not_need_the_records_of_round_3(monkeypatch):
+    import aim_table_step2 as T2
+    read = Path.read_bytes
+
+    def guarded(self):
+        assert "run/results" not in str(self), self                                                 # not even those of D10 and PR2: the fixed numbers stand in the first table
+        return read(self)
+    monkeypatch.setattr(Path, "read_bytes", guarded)
+    assert T.as_bytes(T2.make(ROOT)) == read(T2.TABLE)
+
+
+def test_the_words_of_step_2_are_the_published_ones():
+    """The slope and its range are the function that the page's numbers were made with, line for line; so are the limits."""
+    def body(file, name):
+        f = next(n for n in ast.parse((HERE / file).read_text(encoding="utf-8")).body if isinstance(n, ast.FunctionDef) and n.name == name)
+        return ast.dump(ast.Module(f.body, []))
+    assert body("aim_read.py", "slope") == body("aim_numbers_v2.py", "slope")
+    old = (HERE / "aim_numbers_v2.py").read_text(encoding="utf-8")
+    assert "WEAKEST = -0.4 " in old and 'BIG = [("s28169", "t18"), ("s28164", "t6"), ("s28169", "t2")]' in old and "CLIP, NEED, SLOW, USUAL = 1.0, 0.25, 22, 15" in (HERE / "aim_numbers.py").read_text(encoding="utf-8")
+    assert (Q.NEEDED, Q.NOTHING, Q.WEAKEST) == (0.25, 0.10, -0.4) and set(Q.BIG) == {("s28169", "t18"), ("s28164", "t6"), ("s28169", "t2")}
+    p, steps = A.plan(), ("step1", "step2")
+    assert [(p["jobs"][j]["tour"], t) for s in steps for j in p["steps"][s] for t in p["jobs"][j]["tags"]] == [("s28164", "t2"), ("s28164", "t6"), ("s28163", "t4"), ("s28163", "t8"), ("s28167", "t2"), ("s28166", "t4"), ("s28171", "t2"), ("s28171", "t10"),
+                                                                                                        ("s28171", "t14"), ("s28169", "t2"), ("s28169", "t6"), ("s28169", "t16"), ("s28169", "t18")]
+
+
+def made_up(change_of_twist, sizes=None):
+    """13 half turns with made-up numbers: twist, change of the start, and what the twist does."""
+    rng, P, X = np.random.default_rng(4), {}, {}
+    for t, tags in (("s28164", ("t2", "t6")), ("s28163", ("t4", "t8")), ("s28167", ("t2",)), ("s28166", ("t4",)), ("s28171", ("t2", "t10", "t14")), ("s28169", ("t2", "t6", "t16", "t18"))):
+        for g in tags:
+            w = rng.normal(0, 1, 2) * (sizes or {}).get((t, g), 1.0)
+            dc = 0.6 * w / 1.2 + rng.normal(0, 0.05, 2)                                                       # the aim points against the twist
+            dw = change_of_twist(w, dc)
+            P[(t, g)], X[(t, g)] = (float(np.linalg.norm(w)), float(np.linalg.norm(w + dw))), (dc, dw)
+    return P, X
+
+
+@pytest.mark.parametrize("f, word", [(lambda w, dc: -1.2 * dc, "LESS TWIST IN SEEN TOURS"), (lambda w, dc: 0 * dc, "DOES NOT HELP"), (lambda w, dc: 0.5 * w, "DOES NOT HELP"), (lambda w, dc: -0.3 * dc, "NOT DECIDED")])
+def test_words_after_step_2(f, word):
+    r = Q.word2(*made_up(f))
+    assert r["word"] == word and r["both_ways_of_drawing_agree"] and len(r["G_without_one_tour"]) == 6
+
+
+def test_every_condition_can_hold_the_word_back():
+    P, X = made_up(lambda w, dc: -1.2 * dc)
+    assert all(Q.word2(P, X)["conditions"].values())
+    turned = {k: (dc[::-1] * [1, -1], dw) for k, (dc, dw) in X.items()}                                         # sizes as before, but the change does not answer the direction of the aim
+    r = Q.word2(P, turned)
+    assert r["word"] == "NOT DECIDED" and [k for k, v in r["conditions"].items() if not v] == ["slope below -0.4 with its whole 95 % range"]
+    three = {k: (v if k in Q.BIG else (v[0], v[0] * 1.02)) for k, v in P.items()}
+    three = {k: ((9.0, 1.0) if k in Q.BIG else v) for k, v in three.items()}
+    r = Q.word2(three, X)
+    assert r["word"] == "NOT DECIDED" and not r["conditions"]["G without the three largest recorded turns above 0"] and r["G"] > 0.25
+    one = {k: ((9.0, 1.0) if k == ("s28169", "t16") else (v[0], v[0] * 1.02)) for k, v in P.items()}
+    assert not Q.word2(one, X)["conditions"]["G above 0 whichever tour is left out"]
+
+
+STEP2 = ("step2_s28167", "step2_s28166", "step2_s28171", "step2_s28169")
+
+
+def all_13(tmp, answer, trial=False, **kw):
+    for j in (("trial",) if trial else ()) + ("step1_s28164", "step1_s28163") + STEP2:
+        assert rehearse(tmp, j, answer=answer, **kw) == 0, j
+        (tmp / f"{j}.ok").write_text("x")
+
+
+@need
+@pytest.mark.parametrize("answer, word", [(lambda w, dc: w - 1.18 * np.r_[dc[:2], 0], "LESS TWIST IN SEEN TOURS"), (lambda w, dc: 0.8 * w, "NOT DECIDED"), (lambda w, dc: w, "DOES NOT HELP")])
+def test_step_2_from_the_branches_to_the_word(tmp_path, C, answer, word, monkeypatch, capfd):
+    all_13(tmp_path, answer, trial=True, follow=(0.8, 1.1))
+    for j in STEP2:
+        assert Q.check(C, ROOT, tmp_path, j) == ([], [])
+    raw = json.loads((tmp_path / "step2_s28169/SEALED_t18__aimed.json").read_bytes())
+    assert raw["ended"] == "with the tour" and raw["stop"] is None and not any(p.startswith("H6_") for p in raw["phases"])
+    capfd.readouterr()
+    monkeypatch.setattr(sys, "argv", ["aim_read.py", "step2", "--code", str(ROOT), "--out", str(tmp_path)])
+    assert Q.main() == 0
+    r = json.loads(capfd.readouterr().out)
+    assert r["word"] == word and ("always_with_it" in r) == word.startswith("LESS") and SENTENCE in r["what"] and r["row"] == "P-246" and r["s28171_t2_as_in_the_trial"] is True
+    assert len(r["branches"]) == 13 and r["half_turns_with_less_twist"][1] == 13 and all("twist_deg" in b for b in r["branches"])
+    t = r["mean_square_across_the_approach_deg2"]
+    assert [v["half_turns"] for v in t.values()] == [13, 13, 13, 12]
+    if word == "NOT DECIDED":
+        assert r["G"] == pytest.approx(0.36, abs=1e-6) and not r["conditions"]["slope below -0.4 with its whole 95 % range"] and t["twist in the turn"]["aimed"] == pytest.approx(0.64 * t["twist in the turn"]["record"], rel=1e-4)
+    if word.startswith("LESS"):
+        assert r["slope"] == pytest.approx(-1.18, abs=0.01)
+
+
+@need
+def test_step_2_is_not_read_before_all_is_complete_or_after_a_hard_stop(tmp_path, C, monkeypatch, capsys):
+    all_13(tmp_path, lambda w, dc: 0.8 * w)
+    (tmp_path / "step2_s28169.ok").unlink()
+    monkeypatch.setattr(sys, "argv", ["aim_read.py", "step2", "--code", str(ROOT), "--out", str(tmp_path)])
+    assert Q.main() == 7 and capsys.readouterr().out == ""
+    (tmp_path / "step2_s28169.ok").write_text("x")
+    f = tmp_path / "step2_s28166/SEALED_t4__aimed.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), "violations": ["x"]}))
+    r = Q.step2(C, ROOT, tmp_path)
+    assert r["word"] == "STOP" and "twist" not in json.dumps(r).replace(r["what"], "") and "G" not in r
+
+
+@need
+def test_a_job_of_step_2_shows_nothing_sealed(tmp_path, monkeypatch, capfd):
+    assert rehearse(tmp_path, "step2_s28169", answer=lambda w, dc: 0.8 * w) == 0
+    monkeypatch.setattr(sys, "argv", ["aim_read.py", "check", "--job", "step2_s28169", "--code", str(ROOT), "--out", str(tmp_path)])
+    assert Q.main() == 0
+    text = "".join(capfd.readouterr())
+    assert not re.search(r"\d\.\d", text) and "complete: yes\nhard stop: no\n" in text
+
+
+@need
+def test_the_records_are_checked_against_the_ledger(tmp_path):
+    base = ROOT / "experiments/E9_scored_g4/pilot_r3"
+    assert all(A.ledger_ok(base, t) == [] for t in ("s28163", "s28164", "s28166", "s28167", "s28169", "s28171"))
+    (tmp_path / "run/results/PR3").mkdir(parents=True)
+    (tmp_path / "run/results/LEDGER.txt").write_bytes((base / "run/results/LEDGER.txt").read_bytes())
+    (tmp_path / "run/results/PR3/s28167.json").write_bytes(b"{}")
+    assert len(A.ledger_ok(tmp_path, "s28167")) == 3 and A.ledger_ok(tmp_path, "s99999")
 
 
 def last(t):

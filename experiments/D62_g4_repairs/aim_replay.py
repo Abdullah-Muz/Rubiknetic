@@ -15,9 +15,11 @@ Exit codes: 0 done; 2 refused; 4 a branch was killed from outside; 5 program err
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
 import os
+import signal
 import sys
 import time
 import traceback
@@ -31,7 +33,8 @@ import aim_hand  # noqa: E402
 import press_files as F  # noqa: E402
 import press_replay as J  # noqa: E402
 
-PLAN, TABLE, TOUR = HERE / "aim_plan.json", HERE / "aim_table.json", "seq_tour_aim.py"
+PLAN, TOUR = HERE / "aim_plan.json", "seq_tour_aim.py"
+TABLES = {"step1": HERE / "aim_table.json", "step2": HERE / "aim_table_step2.json"}          # step 1 with its trial; step 2 (P-246). Same rule, same fixed numbers
 CALIB = "third_party_cad/robot/generated/xarm7_g2_1305+_gripper_calibration.json"
 DONE, REFUSED, KILLED, BROKEN, NOT_SAVED = J.DONE, J.REFUSED, J.KILLED, J.BROKEN, J.NOT_SAVED
 RECEIVE = ("T1", "R1", "R2", "R3", "R4", "R5", "R6")
@@ -44,10 +47,23 @@ def plan() -> dict:
 
 
 def job_of(name: str) -> dict:
-    """The job with its rows of the angle table."""
-    j, table = dict(plan()["jobs"][name]), json.loads(TABLE.read_bytes())
+    """The job with its rows of its angle table."""
+    j = dict(plan()["jobs"][name])
+    j["table"] = TABLES["step2" if name.startswith("step2_") else "step1"]
+    table = json.loads(j["table"].read_bytes())
     j["rows"] = [next(r for r in table["rows"] if (r["tour"], r["tag"]) == (j["tour"], t)) for t in j["tags"]]
     return j
+
+
+def stored_sum(table: Path) -> str:
+    return table.with_suffix(".sha256").read_text().split()[0]
+
+
+def die_with(parent: int) -> None:
+    """The kernel ends this process when ``parent`` ends, however it ends. On 2026-12-24 a killed launcher left a replay behind."""
+    ctypes.CDLL(None, use_errno=True).prctl(1, int(signal.SIGKILL), 0, 0, 0)               # PR_SET_PDEATHSIG; not handed down by fork, so every branch asks for itself
+    if os.getppid() != parent:
+        os._exit(KILLED)
 
 
 def name_of(tag: str, cell: str) -> str:
@@ -84,8 +100,10 @@ class Director:
         for cell in self.cells:
             sys.stdout.flush()
             sys.stderr.flush()
+            me = os.getpid()
             pid = self.fork()
             if pid == 0:
+                die_with(me)
                 self.role = "branch"
                 self.now = {"k": k, "tag": row["tag"], "cell": cell, "hand_deg": [0.0, 0.0, 0.0] if cell == "zero" else row["hand_deg"], "t0": float(h.d.time), "row0": len(h.trace), "first": len(audit[0]) - 1,
                             "online0": len(h.mon.online), "wall0": time.perf_counter()}
@@ -180,13 +198,26 @@ def lacks(folder: Path, name: str) -> list[str]:
 
 
 def table_ok(code: Path) -> list[str]:
-    """The table on disk is the one that D10, PR2 and the plans give, and its rows belong to these plans."""
+    """The tables on disk are the ones that D10, PR2 and the plans give, and have their stored checksums."""
     import aim_table
-    data = TABLE.read_bytes()
-    bad = [] if aim_table.as_bytes(aim_table.make(code)) == data else ["aim_table.json is not what aim_table.py makes"]
-    if hashlib.sha256(data).hexdigest() != (HERE / "aim_table.sha256").read_text().split()[0]:
-        bad.append("aim_table.json does not have the stored checksum")
+    import aim_table_step2
+    bad = []
+    for table, make in ((TABLES["step1"], aim_table.make), (TABLES["step2"], aim_table_step2.make)):
+        data = table.read_bytes()
+        if aim_table.as_bytes(make(code)) != data:
+            bad.append(f"{table.name} is not what its program makes")
+        if hashlib.sha256(data).hexdigest() != stored_sum(table):
+            bad.append(f"{table.name} does not have the stored checksum")
     return bad
+
+
+def ledger_ok(base: Path, tour: str) -> list[str]:
+    """The record and its two arrays against round 3's own ledger."""
+    line = [e for e in map(json.loads, (base / "run/results/LEDGER.txt").read_text(encoding="utf-8").splitlines()) if e["tid"] == tour]
+    if len(line) != 1:
+        return [f"{tour}: not exactly one line in the ledger"]
+    want = {f"{tour}.json": line[0]["sha256"], **{f"{tour}.{k}.npz": v for k, v in line[0]["arrays"].items()}}
+    return [f"{f}: missing or not as in the ledger" for f, h in want.items() if not (base / "run/results/PR3" / f).is_file() or hashlib.sha256((base / "run/results/PR3" / f).read_bytes()).hexdigest() != h]
 
 
 def run(a) -> int:
@@ -195,8 +226,8 @@ def run(a) -> int:
     if folder.exists():
         print(f"REFUSED: {folder.name} exists")
         return REFUSED
-    if hashlib.sha256(TABLE.read_bytes()).hexdigest() != (HERE / "aim_table.sha256").read_text().split()[0]:
-        print("REFUSED: aim_table.json does not have the stored checksum")
+    if hashlib.sha256(j["table"].read_bytes()).hexdigest() != stored_sum(j["table"]):
+        print("REFUSED: the angle table does not have the stored checksum")
         return REFUSED
     st = J.tour_module(code, TOUR)
     if not str(Path(st.TA.__file__).resolve()).startswith(str(code)):
@@ -213,7 +244,7 @@ def run(a) -> int:
     def whole_same(h) -> bool:
         c = R.compare(h, [str(x) for x in st.HO.PHASES], j["tour"])
         return bool(c.get("trace_identical") and c.get("signals_identical"))
-    about = {"job": a.job, "round": j["round"], "tour": j["tour"], "unscored": True, "plan_sha256": record["plan_sha256"], "table_sha256": hashlib.sha256(TABLE.read_bytes()).hexdigest(), "SEALED": "holds the twist; not to be read before step 2 is done"}
+    about = {"job": a.job, "round": j["round"], "tour": j["tour"], "unscored": True, "plan_sha256": record["plan_sha256"], "table_sha256": stored_sum(j["table"]), "SEALED": "holds the twist; not to be read before step 2 is done"}
     st.AIM = d = Director(j["rows"], j["cells"], J.same_as_record(R, st, j["tour"], record), folder, about, whole_same)
     st.reset_phase()
     try:
@@ -278,8 +309,8 @@ def dry(a) -> int:
         rec = json.loads((base / "run/results/PR3" / f"{j['tour']}.json").read_bytes())
         if any(r["plan_sha256"] != rec["plan_sha256"] or r["tag"] not in rec["turn_logs"] or f"T1_{r['receive']}" not in rec["phases"] for r in j["rows"]) or rec["hold"] != "c1" or rec["fault"]:
             bad.append(f"{name}: plan, turns or receives do not fit the record")
-        bad += [f"{name}: {x} missing" for x in (".trace.npz", ".signals.npz") if not (base / "run/results/PR3" / f"{j['tour']}{x}").is_file()]
-    print(f"program files compared: {n}; jobs: {len(plan()['jobs'])}; angle table made again from D10 and PR2: {'the same' if not any('aim_table' in b for b in bad) else 'NOT the same'}")
+        bad += [f"{name}: {x}" for x in ledger_ok(base, j["tour"])]
+    print(f"program files compared: {n}; jobs: {len(plan()['jobs'])}; records as in round 3's ledger: {'no' if any('as in the ledger' in b or 'line in the ledger' in b for b in bad) else 'yes'}; angle tables made again from D10 and PR2: {'the same' if not any('aim_table' in b for b in bad) else 'NOT the same'}")
     print("DRY RUN: " + ("all inputs ready" if not bad else "NOT READY:\n  " + "\n  ".join(bad[:40])))
     return REFUSED if bad else DONE
 

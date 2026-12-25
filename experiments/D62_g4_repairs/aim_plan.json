@@ -1,11 +1,15 @@
 {
- "what": "P-243: trial and step 1 of DESIGN_AIM_V2.md; nothing else can be started. sim_s: simulated seconds from the plans and records' times (replay up to the last branch point plus the branches)",
- "cap_hours": 5.0,
+ "what": "P-243 (trial, step 1: done) and P-246 (step 2) of DESIGN_AIM_V2.md. sim_s: simulated seconds from the plans and records' times (replay up to the last branch point plus the branches)",
+ "cap_hours": {"step1": 5.0, "step2": 10.0},
  "seconds_per_simulated_second_reckoned_with": 22,
  "jobs": {
   "trial": {"round": "PR3", "tour": "s28171", "tags": ["t2"], "cells": ["zero", "aimed"], "sim_s": 132},
   "step1_s28164": {"round": "PR3", "tour": "s28164", "tags": ["t2", "t6"], "cells": ["aimed"], "sim_s": 290},
-  "step1_s28163": {"round": "PR3", "tour": "s28163", "tags": ["t4", "t8"], "cells": ["aimed"], "sim_s": 326}
+  "step1_s28163": {"round": "PR3", "tour": "s28163", "tags": ["t4", "t8"], "cells": ["aimed"], "sim_s": 326},
+  "step2_s28167": {"round": "PR3", "tour": "s28167", "tags": ["t2"], "cells": ["aimed"], "sim_s": 104},
+  "step2_s28166": {"round": "PR3", "tour": "s28166", "tags": ["t4"], "cells": ["aimed"], "sim_s": 152},
+  "step2_s28171": {"round": "PR3", "tour": "s28171", "tags": ["t2", "t10", "t14"], "cells": ["aimed"], "sim_s": 543},
+  "step2_s28169": {"round": "PR3", "tour": "s28169", "tags": ["t2", "t6", "t16", "t18"], "cells": ["aimed"], "sim_s": 734}
  },
- "steps": {"trial": ["trial"], "step1": ["step1_s28164", "step1_s28163"]}
+ "steps": {"trial": ["trial"], "step1": ["step1_s28164", "step1_s28163"], "step2": ["step2_s28167", "step2_s28166", "step2_s28171", "step2_s28169"]}
 }
