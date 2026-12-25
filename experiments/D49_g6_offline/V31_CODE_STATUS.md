@@ -509,3 +509,9 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 - `test_d49_runner_gone.py`: 7 tests with a made-up runner, among them the hang itself; no Python process is started.
 
 **Still to be shown with real processes:** case (f). The repeat was refused, so this stays open. The normal way with real workers passed on `03d68627` (`test_d49_exec.py`, 17 passed). Reason that had been given for a repeat: "Case (f) failed because a worker outlived its dead runner and the test waited for its output; both are repaired, and only real processes can show that the worker now ends by itself."
+
+## Gap check and practice lists with cameras (2026-12-24, not reviewed)
+
+- `gap_check.py` (P-239): D62's measuring program unchanged, one word for each plan, never "ok" for what was not measured. Rule as a proposal: `GAP_RULE_PROPOSAL_2026-12-24.md`. Pinned file changed for the wording: `g6_compile.py` (two notes).
+- `../D53_g6_s1_tools/g6_practice_camera_list.py`: the lists S1, its two repeats, P, L and the machine check for solves with cameras. Everything is fixed by the draft; without `--out` it shows only what is missing. It writes no scramble before the planned code is finished, the camera route is connected, G4 is signed off and the user's row
+  names exactly these seeds. No scramble of the plan's own seeds was made for its tests. No pinned file uses it.

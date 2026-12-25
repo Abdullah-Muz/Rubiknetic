@@ -1500,7 +1500,7 @@ A scored start that names later preparation runs asks for them in `runs_after_go
 `test_d53_whole_path.py` walks this path once with replayed records. After every step the attempt registry is committed and pushed.
 
 0. plan files of approved seeds: `s1p2_preflight.py specs --seeds ... --seed-decision P-NNN --out DIR` (the only command for G6 seeds: it uses the solver rule of each stage), compile with `s1p2_compile.sh`,
-   then the preparation lists with `s1_trial_list.py`
+   then the preparation lists with `s1_trial_list.py`. **With cameras** nothing is compiled beforehand; the lists come from `g6_practice_camera_list.py`
 1. `g6_go.py --announce LIST`, then `g6_exec.py smoke --trials LIST --out RUN --base BASE --approval P-NNN` for each preparation list
 2. `g6_go.py --trials LIST ... --base BASE`
 3. the registered lists, before the freeze: `g6_registered_list.py --stage S --choices P-NNN --out S.json`, then the same for R with `--stage-s-list S.json`; each is checked by
