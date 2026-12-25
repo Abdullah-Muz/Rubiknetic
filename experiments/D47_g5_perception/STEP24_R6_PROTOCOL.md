@@ -102,7 +102,7 @@ cd /c/dev/Rubiknetic_wt_g5_perception_kickoff
 MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D47_g5_perception/run_rigs.sh R6 --approval P-NNN --reader-agreed COMMIT; echo "exit $?"
 ```
 
-- One command for everything, about **30 minutes** on a quiet machine (per setup 5.3 minutes of pictures, 2.7 of verdict, about 1 of score, `FACT` R5), up to 45 on a slower one. About **1 GB** while drawing, 0.4 GB for the verdict; 6 GB must be free. In a second window, any time: the same with `R6 --status`.
+- One command for everything, about **30 minutes** on a quiet machine (per setup 5.3 minutes of pictures, 2.7 of verdict, about 1 of score, `FACT` R5), up to 45 on a slower one. About **1 GB** while drawing, 0.4 GB for the verdict; 6 GB must be free. **While it runs, start nothing of this project, not even `R6 --status`:** a render part takes that for another run and stops (exit 3, same command again). Looking is allowed without WSL: `grep -o '"done", "rig": ., "step": "[a-z0-9-]*"' $E/out/R6/journal.jsonl` with `E` as below. `R6 --status` is for afterwards.
 - Exit 0: finished. 1: a step failed, **STOP**, report. 3: later, same command. 4: not allowed, read the lines. 5: a limit is reached, report.
 - Afterwards, also after exit 1 or 5, commit everything small (pictures and robot shapes are ignored by git; about 1 MB in all):
 
@@ -123,5 +123,5 @@ Then `results_step24_r6.json` may be opened.
 
 ## 10. State
 
-**2026-12-25.** Lists: made (section 3). Tests: `tests/test_perception_step24_rigs.py` passes. The new scoring gives every measured value of R5 again from R5's files. **Not run yet: the rehearsal** (about 15 minutes of computing; it waits until the aiming run of G4 has ended). The render step with moved cameras has never run
+**2026-12-25.** Lists: made (section 3). Tests: `tests/test_perception_step24_rigs.py` passes. The new scoring gives every measured value of R5 again from R5's files. The verdict and score programs ran once to their end on a cut-down set of R5's and R5M's pictures (20 poses and 8 again): refused, because of the camera moved on purpose; 1 minute. The first minute of the rehearsal, with the cut in the verdict, and the stand-in pictures of one part were tried and thrown away. **Not run yet: the rehearsal** (about 15 minutes of computing; it waits until the aiming run of G4 has ended). The render step with moved cameras has never run
 with MuJoCo itself; an error there would show in the first part of setup 0.
