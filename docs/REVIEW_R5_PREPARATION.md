@@ -69,7 +69,8 @@ I do not ask for a change of the programs for these four before the trial; they 
 
 ## 5. Can the gate open without the user's own row?
 
-**Not through the launcher.** Tried with all row numbers of the decision log on `main` and with this page: closed (result below). A standing approval does not count.
+**Not through the launcher.** `FACT`: I called the gate's own functions with **all 245 rows** of the log on `main` and with this page as my word. Every one of the ten steps is closed (4, "not allowed"), because no row holds the words. Nothing was started.
+With a row made up in memory only, the trial step would open; the same row as a standing approval stays closed. So **the user's row is now the last lock before the trial.** It may be written only after his own answer.
 
 Two things by hand, both LOW:
 - `render_step18.py T5` started directly asks for no row, and R5 directly asks only for the passed trial. **Use only the launcher.**
