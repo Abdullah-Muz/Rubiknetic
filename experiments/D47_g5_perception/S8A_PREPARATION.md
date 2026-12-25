@@ -117,7 +117,7 @@ Sentence for gate item 1: "the camera system knows where the cube is", not "wher
 > - **It says "not sure" for two or three:** the big test is not planned this way; I come back with another idea.
 > - **It accepts a wrong one:** the most important bad news. All tests that need the cameras stop until the cause is clear.
 >
-> **Question 3: What should count in the big test if the check says "not sure" about a camera setup?** I recommend the strict way: that case counts as "not read", there is no second try, and at least 54 of the 60 setups must be accepted. This makes the test harder, but nobody can say that we picked the good cases.
+> **Question 3: What should count in the big test if the check says "not sure" about a camera setup?** I recommend the strict way: that case counts as "not read", and there is no second try. This makes the test harder, but nobody can say that we picked the good cases. How many of the 60 setups must be accepted at least, I would ask you after the small trial.
 >
 > **What the big test would mean:**
 > - **Passed:** in the simulation the cameras read the cube reliably in new situations. The last test, with moving robots, would still be missing (more than 100 hours).
