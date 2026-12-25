@@ -1,0 +1,127 @@
+# S8a with checker d5: hours, cap, and what is missing (2026-12-25)
+
+**Paper only. `PROPOSAL`, not in force. The plan (v2.1) is closed and is not changed here. The user has answered nothing of this page.** S8a is the scored test of reading still pictures under settings nobody has seen; it runs **once**.
+Labels: `FACT` (measured or in a file), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`, **OPEN** (for the user).
+
+## 0. The most important point first
+
+**S8a cannot start soon, whatever the cap is** (`FACT`, plan sections 3.1 and 10). It needs before it: S1, S2, S4 and S5 passed, the G4 sign-off, recorded arm postures, and several programs that do not exist (section 4). None of S2, S4 and S5 has run. A cap asked for now is a budget, not a start.
+**S1 itself is open too:** R5 was a development test and does not pass S1. The plan's S1 has 20 poses and the 1 mm line; with d5 and P-247 it needs a new wording (80 + 8 poses, the lines at the cube) and a registered run of its own. **OPEN.**
+
+## 1. Hours
+
+| Part | Hours | Kind |
+|---|---|---|
+| One rig with d5, first picture to verdict: 142 + 142 + 35 + 160 = 479 s | 0.133 | `FACT`, R5, one rig, quiet machine |
+| **60 rigs** (21,120 pictures) | **8.0** | `INFERENCE` |
+| S8a itself: 660 states with turned, slipped and displaced cubes | 6.2 to 9.0 | `INFERENCE` of the plan, **never measured** |
+| **Sum** | **14.2 to 17.0** | cap today: 16 |
+
+The coordinator's numbers are right. **Not in them:**
+
+| What | Hours | |
+|---|---|---|
+| Time between the steps (checks, starts of programs): 8.6 instead of 8.0 minutes a rig in R5 | + 0.6 | `FACT` for one rig; commits by hand would not exist in a program that runs alone |
+| Score of 60 calibrations against the labels, 78 s each | + 1.3 | `FACT` for one rig; needs no MuJoCo and could run outside the cap |
+| **Sum with both** | **16.1 to 18.9** | |
+| A slower machine: the same verdict took 204 s in the rehearsal, 160 s in the run (+ 28 %) | up to + 4.5 to 5.3 | `FACT` for this one step, `INFERENCE` for the rest |
+| Beside other projects of the user: steps took two to three times as long before | not covered by any sensible cap | S8a then has to wait |
+| Parts lost by interruptions: at most one part (2.4 min) or one verdict (2.7 min) each | small | |
+| Moved cameras: other pictures, perhaps more replaced poses, perhaps slower fits | unknown | **no moved rig has ever been calibrated on pictures** |
+| A second try for refused rigs, if allowed (section 2): 3 to 6 rigs | + 0.4 to 0.8 | |
+
+**`PROPOSAL`: cap 24 machine-hours for S8a with its calibrations** (today 16). Reasons:
+1. S8a runs once. A run that hits the cap is INCOMPLETE and cannot pass (plan 5.3). A cap that is too low would waste the only try; a cap that is not used costs nothing.
+2. 24 is the upper end with everything counted (18.9) and a quarter more for a slower machine.
+3. The larger half, the 6.2 to 9.0 hours, was never measured. If S2, which works the same way, takes more than 1.2 times its estimate, the cap is looked at again **before** S8a, not during it.
+4. Sensible lower limit: 20. Below it the upper end is reached without any trouble at all. The second reader had named about 22.
+
+What the cap does not buy: more states, a second run, or a run beside other projects. The cap for S1 to S5 together (48 h) stays.
+
+## 2. What a refused rig means
+
+The camera group has 60 states, each with its own moved rig. The group passes with at least 37 of 60 states identified and none wrong.
+
+- `FACT` d5 refused 2 of 59 good made-up rigs (at most 10.3 %, one-sided 95 %), and 3 of 60 undisturbed ones gave no calibration. For moved rigs on pictures nothing is known.
+- **`PROPOSAL` A (strict, recommended): a refused rig is not repeated. Its state counts as not identified and stays among the 60.** No calibration, no reading, no exception. This follows the plan's rule for UNKNOWN (5.3), needs no choice during the run, and cannot be used to fish for a pass.
+- `PROPOSAL` B: one new pose list per refused rig, once, all lists fixed beforehand; both verdicts are reported. Costs 0.4 to 0.8 h and makes the result look better than one try.
+- Not allowed in either: replacing the rig, changing d5, or leaving the state out.
+
+What A costs (`INFERENCE`, chance that the camera group reaches 37 of 60):
+
+| Refused rigs | if 80 % of the readable states are identified | 70 % | 60 % |
+|---|---|---|---|
+| 0 | 1.00 | 0.94 | 0.45 |
+| 3 | 1.00 | 0.84 | 0.27 |
+| 6 | 0.99 | 0.66 | 0.13 |
+| 10 | 0.89 | 0.33 | 0.03 |
+| 24 or more | 0: fewer than 37 states are left | 0 | 0 |
+
+So a few refusals hurt only if reading is weak anyway. With 5 % refused, 3 or fewer rigs are expected in 65 of 100 cases, 6 or fewer in 97.
+
+- **An accepted rig that is bad** (cube more than 0.35 mm off by the labels): the plan does not say what follows. `PROPOSAL`: it is reported as such and **S1 has failed for this rig**; because gate item 1 has no fallback, one such rig means that G5 is not passed. **OPEN.**
+- **A minimum of accepted rigs:** without one, S8a could pass with 37 accepted and 23 refused rigs, and "calibration works for moved cameras" would be a weak claim. `PROPOSAL`: at least 54 of 60 accepted, otherwise the camera group is not passed. Chance to reach it (`INFERENCE`): 0.97 if d5 refuses 5 % of good rigs, but only 0.58 if it refuses 10 %. **OPEN,** because it makes the test harder; the trial with moved rigs (section 6) should come before it is fixed.
+
+## 3. The dropped 1 mm line
+
+`FACT` The user has dropped it as a condition, and the true error of every camera is still reported (P-247). On made-up rigs 14 of 69 accepted ones broke the plan's camera lines. For 60 rigs that means about 12.
+`PROPOSAL`: the report of S8a gives, for all 60 rigs: verdict of d5, verdict of d3, error at the cube, the five errors of each camera, **and the number of accepted rigs that break the old lines, in the summary and not only in a table.** Reading results are also given apart for these rigs. They decide nothing.
+Sentence for gate item 1: "the camera system knows where the cube is", not "where the cameras are".
+
+## 4. Programs
+
+| Needed | State |
+|---|---|
+| S1 for one rig: poses, pictures, verdict d5, score | **exists** (step 23), for the unmoved rig and with a person starting ten steps |
+| Pictures of a moved rig | exists in the render script (run R2, three rigs moved by at most 1.5 degrees), for 40 poses, **never run**; not for 80 + 8 |
+| Pose lists for 60 rigs, checked beforehand | **missing.** `PROPOSAL`: one list for all rigs, or one per rig, made and committed before the run. Runtime may not know the true placement, so the check uses the planned one; how well it holds after 2 to 5 degrees is unknown |
+| **A program that calibrates 60 rigs alone,** one verdict each, with limits, log and restart | **missing** |
+| List, runner, verdict, re-scorer for S2 and S8a (D52, branch `g5-s2-harness`) | exists as a draft, tried only with a stand-in for the pictures; **the part with real pictures never ran; built for version 0 of the plan** (W-8) |
+| Turned, slipped and displaced states (W-16) | missing as render tools for S8a |
+| Sensor group: white balance error, darker corners (W-9) | missing |
+| Arm postures from a recorded tour (W-10) | missing |
+| Alias test (step 16) and post-turn test at the nominal sensor (W-1, W-5) | not finished |
+| Slip test (W-3) and a slip that can be caused on purpose (W-4) | code for the test exists, made-up numbers only; the cause is unknown |
+
+## 5. Interruption and going on
+
+`FACT`, what exists: the D52 runner goes on state by state, at most 6 starts, and never writes over a record. The render script saves nothing of a stopped part, and a repeated part must give the same pictures. The verdict program gives one verdict and keeps a list of starts. **Between rigs there is nothing.**
+`PROPOSAL`:
+1. The unit is a rig. A finished rig is never touched again; a rig stopped before its verdict starts its open part again. Same poses, same seeds, same pictures (checked). After a verdict: never.
+2. The state of a rig is read only after its verdict is saved. Calibration first for all 60 rigs, then reading, or rig by rig: **rig by rig is not better, and "all first" shows early how long it takes.** Nobody looks at verdicts before the end.
+3. At most 6 starts for the whole run, as in the plan. Lost time counts toward the cap. More: INCOMPLETE.
+4. Files are saved on disk after every rig; commits in blocks, by the program or at the end of a start, never by hand between steps.
+5. No other run beside it. Low memory stops before a new part, not in the middle.
+6. Pictures are kept: one rig takes 22 MB (`FACT`, R5), 60 rigs about 1.3 GB.
+
+## 6. What I recommend
+
+1. **Do not start S8a, and do not ask for its start.** Ask for the cap as a budget.
+2. **First a small development test with three moved rigs** (new page, own yes of the user): 80 + 8 poses each, cameras moved by at most 1.5 degrees and 1.5 %, so that the settings of S8a (2 to 5) stay unseen. 1,056 pictures, about 24 minutes, plus 4 minutes of scoring. It is the first look at d5 on another placement, and it runs with the program for many rigs, which it tests at the same time. Any accepted bad rig stops
+   everything. If two of three are refused, S8a is not planned with d5 as it is.
+3. Then the parts before S8a in the order of the plan: S2 first. S2's measured time replaces the 6.2 to 9.0.
+
+## 7. Draft of the questions to the user (**no answer exists**)
+
+> **What is this about?** The big camera test (we call it S8a) checks whether the cameras still read the cube correctly in situations they have never seen: other light, a shifted cube, moved cameras, a worse camera sensor. It uses still pictures from the simulation, and we may run it only once. If it fails, the camera part of the project (G5) is not passed.
+>
+> **It cannot start yet.** Several smaller tests and some programs have to come first. I ask now because the time limit we set is too low.
+>
+> **Question 1: May the time limit for this test rise from 16 to 24 hours of computing?**
+> - 60 times the cameras are moved, and each time the system has to work out again where the cube is. That takes 8 minutes each, 8 hours in all. The rest was estimated at 6 to 9 hours. With checks and a slower computer it can reach about 24.
+> - If the time runs out in the middle, the test counts as not finished, and we have only one try. That is why I ask for room.
+> - It has to run alone, not beside your other projects.
+>
+> **Question 2: May I first run a small trial with three moved camera setups?** About 1,060 pictures, about half an hour. So far the new check has worked once, with the cameras in one place. This trial shows whether it also works when they stand somewhere else.
+> - **All three work:** we go on preparing. It is still no proof.
+> - **It says "not sure" for two or three:** the big test is not planned this way; I come back with another idea.
+> - **It accepts a wrong one:** the most important bad news. All tests that need the cameras stop until the cause is clear.
+>
+> **Question 3: What should count in the big test if the check says "not sure" about a camera setup?** I recommend the strict way: that case counts as "not read", there is no second try, and at least 54 of the 60 setups must be accepted. This makes the test harder, but nobody can say that we picked the good cases.
+>
+> **What the big test would mean:**
+> - **Passed:** in the simulation the cameras read the cube reliably in new situations. The last test, with moving robots, would still be missing (more than 100 hours).
+> - **Failed:** G5 is not passed. A new try needs a new plan and new cases.
+> - **Not finished:** neither passed nor failed, and the one try is used.
+>
+> **I recommend yes to all three, in this order: the small trial first.**
