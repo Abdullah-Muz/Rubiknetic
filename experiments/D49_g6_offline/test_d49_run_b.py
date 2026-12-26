@@ -88,8 +88,8 @@ def test_refusals_and_status_start_nothing(desk):
         assert go(plans)[0] == 43
     code, out, asked = go("528163,528170", pid="P-1")
     assert code == 43 and "does not name seq_528163" in out and "does not name seq_528170" in out and asked == []
-    code, out, asked = go("528163,528170", None, "--status")
-    assert code == ONE.DRY and asked == [] and "0 of 2 are SAME; left: about 26 minutes at the pace of run A, 37 at that of round 3" in out
+    code, out, asked = go("528163,528165", None, "--status")
+    assert code == ONE.DRY and asked == [] and "0 of 2 are SAME; left: about 29 minutes at the pace of run A, 42 at that of round 3" in out
 
 
 @pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGHUP, signal.SIGKILL])

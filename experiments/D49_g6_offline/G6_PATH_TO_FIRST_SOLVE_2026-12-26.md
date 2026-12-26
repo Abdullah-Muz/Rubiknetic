@@ -6,9 +6,9 @@
 
 | # | What | Written? | Run | User's word | Time |
 |---|---|---|---|---|---|
-| 1 | Run B: two more stored plans in the guard ([card](G6_RUN_B_CARD_2026-12-26.md)) | yes; short look open | yes | **yes** | 26 to 37 machine minutes. Less important than step 3 |
+| 1 | Run B: two more stored plans in the guard ([card](G6_RUN_B_CARD_2026-12-26.md)) | yes; short look open | yes | **yes** | 29 to 42 machine minutes. Less important than step 3 |
 | 2 | Rows in the log for G-32 (time mark) and G-9 (retries); texts are ready (`V31_CODE_STATUS.md`) | yes | no | they go ahead under P-214; the user may object | 1 h |
-| 3 | **Two long made-up plans, compiled in the guard, their gaps measured, one made again outside** ([page and run card](G6_LONG_PLANS_2026-12-26.md)). The largest unknown: does a plan of 20 turns compile at all, how long, is it stopped by the limit of 400 or by a jump in arm A's joints. **To be known before G4 freezes `compile.py`** | **yes** (2026-12-26); an independent look open | yes | **yes** | look half a day; 2.2 to 4.6 machine hours, 9 at worst; can be spread over evenings |
+| 3 | **Two long made-up plans, compiled in the guard, their gaps measured, one made again outside** ([page and run card](G6_LONG_PLANS_2026-12-26.md)). The largest unknown: does a plan of 20 turns compile at all, how long, is it stopped by the limit of 400 or by a jump in arm A's joints. If one fails, **S1 (step 13) is failed too** | **yes;** read once, changed, a short second look open | yes | **yes** | 2 to 4.5 machine hours expected, 20 by all limits; can be spread over evenings |
 | 4 | **The reading at the end of a solve.** The plan says the cube is seen at the start and at the end; only the start is built | **missing**; begun, see section D | no | how it counts is a question to the user | 1 to 2 days (*guess*) |
 | 5 | The halt of the compiler's process when memory is short, joined to the runner's own memory record | half: the halt is there, the record is missing | no | no | half a day |
 | 6 | Worker and runner as real processes: one case failed (P-229), repaired, **the repeat was refused** | yes | a short test | **yes**, the refusal needs his word | half an hour |
@@ -43,7 +43,7 @@
 ## E. In short
 
 - **Our own open work that waits for nobody:** steps 1 to 6, about 2 to 3 working days and 3 to 5 machine hours.
-- **The one step with a deadline is step 3:** before G4's freeze.
+- **Step 3 first:** a "no" there means days of work on a search of G6's own. G4 does not wait for it; G6 can change the limit in its own process.
 - **Then G6 stands still** until G4 is signed off and G5's reader and pausing tour are there. No honest date for either.
 - **From there to the first solve:** about 1 to 2 weeks of work and 15 to 31 machine hours before it (steps 13 and 14).
 - **Questions to the user, in this order:** the two long plans when their program is read; run B with two plans; the repeat of the refused test; how the reading at the end counts (section F). Later: merging early, S1, the machine checks, the practice list.

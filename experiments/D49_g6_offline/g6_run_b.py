@@ -1,7 +1,7 @@
 """Run B: several stored plans of round 3 compiled in the guard, one after the other, each compared with the stored one (UNSCORED; PROPOSAL; G6_RUN_B_CARD_2026-12-26.md).
 
-  python -B g6_run_b.py --plans 528163,528170 --status                                     what is done; starts nothing
-  python -B g6_run_b.py --plans 528163,528170 --model CHECKOUT --approval P-NNN            THE RUN. Needs the user's yes in a row on main that names every plan. In a window of its own
+  python -B g6_run_b.py --plans 528163,528165 --status                                     what is done; starts nothing
+  python -B g6_run_b.py --plans 528163,528165 --model CHECKOUT --approval P-NNN            THE RUN. Needs the user's yes in a row on main that names every plan. In a window of its own
 
 Each plan is a run of ``g6_compile_one.py`` of its own, with all its checks, limits and results; this program only gives the order. A plan that is SAME already is passed over, so the same command goes on
 after a stop. **It ends at the first thing that is not SAME,** and gives that code: 41 DIFFERENT, 42 NOT FINISHED, 43 REFUSED, 44 PROGRAM ERROR. 0: all are SAME. 45: --status."""

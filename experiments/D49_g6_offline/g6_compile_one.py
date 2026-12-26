@@ -67,17 +67,32 @@ MOST_STOPS = 3
 
 
 def write_down(path: Path, text: str, tries: int = 1, wait_s: float = 2.0) -> str | None:
-    """None, or why the disk did not take it."""
+    """None, or why the disk did not take it. In one move: a file with this name is whole, or it is not there (review 00312fa5, A4)."""
     for i in range(tries):
         if i:
             time.sleep(wait_s)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8", newline="\n")
+            part = path.with_name(path.name + ".part")
+            with open(part, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(part, path)
             return None
         except OSError as e:
             why = type(e).__name__
     return why
+
+
+def kept_well(path: Path, sha: str | None = None) -> bool:
+    """Is there a whole kept plan, and the one with this checksum, if one was written down?"""
+    try:
+        raw = path.read_bytes()
+        json.loads(raw)
+    except (OSError, ValueError):
+        return False
+    return sha is None or hashlib.sha256(raw).hexdigest() == sha
 
 
 class Stopped(BaseException):
@@ -249,7 +264,7 @@ def approval_problems(pid: str | None, seed: int) -> list[str]:
 
 
 def tried_before(seed: int, pid: str | None, again: bool = False) -> list[str]:
-    """One try for each plan and row. ``again`` (run B, if the row says so): a try that was cut off from outside, before there was any answer, may be begun again, three times at most. Nobody has seen a
+    """One try for each plan and row. ``again`` (run B, if the row says so): a try that was cut off from outside, before there was any answer, may be begun again; three tries in all. Nobody has seen a
     result then, so nothing can be chosen. A try that ended at a limit of its own is never repeated so."""
     out, stops = [], 0
     for f in sorted(RESULTS.glob(f"g6_compile_one_{seed}_*.json")):
@@ -262,7 +277,7 @@ def tried_before(seed: int, pid: str | None, again: bool = False) -> list[str]:
         cut_off = r.get("result") == "BEGUN, NO END" or r.get("exit_code") == NOT_FINISHED and r.get("kind") == "stopped"
         if f.with_name(f.stem + "_compared.json").is_file():                   # counted there
             continue
-        if cut_off and (RAW / f.name.removeprefix("g6_compile_one_")).is_file():
+        if cut_off and kept_well(RAW / f.name.removeprefix("g6_compile_one_"), r.get("made_plan_sha256")):          # a torn file is no plan
             out.append(f"{f.name} was cut off after its plan was finished: compare the kept plan (--kept), no new compile")
         elif not cut_off or not again:
             out.append(f"a try with this approval was made already: {f.name}")
@@ -320,13 +335,16 @@ def compare_kept(name: str, raw: bytes, d: dict, files: dict, seed: int, model: 
     clean = lambda t: CS.clean(t, d, files, model)  # noqa: E731
     begun = json.loads(old.read_text(encoding="utf-8"))
     said = {**{k: v for k, v in begun.items() if k not in ("result", "exit_code", "kind", "text")}, "what": f"plan seq_{seed}, finished in a run that was cut off, compared afterwards; nothing was compiled (UNSCORED)",
-            "from": old.name, "made_plan_sha256": hashlib.sha256(kept.read_bytes()).hexdigest()}
+            "from": old.name, "made_plan_sha256": hashlib.sha256(kept.read_bytes()).hexdigest() if kept.is_file() else None}
     if begun.get("input_sha256") != hashlib.sha256(raw).hexdigest():
         raise Refused("the kept plan was made from another input")
+    if not kept_well(kept, begun.get("made_plan_sha256")):
+        raise Refused("the kept plan is torn, or not the one whose checksum was written down")
     code = judge(said, json.loads(kept.read_text(encoding="utf-8")), raw, model, seed, clean)
     said["result"], said["exit_code"] = WORD[code], code
     text = json.dumps(said, indent=1)
-    write_down(old.with_name(old.stem + "_compared.json"), (text if clean(text) == text else clean(text)) + "\n", TRIES)
+    if write_down(old.with_name(old.stem + "_compared.json"), (text if clean(text) == text else clean(text)) + "\n", TRIES):
+        say("THE RESULT COULD NOT BE WRITTEN. It stands here only:")
     say(text)
     return code
 
@@ -366,6 +384,7 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
         made = json.dumps(answer.reply, sort_keys=True)                       # as it came, for looking at a difference; git does not follow its folder
         said["made_plan_sha256"] = hashlib.sha256(made.encode()).hexdigest()
         lost = write_down(keep, made)                                         # at once; if the disk refuses it, the comparison is made all the same, and it is written later (review ef438732)
+        write_down(out, json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")                                  # with the checksum, in case this is the last thing that is written
         code = judge(said, answer.reply, raw, model, seed, clean)
     except GU.GuardFailed as e:
         code = NOT_FINISHED if e.kind in ("time", "memory") or re.search(r"barrier: SIG(KILL|TERM|HUP|INT|QUIT)\b", str(e)) else PROGRAM_ERROR

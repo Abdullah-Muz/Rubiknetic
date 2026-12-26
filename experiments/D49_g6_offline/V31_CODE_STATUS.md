@@ -546,3 +546,5 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 **After run A (P-263, 2026-12-26):** a finished plan is not lost if the disk refuses its file; run B prepared (`g6_run_b.py`, not allowed). New, not connected, not reviewed: the reading at the end of a solve, first part (`g6_camera_end.py`, `G6_END_READING_2026-12-26.md`). No pinned file changed.
 
 **Two long plans prepared (2026-12-26, not run, not allowed):** `g6_compile_long.py`, `g6_compile_long_inside.py`, `g6_long_window.sh`, page `G6_LONG_PLANS_2026-12-26.md`. No pinned file and nothing of runs A and B changed.
+
+**After the review `00312fa5` (2026-12-26):** run B takes 528163 and 528165; kept plans are written in one move and checked by checksum. Long plans: D64 is out, a finished plan can be judged later, both compiles first, 6.5 hours for each, CHECKS DISAGREE has a code of its own. Drafts of the two questions: `G6_QUESTIONS_DRAFT_2026-12-26.md`. Nothing was run.

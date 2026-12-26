@@ -349,7 +349,7 @@ def test_the_switch_is_on_in_the_start_file_only():
     text = (ONE.REPO / ONE.START_FILE).read_text(encoding="utf-8")
     assert "G.READING_COMPILE_ENABLED = True" in text and "return I.prepare()" in text
     users = [f.name for f in ONE.HERE.glob("g6_*.py") if "g6_compile_one_inside" in f.read_text(encoding="utf-8")]
-    assert users == ["g6_compile_one.py"]
+    assert sorted(users) == ["g6_compile_long_inside.py", "g6_compile_one.py"]                                                                      # the two programs that may turn it on, and no third one (review A1)
 
 
 # ---- before the run ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -504,15 +504,15 @@ def test_the_start_script_asks_for_one_run_with_the_given_yes():
 @BARRIERS
 @pytest.mark.parametrize("refusals, plan_there, note", [(0, True, None), (2, True, "written at a later try"), (99, False, "could not be written (OSError)")])
 def test_a_disk_that_refuses_the_plan_does_not_cost_the_comparison(go, monkeypatch, refusals, plan_there, note):
-    real, n = Path.write_text, [0]
+    real, n = os.replace, [0]
 
-    def refuse(self, *a, **k):
-        if self.parent.name == "raw":
+    def refuse(old, new):
+        if Path(new).parent.name == "raw":
             n[0] += 1
             if n[0] <= refusals:
                 raise OSError(28, "No space left on device")
-        return real(self, *a, **k)
-    monkeypatch.setattr(Path, "write_text", refuse)
+        return real(old, new)
+    monkeypatch.setattr(ONE.os, "replace", refuse)
     monkeypatch.setattr(ONE.time, "sleep", lambda s, _s=time.sleep: _s(min(s, 0.05)))
     code, r, keep = go()
     assert code == 0 and r["result"] == "SAME" and r.get("kept_plan") == note and keep.is_file() is plan_there
@@ -580,3 +580,47 @@ def test_only_a_try_that_was_cut_off_may_begin_again_and_only_if_the_row_says_so
     (d / "g6_compile_one_528164_0.json").write_text(json.dumps(cut[0]))
     assert ask("--approval", "P-999") == 43                                   # run A had one try, whatever a row says
     assert ONE.approval_problems("P-999", 52816) == ["P-999 does not name seq_52816"]
+
+
+def test_a_torn_kept_plan_does_not_block_its_plan_and_a_changed_one_is_not_taken(desk, monkeypatch):
+    """Review 00312fa5, A4 and A5."""
+    log, _, ran, d = desk
+    monkeypatch.setattr(ONE, "RAW", d / "raw")
+    name, begun = "528163_1.json", {"approval": "P-999", "result": "BEGUN, NO END", "input_sha256": ONE.hashlib.sha256(b"x").hexdigest()}
+    old = d / f"g6_compile_one_{name}"
+    old.write_text(json.dumps(begun))
+    (d / "raw").mkdir()
+    (d / "raw" / name).write_text('{"ops": [')
+    assert ONE.tried_before(528163, "P-999", True) == []                      # it may begin again
+    keep = lambda: ONE.compare_kept(name, b"x", D, {}, 528163, d)  # noqa: E731
+    with pytest.raises(ONE.Refused, match="torn"):
+        keep()
+    (d / "raw" / name).write_text("{}")
+    assert "no new compile" in ONE.tried_before(528163, "P-999", True)[0]
+    old.write_text(json.dumps({**begun, "made_plan_sha256": "0" * 64}))
+    with pytest.raises(ONE.Refused, match="checksum"):
+        keep()
+    assert ONE.tried_before(528163, "P-999", True) == []
+
+
+def test_a_file_is_whole_or_not_there(tmp_path, monkeypatch):
+    f = tmp_path / "a.json"
+    f.write_text("old")
+    monkeypatch.setattr(ONE.os, "replace", lambda a, b: (_ for _ in ()).throw(OSError(5, "off")))
+    assert ONE.write_down(f, "new" * 1000) == "OSError" and f.read_text() == "old"
+    monkeypatch.undo()
+    assert ONE.write_down(f, "new") is None and f.read_text() == "new" and [p.name for p in tmp_path.iterdir()] == ["a.json"]
+
+
+@BARRIERS
+def test_after_a_hard_end_the_checksum_of_the_kept_plan_is_written_down(go, tmp_path, monkeypatch):
+    class Off(BaseException):
+        pass
+
+    def off(*a):
+        raise Off
+    monkeypatch.setattr(ONE, "judge", off)                                    # the computer goes off between the kept plan and the comparison
+    with pytest.raises(Off):
+        go()
+    r = json.loads((tmp_path / "out0.json").read_text())
+    assert r["result"] == "BEGUN, NO END" and ONE.kept_well(tmp_path / "raw/0.json", r["made_plan_sha256"])

@@ -75,12 +75,14 @@ def test_no_plan_is_an_answer_with_a_reason(fail, search, limit, reason):
     assert L.judge_compile(said, m, RAW, SPEC) == L.NO_PLAN == 51 and said["no_plan"]["reason"] == reason and said["no_plan"]["compiler_says"]["why"] == fail["why"] and said["no_plan"]["search"] == search
 
 
-def test_the_static_check_can_refuse_and_a_plan_that_is_not_whole_is_our_error():
+@pytest.mark.parametrize("wrong", [{"carry_stand_gate_mm": None}, {"carry_stand_gate_mm": 5.0}])
+def test_a_static_check_that_contradicts_the_compiler_is_no_missing_plan(wrong):
+    """Review 00312fa5, B5: a wrong setting of ours read "NO PLAN"."""
     said = {}
-    assert L.judge_compile(said, made(carry_stand_gate_mm=None), RAW, SPEC) == 51 and said["no_plan"]["reason"] == "static check"
-    m, said = made(), {}
-    m["ops"][0]["A_gid"] = "COAX-p97:n-y:y+z"
-    assert L.judge_compile(said, m, RAW, SPEC) in (44, 51) and (said.get("whole") or said.get("no_plan"))
+    assert L.judge_compile(said, made(**wrong), RAW, SPEC) == L.DISAGREE == 53 and "no_plan" not in said and "carry_stand_gate_mm" in str(said["static_check_says"])
+
+
+def test_a_plan_that_is_not_whole_is_our_error():
     said = {}
     assert L.judge_compile(said, made(), RAW, {**SPEC, "steps": SPEC["steps"] + SPEC["steps"][:1]}) == 44 and "not one operation for each step" in said["whole"]
 
@@ -96,11 +98,10 @@ def test_outside_is_compared_to_the_last_digit():
 
 
 @pytest.mark.parametrize("state, complete, code", [("OK", True, 0), ("BELOW", True, 0), ("NEAR", True, 52), ("TOUCHES", True, 52), ("NOT_MEASURED", True, 52), ("OK", False, 52)])
-def test_our_gap_check_decides_and_d64_only_reports(state, complete, code):
+def test_what_the_gap_check_says_decides(state, complete, code):
     ours = {"complete": complete, "plans": {"x": {"state": state, "paths": 300, "least": None, "touches": [], "near": [], "below": [], "not_measured": [], "rows": [1]}}}
-    for d64 in ({"one_layer_grip": {"touches": 1}}, {"no_answer": "x"}):
-        said = {}
-        assert L.judge_gaps(said, ours, d64) == code and said["d64_reports"] == d64 and said["gap_check"]["state"] == state and "rows" not in said["gap_check"]
+    said = {}
+    assert L.judge_gaps(said, ours) == code and said["gap_check"]["state"] == state and "rows" not in said["gap_check"]
 
 
 # ---- one step -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -132,14 +133,14 @@ def test_a_step_writes_its_result_whatever_happens(tmp_path, monkeypatch, capsys
 
 
 def test_the_disk_and_the_minutes(tmp_path, monkeypatch, capsys):
-    real, n = Path.write_text, [0]
+    real, n = os.replace, [0]
 
-    def refuse(self, *a, **k):
-        n[0] += self.name == "kept.json"
-        if self.name == "kept.json" and n[0] < 3:
+    def refuse(old, new):
+        n[0] += Path(new).name == "kept.json"
+        if Path(new).name == "kept.json" and n[0] < 3:
             raise OSError(28, "full")
-        return real(self, *a, **k)
-    monkeypatch.setattr(Path, "write_text", refuse)
+        return real(old, new)
+    monkeypatch.setattr(ONE.os, "replace", refuse)
     monkeypatch.setattr(ONE.time, "sleep", lambda s: None)
 
     def work(tell):
@@ -166,8 +167,14 @@ def test_the_ordinary_process_has_limits_and_a_reason(tmp_path, monkeypatch):
         L.child(py("while True: pass"), lambda *a: None, G.Limits(2, 300))
     with pytest.raises(G.GuardFailed, match="more than 100 MB"):
         L.child(py("x = bytearray(200 << 20)\nfor i in range(0, len(x), 4096): x[i] = 1\nwhile True: pass"), lambda *a: None, G.Limits(20, 100))
-    with pytest.raises(ONE.Stopped, match="signal 15"):
-        L.child(py("import os; os.kill(os.getpid(), 15)"), lambda *a: None, G.Limits(20, 300))
+    for number, error, says in ((15, ONE.Stopped, "SIGTERM"), (1, ONE.Stopped, "SIGHUP"), (9, ONE.Stopped, "SIGKILL"), (11, RuntimeError, "crashed with signal 11"), (6, RuntimeError, "crashed with signal 6")):
+        with pytest.raises(error, match=says):                                # a crash is our error, not somebody's wish (review B6)
+            L.child(py(f"import os; os.kill(os.getpid(), {number})"), lambda *a: None, G.Limits(20, 300))
+    f = tmp_path / "pid"
+    with pytest.raises(G.GuardFailed):                                        # what it started itself ends too
+        L.child(py(f"import subprocess, time; p = subprocess.Popen(['sleep', '30']); open({str(f)!r}, 'w').write(str(p.pid)); time.sleep(60)"), lambda *a: None, G.Limits(1.5, 300))
+    time.sleep(0.2)
+    assert not Path(f"/proc/{f.read_text()}").exists() or "State:\tZ" in Path(f"/proc/{f.read_text()}/status").read_text()
     begin = time.monotonic()
     monkeypatch.setattr(G, "_available_mb", lambda: 2000 if 1.0 < time.monotonic() - begin < 3.0 else 9000)
     r = L.child(py("n = 0\nfor i in range(60_000_000): n += i\nprint(n)"), lambda *a: None, G.Limits(60, 300))
@@ -220,31 +227,18 @@ def test_the_way_outside_asks_for_round_3s_settings(tmp_path, monkeypatch):
     assert "def _compile_one_inner(task: Task)" in real and "def _init(k: int, exclude_ranks)" in real and '"exclude_ranks": [5, 6, 8], "allowed_tag": "k8-x568-sg10"' in real
 
 
-def gap_programs(tmp_path, monkeypatch, ours="OK") -> Path:
-    d64, here = tmp_path / "d64", tmp_path / "here"
-    d64.mkdir(), here.mkdir()
-    (here / "gap_check.py").write_text(f"import json, sys\na = sys.argv\nout = a[a.index('--out') + 1]\nassert '--counted' in a and json.load(open(a[a.index('--known') + 1]))['plans']\n"
-                                       f"open(out, 'w').write(json.dumps({{'complete': True, 'plans': {{'x': {{'state': {ours!r}}}}}}}))\nsys.exit(11)\n")
-    (d64 / "gap_check.py").write_text("TOUCH, BELOW, FREE, NOT = 'touches', 'below', 'free', 'not measured'\ndef judge(r):\n    return {**r, 'word': NOT if r.get('no_way') else TOUCH if r['mm'] <= 0 else FREE, 'nearest': {'mm': r.get('mm')}}\n")
-    (d64 / "gap_measure.py").write_text("class Measure:\n    class TT:\n        DEPTHS = {'c1': 1, 'straddle': 2}\n    def __init__(self, code, view):\n        assert view is False\n    def plan(self, ops, depths):\n"
-                                        "        assert depths == ['c1', 'straddle'] and len(ops) == 25\n        return [{'path': 'carry', 'grip_depth': 'c1', 'mm': 7.123}, {'path': 'carry', 'grip_depth': 'straddle', 'mm': -1.0}, {'path': 'turn', 'grip_depth': None, 'mm': 12.9}, {'path': 'x', 'grip_depth': 'c1', 'no_way': 'y'}]\n")
-    monkeypatch.setattr(L, "HERE", here)
-    (tmp_path / "plan.json").write_text(json.dumps(STORED))
+def test_our_gap_check_is_asked_in_the_right_way(tmp_path, monkeypatch):
+    here = tmp_path / "here"
+    here.mkdir()
+    (here / "gap_check.py").write_text("import json, sys\na = sys.argv\nout = a[a.index('--out') + 1]\nassert '--counted' in a and json.load(open(a[a.index('--known') + 1]))['plans']\n"
+                                       "open(out, 'w').write(json.dumps({'complete': True, 'plans': {'x': {'state': 'OK'}}}))\nsys.exit(11)\n")
     (tmp_path / "result.json").write_text(json.dumps({"plans": [1]}))
-    return d64
-
-
-def test_both_gap_programs_are_asked(tmp_path, monkeypatch):
-    d64 = gap_programs(tmp_path, monkeypatch)
-    a, f = L.gaps(tmp_path, tmp_path / "plan.json", tmp_path / "result.json", d64, tmp_path / "work")(lambda *x: None)
-    assert a["ours"]["plans"]["x"]["state"] == "OK" and a["d64"] == {"paths": 4, "both_grip_depths": {"touches": 1, "below": 0, "free": 2, "not measured": 1}, "one_layer_grip": {"touches": 0, "below": 0, "free": 2, "not measured": 1},
-                                                                    "smallest_gap_mm_one_layer": {"carry": 7.12, "turn": 12.9}} and f["seconds"] >= 0
-    (d64 / "gap_measure.py").write_text("raise RuntimeError('D64 does not run')\n")
-    a, _ = L.gaps(tmp_path, tmp_path / "plan.json", tmp_path / "result.json", d64, tmp_path / "work2")(lambda *x: None)
-    assert a["d64"] == {"no_answer": "RuntimeError: D64 does not run"} and L.judge_gaps({}, a["ours"], a["d64"]) == 0
-    (L.HERE / "gap_check.py").write_text("raise RuntimeError('ours does not run')\n")
+    monkeypatch.setattr(L, "HERE", here)
+    a, f = L.gaps(tmp_path, tmp_path / "plan.json", tmp_path / "result.json", tmp_path / "work")(lambda *x: None)
+    assert a["plans"]["x"]["state"] == "OK" and set(f) == set(L.FIGURES)
+    (here / "gap_check.py").write_text("raise RuntimeError('ours does not run')\n")
     with pytest.raises(RuntimeError, match="ours does not run"):
-        L.gaps(tmp_path, tmp_path / "plan.json", tmp_path / "result.json", d64, tmp_path / "work3")(lambda *x: None)
+        L.gaps(tmp_path, tmp_path / "plan.json", tmp_path / "result.json", tmp_path / "work3")(lambda *x: None)
 
 
 def test_the_compile_result_is_a_list_that_our_gap_check_takes(tmp_path):
@@ -257,17 +251,11 @@ def test_the_compile_result_is_a_list_that_our_gap_check_takes(tmp_path):
     assert GAP.meant(plan, raw, GAP.read_plan(raw), known) == [] == GAP.not_tied(plan.name, known, lists) and GAP.whole(GAP.read_plan(raw)) == []
 
 
-def test_d64s_files_are_pinned_and_have_the_names_that_are_used(tmp_path):
-    assert L.d64_problems(None) and len(L.d64_problems(tmp_path)) == 3
-    folder = Path("/mnt/c/dev/Rubiknetic_wt_gapcheck/experiments/D64_scored_plan_checks")
-    if not (folder / "gap_measure.py").is_file():
-        pytest.skip("D64 is not on this machine")
-    assert L.d64_problems(folder) == []
-    check, measure = ((folder / f).read_text(encoding="utf-8") for f in ("gap_check.py", "gap_measure.py"))
-    assert "TOUCH, BELOW, FREE, NOT = " in check and "def judge(row: dict)" in check and '"nearest": one(near)' in check and "class Measure:" in measure and "def __init__(self, code: Path, planner_view: bool = False)" in measure
-    assert "def plan(self, ops: list, depths: list)" in measure and '"grip_depth": hold' in measure
-    for text in (L.ORDINARY, L.D64_WAY):
-        compile(text, "small", "exec")
+def test_nothing_of_d64_is_in_the_run():
+    """Its files change; its part comes afterwards, by a command of its own (review B1, B7)."""
+    text = (L.HERE / "g6_compile_long.py").read_text(encoding="utf-8")
+    assert "d64" not in text.lower() and "gapcheck" not in text
+    compile(L.ORDINARY, "small", "exec")
 
 
 # ---- before a start, and the sequence ------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -284,7 +272,6 @@ def desk(tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(ONE, n, v)
     monkeypatch.setattr(L, "RESULTS", tmp_path)
     monkeypatch.setattr(L, "RAW", tmp_path / "raw")
-    monkeypatch.setattr(L, "d64_problems", lambda f: [])
     monkeypatch.setattr(L, "attempt", lambda s, *a: ran.append(s) or 0)
     return tmp_path, log, ran, capsys
 
@@ -293,13 +280,13 @@ def put(d: Path, step: str, code: int, n: int = 1, **more) -> dict:
     kept = json.dumps(made()).encode()
     (d / "raw").mkdir(exist_ok=True)
     (d / f"raw/{step}_{n}.json").write_bytes(kept)
-    r = {"exit_code": code, "result": L.WORD.get(code, "x"), "approval": "P-999", "inside_sha256": G.CHILD_SHA256, "list_sha256": G.sha256(CS.LIST), "seconds": 3000.0, "kept": {"file": f"{step}_{n}.json", "sha256": hashlib.sha256(kept).hexdigest()}, **more}
+    r = {"input_sha256": hashlib.sha256(RAW).hexdigest(), "exit_code": code, "result": L.WORD.get(code, "x"), "approval": "P-999", "inside_sha256": G.CHILD_SHA256, "list_sha256": G.sha256(CS.LIST), "seconds": 3000.0, "kept": {"file": f"{step}_{n}.json", "sha256": hashlib.sha256(kept).hexdigest()}, **more}
     (d / f"g6_long_{step}_{n}.json").write_text(json.dumps({k: v for k, v in r.items() if v is not None}))
     return r
 
 
 def ask(step, *more, pid="P-999"):
-    return L.main(["--model", "/nowhere", "--d64", "/nowhere", "--step", step, "--approval", pid, *more])
+    return L.main(["--model", "/nowhere", "--step", step, "--approval", pid, *more])
 
 
 def test_a_step_begins_only_if_everything_fits(desk, monkeypatch):
@@ -363,31 +350,112 @@ sys.exit(code)
 
 
 @pytest.mark.parametrize("todo, code, asked, says", [
-    ({}, 0, ["compile-880021", "gaps-880021", "compile-880020", "gaps-880020", "outside-880021"], "EVERY STEP HAS ITS ANSWER"),
+    ({}, 0, ["compile-880021", "compile-880020", "gaps-880021", "gaps-880020", "outside-880021"], "EVERY STEP HAS ITS ANSWER"),
     ({"compile-880021": 51}, 0, ["compile-880021", "compile-880020", "gaps-880020", "outside-880021"], "no plan, nothing to measure"),
     ({"compile-880021": 51, "compile-880020": 51}, 0, ["compile-880021", "compile-880020", "outside-880021"], "x: jump"),
-    ({"compile-880021": 42}, 42, ["compile-880021"], "STOPPED at compile-880021: NOT FINISHED"), ({"gaps-880021": 52}, 52, ["compile-880021", "gaps-880021"], "STOPPED at gaps-880021: GAPS BAD"),
-    ({"compile-880020": 43}, 43, ["compile-880021", "gaps-880021", "compile-880020"], "REFUSED"), ({"outside-880021": 41}, 41, ["compile-880021", "gaps-880021", "compile-880020", "gaps-880020", "outside-880021"], "DIFFERENT")])
+    ({"compile-880021": 42}, 42, ["compile-880021"], "STOPPED at compile-880021: NOT FINISHED"), ({"compile-880020": 53}, 53, ["compile-880021", "compile-880020"], "STOPPED at compile-880020: CHECKS DISAGREE"), ({"gaps-880021": 52}, 52, ["compile-880021", "compile-880020", "gaps-880021"], "STOPPED at gaps-880021: GAPS BAD"),
+    ({"compile-880020": 43}, 43, ["compile-880021", "compile-880020"], "REFUSED"), ({"outside-880021": 41}, 41, ["compile-880021", "compile-880020", "gaps-880021", "gaps-880020", "outside-880021"], "DIFFERENT")])
 def test_the_sequence_goes_on_after_an_answer_and_ends_at_anything_else(desk, monkeypatch, todo, code, asked, says):
     d, _, _, capsys = desk
     (d / "stub.py").write_text(STUB % (str(d), G.CHILD_SHA256, G.sha256(CS.LIST)))
     (d / "todo.json").write_text(json.dumps(todo))
     monkeypatch.setattr(L, "COMMAND", [sys.executable, "-B", str(d / "stub.py")])
-    go = lambda: L.main(["--sequence", "--model", "/nowhere", "--d64", "/nowhere", "--approval", "P-999"])  # noqa: E731
+    go = lambda: L.main(["--sequence", "--model", "/nowhere", "--approval", "P-999"])  # noqa: E731
     assert go() == code and (d / "asked").read_text().split() == asked and says in capsys.readouterr().out
     if code == 0:
         assert go() == 0 and (d / "asked").read_text().split() == asked       # nothing is made twice
-    if code in (41, 52):
+    if code in (41, 52, 53):
         assert go() == code and (d / "asked").read_text().split() == asked    # it does not go past a bad answer
     assert L.main(["--status"]) == 45
 
 
-def test_the_sequence_asks_for_yes_and_d64_before_the_first_hour(desk, monkeypatch):
-    _, _, ran, capsys = desk
+def test_the_sequence_asks_for_the_yes_before_the_first_hour(desk, monkeypatch):
     monkeypatch.setattr(L, "start_step", lambda a: pytest.fail("begun"))
     assert L.main(["--sequence", "--model", "/nowhere", "--approval", "P-1"]) == 43
-    monkeypatch.setattr(L, "d64_problems", lambda f: ["gap_measure.py of D64 is missing"])
-    assert L.main(["--sequence", "--model", "/nowhere", "--approval", "P-999"]) == 43 and "gap_measure.py of D64" in capsys.readouterr().out
+
+
+# ---- a finished answer is never lost (review 00312fa5, B2) --------------------------------------------------------------------------------------------------------------------------------------------
+NAME = "compile-880021_20261227T000000Z"
+
+
+def cut_off(d: Path, plan: dict | None, **more) -> Path:
+    """As if the run had ended in the seconds after the compile."""
+    (d / "raw").mkdir(exist_ok=True)
+    keep = d / f"raw/{NAME}.json"
+    if plan is not None:
+        keep.write_text(json.dumps(plan, sort_keys=True))
+    r = {"step": "compile-880021", "approval": "P-999", "commit": "a" * 40, "input_sha256": hashlib.sha256(RAW).hexdigest(), "inside_sha256": G.CHILD_SHA256, "list_sha256": G.sha256(CS.LIST), "result": "BEGUN, NO END", "seconds": 3000.0, **more}
+    (d / f"g6_long_{NAME}.json").write_text(json.dumps({k: v for k, v in r.items() if v is not None}))
+    return keep
+
+
+JUDGE = ["--model", "/nowhere", "--kept", NAME]
+
+
+@pytest.mark.parametrize("end", [{}, {"result": "NOT FINISHED", "exit_code": 42, "kind": "stopped"}, {"result": "PROGRAM ERROR", "exit_code": 44, "kind": "program", "text": "KeyError"}], ids=["computer off", "window closed", "our own check failed"])
+def test_a_kept_plan_is_judged_and_not_made_again(desk, end):
+    d, _, ran, capsys = desk
+    keep = cut_off(d, made())
+    end = {**end, "kept": {"file": keep.name, "sha256": hashlib.sha256(keep.read_bytes()).hexdigest()}} if end else end
+    cut_off(d, made(), **end)
+    assert L.unjudged("compile-880021") == NAME and ask("compile-880021") == 43 and f"--kept {NAME}" in capsys.readouterr().out and ran == []
+    assert L.main(JUDGE) == 0
+    r = L.answer_of("compile-880021")
+    assert r["result"] == "COMPILED" and r["judged_afterwards"] and r["seconds"] == 3000.0 and r["from"] == f"g6_long_{NAME}.json" and "text" not in r and L.unjudged("compile-880021") is None
+    assert L.kept_plan(880021)[0] == keep and ask("gaps-880021") == 0                                       # everything after it goes on as usual
+    import gap_check as GAP
+    known = GAP.known_plans([r["file"]])
+    assert GAP.meant(keep, keep.read_bytes(), GAP.read_plan(keep.read_bytes()), known) == []
+
+
+def test_a_kept_answer_must_be_whole_and_the_one_that_was_written_down(desk):
+    d, _, ran, capsys = desk
+    cut_off(d, None)
+    (d / f"raw/{NAME}.json").write_text('{"ops": [')                          # torn: it may be made again
+    assert L.unjudged("compile-880021") is None and L.main(JUDGE) == 43 and "torn" in capsys.readouterr().out and ask("compile-880021") == 0
+    cut_off(d, made(), kept={"file": f"{NAME}.json", "sha256": "0" * 64})
+    assert L.unjudged("compile-880021") is None and L.main(JUDGE) == 43
+    for wrong in ({"input_sha256": "0"}, {"inside_sha256": "0"}, {"list_sha256": "0"}):
+        cut_off(d, made(), **wrong)
+        assert L.main(JUDGE) == 43 and "another" in capsys.readouterr().out
+    assert L.unjudged("compile-880021") is None                               # from another list: it does not stand in the way of a new row
+    assert L.main(["--model", "/nowhere", "--kept", "something_x"]) == 43
+
+
+def test_if_our_check_is_wrong_it_can_be_repaired_and_asked_again(desk, monkeypatch):
+    d, _, ran, _ = desk
+    cut_off(d, made())
+    good = L.judge_compile
+    monkeypatch.setattr(L, "judge_compile", lambda *a: 1 / 0)
+    assert L.main(JUDGE) == 44 and L.unjudged("compile-880021") == NAME and ask("compile-880021") == 43 and ran == []
+    monkeypatch.setattr(L, "judge_compile", lambda *a: L.DISAGREE)
+    assert L.main(JUDGE) == 53 and L.answer_of("compile-880021")["result"] == "CHECKS DISAGREE"
+    monkeypatch.setattr(L, "judge_compile", good)
+    assert L.main(JUDGE) == 0 and L.answer_of("compile-880021")["result"] == "COMPILED"
+
+
+def test_the_sequence_judges_a_kept_plan_instead_of_making_it_again(desk, monkeypatch):
+    d, *_ = desk
+    cut_off(d, made())
+    asked = []
+
+    def start(argv):
+        asked.append(argv[argv.index("--model") + 2:][:2])
+        if "--kept" in argv:
+            return L.main(argv[len(L.COMMAND):])
+        return 43
+    monkeypatch.setattr(L, "start_step", start)
+    assert L.main(["--sequence", "--model", "/nowhere", "--approval", "P-999"]) == 43
+    assert asked == [["--kept", NAME], ["--step", "compile-880020"]]
+
+
+def test_the_time_is_enough_for_the_answer_limit():
+    """400 tried steps at the slowest pace of round 3, by the stored plans."""
+    folder = CHECKOUT / "experiments/D28_g4_planner/results/compiled/pilot_r3"
+    if not (folder / "seq_528172.json").is_file():
+        pytest.skip("round 3's plans are not here")
+    pace = max(t / json.loads((folder / f"seq_{s}.json").read_text())["search"]["expansions"] for s, t in L.B.ROUND_3_S.items())
+    assert 53 < pace < 55 and 1.05 < L.LIMITS.seconds / (400 * pace) < 1.15
 
 
 def test_a_signal_is_handed_on_to_the_step(tmp_path):
