@@ -28,8 +28,8 @@ derivatives, and any dependency or tool venv.
 
 - Source (`FACT`, `third_party_cad/robot/SOURCES.md`, access 2026-11-13): https://github.com/google-deepmind/mujoco_menagerie,
   directory `ufactory_xarm7/`, repository HEAD `370c43965323c0944b433b202aac5058b5f907a9`.
-- The licence name is stated in `third_party_cad/robot/src/menagerie/ufactory_xarm7/README.md` lines 31-33: "This
-  model is released under a [BSD-3-Clause License](LICENSE)." The Menagerie repository-root file
+- The licence name is stated in `third_party_cad/robot/src/menagerie/ufactory_xarm7/README.md` lines 31-33: `This
+  model is released under a [BSD-3-Clause License](LICENSE).` (the link in this quotation means the licence file beside that README; its text is below). The Menagerie repository-root file
   `third_party_cad/robot/src/menagerie/LICENSE` repeats the text under the heading "License for contents in the
   directory 'ufactory_xarm7/'" (line 7600); that root file is a per-directory collection and is not shipped.
 - Files covered in the bundle: `third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/*.stl` (9, unchanged) and,

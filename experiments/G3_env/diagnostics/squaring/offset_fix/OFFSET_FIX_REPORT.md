@@ -73,6 +73,8 @@ pre1 is the frozen P-159 cage start followed by **one extra arm command before t
 - All three B0 failures are core rotation: totals 3.20°, 2.80° and 2.89°.
 - Full episodes were run with `sq_run.py --nmoves 3`. Void status comes from the start record, using the same functions
   as above.
+- *Note, 2026-12-26:* `runs/` also holds eight full episodes of rc3 (`full_rc3_50300.json` to `full_rc3_50307.json`). All eight are void starts for the reasons of section 3: seven by the stand drop shift (1.01 to 1.05 mm), one of
+  these (50303) and 50305 by cubie penetration. Their `"pass": false` names only these reasons and no turn; they are not counted above. The list was broken off after them: the logs of 50308 and 50309 end without a result (on the record host, not in the repository), and the next list, `jobs_full_bc.txt`, has B0 and cage only.
 - **Caution.** In full-episode records, `core_offset_world_mm` is measured after the last move, not at t0 (see
   `sq_run.t0_metrics`). `devsum.py` labels it "at end".
 

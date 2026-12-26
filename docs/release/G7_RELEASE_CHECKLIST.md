@@ -1,6 +1,6 @@
 # G7 release checklist
 
-**State of 2026-12-24, the blockers brought up to 2026-12-26 (P-268). A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate: that also needs G4's outcome and the user's sign-off.
+**State of 2026-12-24, the blockers brought up to 2026-12-26 (P-268). A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate. The gate asks for more: see "Still missing for the gate".
 
 **Ready**
 
@@ -16,11 +16,23 @@
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand is **not decided** (P-256). Ten more development tours are approved (P-260). The final test with the present program is not being prepared now (P-257). The freeze and the scored run are open (U-R10) | user |
+| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand is **not decided** (P-256). Ten more development tours have started (P-260, P-270); no result is stated here. The final test with the present program is not being prepared now (P-257). The freeze and the scored run are open (U-R10) | user |
 | 2 | ~~The branches `g7-repro-guide` and `g7-stranger-test` are not on `main`.~~ Done with the merge that brought this page to `main`: plans, records, the corrected guide and the link in the README | – |
 | 3 | **Licence questions,** below | user |
 | 4 | **Channel, version name, notice text, trial of the package** (U-R1, U-R2, U-R6, U-R3) | user |
 | 5 | Then the work: the install page says "Released" instead of "Not available yet", package built, tried in a fresh clone (V1), tag, upload | assistant prepares, user publishes |
+
+**Still missing for the gate** (the six points of [`../VALIDATION_PLAN.md`](../VALIDATION_PLAN.md) §G7 and what comes before them; a release can be made earlier, labelled "not a G7 pass", if the user wants that: G7-3 in [`../G7_PLAN_DRAFT.md`](../G7_PLAN_DRAFT.md) §7)
+
+| The gate asks for | Today | Still missing | Who |
+|---|---|---|---|
+| Before it: G4, G5 and G6 have an outcome ([phase plan](../../phases/PHASE_7_EVALUATION.md): "G6 integrated solver evaluated") | **G4:** three practice rounds, nothing scored, no sign-off. **G5 and G6:** development only, not started as gates; no solve was ever tried | the scored runs and the user's sign-off of each gate. If G7 is to be judged without G5 or G6, the plan must be changed first | user |
+| Locked versions, documented environment and hardware | lock file, guide (`../REPRODUCE.md` §0.1, §1); the automatic tests install from the lock | the two mesh tools for the robot model are outside the lock | assistant |
+| **Demonstration and commands tried from a clean environment** | the commands that check results ran in new public clones, on this laptop only. **No demonstration can run from a clone:** it needs the 35 files | the package, after the licence answer; then the demonstration, the checks and one simulation on a clean installation or a second computer (G7-5) | user for licence and computer, assistant for the rest |
+| **Classical control compared with learning under equal conditions** | **there is no trained and evaluated policy.** G3 closed as neutral (P-166), because no tested task left the improved classical controller enough failures to learn from | the user's decision how this point is met (**G7-1**): change the point to "compare where a skill qualifies, otherwise report the screening and the neutral result" (recommended there), train on a new task, or leave it open | user |
+| No graphics card needed; limits of speed reported | everything runs on the processor; numbers for G1 to G4 are in the report | numbers for G5 and G6; how several runs at once slow each other down (G7-7) | assistant, after those gates |
+| Licences and the puzzle's name | audit and drafts done | the questions below | user |
+| Report with negative and uncertain results | draft up to P-267 | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
 
 **Licence questions still open for the user**
 

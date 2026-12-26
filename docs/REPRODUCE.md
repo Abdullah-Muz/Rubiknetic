@@ -110,6 +110,14 @@ git checkout main
   `FACT` (2026-12-24): `verify_g1.py` in this clone gives PASS, 501 records, report equal, **exit 0**, 35.7 s, 2,021 MB. The
   second folder is needed: without it the same tool ended with exit 1, because 58 rows of the table "E1-7 against R3" showed
   "–" instead of the older result, without a warning that a folder was missing.
+- **For `tools/check_readme_claims.py` as well** (0.14 GB more, a few seconds):
+
+  ```bash
+  git sparse-checkout add /experiments/D31_rl_qualification/results/ /experiments/D26_handoff_pilot/turn_pilot/ \
+      /experiments/D42_carry_fixes/p1_scan.json /experiments/D43_a7d_options/results.json
+  ```
+
+  `FACT` (2026-12-26, new small clone of the branch `g7-integration`, `aa17f683`): without this line the tool ends with exit 2 and "INPUT MISSING"; with it 20 of 20, exit 0.
 - Not enough for: the D36 report, the test suite, simulations. The D31 ledger needs three more folders (§7.2).
 - The full clone is a single download of 2.0 GiB.
 
