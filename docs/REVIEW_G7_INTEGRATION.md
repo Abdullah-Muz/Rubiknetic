@@ -40,7 +40,7 @@ No MuJoCo, no simulation, no planner. The checks marked "clone" ran in a new sma
 | Attribution to an AI tool | none in the commits. The pages say, as `main` does, that reviews were made by AI assistants |
 | The project owner's name | in one more draft, `docs/release/CITATION_DRAFT.cff`, like the one that is on `main` already |
 
-Text in the records: 100 % kinds of steps, grasps, seeds, reasons and turns.
+I also listed every kind of text that stands inside the records: names of steps, grasps and turns, reasons for a failure, checksums. Nothing else.
 
 ## 4. The records and plans are the right ones
 
@@ -57,7 +57,7 @@ Text in the records: 100 % kinds of steps, grasps, seeds, reasons and turns.
 | Cause analysis, 9 | `runs_summary.csv` | 13 of 13 values |
 
 **Clone:** the programs for both fresh checks, the stress map, both baselines and the squaring tables were run again. Every committed file came out with the same content.
-`INFERENCE`: a repeated or development record under the same name would have shown in the groups compared to the last digit. The 17 records in the two `validation_runs` folders and the 50 short tests cannot be checked against a table; their folder names say what they are.
+`INFERENCE`: a repeated or development record under the same name would have shown in the groups compared to the last digit. The 17 records in the three `validation_runs` folders and the 50 short tests cannot be checked against a table; their folder names say what they are.
 
 ## 5. Signed-off pages, results, frozen paths
 
