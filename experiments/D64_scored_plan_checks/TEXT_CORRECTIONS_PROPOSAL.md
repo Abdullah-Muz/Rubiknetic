@@ -1,9 +1,10 @@
 # Texts that name gaps: proposed replacement sentences
 
-2026-12-25. `PROPOSAL`: nothing here has been changed in any of these texts, and nobody has decided on it. P-239 asks that texts naming clearances be corrected; the list is section 7 of `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md` (branch `g4-repair-design`). Lines and quotes: `main` at `2b71c7e6`.
+2026-12-26. `PROPOSAL`: nothing here has been changed in any of these texts, and nobody has decided on it. P-239 asks that texts naming clearances be corrected; the list is section 7 of `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md` (branch `g4-repair-design`). Lines and quotes: `main` at `2b71c7e6`.
 
-Two facts carry all corrections (`FACT`, measured 2026-12-24 for the 28 plans of D10, PR2 and PR3):
+Three facts carry all corrections (`FACT`, measured 2026-12-24 for the 28 plans of D10, PR2 and PR3):
 - The planner finds every collision, but its gap values can be too large: in the 28 plans 10.3 mm was stored as 16.3 mm, and 23 to 50 mm often as "60 or more".
+- Measured once more on 2026-12-26 with the programs of this folder: the same values for all 28 plans. The values include the hull that the planner adds around each finger. Without it the three transits at the table have 13.4 mm instead of 10.3, still below 15; the ten between the arms have 15.8 mm instead of 14.3, above it.
 - Only the 28 plans were measured again. For other plans the correction can only say "as the planner measured it".
 
 ## 1. To correct
@@ -28,7 +29,7 @@ Two facts carry all corrections (`FACT`, measured 2026-12-24 for the 28 plans of
 
 **5. `docs/G7_TECH_REPORT_DRAFT.md:280`**
 - Now: "Its thresholds are 15 mm for transits and 10 mm for carries."
-- New: "Its thresholds are 15 mm for transits and 10 mm for carries, as the compiler measures them. Its measurement finds collisions but can overstate a gap: measured again, 13 of the 221 transits in the 28 pilot plans lie below 15 mm, the smallest at 10.3 mm; none touches (P-239)."
+- New: "Its thresholds are 15 mm for transits and 10 mm for carries, as the compiler measures them. Its measurement finds collisions but can overstate a gap: measured again, 13 of the 221 transits in the 28 pilot plans lie below the limit, the smallest at 10.3 mm; none touches (P-239). These gaps include a hull around each finger that the simulation does not have; without it three remain below it, at 13.4 mm."
 - Line 274 names only the limit of the stand gate. It stays.
 
 **6. `experiments/D26_handoff_pilot/README.md:452-453`** (wrong as it stands)
@@ -53,6 +54,9 @@ Two facts carry all corrections (`FACT`, measured 2026-12-24 for the 28 plans of
 
 **11. `experiments/D35_stand_gate/README.md`, before the table of section 2 (`:44`)**
 - New line: "*Note (P-239):* these values come from the planner's contact list. Measured again in the 28 pilot plans: 0.6 mm instead of 0.9 to 1.2 mm for rank 8; 12.1 mm at arm A's open grasp holds. The outcome of the gate does not change. The other values were not measured again."
+
+**12. `experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md`, §12 (limitations)** (new, not on the list of D62)
+- New line: "After every turn arm B's open fingertips pass the cube's edge with 2.2 mm to spare by geometry, less than the hand's largest following error in a turn (2.7 mm in PR3). Neither the compiler nor the records show whether a fingertip brushes the cube there; no cubie rotated by more than 0.06 degrees during a roll back in PR3 (`experiments/D64_scored_plan_checks/README.md`, section 6)."
 
 ## 2. To leave as they are
 
