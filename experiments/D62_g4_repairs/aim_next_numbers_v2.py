@@ -1,4 +1,4 @@
-"""D62: numbers for version 2 of the draft and of the user's page, after the review 82866a05 (DEVELOPMENT; UNSCORED; on paper; 2026-12-26). No MuJoCo, no simulation. Uses aim_next_numbers.py unchanged.
+"""D62: numbers for version 2 of the draft and of the user's page, after the reviews 82866a05 and d68c97f8 (DEVELOPMENT; UNSCORED; on paper; 2026-12-26). No MuJoCo, no simulation. Uses aim_next_numbers.py unchanged.
 
   python -B aim_next_numbers_v2.py --root ROOT        prints JSON
 """
@@ -20,17 +20,26 @@ import numpy as np  # noqa: E402
 from scipy.optimize import brentq  # noqa: E402
 
 LARGE, SHARE = 1.0, 0.25                                          # degrees without the angle; smallest part of the pairs that must be large
+AS_ALWAYS = 0.6                                                   # degrees squared: up to here the angle may be said to work as always (0.43 in step 2); above it "too few large turns" is no excuse
+PAIRS, CAP = 18, 48.0                                             # fewest pairs for a word; machine-hours
 two, sq, r2 = N.two, N.sq, N.r2
 
 
 # ---- the rule of version 2 --------------------------------------------------------------------------------------------------------------------------------
 def few(T: list) -> bool:
-    """Too few large turns to say "does not help". ``T``: per tour the pairs (square without the angle, square with it)."""
-    a = np.concatenate(T)[:, 0]
-    return bool((a > LARGE ** 2).mean() < SHARE)
+    """Too few large turns to say "does not help", while the angle works as always. ``T``: per tour the pairs (square without the angle, square with it)."""
+    a, b = np.concatenate(T).T
+    return bool((a > LARGE ** 2).mean() < SHARE and b.mean() <= AS_ALWAYS)
 
 
-def word(T: list) -> str:
+def word(T: list, hard_stop=False, complete=True) -> str:
+    """``complete``: all ten tours flown (one that the controller ended early is flown) or ended at the look. Not complete: hours used up, stopped after the third tour, or given up; then nobody opens the values and ``T`` is not looked at."""
+    if hard_stop:
+        return "STOP"
+    if not complete:
+        return "NOT DECIDED: not complete"
+    if sum(len(t) for t in T) < PAIRS:
+        return "NOT DECIDED: too few pairs"
     w = N.word(np.array([t.sum(0) for t in T]))
     return "NOT DECIDED: too few large turns" if w == "DOES NOT HELP" and few(T) else w
 
@@ -39,6 +48,18 @@ def look(T: list) -> str:
     """After five tours. It ends only if there is no gain AND there were enough large turns to see one."""
     P = np.concatenate(T)
     return "end" if P[:, 1].sum() >= P[:, 0].sum() and not few(T) else "go on"
+
+
+def fits(used: float, hours_of_three: float, seconds_of_three: float, seconds_left: float, cap=CAP) -> bool:
+    """After the third tour, from times alone. ``used``: all hours so far, plans, trial and lost starts too; ``hours_of_three``: of the three finished flights; ``seconds_left``: what the plans give for the other seven, copies included."""
+    return used + hours_of_three / seconds_of_three * seconds_left <= cap
+
+
+def border(q: list, n: int, runs=4000) -> dict:
+    """Mean square with the angle over n tours if the angle works as so far."""
+    rng = np.random.default_rng(886071)
+    m = [np.concatenate([q[i] for i in rng.integers(0, len(q), n)])[:, 1].mean() for _ in range(runs)]
+    return {"mean": round(float(np.mean(m)), 2), "95 of 100 below": round(float(np.percentile(m, 95)), 2), "per cent above the border": round(100 * float(np.mean(np.array(m) > AS_ALWAYS)), 1)}
 
 
 def play(pool: list, n=10, runs=3000, change=None, seed=886070) -> dict:
@@ -167,15 +188,16 @@ def main() -> int:
     lot = lambda t, rng: np.where((rng.random(len(t)) < 0.5)[:, None], t, t[:, ::-1])  # noqa: E731
     half = lambda t, rng: np.where((rng.random(len(t)) < 0.5)[:, None], t, np.c_[t[:, 0], t[:, 0]])  # noqa: E731
     harm = lambda t, rng: np.c_[t[:, 0], t[:, 0] * 1.3]  # noqa: E731
+    double = lambda t, rng: np.c_[t[:, 0], t[:, 0] * 2]  # noqa: E731
     chances = {}
     for n, q in P.items():
-        chances[n] = {"full gain": play(q), "only half of the turns answer": play(q, change=half), "swapped by lot": play(q, change=lot), "every twist 14 % larger": play(q, change=harm)}
+        chances[n] = {"full gain": play(q), "only half of the turns answer": play(q, change=half), "swapped by lot": play(q, change=lot), "every twist 14 % larger": play(q, change=harm), "every square doubled": play(q, change=double)}
     for part, label in ((0.5, "every turn answers half as strongly"), (1.25, "every turn answers a quarter more strongly")):
         for n, q in pools(tours, L, answer, part).items():
             chances[n][label] = play(q)
     base = way()
     spread = {"today's twist risk 0.15": way(today=0.15), "today's twist risk 0.80": way(today=0.80), "false alarm 0.05 instead of 0.23": way(alarm=0.05, repaired=0.02, allowed=0.01), "false alarm 0.50 instead of 0.23": way(alarm=0.50, repaired=0.10, allowed=0.15), "forecast for less twist 0.40": way(less=0.40), "forecast 0.75": way(less=0.75), "G 0.25 instead of 0.45": way(g=0.25)}
-    print(json.dumps(tidy({"finding 2: what an aim leaves behind": left_behind(tours, L), "finding 5": finding5(tours, L), "chances of the words, ten tours, look after five": chances, "hours": hours(), "whole way": {"inputs": {"today's twist risk": 0.5, "false alarm in 20 tours": 0.23, "after a repair (assumed)": 0.05, "with one allowed (drop page)": 0.03, "less twist": 0.55, "G then": 0.45}, "chances": base, "if an input is different": spread}}), indent=1))
+    print(json.dumps(tidy({"finding 2: what an aim leaves behind": left_behind(tours, L), "finding 5": finding5(tours, L), "chances of the words, ten tours, look after five": chances, "mean square with the angle if it works as so far": {n: {f"{k} tours": border(q, k) for k in (5, 10)} for n, q in P.items()}, "hours": hours(), "whole way": {"inputs": {"today's twist risk": 0.5, "false alarm in 20 tours": 0.23, "after a repair (assumed)": 0.05, "with one allowed (drop page)": 0.03, "less twist": 0.55, "G then": 0.45}, "chances": base, "if an input is different": spread}}), indent=1))
     return 0
 
 

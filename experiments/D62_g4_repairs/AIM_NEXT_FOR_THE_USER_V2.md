@@ -1,6 +1,6 @@
 # Aiming: does it pay to go on? (for the user, version 2)
 
-**2026-12-26. DEVELOPMENT, UNSCORED, on paper. PROPOSAL; nothing is approved, no answer is recorded here.** Replaces `AIM_STEP2_EXPLAINED_AND_NEXT.md` after the review `82866a05`; this version is not reviewed. Step 2 ended **NOT DECIDED** (P-256); you said that aiming goes on (P-257).
+**2026-12-26. DEVELOPMENT, UNSCORED, on paper. PROPOSAL; nothing is approved, no answer is recorded here.** Replaces `AIM_STEP2_EXPLAINED_AND_NEXT.md` after the review `82866a05`. The second look (`d68c97f8`) says: ready for your decision; its corrections are made here. Step 2 ended **NOT DECIDED** (P-256); you said that aiming goes on (P-257).
 
 > Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.
 
@@ -14,18 +14,19 @@
 
 Two known dangers can fail one of the 20 clean scored tours: **a turn that twists the cube too far** (today about one in two; 15 to 80 % fits) and **a false drop alarm** (about 23 %; 0 to 53 %).
 
-| Way | Extra machine-hours before the scored run | Rules you would have to change | Chance that neither danger strikes |
+| Way | Extra machine-hours before the scored run | What you would have to change | Chance that neither danger strikes |
 |---|---|---|---|
 | **1. Today's robot** | 0 | none | **about 0.4** |
-| 2. Today's robot, one false alarm allowed | 0 | a safe stop fails a tour (P-183 D4); weaker claim: "at least 19 of 20" | about 0.5 |
-| 3. Only the drop check repaired | about 33 to 45: drop test D45, practice round | P-209, P-210, P-212 | about 0.45 |
-| **4. Aiming** | about 60: this test 32, practice round with plans 27 to 31 | P-209, P-210, P-211, P-212 | **about 0.55** |
-| **5. Aiming and the drop check, both tried in one practice round** | about 65 to 77 | as 4, and P-198 | **about 0.65** |
-| 6. Aiming, one false alarm allowed | about 60 | as 4, and P-183 D4 | about 0.7 |
+| 2. Today's robot, one false alarm allowed | 0 | the rule that every stop fails a tour; weaker claim: "at least 19 of 20" | about 0.5 |
+| 3. Only the drop check repaired | about 33 to 45: drop test D45, practice round | "no fourth practice round"; "the robot's program stays as in round 3"; the rule of the drop check | about 0.45 |
+| **4. Aiming** | about 60: this test 32, practice round with plans 27 to 31 | "no fourth practice round"; "the program stays as in round 3"; the claim | **about 0.55** |
+| **5. Aiming and the drop check, both tried in one practice round** | about 65 to 77 | as 4, and the rule of the drop check | **about 0.65** |
+| 6. Aiming, one false alarm allowed | about 60 | as 4, and the rule that every stop fails a tour | about 0.7 |
 
+- **Row 1 is not free.** If the scored run fails, 55 to 57 hours of tours are lost, G4 is reported as not passed, and another try needs a new revision of the plan, a review, a new freeze and new tours. The same holds for every row, only less often.
 - The scored run comes on top and is the same in every row: about 80 to 100 machine-hours with its plans and the fault tours.
 - **All chances are rough reckonings (INFERENCE), not measurements.** They take the two dangers as independent, my forecast of 55 % for this test, a repaired drop check with 5 % left (**ASSUMPTION**), and that you go back to today's robot when a step fails.
-- **They depend strongly on the twist risk, which nobody knows well.** If it is really 15 %, the rows read 0.65 / 0.8 / 0.8 / 0.7 / 0.8 / 0.9; if 80 %, 0.15 / 0.2 / 0.2 / 0.35 / 0.45 / 0.45.
+- **Aiming pays most if today's twist risk is high** (at 80 %: from about 0.15 to 0.35) **and hardly if it is low** (at 15 %: from about 0.65 to 0.70). Nobody knows which it is.
 - **They are not the chance to pass G4.** That is lower: other failures and the ten fault tours are not in them.
 - Rows 2, 3, 5 and 6 need the decision about the drop check, which you have not made (`docs/G4_DROP_CHECK_DECISION.md`).
 
@@ -46,14 +47,16 @@ Two known dangers can fail one of the 20 clean scored tours: **a turn that twist
 |---|---|
 | Machine-hours | **about 32**; at step 1's speed 29, on a slow machine 46. Limit **48**; if it is clear after three tours that ten do not fit, it stops there |
 | Longest piece that is lost if it is cut off | one tour, about 3 hours (slow 4.7) |
-| My forecast | less twist 55 %, not decided 27 %, does not help 11 %, stopped by a hard fault 7 % |
+| My forecast | less twist 55 %, not decided 25 %, does not help 13 %, stopped by a hard fault 7 % |
 
 | Result | What it means | What you decide then |
 |---|---|---|
 | less twist in new tours | the rule holds beyond the tours it was made on, and you have seen ten whole tours with aiming | practice round and claim: yes or no |
 | does not help | aiming in this form is finished | today's robot, or the drop check |
-| not decided | a gain, if any, is small, or there were too few large twists | I would advise stopping |
-| stop | the angle did harm: a turn above 2.0 degrees, a dropped cube | aiming is not used |
+| not decided | a gain, if any, is small, there were too few large twists, or the hours ran out | I would advise stopping |
+| stop | something broke while aiming was on, for example a dropped cube. Only if the copy without the angle came through the same place is the angle the cause; elsewhere no copy flies and the cause may stay open | aiming is not used unless the cause is found |
+
+**Directly under the result the report says: "x of 10 whole tours would have passed G4's own rules."** "Less twist" can stand beside tours that G4 would fail, for example by a false drop alarm or a twisted quarter turn.
 
 **What ten clean whole tours would say about G4:** that aiming, handoffs and the drop check work together, and that nothing breaks often. **What they would not say:** that G4 passes. Ten clean out of ten still fits a failure in every fourth tour. The tours are picked to hold at least two half turns, so no rate for ordinary tours follows.
 

@@ -73,6 +73,7 @@
     "LESS TWIST IN NEW TOURS": 68,
     "NOT DECIDED": 30,
     "NOT DECIDED: too few large turns": 2,
+    "ended after five: does not help": 0,
     "successes in which G falls to 0 or below without one tour": 0,
     "less twist by share of large turns": {
      "lowest third": 15,
@@ -82,11 +83,11 @@
     "too few large turns, per cent of runs": 22
    },
    "only half of the turns answer": {
-    "NOT DECIDED": 51,
+    "NOT DECIDED": 49,
     "LESS TWIST IN NEW TOURS": 27,
-    "DOES NOT HELP": 9,
-    "NOT DECIDED: too few large turns": 7,
-    "ended after five: does not help": 6,
+    "ended after five: does not help": 11,
+    "DOES NOT HELP": 10,
+    "NOT DECIDED: too few large turns": 3,
     "successes in which G falls to 0 or below without one tour": 0,
     "less twist by share of large turns": {
      "lowest third": 11,
@@ -96,23 +97,34 @@
     "too few large turns, per cent of runs": 23
    },
    "swapped by lot": {
-    "NOT DECIDED: too few large turns": 58,
-    "NOT DECIDED": 33,
+    "ended after five: does not help": 39,
+    "NOT DECIDED": 29,
+    "DOES NOT HELP": 18,
+    "NOT DECIDED: too few large turns": 9,
     "LESS TWIST IN NEW TOURS": 5,
-    "ended after five: does not help": 2,
-    "DOES NOT HELP": 1,
     "successes in which G falls to 0 or below without one tour": 0,
     "less twist by share of large turns": {
      "lowest third": 0,
      "middle third": 2,
-     "highest third": 13
+     "highest third": 12
     },
     "too few large turns, per cent of runs": 86
    },
    "every twist 14 % larger": {
-    "ended after five: does not help": 71,
-    "NOT DECIDED: too few large turns": 15,
-    "DOES NOT HELP": 14,
+    "ended after five: does not help": 96,
+    "DOES NOT HELP": 4,
+    "NOT DECIDED: too few large turns": 0,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 0,
+     "middle third": 0,
+     "highest third": 0
+    },
+    "too few large turns, per cent of runs": 22
+   },
+   "every square doubled": {
+    "ended after five: does not help": 99,
+    "DOES NOT HELP": 1,
     "successes in which G falls to 0 or below without one tour": 0,
     "less twist by share of large turns": {
      "lowest third": 0,
@@ -134,11 +146,11 @@
     "too few large turns, per cent of runs": 22
    },
    "every turn answers a quarter more strongly": {
-    "NOT DECIDED": 46,
-    "LESS TWIST IN NEW TOURS": 27,
-    "NOT DECIDED: too few large turns": 19,
-    "DOES NOT HELP": 6,
-    "ended after five: does not help": 2,
+    "NOT DECIDED": 40,
+    "LESS TWIST IN NEW TOURS": 26,
+    "ended after five: does not help": 22,
+    "DOES NOT HELP": 11,
+    "NOT DECIDED: too few large turns": 1,
     "successes in which G falls to 0 or below without one tour": 0,
     "less twist by share of large turns": {
      "lowest third": 0,
@@ -162,8 +174,8 @@
    },
    "only half of the turns answer": {
     "LESS TWIST IN NEW TOURS": 64,
-    "NOT DECIDED": 31,
-    "ended after five: does not help": 3,
+    "NOT DECIDED": 30,
+    "ended after five: does not help": 4,
     "DOES NOT HELP": 2,
     "NOT DECIDED: too few large turns": 0,
     "successes in which G falls to 0 or below without one tour": 0,
@@ -175,11 +187,11 @@
     "too few large turns, per cent of runs": 1
    },
    "swapped by lot": {
-    "NOT DECIDED: too few large turns": 53,
-    "NOT DECIDED": 31,
-    "DOES NOT HELP": 6,
-    "ended after five: does not help": 5,
+    "ended after five: does not help": 48,
+    "NOT DECIDED": 26,
+    "DOES NOT HELP": 20,
     "LESS TWIST IN NEW TOURS": 5,
+    "NOT DECIDED: too few large turns": 2,
     "successes in which G falls to 0 or below without one tour": 0,
     "less twist by share of large turns": {
      "lowest third": 0,
@@ -189,9 +201,18 @@
     "too few large turns, per cent of runs": 67
    },
    "every twist 14 % larger": {
-    "ended after five: does not help": 94,
-    "DOES NOT HELP": 5,
-    "NOT DECIDED: too few large turns": 1,
+    "ended after five: does not help": 100,
+    "DOES NOT HELP": 0,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 0,
+     "middle third": 0,
+     "highest third": 0
+    },
+    "too few large turns, per cent of runs": 2
+   },
+   "every square doubled": {
+    "ended after five: does not help": 100,
     "successes in which G falls to 0 or below without one tour": 0,
     "less twist by share of large turns": {
      "lowest third": 0,
@@ -220,6 +241,32 @@
      "highest third": 100
     },
     "too few large turns, per cent of runs": 2
+   }
+  }
+ },
+ "mean square with the angle if it works as so far": {
+  "round 3": {
+   "5 tours": {
+    "mean": 0.44,
+    "95 of 100 below": 0.55,
+    "per cent above the border": 0.5
+   },
+   "10 tours": {
+    "mean": 0.44,
+    "95 of 100 below": 0.52,
+    "per cent above the border": 0.0
+   }
+  },
+  "all 18 tours": {
+   "5 tours": {
+    "mean": 0.37,
+    "95 of 100 below": 0.48,
+    "per cent above the border": 0.1
+   },
+   "10 tours": {
+    "mean": 0.37,
+    "95 of 100 below": 0.45,
+    "per cent above the border": 0.0
    }
   }
  },
