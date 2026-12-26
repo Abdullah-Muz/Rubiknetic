@@ -542,3 +542,5 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 **2026-12-26 (P-253):** tiny MuJoCo test in the guard SAME, second real start of the compiler LOADED with the same numbers: `G6_COMPILER_START_RESULTS_2026-12-26.md`. No program changed.
 
 **Run A prepared (2026-12-26, not run, not allowed):** `g6_compile_one.py`, `g6_compile_one_inside.py`, `G6_COMPILE_ONE_PLAN_2026-12-26.md`. Pinned file changed: `g6_guard.py` (halting when memory is short, off unless asked for).
+
+**After run A (P-263, 2026-12-26):** a finished plan is not lost if the disk refuses its file; run B prepared (`g6_run_b.py`, not allowed). New, not connected, not reviewed: the reading at the end of a solve, first part (`g6_camera_end.py`, `G6_END_READING_2026-12-26.md`). No pinned file changed.

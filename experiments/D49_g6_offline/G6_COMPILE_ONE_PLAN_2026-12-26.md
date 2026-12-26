@@ -1,6 +1,6 @@
 # G6: does the guarded compiler make the same plan? Run A (one plan), then run B (nine)
 
-2026-12-26. UNSCORED; `PROPOSAL`. **Not run. Neither A nor B is allowed yet: both need the user's yes.** Program: `g6_compile_one.py`. The outcomes below were written before the program and before any run. Read independently (`3108b781` on `g4-decision-audit`: design sound, changes needed first); the changes are in, a short look at them is open (section 8).
+2026-12-26. UNSCORED; `PROPOSAL`. **Run A: SAME on 2026-12-26 ([results](G6_RUN_A_RESULTS_2026-12-26.md)). Run B is not allowed yet ([card](G6_RUN_B_CARD_2026-12-26.md)).** Program: `g6_compile_one.py`. The outcomes below were written before the program and before any run. Read independently (`3108b781` on `g4-decision-audit`: design sound, changes needed first); the changes are in, a short look at them is open (section 8).
 
 ## 1. The question
 
@@ -61,7 +61,7 @@ Round 3's plans were compiled in the ordinary way on 2026-12-22. Does the compil
 - Its file is not among the files handed in, and the process can open no other file. The program refuses if a compiled plan, by name or by hash, is among them.
 - The input holds the turns, the planner's steps with their cost, and the state that belongs to the turns. The steps are the planner's part; **the planner inside must find them again itself,** otherwise the compiler refuses.
 - Before the start, the input is searched for every computed number of the stored operations (8 digits and more). None may be there. (`FACT`, reader: five of these 2,525 numbers stand in the table of grasps `reach.json`, which is handed in as it was for the ordinary compile.)
-- The stored operations are read for the comparison only after the process has answered and the answer has been written down.
+- The stored operations are read for the comparison only after the process has answered and ended.
 
 ## 6. Halting when memory is short
 
@@ -105,7 +105,7 @@ Start-Process powershell.exe -ArgumentList '-NoExit','-Command','wsl -d Ubuntu-2
 **Changed since `56e35b7a`; only this needs a second look** (guard and its caller side, comparison, input, approval check: unchanged)
 1. `g6_compile_one.py`, `say` and `tell`: an unread output is ignored, a log file is written; a window that has gone ends the run. Can the two be mixed up?
 2. `stop`, `ENDS` and the two `except` branches in `run`: signals to the program and to the guarded process give NOT FINISHED. Is the result still written, and is nothing left behind?
-3. `idle_shares`, `best_processor`, `give_processor`: the program gives up the lower processors, so that the guard, which takes the lowest one allowed, gets the chosen one. Does that loosen anything? The number of the processor stays hidden from the process as before.
+3. `idle_shares`, `best_processor`, `give_processor`: the program gives up the lower processors, so that the guard, which takes the lowest one allowed, gets the chosen one. Does that loosen anything? **Corrected (reader, `ef438732`): the process can read the number of its processor,** by an instruction that needs no call to the kernel, before and after "ready". Until now the number was the same in every call; with this choice it says which processor was idle. That tells nothing about plan or cube. For real solves the choice is not to be taken over without a thought about this.
 4. The refusal without a terminal, and `g6_run_a_window.sh`.
 5. Code 45 for a dry run, `read_as`, and the new words in sections 3, 4, 5 and 7.
 

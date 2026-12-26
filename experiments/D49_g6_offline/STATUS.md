@@ -12,14 +12,14 @@
 **Still missing**
 | What | Waits for |
 |---|---|
-| the second half of the camera route: the guarded separate process (built and reviewed, not connected; the one for the compiler is built, and the real compiler loaded in it on 2026-12-26 with the same numbers as outside; no plan was compiled in it yet: `G6_COMPILER_GUARD_2026-12-24.md`), the pausing tour, the reader, the planner for up to 20 turns, the compiler. The first half (lists without plans, order, binding, both checks, repeat run) is built: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, section 6 | G5 |
+| the second half of the camera route: the guarded separate process (built and reviewed, not connected; the one for the compiler is built, and the real compiler loaded in it on 2026-12-26 with the same numbers as outside and compiled one stored plan the same to the last digit: `G6_COMPILER_GUARD_2026-12-24.md`), the pausing tour, the reader, the planner for up to 20 turns, the compiler. The first half (lists without plans, order, binding, both checks, repeat run) is built: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, section 6 | G5 |
 | the G4 scope words and thresholds in every verdict | the end of G4 (PR3 accepted by the user on 2026-12-24 as a passed practice round under exception V8, P-223) |
 | rows for G-32 (mark only) and G-9 (3 retries); the texts are in `V31_CODE_STATUS.md` | `main`, which must not change while round 3 runs |
 | every open decision, on one page: `G6_DECISIONS_FOR_USER_2026-12-24.md` (details of the registered lists: `G6_OPEN_CHOICES_LISTS_2026-12-24.md`) | the user |
 | the switch for restarts (`RESUME_ENABLED`) | a paused tour that gives the same result as one without a pause |
 | the other open decisions of draft §9 | the user |
 
-**Next steps, in this order** (one line each with who, how long and what blocks it: [`G6_READY_LIST_2026-12-24.md`](G6_READY_LIST_2026-12-24.md))
+**Next steps, in this order** (one line each with who, how long and what blocks it: [`G6_PATH_TO_FIRST_SOLVE_2026-12-26.md`](G6_PATH_TO_FIRST_SOLVE_2026-12-26.md))
 1. G4: round 3, then the scored run and the sign-off. If G4 fails, G6 waits and its scope is decided again. **Before the G4 freeze** V3-12 must be recorded (G4's cube states are
    labels; recommended: accept that with one sentence). The standing approval is enough for it.
 2. Rows on `main` for the decisions taken so far (V3-1 to V3-20, G-32, G-9).

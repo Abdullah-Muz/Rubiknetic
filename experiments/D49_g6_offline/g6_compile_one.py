@@ -4,11 +4,13 @@
   python -B g6_compile_one.py --model CHECKOUT --rehearse             the same, and the way of the start with stand-ins for MuJoCo and the planner
   python -B g6_compile_one.py --model CHECKOUT --run --approval P-NNN [--plan 528164]     THE RUN: one plan, about a quarter of an hour. Needs the user's yes in row P-NNN on main
 
+  python -B g6_compile_one.py --model CHECKOUT --plan 528164 --kept FILE                  compares a finished plan that was kept in runs/compile_one/ once more; compiles nothing, no try
+
 Exit code: 0 SAME, 41 DIFFERENT, 42 NOT FINISHED, 43 REFUSED (the try is not used), 44 PROGRAM ERROR, 45 a dry run (its last lines say whether a run could begin).
 A run must be started in a window of its own (page, section 7): without a terminal it is refused. If the window is closed, the run and its guarded process end; if only its output is not read, it goes on.
 
 The stored plan stays out of the guarded process: its file is not among the files handed in, and the input holds only the turns and the planner's steps, which the planner inside must find again itself.
-Before the start the input is searched for every number of the stored operations. The stored operations are read for the comparison only after the answer has been written down."""
+Before the start the input is searched for every number of the stored operations. The stored operations are read for the comparison only after the process has answered and ended."""
 from __future__ import annotations
 
 import argparse
@@ -49,6 +51,7 @@ WINDOWS_FREE_MB = 5000
 IDLE, IDLE_S = 0.70, 5.0                                          # the processor that the guarded process gets must have been idle for this share of so many seconds
 SAME, DIFFERENT, NOT_FINISHED, REFUSED, PROGRAM_ERROR, DRY = 0, 41, 42, 43, 44, 45
 WORD = {SAME: "SAME", DIFFERENT: "DIFFERENT", NOT_FINISHED: "NOT FINISHED", REFUSED: "REFUSED", PROGRAM_ERROR: "PROGRAM ERROR"}
+TRIES = 5                                                              # for a file that the disk refuses, with two seconds between
 RESULTS, RAW = HERE / "results", HERE / "runs/compile_one"            # runs/ is not followed by git
 META = ("moves", "allowed")
 ENDS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)                  # HUP: the window was closed
@@ -57,6 +60,24 @@ PLANNER_DIFFERS = ("the frozen planner plans other steps", "cost, counts or edge
 
 class Refused(RuntimeError):
     pass
+
+
+AGAIN = "may begin again after a stop"                                 # these words in the row allow it, and only for run B
+MOST_STOPS = 3
+
+
+def write_down(path: Path, text: str, tries: int = 1, wait_s: float = 2.0) -> str | None:
+    """None, or why the disk did not take it."""
+    for i in range(tries):
+        if i:
+            time.sleep(wait_s)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8", newline="\n")
+            return None
+        except OSError as e:
+            why = type(e).__name__
+    return why
 
 
 class Stopped(BaseException):
@@ -110,7 +131,8 @@ def best_processor(idle: dict) -> tuple[int, float]:
 
 
 def give_processor(n: int) -> None:
-    """The guard binds its process to the LOWEST processor that its caller may use (``g6_guard_child.py``, unchanged). So this program gives up those below ``n``; it may itself still run on the higher ones."""
+    """The guard binds its process to the LOWEST processor that its caller may use (``g6_guard_child.py``, unchanged). So this program gives up those below ``n``; it may itself still run on the higher ones.
+    For run A and B only: the process can read this number (an instruction, no call to the kernel), so for real solves it would be one thing more that it can know."""
     os.sched_setaffinity(0, {c for c in os.sched_getaffinity(0) if c >= n})
 
 
@@ -211,28 +233,42 @@ def windows_free_mb() -> int | None:
         return None
 
 
+def rows_of(pid: str | None) -> list[str]:
+    return [x for x in git("show", "origin/main:docs/DECISION_LOG.md").splitlines() if x.startswith(f"| {pid} |")] if pid and re.fullmatch(r"P-[0-9]+", pid) else []
+
+
 def approval_problems(pid: str | None, seed: int) -> list[str]:
     """The user's yes must stand on main, in a row of its own that names this plan. Read only."""
     if not pid or not re.fullmatch(r"P-[0-9]+", pid):
         return ["--approval P-NNN is needed: the row on main with the user's yes to this plan"]
-    rows = [x for x in git("show", "origin/main:docs/DECISION_LOG.md").splitlines() if x.startswith(f"| {pid} |")]
+    rows = rows_of(pid)
     if len(rows) != 1:
         return [f"{pid} stands {len(rows)} times on main"]
     last = rows[0].rstrip().rstrip("|").rpartition("|")[2]
-    return ([] if "APPROVED (USER DECISION" in last and "NOT APPROVED" not in last else [f"{pid} is not a yes of the user"]) + ([] if f"seq_{seed}" in rows[0] else [f"{pid} does not name seq_{seed}"])
+    return ([] if "APPROVED (USER DECISION" in last and "NOT APPROVED" not in last else [f"{pid} is not a yes of the user"]) + ([] if re.search(rf"\bseq_{seed}\b", rows[0]) else [f"{pid} does not name seq_{seed}"])
 
 
-def tried_before(seed: int, pid: str | None) -> list[str]:
-    """One try for each plan and row. A result without an end is a try too: the run was stopped."""
-    out = []
+def tried_before(seed: int, pid: str | None, again: bool = False) -> list[str]:
+    """One try for each plan and row. ``again`` (run B, if the row says so): a try that was cut off from outside, before there was any answer, may be begun again, three times at most. Nobody has seen a
+    result then, so nothing can be chosen. A try that ended at a limit of its own is never repeated so."""
+    out, stops = [], 0
     for f in sorted(RESULTS.glob(f"g6_compile_one_{seed}_*.json")):
         try:
             r = json.loads(f.read_text(encoding="utf-8"))
-        except ValueError:
+        except (OSError, ValueError):
             r = {}
-        if r.get("exit_code") != REFUSED and (r.get("approval") == pid or "approval" not in r):
+        if r.get("exit_code") == REFUSED or r.get("approval", pid) != pid:
+            continue
+        cut_off = r.get("result") == "BEGUN, NO END" or r.get("exit_code") == NOT_FINISHED and r.get("kind") == "stopped"
+        if f.with_name(f.stem + "_compared.json").is_file():                   # counted there
+            continue
+        if cut_off and (RAW / f.name.removeprefix("g6_compile_one_")).is_file():
+            out.append(f"{f.name} was cut off after its plan was finished: compare the kept plan (--kept), no new compile")
+        elif not cut_off or not again:
             out.append(f"a try with this approval was made already: {f.name}")
-    return out
+        else:
+            stops += 1
+    return out + ([f"cut off {stops} times already"] if stops >= MOST_STOPS else [])
 
 
 def run_a_problems(seed: int) -> list[str]:
@@ -269,6 +305,32 @@ def ready(model: Path, seed: int) -> tuple[GU.Program, bytes, dict, dict]:
     return p, raw, d, files
 
 
+def judge(said: dict, reply: dict, raw: bytes, model: Path, seed: int, clean) -> int:
+    """Compares and asks the check outside; writes both into ``said``."""
+    import g6_compile as GC
+    c = said["comparison"] = compare(json.loads((model / STORED.format(seed)).read_bytes()), reply)
+    checked = GC.checked_outside(json.loads(json.dumps(reply)), raw)
+    said["check_outside"] = checked["g6"]["status"] if checked["fail"] is None else {"status": checked["g6"]["status"], "fail": clean(json.dumps(checked["fail"]))[:400]}
+    return DIFFERENT if not c["same"] else SAME if said["check_outside"] == "COMPILED" else PROGRAM_ERROR
+
+
+def compare_kept(name: str, raw: bytes, d: dict, files: dict, seed: int, model: Path) -> int:
+    """A finished plan whose run was cut off before the comparison. Writes a result of its own beside the old one."""
+    kept, old = RAW / name, RESULTS / f"g6_compile_one_{name}"
+    clean = lambda t: CS.clean(t, d, files, model)  # noqa: E731
+    begun = json.loads(old.read_text(encoding="utf-8"))
+    said = {**{k: v for k, v in begun.items() if k not in ("result", "exit_code", "kind", "text")}, "what": f"plan seq_{seed}, finished in a run that was cut off, compared afterwards; nothing was compiled (UNSCORED)",
+            "from": old.name, "made_plan_sha256": hashlib.sha256(kept.read_bytes()).hexdigest()}
+    if begun.get("input_sha256") != hashlib.sha256(raw).hexdigest():
+        raise Refused("the kept plan was made from another input")
+    code = judge(said, json.loads(kept.read_text(encoding="utf-8")), raw, model, seed, clean)
+    said["result"], said["exit_code"] = WORD[code], code
+    text = json.dumps(said, indent=1)
+    write_down(old.with_name(old.stem + "_compared.json"), (text if clean(text) == text else clean(text)) + "\n", TRIES)
+    say(text)
+    return code
+
+
 # ---- the run ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict, out: Path, keep: Path) -> int:
     clean = lambda t: CS.clean(t, d, p.files, model)  # noqa: E731
@@ -277,13 +339,14 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
             "limits": {"seconds": LIMITS.seconds, "megabytes": LIMITS.megabytes, "halted_below_mb": PAUSE.below_mb}}
     with open(out, "x", encoding="utf-8", newline="\n") as f:                 # before the start: a run that is stopped leaves the trace of its try
         f.write(json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")
+    made, lost = "", None
     began, code, answer, seen, had_window, log = time.monotonic(), PROGRAM_ERROR, None, [0.0], window(), keep.with_suffix(".log")
-    keep.parent.mkdir(parents=True, exist_ok=True)
 
     def tell(used, peak, halted):
         seen[0] = max(seen[0], peak)
         line = f"  {time.strftime('%H:%M:%S')}: {used / 60:.0f} min, at most {peak:.0f} MB{', halted: memory is short' if halted else ''}; {GU._available_mb()} MB available"
         try:
+            log.parent.mkdir(parents=True, exist_ok=True)
             with open(log, "a", encoding="utf-8", newline="\n") as f:
                 f.write(line + "\n")
         except OSError:
@@ -300,14 +363,10 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
     try:
         answer = GU.call("compile_plan", [raw], p, LIMITS, pause=PAUSE, tell=tell)
         said.update(seconds=round(answer.seconds, 1), halted_s=round(answer.halted, 1), halts=answer.pauses, peak_mb=round(answer.peak_mb))
-        keep.write_text(json.dumps(answer.reply, sort_keys=True), encoding="utf-8")                                       # as it came, for looking at a difference; git does not follow this folder
-        said["made_plan_sha256"] = hashlib.sha256(keep.read_bytes()).hexdigest()
-        stored = json.loads((model / STORED.format(seed)).read_bytes())       # only now
-        c = said["comparison"] = compare(stored, answer.reply)
-        import g6_compile as GC
-        checked = GC.checked_outside(json.loads(json.dumps(answer.reply)), raw)
-        said["check_outside"] = checked["g6"]["status"] if checked["fail"] is None else {"status": checked["g6"]["status"], "fail": clean(json.dumps(checked["fail"]))[:400]}
-        code = DIFFERENT if not c["same"] else SAME if said["check_outside"] == "COMPILED" else PROGRAM_ERROR
+        made = json.dumps(answer.reply, sort_keys=True)                       # as it came, for looking at a difference; git does not follow its folder
+        said["made_plan_sha256"] = hashlib.sha256(made.encode()).hexdigest()
+        lost = write_down(keep, made)                                         # at once; if the disk refuses it, the comparison is made all the same, and it is written later (review ef438732)
+        code = judge(said, answer.reply, raw, model, seed, clean)
     except GU.GuardFailed as e:
         code = NOT_FINISHED if e.kind in ("time", "memory") or re.search(r"barrier: SIG(KILL|TERM|HUP|INT|QUIT)\b", str(e)) else PROGRAM_ERROR
         if any(w in str(e) for w in PLANNER_DIFFERS):
@@ -318,12 +377,18 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
         said.update(kind="stopped", text=f"ended from outside: {e or 'Ctrl-C'}", seconds_in_all=round(time.monotonic() - began, 1), peak_mb_at_least=round(seen[0]))
     except Exception as e:  # noqa: BLE001  (an error in the comparison is not a difference)
         said.update(kind="comparison", text=clean(f"{type(e).__name__}: {e}")[:400])
+    for s in ENDS:                                                            # from here on only seconds are missing: the result is written
+        signal.signal(s, signal.SIG_IGN)
+    if lost:
+        lost = write_down(keep, made, TRIES)
+        said["kept_plan"] = f"could not be written ({lost})" if lost else "written at a later try"
     said["result"], said["exit_code"] = WORD[code], code
     text = json.dumps(said, indent=1)
     if clean(text) != text:                                                   # the places that differ may hold a name
         said["comparison"].pop("first_places", None)
         text = clean(json.dumps(said, indent=1))
-    out.write_text(text + "\n", encoding="utf-8", newline="\n")
+    if write_down(out, text + "\n", TRIES):
+        say("THE RESULT COULD NOT BE WRITTEN. It stands here only:")
     say(text)
     for s, h in before.items():                                               # only now: a closing window can send its signal twice
         signal.signal(s, h)
@@ -338,11 +403,14 @@ def main(argv=None) -> int:
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--rehearse", action="store_true")
     ap.add_argument("--approval", metavar="P-NNN")
+    ap.add_argument("--kept", metavar="FILE", help="name of a kept plan in runs/compile_one/")
     a = ap.parse_args(argv)
     model = a.model.resolve()
     try:
         p, raw, d, files = ready(model, a.plan)
         print(f"seq_{a.plan}: {len(files)} files are the pinned ones; the input ({len(raw)} bytes) holds no number of the stored operations")
+        if a.kept:
+            return compare_kept(Path(a.kept).name, raw, d, files, a.plan, model)
         if a.rehearse or a.run:
             bad, _ = CS.rehearse(d, {n: v for n, v in files.items() if n != START_FILE})
             if bad:
@@ -352,7 +420,7 @@ def main(argv=None) -> int:
         win = windows_free_mb()
         why += [] if win is not None and win >= WINDOWS_FREE_MB else [f"Windows has {win} MB free, {WINDOWS_FREE_MB} are needed"]
         probs, head = code_problems()
-        why += probs + tried_before(a.plan, a.approval) + run_a_problems(a.plan) + approval_problems(a.approval, a.plan)
+        why += probs + tried_before(a.plan, a.approval, a.plan != RUN_A and any(AGAIN in x for x in rows_of(a.approval))) + run_a_problems(a.plan) + approval_problems(a.approval, a.plan)
         cpu, idle = best_processor(idle_shares(IDLE_S))
         why += [] if idle >= IDLE else [f"all processors are busy: the best one, {cpu}, was idle for {idle:.0%} of {IDLE_S:.0f} s, {IDLE:.0%} are needed"]
         if a.run and not window():

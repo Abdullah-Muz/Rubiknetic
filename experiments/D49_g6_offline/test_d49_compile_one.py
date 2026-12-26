@@ -348,8 +348,8 @@ def test_the_switch_is_on_in_the_start_file_only():
     assert "READING_COMPILE_ENABLED = False" in (ONE.HERE / "g6_compile.py").read_text(encoding="utf-8")
     text = (ONE.REPO / ONE.START_FILE).read_text(encoding="utf-8")
     assert "G.READING_COMPILE_ENABLED = True" in text and "return I.prepare()" in text
-    users = [f.name for f in ONE.HERE.glob("g6_*.py") if "g6_compile_one" in f.read_text(encoding="utf-8")]
-    assert sorted(users) == ["g6_compile_one.py", "g6_compile_one_inside.py"]
+    users = [f.name for f in ONE.HERE.glob("g6_*.py") if "g6_compile_one_inside" in f.read_text(encoding="utf-8")]
+    assert users == ["g6_compile_one.py"]
 
 
 # ---- before the run ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -498,3 +498,85 @@ def test_the_guarded_process_gets_the_chosen_processor_and_no_other(tmp_path):
 def test_the_start_script_asks_for_one_run_with_the_given_yes():
     text = (ONE.HERE / "g6_run_a_window.sh").read_text(encoding="utf-8")
     assert text.count("--run") == 1 and '--approval "$1"' in text and '--plan "${2:-528164}"' in text and "setsid" not in text and "nohup" not in text and "&\n" not in text and "\r" not in text
+
+
+# ---- before run B: nothing finished may be lost (review ef438732) ---------------------------------------------------------------------------------------------------------------------------
+@BARRIERS
+@pytest.mark.parametrize("refusals, plan_there, note", [(0, True, None), (2, True, "written at a later try"), (99, False, "could not be written (OSError)")])
+def test_a_disk_that_refuses_the_plan_does_not_cost_the_comparison(go, monkeypatch, refusals, plan_there, note):
+    real, n = Path.write_text, [0]
+
+    def refuse(self, *a, **k):
+        if self.parent.name == "raw":
+            n[0] += 1
+            if n[0] <= refusals:
+                raise OSError(28, "No space left on device")
+        return real(self, *a, **k)
+    monkeypatch.setattr(Path, "write_text", refuse)
+    monkeypatch.setattr(ONE.time, "sleep", lambda s, _s=time.sleep: _s(min(s, 0.05)))
+    code, r, keep = go()
+    assert code == 0 and r["result"] == "SAME" and r.get("kept_plan") == note and keep.is_file() is plan_there
+    if plan_there:
+        assert ONE.hashlib.sha256(keep.read_bytes()).hexdigest() == r["made_plan_sha256"]
+
+
+def test_a_result_that_cannot_be_written_stands_on_the_screen(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(ONE, "write_down", lambda path, text, tries=1, wait_s=0: "OSError" if path.name == "out.json" else None)
+    monkeypatch.setattr(ONE.GU, "call", lambda *a, **k: (_ for _ in ()).throw(G.GuardFailed("time", "more than 3600 s")))
+    p = G.Program("toy", {}, disk=True)
+    assert ONE.run(p, b"{}", D, ONE.RUN_A, tmp_path, {"approval": "P-999"}, tmp_path / "out.json", tmp_path / "raw/x.json") == 42
+    out = capsys.readouterr().out
+    assert "COULD NOT BE WRITTEN" in out and '"NOT FINISHED"' in out
+
+
+@BARRIERS
+def test_a_kept_plan_is_compared_afterwards_without_a_compile(go, tmp_path, monkeypatch, capsys):
+    code, r, keep = go()
+    raw, res = tmp_path / "raw", tmp_path / "res"
+    res.mkdir()
+    name = "528164_20261226T000000Z.json"
+    keep.rename(raw / name)
+    begun = {**{k: r[k] for k in ("begun", "approval", "input_sha256", "list_sha256", "inside_sha256")}, "result": "BEGUN, NO END"}
+    (res / f"g6_compile_one_{name}").write_text(json.dumps(begun))
+    monkeypatch.setattr(ONE, "RAW", raw)
+    monkeypatch.setattr(ONE, "RESULTS", res)
+    monkeypatch.setattr(ONE.GU, "call", lambda *a, **k: pytest.fail("compiled again"))
+    assert ONE.tried_before(ONE.RUN_A, "P-999", True) == [f"g6_compile_one_{name} was cut off after its plan was finished: compare the kept plan (--kept), no new compile"]
+    ask = lambda: ONE.compare_kept(name, ONE.planning_result(STORED), D, {}, ONE.RUN_A, tmp_path / "checkout")  # noqa: E731
+    assert ask() == 0
+    made = json.loads((res / f"g6_compile_one_{name[:-5]}_compared.json").read_text())
+    assert made["result"] == "SAME" and made["approval"] == "P-999" and "nothing was compiled" in made["what"]
+    assert ONE.tried_before(ONE.RUN_A, "P-999", True) == [f"a try with this approval was made already: g6_compile_one_{name[:-5]}_compared.json"]
+    plan = json.loads((raw / name).read_text())
+    plan["ops"].pop()
+    (raw / name).write_text(json.dumps(plan))
+    assert ask() == 41
+    (res / f"g6_compile_one_{name}").write_text(json.dumps({**begun, "input_sha256": "0"}))
+    with pytest.raises(ONE.Refused, match="another input"):
+        ask()
+
+
+def test_only_a_try_that_was_cut_off_may_begin_again_and_only_if_the_row_says_so(desk, monkeypatch):
+    log, _, ran, d = desk
+    monkeypatch.setattr(ONE, "RAW", d / "raw")
+    monkeypatch.setattr(ONE, "run_a_problems", lambda s: [])
+    row = "| P-999 | **run B: seq_528163, seq_528170; a plan that was cut off %s** | **APPROVED (USER DECISION 2026-12-26)** |\n"
+    files = [d / f"g6_compile_one_528163_{i}.json" for i in range(3)]
+    cut = [{"approval": "P-999", "result": "BEGUN, NO END"}, {"approval": "P-999", "exit_code": 42, "kind": "stopped"}, {"approval": "P-999", "result": "BEGUN, NO END"}]
+    go_b = lambda plan="528163": ask("--approval", "P-999", "--plan", plan)  # noqa: E731
+    files[0].write_text(json.dumps(cut[0]))
+    log["text"] = row % "is lost"
+    assert go_b() == 43 and go_b("528170") == 0
+    log["text"] = row % ONE.AGAIN
+    assert go_b() == 0
+    files[1].write_text(json.dumps(cut[1]))
+    assert go_b() == 0
+    files[2].write_text(json.dumps(cut[2]))
+    assert go_b() == 43                                                       # three times at most
+    files[2].unlink()
+    files[1].write_text(json.dumps({"approval": "P-999", "exit_code": 42, "kind": "time"}))
+    assert go_b() == 43                                                       # a limit of its own is an outcome, not a cut
+    log["text"] = row.replace("seq_528163", "seq_528164") % ONE.AGAIN
+    (d / "g6_compile_one_528164_0.json").write_text(json.dumps(cut[0]))
+    assert ask("--approval", "P-999") == 43                                   # run A had one try, whatever a row says
+    assert ONE.approval_problems("P-999", 52816) == ["P-999 does not name seq_52816"]

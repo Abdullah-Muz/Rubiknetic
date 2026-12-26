@@ -1,0 +1,52 @@
+# G6: everything between here and the first solve, in order
+
+2026-12-26, decision log up to P-264. `PROPOSAL`; starts nothing and answers nothing for the user. Replaces the table of `G6_READY_LIST_2026-12-24.md`. "Hours" are working hours of ours or machine hours; *guess* = nothing measured behind it. **First solve** = the first practice solve. The machine checks (step 14) already let the arms solve one cube completely; they count for nothing.
+
+## A. Free of G4 and G5: can be done now
+
+| # | What | Written? | Run | User's word | Time |
+|---|---|---|---|---|---|
+| 1 | Run B: two more stored plans in the guard ([card](G6_RUN_B_CARD_2026-12-26.md)) | yes; short look open | yes | **yes** | 26 to 37 machine minutes |
+| 2 | Rows in the log for G-32 (time mark) and G-9 (retries); texts are ready (`V31_CODE_STATUS.md`) | yes | no | they go ahead under P-214; the user may object | 1 h |
+| 3 | **Two long made-up plans, compiled in the guard, and their gaps measured.** The largest unknown: does a plan of 20 turns compile at all, how long, is it interrupted by the limit of 400 or by a jump in arm A's joints | **program missing** (the guard, the limits and the gap check are there) | yes | **yes** | program and review 1 day; 1.3 to 2.8 machine hours for both |
+| 4 | **The reading at the end of a solve.** The plan says the cube is seen at the start and at the end; only the start is built | **missing**; begun, see section D | no | how it counts is a question to the user | 1 to 2 days (*guess*) |
+| 5 | The halt of the compiler's process when memory is short, joined to the runner's own memory record | half: the halt is there, the record is missing | no | no | half a day |
+| 6 | Worker and runner as real processes: one case failed (P-229), repaired, **the repeat was refused** | yes | a short test | **yes**, the refusal needs his word | half an hour |
+
+## B. Waits for G4
+
+| # | What | Written? | Run | User's word | Time |
+|---|---|---|---|---|---|
+| 7 | G4: aiming, step 3 (running or about to; P-260), then: another practice round or the present robot, claim, freeze, scored run, sign-off | by G4 | yes | **several** | **no honest date;** step 3 alone up to 48 machine hours |
+| 8 | G4's limits and scope words in every verdict of G6 (open item in `PLANNED`) | place prepared, words missing | no | no | half a day after the sign-off |
+| 9 | If the robot or its joint ranges change for G4: step 3 again, and runs A and B too, because the program files are then others | – | yes | yes | as before |
+
+## C. Waits for G5
+
+| # | What | Written? | Run | User's word | Time |
+|---|---|---|---|---|---|
+| 10 | Calibration and reader on pictures of moved camera setups (R6, P-254), then the real pictures of the robot scene. The reader's settings are fixed after that | by G5; R6 prepared and allowed | yes | R6: given; further ones: **yes** | R6 30 to 45 minutes for the pictures; the rest **no date** |
+| 11 | The pausing tour: one proof tour that a pause changes nothing | written, switched off | yes | **yes** | 2.3 machine hours; then 1 to 2 weeks into the final tour program (*guess*; that part waits for G4's freeze) |
+
+## D. Joining, and the runs before the first solve
+
+| # | What | Written? | Run | User's word | Time | Waits for |
+|---|---|---|---|---|---|---|
+| 12 | Merge G4, G6, G5; connect the six parts in `g6_camera_g5.py`; put the files of D59, D61, `perception`, the compiler's start file and list on the pinned list; tests of the leaks again with the real parts | stand-ins and one part each are there; the connection is **missing** | short tests | merging before G4's sign-off: **yes** | 2 to 4 days with reviews (*guess*) | 7, 10, 11 |
+| 13 | S1: compile twelve plans, two of them long, and measure the gaps | yes | yes | **yes** | 5 to 12 machine hours; less if step 3 is taken over | 7 |
+| 14 | Machine checks: one short solve three times (with the log, without, with a pause), seed 52010. Then restarts are switched on | yes, list builder too | yes | **yes** | 10 to 19 machine hours | 12, 13 |
+| 15 | Last independent look at the whole code; repairs | – | no | no | 1 to 2 days (*guess*) | 14 |
+| 16 | **The first practice solve** (list S1: three short solves and two repeats) | list builder: yes | yes | **yes, to exactly this list** | 3.3 to 6.2 machine hours for the first; 16 to 31 for the list | 15 |
+
+**After that:** all practice solves together 32 to 62 hours, the go rule, the freeze, then the counted solves (236 to 448 hours). Plan: draft v3.1, sections 6.1 and 10.
+
+## E. In short
+
+- **Our own open work that waits for nobody:** steps 1 to 6, about 3 to 4 working days and 2 to 4 machine hours.
+- **Then G6 stands still** until G4 is signed off and G5's reader and pausing tour are there. No honest date for either.
+- **From there to the first solve:** about 1 to 2 weeks of work and 15 to 31 machine hours before it (steps 13 and 14).
+- **Questions to the user, in this order:** run B with two plans; the long plans when their program is read; the repeat of the refused test; how the reading at the end counts (section F). Later: merging early, S1, the machine checks, the practice list.
+
+## F. The reading at the end: what I chose to begin with, and why
+
+Of the missing pieces that need neither a run nor a decision **to begin**, this is the largest that is G6's own: without it the sentence "cameras read the cube at the start and at the end" (draft §3.5) has nothing behind it. The program for the long plans is smaller, and it is only useful with a yes to its run. Design and first part: `G6_END_READING_2026-12-26.md`.

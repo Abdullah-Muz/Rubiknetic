@@ -8,7 +8,8 @@
 | **Has run** | the guard with a **stand-in** for the compiler; the real planner; two real plans of round 3 and the largest of round 2, handed out by the stand-in |
 | **Has failed once** | **the short real start, 2026-12-25 (P-248, P-250):** ended after 2.5 s because one of our own files was missing on the list (section 8). MuJoCo had been imported, but no model was built, so it says nothing about models, clock or limits |
 | **Has worked** | **2026-12-26 (P-253): MuJoCo with a tiny made-up model, and the second real start:** 6.6 s, 528 MB, same numbers as outside |
-| **Has never run** | **a plan of the real compiler inside the guard** |
+| **Has worked** | **2026-12-26 (P-262, P-263): run A,** one stored plan of round 3 compiled in the guard, the same to the last digit, 622 s, 528 MB ([results](G6_RUN_A_RESULTS_2026-12-26.md)) |
+| **Has never run** | a plan whose search goes back, or a long plan, inside the guard |
 | **Outside the guard** | compiler and robot model were loaded **once,** without a plan or a step, to learn what they need (section 6) |
 | **Connected** | no. `READING_COMPILE_ENABLED` is off, `g6_camera_g5` still lists the part as missing |
 
@@ -114,7 +115,7 @@ Before it sends the input, the caller looks from outside whether the second filt
 |---|---|---|---|
 | 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner, attempts to break it, real plans saved and read back | nothing | **done, reviewed, repaired;** second look open |
 | 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | **loading: done 2026-12-26.** Halting: built and tested with a toy, off unless asked for, not connected to the runner |
-| 3 | round 3's plans inside against the stored ones, byte for byte | the program is written ([page](G6_COMPILE_ONE_PLAN_2026-12-26.md)); a review; the user's yes; 15 to 28 minutes for each plan (`FACT`, round 3) | open, **next** |
+| 3 | round 3's plans inside against the stored ones, byte for byte | the program is written ([page](G6_COMPILE_ONE_PLAN_2026-12-26.md)); 15 to 28 minutes for each plan (`FACT`, round 3) | **one plan: SAME.** Two more recommended ([run B](G6_RUN_B_CARD_2026-12-26.md)): needs a yes |
 | 4 | connection, then a review | G5's parts | open |
 
 ### The short real start (stage 2; the first try failed, the second worked; no further one is needed or allowed)
