@@ -1,0 +1,18 @@
+DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
+In place of the text edit P16 (FREEZE_COMMIT_EDITS.md 2.3), after B1.
+
+diff --git a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+index a5fdcf13..58d4634b 100644
+--- a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
++++ b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+@@ -274,7 +274,9 @@ FREEZE_PREP_FILES = ("experiments/E9_scored_g4/criteria.py", "experiments/E9_sco
+ 
+ def test_frozen_check_lists_on_the_repository_sources():
+     frozen = FC.frozen_paths(REPO)
+-    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 82        # ast parse == the imported list
++    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 90        # ast parse == the imported list (82 + 3: 01R, 02; + 5: D64)
++    assert {"experiments/E9_scored_g4/pilot_r2/check_plans.py", "experiments/E9_scored_g4/pilot_r2/make_trials.py",
++            "tests/test_g4_check_plans.py"} <= set(frozen)            # added by freeze patches 01R and 02
+     ctrl = FC.controller_paths(REPO)
+     assert len(ctrl) == 41 and "experiments/D28_g4_planner/seq_tour.py" in ctrl and "src/rubiknetic/cube_logic" in ctrl
+     assert "experiments/D17_real_holder_m7/hold.py" in ctrl     # 2026-12-19 extension (tools/sim_import_graph.py)

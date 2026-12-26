@@ -1,0 +1,251 @@
+DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
+After A1, needs D64 on main. The fill program reads the gap result; a touching plan is replaced, an unmeasured one refused.
+
+diff --git a/experiments/E9_scored_g4/fill_scored_trials.py b/experiments/E9_scored_g4/fill_scored_trials.py
+index 8c56edea..b320ff73 100644
+--- a/experiments/E9_scored_g4/fill_scored_trials.py
++++ b/experiments/E9_scored_g4/fill_scored_trials.py
+@@ -15,6 +15,9 @@ Inputs
+   --compiler-commit  the 40-hex commit the plans were compiled at (R10)
+   --min-free-mem-gb  the P-200 (2) value (pr2_mem_threshold.py); must equal scored_list.SKELETON_CONFIG when that
+                      carries a value (a different value is a scored_list.py change with a DECISION_LOG row)
++  --gap-result FILE  the result of experiments/D64_scored_plan_checks/gap_check.py measure over EVERY compiled plan (list
++                     written with plan_table.py write --before-list c1); --gap-pin SUM: the checksum of the measuring
++                     programs that was written into the log before the compile (gap_check.py pin)
+   --out FILE         a NEW file; never the registered path experiments/E9_scored_g4/scored_trials.json (a frozen
+                      path written in the freeze commit after the user approves the list), never an existing file
+ 
+@@ -23,7 +26,10 @@ skeleton, c1 for every seed (P-211 (a), amending P-187 #12 a's even c1 / odd str
+ of the fault's kind after the first turn (P-183 D7; scored_list.first_eligible_fault_op, R6); a draw is skipped, in
+ order r = 0, 1, ..., when the planner gave no plan (`not_plannable`: compile_batch fail kind "graph"), the compile
+ failed (`compile_failure`: any other fail kind except "harness"), or a fault trial's plan has no eligible op
+-(`no_eligible_fault_op`), each listed with its compile provenance and evidence (§3.3 (3), (6); R7, R10). A compile
++(`no_eligible_fault_op`), or the plan has a path that touches at the trial's hold in the gap result (`path_touches`,
++D64 rule 1, ⟦FILL: DECISION_LOG row⟧), each listed with its compile provenance and evidence (§3.3 (3), (6); R7, R10). A
++plan that is not in the gap result, is not the measured file, or has an unmeasured path is refused, never skipped (D64
++rule 2: the freeze waits). At the end gap_check's own check of the finished list must find nothing. A compile
+ harness exception is not a registered reason: refused (recompile the draw). A draw that is needed but not in any
+ summary stops the fill (exit 3) and names the replacement draws to compile; nothing is written.
+ 
+@@ -40,7 +46,7 @@ real seeds and writing inside the repository.
+ Usage (WSL, repo root, PYTHONPATH=src):
+   python -B experiments/E9_scored_g4/fill_scored_trials.py --seed-list SKELETON.json --plans DIR \
+       --summary-json SUMMARY.json [--summary-json REPLACEMENTS.json] --compiler-commit SHA \
+-      --min-free-mem-gb X --out NEW.json
++      --min-free-mem-gb X --gap-result GAPS.json --gap-pin SUM --out NEW.json
+ Exit codes: 0 written, 1 refused by this tool, 2 refused by run.load_trials / scored_list, 3 replacement draws needed.
+ """
+ from __future__ import annotations
+@@ -55,6 +61,8 @@ from pathlib import Path
+ HERE = Path(__file__).resolve().parent
+ REPO = HERE.parents[1]
+ sys.path.insert(0, str(HERE))
++sys.path.insert(0, str(HERE.parent / "D64_scored_plan_checks"))
++import gap_check as GC  # noqa: E402  (numpy, no MuJoCo at import)
+ import run as R  # noqa: E402  (standard library at import; rubiknetic.cube_logic for the scramble check)
+ import scored_list as SL  # noqa: E402  (standard library only)
+ 
+@@ -226,7 +234,36 @@ def outcome(draw: int, rec: dict, rel: str, repo: Path, fault, args: dict) -> tu
+     return "ok", {}, plan
+ 
+ 
+-def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit: str, min_free_mem_gb,
++def load_gaps(path: Path, pin: str) -> dict:
++    """The gap result, unchanged and made by the pinned programs."""
++    try:
++        body = GC.read_result(Path(path))
++    except GC.Refused as e:
++        raise Stop(f"gap result: {e}") from None
++    got = GC.T.sha(GC.canonical(body["inputs"]["programs"]))
++    if not pin or got != pin:
++        raise Stop(f"gap result {path}: made by programs {got}, pinned are {pin!r}")
++    return {"body": body, "sha256": _sha(Path(path).read_bytes()), "pin": pin}
++
++
++def touch(draw: int, rel: str, repo: Path, hold: str, gaps: dict) -> dict | None:
++    """The evidence if the draw's plan has a touching path at this hold, None if it is free of contact; otherwise Stop."""
++    body = gaps["body"]
++    p = body["plans"].get(rel)
++    if p is None:
++        raise Stop(f"draw {draw}: {rel} is not in the gap result; list and measure every compiled plan again (the whole "
++                   "folder, D64 rule 2)")
++    sha = _sha((repo / rel).read_bytes())
++    if p.get("plan_sha256") != sha:
++        raise Stop(f"draw {draw}: {rel} is not the file that was measured")
++    word = GC.state_at(p, hold, body["settings"]["jump_named_from_rad"])
++    if word == GC.NOT:
++        raise Stop(f"draw {draw}: a path of {rel} was not measured at hold {hold}: the freeze waits, a draw is not replaced "
++                   "for this (D64 rule 2)")
++    return {"result": "path_touches", "plan_sha256": sha, "gap_result_sha256": gaps["sha256"]} if word == GC.TOUCH else None
++
++
++def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit: str, min_free_mem_gb, gaps: dict,
+           repo: Path = REPO, rules: dict | None = None) -> tuple[dict, dict]:
+     """(scored list document, fill report). Raises Stop, NeedCompile or R.Refusal."""
+     test = rules is not None
+@@ -266,6 +303,8 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
+                 break
+             rel = plan_rel(plans, repo, d)
+             res, ev, plan = outcome(d, rec, rel, repo, fault, args)
++            if res == "ok" and (hit := touch(d, rel, repo, t["hold"], gaps)) is not None:
++                res, ev = "path_touches", hit
+             if res != "ok":
+                 skipped.append({"seed": s, "r": r, "reason": res, "draw_seed": d, "compile": copy.deepcopy(prov_entry),
+                                 "evidence": ev})
+@@ -290,11 +329,16 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
+     probs = SL.list_problems(doc, repo, rules)
+     if probs:
+         raise R.Refusal("scored_list rules:\n  " + "\n  ".join(probs))
++    probs = GC.covers(gaps["body"], doc, repo, gaps["pin"])
++    if probs:
++        raise Stop("the gap result does not cover the finished list:\n  " + "\n  ".join(probs))
+     counts = SL.d6_counts(skipped, rules)
+     n_draws = len(trials) + len(skipped)
+     report = {"test_mode": test, "n_trials": len(trials), "n_skipped": len(skipped), "n_draws": n_draws,
+               "d6": counts, "d6_fraction": round(counts["d6_total"] / n_draws, 4) if counts else None,
+               "stop_fraction": rules["stop_fraction"], "compile_args": args, "compiler_commit": compiler_commit,
++              "gap_result_sha256": gaps["sha256"], "gap_programs_sha256": gaps["pin"],
++              "path_touches": [s["draw_seed"] for s in skipped if s["reason"] == "path_touches"],
+               "per_trial": per_trial}
+     return doc, report
+ 
+@@ -321,6 +365,8 @@ def main(argv=None) -> int:
+     ap.add_argument("--summary-json", type=Path, action="append", required=True)
+     ap.add_argument("--compiler-commit", required=True)
+     ap.add_argument("--min-free-mem-gb", type=float, required=True)
++    ap.add_argument("--gap-result", type=Path, required=True)
++    ap.add_argument("--gap-pin", required=True)
+     ap.add_argument("--out", type=Path, required=True)
+     ap.add_argument("--report", type=Path, default=None, help="also write the fill report (JSON)")
+     ap.add_argument("--test-block", action="store_true", help=f"fake block {TEST_SEED_BLOCK} (tests only)")
+@@ -335,7 +381,8 @@ def main(argv=None) -> int:
+         seed_list = json.loads(a.seed_list.read_text(encoding="utf-8"))
+         summaries = [json.loads(p.read_text(encoding="utf-8")) for p in a.summary_json]
+         plans = a.plans if a.plans.is_absolute() else Path.cwd() / a.plans
+-        doc, report = build(seed_list, plans, summaries, a.compiler_commit.strip(), a.min_free_mem_gb, repo,
++        doc, report = build(seed_list, plans, summaries, a.compiler_commit.strip(), a.min_free_mem_gb,
++                            load_gaps(a.gap_result, a.gap_pin.strip()), repo,
+                             fake_block_rules() if a.test_block else None)
+     except Stop as e:
+         print(f"REFUSED (fill_scored_trials): {e}", file=sys.stderr)
+diff --git a/experiments/E9_scored_g4/test_fill_scored_trials.py b/experiments/E9_scored_g4/test_fill_scored_trials.py
+index b1aef851..ebf81777 100644
+--- a/experiments/E9_scored_g4/test_fill_scored_trials.py
++++ b/experiments/E9_scored_g4/test_fill_scored_trials.py
+@@ -67,11 +67,93 @@ def _setup(tmp_path: Path, special: dict | None = None, extra_draws=(), omit=())
+     return repo, plans, summ
+ 
+ 
++def _gap_file(repo, plans, words=None, leave_out=()):
++    """A gap result as gap_check.py writes it, over every plan file (words {draw: word at c1}; default: free)."""
++    rows = {}
++    for f in sorted(plans.glob("seq_*.json")):
++        d = int(f.stem[4:])
++        if d in leave_out:
++            continue
++        paths = [{"path": "transit", "grip_depth": k, "word": (words or {}).get(d, F.GC.FREE) if k == "c1" else F.GC.TOUCH,
++                  "start_jump_rad": 0.0} for k in ("c1", "straddle")]          # the two-layer hold touches everywhere: it decides nothing
++        rows[f"plans/{f.name}"] = {"draw": d, "plan_sha256": F._sha(f.read_bytes()), "paths": paths}
++    body = {"kind": F.GC.KIND, "settings": {"jump_named_from_rad": 0.2}, "inputs": {"programs": {"gap_check.py": "0"}}, "plans": rows}
++    out = repo.parent / "gaps.json"
++    out.write_text(json.dumps({"sha256": F.GC.T.sha(F.GC.canonical(body)), "body": body}), encoding="utf-8")
++    return out, F.GC.T.sha(F.GC.canonical(body["inputs"]["programs"]))
++
++
+ def _build(repo, plans, summs, **kw):
+-    return F.build(kw.pop("seed_list", _skeleton()), plans, summs, kw.pop("commit", COMMIT), kw.pop("mem", 2.0), repo,
++    gaps = kw.pop("gaps", None) or F.load_gaps(*_gap_file(repo, plans, kw.pop("words", None), kw.pop("leave_out", ())))
++    return F.build(kw.pop("seed_list", _skeleton()), plans, summs, kw.pop("commit", COMMIT), kw.pop("mem", 2.0), gaps, repo,
+                    kw.pop("rules", RULES))
+ 
+ 
++# ---- path_touches (D64 rule) -------------------------------------------------------------------------------------------
++def test_a_touching_plan_is_replaced_by_the_next_draw(tmp_path):
++    d = {t["seed"]: t for t in _skeleton()["trials"]}[990004]["draw_seed"]
++    repo, plans, summ = _setup(tmp_path, extra_draws=[d + 1000])
++    f, pin = _gap_file(repo, plans, {d: F.GC.TOUCH})
++    doc, rep = _build(repo, plans, [summ], gaps=F.load_gaps(f, pin))
++    [s] = doc["skipped_draws"]
++    assert (s["seed"], s["r"], s["reason"], s["draw_seed"]) == (990004, 0, "path_touches", d)
++    assert s["evidence"] == {"result": "path_touches", "plan_sha256": F._sha((plans / f"seq_{d}.json").read_bytes()),
++                             "gap_result_sha256": F._sha(f.read_bytes())}
++    t = next(t for t in doc["trials"] if t["seed"] == 990004)
++    assert (t["r"], t["draw_seed"]) == (1, d + 1000) and SL.list_problems(doc, repo, RULES) == []
++    assert rep["d6"]["separate"] == {"path_touches": 1} and rep["d6"]["excluded"] == 0 and rep["path_touches"] == [d]
++
++
++def test_the_replacement_of_a_touching_plan_has_to_be_compiled(tmp_path):
++    d = _skeleton()["trials"][4]["draw_seed"]
++    repo, plans, summ = _setup(tmp_path)
++    with pytest.raises(F.NeedCompile) as e:
++        _build(repo, plans, [summ], words={d: F.GC.TOUCH})
++    assert e.value.draws == [d + 1000]
++
++
++def test_a_second_touching_plan_stops_the_work(tmp_path):
++    a, b = (_skeleton()["trials"][i]["draw_seed"] for i in (4, 5))
++    repo, plans, summ = _setup(tmp_path, extra_draws=[a + 1000, b + 1000])
++    with pytest.raises(R.Refusal, match="R8"):
++        _build(repo, plans, [summ], words={a: F.GC.TOUCH, b: F.GC.TOUCH})
++
++
++def test_a_plan_that_was_not_measured_is_refused_never_replaced(tmp_path):
++    d = _skeleton()["trials"][4]["draw_seed"]
++    repo, plans, summ = _setup(tmp_path, extra_draws=[d + 1000])
++    with pytest.raises(F.Stop, match="not in the gap result"):
++        _build(repo, plans, [summ], leave_out=(d,))
++    with pytest.raises(F.Stop, match="the freeze waits, a draw is not replaced"):
++        _build(repo, plans, [summ], words={d: F.GC.NOT})
++    f, pin = _gap_file(repo, plans)
++    p = plans / f"seq_{d}.json"
++    p.write_bytes(p.read_bytes() + b" ")
++    with pytest.raises(F.Stop, match="not the file that was measured"):
++        _build(repo, plans, [summ], gaps=F.load_gaps(f, pin))
++
++
++def test_a_changed_gap_result_or_other_programs_are_refused(tmp_path):
++    repo, plans, _ = _setup(tmp_path)
++    f, pin = _gap_file(repo, plans)
++    for wrong in ("", "0" * 64):
++        with pytest.raises(F.Stop, match="pinned are"):
++            F.load_gaps(f, wrong)
++    f.write_text(f.read_text(encoding="utf-8").replace('"free"', '"touches"', 1), encoding="utf-8")
++    with pytest.raises(F.Stop, match="not an unchanged result"):
++        F.load_gaps(f, pin)
++    with pytest.raises(F.Stop, match="cannot be read"):
++        F.load_gaps(tmp_path / "none.json", pin)
++
++
++def test_a_touching_plan_that_no_trial_needed_is_named(tmp_path):
++    """An extra compiled draw that touches and is neither used nor listed: the finished list does not pass."""
++    d = _skeleton()["trials"][4]["draw_seed"]
++    repo, plans, summ = _setup(tmp_path, extra_draws=[d + 1000])
++    with pytest.raises(F.Stop, match="neither uses it nor names it"):
++        _build(repo, plans, [summ], words={d + 1000: F.GC.TOUCH})
++
++
+ def test_fake_block_rules_mirror_the_registered_rules():
+     reg = SL.current_rules()
+     assert RULES["seed_range"] == (990000, 990999) and RULES["blocks"] == reg["blocks"]
+@@ -250,8 +332,9 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+     sp.write_text(json.dumps(summ), encoding="utf-8")
+     out = tmp_path / "out" / "scored_trials_test.json"
+     out.parent.mkdir()
++    gf, pin = _gap_file(repo, plans)
+     base = ["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
+-            "--min-free-mem-gb", "2.0"]
++            "--min-free-mem-gb", "2.0", "--gap-result", str(gf), "--gap-pin", pin]
+     assert F.main(base + ["--out", str(out), "--test-block", "--repo", str(repo)]) == 0
+     assert "TEST MODE" in capsys.readouterr().out
+     doc = json.loads(out.read_text())
+@@ -273,8 +356,9 @@ def test_cli_need_compile_exit_3(tmp_path, capsys):
+     sl.write_text(json.dumps(_skeleton()), encoding="utf-8")
+     sp = tmp_path / "summary.json"
+     sp.write_text(json.dumps(summ), encoding="utf-8")
++    gf, pin = _gap_file(repo, plans)
+     rc = F.main(["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
+-                 "--min-free-mem-gb", "2.0", "--out", str(tmp_path / "o.json"), "--test-block", "--repo", str(repo)])
++                 "--min-free-mem-gb", "2.0", "--gap-result", str(gf), "--gap-pin", pin, "--out", str(tmp_path / "o.json"), "--test-block", "--repo", str(repo)])
+     assert rc == 3 and f"--seeds {d}" in capsys.readouterr().err and not (tmp_path / "o.json").exists()
+ 
+ 

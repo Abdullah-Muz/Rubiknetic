@@ -1,0 +1,205 @@
+DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
+After A1, needs D64 on main. The provenance check compiles touching draws again and runs gap_check.py confirm.
+
+diff --git a/experiments/E9_scored_g4/plan_provenance.py b/experiments/E9_scored_g4/plan_provenance.py
+index 6b4bba09..489cc05e 100644
+--- a/experiments/E9_scored_g4/plan_provenance.py
++++ b/experiments/E9_scored_g4/plan_provenance.py
+@@ -12,6 +12,12 @@ provenance records (scored_list.py R10), and compares:
+     allowed set), compile_failure (the compile's fail dict equal to the evidence's, and the failed plan file's SHA-256
+     equal to it), no_eligible_fault_op (compiles, no operation of the seed's fault kind after the first turn, op kinds
+     and plan SHA-256 equal to the evidence's).
++  * a draw skipped with path_touches (D64 rule 1, ⟦FILL: DECISION_LOG row⟧): the compiler accepts it, so the recompile
++    must plan and compile and give the plan file whose SHA-256 the evidence names.
++With --gap-result and --gap-pin (required on the command line) it also runs experiments/D64_scored_plan_checks/
++gap_check.py confirm as a program of its own, both ways: every plan in use is in that result with the same checksum,
++measured at the trial's hold and touching nowhere; every path_touches draw touches there; no other plan does. The
++evidence's gap_result_sha256 must be that file's.
+ It also checks that the compiler code the recompile loaded (every repository source file in sys.modules after the
+ compile, plus coverage_coax_L6.json) is unchanged from the recorded compiler_commit to HEAD and clean in the work tree.
+ 
+@@ -28,7 +34,7 @@ and about 0.62 GB (D39: 1079 s / 617 MB for 528146); --workers N runs N compiles
+ 
+ Usage (WSL, repo root, OMP_NUM_THREADS=1):
+   python experiments/E9_scored_g4/plan_provenance.py [LIST] [--plan-root DIR] [--workers N] [--only KEY ...]
+-                                                     [--out REPORT.json]
++                                                     [--out REPORT.json] --gap-result GAPS.json --gap-pin SUM
+   KEY is a trial key "<exp>/<tid>" or a skipped-draw key "skipped/<seed>/r<r>". The report (JSON) goes to --out, or
+   to stdout without it.
+ Exit codes: 0 every check matches, 1 any mismatch or problem, 2 unusable input (unreadable list, unknown --only key).
+@@ -55,6 +61,7 @@ if str(REPO) not in sys.path:
+     sys.path.insert(0, str(REPO))
+ from experiments.E9_scored_g4 import scored_list as SL  # noqa: E402  (standard library only; no executor import)
+ 
++GAP_CHECK = REPO / "experiments" / "D64_scored_plan_checks" / "gap_check.py"      # P-239; run as a program (confirm)
+ COMPILER_DATA = ("experiments/D28_g4_planner/results/coverage_coax_L6.json",)   # read by compile_batch.greedy_edges
+ RESULTS = ("ok", "not_plannable", "compile_failure", "no_eligible_fault_op", "harness_exception", "refused")
+ 
+@@ -221,7 +228,8 @@ def compare(task: dict, out: dict, plan_root: Path) -> dict:
+         ent["harness"] = out["harness"]
+     if "refused" in out:
+         ent["refused"] = out["refused"]
+-    if got != want:
++    touching = task["kind"] == "skipped" and want == "path_touches"      # the compiler accepts such a plan
++    if got != ("ok" if touching else want):
+         pr.append(f"{task['key']}: recompile gives {got!r}, the list records {want!r}")
+     if task["kind"] == "trial":
+         rel = str(task["expect"]["plan"])
+@@ -255,7 +263,7 @@ def compare(task: dict, out: dict, plan_root: Path) -> dict:
+         ent["op_kinds"] = op_kinds(data)
+         if op_kinds(data) != ev.get("op_kinds"):
+             pr.append(f"{task['key']}: recompiled op kinds differ from the evidence's")
+-    if got == want and want in ("compile_failure", "no_eligible_fault_op"):
++    if got == want and want in ("compile_failure", "no_eligible_fault_op") or touching and got == "ok":
+         ent["plan_sha256"] = _sha(data) if data is not None else None
+         if ent["plan_sha256"] != ev.get("plan_sha256"):
+             pr.append(f"{task['key']}: recompiled plan SHA-256 {ent['plan_sha256']} != the evidence's "
+@@ -294,6 +302,32 @@ def code_check(commit, files: list[str], git=git_real) -> dict:
+     return res
+ 
+ 
++# ---- the gap result (D64) ------------------------------------------------------------------------------------------------
++def confirm_real(list_path: Path, plan_root: Path, result: Path, pin: str) -> tuple[int, str]:
++    """gap_check.py confirm in a process of its own (it loads no MuJoCo)."""
++    p = subprocess.run([sys.executable, "-B", str(GAP_CHECK), "confirm", "--code", str(plan_root), "--result", str(result),
++                        "--list", str(list_path), "--pin", pin], capture_output=True, text=True)
++    return p.returncode, (p.stdout + p.stderr).strip()
++
++
++def gap_check(doc: dict, list_path: Path, plan_root: Path, result: Path, pin: str, confirm=None) -> dict:
++    """What the gap result says about the finished list; {"problems": [...]} is empty only when confirm finds nothing."""
++    confirm = confirm_real if confirm is None else confirm
++    sha = _sha(Path(result).read_bytes())
++    probs = []
++    if not pin:
++        probs.append("no checksum of the measuring programs given (--gap-pin)")
++    for s in doc.get("skipped_draws") or []:
++        if isinstance(s, dict) and s.get("reason") == "path_touches":
++            named = (s.get("evidence") or {}).get("gap_result_sha256")
++            if named != sha:
++                probs.append(f"{skipped_key(s)}: evidence names gap result {named!r}, the given one is {sha}")
++    rc, text = confirm(Path(list_path), Path(plan_root), Path(result), pin)
++    if rc != 0:
++        probs.append(f"gap_check.py confirm exit {rc}: {text}")
++    return {"result": str(result), "sha256": sha, "programs_sha256": pin, "confirm": text, "problems": probs}
++
++
+ # ---- the run -------------------------------------------------------------------------------------------------------------
+ def run(doc: dict, plan_root: Path = REPO, workers: int = 1, only: list[str] | None = None, compile_fn=None,
+         git=None, rules: dict | None = None) -> dict:
+@@ -357,6 +391,8 @@ def main(argv: list[str] | None = None) -> int:
+     ap.add_argument("--workers", type=int, default=1)
+     ap.add_argument("--only", nargs="+", default=None, metavar="KEY")
+     ap.add_argument("--out", type=Path, default=None)
++    ap.add_argument("--gap-result", type=Path, required=True)
++    ap.add_argument("--gap-pin", required=True)
+     a = ap.parse_args(argv)
+     try:
+         doc = json.loads(Path(a.list).read_text(encoding="utf-8"))
+@@ -364,7 +400,11 @@ def main(argv: list[str] | None = None) -> int:
+             raise ValueError("not a JSON object")
+         if a.workers < 1:
+             raise ValueError(f"--workers {a.workers} < 1")
++        gaps = gap_check(doc, a.list, a.plan_root, a.gap_result, a.gap_pin.strip())      # seconds; before the recompile
+         rep = run(doc, a.plan_root, a.workers, a.only)
++        rep["gaps"] = gaps
++        rep["problems"] += gaps["problems"]
++        rep["ok"] = not rep["problems"]
+     except (OSError, ValueError, KeyError) as e:
+         print(f"plan_provenance: unusable input: {type(e).__name__}: {e}", file=sys.stderr)
+         return 2
+diff --git a/tests/test_g4_plan_provenance.py b/tests/test_g4_plan_provenance.py
+index e227a35c..3542d6fb 100644
+--- a/tests/test_g4_plan_provenance.py
++++ b/tests/test_g4_plan_provenance.py
+@@ -225,21 +225,85 @@ def test_only_and_workers(lst):
+     assert two["ok"] and strip(one) == strip(two) and two["workers"] == 2
+ 
+ 
++# ---- path_touches and the gap result (D64) -------------------------------------------------------------------------------
++def _with_touching(doc, sha=None, gap="e" * 64):
++    """The clean trial's draw r = 0 touches instead of being unplannable."""
++    doc = copy.deepcopy(doc)
++    BEHAVIOUR[533000] = ("ok", CLEAN_KINDS)
++    doc["skipped_draws"][0].update(reason="path_touches", evidence={
++        "result": "path_touches", "plan_sha256": sha or _sha(plan_bytes(533000, CLEAN_KINDS)), "gap_result_sha256": gap})
++    return doc
++
++
++def test_a_touching_draw_must_compile_again_to_the_same_file(lst):
++    root, doc = lst
++    d = _with_touching(doc)
++    rep = _run(root, d)
++    assert rep["ok"], rep["problems"]
++    e = next(e for e in rep["results"] if e["key"] == "skipped/33000/r0")
++    assert (e["expected"], e["got"], e["problems"]) == ("path_touches", "ok", [])
++    assert _has(_run(root, _with_touching(doc, sha="0" * 64))["problems"], "recompiled plan SHA-256")
++    BEHAVIOUR[533000] = ("graph",)
++    assert _has(_run(root, d)["problems"], "recompile gives 'not_plannable', the list records 'path_touches'")
++
++
++def test_a_trial_is_never_accepted_as_touching(lst):
++    """path_touches is a reason for a skipped draw only; a trial still has to recompile 'ok'."""
++    root, doc = lst
++    BEHAVIOUR[534000] = ("graph",)
++    assert _has(_run(root, doc)["problems"], "recompile gives 'not_plannable', the list records 'ok'")
++
++
++def test_the_gap_result_is_confirmed_by_its_own_program(lst):
++    root, doc = lst
++    f = root / "gaps.json"
++    f.write_text("{}")
++    d, seen = _with_touching(doc, gap=_sha(b"{}")), []
++
++    def confirm(*a):
++        seen.append(a)
++        return 0, "All 2 plans in use were measured"
++    g = PP.gap_check(d, root / "l.json", root, f, "p", confirm)
++    assert g["problems"] == [] and g["sha256"] == _sha(b"{}") and seen == [(root / "l.json", root, f, "p")]
++    assert _has(PP.gap_check(d, root / "l.json", root, f, "p", lambda *a: (1, "NOT IN ORDER: trial x touches"))["problems"], "trial x touches")
++    assert _has(PP.gap_check(_with_touching(doc), root / "l.json", root, f, "p", confirm)["problems"], "evidence names gap result")
++    assert _has(PP.gap_check(d, root / "l.json", root, f, "", confirm)["problems"], "no checksum of the measuring programs")
++
++
++def test_the_real_confirm_program_runs_without_mujoco_and_refuses_nonsense(lst):
++    root, doc = lst
++    (root / "gaps.json").write_text("{}")
++    (root / "l.json").write_text(json.dumps(doc))
++    rc, text = PP.confirm_real(root / "l.json", root, root / "gaps.json", "p")
++    assert rc == 2 and "not an unchanged result of this program" in text
++
++
+ def test_main_writes_the_report_and_exit_codes(lst, monkeypatch, tmp_path):
+     root, doc = lst
++    (root / "gaps.json").write_text("{}")
++    G = ["--gap-result", str(root / "gaps.json"), "--gap-pin", "p"]
++    said = [(0, "in order")]
++    monkeypatch.setattr(PP, "confirm_real", lambda *a: said[0])
+     monkeypatch.setattr(PP, "recompile_real", fake_compile)
+     monkeypatch.setattr(PP, "git_real", git_ok)
+     f = root / "scored_trials.json"
+     f.write_text(json.dumps(doc))
+     out = root / "rep" / "provenance.json"
+-    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out)]) == 0
++    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out), *G]) == 0
+     rep = json.loads(out.read_text())
++    assert rep["gaps"]["problems"] == [] and rep["gaps"]["confirm"] == "in order"
++    said[0] = (1, "NOT IN ORDER")
++    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out), *G]) == 1
++    assert not json.loads(out.read_text())["ok"]
++    said[0] = (0, "in order")
++    with pytest.raises(SystemExit):
++        PP.main([str(f), "--plan-root", str(root)])                                  # the gap result is not optional
+     assert rep["ok"] and rep["list"]["sha256"] == _sha(f.read_bytes()) and rep["n_match"] == 5
+     BEHAVIOUR[533000] = ("ok", CLEAN_KINDS)
+-    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out)]) == 1
+-    assert PP.main([str(f), "--plan-root", str(root), "--only", "nope"]) == 2
+-    assert PP.main([str(root / "missing.json")]) == 2
+-    assert PP.main([str(f), "--workers", "0"]) == 2
++    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out), *G]) == 1
++    assert PP.main([str(f), "--plan-root", str(root), "--only", "nope", *G]) == 2
++    assert PP.main([str(root / "missing.json"), *G]) == 2
++    assert PP.main([str(f), "--workers", "0", *G]) == 2
+ 
+ 
+ def test_classify_and_first_diff():

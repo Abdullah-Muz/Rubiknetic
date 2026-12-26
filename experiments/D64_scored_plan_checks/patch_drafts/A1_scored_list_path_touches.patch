@@ -1,0 +1,138 @@
+DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
+Base: merge 2 with T1-T3 and SC1_01. New reason path_touches, category separate, with its evidence.
+
+diff --git a/experiments/E9_scored_g4/scored_list.py b/experiments/E9_scored_g4/scored_list.py
+index 3de4a164..d175ce81 100644
+--- a/experiments/E9_scored_g4/scored_list.py
++++ b/experiments/E9_scored_g4/scored_list.py
+@@ -34,6 +34,9 @@ Rules (R-ids are this module's; sources cited):
+                     not_plannable, compile_failure, no_eligible_fault_op; the D6 counts come from the manifest
+                     (P-187 N-R3-8 a, #13 a; Rev3 R3-11, R3-12). no_eligible_fault_op counts toward the 5 % total
+                     in the "excluded" count; the reason stays listed with each draw (P-188 X-1 a)           decided
++                    path_touches (⟦FILL: DECISION_LOG row⟧): the planner accepted the plan, but the gap check
++                    (experiments/D64_scored_plan_checks/gap_check.py, P-239) finds a path that touches at the trial's
++                    hold: a planner fault, category "separate" (counted toward the 5 % total under its own name)
+   R8 D6 stop rule   D6-counted skipped draws / all draws <= 5 % (P-183 D6; draft §3.3 (4)); computed only when the
+                     counts come from the manifest (R7)                                                  as R7
+   R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
+@@ -113,11 +116,12 @@ D6_COUNT_SOURCE = "manifest"   # R7/R8: the verdict derives the D6 counts from t
+                                # command-line counts are a cross-check only (P-187 N-R3-8 a; Rev3 R3-12)
+ SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "excluded", "compile_failure", "separate"
+                                # (counted toward D6's 5 % total, reported as its own count under its reason, in neither
+-                               # sub-count) or None (listed, not counted). The three reasons are P-187 N-R3-8 a's
++                               # sub-count) or None (listed, not counted). The first three reasons are P-187 N-R3-8 a's
+     "not_plannable": "excluded",           # Rev3 R3-12: not_plannable (excluded)
+     "compile_failure": "compile_failure",  # Rev3 R3-12: compile_failure (PLANNER_FAILURE)
+     "no_eligible_fault_op": "excluded",    # P-187 #13 a (counted toward D6's 5 %); P-188 X-1 a: in the "excluded"
+                                            # count; the reason stays listed with each skipped draw
++    "path_touches": "separate",            # ⟦FILL: DECISION_LOG row⟧ (D64 rule 1): a compiled plan with a touching path
+ }
+ 
+ UNDECIDED = {                  # rule parameter -> the decision it waits for
+@@ -144,6 +148,7 @@ EVIDENCE_FIELDS = {            # per skip reason: the fields of the skipped draw
+     "not_plannable": ("result",),                                 # planner.plan over the allowed set gave no plan
+     "compile_failure": ("result", "fail", "plan_sha256"),         # compile's fail dict; SHA-256 of the failed plan file
+     "no_eligible_fault_op": ("result", "fault", "op_kinds", "plan_sha256"),   # the compiled plan's op kinds and hash
++    "path_touches": ("result", "plan_sha256", "gap_result_sha256"),   # the compiled plan and the gap result (file bytes)
+ }
+ D6_SOURCES = ("manifest", "cli")
+ D6_CATEGORIES = ("excluded", "compile_failure", "separate", None)
+@@ -440,6 +445,8 @@ def evidence_problems(s: dict, fault, tag: str) -> list[str]:
+         probs.append(f"R10 {tag}: evidence result {ev.get('result')!r} != reason {reason!r}")
+     if "plan_sha256" in EVIDENCE_FIELDS[reason] and not _hex(ev.get("plan_sha256"), 64):
+         probs.append(f"R10 {tag}: evidence plan_sha256 {ev.get('plan_sha256')!r} is not a SHA-256 hex digest")
++    if "gap_result_sha256" in EVIDENCE_FIELDS[reason] and not _hex(ev.get("gap_result_sha256"), 64):
++        probs.append(f"R10 {tag}: evidence gap_result_sha256 {ev.get('gap_result_sha256')!r} is not a SHA-256 hex digest")
+     if reason == "compile_failure" and not (isinstance(ev.get("fail"), dict) and ev["fail"]):
+         probs.append(f"R10 {tag}: compile_failure evidence needs the compile's fail dict")
+     if reason == "no_eligible_fault_op":
+@@ -499,6 +506,10 @@ def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
+         if isinstance(e, dict):
+             entries.append(e)
+         probs += evidence_problems(s, fault_by_seed.get(s.get("seed")), tag)
++    gaps = sorted({str((s.get("evidence") or {}).get("gap_result_sha256")) for s in doc.get("skipped_draws") or []
++                   if isinstance(s, dict) and s.get("reason") == "path_touches" and isinstance(s.get("evidence"), dict)})
++    if len(gaps) > 1:
++        probs.append(f"R10: {len(gaps)} gap results {gaps}: every path_touches draw must come from one measurement")
+     commits = sorted({str(e.get("compiler_commit")) for e in entries})
+     if len(commits) > 1:
+         probs.append(f"R10: {len(commits)} compiler commits {commits}: every plan and skipped draw must come from one")
+diff --git a/tests/test_g4_scored_list.py b/tests/test_g4_scored_list.py
+index df7497cd..69a49646 100644
+--- a/tests/test_g4_scored_list.py
++++ b/tests/test_g4_scored_list.py
+@@ -99,7 +99,8 @@ def test_registered_rules_are_the_p187_decisions():
+     assert SL.RERUN_SEEDS == [33000, 33001]
+     assert SL.D6_COUNT_SOURCE == "manifest"                                                    # N-R3-8 a
+     assert SL.SKIPPED_DRAW_REASONS == {"not_plannable": "excluded", "compile_failure": "compile_failure",
+-                                       "no_eligible_fault_op": "excluded"}    # #13 a counted; P-188 X-1 a
++                                       "no_eligible_fault_op": "excluded",     # #13 a counted; P-188 X-1 a
++                                       "path_touches": "separate"}             # D64 rule 1
+     assert SL.undecided() == [] and SL.rule_value_problems(RULES) == []
+     # the sub-blocks hold exactly each block's size; fault sub-blocks follow the §4 order TF1..TF5
+     for b, f in SL.SCORED_EXP_FAULT.items():
+@@ -239,9 +240,9 @@ def test_r8_d6_stop_rule(lst):
+     d["skipped_draws"][1]["reason"] = "no_eligible_fault_op"                            # #13 a: counted too
+     assert _has(_probs(root, d), "R8: 2 of 32 draws")
+     assert SL.d6_counts(d["skipped_draws"], RULES) == {"excluded": 2, "compile_failures": 0,
+-                                                       "separate": {}, "d6_total": 2,
++                                                       "separate": {"path_touches": 0}, "d6_total": 2,
+                                                        "not_counted": 0, "unknown_reasons": []}
+-    assert _has(_probs(root, d), "R8: 2 of 32 draws counted toward D6 (2 excluded, 0 compile failures; 6.")
++    assert _has(_probs(root, d), "R8: 2 of 32 draws counted toward D6 (2 excluded, 0 compile failures, 0 path_touches; 6.")
+     d["trials"][1]["r"] = 0
+     d["skipped_draws"] = d["skipped_draws"][:1]
+     assert _probs(root, d, compile_provenance=None) == []                                # 1 / 31 = 3.2 %
+@@ -306,7 +307,7 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
+                            "evidence": _evidence("no_eligible_fault_op", "TF3", ["turn", "b_receive", "a_receive"])}]
+     assert _probs(root, d) == []
+     assert SL.d6_counts(d["skipped_draws"]) == {"excluded": 1, "compile_failures": 0,
+-                                                "separate": {}, "d6_total": 1,
++                                                "separate": {"path_touches": 0}, "d6_total": 1,
+                                                 "not_counted": 0, "unknown_reasons": []}
+ 
+ 
+@@ -391,7 +392,7 @@ def test_verdict_d6_counts_from_the_manifest_cli_cross_check_only():
+         return p.get("plan_counts"), c
+     p, c = pend()                                                     # no flags: derived from the manifest
+     assert p is None and (c["excluded"], c["compile_failures"], c["source"]) == (2, 1, "manifest")
+-    assert c["separate"] == {} and c["d6_total"] == 3                 # P-188 X-1 a: no_eligible_fault_op is excluded
++    assert c["separate"] == {"path_touches": 0} and c["d6_total"] == 3                 # P-188 X-1 a: no_eligible_fault_op is excluded
+     assert c["cross_check"] is None
+     p, c = pend(2, 1)                                                 # flags agree
+     assert p is None and c["cross_check"] is True and "note" not in c
+@@ -426,6 +427,34 @@ def test_r10_registered_values():
+                 "rule R10")
+ 
+ 
++def _touching(sha="d" * 64, gap="e" * 64, **over):
++    return {"seed": 33004, "r": 0, "reason": "path_touches", "draw_seed": 533004, "compile": copy.deepcopy(PROV),
++            "evidence": {"result": "path_touches", "plan_sha256": sha, "gap_result_sha256": gap, **over}}
++
++
++def test_r7_r8_path_touches_is_counted_on_its_own():
++    c = SL.d6_counts([_touching()], RULES)
++    assert c["separate"] == {"path_touches": 1} and c["excluded"] == c["compile_failures"] == 0 and c["d6_total"] == 1
++
++
++def test_r10_evidence_of_a_touching_path():
++    assert SL.evidence_problems(_touching(), None, "x") == []
++    assert _has(SL.evidence_problems(_touching(gap="e"), None, "x"), "R10 x: evidence gap_result_sha256 'e'")
++    assert _has(SL.evidence_problems(_touching(sha=None), None, "x"), "R10 x: evidence plan_sha256 None")
++    s = _touching()
++    del s["evidence"]["gap_result_sha256"]
++    assert _has(SL.evidence_problems(s, None, "x"), "R10 x: evidence fields")
++
++
++def test_r10_touching_paths_come_from_one_measurement(lst):
++    root, doc = lst
++    d = copy.deepcopy(doc)
++    d["skipped_draws"] = [_touching(), {**_touching(gap="f" * 64), "seed": 33006, "draw_seed": 533006}]
++    assert _has(_probs(root, d), "R10: 2 gap results")
++    d["skipped_draws"][1]["evidence"]["gap_result_sha256"] = "e" * 64
++    assert not _has(_probs(root, d), "R10: 2 gap results")
++
++
+ def test_r10_every_trial_carries_provenance(lst):
+     root, doc = lst
+     d = copy.deepcopy(doc)

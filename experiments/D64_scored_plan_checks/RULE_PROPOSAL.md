@@ -46,7 +46,9 @@ Described here; written as patch drafts in `patch_drafts/`, applied nowhere. The
 | `experiments/E9_scored_g4/plan_provenance.py` | a draw listed as `path_touches` must compile again byte for byte, and the same test as `gap_check.py confirm` must pass, in both directions |
 | `experiments/E9_scored_g4/run.py` | the three programs of this folder, their tests and the gap result become frozen paths |
 | freeze edits FC2 and FC3 | both pin the list of frozen paths (FC2 the count 82 or 85, FC3 the count 85 and its checksum) and must be made again |
-| tests | also those that pin the list of reasons: `tests/test_g4_scored_list.py:101` and `:422` |
+| tests | also those that pin the list of reasons and the counts: `tests/test_g4_scored_list.py:101`, `:242`, `:245`, `:309`, `:393` and `:422` |
+| `tools/sim_import_graph.py` | sorts every frozen path by its role; without an entry its test fails |
+| `fault_smoke_d3/test_fault_smoke_d3.py` | pins the number of frozen paths (text edit P16) |
 | `PREREG_REV3_CANDIDATE.md` §3.3 (3), (4), (6) | the reason, the count and the rule. **In the freeze commit, after the patches (P-211 e).** The first line of (6) must stay as it is until patch 01R is in, otherwise 01R fails; 01R itself brings a sentence in (4) that lists the counted reasons, where `path_touches` is to be added afterwards |
 
 The sentence that E1C reads the planner's own values is a separate edit after 01R (correction 14 in `TEXT_CORRECTIONS_PROPOSAL.md`). E1C itself is approved (P-202 (2)); patch 01R need not change.

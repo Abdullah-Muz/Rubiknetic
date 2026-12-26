@@ -1,0 +1,58 @@
+DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
+In the freeze commit after S, SC1_02 and FC1. Five more frozen paths (85 to 90).
+
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index 6cb88585..d006a0cd 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -135,6 +135,12 @@ FROZEN_PATHS = [
+     "experiments/E9_scored_g4/pilot_r2/make_trials.py",  # imported by check_plans.py (parse_seeds, parse_replace)
+     "tests/test_g4_check_plans.py",                      # its G6 tests (E1C), frozen with it (R-30 A)
+     "tests/test_g4_plan_provenance.py",                  # its tests (P-192)
++    "experiments/D64_scored_plan_checks/gap_check.py",   # real gaps of every scored plan (P-239); run by plan_provenance.py
++    "experiments/D64_scored_plan_checks/gap_measure.py", # imported by gap_check.py
++    "experiments/D64_scored_plan_checks/plan_table.py",  # imported by gap_check.py; the list of the plans
++    "experiments/D64_scored_plan_checks/test_d64_plan_checks.py",   # their tests
++    "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json",   # the gap result of the scored plans; written at
++                                                         # the freeze (WRITTEN_AT_FREEZE), named by the evidence of R10
+     "experiments/D28_g4_planner/compile_batch.py",       # batch driver of the scored compile (allowed set, k / exclude-ranks)
+     "experiments/D33_edge_precheck/precheck.py",         # stand_sweep / StandScene, called by the G-1 c carry stand gate
+     "tests/test_d28_carry_stand_gate.py",                # tests of the G-1 c gate (P-188; D39 verification)
+@@ -200,7 +206,8 @@ FROZEN_PATHS = [
+     "experiments/E8_scored_g2/trials.py",                # imported by residual_arm.py (G2 trial helpers)
+     "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
+ ]
+-WRITTEN_AT_FREEZE = ("experiments/E9_scored_g4/scored_trials.json",)   # frozen paths that do not exist before the
++WRITTEN_AT_FREEZE = ("experiments/E9_scored_g4/scored_trials.json",
++                     "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json")   # do not exist before the
+                                                      # freeze; a scored start is refused while one is missing
+ SCORED_LIST = HERE / "scored_list.py"                # loaded from source by scored_list_rules() (frozen path above)
+ MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
+diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
+index 6240cf94..3318162d 100644
+--- a/tests/test_scored_g4_runner.py
++++ b/tests/test_scored_g4_runner.py
+@@ -515,7 +515,8 @@ def test_frozen_paths_exist_and_keep_the_provisional_note():
+     Until then a scored start is refused (test_scored_start_needs_the_registered_list); a frozen path that does not
+     exist matches nothing in `git diff` / `git status`, and an uncommitted list is refused by require_clean_commit."""
+     assert set(R.WRITTEN_AT_FREEZE) <= set(R.FROZEN_PATHS)
+-    assert R.WRITTEN_AT_FREEZE == (R.SCORED_TRIALS_FILE.relative_to(REPO).as_posix(),)
++    assert R.WRITTEN_AT_FREEZE == (R.SCORED_TRIALS_FILE.relative_to(REPO).as_posix(),
++                                   "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json")     # D64: gap result
+     assert "experiments/E9_scored_g4/scored_list.py" in R.FROZEN_PATHS
+     for p in R.FROZEN_PATHS:
+         assert (REPO / p).exists() or p in R.WRITTEN_AT_FREEZE, p
+diff --git a/tools/sim_import_graph.py b/tools/sim_import_graph.py
+index c2a52012..91c9601c 100644
+--- a/tools/sim_import_graph.py
++++ b/tools/sim_import_graph.py
+@@ -97,6 +97,9 @@ COMPILER_PATHS = (
+     "experiments/D22_face_reach/graph.py", "experiments/D22_face_reach/reach.py",
+     "experiments/D26_handoff_pilot/tour_plan.py", "experiments/D26_handoff_pilot/transit.py",
+     "experiments/D26_handoff_pilot/turn_plan.py", "experiments/E9_scored_g4/plan_provenance.py",
++    # D64 (P-239): the gap check of the compiled plans, its modules and tests; frozen since the freeze commit
++    "experiments/D64_scored_plan_checks/gap_check.py", "experiments/D64_scored_plan_checks/gap_measure.py",
++    "experiments/D64_scored_plan_checks/plan_table.py", "experiments/D64_scored_plan_checks/test_d64_plan_checks.py",
+ )
+ # Compiler-role paths that become frozen only when freeze-edit proposal Appendix C is applied (R-30 A: the independent
+ # plan gate on compiled plans and the module it imports; rehearsal finding F1). Until then they are not in FROZEN_PATHS,
