@@ -5,7 +5,9 @@ MEMORY. Before a solve: ``START_FREE_GB`` available without a break for ``START_
 seconds, every ``FAST_S`` seconds below ``FAST_BELOW_GB``: available memory, free swap, the system's counter of memory kills, boot id, and
 the worker's size, resident and swapped memory. Each reading is one line of ``memory.jsonl``, chained by SHA-256; the last hash goes
 into the attempt registry when a solve ends. Below ``PAUSE_BELOW_GB`` the worker is halted, at ``START_FREE_GB`` it goes on; below
-``STOP_BELOW_GB``, or after ``PAUSE_MAX_S`` of pause, the runner ends its own solve.
+``STOP_BELOW_GB``, or after ``PAUSE_MAX_S`` of pause, the runner ends its own solve. A guarded process that the worker has started (the compiler of a
+camera solve, ``g6_guard.py``) belongs to the solve: its memory is counted with the worker's, it is halted, continued and ended with it, and each reading
+says what the runner saw of it (``guarded``).
 
 WHAT PROVES AN OUTSIDE CRASH (``cause``). Only what the RUNNER ITSELF saw, from its own memory and not from the file, logged in the
 registry (``run_ended``) before anything else is written:
@@ -150,6 +152,33 @@ def own_state(pids, proc: Path | None = None) -> dict:
             for n, k in (("size_gb", "VmSize"), ("rss_gb", "VmRSS"), ("swap_gb", "VmSwap"))}
 
 
+GUARD_CHILD = b"g6_guard_child.py"
+
+
+def guarded(pids, proc: Path | None = None) -> list[dict]:
+    """The guarded processes that our workers have started and that still live, as the kernel shows them; nothing is asked of the worker. ``bound``: it has a filter of system calls that its worker has not. That
+    comes after its order to the kernel to end it together with the worker, so from then on it may be halted: before, a halted one could stay behind for good if the worker died (P-229)."""
+    root, out = Path(proc or OWN_PROC), []
+    filters = {}
+    for p in pids:
+        try:
+            filters[int(p)] = int(_table(root / str(p) / "status").get("Seccomp_filters", 0))
+        except (OSError, ValueError):
+            pass
+    for d in root.glob("[0-9]*") if filters else ():
+        try:
+            state, parent = (d / "stat").read_text().rpartition(")")[2].split()[:2]
+            if int(parent) not in filters or GUARD_CHILD not in (d / "cmdline").read_bytes():
+                continue
+            t = _table(d / "status")
+            if "VmRSS" in t:
+                out.append({"pid": int(d.name), "gb": round((int(t["VmRSS"]) + int(t.get("VmSwap", 0))) / 1024 ** 2, 3), "halted": state == "T",
+                            "bound": int(t.get("Seccomp_filters", 0)) > filters[int(parent)]})
+        except (OSError, ValueError):                 # it ended while we looked
+            continue
+    return sorted(out, key=lambda g: g["pid"])
+
+
 def own_memory_gb(pids, proc: Path | None = None) -> float | None:
     """Resident plus swapped memory of our worker processes (review A4: a leak can sit in swap)."""
     s = own_state(pids, proc)
@@ -225,12 +254,21 @@ class MemoryWatch:
     def interval(self) -> float:
         return min(FAST_S, SAMPLE_S) if self.free is not None and self.free < FAST_BELOW_GB else SAMPLE_S
 
-    def _send(self, sig) -> None:
-        for p in self.pids():
+    def _send(self, sig, inner=()) -> None:
+        """To the workers first: a worker that sees its guarded process end would write a record of a failed start."""
+        for p in (*self.pids(), *(g["pid"] for g in inner)):
             try:
                 self.kill(p, sig)
             except OSError:
                 pass
+
+    def _halt_guarded(self, inner: list[dict]) -> None:
+        for g in inner:
+            if g["bound"] and not g["halted"]:
+                try:
+                    self.kill(g["pid"], signal.SIGSTOP)
+                except OSError:
+                    pass
 
     def tick(self) -> str:
         free, act = self.mem(), "run"
@@ -244,12 +282,13 @@ class MemoryWatch:
             else:
                 act = "resume" if free is not None and free >= START_FREE_GB else "paused"
         pids = list(self.pids())
-        own = own_state(pids)
+        inner = guarded(pids)
+        own = own_state([*pids, *(g["pid"] for g in inner)])
         try:
             m = snapshot()
         except (OSError, ValueError, KeyError):
             m = {"boot_id": None, "oom_kill": None, "swap_free_gb": None}
-        r = {"free_gb": free, "swap_free_gb": m["swap_free_gb"], "oom_kill": m["oom_kill"], "boot_id": m["boot_id"], "pids": pids, **own,
+        r = {"free_gb": free, "swap_free_gb": m["swap_free_gb"], "oom_kill": m["oom_kill"], "boot_id": m["boot_id"], "pids": pids, "guarded": inner, **own,
              "own_gb": None if own["rss_gb"] is None else round(own["rss_gb"] + own["swap_gb"], 3), "act": act}
         if not self.readings:
             self.alive()                              # registry line: this attempt did run (it cannot be declared "never begun")
@@ -257,12 +296,15 @@ class MemoryWatch:
         self._log({"time": _now(), **self.who, **r})
         if act == "pause":
             self._send(signal.SIGSTOP)
+            self._halt_guarded(inner)
             self.paused_at = self.clock()
+        elif act == "paused":
+            self._halt_guarded(inner)                 # one that was still starting when the pause began
         elif act == "resume":
             self.release()
         elif act == "stop":
             self.stopped, self.stop_reason = True, self.stop_reason or why      # logged first, then the solve is ended; the first reason stays
-            self._send(signal.SIGKILL)
+            self._send(signal.SIGKILL, inner)
         if act != "run":
             self.log(f"MEMORY {act}: {free} GB free, solve {self.who.get('tid')} attempt {self.who.get('attempt')}")
         return act
@@ -270,7 +312,7 @@ class MemoryWatch:
     def release(self) -> None:
         """Continue a halted worker (also before the pool is closed, which would wait for it forever)."""
         if self.paused_at is not None:
-            self._send(signal.SIGCONT)
+            self._send(signal.SIGCONT, guarded(list(self.pids())))
             self.pause_sum += self.clock() - self.paused_at
             self.paused_at = None
 

@@ -372,7 +372,7 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | When | Rule |
 |---|---|
 | **Before** a solve | at least 6 GB available, stable for 10 minutes (as for PR3's start 3). Otherwise wait, up to 6 hours |
-| **During** a solve, every 30 s, every 5 s below 3 GB | one line logged: available memory, free swap, the counter of memory kills, and the size of our worker with swap. The lines are chained by hash, and the last hash goes into the attempt registry when the solve ends. Below 2 GB: the solve is paused; simulated time stands still and nothing is lost. It goes on when 6 GB are free again |
+| **During** a solve, every 30 s, every 5 s below 3 GB | one line logged: available memory, free swap, the counter of memory kills, and the size of our worker with swap. The lines are chained by hash, and the last hash goes into the attempt registry when the solve ends. Below 2 GB: the solve is paused; simulated time stands still and nothing is lost. It goes on when 6 GB are free again. The guarded process that compiles in a camera solve is counted and paused with the worker |
 | Below 1 GB, or paused for 6 hours | the runner ends its own solve before the system does. This counts as an outside crash (§5.4) |
 
 `INFERENCE`: a long solve needs 1.0 to 1.5 GB. Pausing stops only our own growth; if the other program takes everything within seconds, the system may still kill us.

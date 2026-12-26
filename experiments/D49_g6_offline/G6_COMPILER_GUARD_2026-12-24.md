@@ -43,7 +43,7 @@ Before it sends the input, the caller looks from outside whether the second filt
 2. That the plan is right. It shows only where the answer cannot come from.
 3. While loading, a program that means harm could spoil the second filter; the count from outside shows that one is there, not what it says. The guard is built against mistakes. The compiler's files are frozen and pinned.
 4. MuJoCo, numpy and scipy are trusted, not compared by hash. The kernel is trusted.
-5. **When memory gets short, the runner halts its worker, not this process.** It goes on computing within its own limit (proposal 1,500 MB; compiling alone needs about 660 MB). To halt it as well, `g6_interruptions.py` would have to know it: stage 2.
+5. ~~When memory gets short, the runner halts its worker, not this process.~~ **Changed 2026-12-26 (section 7):** in a solve the runner halts, counts and ends this process together with its worker. Not halted is only its first moment, before its filter is on.
 6. That a compile inside gives the same bytes as outside. That is the test of stage 2: the ten plans of round 3. It compiles, so it needs the user's yes.
 
 ## 4. What was tried
@@ -105,7 +105,7 @@ Before it sends the input, the caller looks from outside whether the second filt
 | `g6_camera_start.py`, `g6_rescore.py`, `g6_camera_run.py`, `g6_camera_g5.py` | the word `COMPILED`; the compiler's own program (W1, W2) |
 | `g6_integrity.py` | the new file on the pinned list |
 | `g6_compiler_start.py`, `results/g6_compiler_files_2026-12-25.json` (new) | the list of files and the short real start. Not on the pinned list yet: that belongs to the connection |
-| later, for the connection: `g6_interruptions.py` | not changed now |
+| `g6_interruptions.py` (2026-12-26, not reviewed) | the runner's memory rule knows the guarded process (section 7) |
 
 **No frozen, planner or controller file changes.** They are read, pinned by hash, and copied into the process.
 
@@ -114,7 +114,7 @@ Before it sends the input, the caller looks from outside whether the second filt
 | Stage | Content | Needs | State |
 |---|---|---|---|
 | 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner, attempts to break it, real plans saved and read back | nothing | **done, reviewed, repaired;** second look open |
-| 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | **loading: done 2026-12-26.** Halting: built and tested with a toy, off unless asked for, not connected to the runner |
+| 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | **loading: done 2026-12-26.** Halting: the guard's own (`Pause`) is for runs without a runner (A, B, long plans); in a solve the runner does it (section 7), tested with a toy |
 | 3 | round 3's plans inside against the stored ones, byte for byte | the program is written ([page](G6_COMPILE_ONE_PLAN_2026-12-26.md)); 15 to 28 minutes for each plan (`FACT`, round 3) | **one plan: SAME.** Two more recommended ([run B](G6_RUN_B_CARD_2026-12-26.md)): needs a yes |
 | 4 | connection, then a review | G5's parts | open |
 
@@ -228,3 +228,23 @@ nice -n 19 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_mujoc
 **What it cannot show:** memory and time with the real meshes; the compiler's own code after the imports; whether the real numbers agree to the last digit; shapes and mesh faults that only the robot's files have. If it says SAME, the real start can still fail for these reasons.
 
 **Tested beforehand with a stand-in for MuJoCo:** all outcomes, both processes, the real guard (`test_d49_mujoco_tiny.py`). **Then run once with real MuJoCo:** it accepted the model.
+
+## 7. Memory in a solve: the runner's rule includes this process (2026-12-26; `PROPOSAL`, not reviewed)
+
+**What was wrong** (`FACT`, from the code): the runner looked only at its worker. The compiler is a process that the worker starts. So during a memory pause it went on, and its 530 MB (run A) stood in no reading.
+
+**Now** (`g6_interruptions.py`, `guarded` and `MemoryWatch`):
+- At every reading the runner looks for the guarded processes of its worker, in the kernel's own tables. It asks neither the worker nor the process.
+- Their memory is counted with the worker's. Each line of `memory.jsonl` says what was seen: process, memory, halted or not.
+- They are halted, continued and ended together with the worker. One that is still starting is not halted, because it could stay behind if the worker died (P-229); the next reading, 5 seconds later, catches it.
+- Halted time does not count as time used, neither for the worker's clock nor for the compiler's limit.
+- When the runner ends a solve, the worker goes first. Otherwise the worker could still write "the start failed", and a shortage from outside would count as our failure.
+
+**The guard's own halt is not used in a solve, on purpose.** It ends the process by itself below 1,000 MB or after an hour. In a solve that would be a failed start, never repeated. The plan (draft v3.1, §5.4 and §6.3) calls the same shortage an outside crash with one restart. So one rule decides, the runner's.
+
+**Is the planned memory still right?** `INFERENCE`: yes. The worker needs about 513 MiB at the start, the compiler 528 (run A): 1,041 together. A short solve is planned with 1,003 at its end, and only more than 1.5 times that (1,504) counts as our own fault. A compiler that takes twice its usual memory reaches it, and that is right.
+
+**Not changed:** the guard, the scorers, the form of the evidence. **Not shown:** a real compile during a real solve; that comes with the connection.
+
+**Tests:** `test_d49_guard_memory.py`, with the real guard and a toy: a halt longer than the process's own limit gives the same answer; nothing stays behind, whoever ends it; only processes of our own worker are taken.
+**For the reader:** `guarded` (is `bound` a safe sign?), `_send`, `_halt_guarded`, `tick`, `release`.

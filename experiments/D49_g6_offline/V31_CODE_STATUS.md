@@ -550,3 +550,5 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 **After the review `00312fa5` (2026-12-26):** run B takes 528163 and 528165; kept plans are written in one move and checked by checksum. Long plans: D64 is out, a finished plan can be judged later, both compiles first, 6.5 hours for each, CHECKS DISAGREE has a code of its own. Drafts of the two questions: `G6_QUESTIONS_DRAFT_2026-12-26.md`. Nothing was run.
 
 **After the second look `8a0f205d` (2026-12-26):** one window only (lock of the kernel), seen by the aiming launcher through `replay_g6_compile.py`, NOT MEASURED (54) apart from GAPS BAD, a finished plan survives a signal while it is written. Nothing was run.
+
+**The runner's memory rule and the compiler (2026-12-26, not reviewed):** `g6_interruptions.py` counts, halts, continues and ends the guarded process together with the worker, and writes down what it saw of it. `test_d49_guard_memory.py`; `G6_COMPILER_GUARD_2026-12-24.md`, section 7.
