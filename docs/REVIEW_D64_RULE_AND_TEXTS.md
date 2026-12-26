@@ -8,8 +8,8 @@ MuJoCo was not loaded, `gap_check.py measure` and the author's tests were not ru
 | Piece | Verdict |
 |---|---|
 | Rule (`RULE_PROPOSAL.md`) | **Change first.** The idea is right and opens no way to pick a tour. As written, it cannot be carried out, and it books a planner fault as "excluded" |
-| Texts 6, 8, 10b, 2, 12 | **As they stand** (6, 8, 10b now; 2 and 12 with the freeze). 8: see section 3 about line numbers |
-| Texts 5, 7, 9, 10a, 11a, 11b, 11c, 11d, 4a, 4b, 13 | **Small changes first** (section 3) |
+| Texts 6, 8, 9, 10a, 10b, 2, 4a, 12 | **As they stand** (6, 8, 9, 10a, 10b now; 2, 4a and 12 with the freeze). 8 and 9: see section 3 about line numbers |
+| Texts 5, 7, 11a, 11b, 11c, 11d, 4b, 13 | **Small changes first** (section 3) |
 | Text 1 | As it stands, once D64 is on `main` |
 | Text 3 | **Drop it.** Its old text no longer exists after patch 01R |
 | Hand-over row in `gap_measure.py` | **Right by reading.** Measure it before it is used |
@@ -80,7 +80,7 @@ Checked: every old text occurs exactly once on `main` (`21b53300`), and page and
 | 11d | It deletes the historical "(31.8 mm)". Write "well below the next carry (31.8 mm; really 22.8 mm in the 28 pilot plans, P-239, P-261)" |
 | 11b, 11d, 4b | 22.8 mm was found in the 28 pilot plans only. Add "in the 28 pilot plans" |
 | 11a | Add: "Arm B's open hand rolling back after a turn, which was not looked at here, comes as near to the stand as 10.7 mm." Otherwise "every other allowed motion is ≥ 12.1 mm" (line 157) and "(1.2, 12.1]" (line 96) read as if they covered it |
-| 4a, 4b, 7, 9, 10a, 11a to 11d, 13 | The values 22.8, 23.6, 26.4 and 12.95 are not in P-239 or its page. Cite "P-239, P-261" (10a: also P-265) |
+| 4b, 7, 11a to 11d, 13 | The values 22.8, 23.6 and 26.4 are not in P-239 or its page. Cite "P-239, P-261"; P-261 names the result that holds them |
 | 5 | "at one of the two grip depths" becomes "at one or both of the two grip depths": three of the 13 lie below at both |
 | 13 | "0.86" becomes "0.87", as in D35 (stored value 0.865) |
 | 3 | Drop. In its place, after 01R: "This check reads the compiler's own values, which can be too large (P-239); the real gaps are in the result of `gap_check.py`" |
