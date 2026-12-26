@@ -2,6 +2,8 @@
 
 **2026-12-26. DEVELOPMENT, UNSCORED, on paper; not reviewed.** Base: P-256, P-257, `results/REPORT_aim_step2_2026-12-26.json`. Numbers: `aim_data.py`, `aim_next_numbers.py`, `results/aim_next_numbers_2026-12-26.json`. The result of step 2 stays **NOT DECIDED**. Its 13 half turns are seen data; nothing here confirms anything.
 
+**REPLACED by `AIM_NEXT_FOR_THE_USER_V2.md` (2026-12-26, after the review `82866a05`, CHANGES NEEDED FIRST).** The text below is unchanged and partly wrong; the new page says where.
+
 > Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.
 
 ## 1. In short

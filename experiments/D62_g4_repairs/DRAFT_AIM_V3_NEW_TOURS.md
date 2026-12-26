@@ -2,6 +2,8 @@
 
 **DRAFT. NOT APPROVED. Nothing may be started from this page.** 2026-12-26; DEVELOPMENT, UNSCORED; not reviewed. P-257 covers preparing it, not running it. All of it is PROPOSAL. Step 2 ended NOT DECIDED (P-256). Why this step: `AIM_STEP2_EXPLAINED_AND_NEXT.md`.
 
+**REPLACED by `DRAFT_AIM_V3_NEW_TOURS_V2.md` (2026-12-26, after the review `82866a05`, CHANGES NEEDED FIRST).** The text below is unchanged and partly wrong; the new page says where.
+
 > Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.
 
 ## 1. Question

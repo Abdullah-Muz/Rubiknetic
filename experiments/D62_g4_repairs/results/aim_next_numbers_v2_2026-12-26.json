@@ -1,0 +1,413 @@
+{
+ "finding 2: what an aim leaves behind": {
+  "change of the start by the angle (rms)": 0.65,
+  "change left after the turn (rms)": 0.47,
+  "after the next handoff, in arm B's hand (rms, 12)": 0.31,
+  "largest there": 0.49,
+  "kept through the next pair of handoffs (room x, y, z)": [
+   0.46,
+   0.89,
+   0.84
+  ],
+  "usual miss of the start (rms)": 0.33,
+  "receives between two half turns": {
+   "2": 5,
+   "4": 5,
+   "6": 4,
+   "8": 2,
+   "10": 3,
+   "12": 1
+  },
+  "whole tours with a copy at every half turn, simulated seconds": {
+   "mean": 668,
+   "longest": 765,
+   "tours": 11
+  }
+ },
+ "finding 5": {
+  "correlation of wanted angle and recorded twist": {
+   "the 13": 0.83,
+   "round 3, numbers from D10 and PR2": 0.62,
+   "all 18 tours, numbers from the others": 0.67,
+   "D10 and PR2 only, numbers from the others": 0.65
+  },
+  "mean recorded twist, wanted below / from 0.6": [
+   0.58,
+   1.35
+  ],
+  "largest recorded twist, wanted below 0.6": 1.24,
+  "border from D10 and PR2 alone: the table's usual miss": 0.57,
+  "the 13 (seen), aimed only from 0.57": {
+   "G": 0.55,
+   "aimed": 5,
+   "worse": 1,
+   "mean square of the turns below the border, without and with the angle": [
+    0.4,
+    0.48
+   ]
+  },
+  "the 13 (seen), aimed only from 0.6": {
+   "G": 0.6,
+   "aimed": 4,
+   "worse": 0,
+   "mean square of the turns below the border, without and with the angle": [
+    0.37,
+    0.51
+   ]
+  },
+  "per axis (across the pads, about the normal)": {
+   "cube moved per degree sent": [
+    0.77,
+    1.23
+   ],
+   "twist per degree the cube moved": [
+    -1.33,
+    -1.32
+   ]
+  },
+  "the two rest places of a turn lie apart by (rms)": 0.32
+ },
+ "chances of the words, ten tours, look after five": {
+  "round 3": {
+   "full gain": {
+    "LESS TWIST IN NEW TOURS": 68,
+    "NOT DECIDED": 30,
+    "NOT DECIDED: too few large turns": 2,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 15,
+     "middle third": 92,
+     "highest third": 100
+    },
+    "too few large turns, per cent of runs": 22
+   },
+   "only half of the turns answer": {
+    "NOT DECIDED": 51,
+    "LESS TWIST IN NEW TOURS": 27,
+    "DOES NOT HELP": 9,
+    "NOT DECIDED: too few large turns": 7,
+    "ended after five: does not help": 6,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 11,
+     "middle third": 27,
+     "highest third": 44
+    },
+    "too few large turns, per cent of runs": 23
+   },
+   "swapped by lot": {
+    "NOT DECIDED: too few large turns": 58,
+    "NOT DECIDED": 33,
+    "LESS TWIST IN NEW TOURS": 5,
+    "ended after five: does not help": 2,
+    "DOES NOT HELP": 1,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 0,
+     "middle third": 2,
+     "highest third": 13
+    },
+    "too few large turns, per cent of runs": 86
+   },
+   "every twist 14 % larger": {
+    "ended after five: does not help": 71,
+    "NOT DECIDED: too few large turns": 15,
+    "DOES NOT HELP": 14,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 0,
+     "middle third": 0,
+     "highest third": 0
+    },
+    "too few large turns, per cent of runs": 22
+   },
+   "every turn answers half as strongly": {
+    "LESS TWIST IN NEW TOURS": 96,
+    "NOT DECIDED": 4,
+    "NOT DECIDED: too few large turns": 0,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 89,
+     "middle third": 100,
+     "highest third": 100
+    },
+    "too few large turns, per cent of runs": 22
+   },
+   "every turn answers a quarter more strongly": {
+    "NOT DECIDED": 46,
+    "LESS TWIST IN NEW TOURS": 27,
+    "NOT DECIDED: too few large turns": 19,
+    "DOES NOT HELP": 6,
+    "ended after five: does not help": 2,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 0,
+     "middle third": 10,
+     "highest third": 73
+    },
+    "too few large turns, per cent of runs": 22
+   }
+  },
+  "all 18 tours": {
+   "full gain": {
+    "LESS TWIST IN NEW TOURS": 100,
+    "NOT DECIDED": 0,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 100,
+     "middle third": 100,
+     "highest third": 100
+    },
+    "too few large turns, per cent of runs": 2
+   },
+   "only half of the turns answer": {
+    "LESS TWIST IN NEW TOURS": 64,
+    "NOT DECIDED": 31,
+    "ended after five: does not help": 3,
+    "DOES NOT HELP": 2,
+    "NOT DECIDED: too few large turns": 0,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 51,
+     "middle third": 65,
+     "highest third": 77
+    },
+    "too few large turns, per cent of runs": 1
+   },
+   "swapped by lot": {
+    "NOT DECIDED: too few large turns": 53,
+    "NOT DECIDED": 31,
+    "DOES NOT HELP": 6,
+    "ended after five: does not help": 5,
+    "LESS TWIST IN NEW TOURS": 5,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 0,
+     "middle third": 1,
+     "highest third": 16
+    },
+    "too few large turns, per cent of runs": 67
+   },
+   "every twist 14 % larger": {
+    "ended after five: does not help": 94,
+    "DOES NOT HELP": 5,
+    "NOT DECIDED: too few large turns": 1,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 0,
+     "middle third": 0,
+     "highest third": 0
+    },
+    "too few large turns, per cent of runs": 2
+   },
+   "every turn answers half as strongly": {
+    "LESS TWIST IN NEW TOURS": 100,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 100,
+     "middle third": 100,
+     "highest third": 100
+    },
+    "too few large turns, per cent of runs": 2
+   },
+   "every turn answers a quarter more strongly": {
+    "LESS TWIST IN NEW TOURS": 100,
+    "NOT DECIDED": 0,
+    "successes in which G falls to 0 or below without one tour": 0,
+    "less twist by share of large turns": {
+     "lowest third": 99,
+     "middle third": 100,
+     "highest third": 100
+    },
+    "too few large turns, per cent of runs": 2
+   }
+  }
+ },
+ "hours": {
+  "as in step 1": {
+   "plans": 3.4,
+   "trial": 0.5,
+   "tours": 24.9,
+   "together": 28.8,
+   "longest tour": 2.8
+  },
+  "usual": {
+   "plans": 3.4,
+   "trial": 0.6,
+   "tours": 27.8,
+   "together": 31.8,
+   "longest tour": 3.2
+  },
+  "slow": {
+   "plans": 4.5,
+   "trial": 0.8,
+   "tours": 40.8,
+   "together": 46.1,
+   "longest tour": 4.7
+  }
+ },
+ "whole way": {
+  "inputs": {
+   "today's twist risk": 0.5,
+   "false alarm in 20 tours": 0.23,
+   "after a repair (assumed)": 0.05,
+   "with one allowed (drop page)": 0.03,
+   "less twist": 0.55,
+   "G then": 0.45
+  },
+  "chances": {
+   "today's robot": 0.39,
+   "aiming": 0.54,
+   "drop check repaired, no aiming": 0.45,
+   "today's robot, one false alarm allowed": 0.49,
+   "aiming, one false alarm allowed": 0.68,
+   "aiming and drop check in one practice round": 0.65,
+   "the same, and only the drop check if aiming fails": 0.67,
+   "if everything before the scored run works": {
+    "aiming": 0.72,
+    "drop check": 0.48,
+    "both": 0.89
+   },
+   "the practice round itself passes": {
+    "aiming": 0.85,
+    "drop check": 0.69,
+    "both": 0.94
+   }
+  },
+  "if an input is different": {
+   "today's twist risk 0.15": {
+    "today's robot": 0.65,
+    "aiming": 0.7,
+    "drop check repaired, no aiming": 0.79,
+    "today's robot, one false alarm allowed": 0.82,
+    "aiming, one false alarm allowed": 0.88,
+    "aiming and drop check in one practice round": 0.79,
+    "the same, and only the drop check if aiming fails": 0.86,
+    "if everything before the scored run works": {
+     "aiming": 0.75,
+     "drop check": 0.81,
+     "both": 0.92
+    },
+    "the practice round itself passes": {
+     "aiming": 0.86,
+     "drop check": 0.9,
+     "both": 0.96
+    }
+   },
+   "today's twist risk 0.80": {
+    "today's robot": 0.15,
+    "aiming": 0.36,
+    "drop check repaired, no aiming": 0.17,
+    "today's robot, one false alarm allowed": 0.19,
+    "aiming, one false alarm allowed": 0.46,
+    "aiming and drop check in one practice round": 0.46,
+    "the same, and only the drop check if aiming fails": 0.47,
+    "if everything before the scored run works": {
+     "aiming": 0.63,
+     "drop check": 0.19,
+     "both": 0.78
+    },
+    "the practice round itself passes": {
+     "aiming": 0.8,
+     "drop check": 0.44,
+     "both": 0.88
+    }
+   },
+   "false alarm 0.05 instead of 0.23": {
+    "today's robot": 0.48,
+    "aiming": 0.69,
+    "drop check repaired, no aiming": 0.49,
+    "today's robot, one false alarm allowed": 0.5,
+    "aiming, one false alarm allowed": 0.72,
+    "aiming and drop check in one practice round": 0.71,
+    "the same, and only the drop check if aiming fails": 0.71,
+    "if everything before the scored run works": {
+     "aiming": 0.89,
+     "drop check": 0.49,
+     "both": 0.92
+    },
+    "the practice round itself passes": {
+     "aiming": 0.94,
+     "drop check": 0.7,
+     "both": 0.96
+    }
+   },
+   "false alarm 0.50 instead of 0.23": {
+    "today's robot": 0.25,
+    "aiming": 0.33,
+    "drop check repaired, no aiming": 0.38,
+    "today's robot, one false alarm allowed": 0.43,
+    "aiming, one false alarm allowed": 0.56,
+    "aiming and drop check in one practice round": 0.55,
+    "the same, and only the drop check if aiming fails": 0.61,
+    "if everything before the scored run works": {
+     "aiming": 0.47,
+     "drop check": 0.45,
+     "both": 0.84
+    },
+    "the practice round itself passes": {
+     "aiming": 0.68,
+     "drop check": 0.67,
+     "both": 0.92
+    }
+   },
+   "forecast for less twist 0.40": {
+    "today's robot": 0.39,
+    "aiming": 0.5,
+    "drop check repaired, no aiming": 0.45,
+    "today's robot, one false alarm allowed": 0.49,
+    "aiming, one false alarm allowed": 0.63,
+    "aiming and drop check in one practice round": 0.57,
+    "the same, and only the drop check if aiming fails": 0.61,
+    "if everything before the scored run works": {
+     "aiming": 0.72,
+     "drop check": 0.48,
+     "both": 0.89
+    },
+    "the practice round itself passes": {
+     "aiming": 0.85,
+     "drop check": 0.69,
+     "both": 0.94
+    }
+   },
+   "forecast 0.75": {
+    "today's robot": 0.39,
+    "aiming": 0.6,
+    "drop check repaired, no aiming": 0.45,
+    "today's robot, one false alarm allowed": 0.49,
+    "aiming, one false alarm allowed": 0.75,
+    "aiming and drop check in one practice round": 0.74,
+    "the same, and only the drop check if aiming fails": 0.76,
+    "if everything before the scored run works": {
+     "aiming": 0.72,
+     "drop check": 0.48,
+     "both": 0.89
+    },
+    "the practice round itself passes": {
+     "aiming": 0.85,
+     "drop check": 0.69,
+     "both": 0.94
+    }
+   },
+   "G 0.25 instead of 0.45": {
+    "today's robot": 0.39,
+    "aiming": 0.48,
+    "drop check repaired, no aiming": 0.45,
+    "today's robot, one false alarm allowed": 0.49,
+    "aiming, one false alarm allowed": 0.61,
+    "aiming and drop check in one practice round": 0.56,
+    "the same, and only the drop check if aiming fails": 0.59,
+    "if everything before the scored run works": {
+     "aiming": 0.61,
+     "drop check": 0.48,
+     "both": 0.75
+    },
+    "the practice round itself passes": {
+     "aiming": 0.78,
+     "drop check": 0.69,
+     "both": 0.87
+    }
+   }
+  }
+ }
+}
