@@ -145,7 +145,7 @@ Rough chances that neither known danger strikes the scored run (`INFERENCE`; met
 | D45 stage 0, for every way | 6 (beside other work 14) |
 | practice round with plans, needed for aiming anyway | 27 to 31 |
 
-Writing the repair with its tests is 2 to 3 hours of my work, plus a second reader (estimate). A draft on paper lies in `draft_way4/`.
+Writing the repair with its tests is 2 to 3 hours of my work, plus a second reader (estimate). A draft on paper lies in `draft_way4/` (`WAY4_DRAFT.md`).
 
 ## 10. The questions to the user, by the time they are asked
 

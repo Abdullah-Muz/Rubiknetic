@@ -1,0 +1,31 @@
+--- a/experiments/D28_g4_planner/seq_tour.py
++++ b/experiments/D28_g4_planner/seq_tour.py
+@@ -107,6 +107,7 @@
+ # not a drop decision: the next A7D_WIN_S window is evaluated instead; still unresolved A7D_HORIZON_S after the
+ # separation point -> drop (fail-safe). Window start and threshold unchanged (P-182 basis).
+ A7D_SLOPE_N_S, A7D_HORIZON_S = 2.5, 0.6
++A7D_FINGERS = False                                  # D65 (draft): before a stop, ask B's own fingers; False = the rule of P-198, line for line
+ 
+ 
+ def a7d_window_decision(ts, fz):
+@@ -307,6 +308,8 @@
+                                  "A7d_c2c": [A7D_SLOPE_N_S, A7D_HORIZON_S], "retry_max_tour": RETRY_MAX_TOUR,
+                                  "carry_loss": [CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N],
+                                  "start_guard_rad": START_TOL_RAD, "a_empty_mm": A_EMPTY_MM}})
++    if A7D_FINGERS:                                  # D65
++        rec["online_rules"]["A7d_fingers"] = True
+     if rec["void"]:                                  # P-185 audit fields of a void start (no step follows)
+         obs_v = arm.ro.observe(arm.d)
+         rec.update(audit_t0_fields(arm, obs_v))
+@@ -347,6 +350,11 @@
+                 else:                                                    # a window closed: C2c (P-198)
+                     dec, m, slope = a7d_window_decision(a["ts"], a["fz"])
+                     lo, hi = SG.THRESHOLDS[SG.ACTIVE]["band"]["apB"]
++                    if A7D_FINGERS:                                      # D65: robot signals only (B's aperture encoder)
++                        if dec != "recheck" and "present_rule" not in a:  # logged, not acted on: where P-198 alone would decide
++                            a["present_rule"] = {"result": dec, "t": s["t"]}
++                        if dec == "drop" and lo <= s["apB"] <= hi:       # no load, but B's fingers stand at a cube's width:
++                            dec, a["fingers_waited"] = "recheck", a.get("fingers_waited", 0) + 1   # look again, at most to the horizon
+                     a["windows"].append({"t0": a["win_t0"], "t1": s["t"], "n": len(a["fz"]), "mean_N": m,
+                                          "slope_N_s": slope, "decision": dec,
+                                          "apB_mm": float(s["apB"]), "apB_in_band": bool(lo <= s["apB"] <= hi),
