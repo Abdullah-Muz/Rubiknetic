@@ -4,8 +4,9 @@ Plain Python, standard library only; no simulation; reads files with "git show",
 Each check works a value out from a committed file, or finds it in its row of the decision log, builds the exact words
 and looks for them in one section of the report. At the end every number of the new parts that no check covers is listed.
 
-Usage: python3 -I verify_rows_p229_p267_2026-12-26.py REPORT.md REPO > out.md
-  REPO  any checkout of the project that holds the commits named below (its working files are not read)
+Usage: python3 -I verify_rows_p229_p267_2026-12-26.py REPORT.md REPO README.patch > out.md
+  REPO          any checkout of the project that holds the commits named below (its working files are not read)
+  README.patch  the proposal for the README; its added lines are checked as section "README"
 Exit 0 = every check found its words and no number is left uncovered; 1 otherwise.
 """
 import hashlib
@@ -14,7 +15,7 @@ import re
 import subprocess
 import sys
 
-REPORT, REPO = sys.argv[1:3]
+REPORT, REPO, PATCH = sys.argv[1:4]
 used, rows, bad = {}, [], 0
 norm = lambda s: re.sub(r"\s+", " ", re.sub(r"\n> ?", "\n", s)).replace("**", "")
 
@@ -39,6 +40,8 @@ SEC = {
     "6.6 old": part("### 6.6 ", "**Step 22: "), "6.6 new": part("**Step 22: ", "\n---\n"),
     "1": part("## 1. Summary", "## 2. "), "4.4.1": part("#### 4.4.1 ", "#### 4.4.2 "), "4.4.10": part("#### 4.4.10 ", "#### 4.4.11 "),
 }
+SEC["8"] = part("## 8. Reproduction", "## 9. ")
+SEC["README"] = norm("\n".join(z[1:] for z in open(PATCH, encoding="utf-8").read().splitlines() if z[:1] in "+ " and z[:3] != "+++"))
 left = {"4.4.12": SEC["4.4.12"], "6.6 new": SEC["6.6 new"]}
 
 
@@ -115,8 +118,17 @@ for k in order:
     big = P[k][1] > P[k][0]
     true(f"{' '.join(k)}: larger with the angle = {big}, bold = the same", (f"**{P[k][1]:.2f}°**" in text) == big, s2)
 words("4.4.12", f"smaller in {less} of 13 half turns and larger in {13 - less} (bold). The largest was {allp[0][0]:.2f}° in the record and {max(y for x, y in allp):.2f}° with the angle", s2)
-c = a2["mean_square_across_the_approach_deg2"]["crookedness after the next handoff, in arm B's hand"]
-words("4.4.12", f"{f2(c['record'])} and {f2(c['aimed'])} deg² (mean square, {c['half_turns']} half turns)", "report of step 2, read only")
+sq = a2["mean_square_across_the_approach_deg2"]
+sr = "report of step 2, read only"
+for name, line, bold in (("crookedness before the turn", "crookedness before the turn", " (more crooked)"), ("twist in the turn", "twist in the turn", ""),
+                         ("crookedness after the turn", "crookedness after the turn", ""),
+                         ("crookedness after the next handoff, in arm B's hand", "crookedness after the next handoff, in arm B's hand (12 half turns)", "")):
+    c = sq[name]
+    true(f"{name}: number of half turns", c["half_turns"] == (12 if "next handoff" in name else 13), sr)
+    words("4.4.12", f"| {line} | {f2(c['record'])} | {f2(c['aimed'])}{bold} |", sr)
+true("the twist's mean square across the approach gives the same G", abs(1 - sq["twist in the turn"]["aimed"] / sq["twist in the turn"]["record"] - a2["G"]) < 0.03, sr)
+words("4.4.12", "Five of the 13 twisted more than before, and the 95 % range of the gain includes none", s2)
+true("the range of G includes zero and five turns are larger", a2["G_range_95"][0] < 0 < a2["G_range_95"][1] and 13 - less == 5, s2)
 words("4.4.12", "On 13 half turns that had been flown before", s2)
 words("4.4.12", "the twist of all 13 was read", s2)
 words("4.4.12", "All 13 half turns came from tours that had passed", s2)
@@ -125,7 +137,7 @@ words("6.4", f"{13 - less} of 13 half turns twisted more than before", s2)
 hours = a2["machine_hours_of_step_2"]
 true(f"machine-hours of step 2 in the file: {hours}", "6.81" in json.dumps(hours) or abs(float(hours if not isinstance(hours, dict) else max(v for v in hours.values() if isinstance(v, (int, float)))) - 6.81) < 0.006, s2)
 log("P-245", "Machine-hours in all: 3.23 of 5", "4.4.12", "3.23 of 5")
-log("P-245", "was ended after 19 minutes by Claude Code's low-memory protection", "4.4.12", "was ended after 19 minutes")
+log("P-245", "was ended after 19 minutes", "4.4.12", "was ended after 19 minutes")
 log("P-256", "6.81 of 10 machine-hours used", "4.4.12", "6.81 of 10")
 log("P-256", "Low memory stopped s28169 twice", "4.4.12", "the last tour of step 2 was stopped twice")
 log("P-266", "0.53 of 48 machine-hours", "4.4.12", "0.53 of 48")
@@ -141,6 +153,9 @@ rule = show("e64d63f1", "experiments/D62_g4_repairs/DESIGN_AIM_V2.md")
 words("4.4.12", "A slope near -1 would also come out if every turn ended at random", "e64d63f1")
 true("rule of step 2 stands in the page fixed before the run", "slope below -0.4 with its whole 95 % range; G without the three largest recorded turns" in rule
      and "would have a slope near -1 as well" in rule, "e64d63f1")
+true("13 of the 20 half turns of PR3, taken by cost only", "The half turns were taken by cost only" in rule and "13 of PR3's 20" in rule, "e64d63f1")
+words("4.4.12", "Only 13 of PR3's 20 half turns were tried, picked by computing time", "e64d63f1")
+true("the four values and what they mean stand in the page", "Always reported with the result" in rule and "A part of the movement is shifted from the turn into the handoff before it" in rule, "e64d63f1")
 # ---------------------------------------------------------------- d5 on made-up rigs
 d5 = json.loads(show("558de7fa", "experiments/D47_g5_perception/results_step22_count.json"))
 R = d5["rows"]
@@ -222,15 +237,21 @@ A, B = (tab(gaps.split(h)[1].split("\n## ")[0]) for h in ("## All grip depths", 
 su = lambda T, i: sum(int(x[i]) for x in T)
 low = lambda T, n: next(int(x[8]) for x in T if x[0] == n)
 sg = "table of gaps (96820eb2), added up again"
-words("6.5", f"{su(A, 1):,} paths, each counted at both grip depths. None touches, {su(A, 8)} lie below a limit of the planner ({low(A, 'transit')} transits, "
+words("6.5", f"{su(A, 1):,} paths, most of them counted at both grip depths. None touches, {su(A, 8)} lie below a limit of the planner ({low(A, 'transit')} transits, "
       f"{low(A, 'carry')} carries); at the depth flown {su(B, 8)} do", sg)
 true("no path touches, none unmeasured", su(A, 7) == 0 and su(A, 10) == 0 and su(B, 7) == 0, sg)
 sm = sorted({float(x[2]) for x in A})[:3]
 words("6.5", f"The smallest gaps are {sm[0]} mm (the D10 carry past the stand, excluded since), {sm[1]} mm between arm B's open hand and the cube, and {sm[2]} mm between the arms", sg)
 words("1", f"no path touches; {su(A, 8)} of {su(A, 1):,} below a planner limit", sg)
-log("P-265", "190 of 200 values agree within 0.001 mm, the other ten are not comparable", "6.5", "190 of 200 values agree within 0.001 mm, the other ten cannot be compared")
+both = sum(int(x[1]) for x in A if int(x[1]) in (286, 442))
+true(f"most paths counted at both depths: {both} of {su(A, 1)} stand in rows of 2 x 143 or 2 x 221", both > su(A, 1) / 2, sg)
+read = show("dda3ecba", "docs/REVIEW_D64_GAP_CHECK.md")
+true("scope of the second method", "I compared the smallest gap to the table, to the stand and (transits) between the arms at both grip depths: 200 values" in norm(read)
+     and "Not recalculated: an arm to itself, arm to cube, and the paths on which B moves" in norm(read), "dda3ecba")
+log("P-265", "190 of 200 values agree within 0.001 mm, the other ten are not comparable", "6.5", "for arm A's transits and carries: 190 of 200 values agree within 0.001 mm, the other ten cannot be compared")
 log("P-265", "the arms are 1.95 mm apart with the two-layer grip and 12.95 mm with the one-layer grip", "6.5", "the arms are 1.95 mm apart with the two-layer grip and 12.95 mm with the one-layer grip")
-log("P-266", "60 roll backs, 12,000 samples, largest force of arm B's fingertips 0.0 N", "6.5", "0.0 N in all 12,000 samples of the 60 roll backs")
+log("P-266", "60 roll backs, 12,000 samples, largest force of arm B's fingertips 0.0 N", "6.5", "0.0 N in all 12,000 samples (one every 5 ms) of the 60 roll backs")
+true("12,000 samples in 60 roll backs of one second: one every 5 ms", 60 * 1000 / 12000 == 5, "P-266")
 log("P-239", "13 of 221 transits lie below the planner's own limit of 15 mm (smallest 10.3 mm to the table, 14.3 mm between the arms)", "6.5",
     "13 of 221 transits lie below the planner's own limit of 15 mm: three pass the table at 10.3 mm, ten the other arm at 14.3 mm")
 log("P-239", "a real 12.5 mm was read as 19.8 mm", "6.5", "a real 12.5 mm was read as 19.8 mm")
@@ -251,11 +272,33 @@ log("P-242", "for 40 poses it is 0 of 48, at most 6.1 %", "6.6 old", "0 of 48 ba
 no = [m for m in re.findall(r"\d+ to \d+ %", norm(text)) if m in ("38 to 58 %", "2 to 6 %", "12 to 28 %")]
 true("no pair of the two curves is written as a range in the report", not no, "P-242")
 
+# ---------------------------------------------------------------- section 8, rows of 2026-12-24
+rep = norm(show("529a798d", "docs/REPRODUCE.md"))
+for needle in ("PASS 10/10; 10 of 10 tours agree", "FAIL of the kill-and-resume check", "`verify_g1.py`, small clone, 1.8 GB, command of §0.1 (run separately) | yes, exit 0",
+               "`verify_g2.py --no-artifacts` | yes, exit 0 | 128 scored", "tested in a new clone of the branch, ledger byte-identical", "`verify_g1.py` needs about 2.1 GB of free memory"):
+    true(f"REPRODUCE.md says: {needle}", needle in rep, "529a798d")
+words("8", "10/10 reproduced; the two scorers agree on every tour. These programs do not know the exception;", "529a798d")
+words("8", "both pass (*12-24*, §0.1, §7.1). G1 needs about 2.1 GB of memory.", "529a798d")
+words("8", "one entry differs on a clone of `main`: four plan files are missing there.", "529a798d")
+# ---------------------------------------------------------------- README proposal
+words("README", a2["what"], s2)
+words("README", f"On 13 recorded half turns the twist became smaller in {less} and larger in {13 - less}. The range of the gain includes none.", s2)
+log("P-227", "bootstrap 0 to 53 %", "README", "about 23 % for a false drop stop (range 0 to 53 %; P-227, estimates)")
+log("P-227", "anything from about 15 to 80 % fits the data", "README", "(anything from about 15 to 80 % fits the data)")
+log("P-238", "over all 37 one-layer half turns a perfectly straight cube takes away about 0.25", "README", "it is only about a quarter")
+log("P-266", "the trial passed", "README", "Its trial, without an angle, has passed (P-266). No result is stated here yet.")
+d47 = norm(show("6847a83", "experiments/D47_g5_perception/README.md"))
+true("D47 step 14: two views 63/66 on 22 states, one view 25/78 on 26 states, harsher noise 0", re.search(r"fused, step 10 \(22\) \|[^|]*\|[^|]*\| 35 / 63 -> 63/66 \(21, 21, 21\) \| 0 -> 0/66", d47)
+     and re.search(r"\(26\) \| 19 / 16 -> 19/26 \|[^|]*\| 0 / 25 -> 25/78 \| 0 / 0 -> 0/78", d47), "6847a83")
+words("README", "read 63 of 66 cases (22 states, three noise draws each); one view mostly answers \"unknown\" (25 of 78 cases read, 26 states)", "6847a83")
+rng = [m for m in re.findall(r"\d+ to \d+ %", SEC["README"]) if m in ("38 to 58 %", "2 to 6 %", "12 to 28 %")]
+true("no pair of the two curves is written as a range in the README proposal", not rng, "P-242")
+
 # ---------------------------------------------------------------- what is left
 lost = []
 for name, s in left.items():
     s = re.sub(r"\bP-\d+|`[^`]*`|\bs28\d+( t\d+)?|2026-\d\d-\d\d|\b[RDG]\d+\b|\bd[35]\b|PR[23]|\b[Ss]tep \d+|\bcamera \d|\b4\.4\.\d+|\b\d\. |\b6\.\d|\bS1\b|\bD10\b", " ", s)
-    s = re.sub(r"\| [123] \(|95 % range|Step 22|32 of", " ", s)
+    s = re.sub(r"\| [123] \(|95 % range|Step 22|32 of|deg²", " ", s)
     lost += [(name, m.group(0), s[max(0, m.start() - 45):m.end() + 30]) for m in re.finditer(r"(?<![\w.])-?\d[\d,.]*\d|(?<![\w.])\d\b", s)]
 bad_total = bad + len(lost)
 print("# Numbers of rows P-229 to P-267 in the technical report\n")

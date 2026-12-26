@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index ce24cf34..d2bac459 100644
+index ce24cf34..ba4b34e9 100644
 --- a/README.md
 +++ b/README.md
 @@ -6,7 +6,7 @@
@@ -7,7 +7,7 @@ index ce24cf34..d2bac459 100644
  ### Learning-Enabled Bimanual Robotic Manipulation for Physically Solving a Rubik's Cube
  
 -**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second pilot failed (7 of 10 tours passed); third pilot passed 10 of 10 (one-layer receives only) under an exception decided after its launch; no G4 result scored or claimed · No cube solve claimed**
-+**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second pilot failed (7 of 10 tours passed); third pilot passed 10 of 10 (one-layer receives only) under an exception decided after its launch; an attempt to make turns twist the cube less is not decided; no G4 result scored or claimed · No cube solve claimed**
++**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second pilot failed (7 of 10 tours passed); third pilot passed 10 of 10 (one-layer receives only) under an exception decided after its launch; a first attempt to make turns twist the cube less ended undecided; no G4 result scored or claimed · No cube solve claimed**
  
  <img src="docs/media/g2_two_arm_u_turn.gif" alt="Two simulated xArm7 arms: arm A holds the cube's lower layers, arm B grips the top layer and turns it a quarter turn by contact" width="480">
  
@@ -36,12 +36,12 @@ index ce24cf34..d2bac459 100644
  | **3 — Reinforcement learning** | Residual Cartesian RL for manipulation | Reproducible learned-vs-classical benchmark; negative results accepted | **Closed as a neutral comparison** (2026-12-02): no scored RL-vs-classical result; not a pass of the G3 checklist; RL carried into later phases by a measurement rule |
 -| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12); fixes merged; second pilot failed (7 of 10 tours passed against a 10-of-10 rule, 2026-12-18/20; P-207); root-cause analysis from the records done; third pre-freeze pilot (PR3: 10 fresh tours, c1 one-layer receives only, chosen after the second pilot) passed 10 of 10 (2026-12-24; P-223), but only under exception V8: the run was stopped once by an out-of-memory kill, by our reading caused by another job, and resumed by hand, and two kill-and-resume checks were waived; the rule was loosened after launch and before any result was seen (P-222, P-224). Known risks before a scored run: about one in two that a turn twists the cube by more than 2°, about 23 % for a false drop stop (P-227, estimates); a diagnostic test of one possible cause (P-219) comes first, then the owner decides whether the robot program is repaired before the freeze; pre-registration not in force; no scored result |
 -| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started as a gate (unscored estimator development and a draft pre-registration on development branches) |
-+| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12); fixes merged; second pilot failed (7 of 10 tours passed against a 10-of-10 rule, 2026-12-18/20; P-207); root-cause analysis from the records done; third pre-freeze pilot (PR3: 10 fresh tours, c1 one-layer receives only, chosen after the second pilot) passed 10 of 10 (2026-12-24; P-223), but only under exception V8: the run was stopped once by an out-of-memory kill, by our reading caused by another job, and resumed by hand, and two kill-and-resume checks were waived; the rule was loosened after launch and before any result was seen (P-222, P-224). Known risks before a scored run: about one in two that a turn twists the cube by more than 2° (anything from about 15 to 80 % fits the data), about 23 % for a false drop stop (P-227, estimates). A test of one possible cause has been made (P-233, corrected in P-238); an attempt to lower the risk is not decided (P-256) and goes on with ten new tours (P-260); the scored run is not being prepared now (P-257); pre-registration not in force; no scored result |
++| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12); fixes merged; second pilot failed (7 of 10 tours passed against a 10-of-10 rule, 2026-12-18/20; P-207); root-cause analysis from the records done; third pre-freeze pilot (PR3: 10 fresh tours, c1 one-layer receives only, chosen after the second pilot) passed 10 of 10 (2026-12-24; P-223), but only under exception V8: the run was stopped once by an out-of-memory kill, by our reading caused by another job, and resumed by hand, and two kill-and-resume checks were waived; the rule was loosened after launch and before any result was seen (P-222, P-224). Known risks before a scored run: about one in two that a turn twists the cube by more than 2° (anything from about 15 to 80 % fits the data), about 23 % for a false drop stop (range 0 to 53 %; P-227, estimates). A test of one possible cause has been made (P-233, corrected in P-238); an attempt to lower the risk ended undecided on recorded turns (P-256); a test on ten new tours was approved on 2026-12-26 (P-260); the scored run is not being prepared now (P-257); pre-registration not in force; no scored result |
 +| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started as a gate (unscored development on branches: a cube-state reader, one camera calibration test failed and one passed once; draft pre-registration) |
  | **6 — Complete solving** | Integrated cube solver and physical actions | Documented complete solves on valid unseen scrambles | Not started (offline judging and planning tools on a development branch; no solve run) |
  | **7 — Evaluation and release** | Robustness studies, ablations, reproducibility | Technical report, benchmarks, failures, runnable documented release | Not started |
  
-@@ -212,19 +212,37 @@ G3 checklist.
+@@ -212,19 +212,40 @@ G3 checklist.
    once by an out-of-memory kill and resumed by hand (decisions P-222 to P-224 have the full disclosure). Two of the
    predictions written down beforehand did not hold. In 5 of the 10 tours one joint is planned beyond the arm's data sheet
    (116°). With ten tours a true failure rate of up to 26 % per tour cannot be excluded (one-sided 95 %).
@@ -55,12 +55,14 @@ index ce24cf34..d2bac459 100644
 +  - *Aiming: not decided (P-256).* Arm A receives the cube with a small angle worked out beforehand. The angle comes from
 +    fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a
 +    robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. On 13
-+    recorded half turns the twist became smaller in 8 and larger in 5. Without the three largest turns the twist
-+    grew, so one of the four conditions fixed beforehand was not met.
++    recorded half turns the twist became smaller in 8 and larger in 5. The range of the gain includes none. Without the
++    three largest turns the twist grew, so one of the four conditions fixed beforehand was not met. Before the turn the
++    cube lay more crooked than without the angle: a part of the movement is only shifted into the handoff before it.
 +  - *Gaps.* A separate check of the 28 development plans found no path that touches (geometry only; P-261, P-265).
-+- **Next:** the same aiming on ten new tours, as development and not as a practice round (P-260). A change of the robot
-+  program for the scored run would need a new practice round and a changed claim; neither is approved (P-257). The scored
-+  run is not being prepared now.
++- **Next:** the same aiming on ten new tours, approved on 2026-12-26, as development and not as a practice round (P-260).
++  Its trial, without an angle, has passed (P-266). No result is stated here yet. A change of the robot program
++  for the scored run would need a new practice round and a changed claim; neither is approved (P-257). The scored run is
++  not being prepared now.
  
  **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
  [camera placement study](experiments/D21_camera_placement/README.md) and a
@@ -69,19 +71,20 @@ index ce24cf34..d2bac459 100644
 -reading in any test so far, and fusing two camera views read 22 of 22 test states, but under a realistic colour-camera
 -noise model it mostly answers "unknown"; that is being worked on. A [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) and a
 +branches (not merged, unscored): a cube-state estimator that answers "unknown" when unsure. It has reported no
-+wrong cube state in any test so far, though single stickers were read wrongly in some. On 22 test states with realistic
-+noise, two camera views combined read 63 of 66 cases (three noise draws of each state); one view mostly answers
-+"unknown" (25 of 78 cases read), and with harsher noise nothing was read. Finding out from pictures where the cameras
-+stand: the first test on rendered pictures was **not passed** (P-237). A second one, judged by a new check made after that
-+failure, was passed once, and a camera moved on purpose was noticed (P-249, P-252). That is one run in
++wrong cube state in any test so far, though single stickers were read wrongly in some. On the simulated states used
++to develop it, with realistic noise, two camera views combined read 63 of 66 cases (22 states, three noise draws each);
++one view mostly answers "unknown" (25 of 78 cases read, 26 states). With harsher noise nothing was read. This is not a
++test on new states. Finding out from pictures where the cameras stand: the first test on rendered pictures was **not
++passed** (P-237). A second one, judged by a new check made after that failure, was passed once, and a camera moved on
++purpose was noticed (P-249, P-252). That is one run in
 +simulation, a pass had been expected, and it says nothing about how often it would work. A [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) and a
  pre-registration are drafts, not approved.
  
  **Phase 6 — complete solving:** not started. Offline tools exist on a development branch (scramble-to-plan pipeline,
 -judging code, attempt registry, reproducibility checks), reviewed independently three times. No solve has run.
-+judging code, attempt registry, reproducibility checks), reviewed independently three times. The plan compiler has run once
-+inside its safety layer and made one stored six-turn plan again exactly, after a first start that failed (P-250, P-263).
-+That says nothing about a whole solve. No solve has run.
++judging code, attempt registry, reproducibility checks), reviewed independently three times. Inside its
++safety layer the plan compiler has made one stored six-turn plan again exactly; its first start there had failed (P-250,
++P-263). That says nothing about a whole solve. No solve has run.
  
  **Not yet done:** any scored G4 run, camera-based state (Phase 5), complete solves (Phase 6) and the evaluation
  release (Phase 7). No autonomous cube solve is claimed. A
