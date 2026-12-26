@@ -15,7 +15,7 @@ of magnet forces (§0.2). A release package with them is planned, not published.
 [`../phases/PHASE_7_EVALUATION.md`](../phases/PHASE_7_EVALUATION.md)). This is **not** a G7 pass. It covers the two
 passed gates (G1 for M7, P-95; G2 128/128, P-144) and where the unscored development work since then is kept. Section 7
 lists every command and whether it was run on 2026-12-10. Section 8 lists what still blocks a reproduction on a clean
-machine. **Update (2026-12-19, draft on branch `g7-repro-guide`):** section 0 is a short guide for a release reader.
+machine. **Update (2026-12-19):** section 0 is a short guide for a release reader.
 It covers the environment, what is and is not in git, the read-only verifiers `tools/verify_g1.py` and
 `tools/verify_g2.py` with today's expected output, what the private CAD blocks, and the slim-archive tool.
 **Update (2026-12-19, later the same day):** §0.3 and §4.3 add `tools/verify_g3.py`, a records-only re-check of the
@@ -357,6 +357,7 @@ R=$PWD/experiments/E9_scored_g4/pilot_r2
 $PY -B $T/g4_criteria_dump.py --repo $PWD --results $R/run/results > /tmp/pr2_dump.json
 $PY -B $T/pr2_verdict_ro.py $PWD                  # verdict.verdict() defaults (artifact check on)
 $PY -B $T/pr2_verdict_ro.py $PWD --no-artifacts   # verdict.verdict(check_artifacts=False)
+#     shorter, without the folder T: $PY -B tools/g4_verdict_ro.py [--no-artifacts]  (same verdict code, runs in the clone)
 # (b) independent re-judge (git check on: an ordinary clone)
 $PY -B $T/verify_g4.py --repo $PWD --results $R/run/results --trials $R/trials.json --compare /tmp/pr2_dump.json
 # (c) D36 report: that branch is merged, so main's report.py now has section h (checked 2026-12-23, no worktree needed)
@@ -374,7 +375,7 @@ Results:
 | (b) `verify_g4.py --compare` | exit 0, NOT PASSED 7/10. 10 of 10 tours agree with criteria.py (pass, reason, first failing criterion, criterion-id set). Git check of 45 inputs OK; frozen paths `2276c24` -> `8a6273c` 0 changed (at `49cac47`: 5 changed, the approved c1-only scoring change; reported only); 16 of 51 artifacts hashed, 35 absent. 8.5 s, 54 MB |
 | (b) `verify_g4.py --require-artifacts` | exit 2 (INPUTS MISSING: 35 of 51 artifacts absent) |
 | (c) D36, `g4-pr2-report` `3399496` | exit 0, 45.7 s, 140 MB. JSON vs committed, with roots, timestamps and runtimes normalised: meta, status, decisions, pilot, **c, d, g, h equal**. **a**: per-trial rows, records and blocks equal; run-level status INVALID instead of NOT PASSED (the 35 artifacts). **b**: equal except the `PILOT_DONE` mtime (checkout time). **f**: rows equal, the D31 ledger file 8/8 entries equal; only the fixed-length `stdout_tail` window is shifted by path lengths. **e**: not reproducible (robot MJCF absent); the committed e holds no carry data either (path error) |
-| (c) D36, main's `report.py` | runs (exit 0) but with D10 wording and no `pilot` / section h. Only section g is equal, so the committed report needs the public `g4-pr2-report` branch |
+| (c) D36, main's `report.py` *(on 2026-12-20; the branch is merged since, see the comment in the commands)* | runs (exit 0) but with D10 wording and no `pilot` / section h. Only section g is equal, so the committed report needs the public `g4-pr2-report` branch |
 
 `report.py` writes `experiments/D36_pilot_report/out_repro/` into the clone (untracked; it may be deleted). Its last line
 "sections with errors: ['e_carry_slip']" is expected without the robot model.
@@ -964,13 +965,13 @@ Corrected on this page on 2026-12-24:
 | §4.4, §6 | only D10 records exist | PR2's are committed too |
 | §6 | D31 ledger identical | one block differs on a clone |
 
-Not corrected here: `README.md` on `main` does not link to this page (done on branch `g7-stranger-test`).
+Since then `README.md` links to this page (section "Check the results yourself").
 
 ### 7.2 The D31 ledger on a clone: gap found and closed (2026-12-24)
 
-**State:** the four plans below are committed on `g7-repro-guide` (`31e0c94c`), the other 251 of §7.3 as well (`19031bcd`). **From the day this branch is on `main` the ledger
-can be repeated from a clone.** `FACT`: tested in a new clone of the branch, ledger **byte-identical**, 4.4 s, 66 MB. A clone of `main` before that
-merge (`49cac47`) still shows the difference.
+**State:** the four plans below are committed (`31e0c94c`), the other 251 of §7.3 as well (`19031bcd`). They came to `main` with the merge of the branch `g7-repro-guide`. **With them the ledger
+can be repeated from a clone.** `FACT`: tested on 2026-12-24 in a new clone of that branch, ledger **byte-identical**, 4.4 s, 66 MB. A clone of an older `main`
+(for example `49cac47`) still shows the difference.
 
 ```bash
 # in the small clone of §0.1: 0.8 GB more, 2 minutes
@@ -1008,12 +1009,12 @@ that read them; the folders and files that the technical report cites. Read, not
 hold no name, path or address (searched). 22 log files of D26 and D28 hold local paths and should not be committed as they are. The other files
 are arrays and records of the project's own runs; they were not searched one by one.
 
-**The large gap is closed on this branch: 255 compiled plans, 22.2 MB.** `experiments/D28_g4_planner/results/compiled/`: `batch` (100 files, 10.9 MB),
+**The large gap is closed: 255 compiled plans, 22.2 MB.** `experiments/D28_g4_planner/results/compiled/`: `batch` (100 files, 10.9 MB),
 `batch_greedy` (100 files, 6.8 MB), `batch_dfs_nowrap_partial` (55 files, 4.5 MB). They were git-ignored from 2026-12-07 to 2026-12-24, while five
-READMEs (D33, D35, D37, D38, D39) called them "committed"; those now carry a correction. Committed in `31e0c94c` and `19031bcd`. **A clone of `main` lacks them until this branch
-is merged**, and the scripts below then count fewer plans **without a warning**.
+READMEs (D33, D35, D37, D38, D39) called them "committed"; those now carry a correction. Committed in `31e0c94c` and `19031bcd` (merged with the branch `g7-repro-guide`). **A clone of an older `main` lacks
+them**, and the scripts below then count fewer plans **without a warning**.
 
-Repeated on 2026-12-24 in a new clone of this branch (1.6 GB with the folders needed), without MuJoCo:
+Repeated on 2026-12-24 in a new clone of `g7-repro-guide` (1.6 GB with the folders needed), without MuJoCo:
 
 | Read by | Stated number | Repeated? |
 |---|---|---|
@@ -1028,7 +1029,7 @@ Repeated on 2026-12-24 in a new clone of this branch (1.6 GB with the folders ne
 How: the counts of D33, D35 and D38 were made with the scripts' own functions, taken from their source, because the scripts load MuJoCo when they start.
 
 **The G3 diagnostics' single-run records are committed too:** 1,329 `.json` files, 5.6 MB (`e4db7f8f`, 2026-12-24; git-ignored until then). Repeated in a new clone of
-this branch (36 MB with `/experiments/G3_env/` and `/tools/` only), without MuJoCo; each command is run in its folder under `experiments/G3_env/diagnostics/`:
+`g7-repro-guide` (36 MB with `/experiments/G3_env/` and `/tools/` only), without MuJoCo; each command is run in its folder under `experiments/G3_env/diagnostics/`:
 
 | Command | Stated result | Repeated? |
 |---|---|---|

@@ -5,7 +5,7 @@
 
 **What it is.** 35 files (8.7 MB before packing) that the public repository lacks: 34 for the robot model, 1 table for the magnets. They become a download on the release page and are never committed.
 
-**Before you start:** branch `g7-repro-guide` is merged into `main` (the tools are not there today), no simulation is running, and the points of section 5 are decided. **Then change
+**Before you start:** the tools are on `main`, no simulation is running, and the points of section 5 are decided. **Then change
 [`PACKAGE_INSTALL.md`](PACKAGE_INSTALL.md):** take the whole note "Not available yet" out and put this line in its place, alone on its line, with the version of the release:
 
 ```

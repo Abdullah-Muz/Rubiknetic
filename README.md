@@ -104,7 +104,11 @@ from the written records, not by human reviewers.
 **Phase 1 — cube physics: passed for mechanism M7** ([G1 report](experiments/E7_scored_m7/G1_REPORT_M7.md)).
 - A pre-registered, independently reviewed battery of **204/204 scored trials** passed with zero tolerance
   ([pre-registration](experiments/PHASE_1_M7_PREREGISTRATION.md), [results](experiments/E7_scored_m7/RESULTS.md)).
-- It covers quarter, half and reverse turns, cross-axis sequences, 60 s rests, negative controls and a sensitivity
+- **Earlier cube mechanisms did not pass this test:** [M1](experiments/E1_scored/README.md) failed,
+  [M4](experiments/E4_scored_m4/results/SUMMARY.md) failed with 123 of 204 trials passed, and
+  [M5](experiments/E5_scored_m5/SUMMARY.md) failed with 203 of 204. M2 has no valid scored run
+  ([gate table](docs/DECISION_LOG.md#phase-gate-status)). M7 was designed after these failures and judged on new seeds.
+- The M7 battery covers quarter, half and reverse turns, cross-axis sequences, 60 s rests, negative controls and a sensitivity
   screen.
 - Every turn is checked against an independent logical cube-state oracle; any direct state edit is audited and fails
   the trial.
@@ -130,7 +134,9 @@ from the written records, not by human reviewers.
 - **Stickers:** the cube carries coloured stickers in the viewer. They are visual only (no mass, no collision), and the
   physics is bit-identical with and without them.
 
-**Watch it** (WSL with a display, e.g. WSLg on Windows 11):
+**Watch it** (WSL with a display, e.g. WSLg on Windows 11). This needs the robot model and a magnet table, which are
+not in the repository ([what is missing and why](docs/REPRODUCE.md)), and the environment of the section "Check the
+results yourself" below:
 ```bash
 ~/.venvs/rubiknetic/bin/python experiments/D18_two_arm_m7/two_arm.py --view
 ```
@@ -166,7 +172,7 @@ G3 checklist.
   What failed:
   - **3 tours: false drop alarms.** In handoffs where arm A releases the cube from above, A's fingertips were still
     dragging the cube when the drop check ran, so arm B's force sensor read near zero although B held the cube at
-    about 19 N per pad. Exact replays of the pilot tours (bit-identical to the records) confirmed it: A's sideways
+    about 19 N per pad. Exact replays of two of the three tours (bit-identical to the records) confirmed it: A's sideways
     pad force explains 104–105 % of the reading, and A stayed in contact about 0.5 s past the check point.
   - **1 tour: cube thrown during a carry.** A planner bug: two stored arm postures differed by one full turn of a
     wrist-side joint, so the carry spun that joint 360° at up to 7 m/s and flung the cube. About 13 % of compiled
@@ -180,8 +186,8 @@ G3 checklist.
     of 6 recorded drops caught with unchanged delay. Known gap, shared with the old check: a "partial-load" drop in
     which the released cube comes to rest on arm B's open lower finger is not detected; injected-drop tests are
     designed for it;
-  - memory: trace storage preallocated and two diagnostic logs trimmed (about 1.3 GB per tour instead of about
-    2.7 GB); a regression run was bit-identical to the earlier runs.
+  - memory: trace storage preallocated and two diagnostic logs trimmed (about 0.7 GB per tour at most instead of
+    about 1.1 GB, second against first pilot); a regression run was bit-identical to the earlier runs.
 - **Second pre-freeze pilot failed (2026-12-18/20, negative result kept; decision P-207).** Ten unscored tours on
   fresh random sequences (seeds 28151–28160), with fresh plans that all passed an independent plan check. The pass
   rule, fixed before any result existed, was 10 of 10 tours. The owner chose to look at the first six results early
@@ -252,6 +258,28 @@ release (Phase 7). No autonomous cube solve is claimed. A
 [feasibility estimate](docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md) shows why: a complete solve needs about 100 robot
 operations, and for an 80 % solve rate the per-operation failure rate would have to fall about 23-fold from the first
 pilot's 5.2 % (about 7-fold from the second pilot's 1.5 %).
+
+## Check the results yourself
+
+The results of G1 and G2, the numbers behind G3's closure and the three unscored G4 pilots can be checked from the
+committed records, without a simulation and without a GPU. You need Ubuntu 24.04 (native or WSL2), Python 3.12,
+[uv](https://docs.astral.sh/uv/) 0.13.5, more than 5 GB of disk and about 2.1 GB of free memory for the G1 check. The
+download is more than 2 GB; [docs/REPRODUCE.md](docs/REPRODUCE.md) has a smaller one.
+
+```bash
+git clone https://github.com/Abdullah-Muz/Rubiknetic.git && cd Rubiknetic      # full history: the checks need it
+UV_PROJECT_ENVIRONMENT=~/.venvs/rubiknetic uv sync --locked --python /usr/bin/python3.12
+PY=~/.venvs/rubiknetic/bin/python
+$PY -B tools/verify_g1.py                    # expected: PASS, report equal to RESULTS.md, exit 0
+$PY -B tools/verify_g2.py --no-artifacts     # expected: 128 scored, 0 failures, exit 0
+$PY -B tools/verify_g3.py                    # expected: 53 of 53 documented numbers, exit 0
+$PY -B tools/check_readme_claims.py          # other numbers on this page: 20 of 20, exit 0
+```
+
+What this does not do: the G2 check above leaves out 35 input files (robot model, one magnet table) that are not in the
+repository. Running a simulation again needs those files too. How to rebuild them is described; nobody has done it from
+start to end and compared the result. All of this was tried on the project's own machine only. Expected outputs, the G4
+pilots and all known gaps: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 ## License
 

@@ -279,7 +279,7 @@ for needle in ("PASS 10/10; 10 of 10 tours agree", "FAIL of the kill-and-resume 
     true(f"REPRODUCE.md says: {needle}", needle in rep, "529a798d")
 words("8", "10/10 reproduced; the two scorers agree on every tour. These programs do not know the exception;", "529a798d")
 words("8", "both pass (*12-24*, §0.1, §7.1). G1 needs about 2.1 GB of memory.", "529a798d")
-words("8", "one entry differs on a clone of `main`: four plan files are missing there.", "529a798d")
+words("8", "the same byte for byte (*12-24*, §7.2; tried in a clone of the branch that brought the four plan files it needs, `31e0c94c`).", "529a798d")
 # ---------------------------------------------------------------- README proposal
 words("README", a2["what"], s2)
 words("README", f"On 13 recorded half turns the twist became smaller in {less} and larger in {13 - less}. The range of the gain includes none.", s2)

@@ -168,7 +168,7 @@
 | REPRODUCE.md says: `verify_g1.py` needs about 2.1 GB of free memory | - | OK | 529a798d |
 | 10/10 reproduced; the two scorers agree on every tour. These programs do not know the exception; | 8 | OK | 529a798d |
 | both pass (*12-24*, §0.1, §7.1). G1 needs about 2.1 GB of memory. | 8 | OK | 529a798d |
-| one entry differs on a clone of `main`: four plan files are missing there. | 8 | OK | 529a798d |
+| the same byte for byte (*12-24*, §7.2; tried in a clone of the branch that brought the four plan files it needs, `31e0c94c`). | 8 | OK | 529a798d |
 | Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. | README | OK | report of step 2 (8aed2970), worked out again |
 | On 13 recorded half turns the twist became smaller in 8 and larger in 5. The range of the gain includes none. | README | OK | report of step 2 (8aed2970), worked out again |
 | P-227 says: bootstrap 0 to 53 % | - | OK | P-227 |
@@ -206,4 +206,4 @@ none
 - `dda3ecba:docs/REVIEW_D64_GAP_CHECK.md` 6c2de33368e76f042db4ab45aa0c1dc9505a65b06cac7804518b88854eb1dffa
 - `529a798d:docs/REPRODUCE.md` f23772bfde39b710c12583465fe9bfe1567938ae95675fe0c323cad31ca771bb
 - `6847a83:experiments/D47_g5_perception/README.md` 72fd94215a1a25c3e7a26dca936f395cb429a9b9d269d93de022b6c41269515d
-- the report itself: c027f9300b587f9a1ecb2cb821736527fb4091edf0dfb31b2e4dac67b273a43a
+- the report itself: e0b3786d186046a58f68782e7b0e5a50a35be53a1e88e133f00a5ec0349124df

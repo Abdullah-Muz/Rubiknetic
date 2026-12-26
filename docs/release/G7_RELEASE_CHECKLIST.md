@@ -1,6 +1,6 @@
 # G7 release checklist
 
-**State of 2026-12-24. A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate: that also needs G4's outcome and the user's sign-off.
+**State of 2026-12-24, the blockers brought up to 2026-12-26 (P-268). A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate: that also needs G4's outcome and the user's sign-off.
 
 **Ready**
 
@@ -8,7 +8,7 @@
 |---|---|
 | A stranger can check our results | G1, G2, G3 and all three G4 pilots (D10, PR2, PR3) end as documented in a new public clone; same laptop, existing Python environment ([`../REPRODUCE.md`](../REPRODUCE.md) §0.7, §7.1) |
 | Small download | 1.2 GB for G2, G3 and G4 instead of more than 5 GB; tested; about 1.1 GB more with G1 (§0.1 there) |
-| Files that were missing without a reason | 255 compiled plans and 1,329 G3 records are committed on this branch; stated counts repeated from a clone (§7.3 there) |
+| Files that were missing without a reason | 255 compiled plans and 1,329 G3 records are committed; stated counts repeated from a clone (§7.3 there) |
 | Package tools for the 35 files | built and reviewed three times, last findings K1 to K7 repaired: 296 tests passed and dry run 35 of 35 on 2026-12-24. **Never run for real** |
 | Notices, install page, citation file | drafts in this folder |
 
@@ -16,8 +16,8 @@
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test, the choice between the present robot program and a repair, the freeze and the scored run are open (U-R10) | user |
-| 2 | **This branch and `g7-stranger-test` are not on `main`.** Until then the public clone lacks the plans, the records and the corrected guide; the README there has no link to it | after the G4 freeze, or earlier with the user's yes |
+| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand is **not decided** (P-256). Ten more development tours are approved (P-260). The final test with the present program is not being prepared now (P-257). The freeze and the scored run are open (U-R10) | user |
+| 2 | ~~The branches `g7-repro-guide` and `g7-stranger-test` are not on `main`.~~ Done with the merge that brought this page to `main`: plans, records, the corrected guide and the link in the README | – |
 | 3 | **Licence questions,** below | user |
 | 4 | **Channel, version name, notice text, trial of the package** (U-R1, U-R2, U-R6, U-R3) | user |
 | 5 | Then the work: the install page says "Released" instead of "Not available yet", package built, tried in a fresh clone (V1), tag, upload | assistant prepares, user publishes |
@@ -73,7 +73,7 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 |---|---|---|
 | 0 | No G4 compile, pilot or scored run is writing to the machine when steps 6-8 run (they only read files, but the main tree must be stable) | `pgrep -fa` shows no runner; `free -g` ≥ 5 GB |
 | 1 | User decisions U-R1..U-R12 recorded in `docs/DECISION_LOG.md` (main session) | a DECISION_LOG row citing this checklist |
-| 2 | `g7-repro-guide`, then `g7-stranger-test`, merged into `main` (order and checks: `../MERGE_REHEARSAL_2026-12-23.md` on `g7-stranger-test`). **Before it: a copy of the ignored D28 plans and G3 records outside the repository** | `git merge-base --is-ancestor <g7 head> main` |
+| 2 | `g7-repro-guide` and the parts of `g7-stranger-test` that are still valid, merged into `main` (one branch, `g7-integration`) | `git merge-base --is-ancestor <g7 head> main` |
 | 3 | Pick the release commit `REL` on `main`. Check that nothing restricted is tracked: `git ls-files third_party_cad '*.snapshot.*.zip' '*.step' '*.STEP' '*.stp' '*.glb'` prints nothing. Dry run of `tools/build_artifact_bundle.py` with `--manifest-rev $REL --tracked-rev $REL --list` (`PACKAGE_MAINTAINER.md` §1) | empty `ls-files`; exit 0, 35 OK, 8,730,218 bytes, 6 licence files OK (2026-12-23: as stated, against `main` `49cac47f`) |
 | 4 | Repository-side text in one commit before the tag: `CITATION.cff` at the root (U-R8); `../REPRODUCE.md` §0.6 gains the bundle step (README §4) and, if PR3 is included, §0.7 is filled; in `PACKAGE_INSTALL.md` the line `**Released: <version>**` replaces the note "Not available yet", and the commit is pushed to `main` (the builder refuses otherwise); README links to `docs/release/ARTIFACT_BUNDLE_README.md` and `THIRD_PARTY_NOTICES.md`; `NOTICE` lines for L1, L2 and L4; the CI comment of L7 | review of the diff; `git apply --check` clean; tests below |
 | 5 | Tests of the builder and the installer; the user has approved the notice text (U-R5, U-R6) | the six test files of section 3 pass |

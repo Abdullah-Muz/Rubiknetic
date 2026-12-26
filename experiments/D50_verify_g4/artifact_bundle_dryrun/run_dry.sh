@@ -6,7 +6,7 @@ if [ "$avail" -lt 5 ]; then echo "only ${avail} GB available; stop"; exit 9; fi
 cd /mnt/c/dev/Rubiknetic_wt_g7_repro
 test "$(pwd)" = /mnt/c/dev/Rubiknetic_wt_g7_repro
 T=<SCRATCH>/g7bundle_test
-PY="/home/fwdev/.venvs/rubiknetic/bin/python -B"
+PY="$HOME/.venvs/rubiknetic/bin/python -B"
 export OMP_NUM_THREADS=1
 echo "== syntax check of patched copies"
 $PY -c "import ast,sys; [ast.parse(open(p,encoding='utf-8').read()) for p in sys.argv[1:]]; print('ast ok')" \

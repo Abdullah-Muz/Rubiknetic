@@ -119,7 +119,7 @@ none
 
 ## Files read (SHA-256)
 
-- `docs/DECISION_LOG.md` 0d42d8cd7d4f281e6f5a1ee217b31e7e748c43bcc6aa5f2a01440a8ac647980d
+- `docs/DECISION_LOG.md` f67ccee147e24ca664915dd907365fb350adf9faa9141ef92bd8cb4e217b0098
 - `experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json` 268783989d90d66f4d1de0b7c4b11d3af17d45893f34e59dd01efff72e1adb92
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.json` ec87e0e6285cc91e29cf5e1bc0610cff01db735c0b951398b2ff1e1b7edfeb3f
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.md` dea920fde3525662f8f583d285e695921f2dd5faffd8350997fe3402369357f2
