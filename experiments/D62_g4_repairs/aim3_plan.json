@@ -1,0 +1,15 @@
+{
+ "what": "Aiming step 3 (P-260, page DESIGN_AIM_V3.md): what is flown and the limits. The rule's numbers stand in aim_next_numbers_v2.py",
+ "row": "P-260",
+ "tours": [887101, 887104, 887105, 887107, 887108, 887111, 887114, 887115, 887116, 887117],
+ "next_number": 887118,
+ "last_number": 887199,
+ "half_turns_at_least": 2,
+ "gap_at_least_mm": 10.0,
+ "look_after": 5,
+ "time_check_after": 3,
+ "trial": {"tour": "s28171", "tag": "t2", "receive": 2},
+ "compiler": {"length": 6, "k": 8, "exclude_ranks": [5, 6, 8], "allowed_tag": "k8-x568-sg10", "carry_stand_gate_mm": 10.0},
+ "available_mb_at_least": 5000,
+ "wait_minutes_between_flights": 120
+}
