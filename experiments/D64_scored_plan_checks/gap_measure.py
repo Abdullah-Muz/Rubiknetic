@@ -7,9 +7,10 @@ reads as "gap", can miss a near part. Here ``mj_geomDistance`` is asked for ever
 The planner's files are imported and used unchanged (scene, inverse kinematics, places of the grasps); its ``check`` is called only when the planner's own view is asked for as well.
 
 Paths of an operation, in the order in which the arms are there. ``seen``: the planner looked at the path; ``new``: not among the paths measured on 2026-12-24.
-  a_receive  A leaves its old grasp (not seen); A's transit; A goes to its new grasp (not seen); B leaves after A has taken the cube (not seen, new)
+  a_receive  A leaves its old grasp (not seen); A's transit; A goes to its new grasp (not seen); the hand-over; B leaves after A has taken the cube (not seen, new)
   carry      B goes up (not seen, new); the carry; B comes down (not seen, new); if B's hand is still rolled for upright pads, the carry again with that hand (not seen, new: the planner assumes the other roll)
-  b_receive  B's roll and line to its grasp
+  b_receive  B's roll and line to its grasp; the hand-over
+             hand-over (not seen, new): both arms stand still at the cube; the receiving hand closes, then the giving hand opens. Between the two both are closed on the cube
   turn, +x   B's line to the turn; the turn.   turn, +y or -y   B leaves its pre-grasp; B's way to the turn; B goes in; B's last 40 mm (not seen); the turn
              after every turn B's open hand rolls back beside the cube (not seen, new; here B's fingertips count as well, because they are meant to be free)
   before a b_receive or a turn: B's hand rolls back at its pre-grasp, if it has to (not seen, new)
@@ -48,6 +49,15 @@ def fine(a, b, step: float) -> list:
     a, b = np.asarray(a, float), np.asarray(b, float)
     n = max(2, int(np.ceil(np.max(np.abs(b - a)) / step)) + 1)
     return [a + s * (b - a) for s in np.linspace(0, 1, n)]
+
+
+HAND_OVER = "hand-over: one hand closes, the other opens"
+
+
+def hand_over(opened: float, closed: float, step: float) -> list:
+    """(what happens, finger joint of the receiving hand, of the giving hand), in order. The posture with both hands closed is in it, as the end of the first part and the beginning of the second."""
+    way = [float(opened), *(float(x[0]) for x in fine([opened], [closed], step)[1:-1]), float(closed)]          # both ends exact
+    return [("receiver closes", x, closed) for x in way] + [("giver opens", closed, x) for x in way[::-1]]
 
 
 class Real:
@@ -188,6 +198,17 @@ class Measure:
                 self.pose(roles, at=[j, i])
         return self.end(name, **about)
 
+    def hand_over(self, receiver, q_receiver, giver, q_giver, hold) -> dict:
+        sc = self.sc
+        sc.set_cube("full")
+        self.begin()
+        for i, (what, a, b) in enumerate(hand_over(sc.th_open, sc.th_closed, self.step)):
+            for arm, q, joint in ((receiver, q_receiver, a), (giver, q_giver, b)):
+                sc.set_arm(arm, q, "closed")
+                sc.d.qpos[sc.qg[arm]] = joint                                           # all joints of the hand together, as the planner's scene sets them
+            self.pose({"A": "grasp", "B": "grasp"}, at=[what, i])
+        return self.end(HAND_OVER, hold=hold, seen=False, new=True)
+
     def line_a(self, q0, back: float):
         """Arm A along its own approach axis; joints, or None."""
         p, R = self.TT.fk(self.c.mA, self.c.dA, q0)
@@ -242,6 +263,7 @@ class Measure:
             rows.append(self.arm_path("A", W, "B", qB, "open", "closed", {"A": "free", "B": "grasp"}, "transit", hold=k, limits=lim, stored=ch["per_class_min"], start_jump=jump))
             L = self.line_a(qg, -RC.APPROACH)
             rows.append(self.arm_path("A", L, "B", qB, "open", "closed", both, "A goes to its new grasp", hold=k, seen=False, start_jump=np.max(np.abs(L[-1] - W[-1]))) if L else self.missing("A goes to its new grasp", k))
+            rows.append(self.hand_over("A", qg, "B", qB, k))
             L = self.b_line_from(qB, [RC.APPROACH, 0, 0])
             rows.append(self.arm_path("B", L, "A", qg, "open", "closed", both, "B leaves after A took the cube", hold=k, seen=False, new=True) if L else self.missing("B leaves after A took the cube", k))
             roll[k] = float((qB[6] - c.q_pre[6] + np.pi) % (2 * np.pi) - np.pi)
@@ -294,6 +316,7 @@ class Measure:
             qr = c.q_pre.copy()
             qr[6] = qh[6]
             rows.append(self.arm_path("B", [c.q_pre, qr, qh], "A", qA, "open", "closed", {"A": "grasp", "B": "free"}, "B's line to its grasp", hold=k, stored=o["plan"]["line_min"][k]))
+            rows.append(self.hand_over("B", qh, "A", qA, k))
             roll[k] = 0.0                                                       # it holds the cube now; what its hand has later is set when A takes the cube
         return rows, qA
 

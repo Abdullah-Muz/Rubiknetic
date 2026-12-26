@@ -6,11 +6,12 @@ Why: P-239. The planner's own gap values can be too large, so every scored plan 
 ## 1. In short
 
 1. **Two programs are ready:** `plan_table.py` writes and later checks the list of the plans; `gap_check.py` measures the real gaps along all their paths. Neither judges a plan.
-2. **All 28 development plans are measured** (`FACT`): 3,974 paths, none touches, none left out. 22 lie below a limit of the planner, 7 of them at the grip depth that the tour used.
-3. **Every number compared agrees with 2026-12-24** (1,469 numbers and 3,705 values stored in the plans). That shows nothing was broken; it is the same method, not a second one.
-4. **New:** after every turn B's open fingertips pass the cube's edge with only 2.2 mm to spare (section 6).
-5. **Three plans spoiled on purpose** were all found by the whole command (`results/spoiled_plans.md`).
-6. Not reviewed by anyone else yet: `READER_CHECKLIST.md`.
+2. **All 28 development plans are measured** (`FACT`): 3,974 paths, none touches; none of the measured kinds of path was left out. 22 lie below a limit of the planner, 7 of them at the grip depth that the tour used.
+3. **An independent reader found the check sound** (`docs/REVIEW_D64_GAP_CHECK.md`, `dda3ecba` on `g4-decision-audit`). A second way without MuJoCo, his own, gives the same smallest gaps: 190 of 200 values within 0.001 mm; the other ten are not comparable.
+4. **Every number compared agrees with 2026-12-24** (1,469 numbers and 3,705 values stored in the plans). That is the same method and shows only that nothing was broken.
+5. After every turn B's open fingertips pass the cube's edge with 2.2 mm to spare by geometry. **In the 60 turns of PR3 no force of a fingertip was recorded there** (section 6, corrected).
+6. **Three plans spoiled on purpose** were all found by the whole command (`results/spoiled_plans.md`).
+7. **The program has one kind of path more than the results:** the hand-over with both hands closed was added after the reading and has not been measured yet (section 7).
 
 ## 2. How to run it
 
@@ -28,8 +29,8 @@ python -B gap_check.py verify  --code CODE --table plans.json --result gaps.json
 One process, 0.77 GB of memory at its peak. About 40 s for a plan with `--planner-view` and both grip depths (28 plans: about 20 minutes), about 10 s with `--grip-depths trial` and without it. `--minutes M` begins no further plan after M minutes, so the work can be done in short pieces.
 Not beside another MuJoCo run of the project, and in the foreground: on 2026-12-25 it ran in the background beside an approved run when the memory of the machine gave out, and both were ended. Check the free memory of the whole machine first, not only that of Linux.
 
-Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 32 tests, all passed together on 2026-12-26; 8 of them use the robot's shapes and are skipped without them.
-Further programs: `compare_reference.py` (section 5), `open_hand.py` (section 6).
+Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 35 tests. The 25 that need no MuJoCo passed on 2026-12-26 with the present program. The other 10 use the robot's shapes: 8 passed with the program before the last addition (`96820eb2`); the two new ones, for the hand-over, **have not run yet**.
+Further programs: `compare_reference.py` (section 5), `open_hand.py` (section 6), `text_corrections.py` (checks the proposed corrections).
 
 ## 3. What the list holds and checks (`plan_table.py`)
 
@@ -59,13 +60,15 @@ Every gap is given twice: with the hull that the planner adds around each finger
 Limits are read from the planner's files: transit 15 mm (an arm to itself 10), carry 10 mm (to the stand 10), B's way to a turn at the side 15 mm or what the holding hand itself leaves (14.7), with the 0.1 mm the planner allows there.
 
 - **Method:** that of `CLEARANCE_REMEASURE.md` (D62): MuJoCo is asked for the distance of every pair of parts, at most 0.01 rad per joint between two postures. `reach.py` and the other planner files are imported, not changed.
-- **New against 2026-12-24:** ways that nobody had measured, neither the planner nor D62: B leaving after A has taken the cube, B going up before and coming down after a carry, B's hand rolling back at its pre-grasp, a carry with B's hand still rolled, B's open hand rolling back after a turn. Also new: the gap of the cube itself to the stand and the table, and the stand on every path.
+- **New against 2026-12-24:** ways that nobody had measured, neither the planner nor D62: B leaving after A has taken the cube, B going up before and coming down after a carry, B's hand rolling back at its pre-grasp, a carry with B's hand still rolled, B's open hand rolling back after a turn, and (written, not measured yet) the hand-over with both hands at the cube. Also new: the gap of the cube itself to the stand and the table, and the stand on every path.
 - **Tied to its inputs:** checksums of the list and every plan, of all planner files that were loaded or read, of the complete scene with all shapes, of these programs, versions, settings and the commit. Files outside the repository are counted and summed up, not named. Planner files that differ from the commit are a refusal. (Until 2026-12-26 one planner file, which Python takes from its store of translated files, was missing here. The trial with spoiled plans brought it to light; it is closed, tested, and all plans were measured again with the same values.)
 - **Interrupted work:** each finished plan is one file in the work folder with the fingerprint of all inputs. Parts with another fingerprint, damaged or changed parts are a refusal. At the end everything is checked again; if something changed meanwhile, there is no result.
 
 ## 5. Tried on the development plans
 
 **The list:** all 28 plans pass; the turns of every plan agree with the draw's scramble, the trial, the planner's steps and the worked-out faces (`results/dev28_plans.md`).
+
+**These results belong to the program at `96820eb2`.** Since then the hand-over was added, so `verify` calls them different until all plans are measured again (about 20 minutes). The gaps below do not depend on that addition.
 
 **The gaps** (`results/dev28_gaps.md`; every path in `dev28_gaps.json.gz`, to be unpacked before `verify` or `report`). Smallest gaps in millimetres, both grip depths:
 
@@ -99,40 +102,40 @@ Limits are read from the planner's files: transit 15 mm (an arm to itself 10), c
 
 **To be checked by hand:** the inner side of the open finger is 42.5 mm from the roll axis; the cube is 56.95 mm wide, so its edge is 28.475 mm x 1.41421 = 40.27 mm from the axis; 42.5 - 40.27 = 2.23. `open_hand.py` calculates it in both ways, by MuJoCo's distance in steps of one degree and from the corner points of the parts (`results/open_hand.json`). The fingertip reaches 6.2 mm past the cube's near face at that moment.
 
-**Correction.** The first report named only the extra hull around the finger, "which the simulation does not have", as the nearest part. That sounded like a gap on the safe side. It is not: the real fingertip, which the simulation does have, comes exactly as close.
+**In the simulation there is more room** (from the reader, checked by hand): the simulated cube has edges rounded by 2.5 mm, the planner's cube is a sharp box. Its edge is 40.27 - 2.5 x 0.41421 = 39.23 mm from the axis, which leaves 3.3 mm. Against that, the hand rolls back while it is still opening (up to 0.8 mm less) and is not exactly in line with the cube.
 
-**What it means.** 2.2 mm is what remains if hand and cube stand exactly where they should. In the 60 turns of the PR3 tours B's hand was off its target by up to 2.7 mm at some moment of the turn (half of the turns: 1.7 mm or more; `FACT`, `armB_track_err_mm`, highest value over the whole turn, in any direction). `INFERENCE`: a fingertip may brush the cube's edge during the roll back.
+**What the records of PR3 show (`FACT`).** The trace files hold the force of each fingertip on the cube every 5 ms (`tr`, columns 5 and 6 counted from 0 for arm B). In the 60 turns of PR3 no fingertip force was recorded during a roll back; the smallest gap worked out from the recorded positions is about 1.4 mm.
+- The roll back is the last second of phase `TURN`. Counted there by the reader and again here: 12,060 samples, largest force 0.0 N. The last force ends at most 0.13 s after the command to open.
+- In phase `TR`, B's way out afterwards, it is also 0.0 N in all 70,954 samples. (P-265 calls `TR` the roll back; the result is the same.)
+- The 1.4 mm are the reader's calculation. Checked here: the cube's sideways offset while an edge passes a finger is 1.27 mm at most (reader: 1.31). With the hand taken as fully open that leaves 2.0 mm; `INFERENCE`: the rest is the hand that is not yet fully open.
+- Between two samples nothing is recorded; a contact shorter than 5 ms could be missed.
 
-**What it does not mean.**
-- Not that it touched. In those 60 turns no cubie rotated by more than 0.06 degrees during the roll back, and the cube's state never changed (`FACT`). No other part of the robot touched the cube.
-- But also not that it did not: the records do not count contacts of the fingertips, because they are allowed to touch the cube. When the largest following error occurred is not recorded in the summary either.
-- It is no fault of a plan and says nothing against a verdict. Whether it matters for a real cube and a real hand is open.
+**What it means.** The margin is small, and nothing in the planner guards it. In the 60 turns of PR3 it was enough; D10 and PR2 were not looked at. After the scored run the same look at the trace files costs nothing.
+
+> **Corrected on 2026-12-26.** Two earlier versions of this section were wrong.
+> - The first said that only a hull which the simulation does not have comes so close. The real fingertip comes exactly as close.
+> - The second said that a fingertip "may brush the cube's edge" and that the records do not count contacts of the fingertips. Both are withdrawn: the trace files record the forces, and they are zero. I had looked only at the summaries of the tours. The 2.7 mm of B's hand quoted there were the largest error over the whole turn, under load, in any direction; only 4 of 60 turns exceed 2.23 mm at all. P-265 corrects P-261, which had taken this over.
 
 ## 7. What it cannot show
 
 - **The real motion.** Following errors of 1 to 3 mm, bending, and corrections made during the run come on top. The simulation's contact record stays the judge.
-- **Between two postures** nothing is measured. `INFERENCE`: with 0.01 rad per joint a hand can move a few millimetres between two postures, so a gap of 1 to 3 mm does not prove that nothing touches in between. (On 2026-12-24 sampling the carries finer changed no gap by more than 0.16 mm.)
+- **Between two postures** nothing is measured. The reader worked out that this hides nothing in the 59 different transits and carries (gaps to table and stand and between the arms) and in the turns, because the arms move too little from one posture to the next. The one exception is the known D10 carry past the stand (0.6 mm). For other kinds of gap (`INFERENCE`): a gap of 1 to 3 mm does not prove that nothing touches in between.
 - **The run's own detours:** a repeated receive, stops, and the ways of the fault tours (dropped grasp, jam, opening too early) are not in a plan and not measured.
-- **Gripping:** fingertips on the cube they hold are not counted, nor is the opening and closing of a hand.
+- **Both hands closed on the cube: not in these results.** Between two hand-over steps both hands hold the cube. The reader worked out the gap between the fingertips of the two arms there: **1.95 mm with the two-layer grip, 12.95 mm with the one-layer grip** that all scored tours use; at the other hand-overs 12.5 mm or more. The 1.95 mm were known (`experiments/D26_handoff_pilot/d22_straddle/README.md:43`) and are the smallest gap between the arms in the two-layer tours, smaller than the 9.1 mm in section 5.
+  - The present program measures it: one row per hand-over, in which one hand closes and then the other opens. It was worth the change because this posture occurs at every hand-over and holds the smallest gap between the arms. The price: all plans must be measured again.
+  - **Written and not tried with the robot's shapes.** Two tests wait for MuJoCo and compare with the reader's 1.95 and 12.95 mm.
+- **Fingertips on the cube they hold** are not counted.
 - **Shapes** are convex hulls, as in the simulation. "(extra hull)" marks the hull around a finger. In the simulation the finger itself has no contact at all, only its tip; a finger that touches something would not be noticed there.
 - It does not say whether a gap is enough.
 
 ## 8. Open decisions (`PROPOSAL`; nothing is built in, no answer exists)
 
-**A. What happens with a scored plan that has a real gap below a limit of the planner?** To be decided before anybody looks at the scored plans.
-
-| Option | For | Against |
-|---|---|---|
-| A1. Report it, keep the plan; stop only if a path touches | plans stay those of the frozen planner; the limits are safety margins, and four such transits were flown without contact | a tour may fail for a reason known before |
-| A2. Take the draw's replacement (next r), as for a draw that cannot be compiled | keeps the planner's stated margin | a new reason for skipped draws; it counts against the 5 % limit (about one draw in 31), while 3 of the 28 (one layer deep; 9 of the 28 if both depths count) of the development plans would be hit; needs a change of the rules |
-| A3. Repair the planner and compile again | removes the cause | changes the planner after the round it was tried in, so a new round would be needed |
-
-Recommended: **A1**, with the list of such paths written into the pre-registration before the run, and with "touches" brought to the user before the freeze.
+**A. What happens with a scored plan that touches or lies below a limit?** To be decided before anybody looks at the scored plans. The rule is worked out in `RULE_PROPOSAL.md`: a touching path at the one-layer grip leads to the next replacement draw, a gap below 5 mm goes to the user without a change of the plan, everything else is reported. It needs a new reason for skipped draws in two programs before the freeze.
 
 **B. Which grip depth counts?** All scored tours grip one layer deep. Recommended: judge that depth, report the other.
 
 **C. Do the ways without a limit of the planner need one?** Recommended: no new limit now; report the smallest gaps, and treat only "touches" as in A.
 
-**D. B's open hand (section 6).** Recommended: change nothing for G4, because it would change the frozen controller; state the 2.2 mm in the pre-registration's limits; and, if it is to be known, look at the fingertip contacts of one turn in a repeated development tour. That is a simulation and needs its own approval.
+**D. B's open hand (section 6).** Recommended: change nothing for G4, state the margin among the limits (correction 12), and look at the same forces in the trace files after the scored run.
 
-**E. The texts that name gaps:** `TEXT_CORRECTIONS_PROPOSAL.md` has the exact sentences.
+**E. The texts that name gaps:** `TEXT_CORRECTIONS_PROPOSAL.md` has the exact old and new text of each, in the form the reader accepts.

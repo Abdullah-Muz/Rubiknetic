@@ -319,6 +319,15 @@ def test_the_three_words_stay_apart(go):
     assert "| 528163, 0 | transit | c1 | yes | arm to arm | 14.0 | 15.0 |" in C.page(d)
 
 
+def test_the_hand_over_contains_both_hands_closed():
+    for opened, closed in ((0.0, 0.42), (0.85, 0.1)):
+        way = G.hand_over(opened, closed, 0.01)
+        assert way[0] == ("receiver closes", opened, closed) and way[-1] == ("giver opens", closed, opened)
+        assert ("receiver closes", closed, closed) in way and ("giver opens", closed, closed) in way
+        for (_, a, b), (_, c, d) in zip(way, way[1:]):
+            assert abs(a - c) <= 0.01 + 1e-9 and abs(b - d) <= 0.01 + 1e-9 and (a == c or b == d)                    # one hand moves at a time, in small steps
+
+
 # ---- the geometry -----------------------------------------------------------------------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def M():
@@ -395,6 +404,15 @@ def test_the_open_hand_beside_the_cube(M, ops):
     rows, _ = M.op_turn(ops[3], M.start_A.copy(), {"c1": 0.0}, ["c1"])
     r = next(x for x in rows if x["path"] == "B's open hand rolls back after the turn")
     assert abs(least(r, "robot_cube") - (42.5 - 28.475 * 2 ** 0.5)) < 0.01 and abs(r["without_extra_hull_mm"]["robot_cube"] - least(r, "robot_cube")) < 0.01
+
+
+@pytest.mark.parametrize("hold, both_closed", [("straddle", 1.95), ("c1", 12.95)])
+def test_both_hands_closed_on_the_cube(M, ops, hold, both_closed):
+    """The numbers are the independent reader's, worked out without MuJoCo (docs/REVIEW_D64_GAP_CHECK.md, dda3ecba): A at n-x, B at n+x:y+y. 56.95 - 30 - 25 = 1.95 mm between the fingertips with two layers, 11 mm more with one."""
+    assert ops[0]["A_gid"].endswith("n-x:y+y") and ops[0]["B_gid"].endswith("n+x:y+y")
+    rows, _ = M.op_b_receive(ops[0], M.start_A.copy(), {hold: 0.0}, [hold])
+    r = next(x for x in rows if x["path"] == G.HAND_OVER)
+    assert abs(r["without_extra_hull_mm"]["arm_arm"] - both_closed) < 0.05, r["without_extra_hull_mm"]
 
 
 def test_a_jump_before_a_path_is_named(M, ops):
