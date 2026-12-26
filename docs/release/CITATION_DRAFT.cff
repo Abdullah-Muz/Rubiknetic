@@ -1,0 +1,33 @@
+# DRAFT - PROPOSAL ONLY (2026-12-22, branch g7-repro-guide; docs/release/G7_RELEASE_CHECKLIST.md item U-R8).
+# Not in force. Kept out of the repository root on purpose, so GitHub does not show "Cite this repository" yet.
+# Supersedes the earlier draft docs/CITATION_DRAFT.cff (2026-12-18; left in place because
+# docs/RELEASE_READINESS_2026-12-18.md and docs/G7_PLAN_DRAFT.md link to it); remove one of the two at adoption.
+# Before adopting: replace every "TBD" (title, version, date-released), check the abstract against the gate status
+# at the tagged commit, then move this file to the root as CITATION.cff in the tagging commit. Once the paper is
+# published, add a preferred-citation block for it. Authors: only the name below; no e-mail or other contact details.
+# The PR2 artifact bundle (a separate release asset) is not covered by the Apache-2.0 licence named here: 34 of its
+# files are BSD-3-Clause (Copyright (c) 2018, UFACTORY Inc.); see docs/release/THIRD_PARTY_NOTICES.md.
+cff-version: 1.2.0
+message: "If you use this software or its records, please cite it as below."
+type: software
+title: "TBD"              # placeholder; the 2026-12-18 draft proposed "Rubiknetic: contact-driven bimanual Rubik's Cube manipulation in MuJoCo"
+abstract: >-
+  Simulation research code and pre-registered experiment records for two simulated xArm7 arms with parallel-jaw
+  grippers that hand over and turn a physically simulated Rubik's Cube in MuJoCo, whose layers turn only through
+  contact forces, with read-only verdict re-check tools. Simulation only; no physical robot results. Gate results at
+  this version: see README.md and docs/REPRODUCE.md at the tagged commit.
+authors:
+  - given-names: Abdullah
+    family-names: Muzher
+repository-code: "https://github.com/Abdullah-Muz/Rubiknetic"
+license: Apache-2.0
+version: "TBD"            # the release tag, e.g. v0.1.0 (checklist U-R2)
+date-released: "TBD"      # YYYY-MM-DD of the tag; must be a valid date before adoption
+keywords:
+  - robotics
+  - MuJoCo
+  - bimanual manipulation
+  - contact-rich manipulation
+  - Rubik's Cube
+  - pre-registration
+  - reproducibility

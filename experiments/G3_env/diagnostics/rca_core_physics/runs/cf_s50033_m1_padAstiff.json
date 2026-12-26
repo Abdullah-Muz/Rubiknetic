@@ -1,0 +1,440 @@
+{
+ "seed": 50033,
+ "spec": {
+  "seed": 50033,
+  "mis_bound_deg": 5.778304204229918,
+  "overrides": {
+   "misalign_override": {
+    "U": 4.175825843075237,
+    "D": 1.6616468424404562,
+    "F": -4.21815028419892,
+    "B": 4.50556472380542,
+    "L": -2.179030092667019,
+    "R": -3.7876862343948714
+   }
+  },
+  "moves": "U U2 U2"
+ },
+ "moves_run": "U",
+ "tag": "cf_s50033_m1_padAstiff",
+ "counterfactual": {
+  "padA_solref_timeconst": 0.002
+ },
+ "const_residual": null,
+ "wall_s": 195.80533279199153,
+ "sources_H": [
+  "padA",
+  "padB",
+  "cU_n",
+  "cU_t",
+  "mag",
+  "jU_f",
+  "jU_d",
+  "jU_tot",
+  "grav",
+  "other"
+ ],
+ "phases": [
+  "idle",
+  "P2",
+  "P3",
+  "P4",
+  "P5",
+  "P6",
+  "P7",
+  "P8",
+  "post"
+ ],
+ "sample_every_steps": 10,
+ "pass": false,
+ "fail_reasons": [
+  "move 1 U: ok_core_rot",
+  "total core rotation 2.83 deg"
+ ],
+ "per_move": [
+  {
+   "move": "U",
+   "turn_error_deg": 0.08668456828031879,
+   "grasp_err_mm": 0.7018126532863115,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.06351659273637285,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.07342654078358708,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.06316192907967927,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.2127913388777163,
+   "ft_tau_z_max_Nm": 0.23216473688869435,
+   "nontarget_drift_deg": 0.6902252376707999,
+   "pen_cubie_mm": 0.10827044901068947,
+   "pen_pad_mm": 1.343987391353426,
+   "max_roll_torque_Nm": 6.1700502816098854,
+   "max_tool_torque_on_layer_Nm": 0.21754005051873643,
+   "t_tip_force_s": 6.420499999999161,
+   "t_layer_motion_rel_core_s": 6.4614999999991385,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 1.4416973813769889,
+   "core_slip_mm": 0.3532850859755027,
+   "core_rot_deg": 2.830199200950298,
+   "observed_move": "U",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": false,
+   "ok_all": false
+  }
+ ],
+ "trial": {
+  "core_slip_total_mm": 0.36061916033231134,
+  "core_rot_total_deg": 2.8274864873252916
+ },
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8836517600273788,
+  "stand_load_after_grasp_N": 1.3295279202754646,
+  "settle_on_stand_mm": 0.7324896431175847,
+  "settle_rot_deg": 3.720887038051784,
+  "grasp_shift_mm": 0.5497013003630778,
+  "grasp_rot_deg": 0.3981591752411765,
+  "stand_drop_shift_mm": 0.11442326053065573,
+  "stand_drop_rot_deg": 0.03444290284619849,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 0.8487533225997367
+ },
+ "t0_info": {
+  "padA_contacts_t0": [
+   {
+    "pad": 22,
+    "cubie_home": [
+     1,
+     -1,
+     0
+    ],
+    "normal_core": [
+     -1.0,
+     0.002,
+     -0.002
+    ],
+    "fn_N": 1.5000304436857401
+   },
+   {
+    "pad": 22,
+    "cubie_home": [
+     1,
+     -1,
+     0
+    ],
+    "normal_core": [
+     -1.0,
+     0.002,
+     -0.002
+    ],
+    "fn_N": 1.467980110665053
+   },
+   {
+    "pad": 22,
+    "cubie_home": [
+     1,
+     0,
+     0
+    ],
+    "normal_core": [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    "fn_N": 9.35049972437648
+   },
+   {
+    "pad": 22,
+    "cubie_home": [
+     1,
+     0,
+     0
+    ],
+    "normal_core": [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    "fn_N": 4.251110788722035
+   },
+   {
+    "pad": 22,
+    "cubie_home": [
+     1,
+     1,
+     0
+    ],
+    "normal_core": [
+     -1.0,
+     0.001,
+     0.007
+    ],
+    "fn_N": 1.7023556591378395
+   },
+   {
+    "pad": 22,
+    "cubie_home": [
+     1,
+     1,
+     0
+    ],
+    "normal_core": [
+     -1.0,
+     0.001,
+     0.007
+    ],
+    "fn_N": 1.5745784275330132
+   },
+   {
+    "pad": 28,
+    "cubie_home": [
+     -1,
+     -1,
+     -1
+    ],
+    "normal_core": [
+     1.0,
+     -0.001,
+     0.006
+    ],
+    "fn_N": 1.27448102354442
+   },
+   {
+    "pad": 28,
+    "cubie_home": [
+     -1,
+     -1,
+     -1
+    ],
+    "normal_core": [
+     1.0,
+     -0.001,
+     0.006
+    ],
+    "fn_N": 1.3776207447918574
+   },
+   {
+    "pad": 28,
+    "cubie_home": [
+     -1,
+     0,
+     -1
+    ],
+    "normal_core": [
+     1.0,
+     -0.003,
+     0.003
+    ],
+    "fn_N": 5.399968291769427
+   },
+   {
+    "pad": 28,
+    "cubie_home": [
+     -1,
+     0,
+     -1
+    ],
+    "normal_core": [
+     1.0,
+     -0.003,
+     0.003
+    ],
+    "fn_N": 5.2986635787536756
+   },
+   {
+    "pad": 28,
+    "cubie_home": [
+     -1,
+     1,
+     -1
+    ],
+    "normal_core": [
+     1.0,
+     -0.002,
+     0.005
+    ],
+    "fn_N": 3.2525347313242494
+   },
+   {
+    "pad": 28,
+    "cubie_home": [
+     -1,
+     1,
+     -1
+    ],
+    "normal_core": [
+     1.0,
+     -0.002,
+     0.005
+    ],
+    "fn_N": 3.3034685492186666
+   }
+  ],
+  "home": [
+   [
+    -1,
+    -1,
+    -1
+   ],
+   [
+    -1,
+    -1,
+    0
+   ],
+   [
+    -1,
+    -1,
+    1
+   ],
+   [
+    -1,
+    0,
+    -1
+   ],
+   [
+    -1,
+    0,
+    0
+   ],
+   [
+    -1,
+    0,
+    1
+   ],
+   [
+    -1,
+    1,
+    -1
+   ],
+   [
+    -1,
+    1,
+    0
+   ],
+   [
+    -1,
+    1,
+    1
+   ],
+   [
+    0,
+    -1,
+    -1
+   ],
+   [
+    0,
+    -1,
+    0
+   ],
+   [
+    0,
+    -1,
+    1
+   ],
+   [
+    0,
+    0,
+    -1
+   ],
+   [
+    0,
+    0,
+    1
+   ],
+   [
+    0,
+    1,
+    -1
+   ],
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    1,
+    -1,
+    -1
+   ],
+   [
+    1,
+    -1,
+    0
+   ],
+   [
+    1,
+    -1,
+    1
+   ],
+   [
+    1,
+    0,
+    -1
+   ],
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    1
+   ],
+   [
+    1,
+    1,
+    -1
+   ],
+   [
+    1,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    1
+   ]
+  ],
+  "armA_base_axes_in_core_t0": [
+   [
+    -0.0025,
+    0.9983,
+    -0.058
+   ],
+   [
+    -1.0,
+    -0.0025,
+    0.0005
+   ],
+   [
+    0.0004,
+    0.058,
+    0.9983
+   ]
+  ]
+ }
+}

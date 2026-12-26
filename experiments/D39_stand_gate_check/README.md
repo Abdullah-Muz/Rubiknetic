@@ -37,5 +37,9 @@ written while the D10 pilot ran from the main working tree. No simulation was ru
 batches and `third_party_cad/` were symlinked from the main tree and read only.
 
 ## Limits
+
+**Correction, 2026-12-24:** this page calls the compiled plans "committed". That was wrong when it was written. Of the 264 plans only 9 were in the repository then; 255 were git-ignored.
+All of them are committed since 2026-12-24 (`31e0c94c`, `19031bcd`, branch `g7-repro-guide`). The results did not change. See `docs/REPRODUCE.md` §7.3.
+
 These are static geometry checks on the committed compiled plans, as D35 did, with no dynamics. Postures the compiler
 never reached are covered only when a future compile meets them, because the gate runs inside `Compiler.carry`.

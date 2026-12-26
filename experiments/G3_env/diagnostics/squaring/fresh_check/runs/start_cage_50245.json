@@ -1,0 +1,104 @@
+{
+ "seed": 50245,
+ "arm": "cage",
+ "mode": "start",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006
+ },
+ "spec": {
+  "seed": 50245,
+  "mis_bound_deg": 5.1818568442273385,
+  "overrides": {
+   "misalign_override": {
+    "U": -0.22936876141437246,
+    "D": 0.19749026935853564,
+    "F": 4.970163871073657,
+    "B": 2.1233180009312846,
+    "L": -1.2352364422709545,
+    "R": -5.090586948666495
+   }
+  },
+  "moves": "U2 U U2"
+ },
+ "void": true,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.5965821889062114,
+  "pad_split_N": {
+   "pad22_D": 9.77,
+   "pad22_E": 10.902,
+   "pad28_D": 9.96,
+   "pad28_E": 10.715
+  },
+  "split_frac": 0.5228193987930563,
+  "t0_offset_world_mm": [
+   0.895,
+   0.5564,
+   0.6768
+  ],
+  "t0_offset_axial_mm": 0.8949725590188251,
+  "t0_offset_norm_mm": 1.2524513661729995,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8832419429039812,
+   "stand_load_after_grasp_N": 0.9787346444293679,
+   "settle_on_stand_mm": 1.1131197976545977,
+   "settle_rot_deg": 0.94396478885579,
+   "grasp_shift_mm": 1.8567449868586383,
+   "grasp_rot_deg": 0.8534918407044377,
+   "stand_drop_shift_mm": 0.17684638546186118,
+   "stand_drop_rot_deg": 0.018164489190834573,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 1.2524513661729995
+  },
+  "start_contacts": {
+   "pen_cubie": 0.8606215532954877,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [
+   "start: cubie penetration 0.861 mm"
+  ],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.30235870149097893,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.00448,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.49543878355845783
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00388,
+     2e-05
+    ]
+   ]
+  ]
+ },
+ "wall_s": 84.63254883902846
+}

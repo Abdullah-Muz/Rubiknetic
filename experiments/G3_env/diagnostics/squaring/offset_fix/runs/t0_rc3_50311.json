@@ -1,0 +1,131 @@
+{
+ "seed": 50311,
+ "cand": "cage",
+ "shift": 0.006,
+ "qcage": 0.3,
+ "tag": "t0_rc3_50311",
+ "spec": {
+  "seed": 50311,
+  "mis_bound_deg": 5.502625566819084,
+  "overrides": {
+   "misalign_override": {
+    "U": 1.3315953617578087,
+    "D": 2.2207119725815136,
+    "F": 1.9030133800169207,
+    "B": -0.3477797351558207,
+    "L": 2.509653189848672,
+    "R": 0.5670422548729928
+   }
+  },
+  "moves": "U U' U2"
+ },
+ "t0only": true,
+ "model_edit": {},
+ "wall_s": 88.22062260395614,
+ "delta0_deg": 0.2568672333350012,
+ "delta0_t0_deg": 0.2568672333350012,
+ "delta0_vec_core_deg": [
+  0.24,
+  0.091,
+  -0.0
+ ],
+ "pad_split_N": {
+  "pad22_D": 7.98,
+  "pad22_E": 11.71,
+  "pad28_D": 9.61,
+  "pad28_E": 10.08
+ },
+ "core_offset_world_mm": [
+  0.466,
+  0.105,
+  0.233
+ ],
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8837832082365228,
+  "stand_load_after_grasp_N": 1.0318820401640079,
+  "settle_on_stand_mm": 0.6917626554597665,
+  "settle_rot_deg": 0.19514933271346788,
+  "grasp_shift_mm": 2.112165945348687,
+  "grasp_rot_deg": 0.2854842642175079,
+  "stand_drop_shift_mm": 1.0448053114811122,
+  "stand_drop_rot_deg": 0.10321620906486896,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 0.5311488161035416
+ },
+ "start_contacts": {
+  "pen_cubie": 0.06658960443220949,
+  "robot_cube_nonpad": 0,
+  "arm_arm": 0,
+  "robot_table": 0,
+  "robot_stand": 0,
+  "robot_block": 0,
+  "cube_stand": 0
+ },
+ "events": [
+  [
+   "cage",
+   2.6000000000000356,
+   0.3023587014909791,
+   0.0
+  ],
+  [
+   "shiftA",
+   3.1000000000002026,
+   0.006,
+   [
+    -5e-05,
+    0.00447,
+    -2e-05
+   ]
+  ],
+  [
+   "pushed",
+   3.3000000000002694,
+   0.533594579652036
+  ],
+  [
+   "shiftA",
+   3.8000000000004364,
+   -1.0,
+   [
+    6e-05,
+    -0.00386,
+    2e-05
+   ]
+  ],
+  [
+   "move_base",
+   6.199999999999283,
+   [
+    -0.69,
+    -0.44,
+    0.44
+   ],
+   [
+    -0.535,
+    -0.362,
+    0.084
+   ],
+   [
+    -0.491,
+    -0.347,
+    0.006
+   ]
+  ],
+  [
+   "recentred",
+   6.199999999999283,
+   [
+    0.69,
+    0.44,
+    -0.44
+   ]
+  ]
+ ],
+ "pass": null,
+ "fail_reasons": null,
+ "per_move": [],
+ "trial": {}
+}

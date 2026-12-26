@@ -1,0 +1,377 @@
+{
+ "seed": 50711,
+ "arm": "b1c",
+ "cell": "dist40",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006,
+  "recentre_pre": [
+   0.69,
+   0.44,
+   -0.44
+  ]
+ },
+ "spec": {
+  "seed": 50711,
+  "mis_bound_deg": 4.24664903536158,
+  "overrides": {
+   "misalign_override": {
+    "U": 1.7634399006511225,
+    "D": -0.8085148674447256,
+    "F": -3.848606715902707,
+    "B": 2.4664127440332457,
+    "L": 0.9306869811745813,
+    "R": -3.6475482250881184
+   }
+  },
+  "moves": "U U' U2",
+  "cell": "dist40"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.3379145338986237,
+  "pad_split_N": {
+   "pad22_D": 6.958,
+   "pad22_E": 13.202,
+   "pad28_D": 11.491,
+   "pad28_E": 8.677
+  },
+  "split_frac": 0.6123125468288598,
+  "t0_offset_world_mm": [
+   1.0636,
+   0.1551,
+   0.4321
+  ],
+  "t0_offset_axial_mm": 1.0636425244294756,
+  "t0_offset_norm_mm": 1.1584734071946345,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8840595579742445,
+   "stand_load_after_grasp_N": 0.09611577230090404,
+   "settle_on_stand_mm": 1.1968165675774938,
+   "settle_rot_deg": 2.2265629737225408,
+   "grasp_shift_mm": 1.9867659335653138,
+   "grasp_rot_deg": 1.9111980362284484,
+   "stand_drop_shift_mm": 0.06469995372501741,
+   "stand_drop_rot_deg": 0.015824910918512364,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 1.1584734071946345
+  },
+  "start_contacts": {
+   "pen_cubie": 0.1261382498586652,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "first_contact",
+    0.8974999999999566,
+    0.31555449627072024,
+    0.3
+   ],
+   [
+    "cage",
+    2.6000000000000356,
+    0.3023606812913932,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.00451,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.5278788841623318
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00385,
+     2e-05
+    ]
+   ],
+   [
+    "move_base",
+    5.6999999999995605,
+    [
+     -0.69,
+     -0.44,
+     0.44
+    ],
+    [
+     -0.495,
+     -0.332,
+     0.131
+    ],
+    [
+     -0.555,
+     -0.307,
+     0.093
+    ]
+   ],
+   [
+    "recentred_pre",
+    5.89999999999945,
+    [
+     0.69,
+     0.44,
+     -0.44
+    ]
+   ]
+  ]
+ },
+ "wall_s": 588.590973194001,
+ "g2_pass": true,
+ "fail_reasons": [],
+ "per_move": [
+  {
+   "move": "U",
+   "turn_error_deg": -0.017576909801579887,
+   "grasp_err_mm": 0.6412530035730993,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.0239034644187465,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.06544859716942794,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.06557798764365093,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.2127913390638456,
+   "ft_tau_z_max_Nm": 0.24954585608076757,
+   "nontarget_drift_deg": 0.11772261386329137,
+   "pen_cubie_mm": 0.09898169220297894,
+   "pen_pad_mm": 0.9363593671991417,
+   "max_roll_torque_Nm": 6.147958397690937,
+   "max_tool_torque_on_layer_Nm": 0.26546381323650164,
+   "t_tip_force_s": 9.789500000000473,
+   "t_layer_motion_rel_core_s": 9.798500000000484,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 2.3109014017475302,
+   "core_slip_mm": 0.10642789479099717,
+   "core_rot_deg": 0.6793869012614411,
+   "observed_move": "U",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": true,
+   "ok_all": true
+  },
+  {
+   "move": "U'",
+   "turn_error_deg": -0.043110362962011095,
+   "grasp_err_mm": 0.9534323659436928,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.005352605275777186,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.02017547308715698,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.0699157605931678,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.2127913418908873,
+   "ft_tau_z_max_Nm": 0.11712621237084786,
+   "nontarget_drift_deg": 0.07406557486956233,
+   "pen_cubie_mm": 0.08753927076333712,
+   "pen_pad_mm": 0.9844357070971272,
+   "max_roll_torque_Nm": 6.017206400946828,
+   "max_tool_torque_on_layer_Nm": 0.11478079025857581,
+   "t_tip_force_s": 14.556000000006298,
+   "t_layer_motion_rel_core_s": 14.567500000006312,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 3.81704246843312,
+   "core_slip_mm": 0.06720372267322851,
+   "core_rot_deg": 0.3433919877660624,
+   "observed_move": "U'",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": true,
+   "ok_all": true
+  },
+  {
+   "move": "U2",
+   "turn_error_deg": -0.054540611848253207,
+   "grasp_err_mm": 0.898520772128571,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.0013105957914629296,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.03624369627622331,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.06807977575971125,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.2398626251955696,
+   "ft_tau_z_max_Nm": 0.22505460101823363,
+   "nontarget_drift_deg": 0.13752483193629422,
+   "pen_cubie_mm": 0.07837007114153688,
+   "pen_pad_mm": 0.9012585062757812,
+   "max_roll_torque_Nm": 11.004459784280229,
+   "max_tool_torque_on_layer_Nm": 0.22049334513766466,
+   "t_tip_force_s": 19.366000000000216,
+   "t_layer_motion_rel_core_s": 19.376000000000193,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 1.8176304594713484,
+   "core_slip_mm": 0.13656920636824219,
+   "core_rot_deg": 0.47786367273768326,
+   "observed_move": "U2",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": true,
+   "ok_all": true
+  }
+ ],
+ "guard_stops": [],
+ "trial": {
+  "core_slip_total_mm": 0.2152467078499655,
+  "core_rot_total_deg": 0.6587879268490683,
+  "residual_end_deg": [
+   0.16263266319381517,
+   0.32505203733065635,
+   0.6200249767596355,
+   0.06806374128873809,
+   0.1917589582428525,
+   0.41203672600658564,
+   0.18079774582074515,
+   0.2777584748711387,
+   0.3316517627060353,
+   0.06333154677596886,
+   0.19126861416926,
+   0.27271099351937417,
+   0.09340187601095784,
+   0.06053824905068098,
+   0.09572407930327825,
+   0.0327811101955095,
+   0.31895958760713594,
+   0.24393702904109582,
+   0.3165378753138613,
+   0.12667530341956046,
+   0.19265886395197868,
+   0.2770060467479717,
+   0.11665424464924984,
+   0.2946071201913724,
+   0.3788899251441535,
+   0.39510320716385666
+  ]
+ },
+ "aborted": null,
+ "audit_violations": [],
+ "numerical_failures": [],
+ "reachable_failure": null,
+ "disturbance": {
+  "pulses": [
+   {
+    "move_index": 0,
+    "onset_w": 5116,
+    "P5": [
+     3817,
+     5817
+    ],
+    "n": 400,
+    "dir": [
+     -0.264117,
+     -0.562916,
+     0.783178
+    ],
+    "t_s": 11.758000000002879
+   },
+   {
+    "move_index": 1,
+    "onset_w": 4120,
+    "P5": [
+     3817,
+     5817
+    ],
+    "n": 400,
+    "dir": [
+     0.188333,
+     -0.974,
+     0.125915
+    ],
+    "t_s": 16.0685000000079
+   },
+   {
+    "move_index": 2,
+    "onset_w": 5692,
+    "P5": [
+     3817,
+     7817
+    ],
+    "n": 400,
+    "dir": [
+     0.575112,
+     0.806614,
+     0.136456
+    ],
+    "t_s": 21.662999999994863
+   }
+  ],
+  "n_wrench_writes": 1200,
+  "bodies": [
+   9
+  ],
+  "body_names": [
+   "xarm_gripper_base_link"
+  ],
+  "peak_force_N": 39.99969157525882,
+  "max_torque_Nm": 0.0,
+  "last_wrench_zero": true
+ }
+}

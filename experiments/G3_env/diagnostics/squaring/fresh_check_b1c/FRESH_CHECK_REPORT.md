@@ -36,7 +36,8 @@
   - `starts.csv`: 380 rows.
   - `paired_A.csv`: 38 paired episodes.
   - `verdict.json`: every number below.
-  - Raw records are in `runs/` (git-ignored).
+  - Raw records are in `runs/` (committed since 2026-12-24, `e4db7f8f`; they were git-ignored before).
+    With them `fresh_analyze.py` gives the same `verdict.json` in a new clone, without simulation.
 
 ## 2. Void starts (`FACT`)
 

@@ -131,3 +131,13 @@ Notes for reading R1-R3:
   R2c contrast rather than reading the 0.05 mm threshold in isolation.
 - B's tared Fz in the audit is noise-free (sensor value minus the monitor's own noisy H0 tare); A7d itself averaged
   the noisy samples (in `signals.npz`).
+
+**Not in the repository (note, 2026-12-24):** `out/*/audit.npz`. Without them `analyse.py` cannot be repeated from a clone; the committed `summary.json` and `analysis.json` hold its results. New runs
+take about 3 h (table above) and need the robot model. The files are kept on the record host:
+
+| Run | Bytes | SHA-256 |
+|---|---|---|
+| R1 | 53,223,571 | `dd4208d8676b908924bf7a03a628e34c12a360befe92735618fe627a62abcdae` |
+| R2 | 55,936,145 | `a5d5c704f98d73be3a23fd94b47eb004f14994e98785700876844264e34c7534` |
+| R2c | 48,674,458 | `99223aff233d1c09e188c2758515b153e6525d76c38aec1bf5867a6a1f03f2e9` |
+| R3 | 40,761,647 | `5da05b5000c0c1202a0b534f880f1f409e79f9419cae0ebe45ff25ea0a3af52f` |

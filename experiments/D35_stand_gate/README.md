@@ -218,6 +218,8 @@ Earlier runs, superseded and not kept:
 - Static geometry only: no dynamics, contact, or controller tracking (measured deviation up to about 2 mm, D33).
 - The stand box comes from `two_arm.build` dimensions, held dropped throughout.
 - The paths are those in the committed compiled plans; postures the compiler never reached are not covered.
+- **Correction, 2026-12-24:** this page calls the compiled plans "committed". That was wrong when it was written. Of the 264 plans only 9 were in the repository then; `batch`, `batch_greedy` and `batch_dfs_nowrap_partial` (255 files) were git-ignored. They alone hold 10 of the 13 rank-8 paths.
+  All of them are committed since 2026-12-24 (`31e0c94c`, `19031bcd`, branch `g7-repro-guide`). The results did not change. See `docs/REPRODUCE.md` §7.3.
 - Turn sweeps use the compiler's checked angles. Retreat and approach use the compiler's Cartesian lines, not the
   simulation's closed-loop corrections.
 - Sim calibration: only 30 D28 `seq_dev` records.
