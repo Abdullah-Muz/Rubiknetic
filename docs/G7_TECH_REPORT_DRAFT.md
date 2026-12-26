@@ -277,7 +277,11 @@ On the scored draws 533000-533999 the resulting set plans 1000/1000 draws, with 
 per draw on average (`:568-575`).
 
 **Compiler** (`experiments/D28_g4_planner/README.md:70-106`). `compile.py` turns a plan into executable ops: turn,
-B receive, A receive and carry. Its thresholds are 15 mm for transits and 10 mm for carries.
+B receive, A receive and carry. Its thresholds are 15 mm for transits and 10 mm for carries, as the compiler measures
+them. Its measurement found every collision tried (189 of 189) but can overstate a gap. Measured again, 13 of the 221
+transits in the 28 pilot plans lie below the limit at one or both of the two grip depths, 4 of 205 at the grip depth flown; the
+smallest has 10.3 mm, none touches (P-239). These gaps include a hull around each finger that the simulation does not
+have; without it three remain below the limit, at 13.4 mm.
 - A greedy compiler compiled 36 of 100 plans.
 - A depth-first search over A's IK branches with unwound ±2π joint variants compiled 100/100 (`:90-102`).
 - A later continuity rule (P1, P-195, `docs/DECISION_LOG.md:274`) makes a compile fail if any op starts more than

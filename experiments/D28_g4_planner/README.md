@@ -69,7 +69,7 @@ the first k (every k). 2 min on 12 workers.
 
 ## Step 3b: compiler and executor for planner plans (P-179; `FACT` unless marked)
 - `compile.py`: turns a planner plan into executable ops (turn, B receive, A receive, carry) using D26's methods
-  (tour_plan transits, 15 mm; carries, 10 mm; turn_plan for the ±y turn poses; J7 sweeps as D22). Pose checks
+  (tour_plan transits, 15 mm; carries, 10 mm, both as this compiler measures gaps, which can be too large, P-239; turn_plan for the ±y turn poses; J7 sweeps as D22). Pose checks
   (B receive, +x turn line, turn sweeps) use D22's verdict criterion, clearance >= 0, and record the clearance:
   D26's run B receive has arm-to-arm clearance 13.3/9.1 mm, below 15 mm, and ran without contact. An edge that fails
   to compile is reported (`fail`), so the caller can drop it and replan.
@@ -102,7 +102,7 @@ Same draws as step 3a (seeds 178000-178099), planner restricted to the 12 run ed
   near A's present posture (candidates tried after tour_plan's) passes at 17.3 mm, as D26's run transit.
 - D22 regression unchanged (tour_plan's candidates first): static PASS, max |dq| = 0.
 - Over the 100 plans: smallest recorded pose clearances (D22 criterion >= 0): arm-arm 9.2 mm, self_A 16.1 mm,
-  robot-cube 10.5 mm, sweep 14.7 mm, finger hull-cube 0.02 mm (grasp contact region). Compile median 799 s (11 workers).
+  robot-cube 10.5 mm, sweep 14.7 mm, finger hull-cube 0.02 mm (grasp contact region). Compile median 799 s (11 workers). *Note (P-239):* recorded by the compiler; these 100 plans were not measured again. In the 28 pilot plans the smallest real values on the same kinds of path are arm-arm 9.1 mm, robot-cube 9.9 mm and turn sweep 12.95 mm.
 - Limits: static kinematics only; unwound and non-first-branch postures have not been run in simulation.
 
 ## Step 3c: development tours (P-179 3c, seeds P-180; UNSCORED)

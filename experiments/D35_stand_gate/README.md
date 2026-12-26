@@ -41,6 +41,12 @@ that the compiler "unwound": their line ends 2π away on a ±2π joint, which is
 Robot–stand values are capped at the 60 mm contact margin (60.0 means "nothing within 60 mm"). "no hull" excludes the
 finger-mesh hulls, which are visual-only in the simulation (D33). It is the sim-like measure.
 
+*Correction (P-239, P-261):* all values here come from the planner's contact list, which can be too large. Measured again
+in the 28 pilot plans, the carries come as near to the stand as: rank 8 (`n-x → n+y`) 0.6 mm instead of 0.9; `n-y → n+z`
+22.8 instead of 31.8; `n-y → n-x` 23.6 instead of 35.2; `n-x → n+z` 26.4 instead of 53.4. The 12.1 mm at arm A's open
+grasp hold. The outcome of the 10 mm gate does not change. Edge 6 does not occur in these plans and was not measured
+again. Arm B's open hand rolling back after a turn, which was not looked at here, comes as near to the stand as 10.7 mm.
+
 ## 2. Per-edge clearance (`FACT`; `results/edges.json`, `results/analyze.log`)
 
 The minimum is taken over every distinct compiled path of the edge. "robot" is the minimum over arms A and B. Sim
@@ -94,7 +100,8 @@ others failing at any of these levels.
 
 - **The thresholds are insensitive in the useful range.**
   - With no hulls, any threshold in (1.2, 12.1] mm removes exactly rank 8 and edge 6.
-  - For carries only, the same holds for any threshold in (1.2, 31.8] mm.
+  - For carries only, the same holds for any threshold in (1.2, 31.8] mm (really (1.2, 22.8] mm in the 28 pilot plans,
+    P-239, P-261).
 - The next-closest allowed motion is A's open gripper at the n±y:y+z receive grasp: 12.1 mm with no hulls, 0.6 mm with
   hulls.
   - It belongs to two run handoffs: 44 sim executions, 0 contacts.
@@ -154,7 +161,8 @@ All 80 scrambles stay plannable without rank 8.
 - **Rank 8 stands out on static clearance.**
   - It is the only allowed edge, of any kind, whose static no-hull stand clearance (0.9–1.2 mm) is below the
     1–2 mm carry tracking deviation (D33).
-  - Every other allowed motion is ≥ 12.1 mm, and every other carry is ≥ 31.8 mm.
+  - Every other allowed motion is ≥ 12.1 mm, and every other carry is ≥ 31.8 mm (really ≥ 22.8 mm in the 28 pilot plans,
+    P-239, P-261).
 - **Its value is large.** It is worth about 2.7 handoffs per six-move tour and about 0.7 modelled h per G6 solve (t20).
   - Without it, the planner replaces the carry with extra handoffs (+2.7 handoffs, −0.7 reorients per six-move
     draw).
@@ -175,8 +183,9 @@ All 80 scrambles stay plannable without rank 8.
    compiled branch fails.
    - Scope: **carries only.** An all-motion gate at ≥ 12.1 mm, or any hull-based all-motion gate, removes two run
      handoffs that have 0 contacts in 44 executions, and then no sequence can be planned.
-   - Threshold: any value in (1.2, 31.8] mm gives the same result on present data. 10 mm is about 5× the measured
-     carry tracking deviation (≤ 2 mm, D33) and well below the next carry (31.8 mm).
+   - Threshold: any value in (1.2, 31.8] mm gives the same result on present data (really (1.2, 22.8] mm in the 28 pilot
+     plans, P-239, P-261). 10 mm is about 5× the measured carry tracking deviation (≤ 2 mm, D33) and well below the next
+     carry (31.8 mm; really 22.8 mm in the 28 pilot plans, P-239, P-261).
    - Optionally, report the receive-grasp margin (12.1 mm, gripper open) as a watched quantity, not as a gate.
 2. **Resulting allowed set (17 edges):** P-184 (1) minus greedy rank 8, i.e. the 12 run edges plus greedy ranks 1, 2,
    3, 4 and 7. Edges 5 and 6 stay excluded.
