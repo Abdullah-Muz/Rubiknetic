@@ -1,0 +1,39 @@
+--- a/experiments/D36_pilot_report/round2.py
++++ b/experiments/D36_pilot_report/round2.py
+@@ -136,7 +136,8 @@
+                    f"{res} (no window log: runner before C2c)")
+         rows.append({"k": a.get("k"), "e_z": a.get("k") in ez_k, "result": res, "failsafe": bool(a.get("failsafe")),
+                      "n_windows": n_w, "recheck": (n_w or 0) > 1, "latency_s": lat, "sep_mm": a.get("sep_mm"),
+-                     "outcome": outcome,
++                     "outcome": outcome, "fingers_waited": a.get("fingers_waited", 0),              # D65 (draft, way 4)
++                     "false_alarm_prevented": res == "ok" and (a.get("present_rule") or {}).get("result") == "drop",
+                      "windows": [{x: v.get(x) for x in ("mean_N", "slope_N_s", "decision")} for v in w or []
+                                  if isinstance(v, dict)]})
+     decided = [r for r in rows if r["result"] is not None]
+@@ -152,6 +153,8 @@
+             "recheck_outcomes": [{"k": r["k"], "e_z": r["e_z"], "outcome": r["outcome"], "latency_s": r["latency_s"]}
+                                  for r in rows if r["recheck"]],
+             "n_drop": sum(r["result"] == "drop" for r in rows), "n_failsafe": sum(r["failsafe"] for r in rows),
++            "n_fingers_waited": sum(r["fingers_waited"] > 0 for r in rows),
++            "n_false_alarms_prevented": sum(r["false_alarm_prevented"] for r in rows),
+             "latency_s_max": max(lat, default=None), "latency_s_mean": (sum(lat) / len(lat)) if lat else None,
+             "e_z": split([r for r in rows if r["e_z"]]), "other": split([r for r in rows if not r["e_z"]]),
+             "e_z_executed": sum(r["e_z"] and r["result"] is not None for r in rows),
+@@ -299,6 +302,8 @@
+         "c2c": {"releases": sum(c["n_releases"] for c in c2), "decided": sum(c["n_decided"] for c in c2),
+                 "recheck": sum(c["n_recheck"] for c in c2), "drop": sum(c["n_drop"] for c in c2),
+                 "failsafe": sum(c["n_failsafe"] for c in c2), "latency_s_max": max(lat, default=None),
++                "fingers_waited": sum(c["n_fingers_waited"] for c in c2),
++                "false_alarms_prevented": sum(c["n_false_alarms_prevented"] for c in c2),
+                 "e_z_recheck": sum(c["e_z"]["recheck"] for c in c2),
+                 "other_recheck": sum(c["other"]["recheck"] for c in c2),
+                 "watch": sum(c["n_watch"] for c in c2), "records_with_window_log": sum(c["c2c_window_log"] for c in c2)},
+@@ -408,6 +413,8 @@
+         if rech else ""))
+     parts.append(f"drops {f['c2c']['drop']} (fail-safe {f['c2c']['failsafe']}); max time from separation to decision "
+                  + (f"{f['c2c']['latency_s_max']:.2f} s" if _num(f['c2c']['latency_s_max']) else "n/a"))
++    parts.append(f"finger rule (way 4) acted in {f['c2c']['fingers_waited']} release(s); P-198 alone would have stopped "
++                 f"{f['c2c']['false_alarms_prevented']} release(s) that ended ok")
+     parts.append(f"P2 start-guard shifts {f['carry']['start_guard_shifts']}, stops {f['carry']['start_guard_stops']}"
+                  + "".join(f" ({r['id']})" for r in rows if r["carry"].get("start_guard_stop")))
+     parts.append(f"P4 carry-rule fires {f['carry']['carry_rule_fires']}"

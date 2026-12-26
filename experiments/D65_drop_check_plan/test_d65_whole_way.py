@@ -19,6 +19,7 @@ PAGE = (HERE / "DROP_CHECK_PLAN_V2.md").read_text(encoding="utf-8")
 
 
 def test_the_reckoning():
+    assert [round(W.ways()[k], 2) for k in ("1 leave it", "2 allow one", "aiming, 1 leave it", "aiming and 4 in one round")] == [0.32, 0.40, 0.48, 0.60] and round(W.ways(back=False)["4 alone, with a round"], 2) == 0.28      # the reviewer's own values, c8142bf4
     assert W.twist_ok(0.5, 0.0, 20) == pytest.approx(0.5, abs=1e-6) and W.twist_ok(0.5, 0.0, 10) == pytest.approx(0.5 ** 0.5, abs=1e-6)
     assert W.ways(fault=0)["1 leave it"] == pytest.approx(0.5 * 0.77, abs=0.002)                          # the aiming page: 0.39; it rounds 23 %
     w = W.ways()
@@ -49,6 +50,6 @@ def test_the_page_has_the_stored_numbers():
 
 def test_the_page_says_what_was_asked():
     assert T.checksum() == "471b97c9240b8f46"                                                                # the programs named in P-269 are untouched
-    assert all(x in PAGE for x in ("P-201 (3), P-210 (3) and P-212 (6)", "P-269", "not a rate", "s28149", "-0.3 and +0.75 mm", "not separable", "A false alarm in a fault tour still fails", "No answer exists"))
+    assert all(x in PAGE for x in ("P-201 (3), P-210 (3) and P-212 (6)", "P-269", "not a rate", "s28149", "-0.3 and +0.75 mm", "not separable", "A false alarm in a fault tour still fails", "No answer exists", "Tours in which a cube was lost end the aiming test and are not read here.", "among them three of the six we know", "0.32 against 0.40"))
     assert [PAGE.index(f"**{q}. ") for q in "ABCD"] == sorted(PAGE.index(f"**{q}. ") for q in "ABCD") and not re.search(r"38\s*(%|to|-|/)\s*58", PAGE)
     assert "REPLACED by `DROP_CHECK_PLAN_V2.md`" in (HERE / "DROP_CHECK_PLAN.md").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 # G4's false drop alarm: what to do about it (version 2)
 
-**`PROPOSAL`, 2026-12-26. UNSCORED, offline. Nothing is decided, no answer of the user is recorded, no program of the robot was changed.** Replaces `DROP_CHECK_PLAN.md` after the independent reading `c6523dca` ("sound and honest", changes needed); this version has not been read again. Numbers: `drop_rules.py`, `whole_way.py`, `results/`. Section 11 answers the reading.
+**`PROPOSAL`, 2026-12-26. UNSCORED, offline. Nothing is decided, no answer of the user is recorded, no program of the robot was changed.** Replaces `DROP_CHECK_PLAN.md` after the independent reading `c6523dca` ("sound and honest", changes needed); read again in `c8142bf4`; its corrections are made here and have not been looked at. Numbers: `drop_rules.py`, `whole_way.py`, `results/`. Section 11 answers the reading.
 
 ## 1. In short
 
@@ -65,10 +65,13 @@ So the lesson is not "it is probably worse", but "nobody can say it closely, and
 
 | Test | What it can show | Hours |
 |---|---|---|
-| **The ten aiming tours** (P-260), read after their committed report | ways 3 and 4 on tours nobody has seen. **The rule is fixed: `READING_RULE_TEN_TOURS.md`, in the log as P-269.** Words: HOLDS ON THESE TOURS, DOES NOT HOLD, NOT TESTED. In about 3 of 4 cases ten tours like the past ones hold a release that tests the ways (reviewer's estimate) | 0 |
+| **The ten aiming tours** (P-260), read after their committed report | whether ways 3 and 4 leave a held cube alone, on tours nobody has seen. **The rule is fixed: `READING_RULE_TEN_TOURS.md`, in the log as P-269.** Words: HOLDS ON THESE TOURS, DOES NOT HOLD, NOT TESTED. In about 3 of 4 cases ten tours like the past ones hold a release that tests the ways (reviewer's estimate) | 0 |
 | **D45, 10 trials with a too short grip** | they can **block** way 4 or the wording of way 2; one counterexample is enough. **"Not blocked" is no evidence for them:** the trials are first handoffs only, arm A comes from the side, there is no carry before, and probably none loses a cube after a passed grasp check | part of D45 |
 | **D45, 10 trials in which arm A lets go too early** | whether the present check notices such drops. Way 4 cannot differ here (fingers open); way 3 is likely to be blocked | part of D45 |
 | the practice round | that the whole works together | needed for aiming anyway |
+
+**This sentence belongs to every HOLDS, here and in the later report** (the rule and its program stay as they are, P-269):
+> "This says something about false alarms at a held cube only. Tours in which a cube was lost end the aiming test and are not read here."
 
 ## 5. D45: what is approved, what is missing, can the order be shorter?
 
@@ -89,13 +92,15 @@ So the lesson is not "it is probably worse", but "nobody can say it closely, and
 
 **Fixed before the first tour, in one commit:** one program with two switches, both on; the aiming numbers, the 0.6 s and the finger band as here; ten new tours, not picked; pass only if all ten pass G4's rules; no top-up; the table below; a failure of either part fails the round, and then neither change is kept.
 
-**Three proof runs before it (about 7 hours, estimate):**
+**Proof before it: three runs (about 7 hours, estimate) and two checks that cost no extra machine time:**
 
-| Run | Must show |
+| | Must show |
 |---|---|
-| a round 3 tour with both switches off | equal to its record, bit for bit |
-| an aiming tour with both switches on | the same motion as its record, bit for bit, unless the present rule stopped it |
-| a known tour up to a low release, with sensor noise chosen so that the present rule stops | the new part really acts. **The only place where it is sure to be used.** Other noise also changes the motion a little, so the choice may need a second try |
+| 1. a round 3 tour with both switches off | motion, signals and record equal to the old ones, bit for bit |
+| 2. an aiming tour with both switches on, in which the fingers were not asked | motion and signals equal, bit for bit; in the record only `present_rule` and the named switch are new |
+| 3. a known tour up to a low release, with sensor noise chosen so that the present rule stops | `present_rule` says "drop"; the new rule waited at least once and said "ok" within 0.6 s; both fingertips of arm B pressed all the time; the next handoff succeeds. **The only place where the new part is sure to be used.** Other noise also changes the motion a little, so the choice may need a second try |
+| 4. **no extra time:** the fault tour with the early release, flown with the switch on (due before the freeze anyway, P-188 D-3 a) | the drop is noticed at the same look as by the present rule |
+| 5. **no machine time:** the changed judges on the record of run 3 | they accept it, and refuse copies of it in which the switch, the width or the number of waits is altered |
 
 **During the round** the robot acts by the new rule. The present rule's answer is written beside it at every release, and so is what really happened to the cube:
 
@@ -114,17 +119,19 @@ So the lesson is not "it is probably worse", but "nobody can say it closely, and
 
 ## 7. The whole way, with the fault tours
 
+**Corrected after the reading `c8142bf4`:** the second column first counted only the false alarm in the fault tours. The turns before the fault are judged too (P-187 #9 a), so the twist belongs there as well. Both are now counted as four full tours; my own reckoning gives the reviewer's five values.
+
 Rough chances that neither known danger strikes the scored run (`INFERENCE`; method and inputs of the aiming page; "twist risk about one in two; 15 to 80 % fits"). They are not the chance to pass G4.
 
 | Way | 20 clean tours only | **with the ten fault tours** |
 |---|---|---|
-| today's robot | 0.38 | **0.36** |
-| today's robot, one false alarm allowed | 0.49 | **0.46** |
-| **way 4 alone, with a round of its own** | 0.33 | **0.32** |
-| aiming, the check left as it is | 0.54 | **0.51** |
-| **aiming and way 4 in one round** | 0.65 | **0.63** |
+| today's robot | 0.38 | **0.32** |
+| today's robot, one false alarm allowed | 0.49 | **0.40** |
+| **way 4 alone, with a round of its own** | 0.33 | **0.28** |
+| aiming, the check left as it is | 0.54 | **0.48** |
+| **aiming and way 4 in one round** | 0.65 | **0.60** |
 
-**A round for the check alone brings no gain.** The round itself passes in only about 7 of 10 cases, because today's twist can fail it. The reviewer's figures, by two guessed curves: 0.27 to 0.49 with it, 0.32 to 0.48 without. Version 1 said 0.45, because it let today's robot fly the scored run after a failed round. **That was too kind:** such a round fails by the twist of today's robot, so nobody could honestly go back to it. In the two aiming rows the way back is still counted; without it they read 0.48 and 0.62.
+**A round for the check alone brings no gain.** The round itself passes in only about 7 of 10 cases, because today's twist can fail it. The reviewer's figures, by two guessed curves: 0.27 to 0.49 with it, 0.32 to 0.48 without. Version 1 said 0.45, because it let today's robot fly the scored run after a failed round. **That was too kind:** such a round fails by the twist of today's robot, so nobody could honestly go back to it. In the two aiming rows the way back is still counted; without it they read 0.46 and 0.59 (with the fault tours).
 
 ## 8. Recommendation
 
@@ -133,8 +140,8 @@ Rough chances that neither known danger strikes the scored run (`INFERENCE`; met
 | **less twist**, and the user allows a round | **way 4 together with aiming in one round,** unless the reading of the ten tours or D45 blocks it. If blocked: aiming alone | about 80 % |
 | **anything else** | **no round for the check; leave it as it is and state the risk beforehand,** 27 % with the fault tours | about 65 %; it is a question of value, so the user decides |
 
-**Why "leave it" and not "allow one", although the numbers say 0.36 against 0.46?** Allowing one would lower the mark after the risk was seen; the twist is the larger danger, and way 2 does not touch it. Against this advice: ten points for no hours, and the cube provably held.
-**Way 4 without a round** (about 0.47) should not be asked: P-210 (2) was written to prevent exactly this.
+**Why "leave it" and not "allow one", although the numbers say 0.32 against 0.40?** Allowing one would lower the mark after the risk was seen; the twist is the larger danger, and way 2 does not touch it. Against this advice: eight points for no hours, and the cube provably held.
+**Way 4 without a round** (about 0.41) should not be asked: P-210 (2) was written to prevent exactly this.
 **Strongest objection to way 4:** "You changed the alarm until it no longer disturbed you, and the practice round could not even show whether the change works." The first half is answered by the list of 2026-12-12 and the unchanged reaction to real drops; the second only partly, by the third proof run and the ten tours.
 
 ## 9. Hours
@@ -149,13 +156,13 @@ Writing the repair with its tests is 2 to 3 hours of my work, plus a second read
 
 ## 10. The questions to the user, by the time they are asked
 
-*Drafts, mostly in the reviewer's wording. None has been asked. No answer exists.*
+*Drafts, mostly in the reviewer's wording. None has been asked. No answer exists.* **A and B are asked together, in one message, later; C and D only after the aiming result.**
 
-**A. Now, or with the aiming result at the latest (good for every way)**
+**A. Good for every way; before the drop test**
 > May the drop test run right after the aiming tours? The robot drops the cube on purpose or grips it badly, 20 times, so that we see whether it notices. You approved the test already; new is only the order, before the fault tours. It takes 6 to 14 hours. May it run beside your other projects?
 
-**B. Before the first trial of that test; needs the user's own words**
-> One thing must be settled before it starts: the test's approved rules call some real falls "unclear". May a cube also count as dropped if nothing holds it for a tenth of a second and it is more than 5 mm lower? I recommend yes. It can count for us or against us.
+**B. In the same message, as a question of its own; needs the user's own words before the first trial**
+> One thing must be settled before it starts: the test's approved rules call some real falls "unclear", among them three of the six we know. May a cube also count as dropped if nothing holds it for a tenth of a second and it is more than 5 mm lower than when the release began? I recommend yes. It finds all six known falls, but we made the rule after looking at them. It can count for us or against us.
 
 **C. Only if aiming succeeds, together with the question about the new practice round**
 > In the final test there is a second danger besides the twist: about one chance in four that the robot believes it has dropped the cube although it has not. That alone would fail the test. I suggest a small repair: before it stops, it checks whether its own fingers still hold something, and waits up to half a second. May this repair go into the same practice round as aiming? It costs about 7 more hours of tests. None of the releases seen so far would set off a false alarm with it, but that is no proof for new ones. The round will probably never need it, so a passed round does not prove it either. If the round fails, neither change is kept.
@@ -177,6 +184,8 @@ Writing the repair with its tests is 2 to 3 hours of my work, plus a second read
 | 4 fingers | yes, one number corrected | s28149, sensor error, "not a rate", 18 %. **The robot acts 1.3 to 2.2 s after the fingers part, not about 3 s** |
 | 5 D45 | yes | "not blocked" is no evidence; the reason why no repeat is needed |
 | 6 questions | yes; one half sentence added in D | "for these tours", because the ten fault tours are not covered by (2) |
+
+**Second look (`c8142bf4`), all accepted:** the table of section 7 with the twist in the fault tours; the sentence beside every HOLDS (section 4); the two proof checks without extra machine time (section 6); question B with its strongest objection; and the statement about the judges in the patch draft, which was wrong (`draft_way4/WAY4_DRAFT.md`).
 
 ## 12. Not checked
 

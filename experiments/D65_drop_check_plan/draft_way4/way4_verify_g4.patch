@@ -1,0 +1,88 @@
+--- a/tools/verify_g4.py
++++ b/tools/verify_g4.py
+@@ -130,6 +130,10 @@
+ TIME_EPS = 1e-9                       # float rounding of time comparisons (not a margin)
+ ONLINE_RULES = {"A2/I1": "dev3", "R2": [58.5, 2], "A7d": [0.15, 0.11], "retry_max_tour": 3}           # §8
+ ONLINE_RULES_C2C = {"A7d_c2c": [2.5, 0.6]}                                                            # §8, P-198
++FINGERS_ENTRY, FINGERS_VALUE = "A7d_fingers", True     # D65 (draft, way 4): named by every record, except of the rounds
++FLOWN_WITHOUT_FINGERS = {"D10", "PR2", "PR3"}          # that were flown before it
++FINGERS_BAND_MM = (54.68, 56.18)                       # B's grasp band (dev3)
++OTHER_ENTRIES = {"jam_stop"}                           # recorded text, not a threshold
+ ONLINE_RULES_D42 = {"carry_loss": [2, 5.0, 10.0, 20], "start_guard_rad": 0.2, "a_empty_mm": 45.0}     # §8, P-195
+ SIGNALS = "dev3"                      # §2 / §8
+ A2_BANDS = ((54.68, 56.18), (55.01, 56.51))   # §8 dev3 band apB, apA
+@@ -973,6 +977,15 @@
+     c2c = "A7d_c2c" in orl
+     if c2c and orl.get("A7d_c2c") != ONLINE_RULES_C2C["A7d_c2c"]:
+         F.add(cid, f"online_rules['A7d_c2c'] = {orl.get('A7d_c2c')!r}, registered {ONLINE_RULES_C2C['A7d_c2c']!r}")
++    allowed = {*ONLINE_RULES, *ONLINE_RULES_C2C, *ONLINE_RULES_D42, *OTHER_ENTRIES, FINGERS_ENTRY}
++    for k in orl:
++        if k not in allowed:
++            F.add(cid, f"online_rules[{k!r}] is not a registered setting")
++    if rec.get("experiment") in FLOWN_WITHOUT_FINGERS:
++        if FINGERS_ENTRY in orl:
++            F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] in a round flown without that rule")
++    elif type(orl.get(FINGERS_ENTRY)) is not bool or orl[FINGERS_ENTRY] != FINGERS_VALUE:
++        F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] = {orl.get(FINGERS_ENTRY)!r}, registered {FINGERS_VALUE!r}")
+     if not c2c and (mode == "scored" or rec.get("scored") is True):
+         F.add(cid, "scored record without online_rules['A7d_c2c'] (NOT_CHECKABLE)")
+     if rec.get("signals_thresholds") != SIGNALS:
+@@ -1007,7 +1020,7 @@
+         if a.get("sep_mm") not in A7D_SEP_MM:
+             F.add(cid, f"{w}: separation threshold {a.get('sep_mm')} mm not registered")
+         if isinstance(a.get("windows"), list) and a["windows"]:
+-            _check_c2c(a, w, F)
++            _check_c2c(a, w, F, orl.get(FINGERS_ENTRY) is True)
+         elif c2c and a.get("windows") is None:
+             F.add(cid, f"{w}: C2c record entry without windows (NOT_CHECKABLE)")
+         else:
+@@ -1030,13 +1043,16 @@
+             F.add(cid, f"state_label {rec.get('state_label')!r} != safe_stop.state {ss.get('state')!r}")
+ 
+ 
+-def _check_c2c(a: dict, w: str, F: Fails) -> None:
++def _check_c2c(a: dict, w: str, F: Fails, fingers: bool = False) -> None:
+     """§8 A7d (C2c, P-198): per closed 0.15 s window, mean >= 0.11 N -> ok; mean < -0.11 N or slope > 2.5 N/s ->
+     re-check; otherwise drop; still unresolved 0.6 s after the separation (tested when a window closes), or when the
+     release ends, -> drop (fail-safe)."""
+     cid = "8 thresholds"
+     t_sep = a.get("t_sep")
+     derived = None
++    waits, before = 0, None                        # D65: looks that waited for the fingers; what P-198 alone says first
++    if not fingers and ("fingers_waited" in a or "present_rule" in a):
++        F.add(cid, f"{w}: log of the finger rule without its setting")
+     for n, x in enumerate(a["windows"]):
+         m, s, t0, t1 = (x.get("mean_N"), x.get("slope_N_s"), x.get("t0"), x.get("t1")) if isinstance(x, dict) else \
+             (None,) * 4
+@@ -1044,6 +1060,18 @@
+             F.add(cid, f"{w}: window {n} incomplete (NOT_CHECKABLE)")
+             return
+         d = "ok" if m >= A7D_MIN_N else ("recheck" if (m < -A7D_MIN_N or s > A7D_SLOPE_N_S) else "drop")
++        if fingers:
++            ap = x.get("apB_mm")
++            if not _num(ap):
++                F.add(cid, f"{w}: window {n} without B's width (NOT_CHECKABLE)")
++                return
++            closed_on_cube = FINGERS_BAND_MM[0] <= ap <= FINGERS_BAND_MM[1]
++            if x.get("apB_in_band") is not closed_on_cube:
++                F.add(cid, f"{w}: window {n} apB_in_band {x.get('apB_in_band')!r} with width {ap} mm")
++            if d != "recheck" and before is None:
++                before = (d, t1)
++            if d == "drop" and closed_on_cube:
++                d, waits = "recheck", waits + 1
+         if x.get("decision") not in (None, d) and not (d == "recheck" and x.get("decision") == "drop"
+                                                         and t1 - t_sep >= A7D_HORIZON_S - 1e-6):
+             F.add(cid, f"{w}: window {n} decision {x.get('decision')!r}, the rule gives {d!r}")
+@@ -1059,6 +1087,12 @@
+             break
+     if derived is None:
+         derived = "drop"                              # still re-checking when the release ended: fail-safe
++    if fingers:
++        said, n_said = a.get("present_rule"), a.get("fingers_waited", 0)
++        if type(n_said) is not int or n_said != waits:
++            F.add(cid, f"{w}: fingers_waited {n_said!r}, the windows give {waits}")
++        if (None if said is None else (said.get("result"), said.get("t")) if isinstance(said, dict) else said) != before:
++            F.add(cid, f"{w}: present_rule {said!r}, the windows give {before}")
+     rec_ok = a.get("result") == "ok"
+     if rec_ok != (derived == "ok"):
+         F.add(cid, f"{w}: result {a.get('result')!r}, the C2c rule gives {derived!r}")

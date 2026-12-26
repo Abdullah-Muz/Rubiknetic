@@ -6,12 +6,12 @@
  },
  "chances": {
   "with the fault tours": {
-   "1 leave it": 0.36,
-   "2 allow one": 0.46,
-   "4 alone, with a round": 0.44,
-   "4 alone, without a round": 0.47,
-   "aiming, 1 leave it": 0.51,
-   "aiming and 4 in one round": 0.63,
+   "1 leave it": 0.32,
+   "2 allow one": 0.4,
+   "4 alone, with a round": 0.38,
+   "4 alone, without a round": 0.41,
+   "aiming, 1 leave it": 0.48,
+   "aiming and 4 in one round": 0.6,
    "the round for 4 alone passes": 0.69,
    "the round for aiming and 4 passes": 0.94
   },
@@ -26,12 +26,12 @@
    "the round for aiming and 4 passes": 0.94
   },
   "with the fault tours, a failed round ends it": {
-   "1 leave it": 0.36,
-   "2 allow one": 0.46,
-   "4 alone, with a round": 0.32,
-   "4 alone, without a round": 0.47,
-   "aiming, 1 leave it": 0.48,
-   "aiming and 4 in one round": 0.62,
+   "1 leave it": 0.32,
+   "2 allow one": 0.4,
+   "4 alone, with a round": 0.28,
+   "4 alone, without a round": 0.41,
+   "aiming, 1 leave it": 0.46,
+   "aiming and 4 in one round": 0.59,
    "the round for 4 alone passes": 0.69,
    "the round for aiming and 4 passes": 0.94
   },
@@ -46,22 +46,22 @@
    "the round for aiming and 4 passes": 0.94
   },
   "today's twist risk 0.15": {
-   "1 leave it": 0.62,
-   "2 allow one": 0.78,
-   "4 alone, with a round": 0.78,
-   "4 alone, without a round": 0.8,
-   "aiming, 1 leave it": 0.66,
-   "aiming and 4 in one round": 0.77,
+   "1 leave it": 0.6,
+   "2 allow one": 0.76,
+   "4 alone, with a round": 0.76,
+   "4 alone, without a round": 0.77,
+   "aiming, 1 leave it": 0.65,
+   "aiming and 4 in one round": 0.76,
    "the round for 4 alone passes": 0.9,
    "the round for aiming and 4 passes": 0.96
   },
   "today's twist risk 0.80": {
-   "1 leave it": 0.15,
-   "2 allow one": 0.18,
-   "4 alone, with a round": 0.16,
-   "4 alone, without a round": 0.19,
-   "aiming, 1 leave it": 0.34,
-   "aiming and 4 in one round": 0.45,
+   "1 leave it": 0.11,
+   "2 allow one": 0.13,
+   "4 alone, with a round": 0.12,
+   "4 alone, without a round": 0.14,
+   "aiming, 1 leave it": 0.31,
+   "aiming and 4 in one round": 0.42,
    "the round for 4 alone passes": 0.44,
    "the round for aiming and 4 passes": 0.88
   }

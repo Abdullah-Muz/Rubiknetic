@@ -216,8 +216,8 @@ def test_an_empty_load_is_never_called_ok(new):
     assert len(release(on, s, "H4_1", 1, f)["windows"]) == 1
 
 
-def test_todays_judge_refuses_a_waited_release_so_its_copy_must_change_too(new, records):
-    """criteria.py holds the rule a second time. Without its own change every tour in which the new part acts would fail there: nobody can switch it on unnoticed."""
+def test_todays_judge_refuses_only_a_release_that_waited(new, records):
+    """criteria.py holds the rule a second time and refuses a release in which the new part acted. It does NOT notice the switch itself (test_d65_way4_judges.py), so its copy must change too."""
     spec = importlib.util.spec_from_file_location("g4_criteria", REPO / "experiments/E9_scored_g4/criteria.py")
     C = importlib.util.module_from_spec(spec)
     sys.modules["g4_criteria"] = C

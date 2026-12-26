@@ -34,8 +34,9 @@ def quiet(p: float, tours: float) -> float:
 
 
 def ways(today=0.5, less=0.55, gone=0.45, fault=FAULT, back=True) -> dict:
-    """``back``: after a failed practice round today's robot flies the scored run all the same."""
-    t, a, n = twist_ok(today, 0, 20), twist_ok(today, gone, 20), 20 + fault
+    """``fault``: full tours that the ten fault tours count for, for BOTH dangers: turns before the fault are judged too (P-187 #9 a). ``back``: after a failed practice round today's robot flies the scored run all the same."""
+    n = 20 + fault
+    t, a = twist_ok(today, 0, n), twist_ok(today, gone, n)
     now = t * quiet(ALARM, n)
     one = t * (quiet(ALARM, 20) + 20 * ALARM * quiet(ALARM, 19)) * quiet(ALARM, fault)
 
