@@ -1,0 +1,1518 @@
+{
+ "what": "Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.",
+ "row": "P-246",
+ "page": "DESIGN_AIM_V2.md",
+ "unscored": true,
+ "word": "NOT DECIDED",
+ "conditions": {
+  "G at least 0.25": true,
+  "G above 0 whichever tour is left out": true,
+  "slope below -0.4 with its whole 95 % range": true,
+  "G without the three largest recorded turns above 0": false
+ },
+ "G": 0.49042506775593564,
+ "G_range_95": [
+  -0.2380870951619729,
+  0.7029623464689416
+ ],
+ "G_without_one_tour": {
+  "s28164": 0.38164680718615485,
+  "s28163": 0.5227812849755773,
+  "s28167": 0.4945083471234205,
+  "s28166": 0.5917785469965464,
+  "s28171": 0.48957300882553034,
+  "s28169": 0.39808785711822825
+ },
+ "G_without_the_three_largest_recorded_turns": -0.11457220140483804,
+ "slope": -1.3202828485088953,
+ "slope_range_95": [
+  -1.499652485669213,
+  -1.2263327529770205
+ ],
+ "slope_range_95_over_every_possible_draw": [
+  -1.4715858567995204,
+  -1.220712374957381
+ ],
+ "both_ways_of_drawing_agree": true,
+ "half_turns_with_less_twist": [
+  8,
+  13
+ ],
+ "mean_square_across_the_approach_deg2": {
+  "crookedness before the turn": {
+   "record": 0.3726054332495054,
+   "aimed": 0.5114778793210062,
+   "half_turns": 13
+  },
+  "twist in the turn": {
+   "record": 0.822915294590711,
+   "aimed": 0.40068868134321833,
+   "half_turns": 13
+  },
+  "crookedness after the turn": {
+   "record": 0.569538066975207,
+   "aimed": 0.2958276418510728,
+   "half_turns": 13
+  },
+  "crookedness after the next handoff, in arm B's hand": {
+   "record": 0.8447675042768443,
+   "aimed": 0.8179393984776681,
+   "half_turns": 12
+  }
+ },
+ "note": "The cube does not lie better in the hand; a part of the movement is shifted from the turn into the handoff before it.",
+ "follows_the_hand": {
+  "followed_part": 0.9583763200545805,
+  "followed_part_per_axis": {
+   "across the pads": 0.8101032470029026,
+   "about the pads' normal": 1.1294100542655987
+  },
+  "axes_that_hardly_follow": [],
+  "branches_against_the_hand": 0
+ },
+ "s28171_t2_as_in_the_trial": true,
+ "branches": [
+  {
+   "tour": "s28164",
+   "turn": "t2",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.2249,
+    "about the pads' normal": 0.4591
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.19713287442857577,
+     "about the pads' normal": 0.14983461407014134
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.37767663155011155,
+     "about the pads' normal": -0.32918753952187607
+    },
+    "changed_by_deg": {
+     "across the pads": -0.18089526383417898,
+     "about the pads' normal": -0.4788034005035138
+    },
+    "followed_part": {
+     "across the pads": 0.8043364332333437,
+     "about the pads' normal": 1.0429174482760046
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.20771274871690004,
+     "about the pads' normal": 0.15120382376216887
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.380512802364033,
+     "about the pads' normal": -0.34555426489165564
+    },
+    "changed_by_deg": {
+     "across the pads": -0.17313362422325576,
+     "about the pads' normal": -0.4965713453890684
+    },
+    "followed_part": {
+     "across the pads": 0.7698249187339073,
+     "about the pads' normal": 1.081619136112107
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.050675563767822195,
+      "cube_turned_deg": 0.0665857105799939,
+      "grip_width_mm": 55.765013784969625,
+      "smallest_force_on_a_pad_N": 18.29799412925885
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.059188352267756546,
+      "cube_turned_deg": 0.07478808018397953,
+      "grip_width_mm": 55.7696057427117,
+      "smallest_force_on_a_pad_N": 18.391405277843788
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.0390036426851831,
+      "cube_turned_deg": 0.14190458636774866,
+      "grip_width_mm": 55.212189452163116,
+      "smallest_force_on_a_pad_N": 18.886559183368202
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.020023099446038334,
+      "cube_turned_deg": 0.054986058223281495,
+      "grip_width_mm": 55.192694831827296,
+      "smallest_force_on_a_pad_N": 18.81266291442406
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.7243458515542537,
+    "with the angle": 0.40532605110290376,
+    "forecast on paper": 0.59
+   }
+  },
+  {
+   "tour": "s28164",
+   "turn": "t6",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.6058,
+    "about the pads' normal": -0.7956
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.1658678790010934,
+     "about the pads' normal": -0.42893718776535295
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.38974937086830413,
+     "about the pads' normal": 0.37734148518411786
+    },
+    "changed_by_deg": {
+     "across the pads": -0.5518266897761605,
+     "about the pads' normal": 0.8088602620734557
+    },
+    "followed_part": {
+     "across the pads": 0.91090572759353,
+     "about the pads' normal": 1.016666996070206
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.17425084001166444,
+     "about the pads' normal": -0.4572001325771218
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.38736392761937716,
+     "about the pads' normal": 0.4381666103404773
+    },
+    "changed_by_deg": {
+     "across the pads": -0.5574739470549547,
+     "about the pads' normal": 0.8979146747372092
+    },
+    "followed_part": {
+     "across the pads": 0.9202277105562143,
+     "about the pads' normal": 1.128600646979901
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.035167624248396326,
+      "cube_turned_deg": 0.05502780160545123,
+      "grip_width_mm": 55.85645989314637,
+      "smallest_force_on_a_pad_N": 18.73455140108322
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.030287300879447473,
+      "cube_turned_deg": 0.053536282660366856,
+      "grip_width_mm": 55.91496005798909,
+      "smallest_force_on_a_pad_N": 18.072606242467266
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.030755220946649786,
+      "cube_turned_deg": 0.4281931771486249,
+      "grip_width_mm": 55.15789390841298,
+      "smallest_force_on_a_pad_N": 18.863118741967433
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.019425678090810302,
+      "cube_turned_deg": 0.2913083774662004,
+      "grip_width_mm": 55.134189965276754,
+      "smallest_force_on_a_pad_N": 18.997601062155468
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 1.398278119138275,
+    "with the angle": 0.4263183006323873,
+    "forecast on paper": 0.66
+   }
+  },
+  {
+   "tour": "s28163",
+   "turn": "t4",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.347,
+    "about the pads' normal": 0.4702
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.30289602400511456,
+     "about the pads' normal": -0.3889269948954598
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.48424378291248027,
+     "about the pads' normal": -0.9093625677873032
+    },
+    "changed_by_deg": {
+     "across the pads": -0.18182619656266108,
+     "about the pads' normal": -0.5202134526666229
+    },
+    "followed_part": {
+     "across the pads": 0.5239948027742395,
+     "about the pads' normal": 1.1063663391463694
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.3135601285018033,
+     "about the pads' normal": -0.4050764770948654
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.473686078080702,
+     "about the pads' normal": -0.8976782944626513
+    },
+    "changed_by_deg": {
+     "across the pads": -0.16052237441191117,
+     "about the pads' normal": -0.4924304513811943
+    },
+    "followed_part": {
+     "across the pads": 0.46260050262798613,
+     "about the pads' normal": 1.0472787141241904
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.034147386502189445,
+      "cube_turned_deg": 0.06109589595939532,
+      "grip_width_mm": 55.78989928061085,
+      "smallest_force_on_a_pad_N": 18.60864696525702
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.04915921554803099,
+      "cube_turned_deg": 0.07039443857641943,
+      "grip_width_mm": 55.794231806112755,
+      "smallest_force_on_a_pad_N": 18.759589973913354
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.041510269019386044,
+      "cube_turned_deg": 0.44870431540010636,
+      "grip_width_mm": 55.155212346627955,
+      "smallest_force_on_a_pad_N": 18.52546527919961
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.020507910577626347,
+      "cube_turned_deg": 0.5602874630828465,
+      "grip_width_mm": 55.14923656538668,
+      "smallest_force_on_a_pad_N": 18.36348417255591
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.3532738740093458,
+    "with the angle": 0.8666481629907159,
+    "forecast on paper": 0.93
+   }
+  },
+  {
+   "tour": "s28163",
+   "turn": "t8",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.078,
+    "about the pads' normal": -0.2979
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.2730015821240188,
+     "about the pads' normal": -0.0990962951540636
+    },
+    "with_the_angle_deg": {
+     "across the pads": 0.23628449756146788,
+     "about the pads' normal": 0.19886988850231643
+    },
+    "changed_by_deg": {
+     "across the pads": -0.03528399783082973,
+     "about the pads' normal": 0.2981824404500184
+    },
+    "followed_part": {
+     "across the pads": null,
+     "about the pads' normal": 1.0009481049010354
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.273425891104309,
+     "about the pads' normal": -0.14831148077523448
+    },
+    "with_the_angle_deg": {
+     "across the pads": 0.22760986535941052,
+     "about the pads' normal": 0.19966020270561402
+    },
+    "changed_by_deg": {
+     "across the pads": -0.0441448968845104,
+     "about the pads' normal": 0.348241190994917
+    },
+    "followed_part": {
+     "across the pads": null,
+     "about the pads' normal": 1.1689868781299666
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.04661848230854655,
+      "cube_turned_deg": 0.08298600838451217,
+      "grip_width_mm": 55.872034010780155,
+      "smallest_force_on_a_pad_N": 17.658656447415687
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.05385499935808677,
+      "cube_turned_deg": 0.0765769096538635,
+      "grip_width_mm": 55.867407791009114,
+      "smallest_force_on_a_pad_N": 17.65883351612438
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.04162939279426196,
+      "cube_turned_deg": 0.20655133775795984,
+      "grip_width_mm": 55.256961307093455,
+      "smallest_force_on_a_pad_N": 18.9728450353562
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.03982864663698736,
+      "cube_turned_deg": 0.05975495448916468,
+      "grip_width_mm": 55.253426768335295,
+      "smallest_force_on_a_pad_N": 18.893135579943934
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.9360117716706682,
+    "with the angle": 0.2824358988465611,
+    "forecast on paper": 0.68
+   }
+  },
+  {
+   "tour": "s28167",
+   "turn": "t2",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.0833,
+    "about the pads' normal": 0.0444
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.0749804245754812,
+     "about the pads' normal": -0.5680614367225345
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.1278325720967459,
+     "about the pads' normal": -0.5886290101297752
+    },
+    "changed_by_deg": {
+     "across the pads": -0.052794761230615085,
+     "about the pads' normal": -0.020606742566856247
+    },
+    "followed_part": {
+     "across the pads": null,
+     "about the pads' normal": null
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.07536341836267738,
+     "about the pads' normal": -0.5524712448386873
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.1299188362304228,
+     "about the pads' normal": -0.5620596942406295
+    },
+    "changed_by_deg": {
+     "across the pads": -0.054498626451294024,
+     "about the pads' normal": -0.00962851430789391
+    },
+    "followed_part": {
+     "across the pads": null,
+     "about the pads' normal": null
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.03260444883232948,
+      "cube_turned_deg": 0.17877268897138068,
+      "grip_width_mm": 55.80219700809511,
+      "smallest_force_on_a_pad_N": 18.924032828090418
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.036850705418764514,
+      "cube_turned_deg": 0.20529879538266937,
+      "grip_width_mm": 55.81245596400654,
+      "smallest_force_on_a_pad_N": 18.884588697383695
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.03145474934542957,
+      "cube_turned_deg": 0.05542692872376804,
+      "grip_width_mm": 55.27314304652349,
+      "smallest_force_on_a_pad_N": 18.85835972155922
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.038507552069972625,
+      "cube_turned_deg": 0.20368860887689538,
+      "grip_width_mm": 55.26356414351967,
+      "smallest_force_on_a_pad_N": 18.925182659374585
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.3586916495479045,
+    "with the angle": 0.3310714411424759,
+    "forecast on paper": 0.35
+   }
+  },
+  {
+   "tour": "s28166",
+   "turn": "t4",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.1511,
+    "about the pads' normal": 0.3003
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.29435333242998035,
+     "about the pads' normal": -0.44507464866298124
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.40469109356010474,
+     "about the pads' normal": -0.7601303576981691
+    },
+    "changed_by_deg": {
+     "across the pads": -0.11295045414965897,
+     "about the pads' normal": -0.3141027366246342
+    },
+    "followed_part": {
+     "across the pads": 0.7475212054907939,
+     "about the pads' normal": 1.0459631589231908
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.2944541212814359,
+     "about the pads' normal": -0.40690617278996966
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.417584684554402,
+     "about the pads' normal": -0.7952381133522739
+    },
+    "changed_by_deg": {
+     "across the pads": -0.1263886125188613,
+     "about the pads' normal": -0.38724119476561825
+    },
+    "followed_part": {
+     "across the pads": 0.8364567340758523,
+     "about the pads' normal": 1.2895144680839767
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.06174687651188031,
+      "cube_turned_deg": 0.20620597301409035,
+      "grip_width_mm": 55.9208398357003,
+      "smallest_force_on_a_pad_N": 18.296203718863865
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.07816337738266456,
+      "cube_turned_deg": 0.23075406319870267,
+      "grip_width_mm": 55.92142635935022,
+      "smallest_force_on_a_pad_N": 18.322776846555016
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.03788428274635,
+      "cube_turned_deg": 0.046545799947653156,
+      "grip_width_mm": 55.272833387212145,
+      "smallest_force_on_a_pad_N": 18.763118464712388
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.04632964018553297,
+      "cube_turned_deg": 0.042322317333966734,
+      "grip_width_mm": 55.26345247079852,
+      "smallest_force_on_a_pad_N": 18.62885574547877
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.3842707158171158,
+    "with the angle": 1.0801040837786322,
+    "forecast on paper": 0.46
+   }
+  },
+  {
+   "tour": "s28171",
+   "turn": "t2",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.2249,
+    "about the pads' normal": 0.4591
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.3575865271558329,
+     "about the pads' normal": -0.07430513270686608
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.5638784293805251,
+     "about the pads' normal": -0.5550129572378844
+    },
+    "changed_by_deg": {
+     "across the pads": -0.20641715500349384,
+     "about the pads' normal": -0.4805240411753338
+    },
+    "followed_part": {
+     "across the pads": 0.9178174966807197,
+     "about the pads' normal": 1.0466653042372769
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.35034770232597306,
+     "about the pads' normal": -0.06316794295846404
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.5560087502790267,
+     "about the pads' normal": -0.5498884145987214
+    },
+    "changed_by_deg": {
+     "across the pads": -0.20577243195356318,
+     "about the pads' normal": -0.48654766831357177
+    },
+    "followed_part": {
+     "across the pads": 0.9149507868099742,
+     "about the pads' normal": 1.0597858164094354
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.04969187173877249,
+      "cube_turned_deg": 0.03238714784438823,
+      "grip_width_mm": 55.762290460128426,
+      "smallest_force_on_a_pad_N": 18.302801356639986
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.057005895067002016,
+      "cube_turned_deg": 0.046723577186761914,
+      "grip_width_mm": 55.776695854995495,
+      "smallest_force_on_a_pad_N": 18.330374086217954
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.034900566490751704,
+      "cube_turned_deg": 0.3492977742201811,
+      "grip_width_mm": 55.19808399313671,
+      "smallest_force_on_a_pad_N": 18.47586418818783
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.027779914509563266,
+      "cube_turned_deg": 0.4752689763835436,
+      "grip_width_mm": 55.21773319123446,
+      "smallest_force_on_a_pad_N": 18.20069314669559
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.36628219908129556,
+    "with the angle": 0.8494996618529417,
+    "forecast on paper": 0.74
+   }
+  },
+  {
+   "tour": "s28171",
+   "turn": "t10",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.7099,
+    "about the pads' normal": -0.1324
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.08865614290695194,
+     "about the pads' normal": -0.4179123255045884
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.40250911433058456,
+     "about the pads' normal": -0.2451623078398609
+    },
+    "changed_by_deg": {
+     "across the pads": -0.49157358557678693,
+     "about the pads' normal": 0.17227306542685022
+    },
+    "followed_part": {
+     "across the pads": 0.6924546916140117,
+     "about the pads' normal": 1.3011560832843674
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.0953814678714116,
+     "about the pads' normal": -0.3933151447102048
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.4060059187124229,
+     "about the pads' normal": -0.24230111700587445
+    },
+    "changed_by_deg": {
+     "across the pads": -0.5017766435950048,
+     "about the pads' normal": 0.15053137119273896
+    },
+    "followed_part": {
+     "across the pads": 0.7068272201648188,
+     "about the pads' normal": 1.136943891183829
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.07415316011192205,
+      "cube_turned_deg": 0.05119183291823187,
+      "grip_width_mm": 55.847925536837124,
+      "smallest_force_on_a_pad_N": 17.72969864135476
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.05801908875250293,
+      "cube_turned_deg": 0.012794892312168986,
+      "grip_width_mm": 55.85895079763285,
+      "smallest_force_on_a_pad_N": 17.831839301187856
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.04718632921956224,
+      "cube_turned_deg": 0.3477193135309991,
+      "grip_width_mm": 55.1058363403748,
+      "smallest_force_on_a_pad_N": 17.928339272248348
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.05378816736922314,
+      "cube_turned_deg": 0.19934388284203602,
+      "grip_width_mm": 55.13708036114268,
+      "smallest_force_on_a_pad_N": 18.181697970692007
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.8940091073315208,
+    "with the angle": 0.20245770373774352,
+    "forecast on paper": 0.43
+   }
+  },
+  {
+   "tour": "s28171",
+   "turn": "t14",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.1014,
+    "about the pads' normal": -0.4718
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.6649422971024381,
+     "about the pads' normal": -1.0815284228093442
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.7703560117107224,
+     "about the pads' normal": -0.5507787966179608
+    },
+    "changed_by_deg": {
+     "across the pads": -0.10353419224419413,
+     "about the pads' normal": 0.5309696158517389
+    },
+    "followed_part": {
+     "across the pads": 1.0210472607908692,
+     "about the pads' normal": 1.125412496506441
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.6552816337563055,
+     "about the pads' normal": -1.0780637706971252
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.7647891733990302,
+     "about the pads' normal": -0.5458088567133416
+    },
+    "changed_by_deg": {
+     "across the pads": -0.10763921119674584,
+     "about the pads' normal": 0.5325173809935423
+    },
+    "followed_part": {
+     "across the pads": 1.061530682413667,
+     "about the pads' normal": 1.128693050007508
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.05505046609300714,
+      "cube_turned_deg": 0.06366218877143548,
+      "grip_width_mm": 55.76195734016631,
+      "smallest_force_on_a_pad_N": 17.872673748258066
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.053011953151714676,
+      "cube_turned_deg": 0.0970187391772346,
+      "grip_width_mm": 55.76264720013202,
+      "smallest_force_on_a_pad_N": 17.925740744277807
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.0695911755393652,
+      "cube_turned_deg": 0.5569459560792576,
+      "grip_width_mm": 55.08170018499692,
+      "smallest_force_on_a_pad_N": 17.827676485427773
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.036525120947120314,
+      "cube_turned_deg": 0.6044183646185236,
+      "grip_width_mm": 55.07183281296428,
+      "smallest_force_on_a_pad_N": 17.691157659026196
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 1.0295855100843743,
+    "with the angle": 0.4955570654122994,
+    "forecast on paper": 0.55
+   }
+  },
+  {
+   "tour": "s28169",
+   "turn": "t2",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.7532,
+    "about the pads' normal": -0.6028
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.11388753080643843,
+     "about the pads' normal": -0.41297771680082834
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.4588430124547908,
+     "about the pads' normal": 0.22760123163231025
+    },
+    "changed_by_deg": {
+     "across the pads": -0.5709517133853219,
+     "about the pads' normal": 0.6422629778712412
+    },
+    "followed_part": {
+     "across the pads": 0.758034669922095,
+     "about the pads' normal": 1.06546612121971
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.10087402355051242,
+     "about the pads' normal": -0.4356989751213558
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.44175993673367203,
+     "about the pads' normal": 0.26697983934853803
+    },
+    "changed_by_deg": {
+     "across the pads": -0.5406894213718072,
+     "about the pads' normal": 0.7042674000468024
+    },
+    "followed_part": {
+     "across the pads": 0.7178563746306522,
+     "about the pads' normal": 1.1683268083059097
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.01405551421033717,
+      "cube_turned_deg": 0.08358385635975045,
+      "grip_width_mm": 55.81162873124033,
+      "smallest_force_on_a_pad_N": 18.097645619371978
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.037097823381066146,
+      "cube_turned_deg": 0.06323929667275795,
+      "grip_width_mm": 55.89232975744608,
+      "smallest_force_on_a_pad_N": 17.54568692114434
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.023623776666636544,
+      "cube_turned_deg": 0.552207513074032,
+      "grip_width_mm": 55.18471118633443,
+      "smallest_force_on_a_pad_N": 18.8347586954647
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.015981503058371045,
+      "cube_turned_deg": 0.347412579273919,
+      "grip_width_mm": 55.20816902348017,
+      "smallest_force_on_a_pad_N": 18.556043817749114
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 1.3176747004796316,
+    "with the angle": 0.41152229689993886,
+    "forecast on paper": 0.6
+   }
+  },
+  {
+   "tour": "s28169",
+   "turn": "t6",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.1512,
+    "about the pads' normal": 0.3986
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.3766035430231983,
+     "about the pads' normal": 0.015653927508165667
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.479522239943197,
+     "about the pads' normal": -0.3917142957791338
+    },
+    "changed_by_deg": {
+     "across the pads": -0.1026228730769828,
+     "about the pads' normal": -0.4072861808711342
+    },
+    "followed_part": {
+     "across the pads": 0.6787227055356005,
+     "about the pads' normal": 1.0217917232090672
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.37026713872563266,
+     "about the pads' normal": 0.03644044607285059
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.4794050786595343,
+     "about the pads' normal": -0.42922811122348864
+    },
+    "changed_by_deg": {
+     "across the pads": -0.10880259191335824,
+     "about the pads' normal": -0.4655471185806139
+    },
+    "followed_part": {
+     "across the pads": 0.719593861860835,
+     "about the pads' normal": 1.1679556411957197
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.0774045971420701,
+      "cube_turned_deg": 0.10138625457091795,
+      "grip_width_mm": 55.81789568786897,
+      "smallest_force_on_a_pad_N": 17.953459327027613
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.08934769963161504,
+      "cube_turned_deg": 0.12456758914284866,
+      "grip_width_mm": 55.82322143226298,
+      "smallest_force_on_a_pad_N": 18.04051567297441
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.046943845990701685,
+      "cube_turned_deg": 0.36386136211022074,
+      "grip_width_mm": 55.135409390479026,
+      "smallest_force_on_a_pad_N": 17.772466324594305
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.04267609696392449,
+      "cube_turned_deg": 0.33599104462832685,
+      "grip_width_mm": 55.082088409129604,
+      "smallest_force_on_a_pad_N": 17.76529998588552
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.17220727239705103,
+    "with the angle": 0.6325836607727666,
+    "forecast on paper": 0.31
+   }
+  },
+  {
+   "tour": "s28169",
+   "turn": "t16",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": -0.1105,
+    "about the pads' normal": -0.3435
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.30329189482304864,
+     "about the pads' normal": 0.3233804120889385
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.251426751923503,
+     "about the pads' normal": 0.7071433032770771
+    },
+    "changed_by_deg": {
+     "across the pads": 0.05562008896517688,
+     "about the pads' normal": 0.3831708993053807
+    },
+    "followed_part": {
+     "across the pads": 0.5033492214043157,
+     "about the pads' normal": 1.1154902454305113
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": -0.3035887687873875,
+     "about the pads' normal": 0.34536539760934154
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.2572209411668785,
+     "about the pads' normal": 0.7765720430988009
+    },
+    "changed_by_deg": {
+     "across the pads": 0.05056042730317366,
+     "about the pads' normal": 0.43061470361465704
+    },
+    "followed_part": {
+     "across the pads": 0.4575604280830195,
+     "about the pads' normal": 1.2536090352682883
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.029086150673460685,
+      "cube_turned_deg": 0.18726635088510662,
+      "grip_width_mm": 56.04700454692244,
+      "smallest_force_on_a_pad_N": 18.119375515682723
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.027706462898772717,
+      "cube_turned_deg": 0.21823126947623642,
+      "grip_width_mm": 56.03470270112881,
+      "smallest_force_on_a_pad_N": 18.195123932296273
+     }
+    },
+    "next: B receives": {
+     "record": {
+      "cube_moved_mm": 0.04106464131892755,
+      "cube_turned_deg": 0.38404890207305237,
+      "grip_width_mm": 55.25609678029428,
+      "smallest_force_on_a_pad_N": 18.76502288146828
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.04364600792623711,
+      "cube_turned_deg": 0.3952345532623058,
+      "grip_width_mm": 55.24343920651536,
+      "smallest_force_on_a_pad_N": 19.03131840977882
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ],
+    "with the angle": [
+     [
+      [
+       true,
+       true
+      ]
+     ],
+     [
+      "ok"
+     ]
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 0.5763610219852738,
+    "with the angle": 0.9766184225531114,
+    "forecast on paper": 0.47
+   }
+  },
+  {
+   "tour": "s28169",
+   "turn": "t18",
+   "angle": "aimed",
+   "hand_turned_deg": {
+    "across the pads": 0.9894,
+    "about the pads' normal": -0.1453
+   },
+   "hard_stops": [],
+   "after arm B has left": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.8980014223508491,
+     "about the pads' normal": -0.5840916837250837
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.015160474616545227,
+     "about the pads' normal": -0.46806218247763237
+    },
+    "changed_by_deg": {
+     "across the pads": -0.9138509484359585,
+     "about the pads' normal": 0.11259195319456024
+    },
+    "followed_part": {
+     "across the pads": 0.9236415488538089,
+     "about the pads' normal": 0.7748930020272555
+    }
+   },
+   "before the turn": {
+    "cube_in_A's_hand_record_deg": {
+     "across the pads": 0.8999901779976679,
+     "about the pads' normal": -0.5848594400562899
+    },
+    "with_the_angle_deg": {
+     "across the pads": -0.010328429315705987,
+     "about the pads' normal": -0.469851204841752
+    },
+    "changed_by_deg": {
+     "across the pads": -0.9109711304051864,
+     "about the pads' normal": 0.11162396799081671
+    },
+    "followed_part": {
+     "across the pads": 0.9207308777089008,
+     "about the pads' normal": 0.7682310254013538
+    }
+   },
+   "handoffs": {
+    "A receives": {
+     "record": {
+      "cube_moved_mm": 0.06591729388725916,
+      "cube_turned_deg": 0.0424005236603782,
+      "grip_width_mm": 55.90697642778594,
+      "smallest_force_on_a_pad_N": 17.981686441104262
+     },
+     "with the angle": {
+      "cube_moved_mm": 0.08323693433708666,
+      "cube_turned_deg": 0.0785928909786066,
+      "grip_width_mm": 55.83061961233838,
+      "smallest_force_on_a_pad_N": 18.12894308936461
+     }
+    }
+   },
+   "checks_at_the_next_handoff": {
+    "record": [
+     [],
+     []
+    ],
+    "with the angle": [
+     [],
+     []
+    ]
+   },
+   "foreign_contacts": {
+    "robot_cube_nonpad": 0,
+    "arm_arm": 0,
+    "robot_table": 0,
+    "robot_stand": 0,
+    "robot_block": 0,
+    "cube_stand": 0
+   },
+   "twist_deg": {
+    "record": 1.7512944874782392,
+    "with the angle": 0.7600933093501913,
+    "forecast on paper": 1.18
+   }
+  }
+ ],
+ "machine_hours_of_step_2": 6.81
+}
