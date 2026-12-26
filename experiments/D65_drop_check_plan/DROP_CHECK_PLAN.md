@@ -2,6 +2,8 @@
 
 **`PROPOSAL`, 2026-12-26. UNSCORED, offline, not reviewed. Nothing is decided, no answer of the user is recorded, no program of the robot was changed.** Builds on `docs/G4_DROP_CHECK_DECISION.md` (`g7-stranger-test`), `RELEASE_CHECK_RISK_2026-12-24.md` (`833272f9`), D43 and D45. New numbers: `drop_rules.py`, `results/drop_rules_2026-12-26.json`.
 
+**REPLACED by `DROP_CHECK_PLAN_V2.md` (2026-12-26, after the reading `c6523dca`).** The text below is unchanged; its reading rule in section 4 is replaced by `READING_RULE_TEN_TOURS.md` (P-269).
+
 ## 1. In short
 
 1. **If aiming succeeds and the user allows a new practice round, one repair should ride along: before the robot shouts "dropped", it asks arm B's own fingers whether something is between them.** It is the only form that no recorded release troubles, that leaves the reaction to every recorded drop unchanged, and that was already on the list before rounds 2 and 3.
