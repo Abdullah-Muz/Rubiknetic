@@ -1,0 +1,35 @@
+{
+ "what": "plan seq_528164 of round 3 compiled in the guarded process and compared with the stored one; no simulation step (UNSCORED)",
+ "begun": "2026-12-26T08:49:49Z",
+ "commit": "cd592e4046a7a927ceec7e11abec69b7c143faf2",
+ "approval": "P-262",
+ "processor": 0,
+ "idle_before": 0.98,
+ "stored_plan_sha256": "26505ce6a3ab5b1d4a8eb655b80091ebb44bcc101501552b4aa7b8c3d9c4ddda",
+ "input_sha256": "8ccc4881ce432c42d0736c4f2f3f98d477a5fdd27f3cd81786bf8c90374dead2",
+ "mujoco": "4.0.1",
+ "list_sha256": "aab5bfb653d26b311accab3e3be98b398b6992fe58a4f91f6f83d20676ee58ea",
+ "guard_sha256": "58ede7ab9608d3dd34e09c1786e5fe205ec59b7c9ab695d11886d8390a14a102",
+ "inside_sha256": "5c711c0d79556bc7df6eb87ac6435f2b135b50cdf371ce6155a41785cb509da3",
+ "limits": {
+  "seconds": 3600,
+  "megabytes": 1500,
+  "halted_below_mb": 2500
+ },
+ "seconds": 622.3,
+ "halted_s": 0.0,
+ "halts": 0,
+ "peak_mb": 528,
+ "made_plan_sha256": "c9afd57f4c0945c669021857909a438dc9fb096c74e861bf9884a35e4ab2317a",
+ "comparison": {
+  "same": true,
+  "values_compared": 4805,
+  "places_that_differ": {},
+  "largest_difference": 0.0,
+  "decisions_differ": 0,
+  "first_places": []
+ },
+ "check_outside": "COMPILED",
+ "result": "SAME",
+ "exit_code": 0
+}
