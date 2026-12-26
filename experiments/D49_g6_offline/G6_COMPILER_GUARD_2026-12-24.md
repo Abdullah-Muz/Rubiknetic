@@ -113,8 +113,8 @@ Before it sends the input, the caller looks from outside whether the second filt
 | Stage | Content | Needs | State |
 |---|---|---|---|
 | 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner, attempts to break it, real plans saved and read back | nothing | **done, reviewed, repaired;** second look open |
-| 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | **loading: done 2026-12-26.** Halting: open |
-| 3 | round 3's plans inside against the stored ones, byte for byte | a start program and its review; the user's yes; 15 to 28 minutes for each plan (`FACT`, round 3) | open, **next** |
+| 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | **loading: done 2026-12-26.** Halting: built and tested with a toy, off unless asked for, not connected to the runner |
+| 3 | round 3's plans inside against the stored ones, byte for byte | the program is written ([page](G6_COMPILE_ONE_PLAN_2026-12-26.md)); a review; the user's yes; 15 to 28 minutes for each plan (`FACT`, round 3) | open, **next** |
 | 4 | connection, then a review | G5's parts | open |
 
 ### The short real start (stage 2; the first try failed, the second worked; no further one is needed or allowed)

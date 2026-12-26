@@ -540,3 +540,5 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 **After the fourth look `2277faec` (ready for a second try):** `g6_mujoco_tiny.py` and `g6_mujoco_tiny_inside.py`, a tiny test of real MuJoCo in the guard with a made-up model; prepared, not run (page, section 9). No pinned file changed.
 
 **2026-12-26 (P-253):** tiny MuJoCo test in the guard SAME, second real start of the compiler LOADED with the same numbers: `G6_COMPILER_START_RESULTS_2026-12-26.md`. No program changed.
+
+**Run A prepared (2026-12-26, not run, not allowed):** `g6_compile_one.py`, `g6_compile_one_inside.py`, `G6_COMPILE_ONE_PLAN_2026-12-26.md`. Pinned file changed: `g6_guard.py` (halting when memory is short, off unless asked for).

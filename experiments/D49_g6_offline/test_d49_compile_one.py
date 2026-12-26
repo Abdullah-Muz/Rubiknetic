@@ -1,0 +1,311 @@
+"""Run A's program (g6_compile_one.py) and the halting of the guarded process, with a toy in the place of the compiler. Neither MuJoCo, planner nor compiler is loaded, here or in the guard; no plan is compiled."""
+from __future__ import annotations
+
+import sys
+
+sys.modules["mujoco"] = None
+
+import copy  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import signal  # noqa: E402
+import subprocess  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+import g6_compile_one as ONE  # noqa: E402
+import g6_compiler_start as CS  # noqa: E402
+import g6_guard as G  # noqa: E402
+
+BARRIERS = pytest.mark.skipif(bool(G.barriers_missing()), reason="this machine does not give the barriers")
+CHECKOUT = Path("/mnt/c/dev/Rubiknetic")
+MODEL = pytest.mark.skipif(not (CHECKOUT / f"{CS.MODEL}.xml").is_file(), reason="the robot model is not on this machine")
+FILE = ONE.REPO / ONE.STORED.format(ONE.RUN_A)
+STORED = json.loads(FILE.read_text(encoding="utf-8"))
+D = {"private": [{"name": "private_01", "sha256": "0" * 64}], "mujoco": "4.0.1", "files": {}}
+TOY = '''
+import hashlib, json, os
+from pathlib import Path
+P = json.loads(Path("/program/toy.json").read_text())
+def compile_plan(raw):
+    d = json.loads(raw)
+    out = {**P, "meta": {"moves": d["result"]["solver"]["solution"], "allowed": P["meta"]["allowed"], "note": "another"}, "steps": d["result"]["plan"]["steps"]}
+    out["g6"] = {"status": "NOT_CHECKED", "reading_sha256": d["reading_sha256"], "plan_result_sha256": hashlib.sha256(raw).hexdigest()}
+    %s
+    return out
+def prepare():
+    return {"compile_plan": compile_plan, "loaded": lambda: {"loaded": True}}
+'''
+
+
+@pytest.fixture
+def go(tmp_path, monkeypatch, capsys):
+    def run(body="pass", limits=G.Limits(30, 400)):
+        model = tmp_path / "checkout"
+        f = model / ONE.STORED.format(ONE.RUN_A)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(FILE.read_bytes())
+        (tmp_path / "toy.py").write_text(TOY % body)
+        (tmp_path / "toy.json").write_bytes(FILE.read_bytes())
+        monkeypatch.setattr(ONE, "LIMITS", limits)
+        n = len(list(tmp_path.glob("out*.json")))
+        out, keep = tmp_path / f"out{n}.json", tmp_path / f"raw/{n}.json"
+        p = G.Program("toy", G.pinned(["toy.py", "toy.json"], tmp_path), disk=True)
+        code = ONE.run(p, ONE.planning_result(STORED), D, ONE.RUN_A, model, {"commit": "c", "approval": "P-999"}, out, keep)
+        text = out.read_text()
+        assert text.strip() in capsys.readouterr().out and str(tmp_path) not in text
+        return code, json.loads(text), keep
+    return run
+
+
+# ---- the outcomes -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+@BARRIERS
+def test_same_is_same_to_the_last_digit_and_only_with_the_check_outside(go, monkeypatch):
+    code, r, keep = go()
+    assert code == 0 == r["exit_code"] and r["result"] == "SAME" and r["comparison"]["same"] and r["comparison"]["places_that_differ"] == {} and r["check_outside"] == "COMPILED", r
+    assert r["comparison"]["values_compared"] > 3000 and json.loads(keep.read_text())["ops"] == STORED["ops"] and r["peak_mb"] < 400 and r["halts"] == 0
+    import g6_compile as GC
+    monkeypatch.setattr(GC, "gate_compiled", lambda *a: {"gates_failed": ["made up"]})
+    code, r, _ = go()
+    assert code == ONE.PROGRAM_ERROR == 44 and r["comparison"]["same"] and r["check_outside"]["fail"].count("made up") == 1
+
+
+@BARRIERS
+@pytest.mark.parametrize("body, field, decisions, size", [
+    ("w = out['ops'][0]['plan']['chosen']; w['clear_m'] = __import__('math').nextafter(w['clear_m'], 9.0)", "ops", 0, 1e-15),
+    ("out['ops'].pop()", "ops", 1, 0.0), ("out['search'] = {**out['search'], 'expansions': 26}", "search", 1, 0.0), ("out['plan_cost'] = [float(x) for x in out['plan_cost']]", "plan_cost", 2, 0.0),
+    ("out['meta']['allowed'] = 'k8'", "meta: moves, allowed", 1, 0.0), ("out['new'] = 1", "new", 1, 0.0), ("del out['carry_stand_gate_mm']", "carry_stand_gate_mm", 1, 0.0),
+    ("out['fail'], out['g6']['status'] = {'kind': 'ik'}, 'COMPILE_FAILED'", "fail", 1, 0.0)],
+    ids=["one last digit", "an operation less", "another search", "1.0 for 1", "other edges allowed", "a new field", "a field less", "no plan found"])
+def test_any_difference_is_different(go, body, field, decisions, size):
+    code, r, _ = go(body)
+    c = r["comparison"]
+    assert code == ONE.DIFFERENT == 41 and list(c["places_that_differ"]) == [field] and c["decisions_differ"] == decisions and (c["largest_difference"] == 0 if size == 0 else 0 < c["largest_difference"] < size), r
+
+
+@BARRIERS
+def test_not_finished_and_program_error_are_told_apart(go):
+    code, r, _ = go("while True: pass", G.Limits(3, 400))
+    assert code == ONE.NOT_FINISHED == 42 and r["kind"] == "time" and r["seconds_in_all"] < 20 and "comparison" not in r
+    code, r, _ = go("x = [bytearray(1 << 20) for _ in range(2000)]", G.Limits(30, 200))
+    assert code in (42, 44) and r["kind"] in ("memory", "barrier", "program")
+    code, r, _ = go("raise ValueError('Error opening /home/somebody/third_party_cad/robot/x.stl')")
+    assert code == 44 and r["kind"] == "program" and "somebody" not in json.dumps(r) and "third_party" not in json.dumps(r) and "ValueError" in r["text"]
+
+
+@BARRIERS
+def test_an_error_in_the_comparison_is_no_difference(go, monkeypatch):
+    monkeypatch.setattr(ONE, "compare", lambda a, b: 1 / 0)
+    code, r, keep = go()
+    assert code == 44 and r["kind"] == "comparison" and keep.is_file()             # the plan is kept, so the comparison can be made again without a new run
+
+
+@BARRIERS
+def test_a_stopped_run_leaves_the_trace_of_its_try(go, tmp_path, monkeypatch):
+    def stopped(*a, **k):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(ONE.GU, "call", stopped)
+    with pytest.raises(KeyboardInterrupt):
+        go()
+    assert json.loads((tmp_path / "out0.json").read_text())["result"] == "BEGUN, NO END"
+
+
+# ---- halting when memory is short ------------------------------------------------------------------------------------------------------------------------------------------------------
+SMALL = "import json\ndef prepare():\n    def work(raw):\n        n = 0\n        for i in range(%d): n += i\n        return {'meta': {'moves': ''}, 'ops': [], 'fail': None, 'n': n}\n    return {'compile_plan': work, 'loaded': lambda: {'loaded': True}}\n"
+
+
+def small(d, n=20_000_000):
+    (d / "small.py").write_text(SMALL % n)
+    return G.Program("small", G.pinned(["small.py"], d), disk=True)
+
+
+def states(pid) -> str:
+    return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[0]
+
+
+@BARRIERS
+def test_it_is_halted_and_goes_on_and_the_halt_is_not_counted(tmp_path, monkeypatch):
+    begin, seen, sent = time.monotonic(), [], []
+    monkeypatch.setattr(G, "_available_mb", lambda: 900 if 1.5 < time.monotonic() - begin < 5.5 else 9000)
+    kill = os.kill
+
+    def watched(pid, sig):
+        kill(pid, sig)
+        time.sleep(0.05)
+        sent.append((sig, states(pid)))
+    monkeypatch.setattr(G.os, "kill", watched)
+    a = G.call("compile_plan", [b"{}"], small(tmp_path, 120_000_000), G.Limits(60, 300), pause=G.Pause(1000, 2000, 100, 60), tell=lambda *x: seen.append(x))
+    assert [s for s, _ in sent] == [signal.SIGSTOP, signal.SIGCONT] and sent[0][1] == "T" and sent[1][1] != "T"                                   # really halted, really going on
+    assert a.pauses == 1 and 3.0 < a.halted < 6.5 and a.reply["n"] == sum(range(120_000_000)) and a.seconds < time.monotonic() - begin - 3.0
+
+
+@BARRIERS
+def test_it_is_not_halted_before_it_is_bound_to_its_caller(tmp_path, monkeypatch):
+    """Memory is short from the first moment, and the program needs three seconds to load: no halt before "ready"."""
+    (tmp_path / "small.py").write_text("n = 0\nfor i in range(40_000_000): n += i\nprint(n)\n" + SMALL % 10**11)
+    at = []
+    kill = os.kill
+    monkeypatch.setattr(G.os, "kill", lambda pid, sig: (at.append((sig, G._filters(pid))), kill(pid, sig)))
+    monkeypatch.setattr(G, "_available_mb", lambda: 900)
+    with pytest.raises(G.GuardFailed, match="halted for more than"):
+        G.call("compile_plan", [b"{}"], G.Program("small", G.pinned(["small.py"], tmp_path), disk=True), G.Limits(60, 300), pause=G.Pause(1000, 2000, 100, 1.0))
+    assert at == [(signal.SIGSTOP, 2), (signal.SIGKILL, 2)]                   # halted once, with both filters up, so past "ready"; then ended
+
+
+@BARRIERS
+@pytest.mark.parametrize("mb, longest, says", [(900, 2.0, "halted for more than 2 s"), (50, 60.0, "only 50 MB were left")])
+def test_too_long_or_far_too_little_ends_it(tmp_path, monkeypatch, mb, longest, says):
+    monkeypatch.setattr(G, "_available_mb", lambda: mb)
+    with pytest.raises(G.GuardFailed, match=says) as e:
+        G.call("compile_plan", [b"{}"], small(tmp_path, 10**10), G.Limits(60, 300), pause=G.Pause(1000, 2000, 100, longest))
+    assert e.value.kind == "memory"
+
+
+@BARRIERS
+def test_without_a_pause_nobody_looks_at_the_memory(tmp_path, monkeypatch):
+    monkeypatch.setattr(G, "_available_mb", lambda: pytest.fail("asked"))
+    a = G.call("compile_plan", [b"{}"], small(tmp_path, 1000), G.Limits(20, 300))
+    assert a.pauses == 0 and a.halted == 0
+
+
+@BARRIERS
+def test_a_halted_process_ends_with_its_caller(tmp_path):
+    """P-229: nothing may be left without an owner, also not a halted process."""
+    small(tmp_path, 10**11)
+    code = ("import sys, g6_guard as G\nfrom pathlib import Path\nd = Path(sys.argv[1])\nG._available_mb = lambda: 900\nprint('begun', flush=True)\n"
+            "G.call('compile_plan', [b'{}'], G.Program('small', G.pinned(['small.py'], d), disk=True), G.Limits(60, 300), pause=G.Pause(1000, 2000, 100, 60))\n")
+    p = subprocess.Popen([sys.executable, "-B", "-c", code, str(tmp_path)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=ONE.HERE)
+    child = None
+    try:
+        assert p.stdout.readline() == b"begun\n"
+        end = time.monotonic() + 15
+        while child is None or states(child) != "T":
+            assert time.monotonic() < end and p.poll() is None
+            got = Path(f"/proc/{p.pid}/task/{p.pid}/children").read_text().split()
+            child = int(got[0]) if got else None
+            time.sleep(0.02)
+        p.kill()
+        p.communicate(timeout=5)
+        end = time.monotonic() + 2
+        while Path(f"/proc/{child}").exists() and states(child) not in "ZX":
+            assert time.monotonic() < end, "the halted process has outlived its caller"
+            time.sleep(0.02)
+    finally:
+        if p.poll() is None:
+            p.kill()
+        if child and Path(f"/proc/{child}").exists():
+            try:
+                os.kill(child, signal.SIGKILL)
+            except OSError:
+                pass
+
+
+# ---- the stored plan stays outside ----------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_the_input_holds_no_number_of_the_stored_operations_and_the_search_would_see_one():
+    raw = ONE.planning_result(STORED)
+    assert ONE.told(raw, STORED, {}) == [] and G.input_problems("compile_plan", [raw]) == [] and len(raw) < 6000 < len(FILE.read_bytes())
+    d = json.loads(raw)
+    one = next(x for x in ONE.numbers(STORED["ops"]) if len(repr(x)) > 14)
+    d["result"]["plan"]["cost"] = [one]
+    assert ONE.told(json.dumps(d).encode(), STORED, {}) == ["1 numbers of the stored operations stand in the input"]
+    assert ONE.told(raw, STORED, {"x.json": ("", ONE.PLANS[ONE.RUN_A])}) and ONE.told(raw, STORED, {"a/compiled/b.json": ("", "0")}) and ONE.told(raw, {**STORED, "ops": []}, {})
+    import g6_compile as GC
+    p = GC.read_reading_plan(raw)                                                                                                                 # the compiler's own check of its input takes it
+    assert p["solution"] == STORED["meta"]["moves"] and p["steps"] == STORED["steps"]
+
+
+def test_the_switch_is_on_in_the_start_file_only():
+    assert "READING_COMPILE_ENABLED = False" in (ONE.HERE / "g6_compile.py").read_text(encoding="utf-8")
+    text = (ONE.REPO / ONE.START_FILE).read_text(encoding="utf-8")
+    assert "G.READING_COMPILE_ENABLED = True" in text and "return I.prepare()" in text
+    users = [f.name for f in ONE.HERE.glob("g6_*.py") if "g6_compile_one" in f.read_text(encoding="utf-8")]
+    assert sorted(users) == ["g6_compile_one.py", "g6_compile_one_inside.py"]
+
+
+# ---- before the run ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+@MODEL
+def test_the_dry_run_with_the_real_files_starts_nothing(monkeypatch, capsys):
+    monkeypatch.setattr(ONE.GU, "call", lambda *a, **k: pytest.fail("a guarded process was started"))
+    monkeypatch.setattr(ONE, "windows_free_mb", lambda: 9000)
+    assert ONE.main(["--model", str(CHECKOUT)]) == 0
+    out = capsys.readouterr().out
+    assert "DRY RUN: nothing was started" in out and "--approval P-NNN is needed" in out and "holds no number" in out
+    p, raw, d, files = ONE.ready(CHECKOUT, ONE.RUN_A)
+    assert p.module == "g6_compile_one_inside" and p.disk and set(files) - set(CS.program(d, CHECKOUT).files) == {ONE.START_FILE} and not [n for n in files if "compiled" in n]
+    for seed in ONE.PLANS:                                                    # all ten stored plans are there and give an input
+        ONE.ready(CHECKOUT, seed)
+
+
+@pytest.fixture
+def desk(tmp_path, monkeypatch):
+    """Everything fits, and a run is only noted down."""
+    log, ran = {"text": "| P-999 | **run A: seq_528164** | **APPROVED (USER DECISION 2026-12-26)** |\n"}, []
+    answers = {"rev-parse": "a" * 40, "status": "", "branch": "  origin/g6-offline-tools\n", "ls-files": "x"}
+    monkeypatch.setattr(ONE, "git", lambda *a: log["text"] if a[0] == "show" else answers[a[0]])
+    monkeypatch.setattr(ONE, "ready", lambda m, s: (None, b"{}", D, {"a": ("a", "b")}))
+    monkeypatch.setattr(CS, "rehearse", lambda d, f: ([], {}))
+    monkeypatch.setattr(CS, "busy", lambda: None)
+    monkeypatch.setattr(ONE, "windows_free_mb", lambda: 9000)
+    monkeypatch.setattr(ONE, "RESULTS", tmp_path)
+    monkeypatch.setattr(ONE, "run", lambda *a: ran.append(a[3]) or 0)
+    return log, answers, ran, tmp_path
+
+
+def ask(*more):
+    return ONE.main(["--model", "/nowhere", "--run", *more])
+
+
+def test_a_run_needs_a_yes_that_names_the_plan(desk, capsys):
+    log, _, ran, _ = desk
+    assert ask() == 43 and ask("--approval", "yes") == 43 and ask("--approval", "P-998") == 43 and ran == []
+    yes = log["text"]
+    for bad in (yes.replace("seq_528164", "a plan"), yes.replace("APPROVED (USER DECISION 2026-12-26)", "PROPOSAL, not approved"), yes.replace("APPROVED (USER", "NOT APPROVED (USER"), yes + yes):
+        log["text"] = bad
+        assert ask("--approval", "P-999") == 43 and ran == []
+    log["text"] = yes
+    assert ask("--approval", "P-999") == 0 and ran == [528164]
+
+
+def test_other_reasons_to_refuse(desk, monkeypatch, capsys):
+    _, answers, ran, _ = desk
+    for change, says in ((("status", " M x.py"), "are changed"), (("branch", ""), "not on the server"), (("ls-files", ""), "is not in git")):
+        keep = answers[change[0]]
+        answers[change[0]] = change[1]
+        assert ask("--approval", "P-999") == 43 and says in capsys.readouterr().out
+        answers[change[0]] = keep
+    for free in (None, 4999):
+        monkeypatch.setattr(ONE, "windows_free_mb", lambda free=free: free)
+        assert ask("--approval", "P-999") == 43 and "Windows has" in capsys.readouterr().out
+    monkeypatch.setattr(ONE, "windows_free_mb", lambda: 9000)
+    monkeypatch.setattr(CS, "busy", lambda: "another simulation of this project runs (process 1)")
+    assert ask("--approval", "P-999") == 43 and ran == []
+
+
+def test_one_try_for_each_plan_and_yes_and_the_others_wait_for_run_A(desk, monkeypatch, capsys):
+    log, _, ran, d = desk
+    f = d / "g6_compile_one_528164_1.json"
+    for r, code in (({"exit_code": 43, "approval": "P-999"}, 0), ({"exit_code": 42, "approval": "P-999"}, 43), ({"result": "BEGUN, NO END", "approval": "P-999"}, 43), ({"exit_code": 41, "approval": "P-998"}, 0)):
+        f.write_text(json.dumps(r))
+        assert ask("--approval", "P-999") == code, r
+    f.write_text("{")                                                          # a torn file is a try
+    assert ask("--approval", "P-999") == 43
+    log["text"] = log["text"].replace("seq_528164", "seq_528165")
+    f.write_text(json.dumps({"exit_code": 41}))
+    assert ask("--approval", "P-999", "--plan", "528165") == 43 and "run A" in capsys.readouterr().out
+    same = {"exit_code": 0, "inside_sha256": G.CHILD_SHA256, "list_sha256": G.sha256(CS.LIST), "approval": "P-900"}
+    f.write_text(json.dumps({**same, "list_sha256": "0"}))
+    assert ask("--approval", "P-999", "--plan", "528165") == 43
+    f.write_text(json.dumps(same))
+    ran.clear()
+    assert ask("--approval", "P-999", "--plan", "528165") == 0 and ran == [528165]
+
+
+def test_the_comparison_by_hand():
+    a = {"meta": {"moves": "R", "allowed": "k", "seed": 1}, "ops": [{"x": 1.0, "y": [1, 2.5, None]}], "fail": None}
+    assert ONE.compare(a, {**copy.deepcopy(a), "g6": {}, "meta": {"moves": "R", "allowed": "k"}})["same"]
+    b = copy.deepcopy(a)
+    b["ops"][0]["y"][1], b["ops"][0]["x"] = 2.75, 1
+    c = ONE.compare(a, b)
+    assert not c["same"] and c["places_that_differ"] == {"ops": 2} and c["largest_difference"] == 0.25 and c["decisions_differ"] == 1 and c["first_places"][0] == ["ops[0].x", 1.0, 1, None]

@@ -67,6 +67,15 @@ class Limits:
 
 
 @dataclass(frozen=True)
+class Pause:
+    """When memory gets short, the caller halts the guarded process and lets it go on later. Halting frees nothing; it only stops the process from taking more. Off unless given."""
+    below_mb: int                           # halted below this much available memory
+    again_mb: int                           # goes on from here
+    stop_mb: int                            # ended below this
+    longest_s: float                        # ended after so much halted time in all
+
+
+@dataclass(frozen=True)
 class Program:
     """``files``: {name inside the guard: (path here, SHA-256)}; nothing else of the project exists inside. ``program_path``: the folders inside that Python searches.
     ``packages``: folders of the Python installation beside the standard library, for example numpy; the modules in WITH_PACKAGE are loaded with them. ``module`` has ``prepare() -> {part: function}``."""
@@ -216,6 +225,46 @@ class _Clock:
         return now - self.begin - self.halted
 
 
+def _available_mb() -> int | None:
+    try:
+        return int(re.search(r"^MemAvailable:\s*([0-9]+)", Path("/proc/meminfo").read_text(), re.M).group(1)) // 1024
+    except (OSError, AttributeError):
+        return None
+
+
+class _Halt:
+    """Looks at the memory once a second. It halts the process only after "ready" (some seconds after the start): before, the process may not yet have asked the kernel to end it together with its caller, and a
+    process that was halted then would stay behind for good if the caller died (found by a test; P-229). From "ready" on a halted process ends with its caller and at the caller's word: both are SIGKILL."""
+
+    def __init__(self, pause: Pause | None, pid: int, clock: _Clock):
+        self.pause, self.pid, self.clock = pause, pid, clock
+        self.on, self.times, self.seconds, self.at, self.next = False, 0, 0.0, time.monotonic(), 0.0
+
+    def look(self, ready: bool) -> None:
+        if self.pause is None:
+            return
+        now, gone = time.monotonic(), time.monotonic() - self.at
+        self.at = now
+        if self.on and gone < HALT_S:                                          # a longer gap is a halt of the caller; the clock leaves that out itself
+            self.clock.halted += gone
+            self.seconds += gone
+        if self.on and self.seconds > self.pause.longest_s:
+            raise GuardFailed("memory", f"halted for more than {self.pause.longest_s:g} s because memory was short")
+        if now < self.next:
+            return
+        self.next, mb = now + 1.0, _available_mb()
+        if mb is None:
+            return
+        if mb < self.pause.stop_mb:
+            raise GuardFailed("memory", f"only {mb} MB were left on the machine")
+        if not self.on and ready and mb < self.pause.below_mb:
+            os.kill(self.pid, signal.SIGSTOP)
+            self.on, self.times = True, self.times + 1
+        elif self.on and mb >= self.pause.again_mb:
+            os.kill(self.pid, signal.SIGCONT)
+            self.on = False
+
+
 def _settings(program: Program, part: str, limits: Limits, without: tuple = ()) -> bytes:
     runtime = [(STDLIB, STDLIB), *((d, d) for d in LIBRARIES if os.path.isdir(d)), *((p, f"/site/{Path(p).name}") for p in program.packages)]
     names = [Path(p).name for p in program.packages if not p.endswith(".libs")]
@@ -230,11 +279,12 @@ class Answer:
     reply: dict
     seconds: float
     peak_mb: float
-    halted: float = 0.0                     # seconds in which the caller stood still; not in ``seconds``
+    halted: float = 0.0                     # seconds in which the caller stood still, or halted the process (``Pause``); not in ``seconds``
+    pauses: int = 0                         # how often the process was halted because memory was short
 
 
-def call(part: str, inputs: list, program: Program, limits: Limits, *, _without: tuple = ()) -> Answer:
-    """One guarded call. ``_without``: "checks" switches the Python checks inside off, "filter" the filter for system calls; only for the tests that show what each layer
+def call(part: str, inputs: list, program: Program, limits: Limits, *, pause: Pause | None = None, tell=None, _without: tuple = ()) -> Answer:
+    """One guarded call. ``pause``: halt the process when memory is short. ``tell(seconds used, peak MB, halted now)`` is called about once a minute. ``_without``: "checks" switches the Python checks inside off, "filter" the filter for system calls; only for the tests that show what each layer
     does alone. Every failure is a ``GuardFailed``."""
     if part == "compile_plan" and not (isinstance(program, Program) and program.disk):
         raise GuardFailed("not_available", "the compiler needs MuJoCo and a guarded process of its own, which is not connected")
@@ -250,7 +300,7 @@ def call(part: str, inputs: list, program: Program, limits: Limits, *, _without:
             raise GuardFailed("input", "too large")
         p = subprocess.Popen([PYTHON, "-S", "-s", "-P", "-B", str(CHILD)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={}, cwd="/", close_fds=True,
                              start_new_session=True, bufsize=0)
-        return _talk(p, part, settings, todo, limits, clock, program.disk and "filter" not in _without)
+        return _talk(p, part, settings, todo, limits, clock, program.disk and "filter" not in _without, _Halt(pause, p.pid, clock), tell)
     except GuardFailed:
         raise
     except Exception as e:  # noqa: BLE001  (OSError, MemoryError, ValueError: none of them may look like an interruption or go up as something else; review L4)
@@ -313,7 +363,7 @@ def _filters(pid: int) -> int:
         return 0
 
 
-def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _Clock, two_phases: bool = False) -> Answer:
+def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _Clock, two_phases: bool = False, halt: _Halt | None = None, tell=None) -> Answer:
     """The input is sent only after the child has said that its barriers are up and the program is loaded (review M2)."""
     def in_time():
         if clock.used() > limits.seconds:
@@ -325,8 +375,13 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
         os.set_blocking(f.fileno(), False)
         sel.register(f, what)
     writing, open_ = True, {p.stdout, p.stderr}
+    halt, minute = halt or _Halt(None, p.pid, clock), 1
     while open_:
         in_time()
+        halt.look(ready)
+        if tell is not None and clock.used() + halt.seconds >= 60 * minute:
+            minute += 1
+            tell(clock.used(), peak, halt.on)
         for key, _ in sel.select(POLL_S):
             f = key.fileobj
             if f is p.stdin:
@@ -392,7 +447,7 @@ def _talk(p, part: str, settings: bytes, inputs: bytes, limits: Limits, clock: _
     probs = reply_problems(part, reply)
     if probs:
         raise GuardFailed("reply", probs[0])
-    return Answer(reply, seconds, peak, clock.halted)
+    return Answer(reply, seconds, peak, clock.halted, halt.times)
 
 
 class RunGuarded:
