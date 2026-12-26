@@ -1,0 +1,49 @@
+{
+ "status": "REHEARSAL (D47 step 24): no render; R5's spent pictures and stand-ins",
+ "ok": true,
+ "tests": {
+  "rig 0: accepted and good, as R5": true,
+  "rig 0: every measured value as in R5": true,
+  "rig 1: REFUSED because of the moved camera, as R5M": true,
+  "rig 1: refused and bad, cube as in R5M": true,
+  "the calibration of rig 1 is recognised as that of rig 0": true,
+  "and that of rig 2 is not": true,
+  "rig 2: drawn with moved cameras, one verdict, one score": true,
+  "rig 2: the poses shown again are the same pictures": true,
+  "the first start was cut in rig 0's verdict and the second went on": true,
+  "the camera moved on purpose is noticed by the scoring too": true,
+  "no step was done twice": true,
+  "the whole trial has an outcome": true,
+  "the end is noted": true
+ },
+ "commit": "c7b92d463ef34ae933125384e659bfd76b9b9ca3",
+ "seconds_per_rig": [
+  {
+   "pictures-0": 0.7,
+   "pictures-1": 0.6,
+   "pictures-2": 0.5,
+   "verdict": 214.8,
+   "score": 33.1
+  },
+  {
+   "pictures-0": 0.7,
+   "pictures-1": 0.8,
+   "pictures-2": 0.8,
+   "verdict": 288.2,
+   "score": 28.6
+  },
+  {
+   "pictures-0": 43.6,
+   "pictures-1": 45.6,
+   "pictures-2": 13.5,
+   "verdict": 209.1,
+   "score": 10.1
+  }
+ ],
+ "minutes_in_all": 15.3,
+ "rss_mb_of_the_verdicts": [
+  366,
+  365,
+  307
+ ]
+}
