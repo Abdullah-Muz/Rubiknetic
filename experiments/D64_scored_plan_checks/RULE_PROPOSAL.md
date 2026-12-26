@@ -1,15 +1,16 @@
-# What happens if a path of a scored plan touches or comes too close (second version)
+# What happens if a path of a scored plan touches or comes too close (third version)
 
-2026-12-26. `PROPOSAL`; nobody has decided on it. The first version is in `f6f64606`; the reader's findings (`docs/REVIEW_D64_RULE_AND_TEXTS.md`, `13315de2` on `g4-decision-audit`) are worked in. **To be decided before anyone looks at a scored plan.** The question to the user: `QUESTION_DRAFT.md`.
+2026-12-26. `PROPOSAL`; nobody has decided on it. The first version is in `f6f64606`, the second in `e07b8617`; the reader's findings are worked in (`docs/REVIEW_D64_RULE_AND_TEXTS.md`, `13315de2`, and `docs/REVIEW_D64_RULE_AND_TEXTS_2.md`, `ab3c001c`, on `g4-decision-audit`). Point 7 is new, in the reader's words. **To be decided before anyone looks at a scored plan.** The question to the user: `QUESTION_DRAFT.md`.
 
 ## 1. The rule
 
 1. **Touches** (gap of 0 or less at the grip depth of the trial, or on a path without a grip depth): the draw is not used; the next draw of the same seed takes its place. It is listed as `path_touches`, counted on its own (category `separate`) and towards the 5 % limit. Every G4 report says how often it happened and that the planner had accepted the plan. That is a fault of the planner and is stated beside G4 item 2 ("Planner generates only feasible, collision-checked actions").
-2. **Not measured, or the program refuses:** no draw is replaced. The freeze waits until the path has been measured. If that needs a change of the measuring program, all plans are measured again.
+2. **Not measured, or the program refuses:** no draw is replaced. The freeze waits until the path has been measured. If that needs a change of the measuring program, its new checksum goes into the log with the reason before it measures again; then all plans are measured again, and the earlier result is kept.
 3. **Below 5 mm, without contact:** the plan stays. The gaps are shown to the user, without the turns of the cube. The only choices are to go on with all plans or to stop the freeze. A single plan is never exchanged, and a stop is recorded with its reason. Exception: arm B's open fingertip beside the cube after a turn (2.2 mm in every plan), as long as it is not smaller than 2.2 mm.
 4. **Below a limit of the planner, 5 mm or more:** the plan stays, and the path is reported.
 5. **The two-layer grip** is measured and reported, but decides nothing.
 6. **The measuring programs are fixed first:** committed, and their checksum (`gap_check.py pin`) written into the log before the first scored plan is compiled.
+7. **After a stop,** neither this rule nor the 5 % limit is changed for this list. What follows is a new decision of the user, recorded with its reason before any new plan is compiled. If the planner is repaired, all 30 tours are planned again for the same seeds, from each seed's first draw. A stopped list and its gaps are reported with every later G4 result.
 
 Gaps count with the hull around the fingers, as in the planner, so nobody has to judge afterwards whether a contact is "only the hull".
 
@@ -27,12 +28,16 @@ The first version had a circle in it: the program that picks the draws (`fill_sc
 | 6. If a replacement is needed: compile it, then steps 3 to 5 again for all plans | | about 20 minutes to compile, 20 to measure |
 | 7. Proof, both ways: every plan **in use** is in the result with the same checksum, was measured at its grip depth and touches nowhere; every replaced one is named as touching; no other plan touches | `gap_check.py confirm --pin SUM` | written; needs no MuJoCo |
 | 8. Gaps below 5 mm go to the user | section "Below 5 mm" of `gap_check.py report`; plan, step, parts and gap, no turns | written |
-| 9. At the freeze: step 7 again, and every plan compiled again | `plan_provenance.py` | **to be changed** |
+| 9. A second list, from the finished trial list (the plans in use and the replaced ones by name) | `plan_table.py write --trials` | written |
+| 10. At the freeze: step 7 again; `gap_check.py verify` with the list of step 3 (do planner files, shapes and programs still fit the result?); every plan compiled again, and its report checked against the list of step 9 | `gap_check.py confirm` and `verify`, `plan_provenance.py`, then `plan_table.py verify --provenance` | `plan_provenance.py` **to be changed** |
 
+The list of step 3 says of no plan that it is in use. It is therefore **not** for the proof of origin (NR2): `plan_table.py verify --provenance` needs the list of step 9.
 A draw listed as `path_touches` is also measured when the list exists already (before: left out).
 `FACT`, tried on the stored result: `confirm` finds the ten plans of PR3 and the ten of PR2 in order.
 
-## 3. Changes in programs outside this folder (described only, none written)
+## 3. Changes in programs outside this folder
+
+Described here; written as patch drafts in `patch_drafts/`, applied nowhere. They depend on the user's answer.
 
 | File | Change |
 |---|---|

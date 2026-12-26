@@ -403,6 +403,7 @@ def confirm(a) -> int:
         return 1
     n = sum(k.get("reason") == T.TOUCHES for k in doc.get("skipped_draws") or [])
     print(f"All {len(doc['trials'])} plans in use were measured at the trial's grip depth and touch nowhere. {n} draw(s) replaced because a path touches, each named as touching in the result.\n" + words(body))
+    print("The programs that made the result are the pinned ones." if a.pin else "NOT checked: whether the pinned programs made this result (--pin).")
     return 0
 
 

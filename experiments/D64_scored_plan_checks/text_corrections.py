@@ -77,7 +77,11 @@ def check(a) -> int:
     for c in load("now"):
         texts.setdefault(c["file"], shown(a.code, a.ref, c["file"]))
     for f, text in texts.items():
-        _, b = replace(text, [c for c in load("now") if c["file"] == f])
+        own = [c for c in load("now") if c["file"] == f]
+        if all(text.count(c["new"]) == 1 for c in own):
+            print(f"      now     {f}: {', '.join(c['number'] for c in own)} already applied on {a.ref}, each new text exactly once")
+            continue
+        _, b = replace(text, own)
         bad += b
         for c in load("now"):
             if c["file"] == f:

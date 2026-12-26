@@ -27,11 +27,11 @@ python -B gap_check.py verify  --code CODE --table plans.json --result gaps.json
 ```
 
 `FOLDER` and `LIST.json` are paths inside `CODE`; for the scored test `experiments/D28_g4_planner/results/compiled/scored_g4` and `experiments/E9_scored_g4/scored_trials.json`. The plans must be committed before.
-**For the scored plans, before a trial list exists:** `plan_table.py write --before-list c1` instead of `--trials LIST.json`; every plan in the folder is then listed and measured. The order of work is in `RULE_PROPOSAL.md`, section 2.
+**For the scored plans, before a trial list exists:** `plan_table.py write --before-list c1` instead of `--trials LIST.json`; every plan in the folder is then listed and measured. The order of work is in `RULE_PROPOSAL.md`, section 2. That list says of no plan that it is in use, so it is **not for the proof of origin (NR2)**: when the trial list is finished, a second list is written with `--trials`, and `verify --provenance` gets that one. At the freeze `gap_check.py verify` runs once more, because `confirm` compares the plans, but not the planner's files or the scene.
 One process, 0.77 GB of memory at its peak. About 40 s for a plan with `--planner-view` and both grip depths (28 plans: about 20 minutes), about 10 s with `--grip-depths trial` and without it. `--minutes M` begins no further plan after M minutes, so the work can be done in short pieces.
 Not beside another MuJoCo run of the project, and in the foreground: on 2026-12-25 it ran in the background beside an approved run when the memory of the machine gave out, and both were ended. Check the free memory of the whole machine first, not only that of Linux.
 
-Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 42 tests. The 32 that need no MuJoCo passed on 2026-12-26 with the present programs. The other 10 use the robot's shapes: 8 passed with the program at `96820eb2`; the two for the hand-over **have not run yet**.
+Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 43 tests. The 33 that need no MuJoCo passed on 2026-12-26 with the present programs. The other 10 use the robot's shapes: 8 passed with the program at `96820eb2`; the two for the hand-over **have not run yet**.
 Further programs: `compare_reference.py` (section 5), `open_hand.py` (section 6), `text_corrections.py` (checks the proposed corrections).
 
 ## 3. What the list holds and checks (`plan_table.py`)
@@ -144,4 +144,4 @@ The programs show what the proposed rule needs (gaps below 5 mm, draws listed as
 
 **D. B's open hand (section 6).** Recommended: change nothing for G4, state the margin among the limits (correction 12), and look at the same forces in the trace files after the scored run.
 
-**E. The texts that name gaps:** `TEXT_CORRECTIONS_PROPOSAL.md` has the exact old and new text of each, in the form the reader accepts.
+**E. The texts that name gaps:** `TEXT_CORRECTIONS_PROPOSAL.md` has the exact old and new text of each. Eleven are on `main` (P-267); seven wait for the freeze.

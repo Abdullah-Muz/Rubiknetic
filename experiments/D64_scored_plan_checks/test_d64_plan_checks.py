@@ -405,6 +405,17 @@ def test_an_older_result_does_not_say_none(go):
     assert "NOT NOTED" in C.words(b) and "NOT NOTED" in C.page(b).split("## Below 5 mm")[1].split("## Not measured")[0]
 
 
+def test_confirm_says_whether_the_programs_were_compared(go, capsys):
+    assert go() == 0
+    a = ["confirm", "--code", str(go.code), "--result", str(go.tmp / "r.json"), "--list", str(go.code / LIST)]
+    capsys.readouterr()
+    assert C.main(a) == 0 and "NOT checked: whether the pinned programs made this result" in capsys.readouterr().out
+    assert C.main([*a, "--pin", T.sha(C.canonical(go.inputs["programs"]))]) == 0
+    out = capsys.readouterr().out
+    assert "are the pinned ones" in out and "NOT checked" not in out
+    assert C.main([*a, "--pin", "0"]) == 1 and "are the pinned ones" not in capsys.readouterr().out
+
+
 def test_the_checksum_of_the_programs_covers_all_three(capsys):
     assert C.main(["pin"]) == 0
     out = capsys.readouterr().out

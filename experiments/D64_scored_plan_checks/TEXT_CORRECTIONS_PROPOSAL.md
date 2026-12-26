@@ -1,6 +1,6 @@
 # Texts that name gaps: proposed corrections, one by one
 
-2026-12-26. `PROPOSAL`: none of these texts has been changed here. The list began with section 7 of `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md` (branch `g4-repair-design`, P-239). Brought to the state of the second reading (`docs/REVIEW_D64_RULE_AND_TEXTS.md`, `13315de2` on `g4-decision-audit`).
+2026-12-26. **The eleven corrections of group "now" are on `main`** (P-267, `f7d2846d`; the second reader found exactly these and nothing else in the five files). The seven others are a `PROPOSAL` for the freeze. The list began with section 7 of `experiments/D62_g4_repairs/CLEARANCE_REMEASURE.md` (branch `g4-repair-design`, P-239). Brought to the state of the second reading (`docs/REVIEW_D64_RULE_AND_TEXTS.md`, `13315de2` on `g4-decision-audit`).
 
 The facts behind them (`FACT`):
 - The planner found every collision tried (189 of 189), but its gap values can be too large: 10.3 mm was stored as 16.3 mm.
@@ -11,7 +11,7 @@ The facts behind them (`FACT`):
 
 | Group | Corrections | Files |
 |---|---|---|
-| **now**, on `main` | 5 | `docs/G7_TECH_REPORT_DRAFT.md`, draft of the public report |
+| **now**: applied on `main` (P-267) | 5 | `docs/G7_TECH_REPORT_DRAFT.md`, draft of the public report |
 | | 6, 7 | `experiments/D26_handoff_pilot/README.md` |
 | | 8, 9 | `experiments/D28_g4_planner/README.md` |
 | | 10a, 10b | `experiments/D22_face_reach/README.md` |
@@ -34,7 +34,7 @@ python -B text_corrections.py apply   --code CODE --group now      # writes the 
 python -B text_corrections.py applied --code CODE --group now      # exactly these replacements and nothing else? then commit
 ```
 
-`apply` writes nothing at all unless every file is as in its last commit and every old text occurs exactly once. Checked on `main` at `21b53300`, and tried on a copy. The two later groups were checked on the draft of `g4-freeze-prep` after the patches 01R, 04, 05, 09, RW4A or RW4B, RW7 and RW8, in this order.
+(The first command says "already applied" for that group since then.) `apply` writes nothing at all unless every file is as in its last commit and every old text occurs exactly once. Checked on `main` at `21b53300`, and tried on a copy. The two later groups were checked on the draft of `g4-freeze-prep` after the patches 01R, 04, 05, 09, RW4A or RW4B, RW7 and RW8, in this order.
 
 ## The corrections
 
