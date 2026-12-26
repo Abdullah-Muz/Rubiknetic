@@ -83,6 +83,7 @@ class Real:
 
     def start(self) -> None:
         self.best = {c: (FAR, None) for c in CLASSES}
+        self.bare = {c: FAR for c in CLASSES}                                   # the same without the extra hulls around the fingers, which the simulation does not have
 
     def look(self, roles: dict, corotating: str | None = None, at=None) -> None:
         sc, m, d = self.sc, self.sc.m, self.sc.d
@@ -109,13 +110,18 @@ class Real:
             else:
                 low = np.linalg.norm(X[i[:, 0]] - X[i[:, 1]], axis=1) - self.r[i[:, 0]] - self.r[i[:, 1]]
             for j in np.argsort(low):
-                b = self.best[k][0]
-                if low[j] >= b:
+                g, h = int(i[j, 0]), int(i[j, 1])
+                b, bare, hull = self.best[k][0], self.bare[k], sc.finger[g] or sc.finger[h]
+                if low[j] >= bare:                                                  # never smaller than b
                     break
+                if hull and low[j] >= b:
+                    continue
                 self.asked += 1
-                v = float(self.mj.mj_geomDistance(m, d, int(i[j, 0]), int(i[j, 1]), max(b, 0.0), None))
+                v = float(self.mj.mj_geomDistance(m, d, g, h, max(b if hull else bare, 0.0), None))
                 if v < b:
-                    self.best[k] = (v, (int(i[j, 0]), int(i[j, 1]), at))
+                    self.best[k] = (v, (g, h, at))
+                if not hull and v < bare:
+                    self.bare[k] = v
 
     def name(self, g: int) -> str:
         """Body, and the part's own name if it has one; a mesh stays "mesh" (no private file names)."""
@@ -165,7 +171,7 @@ class Measure:
     def end(self, path: str, limits: dict | None = None, stored: dict | None = None, seen: bool = True, new: bool = False, hold=None, start_jump=0.0) -> dict:
         def mm(v):
             return None if v is None else round(1e3 * float(v), 3)
-        out = {"path": path, "grip_depth": hold, "planner_looked": seen, "new": new, "postures": self.n, "real_mm": {k: mm(v[0]) for k, v in self.real.best.items()},
+        out = {"path": path, "grip_depth": hold, "planner_looked": seen, "new": new, "postures": self.n, "real_mm": {k: mm(v[0]) for k, v in self.real.best.items()}, "without_extra_hull_mm": {k: mm(v) for k, v in self.real.bare.items()},
                "where": {k: {"parts": [self.real.name(v[1][0]), self.real.name(v[1][1])], "at": v[1][2]} for k, v in self.real.best.items() if v[1]},
                "limit_mm": {k: mm(v) for k, v in (limits or {}).items()}, "stored_mm": {k: mm(v) for k, v in (stored or {}).items() if v is not None}, "start_jump_rad": round(float(start_jump), 4)}
         if self.planner_view:

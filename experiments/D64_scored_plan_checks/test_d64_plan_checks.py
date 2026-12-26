@@ -274,6 +274,16 @@ def test_a_linked_folder_counts_as_part_of_the_checkout(tmp_path):
         assert C.used_files(tmp_path / d, {str(tmp_path / d / "shapes/shape.txt")}) == ["shapes/shape.txt"]
 
 
+def test_a_module_from_pythons_store_counts_as_its_source(tmp_path):
+    """Found on 2026-12-26: a planner file that Python took from __pycache__ and did not keep among its modules was missing in the checksums."""
+    (tmp_path / "a/__pycache__").mkdir(parents=True)
+    (tmp_path / "a/run.py").write_text("x = 1")
+    import importlib.util
+    store = importlib.util.cache_from_source(str(tmp_path / "a/run.py"))
+    Path(store).write_bytes(b"")
+    assert C.used_files(tmp_path, {store}) == ["a/run.py"]
+
+
 def test_changed_list_or_plan_is_refused_before_anything_is_measured(go):
     change(go.code, 528163, lambda p: p["meta"].update(note="z"))
     Stand.stop_at = 0
@@ -299,6 +309,9 @@ def test_the_three_words_stay_apart(go):
     r["real_mm"]["finger_hull_cube"] = -1.0                                                   # the own finger's extra hull on the cube it grips is never judged
     assert C.judge(r)["word"] == C.FREE
     assert C.judge({"path": "x", "no_way": "y"})["word"] == C.NOT
+    gone = {**C.judge({"path": "x", "op": 7, "grip_depth": "c1", "no_way": "y"}), "used_by_trial": True}
+    page = C.page({"plans": {"a/seq_1.json": {"paths": [gone]}}, "commit": "c", "fingerprint": "f", "table_sha256": "t", "settings": {"jump_named_from_rad": 0.2}, "summary": C.summary({"a/seq_1.json": {"paths": [gone]}})})
+    assert "- 1, step 7, x, grip depth c1: y" in page
     Stand.gap = 14.0
     assert go() == 0
     d = C.read_result(go.tmp / "r.json")
@@ -355,6 +368,8 @@ def test_leaving_out_far_pairs_changes_nothing(M):
         for k in ("arm_arm", "self_A", "self_B", "robot_table", "robot_stand"):
             full = min([G.FAR, *(float(M.mj.mj_geomDistance(M.sc.m, M.sc.d, a, b, G.FAR, None)) for a, b in M.real.pairs[k])])
             assert (full <= 0 and M.real.best[k][0] <= 0) or abs(full - M.real.best[k][0]) < 1e-6
+            bare = min([G.FAR, *(float(M.mj.mj_geomDistance(M.sc.m, M.sc.d, a, b, G.FAR, None)) for a, b in M.real.pairs[k] if not (M.sc.finger[a] or M.sc.finger[b]))])
+            assert (bare <= 0 and M.real.bare[k] <= 0) or abs(bare - M.real.bare[k]) < 1e-6
 
 
 def bent(ops, step, joint, by):
@@ -373,6 +388,13 @@ def test_a_path_bent_into_something_is_found(M, ops, by, word, gap):
     assert r["word"] == word
     if gap:
         assert r[gap] and min(r["stored_mm"][c] for c in G.PLANNER) >= 15.0                                        # the plan itself still claims to be free
+
+
+def test_the_open_hand_beside_the_cube(M, ops):
+    """2.23 mm: fingers open to 42.5 mm from the roll axis, an edge of the cube 28.475 mm x sqrt(2) = 40.27 mm away; for the real fingertip as for the hull around the finger."""
+    rows, _ = M.op_turn(ops[3], M.start_A.copy(), {"c1": 0.0}, ["c1"])
+    r = next(x for x in rows if x["path"] == "B's open hand rolls back after the turn")
+    assert abs(least(r, "robot_cube") - (42.5 - 28.475 * 2 ** 0.5)) < 0.01 and abs(r["without_extra_hull_mm"]["robot_cube"] - least(r, "robot_cube")) < 0.01
 
 
 def test_a_jump_before_a_path_is_named(M, ops):

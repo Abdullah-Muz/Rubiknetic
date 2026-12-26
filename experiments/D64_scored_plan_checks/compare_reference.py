@@ -78,7 +78,11 @@ def main(argv=None) -> int:
             group.setdefault((r["plan"], r["op"]), []).append(r)
     diff = [abs(min(x["planner_view_mm"][c] for x in L) - L[0]["stored_mm"][c]) for L in group.values() for c in G.PLANNER]
     diff += [abs(r["planner_view_mm"][c] - r["stored_mm"][c]) for r in old if r["path"] in ("B's line to its grasp", "B's line to the turn") for c in G.PLANNER]
-    carry = [(r["stored_mm"][c] - r["planner_view_mm"][c]) for r in old if r["path"] == "carry" for c in G.PLANNER]
+    both = {}
+    for r in old:
+        if r["path"] == "carry":                                                    # stored: the smaller of both grip depths, at 37 postures; the view here has many more postures, so it can only be smaller
+            both.setdefault((r["plan"], r["op"]), []).append(r)
+    carry = [L[0]["stored_mm"][c] - min(x["planner_view_mm"][c] for x in L) for L in both.values() for c in G.PLANNER]
     out = {"what": "result of gap_check.py against the numbers of 2026-12-24", "result_fingerprint": body["fingerprint"], "compared": n, "numbers_compared": sum(n.values()), "differences": bad,
            "planner_view_against_the_values_stored_in_the_plans_mm": {"compared": len(diff), "largest_difference": round(max(diff), 6), "carries_compared": len(carry), "stored_value_smaller_than_the_finer_view_by_at_most": round(max(0.0, -min(carry)), 6),
                                                                      "stored_value_larger_by_at_most": round(max(carry), 3)},

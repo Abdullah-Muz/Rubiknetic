@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import platform
@@ -55,6 +56,8 @@ def used_files(code: Path, opened: set) -> list:
     roots, out = {code.resolve(), Path(os.path.abspath(code))}, set()
     for f in {*opened, *(getattr(m, "__file__", None) or "" for m in list(sys.modules.values()))}:
         p = Path(os.path.abspath(f)) if f else None
+        if p and p.suffix == ".pyc" and p.parent.name == "__pycache__":                      # Python took its stored translation; what counts is the source
+            p = Path(importlib.util.source_from_cache(str(p)))
         root = p and next((r for r in roots if p.is_relative_to(r)), None)
         if root and p.is_file() and p.suffix != ".pyc":
             r = p.relative_to(root).as_posix()
@@ -98,7 +101,7 @@ def judge(row: dict) -> dict:
     near = min(G.JUDGED, key=lambda c: real[c])
 
     def one(c):
-        return {"gap": c, "mm": real[c], "limit_mm": lim.get(c), "stored_mm": row["stored_mm"].get(c), **({"planner_view_mm": row["planner_view_mm"].get(c)} if "planner_view_mm" in row else {}), **(row["where"].get(c) or {"parts": None, "at": None})}
+        return {"gap": c, "mm": real[c], "without_extra_hull_mm": row.get("without_extra_hull_mm", {}).get(c), "limit_mm": lim.get(c), "stored_mm": row["stored_mm"].get(c), **({"planner_view_mm": row["planner_view_mm"].get(c)} if "planner_view_mm" in row else {}), **(row["where"].get(c) or {"parts": None, "at": None})}
     out = {k: v for k, v in row.items() if k != "where"}
     return {**out, "word": TOUCH if hit else BELOW if low else FREE, "nearest": one(near), "touching": [one(c) for c in hit], "below_limit": [one(c) for c in low]}
 
@@ -112,13 +115,15 @@ def summary(plans: dict) -> dict:
             for r in p["paths"]:
                 if which != "all" and not r["used_by_trial"]:
                     continue
-                t = table.setdefault(r["path"], {"paths": 0, TOUCH: 0, BELOW: 0, FREE: 0, NOT: 0, "smallest_mm": None, "smallest": None, "planner_looked": r.get("planner_looked"), "limits_mm": None})
+                t = table.setdefault(r["path"], {"paths": 0, TOUCH: 0, BELOW: 0, FREE: 0, NOT: 0, "smallest_mm": None, "smallest": None, "smallest_without_extra_hull_mm": None, "planner_looked": r.get("planner_looked"), "limits_mm": None})
                 t["paths"] += 1
                 t[r["word"]] += 1
                 if r["word"] == NOT:
                     continue
                 if r["limit_mm"]:
                     t["limits_mm"] = [min([*(t["limits_mm"] or []), *r["limit_mm"].values()]), max([*(t["limits_mm"] or []), *r["limit_mm"].values()])]
+                if (bare := r.get("without_extra_hull_mm")):
+                    t["smallest_without_extra_hull_mm"] = min([x for x in (t["smallest_without_extra_hull_mm"], *(bare[c] for c in G.JUDGED)) if x is not None])
                 if t["smallest_mm"] is None or r["nearest"]["mm"] < t["smallest_mm"]:
                     t["smallest_mm"], t["smallest"] = r["nearest"]["mm"], {"plan": name, "step": r["op"], "grip_depth": r["grip_depth"], "gap": r["nearest"]["gap"], "parts": r["nearest"]["parts"]}
         out[which] = table
@@ -236,7 +241,7 @@ def words(body: dict) -> str:
     out = []
     for which, t in body["summary"].items():
         n = {w: sum(x[w] for x in t.values()) for w in (TOUCH, BELOW, FREE, NOT)}
-        out.append(f"{len(body['plans'])} plans, paths {'with every grip depth measured' if which == 'all' else 'with the grip depth of the trial'}: " + ", ".join(f"{v} {k}" for k, v in n.items()))
+        out.append(f"{len(body['plans'])} plans, {'all paths measured or tried' if which == 'all' else 'only paths with the grip depth of the trial'}: " + ", ".join(f"{v} {k}" for k, v in n.items()))
     return "\n".join(out)
 
 
@@ -275,10 +280,10 @@ def page(body: dict) -> str:
     L = ["# Real gaps along the paths of the listed plans", "", "Static geometry, measured by `gap_check.py`; no simulation. Millimetres. " + words(body).replace("\n", ". ") + ".",
          f"Commit of planner and plans `{body['commit'][:12]}`, fingerprint of all inputs `{body['fingerprint'][:16]}`, list `{body['table_sha256'][:16]}`.", ""]
     for which, t in body["summary"].items():
-        L += [f"## {'All grip depths' if which == 'all' else 'Only the grip depth that the trial uses'}", "", "| Path | Number | Smallest | Gap | Plan, step | Planner's limit | Touches | Below the limit | Free | Not measured |", "|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"## {'All grip depths' if which == 'all' else 'Only the grip depth that the trial uses'}", "", "| Path | Number | Smallest | Without the extra hull | Gap | Plan, step | Planner's limit | Touches | Below the limit | Free | Not measured |", "|---|---|---|---|---|---|---|---|---|---|---|"]
         for k, x in sorted(t.items(), key=lambda kv: (kv[1]["smallest_mm"] is None, kv[1]["smallest_mm"])):
             s, lim = x["smallest"], x["limits_mm"]
-            L.append(f"| {k}{'' if x['planner_looked'] else ' (planner does not look)'} | {x['paths']} | {f(x['smallest_mm'])} | {GAP[s['gap']] if s else '-'} | {s['plan'].split('_')[-1][:-5] + ', ' + str(s['step']) if s else '-'} | "
+            L.append(f"| {k}{'' if x['planner_looked'] else ' (planner does not look)'} | {x['paths']} | {f(x['smallest_mm'])} | {f(x['smallest_without_extra_hull_mm'])} | {GAP[s['gap']] if s else '-'} | {s['plan'].split('_')[-1][:-5] + ', ' + str(s['step']) if s else '-'} | "
                      f"{'-' if not lim else f(lim[0]) if lim[0] == lim[1] else f(lim[0]) + ' to ' + f(lim[1])} | {x[TOUCH]} | {x[BELOW]} | {x[FREE]} | {x[NOT]} |")
         L.append("")
     for word, key in ((TOUCH, "touching"), (BELOW, "below_limit")):
@@ -287,11 +292,13 @@ def page(body: dict) -> str:
         if not R:
             L += ["None.", ""]
             continue
-        L += ["| Plan, step | Path | Grip depth | Trial uses it | Gap | Real | Limit | Stored in the plan | Parts |", "|---|---|---|---|---|---|---|---|---|"]
-        L += [f"| {n.split('_')[-1][:-5]}, {r['op']} | {r['path']} | {r['grip_depth'] or '-'} | {'yes' if r['used_by_trial'] else 'no'} | {GAP[g['gap']]} | {f(g['mm'])} | {f(g['limit_mm'])} | {f(g['stored_mm'])} | {parts(g['parts'])} |" for n, r, g in R] + [""]
+        L += ["| Plan, step | Path | Grip depth | Trial uses it | Gap | Real | Limit | Stored in the plan | Without the extra hull | Parts |", "|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"| {n.split('_')[-1][:-5]}, {r['op']} | {r['path']} | {r['grip_depth'] or '-'} | {'yes' if r['used_by_trial'] else 'no'} | {GAP[g['gap']]} | {f(g['mm'])} | {f(g['limit_mm'])} | {f(g['stored_mm'])} | {f(g['without_extra_hull_mm'])} | {parts(g['parts'])} |" for n, r, g in R] + [""]
+    N = [(n, r) for n, p in body["plans"].items() for r in p["paths"] if r["word"] == NOT]
+    L += ["## Not measured", "", *(["None."] if not N else [f"- {n.split('_')[-1][:-5]}, step {r['op']}, {r['path']}, grip depth {r['grip_depth'] or '-'}: {r['no_way']}" for n, r in N]), ""]
     J = [(n, r) for n, p in body["plans"].items() for r in p["paths"] if r.get("start_jump_rad", 0) > body["settings"]["jump_named_from_rad"]]
     L += ["## Paths that do not begin where the arm is", "", "None." if not J else "The way from the arm's place to the first posture of the path was not measured:", *[f"- {n.split('_')[-1][:-5]}, step {r['op']}, {r['path']}, grip depth {r['grip_depth'] or '-'}: {r['start_jump_rad']:.2f} rad" for n, r in J], ""]
-    L += ["\"(extra hull)\": the hull around a finger that the planner adds; the simulation does not have it, so such a gap is on the safe side.", ""]
+    L += ["\"(extra hull)\": the hull around a finger that the planner adds; the simulation does not have it. The words count it, as the planner does. \"Without the extra hull\" is the same smallest gap for all other parts; where both numbers are equal, a part that the simulation has comes just as close.", ""]
     return "\n".join(L)
 
 
