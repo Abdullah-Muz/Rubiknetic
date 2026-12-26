@@ -28,6 +28,13 @@ RAW = L.planning_result(SPEC)
 SAME_CLEAN = lambda t: t  # noqa: E731
 
 
+@pytest.fixture(autouse=True)
+def alone(tmp_path, monkeypatch):
+    """No lock of a real window is asked for, and what else runs on this machine does not matter here (test_d49_one_window.py)."""
+    monkeypatch.setattr(ONE, "LOCKS", tmp_path)
+    monkeypatch.setattr(ONE, "other_programs", lambda: [])
+
+
 def made(**change) -> dict:
     """What the guarded compiler would hand out for this input."""
     d = json.loads(RAW)
@@ -97,7 +104,7 @@ def test_outside_is_compared_to_the_last_digit():
     assert L.judge_outside({}, {**copy.deepcopy(STORED), **failed}, made(**failed)) == 0                      # two plans that fail in the same way are the same as well
 
 
-@pytest.mark.parametrize("state, complete, code", [("OK", True, 0), ("BELOW", True, 0), ("NEAR", True, 52), ("TOUCHES", True, 52), ("NOT_MEASURED", True, 52), ("OK", False, 52)])
+@pytest.mark.parametrize("state, complete, code", [("OK", True, 0), ("BELOW", True, 0), ("NEAR", True, 52), ("TOUCHES", True, 52), ("NOT_MEASURED", True, 54), ("OK", False, 54)])
 def test_what_the_gap_check_says_decides(state, complete, code):
     ours = {"complete": complete, "plans": {"x": {"state": state, "paths": 300, "least": None, "touches": [], "near": [], "below": [], "not_measured": [], "rows": [1]}}}
     said = {}
@@ -442,7 +449,7 @@ def test_the_sequence_judges_a_kept_plan_instead_of_making_it_again(desk, monkey
     def start(argv):
         asked.append(argv[argv.index("--model") + 2:][:2])
         if "--kept" in argv:
-            return L.main(argv[len(L.COMMAND):])
+            return L.judge_kept(argv[-1], Path("/nowhere"))
         return 43
     monkeypatch.setattr(L, "start_step", start)
     assert L.main(["--sequence", "--model", "/nowhere", "--approval", "P-999"]) == 43
@@ -493,3 +500,35 @@ def test_the_start_files_and_the_window():
     assert "from g6_compile_one_inside import prepare" in text and "READING_COMPILE_ENABLED = False" in (L.HERE / "g6_compile.py").read_text(encoding="utf-8")
     script = (L.HERE / "g6_long_window.sh").read_bytes()
     assert b"\r" not in script and b"--sequence" in script and b'--approval "$1"' in script and b"setsid" not in script and b"nohup" not in script
+
+
+@pytest.mark.parametrize("state, complete, code", [("OK", True, 0), ("BELOW", True, 0), ("TOUCHES", True, 52), ("NEAR", True, 52), ("NEAR", False, 52), ("NOT_MEASURED", True, 54), ("OK", False, 54), ("a new word", True, 54)])
+def test_not_measured_says_nothing_about_the_plan(state, complete, code):
+    """Review 8a0f205d, N2."""
+    said = {}
+    assert L.judge_gaps(said, {"complete": complete, "plans": {"x": {"state": state, "not_measured": ["RuntimeError"]}}}) == code and said["gap_check"]["not_measured"] == ["RuntimeError"]
+
+
+def test_not_measured_is_no_answer_and_is_not_repeated_by_itself(desk):
+    d, _, ran, _ = desk
+    put(d, "compile-880021", 0)
+    put(d, "gaps-880021", 54)
+    assert L.WORD[54] == "NOT MEASURED" and L.answer_of("gaps-880021") is None is L.unjudged("gaps-880021") and ask("gaps-880021") == 43 and ran == []
+
+
+def test_a_signal_while_the_finished_answer_is_written_does_not_lose_it(tmp_path, monkeypatch):
+    """Review 8a0f205d, N3."""
+    monkeypatch.setattr(L, "RESULTS", tmp_path)
+    monkeypatch.setattr(L, "RAW", tmp_path / "raw")
+    real, n = os.replace, [0]
+
+    def replace(a, b):
+        n[0] += 1
+        if n[0] == 1:
+            os.kill(os.getpid(), signal.SIGHUP)
+        return real(a, b)
+    monkeypatch.setattr(ONE.os, "replace", replace)
+    name = "compile-880021_1"
+    said = {"approval": "P-999", "inside_sha256": G.CHILD_SHA256, "list_sha256": G.sha256(CS.LIST)}
+    code = L.attempt("compile-880021", said, tmp_path / f"g6_long_{name}.json", tmp_path / f"raw/{name}.json", lambda tell: (made(), {}), None, lambda t: t)
+    assert code == 42 and L.unjudged("compile-880021") == name and json.loads((tmp_path / f"raw/{name}.json").read_text()) == made() and "--kept" in L.tried_before("compile-880021", "P-999", True)[0]

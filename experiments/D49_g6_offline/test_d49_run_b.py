@@ -36,6 +36,13 @@ sys.exit(todo)
 '''
 
 
+@pytest.fixture(autouse=True)
+def alone(tmp_path, monkeypatch):
+    """No lock of a real window is asked for, and what else runs on this machine does not matter here (test_d49_one_window.py)."""
+    monkeypatch.setattr(ONE, "LOCKS", tmp_path)
+    monkeypatch.setattr(ONE, "other_programs", lambda: [])
+
+
 @pytest.fixture
 def desk(tmp_path, monkeypatch, capsys):
     (tmp_path / "stub.py").write_text(STUB % (str(tmp_path), ONE.GU.CHILD_SHA256, ONE.GU.sha256(ONE.CS.LIST)))
@@ -96,7 +103,7 @@ def test_refusals_and_status_start_nothing(desk):
 def test_if_it_is_ended_the_run_is_ended_in_good_order(desk, sig):
     d, _ = desk
     (d / "todo.json").write_text(json.dumps({"528163": "wait"}))
-    code = (f"import sys\nsys.modules['mujoco'] = None\nfrom pathlib import Path\nimport g6_run_b as B, g6_compile_one as ONE\nB.COMMAND = [sys.executable, '-B', {str(d / 'stub.py')!r}]\nONE.RESULTS = Path({str(d)!r})\n"
+    code = (f"import sys\nsys.modules['mujoco'] = None\nfrom pathlib import Path\nimport g6_run_b as B, g6_compile_one as ONE\nB.COMMAND = [sys.executable, '-B', {str(d / 'stub.py')!r}]\nONE.RESULTS = ONE.LOCKS = Path({str(d)!r})\n"
             "ONE.approval_problems = lambda *a: []\nsys.exit(B.main(['--plans', '528163,528170', '--model', '/x', '--approval', 'P-999']))\n")
     p = subprocess.Popen([sys.executable, "-B", "-c", code], cwd=B.HERE, stdout=subprocess.DEVNULL, env={**os.environ, "PYTHONPATH": str(ONE.REPO / "src")})
     try:

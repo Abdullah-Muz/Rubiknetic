@@ -2,11 +2,11 @@
 
   python -B g6_compile_long.py --model CHECKOUT                                 dry run for the next step: checks everything, starts nothing (code 45)
   python -B g6_compile_long.py --status                                         what is done
-  python -B g6_compile_long.py --model CHECKOUT --approval P-NNN --sequence     THE RUN, in a window of its own: every step of SEQUENCE that has no answer yet
+  python -B replay_g6_compile.py long --model CHECKOUT --approval P-NNN --sequence     THE RUN, in a window of its own: every step of SEQUENCE that has no answer yet
   ... --step compile-880021                                                     one step (the sequence starts each step so)
   python -B g6_compile_long.py --model CHECKOUT --kept compile-880021_TIME      judges a finished answer once more that was kept in runs/compile_long/; computes nothing again, no try
 
-Codes: compile 0 COMPILED, 51 NO PLAN, 53 CHECKS DISAGREE; gaps 0 GAPS GOOD, 52 GAPS BAD; outside 0 SAME, 41 DIFFERENT; every step 42 NOT FINISHED, 43 REFUSED, 44 PROGRAM ERROR; 45 dry run or status.
+Codes: compile 0 COMPILED, 51 NO PLAN, 53 CHECKS DISAGREE; gaps 0 GAPS GOOD, 52 GAPS BAD, 54 NOT MEASURED; outside 0 SAME, 41 DIFFERENT; every step 42 NOT FINISHED, 43 REFUSED, 44 PROGRAM ERROR; 45 dry run or status.
 The checks before a start, the window, the processor, the halting and the comparison are those of runs A and B (``g6_compile_one.py``, unchanged)."""
 from __future__ import annotations
 
@@ -33,10 +33,12 @@ SEQUENCE = ("compile-880021", "compile-880020", "gaps-880021", "gaps-880020", "o
 START_FILE = "experiments/D49_g6_offline/g6_compile_long_inside.py"
 START_FILES = (START_FILE, ONE.START_FILE)
 LIMITS, PAUSE, GAP_LIMITS = GU.Limits(6.5 * 3600, 1500), ONE.PAUSE, GU.Limits(1200, 1500)      # 400 tried steps at the slowest pace of round 3 (53.9 s) take 6.0 hours
-GOOD, NO_PLAN, GAPS_BAD, DISAGREE, DIFFERENT, NOT_FINISHED, REFUSED, PROGRAM_ERROR, DRY = 0, 51, 52, 53, ONE.DIFFERENT, ONE.NOT_FINISHED, ONE.REFUSED, ONE.PROGRAM_ERROR, ONE.DRY
+GOOD, NO_PLAN, GAPS_BAD, DISAGREE, NOT_MEASURED, DIFFERENT, NOT_FINISHED, REFUSED, PROGRAM_ERROR, DRY = 0, 51, 52, 53, 54, ONE.DIFFERENT, ONE.NOT_FINISHED, ONE.REFUSED, ONE.PROGRAM_ERROR, ONE.DRY
 WORDS = {"compile": "COMPILED", "gaps": "GAPS GOOD", "outside": "SAME"}
-WORD = {NO_PLAN: "NO PLAN", GAPS_BAD: "GAPS BAD", DISAGREE: "CHECKS DISAGREE", DIFFERENT: "DIFFERENT", NOT_FINISHED: "NOT FINISHED", REFUSED: "REFUSED", PROGRAM_ERROR: "PROGRAM ERROR"}
+WORD = {NO_PLAN: "NO PLAN", GAPS_BAD: "GAPS BAD", DISAGREE: "CHECKS DISAGREE", NOT_MEASURED: "NOT MEASURED", DIFFERENT: "DIFFERENT", NOT_FINISHED: "NOT FINISHED", REFUSED: "REFUSED", PROGRAM_ERROR: "PROGRAM ERROR"}
 ANSWERS = (GOOD, NO_PLAN)                                              # after these the sequence goes on
+LOOK_FIRST = (GAPS_BAD, DISAGREE, NOT_MEASURED, DIFFERENT)
+REPORT = " Stop here and report; do not go on by hand (page, section 5)."
 RESULTS, RAW = HERE / "results", HERE / "runs/compile_long"            # runs/ is not followed by git
 NOBODY = hashlib.sha256(b"no reading: the turns are those of a made-up long development draw").hexdigest()
 
@@ -116,7 +118,9 @@ def judge_outside(said: dict, made: dict, inside: dict) -> int:
 def judge_gaps(said: dict, ours: dict) -> int:
     (name, r), = ours["plans"].items()
     said["gap_check"] = {"plan": name, "complete": ours.get("complete"), **{k: r.get(k) for k in ("state", "paths", "least", "touches", "near", "below", "not_measured")}}
-    return GOOD if r["state"] in ("OK", "BELOW") and ours.get("complete") is True else GAPS_BAD
+    if r["state"] in ("TOUCHES", "NEAR"):
+        return GAPS_BAD
+    return GOOD if r["state"] in ("OK", "BELOW") and ours.get("complete") is True else NOT_MEASURED         # that says nothing about the plan (review 8a0f205d, N2)
 
 
 # ---- one step, with its result file whatever happens ------------------------------------------------------------------------------------------------------------------------------------
@@ -126,7 +130,7 @@ def attempt(step: str, said: dict, out: Path, keep: Path, work, judge, clean) ->
     said = {"step": step, "begun": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **said}
     with open(out, "x", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")
-    began, code, made, lost, seen, had_window, log = time.monotonic(), PROGRAM_ERROR, None, None, [0.0], ONE.window(), keep.with_suffix(".log")
+    began, code, answer, made, seen, had_window, log = time.monotonic(), PROGRAM_ERROR, None, None, [0.0], ONE.window(), keep.with_suffix(".log")
 
     def tell(used, peak, halted):
         seen[0] = max(seen[0], peak)
@@ -151,7 +155,7 @@ def attempt(step: str, said: dict, out: Path, keep: Path, work, judge, clean) ->
         said.update(figures)
         made = json.dumps(answer, sort_keys=True)
         said["kept"] = {"file": keep.name, "sha256": hashlib.sha256(made.encode()).hexdigest()}
-        lost = ONE.write_down(keep, made)                                     # before any check of ours: hours of work
+        ONE.write_down(keep, made)                                            # before any check of ours: hours of work
         ONE.write_down(out, json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")                          # with its checksum
         code = judge(said, answer)
     except GU.GuardFailed as e:
@@ -164,9 +168,12 @@ def attempt(step: str, said: dict, out: Path, keep: Path, work, judge, clean) ->
         said.update(kind="program", text=clean(f"{type(e).__name__}: {e}")[:400])
     for s in ONE.ENDS:
         signal.signal(s, signal.SIG_IGN)
-    if lost:
-        lost = ONE.write_down(keep, made, ONE.TRIES)
-        said["kept"]["written"] = f"no ({lost})" if lost else "at a later try"
+    if answer is not None:                                                    # a signal in the moment of writing must not lose a finished answer (review 8a0f205d, N3)
+        made = made or json.dumps(answer, sort_keys=True)
+        said["kept"] = {"file": keep.name, "sha256": hashlib.sha256(made.encode()).hexdigest()}
+        if not ONE.kept_well(keep, said["kept"]["sha256"]):
+            lost = ONE.write_down(keep, made, ONE.TRIES)
+            said["kept"]["written"] = f"no ({lost})" if lost else "at a later try"
     said.setdefault("seconds", round(time.monotonic() - began, 1))
     if seen[0]:
         said.setdefault("peak_mb", round(seen[0]))
@@ -386,7 +393,7 @@ def one_step(step: str, model: Path, pid: str | None, start: bool) -> int:
     try:
         program, raw, d, files, spec = ready(model, draw)
         clean = lambda t: CS.clean(t, d, files, model)  # noqa: E731
-        why = [x for x in (CS.busy(),) if x]
+        why = ONE.in_the_way() + [x for x in (ONE.at_work(),) if x and not start]
         win = ONE.windows_free_mb()
         why += [] if win is not None and win >= ONE.WINDOWS_FREE_MB else [f"Windows has {win} MB free, {ONE.WINDOWS_FREE_MB} are needed"]
         probs, head = ONE.code_problems()
@@ -471,7 +478,7 @@ def sequence(model: Path, pid: str | None) -> int:
         ONE.say(f"\n=== {s}")
         code = have["exit_code"] if have is not None else start_step([*COMMAND, "--model", str(model), *(["--kept", unjudged(s)] if unjudged(s) else ["--step", s, "--approval", pid])])
         if code not in ANSWERS or answer_of(s) is None:
-            ONE.say(f"\nSTOPPED at {s}: {WORD.get(code, f'code {code}') if code not in ANSWERS else 'no result file'}. No further step is begun.\n{status()}")
+            ONE.say(f"\nSTOPPED at {s}: {WORD.get(code, f'code {code}') if code not in ANSWERS else 'no result file'}. No further step is begun.{REPORT if code in LOOK_FIRST else ''}\n{status()}")
             return PROGRAM_ERROR if code in ANSWERS else code
     ONE.say(f"\nEVERY STEP HAS ITS ANSWER\n{status()}")
     return GOOD
@@ -488,17 +495,18 @@ def main(argv=None) -> int:
     do.add_argument("--kept", metavar="STEP_TIME", help="name of a kept answer in runs/compile_long/, without .json")
     a = ap.parse_args(argv)
     if a.status:
-        ONE.say(status())
+        ONE.say(status() + f"\n  {ONE.at_work() or 'no window of these programs is at work'}")
         return DRY
     if a.model is None:
         ap.error("--model is needed")
     model = a.model.resolve()
-    if a.kept:
-        return judge_kept(a.kept.removesuffix(".json"), model)
-    if a.sequence:
-        return sequence(model, a.approval)
-    if a.step:
-        return one_step(a.step, model, a.approval, True)
+    if a.kept or a.sequence or a.step:
+        try:
+            with ONE.only_one("sequence" if a.sequence else "step"):
+                return judge_kept(a.kept.removesuffix(".json"), model) if a.kept else sequence(model, a.approval) if a.sequence else one_step(a.step, model, a.approval, True)
+        except ONE.Refused as e:                                               # before anything was written
+            ONE.say(f"REFUSED: {e}")
+            return REFUSED
     return one_step(next((s for s in SEQUENCE if answer_of(s) is None and not nothing_to_do(s)), SEQUENCE[0]), model, a.approval, False)
 
 

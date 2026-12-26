@@ -41,6 +41,13 @@ def prepare():
 '''
 
 
+@pytest.fixture(autouse=True)
+def alone(tmp_path, monkeypatch):
+    """No lock of a real window is asked for, and what else runs on this machine does not matter here (test_d49_one_window.py)."""
+    monkeypatch.setattr(ONE, "LOCKS", tmp_path)
+    monkeypatch.setattr(ONE, "other_programs", lambda: [])
+
+
 @pytest.fixture
 def go(tmp_path, monkeypatch, capsys):
     def run(body="pass", limits=G.Limits(30, 400)):
@@ -624,3 +631,24 @@ def test_after_a_hard_end_the_checksum_of_the_kept_plan_is_written_down(go, tmp_
         go()
     r = json.loads((tmp_path / "out0.json").read_text())
     assert r["result"] == "BEGUN, NO END" and ONE.kept_well(tmp_path / "raw/0.json", r["made_plan_sha256"])
+
+
+@BARRIERS
+def test_a_signal_while_the_finished_plan_is_written_does_not_lose_it(go, monkeypatch):
+    """Review 8a0f205d, N3: a closed window in that moment; the plan is written once more from memory."""
+    real, n = os.replace, [0]
+
+    def replace(a, b):
+        n[0] += 1
+        if n[0] == 1:
+            os.kill(os.getpid(), signal.SIGHUP)                               # the real signal, in the middle of the writing
+        return real(a, b)
+    monkeypatch.setattr(ONE.os, "replace", replace)
+    code, r, keep = go()
+    assert code == 42 and r["kind"] == "stopped" and r["kept_plan"] == "written at a later try" and ONE.kept_well(keep, r["made_plan_sha256"])
+
+
+def test_other_programs_of_this_project_stand_in_the_way(desk, monkeypatch, capsys):
+    log, _, ran, _ = desk
+    monkeypatch.setattr(ONE, "other_programs", lambda: ["another program of this project runs: aim3_launch.py (process 7)"])
+    assert ask("--approval", "P-999") == 43 and "aim3_launch.py" in capsys.readouterr().out and ran == []

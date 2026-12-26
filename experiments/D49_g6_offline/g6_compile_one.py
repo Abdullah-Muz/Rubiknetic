@@ -14,14 +14,17 @@ Before the start the input is searched for every number of the stored operations
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 import re
 import signal
+import struct
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -114,6 +117,80 @@ def window() -> bool:
         return True
     except OSError:
         return False
+
+
+# ---- one window only, and other programs of this project (review 8a0f205d, N1) -----------------------------------------------------------------------------------------------------------
+LOCKS, KINDS, HELD = Path("/tmp"), ("sequence", "step"), set()         # "sequence": the program that gives the order (g6_run_b, g6_compile_long --sequence); "step": the one that works
+OTHERS = re.compile(r"(^|[ /])(run|seq_tour|replay[a-z0-9_]*|x_t18_variants|straight_cube_tests|make_tour_gif|calib[a-z_]*|render[a-z_]*|[a-z0-9_]*_launch)\.py|run_pilot\.sh|after_pilot_queue\.sh|run_candidate\.sh")
+
+
+def _lock_file(kind: str) -> Path:
+    return LOCKS / f"rubiknetic_g6_compile_{kind}.lock"
+
+
+def holder(kind: str) -> int | None:
+    """The process that holds this lock now. Only asks; takes nothing. Never opens a file whose lock this process holds itself: closing it would give the lock up."""
+    if kind in HELD:
+        return os.getpid()
+    try:
+        with open(_lock_file(kind), "rb") as f:
+            kind_of, *_, pid = struct.unpack("hhqqi", fcntl.fcntl(f, fcntl.F_GETLK, struct.pack("hhqqi", fcntl.F_WRLCK, 0, 0, 0, 0)))
+    except FileNotFoundError:
+        return None
+    return None if kind_of == fcntl.F_UNLCK else pid
+
+
+@contextmanager
+def only_one(kind: str):
+    """A lock of the kernel, held by this living process: it is gone the moment the process ends, however it ends. The file stays, and means nothing without the lock. ``Refused`` if another window of these
+    programs works; nothing is written then, so no try is used. A step is let through if it was started by the sequence that holds the other lock."""
+    with open(_lock_file(kind), "ab") as f:
+        try:
+            fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise Refused(f"another window of these programs is at work (process {holder(kind)}); no try is used") from None
+        HELD.add(kind)
+        try:
+            other = holder(next(k for k in KINDS if k != kind))                # first take, then ask: of two that begin together at most one gets through
+            if other not in (None, os.getppid() if kind == "step" else None):
+                raise Refused(f"another window of these programs is at work (process {other}); no try is used")
+            yield
+        finally:
+            HELD.discard(kind)
+
+
+def at_work() -> str:
+    """For --status and the dry run: "BEGUN, NO END" alone does not tell a running try from one that was cut off."""
+    pids = sorted({p for p in map(holder, KINDS) if p and p != os.getpid()})
+    return f"AT WORK NOW in another window: process {', '.join(map(str, pids))}" if pids else ""
+
+
+def other_programs(proc: Path = Path("/proc")) -> list[str]:
+    """Runs and launchers of this project by their names, as the launchers of G4 and D62 look for them (``press_launch.others``), and those launchers themselves: between two flights only the launcher lives, and
+    ``CS.busy`` sees only what has MuJoCo in its memory. This program and the ones that started it do not count."""
+    own, p, out = set(), os.getpid(), []
+    while p > 1 and p not in own:
+        own.add(p)
+        try:
+            p = int(re.search(r"^PPid:\s*([0-9]+)", (proc / str(p) / "status").read_text(), re.M).group(1))
+        except (OSError, AttributeError):
+            break
+    for d in proc.glob("[0-9]*"):
+        try:
+            cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace").strip()
+        except OSError:
+            continue
+        try:
+            where = os.readlink(d / "cwd")
+        except OSError:
+            where = ""
+        if int(d.name) not in own and "rubiknetic" in f"{cmd} {where}".lower() and ("python" in cmd or ".sh" in cmd) and (m := OTHERS.search(cmd)):
+            out.append(f"another program of this project runs: {m.group(0).strip(' /')} (process {d.name})")
+    return sorted(out)
+
+
+def in_the_way() -> list[str]:
+    return [x for x in (CS.busy(), *other_programs()) if x]
 
 
 # ---- the processor ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -235,7 +312,7 @@ def code_problems() -> tuple[list[str], str]:
     p = ["files that git follows are changed"] if git("status", "--porcelain", "--untracked-files=no").strip() else []
     if not re.search(r"^\s*origin/", git("branch", "-r", "--contains", head), re.M):
         p.append("the commit is not on the server")
-    return p + [f"{n} is not in git" for n in (START_FILE, "experiments/D49_g6_offline/g6_compile_one.py") if not git("ls-files", "--", n).strip()], head
+    return p + [f"{n} is not in git" for n in (START_FILE, "experiments/D49_g6_offline/g6_compile_one.py", "experiments/D49_g6_offline/replay_g6_compile.py") if not git("ls-files", "--", n).strip()], head
 
 
 def windows_free_mb() -> int | None:
@@ -357,7 +434,7 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
             "limits": {"seconds": LIMITS.seconds, "megabytes": LIMITS.megabytes, "halted_below_mb": PAUSE.below_mb}}
     with open(out, "x", encoding="utf-8", newline="\n") as f:                 # before the start: a run that is stopped leaves the trace of its try
         f.write(json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")
-    made, lost = "", None
+    made = ""
     began, code, answer, seen, had_window, log = time.monotonic(), PROGRAM_ERROR, None, [0.0], window(), keep.with_suffix(".log")
 
     def tell(used, peak, halted):
@@ -383,7 +460,7 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
         said.update(seconds=round(answer.seconds, 1), halted_s=round(answer.halted, 1), halts=answer.pauses, peak_mb=round(answer.peak_mb))
         made = json.dumps(answer.reply, sort_keys=True)                       # as it came, for looking at a difference; git does not follow its folder
         said["made_plan_sha256"] = hashlib.sha256(made.encode()).hexdigest()
-        lost = write_down(keep, made)                                         # at once; if the disk refuses it, the comparison is made all the same, and it is written later (review ef438732)
+        write_down(keep, made)                                                # at once; if the disk refuses it, the comparison is made all the same, and it is written later (review ef438732)
         write_down(out, json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")                                  # with the checksum, in case this is the last thing that is written
         code = judge(said, answer.reply, raw, model, seed, clean)
     except GU.GuardFailed as e:
@@ -398,7 +475,10 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
         said.update(kind="comparison", text=clean(f"{type(e).__name__}: {e}")[:400])
     for s in ENDS:                                                            # from here on only seconds are missing: the result is written
         signal.signal(s, signal.SIG_IGN)
-    if lost:
+    if answer is not None:                                                    # a signal in the moment of writing must not lose a finished plan (review 8a0f205d, N3)
+        made = made or json.dumps(answer.reply, sort_keys=True)
+        said["made_plan_sha256"] = hashlib.sha256(made.encode()).hexdigest()
+    if answer is not None and not kept_well(keep, said["made_plan_sha256"]):
         lost = write_down(keep, made, TRIES)
         said["kept_plan"] = f"could not be written ({lost})" if lost else "written at a later try"
     said["result"], said["exit_code"] = WORD[code], code
@@ -416,6 +496,18 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
 
 
 def main(argv=None) -> int:
+    a = arguments(argv)
+    if not (a.run or a.kept):
+        return work(a)
+    try:
+        with only_one("step"):
+            return work(a)
+    except Refused as e:                                                      # before anything was written
+        say(f"REFUSED: {e}")
+        return REFUSED
+
+
+def arguments(argv) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", type=Path, required=True, help="the checkout with the robot model and round 3's plans; only read")
     ap.add_argument("--plan", type=int, choices=sorted(PLANS), default=RUN_A)
@@ -423,7 +515,10 @@ def main(argv=None) -> int:
     ap.add_argument("--rehearse", action="store_true")
     ap.add_argument("--approval", metavar="P-NNN")
     ap.add_argument("--kept", metavar="FILE", help="name of a kept plan in runs/compile_one/")
-    a = ap.parse_args(argv)
+    return ap.parse_args(argv)
+
+
+def work(a: argparse.Namespace) -> int:
     model = a.model.resolve()
     try:
         p, raw, d, files = ready(model, a.plan)
@@ -435,7 +530,7 @@ def main(argv=None) -> int:
             if bad:
                 raise Refused("; ".join(CS.clean(x, d, files, model) for x in bad))
             print("rehearsal with stand-ins: nothing is missing")
-        why = [x for x in (CS.busy(),) if x]
+        why = in_the_way() + [x for x in (at_work(),) if x and not a.run]
         win = windows_free_mb()
         why += [] if win is not None and win >= WINDOWS_FREE_MB else [f"Windows has {win} MB free, {WINDOWS_FREE_MB} are needed"]
         probs, head = code_problems()

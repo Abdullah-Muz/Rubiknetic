@@ -91,9 +91,19 @@ def main(argv=None) -> int:
         return ONE.REFUSED
     ONE.say(status(plans))
     if a.status:
+        ONE.say(f"  {ONE.at_work()}" if ONE.at_work() else "  no window of these programs is at work")
         return ONE.DRY
     if a.model is None:
         ap.error("--model is needed")
+    try:
+        with ONE.only_one("sequence"):
+            return in_order(plans, a)
+    except ONE.Refused as e:
+        ONE.say(f"REFUSED: {e}")
+        return ONE.REFUSED
+
+
+def in_order(plans: list[int], a: argparse.Namespace) -> int:
     bad = [p for s in plans for p in ONE.approval_problems(a.approval, s)]     # all at once, before the first one begins
     if bad:
         ONE.say("REFUSED:\n  " + "\n  ".join(dict.fromkeys(bad)))

@@ -1,6 +1,6 @@
 # G6: do plans for a whole cube compile at all? Two long made-up plans
 
-2026-12-26. UNSCORED; `PROPOSAL`. **Not run, not allowed.** Program: `g6_compile_long.py`. Read independently once (`00312fa5` on `g4-decision-audit`: changes needed first); the changes are in, a short second look is open. Sections 1 to 5 were written before any run.
+2026-12-26. UNSCORED; `PROPOSAL`. **Not run, not allowed.** Program: `g6_compile_long.py`. Read independently twice (`00312fa5`, `8a0f205d` on `g4-decision-audit`): ready at `1029538d`. Four small weaknesses are repaired since then; **these lines need one more short look** (section 8). Sections 1 to 5 were written before any run.
 
 ## 1. The question
 
@@ -49,7 +49,7 @@ A cube in any state needs up to 20 turns, that is about 95 to 105 operations of 
 | 42 | NOT FINISHED (time, memory, ended from outside) | says nothing about the question. If it was the time: more than 400 steps' worth was not enough, and that is an answer for camera solves |
 | 43 / 44 / 45 | REFUSED / PROGRAM ERROR / dry run or status | as for run A |
 
-**Gaps:** 0 GAPS GOOD (words OK or BELOW); 52 GAPS BAD (touches, nearer than 5 mm, not measured): the compiler has missed something in a long plan; cause first.
+**Gaps:** 0 GAPS GOOD (words OK or BELOW); 52 GAPS BAD (touches, or nearer than 5 mm): the compiler has missed something in a long plan; cause first. **54 NOT MEASURED:** our measuring program did not run, or not to the end. **It says nothing about the plan.** The reason stands under `not_measured`; the plan is kept. A second measuring takes about two minutes and needs a new yes.
 **Outside:** 0 SAME; 41 DIFFERENT: the guard changes a long plan; cause first, nothing is connected.
 
 **Both plans together**
@@ -78,8 +78,11 @@ A cube in any state needs up to 20 turns, that is about 95 to 105 operations of 
 | To begin; halted; ended | as run A: 5,000 MB free in WSL and in Windows; halted below 2,500 MB; ended below 1,000 MB or after 60 minutes of halts |
 | Processor | the idlest one; refused if none was idle for 70 % |
 | Tries | one for each step. A try that was cut off from outside before an answer may begin again if the row says so, **three tries in all** |
-| **A finished plan is never made again** | it is kept at once, before any check. If the run ends in that moment, or a check of ours fails, it is judged later (`--kept`); the sequence does that by itself. After a repair of a check it can be judged once more |
+| **A finished plan is kept** | it is written at once, before any check, and once more if a signal came in the middle of the writing. If a check of ours fails, or the run ends then, it is judged later (`--kept`); the sequence does that by itself. **Two gaps are left:** a window closed in the hundredths of a second between the answer and the end of the guarded process, and a power cut before the writing is over. Then the plan is made again. To close the first one the guard itself would have to be changed; that is not worth a new review |
 | Stops | the sequence goes on after COMPILED, NO PLAN, GAPS GOOD and SAME. It ends at anything else |
+| **After GAPS BAD, NOT MEASURED, DIFFERENT or CHECKS DISAGREE** | **Stop and report.** The same command does not go past it, and nobody goes on by hand (`--step`) before the cause is written down and the main session agrees. Steps that were not begun yet still have their one try under the same yes |
+| **Judged again after a repair** | a CHECKS DISAGREE or an error of ours, **only if the repaired file is not on the guard's list** (this program, `gap_check.py`). If it is on the list (`g6_compile.py`, `compile.py`, the planner; 46 files), the kept plan belongs to the old program. Then there is no short way, and for CHECKS DISAGREE that is the likely case: a new list, run A again, the plans made again, a new yes |
+| **One window only** | a second window, or a second start by hand, is refused at once and uses no try (section 7) |
 
 ## 6. Now, or wait for G4?
 
@@ -90,9 +93,18 @@ A cube in any state needs up to 20 turns, that is about 95 to 105 operations of 
 - `INFERENCE` (reader): 400 will hardly be reached; short plans needed 1.0 to 1.5 steps for each operation. A jump or a step without a way is more likely.
 - **Aiming does not change the answer** (`FACT`, by git at `73c70220`): no file of planner, compiler or robot model that git follows is changed. The robot's shapes are not in git; the program compares their checksums at the start.
 - **What would make a repeat necessary:** other joint ranges, another table or stand, other grips, a corrected gap limit in the compiler (P-239), or any change in the 46 program files. Then these plans and runs A and B are repeated: 2 to 5 machine hours.
-- **Not between two aiming tours:** the program looks for another simulation only when a step begins.
+- **Not between two aiming tours:** the program refuses while the aiming launcher is open, even if it only waits.
 
 ## 7. Run card
+
+**One window, and other programs.** The program holds a lock of the kernel as long as it lives (`only_one`; run A's program and run B use the same one). After a hard end nothing stays behind. `--status` says whether a window is at work.
+
+| Who looks | For what | Is the other one found? |
+|---|---|---|
+| **the aiming launcher** (`press_launch.others`, read at `73c70220`) before each flight | programs of this project with MuJoCo in their readable memory map, or with a name such as `replay*.py`, `run.py` | **Before: no.** The guarded process hides its map, and our names did not fit. **Now yes:** the windows start through `replay_g6_compile.py`, which lives as long as the run (tested with the launcher's own function) |
+| **our programs** before each step | the same, and also the launchers themselves (`*_launch.py`): between two flights, when it waits for up to two hours, only the launcher lives | yes. Before, only a flight was found |
+
+Both look only before they begin something. The lock is between our own windows; the aiming programs do not know it. **So nothing else is started by hand meanwhile.** A start without `replay_g6_compile.py` is not seen by the aiming launcher.
 
 **Before:** the user's yes in a row of its own on `main`; an independent look at the program; no simulation of this project running; mains power, lid open, no sleep.
 
@@ -126,12 +138,14 @@ It can be spread over several evenings: every finished step counts.
 
 ## 8. For the independent reader
 
-**Changed since `f29108c0`; only this needs a second look**
-1. `judge_kept`, `unjudged`, `tried_before`, `answer_of`: can a finished plan still be lost, made twice, or a wrong one be judged?
-2. `judge_compile` and code 53; `child`: which signals count as "from outside", and that the whole group ends.
-3. `judge_for`: the same check after the work and for a kept answer.
-4. The order in `SEQUENCE`, `LIMITS` (6.5 hours), and sections 4 to 6 of this page.
-5. D64 is out of the program.
+**Changed since `1029538d`; only this needs a look**
+1. `g6_compile_one.py`: `holder`, `only_one`, `at_work`, `other_programs`, `in_the_way`; `main` (now with `arguments` and `work`); in `run` the lines after the signals are switched off.
+2. `g6_compile_long.py`: `judge_gaps` (code 54), the same lines in `attempt`, `main`, the message when the sequence stops.
+3. `g6_run_b.py`: `main` and `in_order`. New: `replay_g6_compile.py`; both window scripts use it.
+4. Tests: `test_d49_one_window.py`, and the last ones in the two test files.
+
+The guard, its inside, the start files, the list, the input, the limits and the comparisons are unchanged.
+
 
 `ORDINARY` has still never run with the real parts.
 

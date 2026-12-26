@@ -548,3 +548,5 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 **Two long plans prepared (2026-12-26, not run, not allowed):** `g6_compile_long.py`, `g6_compile_long_inside.py`, `g6_long_window.sh`, page `G6_LONG_PLANS_2026-12-26.md`. No pinned file and nothing of runs A and B changed.
 
 **After the review `00312fa5` (2026-12-26):** run B takes 528163 and 528165; kept plans are written in one move and checked by checksum. Long plans: D64 is out, a finished plan can be judged later, both compiles first, 6.5 hours for each, CHECKS DISAGREE has a code of its own. Drafts of the two questions: `G6_QUESTIONS_DRAFT_2026-12-26.md`. Nothing was run.
+
+**After the second look `8a0f205d` (2026-12-26):** one window only (lock of the kernel), seen by the aiming launcher through `replay_g6_compile.py`, NOT MEASURED (54) apart from GAPS BAD, a finished plan survives a signal while it is written. Nothing was run.
