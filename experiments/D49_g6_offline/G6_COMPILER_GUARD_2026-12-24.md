@@ -1,13 +1,14 @@
 # G6: the guarded process for the compiler
 
-2026-12-24, state of 2026-12-25. UNSCORED; `PROPOSAL`; NOT IN FORCE. **Reviewed once** (`27331c66` on `g4-decision-audit`: guard READY as it stands, real start NOT READY, connection not before W1); the repairs were seen again (`65d31f8a`: W1, W2, W4, G1, G3 closed, W3 accepted, real start NOT READY because of the clock). The clock is repaired since (section 7) and waits for a short look. It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
+2026-12-24, state of 2026-12-26. UNSCORED; `PROPOSAL`; NOT IN FORCE. Reviewed five times on `g4-decision-audit` (`27331c66`, `65d31f8a`, `b338031c`, `2277faec`, `f9055a96`). **On 2026-12-26 the real compiler loaded in the guard, with the same numbers as outside** ([results](G6_COMPILER_START_RESULTS_2026-12-26.md)). It extends the guard for reader, solver and planner (`G6_GUARDED_PROCESS_2026-12-24.md`), whose section 6 was the first sketch.
 
 | | |
 |---|---|
 | **Built** | stage 1: the two phases, the compile step cut in two halves, tests |
 | **Has run** | the guard with a **stand-in** for the compiler; the real planner; two real plans of round 3 and the largest of round 2, handed out by the stand-in |
 | **Has failed once** | **the short real start, 2026-12-25 (P-248, P-250):** ended after 2.5 s because one of our own files was missing on the list (section 8). MuJoCo had been imported, but no model was built, so it says nothing about models, clock or limits |
-| **Has never run** | **a model or a plan of the real compiler inside the guard.** Whether they live with the allowed calls is not known |
+| **Has worked** | **2026-12-26 (P-253): MuJoCo with a tiny made-up model, and the second real start:** 6.6 s, 528 MB, same numbers as outside |
+| **Has never run** | **a plan of the real compiler inside the guard** |
 | **Outside the guard** | compiler and robot model were loaded **once,** without a plan or a step, to learn what they need (section 6) |
 | **Connected** | no. `READING_COMPILE_ENABLED` is off, `g6_camera_g5` still lists the part as missing |
 
@@ -112,11 +113,11 @@ Before it sends the input, the caller looks from outside whether the second filt
 | Stage | Content | Needs | State |
 |---|---|---|---|
 | 1 | this page, the two phases, stand-in compiler with the real planner, no process without an owner, attempts to break it, real plans saved and read back | nothing | **done, reviewed, repaired;** second look open |
-| 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | open |
-| 3 | round 3's plans inside against the stored ones, byte for byte | the user's yes; 11 to 21 minutes for each plan of six turns | open |
+| 2 | the real compiler loads inside (no plan compiled): which calls, how long, how much memory; halting it when memory is short | a free machine; loads MuJoCo | **loading: done 2026-12-26.** Halting: open |
+| 3 | round 3's plans inside against the stored ones, byte for byte | a start program and its review; the user's yes; 15 to 28 minutes for each plan (`FACT`, round 3) | open, **next** |
 | 4 | connection, then a review | G5's parts | open |
 
-### The short real start (stage 2; tried once, failed; a second try needs the user's yes)
+### The short real start (stage 2; the first try failed, the second worked; no further one is needed or allowed)
 
 ```
 cd /mnt/c/dev/Rubiknetic_wt_g6_offline_tools
@@ -191,7 +192,7 @@ No folder is let in as a whole, and the guard itself is unchanged.
 - the planner's tables in this chain: in the rehearsal the planner was replaced by a stand-in. Its program was imported in the failed try, before the missing file (fourth look), and it ran in the guard in earlier tests with a stand-in for the compiler
 - names that a program makes at run time, and files that MuJoCo opens beyond the model's own text. The walk does not see them
 
-## 9. A tiny test before the second try (prepared, NOT run; needs the user's yes)
+## 9. The tiny test before the second try (run once on 2026-12-26: SAME, all pairs met)
 
 Recommended in the fourth look (`2277faec`): it can answer most open questions without using up the real start.
 
@@ -199,7 +200,7 @@ Recommended in the fourth look (`2277faec`): it can answer most open questions w
 cd /mnt/c/dev/Rubiknetic_wt_g6_offline_tools
 nice -n 19 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_mujoco_tiny.py --run
 ```
-**What the user is asked for:** MuJoCo is loaded **twice** with a small made-up model: once **outside** the guard, for the numbers to compare with, and once inside. No robot, compiler, planner or private file, no step, no picture. It does not begin beside another simulation of this project, and looks again before the second half. Expected (`INFERENCE`): 10 to 15 seconds in all, 150 to 350 MB (with the stand-in: 2 s and 99 MB). Limits: 60 s and 500 MB inside, 60 s and 2,000 MB outside.
+**What the user was asked for:** MuJoCo is loaded **twice** with a small made-up model: once **outside** the guard, for the numbers to compare with, and once inside. No robot, compiler, planner or private file, no step, no picture. It does not begin beside another simulation of this project, and looks again before the second half. Expected (`INFERENCE`): 10 to 15 seconds in all, 150 to 350 MB (with the stand-in: 2 s and 99 MB). Limits: 60 s and 500 MB inside, 60 s and 2,000 MB outside.
 
 **Outcomes, fixed beforehand** (result in a new file `results/g6_mujoco_tiny_<time>.json`)
 
@@ -225,4 +226,4 @@ nice -n 19 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_mujoc
 
 **What it cannot show:** memory and time with the real meshes; the compiler's own code after the imports; whether the real numbers agree to the last digit; shapes and mesh faults that only the robot's files have. If it says SAME, the real start can still fail for these reasons.
 
-**Tried so far with a stand-in for MuJoCo only:** all outcomes, both processes, the real guard (`test_d49_mujoco_tiny.py`). Whether MuJoCo accepts the made-up model is not known; its elements and attributes were compared with MuJoCo's own reference text.
+**Tested beforehand with a stand-in for MuJoCo:** all outcomes, both processes, the real guard (`test_d49_mujoco_tiny.py`). **Then run once with real MuJoCo:** it accepted the model.
