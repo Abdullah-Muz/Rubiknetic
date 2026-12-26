@@ -1,0 +1,252 @@
+{
+ "rule": "P-200 (1) as carried to round 3 by P-208 (2): PASS iff COMPLETE, smoke verdict PASS, every registered PR3 trial has one passing row (n of n, n = len(trials)), kill-and-resume PASS, D8 PASS; row 7 (carry RCA trigger) is a finding, not a failure",
+ "rulings": "V1, V3, V4 of experiments/D58_pr3_rca/PR3_RULINGS_BEFORE_READING.md (f526cb5); V2: the kill-and-resume check is not loosened, so a manual resume after an unplanned interruption cannot give PASS; V5 (a declared run never reads PASS) and V6 (a PENDING kill-and-resume check is UNDECIDABLE; a FAIL still fails PR3) of addendum 2 (00780704); V7 (a failing tour with a PENDING check is FAIL) of addendum 3 (d5193258); V4 exact and kill_resume 0 UNDECIDABLE after the second review (findings 7, 9); V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md item 2, after start 2 was killed; experiments/D58_pr3_rca/tools/v8.py): exactly two kill-and-resume items waived only with a confirmed external cause, the D36 FAIL kept beside it",
+ "fields": {
+  "1_run_state": "COMPLETE",
+  "2_smoke_verdict_status": "PASS",
+  "3_per_trial_pass": [
+   [
+    "PR3/s28163",
+    true
+   ],
+   [
+    "PR3/s28164",
+    true
+   ],
+   [
+    "PR3/s28165",
+    true
+   ],
+   [
+    "PR3/s28166",
+    true
+   ],
+   [
+    "PR3/s28167",
+    true
+   ],
+   [
+    "PR3/s28168",
+    true
+   ],
+   [
+    "PR3/s28169",
+    true
+   ],
+   [
+    "PR3/s28170",
+    true
+   ],
+   [
+    "PR3/s28171",
+    true
+   ],
+   [
+    "PR3/s28172",
+    true
+   ]
+  ],
+  "4_counting_all": {
+   "n_tours": 10,
+   "n_pass": 10,
+   "n_fail": 0,
+   "n_not_evaluated": 0
+  },
+  "5_kill_resume_check": "FAIL",
+  "6_d8_gate": "PASS",
+  "7_n_rca_required": 0,
+  "9_peak_rss_mb_max": 750.95703125,
+  "10_section_errors": [],
+  "11_registered_trials": {
+   "n": 10,
+   "labels": [
+    "PR3"
+   ],
+   "holds": [
+    "c1"
+   ]
+  },
+  "12_independent_rejudge": "AGREE",
+  "13_manifest_commit": "49cac47f43b0bf17423104613ed25dc45f607c4a+smoke",
+  "14_launch_commit": "49cac47f43b0bf17423104613ed25dc45f607c4a",
+  "15_run_ended_by": {
+   "pilot_done_present": true
+  },
+  "5v8_kill_resume_after_v8": "D36 report: FAIL (unchanged); V8 WAIVED, items waived: ['one scripted resume only (no start k >= 3)', 'start 2 ended with exit 0']"
+ },
+ "v8": {
+  "ruling": "V8 (PR3_CRASH_EXCEPTION_BEFORE_READING.md item 2)",
+  "waivable_items": [
+   "one scripted resume only (no start k >= 3)",
+   "start 2 ended with exit 0"
+  ],
+  "pattern_fails": [],
+  "cause_file": "/mnt/c/dev/Rubiknetic_wt_post_pr3/experiments/D58_pr3_rca/PR3_V8_CAUSE.json",
+  "cause_sha256": "77ed83dd75f68a48c241f748f8751135bc9af5ce68eada75c375267a7b8c0c0e",
+  "cause_status": "external confirmed",
+  "cause_reason": "python process python (pid 4980 in the kernel's numbering, total-vm 1153344 kB, oom_score_adj 0) killed for lack of memory at 2026-12-23T00:57:11Z with 623.7 MB (anon-rss + swap); no python crash line in the lines given (searched: a copy of /var/log/kern.log: only the window's out-of-memory events with their process tables and crash lines, host name masked); kern.log never holds WSL's CaptureCrash lines (user messages: dmesg and /var/log/syslog only), so this does not show that there was none; other processes held most of the memory (the kernel's process table logged with that kill (rss + swapents)); 2 matching lines, the one nearest before the crash used. The kernel log shows that a python process of the worker's size was killed for lack of memory at the time of the crash. That it was PR3's worker is an inference from name, size and time. The process number cannot be matched, and other projects on this machine run python processes of the same size. The main session measured PR3's worker at 00:49:04Z: 622 MB of its own memory (FACT, cited). In the kernel's table the victim has 623.7 MB of its own (rss_anon + swapents); the next largest python process has 407.2 MB.",
+  "cause_classification": {
+   "window": "2026-12-23T00:52:19Z .. 2026-12-23T01:02:19Z",
+   "clock_offset_s": 0,
+   "kills": [
+    {
+     "pid": "17720",
+     "name": "(sd-pam",
+     "total_vm_kb": 21184,
+     "anon_rss_kb": 952,
+     "oom_score_adj": 100,
+     "swap_kb": null,
+     "size_mb": 0.9,
+     "time_utc": "2026-12-23T00:56:01Z",
+     "near": true,
+     "line": "2026-12-22T16:56:01.051017-08:00 <host> kernel: Out of memory: Killed process 17720 ((sd-pam)) total-vm:21184kB, anon-rss:952kB, file-rss:1036kB, shmem-rss:0kB, UID:0 pgtables:76kB oom_score_adj:100",
+     "matches": false
+    },
+    {
+     "pid": "2131",
+     "name": "systemd",
+     "total_vm_kb": 20128,
+     "anon_rss_kb": 1756,
+     "oom_score_adj": 100,
+     "swap_kb": null,
+     "size_mb": 1.7,
+     "time_utc": "2026-12-23T00:56:04Z",
+     "near": true,
+     "line": "2026-12-22T16:56:04.636007-08:00 <host> kernel: Out of memory: Killed process 2131 (systemd) total-vm:20128kB, anon-rss:1756kB, file-rss:988kB, shmem-rss:0kB, UID:1000 pgtables:80kB oom_score_adj:100",
+     "matches": false
+    },
+    {
+     "pid": "17717",
+     "name": "systemd",
+     "total_vm_kb": 20168,
+     "anon_rss_kb": 1772,
+     "oom_score_adj": 100,
+     "swap_kb": null,
+     "size_mb": 1.7,
+     "time_utc": "2026-12-23T00:56:09Z",
+     "near": true,
+     "line": "2026-12-22T16:56:09.153830-08:00 <host> kernel: Out of memory: Killed process 17717 (systemd) total-vm:20168kB, anon-rss:1772kB, file-rss:784kB, shmem-rss:0kB, UID:0 pgtables:80kB oom_score_adj:100",
+     "matches": false
+    },
+    {
+     "pid": "4980",
+     "name": "python",
+     "total_vm_kb": 1153344,
+     "anon_rss_kb": 237008,
+     "oom_score_adj": 0,
+     "swap_kb": 401664,
+     "size_mb": 623.7,
+     "time_utc": "2026-12-23T00:57:11Z",
+     "near": true,
+     "line": "2026-12-22T16:57:11.642138-08:00 <host> kernel: Out of memory: Killed process 4980 (python) total-vm:1153344kB, anon-rss:237008kB, file-rss:1104kB, shmem-rss:0kB, UID:1000 pgtables:1608kB oom_score_adj:0",
+     "matches": true
+    },
+    {
+     "pid": "28913",
+     "name": "python",
+     "total_vm_kb": 1644980,
+     "anon_rss_kb": 392936,
+     "oom_score_adj": 0,
+     "swap_kb": null,
+     "size_mb": 383.7,
+     "time_utc": "2026-12-23T00:58:40Z",
+     "near": true,
+     "line": "2026-12-22T16:58:40.256484-08:00 <host> kernel: Out of memory: Killed process 28913 (python) total-vm:1644980kB, anon-rss:392936kB, file-rss:140kB, shmem-rss:0kB, UID:1000 pgtables:1108kB oom_score_adj:0",
+     "matches": false
+    },
+    {
+     "pid": "27169",
+     "name": "python",
+     "total_vm_kb": 1165072,
+     "anon_rss_kb": 209484,
+     "oom_score_adj": 0,
+     "swap_kb": null,
+     "size_mb": 204.6,
+     "time_utc": "2026-12-23T01:00:15Z",
+     "near": true,
+     "line": "2026-12-22T17:00:15.307556-08:00 <host> kernel: Out of memory: Killed process 27169 (python) total-vm:1165072kB, anon-rss:209484kB, file-rss:704kB, shmem-rss:0kB, UID:1000 pgtables:1508kB oom_score_adj:0",
+     "matches": true
+    }
+   ],
+   "python_crash_lines": [],
+   "victim": {
+    "pid": "4980",
+    "name": "python",
+    "total_vm_kb": 1153344,
+    "anon_rss_kb": 237008,
+    "oom_score_adj": 0,
+    "swap_kb": 401664,
+    "size_mb": 623.7,
+    "time_utc": "2026-12-23T00:57:11Z",
+    "line": "2026-12-22T16:57:11.642138-08:00 <host> kernel: Out of memory: Killed process 4980 (python) total-vm:1153344kB, anon-rss:237008kB, file-rss:1104kB, shmem-rss:0kB, UID:1000 pgtables:1608kB oom_score_adj:0"
+   },
+   "shares": {
+    "source": "the kernel's process table logged with that kill (rss + swapents)",
+    "total_mb": 18404.8,
+    "victim_mb": 624.8,
+    "victim_own_mb": 623.7,
+    "own_basis": "rss_anon + swapents",
+    "next_largest_python_mb": 407.2,
+    "victim_pct": 3.4,
+    "others_pct": 96.6
+   },
+   "matching_kills": [
+    {
+     "pid": "4980",
+     "name": "python",
+     "total_vm_kb": 1153344,
+     "anon_rss_kb": 237008,
+     "oom_score_adj": 0,
+     "swap_kb": 401664,
+     "size_mb": 623.7,
+     "time_utc": "2026-12-23T00:57:11Z",
+     "near": true,
+     "line": "2026-12-22T16:57:11.642138-08:00 <host> kernel: Out of memory: Killed process 4980 (python) total-vm:1153344kB, anon-rss:237008kB, file-rss:1104kB, shmem-rss:0kB, UID:1000 pgtables:1608kB oom_score_adj:0",
+     "matches": true
+    },
+    {
+     "pid": "27169",
+     "name": "python",
+     "total_vm_kb": 1165072,
+     "anon_rss_kb": 209484,
+     "oom_score_adj": 0,
+     "swap_kb": null,
+     "size_mb": 204.6,
+     "time_utc": "2026-12-23T01:00:15Z",
+     "near": true,
+     "line": "2026-12-22T17:00:15.307556-08:00 <host> kernel: Out of memory: Killed process 27169 (python) total-vm:1165072kB, anon-rss:209484kB, file-rss:704kB, shmem-rss:0kB, UID:1000 pgtables:1508kB oom_score_adj:0",
+     "matches": true
+    }
+   ],
+   "status": "external confirmed",
+   "reason": "python process python (pid 4980 in the kernel's numbering, total-vm 1153344 kB, oom_score_adj 0) killed for lack of memory at 2026-12-23T00:57:11Z with 623.7 MB (anon-rss + swap); no python crash line in the lines given (searched: a copy of /var/log/kern.log: only the window's out-of-memory events with their process tables and crash lines, host name masked); kern.log never holds WSL's CaptureCrash lines (user messages: dmesg and /var/log/syslog only), so this does not show that there was none; other processes held most of the memory (the kernel's process table logged with that kill (rss + swapents)); 2 matching lines, the one nearest before the crash used. The kernel log shows that a python process of the worker's size was killed for lack of memory at the time of the crash. That it was PR3's worker is an inference from name, size and time. The process number cannot be matched, and other projects on this machine run python processes of the same size. The main session measured PR3's worker at 00:49:04Z: 622 MB of its own memory (FACT, cited). In the kernel's table the victim has 623.7 MB of its own (rss_anon + swapents); the next largest python process has 407.2 MB."
+  },
+  "cause_written_utc": "2026-12-23T04:42:03Z",
+  "cause_commit_utc": "2026-12-23T04:42:06Z",
+  "ledger_lines_when_written": 2,
+  "start3_end_utc": "2026-12-24T07:52:19Z",
+  "cause_late": null,
+  "others_pass": true,
+  "d36_kill_resume_overall": "FAIL",
+  "d36_note": "the D36 report's own kill-and-resume check stays FAIL (round2.py, unchanged): items waived by V8 only in this reading layer",
+  "decision": "WAIVED",
+  "waived": [
+   "one scripted resume only (no start k >= 3)",
+   "start 2 ended with exit 0"
+  ],
+  "text": "V8: the two items 'one scripted resume only (no start k >= 3)'; 'start 2 ended with exit 0' are waived (cause read external from the raw kernel lines: python process python (pid 4980 in the kernel's numbering, total-vm 1153344 kB, oom_score_adj 0) killed for lack of memory at 2026-12-23T00:57:11Z with 623.7 MB (anon-rss + swap); no python crash line in the lines given (searched: a copy of /var/log/kern.log: only the window's out-of-memory events with their process tables and crash lines, host name masked); kern.log never holds WSL's CaptureCrash lines (user messages: dmesg and /var/log/syslog only), so this does not show that there was none; other processes held most of the memory (the kernel's process table logged with that kill (rss + swapents)); 2 matching lines, the one nearest before the crash used. The kernel log shows that a python process of the worker's size was killed for lack of memory at the time of the crash. That it was PR3's worker is an inference from name, size and time. The process number cannot be matched, and other projects on this machine run python processes of the same size. The main session measured PR3's worker at 00:49:04Z: 622 MB of its own memory (FACT, cited). In the kernel's table the victim has 623.7 MB of its own (rss_anon + swapents); the next largest python process has 407.2 MB.; cause file written 2026-12-23T04:42:03Z, committed 2026-12-23T04:42:06Z, when the ledger had 2 line(s) (count only); start 3 ended 2026-12-24T07:52:19Z); every other item passes. the D36 report's own kill-and-resume check stays FAIL (round2.py, unchanged): items waived by V8 only in this reading layer"
+ },
+ "v8_cause_sha256": "77ed83dd75f68a48c241f748f8751135bc9af5ce68eada75c375267a7b8c0c0e",
+ "mechanical_outcome": "PASS",
+ "undecidable_why": [],
+ "failing_trials": [],
+ "missing_trials": [],
+ "kill_resume_pending": [],
+ "reading_notes": [
+  "V8: the two items 'one scripted resume only (no start k >= 3)'; 'start 2 ended with exit 0' are waived (cause read external from the raw kernel lines: python process python (pid 4980 in the kernel's numbering, total-vm 1153344 kB, oom_score_adj 0) killed for lack of memory at 2026-12-23T00:57:11Z with 623.7 MB (anon-rss + swap); no python crash line in the lines given (searched: a copy of /var/log/kern.log: only the window's out-of-memory events with their process tables and crash lines, host name masked); kern.log never holds WSL's CaptureCrash lines (user messages: dmesg and /var/log/syslog only), so this does not show that there was none; other processes held most of the memory (the kernel's process table logged with that kill (rss + swapents)); 2 matching lines, the one nearest before the crash used. The kernel log shows that a python process of the worker's size was killed for lack of memory at the time of the crash. That it was PR3's worker is an inference from name, size and time. The process number cannot be matched, and other projects on this machine run python processes of the same size. The main session measured PR3's worker at 00:49:04Z: 622 MB of its own memory (FACT, cited). In the kernel's table the victim has 623.7 MB of its own (rss_anon + swapents); the next largest python process has 407.2 MB.; cause file written 2026-12-23T04:42:03Z, committed 2026-12-23T04:42:06Z, when the ledger had 2 line(s) (count only); start 3 ended 2026-12-24T07:52:19Z); every other item passes. the D36 report's own kill-and-resume check stays FAIL (round2.py, unchanged): items waived by V8 only in this reading layer"
+ ],
+ "failing_under_both_scorers": [],
+ "findings_unknown": [],
+ "independent_rejudge": "AGREE",
+ "status": "mechanical reading for the user's confirmation; not a decision"
+}

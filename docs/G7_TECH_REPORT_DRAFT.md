@@ -1,12 +1,22 @@
 # Rubiknetic technical report (G7 skeleton): contact-driven Rubik's cube manipulation by two simulated arms
 
+> **Revision 2026-12-26 (rows P-243 to P-267; text only, no simulation).** Changed:
+> - aiming arm A's hand (new section 4.4.12): tried on 13 recorded half turns, result **NOT DECIDED** (P-256). A test on ten new tours is approved; only its trial, without an angle, is reported (P-260, P-266);
+> - the pressing was dropped and never ran (P-243; 4.4.11);
+> - G5: a new check, d5, met its lines on made-up rigs (P-244) and accepted a good calibration on rendered pictures once (R5: P-249, P-252). The test before it, R1, **stays not passed** (4.5, 6.6);
+> - G6: the plan compiler ran inside its safety layer; the first start failed, and one stored plan was later made again exactly (P-250, P-258, P-263; 4.6);
+> - gaps: a separate check of all 28 development plans found no path that touches (P-261, P-265 to P-267; 4.4.1, 6.5);
+> - these numbers, and the main ones of the revision below, are checked by a program (appendix E).
+>
+> **Nothing is scored for G4, G5 or G6.**
+>
 > **Revision 2026-12-24, night (rows P-228 to P-241; text only, no simulation).** Changed:
-> - the straight-cube test **and its correction** (new section 4.4.11): the share measured on four picked turns had been used for all turns, and the expected gain of a repair was overstated. The repair was approved and has not been started;
+> - the straight-cube test **and its correction** (new section 4.4.11): the share measured on four picked turns had been used for all turns, and the expected gain of a repair was overstated. The repair was approved and had not been started (*dropped since, P-243*);
 > - the first camera calibration test on rendered pictures, **not passed** (4.5, 6.6);
 > - the planner's stored gaps between the arms are unreliable (4.4.1, 6.5); no planned path touches, no verdict changes;
 > - the wrongly started seed search and the risk of a large twist are named with PR3 (4.4.9);
 > - G6: one test of real processes failed in one of six cases (4.6).
-> These additions were read by hand from the rows and files named; no script checked them (appendix D).
+> These additions were read by hand from the rows and files named (appendix D). *Since then checked by a program: appendix E.*
 >
 > **Revision 2026-12-24, evening (PR3 accepted; no simulation).** Changed:
 > - the user has accepted PR3 as a passed practice round under exception V8 (P-223; the exception is P-222, the disclosures P-224 to P-227). The mark "not accepted" is gone, and all PR3 places are filled;
@@ -54,14 +64,15 @@
 > for this revision, recomputed from committed records (appendix B). This report is the project's public account; no
 > other write-up is used here.
 >
-> **Status (2026-12-24):**
+> **Status (2026-12-26):**
 > - G4 is **not scored and not passed**. Round 2 (PR2) failed 7 of 10 (P-207). Round 3 (PR3: 10 fresh tours, c1 only,
 >   10 of 10 to pass) is the last pre-freeze round (P-209 to P-212). It was launched 2026-12-22T17:16:02Z at `main` `49cac47` and
 >   ended 2026-12-24T07:52:19Z. **It was interrupted once and resumed by hand under an exception to its own rules, granted
 >   after launch** (4.4.9.1). Result: 10 of 10 tours, PASS only under that exception (4.4.9).
 >   **Accepted by the user on 2026-12-24 as a passed practice round, under this exception (P-223, P-222).** Nothing further is approved by that.
-> - **After PR3:** a diagnostic test points to the crooked cube as one cause of large twists, but the gain first expected from a straight cube was too high and is corrected (P-233, P-238; 4.4.11). What is done next with the robot program is open.
-> - G5, G6 and G7: development work only, no pre-registration in force, nothing scored (4.5 to 4.7). The first calibration test on rendered pictures was **not passed** (P-237).
+> - **After PR3:** a diagnostic test points to the crooked cube as one cause of large twists; the gain first expected from a straight cube was too high and is corrected (P-233, P-238; 4.4.11). The repair by pressing was dropped, never run (P-243). Receiving the cube with a small angle ("aiming") was tried on 13 recorded half turns: **not decided** (P-256; 4.4.12).
+>   It goes on with ten new tours (P-257, P-260); the final test with the present robot program is not being prepared now (P-257).
+> - G5, G6 and G7: development work only, no pre-registration in force, nothing scored (4.5 to 4.7). The first calibration test on rendered pictures was **not passed** (P-237). A second one, with a check made after that result, met its lines once (P-249, P-252); no rate follows.
 >
 > **Status (2026-12-20, kept as written):**
 > - Sections for G1-G3 are filled from existing write-ups and records.
@@ -94,10 +105,15 @@
 | First multi-move pilot, D10 (G4) | no | **failed, 2 of 6 tours** | 4.4.2 |
 | Second multi-move pilot, PR2 (G4) | no | **failed, 7 of 10 tours** (10 needed); cause not established | 4.4.3, 4.4.4 |
 | Third pilot, PR3 (G4) | no | 10 of 10 tours; PASS **only under an exception** to its own rules, made after a crash; narrowed to c1 receives **after** PR2's results. Accepted by the user on these terms (P-223) | 4.4.7, 4.4.9 |
-| Straight-cube test (G4; diagnostic, the cube's state set by hand) | no | in four turns picked for being large, 0.53 of the twist goes with the cube's crookedness; **over all half turns only about 0.25** (corrected, P-238). No repair has been tried | 4.4.11 |
+| Straight-cube test (G4; diagnostic, the cube's state set by hand) | no | in four turns picked for being large, 0.53 of the twist goes with the cube's crookedness; **over all half turns only about 0.25** (corrected, P-238). The repair by pressing was dropped, never run (P-243) | 4.4.11 |
+| Aiming arm A's hand (G4; 13 recorded half turns of PR3 flown again; the angle comes from the simulation's true cube pose) | no | **not decided** (P-256): the mean square of the twist fell by 0.49 (95 % range -0.24 to 0.70), but without the three largest turns it rose (-0.11) | 4.4.12 |
+| Gaps along the paths of the 28 development plans (G4; geometry only) | no | no path touches; 22 of 3,974 below a planner limit (P-261, P-265) | 6.5 |
 | Camera calibration from images, step 17 (G5) | no | **failed**: cube position 0.8-0.9 mm off, limit 0.7 mm | 4.5, 6.6 |
 | Camera calibration, step 18 (G5; made-up data) | no | **failed: 0 of 10 rigs accepted** | 4.5, 6.6 |
 | Camera calibration on rendered pictures, R1 (G5) | no | **not passed:** our own check refused a calibration that was good on all ten lines (P-237) | 4.5, 6.6 |
+| New calibration check d5 on 320 made-up rigs (G5; made-up data) | no | met all its lines; made after R1 (P-244) | 6.6 |
+| Camera calibration on rendered pictures, R5, judged by d5 (G5) | no | passed once, and one camera moved on purpose was noticed. **R1 before it was not passed; d5 was made after R1; a pass was expected; no rate follows** (P-249, P-252) | 4.5, 6.6 |
+| Plan compiler inside its safety layer (G6) | no | first start **did not load** (P-250); later one stored plan of PR3 was made again exactly (P-263) | 4.6 |
 | Complete cube solve (G6) | no | **never attempted** | 4.6 |
 
 **Results per gate (`FACT`, simulation only):**
@@ -123,9 +139,10 @@
   killed, by our reading from outside; one resume by hand was allowed under an exception written after launch (4.4.9.1).
   **PR3 result:** 10 of 10 tours passed, unscored; PASS only under that exception (4.4.9).
   **Accepted by the user on 2026-12-24 as a passed practice round, under this exception (P-223, P-222).**
+  After it, an attempt to make half turns twist the cube less (aiming) ended **not decided** (P-256, 4.4.12).
   See section 4.4.
-- **G5, G6, G7:** development only; no pre-registration in force; nothing scored (sections 4.5-4.7). No G5
-  calibration test so far has been passed (6.6).
+- **G5, G6, G7:** development only; no pre-registration in force; nothing scored (sections 4.5-4.7). The G5
+  calibration tests of steps 17 and 18 and R1 were not passed. R5 was passed once, with a check made after R1 (6.6).
 
 **What was not shown (`FACT` unless marked):** no real robot or cube was used and nothing claims sim-to-real transfer
 (`docs/writeup/G1_G2_DRAFT.md:3-6`); the G2 turns are U-family turns from one grasp (`docs/writeup/G1_G2_DRAFT.md:33-34`);
@@ -180,7 +197,7 @@ solve has been attempted (G6 pending).
 > every scored trial uses hold c1 (P-211 (a)), and any G4 pass carries the phrase "(c1 one-layer receives only,
 > narrowed after PR2)" (P-211 (b)). PR3: 10 of 10 tours, PASS only under exception V8 (4.4.9);
 > **Accepted by the user on 2026-12-24 as a passed practice round, under this exception (P-223, P-222).**
-> Next: the straight-cube test (P-219), the choice described in 4.4.9, then the steps up to the freeze, and the scored run.
+> What followed and what is pending: 4.4.10 to 4.4.12.
 >
 > The development-stage methods are summarised in section 4.4.1: planner, compiler, executor and audits, runner and
 > second scorer.
@@ -188,7 +205,7 @@ solve has been attempted (G6 pending).
 ### 2.4 Perception (G5)
 > **PLACEHOLDER (G5 pending).** G5 design work is on branch `g5-perception-kickoff` (`docs/G7_PLAN_DRAFT.md:82`); no
 > G5 pre-registration is in force. Gate text: `docs/VALIDATION_PLAN.md:84-93`.
-> Development results, among them a calibration test that was not passed: 4.5 and 6.6.
+> Development results, among them calibration tests that were not passed and one that was: 4.5 and 6.6.
 
 ---
 
@@ -396,8 +413,11 @@ On the scored draws 533000-533999 the resulting set plans 1000/1000 draws, with 
 per draw on average (`:568-575`).
 
 **Compiler** (`experiments/D28_g4_planner/README.md:70-106`). `compile.py` turns a plan into executable ops: turn,
-B receive, A receive and carry. Its thresholds are 15 mm for transits and 10 mm for carries,
-as the compiler measures them: its stored gaps can be too large (P-239, 6.5).
+B receive, A receive and carry. Its thresholds are 15 mm for transits and 10 mm for carries, as the compiler measures
+them. Its measurement found every collision tried (189 of 189) but can overstate a gap. Measured again, 13 of the 221
+transits in the 28 pilot plans lie below the limit at one or both of the two grip depths, 4 of 205 at the grip depth flown; the
+smallest has 10.3 mm, none touches (P-239). These gaps include a hull around each finger that the simulation does not
+have; without it three remain below the limit, at 13.4 mm. More on the gaps, and on what was not measured: 6.5.
 - A greedy compiler compiled 36 of 100 plans.
 - A depth-first search over A's IK branches with unwound ±2π joint variants compiled 100/100 (`:90-102`).
 - A later continuity rule (P1, P-195, `docs/DECISION_LOG.md:274`) makes a compile fail if any op starts more than
@@ -987,7 +1007,7 @@ Read on 2026-12-24; the files are committed on `main` in `4b5c2d7d`. **R** = `ex
 
 **What must be said with this result** (full texts and evidence in 4.4.9.1):
 1. **The crash.** On 2026-12-23 at 00:57:19Z a worker process ended abruptly during the third tour (exit code 3). Two tours were finished. The third
-   was lost and run again from its beginning; the lost attempt left no record and is counted nowhere. The time is that at which start 2 ended; the process itself was killed a few seconds earlier (item 4; P-228).
+   was lost and run again from its beginning; the lost attempt left no record and is counted nowhere. The time is that at which start 2 ended; the process itself was killed a few seconds earlier (see the cause below; P-228).
 2. **The exception, V8.** One resume by hand was allowed. Two items of the kill-and-resume check were waived: "one scripted resume only (no start k >= 3)"
    and "start 2 ended with exit 0". Everything else had to pass as written.
 3. **It loosens a rule after launch.** Rule V2, written after launch and before the crash, said that a run resumed by hand cannot
@@ -1098,8 +1118,9 @@ pause was noted. Real time can be longer than recorded time.
 
 **What comes next.**
 - **Not approved by the acceptance** (P-223): the merges, the freeze and the scored run.
-- **Since then** (4.4.11): the straight-cube test was made and read (P-233). The owner approved the first step of a repair, pressing the cube straight before a turn (P-234). Before it began, the expected gain turned out to be overstated (P-238), and **the pressing has not been started.**
-- **Open, no answer is recorded:** whether another idea, aiming the hand, may be tried, or whether the present robot program is kept, with PR3 as the base. If the program is changed for a new round, PR3 loses its role as the base and is still reported.
+- **Since then:** the straight-cube test was made and read (P-233). The owner approved the first step of a repair, pressing the cube straight before a turn (P-234). Before it began, the expected gain turned out to be overstated (P-238). **The pressing was dropped and never ran** (P-243; 4.4.11).
+  Another idea, aiming arm A's hand, was tried on recorded half turns and ended **not decided** (P-256; 4.4.12).
+- **Where it stands** (P-257, P-260): aiming is not dropped, and the final test with the present robot program is not being prepared now. A changed program would need a new practice round, which P-209 does not allow today, and a changed claim (P-211). Neither is approved. PR3 would then lose its role as the base and would still be reported.
 - *If the present program is kept,* in the order of the runbook (`docs/G4_AFTER_PR3_RUNBOOK.md`, sections 2.1 and 2.2, branch
   `g4-post-pr3-plan`, `2849d71`): merges, tool patches and their tests; checks that the controller is unchanged; D-3 (five fault smoke tours: compile, then run);
   D45 stage 0; seed search and compile of the 30 scored plans; plan check; revision 3 of the pre-registration, rewritten to c1 and
@@ -1183,7 +1204,7 @@ exception would mislead. This report follows that.
 > neither the freeze nor the scored run. It is not a G4 pass, it says nothing about two-layer receives, and it does not explain PR2's
 > failures. The c1 restriction was chosen after PR2's results were seen, and PR3 is not pooled with PR2.
 
-#### 4.4.10 What is pending, in order (`FACT` from P-207 to P-241, `docs/DECISION_LOG.md`)
+#### 4.4.10 What is pending, in order (`FACT` from P-207 to P-267, `docs/DECISION_LOG.md`)
 
 1. ~~PR2 `PILOT_DONE`, its D36 report, the P-200 verdict.~~ Done: committed in `c1a0584`, FAIL recorded as P-207.
 2. ~~The RCA re-run on all tours and the scoring of T1-T7.~~ Done at `baeb035` on `g4-pr2-rca` (4.4.4).
@@ -1191,8 +1212,8 @@ exception would mislead. This report follows that.
 4. PR3: ~~compile, plan gate, trial list and launch inputs~~ (done, `612fa6c`); launched 2026-12-22T17:16:02Z at
    `49cac47`, interrupted at 2026-12-23T00:57:19Z, resumed by hand (start 3), ended 2026-12-24T07:52:19Z; ~~D36 report and
    `post_pr3.sh` reading~~; ~~the user's acceptance and the rows~~ (P-221 to P-227, 2026-12-24); ~~records and report committed~~ (`4b5c2d7d`); ~~D58 readings~~ (`4c450fbf`).
-   ~~The straight-cube test~~ (P-230, P-231, P-233), corrected in P-238 (4.4.11). ~~The choice between the present robot program and a repair~~: first step of a repair approved (P-234), **not started** (P-238).
-   **Now:** the owner's answer on the corrected numbers.
+   ~~The straight-cube test~~ (P-230, P-231, P-233), corrected in P-238 (4.4.11). ~~The choice between the present robot program and a repair~~: first step of a repair approved (P-234), **never run and dropped** (P-238, P-243).
+   ~~Aiming, steps 1 and 2~~: **not decided** (P-245, P-256). **Now:** step 3 of aiming, ten new tours, development (P-260). Its trial has passed (P-266); no result of it is reported here (4.4.12).
 5. The replays (deferred until after PR3, P-209).
 6. Only if the present program is kept, in the runbook's order (4.4.9), each step with its own approval. New before the freeze: every scored plan is measured with the corrected gap method (P-239). Then: merges, D-3 fault smoke tours, D45 stage 0, compile of the scored
    plans, revision 3 rewritten to c1 only (P-211 (e)) and reviewed, freeze, scored run, G4 report and sign-off.
@@ -1202,7 +1223,7 @@ exception would mislead. This report follows that.
 #### 4.4.11 The straight-cube test, and its correction (diagnostic; UNSCORED; the cube's state was set by hand)
 
 **In short.** In four half turns that had been picked for being large, about half of the twist goes with the cube's crooked place in arm A's hand. We first used this share for all half turns. **That was wrong:** over all of them it is about a quarter. A repair was approved on the
-wrong figures and has not been started. No cause of PR2's failures is established by this: the test used turns with one-layer receives that had passed.
+wrong figures; it never ran and was dropped (P-243). No cause of PR2's failures is established by this: the test used turns with one-layer receives that had passed.
 
 **What was tested** (`FACT`; P-219, P-231; `experiments/D62_g4_repairs/C5_X4_READINGS_BEFORE_RUN.md`, branch `g5-plan-from-camera`, `e9c6f253`, fixed before any run). Five recorded turns of PR2 were repeated: all four one-layer half turns above 1.2°, and one quarter turn that does not count.
 Shortly before the turn the simulated cube was set **by hand** to straight, half as crooked, and crooked the other way. Such an edit is allowed only for finding a cause, never in a run that counts.
@@ -1233,13 +1254,58 @@ value was read. The second start needed the owner's new approval (P-231).
 | perfectly straight cube, **corrected** | **0.25** (0.09 to 0.38) | **12 / 28 %** |
 | perfect pressing, on the axes it can reach | 0.12 (-0.08 to 0.32) | not estimated in the source |
 
-- **Each pair gives the results of two fitted curves, not a range.** P-233, P-238 and the questions to the owner had called them ranges ("38 to 58 %", "2 to 6 %", "12 to 28 %"); corrected in P-242. The pairs compare cases and do not forecast; each is at least as uncertain as today's figure. For today the data allow **"about one in two; anything from about 15 to 80 %"** for at least one such turn in 20 clean tours (P-227; `docs/REVIEW_CORE_ROTATION_RISK_2026-12-24.md`, branch `g4-decision-audit`, `09e8559f`).
-- **The repair, pressing the cube straight, was approved** as a first step of at most 60 machine-hours (P-234) **and has not been started** (P-238). No machine-hours were used for runs. Its design asks for a gain of 0.25. By the author's own force model it would leave about 0.7 of the crookedness, where its rule allows half
+- **Each pair gives the results of two fitted curves, not a range.** P-233, P-238 and the questions to the owner had called them ranges; corrected in P-242. The pairs compare cases and do not forecast; each is at least as uncertain as today's figure. For today the data allow **"about one in two; anything from about 15 to 80 %"** for at least one such turn in 20 clean tours (P-227; `docs/REVIEW_CORE_ROTATION_RISK_2026-12-24.md`, branch `g4-decision-audit`, `09e8559f`).
+- **The repair, pressing the cube straight, was approved** as a first step of at most 60 machine-hours (P-234). **It never ran** (P-238) **and was dropped on 2026-12-24** (P-243). No machine-hours were used for runs. Its design asks for a gain of 0.25. By the author's own force model it would leave about 0.7 of the crookedness, where its rule allows half
   (P-238; `DESIGN_V4.md`, branch `g4-repair-design`, `bc039b13`). Author and reviewer both expect it to fail.
 - **A new observation, seen once and after the fact** (`INFERENCE`): a half turn twists the cube towards a fixed place about 0.7° beside straight, a different one per side. So straight is not the best start. If arm A received the cube with a small calculated turn ("aiming"), the half turns' mean square would fall by 0.45 (0.02 to 0.64) on PR3
   and by 0.75 (0.50 to 0.84) on D10 and PR2, on paper. A second reader confirmed the calculation of the design made from it, and found that for its 13 turns the gain is 0.44 with a range that includes zero (-0.14 to 0.62), and 0.19 without the three largest turns (`e043fcd7`, branch `g4-decision-audit`).
-  **It has never been tried.** Its numbers come from the true pose of the cube, which only the simulation gives. Whether it may be tried is open; **no answer of the owner is recorded.**
+  Its numbers come from the true pose of the cube, which only the simulation gives. It has been tried since: 4.4.12.
 - The false stop of the release check (4.4.9) is untouched by all this.
+
+#### 4.4.12 Aiming arm A's hand: not decided (development; UNSCORED)
+
+> Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.
+
+**In short.** On 13 half turns that had been flown before, the twist became smaller on the whole, but the gain rests on the few turns that had twisted most: without the three largest it is gone. One of the four conditions fixed beforehand was not met. **The result is NOT DECIDED.** It is no result for G4, and it gives no rate for new tours.
+
+| Step | What was done | Outcome | Machine-hours |
+|---|---|---|---|
+| 1 (P-243, P-245) | four recorded half turns of PR3 flown again, with and without the angle from the same moment | the cube follows the hand; the twist was not looked at | 3.23 of 5 |
+| 2 (P-246, P-256) | nine more; then the twist of all 13 was read | **NOT DECIDED** | 6.81 of 10 |
+| 3 (P-260, P-264, P-266) | ten new tours, approved | only the trial is reported, and it flew without an angle | 0.53 of 48 at that point |
+
+**Step 1** (`FACT`; `experiments/D62_g4_repairs/results/REPORT_aim_step1_2026-12-25.json`, branch `g4-repair-design`, `961eccde`). The cube turned with the hand by 1.01 of the commanded angle (0.80 across the pads, 1.11 about the pads' normal; the smallest single value is 0.46).
+There was no hard stop and no foreign contact, and the smallest pad force in the handoffs was 17.7 N. This does not say whether aiming helps.
+
+**Step 2** (`FACT`; `REPORT_aim_step2_2026-12-26.json`, same folder, `8aed2970`; rules in `DESIGN_AIM_V2.md`, `e64d63f1`, fixed before the run). G is the part of the mean square of the twist that goes away; below zero the twist has grown. The slope says how the twist answers the change of the start; an angle without effect would give 0. A slope near -1 would also come out if every turn ended at random, so the slope alone proves nothing (same page).
+
+| Condition for "less twist", all four needed | Found | Met? |
+|---|---|---|
+| G at least 0.25 | 0.49 | yes |
+| G above 0, whichever tour is left out | 0.38 to 0.59 | yes |
+| slope below -0.4 with its whole 95 % range | -1.32 (-1.50 to -1.23) | yes |
+| G above 0 without the three largest recorded turns | **-0.11** | **no** |
+
+| Half turn | s28169 t18 | s28164 t6 | s28169 t2 | s28171 t14 | s28163 t8 | s28171 t10 | s28164 t2 | s28169 t16 | s28166 t4 | s28171 t2 | s28167 t2 | s28163 t4 | s28169 t6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Twist in the record | 1.75° | 1.40° | 1.32° | 1.03° | 0.94° | 0.89° | 0.72° | 0.58° | 0.38° | 0.37° | 0.36° | 0.35° | 0.17° |
+| Twist with the angle | 0.76° | 0.43° | 0.41° | 0.50° | 0.28° | 0.20° | 0.41° | **0.98°** | **1.08°** | **0.85°** | 0.33° | **0.87°** | **0.63°** |
+
+- The 95 % range of G is **-0.24 to 0.70**; it includes no gain at all.
+- The twist was smaller in 8 of 13 half turns and larger in 5 (bold). The largest was 1.75° in the record and 1.08° with the angle.
+- **The cube does not lie straighter:** in arm B's hand after the next handoff its crookedness was about the same, 0.84 and 0.82 deg² (mean square, 12 half turns).
+- `INFERENCE` (P-256): the gain comes from the few turns that twisted most. Turns that twisted little tend to twist more with the angle.
+
+**What this does not show.**
+- No rate for new tours, and no lower risk for the scored run: today's figure (4.4.11) stays. All 13 half turns came from tours that had passed, and their results were known.
+- Nothing about where a robot would get the angle from. In the runs it comes from fixed numbers; the running controller reads no cube pose (P-243).
+- Even a clear success would be no G4 result (4.4.9, "Where it stands"). The owner was told before step 1 that new tours would confirm it with a chance of about 35 to 45 % (guesses of author and reviewer, P-243).
+
+**Interruptions and a breach** (`FACT`; P-245, P-251, P-255, P-256). The first start of step 1 was ended after 19 minutes, and the last tour of step 2 was stopped twice, each time by the assistant program's low-memory protection. That tour began again from its start; its third start ran to the end. The programs were not changed, and no twist was read before the end.
+The rule for a run that does not reach its end was written before step 2 began. A gap measurement of this project ran beside a part of step 2, against its brief; its part in the memory shortage is unknown.
+
+**Step 3** (`FACT`; P-260; page `DRAFT_AIM_V3_NEW_TOURS_V2.md`, `af02e2ed`). The same fixed numbers on ten new tours, at most 48 machine-hours, each half turn also flown without the angle. The tours were picked to hold at least two half turns each, so they do not stand for ordinary tours. It is development, not a practice round, and nothing in it may change after the first simulation.
+The forecast given to the owner beforehand: less twist 55 %, not decided 25 %, does not help 13 %, stopped by a serious fault 7 % (guesses). A second reader agreed to the programs (P-264). **The trial passed** (P-266): the start of a known tour, repeated bit for bit. It shows that the program repeats a record, not that a tour can be flown with aiming.
 
 ### 4.5 G5: seeing the cube with cameras (development only; UNSCORED; no pre-registration in force)
 
@@ -1257,9 +1323,11 @@ cameras are simulated. The work is on public development branches, not on `main`
 - *Camera calibration from saved images* (step 17): **failed.** The cube's position comes out 0.8 to 0.9 mm wrong; the limit is
   0.7 mm (6.6).
 - *The first calibration test on newly rendered pictures* (R1, step 20): **not passed** (P-237). Our own check refused a calibration that was good on all ten lines (6.6).
+- *A second one, with another check, d5, made after that result* (R5, step 23): **passed once** (P-249, P-252). The cube was at most 0.042 mm off (line 0.35 mm), and a camera moved on purpose was noticed. It is a confirmation, not a discovery, and no rate follows (6.6).
 - *Draft plans and test tools* for the scored run. The plan is not in force. The test file of the program that runs and judges G5's tours passed 113 of 113 in its one approved run (P-236). It uses stand-ins, no simulator and no camera, and says nothing about real pictures.
 
 **What was tested on made-up data only.** It shows how the code behaves on its own assumptions, not that it works on images:
+- the check d5 (step 22): it met all its lines on 320 made-up rigs, with 0 of 65 bad rigs near the limit accepted, at most 4.5 % (one-sided 95 %; P-244; 6.6);
 - the third calibration method (step 19): 28 of 30 good made-up rigs accepted, 0 of 48 bad ones with 40 poses, at most 6.1 % (one-sided 95 %; the "0 of 78" first stated held 30 narrow sets of 20 poses; P-242). A review found that no rate may be claimed from this for rendered pictures (6.6);
 - the second calibration method and the slip alarm (step 18). The calibration **failed: 0 of 10 made-up camera rigs were
   accepted**. The slip alarm met its targets, with mild noise (6.6);
@@ -1268,11 +1336,11 @@ cameras are simulated. The work is on public development branches, not on `main`
   `b6ff3d0`). Its own README says that all readings and tours in it are made up;
 - the scored-test tools (D52, branch `g5-s2-harness`, `dcdc86e`).
 
-**What has never been run:** the further calibration tests R2 to R4, which stay blocked, and the planned second test R1b (6.6); a robot planning from a camera reading;
+**What has never been run:** the further calibration tests R2 to R4, which stay blocked, and the planned second test R1b (6.6); the approved small trial R6 with three moved camera setups, of which only a rehearsal without new pictures has passed (P-254, P-259); a robot planning from a camera reading;
 detecting and recovering from an error by camera; any scored G5 test; anything with a real camera.
 
 `INFERENCE`: the colour reader is promising on simulated images. Measuring where the cube is, which the robot also needs,
-has not passed its test yet. ⟦G5: pre-registration, scored run, report⟧.
+failed several tests and has now passed one, once, with one camera placement and arms taken as exact. ⟦G5: pre-registration, scored run, report⟧.
 
 ### 4.6 G6: solving a whole cube (development only; UNSCORED; no pre-registration in force)
 
@@ -1291,6 +1359,12 @@ Gate text: `docs/VALIDATION_PLAN.md:94-103`. **No solve has been attempted, not 
 stand-in for the robot, invented crashes and invented memory values.
 
 **One test with real processes** (`FACT`, P-229; no simulator): 5 of 6 cases passed. **One failed:** a worker outlived its dead runner and never came back. A first start had ended after 3 s with an import error, before any case. The fault is repaired (`03d68627`) and shown with a made-up runner only; with real processes it is **unproven**.
+
+**The plan compiler inside its safety layer** (`FACT`; P-248, P-250, P-258, P-263; results in `experiments/D49_g6_offline/results/`). The safety layer is a separate process that may open listed files only.
+- **The first real start failed** after 2.5 s: a file was missing on the list (P-250, `3407818f`). A tiny MuJoCo test then gave the same numbers inside and outside, and a second start loaded the robot models with the same numbers (P-258, `045bb04b`).
+- One stored plan of PR3 (`seq_528164`, six turns) was compiled inside: **the same as the stored plan**, 4,805 values compared, largest difference 0.0, in 622 s and at most 528 MB (P-263, `3cda99c4`).
+- It shows that for this one plan the same input gives the same plan. It says nothing about the camera reading, the solver or leaks in a real solve; the cube's start state and the turns were handed over openly. The other nine plans were not compiled inside.
+- *Disclosed* (P-248): on 2026-12-25 the same models had been loaded once outside the safety layer to list the files, without asking the owner first, although a reviewer had said that this needed the owner's yes.
 
 **What has never been run:** a compile of a full solve, any solve or part of one, the memory needed for one (an
 estimate), and the benchmark for running several solves at once (D55, branch `g6-scaling-bench`, `310604b`: "never run for
@@ -1382,6 +1456,8 @@ there):
 - PR3 crashed once and went on under an exception that loosened its rules after launch (4.4.9.1). This stays in the list
   whatever the outcome;
 - **our own overstatement after PR3:** the share of the crooked cube from four picked turns was used for all half turns, in a decision row and in a question to the owner; corrected from 0.53 to about 0.25 (P-238, 4.4.11). The first start of that test was lost to a program error (P-230);
+- **the repair by pressing, approved on those figures, was dropped without a run** (P-243);
+- **aiming arm A's hand is not decided** (P-256, 4.4.12): without the three largest turns the twist grew, and 5 of 13 half turns twisted more than before;
 - the first PR2 RCA's withdrawn correlation evidence;
 - the 2 h 20 min launcher stall;
 - the D36 carry-slip section that did not run (re-measured on development branch `g4-carry-path-fix` `72c9527`: 0
@@ -1419,9 +1495,15 @@ tours (`experiments/D50_verify_g4/pr2_rejudge/verify_g4_stdout.txt:34`, 4.4.3).
   19.8 mm). Collisions are found (189 of 189 in a check). All 28 plans of D10, PR2 and PR3 were measured again: **no planned path touches.** 13 of 221 transits lie below the planner's own limit of 15 mm: three pass the table at 10.3 mm, ten the other arm at 14.3 mm, and these ten count only for the two-layer grip. Four of the 13 were flown, without contact.
   Three carries of D10 passed the stand at 0.6 mm, one of them with a logged contact; that route has been excluded since P-188. The verdicts rest on contacts logged by the simulation, not on these gaps. The fault is stated, not repaired, because a repair would change 9 plans, 4 of them of PR3. Every scored plan gets a separate check before the freeze.
   Not covered: how far the moving arm strays from its plan.
+- **A second gap check of the same 28 plans, now for every kind of path measured** (`FACT`, static geometry; D64, branch `g4-plan-gap-check`, `96820eb2`; P-261, P-265, P-266): 3,974 paths, each counted at both grip depths. **None touches,** 22 lie below a limit of the planner (16 transits, 6 carries); at the depth flown 7 do. The smallest gaps are 0.6 mm (the D10 carry past the stand, excluded since),
+  2.2 mm between arm B's open hand and the cube, and 9.1 mm between the arms.
+  - A second reader found the check sound (`dda3ecba`, branch `g4-decision-audit`). A method without MuJoCo gave the same smallest gaps; 190 of 200 values agree within 0.001 mm, the other ten cannot be compared.
+  - *Not among the measured paths:* both hands closed on the cube. There the arms are 1.95 mm apart with the two-layer grip and 12.95 mm with the one-layer grip of PR3 and of the planned scored tours.
+  - **An inference of ours was wrong and is withdrawn** (P-261, P-265): that a fingertip of arm B may brush the cube's edge while the open hand rolls back. The records of PR3 hold that force: 0.0 N in all 12,000 samples of the 60 roll backs (P-266).
+  - It is geometry of the plans, not of the flown motion. It says nothing about the scored plans, which do not exist yet.
 - Second-host bit identity of re-simulation: not tested (decision G7-9 open, `docs/G7_PLAN_DRAFT.md:155`).
 
-### 6.6 G5: no calibration test has been passed
+### 6.6 G5: the calibration tests: several failed, one passed once
 UNSCORED development; branch `g5-perception-kickoff`, folder `experiments/D47_g5_perception/`. The targets were written and
 pushed before the code.
 
@@ -1466,9 +1548,36 @@ simulator images).
   `docs/REVIEW_D5_PROTOCOL_2026-12-24.md` section 0, branch `g4-decision-audit`, `1785849a`).
 - R1b stays not run all the same: a stop rule is not read anew after its result because the new reading suits us, and d3 has no test that compares a camera before and after.
 - So "no bad rig accepted" holds for slipped cubes and wrong poses at 40 poses (0 of 48) and for narrow sets of 20 (0 of 30), not for wrong arm lengths or moved cameras (P-242 corrects P-240 here).
-- A new check, d5, is in development; it was made after R1 had been seen, no counted rig has been tried, and it proves nothing yet (`STEP22_D5_PROTOCOL.md`, `d024c6e5`).
 
-`INFERENCE`: until a calibration passes on rendered pictures, G5 cannot start its scored run.
+**Step 22: a new check, d5, on made-up rigs. All lines met** (`FACT`; P-244; `STEP22_D5_RESULTS.md`, `558de7fa`; settings fixed in `585c3edc` before the first counted rig). 320 rigs with made-up edge errors, no picture:
+
+| | Accepted or refused | At most (one-sided 95 %) |
+|---|---|---|
+| bad rigs near the limit | 0 of 65 accepted | 4.5 % |
+| of these, rigs with a moved camera | 0 of 31 accepted | 9.2 % |
+| rigs more than 1.5 times a line off | 0 of 56 accepted | 5.2 % |
+| good rigs without a disturbance | 2 of 59 refused | 10.3 % |
+
+- d5 was made after R1 and would accept it. **That is no evidence, and R1 stays not passed.**
+- The rule that a pose list must show the cube to every camera was added after tuning and before counting. Without it d5 would probably have missed the line for good rigs.
+- **d5 drops the plan's line of 1 mm for each camera's position.** It judges by the uncertainty of the cube's position. This loosens the plan, and the wish came after R1 had failed on that line; the owner approved it knowing this (P-247). 14 of the 69 rigs that d5 accepted break the plan's camera lines, although the cube lies inside its own.
+- Not noticed by d5: wrong lengths of single links, small errors of the joint zeros, a camera that moves after the last pictures.
+
+**R5: the second test on rendered pictures. Passed once** (`FACT`; P-247, P-249, P-252; `results_step23_r5_score.json`, `0bfb8831`; `results_step23_r5_moved.json`, `6fe90fc1`; 388 pictures).
+- d5 accepted the calibration, and it was good: the cube was at most 0.042 mm off within 120 mm (line 0.35 mm); all four lines were met.
+- With camera 3 moved by 1.2 mm after the last pose, d5 refused because of camera 3: 1.69 px, limit 0.55 px, 0.05 px before. That setup was really bad: the cube was 0.65 mm off.
+- *To be said with it, always:*
+  1. R1 was not passed (P-237), and d5 is the **third** development after R1's result had been seen.
+  2. The pose list was checked beforehand, so that every camera sees the cube. Six of the poses were replaced because of contact.
+  3. The first poses shown again had nothing to find: 32 of 32 pictures were identical. Only the camera moved on purpose tried this part of d5.
+  4. A pass was expected in about 9 of 10 cases. It is a confirmation, not a discovery.
+  5. The older check d3 refused this calibration too, although every camera was within 0.22 mm of its true place. Here the dropped 1 mm line would have been met.
+  6. One run, one camera placement, one moved camera, simulation, arms taken as exact: no rate follows, and **S1 of the plan is not passed by this.**
+- *A program fault* (P-252): the result file of the moved camera says that the calibration differs from R5's. It is the same; after a refusal the program compared an empty field. The file stays as it is.
+
+**R6: approved, not run** (`FACT`; P-254, P-259). A small trial with three moved camera setups, about 1,056 pictures. Its rehearsal, without new pictures, passed 13 of 13 checks (`c01e557a`). The second reader agreed, but found that these checks would not notice a bad third setup being accepted; a short trial of the reader's own closed that gap.
+
+`INFERENCE`: one pass on one setup is no gate item. G5 cannot start its scored run on it.
 
 ---
 
@@ -1517,7 +1626,7 @@ rebuilt in principle. That has never been shown.
 - Scored commands, G1 frozen at `2708ba4` and G2 at `5aab69d`: `docs/writeup/G1_G2_DRAFT.md:496-500`.
 - Not tested: a second machine (decisions G7-5, G7-9, `docs/G7_PLAN_DRAFT.md:149-157`).
 - Some evidence in this report is only on public development branches: the PR2 carry-slip re-measurement
-  (`g4-carry-path-fix`), the pre-stated PR3 readings and the crash exception (`g4-post-pr3-plan`), the straight-cube test and its correction (4.4.11), the gap measurement (`g4-repair-design`), and all of G5 and G6.
+  (`g4-carry-path-fix`), the pre-stated PR3 readings and the crash exception (`g4-post-pr3-plan`), the straight-cube test and its correction (4.4.11), aiming and the first gap measurement (`g4-repair-design`), the second gap check (`g4-plan-gap-check`), and all of G5 and G6.
 - **PLACEHOLDER:** one verifier per later scored gate (G5, G6; decision G7-4), and the `verify_g4.py` run on the scored G4
   folder once it exists.
 
@@ -1617,6 +1726,8 @@ The user accepted it on these terms (P-223). G4 is still not passed. **Item 1:**
 P4 is falsified, which weakens cause 5, and P7 is falsified, which withdraws the T10 line; P1 and P2 held; P3 was not tested. **Item 3:** the replays named there have not run. The straight-cube test did what C5 asked, on five turns: the crooked cube is one cause of the twist in one-layer half turns, by about a quarter over all of them, with a wide spread (P-233, P-238).
 It says nothing about the two-layer turns that failed in PR2.
 
+*Added 2026-12-26:* **item 1** still waits: aiming goes on, and the final test with the present program is not being prepared now (P-257). **Item 3:** aiming ended not decided on 13 seen half turns (P-256), so no conclusion changes. What could change one is step 3 on ten new tours (P-260): a clear "does not help" would speak for dropping aiming, a clear "less twist" only for asking the owner about a new practice round and a changed claim.
+
 Current conclusions in short: G1 and G2 passed (simulation only); G3 is a neutral comparison; G4 is not passed, with
 two failed pre-freeze pilots and no established cause; G5-G7 are development only. Each item below names evidence that
 would change one of these, and in which direction.
@@ -1659,7 +1770,7 @@ would change one of these, and in which direction.
 | Section | Waits for |
 |---|---|
 | 4.4.4 (replays) | the replays of P-208 and P-209; the straight-cube test has taken the place of C5 (P-233, P-238; 4.4.11) |
-| 3 (G4 additions), 4.4 (scored), 7 (G4) | the owner's choice (4.4.9), then: revision 3 rewritten to c1 only (P-211 (e)), freeze, scored run, G4 report and sign-off |
+| 3 (G4 additions), 4.4 (scored), 7 (G4) | the outcome of aiming (4.4.12) and the owner's decision after it (4.4.9), then: revision 3 rewritten to c1 only (P-211 (e)), freeze, scored run, G4 report and sign-off |
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | a G4 pass and freeze, then the G6 pre-registration in force, scored solves, report (P-215) |
 | 4.7, 8 (verifiers), 9 | the verify_g4 run on the scored G4 folder; verifiers for G5 and G6; decisions G7-4, G7-5, G7-9; the release decisions D1-D9 and the P-213 artifact release (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
@@ -1742,14 +1853,14 @@ occurrence. After these fixes: 0 mismatches. No number in the report was changed
 Checked by `experiments/G7_techreport_checks/verify_pr3_numbers_2026-12-24.py` (standard library only; no simulation; reads the PR3 files, writes nothing).
 It computes each number from its source, looks for the exact words in this report, and lists every number of section 4.4.9 that no check covers. Output with
 the SHA-256 of each source file: `experiments/G7_techreport_checks/verify_pr3_out_2026-12-24.md`. Not covered: the texts of 4.4.9.1, which were read by hand on 2026-12-23.
-Run again on 2026-12-24 after the acceptance, against the files as committed on `main` (`4b5c2d7d`, `b5c4bc9d`) and the readings (`4c450fbf`): 108 checks, 0 mismatches, no number of 4.4.9 uncovered.
+Run again on 2026-12-24 after the acceptance, against the files as committed on `main` (`4b5c2d7d`, `b5c4bc9d`) and the readings (`4c450fbf`): 108 checks, 0 mismatches, no number of 4.4.9 uncovered. Run again on 2026-12-26 with the same result.
 The figures on false stops were calculated a second time by `recompute_false_stop_2026-12-24.py` in the same folder (needs numpy; output beside it).
 The core rotations by round and hold were counted again by `recount_core_rotation_2026-12-24.py` (same folder, needs numpy, output beside it).
 The joint angles and speeds of 6.5 were counted again by `recount_joint_ranges_2026-12-24.py` (same folder, output beside it).
 
 ## Appendix D. Additions of 2026-12-24, night: sources
 
-Read by hand from the decision log on `main` (`4c40fd53`) and the files named in the text; **no script checked them.** The checkers of appendices B and C were not run again. Rows used: P-219, P-224 to P-228, P-229 to P-242.
+Read by hand from the decision log on `main` (`4c40fd53`) and the files named in the text. *Added 2026-12-26: the main numbers are now checked by the program of appendix E.* On 2026-12-24 the checkers of appendices B and C were not run again. Rows used: P-219, P-224 to P-228, P-229 to P-242.
 
 | Where | Rows | Files compared with the rows |
 |---|---|---|
@@ -1757,3 +1868,18 @@ Read by hand from the decision log on `main` (`4c40fd53`) and the files named in
 | 4.4.1, 6.5 | P-239 | `CLEARANCE_REMEASURE.md` |
 | 4.5, 6.6 | P-232, P-235 to P-237, P-240, P-241 | `STEP19_RESULTS.md`, `STEP20_R1_RESULTS.md`, `STEP21_BLIND_RESULTS.md`, the review `1785849a` |
 | 4.6 | P-229 | `V31_CODE_STATUS.md`, `G6_READY_LIST_2026-12-24.md` |
+
+## Appendix E. Numbers of rows P-229 to P-267 (2026-12-26)
+
+Checked by `experiments/G7_techreport_checks/verify_rows_p229_p267_2026-12-26.py` (standard library only; no simulation). It reads the committed files with `git show` at the commits named below, works the values out again where the file allows it, looks for the exact words in this report, and lists every number of 4.4.12 and of the new parts of 6.6 that no check covers.
+Output: `verify_rows_p229_p267_out_2026-12-26.md` in the same folder. Rows used: P-229 to P-267.
+
+| Where | Rows | Files read by the program |
+|---|---|---|
+| 4.4.12 | P-243, P-245, P-246, P-251, P-255 to P-257, P-260, P-264, P-266 | the two reports of aiming (`961eccde`, `8aed2970`); G, its parts and the counts are worked out again from the 13 pairs. **The 95 % ranges and the slope are read, not worked out again** |
+| 6.6, 4.5 | P-244, P-247, P-249, P-252, P-254, P-259 | the counted rigs (`558de7fa`; counts worked out again), the two results of R5 (`0bfb8831`, `6fe90fc1`), the rehearsal of R6 (`c01e557a`) |
+| 4.6 | P-248, P-250, P-258, P-263 | the four result files of the compiler (`3407818f`, `045bb04b`, `3cda99c4`) |
+| 6.5, 4.4.1 | P-239, P-261, P-265 to P-267 | the table of gaps (`96820eb2`); the second reader's numbers only from the log |
+| 4.4.11, 6.6 (R1, R1b) | P-233, P-238, P-237, P-240 to P-242 | the decision log |
+
+Not checked by it: whether the measuring programs are right, and the wording of what a result does not show.

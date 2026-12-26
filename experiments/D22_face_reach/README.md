@@ -95,6 +95,9 @@ Each cell gives collision-free variants / variants checked (solo), and the best 
   - J7's range is ±360°, so the roll never reaches a joint limit (worst-case J7 margin after a half turn ≥ 0 by
     construction, since q7 is wrapped).
   - In the tours, arm–arm clearance over the whole sweep is ≥ 28 mm and robot–table clearance is ≥ 60 mm.
+    *Correction (P-239):* read from a contact list that leaves out near parts. In all 168 turns of the 28 pilot plans the
+    arms come as near as 12.95 mm, where that list says 60. `INFERENCE`: the 28 mm are wrong here too. These very tours
+    were not measured again.
 - **Handoff checks:** pairs whose pads do not overlap pass in 2144/3952 cases (FIXED) and 1232/3024 (SYM). The rest
   fail on approach or with both grippers closed.
 
@@ -160,7 +163,8 @@ Full step lists, with grasp ids, margins and clearances, are in `results/graph.j
 2. **Reorientations are unchecked.** The tours need one large carry by the holding arm: 180° in FIXED, 120° in SYM.
    Only the end poses were checked. A path through joint space, with the other arm parked, still has to be planned and
    collision-checked.
-3. **Handoff arm–arm clearance with both grippers closed** is 18–23 mm for the COAX handoffs in the tours. With SIDE
+3. *Note (P-239): the values of this item come from a contact list that can be too large; not measured again.*
+   **Handoff arm–arm clearance with both grippers closed** is 18–23 mm for the COAX handoffs in the tours. With SIDE
    grasps it falls to **1.1 mm** (SYM-all, the handoff before F) and 12.9 mm. Of all handoffs that pass, 400 (FIXED)
    and 512 (SYM) are below 5 mm, many of them pad-to-pad at a cube edge. The `coax` tours avoid these.
 4. **The face pointing up needs a SIDE stabiliser**, and the face pointing at the table cannot be turned at all. Every
