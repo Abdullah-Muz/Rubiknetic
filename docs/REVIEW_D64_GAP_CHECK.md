@@ -30,7 +30,7 @@ Of the 12 text corrections 4 may be applied as they stand, 8 need a change (sect
 - `FACT`: in the 59 transits and carries no point of arm A moves more than 11.0 mm from one posture to the next (median of the paths' largest steps: 4.5 mm).
 - A contact between two postures needs a motion of at least the sum of the two gaps. For the gaps to table and stand and between the arms, all these paths are therefore free between the postures too, **except the known carry past the stand** (0.6 mm; D10 only, excluded since P-188).
 - At the two transits of the table, with steps ten times finer near the smallest place, the gap falls by 0.002 mm (table) and 0.07 mm (between the arms). The carry stays at 0.613.
-- Turn, every 10 degrees: smallest gap 12.95 mm. `INFERENCE`: a hand moves about 15 mm in 10 degrees, less than twice the gap, so nothing is missed.
+- Turn, every 10 degrees: smallest gap 12.95 mm. `INFERENCE`: no point of a closed hand moves more than 13.4 mm in 10 degrees, less than twice the gap, so nothing is missed.
 - README section 7 ("a gap of 1 to 3 mm does not prove...") is right, but too modest for everything else.
 
 **Which shapes and pairs are left out.** I went through `seq_tour.py` phase by phase.
@@ -99,7 +99,7 @@ What remains true: the margin is small, and nothing in the planner guards it. Th
 | 4 | Yes | Yes | Change: line 560 also says "any threshold in (1.2, 31.8] mm gives the same set". Really the next carry has 22.8 mm, not 31.8. The 10 mm limit and the set of edges stay |
 | 5 | Numbers right | Yes | Change: 13 of 221 counts both grip depths. Add "4 of 205 at the grip depth flown" |
 | 6 | Yes, 29.0 and 28.4 confirmed in the stored results | Yes | **As it stands** |
-| 7 | Yes | Useful | Change: for the carry in this table the arms come as near as 21.5 mm in the 28 plans, not 60 or more |
+| 7 | Yes | Useful | Change: for the carry in this table (`n-y to n+z`) the arms come as near as 22.8 mm in the 28 plans, not 60 or more |
 | 8 | Yes | Yes | **As it stands** |
 | 9 | "Smallest real robot-cube 9.9 mm" is wrong beside the 2.2 mm of the open hand | Yes | Change: "on the same kinds of path"; turn sweep 12.95, so 13.0 or 12.95 |
 | 10 | Too weak | Yes | Change: in all 168 measured turns the arms come as near as **12.95 mm**, where the planner's list says 60. `INFERENCE`: "at least 28 mm" is wrong, not only unproven. For line 163 the note is enough |
