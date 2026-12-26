@@ -172,18 +172,53 @@ def test_provenance_report_as_the_projects_own_program_writes_it(code, tmp_path)
     assert any("does not give this file" in x for x in T.check_provenance(t, json.loads(json.dumps(other, default=str))))
 
 
+def test_before_a_list_exists_every_plan_is_listed(code, tmp_path):
+    q = code / PLANS / "seq_528199.json"                                                             # not committed, not compiled to the end
+    q.write_text(json.dumps({"meta": {"seed": 528199}, "ops": [], "fail": {"why": "x"}}))
+    f = tmp_path / "b.json"
+    assert T.main(["write", "--code", str(code), "--plans", PLANS, "--before-list", "c1", "--out", str(f)]) == 0
+    d = json.loads(f.read_bytes())
+    assert [(r["draw"], r["use"], r.get("grip_depth")) for r in d["plans"]] == [(528163, "before the list", "c1"), (528164, "before the list", "c1"), (528199, "not compiled to the end", None)]
+    assert d["plans"][2]["commit"] is None and T.check_table(code, d) == []
+    git(code, "add", "-A")
+    git(code, "commit", "-q", "-m", "z")
+    assert T.check_table(code, d) == []                                                              # committing changes no plan
+    change(code, 528163, lambda p: p["meta"].update(note="z"))
+    assert any("sha256 differs" in x for x in T.check_table(code, d))
+    assert T.main(["write", "--code", str(code), "--plans", PLANS, "--before-list", "c1", "--trials", LIST, "--out", str(tmp_path / "c.json")]) == 2
+
+
+def replaced_list(code, draw=528164):
+    """The trial list in which the seed of ``draw`` flies its next draw instead. The next draw's plan is not there: here only the skipped one matters."""
+    t = json.loads((code / LIST).read_bytes())
+    own = next(x for x in t["trials"] if x["draw_seed"] == draw)
+    t["skipped_draws"] = [{"seed": own["seed"], "r": 0, "reason": "path_touches", "draw_seed": draw}]
+    own.update(r=1, draw_seed=draw + 1000, plan=own["plan"].replace(str(draw), str(draw + 1000)))
+    return t
+
+
+def test_a_replaced_plan_is_listed_with_turns_and_grip_depth(code):
+    (code / LIST).write_text(json.dumps(replaced_list(code)))
+    d, bad = build(code)
+    r = d["plans"][1]
+    assert (r["use"], r["reason"], r["grip_depth"], r["seed"], r["r"]) == ("replaced draw", "path_touches", "c1", 28164, 0) and r["turns"] == "F2 U L2 D' R D'"
+    assert bad == [f"{PLANS}/seq_529164.json: trial PR3/s28164 names this plan, but it is missing"]
+    (code / PLANS / "seq_528164.json").unlink()
+    assert any("replaced because a path touches, but its plan is not there" in x for x in build(code)[1])
+
+
 # ---- the run, with a stand-in for the geometry ------------------------------------------------------------------------------------------------------------------
 class Stand:
     step, limits = 0.01, {"transit": 0.015}
     TT = SimpleNamespace(DEPTHS={"c1": 0.014, "straddle": 0.025})
-    gap, stop_at, late = 20.0, None, []
+    gap, stop_at, late, by_length = 20.0, None, [], {}                                      # by_length: a gap for the plan with so many steps (528163 has 28, 528164 has 25)
 
     def plan(self, ops, depths):
         if Stand.stop_at is not None:
             Stand.stop_at -= 1
             if Stand.stop_at < 0:
                 raise KeyboardInterrupt
-        real = {**{c: 60.0 for c in G.CLASSES}, "arm_arm": Stand.gap}
+        real = {**{c: 60.0 for c in G.CLASSES}, "arm_arm": Stand.by_length.get(len(ops), Stand.gap)}
         return [{"op": 0, "kind": "a_receive", "path": "transit", "grip_depth": k, "real_mm": real, "limit_mm": {"arm_arm": 15.0}, "stored_mm": {}, "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0} for k in depths]
 
     def model_bytes(self):
@@ -195,7 +230,7 @@ class Stand:
 
 @pytest.fixture
 def go(code, tmp_path, monkeypatch):
-    Stand.gap, Stand.stop_at = 20.0, None
+    Stand.gap, Stand.stop_at, Stand.by_length = 20.0, None, {}
     inputs = {"planner_files": {"a.py": "1"}, "programs": {"p": "1"}}
     monkeypatch.setattr(C, "inputs_of", lambda *_: (copy.deepcopy(inputs), []))
     f = table(code, tmp_path)
@@ -299,6 +334,81 @@ def test_a_changed_result_is_refused_and_none_is_written_over(go):
     f.write_text(f.read_text().replace("20.0", "30.0", 1))
     with pytest.raises(C.Refused, match="not an unchanged result"):
         go("verify")
+
+
+def test_the_result_covers_the_finished_list(go):
+    """Both directions: every plan in use was measured and touches nowhere; every replaced one touches."""
+    Stand.by_length = {25: -1.0}                                                                     # 528164 touches
+    assert go() == 0
+    body, ok = C.read_result(go.tmp / "r.json"), json.loads((go.code / LIST).read_bytes())
+    look = lambda doc, **k: C.covers(k.pop("body", body), doc, go.code, **k)  # noqa: E731
+    assert look(ok) == ["trial PR3/s28164: uses a plan that touches"]
+    new = replaced_list(go.code)
+    assert look(new) == ["trial PR3/s28164: its plan is not in the result, so nothing is known about it"]                     # the replacement has to be measured too
+    b = copy.deepcopy(body)
+    rel = new["trials"][1]["plan"]
+    (go.code / rel).write_bytes(b"{}")
+    b["plans"][rel] = {**copy.deepcopy(b["plans"][ok["trials"][0]["plan"]]), "draw": 529164, "plan_sha256": T.sha(b"{}")}
+    assert look(new, body=b) == []
+    alone = copy.deepcopy(new)
+    alone["skipped_draws"] = []
+    assert any("neither uses it nor names it" in x for x in look(alone, body=b))
+    wrong = replaced_list(go.code, 528163)
+    assert any("listed as touching, but the result says: free of contact" in x for x in look(wrong))
+    gone = copy.deepcopy(b)
+    gone["plans"][rel]["paths"] = [{"path": "x", "grip_depth": "c1", "word": C.NOT}]
+    assert look(new, body=gone) == ["trial PR3/s28164: a path of its plan was not measured; the freeze waits, the plan is not replaced for this"]
+    gone["plans"][rel]["paths"] = [{"path": "x", "grip_depth": "straddle", "word": C.FREE}]                                  # only the other grip depth was measured
+    assert any("was not measured" in x for x in look(new, body=gone))
+    gone["plans"][rel]["paths"] = [{"path": "x", "grip_depth": "c1", "word": C.FREE, "start_jump_rad": 6.28}]
+    assert any("was not measured" in x for x in look(new, body=gone))
+    (go.code / rel).write_bytes(b"{ }")
+    assert any("not the one that was measured" in x for x in look(new, body=b))
+    assert look(ok, pin="0") [0] == "the result was not made by the pinned programs" and "pinned" not in str(look(ok, pin=T.sha(C.canonical(go.inputs["programs"]))))
+    assert C.covers(body, {}, go.code) == ["the trial list has no trials"]
+
+
+def test_a_replaced_plan_is_measured(go, monkeypatch):
+    """Until 2026-12-26 every skipped draw was left out, so a touching plan could never be named as touching."""
+    (go.code / LIST).write_text(json.dumps(replaced_list(go.code)))
+    go.table.write_text(json.dumps(build(go.code)[0]))
+    monkeypatch.setattr(T, "check_table", lambda *_: [])                                               # its replacement is missing in this small repository
+    Stand.by_length = {25: -1.0}
+    assert go() == 0
+    d = C.read_result(go.tmp / "r.json")
+    rows = d["plans"][f"{PLANS}/seq_528164.json"]["paths"]
+    assert [(r["grip_depth"], r["word"], r["used_by_trial"]) for r in rows] == [("c1", C.TOUCH, True), ("straddle", C.TOUCH, False)] and d["not_measured_skipped_draws"] == []
+
+
+def test_gaps_below_5_mm_are_shown_and_only_the_known_one_is_named_once(go):
+    row = lambda path, **g: {"path": path, "op": 3, "grip_depth": None, "real_mm": {**{c: 60.0 for c in G.CLASSES}, **g}, "limit_mm": {}, "stored_mm": {}, "where": {}}  # noqa: E731
+    names = lambda r: [g["gap"] for g in C.judge(r)["below_5_mm"]]  # noqa: E731
+    assert names(row("transit", arm_arm=3.0)) == ["arm_arm"] and C.judge(row("transit", arm_arm=3.0))["word"] == C.FREE
+    assert names(row("transit", arm_arm=5.0)) == [] and names(row("transit", arm_arm=0.0)) == []                              # 0 touches; that is another word
+    assert names(row(G.OPEN_HAND, robot_cube=2.23)) == [] and C.judge(row(G.OPEN_HAND, robot_cube=2.23))["known_open_hand_mm"] == 2.23
+    assert names(row(G.OPEN_HAND, robot_cube=2.1)) == ["robot_cube"]
+    assert names(row(G.OPEN_HAND, robot_cube=2.23, robot_stand=3.0)) == ["robot_stand"]                                       # the exception is one gap, not the whole path
+    assert names(row("transit", robot_cube=2.23)) == ["robot_cube"]
+    Stand.gap = 3.0
+    assert go() == 0
+    page = C.page(C.read_result(go.tmp / "r.json"))
+    part = page.split("## Below 5 mm, without contact")[1].split("## Not measured")[0]
+    assert "| 528163, 0 | transit | c1 | arm to arm | 3.0 |" in part and "straddle" not in part and "At the other grip depth, or in plans that no trial uses: 2 more, the smallest 3.0 mm." in part
+    assert not any(x in part for x in ("R'", "D2", "L2"))                                                                     # no turns of the cube on this page
+
+
+def test_an_older_result_does_not_say_none(go):
+    assert go() == 0
+    b = C.read_result(go.tmp / "r.json")
+    assert "0 of them with a gap below 5 mm" in C.words(b)
+    del next(iter(b["plans"].values()))["paths"][0]["below_5_mm"]
+    assert "NOT NOTED" in C.words(b) and "NOT NOTED" in C.page(b).split("## Below 5 mm")[1].split("## Not measured")[0]
+
+
+def test_the_checksum_of_the_programs_covers_all_three(capsys):
+    assert C.main(["pin"]) == 0
+    out = capsys.readouterr().out
+    assert all(f in out for f in C.TOOL) and T.sha(C.canonical(C.programs())) in out
 
 
 def test_the_three_words_stay_apart(go):

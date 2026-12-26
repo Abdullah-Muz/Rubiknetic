@@ -52,6 +52,7 @@ def fine(a, b, step: float) -> list:
 
 
 HAND_OVER = "hand-over: one hand closes, the other opens"
+OPEN_HAND = "B's open hand rolls back after the turn"
 
 
 def hand_over(opened: float, closed: float, step: float) -> list:
@@ -364,5 +365,5 @@ class Measure:
             q[6] += np.radians(ang)
             sc.set_arm("B", q, "open")
             self.pose(one, at=["degrees", ang])
-        rows.append(self.end("B's open hand rolls back after the turn", seen=False, new=True))
+        rows.append(self.end(OPEN_HAND, seen=False, new=True))
         return rows, qA

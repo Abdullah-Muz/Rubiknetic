@@ -1,8 +1,11 @@
 """D64: the list of the compiled G4 plans (plan, seed and draw, the cube's turns in order, checksum, commit), and the check of such a list later. No MuJoCo, no planner; reads files only.
 
   python -B plan_table.py write  --code CODE --plans DIR [DIR ...] --trials LIST.json [...] [--no-trial 528161,528162] --out TABLE.json     also writes TABLE.md
+  python -B plan_table.py write  --code CODE --plans DIR --before-list c1 --out TABLE.json          before a trial list exists: every plan in the folder, all meant for that grip depth
   python -B plan_table.py verify --code CODE --table TABLE.json [--provenance REPORT.json]
 CODE: the checkout with the plans. DIR and LIST: paths inside CODE. LIST: a trial list as ``experiments/E9_scored_g4/run.py`` reads it. --no-trial: draws whose plan no trial uses, each to be named by hand.
+--before-list: the program that fills the trial list has to know which plans touch, so the plans are measured before that list exists. Plans need not be committed then (noted as such); a plan that was not compiled to the end is listed, not measured.
+A draw that the trial list skips with the reason "path_touches" has a finished plan; it is listed with its turns and its trial's grip depth like a used one, and measured. Other skipped draws are only named.
 REPORT: what ``experiments/E9_scored_g4/plan_provenance.py --out`` wrote (it compiles every plan again; this program does not).
 Exit codes: 0 nothing wrong; 1 the check of a list found a difference; 2 refused, nothing written.
 
@@ -25,6 +28,8 @@ import sys
 from pathlib import Path
 
 KIND = "G4 plan list, version 1"
+TOUCHES = "path_touches"                                                           # RULE_PROPOSAL.md; not a registered reason yet
+NOT_MEASURED = ("skipped draw", "not compiled to the end")
 DRAW_OFFSET, DRAW_STEP, LENGTH = 500000, 1000, 6                                  # as run.py
 START = ((0, 0, 1), (1, 0, 0), (0, 1, 0))                                         # the cube's attitude at the start of every tour (cube -> world): U to +x, R to +y, B to +z
 SIDES = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1), "-z": (0, 0, -1)}
@@ -129,7 +134,7 @@ def read_json(p: Path, what: str) -> tuple[dict, bytes]:
     return d, b
 
 
-def build(code: Path, plan_dirs: list, trial_files: list, no_trial: list) -> tuple[dict, list]:
+def build(code: Path, plan_dirs: list, trial_files: list, no_trial: list, before: str | None = None) -> tuple[dict, list]:
     """(the list, problems). Nothing is written."""
     N, S = cube_logic(code)[:2]
     bad, trials, skipped, sources = [], {}, {}, []
@@ -161,12 +166,17 @@ def build(code: Path, plan_dirs: list, trial_files: list, no_trial: list) -> tup
                 bad += e.problems
                 continue
             commit, p = committed(code, rel, data)
-            bad += p
+            if not (before and commit is None):
+                bad += p
             row = {"plan": rel, "draw": draw, "sha256": sha(data), "commit": commit}
-            if t is None and draw in skipped:
+            replaced = t is None and draw in skipped and skipped[draw]["reason"] == TOUCHES
+            if t is None and draw in skipped and not replaced:
                 rows.append({**row, "use": "skipped draw", "seed": skipped[draw]["seed"], "r": skipped[draw]["r"], "reason": skipped[draw]["reason"]})
                 continue
-            if t is None and draw not in left:
+            if before and (plan.get("fail") is not None or not plan.get("ops")):
+                rows.append({**row, "use": NOT_MEASURED[1], "seed": None, "r": None, "reason": plan.get("fail")})
+                continue
+            if t is None and draw not in left and not before and not replaced:
                 bad.append(f"{rel}: no trial uses this plan, and it was not named as such")
             if t is not None and draw in left:
                 bad.append(f"{rel}: named as unused, but trial {t.get('exp')}/{t.get('tid')} uses it")
@@ -188,8 +198,16 @@ def build(code: Path, plan_dirs: list, trial_files: list, no_trial: list) -> tup
                     bad.append(f"{rel}: the turns are {seq}, but {what} is {value}")
             if meta.get("seed") != draw:
                 bad.append(f"{rel}: the plan says draw {meta.get('seed')}")
-            row |= {"use": "trial" if t else "no trial", "seed": draw - DRAW_OFFSET, "r": 0, "turns": seq, "turns_in_order": turns, "state_after": state, "operations": len(plan["ops"]),
+            row |= {"use": "trial" if t else "before the list" if before else "no trial", "seed": None if before else draw - DRAW_OFFSET, "r": None if before else 0, "turns": seq, "turns_in_order": turns, "state_after": state, "operations": len(plan["ops"]),
                     "allowed": meta.get("allowed"), "carry_stand_gate_mm": plan.get("carry_stand_gate_mm")}
+            if before:
+                row["grip_depth"] = before
+            if replaced:
+                k = skipped[draw]
+                own = sorted({x.get("hold") for x in trials.values() if x.get("seed") == k["seed"]}, key=str)
+                row |= {"use": "replaced draw", "seed": k["seed"], "r": k["r"], "reason": k["reason"], "grip_depth": own[0] if len(own) == 1 else None}
+                if len(own) != 1:
+                    bad.append(f"{rel}: replaced, but its seed {k['seed']} has no single trial with a grip depth")
             if t:
                 row |= {"trial": f"{t.get('exp')}/{t.get('tid')}", "seed": t.get("seed"), "r": t.get("r"), "grip_depth": t.get("hold"), "fault": t.get("fault"), "fault_op": t.get("fault_op")}
                 if t.get("draw_seed") != draw or not isinstance(t.get("seed"), int) or not isinstance(t.get("r"), int) or t["seed"] + DRAW_OFFSET + DRAW_STEP * t["r"] != draw:
@@ -200,15 +218,20 @@ def build(code: Path, plan_dirs: list, trial_files: list, no_trial: list) -> tup
     for what, key in (("draw", "draw"), ("checksum", "sha256")):
         v = [r[key] for r in rows]
         bad += [f"the {what} {x} occurs twice" for x in sorted({x for x in v if v.count(x) > 1})]
+    listed = {r["draw"] for r in rows}
+    bad += [f"draw {d}: replaced because a path touches, but its plan is not there" for d, k in sorted(skipped.items()) if k["reason"] == TOUCHES and d not in listed]
     rc, head = git(code, "rev-parse", "HEAD")
-    return {"kind": KIND, "folders": [str(x) for x in plan_dirs], "trial_lists": sources, "no_trial": sorted(no_trial), "repository_commit": head.decode().strip() if rc == 0 else None, "plans": rows}, bad
+    return {**({"before_list": before} if before else {}), "kind": KIND, "folders": [str(x) for x in plan_dirs], "trial_lists": sources, "no_trial": sorted(no_trial), "repository_commit": head.decode().strip() if rc == 0 else None, "plans": rows}, bad
 
 
 def check_table(code: Path, table: dict) -> list:
     """Every difference between a list and what lies there now."""
     if not isinstance(table, dict) or table.get("kind") != KIND or not isinstance(table.get("plans"), list) or not table["plans"]:
         return ["this is not a plan list of this program"]
-    now, bad = build(code, table["folders"], [x["file"] for x in table["trial_lists"]], table["no_trial"])
+    now, bad = build(code, table["folders"], [x["file"] for x in table["trial_lists"]], table["no_trial"], table.get("before_list"))
+    if table.get("before_list"):                                                           # a plan that was committed since then is still the same plan
+        there = {r["plan"]: r for r in now["plans"]}
+        table = {**table, "plans": [{**r, "commit": there[r["plan"]]["commit"]} if r.get("commit") is None and r.get("plan") in there else r for r in table["plans"]]}
     for a, b in zip(table["trial_lists"], now["trial_lists"]):
         if a != b:
             bad.append(f"{a['file']}: the trial list has changed")
@@ -248,7 +271,7 @@ def as_text(table: dict) -> str:
     L = ["# The compiled plans", "", f"{len(table['plans'])} plans. Turns: name without a mark = 90 degrees clockwise seen from outside, `'` = 90 degrees counter-clockwise, `2` = 180 degrees. "
          "Checksum and commit are shortened here; `plan_table.py verify` uses the full ones in the file beside this one.", "", "| Plan | Trial | Seed / draw | Grip depth | Turns in order | Steps | SHA-256 | Commit |", "|---|---|---|---|---|---|---|---|"]
     for r in table["plans"]:
-        L.append(f"| `{'/'.join(r['plan'].split('/')[-2:])}` | {r.get('trial') or r['use']} | {r['seed']} / {r['draw']} | {r.get('grip_depth') or '-'} | {r.get('turns') or r.get('reason')} | {r.get('operations', '-')} | `{r['sha256'][:16]}` | `{(r['commit'] or '-')[:12]}` |")
+        L.append(f"| `{'/'.join(r['plan'].split('/')[-2:])}` | {r.get('trial') or r['use']} | {r['seed'] or '-'} / {r['draw']} | {r.get('grip_depth') or '-'} | {r.get('turns') or r.get('reason')} | {r.get('operations', '-')} | `{r['sha256'][:16]}` | `{(r['commit'] or '-')[:12]}` |")
     return "\n".join(L) + "\n"
 
 
@@ -264,17 +287,18 @@ def main(argv=None) -> int:
     ap.add_argument("--plans", nargs="+", default=[])
     ap.add_argument("--trials", nargs="+", default=[])
     ap.add_argument("--no-trial", default="")
+    ap.add_argument("--before-list", choices=["c1", "straddle"], help="no trial list yet: the grip depth that all tours will use")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--table", type=Path)
     ap.add_argument("--provenance", type=Path)
     a = ap.parse_args(argv)
     try:
         if a.what == "write":
-            if not a.plans or not a.trials or not a.out:
-                raise Refused("write needs --plans, --trials and --out")
+            if not a.plans or bool(a.trials) == bool(a.before_list) or not a.out or a.before_list and a.no_trial:
+                raise Refused("write needs --plans, --out and either --trials or --before-list")
             if a.out.exists() or a.out.with_suffix(".md").exists():
                 raise Refused(f"{a.out.name} exists already; it is not written over")
-            table, bad = build(a.code, a.plans, a.trials, [int(x) for x in a.no_trial.split(",") if x])
+            table, bad = build(a.code, a.plans, a.trials, [int(x) for x in a.no_trial.split(",") if x], a.before_list)
             if bad:
                 raise Refused(bad)
             write_new(a.out, json.dumps(table, indent=1) + "\n")

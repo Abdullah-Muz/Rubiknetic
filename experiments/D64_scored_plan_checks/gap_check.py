@@ -3,12 +3,15 @@
   python -B gap_check.py measure --code CODE --table TABLE.json --work FOLDER --out RESULT.json [--grip-depths both|trial] [--planner-view] [--minutes M]
   python -B gap_check.py verify  --code CODE --table TABLE.json --result RESULT.json        does the result still belong to the plans and programs that lie there? (loads MuJoCo, measures nothing)
   python -B gap_check.py report  --result RESULT.json --out PAGE.md
+  python -B gap_check.py confirm --code CODE --result RESULT.json --list LIST.json [--pin SUM]      does the result cover the finished trial list? (no MuJoCo, measures nothing)
+  python -B gap_check.py pin                                                                        the checksum of the measuring programs, for the log (no MuJoCo)
 CODE: the checkout with planner and plans. TABLE: the list written by ``plan_table.py``; it is checked first, and every difference is a refusal. The same ``measure`` command goes on after an interruption; finished plans lie in FOLDER.
 --minutes: begins no further plan after M minutes. --planner-view: also asks the planner's own check at the same postures (slower; shows that the scene is the planner's).
-Exit codes: 0 measured, or in order (whatever the gaps are); 1 ``verify`` found a difference; 2 refused, no result written; 3 not finished, give the same command again.
+Exit codes: 0 measured, or in order (whatever the gaps are); 1 ``verify`` or ``confirm`` found something; 2 refused, no result written; 3 not finished, give the same command again.
 
 Three words, never mixed: "touches" = gap of 0 or less; "below the planner's limit" = no contact, but less than the limit that the planner itself uses on this path; "free" = neither (on many paths the planner has no limit).
-A path that could not be measured is called "not measured". The program judges no plan: what happens with a plan that touches or lies below a limit is decided by the user (README.md).
+A path that could not be measured is called "not measured". Shown besides: gaps below 5 mm without contact, at the grip depth of the trial. B's open fingertip beside the cube after a turn is the same in every plan; it is named once, as long as it has 2.2 mm.
+``confirm``: every plan that a trial uses is in the result with the same checksum, measured at the trial's grip depth, and touches nowhere; every draw listed as "path_touches" is in the result and touches; no other plan touches. It says so or names the exceptions; it changes no list. The program judges no plan: what happens with a plan that touches or lies below a limit is decided by the user (README.md).
 """
 from __future__ import annotations
 
@@ -30,6 +33,7 @@ import plan_table as T  # noqa: E402
 
 KIND = "G4 gap check, version 1"
 TOOL = ("gap_check.py", "gap_measure.py", "plan_table.py")
+NEAR_MM, OPEN_HAND_MM = 5.0, 2.2                                                # shown besides the three words; the same in every plan (README.md, section 6)
 TOUCH, BELOW, FREE, NOT = "touches", "below the planner's limit", "free", "not measured"
 Refused = T.Refused
 
@@ -86,7 +90,7 @@ def inputs_of(code: Path, files: list, model: bytes) -> tuple[dict, list]:
     import numpy
     import scipy
     return {"planner_files": own, "files_outside_the_repository": {"number": len(files) - len(own), "sha256_of_all": private.hexdigest()}, "scene_sha256": T.sha(model),
-            "programs": {f: T.sha((HERE / f).read_bytes().replace(b"\r\n", b"\n")) for f in TOOL},
+            "programs": programs(),
             "versions": {"python": platform.python_version(), "mujoco": mujoco.__version__, "numpy": numpy.__version__, "scipy": scipy.__version__}}, bad
 
 
@@ -103,7 +107,10 @@ def judge(row: dict) -> dict:
     def one(c):
         return {"gap": c, "mm": real[c], "without_extra_hull_mm": row.get("without_extra_hull_mm", {}).get(c), "limit_mm": lim.get(c), "stored_mm": row["stored_mm"].get(c), **({"planner_view_mm": row["planner_view_mm"].get(c)} if "planner_view_mm" in row else {}), **(row["where"].get(c) or {"parts": None, "at": None})}
     out = {k: v for k, v in row.items() if k != "where"}
-    return {**out, "word": TOUCH if hit else BELOW if low else FREE, "nearest": one(near), "touching": [one(c) for c in hit], "below_limit": [one(c) for c in low]}
+    close = [c for c in G.JUDGED if 0 < real[c] < NEAR_MM]
+    known = [c for c in close if row.get("path") == G.OPEN_HAND and c == "robot_cube" and real[c] >= OPEN_HAND_MM]                  # this gap only, not the whole path
+    return {**out, "word": TOUCH if hit else BELOW if low else FREE, "nearest": one(near), "touching": [one(c) for c in hit], "below_limit": [one(c) for c in low],
+            "below_5_mm": [one(c) for c in close if c not in known], "known_open_hand_mm": real["robot_cube"] if known else None}
 
 
 def summary(plans: dict) -> dict:
@@ -128,6 +135,65 @@ def summary(plans: dict) -> dict:
                     t["smallest_mm"], t["smallest"] = r["nearest"]["mm"], {"plan": name, "step": r["op"], "grip_depth": r["grip_depth"], "gap": r["nearest"]["gap"], "parts": r["nearest"]["parts"]}
         out[which] = table
     return out
+
+
+def programs() -> dict:
+    return {f: T.sha((HERE / f).read_bytes().replace(b"\r\n", b"\n")) for f in TOOL}
+
+
+def state_at(plan: dict, hold: str, jump: float) -> str:
+    """One word for a plan at one grip depth: "touches", "not measured" or "free of contact"."""
+    rows = [r for r in plan["paths"] if r["grip_depth"] in (None, hold)]
+    if any(r["word"] == TOUCH for r in rows):
+        return TOUCH
+    if not any(r["grip_depth"] == hold for r in rows) or any(r["word"] == NOT or r.get("start_jump_rad", 0) > jump for r in rows):              # a jump: the way to the first posture was not measured
+        return NOT
+    return "free of contact"
+
+
+def covers(body: dict, doc: dict, code: Path, pin: str | None = None) -> list:
+    """Everything that speaks against "every used plan was measured and touches nowhere, and every replaced one touches"."""
+    plans, jump = body["plans"], body["settings"]["jump_named_from_rad"]
+    trials, bad, seen = [t for t in doc.get("trials") or [] if isinstance(t, dict)], [], set()
+    if not trials:
+        return ["the trial list has no trials"]
+    if pin and T.sha(canonical(body["inputs"]["programs"])) != pin:
+        bad.append("the result was not made by the pinned programs")
+    by_draw, hold_of = {v["draw"]: k for k, v in plans.items()}, {t["seed"]: t["hold"] for t in trials}
+
+    def there(p, who):
+        seen.add(p)
+        if p not in plans:
+            bad.append(f"{who}: its plan is not in the result, so nothing is known about it")
+            return False
+        try:
+            same = T.sha((code / p).read_bytes()) == plans[p]["plan_sha256"]
+        except OSError:
+            same = False
+        if not same:
+            bad.append(f"{who}: the plan that lies there is not the one that was measured")
+        return same
+    for t in trials:
+        who = f"trial {t.get('exp')}/{t.get('tid')}"
+        if there(t.get("plan"), who):
+            if (s := state_at(plans[t["plan"]], t["hold"], jump)) == TOUCH:
+                bad.append(f"{who}: uses a plan that touches")
+            elif s == NOT:
+                bad.append(f"{who}: a path of its plan was not measured; the freeze waits, the plan is not replaced for this")
+    for k in doc.get("skipped_draws") or []:
+        if k.get("reason") != T.TOUCHES:
+            continue
+        d = k["seed"] + T.DRAW_OFFSET + T.DRAW_STEP * k["r"]
+        who = f"replaced draw {d}"
+        if k["seed"] not in hold_of:
+            bad.append(f"{who}: its seed has no trial")
+        elif there(by_draw.get(d), who) and (s := state_at(plans[by_draw[d]], hold_of[k["seed"]], jump)) != TOUCH:
+            bad.append(f"{who}: listed as touching, but the result says: {s}")
+    others = {d["seed"] + T.DRAW_OFFSET + T.DRAW_STEP * d["r"] for d in doc.get("skipped_draws") or [] if d.get("reason") != T.TOUCHES}
+    for p in sorted(set(plans) - seen):
+        if plans[p]["draw"] not in others and any(state_at(plans[p], h, jump) == TOUCH for h in set(hold_of.values())):
+            bad.append(f"{p}: touches, but the list neither uses it nor names it as replaced")
+    return bad
 
 
 # ---- the run ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -183,9 +249,9 @@ def measure(a, make=begin) -> int:
     table, table_sha = table_checked(a.code, a.table)
     t0 = time.time()
     M, files, inputs = make(a.code, a.planner_view)
-    settings = {"grip_depths": a.grip_depths, "planner_view": bool(a.planner_view), "step_rad": M.step, "turn_every_degrees": G.TURN_DEG, "open_hand_every_degrees": G.OPEN_DEG, "asked_up_to_mm": 1e3 * G.FAR, "limits_mm": {k: round(1e3 * v, 3) for k, v in M.limits.items()}, "jump_named_from_rad": G.JUMP_RAD}
+    settings = {"grip_depths": a.grip_depths, "planner_view": bool(a.planner_view), "step_rad": M.step, "turn_every_degrees": G.TURN_DEG, "open_hand_every_degrees": G.OPEN_DEG, "asked_up_to_mm": 1e3 * G.FAR, "limits_mm": {k: round(1e3 * v, 3) for k, v in M.limits.items()}, "jump_named_from_rad": G.JUMP_RAD, "shown_below_mm": NEAR_MM, "open_hand_named_once_from_mm": OPEN_HAND_MM}
     print_ = T.sha(canonical({"kind": KIND, "inputs": inputs, "settings": settings, "table": table_sha}))
-    todo = [r for r in table["plans"] if r["use"] != "skipped draw"]
+    todo = [r for r in table["plans"] if r["use"] not in T.NOT_MEASURED]
     if not todo:
         raise Refused("the list has no plan to measure")
     a.work.mkdir(parents=True, exist_ok=True)
@@ -210,7 +276,7 @@ def measure(a, make=begin) -> int:
             rows = M.plan(json.loads(data)["ops"], depths)
         except (KeyError, TypeError, IndexError, AttributeError, ValueError) as e:
             raise Refused(f"{r['plan']} cannot be followed ({type(e).__name__}: {e})") from None
-        rows = [{**judge(x), "used_by_trial": r["use"] == "trial" and x.get("grip_depth") in (None, r["grip_depth"])} for x in rows]
+        rows = [{**judge(x), "used_by_trial": r["use"] != "no trial" and x.get("grip_depth") in (None, r["grip_depth"])} for x in rows]
         body = {"fingerprint": print_, "plan_sha256": r["sha256"], "draw": r["draw"], "trial": r.get("trial"), "turns": r["turns"], "grip_depth_of_the_trial": r.get("grip_depth"), "paths": rows}
         put(a.work / part_name(r), json.dumps({"sha256": T.sha(canonical(body)), "body": body}) + "\n")
         plans[r["plan"]] = json.loads(json.dumps(body))
@@ -227,7 +293,7 @@ def measure(a, make=begin) -> int:
     rc, head = T.git(a.code, "rev-parse", "HEAD")
     plans = {r["plan"]: {k: v for k, v in plans[r["plan"]].items() if k != "fingerprint"} for r in todo}
     body = {"kind": KIND, "what": "static geometry; no simulation step; plans unchanged", "fingerprint": print_, "commit": head.decode().strip(), "table_sha256": table_sha, "settings": settings, "inputs": inputs,
-            "not_measured_skipped_draws": [r["plan"] for r in table["plans"] if r["use"] == "skipped draw"], "summary": summary(plans), "plans": plans}
+            "not_measured_skipped_draws": [r["plan"] for r in table["plans"] if r["use"] in T.NOT_MEASURED], "summary": summary(plans), "plans": plans}
     lines = json.dumps({"sha256": T.sha(canonical(body)), "body": {k: v for k, v in body.items() if k != "plans"}}, indent=1)[:-4].rstrip()                       # one line per path: readable, and a change shows in git
     lines += ',\n  "plans": {\n' + ",\n".join(f"   {json.dumps(k)}: " + json.dumps({x: y for x, y in v.items() if x != 'paths'})[:-1] + ', "paths": [\n    ' + ",\n    ".join(json.dumps(x) for x in v["paths"]) + "]}" for k, v in plans.items()) + "}\n }\n}\n"
     if json.loads(lines) != json.loads(json.dumps({"sha256": T.sha(canonical(body)), "body": body})):
@@ -237,11 +303,20 @@ def measure(a, make=begin) -> int:
     return 0
 
 
+def notes_near(body: dict) -> bool:
+    """Results from before 2026-12-26 do not say which gaps lie below 5 mm; that must not read as "none"."""
+    return all("below_5_mm" in r for p in body["plans"].values() for r in p["paths"] if r["word"] != NOT)
+
+
 def words(body: dict) -> str:
     out = []
     for which, t in body["summary"].items():
         n = {w: sum(x[w] for x in t.values()) for w in (TOUCH, BELOW, FREE, NOT)}
         out.append(f"{len(body['plans'])} plans, {'all paths measured or tried' if which == 'all' else 'only paths with the grip depth of the trial'}: " + ", ".join(f"{v} {k}" for k, v in n.items()))
+    if notes_near(body):
+        out[-1] += f"; {sum(bool(r.get('below_5_mm')) for p in body['plans'].values() for r in p['paths'] if r['used_by_trial'])} of them with a gap below {NEAR_MM:g} mm and no contact there"
+    else:
+        out[-1] += f"; gaps below {NEAR_MM:g} mm are NOT NOTED in this older result"
     return "\n".join(out)
 
 
@@ -294,6 +369,19 @@ def page(body: dict) -> str:
             continue
         L += ["| Plan, step | Path | Grip depth | Trial uses it | Gap | Real | Limit | Stored in the plan | Without the extra hull | Parts |", "|---|---|---|---|---|---|---|---|---|---|"]
         L += [f"| {n.split('_')[-1][:-5]}, {r['op']} | {r['path']} | {r['grip_depth'] or '-'} | {'yes' if r['used_by_trial'] else 'no'} | {GAP[g['gap']]} | {f(g['mm'])} | {f(g['limit_mm'])} | {f(g['stored_mm'])} | {f(g['without_extra_hull_mm'])} | {parts(g['parts'])} |" for n, r, g in R] + [""]
+    R = [(n, r, g) for n, p in body["plans"].items() for r in p["paths"] for g in r.get("below_5_mm", [])]
+    L += [f"## Below {NEAR_MM:g} mm, without contact, at the grip depth of the trial", ""]
+    if not notes_near(body):
+        L += ["NOT NOTED: this result is older than this section. The plans have to be measured again.", ""]
+    elif (now := [x for x in R if x[1]["used_by_trial"]]):
+        L += ["| Plan, step | Path | Grip depth | Gap | Real | Without the extra hull | Limit | Parts |", "|---|---|---|---|---|---|---|---|"]
+        L += [f"| {n.split('_')[-1][:-5]}, {r['op']} | {r['path']} | {r['grip_depth'] or '-'} | {GAP[g['gap']]} | {f(g['mm'])} | {f(g['without_extra_hull_mm'])} | {f(g['limit_mm'])} | {parts(g['parts'])} |" for n, r, g in now] + [""]
+    else:
+        L += ["None.", ""]
+    if len(R) > (n_now := sum(x[1]["used_by_trial"] for x in R)):
+        L += [f"At the other grip depth, or in plans that no trial uses: {len(R) - n_now} more, the smallest {min(g['mm'] for _, r, g in R if not r['used_by_trial']):.1f} mm.", ""]
+    if (K := [r["known_open_hand_mm"] for p in body["plans"].values() for r in p["paths"] if r.get("known_open_hand_mm")]):
+        L += [f"Named once: after each of the {len(K)} turns B's open fingertip passes the cube's edge, the smallest gap {min(K):.2f} mm. It depends on the hand and the cube, not on the plan (README.md, section 6).", ""]
     N = [(n, r) for n, p in body["plans"].items() for r in p["paths"] if r["word"] == NOT]
     L += ["## Not measured", "", *(["None."] if not N else [f"- {n.split('_')[-1][:-5]}, step {r['op']}, {r['path']}, grip depth {r['grip_depth'] or '-'}: {r['no_way']}" for n, r in N]), ""]
     J = [(n, r) for n, p in body["plans"].items() for r in p["paths"] if r.get("start_jump_rad", 0) > body["settings"]["jump_named_from_rad"]]
@@ -308,20 +396,37 @@ def report(a) -> int:
     return 0
 
 
+def confirm(a) -> int:
+    body, doc = read_result(a.result), T.read_json(a.list, "the trial list")[0]
+    if (bad := covers(body, doc, a.code, a.pin)):
+        print("NOT IN ORDER:\n  " + "\n  ".join(bad))
+        return 1
+    n = sum(k.get("reason") == T.TOUCHES for k in doc.get("skipped_draws") or [])
+    print(f"All {len(doc['trials'])} plans in use were measured at the trial's grip depth and touch nowhere. {n} draw(s) replaced because a path touches, each named as touching in the result.\n" + words(body))
+    return 0
+
+
+def pin(_a) -> int:
+    p = programs()
+    print("\n".join(f"{v}  {k}" for k, v in p.items()) + f"\n{T.sha(canonical(p))}  all three")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["measure", "verify", "report"])
-    for x in ("--code", "--table", "--work", "--out", "--result"):
+    ap.add_argument("what", choices=["measure", "verify", "report", "confirm", "pin"])
+    for x in ("--code", "--table", "--work", "--out", "--result", "--list"):
         ap.add_argument(x, type=Path)
     ap.add_argument("--grip-depths", choices=["both", "trial"], default="both")
     ap.add_argument("--planner-view", action="store_true")
     ap.add_argument("--minutes", type=float)
+    ap.add_argument("--pin", help="confirm: the checksum that ``pin`` printed before the plans were compiled")
     a = ap.parse_args(argv)
-    need = {"measure": ("code", "table", "work", "out"), "verify": ("code", "table", "result"), "report": ("result", "out")}[a.what]
+    need = {"measure": ("code", "table", "work", "out"), "verify": ("code", "table", "result"), "report": ("result", "out"), "confirm": ("code", "result", "list"), "pin": ()}[a.what]
     if (gone := [f"--{x}" for x in need if getattr(a, x) is None]):
         ap.error(f"{a.what} needs {', '.join(gone)}")
     try:
-        return {"measure": measure, "verify": verify, "report": report}[a.what](a)
+        return {"measure": measure, "verify": verify, "report": report, "confirm": confirm, "pin": pin}[a.what](a)
     except Refused as e:
         print("REFUSED:\n  " + "\n  ".join(e.problems))
         return 2

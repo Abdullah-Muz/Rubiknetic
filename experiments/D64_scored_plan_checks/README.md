@@ -11,7 +11,7 @@ Why: P-239. The planner's own gap values can be too large, so every scored plan 
 4. **Every number compared agrees with 2026-12-24** (1,469 numbers and 3,705 values stored in the plans). That is the same method and shows only that nothing was broken.
 5. After every turn B's open fingertips pass the cube's edge with 2.2 mm to spare by geometry. **In the 60 turns of PR3 no force of a fingertip was recorded there** (section 6, corrected).
 6. **Three plans spoiled on purpose** were all found by the whole command (`results/spoiled_plans.md`).
-7. **The program has one kind of path more than the results:** the hand-over with both hands closed was added after the reading and has not been measured yet (section 7).
+7. **The programs are newer than the results.** Added since: the hand-over with both hands closed, plans measured before a trial list exists, gaps below 5 mm, and the check that a result covers a finished list. The 28 plans have to be measured again before the programs are fixed for the scored plans (section 7).
 
 ## 2. How to run it
 
@@ -21,15 +21,17 @@ Linux, in the project's Python environment, from any folder. `CODE` is the check
 python -B plan_table.py write  --code CODE --plans FOLDER --trials LIST.json --out plans.json          # also writes plans.md
 python -B gap_check.py measure --code CODE --table plans.json --work WORKFOLDER --out gaps.json        # interrupted: the same command goes on
 python -B gap_check.py report  --result gaps.json --out gaps.md
+python -B gap_check.py confirm --code CODE --result gaps.json --list LIST.json --pin SUM               # does the result cover the finished trial list? no MuJoCo
 python -B plan_table.py verify --code CODE --table plans.json --provenance REPORT.json                 # later
 python -B gap_check.py verify  --code CODE --table plans.json --result gaps.json                       # later
 ```
 
 `FOLDER` and `LIST.json` are paths inside `CODE`; for the scored test `experiments/D28_g4_planner/results/compiled/scored_g4` and `experiments/E9_scored_g4/scored_trials.json`. The plans must be committed before.
+**For the scored plans, before a trial list exists:** `plan_table.py write --before-list c1` instead of `--trials LIST.json`; every plan in the folder is then listed and measured. The order of work is in `RULE_PROPOSAL.md`, section 2.
 One process, 0.77 GB of memory at its peak. About 40 s for a plan with `--planner-view` and both grip depths (28 plans: about 20 minutes), about 10 s with `--grip-depths trial` and without it. `--minutes M` begins no further plan after M minutes, so the work can be done in short pieces.
 Not beside another MuJoCo run of the project, and in the foreground: on 2026-12-25 it ran in the background beside an approved run when the memory of the machine gave out, and both were ended. Check the free memory of the whole machine first, not only that of Linux.
 
-Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 35 tests. The 25 that need no MuJoCo passed on 2026-12-26 with the present program. The other 10 use the robot's shapes: 8 passed with the program before the last addition (`96820eb2`); the two new ones, for the hand-over, **have not run yet**.
+Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 42 tests. The 32 that need no MuJoCo passed on 2026-12-26 with the present programs. The other 10 use the robot's shapes: 8 passed with the program at `96820eb2`; the two for the hand-over **have not run yet**.
 Further programs: `compare_reference.py` (section 5), `open_hand.py` (section 6), `text_corrections.py` (checks the proposed corrections).
 
 ## 3. What the list holds and checks (`plan_table.py`)
@@ -55,6 +57,8 @@ One line per path: kind of path, grip depth, word, smallest gap, the two parts, 
 | free | neither. On many paths the planner has no limit; then "free" only means "no contact" |
 | not measured | the way could not be worked out |
 
+**Gaps below 5 mm without contact** at the grip depth of the trial have a section of their own, whatever their word. B's open fingertip after a turn is named there once, as long as it has 2.2 mm.
+
 Every gap is given twice: with the hull that the planner adds around each finger (the words use this one, as the planner does), and without it, for the parts that the simulation has.
 
 Limits are read from the planner's files: transit 15 mm (an arm to itself 10), carry 10 mm (to the stand 10), B's way to a turn at the side 15 mm or what the holding hand itself leaves (14.7), with the 0.1 mm the planner allows there.
@@ -68,7 +72,7 @@ Limits are read from the planner's files: transit 15 mm (an arm to itself 10), c
 
 **The list:** all 28 plans pass; the turns of every plan agree with the draw's scramble, the trial, the planner's steps and the worked-out faces (`results/dev28_plans.md`).
 
-**These results belong to the program at `96820eb2`.** Since then the hand-over was added, so `verify` calls them different until all plans are measured again (about 20 minutes). The gaps below do not depend on that addition.
+**These results belong to the programs at `96820eb2`.** Since then they were extended, so `verify` calls them different until all plans are measured again (about 20 minutes). The gaps below do not depend on the additions. `confirm` accepts them for the ten plans of PR3 and of PR2; the section below 5 mm says "not noted" for them.
 
 **The gaps** (`results/dev28_gaps.md`; every path in `dev28_gaps.json.gz`, to be unpacked before `verify` or `report`). Smallest gaps in millimetres, both grip depths:
 
@@ -130,7 +134,7 @@ Limits are read from the planner's files: transit 15 mm (an arm to itself 10), c
 
 ## 8. Open decisions (`PROPOSAL`; nothing is built in, no answer exists)
 
-**A. What happens with a scored plan that touches or lies below a limit?** To be decided before anybody looks at the scored plans. The rule is worked out in `RULE_PROPOSAL.md`: a touching path at the one-layer grip leads to the next replacement draw, a gap below 5 mm goes to the user without a change of the plan, everything else is reported. It needs a new reason for skipped draws in two programs before the freeze.
+**A. What happens with a scored plan that touches or comes too close?** To be decided before anybody looks at the scored plans. The rule is in `RULE_PROPOSAL.md`, the question to the user in `QUESTION_DRAFT.md`. It needs changes in programs outside this folder before the freeze.
 
 **B. Which grip depth counts?** All scored tours grip one layer deep. Recommended: judge that depth, report the other.
 
