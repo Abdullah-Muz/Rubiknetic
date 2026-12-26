@@ -1,0 +1,474 @@
+"""Two long made-up plans: does a plan for a whole cube compile in the guard, how long does it take, are its gaps real? (UNSCORED; PROPOSAL; question, rule, outcomes and limits: G6_LONG_PLANS_2026-12-26.md)
+
+  python -B g6_compile_long.py --model CHECKOUT --d64 FOLDER                                 dry run for the next step: checks everything, starts nothing (code 45)
+  python -B g6_compile_long.py --status                                                      what is done
+  python -B g6_compile_long.py --model CHECKOUT --d64 FOLDER --approval P-NNN --sequence     THE RUN, in a window of its own: every step of SEQUENCE that has no answer yet
+  ... --step compile-880021                                                                  one step (the sequence starts each step so)
+
+Codes: compile 0 COMPILED, 51 NO PLAN; gaps 0 GAPS GOOD, 52 GAPS BAD; outside 0 SAME, 41 DIFFERENT; every step 42 NOT FINISHED, 43 REFUSED, 44 PROGRAM ERROR; 45 dry run or status.
+The checks before a start, the window, the processor, the halting and the comparison are those of runs A and B (``g6_compile_one.py``, unchanged)."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import g6_compile_one as ONE  # noqa: E402
+import g6_run_b as B  # noqa: E402
+
+CS, GU, REPO = ONE.CS, ONE.GU, ONE.REPO
+SPEC = "experiments/D49_g6_offline/s0_dryrun/specs/spec_{}.json"
+PLANS = {880021: "45cc969d0200f14cae47e4232e129711d8cb5fab06c510685e20c54a16850458", 880020: "c2d381ba45dd4ecc8c4817c086a76e36737d62b35badc8e1380ac8021b00ecf3"}      # as in s1_compile.sh
+SEQUENCE = ("compile-880021", "gaps-880021", "compile-880020", "gaps-880020", "outside-880021")
+START_FILE = "experiments/D49_g6_offline/g6_compile_long_inside.py"
+START_FILES = (START_FILE, ONE.START_FILE)
+LIMITS, PAUSE, GAP_LIMITS = GU.Limits(4 * 3600, 1500), ONE.PAUSE, GU.Limits(1200, 1500)
+GOOD, NO_PLAN, GAPS_BAD, DIFFERENT, NOT_FINISHED, REFUSED, PROGRAM_ERROR, DRY = 0, 51, 52, ONE.DIFFERENT, ONE.NOT_FINISHED, ONE.REFUSED, ONE.PROGRAM_ERROR, ONE.DRY
+WORDS = {"compile": "COMPILED", "gaps": "GAPS GOOD", "outside": "SAME"}
+WORD = {NO_PLAN: "NO PLAN", GAPS_BAD: "GAPS BAD", DIFFERENT: "DIFFERENT", NOT_FINISHED: "NOT FINISHED", REFUSED: "REFUSED", PROGRAM_ERROR: "PROGRAM ERROR"}
+ANSWERS = (GOOD, NO_PLAN)                                              # after these the sequence goes on
+RESULTS, RAW = HERE / "results", HERE / "runs/compile_long"            # runs/ is not followed by git
+D64 = {"gap_check.py": "a7a4cec5283813c9fe6e6159288d0f38244dfaedd8b971c1927ab4c690b7d6b7", "gap_measure.py": "0eaea48d498444c6536b75a1091d3c1dacef42876e18ced28277abc3e1f749cd",
+       "plan_table.py": "39d52ac4935076010d11513966fe72ea74ed31fcfdc42e3a52a57879eae7159b"}                      # 96820eb2 on g4-plan-gap-check
+NOBODY = hashlib.sha256(b"no reading: the turns are those of a made-up long development draw").hexdigest()
+
+
+def parts(step: str) -> tuple[str, int]:
+    kind, _, draw = step.partition("-")
+    return kind, int(draw)
+
+
+# ---- the input --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def spec_of(draw: int) -> dict:
+    raw = (REPO / SPEC.format(draw)).read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(raw).hexdigest() != PLANS[draw]:
+        raise ONE.Refused(f"spec_{draw} is not the file fixed on 2026-12-24")
+    return json.loads(raw)
+
+
+def planning_result(spec: dict) -> bytes:
+    """As for runs A and B; the hashes of the reading are those of a sentence that says that there was none."""
+    from g6_camera_run import canon
+    d = json.loads(ONE.planning_result(spec))
+    d["reading_sha256"] = d["result"]["g6_reading_sha256"] = d["result"]["logged_reading_sha256"] = NOBODY
+    return canon(d)
+
+
+def ready(model: Path, draw: int) -> tuple:
+    """(program, input, list, files, spec); ``Refused`` if anything does not fit. Starts nothing."""
+    d = json.loads(CS.LIST.read_text(encoding="utf-8"))
+    try:
+        p = CS.program(d, model)
+    except (OSError, ValueError, StopIteration) as e:
+        raise ONE.Refused(str(e)) from None
+    bad = CS.reach_problems(d)
+    if bad:
+        raise ONE.Refused("; ".join(bad[:3]))
+    spec = spec_of(draw)
+    raw = planning_result(spec)
+    files = {**p.files, **{n: (str(REPO / n), GU.sha256(REPO / n)) for n in START_FILES}}
+    bad = GU.input_problems("compile_plan", [raw]) + [f"{n} is handed in" for n in files if "compiled/" in n or "specs/" in n]
+    if bad:
+        raise ONE.Refused("; ".join(bad))
+    return GU.Program("g6_compile_long_inside", files, p.program_path, p.packages, p.preload, disk=True), raw, d, files, spec
+
+
+# ---- answers -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def why_no_plan(made: dict) -> dict:
+    """In the words of the page: limit, jump, no way, static check."""
+    fail, search = made["fail"], made.get("search") or {}
+    kind = "static check" if fail.get("kind") == "g6_gate" else "jump" if fail.get("kind") == "continuity" else "limit" if (made.get("g6") or {}).get("search_limit_reached") else "no way"
+    return {"reason": kind, "compiler_says": {k: fail[k] for k in ("step", "op", "kind", "why") if fail.get(k) is not None}, "operations_in_the_part_that_was_found": len(made.get("ops") or []), "of": len(made.get("steps") or []), "search": search}
+
+
+def judge_compile(said: dict, made: dict, raw: bytes, spec: dict) -> int:
+    import g6_compile as GC
+    import gap_check as GAP
+    said["search"], said["operations"] = made.get("search"), len(made.get("ops") or [])
+    checked = GC.checked_outside(json.loads(json.dumps(made)), raw)
+    if checked["fail"] is not None:
+        said["no_plan"] = why_no_plan(checked)
+        return NO_PLAN
+    turns = [o["move"] for o in made["ops"] if o["op"] == "turn"]
+    bad = GAP.whole(GAP.read_plan(json.dumps(made).encode())) + ([] if turns == spec["meta"]["moves"].split() else ["other turns than asked"]) + ([] if len(made["ops"]) == len(spec["steps"]) else ["not one operation for each step"])
+    said["check_outside"], said["whole"] = checked["g6"]["status"], bad or True
+    choices = [o["plan"]["branch"] for o in made["ops"] if "branch" in o["plan"]]
+    said["choices"] = {"in_all": len(choices), "not_the_first": sum(map(bool, choices))}
+    return GOOD if checked["g6"]["status"] == "COMPILED" and not bad else PROGRAM_ERROR
+
+
+def judge_outside(said: dict, made: dict, inside: dict) -> int:
+    c = said["comparison"] = ONE.compare(made, inside)
+    return GOOD if c["same"] else DIFFERENT
+
+
+def judge_gaps(said: dict, ours: dict, d64: dict) -> int:
+    """Our own check decides; D64's adds ways that ours does not know and is only reported."""
+    (name, r), = ours["plans"].items()
+    said["gap_check"] = {"plan": name, "complete": ours.get("complete"), **{k: r.get(k) for k in ("state", "paths", "least", "touches", "near", "below", "not_measured")}}
+    said["d64_reports"] = d64
+    return GOOD if r["state"] in ("OK", "BELOW") and ours.get("complete") is True else GAPS_BAD
+
+
+# ---- one step, with its result file whatever happens ------------------------------------------------------------------------------------------------------------------------------------
+def attempt(step: str, said: dict, out: Path, keep: Path, work, judge, clean) -> int:
+    """``work(tell)`` -> (answer, figures); ``judge(said, answer)`` -> code. After the pattern of ``g6_compile_one.run``: a trace before the start, the answer written at once and again if the disk refuses it,
+    signals that end it in good order, a result file in every case."""
+    said = {"step": step, "begun": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **said}
+    with open(out, "x", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")
+    began, code, made, lost, seen, had_window, log = time.monotonic(), PROGRAM_ERROR, None, None, [0.0], ONE.window(), keep.with_suffix(".log")
+
+    def tell(used, peak, halted):
+        seen[0] = max(seen[0], peak)
+        line = f"  {time.strftime('%H:%M:%S')}: {step}, {used / 60:.0f} min, at most {peak:.0f} MB{', halted: memory is short' if halted else ''}; {GU._available_mb()} MB available"
+        try:
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with open(log, "a", encoding="utf-8", newline="\n") as f:
+                f.write(line + "\n")
+        except OSError:
+            pass
+        ONE.say(line)
+        if had_window and not ONE.window():
+            raise ONE.Stopped("the window is gone")
+
+    def stop(number, _frame):
+        for s in ONE.ENDS:
+            signal.signal(s, signal.SIG_IGN)
+        raise ONE.Stopped(signal.Signals(number).name)
+    before = {s: signal.signal(s, stop) for s in ONE.ENDS}
+    try:
+        answer, figures = work(tell)
+        said.update(figures)
+        made = json.dumps(answer, sort_keys=True)
+        said["kept"] = {"file": keep.name, "sha256": hashlib.sha256(made.encode()).hexdigest()}
+        lost = ONE.write_down(keep, made)
+        code = judge(said, answer)
+    except GU.GuardFailed as e:
+        code = NOT_FINISHED if e.kind in ("time", "memory") or re.search(r"barrier: SIG(KILL|TERM|HUP|INT|QUIT)\b", str(e)) else PROGRAM_ERROR
+        said.update(kind=e.kind, text=clean(str(e)), error_output=clean(e.said).splitlines())
+    except (ONE.Stopped, KeyboardInterrupt) as e:
+        code = NOT_FINISHED
+        said.update(kind="stopped", text=f"ended from outside: {e or 'Ctrl-C'}")
+    except Exception as e:  # noqa: BLE001
+        said.update(kind="program", text=clean(f"{type(e).__name__}: {e}")[:400])
+    for s in ONE.ENDS:
+        signal.signal(s, signal.SIG_IGN)
+    if lost:
+        lost = ONE.write_down(keep, made, ONE.TRIES)
+        said["kept"]["written"] = f"no ({lost})" if lost else "at a later try"
+    said.setdefault("seconds", round(time.monotonic() - began, 1))
+    if seen[0]:
+        said.setdefault("peak_mb", round(seen[0]))
+    said["result"], said["exit_code"] = WORDS[parts(step)[0]] if code == GOOD else WORD[code], code
+    text = clean(json.dumps(said, indent=1))
+    if ONE.write_down(out, text + "\n", ONE.TRIES):
+        ONE.say("THE RESULT COULD NOT BE WRITTEN. It stands here only:")
+    ONE.say(text)
+    for s, h in before.items():
+        signal.signal(s, h)
+    return code
+
+
+# ---- the work itself --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def inside(program: GU.Program, raw: bytes):
+    def work(tell):
+        a = GU.call("compile_plan", [raw], program, LIMITS, pause=PAUSE, tell=tell)
+        return a.reply, {"seconds": round(a.seconds, 1), "peak_mb": round(a.peak_mb), "halted_s": round(a.halted, 1), "halts": a.pauses}
+    return work
+
+
+def bind() -> None:
+    B.ctypes.CDLL(None).prctl(1, signal.SIGKILL, 0, 0, 0)              # an ordinary process ends with this program, as the guarded one does
+
+
+def child(argv: list, tell, limits: GU.Limits) -> dict:
+    """An ordinary process of our own with the limits and the halting of the guarded one."""
+    p = subprocess.Popen(argv, cwd=REPO, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, preexec_fn=bind, start_new_session=True,
+                         env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
+    # PATH as here: gap_check.py asks git.exe for the commit; without it, git of WSL needs minutes on a Windows disk
+    clock, peak, minute, text = GU._Clock(), 0.0, 1, b""
+    halt = GU._Halt(PAUSE, p.pid, clock)
+    os.set_blocking(p.stdout.fileno(), False)
+    try:
+        while p.poll() is None:
+            time.sleep(0.1)
+            used = clock.used()
+            halt.look(True)
+            text = (text + (p.stdout.read() or b""))[-20_000:]
+            peak = max(peak, GU._peak_mb(p.pid) or 0.0)
+            if used > limits.seconds or GU._processor_s(p.pid) > limits.seconds:
+                raise GU.GuardFailed("time", f"more than {limits.seconds:g} s, outside the guard")
+            if peak > limits.megabytes:
+                raise GU.GuardFailed("memory", f"more than {limits.megabytes} MB, outside the guard")
+            if used + halt.seconds >= 60 * minute:
+                minute += 1
+                tell(used, peak, halt.on)
+        text += p.stdout.read() or b""
+    finally:
+        if p.poll() is None:
+            p.kill()
+        p.wait()
+        p.stdout.close()
+    if p.returncode < 0:
+        raise ONE.Stopped(f"signal {-p.returncode} to the ordinary process")
+    return {"code": p.returncode, "last_line": (text.decode("utf-8", "replace").strip().splitlines() or [""])[-1], "seconds": round(clock.used(), 1), "peak_mb": round(peak), "halted_s": round(halt.seconds, 1), "halts": halt.times}
+
+
+FIGURES = ("seconds", "peak_mb", "halted_s", "halts")
+
+# The ordinary way of round 3 (``g6_compile._compile_one_inner``); only the place of the robot model is another one, in memory.
+ORDINARY = """import json, sys
+from pathlib import Path
+here, model, spec, keep = map(Path, sys.argv[1:5])
+sys.path[:0] = [str(here), str(here.parents[1] / "src"), str(here.parent / "P2_robot_model")]
+import g6_compile as G
+import build_model as bm
+bm.OUT_DIR = model / Path(bm.OUT_DIR).relative_to(here.parents[1])
+s = json.loads(spec.read_text(encoding="utf-8"))
+G._init(G.G4_R2["k"], list(G.G4_R2["exclude_ranks"]))
+G._compile_one_inner(G.Task(0, s["meta"]["moves"], int(sys.argv[5]), str(keep), G.G4_R2["allowed_tag"], "long development plan, ordinary way"))
+"""
+
+
+def outside(model: Path, draw: int, folder: Path):
+    def work(tell):
+        r = child([sys.executable, "-B", "-c", ORDINARY, str(HERE), str(model), str(REPO / SPEC.format(draw)), str(folder), str(draw)], tell, LIMITS)
+        f = folder / f"seq_{draw}.json"
+        if r["code"] or not f.is_file():
+            raise RuntimeError(r["last_line"] or "no plan file")
+        return json.loads(f.read_text(encoding="utf-8")), {k: r[k] for k in FIGURES}
+    return work
+
+
+# D64's measuring part for any plan; its own command wants a committed list of G4 trials.
+D64_WAY = """import json, sys
+from pathlib import Path
+d64, code, plan, out = map(Path, sys.argv[1:5])
+sys.path.insert(0, str(d64))
+import gap_check as C
+import gap_measure as M
+m = M.Measure(code, False)
+depths = list(m.TT.DEPTHS)
+rows = [C.judge(x) for x in m.plan(json.loads(plan.read_text(encoding="utf-8"))["ops"], depths)]
+flown = [r for r in rows if r.get("grip_depth", r.get("hold")) in (None, depths[0])]
+count = lambda R: {w: sum(r["word"] == w for r in R) for w in (C.TOUCH, C.BELOW, C.FREE, C.NOT)}
+least = {}
+for r in flown:
+    if r["word"] != C.NOT and (r["path"] not in least or r["nearest"]["mm"] < least[r["path"]]):
+        least[r["path"]] = r["nearest"]["mm"]
+out.write_text(json.dumps({"paths": len(rows), "both_grip_depths": count(rows), "one_layer_grip": count(flown), "smallest_gap_mm_one_layer": {k: round(v, 2) for k, v in sorted(least.items(), key=lambda x: x[1])}}))
+"""
+
+
+def d64_problems(folder: Path | None) -> list[str]:
+    if folder is None:
+        return ["--d64 FOLDER is needed: experiments/D64_scored_plan_checks of g4-plan-gap-check"]
+    return [f"{n} of D64 is missing or not that of 96820eb2" for n, h in D64.items() if not (folder / n).is_file() or GU.sha256(folder / n) != h]
+
+
+def gaps(model: Path, plan: Path, result: Path, d64: Path, folder: Path):
+    def work(tell):
+        folder.mkdir(parents=True, exist_ok=True)
+        ours, more = folder / "gaps.json", folder / "d64.json"
+        r = child([sys.executable, "-B", str(HERE / "gap_check.py"), "--code", str(model), "--counted", "--known", str(result), "--out", str(ours), "--plans", str(plan)], tell, GAP_LIMITS)
+        if not ours.is_file():
+            raise RuntimeError(r["last_line"] or "gap_check.py gave no result")
+        q = child([sys.executable, "-B", "-c", D64_WAY, str(d64), str(model), str(plan), str(more)], tell, GAP_LIMITS)
+        extra = json.loads(more.read_text(encoding="utf-8")) if more.is_file() else {"no_answer": q["last_line"][:300]}
+        return {"ours": json.loads(ours.read_text(encoding="utf-8")), "d64": extra}, {"seconds": round(r["seconds"] + q["seconds"], 1), "peak_mb": max(r["peak_mb"], q["peak_mb"])}
+    return work
+
+
+# ---- what is done, and what may begin ----------------------------------------------------------------------------------------------------------------------------------------------------
+def results(step: str) -> list[dict]:
+    out = []
+    for f in sorted(RESULTS.glob(f"g6_long_{step}_*.json")):
+        try:
+            out.append({**json.loads(f.read_text(encoding="utf-8")), "file": f})
+        except (OSError, ValueError):
+            out.append({"result": "NOT READABLE", "file": f})
+    return out
+
+
+def answer_of(step: str) -> dict | None:
+    """The result that answers this step with today's guard and list, or None."""
+    return next((r for r in reversed(results(step)) if r.get("exit_code") in (GOOD, NO_PLAN, GAPS_BAD, DIFFERENT) and r.get("inside_sha256") == GU.CHILD_SHA256 and r.get("list_sha256") == GU.sha256(CS.LIST)), None)
+
+
+def tried_before(step: str, pid: str | None, again: bool) -> list[str]:
+    """One try for each step and row; a try that was cut off from outside before an answer may begin again, if the row says so."""
+    out, stops = [], 0
+    for r in results(step):
+        if r.get("exit_code") == REFUSED or r.get("approval", pid) != pid:
+            continue
+        if again and "kept" not in r and (r.get("result") == "BEGUN, NO END" or r.get("exit_code") == NOT_FINISHED and r.get("kind") == "stopped"):
+            stops += 1
+        else:
+            out.append(f"a try with this approval was made already: {r['file'].name}")
+    return out + ([f"cut off {stops} times already"] if stops >= ONE.MOST_STOPS else [])
+
+
+def approval_problems(pid: str | None) -> list[str]:
+    """One row for the whole sequence; it must name both draws."""
+    rows = ONE.rows_of(pid)
+    if len(rows) != 1:
+        return ["--approval P-NNN is needed: one row on main with the user's yes to these two long plans"]
+    last = rows[0].rstrip().rstrip("|").rpartition("|")[2]
+    return ([] if "APPROVED (USER DECISION" in last and "NOT APPROVED" not in last else [f"{pid} is not a yes of the user"]) + [f"{pid} does not name draw {n}" for n in PLANS if not re.search(rf"\b{n}\b", rows[0])]
+
+
+def kept_plan(draw: int) -> tuple[Path, dict] | None:
+    """(file, result) of the compile inside, if its plan is still there as it was."""
+    r = answer_of(f"compile-{draw}")
+    if r is None:
+        return None
+    f = RAW / r["kept"]["file"]
+    return (f, r) if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() == r["kept"]["sha256"] else None
+
+
+def step_problems(step: str, d64: Path | None) -> list[str]:
+    kind, draw = parts(step)
+    have = kept_plan(draw) if kind != "compile" else None
+    if kind == "gaps":
+        return d64_problems(d64) + ([] if have and have[1]["exit_code"] == GOOD else [f"there is no compiled plan of {draw} to measure"])
+    return [f"compile-{draw} has no kept answer to compare with"] if kind == "outside" and not have else []
+
+
+def one_step(step: str, model: Path, d64: Path | None, pid: str | None, start: bool) -> int:
+    kind, draw = parts(step)
+    try:
+        program, raw, d, files, spec = ready(model, draw)
+        clean = lambda t: CS.clean(t, d, files, model)  # noqa: E731
+        why = [x for x in (CS.busy(),) if x]
+        win = ONE.windows_free_mb()
+        why += [] if win is not None and win >= ONE.WINDOWS_FREE_MB else [f"Windows has {win} MB free, {ONE.WINDOWS_FREE_MB} are needed"]
+        probs, head = ONE.code_problems()
+        why += probs + [f"{n} is not in git" for n in ("experiments/D49_g6_offline/g6_compile_long.py", START_FILE) if not ONE.git("ls-files", "--", n).strip()]
+        why += tried_before(step, pid, any(ONE.AGAIN in x for x in ONE.rows_of(pid))) + approval_problems(pid) + step_problems(step, d64)
+        cpu, idle = ONE.best_processor(ONE.idle_shares(ONE.IDLE_S))
+        why += [] if idle >= ONE.IDLE else [f"all processors are busy: the best one, {cpu}, was idle for {idle:.0%}"]
+        if start and not ONE.window():
+            why.append("a run needs a window of its own (page, section 7)")
+        if start and not why and kind == "compile":
+            bad, _ = CS.rehearse(d, {n: v for n, v in files.items() if n not in START_FILES})
+            why += [clean(x) for x in bad]
+    except (ONE.Refused, OSError, subprocess.SubprocessError) as e:
+        ONE.say(f"REFUSED: {e}")
+        return REFUSED
+    if not start:
+        ONE.say(f"{step}: {len(files)} files are the pinned ones, the input has {len(raw)} bytes, {len(spec['steps'])} operations are planned; Windows has {win} MB free; commit {head[:8]}; processor {cpu} was idle for {idle:.0%}.\n"
+                "DRY RUN: nothing was started. " + ("This step would be refused now:\n  " + "\n  ".join(why) if why else "This step could begin."))
+        return DRY
+    if why:
+        ONE.say("REFUSED:\n  " + "\n  ".join(why))
+        return REFUSED
+    ONE.give_processor(cpu)
+    name = f"{step}_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
+    out, keep, folder = RESULTS / f"g6_long_{name}.json", RAW / f"{name}.json", RAW / name
+    said = {"what": "long made-up development plan; static geometry, no simulation step (UNSCORED)", "draw": draw, "turns": len(spec["meta"]["moves"].split()), "operations_planned": len(spec["steps"]), "commit": head, "approval": pid,
+            "processor": cpu, "mujoco": d["mujoco"], "spec_sha256": PLANS[draw], "input_sha256": hashlib.sha256(raw).hexdigest(), "list_sha256": GU.sha256(CS.LIST), "guard_sha256": GU.sha256(Path(GU.__file__)), "inside_sha256": GU.CHILD_SHA256}
+    if kind == "compile":
+        def judge(s, made):
+            code = judge_compile(s, made, raw, spec)
+            if code == GOOD:                                                   # in this form gap_check.py takes the result for the list that names the plan
+                s["plans"] = [{"file": keep.name, "sha256": s["kept"]["sha256"], "moves": spec["meta"]["moves"]}]
+            return code
+        return attempt(step, said, out, keep, inside(program, raw), judge, clean)
+    plan, first = kept_plan(draw)
+    said["plan_sha256"] = first["kept"]["sha256"]
+    if kind == "outside":
+        made_inside = json.loads(plan.read_text(encoding="utf-8"))
+        return attempt(step, said, out, keep, outside(model, draw, folder), lambda s, made: judge_outside(s, made, made_inside), clean)
+    return attempt(step, {**said, "d64_sha256": D64}, out, keep, gaps(model, plan, first["file"], d64, folder), lambda s, a: judge_gaps(s, a["ours"], a["d64"]), clean)
+
+
+# ---- the sequence --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+COMMAND = [sys.executable, "-B", str(HERE / "g6_compile_long.py")]
+
+
+def nothing_to_do(step: str) -> bool:
+    """No gaps without a plan."""
+    kind, draw = parts(step)
+    r = answer_of(f"compile-{draw}") if kind == "gaps" else None
+    return r is not None and r["exit_code"] == NO_PLAN
+
+
+def status() -> str:
+    lines = []
+    for s in SEQUENCE:
+        r = answer_of(s) or (results(s) or [{}])[-1]
+        what = "no plan, nothing to measure" if nothing_to_do(s) else r.get("result", "not begun") + (f": {r['no_plan']['reason']}" if "no_plan" in r else "")
+        lines.append(f"  {s:<16} {what}" + (f", {r['seconds'] / 60:.0f} min, {r.get('peak_mb', '?')} MB" if "seconds" in r else ""))
+    return "\n".join(lines)
+
+
+def start_step(argv: list) -> int:
+    """As ``g6_run_b.one``: a signal to this program is handed on, and the end of the step is waited for."""
+    p, asked = subprocess.Popen(argv, preexec_fn=B.end_with_me), []
+
+    def stop(number, _frame):
+        asked.append(number)
+        p.send_signal(signal.SIGTERM)
+    before = {s: signal.signal(s, stop) for s in ONE.ENDS}
+    try:
+        code = p.wait()
+    finally:
+        for s, h in before.items():
+            signal.signal(s, h)
+    return NOT_FINISHED if code < 0 or asked and code in ANSWERS else code
+
+
+def sequence(model: Path, d64: Path | None, pid: str | None) -> int:
+    ONE.say(status())
+    bad = approval_problems(pid) + d64_problems(d64)                           # at once, not after hours
+    if bad:
+        ONE.say("REFUSED:\n  " + "\n  ".join(bad))
+        return REFUSED
+    for s in SEQUENCE:
+        have = answer_of(s)
+        if nothing_to_do(s) or have is not None and have["exit_code"] in ANSWERS:
+            continue
+        ONE.say(f"\n=== {s}")
+        code = have["exit_code"] if have is not None else start_step([*COMMAND, "--step", s, "--model", str(model), "--d64", str(d64), "--approval", pid])
+        if code not in ANSWERS or answer_of(s) is None:
+            ONE.say(f"\nSTOPPED at {s}: {WORD.get(code, f'code {code}') if code not in ANSWERS else 'no result file'}. No further step is begun.\n{status()}")
+            return PROGRAM_ERROR if code in ANSWERS else code
+    ONE.say(f"\nEVERY STEP HAS ITS ANSWER\n{status()}")
+    return GOOD
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--model", type=Path, help="the checkout with the robot model; only read")
+    ap.add_argument("--d64", type=Path, help="experiments/D64_scored_plan_checks of the branch g4-plan-gap-check; only read")
+    ap.add_argument("--approval", metavar="P-NNN")
+    do = ap.add_mutually_exclusive_group()
+    do.add_argument("--sequence", action="store_true")
+    do.add_argument("--step", choices=SEQUENCE)
+    do.add_argument("--status", action="store_true")
+    a = ap.parse_args(argv)
+    if a.status:
+        ONE.say(status())
+        return DRY
+    if a.model is None:
+        ap.error("--model is needed")
+    model, d64 = a.model.resolve(), a.d64.resolve() if a.d64 else None
+    if a.sequence:
+        return sequence(model, d64, a.approval)
+    if a.step:
+        return one_step(a.step, model, d64, a.approval, True)
+    return one_step(next((s for s in SEQUENCE if answer_of(s) is None and not nothing_to_do(s)), SEQUENCE[0]), model, d64, a.approval, False)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
