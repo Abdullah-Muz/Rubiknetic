@@ -132,7 +132,9 @@ Limits are read from the planner's files: transit 15 mm (an arm to itself 10), c
 - **Shapes** are convex hulls, as in the simulation. "(extra hull)" marks the hull around a finger. In the simulation the finger itself has no contact at all, only its tip; a finger that touches something would not be noticed there.
 - It does not say whether a gap is enough.
 
-## 8. Open decisions (`PROPOSAL`; nothing is built in, no answer exists)
+## 8. Open decisions (`PROPOSAL`; no answer exists)
+
+The programs show what the proposed rule needs (gaps below 5 mm, draws listed as `path_touches`), but decide nothing by it.
 
 **A. What happens with a scored plan that touches or comes too close?** To be decided before anybody looks at the scored plans. The rule is in `RULE_PROPOSAL.md`, the question to the user in `QUESTION_DRAFT.md`. It needs changes in programs outside this folder before the freeze.
 
