@@ -183,3 +183,14 @@ def test_in_a_solve_the_guard_does_not_judge_the_memory_of_the_machine_itself(mo
     run = G.make_run_guarded(None, None, compiler=(None, None))
     run("compile_plan", [b"{}"]), run("read_view", [b"{}", [b"x"]])
     assert seen == [{}, {}]
+
+
+def test_one_that_is_still_halted_goes_on_at_the_next_normal_reading(tmp_path, monkeypatch):
+    """Review 267d8fa6, B2: one failed look into the kernel's tables, just when the pause ended."""
+    sent, free, seen = [], [1.5, 7.0, 9.0, 9.0], [True, True, False, True, True]
+    halted = lambda: [s for p, s in sent if p == 12][-1:] == ["SIGSTOP"]  # noqa: E731
+    monkeypatch.setattr(IN, "guarded", lambda pids, proc=None: [{"pid": 12, "gb": 0.5, "halted": halted(), "bound": True}] if seen.pop(0) else [])
+    m = IN.MemoryWatch(tmp_path / "run", mem_available=lambda: free.pop(0), pids=lambda: [11], kill=lambda p, s: sent.append((p, s.name)), log=lambda s: None)
+    m.begin("e", "t", 1)
+    assert [m.tick() for _ in range(4)] == ["pause", "resume", "run", "run"]
+    assert sent == [(11, "SIGSTOP"), (12, "SIGSTOP"), (11, "SIGCONT"), (12, "SIGCONT")]                                # and not again when it runs

@@ -1,15 +1,11 @@
-"""One window only, and seeing one another (review 8a0f205d, N1): real small processes, stand-ins for the work. Neither MuJoCo, planner, compiler nor simulation; the aiming programs are only read from git."""
+"""One window only (review 8a0f205d, N1; how the programs see one another: test_d49_seeing.py): real small processes, stand-ins for the work. No process of this file has a name that another launcher looks for, so the file disturbs nobody; it stays barred until an independent reader has seen that (review 267d8fa6). Neither MuJoCo, planner, compiler nor simulation."""
 from __future__ import annotations
 
 import sys
 
 sys.modules["mujoco"] = None
 
-import ast  # noqa: E402
-import json  # noqa: E402
 import os  # noqa: E402
-import re  # noqa: E402
-import shutil  # noqa: E402
 import signal  # noqa: E402
 import subprocess  # noqa: E402
 import time  # noqa: E402
@@ -21,8 +17,19 @@ import g6_compile_long as L  # noqa: E402
 import g6_run_b as B  # noqa: E402
 
 ONE = L.ONE
-AIMING = "73c70220"                                                    # the aiming programs of step 3 (P-260)
 HEAD = "import sys, time\nsys.modules['mujoco'] = None\nfrom pathlib import Path\nimport g6_compile_one as ONE, g6_run_b as B\nONE.LOCKS = Path({d!r})\n"
+
+
+@pytest.fixture(autouse=True)
+def nobody_is_disturbed(monkeypatch):
+    """What the launchers of this project take for a run may not be started here."""
+    real = subprocess.Popen
+
+    def start(argv, *a, **k):
+        cmd = " ".join(map(str, argv))
+        assert not (("python" in cmd or ".sh" in cmd) and ONE.OTHERS.search(cmd)), f"would be taken for a run: {cmd[:200]}"
+        return real(argv, *a, **k)
+    monkeypatch.setattr(subprocess, "Popen", start)
 
 
 @pytest.fixture
@@ -123,67 +130,7 @@ def test_the_steps_of_a_sequence_get_through_and_a_stranger_does_not(small, tmp_
     assert p.wait(timeout=10) == 41 and ONE.at_work() == ""
 
 
-# ---- seeing one another -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-def named(folder: Path, name: str, small, *args):
-    """A process of that name that only sleeps, in a folder of this project."""
-    folder.mkdir(exist_ok=True)
-    (folder / name).write_text("import sys, time\nprint('ready', flush=True)\ntime.sleep(60)\n")
-    return small(argv=[sys.executable, "-B", str(folder / name), *args], cwd=folder)
-
-
-def aiming_looks():
-    """``press_launch.others`` as the aiming launcher uses it, from git."""
-    try:
-        text = ONE.git("show", f"{AIMING}:experiments/D62_g4_repairs/press_launch.py")
-    except (OSError, subprocess.SubprocessError):
-        pytest.skip("the aiming programs are not in this repository")
-    tree = ast.parse(text)
-    keep = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "others" or isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "RUNS" for t in n.targets)]
-    assert len(keep) == 2
-    space = {"re": re, "os": os, "Path": Path}
-    exec(compile("from __future__ import annotations\n" + "\n".join(ast.get_source_segment(text, n) for n in keep), "press_launch", "exec"), space)
-    return space["others"]
-
-
-def test_the_aiming_launcher_sees_our_run_by_the_name_of_its_starter_only(small, tmp_path):
-    others, home = aiming_looks(), tmp_path / "Rubiknetic_x"
-    p = named(home, "g6_compile_long.py", small)
-    assert not any(x.startswith(f"{p.pid} ") for x in others())               # so it was before
-    shutil.copy(ONE.HERE / "replay_g6_compile.py", home)
-    p = small(argv=[sys.executable, "-B", str(home / "replay_g6_compile.py"), "long", "--sequence"], cwd=home)
-    assert any(x.startswith(f"{p.pid} ") for x in others())
-
-
-@pytest.mark.parametrize("name, seen", [("aim3_launch.py", True), ("replay_aim_tours.py", True), ("press_launch.py", True), ("run.py", True), ("replay_g6_compile.py", True), ("aim3_read.py", False), ("test_run.py", False)])
-def test_we_see_the_aiming_launcher_and_its_flights(small, tmp_path, name, seen):
-    p = named(tmp_path / "Rubiknetic_x", name, small)
-    assert any(f"(process {p.pid})" in x for x in ONE.other_programs()) is seen
-    if seen:
-        assert any(f"(process {p.pid})" in x for x in ONE.in_the_way())
-
-
-def test_another_project_is_left_alone(small, tmp_path):
-    (home := tmp_path / "other").mkdir()
-    (home / "run.py").write_text("print('ready', flush=True)\nimport time\ntime.sleep(60)\n")
-    exe = Path("/usr/bin/python3")                                            # not the Python of this project: its folder has the project's name
-    if not exe.exists() or "rubiknetic" in str(home).lower():
-        pytest.skip("no other Python here")
-    p = small(argv=[str(exe), "-B", "run.py"], cwd=home)
-    assert not any(f"(process {p.pid})" in x for x in ONE.other_programs())
-
-
-def test_a_run_does_not_find_itself_or_what_started_it(tmp_path):
-    (home := tmp_path / "Rubiknetic_x").mkdir()
-    shutil.copy(ONE.HERE / "replay_g6_compile.py", home)
-    (home / "g6_run_b.py").write_text(f"import subprocess, sys\nsys.exit(subprocess.run([sys.executable, '-B', {str(home / 'run.py')!r}, *sys.argv[1:]]).returncode)\n")
-    (home / "run.py").write_text(HEAD.format(d=str(tmp_path)) + "import json, os\nprint(json.dumps([os.getpid(), os.getppid(), ONE.other_programs(), sys.argv[1:]]))\nsys.exit(7)\n")
-    p = subprocess.run([sys.executable, "-B", str(home / "replay_g6_compile.py"), "run_b", "--plans", "1 2"], capture_output=True, text=True, cwd=home, env={**os.environ, "PYTHONPATH": f"{ONE.REPO / 'src'}:{ONE.HERE}"})
-    me, parent, found, args = json.loads(p.stdout)
-    assert p.returncode == 7 and args == ["--plans", "1 2"] and not any(f"(process {n})" in x for x in found for n in (me, parent))
-
-
-def test_the_starter_knows_three_programs_and_the_windows_use_it():
-    import replay_g6_compile as R
-    assert all((ONE.HERE / n).is_file() for n in R.PROGRAMS.values())
-    assert b"replay_g6_compile.py long --sequence" in (ONE.HERE / "g6_long_window.sh").read_bytes() and b"replay_g6_compile.py run_b --plans" in (ONE.HERE / "g6_run_b_window.sh").read_bytes()
-    assert subprocess.run([sys.executable, "-B", str(ONE.HERE / "replay_g6_compile.py"), "something"], capture_output=True).returncode == 1
+def test_no_process_of_this_file_can_be_taken_for_a_run():
+    for argv in (["python3", "/x/run.py"], ["python3", "-B", "/x/replay_g6_compile.py"], ["bash", "/x/run_pilot.sh"]):
+        with pytest.raises(AssertionError, match="taken for a run"):
+            subprocess.Popen(argv)

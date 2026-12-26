@@ -53,8 +53,8 @@ def end_with_me() -> None:
     ctypes.CDLL(None).prctl(1, signal.SIGTERM, 0, 0, 0)               # if this program is killed, the run is ended too, in good order
 
 
-def one(seed: int, model: Path, pid: str) -> int:
-    p = subprocess.Popen([*COMMAND, "--model", str(model), "--run", "--approval", pid, "--plan", str(seed)], preexec_fn=end_with_me)
+def one(seed: int, model: Path, pid: str, patient: bool = False) -> int:
+    p = subprocess.Popen([*COMMAND, "--model", str(model), "--run", "--approval", pid, "--plan", str(seed), *["--patient"] * patient], preexec_fn=end_with_me)
     asked = []
 
     def stop(number, _frame):
@@ -97,10 +97,13 @@ def main(argv=None) -> int:
         ap.error("--model is needed")
     try:
         with ONE.only_one("sequence"):
-            return in_order(plans, a)
+            code = in_order(plans, a)
     except ONE.Refused as e:
         ONE.say(f"REFUSED: {e}")
-        return ONE.REFUSED
+        code = ONE.REFUSED
+    if code != ONE.SAME:
+        ONE.say(ONE.REPORT)
+    return code
 
 
 def in_order(plans: list[int], a: argparse.Namespace) -> int:
@@ -108,11 +111,12 @@ def in_order(plans: list[int], a: argparse.Namespace) -> int:
     if bad:
         ONE.say("REFUSED:\n  " + "\n  ".join(dict.fromkeys(bad)))
         return ONE.REFUSED
+    begun = False
     for s in plans:
         if is_same(s):
             continue
         ONE.say(f"\n=== seq_{s}")
-        code = one(s, a.model, a.approval)
+        code, begun = one(s, a.model, a.approval, begun), True                 # the first one is refused at once: somebody sits at the window
         if code != ONE.SAME or not is_same(s):
             word = ONE.WORD.get(code, f"code {code}") if code != ONE.SAME else "no result file"
             ONE.say(f"\nSTOPPED at seq_{s}: {word}. No further plan is begun.\n{status(plans)}")

@@ -302,6 +302,13 @@ class MemoryWatch:
             self._halt_guarded(inner)                 # one that was still starting when the pause began
         elif act == "resume":
             self.release()
+        elif act == "run":
+            for g in inner:                           # nobody else halts it in a solve: it was missed when the pause ended (review 267d8fa6, B2)
+                if g["halted"]:
+                    try:
+                        self.kill(g["pid"], signal.SIGCONT)
+                    except OSError:
+                        pass
         elif act == "stop":
             self.stopped, self.stop_reason = True, self.stop_reason or why      # logged first, then the solve is ended; the first reason stays
             self._send(signal.SIGKILL, inner)

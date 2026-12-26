@@ -307,6 +307,17 @@ Written before any G6 run, after the PR3 crash; revised after the code review.
 **Why the run goes on after a crash of our own.** Ending it is not needed for honesty: the number of registered solves is fixed, the solve counts as failed, and the code cannot be changed (its hash is
 pinned). Ending it would only turn unrelated solves into failures and waste up to 16 days of machine time. If our own crashes repeat, the limit of six starts ends the run.
 
+**Two open points since the compiler is a process of its own [OPEN, part of V3-14; the user answers with question 6].** Not decided. "Today" is what the program does.
+
+- **(a) The system kills the compiler and not the worker.** Today: our failure, no restart. The worker lives on and writes a failed start, and point 1 accepts only a killed **worker**. `INFERENCE`: during a compile this is the
+  more likely of the two, because the compiler is a little larger (528 MB in run A, the worker about 513) and the system tends to take the largest.
+  **Recommended: leave it so.** It is strict against us. The other way, an outside crash under the same proofs, would mean setting aside a record that already says "failed", and that is a new way to repeat a solve. It should be
+  rare: the runner pauses the solve below 2 GB and ends it below 1 GB, and that is an outside crash. It takes a shortage that comes between two readings (30 seconds apart, 5 when less than 3 GB is free). The reason in the record names the signal. If it happens in a
+  practice solve, the user is asked again before the freeze.
+- **(b) Worker and compiler together against 1.5 times the plan.** Today: yes, both are added up, although point 1 says "our worker". So a stop at low memory can become our own fault because of the compiler.
+  **Recommended: keep it so,** and write "our worker and the compiler it has started" in point 1. Both are our programs. If only the worker counted, a compiler that takes far too much would be called an outside crash.
+  The room is enough: a short solve may use 1,504 MiB; both together need about 1,041. In a long solve 2,226 are allowed, more than the worker at the start and the compiler at its own limit of 1,500 MB. The compiler's memory for a long plan is not measured yet (`G6_LONG_PLANS_2026-12-26.md`).
+
 Code: `g6_interruptions.py`, wired into the runner, the integrity check, the verdict and the re-scorer. **Every resume is still refused (`RESUME_ENABLED = False`)** until the conditions of the review are met.
 
 ### 5.5 A crash of the reproducibility re-run [RECOMMENDED V3-17, the user answers]
@@ -372,7 +383,7 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | When | Rule |
 |---|---|
 | **Before** a solve | at least 6 GB available, stable for 10 minutes (as for PR3's start 3). Otherwise wait, up to 6 hours |
-| **During** a solve, every 30 s, every 5 s below 3 GB | one line logged: available memory, free swap, the counter of memory kills, and the size of our worker with swap. The lines are chained by hash, and the last hash goes into the attempt registry when the solve ends. Below 2 GB: the solve is paused; simulated time stands still and nothing is lost. It goes on when 6 GB are free again. The guarded process that compiles in a camera solve is counted and paused with the worker |
+| **During** a solve, every 30 s, every 5 s below 3 GB | one line logged: available memory, free swap, the counter of memory kills, and the size of our worker with swap. The lines are chained by hash, and the last hash goes into the attempt registry when the solve ends. Below 2 GB: the solve is paused; simulated time stands still and nothing is lost. It goes on when 6 GB are free again. The guarded process that compiles in a camera solve is counted, paused and ended with the worker; what that means for "our own fault": §5.4, points a and b |
 | Below 1 GB, or paused for 6 hours | the runner ends its own solve before the system does. This counts as an outside crash (§5.4) |
 
 `INFERENCE`: a long solve needs 1.0 to 1.5 GB. Pausing stops only our own growth; if the other program takes everything within seconds, the system may still kill us.
@@ -418,7 +429,7 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 | **V3-11** | PR3 fails or is abandoned | open; recommended: nothing runs, G4's scope is decided first |
 | **V3-12** | G4's cube states are labels: accept with one sentence, or add the log to `run.py` | open; recommended: the sentence. **Before the G4 freeze** |
 | **V3-13** | item 5 only after all registered solves of its stage | taken, to be logged |
-| **V3-14** | memory rule; one restart after an outside crash as defined in §5.4; a restart of WSL fails the solve; the proof is an inference and is named so | recommended; **the user answers** (question 6). The numbers 6, 3, 2 and 1 GB are my proposal |
+| **V3-14** | memory rule; one restart after an outside crash as defined in §5.4; a restart of WSL fails the solve; the proof is an inference and is named so | recommended; **the user answers** (question 6), together with the two open points a and b of §5.4 (the system kills the compiler; worker and compiler counted together). The numbers 6, 3, 2 and 1 GB are my proposal |
 | **V3-15** | a repair starts a new set of seven; every further set needs the user's row; earlier sets reported first | taken, to be logged after PR3 |
 | **V3-16** | a preparation solve ended by signal 15 or by any stop of ours counts as a failure unless an outside crash is proven | taken, to be logged |
 | **V3-17** | a crashed re-run: once again after a proven outside crash, otherwise final and "not reproduced" | recommended; **the user answers** (question 6) |

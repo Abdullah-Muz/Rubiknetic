@@ -37,8 +37,6 @@ GOOD, NO_PLAN, GAPS_BAD, DISAGREE, NOT_MEASURED, DIFFERENT, NOT_FINISHED, REFUSE
 WORDS = {"compile": "COMPILED", "gaps": "GAPS GOOD", "outside": "SAME"}
 WORD = {NO_PLAN: "NO PLAN", GAPS_BAD: "GAPS BAD", DISAGREE: "CHECKS DISAGREE", NOT_MEASURED: "NOT MEASURED", DIFFERENT: "DIFFERENT", NOT_FINISHED: "NOT FINISHED", REFUSED: "REFUSED", PROGRAM_ERROR: "PROGRAM ERROR"}
 ANSWERS = (GOOD, NO_PLAN)                                              # after these the sequence goes on
-LOOK_FIRST = (GAPS_BAD, DISAGREE, NOT_MEASURED, DIFFERENT)
-REPORT = " Stop here and report; do not go on by hand (page, section 5)."
 RESULTS, RAW = HERE / "results", HERE / "runs/compile_long"            # runs/ is not followed by git
 NOBODY = hashlib.sha256(b"no reading: the turns are those of a made-up long development draw").hexdigest()
 
@@ -388,21 +386,19 @@ def judge_kept(name: str, model: Path) -> int:
     return code
 
 
-def one_step(step: str, model: Path, pid: str | None, start: bool) -> int:
+def one_step(step: str, model: Path, pid: str | None, start: bool, patient: bool = False) -> int:
     kind, draw = parts(step)
     try:
         program, raw, d, files, spec = ready(model, draw)
         clean = lambda t: CS.clean(t, d, files, model)  # noqa: E731
-        why = ONE.in_the_way() + [x for x in (ONE.at_work(),) if x and not start]
-        win = ONE.windows_free_mb()
-        why += [] if win is not None and win >= ONE.WINDOWS_FREE_MB else [f"Windows has {win} MB free, {ONE.WINDOWS_FREE_MB} are needed"]
+        why = [x for x in (ONE.at_work(),) if x and not start]
         probs, head = ONE.code_problems()
         why += probs + [f"{n} is not in git" for n in ("experiments/D49_g6_offline/g6_compile_long.py", START_FILE) if not ONE.git("ls-files", "--", n).strip()]
         why += tried_before(step, pid, any(ONE.AGAIN in x for x in ONE.rows_of(pid))) + approval_problems(pid) + step_problems(step)
-        cpu, idle = ONE.best_processor(ONE.idle_shares(ONE.IDLE_S))
-        why += [] if idle >= ONE.IDLE else [f"all processors are busy: the best one, {cpu}, was idle for {idle:.0%}"]
         if start and not ONE.window():
             why.append("a run needs a window of its own (page, section 7)")
+        passing, win, cpu, idle = ONE.what_passes(ONE.ASK_AGAIN_S if patient and not why else 0.0)                           # it waits only if nothing else is wrong
+        why += passing
         if start and not why and kind == "compile":
             bad, _ = CS.rehearse(d, {n: v for n, v in files.items() if n not in START_FILES})
             why += [clean(x) for x in bad]
@@ -471,14 +467,16 @@ def sequence(model: Path, pid: str | None) -> int:
     if bad:
         ONE.say("REFUSED:\n  " + "\n  ".join(bad))
         return REFUSED
+    begun = False
     for s in SEQUENCE:
         have = answer_of(s)
         if nothing_to_do(s) or have is not None and have["exit_code"] in ANSWERS:
             continue
         ONE.say(f"\n=== {s}")
-        code = have["exit_code"] if have is not None else start_step([*COMMAND, "--model", str(model), *(["--kept", unjudged(s)] if unjudged(s) else ["--step", s, "--approval", pid])])
+        code = have["exit_code"] if have is not None else start_step([*COMMAND, "--model", str(model), *(["--kept", unjudged(s)] if unjudged(s) else ["--step", s, "--approval", pid, *["--patient"] * begun])])
+        begun = True                                                           # the first one is refused at once: somebody sits at the window
         if code not in ANSWERS or answer_of(s) is None:
-            ONE.say(f"\nSTOPPED at {s}: {WORD.get(code, f'code {code}') if code not in ANSWERS else 'no result file'}. No further step is begun.{REPORT if code in LOOK_FIRST else ''}\n{status()}")
+            ONE.say(f"\nSTOPPED at {s}: {WORD.get(code, f'code {code}') if code not in ANSWERS else 'no result file'}. No further step is begun.\n{status()}")
             return PROGRAM_ERROR if code in ANSWERS else code
     ONE.say(f"\nEVERY STEP HAS ITS ANSWER\n{status()}")
     return GOOD
@@ -488,6 +486,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", type=Path, help="the checkout with the robot model; only read")
     ap.add_argument("--approval", metavar="P-NNN")
+    ap.add_argument("--patient", action="store_true", help="from the sequence: asks again for some minutes for what passes by itself")
     do = ap.add_mutually_exclusive_group()
     do.add_argument("--sequence", action="store_true")
     do.add_argument("--step", choices=SEQUENCE)
@@ -503,10 +502,14 @@ def main(argv=None) -> int:
     if a.kept or a.sequence or a.step:
         try:
             with ONE.only_one("sequence" if a.sequence else "step"):
-                return judge_kept(a.kept.removesuffix(".json"), model) if a.kept else sequence(model, a.approval) if a.sequence else one_step(a.step, model, a.approval, True)
+                code = judge_kept(a.kept.removesuffix(".json"), model) if a.kept else sequence(model, a.approval) if a.sequence else one_step(a.step, model, a.approval, True, a.patient)
+                alone = a.sequence or ONE.holder("sequence") is None
         except ONE.Refused as e:                                               # before anything was written
             ONE.say(f"REFUSED: {e}")
-            return REFUSED
+            code, alone = REFUSED, a.sequence or ONE.holder("sequence") != os.getppid()
+        if code not in ((GOOD,) if a.sequence else ANSWERS) and alone:         # in a sequence the sequence says it, once
+            ONE.say(ONE.REPORT)
+        return code
     return one_step(next((s for s in SEQUENCE if answer_of(s) is None and not nothing_to_do(s)), SEQUENCE[0]), model, a.approval, False)
 
 

@@ -1,6 +1,6 @@
 # G6: two questions to the user, as drafts
 
-2026-12-26, second version after the review `8a0f205d`. **Drafts. Neither was asked, neither has an answer.** One question for each run, so that each gets its own yes. Both wait until the aiming runs are over.
+2026-12-26, third version, after the reviews `8a0f205d` and `267d8fa6`. **Drafts. Neither was asked, neither has an answer.** One question for each run, so that each gets its own yes. Both wait until the aiming runs are over.
 
 ## Question 1: the two long plans
 
@@ -8,7 +8,7 @@
 >
 > I recommend this one first. So far the program has only planned cubes with six turns. A fully mixed cube needs up to 20, and nobody knows whether that works. I'd use two made-up cubes with 19 and 20 turns. It is planning only: no arm moves in the simulation, and nothing counts for a test.
 >
-> **What happens, in five steps:** plan each of the two cubes, check the distances between the arms and the cube along each plan, and plan the first cube once more in the ordinary way for comparison.
+> **What happens, in five steps:** plan each of the two cubes, check the distances along each plan, and plan the first cube once more in the ordinary way for comparison.
 >
 > - **Time:** probably 2 to 4.5 hours. The limits I've set add up to 20 hours, or 25 if the laptop often runs short of memory. If a step is cut off and has to begin again, the lost time comes on top. It can be spread over several evenings.
 > - **When:** after the aiming runs, not beside them.
@@ -27,7 +27,7 @@
 >
 > - **Time:** 29 to 42 minutes. The limits add up to 2 hours, or 4 if memory often runs short. If a plan is cut off and has to begin again, the lost time comes on top.
 > - **When:** after the aiming runs, not beside them.
-> - **Your other programs:** they can stay open. It needs 5 GB of free memory to begin, uses about 0.5 GB, and takes longer if they keep the laptop busy.
+> - **Your other programs:** they can stay open. It needs 5 GB of free memory to begin, uses about 0.5 GB, and takes longer if they keep the laptop busy. The laptop must stay plugged in and awake.
 > - **How to stop it:** close its window. The plan that is running then starts from the beginning next time, and that uses up one of its three tries. A finished plan is kept.
 > - **It stops by itself** at the first difference, and I'd tell you.
 > - **What it shows:** that more kinds of plans come out the same. It says nothing about long plans or about real solves.
@@ -36,5 +36,5 @@
 
 ## Before either is asked
 
-- A short look at the lines changed since `1029538d` (`G6_LONG_PLANS_2026-12-26.md`, section 8).
+- A short look at the lines changed since `042e39d0` (`G6_LONG_PLANS_2026-12-26.md`, section 8).
 - **For the main session:** both programs refuse to begin if no processor was idle for 70 % of five seconds, or if less than 5,000 MB are free in WSL or in Windows. If one of the user's other programs takes the chosen processor later, the step only gets slower; its time limit counts that time too.

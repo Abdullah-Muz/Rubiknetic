@@ -65,6 +65,13 @@ class Refused(RuntimeError):
     pass
 
 
+# One rule for every window (review 267d8fa6, A). Printed at its end, whatever the reason was.
+REPORT = ("\nREPORT THIS, and do not go on by hand. Only two exceptions, in which the same command is given again:\n"
+          "  - the window was closed, or the run was cut off from outside (the result says \"ended from outside\");\n"
+          "  - REFUSED because another program or window is at work, or because memory or processors are taken: wait until that is over.")
+ASK_AGAIN_S, BETWEEN_S = 600.0, 20.0                                   # how long a later step of a sequence asks again for what passes by itself, and how often
+
+
 AGAIN = "may begin again after a stop"                                 # these words in the row allow it, and only for run B
 MOST_STOPS = 3
 
@@ -165,10 +172,11 @@ def at_work() -> str:
     return f"AT WORK NOW in another window: process {', '.join(map(str, pids))}" if pids else ""
 
 
-def other_programs(proc: Path = Path("/proc")) -> list[str]:
+def other_programs(proc: Path = Path("/proc"), me: int | None = None) -> list[str]:
     """Runs and launchers of this project by their names, as the launchers of G4 and D62 look for them (``press_launch.others``), and those launchers themselves: between two flights only the launcher lives, and
-    ``CS.busy`` sees only what has MuJoCo in its memory. This program and the ones that started it do not count."""
-    own, p, out = set(), os.getpid(), []
+    ``CS.busy`` sees only what has MuJoCo in its memory. This program and the ones that started it do not count. ``proc`` and ``me``: another list of processes, for tests; real processes with such names
+    would disturb the other launchers (review 267d8fa6, A1)."""
+    own, p, out = set(), me or os.getpid(), []
     while p > 1 and p not in own:
         own.add(p)
         try:
@@ -191,6 +199,22 @@ def other_programs(proc: Path = Path("/proc")) -> list[str]:
 
 def in_the_way() -> list[str]:
     return [x for x in (CS.busy(), *other_programs()) if x]
+
+
+def what_passes(patience: float = 0.0) -> tuple[list[str], int | None, int, float]:
+    """(what stands in the way now and passes by itself, MB free in Windows, best processor, its idle share). With ``patience`` it asks again for so many seconds: a command that only reads a file named like a run
+    is gone in a moment, and a night must not be lost by it (review 267d8fa6, A2). Nothing is written meanwhile and no try is used."""
+    end = time.monotonic() + patience
+    while True:
+        why, win = in_the_way(), windows_free_mb()
+        why += [] if win is not None and win >= WINDOWS_FREE_MB else [f"Windows has {win} MB free, {WINDOWS_FREE_MB} are needed"]
+        cpu, idle = best_processor(idle_shares(IDLE_S))
+        why += [] if idle >= IDLE else [f"all processors are busy: the best one, {cpu}, was idle for {idle:.0%} of {IDLE_S:.0f} s, {IDLE:.0%} are needed"]
+        left = end - time.monotonic()
+        if not why or left <= 0:
+            return why, win, cpu, idle
+        say(f"  {time.strftime('%H:%M:%S')}: not begun yet, asked again for {left / 60:.0f} more minutes: {'; '.join(why)}")
+        time.sleep(min(BETWEEN_S, left))
 
 
 # ---- the processor ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -501,10 +525,13 @@ def main(argv=None) -> int:
         return work(a)
     try:
         with only_one("step"):
-            return work(a)
+            code, alone = work(a), holder("sequence") is None
     except Refused as e:                                                      # before anything was written
         say(f"REFUSED: {e}")
-        return REFUSED
+        code, alone = REFUSED, holder("sequence") != os.getppid()
+    if code != SAME and alone:                                                # in a sequence the sequence says it, once
+        say(REPORT)
+    return code
 
 
 def arguments(argv) -> argparse.Namespace:
@@ -515,6 +542,7 @@ def arguments(argv) -> argparse.Namespace:
     ap.add_argument("--rehearse", action="store_true")
     ap.add_argument("--approval", metavar="P-NNN")
     ap.add_argument("--kept", metavar="FILE", help="name of a kept plan in runs/compile_one/")
+    ap.add_argument("--patient", action="store_true", help="from a sequence: asks again for some minutes for what passes by itself")
     return ap.parse_args(argv)
 
 
@@ -530,15 +558,13 @@ def work(a: argparse.Namespace) -> int:
             if bad:
                 raise Refused("; ".join(CS.clean(x, d, files, model) for x in bad))
             print("rehearsal with stand-ins: nothing is missing")
-        why = in_the_way() + [x for x in (at_work(),) if x and not a.run]
-        win = windows_free_mb()
-        why += [] if win is not None and win >= WINDOWS_FREE_MB else [f"Windows has {win} MB free, {WINDOWS_FREE_MB} are needed"]
+        why = [x for x in (at_work(),) if x and not a.run]
         probs, head = code_problems()
         why += probs + tried_before(a.plan, a.approval, a.plan != RUN_A and any(AGAIN in x for x in rows_of(a.approval))) + run_a_problems(a.plan) + approval_problems(a.approval, a.plan)
-        cpu, idle = best_processor(idle_shares(IDLE_S))
-        why += [] if idle >= IDLE else [f"all processors are busy: the best one, {cpu}, was idle for {idle:.0%} of {IDLE_S:.0f} s, {IDLE:.0%} are needed"]
         if a.run and not window():
             why.append("a run needs a window of its own (page, section 7): started from a session it could be ended before it is over, and the try would be used")
+        passing, win, cpu, idle = what_passes(ASK_AGAIN_S if a.patient and not why else 0.0)                               # last: it waits only if nothing else is wrong
+        why += passing
     except (Refused, OSError, subprocess.SubprocessError) as e:
         print("REFUSED:", e)
         return REFUSED

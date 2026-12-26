@@ -80,7 +80,8 @@ A cube in any state needs up to 20 turns, that is about 95 to 105 operations of 
 | Tries | one for each step. A try that was cut off from outside before an answer may begin again if the row says so, **three tries in all** |
 | **A finished plan is kept** | it is written at once, before any check, and once more if a signal came in the middle of the writing. If a check of ours fails, or the run ends then, it is judged later (`--kept`); the sequence does that by itself. **Two gaps are left:** a window closed in the hundredths of a second between the answer and the end of the guarded process, and a power cut before the writing is over. Then the plan is made again. To close the first one the guard itself would have to be changed; that is not worth a new review |
 | Stops | the sequence goes on after COMPILED, NO PLAN, GAPS GOOD and SAME. It ends at anything else |
-| **After GAPS BAD, NOT MEASURED, DIFFERENT or CHECKS DISAGREE** | **Stop and report.** The same command does not go past it, and nobody goes on by hand (`--step`) before the cause is written down and the main session agrees. Steps that were not begun yet still have their one try under the same yes |
+| **What is reported** (one rule for every window, run B too) | **Anything but "EVERY STEP HAS ITS ANSWER" or "ALL SAME" is reported, and nobody goes on by hand** (`--step`) before the cause is written down and the main session agrees. **Only two exceptions,** in which the same command is given again: the window was closed or the run was cut off from outside; or REFUSED because another program or window is at work, or memory or processors are taken (wait first). The window prints this rule at its end. Steps that were not begun yet still have their one try under the same yes |
+| **Asked again** | from the second step on, a step that meets another program, too little memory or busy processors asks again for 10 minutes before it is REFUSED. Nothing is written meanwhile, no try is used. The first step of a command is refused at once: somebody sits at the window |
 | **Judged again after a repair** | a CHECKS DISAGREE or an error of ours, **only if the repaired file is not on the guard's list** (this program, `gap_check.py`). If it is on the list (`g6_compile.py`, `compile.py`, the planner; 46 files), the kept plan belongs to the old program. Then there is no short way, and for CHECKS DISAGREE that is the likely case: a new list, run A again, the plans made again, a new yes |
 | **One window only** | a second window, or a second start by hand, is refused at once and uses no try (section 7) |
 
@@ -138,11 +139,11 @@ It can be spread over several evenings: every finished step counts.
 
 ## 8. For the independent reader
 
-**Changed since `1029538d`; only this needs a look**
-1. `g6_compile_one.py`: `holder`, `only_one`, `at_work`, `other_programs`, `in_the_way`; `main` (now with `arguments` and `work`); in `run` the lines after the signals are switched off.
-2. `g6_compile_long.py`: `judge_gaps` (code 54), the same lines in `attempt`, `main`, the message when the sequence stops.
-3. `g6_run_b.py`: `main` and `in_order`. New: `replay_g6_compile.py`; both window scripts use it.
-4. Tests: `test_d49_one_window.py`, and the last ones in the two test files.
+**Read at `042e39d0` (`267d8fa6`): ready. Changed since then; only this needs a look**
+1. `g6_compile_one.py`: `REPORT`, `what_passes` (it took over three checks from `work`), `main`, `work`; `other_programs` can be given another list of processes, for tests.
+2. `g6_compile_long.py`: `one_step`, `sequence`, `main`. `g6_run_b.py`: `one`, `main`, `in_order`.
+3. `test_d49_seeing.py` (no process but git) and **`test_d49_one_window.py`, which stays barred until it is read:** does any process in it have a name or a memory map that the aiming launcher looks for?
+
 
 The guard, its inside, the start files, the list, the input, the limits and the comparisons are unchanged.
 

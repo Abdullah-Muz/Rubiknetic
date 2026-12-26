@@ -551,4 +551,6 @@ The approved run of `test_d49_camera_processes.py` on `0f461e54`: (a) to (d) and
 
 **After the second look `8a0f205d` (2026-12-26):** one window only (lock of the kernel), seen by the aiming launcher through `replay_g6_compile.py`, NOT MEASURED (54) apart from GAPS BAD, a finished plan survives a signal while it is written. Nothing was run.
 
-**The runner's memory rule and the compiler (2026-12-26, not reviewed):** `g6_interruptions.py` counts, halts, continues and ends the guarded process together with the worker, and writes down what it saw of it. `test_d49_guard_memory.py`; `G6_COMPILER_GUARD_2026-12-24.md`, section 7.
+**The runner's memory rule and the compiler (2026-12-26, read in `267d8fa6`):** `g6_interruptions.py` counts, halts, continues and ends the guarded process together with the worker, and writes down what it saw of it. `test_d49_guard_memory.py`; `G6_COMPILER_GUARD_2026-12-24.md`, section 7.
+
+**After the review `267d8fa6` (2026-12-26):** one rule for what is reported, printed at the end of every window; later steps ask again for 10 minutes before they are refused; a guarded process that is still halted goes on at the next normal reading; two open points for question 6 (draft §5.4). `test_d49_one_window.py` was changed and is **not run**: barred until it is read and the aiming runs are over.

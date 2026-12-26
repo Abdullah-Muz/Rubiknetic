@@ -105,7 +105,7 @@ Before it sends the input, the caller looks from outside whether the second filt
 | `g6_camera_start.py`, `g6_rescore.py`, `g6_camera_run.py`, `g6_camera_g5.py` | the word `COMPILED`; the compiler's own program (W1, W2) |
 | `g6_integrity.py` | the new file on the pinned list |
 | `g6_compiler_start.py`, `results/g6_compiler_files_2026-12-25.json` (new) | the list of files and the short real start. Not on the pinned list yet: that belongs to the connection |
-| `g6_interruptions.py` (2026-12-26, not reviewed) | the runner's memory rule knows the guarded process (section 7) |
+| `g6_interruptions.py` (2026-12-26) | the runner's memory rule knows the guarded process (section 7) |
 
 **No frozen, planner or controller file changes.** They are read, pinned by hash, and copied into the process.
 
@@ -229,22 +229,23 @@ nice -n 19 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_mujoc
 
 **Tested beforehand with a stand-in for MuJoCo:** all outcomes, both processes, the real guard (`test_d49_mujoco_tiny.py`). **Then run once with real MuJoCo:** it accepted the model.
 
-## 7. Memory in a solve: the runner's rule includes this process (2026-12-26; `PROPOSAL`, not reviewed)
+## 7. Memory in a solve: the runner's rule includes this process (2026-12-26; `PROPOSAL`; read independently in `267d8fa6`: may stay; its points B1 to B4 are worked in)
 
 **What was wrong** (`FACT`, from the code): the runner looked only at its worker. The compiler is a process that the worker starts. So during a memory pause it went on, and its 530 MB (run A) stood in no reading.
 
 **Now** (`g6_interruptions.py`, `guarded` and `MemoryWatch`):
 - At every reading the runner looks for the guarded processes of its worker, in the kernel's own tables. It asks neither the worker nor the process.
 - Their memory is counted with the worker's. Each line of `memory.jsonl` says what was seen: process, memory, halted or not.
-- They are halted, continued and ended together with the worker. One that is still starting is not halted, because it could stay behind if the worker died (P-229); the next reading, 5 seconds later, catches it.
+- They are halted, continued and ended together with the worker. One that is still starting is not halted, because it could stay behind if the worker died (P-229); the next reading catches it: 5 seconds later below 3 GB of free memory, otherwise 30. A starting process takes little.
+- If one is missed when the pause ends, the next normal reading continues it (at most 30 seconds later).
 - Halted time does not count as time used, neither for the worker's clock nor for the compiler's limit.
 - When the runner ends a solve, the worker goes first. Otherwise the worker could still write "the start failed", and a shortage from outside would count as our failure.
 
-**The guard's own halt is not used in a solve, on purpose.** It ends the process by itself below 1,000 MB or after an hour. In a solve that would be a failed start, never repeated. The plan (draft v3.1, §5.4 and §6.3) calls the same shortage an outside crash with one restart. So one rule decides, the runner's.
+**The guard's own halt is not used in a solve, on purpose.** It ends the process by itself below 1,000 MB or after an hour. In a solve that would be a failed start, never repeated. The plan (draft v3.1, §5.4 and §6.3) calls the same shortage an outside crash with one restart. So the runner's rule decides. **One case is left in which it does not:** if the system itself kills the compiler and not the worker, the worker writes a failed start and the solve counts as our failure. That is strict against us. Whether it stays so is an open question to the user (draft §5.4, point a).
 
-**Is the planned memory still right?** `INFERENCE`: yes. The worker needs about 513 MiB at the start, the compiler 528 (run A): 1,041 together. A short solve is planned with 1,003 at its end, and only more than 1.5 times that (1,504) counts as our own fault. A compiler that takes twice its usual memory reaches it, and that is right.
+**Is the planned memory still right?** `INFERENCE`: yes. The worker needs about 513 MiB at the start, the compiler 528 (run A): 1,041 together. A short solve is planned with 1,003 at its end, and only more than 1.5 times that (1,504) counts as our own fault. A compiler that takes twice its usual memory reaches it. Whether both are measured together is the second open question (draft §5.4, point b).
 
 **Not changed:** the guard, the scorers, the form of the evidence. **Not shown:** a real compile during a real solve; that comes with the connection.
 
 **Tests:** `test_d49_guard_memory.py`, with the real guard and a toy: a halt longer than the process's own limit gives the same answer; nothing stays behind, whoever ends it; only processes of our own worker are taken.
-**For the reader:** `guarded` (is `bound` a safe sign?), `_send`, `_halt_guarded`, `tick`, `release`.
+**For the reader:** `guarded` (is `bound` a safe sign?), `_send`, `_halt_guarded`, `tick`, `release`. Read. **New since then:** the branch "run" in `tick`.
