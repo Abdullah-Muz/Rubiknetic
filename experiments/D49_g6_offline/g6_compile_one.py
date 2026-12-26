@@ -4,7 +4,8 @@
   python -B g6_compile_one.py --model CHECKOUT --rehearse             the same, and the way of the start with stand-ins for MuJoCo and the planner
   python -B g6_compile_one.py --model CHECKOUT --run --approval P-NNN [--plan 528164]     THE RUN: one plan, about a quarter of an hour. Needs the user's yes in row P-NNN on main
 
-Exit code: 0 SAME, 41 DIFFERENT, 42 NOT FINISHED, 43 REFUSED (the try is not used), 44 PROGRAM ERROR.
+Exit code: 0 SAME, 41 DIFFERENT, 42 NOT FINISHED, 43 REFUSED (the try is not used), 44 PROGRAM ERROR, 45 a dry run (its last lines say whether a run could begin).
+A run must be started in a window of its own (page, section 7): without a terminal it is refused. If the window is closed, the run and its guarded process end; if only its output is not read, it goes on.
 
 The stored plan stays out of the guarded process: its file is not among the files handed in, and the input holds only the turns and the planner's steps, which the planner inside must find again itself.
 Before the start the input is searched for every number of the stored operations. The stored operations are read for the comparison only after the answer has been written down."""
@@ -13,7 +14,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -43,14 +46,72 @@ PLANS = {  # SHA-256 as in the manifest of round 3
 }
 LIMITS, PAUSE = GU.Limits(3600, 1500), GU.Pause(below_mb=2500, again_mb=4000, stop_mb=1000, longest_s=3600)
 WINDOWS_FREE_MB = 5000
-SAME, DIFFERENT, NOT_FINISHED, REFUSED, PROGRAM_ERROR = 0, 41, 42, 43, 44
+IDLE, IDLE_S = 0.70, 5.0                                          # the processor that the guarded process gets must have been idle for this share of so many seconds
+SAME, DIFFERENT, NOT_FINISHED, REFUSED, PROGRAM_ERROR, DRY = 0, 41, 42, 43, 44, 45
 WORD = {SAME: "SAME", DIFFERENT: "DIFFERENT", NOT_FINISHED: "NOT FINISHED", REFUSED: "REFUSED", PROGRAM_ERROR: "PROGRAM ERROR"}
 RESULTS, RAW = HERE / "results", HERE / "runs/compile_one"            # runs/ is not followed by git
 META = ("moves", "allowed")
+ENDS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)                  # HUP: the window was closed
+PLANNER_DIFFERS = ("the frozen planner plans other steps", "cost, counts or edges of the plan are not those of its steps")        # words of g6_compile.compile_inside
 
 
 class Refused(RuntimeError):
     pass
+
+
+class Stopped(BaseException):
+    """Ended from outside. No ``Exception``, so that nobody on the way takes it for an error; the guarded process is ended on the way out."""
+
+
+def say(text: str) -> None:
+    """Prints, and does not mind if nobody reads it any more."""
+    try:
+        print(text, flush=True)
+    except (OSError, ValueError):
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")                  # otherwise Python tries again at its end
+
+
+def window() -> bool:
+    """Is there a terminal that this program belongs to? After the window was closed there is none."""
+    try:
+        os.close(os.open("/dev/tty", os.O_RDWR | os.O_NOCTTY))
+        return True
+    except OSError:
+        return False
+
+
+# ---- the processor ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def idle_shares(seconds: float, stat: Path = Path("/proc/stat")) -> dict:
+    """{processor: share of the time in which it was idle}, of those this program may use."""
+    def read():
+        return {int(x.split()[0][3:]): [int(v) for v in x.split()[1:9]] for x in stat.read_text().splitlines() if re.match(r"cpu[0-9]", x)}
+    a = read()
+    time.sleep(seconds)
+    b, out = read(), {}
+    for n in sorted(os.sched_getaffinity(0) & a.keys() & b.keys()):
+        d = [q - p for p, q in zip(a[n], b[n])]
+        out[n] = (d[3] + d[4]) / sum(d) if sum(d) else 1.0
+    return out
+
+
+def neighbour(n: int) -> set:
+    """The processors that share a core with this one."""
+    try:
+        text = Path(f"/sys/devices/system/cpu/cpu{n}/topology/thread_siblings_list").read_text().strip()
+        return {i for part in text.split(",") for lo, _, hi in [part.partition("-")] for i in range(int(lo), int(hi or lo) + 1)} - {n}
+    except (OSError, ValueError):
+        return set()
+
+
+def best_processor(idle: dict) -> tuple[int, float]:
+    """The one that was idle most; among nearly equal ones, that whose neighbour on the same core was idle most, and then the lowest."""
+    n = max(idle, key=lambda c: (round(idle[c], 1), min([round(idle.get(k, 1.0), 1) for k in neighbour(c)], default=1.0), -c))
+    return n, idle[n]
+
+
+def give_processor(n: int) -> None:
+    """The guard binds its process to the LOWEST processor that its caller may use (``g6_guard_child.py``, unchanged). So this program gives up those below ``n``; it may itself still run on the higher ones."""
+    os.sched_setaffinity(0, {c for c in os.sched_getaffinity(0) if c >= n})
 
 
 # ---- the input: made from the stored plan, without its operations ------------------------------------------------------------------------------------------------------------
@@ -216,15 +277,29 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
             "limits": {"seconds": LIMITS.seconds, "megabytes": LIMITS.megabytes, "halted_below_mb": PAUSE.below_mb}}
     with open(out, "x", encoding="utf-8", newline="\n") as f:                 # before the start: a run that is stopped leaves the trace of its try
         f.write(json.dumps({**said, "result": "BEGUN, NO END"}, indent=1) + "\n")
-    began, code, answer, seen = time.monotonic(), PROGRAM_ERROR, None, [0.0]
+    began, code, answer, seen, had_window, log = time.monotonic(), PROGRAM_ERROR, None, [0.0], window(), keep.with_suffix(".log")
+    keep.parent.mkdir(parents=True, exist_ok=True)
 
     def tell(used, peak, halted):
         seen[0] = max(seen[0], peak)
-        print(f"  {used / 60:.0f} min, at most {peak:.0f} MB{', halted: memory is short' if halted else ''}", flush=True)
+        line = f"  {time.strftime('%H:%M:%S')}: {used / 60:.0f} min, at most {peak:.0f} MB{', halted: memory is short' if halted else ''}; {GU._available_mb()} MB available"
+        try:
+            with open(log, "a", encoding="utf-8", newline="\n") as f:
+                f.write(line + "\n")
+        except OSError:
+            pass
+        say(line)
+        if had_window and not window():                                       # the signal should have come before; here in case it did not
+            raise Stopped("the window is gone")
+
+    def stop(number, _frame):
+        for s in ENDS:
+            signal.signal(s, signal.SIG_IGN)                                  # the result is still written
+        raise Stopped(signal.Signals(number).name)
+    before = {s: signal.signal(s, stop) for s in ENDS}
     try:
         answer = GU.call("compile_plan", [raw], p, LIMITS, pause=PAUSE, tell=tell)
         said.update(seconds=round(answer.seconds, 1), halted_s=round(answer.halted, 1), halts=answer.pauses, peak_mb=round(answer.peak_mb))
-        keep.parent.mkdir(parents=True, exist_ok=True)
         keep.write_text(json.dumps(answer.reply, sort_keys=True), encoding="utf-8")                                       # as it came, for looking at a difference; git does not follow this folder
         said["made_plan_sha256"] = hashlib.sha256(keep.read_bytes()).hexdigest()
         stored = json.loads((model / STORED.format(seed)).read_bytes())       # only now
@@ -234,8 +309,13 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
         said["check_outside"] = checked["g6"]["status"] if checked["fail"] is None else {"status": checked["g6"]["status"], "fail": clean(json.dumps(checked["fail"]))[:400]}
         code = DIFFERENT if not c["same"] else SAME if said["check_outside"] == "COMPILED" else PROGRAM_ERROR
     except GU.GuardFailed as e:
-        code = NOT_FINISHED if e.kind in ("time", "memory") or "ended from outside" in str(e) else PROGRAM_ERROR
+        code = NOT_FINISHED if e.kind in ("time", "memory") or re.search(r"barrier: SIG(KILL|TERM|HUP|INT|QUIT)\b", str(e)) else PROGRAM_ERROR
+        if any(w in str(e) for w in PLANNER_DIFFERS):
+            said["read_as"] = "DIFFERENT, the planner's part: the planner inside plans something else than the stored plan (page, section 3)"
         said.update(kind=e.kind, text=clean(str(e)), error_output=clean(e.said).splitlines(), seconds_in_all=round(time.monotonic() - began, 1), peak_mb_at_least=round(seen[0]))
+    except (Stopped, KeyboardInterrupt) as e:
+        code = NOT_FINISHED                                                    # if the compile was over already, the plan is kept beside the log, and the comparison can be made again
+        said.update(kind="stopped", text=f"ended from outside: {e or 'Ctrl-C'}", seconds_in_all=round(time.monotonic() - began, 1), peak_mb_at_least=round(seen[0]))
     except Exception as e:  # noqa: BLE001  (an error in the comparison is not a difference)
         said.update(kind="comparison", text=clean(f"{type(e).__name__}: {e}")[:400])
     said["result"], said["exit_code"] = WORD[code], code
@@ -244,8 +324,10 @@ def run(p: GU.Program, raw: bytes, d: dict, seed: int, model: Path, about: dict,
         said["comparison"].pop("first_places", None)
         text = clean(json.dumps(said, indent=1))
     out.write_text(text + "\n", encoding="utf-8", newline="\n")
-    print(text)
-    print("written to", out.name)
+    say(text)
+    for s, h in before.items():                                               # only now: a closing window can send its signal twice
+        signal.signal(s, h)
+    say(f"written to {out.name}")
     return code
 
 
@@ -271,18 +353,23 @@ def main(argv=None) -> int:
         why += [] if win is not None and win >= WINDOWS_FREE_MB else [f"Windows has {win} MB free, {WINDOWS_FREE_MB} are needed"]
         probs, head = code_problems()
         why += probs + tried_before(a.plan, a.approval) + run_a_problems(a.plan) + approval_problems(a.approval, a.plan)
+        cpu, idle = best_processor(idle_shares(IDLE_S))
+        why += [] if idle >= IDLE else [f"all processors are busy: the best one, {cpu}, was idle for {idle:.0%} of {IDLE_S:.0f} s, {IDLE:.0%} are needed"]
+        if a.run and not window():
+            why.append("a run needs a window of its own (page, section 7): started from a session it could be ended before it is over, and the try would be used")
     except (Refused, OSError, subprocess.SubprocessError) as e:
         print("REFUSED:", e)
         return REFUSED
     if not a.run:
-        print(f"Windows has {win} MB free; commit {head[:8]}. DRY RUN: nothing was started. " + ("A run would be refused now:\n  " + "\n  ".join(why) if why else "A run could begin."))
-        return SAME
+        print(f"Windows has {win} MB free; commit {head[:8]}; processor {cpu} was idle for {idle:.0%}. DRY RUN: nothing was compiled. " + ("A run would be refused now:\n  " + "\n  ".join(why) if why else "A run could begin."))
+        return DRY
     if why:
         print("REFUSED:\n  " + "\n  ".join(why))
         return REFUSED
     name = f"{a.plan}_{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
-    print(f"begins; at most {LIMITS.seconds / 60:.0f} minutes; the ordinary compile took 15 to 28 minutes", flush=True)
-    return run(p, raw, d, a.plan, model, {"commit": head, "approval": a.approval}, RESULTS / f"g6_compile_one_{name}", RAW / name)
+    give_processor(cpu)
+    say(f"begins on processor {cpu}; at most {LIMITS.seconds / 60:.0f} minutes; the ordinary compile took 15 to 28 minutes. Closing this window ends it and uses the try")
+    return run(p, raw, d, a.plan, model, {"commit": head, "approval": a.approval, "processor": cpu, "idle_before": round(idle, 2)}, RESULTS / f"g6_compile_one_{name}", RAW / name)
 
 
 if __name__ == "__main__":

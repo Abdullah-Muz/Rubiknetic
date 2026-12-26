@@ -10,6 +10,7 @@ import json  # noqa: E402
 import os  # noqa: E402
 import signal  # noqa: E402
 import subprocess  # noqa: E402
+import threading  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
@@ -103,13 +104,140 @@ def test_an_error_in_the_comparison_is_no_difference(go, monkeypatch):
 
 
 @BARRIERS
-def test_a_stopped_run_leaves_the_trace_of_its_try(go, tmp_path, monkeypatch):
-    def stopped(*a, **k):
-        raise KeyboardInterrupt
-    monkeypatch.setattr(ONE.GU, "call", stopped)
-    with pytest.raises(KeyboardInterrupt):
-        go()
-    assert json.loads((tmp_path / "out0.json").read_text())["result"] == "BEGUN, NO END"
+def test_a_run_whose_output_nobody_reads_goes_on(go, tmp_path, monkeypatch, capsys):
+    """Review 3108b781, C2: the compile was ended by a closed output. The lines of the log go on."""
+    real = G.call
+
+    def minute_at_once(*a, tell=None, **k):
+        for _ in range(3):
+            tell(60.0, 100.0, False)
+        return real(*a, tell=tell, **k)
+
+    class Closed:
+        def write(self, s):
+            raise BrokenPipeError(32, "Broken pipe")
+        flush = lambda self: self.write("")  # noqa: E731
+    monkeypatch.setattr(ONE.GU, "call", minute_at_once)
+    monkeypatch.setattr(ONE, "print", lambda *a, **k: Closed().write(""), raising=False)
+    keep_out = sys.stdout
+    try:
+        with pytest.raises(AssertionError):                                   # ``go`` looks for the text on the output, and there is none
+            go()
+    finally:
+        sys.stdout = keep_out
+    r = json.loads((tmp_path / "out0.json").read_text())
+    log = (tmp_path / "raw/0.log").read_text().splitlines()
+    assert r["result"] == "SAME" and len(log) == 3 and "1 min, at most 100 MB" in log[0] and "MB available" in log[0]
+
+
+@BARRIERS
+@pytest.mark.parametrize("sig", [signal.SIGKILL, signal.SIGTERM, signal.SIGHUP])
+def test_a_process_ended_from_outside_is_not_finished(go, monkeypatch, sig):
+    """Review C4: SIGTERM was called PROGRAM ERROR."""
+    popen, kept = subprocess.Popen, []
+    monkeypatch.setattr(G.subprocess, "Popen", lambda *a, **k: kept.append(popen(*a, **k)) or kept[-1])
+    t = threading.Timer(3.0, lambda: os.kill(kept[0].pid, sig))
+    t.start()
+    code, r, _ = go("while True: pass", G.Limits(30, 400))
+    assert code == 42 and sig.name in r["text"], r
+
+
+# The program itself in a process of its own, with a terminal of its own, as in a window. A toy compiles for ever.
+DRIVER = '''
+import json, sys
+sys.modules["mujoco"] = None
+from pathlib import Path
+import g6_compile_one as ONE, g6_guard as G, test_d49_compile_one as T
+d = Path(sys.argv[1])
+(d / "toy.py").write_text(T.TOY % "while True: pass")
+(d / "toy.json").write_bytes(T.FILE.read_bytes())
+ONE.LIMITS = G.Limits(100, 400)
+p = G.Program("toy", G.pinned(["toy.py", "toy.json"], d), disk=True)
+print("begun", ONE.window(), flush=True)
+sys.exit(ONE.run(p, ONE.planning_result(T.STORED), T.D, ONE.RUN_A, d, {"approval": "P-999"}, d / "out.json", d / "raw/x.json"))
+'''
+
+
+def family(pid: int) -> list[int]:
+    try:
+        own = [int(x) for x in Path(f"/proc/{pid}/task/{pid}/children").read_text().split()]
+    except OSError:
+        return []
+    return own + [y for x in own for y in family(x)]
+
+
+def there(pid: int) -> bool:
+    try:
+        return states(pid) not in "ZX"
+    except OSError:
+        return False
+
+
+@BARRIERS
+@pytest.mark.parametrize("how", ["window closed", "ended", "Ctrl-C", "killed"])
+def test_closing_the_window_or_ending_the_program_leaves_no_process_behind(tmp_path, how):
+    import pty
+    pid, terminal = pty.fork()
+    if pid == 0:                                                              # as ``wsl -- bash script``: a shell, and the program below it
+        os.chdir(ONE.HERE)
+        os.environ["PYTHONPATH"] = f"{ONE.REPO / 'src'}:{ONE.HERE}"
+        (tmp_path / "driver.py").write_text(DRIVER)
+        os.execv("/bin/bash", ["bash", "-c", f"{sys.executable} -B {tmp_path / 'driver.py'} {tmp_path}; echo over"])
+    everybody = []
+    try:
+        end, text = time.monotonic() + 40, b""
+        while b"begun" not in text:
+            assert time.monotonic() < end, text
+            text += os.read(terminal, 4096)
+        assert b"begun True" in text                                          # it knows its window
+        while len(family(pid)) < 2:                                           # program and guarded process
+            assert time.monotonic() < end
+            time.sleep(0.05)
+        time.sleep(2.0)
+        program, guarded = everybody = family(pid)
+        assert states(guarded) in "RS"
+        if how == "window closed":
+            os.close(terminal)
+            terminal = None
+        elif how == "Ctrl-C":
+            os.write(terminal, b"\x03")
+        else:
+            os.kill(program, signal.SIGTERM if how == "ended" else signal.SIGKILL)
+        end = time.monotonic() + 5
+        while any(map(there, everybody)):
+            assert time.monotonic() < end, f"left behind after '{how}': {[(p, states(p)) for p in everybody if there(p)]}"
+            time.sleep(0.05)
+        r = json.loads((tmp_path / "out.json").read_text())
+        if how == "killed":                                                   # nobody could write an end; the trace is a used try
+            assert r["result"] == "BEGUN, NO END"
+        else:
+            assert r["exit_code"] == 42 and r["kind"] == "stopped" and {"window closed": "SIGHUP", "ended": "SIGTERM", "Ctrl-C": "SIGINT"}[how] in r["text"]
+    finally:
+        for p in everybody:
+            if there(p):
+                os.kill(p, signal.SIGKILL)
+        if terminal is not None:
+            os.close(terminal)
+        os.waitpid(pid, 0)
+
+
+@BARRIERS
+def test_a_window_that_vanished_without_a_signal_ends_the_run_at_the_next_minute(go, monkeypatch):
+    answers = iter([True, True, False])
+    monkeypatch.setattr(ONE, "window", lambda: next(answers))
+    monkeypatch.setattr(ONE.GU, "call", lambda *a, tell=None, **k: [tell(60.0 * i, 100.0, False) for i in (1, 2)])
+    code, r, _ = go()
+    assert code == 42 and "the window is gone" in r["text"]
+
+
+@BARRIERS
+def test_a_planner_that_plans_something_else_is_named_as_a_difference(go):
+    """Review C6: 44, because the compiler refuses its input; but the result says how to read it. The words are those of g6_compile.py."""
+    text = (ONE.HERE / "g6_compile.py").read_text(encoding="utf-8")
+    for words in ONE.PLANNER_DIFFERS:
+        assert words in text
+        code, r, _ = go(f"raise ValueError({words!r})")
+        assert code == 44 and r["read_as"].startswith("DIFFERENT, the planner's part")
 
 
 # ---- halting when memory is short ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -229,9 +357,10 @@ def test_the_switch_is_on_in_the_start_file_only():
 def test_the_dry_run_with_the_real_files_starts_nothing(monkeypatch, capsys):
     monkeypatch.setattr(ONE.GU, "call", lambda *a, **k: pytest.fail("a guarded process was started"))
     monkeypatch.setattr(ONE, "windows_free_mb", lambda: 9000)
-    assert ONE.main(["--model", str(CHECKOUT)]) == 0
+    monkeypatch.setattr(ONE, "IDLE_S", 0.2)
+    assert ONE.main(["--model", str(CHECKOUT)]) == ONE.DRY == 45              # not the code of SAME (review C5)
     out = capsys.readouterr().out
-    assert "DRY RUN: nothing was started" in out and "--approval P-NNN is needed" in out and "holds no number" in out
+    assert "DRY RUN: nothing was compiled" in out and "--approval P-NNN is needed" in out and "holds no number" in out
     p, raw, d, files = ONE.ready(CHECKOUT, ONE.RUN_A)
     assert p.module == "g6_compile_one_inside" and p.disk and set(files) - set(CS.program(d, CHECKOUT).files) == {ONE.START_FILE} and not [n for n in files if "compiled" in n]
     for seed in ONE.PLANS:                                                    # all ten stored plans are there and give an input
@@ -249,6 +378,9 @@ def desk(tmp_path, monkeypatch):
     monkeypatch.setattr(CS, "busy", lambda: None)
     monkeypatch.setattr(ONE, "windows_free_mb", lambda: 9000)
     monkeypatch.setattr(ONE, "RESULTS", tmp_path)
+    monkeypatch.setattr(ONE, "window", lambda: True)
+    monkeypatch.setattr(ONE, "idle_shares", lambda s: {0: 0.2, 5: 0.95})
+    monkeypatch.setattr(ONE, "give_processor", lambda n: ran.append(f"processor {n}"))
     monkeypatch.setattr(ONE, "run", lambda *a: ran.append(a[3]) or 0)
     return log, answers, ran, tmp_path
 
@@ -265,7 +397,7 @@ def test_a_run_needs_a_yes_that_names_the_plan(desk, capsys):
         log["text"] = bad
         assert ask("--approval", "P-999") == 43 and ran == []
     log["text"] = yes
-    assert ask("--approval", "P-999") == 0 and ran == [528164]
+    assert ask("--approval", "P-999") == 0 and ran == ["processor 5", 528164]
 
 
 def test_other_reasons_to_refuse(desk, monkeypatch, capsys):
@@ -279,6 +411,12 @@ def test_other_reasons_to_refuse(desk, monkeypatch, capsys):
         monkeypatch.setattr(ONE, "windows_free_mb", lambda free=free: free)
         assert ask("--approval", "P-999") == 43 and "Windows has" in capsys.readouterr().out
     monkeypatch.setattr(ONE, "windows_free_mb", lambda: 9000)
+    monkeypatch.setattr(ONE, "idle_shares", lambda s: {0: 0.2, 5: 0.6})
+    assert ask("--approval", "P-999") == 43 and "all processors are busy: the best one, 5" in capsys.readouterr().out
+    monkeypatch.setattr(ONE, "idle_shares", lambda s: {0: 0.2, 5: 0.95})
+    monkeypatch.setattr(ONE, "window", lambda: False)
+    assert ask("--approval", "P-999") == 43 and "needs a window of its own" in capsys.readouterr().out
+    monkeypatch.setattr(ONE, "window", lambda: True)
     monkeypatch.setattr(CS, "busy", lambda: "another simulation of this project runs (process 1)")
     assert ask("--approval", "P-999") == 43 and ran == []
 
@@ -299,7 +437,7 @@ def test_one_try_for_each_plan_and_yes_and_the_others_wait_for_run_A(desk, monke
     assert ask("--approval", "P-999", "--plan", "528165") == 43
     f.write_text(json.dumps(same))
     ran.clear()
-    assert ask("--approval", "P-999", "--plan", "528165") == 0 and ran == [528165]
+    assert ask("--approval", "P-999", "--plan", "528165") == 0 and ran == ["processor 5", 528165]
 
 
 def test_the_comparison_by_hand():
@@ -309,3 +447,54 @@ def test_the_comparison_by_hand():
     b["ops"][0]["y"][1], b["ops"][0]["x"] = 2.75, 1
     c = ONE.compare(a, b)
     assert not c["same"] and c["places_that_differ"] == {"ops": 2} and c["largest_difference"] == 0.25 and c["decisions_differ"] == 1 and c["first_places"][0] == ["ops[0].x", 1.0, 1, None]
+
+
+def test_every_value_of_the_stored_plan_is_compared():
+    """Taken over from the review 3108b781: each value is changed once, by the smallest step or the kind of number, and every change is seen."""
+    import math
+
+    def places(x, at=()):
+        if isinstance(x, (dict, list)):
+            for k in x if isinstance(x, dict) else range(len(x)):
+                yield from places(x[k], (*at, k))
+        else:
+            yield at
+    m, n = copy.deepcopy(STORED), 0
+    for at in list(places({k: v for k, v in STORED.items() if k != "meta"})):
+        a, b = STORED, m
+        for i, k in enumerate(at[:-1]):
+            a, b = a[k], b[k]
+            if i == (1 if at[0] == "ops" else 0):
+                part = (a, b)                                                 # the operation or field it lies in; the walk through the others is the same
+        old = b[at[-1]]
+        b[at[-1]] = {float: lambda: math.nextafter(old, 9e9), int: lambda: float(old), bool: lambda: int(old), str: lambda: old + " ", type(None): lambda: False}[type(old)]()
+        assert len(ONE.differences(*part)) == 1 if len(at) > 1 else not ONE.compare(STORED, m)["same"], at
+        b[at[-1]], n = old, n + 1
+    assert n == 4803 and ONE.compare(STORED, m)["same"]
+
+
+# ---- the processor --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_the_idlest_processor_is_chosen_and_its_neighbour_counts(monkeypatch, tmp_path):
+    monkeypatch.setattr(ONE, "neighbour", lambda n: {n ^ 1})
+    assert ONE.best_processor({0: 0.1, 1: 0.9, 2: 0.92, 3: 0.95}) == (2, 0.92)          # 1 to 3 are nearly equal; the neighbour of 1 is busy
+    assert ONE.best_processor({0: 1.0, 1: 1.0}) == (0, 1.0) and ONE.best_processor({4: 0.3}) == (4, 0.3)
+    shares = ONE.idle_shares(0.3)
+    assert set(shares) == os.sched_getaffinity(0) and all(0 <= v <= 1 for v in shares.values())
+
+
+@BARRIERS
+def test_the_guarded_process_gets_the_chosen_processor_and_no_other(tmp_path):
+    """Without a change of the guard: it takes the lowest one that its caller may use. A process of its own, so that this one keeps its processors."""
+    code = ("import sys, g6_guard as G, g6_compile_one as ONE, os\nfrom pathlib import Path\nd, n = Path(sys.argv[1]), int(sys.argv[2])\nONE.give_processor(n)\n"
+            "seen, real = set(), G._peak_mb\ndef look(pid):\n    t = Path(f'/proc/{pid}/status').read_text() if Path(f'/proc/{pid}/status').exists() else ''\n"
+            "    if G._filters(pid) == 2: seen.add(t.split('Cpus_allowed_list:')[1].split()[0])\n    return real(pid)\nG._peak_mb = look\n"
+            "G.call('compile_plan', [b'{}'], G.Program('small', G.pinned(['small.py'], d), disk=True), G.Limits(60, 300))\nprint(seen, min(os.sched_getaffinity(0)))\n")
+    small(tmp_path, 10_000_000)
+    for n in (sorted(os.sched_getaffinity(0))[0], sorted(os.sched_getaffinity(0))[-1]):
+        p = subprocess.run([sys.executable, "-B", "-c", code, str(tmp_path), str(n)], cwd=ONE.HERE, capture_output=True, text=True, timeout=60, env={**os.environ, "PYTHONPATH": str(ONE.REPO / "src")})
+        assert p.stdout.strip() == f"{{'{n}'}} {n}", p.stderr[-500:]
+
+
+def test_the_start_script_asks_for_one_run_with_the_given_yes():
+    text = (ONE.HERE / "g6_run_a_window.sh").read_text(encoding="utf-8")
+    assert text.count("--run") == 1 and '--approval "$1"' in text and '--plan "${2:-528164}"' in text and "setsid" not in text and "nohup" not in text and "&\n" not in text and "\r" not in text

@@ -1,6 +1,6 @@
 # G6: does the guarded compiler make the same plan? Run A (one plan), then run B (nine)
 
-2026-12-26. UNSCORED; `PROPOSAL`. **Not run. Neither A nor B is allowed yet: both need the user's yes.** Program: `g6_compile_one.py`. The outcomes below were written before the program and before any run.
+2026-12-26. UNSCORED; `PROPOSAL`. **Not run. Neither A nor B is allowed yet: both need the user's yes.** Program: `g6_compile_one.py`. The outcomes below were written before the program and before any run. Read independently (`3108b781` on `g4-decision-audit`: design sound, changes needed first); the changes are in, a short look at them is open (section 8).
 
 ## 1. The question
 
@@ -29,9 +29,18 @@ Round 3's plans were compiled in the ordinary way on 2026-12-22. Does the compil
 |---|---|---|---|
 | 0 | **SAME** | everything in section 2 is equal | A: the user can be asked for B. B: after nine times SAME the compiler's process may be connected (stage 4) |
 | 41 | **DIFFERENT** | a plan came out, or a failed one, and any compared value differs | no B. The result names the fields, the number of places, the largest difference and whether decisions differ or only digits. Whatever the size, it stays DIFFERENT. Cause first, by reading; the next test would be the same plan outside the guard with the same switches, which needs a new yes |
-| 42 | **NOT FINISHED** | time or memory limit, halted too long, or ended from outside | says nothing about sameness. Time and memory so far are reported. No second try without a new yes |
+| 42 | **NOT FINISHED** | time or memory limit, halted too long, or ended from outside (signal, Ctrl-C, window closed) | says nothing about sameness. Time and memory so far are reported. No second try without a new yes |
 | 43 | **REFUSED** | before anything was loaded: changed files, too little memory, another simulation, no yes on record, a try was made already | the try is not used; the same command may be given later |
-| 44 | **PROGRAM ERROR** | a call was refused, an error inside or in the comparison, or the plan did not pass the check outside | named in the result. Repair, review, new yes |
+| 44 | **PROGRAM ERROR** | a call was refused, an error inside or in the comparison, or the plan did not pass the check outside | named in the result. Repair, review, new yes. **One case is really a difference:** if the planner inside plans other steps than the stored ones, the compiler refuses its input and the code is 44. The result then says `read_as: DIFFERENT, the planner's part`, and what follows is as for 41 |
+| 45 | **dry run** | without `--run` | nothing was compiled; the last lines say whether a run could begin |
+
+**Read the result file, never the code alone.**
+
+**What SAME does not show**
+- nothing about the reading of the cube, the solver or the rest of the camera route: none of them takes part
+- nothing about leaks in a real solve: here the turns and the state that belongs to them, so the true start of this stored plan, are handed over openly
+- `steps`, `plan_cost` and `unrun_edges` are no finding of their own: a plan with other steps would not come out at all. The finding lies in `ops`
+- nothing about other plans than those compiled, and nothing about longer ones
 
 **Tries:** one for each plan and each decision row. The program refuses a second one. A start that ended with 43 does not count.
 
@@ -44,13 +53,14 @@ Round 3's plans were compiled in the ordinary way on 2026-12-22. Does the compil
 | To begin | 5,000 MB available in WSL and 5,000 MB free in Windows |
 | Halted | below 2,500 MB available in WSL; goes on from 4,000 MB. Not while it loads (about 7 s) |
 | Ended | below 1,000 MB available, or halted for more than 60 minutes in all: NOT FINISHED |
-| Stopping it by hand | end the program (Ctrl-C or its process): the guarded process ends with it, halted or not. No result is a used try |
+| Processor | the guarded process stays on one. The program picks the one that was idlest over 5 seconds and refuses (43) if none was idle for 70 % |
+| Stopping it by hand | Ctrl-C, closing its window, or ending its process: the guarded process ends with it, halted or not. NOT FINISHED, the try is used |
 
 ## 5. How the stored plan is kept away
 
 - Its file is not among the files handed in, and the process can open no other file. The program refuses if a compiled plan, by name or by hash, is among them.
 - The input holds the turns, the planner's steps with their cost, and the state that belongs to the turns. The steps are the planner's part; **the planner inside must find them again itself,** otherwise the compiler refuses.
-- Before the start, the input is searched for every computed number of the stored operations (8 digits and more). None may be there.
+- Before the start, the input is searched for every computed number of the stored operations (8 digits and more). None may be there. (`FACT`, reader: five of these 2,525 numbers stand in the table of grasps `reach.json`, which is handed in as it was for the ordinary compile.)
 - The stored operations are read for the comparison only after the process has answered and the answer has been written down.
 
 ## 6. Halting when memory is short
@@ -63,19 +73,23 @@ Built into the guard's caller side (`g6_guard.Pause`), **off unless a caller ask
 
 **Before:** the user's yes to A in a row of its own on `main` that names `seq_528164` and ends with "APPROVED (USER DECISION ...)"; no simulation of this project running; the independent look below done.
 
-1. Dry run (starts nothing; about 20 s). Its last line must be "A run could begin." or name only the missing approval.
+1. Dry run (compiles nothing; about 20 s, code 45). Its last line must be "A run could begin." or name only the missing approval.
 ```
 cd /mnt/c/dev/Rubiknetic_wt_g6_offline_tools
 nice -n 19 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_compile_one.py --model /mnt/c/dev/Rubiknetic
 ```
-2. Run A, once. It prints a line each minute.
+2. Run A, once, **in a visible PowerShell window of its own on the user's desktop.** To be opened only with the user's word:
 ```
-nice -n 15 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_compile_one.py --model /mnt/c/dev/Rubiknetic --run --approval P-NNN
+Start-Process powershell.exe -ArgumentList '-NoExit','-Command','wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_g6_offline_tools/experiments/D49_g6_offline/g6_run_a_window.sh P-NNN'
 ```
-**It can take longer than a command may stay in the foreground (10 minutes).** Whoever starts it must keep it alive to the end: if the program ends, the guarded process ends with it, and the try is used.
+   - **Why so:** a command in a session may be moved to the background and ended before it is over (P-255), and there is one try. The program refuses to run without a terminal (43, try not used). It is **not** started with `setsid` or `nohup`: hidden and detached, nobody would see it and no window could end it.
+   - **What protects the laptop:** the program's own limits (section 4), and the user can close the window at any time.
+   - **Closing the window ends everything:** the program gets the signal, ends the guarded process and writes NOT FINISHED. `FACT`: tested in Linux with a terminal of its own, also for Ctrl-C and for the program being killed; nothing was left behind. `INFERENCE`: that closing a PowerShell window closes the terminal in WSL. That can be tried beforehand with `sleep 300` in such a window, without using the try.
+   - Each minute it prints a line and writes it to `runs/compile_one/<plan>_<time>.log` (not followed by git). If nobody reads the output, the run goes on.
+   - Start it once. Two starts within the first half minute would both pass the check for an earlier try.
 
 3. Read the file `results/g6_compile_one_528164_<time>.json`, not only the code. Then section 3.
-4. Run B, only after SAME and a new yes: the same command with `--plan 528163`, `528165`, up to `528172`, one after the other. The row must name each plan. After anything but SAME: stop.
+4. Run B, only after SAME and a new yes: the same command with the plan behind the row, `... g6_run_a_window.sh P-NNN 528163`, then `528165` up to `528172`, one after the other. The row must name each plan. After anything but SAME: stop.
 
 **Expected** (`INFERENCE` from round 3 and the short start)
 
@@ -88,12 +102,13 @@ nice -n 15 ~/.venvs/rubiknetic/bin/python -B experiments/D49_g6_offline/g6_compi
 
 ## 8. For the independent reader
 
-1. Are the outcomes complete, and is "to the last digit" right? Is anything left out of the comparison that matters?
-2. Can the process know the stored operations by any way? (Section 5; is a search for numbers of 8 digits enough?)
-3. The switch for plans from a reading is on in one new file, `g6_compile_one_inside.py`, inside this process only. Is it off everywhere else?
-4. The halting (`_Halt` in `g6_guard.py`): time not counted twice, never before "ready", nothing left behind. Are reader, solver and planner unchanged?
-5. Does the approval check do what it says (row on `main`, names the plan, one try)?
-6. Can the program report SAME without a real answer? Can a crash of our own look like DIFFERENT or NOT FINISHED?
-7. The result file: no private name, also if places differ.
+**Changed since `56e35b7a`; only this needs a second look** (guard and its caller side, comparison, input, approval check: unchanged)
+1. `g6_compile_one.py`, `say` and `tell`: an unread output is ignored, a log file is written; a window that has gone ends the run. Can the two be mixed up?
+2. `stop`, `ENDS` and the two `except` branches in `run`: signals to the program and to the guarded process give NOT FINISHED. Is the result still written, and is nothing left behind?
+3. `idle_shares`, `best_processor`, `give_processor`: the program gives up the lower processors, so that the guard, which takes the lowest one allowed, gets the chosen one. Does that loosen anything? The number of the processor stays hidden from the process as before.
+4. The refusal without a terminal, and `g6_run_a_window.sh`.
+5. Code 45 for a dry run, `read_as`, and the new words in sections 3, 4, 5 and 7.
 
-**What the tests do not show:** the real compiler, planner and MuJoCo with this start file; how long a compile takes in the guard; whether the timer that calls Python in every collision slows it down.
+Known and left: the guard counts waiting for the processor as time. If another program takes the chosen processor later, the hour can still run out.
+
+**What the tests do not show:** the real compiler, planner and MuJoCo with this start file; how long a compile takes in the guard; whether the timer that calls Python in every collision slows it down; a real PowerShell window.
