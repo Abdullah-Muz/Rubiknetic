@@ -1,0 +1,183 @@
+{
+ "limit_deg": 2.0,
+ "by_round_and_hold": {
+  "D10 c1": {
+   "tours": 3,
+   "turns": 15,
+   "over_the_limit": 0,
+   "largest": [
+    [
+     1.817,
+     "s28145",
+     "t12",
+     "U2",
+     "tour finished"
+    ],
+    [
+     1.424,
+     "s28147",
+     "t8",
+     "B2",
+     "tour stopped"
+    ],
+    [
+     1.271,
+     "s28145",
+     "t10",
+     "L2",
+     "tour finished"
+    ],
+    [
+     1.24,
+     "s28149",
+     "t6",
+     "B2",
+     "tour stopped"
+    ]
+   ]
+  },
+  "D10 straddle": {
+   "tours": 3,
+   "turns": 9,
+   "over_the_limit": 0,
+   "largest": [
+    [
+     1.519,
+     "s28146",
+     "t16",
+     "F2",
+     "tour finished"
+    ],
+    [
+     1.299,
+     "s28146",
+     "t12",
+     "R2",
+     "tour finished"
+    ],
+    [
+     0.879,
+     "s28148",
+     "t6",
+     "B",
+     "tour stopped"
+    ],
+    [
+     0.874,
+     "s28146",
+     "t10",
+     "B2",
+     "tour finished"
+    ]
+   ]
+  },
+  "PR2 straddle": {
+   "tours": 5,
+   "turns": 26,
+   "over_the_limit": 3,
+   "largest": [
+    [
+     2.263,
+     "s28157",
+     "t8",
+     "L2",
+     "tour finished"
+    ],
+    [
+     2.195,
+     "s28151",
+     "t18",
+     "D2",
+     "tour finished"
+    ],
+    [
+     2.155,
+     "s28153",
+     "t2",
+     "R'",
+     "tour stopped"
+    ],
+    [
+     1.737,
+     "s28157",
+     "t14",
+     "L2",
+     "tour finished"
+    ]
+   ]
+  },
+  "PR2 c1": {
+   "tours": 5,
+   "turns": 30,
+   "over_the_limit": 0,
+   "largest": [
+    [
+     1.563,
+     "s28160",
+     "t8",
+     "R2",
+     "tour finished"
+    ],
+    [
+     1.52,
+     "s28156",
+     "t10",
+     "R'",
+     "tour finished"
+    ],
+    [
+     1.481,
+     "s28154",
+     "t4",
+     "R2",
+     "tour finished"
+    ],
+    [
+     1.472,
+     "s28154",
+     "t6",
+     "L2",
+     "tour finished"
+    ]
+   ]
+  },
+  "PR3 c1": {
+   "tours": 10,
+   "turns": 60,
+   "over_the_limit": 0,
+   "largest": [
+    [
+     1.751,
+     "s28169",
+     "t18",
+     "R2",
+     "tour finished"
+    ],
+    [
+     1.398,
+     "s28164",
+     "t6",
+     "L2",
+     "tour finished"
+    ],
+    [
+     1.367,
+     "s28166",
+     "t16",
+     "D2",
+     "tour finished"
+    ],
+    [
+     1.318,
+     "s28169",
+     "t2",
+     "L2",
+     "tour finished"
+    ]
+   ]
+  }
+ },
+ "turns_compared": 140,
+ "largest_difference_rotation_deg": 4.985842433358201e-10,
+ "largest_difference_slip_mm": 2.1038726316646716e-14
+}
