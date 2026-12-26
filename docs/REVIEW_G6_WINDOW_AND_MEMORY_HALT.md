@@ -78,3 +78,53 @@ Own tests: `docs/review_g6_window_and_memory_halt_2026-12-26/test_window_and_mem
 - **Not run again:** `test_d49_compile_one.py`; the two forbidden files; the 11 cases of A1.
 - **Not checked:** real windows; the aiming launcher beside a real run of ours; the memory halt in the whole runner with a camera solve; real shortage of memory; the system's choice of whom to kill.
 - No command was refused, and no bare Python was started.
+
+---
+
+# Last short look at 679dfc3c, 2026-12-26
+
+**READY with exactly `679dfc3c`,** for run B and for the long plans. **`test_d49_one_window.py` may be used again,** also while the aiming launcher works.
+New tests: `test_last_look.py` in the same folder (9, all pass). Of my ten earlier ones, three fail now, as they should: those weaknesses are gone.
+
+## 1. The barred test
+
+Read first, then run once: 18 passed; the aiming launcher and its planning went on.
+- **By name:** its small processes are called by `-c` or `step.py`. Neither these nor their texts hold a name of the launcher's list at `73c70220`. A check inside the file refuses every other start.
+- **By memory map:** every small process shuts MuJoCo out in its first line, before anything else is loaded.
+- `test_d49_seeing.py` starts nothing but git; all names stand in made-up lists.
+
+## 2. The waiting of later steps
+
+| Question | Answer (`FACT`, tried with stand-ins) |
+|---|---|
+| Can it use a try? | No. Nothing is written before the step begins. A window closed during the waiting leaves no trace |
+| Can it hang? | No. It gives up after 10 minutes. It does not wait at all for something that does not pass by itself, such as a used try or a missing yes |
+| Can it begin beside another run? | Only after a question that found nothing. A run that begins in the few seconds after that question is not seen; that was so before. The lock is held during the waiting, so no window of ours comes in between |
+| Can it and the aiming launcher wait for each other for ever? | No. Ours gives up after 10 minutes, and then the launcher goes on |
+
+The rule "report anything but the good end" now stands at the end of every window, once, with both exceptions. It is right and clear.
+
+**The "run" branch in `tick`** is right. It continues only a guarded process that is halted, and only at a normal reading. In a solve nobody else halts it.
+
+## 3. Points a and b in §5.4
+
+**Both are stated fairly:** what happens today, what speaks for the other way, that the compiler is the more likely victim, and that nothing is decided. The numbers fit the runner's own estimate (1,003 and 1,484 MiB planned).
+One word in `G6_DECISIONS_FOR_USER_2026-12-24.md`: point a says there only "it should be rare". `PROPOSAL`, before he is asked: add "if it happens while a plan is being made, the planning program is the more likely one to be ended". This does not concern run B or the long plans.
+
+## 4. What is left, and may stay for these runs
+
+1. **A window that vanishes without any signal during the 10 minutes of waiting is not noticed** (`FACT`, tried). The run would then begin and go on without a window. It would still hold the lock, be seen by the aiming launcher and end at its limits. A closed window normally sends a signal, and that ends the step. To repair it, ask for the window once more after the waiting.
+2. **The commit in the result is the one from before the waiting.** Nobody should work in that folder during a run anyway.
+
+## 5. When no further look is needed
+
+- The runs start from `679dfc3c`, or from a later commit that changes only pages (`.md`) or tests.
+- **A look is needed again** if one of these changes: `g6_compile_one.py`, `g6_compile_long.py`, `g6_run_b.py`, `replay_g6_compile.py`, the window scripts, the start files, the guard and its inside, `gap_check.py` and the two D62 programs it loads, or a file on the guard's list.
+- Leave the two points of section 4 alone until after the runs. A repair now would cost another look and gain little.
+- Before the start the dry run once more, when the aiming runs are over. It says whether a run could begin.
+
+## 6. Ran, and not checked
+
+- **Author's tests, all passed:** one window 18, seeing 23, guard memory 11, long plans 55, run B 13; `test_d49_compile_one.py` in two parts, because the whole file takes longer than one command may: the first 29, then 24 chosen ones, of 49 in all. I did not check that every case was in one of the two parts.
+- **Not checked:** real windows; the real compiler and gap check with these programs; the aiming launcher beside a real run of ours; the memory halt in the whole runner.
+- No command was refused, and no bare Python was started.
