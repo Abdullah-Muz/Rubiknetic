@@ -1,0 +1,517 @@
+{
+ "what": "Aiming step 3: ten tours, their angles and simulated seconds, fixed before the first flight. Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.",
+ "row": "P-260",
+ "page": "DESIGN_AIM_V3.md",
+ "fixed_numbers_sha256": "d14ab6f510b64d9457d776e17e69722420a32056693cea5c72175dda0bf036f3",
+ "limit_deg": 1.0,
+ "tours": [
+  {
+   "number": 887101,
+   "moves": "L' D2 B R D2 B'",
+   "plan_sha256": "7009189eb2a401539f102b7db904fe98476177bb37fa19d22d678e57cd5ca785",
+   "seconds": 588.5,
+   "seconds_copies": {
+    "t6": 42.8,
+    "t16": 42.8
+   },
+   "least_gap_mm": {
+    "t6": 13.95,
+    "t16": 13.93
+   }
+  },
+  {
+   "number": 887104,
+   "moves": "D B2 R' B2 U B'",
+   "plan_sha256": "b6872c72c1e104344af524ae29ceb1c65022975c7d16862ae37ceac05d4701ae",
+   "seconds": 619.7,
+   "seconds_copies": {
+    "t6": 65.5,
+    "t14": 42.8
+   },
+   "least_gap_mm": {
+    "t6": 12.14,
+    "t14": 13.85
+   }
+  },
+  {
+   "number": 887105,
+   "moves": "U R B L2 B2 F",
+   "plan_sha256": "7da436c68d1e03bf070ffdd5b8b5e97707ead99d7241fc5477bbf2958ac59c41",
+   "seconds": 441.0,
+   "seconds_copies": {
+    "t6": 42.8,
+    "t10": 65.5
+   },
+   "least_gap_mm": {
+    "t6": 13.57,
+    "t10": 12.18
+   }
+  },
+  {
+   "number": 887107,
+   "moves": "L2 R2 U' B2 D2 U2",
+   "plan_sha256": "709642114dc48b69120fcaca55594fdff9abb1bd63014ebf0d27f1fcfc0ee8ac",
+   "seconds": 553.5,
+   "seconds_copies": {
+    "t2": 65.5,
+    "t4": 67.3,
+    "t12": 67.3,
+    "t14": 65.5,
+    "t16": 49.0
+   },
+   "least_gap_mm": {
+    "t2": 12.16,
+    "t4": 12.12,
+    "t12": 12.09,
+    "t14": 12.09,
+    "t16": 12.11
+   }
+  },
+  {
+   "number": 887108,
+   "moves": "L F B' L2 U L2",
+   "plan_sha256": "a6997c7a8a96c240342df5f61e6b44f65fd0b10149f9b987bd2b7340d7b2a680",
+   "seconds": 559.4,
+   "seconds_copies": {
+    "t10": 53.6,
+    "t16": 56.1
+   },
+   "least_gap_mm": {
+    "t10": 13.67,
+    "t16": 12.13
+   }
+  },
+  {
+   "number": 887111,
+   "moves": "B F2 R2 D2 B' F2",
+   "plan_sha256": "b788597f785c7d9f48a225a9e9b9270b56674503bb49bd5b2f92bb78efd04134",
+   "seconds": 605.7,
+   "seconds_copies": {
+    "t8": 69.3,
+    "t12": 74.2,
+    "t14": 42.8,
+    "t18": 49.0
+   },
+   "least_gap_mm": {
+    "t8": 12.09,
+    "t12": 12.08,
+    "t14": 13.98,
+    "t18": 12.09
+   }
+  },
+  {
+   "number": 887114,
+   "moves": "B2 D' U2 B' F2 R'",
+   "plan_sha256": "b41af561fa59aa6436ee38d4dcdd0790127e7eb6f0c322e3a4b78179f3464c12",
+   "seconds": 626.4,
+   "seconds_copies": {
+    "t4": 67.3,
+    "t8": 67.3,
+    "t16": 67.3
+   },
+   "least_gap_mm": {
+    "t4": 12.09,
+    "t8": 12.1,
+    "t16": 12.08
+   }
+  },
+  {
+   "number": 887115,
+   "moves": "L R' F L2 B F2",
+   "plan_sha256": "1302a38d6ae5cd2c1cc901d0839505bc685dc63259135bd7bf94bf8715c90fc7",
+   "seconds": 531.8,
+   "seconds_copies": {
+    "t10": 42.8,
+    "t16": 49.0
+   },
+   "least_gap_mm": {
+    "t10": 13.91,
+    "t16": 12.08
+   }
+  },
+  {
+   "number": 887116,
+   "moves": "D' U' B2 F2 L' F",
+   "plan_sha256": "0b3fb2c7810453d6639e191cb2ce97c0d69a9d9af5442b8bceb7206da9f2cafc",
+   "seconds": 663.7,
+   "seconds_copies": {
+    "t14": 70.5,
+    "t16": 67.3
+   },
+   "least_gap_mm": {
+    "t14": 12.15,
+    "t16": 12.12
+   }
+  },
+  {
+   "number": 887117,
+   "moves": "F2 U' D' L2 B2 D'",
+   "plan_sha256": "9a8c389501aae42cf3dca9381d7424c22741418db77fcb40ff1ac42a594b4dc5",
+   "seconds": 515.5,
+   "seconds_copies": {
+    "t2": 53.6,
+    "t12": 69.3,
+    "t14": 42.8
+   },
+   "least_gap_mm": {
+    "t2": 13.91,
+    "t12": 12.02,
+    "t14": 13.54
+   }
+  }
+ ],
+ "replaced": [],
+ "rows": [
+  {
+   "tour": 887101,
+   "tag": "t6",
+   "move": "D2",
+   "side": "+x",
+   "receive": 6,
+   "hand_deg": [
+    0.1512,
+    -0.1718,
+    -0.0
+   ],
+   "without_limit_deg": 0.2289
+  },
+  {
+   "tour": 887101,
+   "tag": "t16",
+   "move": "D2",
+   "side": "+x",
+   "receive": 16,
+   "hand_deg": [
+    -0.1203,
+    -0.0469,
+    -0.0
+   ],
+   "without_limit_deg": 0.1291
+  },
+  {
+   "tour": 887104,
+   "tag": "t6",
+   "move": "B2",
+   "side": "-y",
+   "receive": 6,
+   "hand_deg": [
+    0.5509,
+    -0.8346,
+    -0.0
+   ],
+   "without_limit_deg": 1.1968
+  },
+  {
+   "tour": 887104,
+   "tag": "t14",
+   "move": "B2",
+   "side": "+x",
+   "receive": 14,
+   "hand_deg": [
+    0.3493,
+    -0.1751,
+    -0.0
+   ],
+   "without_limit_deg": 0.3908
+  },
+  {
+   "tour": 887105,
+   "tag": "t6",
+   "move": "L2",
+   "side": "+x",
+   "receive": 6,
+   "hand_deg": [
+    0.93,
+    0.1499,
+    -0.0
+   ],
+   "without_limit_deg": 0.942
+  },
+  {
+   "tour": 887105,
+   "tag": "t10",
+   "move": "B2",
+   "side": "-y",
+   "receive": 10,
+   "hand_deg": [
+    0.891,
+    -0.4138,
+    -0.0
+   ],
+   "without_limit_deg": 0.9824
+  },
+  {
+   "tour": 887107,
+   "tag": "t2",
+   "move": "L2",
+   "side": "-y",
+   "receive": 2,
+   "hand_deg": [
+    0.7532,
+    -0.6028,
+    -0.0
+   ],
+   "without_limit_deg": 0.9647
+  },
+  {
+   "tour": 887107,
+   "tag": "t4",
+   "move": "R2",
+   "side": "+y",
+   "receive": 4,
+   "hand_deg": [
+    0.3869,
+    0.6105,
+    -0.0
+   ],
+   "without_limit_deg": 0.7228
+  },
+  {
+   "tour": 887107,
+   "tag": "t12",
+   "move": "B2",
+   "side": "+y",
+   "receive": 12,
+   "hand_deg": [
+    0.0965,
+    0.0938,
+    -0.0
+   ],
+   "without_limit_deg": 0.1346
+  },
+  {
+   "tour": 887107,
+   "tag": "t14",
+   "move": "D2",
+   "side": "-y",
+   "receive": 14,
+   "hand_deg": [
+    0.1603,
+    -0.2628,
+    -0.0
+   ],
+   "without_limit_deg": 0.3079
+  },
+  {
+   "tour": 887107,
+   "tag": "t16",
+   "move": "U2",
+   "side": "+y",
+   "receive": 16,
+   "hand_deg": [
+    0.3382,
+    0.5601,
+    -0.0
+   ],
+   "without_limit_deg": 0.6543
+  },
+  {
+   "tour": 887108,
+   "tag": "t10",
+   "move": "L2",
+   "side": "+x",
+   "receive": 10,
+   "hand_deg": [
+    0.7266,
+    0.4722,
+    -0.0
+   ],
+   "without_limit_deg": 0.8666
+  },
+  {
+   "tour": 887108,
+   "tag": "t16",
+   "move": "L2",
+   "side": "-y",
+   "receive": 16,
+   "hand_deg": [
+    0.4855,
+    -0.4165,
+    -0.0
+   ],
+   "without_limit_deg": 0.6397
+  },
+  {
+   "tour": 887111,
+   "tag": "t8",
+   "move": "F2",
+   "side": "+y",
+   "receive": 8,
+   "hand_deg": [
+    -0.125,
+    0.027,
+    -0.0
+   ],
+   "without_limit_deg": 0.1279
+  },
+  {
+   "tour": 887111,
+   "tag": "t12",
+   "move": "R2",
+   "side": "+y",
+   "receive": 12,
+   "hand_deg": [
+    -0.0468,
+    0.3884,
+    -0.0
+   ],
+   "without_limit_deg": 0.3912
+  },
+  {
+   "tour": 887111,
+   "tag": "t14",
+   "move": "D2",
+   "side": "+x",
+   "receive": 14,
+   "hand_deg": [
+    -0.0262,
+    -0.0903,
+    -0.0
+   ],
+   "without_limit_deg": 0.094
+  },
+  {
+   "tour": 887111,
+   "tag": "t18",
+   "move": "F2",
+   "side": "+y",
+   "receive": 18,
+   "hand_deg": [
+    0.1002,
+    -0.1277,
+    -0.0
+   ],
+   "without_limit_deg": 0.1623
+  },
+  {
+   "tour": 887114,
+   "tag": "t4",
+   "move": "B2",
+   "side": "+y",
+   "receive": 4,
+   "hand_deg": [
+    0.1511,
+    0.3003,
+    -0.0
+   ],
+   "without_limit_deg": 0.3362
+  },
+  {
+   "tour": 887114,
+   "tag": "t8",
+   "move": "U2",
+   "side": "+y",
+   "receive": 8,
+   "hand_deg": [
+    0.183,
+    0.0878,
+    -0.0
+   ],
+   "without_limit_deg": 0.2029
+  },
+  {
+   "tour": 887114,
+   "tag": "t16",
+   "move": "F2",
+   "side": "+y",
+   "receive": 16,
+   "hand_deg": [
+    0.085,
+    0.1766,
+    -0.0
+   ],
+   "without_limit_deg": 0.196
+  },
+  {
+   "tour": 887115,
+   "tag": "t10",
+   "move": "L2",
+   "side": "+x",
+   "receive": 10,
+   "hand_deg": [
+    0.2338,
+    -0.2686,
+    -0.0
+   ],
+   "without_limit_deg": 0.3561
+  },
+  {
+   "tour": 887115,
+   "tag": "t16",
+   "move": "F2",
+   "side": "+y",
+   "receive": 16,
+   "hand_deg": [
+    0.0876,
+    0.0744,
+    -0.0
+   ],
+   "without_limit_deg": 0.1149
+  },
+  {
+   "tour": 887116,
+   "tag": "t14",
+   "move": "B2",
+   "side": "-y",
+   "receive": 14,
+   "hand_deg": [
+    0.6289,
+    -0.7775,
+    -0.0
+   ],
+   "without_limit_deg": 1.2645
+  },
+  {
+   "tour": 887116,
+   "tag": "t16",
+   "move": "F2",
+   "side": "+y",
+   "receive": 16,
+   "hand_deg": [
+    0.3904,
+    0.667,
+    -0.0
+   ],
+   "without_limit_deg": 0.7728
+  },
+  {
+   "tour": 887117,
+   "tag": "t2",
+   "move": "F2",
+   "side": "+x",
+   "receive": 2,
+   "hand_deg": [
+    0.2249,
+    0.4591,
+    -0.0
+   ],
+   "without_limit_deg": 0.5112
+  },
+  {
+   "tour": 887117,
+   "tag": "t12",
+   "move": "L2",
+   "side": "+y",
+   "receive": 12,
+   "hand_deg": [
+    0.1434,
+    -0.2206,
+    -0.0
+   ],
+   "without_limit_deg": 0.2632
+  },
+  {
+   "tour": 887117,
+   "tag": "t14",
+   "move": "B2",
+   "side": "+x",
+   "receive": 14,
+   "hand_deg": [
+    0.9908,
+    -0.1353,
+    -0.0
+   ],
+   "without_limit_deg": 1.379
+  }
+ ]
+}
