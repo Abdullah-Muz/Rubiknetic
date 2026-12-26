@@ -1,0 +1,194 @@
+{
+ "releases": {
+  "D10": 18,
+  "PR2": 40,
+  "PR3": 82
+ },
+ "forms": {
+  "present": {
+   "PR2 and PR3": {
+    "per tour": 0.01307,
+    "in 10": 0.123,
+    "in 20": 0.231,
+    "range_95_in_20": [
+     0.0,
+     0.531
+    ]
+   },
+   "PR3 alone": {
+    "per tour": 0.01961,
+    "in 10": 0.18,
+    "in 20": 0.327,
+    "range_95_in_20": [
+     0.0,
+     0.661
+    ]
+   },
+   "all three rounds": {
+    "per tour": 0.01089,
+    "in 10": 0.104,
+    "in 20": 0.197,
+    "range_95_in_20": [
+     0.0,
+     0.467
+    ]
+   }
+  },
+  "two looks": {
+   "PR2 and PR3": {
+    "per tour": 0.0,
+    "in 10": 0.0,
+    "in 20": 0.0,
+    "range_95_in_20": [
+     0.0,
+     0.0
+    ]
+   },
+   "PR3 alone": {
+    "per tour": 0.0,
+    "in 10": 0.0,
+    "in 20": 0.0,
+    "range_95_in_20": [
+     0.0,
+     0.0
+    ]
+   },
+   "all three rounds": {
+    "per tour": 0.0,
+    "in 10": 0.0,
+    "in 20": 0.0,
+    "range_95_in_20": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "fingers": {
+   "PR2 and PR3": {
+    "per tour": 0.0,
+    "in 10": 0.0,
+    "in 20": 0.0,
+    "range_95_in_20": [
+     0.0,
+     0.0
+    ]
+   },
+   "PR3 alone": {
+    "per tour": 0.0,
+    "in 10": 0.0,
+    "in 20": 0.0,
+    "range_95_in_20": [
+     0.0,
+     0.0
+    ]
+   },
+   "all three rounds": {
+    "per tour": 0.0,
+    "in 10": 0.0,
+    "in 20": 0.0,
+    "range_95_in_20": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "present with 1.5 N/s": {
+   "PR2 and PR3": {
+    "per tour": 0.00143,
+    "in 10": 0.014,
+    "in 20": 0.028,
+    "range_95_in_20": [
+     0.0,
+     0.082
+    ]
+   },
+   "PR3 alone": {
+    "per tour": 0.00215,
+    "in 10": 0.021,
+    "in 20": 0.042,
+    "range_95_in_20": [
+     0.0,
+     0.12
+    ]
+   },
+   "all three rounds": {
+    "per tour": 0.00119,
+    "in 10": 0.012,
+    "in 20": 0.024,
+    "range_95_in_20": [
+     0.0,
+     0.069
+    ]
+   }
+  }
+ },
+ "worse": {
+  "1 times as long, 1 times as deep": {
+   "present": 0.231,
+   "two looks": 0.0,
+   "fingers": 0.0,
+   "present with 1.5 N/s": 0.028
+  },
+  "1.25 times as long, 1 times as deep": {
+   "present": 0.805,
+   "two looks": 0.0,
+   "fingers": 0.0,
+   "present with 1.5 N/s": 0.616
+  },
+  "1.5 times as long, 1 times as deep": {
+   "present": 0.962,
+   "two looks": 0.0,
+   "fingers": 0.0,
+   "present with 1.5 N/s": 0.826
+  },
+  "2 times as long, 1 times as deep": {
+   "present": 1.0,
+   "two looks": 0.0,
+   "fingers": 0.0,
+   "present with 1.5 N/s": 0.99
+  },
+  "1 times as long, 1.25 times as deep": {
+   "present": 0.748,
+   "two looks": 0.048,
+   "fingers": 0.0,
+   "present with 1.5 N/s": 0.482
+  },
+  "1 times as long, 1.5 times as deep": {
+   "present": 0.788,
+   "two looks": 0.0,
+   "fingers": 0.0,
+   "present with 1.5 N/s": 0.638
+  },
+  "1.5 times as long, 1.25 times as deep": {
+   "present": 0.757,
+   "two looks": 0.739,
+   "fingers": 0.0,
+   "present with 1.5 N/s": 0.743
+  },
+  "2 times as long, 1.5 times as deep": {
+   "present": 0.996,
+   "two looks": 0.748,
+   "fingers": 0.744,
+   "present with 1.5 N/s": 0.947
+  }
+ },
+ "load at the last look": {
+  "looks": [
+   4
+  ],
+  "smallest_N": 0.62,
+  "where": "s28170 k7",
+  "needed_N": 0.11
+ },
+ "low at the first look": {
+  "releases": 10,
+  "after a carry": 10,
+  "all after a carry": 75,
+  "arm B's fingers at the width of a cube at every look": 140
+ },
+ "the repair would have been used at least once": {
+  "in 10 tours": 0.123,
+  "in 20 tours": 0.231,
+  "note": "in all other tours a changed form decides exactly as the present one"
+ }
+}
