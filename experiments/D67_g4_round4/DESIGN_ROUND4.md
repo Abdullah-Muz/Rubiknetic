@@ -1,4 +1,4 @@
-# G4 practice round 4 (PR4): rules, draft 3
+# G4 practice round 4 (PR4): rules, draft 4
 
 **DRAFT, 2026-12-27. NOT APPROVED: only the preparation is (P-277).** No tour, plan or freeze is started from this page. The user sees rules and claim before the first tour. Labels: `FACT` with its source, everything unmarked is `PROPOSAL`. Read with it: `CLAIM_ROUND4.md`, `FOR_THE_USER_ROUND4.md`, `LOG_ROWS_DRAFT.md`, run card `experiments/E9_scored_g4/pilot_r4/RUN_CARD.md`.
 
@@ -45,7 +45,7 @@ Everything else as in round 3: compiler and settings, one-layer receives (c1), l
 | the record does not name both switches with exactly the registered value, an angle is not the plan's, or an unknown setting appears | both judges refuse it, each with its own reckoning from the plan |
 | the pose check of the handoffs is FAIL or cannot be made; the planned stop and restart does not work | as round 3 |
 
-If one judge fails a tour and the other passes it, the round is neither passed nor failed; the user decides. **No top-up, no second try, no tour taken out afterwards, for whatever reason.** A carry that moves the cube more than its warning value is a finding, not a failure (P-187).
+If one judge fails a tour and the other passes it, the round is neither passed nor failed; the reading names the tour and both words, also when the round broke off, and the user decides. **No top-up, no second try, no tour taken out afterwards, for whatever reason.** A carry that moves the cube more than its warning value is a finding, not a failure (P-187).
 
 **Expected** (`INFERENCE`, second reader `67825e1b`; odds of the twist, with 5 % false alarms in 20 tours assumed): the round passes with **0.82** (10 to 90 %: 0.61 to 0.95) by the curve, **0.55 by count alone.** Way 4 will probably not act.
 **What ten of ten would show:** a failure rate per tour of at most 26 % (95 % bound). It is a check that nothing breaks, no proof that the scored run will pass.
@@ -61,13 +61,14 @@ Round 3 needed an exception for a restart by hand (V8, P-222), made after its la
 |---|---|
 | no line about the end | **from outside:** the launcher itself was ended. A program error always comes back to the launcher, which then writes a line. If the computer's start number has changed: restart or power cut; if not: window closed |
 | Ctrl-C, or exit 129, 130, 143 | **from outside,** by hand |
-| a new kernel line about a process killed for want of memory names **a process of this run** (the launcher notes their numbers every 5 seconds) | **from outside,** memory |
+| the kernel killed **a process of this run** for want of memory (recognised as below) | **from outside,** memory |
 | the runner waited 6 hours in vain for memory before a tour (P-186 (3)) | **from outside,** no memory |
 | exit 137 without such a line | **from outside:** no program of ours kills itself like this |
-| a worker vanished, and the kernel killed something else for want of memory | **not known** |
+| a worker vanished, and the kernel killed something for want of memory that is not clearly ours | **not known** |
 | **anything else:** error text, crash, a worker that vanished without a kernel line | **from inside** |
 
-**The first "from inside" or "not known" in a tour allows another start and is reported. A second one in the same tour, of either kind, or 6 starts used: INCOMPLETE.** The cause is written down before any record is opened. An error that the program catches inside a tour is a record, and it fails. A changed frozen file, or another commit than at the first start: refused.
+**The first "from inside" or "not known" in a tour allows another start and is reported. A second one in the same tour, of either kind, or 6 starts used: INCOMPLETE. Nobody starts again within 7 days of the last sign of life: INCOMPLETE** (the programs write it down themselves).
+**What counts as our own kill:** the kernel's process numbers are not those seen inside Ubuntu, so they are not used. The launcher notes every 5 seconds the name and memory size of its own processes and of every other python process it can see. A kernel line is ours if one of our processes has the same name, a size within 0.5 % (about 6 MB), and vanished within 30 seconds of it. If another python process of that size vanished then, too, it is **not known,** never ours by guess. (Round 3, `FACT`: three python processes were killed within three minutes; the nearest in size to ours was 1.0 % larger and three minutes later.) Not seen are processes in another Linux on the same computer. A real kill has not been tried; if the sizes did not agree after all, the word would be "not known". The cause is written down before any record is opened. An error that the program catches inside a tour is a record, and it fails. A changed frozen file, or another commit than at the first start: refused.
 Nobody opens a record before the end. The run has its own window; it needs 4 GB free to start and 2 GB before each tour (round 3's values).
 
 **Beside other work on the same computer** (`PROPOSAL`, question 1 to the user): round 3's exception P-218 also for this round, proof run A, plans and gaps included. Results do not depend on the load; hours are reported as measured beside other work; the memory limits stay. The programs refuse only when another simulation of *this* project is running. The other work can use up the memory and end a start, as in round 3 (P-224); the rule above covers that.
@@ -109,7 +110,7 @@ Records and reports go to `main` in every case, without the robot program. Round
 
 | Run | What it shows | Hours |
 |---|---|---|
-| **A. Aiming tour 887114 of step 3 with the new program, both switches on.** At its first release the check is told once "no load", so that way 4 must act | the new program flies **exactly** what step 3 flew, bit for bit; its own angles are step 3's; way 4 waits, says "ok" and changes no motion; the new log changes nothing. **Both judges then read its record,** the first one that the new program has written. They may refuse only what is fixed beforehand (`judges_say`): the twist of t16 and its "missed detection", the first release (it was told something false), and the number of the draw (a development number). Anything else, or one of these missing, is DIFFERENT. This tour holds the hardest release and the largest twist on record | 2.4 (2 to 4) |
+| **A. Aiming tour 887114 of step 3 with the new program, both switches on.** At its first release the check is told once "no load", so that way 4 must act | the new program flies **exactly** what step 3 flew, bit for bit; its own angles are step 3's; way 4 waits, says "ok" at the second look **with a load of at least 0.11 N,** and changes no motion; the new log changes nothing. **Both judges then read its record,** the first one that the new program has written. They may refuse only what is fixed beforehand (`judges_say`): the twist of t16 and its "missed detection", the first release (it was told something false), and the number of the draw (a development number). Anything else, or one of these missing, is DIFFERENT. This tour holds the hardest release and the largest twist on record | 2.4 (2 to 4) |
 | B. A round 3 tour with both switches off | equals round 3: **can be dropped,** the texts are compared, and A would already differ | (1.9) |
 | C. A release with noise chosen so that today's rule stops | way 4 on real noise: **can be dropped,** A makes it act, and recorded signals with 600 noise draws have shown the rest | (2.4) |
 
@@ -126,7 +127,7 @@ Records and reports go to `main` in every case, without the robot program. Round
 
 ## 8. Where it runs, and the order
 
-`FACT`, checked: the runner asks for no branch name and no main. It asks for a git that works under Linux, clean frozen files, the same frozen files at every restart, and the package from its own folder. A worktree made by Windows fails the first point. So **everything runs from an own clone** (`C:\dev\Rubiknetic_pr4_run`, `make_clone.sh`, tried from GitHub: 35 of 35 model files, 5.4 GB) at commits of `g4-round4-kit` that are on GitHub. **`main` gets nothing of it before a pass:** a changed controller there would void round 3 as the round of record (P-210 (2)).
+`FACT`, checked: the runner asks for no branch name and no main. It asks for a git that works under Linux, clean frozen files, the same frozen files at every restart, and the package from its own folder. A worktree made by Windows fails the first point. So **everything runs from an own clone** (`C:\dev\Rubiknetic_pr4_run`, `make_clone.sh`, tried from GitHub: 35 of 35 model files, 5.4 GB) at commits of `g4-round4-kit` that are on GitHub. The branch contains main as of `a77ddb21` (P-280). **`main` gets nothing of it before a pass:** a changed controller there would void round 3 as the round of record (P-210 (2)).
 
 Second reader → rules and claim shown to the user → **his yes to the first tour** → rows in the log → clone → proof run A → seeds searched again → plans, gate, angles, second forecast, gaps; commits → `run_pilot.sh --check` → the ten tours → `after_round.sh` → report to the user.
 
