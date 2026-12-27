@@ -11,7 +11,7 @@ Why: P-239. The planner's own gap values can be too large, so every scored plan 
 4. **Every number compared agrees with 2026-12-24** (1,469 numbers and 3,705 values stored in the plans). That is the same method and shows only that nothing was broken.
 5. After every turn B's open fingertips pass the cube's edge with 2.2 mm to spare by geometry. **In the 60 turns of PR3 no force of a fingertip was recorded there** (section 6, corrected).
 6. **Three plans spoiled on purpose** were all found by the whole command (`results/spoiled_plans.md`).
-7. **The programs are newer than the results.** Added since: the hand-over with both hands closed, plans measured before a trial list exists, gaps below 5 mm, and the check that a result covers a finished list. The 28 plans have to be measured again before the programs are fixed for the scored plans (section 7).
+7. **Measured again on 2026-12-27 with the present programs** (checksum of all three `b8df50c1ef875a87824d847ab9100c541843345f1d7c890a99a6614ab30eda48`): all 28 plans, 4,858 paths, none touches, 22 below the planner's limit as before, none unmeasured. Every value of the earlier result is the same. New is the hand-over, 884 paths, smallest gap 1.9 mm between the two hands (grip depth straddle). Files `results/dev28_*_2026-12-27.*`; the earlier files are kept. All 43 tests pass, the ten with the robot's shapes included. Where this page still says that this has to be done (sections 2, 5 and 7), it is done.
 
 ## 2. How to run it
 
