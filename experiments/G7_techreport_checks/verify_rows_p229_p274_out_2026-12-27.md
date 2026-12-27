@@ -1,6 +1,6 @@
-# Numbers of rows P-229 to P-267 in the technical report
+# Numbers of rows P-229 to P-274 in the technical report and the README
 
-**178 checks, 0 mismatches; 0 numbers of 4.4.12 and of the new parts of 6.6 not covered.**
+**237 checks, 0 mismatches; 0 numbers of 4.4.12 and of the new parts of 6.6 not covered.**
 
 | What | Section | Result | Source |
 |---|---|---|---|
@@ -61,7 +61,6 @@
 | P-256 says: Low memory stopped s28169 twice | - | OK | P-256 |
 | the last tour of step 2 was stopped twice | 4.4.12 | OK | P-256 |
 | P-266 says: 0.53 of 48 machine-hours | - | OK | P-266 |
-| 0.53 of 48 | 4.4.12 | OK | P-266 |
 | P-260 says: at most 48 machine-hours | - | OK | P-260 |
 | at most 48 machine-hours | 4.4.12 | OK | P-260 |
 | P-260 says: forecast less twist 55 %, not decided 25 %, does not help 13 %, stopped by a serious fault 7 % | - | OK | P-260 |
@@ -107,8 +106,6 @@
 | P-252 says: d5 is the third development after R1's result was seen | - | OK | P-252 |
 | d5 is the third development after R1's result had been seen | 6.6 new | OK | P-252 |
 | passed 13 of 13 checks | 6.6 new | OK | rehearsal (c01e557a) |
-| P-254 says: About 1,056 pictures | - | OK | P-254 |
-| about 1,056 pictures | 6.6 new | OK | P-254 |
 | first start did not load; tiny test SAME; second start loaded with difference 0 | - | OK | G6 result files |
 | The first real start failed after 2.5 s | 4.6 | OK | 3407818f |
 | 4,805 values compared, largest difference 0.0, in 622 s and at most 528 MB | 4.6 | OK | 3cda99c4 |
@@ -120,7 +117,7 @@
 | 3,974 paths, most of them counted at both grip depths. None touches, 22 lie below a limit of the planner (16 transits, 6 carries); at the depth flown 7 do | 6.5 | OK | table of gaps (96820eb2), added up again |
 | no path touches, none unmeasured | - | OK | table of gaps (96820eb2), added up again |
 | The smallest gaps are 0.6 mm (the D10 carry past the stand, excluded since), 2.2 mm between arm B's open hand and the cube, and 9.1 mm between the arms | 6.5 | OK | table of gaps (96820eb2), added up again |
-| no path touches; 22 of 3,974 below a planner limit | 1 | OK | table of gaps (96820eb2), added up again |
+| first 22 of 3,974, P-261 | 1 | OK | table of gaps (96820eb2), added up again |
 | most paths counted at both depths: 3068 of 3974 stand in rows of 2 x 143 or 2 x 221 | - | OK | table of gaps (96820eb2), added up again |
 | scope of the second method | - | OK | dda3ecba |
 | P-265 says: 190 of 200 values agree within 0.001 mm, the other ten are not comparable | - | OK | P-265 |
@@ -177,11 +174,73 @@
 | (anything from about 15 to 80 % fits the data) | README | OK | P-227 |
 | P-238 says: over all 37 one-layer half turns a perfectly straight cube takes away about 0.25 | - | OK | P-238 |
 | it is only about a quarter | README | OK | P-238 |
-| P-266 says: the trial passed | - | OK | P-266 |
-| Its trial, without an angle, has passed (P-266). No result is stated here yet. | README | OK | P-266 |
 | D47 step 14: two views 63/66 on 22 states, one view 25/78 on 26 states, harsher noise 0 | - | OK | 6847a83 |
 | read 63 of 66 cases (22 states, three noise draws each); one view mostly answers "unknown" (25 of 78 cases read, 26 states) | README | OK | 6847a83 |
-| no pair of the two curves is written as a range in the README proposal | - | OK | P-242 |
+| no pair of the two curves is written as a range in the README | - | OK | P-242 |
+| word, whole tours, 27 pairs, 10 tours, none left out or ended early | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| the fixed sentence is that of step 2 and stands in P-271 | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| G, chance test, G without three largest: file equals the values worked out again | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| 9 of 10 whole tours would have passed G4's own rules | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| / G at least 0.25 / 0.38 / yes / | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| / chance test over whole tours at most 0.05 / 0.043 (44 of 1,024 ways) / yes, only just / | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| / twist in the turn, as G4 counts it (27 half turns) / 1.18 / 0.73 / | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| before the turn: worked out again from 27 pairs | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| / crookedness before the turn / 0.40 / 0.53 (more crooked) / | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| after the turn: worked out again from 27 pairs | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| / crookedness after the turn / 0.83 / 0.44 / | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| after the next handoff: worked out again from 23 pairs | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| / crookedness after the next handoff (23 half turns) / 1.54 / 1.15 / | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| In three of the ten tours (887105, 887111, 887115) the sum of the squared twist was larger with the angle | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| three tours with more twist | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| smaller in 18 of 27 half turns and larger in 9 | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| G is 0.22, below the line of 0.25 | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| one half turn above 2.0 degrees, the same with and without the angle | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| The tenth tour, 887114, failed: its half turn t16 twisted the cube by 2.12° (limit 2.0°; G4's points 5.2 and 5.4). Without the angle the same turn twisted it by 2.83° | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| two half turns above 1.5 degrees with the angle | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| Only one of the 27 was above 2.0°, with the angle and without it. Two were above 1.5° with the angle | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| the mean square (0.73) is higher than in step 2 (0.43), and higher than the 0.37 to 0.44 that the page expected | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| 0.37 to 0.44 stands in the page | - | OK | af02e2ed |
+| So their 1.18 is not today's robot, which has 0.94 so far (37 half turns) | 4.4.12 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| P-271 says: 29.78 of 48 machine-hours used, no interruption | - | OK | P-271 |
+| 29.78 of 48 | 4.4.12 | OK | P-271 |
+| P-270 says: 27 half turns to be aimed at; every turned target reached; smallest gap 12.0 mm | - | OK | P-270 |
+| 27 half turns, no plan replaced, smallest gap 12.0 mm | 4.4.12 | OK | P-270 |
+| drop check: both ways NOT TESTED, all releases held, none above 1 per cent | - | OK | 7507c2e5 |
+| In all 86 releases the cube was held, and at none was today's check at more than 1 % for a false alarm | 4.4.12 | OK | 7507c2e5 |
+| P-272 says: brought no counted half turn from above the limit to below it | - | OK | P-272 |
+| The angle brought no counted half turn from above the limit to below it | 4.4.12 | OK | P-272 |
+| The mean square of the twist was 0.73 deg² with the angle and 1.18 without it; 18 of 27 half turns twisted less, 9 more | README | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| the chance test was met only just (0.043, rule at most 0.05); - without the three largest turns the gain is 0.22, below the 0.25 | README | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| (0.73 instead of 0.37 to 0.44 deg²) | README | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| in three of the ten tours the twist was larger with the angle | README | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| Mean square 0.73 instead of 1.18 deg²; the chance test was met only just | 1 | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| report: the fixed sentence stands there word for word | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| report: the tours that would have passed stand directly behind the word at all 8 places | - | OK | P-271 |
+| README: the fixed sentence stands there word for word | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
+| README: the tours that would have passed stand directly behind the word at all 3 places | - | OK | P-271 |
+| three setups, all PASS, all lines met, d3 refused all, none breaks the old camera lines | - | OK | result of R6 (de4a6f44) |
+| / place of the cube within 120 mm / 0.35 mm / 0.032 / 0.043 / 0.038 / | 6.6 new | OK | result of R6 (de4a6f44) |
+| / largest error of a camera's place (decides nothing) / – / 0.52 mm / 0.45 mm / 0.61 mm / | 6.6 new | OK | result of R6 (de4a6f44) |
+| / size of the cube / 0.5 % / -0.25 % / -0.23 % / -0.26 % / | 6.6 new | OK | result of R6 (de4a6f44) |
+| P-273 says: Poses replaced because of contact: 5, 1, 5 | - | OK | P-273 |
+| / poses replaced because of contact / – / 5 / 1 / 5 / | 6.6 new | OK | P-273 |
+| P-273 says: 1,056 pictures, one start, no step lost or repeated | - | OK | P-273 |
+| 1,056 pictures, one start, nothing lost or repeated | 6.6 new | OK | P-273 |
+| a true rate of refusals of up to 63 % (one-sided 95 %) | 6.6 new | OK | exact limit for 3 of 3 |
+| three of three still allows a true rate of refusals of up to 63 % | README | OK | exact limit for 3 of 3 |
+| The cube was at most 0.043 mm off (line 0.35 mm) | README | OK | result of R6 (de4a6f44) |
+| The cube was at most 0.043 mm off | 4.5 | OK | result of R6 (de4a6f44) |
+| P-273 says: the cameras were moved by at most 1.5 deg and 1.5 %, the 2 to 5 of S8a were not tried | - | OK | P-273 |
+| The cameras were moved by at most 1.5° and 1.5 %. The 2 to 5 of the planned large test S8a were not tried | 6.6 new | OK | P-273 |
+| P-273 says: accepted setups that break the plan's old camera lines: 0 of 3 | - | OK | P-273 |
+| Accepted setups that break the plan's old camera lines: 0 of 3 | 6.6 new | OK | P-273 |
+| P-273 says: with a pass expected in about 9 of 10 cases | - | OK | P-273 |
+| with a pass expected in about 9 of 10 cases | 6.6 new | OK | P-273 |
+| every earlier row stands unchanged in the new table | - | OK | 49c9146c |
+| new table: nothing touches, nothing unmeasured | - | OK | 49c9146c |
+| 884 more paths, smallest gap 1.9 mm between the arms, with the two-layer grip. In all 28 plans that makes 4,858 paths; none touches, 22 lie below | 6.5 | OK | 49c9146c |
+| no path touches; 22 of 4,858 below a planner limit, the hand-over now included | 1 | OK | 49c9146c |
+| The smallest gap there is 1.9 mm, with the two-layer grip | README | OK | 49c9146c |
 
 ## Numbers not covered
 
@@ -189,7 +248,7 @@ none
 
 ## Files read (SHA-256)
 
-- `f7d2846d:docs/DECISION_LOG.md` 0d42d8cd7d4f281e6f5a1ee217b31e7e748c43bcc6aa5f2a01440a8ac647980d
+- `f671a5d1:docs/DECISION_LOG.md` fe89fa656d524d1febbb11e8cd23cda729e71789e5cf53776456edbe856c9625
 - `961eccde:experiments/D62_g4_repairs/results/REPORT_aim_step1_2026-12-25.json` 908e471a14b72fb46d74c3a4ad835f9747ae68e0f6b11935f0f4d9c4a7f3a343
 - `8aed2970:experiments/D62_g4_repairs/results/REPORT_aim_step2_2026-12-26.json` 53336d6a9c99eaadca3bb7b7209232d3ea66cceb1ed14c97a22455cb04e3ae22
 - `af02e2ed:experiments/D62_g4_repairs/DRAFT_AIM_V3_NEW_TOURS_V2.md` 5a6b0281b126480a62e86a81665556f7d8147b3e3781d515bfebb695eca81c5f
@@ -206,4 +265,8 @@ none
 - `dda3ecba:docs/REVIEW_D64_GAP_CHECK.md` 6c2de33368e76f042db4ab45aa0c1dc9505a65b06cac7804518b88854eb1dffa
 - `529a798d:docs/REPRODUCE.md` f23772bfde39b710c12583465fe9bfe1567938ae95675fe0c323cad31ca771bb
 - `6847a83:experiments/D47_g5_perception/README.md` 72fd94215a1a25c3e7a26dca936f395cb429a9b9d269d93de022b6c41269515d
-- the report itself: e0b3786d186046a58f68782e7b0e5a50a35be53a1e88e133f00a5ec0349124df
+- `5d75ae6a:experiments/D62_g4_repairs/results/REPORT_aim_step3_2026-12-27.json` 0c6e37acad68d189284bd39abbe4a68bfe9ae5e38c0891c553f5b54e93351fc4
+- `7507c2e5:experiments/D65_drop_check_plan/results/READING_ten_tours_2026-12-27.json` 9a3c99852bbe166f65cdfea190addcc65fb9fc186e8e755df3e7eacd6ea69842
+- `de4a6f44:experiments/D47_g5_perception/results_step24_r6.json` c6b96f4a92a5303178c46c5eeef559b97c39e7ddb83117b32251a414297ce83b
+- `49c9146c:experiments/D64_scored_plan_checks/results/dev28_gaps_2026-12-27.md` f0b3ac1038bc2e3f15d0a76e968620ddacb7c162c5c373e4ae7f49e38b287dec
+- the report itself: 6b49d42eafd8e3cc9eb00171918c6622a4e3f78015db82a2325ca909f832e671
