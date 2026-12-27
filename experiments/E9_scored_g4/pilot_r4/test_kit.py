@@ -290,7 +290,7 @@ def test_proof_run_a_sees_every_difference():
     assert but(lambda o, n, a, b: n["turn_places"]["TURN_t4"]["gripped"].update(axis_B=[]))
 
 
-STEP3 = Path(os.environ.get("PR4_STEP3", "/mnt/c/dev/Rubiknetic_wt_d62_design/experiments/D62_g4_repairs/out/aim3/d887114"))
+STEP3 = Path("/mnt/c/dev/Rubiknetic_wt_d62_design/experiments/D62_g4_repairs/out/aim3/d887114")
 
 
 @pytest.mark.skipif(not (STEP3 / "SEALED_tour.json").is_file(), reason="step 3's record is on this computer only")
