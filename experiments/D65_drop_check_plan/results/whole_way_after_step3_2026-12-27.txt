@@ -1,0 +1,16 @@
+before (less .55, gone .45): {'1 leave it': 0.32, 'aiming, 1 leave it': 0.48, 'aiming and 4 in one round': 0.6, 'the round for aiming and 4 passes': 0.94}
+today 0.15 gone 0.22: {'1 leave it': 0.6, 'aiming, 1 leave it': 0.67, 'aiming and 4 in one round': 0.86, 'the round for aiming and 4 passes': 0.94} no way back: 0.82 aimed twist alone, 20 tours fail: 0.06
+today 0.15 gone 0.38: {'1 leave it': 0.6, 'aiming, 1 leave it': 0.68, 'aiming and 4 in one round': 0.89, 'the round for aiming and 4 passes': 0.96} no way back: 0.86 aimed twist alone, 20 tours fail: 0.04
+today 0.15 gone 0.45: {'1 leave it': 0.6, 'aiming, 1 leave it': 0.69, 'aiming and 4 in one round': 0.89, 'the round for aiming and 4 passes': 0.96} no way back: 0.87 aimed twist alone, 20 tours fail: 0.03
+today 0.5 gone 0.22: {'1 leave it': 0.32, 'aiming, 1 leave it': 0.48, 'aiming and 4 in one round': 0.62, 'the round for aiming and 4 passes': 0.85} no way back: 0.58 aimed twist alone, 20 tours fail: 0.24
+today 0.5 gone 0.38: {'1 leave it': 0.32, 'aiming, 1 leave it': 0.59, 'aiming and 4 in one round': 0.79, 'the round for aiming and 4 passes': 0.92} no way back: 0.77 aimed twist alone, 20 tours fail: 0.1
+today 0.5 gone 0.45: {'1 leave it': 0.32, 'aiming, 1 leave it': 0.62, 'aiming and 4 in one round': 0.84, 'the round for aiming and 4 passes': 0.94} no way back: 0.82 aimed twist alone, 20 tours fail: 0.07
+today 0.6 gone 0.22: {'1 leave it': 0.24, 'aiming, 1 leave it': 0.4, 'aiming and 4 in one round': 0.53, 'the round for aiming and 4 passes': 0.81} no way back: 0.48 aimed twist alone, 20 tours fail: 0.31
+today 0.6 gone 0.38: {'1 leave it': 0.24, 'aiming, 1 leave it': 0.54, 'aiming and 4 in one round': 0.73, 'the round for aiming and 4 passes': 0.9} no way back: 0.71 aimed twist alone, 20 tours fail: 0.14
+today 0.6 gone 0.45: {'1 leave it': 0.24, 'aiming, 1 leave it': 0.59, 'aiming and 4 in one round': 0.8, 'the round for aiming and 4 passes': 0.93} no way back: 0.78 aimed twist alone, 20 tours fail: 0.09
+today 0.8 gone 0.22: {'1 leave it': 0.11, 'aiming, 1 leave it': 0.22, 'aiming and 4 in one round': 0.29, 'the round for aiming and 4 passes': 0.67} no way back: 0.26 aimed twist alone, 20 tours fail: 0.52
+today 0.8 gone 0.38: {'1 leave it': 0.11, 'aiming, 1 leave it': 0.4, 'aiming and 4 in one round': 0.55, 'the round for aiming and 4 passes': 0.83} no way back: 0.53 aimed twist alone, 20 tours fail: 0.27
+today 0.8 gone 0.45: {'1 leave it': 0.11, 'aiming, 1 leave it': 0.48, 'aiming and 4 in one round': 0.67, 'the round for aiming and 4 passes': 0.88} no way back: 0.66 aimed twist alone, 20 tours fail: 0.18
+today 37+27 64 over 2: 1 shape/scale [1.76 0.99] 32 turns: at least one over 0.64 80% range [0.31 0.61 0.84] by count alone 0.4
+aimed 27 27 over 2: 1 shape/scale [1.68 0.81] 32 turns: at least one over 0.29 80% range [0.01 0.19 0.57] by count alone 0.7
+without, same 27 27 over 2: 1 shape/scale [1.84 1.06] 32 turns: at least one over 0.73 80% range [0.08 0.64 0.95] by count alone 0.7
