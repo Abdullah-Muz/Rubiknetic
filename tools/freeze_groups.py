@@ -73,6 +73,7 @@ RL_MODULES = ("gymnasium", "stable_baselines3", "torch")
 NON_GATE_ENV.update({
     "D51_X_DIAGNOSTIC_IMPORT_OK": "set (not a gate) by D51 test_x_t18_variants so its diagnostic module imports",
     "KIT_CALLS": "synthetic: call log of the stub scripts inside pilot_r3 test_kit",
+    "D64_CODE": "input: optional checkout with the robot's shapes for the D64 gap-check tests (default: this repository)",
     "KIT_CHECK_RC": "synthetic: exit code of the stub plan check inside pilot_r3 test_kit",
 })
 
