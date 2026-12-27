@@ -1,0 +1,1110 @@
+{
+ "mean square of the twist, flown (deg2)": {
+  "without": 1.18,
+  "aimed": 0.73
+ },
+ "what one step adds to the error of the forecast: number, mean square (deg2)": {
+  "push": {
+   "learnt on (D10, PR2)": {
+    "pair of handoffs": [
+     57,
+     0.053
+    ],
+    "carry": [
+     35,
+     0.006
+    ],
+    "half turn": [
+     17,
+     0.139
+    ],
+    "quarter turn": [
+     28,
+     0.242
+    ]
+   },
+   "PR3 and the ten tours": {
+    "pair of handoffs": [
+     168,
+     0.069
+    ],
+    "carry": [
+     95,
+     0.006
+    ],
+    "half turn": [
+     47,
+     0.216
+    ],
+    "quarter turn": [
+     73,
+     0.287
+    ]
+   }
+  },
+  "axis": {
+   "learnt on (D10, PR2)": {
+    "pair of handoffs": [
+     57,
+     0.053
+    ],
+    "carry": [
+     35,
+     0.006
+    ],
+    "half turn": [
+     17,
+     0.136
+    ],
+    "quarter turn": [
+     28,
+     0.135
+    ]
+   },
+   "PR3 and the ten tours": {
+    "pair of handoffs": [
+     168,
+     0.069
+    ],
+    "carry": [
+     95,
+     0.006
+    ],
+    "half turn": [
+     47,
+     0.171
+    ],
+    "quarter turn": [
+     73,
+     0.089
+    ]
+   }
+  }
+ },
+ "where the rest with the angle comes from (deg2)": {
+  "forecast of the cube's place": 0.53,
+  "goal of the table beside the axis": 0.07,
+  "left over of the rule": 0.11,
+  "about the turn axis": 0.08,
+  "factor from place to twist, squared": 1.7
+ },
+ "forecast miss (deg2)": {
+  "first aimed turn of a tour": 0.17,
+  "later ones": 0.4,
+  "rule push": 0.31,
+  "rule axis": 0.23,
+  "earlier aims of the tour not counted, as the table does": 0.31
+ },
+ "asked angle cut at 1.0 deg": 3,
+ "POST HOC: with the new rule for turns, numbers from D10 and PR2 only": {
+  "push": {
+   "mean square reckoned": 0.79,
+   "largest": [
+    [
+     2.48,
+     "d887114",
+     "t16"
+    ],
+    [
+     1.47,
+     "d887115",
+     "t16"
+    ],
+    [
+     1.43,
+     "d887105",
+     "t10"
+    ]
+   ]
+  },
+  "axis": {
+   "mean square reckoned": 0.72,
+   "largest": [
+    [
+     1.87,
+     "d887114",
+     "t16"
+    ],
+    [
+     1.39,
+     "d887116",
+     "t16"
+    ],
+    [
+     1.33,
+     "d887115",
+     "t16"
+    ]
+   ]
+  }
+ },
+ "where both rules differ by more than 0.3 deg": {
+  "turns": 7,
+  "new rule nearer to what was needed": 6
+ },
+ "POST HOC: best size of the angle (1 = as flown)": {
+  "ten tours": 0.78,
+  "steps 1 and 2": 0.73,
+  "mean square of the twist at 0.75 and at 1, all 40": [
+   0.58,
+   0.63
+  ]
+ },
+ "POST HOC: aim only from 0.57 deg, mean square (as flown beside it)": {
+  "ten tours": [
+   0.81,
+   0.73
+  ],
+  "steps 1 and 2": [
+   0.38,
+   0.43
+  ]
+ },
+ "turns": [
+  {
+   "tour": "d887101",
+   "turn": "t6",
+   "without": 0.43,
+   "with": 0.19,
+   "push": {
+    "miss": 0.33,
+    "asked": [
+     -0.22,
+     0.07
+    ],
+    "off": 0.38,
+    "reckoned twist": 0.25
+   },
+   "axis": {
+    "miss": 0.24,
+    "asked": [
+     -0.03,
+     -0.34
+    ],
+    "off": 0.24,
+    "reckoned twist": 0.82
+   },
+   "flown": {
+    "asked": [
+     -0.15,
+     0.17
+    ],
+    "needed": [
+     0.1,
+     -0.14
+    ],
+    "followed": 1.05
+   }
+  },
+  {
+   "tour": "d887101",
+   "turn": "t16",
+   "without": 0.49,
+   "with": 0.37,
+   "push": {
+    "miss": 0.49,
+    "asked": [
+     0.12,
+     0.06
+    ],
+    "off": 0.34,
+    "reckoned twist": 0.52
+   },
+   "axis": {
+    "miss": 0.56,
+    "asked": [
+     0.24,
+     0.26
+    ],
+    "off": 0.56,
+    "reckoned twist": 0.82
+   },
+   "flown": {
+    "asked": [
+     0.12,
+     0.05
+    ],
+    "needed": [
+     0.05,
+     -0.27
+    ],
+    "followed": 0.54
+   }
+  },
+  {
+   "tour": "d887104",
+   "turn": "t6",
+   "without": 1.04,
+   "with": 0.2,
+   "push": {
+    "miss": 0.3,
+    "asked": [
+     -0.62,
+     0.79
+    ],
+    "off": 0.18,
+    "reckoned twist": 0.26
+   },
+   "axis": {
+    "miss": 0.1,
+    "asked": [
+     -0.54,
+     0.61
+    ],
+    "off": 0.1,
+    "reckoned twist": 0.19
+   },
+   "flown": {
+    "asked": [
+     -0.55,
+     0.83
+    ],
+    "needed": [
+     -0.65,
+     0.61
+    ],
+    "followed": 0.98
+   }
+  },
+  {
+   "tour": "d887104",
+   "turn": "t14",
+   "without": 0.88,
+   "with": 0.43,
+   "push": {
+    "miss": 0.47,
+    "asked": [
+     -0.43,
+     0.17
+    ],
+    "off": 0.43,
+    "reckoned twist": 0.45
+   },
+   "axis": {
+    "miss": 0.21,
+    "asked": [
+     -0.33,
+     -0.42
+    ],
+    "off": 0.21,
+    "reckoned twist": 0.61
+   },
+   "flown": {
+    "asked": [
+     -0.35,
+     0.18
+    ],
+    "needed": [
+     -0.25,
+     -0.22
+    ],
+    "followed": 0.87
+   }
+  },
+  {
+   "tour": "d887105",
+   "turn": "t6",
+   "without": 0.58,
+   "with": 0.6,
+   "push": {
+    "miss": 0.48,
+    "asked": [
+     -0.97,
+     -0.24
+    ],
+    "off": 0.58,
+    "reckoned twist": 0.77
+   },
+   "axis": {
+    "miss": 0.5,
+    "asked": [
+     -0.77,
+     -0.09
+    ],
+    "off": 0.5,
+    "reckoned twist": 0.48
+   },
+   "flown": {
+    "asked": [
+     -0.93,
+     -0.15
+    ],
+    "needed": [
+     -0.43,
+     -0.46
+    ],
+    "followed": 0.89
+   }
+  },
+  {
+   "tour": "d887105",
+   "turn": "t10",
+   "without": 0.25,
+   "with": 1.21,
+   "push": {
+    "miss": 0.62,
+    "asked": [
+     -0.89,
+     0.32
+    ],
+    "off": 0.85,
+    "reckoned twist": 1.43
+   },
+   "axis": {
+    "miss": 0.56,
+    "asked": [
+     -0.6,
+     0.25
+    ],
+    "off": 0.56,
+    "reckoned twist": 1.05
+   },
+   "flown": {
+    "asked": [
+     -0.89,
+     0.41
+    ],
+    "needed": [
+     -0.12,
+     -0.03
+    ],
+    "followed": 0.7
+   }
+  },
+  {
+   "tour": "d887107",
+   "turn": "t2",
+   "without": 1.04,
+   "with": 0.86,
+   "push": {
+    "miss": 0.2,
+    "asked": [
+     -0.75,
+     0.6
+    ],
+    "off": 0.43,
+    "reckoned twist": 0.7
+   },
+   "axis": {
+    "miss": 0.2,
+    "asked": [
+     -0.53,
+     0.52
+    ],
+    "off": 0.2,
+    "reckoned twist": 0.44
+   },
+   "flown": {
+    "asked": [
+     -0.75,
+     0.6
+    ],
+    "needed": [
+     -0.39,
+     0.38
+    ],
+    "followed": 1.07
+   }
+  },
+  {
+   "tour": "d887107",
+   "turn": "t4",
+   "without": 1.24,
+   "with": 0.72,
+   "push": {
+    "miss": 0.68,
+    "asked": [
+     -0.32,
+     -0.52
+    ],
+    "off": 0.67,
+    "reckoned twist": 0.78
+   },
+   "axis": {
+    "miss": 0.6,
+    "asked": [
+     -0.1,
+     -0.35
+    ],
+    "off": 0.6,
+    "reckoned twist": 0.76
+   },
+   "flown": {
+    "asked": [
+     -0.39,
+     -0.61
+    ],
+    "needed": [
+     0.27,
+     -0.82
+    ],
+    "followed": 1.12
+   }
+  },
+  {
+   "tour": "d887107",
+   "turn": "t12",
+   "without": 0.95,
+   "with": 0.67,
+   "push": {
+    "miss": 0.72,
+    "asked": [
+     -0.1,
+     -0.07
+    ],
+    "off": 0.55,
+    "reckoned twist": 0.77
+   },
+   "axis": {
+    "miss": 0.68,
+    "asked": [
+     -0.13,
+     0.09
+    ],
+    "off": 0.68,
+    "reckoned twist": 0.93
+   },
+   "flown": {
+    "asked": [
+     -0.1,
+     -0.09
+    ],
+    "needed": [
+     -0.39,
+     -0.54
+    ],
+    "followed": 1.23
+   }
+  },
+  {
+   "tour": "d887107",
+   "turn": "t14",
+   "without": 0.93,
+   "with": 0.79,
+   "push": {
+    "miss": 0.2,
+    "asked": [
+     -0.17,
+     0.28
+    ],
+    "off": 0.37,
+    "reckoned twist": 0.91
+   },
+   "axis": {
+    "miss": 0.14,
+    "asked": [
+     0.1,
+     0.22
+    ],
+    "off": 0.14,
+    "reckoned twist": 0.63
+   },
+   "flown": {
+    "asked": [
+     -0.16,
+     0.26
+    ],
+    "needed": [
+     0.19,
+     0.34
+    ],
+    "followed": 0.79
+   }
+  },
+  {
+   "tour": "d887107",
+   "turn": "t16",
+   "without": 1.11,
+   "with": 0.14,
+   "push": {
+    "miss": 0.51,
+    "asked": [
+     -0.33,
+     -0.52
+    ],
+    "off": 0.44,
+    "reckoned twist": 0.27
+   },
+   "axis": {
+    "miss": 0.49,
+    "asked": [
+     -0.1,
+     -0.37
+    ],
+    "off": 0.49,
+    "reckoned twist": 0.48
+   },
+   "flown": {
+    "asked": [
+     -0.34,
+     -0.56
+    ],
+    "needed": [
+     -0.02,
+     -0.84
+    ],
+    "followed": 1.09
+   }
+  },
+  {
+   "tour": "d887108",
+   "turn": "t10",
+   "without": 1.19,
+   "with": 0.76,
+   "push": {
+    "miss": 0.4,
+    "asked": [
+     -0.7,
+     -0.37
+    ],
+    "off": 0.52,
+    "reckoned twist": 0.26
+   },
+   "axis": {
+    "miss": 0.01,
+    "asked": [
+     -0.52,
+     0.12
+    ],
+    "off": 0.01,
+    "reckoned twist": 0.57
+   },
+   "flown": {
+    "asked": [
+     -0.73,
+     -0.47
+    ],
+    "needed": [
+     -0.51,
+     0.12
+    ],
+    "followed": 0.93
+   }
+  },
+  {
+   "tour": "d887108",
+   "turn": "t16",
+   "without": 0.88,
+   "with": 0.5,
+   "push": {
+    "miss": 0.18,
+    "asked": [
+     -0.5,
+     0.41
+    ],
+    "off": 0.21,
+    "reckoned twist": 0.66
+   },
+   "axis": {
+    "miss": 0.33,
+    "asked": [
+     -0.37,
+     0.18
+    ],
+    "off": 0.33,
+    "reckoned twist": 0.71
+   },
+   "flown": {
+    "asked": [
+     -0.49,
+     0.42
+    ],
+    "needed": [
+     -0.31,
+     0.51
+    ],
+    "followed": 0.82
+   }
+  },
+  {
+   "tour": "d887111",
+   "turn": "t8",
+   "without": 0.87,
+   "with": 1.19,
+   "push": {
+    "miss": 0.79,
+    "asked": [
+     0.11,
+     -0.01
+    ],
+    "off": 0.87,
+    "reckoned twist": 1.04
+   },
+   "axis": {
+    "miss": 0.92,
+    "asked": [
+     0.15,
+     -0.16
+    ],
+    "off": 0.92,
+    "reckoned twist": 1.13
+   },
+   "flown": {
+    "asked": [
+     0.12,
+     -0.03
+    ],
+    "needed": [
+     -0.77,
+     -0.06
+    ],
+    "followed": 1.55
+   }
+  },
+  {
+   "tour": "d887111",
+   "turn": "t12",
+   "without": 0.72,
+   "with": 1.17,
+   "push": {
+    "miss": 0.56,
+    "asked": [
+     0.04,
+     -0.33
+    ],
+    "off": 0.42,
+    "reckoned twist": 1.03
+   },
+   "axis": {
+    "miss": 0.56,
+    "asked": [
+     -0.06,
+     -0.47
+    ],
+    "off": 0.56,
+    "reckoned twist": 1.22
+   },
+   "flown": {
+    "asked": [
+     0.05,
+     -0.39
+    ],
+    "needed": [
+     -0.0,
+     0.09
+    ],
+    "followed": 1.12
+   }
+  },
+  {
+   "tour": "d887111",
+   "turn": "t14",
+   "without": 0.78,
+   "with": 0.75,
+   "push": {
+    "miss": 0.44,
+    "asked": [
+     0.03,
+     0.16
+    ],
+    "off": 0.26,
+    "reckoned twist": 0.76
+   },
+   "axis": {
+    "miss": 0.36,
+    "asked": [
+     0.11,
+     0.07
+    ],
+    "off": 0.36,
+    "reckoned twist": 0.88
+   },
+   "flown": {
+    "asked": [
+     0.03,
+     0.09
+    ],
+    "needed": [
+     -0.22,
+     0.22
+    ],
+    "followed": 0.89
+   }
+  },
+  {
+   "tour": "d887111",
+   "turn": "t18",
+   "without": 0.57,
+   "with": 0.61,
+   "push": {
+    "miss": 0.56,
+    "asked": [
+     -0.1,
+     0.13
+    ],
+    "off": 0.54,
+    "reckoned twist": 0.7
+   },
+   "axis": {
+    "miss": 0.28,
+    "asked": [
+     0.19,
+     -0.37
+    ],
+    "off": 0.28,
+    "reckoned twist": 0.51
+   },
+   "flown": {
+    "asked": [
+     -0.1,
+     0.13
+    ],
+    "needed": [
+     0.36,
+     -0.15
+    ],
+    "followed": 0.4
+   }
+  },
+  {
+   "tour": "d887114",
+   "turn": "t4",
+   "without": 0.21,
+   "with": 0.68,
+   "push": {
+    "miss": 0.2,
+    "asked": [
+     -0.15,
+     -0.3
+    ],
+    "off": 0.35,
+    "reckoned twist": 0.55
+   },
+   "axis": {
+    "miss": 0.2,
+    "asked": [
+     -0.06,
+     -0.16
+    ],
+    "off": 0.2,
+    "reckoned twist": 0.35
+   },
+   "flown": {
+    "asked": [
+     -0.15,
+     -0.3
+    ],
+    "needed": [
+     0.12,
+     -0.08
+    ],
+    "followed": 1.16
+   }
+  },
+  {
+   "tour": "d887114",
+   "turn": "t8",
+   "without": 0.54,
+   "with": 0.77,
+   "push": {
+    "miss": 0.41,
+    "asked": [
+     -0.18,
+     -0.08
+    ],
+    "off": 0.56,
+    "reckoned twist": 0.7
+   },
+   "axis": {
+    "miss": 0.75,
+    "asked": [
+     -0.03,
+     -0.28
+    ],
+    "off": 0.75,
+    "reckoned twist": 0.97
+   },
+   "flown": {
+    "asked": [
+     -0.18,
+     -0.09
+    ],
+    "needed": [
+     -0.11,
+     0.47
+    ],
+    "followed": 0.81
+   }
+  },
+  {
+   "tour": "d887114",
+   "turn": "t16",
+   "without": 2.83,
+   "with": 2.12,
+   "push": {
+    "miss": 1.49,
+    "asked": [
+     -0.09,
+     -0.17
+    ],
+    "off": 1.37,
+    "reckoned twist": 2.48
+   },
+   "axis": {
+    "miss": 0.88,
+    "asked": [
+     0.01,
+     -0.65
+    ],
+    "off": 0.88,
+    "reckoned twist": 1.87
+   },
+   "flown": {
+    "asked": [
+     -0.08,
+     -0.18
+    ],
+    "needed": [
+     0.18,
+     -1.51
+    ],
+    "followed": 1.81
+   }
+  },
+  {
+   "tour": "d887115",
+   "turn": "t10",
+   "without": 1.01,
+   "with": 0.93,
+   "push": {
+    "miss": 0.55,
+    "asked": [
+     -0.23,
+     0.27
+    ],
+    "off": 0.47,
+    "reckoned twist": 0.79
+   },
+   "axis": {
+    "miss": 0.22,
+    "asked": [
+     -0.31,
+     0.55
+    ],
+    "off": 0.22,
+    "reckoned twist": 0.79
+   },
+   "flown": {
+    "asked": [
+     -0.23,
+     0.27
+    ],
+    "needed": [
+     -0.51,
+     0.64
+    ],
+    "followed": 0.97
+   }
+  },
+  {
+   "tour": "d887115",
+   "turn": "t16",
+   "without": 1.34,
+   "with": 1.6,
+   "push": {
+    "miss": 0.91,
+    "asked": [
+     -0.08,
+     -0.07
+    ],
+    "off": 0.99,
+    "reckoned twist": 1.47
+   },
+   "axis": {
+    "miss": 0.88,
+    "asked": [
+     -0.05,
+     0.07
+    ],
+    "off": 0.88,
+    "reckoned twist": 1.33
+   },
+   "flown": {
+    "asked": [
+     -0.09,
+     -0.07
+    ],
+    "needed": [
+     -0.48,
+     0.84
+    ],
+    "followed": 1.36
+   }
+  },
+  {
+   "tour": "d887116",
+   "turn": "t14",
+   "without": 1.27,
+   "with": 0.25,
+   "push": {
+    "miss": 0.23,
+    "asked": [
+     -0.63,
+     0.77
+    ],
+    "off": 0.16,
+    "reckoned twist": 0.29
+   },
+   "axis": {
+    "miss": 0.1,
+    "asked": [
+     -0.58,
+     0.74
+    ],
+    "off": 0.1,
+    "reckoned twist": 0.26
+   },
+   "flown": {
+    "asked": [
+     -0.63,
+     0.78
+    ],
+    "needed": [
+     -0.5,
+     0.68
+    ],
+    "followed": 0.75
+   }
+  },
+  {
+   "tour": "d887116",
+   "turn": "t16",
+   "without": 1.88,
+   "with": 1.02,
+   "push": {
+    "miss": 0.65,
+    "asked": [
+     -0.34,
+     -0.55
+    ],
+    "off": 0.63,
+    "reckoned twist": 1.21
+   },
+   "axis": {
+    "miss": 0.65,
+    "asked": [
+     -0.12,
+     -0.32
+    ],
+    "off": 0.65,
+    "reckoned twist": 1.39
+   },
+   "flown": {
+    "asked": [
+     -0.39,
+     -0.67
+    ],
+    "needed": [
+     0.2,
+     -0.88
+    ],
+    "followed": 1.13
+   }
+  },
+  {
+   "tour": "d887117",
+   "turn": "t2",
+   "without": 0.19,
+   "with": 0.54,
+   "push": {
+    "miss": 0.14,
+    "asked": [
+     -0.2,
+     -0.36
+    ],
+    "off": 0.34,
+    "reckoned twist": 0.57
+   },
+   "axis": {
+    "miss": 0.14,
+    "asked": [
+     -0.01,
+     -0.27
+    ],
+    "off": 0.14,
+    "reckoned twist": 0.35
+   },
+   "flown": {
+    "asked": [
+     -0.22,
+     -0.46
+    ],
+    "needed": [
+     0.12,
+     -0.23
+    ],
+    "followed": 0.7
+   }
+  },
+  {
+   "tour": "d887117",
+   "turn": "t12",
+   "without": 0.64,
+   "with": 0.11,
+   "push": {
+    "miss": 0.16,
+    "asked": [
+     -0.11,
+     0.31
+    ],
+    "off": 0.05,
+    "reckoned twist": 0.08
+   },
+   "axis": {
+    "miss": 0.1,
+    "asked": [
+     -0.07,
+     0.17
+    ],
+    "off": 0.1,
+    "reckoned twist": 0.25
+   },
+   "flown": {
+    "asked": [
+     -0.14,
+     0.22
+    ],
+    "needed": [
+     -0.08,
+     0.27
+    ],
+    "followed": 1.29
+   }
+  },
+  {
+   "tour": "d887117",
+   "turn": "t14",
+   "without": 1.52,
+   "with": 0.37,
+   "push": {
+    "miss": 0.37,
+    "asked": [
+     -0.99,
+     0.12
+    ],
+    "off": 0.23,
+    "reckoned twist": 0.23
+   },
+   "axis": {
+    "miss": 0.16,
+    "asked": [
+     -0.68,
+     0.12
+    ],
+    "off": 0.16,
+    "reckoned twist": 0.61
+   },
+   "flown": {
+    "asked": [
+     -0.99,
+     0.14
+    ],
+    "needed": [
+     -0.79,
+     0.24
+    ],
+    "followed": 0.86
+   }
+  }
+ ]
+}

@@ -1,0 +1,1539 @@
+{
+ "failed or stopped": [
+  {
+   "set": "D10",
+   "tour": "s28147",
+   "hold": "c1",
+   "stop": {
+    "k": 13,
+    "op": 22,
+    "reason": "A7d: drop suspected"
+   },
+   "failures": [
+    "[5.1 ops-recorded] SAFE_STOP {'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+    "[5.3 contacts] phase C2_carry#2: robot_stand = 1",
+    "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 13, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 469.77049999234737, 'mean_N': 0.06441631003024044, 't_decision': 469.9204999923438}]",
+    "[5.4 ops-completed] 22 of 25 planned operations",
+    "[5.4 ops-completed] handoffs_completed 12 of 14 planned",
+    "[5.4 safe-stop] safe_stop = {'k': 13, 'op': 22, 'reason': 'A7d: drop suspected', 't': 471.88499999229737, 'state': 'UNKNOWN'}"
+   ]
+  },
+  {
+   "set": "D10",
+   "tour": "s28148",
+   "hold": "straddle",
+   "stop": {
+    "k": 7,
+    "op": 10,
+    "reason": "A7d: drop suspected"
+   },
+   "failures": [
+    "[5.1 ops-recorded] SAFE_STOP {'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+    "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 7, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 223.1004999981803, 'mean_N': -0.6484020235995688, 't_decision': 223.25049999817676}]",
+    "[5.4 ops-completed] 10 of 27 planned operations",
+    "[5.4 ops-completed] handoffs_completed 6 of 16 planned",
+    "[5.4 safe-stop] safe_stop = {'k': 7, 'op': 10, 'reason': 'A7d: drop suspected', 't': 225.28099999812875, 'state': 'UNKNOWN'}",
+    "[5.4 final-state] observed moves ['L', 'B'] do not form a 6-move sequence"
+   ]
+  },
+  {
+   "set": "D10",
+   "tour": "s28149",
+   "hold": "c1",
+   "stop": {
+    "k": 9,
+    "op": 15,
+    "reason": "A2/I1 failed"
+   },
+   "failures": [
+    "[5.1 ops-recorded] SAFE_STOP {'k': 9, 'op': 15, 'reason': 'A2/I1 failed', 't': 304.2379999962617, 'state': 'KNOWN'} is not a stop the fault rules allow (fault None)",
+    "[5.3 support] unsupported_steps_total = 50113",
+    "[5.3 support] first_unsupported_t = 280.18149999683055",
+    "[5.3 support] phase C2_carry#3: unsupported_steps = 13445",
+    "[5.3 contacts] phase C2_carry#3: arm_arm = 1",
+    "[5.3 support] phase Z_9: unsupported_steps = 4800"
+   ]
+  },
+  {
+   "set": "D10",
+   "tour": "s28150",
+   "hold": "straddle",
+   "stop": {
+    "k": 5,
+    "op": 7,
+    "reason": "A7d: drop suspected"
+   },
+   "failures": [
+    "[5.1 ops-recorded] SAFE_STOP {'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault None)",
+    "[5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 5, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 145.96050000000443, 'mean_N': -0.6173469797293858, 't_decision': 146.11050000000088}]",
+    "[5.4 ops-completed] 7 of 24 planned operations",
+    "[5.4 ops-completed] handoffs_completed 4 of 14 planned",
+    "[5.4 safe-stop] safe_stop = {'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 148.13249999995307, 'state': 'UNKNOWN'}",
+    "[5.4 final-state] observed moves ['B'] do not form a 6-move sequence"
+   ]
+  },
+  {
+   "set": "PR2",
+   "tour": "s28151",
+   "hold": "straddle",
+   "stop": null,
+   "failures": [
+    "[5.2 drift] t18 D2: 1.391 deg > 1.0",
+    "[5.2 core-rot] t18 D2: 2.195 deg > 2.0",
+    "[5.4 missed-detections] missed_detections = [{'k': 18, 'op': 27, 'turn': 't18', 'ok_oracle': True, 'failed': ['ok_drift', 'ok_core_rot', 'ok_all']}]"
+   ]
+  },
+  {
+   "set": "PR2",
+   "tour": "s28153",
+   "hold": "straddle",
+   "stop": {
+    "k": 7,
+    "op": 11,
+    "reason": "A2/I1 failed"
+   },
+   "failures": [
+    "[5.1 ops-recorded] SAFE_STOP {'k': 7, 'op': 11, 'reason': 'A2/I1 failed', 't': 214.23199999839002, 'state': 'KNOWN'} is not a stop the fault rules allow (fault None)",
+    "[5.2 core-rot] t2 R': 2.155 deg > 2.0",
+    "[5.3 retries] handoff 7: retry in a clean tour not followed by a passing attempt",
+    "[5.4 ops-completed] 11 of 30 planned operations",
+    "[5.4 ops-completed] handoffs_completed 6 of 18 planned",
+    "[5.4 safe-stop] safe_stop = {'k': 7, 'op': 11, 'reason': 'A2/I1 failed', 't': 214.23199999839002, 'state': 'KNOWN'}"
+   ]
+  },
+  {
+   "set": "PR2",
+   "tour": "s28157",
+   "hold": "straddle",
+   "stop": null,
+   "failures": [
+    "[5.2 core-rot] t8 L2: 2.263 deg > 2.0",
+    "[5.4 missed-detections] missed_detections = [{'k': 8, 'op': 15, 'turn': 't8', 'ok_oracle': True, 'failed': ['ok_core_rot', 'ok_all']}]"
+   ]
+  },
+  {
+   "set": "AIM3",
+   "tour": "d887114",
+   "hold": "c1",
+   "stop": null,
+   "failures": [
+    "[5.2 core-rot] t16 F2: 2.116 deg > 2.0",
+    "[5.4 missed-detections] missed_detections = [{'k': 16, 'op': 24, 'turn': 't16', 'ok_oracle': True, 'failed': ['ok_core_rot', 'ok_all']}]"
+   ]
+  }
+ ],
+ "share of the limit": {
+  "D10+PR2+PR3+aimed, one layer": {
+   "handoff: grasp check, width of arm B's fingers (band)": {
+    "operations": 228,
+    "over": 2,
+    "largest": [
+     [
+      68.079,
+      "D10",
+      "s28149",
+      "H2_9#2"
+     ],
+     [
+      68.079,
+      "D10",
+      "s28149",
+      "H2_9"
+     ],
+     [
+      0.615,
+      "PR3",
+      "s28170",
+      "H2_9"
+     ],
+     [
+      0.586,
+      "PR3",
+      "s28167",
+      "H2_5"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.537
+   },
+   "turn: twist of the cube (2.0 deg)": {
+    "operations": 165,
+    "over": 1,
+    "largest": [
+     [
+      1.058,
+      "AIM3",
+      "d887114",
+      "t16 F2"
+     ],
+     [
+      0.908,
+      "D10",
+      "s28145",
+      "t12 U2"
+     ],
+     [
+      0.876,
+      "PR3",
+      "s28169",
+      "t18 R2"
+     ],
+     [
+      0.802,
+      "AIM3",
+      "d887115",
+      "t16 F2"
+     ]
+    ],
+    "above 0.75": 5,
+    "95 % below": 0.733
+   },
+   "release check: load at the deciding look (0.11 N at least)": {
+    "operations": 208,
+    "over": 0,
+    "largest": [
+     [
+      0.8,
+      "PR2",
+      "s28158",
+      "k11"
+     ],
+     [
+      0.763,
+      "PR3",
+      "s28165",
+      "k17"
+     ],
+     [
+      0.744,
+      "PR3",
+      "s28170",
+      "k7"
+     ],
+     [
+      0.695,
+      "PR3",
+      "s28170",
+      "k5"
+     ]
+    ],
+    "above 0.75": 2,
+    "95 % below": 0.304
+   },
+   "other phases: pieces into each other (0.5 mm)": {
+    "operations": 4608,
+    "over": 0,
+    "largest": [
+     [
+      0.759,
+      "D10",
+      "s28149",
+      "C2_carry#3"
+     ],
+     [
+      0.287,
+      "PR3",
+      "s28164",
+      "H2_9"
+     ],
+     [
+      0.28,
+      "AIM3",
+      "d887107",
+      "H2_15"
+     ],
+     [
+      0.273,
+      "PR3",
+      "s28172",
+      "H2_11"
+     ]
+    ],
+    "above 0.75": 1,
+    "95 % below": 0.18
+   },
+   "re-centring, first error (5 mm)": {
+    "operations": 617,
+    "over": 0,
+    "largest": [
+     [
+      0.673,
+      "AIM3",
+      "d887108",
+      "Z_12"
+     ],
+     [
+      0.637,
+      "AIM3",
+      "d887114",
+      "Z_14"
+     ],
+     [
+      0.616,
+      "AIM3",
+      "d887105",
+      "Z_t10"
+     ],
+     [
+      0.547,
+      "AIM3",
+      "d887104",
+      "Z_8"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.375
+   },
+   "turn: drift of other layers (1.0 deg)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.642,
+      "D10",
+      "s28145",
+      "t12 U2"
+     ],
+     [
+      0.624,
+      "PR3",
+      "s28169",
+      "t2 L2"
+     ],
+     [
+      0.59,
+      "PR3",
+      "s28164",
+      "t6 L2"
+     ],
+     [
+      0.565,
+      "AIM3",
+      "d887107",
+      "t2 L2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.503
+   },
+   "start: offset (3 mm)": {
+    "operations": 28,
+    "over": 0,
+    "largest": [
+     [
+      0.582,
+      "AIM3",
+      "d887116",
+      "H0"
+     ],
+     [
+      0.517,
+      "D10",
+      "s28147",
+      "H0"
+     ],
+     [
+      0.499,
+      "PR3",
+      "s28167",
+      "H0"
+     ],
+     [
+      0.486,
+      "PR2",
+      "s28160",
+      "H0"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.511
+   },
+   "turn: jam stop, wrist torque (1.0 Nm)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.547,
+      "PR3",
+      "s28166",
+      "t10 U2"
+     ],
+     [
+      0.514,
+      "PR3",
+      "s28168",
+      "t12 R"
+     ],
+     [
+      0.514,
+      "AIM3",
+      "d887104",
+      "t16 U"
+     ],
+     [
+      0.513,
+      "AIM3",
+      "d887114",
+      "t16 F2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.495
+   },
+   "whole tour: tilt of magnets (5 deg)": {
+    "operations": 28,
+    "over": 0,
+    "largest": [
+     [
+      0.519,
+      "D10",
+      "s28149",
+      "any"
+     ],
+     [
+      0.501,
+      "PR2",
+      "s28156",
+      "any"
+     ],
+     [
+      0.499,
+      "PR2",
+      "s28154",
+      "any"
+     ],
+     [
+      0.458,
+      "PR3",
+      "s28164",
+      "any"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.5
+   },
+   "turn: arm B's fingers open while rolling (58.5 mm)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.506,
+      "AIM3",
+      "d887116",
+      "t16 F2"
+     ],
+     [
+      0.468,
+      "AIM3",
+      "d887111",
+      "t18 F2"
+     ],
+     [
+      0.455,
+      "PR3",
+      "s28170",
+      "t10 U"
+     ],
+     [
+      0.455,
+      "D10",
+      "s28145",
+      "t14 D"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.429
+   },
+   "handoff: turn (2.0 deg)": {
+    "operations": 450,
+    "over": 0,
+    "largest": [
+     [
+      0.387,
+      "AIM3",
+      "d887104",
+      "k5"
+     ],
+     [
+      0.344,
+      "PR3",
+      "s28168",
+      "k11"
+     ],
+     [
+      0.298,
+      "PR2",
+      "s28154",
+      "k8"
+     ],
+     [
+      0.296,
+      "PR2",
+      "s28158",
+      "k15"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.238
+   },
+   "turn: slip of the cube (1.0 mm)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.379,
+      "AIM3",
+      "d887115",
+      "t14 B"
+     ],
+     [
+      0.363,
+      "PR3",
+      "s28169",
+      "t18 R2"
+     ],
+     [
+      0.339,
+      "PR2",
+      "s28156",
+      "t4 F2"
+     ],
+     [
+      0.291,
+      "PR2",
+      "s28160",
+      "t14 D"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.274
+   },
+   "turn: pieces into each other (0.5 mm)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.358,
+      "PR2",
+      "s28152",
+      "t4 B2"
+     ],
+     [
+      0.333,
+      "PR3",
+      "s28165",
+      "t20 L2"
+     ],
+     [
+      0.322,
+      "D10",
+      "s28145",
+      "t4 R2"
+     ],
+     [
+      0.322,
+      "AIM3",
+      "d887115",
+      "t16 F2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.307
+   },
+   "carry: arm B off its place (10 mm)": {
+    "operations": 121,
+    "over": 0,
+    "largest": [
+     [
+      0.314,
+      "PR3",
+      "s28168",
+      "C2_carry#7"
+     ],
+     [
+      0.311,
+      "PR2",
+      "s28158",
+      "C2_carry#5"
+     ],
+     [
+      0.31,
+      "AIM3",
+      "d887107",
+      "C2_carry#3"
+     ],
+     [
+      0.309,
+      "PR3",
+      "s28168",
+      "C2_carry#5"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.307
+   },
+   "whole tour: layers askew at the end (4.0 deg)": {
+    "operations": 28,
+    "over": 0,
+    "largest": [
+     [
+      0.288,
+      "AIM3",
+      "d887114",
+      "end"
+     ],
+     [
+      0.287,
+      "PR3",
+      "s28166",
+      "end"
+     ],
+     [
+      0.271,
+      "PR2",
+      "s28158",
+      "end"
+     ],
+     [
+      0.228,
+      "PR3",
+      "s28167",
+      "end"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.281
+   },
+   "handoff: shift (1.0 mm)": {
+    "operations": 450,
+    "over": 0,
+    "largest": [
+     [
+      0.279,
+      "PR2",
+      "s28154",
+      "k8"
+     ],
+     [
+      0.211,
+      "PR2",
+      "s28154",
+      "k1"
+     ],
+     [
+      0.183,
+      "PR3",
+      "s28171",
+      "k1"
+     ],
+     [
+      0.179,
+      "PR3",
+      "s28163",
+      "k3"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.078
+   },
+   "turn: angle error (2.0 deg)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.203,
+      "PR3",
+      "s28166",
+      "t10 U2"
+     ],
+     [
+      0.17,
+      "PR2",
+      "s28152",
+      "t10 B"
+     ],
+     [
+      0.159,
+      "D10",
+      "s28149",
+      "t6 B2"
+     ],
+     [
+      0.149,
+      "AIM3",
+      "d887104",
+      "t10 R'"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.135
+   },
+   "carry: force change (5 N)": {
+    "operations": 121,
+    "over": 0,
+    "largest": [
+     [
+      0.117,
+      "AIM3",
+      "d887116",
+      "C2_carry"
+     ],
+     [
+      0.113,
+      "PR3",
+      "s28171",
+      "C2_carry#3"
+     ],
+     [
+      0.109,
+      "PR3",
+      "s28166",
+      "C2_carry#4"
+     ],
+     [
+      0.106,
+      "PR3",
+      "s28163",
+      "C2_carry#2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.104
+   },
+   "start of a way (0.2 rad)": {
+    "operations": 257,
+    "over": 0,
+    "largest": [
+     [
+      0.08,
+      "AIM3",
+      "d887114",
+      "14"
+     ],
+     [
+      0.071,
+      "AIM3",
+      "d887116",
+      "16"
+     ],
+     [
+      0.063,
+      "AIM3",
+      "d887104",
+      "8"
+     ],
+     [
+      0.049,
+      "AIM3",
+      "d887107",
+      "4"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.033
+   },
+   "turn: way back moves the cube (1.0 deg)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.073,
+      "AIM3",
+      "d887104",
+      "t14 B2"
+     ],
+     [
+      0.064,
+      "PR2",
+      "s28156",
+      "t8 U"
+     ],
+     [
+      0.058,
+      "PR3",
+      "s28170",
+      "t10 U"
+     ],
+     [
+      0.053,
+      "AIM3",
+      "d887116",
+      "t8 U'"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.037
+   },
+   "handoff: grasp check, force seen (0.3 N at least)": {
+    "operations": 226,
+    "over": 0,
+    "largest": [
+     [
+      0.061,
+      "PR3",
+      "s28165",
+      "H2_17"
+     ],
+     [
+      0.06,
+      "PR3",
+      "s28166",
+      "H2_11"
+     ],
+     [
+      0.059,
+      "PR3",
+      "s28168",
+      "H2_13"
+     ],
+     [
+      0.059,
+      "AIM3",
+      "d887104",
+      "H2_17"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.056
+   },
+   "turn: jam stop, lag of the last joint (2 deg)": {
+    "operations": 165,
+    "over": 0,
+    "largest": [
+     [
+      0.036,
+      "PR3",
+      "s28171",
+      "t10 R2"
+     ],
+     [
+      0.036,
+      "PR3",
+      "s28170",
+      "t8 B"
+     ],
+     [
+      0.036,
+      "PR3",
+      "s28169",
+      "t6 D2"
+     ],
+     [
+      0.036,
+      "PR3",
+      "s28167",
+      "t12 F"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.036
+   }
+  },
+  "two layers": {
+   "turn: drift of other layers (1.0 deg)": {
+    "operations": 35,
+    "over": 1,
+    "largest": [
+     [
+      1.391,
+      "PR2",
+      "s28151",
+      "t18 D2"
+     ],
+     [
+      0.737,
+      "PR2",
+      "s28157",
+      "t14 L2"
+     ],
+     [
+      0.671,
+      "PR2",
+      "s28151",
+      "t20 B2"
+     ],
+     [
+      0.646,
+      "D10",
+      "s28146",
+      "t8 R"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.691
+   },
+   "turn: twist of the cube (2.0 deg)": {
+    "operations": 35,
+    "over": 3,
+    "largest": [
+     [
+      1.131,
+      "PR2",
+      "s28157",
+      "t8 L2"
+     ],
+     [
+      1.097,
+      "PR2",
+      "s28151",
+      "t18 D2"
+     ],
+     [
+      1.078,
+      "PR2",
+      "s28153",
+      "t2 R'"
+     ],
+     [
+      0.868,
+      "PR2",
+      "s28157",
+      "t14 L2"
+     ]
+    ],
+    "above 0.75": 5,
+    "95 % below": 1.084
+   },
+   "handoff: grasp check, width of arm B's fingers (band)": {
+    "operations": 51,
+    "over": 2,
+    "largest": [
+     [
+      1.1,
+      "PR2",
+      "s28153",
+      "H2_7"
+     ],
+     [
+      1.056,
+      "PR2",
+      "s28153",
+      "H2_7#2"
+     ],
+     [
+      0.898,
+      "D10",
+      "s28148",
+      "H2_3"
+     ],
+     [
+      0.878,
+      "PR2",
+      "s28159",
+      "H2_3"
+     ]
+    ],
+    "above 0.75": 3,
+    "95 % below": 0.888
+   },
+   "release check: load at the deciding look (0.11 N at least)": {
+    "operations": 34,
+    "over": 0,
+    "largest": [
+     [
+      0.939,
+      "PR2",
+      "s28159",
+      "k13"
+     ],
+     [
+      0.758,
+      "PR2",
+      "s28157",
+      "k13"
+     ],
+     [
+      0.615,
+      "PR2",
+      "s28157",
+      "k7"
+     ],
+     [
+      0.493,
+      "PR2",
+      "s28159",
+      "k11"
+     ]
+    ],
+    "above 0.75": 2,
+    "95 % below": 0.665
+   },
+   "turn: jam stop, wrist torque (1.0 Nm)": {
+    "operations": 35,
+    "over": 0,
+    "largest": [
+     [
+      0.604,
+      "PR2",
+      "s28151",
+      "t18 D2"
+     ],
+     [
+      0.533,
+      "D10",
+      "s28146",
+      "t16 F2"
+     ],
+     [
+      0.487,
+      "PR2",
+      "s28155",
+      "t10 R2"
+     ],
+     [
+      0.481,
+      "D10",
+      "s28148",
+      "t6 B"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.501
+   },
+   "start: offset (3 mm)": {
+    "operations": 8,
+    "over": 0,
+    "largest": [
+     [
+      0.562,
+      "D10",
+      "s28146",
+      "H0"
+     ],
+     [
+      0.557,
+      "PR2",
+      "s28159",
+      "H0"
+     ],
+     [
+      0.519,
+      "PR2",
+      "s28157",
+      "H0"
+     ],
+     [
+      0.5,
+      "PR2",
+      "s28153",
+      "H0"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.56
+   },
+   "re-centring, first error (5 mm)": {
+    "operations": 132,
+    "over": 0,
+    "largest": [
+     [
+      0.518,
+      "PR2",
+      "s28155",
+      "Z_11"
+     ],
+     [
+      0.457,
+      "D10",
+      "s28146",
+      "Z_11"
+     ],
+     [
+      0.435,
+      "PR2",
+      "s28157",
+      "Z_8"
+     ],
+     [
+      0.408,
+      "PR2",
+      "s28157",
+      "Z_7"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.39
+   },
+   "turn: arm B's fingers open while rolling (58.5 mm)": {
+    "operations": 35,
+    "over": 0,
+    "largest": [
+     [
+      0.473,
+      "PR2",
+      "s28151",
+      "t18 D2"
+     ],
+     [
+      0.473,
+      "D10",
+      "s28146",
+      "t8 R"
+     ],
+     [
+      0.445,
+      "PR2",
+      "s28155",
+      "t8 U2"
+     ],
+     [
+      0.388,
+      "PR2",
+      "s28155",
+      "t10 R2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.453
+   },
+   "whole tour: tilt of magnets (5 deg)": {
+    "operations": 8,
+    "over": 0,
+    "largest": [
+     [
+      0.392,
+      "PR2",
+      "s28151",
+      "any"
+     ],
+     [
+      0.387,
+      "D10",
+      "s28146",
+      "any"
+     ],
+     [
+      0.358,
+      "PR2",
+      "s28155",
+      "any"
+     ],
+     [
+      0.358,
+      "D10",
+      "s28148",
+      "any"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.39
+   },
+   "turn: slip of the cube (1.0 mm)": {
+    "operations": 35,
+    "over": 0,
+    "largest": [
+     [
+      0.365,
+      "PR2",
+      "s28155",
+      "t10 R2"
+     ],
+     [
+      0.297,
+      "PR2",
+      "s28155",
+      "t8 U2"
+     ],
+     [
+      0.25,
+      "PR2",
+      "s28155",
+      "t4 B2"
+     ],
+     [
+      0.25,
+      "PR2",
+      "s28151",
+      "t12 F'"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.264
+   },
+   "turn: pieces into each other (0.5 mm)": {
+    "operations": 35,
+    "over": 0,
+    "largest": [
+     [
+      0.351,
+      "PR2",
+      "s28155",
+      "t8 U2"
+     ],
+     [
+      0.331,
+      "PR2",
+      "s28155",
+      "t4 B2"
+     ],
+     [
+      0.328,
+      "D10",
+      "s28146",
+      "t16 F2"
+     ],
+     [
+      0.313,
+      "PR2",
+      "s28155",
+      "t10 R2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.329
+   },
+   "handoff: shift (1.0 mm)": {
+    "operations": 94,
+    "over": 0,
+    "largest": [
+     [
+      0.343,
+      "PR2",
+      "s28151",
+      "k10"
+     ],
+     [
+      0.34,
+      "PR2",
+      "s28151",
+      "k2"
+     ],
+     [
+      0.33,
+      "D10",
+      "s28146",
+      "k8"
+     ],
+     [
+      0.328,
+      "D10",
+      "s28150",
+      "k2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.326
+   },
+   "carry: arm B off its place (10 mm)": {
+    "operations": 24,
+    "over": 0,
+    "largest": [
+     [
+      0.297,
+      "PR2",
+      "s28159",
+      "C2_carry#2"
+     ],
+     [
+      0.293,
+      "PR2",
+      "s28151",
+      "C2_carry#5"
+     ],
+     [
+      0.291,
+      "PR2",
+      "s28159",
+      "C2_carry"
+     ],
+     [
+      0.268,
+      "PR2",
+      "s28159",
+      "C2_carry#4"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.293
+   },
+   "whole tour: layers askew at the end (4.0 deg)": {
+    "operations": 8,
+    "over": 0,
+    "largest": [
+     [
+      0.292,
+      "PR2",
+      "s28159",
+      "end"
+     ],
+     [
+      0.221,
+      "D10",
+      "s28148",
+      "end"
+     ],
+     [
+      0.21,
+      "PR2",
+      "s28157",
+      "end"
+     ],
+     [
+      0.197,
+      "PR2",
+      "s28153",
+      "end"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.267
+   },
+   "handoff: turn (2.0 deg)": {
+    "operations": 94,
+    "over": 0,
+    "largest": [
+     [
+      0.252,
+      "PR2",
+      "s28155",
+      "k10"
+     ],
+     [
+      0.187,
+      "D10",
+      "s28148",
+      "k6"
+     ],
+     [
+      0.171,
+      "D10",
+      "s28146",
+      "k16"
+     ],
+     [
+      0.157,
+      "PR2",
+      "s28151",
+      "k2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.154
+   },
+   "turn: angle error (2.0 deg)": {
+    "operations": 35,
+    "over": 0,
+    "largest": [
+     [
+      0.177,
+      "PR2",
+      "s28155",
+      "t4 B2"
+     ],
+     [
+      0.174,
+      "PR2",
+      "s28151",
+      "t6 F'"
+     ],
+     [
+      0.147,
+      "PR2",
+      "s28157",
+      "t6 B'"
+     ],
+     [
+      0.131,
+      "PR2",
+      "s28151",
+      "t10 R'"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.155
+   },
+   "other phases: pieces into each other (0.5 mm)": {
+    "operations": 1005,
+    "over": 0,
+    "largest": [
+     [
+      0.142,
+      "PR2",
+      "s28157",
+      "R2_10"
+     ],
+     [
+      0.126,
+      "PR2",
+      "s28157",
+      "R2_12"
+     ],
+     [
+      0.123,
+      "D10",
+      "s28146",
+      "H2_11"
+     ],
+     [
+      0.122,
+      "PR2",
+      "s28159",
+      "R2_6"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.104
+   },
+   "carry: force change (5 N)": {
+    "operations": 24,
+    "over": 0,
+    "largest": [
+     [
+      0.102,
+      "PR2",
+      "s28157",
+      "C2_carry"
+     ],
+     [
+      0.099,
+      "PR2",
+      "s28155",
+      "C2_carry#4"
+     ],
+     [
+      0.097,
+      "PR2",
+      "s28151",
+      "C2_carry"
+     ],
+     [
+      0.094,
+      "PR2",
+      "s28155",
+      "C2_carry"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.099
+   },
+   "handoff: grasp check, force seen (0.3 N at least)": {
+    "operations": 49,
+    "over": 0,
+    "largest": [
+     [
+      0.066,
+      "PR2",
+      "s28157",
+      "H2_13"
+     ],
+     [
+      0.063,
+      "PR2",
+      "s28159",
+      "H2_1"
+     ],
+     [
+      0.063,
+      "PR2",
+      "s28153",
+      "H2_3"
+     ],
+     [
+      0.062,
+      "PR2",
+      "s28151",
+      "H2_19"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.063
+   },
+   "start of a way (0.2 rad)": {
+    "operations": 44,
+    "over": 0,
+    "largest": [
+     [
+      0.037,
+      "PR2",
+      "s28151",
+      "28"
+     ],
+     [
+      0.036,
+      "PR2",
+      "s28155",
+      "18"
+     ],
+     [
+      0.036,
+      "PR2",
+      "s28151",
+      "10"
+     ],
+     [
+      0.033,
+      "PR2",
+      "s28153",
+      "10"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.036
+   },
+   "turn: jam stop, lag of the last joint (2 deg)": {
+    "operations": 35,
+    "over": 0,
+    "largest": [
+     [
+      0.036,
+      "PR2",
+      "s28159",
+      "t16 F2"
+     ],
+     [
+      0.036,
+      "PR2",
+      "s28159",
+      "t12 F"
+     ],
+     [
+      0.036,
+      "PR2",
+      "s28159",
+      "t10 U"
+     ],
+     [
+      0.036,
+      "PR2",
+      "s28157",
+      "t14 L2"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.036
+   },
+   "turn: way back moves the cube (1.0 deg)": {
+    "operations": 35,
+    "over": 0,
+    "largest": [
+     [
+      0.033,
+      "D10",
+      "s28146",
+      "t16 F2"
+     ],
+     [
+      0.033,
+      "D10",
+      "s28146",
+      "t10 B2"
+     ],
+     [
+      0.032,
+      "PR2",
+      "s28155",
+      "t4 B2"
+     ],
+     [
+      0.027,
+      "PR2",
+      "s28159",
+      "t12 F"
+     ]
+    ],
+    "above 0.75": 0,
+    "95 % below": 0.032
+   }
+  }
+ }
+}

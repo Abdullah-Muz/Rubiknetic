@@ -1,0 +1,132 @@
+{
+ "releases": 226,
+ "low at the first look": {
+  "carry": "13 of 114",
+  "turn": "0 of 81",
+  "handoff": "0 of 14",
+  "start": "0 of 17"
+ },
+ "after a carry": {
+  "load against the force with which arm A still presses": -0.79,
+  "that force against the crookedness about x, y, z of the hand": [
+   0.44,
+   0.15,
+   0.84
+  ],
+  "low if crooked by more than 0.75 deg about the approach": "9 of 15",
+  "low otherwise": "4 of 99"
+ },
+ "crookedness about the approach before a release after a carry, root mean square": {
+  "PR2": 0.57,
+  "PR3": 0.46,
+  "AIM3": 0.44
+ },
+ "low after a carry by round": {
+  "D10": "1 of 7",
+  "PR2": "1 of 22",
+  "PR3": "8 of 46",
+  "AIM3": "3 of 39"
+ },
+ "longest time below 0.11 N": [
+  {
+   "tour": "d887114",
+   "k": 11,
+   "below_0.11_s": 0.2799999999933789,
+   "looks": [
+    -1.42,
+    -0.17,
+    0.44,
+    0.61
+   ],
+   "touch_s": 0.9949999999764714
+  },
+  {
+   "tour": "s28169",
+   "k": 17,
+   "below_0.11_s": 0.19499999999538886,
+   "looks": [
+    -0.55,
+    0.23,
+    0.75,
+    0.88
+   ],
+   "touch_s": 0.4549999999892407
+  },
+  {
+   "tour": "d887117",
+   "k": 13,
+   "below_0.11_s": 0.1449999999965712,
+   "looks": [
+    -0.25,
+    0.59,
+    0.87,
+    0.88
+   ],
+   "touch_s": 0.32499999999231477
+  },
+  {
+   "tour": "s28172",
+   "k": 15,
+   "below_0.11_s": 0.13999999999668944,
+   "looks": [
+    -0.27,
+    0.46,
+    0.87,
+    0.88
+   ],
+   "touch_s": 0.34499999999184183
+  }
+ ],
+ "s28166 handoff 13": {
+  "set": "PR3",
+  "tour": "s28166",
+  "k": 13,
+  "after": "carry",
+  "level": true,
+  "load": 0.060745668238949425,
+  "looks": [
+   0.06,
+   0.73,
+   0.88,
+   0.88
+  ],
+  "press": 3.5483343399050025,
+  "touch_s": 0.3499999999917236,
+  "below_0.11_s": 0.09999999999763531,
+  "crooked": [
+   0.25951660198307974,
+   -0.4022546841741583,
+   -1.0175755508659685
+  ],
+  "width": 55.90041488754799
+ },
+ "cube turned in arm A's hand while nobody touches it: number, largest (deg, crooked before, tour, phase)": [
+  1138,
+  [
+   [
+    1.18,
+    2.13,
+    "s28165",
+    "TP_t18"
+   ],
+   [
+    0.19,
+    1.22,
+    "d887111",
+    "TP_t8"
+   ],
+   [
+    0.17,
+    1.51,
+    "s28165",
+    "TP_t20"
+   ],
+   [
+    0.14,
+    1.02,
+    "d887107",
+    "TP_t12"
+   ]
+  ]
+ ]
+}

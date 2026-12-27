@@ -1,0 +1,225 @@
+{
+ "turns": 205,
+ "left_out_tours_explained": {
+  "half turns": {
+   "crookedness alone": 0.32,
+   "fixed push per side": 0.77,
+   "swinging axis, full swing": 0.77
+  },
+  "quarter turns": {
+   "crookedness alone": 0.31,
+   "fixed push per side": 0.43,
+   "swinging axis, full swing": 0.8,
+   "push per side and direction, 20 numbers": 0.67
+  },
+  "all": {
+   "crookedness alone": 0.31,
+   "fixed push per side": 0.52,
+   "swinging axis, full swing": 0.75,
+   "swinging axis, reached swing free": 0.8,
+   "push per side and direction, 20 numbers": 0.73
+  }
+ },
+ "explained in sample, true and with the places swapped among like turns": [
+  0.82,
+  0.22,
+  0.23,
+  0.22
+ ],
+ "mean square of the twist and what would be left": {
+  "half turns without the angle": {
+   "as recorded": 1.04,
+   "cube straight": 0.69,
+   "hands parallel": 0.84,
+   "both": 0.18
+  },
+  "quarter turns": {
+   "as recorded": 0.47,
+   "cube straight": 0.19,
+   "hands parallel": 0.43,
+   "both": 0.14
+  }
+ },
+ "numbers": {
+  "share": 0.69,
+  "reached swing, half and quarter turn (deg)": [
+   144,
+   73
+  ],
+  "axis per side in the room (deg)": {
+   "+x": [
+    0.0,
+    0.3,
+    -0.32
+   ],
+   "+y": [
+    0.13,
+    0.0,
+    -0.54
+   ],
+   "-y": [
+    -0.21,
+    0.0,
+    0.27
+   ]
+  },
+  "arm B's axis measured after the turn, mean": {
+   "+x": [
+    0.0,
+    0.34,
+    -0.49
+   ],
+   "+y": [
+    0.38,
+    0.0,
+    -0.29
+   ],
+   "-y": [
+    -0.0,
+    0.0,
+    0.35
+   ]
+  }
+ },
+ "left over, mean square (deg2)": {
+  "half": 0.118,
+  "quarter": 0.117,
+  "about the turn axis": 0.036
+ },
+ "numbers from D10 and PR2 only, tested on PR3 and the aiming flights": 0.77,
+ "two-layer tours, nothing fitted on them": 0.8,
+ "cube set by hand (P-233)": {
+  "turns": {
+   "s28156_t4": {
+    "turn": "F2",
+    "answer_per_degree": 1.17,
+    "direction_of_the_answer_deg": 207,
+    "swinging_axis_says": 198,
+    "fixed_push_says": 180
+   },
+   "s28160_t8": {
+    "turn": "R2",
+    "answer_per_degree": 1.64,
+    "direction_of_the_answer_deg": 210,
+    "swinging_axis_says": 198,
+    "fixed_push_says": 180
+   },
+   "s28154_t4": {
+    "turn": "R2",
+    "answer_per_degree": 1.42,
+    "direction_of_the_answer_deg": 206,
+    "swinging_axis_says": 198,
+    "fixed_push_says": 180
+   },
+   "s28154_t6": {
+    "turn": "L2",
+    "answer_per_degree": 0.96,
+    "direction_of_the_answer_deg": 218,
+    "swinging_axis_says": 198,
+    "fixed_push_says": 180
+   },
+   "s28156_t2": {
+    "turn": "R'",
+    "answer_per_degree": 0.79,
+    "direction_of_the_answer_deg": 138,
+    "swinging_axis_says": 126,
+    "fixed_push_says": 180
+   }
+  },
+  "explained_20_states": 0.63
+ },
+ "does the share follow anything (correlation, swings above 0.6 deg)": {
+  "torque": 0.06,
+  "tau_z": 0.04,
+  "slip": 0.26,
+  "pen_pad": 0.02,
+  "pen_cubie": 0.01,
+  "impulse": 0.16,
+  "drift": 0.18,
+  "track": 0.1,
+  "grasp_err": -0.06
+ },
+ "over 1.7 deg": [
+  {
+   "tour": "d887114",
+   "turn": "t16 F2",
+   "flight": "without",
+   "hold": "c1",
+   "twist": 2.83,
+   "foretold": 1.99,
+   "about the turn axis": -0.24
+  },
+  {
+   "tour": "s28157",
+   "turn": "t8 L2",
+   "flight": "record",
+   "hold": "straddle",
+   "twist": 2.26,
+   "foretold": 1.92,
+   "about the turn axis": -0.19
+  },
+  {
+   "tour": "s28151",
+   "turn": "t18 D2",
+   "flight": "record",
+   "hold": "straddle",
+   "twist": 2.19,
+   "foretold": 0.34,
+   "about the turn axis": -1.81
+  },
+  {
+   "tour": "s28153",
+   "turn": "t2 R'",
+   "flight": "record",
+   "hold": "straddle",
+   "twist": 2.16,
+   "foretold": 1.34,
+   "about the turn axis": -0.19
+  },
+  {
+   "tour": "d887114",
+   "turn": "t16 F2",
+   "flight": "aimed",
+   "hold": "c1",
+   "twist": 2.12,
+   "foretold": 1.52,
+   "about the turn axis": -0.38
+  },
+  {
+   "tour": "d887116",
+   "turn": "t16 F2",
+   "flight": "without",
+   "hold": "c1",
+   "twist": 1.88,
+   "foretold": 1.17,
+   "about the turn axis": -0.71
+  },
+  {
+   "tour": "s28145",
+   "turn": "t12 U2",
+   "flight": "record",
+   "hold": "c1",
+   "twist": 1.82,
+   "foretold": 1.52,
+   "about the turn axis": 0.2
+  },
+  {
+   "tour": "s28169",
+   "turn": "t18 R2",
+   "flight": "record",
+   "hold": "c1",
+   "twist": 1.75,
+   "foretold": 1.62,
+   "about the turn axis": -0.14
+  },
+  {
+   "tour": "s28157",
+   "turn": "t14 L2",
+   "flight": "record",
+   "hold": "straddle",
+   "twist": 1.74,
+   "foretold": 1.67,
+   "about the turn axis": -0.36
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "per turn": {
+  "half turn, without the angle": {
+   "turns": 64,
+   "reckoned above 2.0": 0.0231,
+   "seen above 2.0": 1,
+   "seen above 1.5": 6
+  },
+  "half turn, with the angle, ten tours": {
+   "turns": 27,
+   "reckoned above 2.0": 0.0074,
+   "seen above 2.0": 1,
+   "seen above 1.5": 2
+  },
+  "half turn, with the angle, all": {
+   "turns": 40,
+   "reckoned above 2.0": 0.005,
+   "seen above 2.0": 1,
+   "seen above 1.5": 2
+  },
+  "quarter turn": {
+   "turns": 101,
+   "reckoned above 2.0": 0.0,
+   "seen above 2.0": 0,
+   "seen above 1.5": 1
+  }
+ },
+ "half turn, without the angle": {
+  "at least one in 10 ordinary tours": [
+   0.31,
+   0.1,
+   0.53
+  ],
+  "at least one in 24 ordinary tours": [
+   0.59,
+   0.23,
+   0.83
+  ]
+ },
+ "half turn, with the angle, ten tours": {
+  "at least one in 10 ordinary tours": [
+   0.11,
+   0.0,
+   0.28
+  ],
+  "at least one in 24 ordinary tours": [
+   0.25,
+   0.0,
+   0.55
+  ]
+ },
+ "half turn, with the angle, all": {
+  "at least one in 10 ordinary tours": [
+   0.08,
+   0.0,
+   0.21
+  ],
+  "at least one in 24 ordinary tours": [
+   0.18,
+   0.0,
+   0.42
+  ]
+ }
+}
