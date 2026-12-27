@@ -347,9 +347,12 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
         return {"checks": [], "overall": "n/a", "note": "section b not applicable or failed"}
     starts = b.get("starts") or []
     files = (b.get("logs") or {}).get("files") or []
-    f1 = next((f for f in files if f.get("file") == "start1.log"), None)
-    f2 = next((f for f in files if f.get("file") == "start2.log"), None)
-    s1 = [it for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k") == 1]
+    pr4 = any(tuple(it.get("key") or ("",))[0] == "PR4" for it in items)          # P-277: the stop belongs to the first start that
+    k0 = min([it["record"]["start_k"] for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k")],   # wrote a record
+             default=1) if pr4 else 1                                             # (an earlier one may have been killed from outside)
+    f1 = next((f for f in files if f.get("file") == f"start{k0}.log"), None)
+    f2 = next((f for f in files if f.get("file") == f"start{k0 + 1}.log"), None)
+    s1 = [it for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k") == k0]
     if f1 is None or f1.get("exit") is None:
         add("start 1 stopped by --stop-after 1 (exit 3)", "PENDING", "start1.log has no 'start1 exit N' line yet")
     else:
@@ -362,7 +365,7 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
             "PASS" if not f1.get("records") else "FAIL", f"RECORD lines: {[r['key'] for r in f1.get('records', [])]}")
     else:
         add("start 1 wrote exactly one record", "PENDING", f"records with start_k 1 so far: {len(s1)}")
-    st2 = next((s for s in starts if s.get("k") == 2), None)
+    st2 = next((s for s in starts if s.get("k") == k0 + 1), None)
     inter = b.get("interrupted_trials") or []
     if st2 is None:
         add("start 2 reconciled the interrupted record", "PENDING", "no start 2 in STARTS.txt yet")
@@ -370,12 +373,12 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
         rk = [r.get("key") for r in st2.get("reconciled") or []]
         ok = len(rk) == 1 and len(s1) == 1 and list(rk[0]) == list(s1[0]["key"])
         add("start 2 reconciled the interrupted record", "PASS" if ok else "FAIL", f"reconciled {rk}")
-        x = next((x for x in inter if x.get("reconciled_at_start") == 2), None)
+        x = next((x for x in inter if x.get("reconciled_at_start") == k0 + 1), None)
         if x is None:
             add("interrupted record not re-run on resume", "FAIL", "no interrupted trial reconciled at start 2")
         else:
             add("interrupted record not re-run on resume", "PASS" if x.get("re_run_on_resume") is False and
-                not x.get("RECORD_log_lines") and x.get("record_start_k") == 1 else "FAIL",
+                not x.get("RECORD_log_lines") and x.get("record_start_k") == k0 else "FAIL",
                 f"re_run_on_resume {x.get('re_run_on_resume')}, RECORD lines {x.get('RECORD_log_lines')}, record "
                 f"start_k {x.get('record_start_k')}")
             add("ledger SHA equals the reconciled SHA", "PASS" if x.get("ledger_sha_equals_reconciled_sha") else
@@ -389,6 +392,14 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
             n = tl.get("of")
             add("resume todo line 'N-1 of N trials to run'", "PASS" if _num(n) and tl.get("todo") == n - 1 else
                 "FAIL", f"{tl.get('todo')} of {n}")
+    if pr4:                                                            # up to six starts, by a rule fixed before the launch
+        add("no more than six starts", "PASS" if len(starts) <= 6 else "FAIL", f"starts {[s.get('k') for s in starts]}")
+        f2 = max((f for f in files if str(f.get("file")).startswith("start")), key=lambda f: int("".join(filter(str.isdigit, f["file"]))), default=None)
+        add("the last start ended with exit 0", "PENDING" if f2 is None or f2.get("exit") is None else "PASS" if f2["exit"] == 0 else "FAIL",
+            f"{(f2 or {}).get('file')} exit {(f2 or {}).get('exit')}")
+        states = [c["state"] for c in checks]
+        return {"expected": kill_resume_expected, "checks": checks, "decided_by": "P-196 with the start rule of PR4 (DESIGN_ROUND4.md, section 4)",
+                "overall": "FAIL" if "FAIL" in states else "PENDING" if "PENDING" in states else "PASS"}
     add("one scripted resume only (no start k >= 3)", "PASS" if not any((s.get("k") or 0) >= 3 for s in starts) else
         "FAIL", f"starts {[s.get('k') for s in starts]}")
     if f2 is not None and f2.get("exit") is not None:
