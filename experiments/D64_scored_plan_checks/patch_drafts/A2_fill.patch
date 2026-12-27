@@ -2,10 +2,10 @@ DRAFT for P-278, applied nowhere; needs a second reading of its own.
 After A1. The fill tool reads the registered gap result; replaces a touching plan, refuses an unmeasured one, stops below 5 mm for the user's decision.
 
 diff --git a/experiments/E9_scored_g4/fill_scored_trials.py b/experiments/E9_scored_g4/fill_scored_trials.py
-index 8c56edea..7144fd82 100644
+index 8c56edea..19544b40 100644
 --- a/experiments/E9_scored_g4/fill_scored_trials.py
 +++ b/experiments/E9_scored_g4/fill_scored_trials.py
-@@ -15,6 +15,12 @@ Inputs
+@@ -15,6 +15,13 @@ Inputs
    --compiler-commit  the 40-hex commit the plans were compiled at (R10)
    --min-free-mem-gb  the P-200 (2) value (pr2_mem_threshold.py); must equal scored_list.SKELETON_CONFIG when that
                       carries a value (a different value is a scored_list.py change with a DECISION_LOG row)
@@ -13,12 +13,13 @@ index 8c56edea..7144fd82 100644
 +                     gap_check.py measured over EVERY compiled plan (list: plan_table.py write --before-list c1). Not an
 +                     option, and neither is the checksum of the measuring programs (scored_list.GAP_PROGRAMS, whose
 +                     DECISION_LOG row must name it)
-+  --go-on-row P-NNN  only if a plan in use has a gap below 5 mm: the DECISION_LOG row with the user's decision to go on
-+                     with all plans (rule 3 of D64 RULE_PROPOSAL.md, P-278)
++  --decision-row P-NNN  only if a plan in use has a gap below 5 mm: the DECISION_LOG row with what the user decided when
++                     shown these gaps, to go on with all plans or to stop the freeze (rule 3 of D64 RULE_PROPOSAL.md, P-278;
++                     form: scored_list.user_decision)
    --out FILE         a NEW file; never the registered path experiments/E9_scored_g4/scored_trials.json (a frozen
                       path written in the freeze commit after the user approves the list), never an existing file
  
-@@ -23,7 +29,13 @@ skeleton, c1 for every seed (P-211 (a), amending P-187 #12 a's even c1 / odd str
+@@ -23,7 +30,14 @@ skeleton, c1 for every seed (P-211 (a), amending P-187 #12 a's even c1 / odd str
  of the fault's kind after the first turn (P-183 D7; scored_list.first_eligible_fault_op, R6); a draw is skipped, in
  order r = 0, 1, ..., when the planner gave no plan (`not_plannable`: compile_batch fail kind "graph"), the compile
  failed (`compile_failure`: any other fail kind except "harness"), or a fault trial's plan has no eligible op
@@ -26,24 +27,25 @@ index 8c56edea..7144fd82 100644
 +(`no_eligible_fault_op`), or the plan has a path that touches at the trial's hold in the gap result (`path_touches`,
 +P-278), each listed with its compile provenance and evidence (§3.3 (3), (6); R7, R10). A plan that is not in the gap
 +result, is not the measured file, or has an unmeasured path is refused, never skipped: the freeze waits. A gap below 5 mm
-+without contact exchanges nothing: the fill names plan, step and gap of every such path and stops (exit 4) until the
-+user's row is given; that row must name this gap result's SHA-256 and "go on with all 30". If the counted skips already
++without contact exchanges nothing: the fill names plan, step and gap of every such path and stops (exit 4) until the user
++has been asked and the row with his answer is given. If he has stopped the freeze, the fill ends (exit 5), also without
++the option, as soon as such a row names this gap result. If the counted skips already
 +break D6's 5 %, the fill refuses before it asks for further plans. At the end gap_check's own check of the finished list
 +(`covers`) and rule R11 must both find nothing. A compile
  harness exception is not a registered reason: refused (recompile the draw). A draw that is needed but not in any
  summary stops the fill (exit 3) and names the replacement draws to compile; nothing is written.
  
-@@ -41,7 +53,8 @@ Usage (WSL, repo root, PYTHONPATH=src):
+@@ -41,7 +55,8 @@ Usage (WSL, repo root, PYTHONPATH=src):
    python -B experiments/E9_scored_g4/fill_scored_trials.py --seed-list SKELETON.json --plans DIR \
        --summary-json SUMMARY.json [--summary-json REPLACEMENTS.json] --compiler-commit SHA \
        --min-free-mem-gb X --out NEW.json
 -Exit codes: 0 written, 1 refused by this tool, 2 refused by run.load_trials / scored_list, 3 replacement draws needed.
 +Exit codes: 0 written, 1 refused by this tool, 2 refused by run.load_trials / scored_list, 3 replacement draws needed,
-+4 gaps below 5 mm: the user decides about all plans.
++4 gaps below 5 mm: ask the user about all plans, 5 the user has stopped the freeze.
  """
  from __future__ import annotations
  
-@@ -55,6 +68,8 @@ from pathlib import Path
+@@ -55,6 +70,8 @@ from pathlib import Path
  HERE = Path(__file__).resolve().parent
  REPO = HERE.parents[1]
  sys.path.insert(0, str(HERE))
@@ -52,7 +54,7 @@ index 8c56edea..7144fd82 100644
  import run as R  # noqa: E402  (standard library at import; rubiknetic.cube_logic for the scramble check)
  import scored_list as SL  # noqa: E402  (standard library only)
  
-@@ -75,6 +90,14 @@ class NeedCompile(Exception):
+@@ -75,6 +92,18 @@ class NeedCompile(Exception):
          self.draws, self.why = draws, why
  
  
@@ -64,10 +66,14 @@ index 8c56edea..7144fd82 100644
 +        self.near, self.sha = near, sha
 +
 +
++class Stopped(Exception):
++    """The user has decided to stop the freeze for this gap result (exit 5)."""
++
++
  def _sha(b: bytes) -> str:
      return hashlib.sha256(b).hexdigest()
  
-@@ -226,8 +249,41 @@ def outcome(draw: int, rec: dict, rel: str, repo: Path, fault, args: dict) -> tu
+@@ -226,8 +255,41 @@ def outcome(draw: int, rec: dict, rel: str, repo: Path, fault, args: dict) -> tu
      return "ok", {}, plan
  
  
@@ -106,11 +112,11 @@ index 8c56edea..7144fd82 100644
 +
  def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit: str, min_free_mem_gb,
 -          repo: Path = REPO, rules: dict | None = None) -> tuple[dict, dict]:
-+          repo: Path = REPO, rules: dict | None = None, go_on_row: str | None = None) -> tuple[dict, dict]:
++          repo: Path = REPO, rules: dict | None = None, decision_row: str | None = None) -> tuple[dict, dict]:
      """(scored list document, fill report). Raises Stop, NeedCompile or R.Refusal."""
      test = rules is not None
      rules = SL.current_rules() if rules is None else rules
-@@ -237,6 +293,7 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
+@@ -237,6 +299,7 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
      if not (isinstance(compiler_commit, str) and len(compiler_commit) == 40
              and all(c in "0123456789abcdef" for c in compiler_commit)):
          raise Stop(f"compiler commit {compiler_commit!r} is not a full 40-hex commit (R10)")
@@ -118,7 +124,7 @@ index 8c56edea..7144fd82 100644
      skel = check_seed_list(seed_list, rules, test)
      by, args = index_summaries(summaries)
      cfg = copy.deepcopy(skel["config"])
-@@ -266,6 +323,8 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
+@@ -266,6 +329,8 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
                  break
              rel = plan_rel(plans, repo, d)
              res, ev, plan = outcome(d, rec, rel, repo, fault, args)
@@ -127,7 +133,7 @@ index 8c56edea..7144fd82 100644
              if res != "ok":
                  skipped.append({"seed": s, "r": r, "reason": res, "draw_seed": d, "compile": copy.deepcopy(prov_entry),
                                  "evidence": ev})
-@@ -281,20 +340,40 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
+@@ -281,20 +346,45 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
              raise Stop(f"{t['exp']}/{t['tid']}: no usable draw within r <= {MAX_R}; back to the user (§3.3 (4))")
          if filled is not None:
              trials.append({k: filled[k] for k in R.TRIAL_FIELDS})
@@ -138,20 +144,25 @@ index 8c56edea..7144fd82 100644
      if need:
          raise NeedCompile(sorted(need), why)
 +    near = SL.gaps_below(gaps, trials)
-+    if near and go_on_row is None:
-+        raise NeedDecision(near, gap_sha)
 +    if near:
-+        probs = SL.log_row_problems(repo, go_on_row, (gap_sha, SL.GAP_GO_ON), by_user=True)
++        rows = SL.decisions_for(repo, gap_sha)
++        if rows["stop"] and not rows["go on"] and decision_row in (None, *rows["stop"]):
++            raise Stopped(", ".join(rows["stop"]))
++        if decision_row is None:
++            raise NeedDecision(near, gap_sha)
++        what, probs = SL.user_decision(repo, decision_row, gap_sha, near)
 +        if probs:
-+            raise Stop("--go-on-row: " + "; ".join(probs))
-+    elif go_on_row is not None:
-+        raise Stop(f"--go-on-row {go_on_row}: no plan in use has a gap below {SL.GAP_NEAR_MM:g} mm; nothing was to be decided")
++            raise Stop("--decision-row: " + "; ".join(probs))
++        if what != "go on":
++            raise Stopped(decision_row)
++    elif decision_row is not None:
++        raise Stop(f"--decision-row {decision_row}: no plan in use has a gap below {SL.GAP_NEAR_MM:g} mm; nothing was to be decided")
      doc = {"mode": "scored", "config": cfg, "skipped_draws": skipped, "trials": trials,
             "selfcheck_rerun": list(skel["selfcheck_rerun"]),
 -           "compile_provenance": {f"{t['exp']}/{t['tid']}": copy.deepcopy(prov_entry) for t in trials}}
 +           "compile_provenance": {f"{t['exp']}/{t['tid']}": copy.deepcopy(prov_entry) for t in trials},
 +           "gap_check": {"result_sha256": gap_sha, "programs_sha256": rules["gap_check"]["programs_sha256"],
-+                         "below_5_mm": near, "go_on_row": go_on_row}}
++                         "below_5_mm": near, "go_on_row": decision_row}}
      R.load_trials(copy.deepcopy(doc), plan_root=repo)             # raises R.Refusal
      probs = SL.list_problems(doc, repo, rules)
      if probs:
@@ -169,41 +180,51 @@ index 8c56edea..7144fd82 100644
                "per_trial": per_trial}
      return doc, report
  
-@@ -321,6 +400,8 @@ def main(argv=None) -> int:
+@@ -321,6 +411,8 @@ def main(argv=None) -> int:
      ap.add_argument("--summary-json", type=Path, action="append", required=True)
      ap.add_argument("--compiler-commit", required=True)
      ap.add_argument("--min-free-mem-gb", type=float, required=True)
-+    ap.add_argument("--go-on-row", default=None, metavar="P-NNN",
-+                    help="the user's decision to go on although a plan in use has a gap below 5 mm")
++    ap.add_argument("--decision-row", default=None, metavar="P-NNN",
++                    help="what the user decided when shown the gaps below 5 mm (asked first, then written)")
      ap.add_argument("--out", type=Path, required=True)
      ap.add_argument("--report", type=Path, default=None, help="also write the fill report (JSON)")
      ap.add_argument("--test-block", action="store_true", help=f"fake block {TEST_SEED_BLOCK} (tests only)")
-@@ -336,7 +417,7 @@ def main(argv=None) -> int:
+@@ -336,7 +428,7 @@ def main(argv=None) -> int:
          summaries = [json.loads(p.read_text(encoding="utf-8")) for p in a.summary_json]
          plans = a.plans if a.plans.is_absolute() else Path.cwd() / a.plans
          doc, report = build(seed_list, plans, summaries, a.compiler_commit.strip(), a.min_free_mem_gb, repo,
 -                            fake_block_rules() if a.test_block else None)
-+                            fake_block_rules() if a.test_block else None, a.go_on_row)
++                            fake_block_rules() if a.test_block else None, a.decision_row)
      except Stop as e:
          print(f"REFUSED (fill_scored_trials): {e}", file=sys.stderr)
          return 1
-@@ -345,6 +426,14 @@ def main(argv=None) -> int:
+@@ -345,6 +437,24 @@ def main(argv=None) -> int:
          print("compile these draws with the same args, tag and note, then rerun with both summaries: --seeds "
                + ",".join(map(str, e.draws)), file=sys.stderr)
          return 3
 +    except NeedDecision as e:
-+        print(f"THE USER DECIDES: {e}. Nothing was written; no plan is exchanged. The only choices are to go on with all "
-+              "plans or to stop the freeze (P-278). The gaps, without the turns of the cube:", file=sys.stderr)
++        print("ASK THE USER FIRST: show the user these lines and ask. The standing approval (P-214) does not cover this. Write "
++              "no row before the user has answered; quote question and answer word for word.", file=sys.stderr)
++        print(f"{e}. Nothing was written, and no plan is exchanged. The gaps, without the turns of the cube:", file=sys.stderr)
 +        for g in e.near:
-+            print(f"  {g['mm']:.1f} mm  {g['gap']}  {g['plan']}  step {g['step']}  {g['path']}", file=sys.stderr)
-+        print(f"To go on: a DECISION_LOG row APPROVED (USER DECISION date) that holds \"{SL.GAP_GO_ON}\" and the gap result's "
-+              f"SHA-256 {e.sha}; then --go-on-row P-NNN", file=sys.stderr)
++            print(f"  {g['mm']:g} mm  {g['gap']}  {g['plan']}  step {g['step']}  {g['path']}", file=sys.stderr)
++        print("The user can choose one of two: go on with all plans, or stop the freeze; then this list is not used and the user "
++              "decides what comes next (P-278). After the answer, a DECISION_LOG row of this form, whichever it is:\n"
++              f'  | P-NNN | ... Question, <date>: "<word for word>" Answer: "<word for word>" Gap result {e.sha}. '
++              f"{SL.gap_sentence(e.near)} <DECISION> | **APPROVED (USER DECISION <date>)** |\n"
++              f"with <DECISION> either \"{list(SL.DECISIONS)[0]}\" or \"{list(SL.DECISIONS)[1]}\"; then --decision-row P-NNN",
++              file=sys.stderr)
 +        return 4
++    except Stopped as e:
++        print(f"STOPPED: the user has decided to stop the freeze for this gap result (row {e}). Nothing was written. This list is "
++              "not used; what follows is a new decision of the user, and neither the rule nor the 5 % limit changes for it (P-278)",
++              file=sys.stderr)
++        return 5
      except R.Refusal as e:
          print(f"REFUSED (run.load_trials / scored_list): {e}", file=sys.stderr)
          return 2
 diff --git a/experiments/E9_scored_g4/test_fill_scored_trials.py b/experiments/E9_scored_g4/test_fill_scored_trials.py
-index b1aef851..68480abe 100644
+index b1aef851..df138ad2 100644
 --- a/experiments/E9_scored_g4/test_fill_scored_trials.py
 +++ b/experiments/E9_scored_g4/test_fill_scored_trials.py
 @@ -8,12 +8,14 @@ from __future__ import annotations
@@ -221,7 +242,7 @@ index b1aef851..68480abe 100644
  sys.path.insert(0, str(HERE))
  import fill_scored_trials as F  # noqa: E402
  import run as R  # noqa: E402
-@@ -67,9 +69,255 @@ def _setup(tmp_path: Path, special: dict | None = None, extra_draws=(), omit=())
+@@ -67,9 +69,268 @@ def _setup(tmp_path: Path, special: dict | None = None, extra_draws=(), omit=())
      return repo, plans, summ
  
  
@@ -231,6 +252,11 @@ index b1aef851..68480abe 100644
 +    f.parent.mkdir(exist_ok=True)
 +    f.write_text("".join(x + "\n" for x in (f"| {SL.GAP_PROGRAMS['row']} | programs {SL.GAP_PROGRAMS['sha256']} | RECORDED |", *rows)),
 +                 encoding="utf-8")
++
++
++def _decided(sha, n, least, words="DECISION: GO ON WITH ALL 30", number="P-900"):
++    return (f'| {number} | Question, 2026-12-31: "Shall all 30 go ahead, or shall the freeze stop?" Answer: "As written" Gap result {sha}. '
++            f"Gaps below 5 mm: {n}, smallest {least:g} mm. {words} | **APPROVED (USER DECISION 2026-12-31)** |")
 +
 +
 +def _row(word=None, hold="c1", near=(), op=1, **over):
@@ -260,7 +286,7 @@ index b1aef851..68480abe 100644
 +        _log(repo)
      return F.build(kw.pop("seed_list", _skeleton()), plans, summs, kw.pop("commit", COMMIT), kw.pop("mem", 2.0), repo,
 -                   kw.pop("rules", RULES))
-+                   kw.pop("rules", RULES), kw.pop("go_on_row", None))
++                   kw.pop("rules", RULES), kw.pop("decision_row", None))
 +
 +
 +# ---- path_touches (P-278) ----------------------------------------------------------------------------------------------
@@ -364,20 +390,28 @@ index b1aef851..68480abe 100644
 +        _build(repo, plans, [summ], measure=False)
 +    assert e.value.sha == sha and e.value.near[0] == {"plan": f"plans/seq_{draws[0]}.json", "step": 7, "path": "transit",
 +                                                      "gap": "arm_arm", "mm": 0.1}
-+    ok = f"| P-900 | go on with all 30, gap result {sha} | **APPROVED (USER DECISION 2026-12-31)** |"
-+    for row, why in ((ok.replace(sha, "0" * 64), "does not hold"), (ok.replace("all 30", "29"), "does not hold"),
++    ok = _decided(sha, 30, 0.1)
++    for row, why in ((ok.replace(sha, "0" * 64), "does not hold"), (_decided(sha, 29, 0.1), "what the user was shown"),
 +                     (ok.replace("**APPROVED (USER DECISION 2026-12-31)**", "APPROVED (USER STANDING APPROVAL, P-214)"), "USER DECISION"),
 +                     ("| P-901 | x | y |", "0 rows P-900")):
 +        _log(repo, row)
 +        with pytest.raises(F.Stop, match=why):
-+            _build(repo, plans, [summ], measure=False, go_on_row="P-900")
++            _build(repo, plans, [summ], measure=False, decision_row="P-900")
++    _log(repo, _decided(sha, 30, 0.1, "DECISION: STOP THE FREEZE"))
++    for named in ("P-900", None):                                                   # a stop also counts when nobody names it
++        with pytest.raises(F.Stopped, match="P-900"):
++            _build(repo, plans, [summ], measure=False, decision_row=named)
++    _log(repo, ok, _decided(sha, 30, 0.1, "DECISION: STOP THE FREEZE", "P-901"))
++    for named in ("P-900", "P-901"):
++        with pytest.raises(F.Stop, match="decide differently"):
++            _build(repo, plans, [summ], measure=False, decision_row=named)
 +    _log(repo, ok)
-+    doc, rep = _build(repo, plans, [summ], measure=False, go_on_row="P-900")
++    doc, rep = _build(repo, plans, [summ], measure=False, decision_row="P-900")
 +    assert [t["r"] for t in doc["trials"]] == [0] * 30 and doc["skipped_draws"] == []
 +    assert rep["gap_check"]["go_on_row"] == "P-900" and len(rep["gap_check"]["below_5_mm"]) == 30
 +    _gap_file(repo, plans)
 +    with pytest.raises(F.Stop, match="nothing was to be decided"):
-+        _build(repo, plans, [summ], measure=False, go_on_row="P-900")
++        _build(repo, plans, [summ], measure=False, decision_row="P-900")
 +
 +
 +def test_the_two_layer_grip_and_unused_plans_ask_for_no_decision(tmp_path):
@@ -467,8 +501,8 @@ index b1aef851..68480abe 100644
 +    measure(2)
 +    with pytest.raises(F.NeedDecision, match="1 gap") as n:
 +        _build(repo, plans, [summ, more], measure=False)
-+    _log(repo, f"| P-900 | go on with all 30, {n.value.sha} | **APPROVED (USER DECISION 2026-12-31)** |")
-+    doc, _ = _build(repo, plans, [summ, more], measure=False, go_on_row="P-900")
++    _log(repo, _decided(n.value.sha, 1, 3.0))
++    doc, _ = _build(repo, plans, [summ, more], measure=False, decision_row="P-900")
 +    assert [s["draw_seed"] for s in doc["skipped_draws"]] == [d] and SL.list_problems(doc, repo, RULES) == []
 +    lst = tmp_path / "list.json"
 +    lst.write_text(json.dumps(doc), encoding="utf-8")
@@ -478,7 +512,7 @@ index b1aef851..68480abe 100644
  
  
  def test_fake_block_rules_mirror_the_registered_rules():
-@@ -87,7 +335,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
+@@ -87,7 +348,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
      doc, rep = _build(repo, plans, [summ])
      R.load_trials(copy.deepcopy(doc), plan_root=repo)
      assert SL.list_problems(doc, repo, RULES) == []
@@ -487,7 +521,7 @@ index b1aef851..68480abe 100644
      assert len(doc["trials"]) == 30 and doc["skipped_draws"] == [] and rep["d6_fraction"] == 0.0
      for t in doc["trials"]:
          assert list(t) == list(R.TRIAL_FIELDS)
-@@ -250,6 +498,8 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+@@ -250,6 +511,8 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
      sp.write_text(json.dumps(summ), encoding="utf-8")
      out = tmp_path / "out" / "scored_trials_test.json"
      out.parent.mkdir()
@@ -496,7 +530,7 @@ index b1aef851..68480abe 100644
      base = ["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
              "--min-free-mem-gb", "2.0"]
      assert F.main(base + ["--out", str(out), "--test-block", "--repo", str(repo)]) == 0
-@@ -266,6 +516,24 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+@@ -266,6 +529,29 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
      assert "registered frozen path" in err and "test mode never writes inside the repository" in err
  
  
@@ -512,16 +546,21 @@ index b1aef851..68480abe 100644
 +            "--min-free-mem-gb", "2.0", "--out", str(tmp_path / "o.json"), "--test-block", "--repo", str(repo)]
 +    assert F.main(base) == 4 and not (tmp_path / "o.json").exists()
 +    err = capsys.readouterr().err
-+    assert f"3.0 mm  arm_arm  plans/seq_{d}.json  step 7  transit" in err and sha in err and "stop the freeze" in err
++    assert err.startswith("ASK THE USER FIRST") and "Write no row before the user has answered" in err.split("\n")[0]
++    assert f"3 mm  arm_arm  plans/seq_{d}.json  step 7  transit" in err and sha in err and "Gaps below 5 mm: 1, smallest 3 mm." in err
++    assert "DECISION: GO ON WITH ALL 30" in err and "DECISION: STOP THE FREEZE" in err
 +    assert R.scramble_string(d) not in err                                         # no turns of the cube
-+    _log(repo, f"| P-900 | go on with all 30, {sha} | **APPROVED (USER DECISION 2026-12-31)** |")
-+    assert F.main([*base, "--go-on-row", "P-900"]) == 0
++    _log(repo, _decided(sha, 1, 3.0, "DECISION: STOP THE FREEZE"))
++    assert F.main([*base, "--decision-row", "P-900"]) == 5 == F.main(base) and not (tmp_path / "o.json").exists()
++    assert "STOPPED: the user has decided to stop the freeze" in capsys.readouterr().err
++    _log(repo, _decided(sha, 1, 3.0))
++    assert F.main([*base, "--decision-row", "P-900"]) == 0
 +
 +
  def test_cli_need_compile_exit_3(tmp_path, capsys):
      d = _skeleton()["trials"][4]["draw_seed"]
      repo, plans, summ = _setup(tmp_path, omit=[d])
-@@ -273,6 +541,8 @@ def test_cli_need_compile_exit_3(tmp_path, capsys):
+@@ -273,6 +559,8 @@ def test_cli_need_compile_exit_3(tmp_path, capsys):
      sl.write_text(json.dumps(_skeleton()), encoding="utf-8")
      sp = tmp_path / "summary.json"
      sp.write_text(json.dumps(summ), encoding="utf-8")
@@ -530,7 +569,7 @@ index b1aef851..68480abe 100644
      rc = F.main(["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
                   "--min-free-mem-gb", "2.0", "--out", str(tmp_path / "o.json"), "--test-block", "--repo", str(repo)])
      assert rc == 3 and f"--seeds {d}" in capsys.readouterr().err and not (tmp_path / "o.json").exists()
-@@ -291,7 +561,10 @@ def test_dry_run_branch_returns_before_any_simulation():
+@@ -291,7 +579,10 @@ def test_dry_run_branch_returns_before_any_simulation():
  
  
  def test_no_mujoco_loaded():

@@ -9,7 +9,7 @@
 | **Asked and answered on 2026-12-27** (P-278) | whether the rule for plans that touch or come too close may be added. Answer: "Approved" |
 | **The rule as told to the user** (P-278) | a plan that touches is replaced by the next one drawn. If the smallest gap is under 5 mm, the user decides whether all 30 go ahead or the work stops |
 | **Told in earlier messages or following from them** (P-278) | no single plan is exchanged for a small gap; a touching plan counts towards the 5 % limit; after a stop neither rule nor limit changes for that list |
-| **From here on details of the author and the readers, not words of the user** | that gaps count with the hull around the fingers; which grip depth counts; the category `separate` and the sentence in the report; what happens with an unmeasured path (point 2); the exception for arm B's open fingertip; points 4, 5 and 6; that a repaired planner plans all 30 again; sections 2 to 5; everything in `patch_drafts/` |
+| **From here on details of the author and the readers, not words of the user** | that gaps count with the hull around the fingers; which grip depth counts; the category `separate` and the sentence in the report; what happens with an unmeasured path (point 2); the exception for arm B's open fingertip; that gaps are shown without the turns of the cube; the form of the row with the user's decision; points 4, 5 and 6; that a repaired planner plans all 30 again; sections 2 to 5; everything in `patch_drafts/` |
 
 If a detail turns out to matter to the user, it is asked; it is not covered by "Approved" merely because it stands here.
 
@@ -37,7 +37,7 @@ The first version had a circle in it: the program that picks the draws (`fill_sc
 | 4. Measure all of them | `gap_check.py measure` | written |
 | 5. Pick the draws from the gap result: a touching plan becomes `path_touches`; a plan without a result is a refusal; a gap below 5 mm stops until the user's row is named | `fill_scored_trials.py` | drafted (A2) |
 | 6. If a replacement is needed: compile it, then steps 3 to 5 again for all plans | | about 20 minutes to compile, 20 to measure |
-| 7. Gaps below 5 mm go to the user: plan, step, path and gap, no turns. He decides about all plans; his row names the checksum of the gap result | `fill_scored_trials.py` (exit 4), `gap_check.py report` | drafted (A2) |
+| 7. Gaps below 5 mm: **the user is asked first** and shown plan, step, path and gap, no turns. He decides about all plans, go on or stop. Then his row is written: question and answer word for word, checksum of the gap result, number and smallest gap, and the decision in a field of its own | `fill_scored_trials.py` (exit 4), `gap_check.py report` | drafted (A2) |
 | 8. Proof, both ways: every plan **in use** was measured and touches nowhere, every replaced one touches | rule R11, at every scored start and at the verdict; `gap_check.py confirm` | drafted (A1) |
 | 9. At the freeze: every plan is compiled again and **measured again**, and everything is compared | `plan_provenance.py` | drafted (A3) |
 
@@ -54,7 +54,7 @@ They are drafts in `patch_drafts/`, applied nowhere; its README says what each d
 - **No choice afterwards:** the seed stays, the next draw is fixed, the reason comes from a program, and gaps below 5 mm allow only "all or none".
 - **Why replace and not repair the planner:** a repair would change plans of the kind that PR3 flew (P-239: 9 of the 28, 4 of them of PR3).
 - **Why 5 mm:** the arms are 1 to 3 mm off their way in a tour, and G6 already uses this limit (both from the reader).
-- **Development plans:** none of 28 touches. Below 5 mm at the grip depth of the tour are only the three D10 carries past the stand, a route excluded since P-188.
+- **Development plans** (measured 2026-12-27): none of 28 touches. Below 5 mm **at the one-layer grip**, which all scored tours use, are only three carries of D10 past the stand (0.6 mm), a route excluded since P-188; PR2 and PR3 have none. **At the grip each tour really used** there are more, because half of the D10 and PR2 tours gripped two layers deep: D10 15 (the three carries and 12 hand-overs with 1.9 mm between the arms), PR2 21 (all such hand-overs), PR3 none.
 - **The 5 % limit:** one replaced draw in 31 is 3.2 %, two in 32 are 6.3 %. A second skipped draw of any kind stops the work.
 - `INFERENCE`: 0 of 28 leaves room for a true share of up to 10 % (95 % bound). If it were 1 %, two or more touching plans among 30 would come up in 4 of 100 cases; at 5 % in 45 of 100. Then the work stops and goes back to the user.
 

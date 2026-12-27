@@ -2,7 +2,7 @@ DRAFT for P-278, applied nowhere; needs a second reading of its own.
 After SC1_01, with D64 on main. New reason path_touches and rule R11: the list names its gap result, and every start opens it.
 
 diff --git a/experiments/E9_scored_g4/scored_list.py b/experiments/E9_scored_g4/scored_list.py
-index 3de4a164..e39e1ed0 100644
+index 3de4a164..0e3a8bdb 100644
 --- a/experiments/E9_scored_g4/scored_list.py
 +++ b/experiments/E9_scored_g4/scored_list.py
 @@ -34,6 +34,9 @@ Rules (R-ids are this module's; sources cited):
@@ -26,8 +26,8 @@ index 3de4a164..e39e1ed0 100644
 +                    DECISION_LOG row); every trial's plan is in it with the same checksum, measured at the trial's hold,
 +                    and touches nowhere; every path_touches draw touches there; the gaps below 5 mm at the trial's hold
 +                    are the ones listed, and if there is one, the user's decision to go on with all plans is named
-+                    (go_on_row). That the named rows say so is checked by the fill and provenance tools
-+                    (log_row_problems): the log is not a frozen path                                          decided
++                    (go_on_row). What the named rows say is checked by the fill and provenance tools
++                    (log_row_problems, user_decision): the log is not a frozen path                           decided
 +
  Undecided parameters are None. They are never guessed: `undecided()` names each with the decision it waits for. Since
  P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for any later change.
@@ -56,7 +56,7 @@ index 3de4a164..e39e1ed0 100644
  }
  
  UNDECIDED = {                  # rule parameter -> the decision it waits for
-@@ -144,7 +160,16 @@ EVIDENCE_FIELDS = {            # per skip reason: the fields of the skipped draw
+@@ -144,7 +160,17 @@ EVIDENCE_FIELDS = {            # per skip reason: the fields of the skipped draw
      "not_plannable": ("result",),                                 # planner.plan over the allowed set gave no plan
      "compile_failure": ("result", "fail", "plan_sha256"),         # compile's fail dict; SHA-256 of the failed plan file
      "no_eligible_fault_op": ("result", "fault", "op_kinds", "plan_sha256"),   # the compiled plan's op kinds and hash
@@ -69,11 +69,12 @@ index 3de4a164..e39e1ed0 100644
 +                               # other value needs its own row, with the reason, before those programs measure (P-278)
 +GAP_NEAR_MM = 5.0              # below it, without contact: the user decides about all plans (P-278); never a single plan
 +GAP_CHECK_FIELDS = ("result_sha256", "programs_sha256", "below_5_mm", "go_on_row")
-+GAP_GO_ON = "go on with all 30"      # words the user's row must hold, with the gap result's SHA-256
++DECISIONS = {"DECISION: GO ON WITH ALL 30": "go on", "DECISION: STOP THE FREEZE": "stop"}    # the last words of the text of
++                               # the user's DECISION_LOG row, outside every quotation (user_decision)
  D6_SOURCES = ("manifest", "cli")
  D6_CATEGORIES = ("excluded", "compile_failure", "separate", None)
  
-@@ -156,7 +181,9 @@ def current_rules() -> dict:
+@@ -156,7 +182,9 @@ def current_rules() -> dict:
                            "seed_sub_blocks": SEED_SUB_BLOCKS, "rerun_seeds": RERUN_SEEDS,
                            "d6_count_source": D6_COUNT_SOURCE, "skipped_draw_reasons": SKIPPED_DRAW_REASONS,
                            "stop_fraction": EXCLUSION_STOP_FRACTION,
@@ -84,7 +85,7 @@ index 3de4a164..e39e1ed0 100644
      # a copy: callers cannot change the rules
  
  
-@@ -393,6 +420,9 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None)
+@@ -393,6 +421,9 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None)
      # R10 compile provenance (format; the recompile is plan_provenance.py's, at the freeze)
      if r.get("compile_provenance") is not None and _provenance_rule_ok(r["compile_provenance"]):
          probs += provenance_problems(doc, plan_root, r["compile_provenance"])
@@ -94,7 +95,7 @@ index 3de4a164..e39e1ed0 100644
      return probs
  
  
-@@ -440,6 +470,8 @@ def evidence_problems(s: dict, fault, tag: str) -> list[str]:
+@@ -440,6 +471,8 @@ def evidence_problems(s: dict, fault, tag: str) -> list[str]:
          probs.append(f"R10 {tag}: evidence result {ev.get('result')!r} != reason {reason!r}")
      if "plan_sha256" in EVIDENCE_FIELDS[reason] and not _hex(ev.get("plan_sha256"), 64):
          probs.append(f"R10 {tag}: evidence plan_sha256 {ev.get('plan_sha256')!r} is not a SHA-256 hex digest")
@@ -103,7 +104,7 @@ index 3de4a164..e39e1ed0 100644
      if reason == "compile_failure" and not (isinstance(ev.get("fail"), dict) and ev["fail"]):
          probs.append(f"R10 {tag}: compile_failure evidence needs the compile's fail dict")
      if reason == "no_eligible_fault_op":
-@@ -511,6 +543,135 @@ def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
+@@ -511,6 +544,185 @@ def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
      return probs
  
  
@@ -220,27 +221,77 @@ index 3de4a164..e39e1ed0 100644
 +    return probs
 +
 +
-+def log_row_problems(root: Path, row, needles: tuple, by_user: bool = False) -> list[str]:
-+    """Is there exactly one DECISION_LOG row of that number, holding every needle (and, by_user, with the status of a
-+    decision of the user)? For the fill and provenance tools only; no scored start reads the log."""
++def _log_lines(root: Path) -> list[str]:
++    return (Path(root) / "docs" / "DECISION_LOG.md").read_text(encoding="utf-8").splitlines()
++
++
++def log_row_problems(root: Path, row, needles: tuple) -> list[str]:
++    """Is there exactly one DECISION_LOG row of that number, holding every needle? For the fill and provenance tools only;
++    no scored start reads the log."""
 +    try:
-+        text = (Path(root) / "docs" / "DECISION_LOG.md").read_text(encoding="utf-8")
++        lines = [x for x in _log_lines(root) if x.startswith(f"| {row} |")]
 +    except OSError as e:
 +        return [f"docs/DECISION_LOG.md unreadable ({type(e).__name__})"]
-+    lines = [x for x in text.splitlines() if x.startswith(f"| {row} |")]
 +    if len(lines) != 1:
 +        return [f"DECISION_LOG has {len(lines)} rows {row}, not one"]
-+    probs = [f"row {row} does not hold {n!r}" for n in needles if n not in lines[0]]
-+    if by_user and not re.search(r"\| \*\*APPROVED \(USER DECISION 20\d\d-\d\d-\d\d\)\*\* \|\s*$", lines[0]):
-+        probs.append(f"the status of row {row} is not **APPROVED (USER DECISION yyyy-mm-dd)**")
-+    return probs
++    return [f"row {row} does not hold {n!r}" for n in needles if n not in lines[0]]
++
++
++def gap_sentence(near: list) -> str:
++    """How the user's row names what he was shown."""
++    return f"Gaps below {GAP_NEAR_MM:g} mm: {len(near)}, smallest {min(g['mm'] for g in near):g} mm."
++
++
++def decisions_for(root: Path, gap_sha: str) -> dict[str, list[str]]:
++    """{"go on": [rows], "stop": [rows]}: every row of the log that names this gap result and holds a decision field."""
++    out: dict[str, list[str]] = {"go on": [], "stop": []}
++    for x in _log_lines(root):
++        if x.startswith("| P-") and gap_sha in x:
++            for words, what in DECISIONS.items():
++                if words in x:
++                    out[what].append(x.split("|")[1].strip())
++    return out
++
++
++def user_decision(root: Path, row, gap_sha: str, near: list) -> tuple[str | None, list[str]]:
++    """What the user decided about these gaps: ("go on" | "stop", []) or (None, why the row does not say it).
++
++    The log quotes questions word for word, so words somewhere in the row prove nothing: a "stop" row holds "go on" in its
++    question. The decision is therefore a field of its own: the last words of the row's text, after a full stop or a closing
++    quotation mark, and nowhere else in the row. The row also quotes question and answer, names this gap result and what the
++    user was shown, and is a decision of the user himself, not his standing approval (P-214)."""
++    probs = log_row_problems(root, row, (gap_sha,))
++    if probs:
++        return None, probs
++    line = next(x for x in _log_lines(root) if x.startswith(f"| {row} |"))
++    m = re.fullmatch(r"\| P-\d+ \| (.*) \| \*\*APPROVED \(USER DECISION 20\d\d-\d\d-\d\d\)\*\* \|\s*", line)
++    if m is None:
++        return None, [f"the status of row {row} is not **APPROVED (USER DECISION yyyy-mm-dd)**"]
++    text, what = m.group(1), None
++    fields = [w for w in DECISIONS for _ in range(line.count(w))]
++    if len(fields) != 1 or line.count("DECISION:") != 1 or not re.search(r"""[."] """ + re.escape(fields[0]) + "$", text):
++        probs.append(f"row {row} must end its text with exactly one of {' and '.join(map(repr, DECISIONS))}, as a sentence of its "
++                     "own, and hold neither anywhere else")
++    else:
++        what = DECISIONS[fields[0]]
++    if not re.search(r'Question, 20\d\d-\d\d-\d\d: "[^|]*\S[^|]*" .*Answer: "[^"|]*[^"|\s][^"|]*"', text):
++        probs.append(f"row {row} does not quote the question (Question, yyyy-mm-dd: \"...\") and then the answer (Answer: \"...\")")
++    said = re.findall(r"Gaps below 5 mm: (\d+), smallest (\d+(?:\.\d+)?) mm\.", text)
++    if [(int(n), float(mm)) for n, mm in said] != [(len(near), min(g["mm"] for g in near))]:
++        probs.append(f"row {row} must hold once what the user was shown: {gap_sentence(near)!r}")
++    if re.search(r"P-214\b|standing approval", line, re.I):
++        probs.append(f"row {row} names the standing approval (P-214): it does not cover this decision")
++    both = decisions_for(root, gap_sha)
++    if both["go on"] and both["stop"]:
++        probs.append(f"rows {', '.join(both['go on'] + both['stop'])} decide differently about the same gap result")
++    return (None, probs) if probs else (what, [])
 +
 +
  # ---- the expected list (input of the compile step; no plan is compiled here) -----------------------------------------
  SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
      "min_free_mem_gb": 2.0,    # P-193 (P-186 (2) rule on the D10 peak RSS 1138 MB; P-188 MEM a); re-derivation from
 diff --git a/tests/test_g4_scored_list.py b/tests/test_g4_scored_list.py
-index df7497cd..eef69d7d 100644
+index df7497cd..1ff9244c 100644
 --- a/tests/test_g4_scored_list.py
 +++ b/tests/test_g4_scored_list.py
 @@ -64,6 +64,35 @@ def _list(root: Path) -> dict:
@@ -341,7 +392,7 @@ index df7497cd..eef69d7d 100644
      assert c["cross_check"] is None
      p, c = pend(2, 1)                                                 # flags agree
      assert p is None and c["cross_check"] is True and "note" not in c
-@@ -426,6 +460,142 @@ def test_r10_registered_values():
+@@ -426,6 +460,195 @@ def test_r10_registered_values():
                  "rule R10")
  
  
@@ -467,18 +518,71 @@ index df7497cd..eef69d7d 100644
 +    assert _has(_probs(root, doc), "R11: plans/seq_33000_0.json step 1: the gap result does not note")
 +
 +
++def _write_log(root, *rows):
++    (root / "docs").mkdir(exist_ok=True)
++    (root / "docs" / "DECISION_LOG.md").write_text("".join(x + "\n" for x in rows), encoding="utf-8")
++
++
++GAP = "c" * 64
++NEAR = [{"mm": 0.1}, {"mm": 3.0}]
++GO, HALT = SL.DECISIONS
++
++
++def _user_row(decision=GO, n="P-900", q="Shall all 30 go ahead, or shall the freeze stop?", answer="Go on", gap=GAP,
++              shown="Gaps below 5 mm: 2, smallest 0.1 mm.", status="**APPROVED (USER DECISION 2026-12-31)**", more=""):
++    return f'| {n} | **Gaps.** {more}Question, 2026-12-31: "{q}" Answer: "{answer}" Gap result {gap}. {shown} {decision} | {status} |'
++
++
 +def test_log_rows(tmp_path):
-+    (tmp_path / "docs").mkdir()
-+    log = tmp_path / "docs" / "DECISION_LOG.md"
-+    log.write_text("| P-1 | go on with all 30, abc | **APPROVED (USER DECISION 2026-12-31)** |\n"
-+                   "| P-2 | go on with all 30, abc | APPROVED (USER STANDING APPROVAL, P-214), 2026-12-31 |\n"
-+                   "| P-3 | x | RECORDED |\n| P-3 | y | RECORDED |\n")
-+    n = ("abc", SL.GAP_GO_ON)
-+    assert SL.log_row_problems(tmp_path, "P-1", n, True) == []
-+    assert "USER DECISION" in SL.log_row_problems(tmp_path, "P-2", n, True)[0]    # the standing approval is not enough
++    _write_log(tmp_path, "| P-1 | abc | RECORDED |", "| P-3 | x | RECORDED |", "| P-3 | y | RECORDED |")
++    assert SL.log_row_problems(tmp_path, "P-1", ("abc",)) == []
 +    assert "does not hold 'abd'" in SL.log_row_problems(tmp_path, "P-1", ("abd",))[0]
 +    assert "2 rows P-3" in SL.log_row_problems(tmp_path, "P-3", ())[0] and "0 rows None" in SL.log_row_problems(tmp_path, None, ())[0]
 +    assert "unreadable" in SL.log_row_problems(tmp_path / "x", "P-1", ())[0]
++
++
++def test_the_users_decision_is_read_from_its_own_field(tmp_path):
++    assert SL.gap_sentence(NEAR) == "Gaps below 5 mm: 2, smallest 0.1 mm."
++    for words, what in ((GO, "go on"), (HALT, "stop")):
++        _write_log(tmp_path, "| P-1 | x | RECORDED |", _user_row(words))
++        assert SL.user_decision(tmp_path, "P-900", GAP, NEAR) == (what, [])
++
++
++@pytest.mark.parametrize("row, why", [
++    # the two rows of the second reading (2f6d9c0c): a "stop", and a "not", that hold the words "go on with all 30"
++    (f'| P-900 | Question, 2026-12-31: "go on with all 30, or stop the freeze?" Answer: "Stop" {GAP} | **APPROVED (USER DECISION 2026-12-31)** |',
++     "must end its text"),
++    (f"| P-900 | the user does not want to go on with all 30, {GAP} | **APPROVED (USER DECISION 2026-12-31)** |", "must end its text"),
++    (_user_row(f"The user does not want {GO}"), "must end its text"),                                 # negated, with the field's words
++    (_user_row(f"NOT {GO}"), "must end its text"), (_user_row(f"{GO} is not what the user wants."), "must end its text"),
++    (_user_row(""), "must end its text"), (_user_row(GO.lower()), "must end its text"),
++    (_user_row(f"{GO}. {HALT}"), "must end its text"), (_user_row(f"{HALT}. {GO}"), "must end its text"),   # both
++    (_user_row(q=f"{GO} or {HALT}?"), "must end its text"), (_user_row(answer=GO, decision=HALT), "must end its text"),
++    (_user_row(f"{GO}. {GO}"), "must end its text"), (_user_row("DECISION: GO ON WITH 29"), "must end its text"),
++    (_user_row(shown="Gaps below 5 mm: 3, smallest 0.1 mm."), "what the user was shown"),
++    (_user_row(shown="Gaps below 5 mm: 2, smallest 0.2 mm."), "what the user was shown"),
++    (_user_row(shown=""), "what the user was shown"),
++    (_user_row(shown="Gaps below 5 mm: 2, smallest 0.1 mm. Gaps below 5 mm: 0, smallest 4.9 mm."), "what the user was shown"),
++    (_user_row(gap="d" * 64), "does not hold"),
++    (_user_row(q="", answer="Go on"), "does not quote"), (_user_row(answer=" "), "does not quote"),
++    (_user_row().replace("Question, 2026-12-31", "Asked"), "does not quote"), (_user_row().replace("Answer: ", "He said "), "does not quote"),
++    (_user_row(more="Covered by P-214. "), "standing approval"), (_user_row(more="By the Standing Approval of the user. "), "standing approval"),
++    (_user_row(status="APPROVED (USER STANDING APPROVAL, P-214), 2026-12-31"), "the status of row"),
++    (_user_row(status="RECORDED 2026-12-31"), "the status of row"), (_user_row(n="P-901"), "0 rows P-900")])
++def test_a_row_that_does_not_say_go_on_is_refused(tmp_path, row, why):
++    _write_log(tmp_path, row)
++    what, probs = SL.user_decision(tmp_path, "P-900", GAP, NEAR)
++    assert what is None and any(why in p for p in probs), probs
++
++
++def test_rows_that_contradict_each_other_are_refused(tmp_path):
++    a, b = _user_row(), _user_row(HALT, n="P-901", answer="Stop")
++    _write_log(tmp_path, a, b)
++    for n in ("P-900", "P-901"):
++        what, probs = SL.user_decision(tmp_path, n, GAP, NEAR)
++        assert what is None and probs == ["rows P-900, P-901 decide differently about the same gap result"]
++    _write_log(tmp_path, a, _user_row(HALT, n="P-901", gap="d" * 64))                                 # about another gap result
++    assert SL.user_decision(tmp_path, "P-900", GAP, NEAR) == ("go on", [])
 +
 +
  def test_r10_every_trial_carries_provenance(lst):
