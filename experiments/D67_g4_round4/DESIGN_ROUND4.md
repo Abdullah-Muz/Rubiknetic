@@ -28,6 +28,10 @@ Everything else as in round 3: compiler and settings, one-layer receives (c1), l
 | Used before? | **no** (`FACT`, 2026-12-27: all 13,725 files on all branches searched for 28173-28199 and 528173-528199; found only as the end of a range, in tests that refuse them, or as chance numbers) | repeated just before the plans are made |
 
 **Plans:** round 3's settings, then round 3's plan gate, then all gaps, also with the turned hand. A plan that fails the gate goes back to the user, it is not skipped. **A contact, a target not reached, a path not measured, or a gap below 5 mm: the work stops, the user decides about the round; no plan is exchanged** (limits of P-278, which itself speaks of scored plans). Plans, angles, list and gaps are committed before the first tour.
+**How long arm A is off its planned pose** (`FACT`, `seq_tour.py`): from its way to the turned target (l. 746) until the re-centring, which the turn begins with (l. 1035, 811). There arm A turns back to the planned direction with the cube in its hand, **before** arm B comes. So the hand is not turned during the half turn; the cube is, in the hand. Only along the world's x arm A stays up to 3 mm beside the plan until it lets go or a carry begins. Confirmed in step 3's records: 27 of 27 went back; arm B's axis in arm A's hand differs from the copy without the angle by 0.04 degrees on average, asked were 0.50. If the re-centring found an error above 5 mm it would do nothing and arm A would stay turned (largest so far 3.1 mm).
+**Measured** (`gaps_aimed.py`, `gaps_after.py`): in, closed, arm B away, arm A's way back; then arm B's way to the turn, the turn, its open hand, and what follows until arm A lets go or a carry has led it to a planned posture, each for arm A as flown and for arm A still turned.
+**A target arm A cannot reach with the angle:** in a tour the robot would stop with a program error (`handoff.py`, `a_ik_local`), which is a failed tour. The plan check uses the robot's own tolerance (0.01 mm; the planner's is 0.1 mm) and finds it before. **Then the work stops and the user decides: no smaller angle, no other plan.**
+`FACT`, for comparison: in the ten aiming tours no contact between the arms, or of the robot with table, stand or cube beside the pads, was recorded in any phase. The records hold no gaps; measured before those flights were only the ways to the turned targets and arm B's way out (smallest 12.0 mm). That says nothing about other plans.
 
 ## 3. Pass and fail
 
@@ -92,6 +96,7 @@ Also reported: both rules' answers at every release, the load, the chance of a f
 
 Records and reports go to `main` in every case, without the robot program. Rounds 1 to 3 stay recorded as they are. After a fail today's robot has not become better (P-227), and round 3 may not be presented as if this round had not happened.
 **What D-3 and D45 then need:** D-3 (seeds 28135, 28137, 28139, 28141, 28143) flies the code to be frozen, with both switches on; its early release (28143) also shows way 4 at a real drop. D45 can run on today's robot and be read for both rules (`DROP_CHECK_PLAN_V2.md`, section 5). Their launchers name main's folder and round 3; that is to be changed then.
+**What changes for the freeze** (`FACT`, reader `308e5298`; to be done only after a pass): the frozen list becomes **95 paths** (today with the freeze edits and D64: 90). Freeze patches **04** (`tests/test_g4_criteria.py`) and **06** (`tools/verify_g4.py`) conflict with this branch, one place each, so the series must be made again, with new checksums and a reader. Of the gap check's patches, **B2, B3 and B4** need new versions. `gap_check.py` itself must learn the angle for the scored plans, with a new checksum in the log.
 
 ## 7. Proof before the round, and hours
 
@@ -126,4 +131,4 @@ Second reader → rules and claim shown to the user → **his yes to the first t
 
 ## 10. Open
 
-The table (section 9). The size of the angle's gain. Whether way 4 works on a real false alarm. The order of D45 and D-3. Why some turns drag the cube along more fully, and why a cube turned by itself in s28165.
+The table (section 9). The size of the angle's gain. Whether way 4 works on a real false alarm. The order of D45 and D-3. **For the scored run:** what happens to a plan whose turned target arm A cannot reach (P-278 names only contact, small gaps and unmeasured paths); the user must decide this before those plans are compiled. Why some turns drag the cube along more fully, and why a cube turned by itself in s28165.
