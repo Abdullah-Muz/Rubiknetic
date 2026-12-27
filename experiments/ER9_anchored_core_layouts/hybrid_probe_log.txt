@@ -276,7 +276,7 @@
 [50/95 3461 s] HB1 PASS E1-5/forgive_-6_s16527 FLAG 
 [51/95 3556 s] HB3 PASS E1-5/forgive_-5_s16526 FLAG 
 [52/95 3616 s] HB2 PASS E1-5/forgive_-6_s16527 FLAG 
---- resumed 2026-11-22 with --jobs 4 (4 polypanda evaluations running) ---
+--- resumed 2026-11-22 with --jobs 4 (4 evaluations of another project running) ---
 43 trials to run (318 in total); mode probe
 [1/43 199 s] HB1 PASS E1-5/forgive_-7_s16528 FLAG 
 [2/43 241 s] HB3 PASS E1-5/forgive_-6_s16527 FLAG 
@@ -318,7 +318,7 @@ Traceback (most recent call last):
     waiter.acquire()
 KeyboardInterrupt
 --- paused 2026-11-22 by user request (laptop sleep); interrupted in-flight trials leave no record ---
---- resumed 2026-11-22 with --jobs 6 (4 polypanda evaluations still running) ---
+--- resumed 2026-11-22 with --jobs 6 (4 evaluations of another project still running) ---
 22 trials to run (318 in total); mode probe
 [1/22 367 s] HB2 PASS E1-5/forgive_-14_s16535 FLAG 
 [2/22 373 s] HB1 PASS E1-5/forgive_-14_s16535 FLAG 
