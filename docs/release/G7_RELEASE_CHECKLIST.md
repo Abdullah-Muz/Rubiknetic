@@ -1,6 +1,6 @@
 # G7 release checklist
 
-**State of 2026-12-24, the blockers brought up to 2026-12-27 (P-274). A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate. The gate asks for more: see "Still missing for the gate".
+**State of 2026-12-24, the blockers brought up to 2026-12-27 (P-275). A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate. The gate asks for more: see "Still missing for the gate".
 
 **Ready**
 
@@ -16,7 +16,7 @@
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand was **not decided** on recorded turns (P-256) and gave less twist in ten new development tours; 9 of 10 whole tours would have passed G4's own rules (P-271). Whether it goes into G4 is the user's decision and is open. The final test with the present program is not being prepared now (P-257). The freeze and the scored run are open (U-R10) | user |
+| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand was **not decided** on recorded turns (P-256) and gave less twist in ten new development tours; 9 of 10 whole tours would have passed G4's own rules (P-271; the size of the gain is uncertain, P-275). Whether it goes into G4 is the user's decision and is open. The final test with the present program is not being prepared now (P-257). The freeze and the scored run are open (U-R10) | user |
 | 2 | ~~The branches `g7-repro-guide` and `g7-stranger-test` are not on `main`.~~ Done with the merge that brought this page to `main`: plans, records, the corrected guide and the link in the README | – |
 | 3 | **Licence questions,** below | user |
 | 4 | **Channel, version name, notice text, trial of the package** (U-R1, U-R2, U-R6, U-R3) | user |
@@ -32,7 +32,7 @@
 | **Classical control compared with learning under equal conditions** | **there is no trained and evaluated policy.** G3 closed as neutral (P-166), because no tested task left the improved classical controller enough failures to learn from | the user's decision how this point is met (**G7-1**): change the point to "compare where a skill qualifies, otherwise report the screening and the neutral result" (recommended there), train on a new task, or leave it open | user |
 | No graphics card needed; limits of speed reported | everything runs on the processor; numbers for G1 to G4 are in the report | numbers for G5 and G6; how several runs at once slow each other down (G7-7) | assistant, after those gates |
 | Licences and the puzzle's name | audit and drafts done | the questions below | user |
-| Report with negative and uncertain results | draft up to P-274 | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
+| Report with negative and uncertain results | draft up to P-275 | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
 
 **Licence questions still open for the user**
 

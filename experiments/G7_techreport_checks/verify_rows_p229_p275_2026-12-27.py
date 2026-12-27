@@ -1,14 +1,15 @@
-"""Check the numbers of rows P-229 to P-274 in docs/G7_TECH_REPORT_DRAFT.md and README.md.
+"""Check the numbers of rows P-229 to P-275 in docs/G7_TECH_REPORT_DRAFT.md and README.md.
 
 Plain Python, standard library only; no simulation; reads files with "git show", writes nothing but stdout.
 Each check works a value out from a committed file, or finds it in its row of the decision log, builds the exact words
 and looks for them in one section of the report. At the end every number of the new parts that no check covers is listed.
 
-Usage: python3 -I verify_rows_p229_p274_2026-12-27.py REPORT.md REPO README.md > out.md
+Usage: python3 -I verify_rows_p229_p275_2026-12-27.py REPORT.md REPO README.md > out.md
   REPO          any checkout of the project that holds the commits named below (its working files are not read)
   README.md     checked as section "README"
 Exit 0 = every check found its words and no number is left uncovered; 1 otherwise.
 """
+import gzip
 import hashlib
 import json
 import re
@@ -20,10 +21,10 @@ used, rows, bad = {}, [], 0
 norm = lambda s: re.sub(r"\s+", " ", re.sub(r"\n> ?", "\n", s)).replace("**", "")
 
 
-def show(commit, path):
+def show(commit, path, packed=False):
     b = subprocess.run(["git", "-c", "safe.directory=*", "-C", REPO, "show", f"{commit}:{path}"], check=True, capture_output=True).stdout
     used[f"{commit}:{path}"] = hashlib.sha256(b).hexdigest()
-    return b.decode("utf-8")
+    return (gzip.decompress(b) if packed else b).decode("utf-8")
 
 
 text = open(REPORT, encoding="utf-8").read()
@@ -63,7 +64,7 @@ def true(what, ok, source):
 
 
 LOG = {}
-for line in show("f671a5d1", "docs/DECISION_LOG.md").splitlines():
+for line in show("3b3b6c5f", "docs/DECISION_LOG.md").splitlines():
     m = re.match(r"\| (P-\d+) \|", line)
     if m:
         LOG[m[1]] = norm(line)
@@ -327,13 +328,30 @@ words("4.4.12", f"smaller in {fewer} of {len(Q)} half turns and larger in {len(Q
 words("4.4.12", f"G is {f2(G3(Q[3:]))}, below the line of 0.25", s7)
 over = {k: [x for x in Q if x[k] > 2.0] for k in (O, W)}
 true("one half turn above 2.0 degrees, the same with and without the angle", len(over[O]) == len(over[W]) == 1 and over[O][0] is over[W][0] and (over[O][0]["tour"], over[O][0]["turn"]) == (887114, "t16"), s7)
-words("4.4.12", f"The tenth tour, 887114, failed: its half turn t16 twisted the cube by {f2(over[W][0][W])}° (limit 2.0°; G4's points 5.2 and 5.4). Without the angle the same turn twisted it by {f2(over[O][0][O])}°", s7)
+words("4.4.12", f"The tenth tour, 887114, failed: its half turn t16 twisted the cube by {f2(over[W][0][W])}° (limit 2.0°). Without the angle the same turn twisted it by {f2(over[O][0][O])}°", s7)
 true("two half turns above 1.5 degrees with the angle", sum(x[W] > 1.5 for x in Q) == 2, s7)
 words("4.4.12", "Only one of the 27 was above 2.0°, with the angle and without it. Two were above 1.5° with the angle", s7)
 step2 = f2(sum(y * y for x, y in allp) / len(allp))
-words("4.4.12", f"the mean square ({ms(W)}) is higher than in step 2 ({step2}), and higher than the 0.37 to 0.44 that the page expected", s7)
+words("4.4.12", f"With the angle the mean square is {ms(W)}. The page says of values above 0.6 that the angle does not work as always (P-275). It is also higher than in step 2 ({step2}), and higher than the 0.37 to 0.44 that the page expected", s7)
+true("the page says it of values above 0.6", "**Why the border of 0.6:**" in page and "Above it the angle does **not** work as always" in page, "af02e2ed")
+import random
+rng_, square = random.Random(20261227), {t: [sum(x[k] ** 2 for x in Q if x["tour"] == t) for k in (O, W)] for t in gain}
+draws = []
+for _ in range(20000):
+    pick = [square[rng_.choice(list(square))] for _ in square]
+    draws.append(1 - sum(x[1] for x in pick) / sum(x[0] for x in pick))
+draws.sort()
+true(f"range of G by drawing whole tours again: {draws[500]:.3f} to {draws[19499]:.3f}; P-275 has 0.03 to 0.64 (tolerance 0.02)", abs(draws[500] - 0.03) < 0.02 and abs(draws[19499] - 0.64) < 0.02, s7)
+log("P-275", "whole tours drawn again by lot give 0.03 to 0.64 (95 %)", "4.4.12", "Whole tours drawn again by lot give G between 0.03 and 0.64 (95 %)")
+now_ = a3["first line"]["today's robot so far (37 half turns)"]
+less_now = 100 * (1 - sum(x[W] ** 2 for x in Q) / len(Q) / now_)
+log("P-275", "the difference is about 23 %, and neither number is the true gain", "4.4.12", f"The {100 * G3(Q):.0f} % are measured against copies that start inside aimed tours. Against today's robot so far ({f2(now_)} deg², 37 half turns) the difference is about {less_now:.0f} %. Neither number is the true gain")
+log("P-275", "are one event, the half turn t16; nothing was dropped, touched or unsupported", "4.4.12", "\"5.2 core rotation\" and \"5.4 missed detections\". They are one event, this half turn; nothing was dropped, touched or unsupported")
+words("README", f"(G) was {f2(G3(Q))}, but anything from 0.03 to 0.64 fits (95 %, whole tours drawn again by lot)", "P-275")
+words("README", f"these {100 * G3(Q):.0f} % are measured against copies that started inside tours that were already aimed. Against today's robot so far ({f2(now_)} deg²) the difference is about {less_now:.0f} %. Neither number is the true gain", s7)
+words("README", "says of values above 0.6 that the angle does not work as always", "P-275")
+words("4.4.12", f"it does not say {f2(G3(Q))}", s7)
 true("0.37 to 0.44 stands in the page", "0.37 to 0.44" in page, "af02e2ed")
-words("4.4.12", f"So their {ms(O)} is not today's robot, which has {f2(a3['first line'][chr(116) + 'oday' + chr(39) + 's robot so far (37 half turns)'])} so far (37 half turns)", s7)
 log("P-271", "29.78 of 48 machine-hours used, no interruption", "4.4.12", "29.78 of 48")
 log("P-270", "27 half turns to be aimed at; every turned target reached; smallest gap 12.0 mm", "4.4.12", "27 half turns, no plan replaced, smallest gap 12.0 mm")
 dc = json.loads(show("7507c2e5", "experiments/D65_drop_check_plan/results/READING_ten_tours_2026-12-27.json"))
@@ -342,10 +360,11 @@ true("drop check: both ways NOT TESTED, all releases held, none above 1 per cent
 words("4.4.12", f"In all {dc['releases']} releases the cube was held, and at none was today's check at more than 1 % for a false alarm", "7507c2e5")
 log("P-272", "brought no counted half turn from above the limit to below it", "4.4.12", "The angle brought no counted half turn from above the limit to below it")
 words("README", f"The mean square of the twist was {ms(W)} deg² with the angle and {ms(O)} without it; {fewer} of {len(Q)} half turns twisted less, {len(Q) - fewer} more", s7)
-words("README", f"the chance test was met only just ({f3(ways / 1024)}, rule at most 0.05); - without the three largest turns the gain is {f2(G3(Q[3:]))}, below the 0.25", s7)
+words("README", f"the chance test was met only just ({f3(ways / 1024)}, rule at most 0.05)", s7)
+words("README", f"without the three largest turns the gain is {f2(G3(Q[3:]))}, below the 0.25", s7)
 words("README", f"({ms(W)} instead of 0.37 to 0.44 deg²)", s7)
 words("README", "in three of the ten tours the twist was larger with the angle", s7)
-words("1", f"Mean square {ms(W)} instead of {ms(O)} deg²; the chance test was met only just", s7)
+words("1", f"Mean square {ms(W)} instead of {ms(O)} deg² (G {f2(G3(Q))}, uncertain: 0.03 to 0.64); the chance test was met only just", s7)
 flat = {k: norm(v) for k, v in (("report", text), ("README", open(README, encoding="utf-8").read()))}
 for k, v in flat.items():
     true(f"{k}: the fixed sentence stands there word for word", a3["what"] in v, s7)
@@ -371,17 +390,29 @@ words("README", f"The cube was at most {max(cube)} mm off (line 0.35 mm)", s8)
 words("4.5", f"The cube was at most {max(cube)} mm off", s8)
 log("P-273", "the cameras were moved by at most 1.5 deg and 1.5 %, the 2 to 5 of S8a were not tried", "6.6 new", "The cameras were moved by at most 1.5° and 1.5 %. The 2 to 5 of the planned large test S8a were not tried")
 log("P-273", "accepted setups that break the plan's old camera lines: 0 of 3", "6.6 new", "Accepted setups that break the plan's old camera lines: 0 of 3")
+five = [abs(x["d5"]["values"]["size_pct"]) for x in rg] + [abs(r5["d5"]["values"]["size_pct"])]
+true(f"size in R5 and R6: {', '.join(f'{x:.2f}' for x in five)} % too small; R1's 0.25 is in the result page of R5", 0.23 == round(min(five), 2) and 0.26 >= round(max(five), 2), s8)
+log("P-275", "0.23 to 0.26 % too small in all five calibrations so far", "6.6 new", "The cube has come out 0.23 to 0.26 % too small in all five calibrations so far")
+log("P-275", "0.23 to 0.26 % too small in all five calibrations so far", "README", "the cube has come out 0.23 to 0.26 % too small in all five calibrations so far")
 log("P-273", "with a pass expected in about 9 of 10 cases", "6.6 new", "with a pass expected in about 9 of 10 cases")
 # ---------------------------------------------------------------- hand-over (P-274)
 g27 = show("49c9146c", "experiments/D64_scored_plan_checks/results/dev28_gaps_2026-12-27.md")
 A2 = tab(g27.split("## All grip depths")[1].split("\n## ")[0])
 hand = next(x for x in A2 if x[0].startswith("hand-over"))
 old = {x[0]: x for x in A}
-true("every earlier row stands unchanged in the new table", len(A2) == len(A) + 1 and all(old[x[0]] == x for x in A2 if x is not hand), "49c9146c")
+words("6.5", f"{hand[1]} more paths.", "49c9146c")
+true("every earlier value stands unchanged in the new table", len(A2) == len(A) + 1 and all(old[x[0]] == x for x in A2 if x is not hand), "49c9146c")
 true("new table: nothing touches, nothing unmeasured", su(A2, 7) == 0 and su(A2, 10) == 0, "49c9146c")
-words("6.5", f"{hand[1]} more paths, smallest gap {hand[2]} mm between the arms, with the two-layer grip. In all 28 plans that makes {su(A2, 1):,} paths; none touches, {su(A2, 8)} lie below", "49c9146c")
+full = json.loads(show("49c9146c", "experiments/D64_scored_plan_checks/results/dev28_gaps_2026-12-27.json.gz", True))["body"]["plans"]
+ho = {g: [p for x in full.values() for p in x["paths"] if p["path"].startswith("hand-over") and p["grip_depth"] == g] for g in ("straddle", "c1")}
+arms = {g: min(p["real_mm"]["arm_arm"] for p in v) for g, v in ho.items()}
+near = min(ho["c1"], key=lambda p: p["nearest"]["mm"])["nearest"]
+true(f"hand-over paths, both grips: {len(ho['straddle'])} + {len(ho['c1'])}", len(ho["straddle"]) + len(ho["c1"]) == int(hand[1]), "49c9146c, .json.gz")
+true(f"smallest with the one-layer grip: {near['gap']} {near['mm']} mm", near["gap"] == "robot_stand", "49c9146c, .json.gz")
+words("6.5", f"With the two-layer grip the arms come as close as {arms['straddle']:.1f} mm to each other. With the one-layer grip of PR3 and of the planned scored tours it is {arms['c1']:.1f} mm, and the smallest gap of all is then {near['mm']:.1f} mm, arm to stand", "49c9146c, .json.gz")
+words("README", f"There the arms come as close as {arms['straddle']:.1f} mm to each other with the two-layer grip. With the one-layer grip it is {arms['c1']:.1f} mm, and the smallest gap of all is then {near['mm']:.1f} mm, arm to stand", "49c9146c, .json.gz")
+words("6.5", f"In all 28 plans that makes {su(A2, 1):,} paths; none touches, {su(A2, 8)} lie below", "49c9146c")
 words("1", f"no path touches; {su(A2, 8)} of {su(A2, 1):,} below a planner limit, the hand-over now included", "49c9146c")
-words("README", f"The smallest gap there is {hand[2]} mm, with the two-layer grip", "49c9146c")
 
 # ---------------------------------------------------------------- what is left
 lost = []
@@ -390,7 +421,7 @@ for name, s in left.items():
     s = re.sub(r"\| [123] \(|95 % range|Step 22|Setup \d|32 of|deg²", " ", s)
     lost += [(name, m.group(0), s[max(0, m.start() - 45):m.end() + 30]) for m in re.finditer(r"(?<![\w.])-?\d[\d,.]*\d|(?<![\w.])\d\b", s)]
 bad_total = bad + len(lost)
-print("# Numbers of rows P-229 to P-274 in the technical report and the README\n")
+print("# Numbers of rows P-229 to P-275 in the technical report and the README\n")
 print(f"**{len(rows)} checks, {bad} mismatches; {len(lost)} numbers of 4.4.12 and of the new parts of 6.6 not covered.**\n")
 print("| What | Section | Result | Source |\n|---|---|---|---|")
 for x in rows:
