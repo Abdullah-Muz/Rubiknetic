@@ -182,6 +182,17 @@ def test_which_paths_are_measured_with_which_posture():
     assert {x["posture"] for x in r["rows"]} == {"back", "still turned"}
 
 
+def test_the_command_that_measures_one_plan(tmp_path, monkeypatch, capsys):
+    row = {"path": "turn", "op": 3, "word": "free", "below_5_mm": [], "nearest": {"mm": 9.0}, "posture": "back"}
+    monkeypatch.setitem(sys.modules, "clearance_remeasure", types.SimpleNamespace(Measure=lambda c: None))
+    monkeypatch.setitem(sys.modules, "gaps_after", types.SimpleNamespace(tools=lambda: (None, None), after=lambda *a: {"reached": True, "rows": [row]}))
+    monkeypatch.setattr(G, "one", lambda *a: {"reached": True, "least_mm": 12.0})
+    assert G.measure(tmp_path / "x.json", HERE / "proof_a/seq_887114.json") == 0
+    d = json.loads((tmp_path / "x.json").read_bytes())["plans"]["887114"]
+    assert set(d["receives"]) == {"4", "8", "16"} and all(v["after"]["rows"] and v["with the angle"]["least_mm"] == 12.0 for v in d["receives"].values())
+    assert "smallest (9.0, 'back', 'turn')" in capsys.readouterr().out
+
+
 def test_until_arm_a_lets_go():
     ops = [{"op": "a_receive"}, {"op": "turn"}, {"op": "turn"}, {"op": "b_receive"}, {"op": "a_receive"}, {"op": "turn"}]
     M = FakeScene()

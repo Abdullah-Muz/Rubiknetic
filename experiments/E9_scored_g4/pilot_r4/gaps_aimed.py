@@ -1,6 +1,7 @@
 """Practice round 4 (PR4): the gaps along arm A's way to every TURNED target and on every path after it while arm A is off its planned pose (gaps_after.py), and one result for all gaps. Static geometry: positions and distances; a simulation step raises an error. UNSCORED.
 
   measure --out aimed.json                                   needs MuJoCo; every aimed receive of the ten plans, with angle zero and with its angle: A moves in, closes, B opens and moves away (method of aiming step 3, replay_aim_tours.py one_gap); then the paths after it, until arm A lets go or a carry has led it to a planned posture
+  measure --trial proof_a/seq_887114.json --out FILE         the same for one plan, to try the program on the real shapes before the round's plans exist
   together --aimed aimed.json --paths paths.json --out gaps.json    JSON only; joins it with the result of gap_check.py (all other paths, P-274) into gaps.json, which round_list.py ready reads
 
 It judges by one rule: a target that cannot be reached, a contact, a gap below 5 mm or a path that could not be measured is named, and the work stops for the user (DESIGN_ROUND4.md, section 2). No plan is replaced.
@@ -61,7 +62,8 @@ def one(G, M, turned, ops: list, k: int, hand: list) -> dict:
     return {"reached": True, "least_mm": min(seen), "moving in, closed, B away": seen}
 
 
-def measure(out: Path) -> int:
+def measure(out: Path, trial: Path | None = None) -> int:
+    files = [trial] if trial else [RL.PLANS / f"seq_{s + 500000}.json" for s in RL.SEEDS]
     if RL.sha(HERE / "clearance_remeasure.py") != METHOD_SHA:
         print("REFUSED: clearance_remeasure.py is not the version of step 3")
         return 2
@@ -72,19 +74,20 @@ def measure(out: Path) -> int:
     import clearance_remeasure as G
     import gaps_after as GA
     M, res = G.Measure(REPO), {}
-    for s in RL.SEEDS:
-        f = RL.PLANS / f"seq_{s + 500000}.json"
-        ops = RL.read(f)["ops"]
+    for f in files:
+        d, ops = f.stem.split("_")[1], RL.read(f)["ops"]
         aimed, _ = aim.angles(ops)
-        res[str(s + 500000)] = {"plan_sha256": RL.sha(f), "receives": {str(k): {"hand_deg": a, "angle zero": one(G, M, aim.turned, ops, k, [0.0, 0.0, 0.0]), "with the angle": one(G, M, aim.turned, ops, k, a)} for k, a in aimed.items()}}
-        print(s + 500000, {k: v["with the angle"].get("least_mm", "NOT REACHED") for k, v in res[str(s + 500000)]["receives"].items()}, flush=True)
+        res[d] = {"plan_sha256": RL.sha(f), "receives": {str(k): {"hand_deg": a, "angle zero": one(G, M, aim.turned, ops, k, [0.0, 0.0, 0.0]), "with the angle": one(G, M, aim.turned, ops, k, a)} for k, a in aimed.items()}}
+        print(d, {k: v["with the angle"].get("least_mm", "NOT REACHED") for k, v in res[d]["receives"].items()}, flush=True)
     del M                                                                     # one scene at a time
     N, judge = GA.tools()
-    for s in RL.SEEDS:
-        ops, r = RL.read(RL.PLANS / f"seq_{s + 500000}.json")["ops"], res[str(s + 500000)]["receives"]
+    for f in files:
+        d, ops = f.stem.split("_")[1], RL.read(f)["ops"]
+        r = res[d]["receives"]
         for k in r:
             r[k]["after"] = GA.after(N, judge, aim.turned, ops, int(k), r[k]["hand_deg"])
-        print(s + 500000, "after the receives:", sum(len(v["after"]["rows"]) for v in r.values()), "paths", flush=True)
+        seen = [(x["nearest"]["mm"], x["posture"], x["path"]) for v in r.values() for x in v["after"]["rows"] if x["word"] != "not measured"]
+        print(d, "after the receives:", len(seen), "paths, smallest", min(seen, default="none"), flush=True)
     with open(out, "x", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps({"aim_numbers_sha256": aim.NUMBERS_SHA256, "plans": res}, indent=1) + "\n")
     return 0
@@ -121,11 +124,11 @@ def together(aimed: dict, paths: dict) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=["measure", "together"])
-    for x in ("--out", "--aimed", "--paths"):
+    for x in ("--out", "--aimed", "--paths", "--trial"):
         ap.add_argument(x, type=Path)
     a = ap.parse_args()
     if a.what == "measure":
-        return measure(a.out)
+        return measure(a.out, a.trial)
     doc = together(RL.read(a.aimed), RL.read(a.paths))
     with open(a.out, "x", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(doc, indent=1) + "\n")
