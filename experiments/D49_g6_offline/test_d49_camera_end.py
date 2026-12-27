@@ -134,9 +134,7 @@ def test_the_report_stands_beside_the_verdict():
     assert [r["solves"][k]["reading"] for k in "abcdefg"] == ["right", "WRONG", "WRONG", "not read", "not read", "right", "right"]
 
 
-def test_nothing_is_connected_and_the_rule_of_the_start_is_not_used():
+def test_the_rule_of_the_start_is_not_used():
     text = (CE.Path(CE.__file__)).read_text(encoding="utf-8")
     calls = {n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "") for n in ast.walk(ast.parse(text)) if isinstance(n, ast.Call)}
     assert not calls & {"nothing_to_solve", "start_outcome", "outcome"}
-    here = CE.Path(CE.__file__).parent
-    assert [f.name for f in here.glob("g6_*.py") if "g6_camera_end" in f.read_text(encoding="utf-8") and f.name != "g6_camera_end.py"] == []

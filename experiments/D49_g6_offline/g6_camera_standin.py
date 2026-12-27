@@ -78,9 +78,10 @@ class StandInCameraExecutor(F.FakeExecutor):
     """The replayed tour starts with a pause: pictures of the painted cube, a reading, a plan. Then the D10 record with that plan's operations is replayed."""
     STAND_IN = True
 
-    def __init__(self, source_of: dict, side: StandInSide, *, pose: bool = False, break_at: str | None = None, noise: str = "", **kw):
+    def __init__(self, source_of: dict, side: StandInSide, *, pose: bool = False, break_at: str | None = None, noise: str = "", end: dict | None = None, **kw):
         super().__init__(source_of, **kw)
         self.camera_side, self.pose, self.break_at, self.noise, self.moved = side, pose, break_at, noise, 0
+        self.end = end                                   # {"shows": state, "fault": of the reader at the end, "shots": other function, "moment": other function}; None: the tour never asks (as today)
 
     def moment(self) -> dict:
         return {"time": 0.0, "steps": 0, "state_sha256": CR.sha(f"home{self.moved}".encode())}
@@ -107,6 +108,13 @@ class StandInCameraExecutor(F.FakeExecutor):
             n = 1 + 3 * len([o for o in plan["ops"] if o["op"] == "turn"]) + 1
             h = [CR.sha(f"home{self.moved}".encode())] + [CR.sha(f"t{i}".encode()) for i in range(1, n)]
             arrays["trace"].update({"cubepose_t": F_array([float(i) for i in range(n)]), "cubepose_state_sha256": F_array(h)})
+        if self.end is not None:
+            n = 1 + 3 * len([o for o in plan["ops"] if o["op"] == "turn"]) + 1
+            self.camera_side.fault, self.camera_side.other = self.end.get("fault"), self.end.get("other")
+            session.read_end(self.end.get("shots") or (lambda view: ([{"camera": c, "data": picture(self.end["shows"], c, f"end {view}")} for c in ("left", "right")], "c" * 64, [0.3, 0.4], None)),
+                             self.end.get("moment") or (lambda: {"time": n - 1.0, "steps": 2000 * (n - 1), "state_sha256": CR.sha(f"t{n - 1}".encode())}))
+        if self.break_at == "after_end":
+            raise ValueError("stand-in: the program broke after the reading at the end")
         return rec, arrays
 
 

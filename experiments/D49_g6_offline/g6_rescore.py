@@ -1062,7 +1062,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
     for k in recs:
         if k not in begun_keys:
             probs.append(f"{k[1]}: record without a BEGUN line")
-    irule = _interruptions(out, man, reg, registry, begun, starts, set(recs), set(keys)); probs += irule["problems"]; cam = _camera(out, reg, man, registry, begun, starts, recs, byk); probs += cam["problems"] + _planner_data(reg, man); run_ended = len(starts) >= MAX_STARTS or run_stopped is not None or irule["ended"]  # noqa: E702,E501
+    irule = _interruptions(out, man, reg, registry, begun, starts, set(recs), set(keys)); probs += irule["problems"]; cam = _camera(out, reg, man, registry, begun, starts, recs, byk); probs += cam["problems"] + _planner_data(reg, man); ends = _camera_ends(out, reg, begun, recs, byk); probs += ends["problems"]; run_ended = len(starts) >= MAX_STARTS or run_stopped is not None or irule["ended"]  # noqa: E702,E501
     # per trial
     per, no_rec, never = {}, [], []
     for k in keys:
@@ -1100,7 +1100,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
            "run_ended": run_ended, "trials": per, "no_record": no_rec, "never_started": never, "n": n,
            "per_stage": per_stage, "stage_key": ".".join(STAGE_KEY), "state_discontinuities": sorted(flagged),
            "flag_for_review": bool(flagged) and H3_DISCONTINUITY_RULE == "fail_solve_and_flag",
-           "camera_starts": cam["rows"], "camera_guard_failures": _guard_failures(reg, recs), "camera_leftovers": cam["leftovers"], "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
+           "camera_starts": cam["rows"], "camera_guard_failures": _guard_failures(reg, recs), "camera_leftovers": cam["leftovers"], **({"camera_ends": _end_rows(ends["words"], per)} if ends["words"] is not None else {}), "interruptions": irule["attempts"], "scope": sorted(RESCORE_SCOPE), "out_of_scope": list(OUT_OF_SCOPE)}
     if len(per_stage) == 1:
         only = next(iter(per_stage.values()))
         res.update({q: only[q] for q in ("k_in_scope", "colour_solved", "k1_in_scope")})
@@ -1149,6 +1149,11 @@ def compare(primary: dict, rs: dict, conf: float = CONF) -> dict:
               rs.get("camera_starts"))
         check("camera_guard_failures", (primary.get("camera_starts") or {}).get("guard_failures"), rs.get("camera_guard_failures"))
         check("camera_leftovers", (primary.get("camera_starts") or {}).get("leftovers"), rs.get("camera_leftovers"))
+    if primary.get("camera_ends") is not None or rs.get("camera_ends") is not None:           # the reading at the end, beside the verdict
+        a, b = primary.get("camera_ends") or {}, rs.get("camera_ends") or {}
+        check("camera_ends", {t: [v["word"], v["reading"]] for t, v in (a.get("solves") or {}).items()}, b.get("solves"))
+        check("camera_ends: seen as solved but not solved", a.get("seen_solved_but_not_solved"), b.get("seen_solved_but_not_solved"))
+        check("camera_ends: how it counts", a.get("rule"), b.get("rule"))
     check("no_record", sorted(pa.get("no_record") or []), sorted(rs.get("no_record") or []))
     check("never_started", sorted(pa.get("never_started") or []), sorted(rs.get("never_started") or []))
     # G-28 (c) (P-202): both scorers flag the same trials for a cube-state discontinuity
@@ -1587,3 +1592,131 @@ def _guard_failures(reg: dict, recs: dict) -> dict | None:
                 out[tid] = kind if kind in kinds else "not_known"
                 break
     return out
+
+
+# ==================================================================================== the reading at the end of a camera solve, second check
+# Written from the page G6_END_READING_2026-12-26.md, not from g6_camera_end.py; no code is shared.
+_END_NAMES = r"request_[12]\.json|reading\.json|END\.json|" + _SHOT
+
+
+def _end_attempt(out: Path, d: Path, k: tuple, n: int, trial: dict, rec: dict, said: dict) -> list[str]:
+    """One recorded solve: its block in the record (``said``) against the files."""
+    if sorted(said) != ["end_sha256", "error", "kept", "read_state", "reading_sha256", "stand_in", "views", "word"]:
+        return ["the record's words about the end have another form"]
+    files = {f.name: f.read_bytes() for f in d.iterdir()} if d.is_dir() else {}
+    p: list = []
+    if said["kept"] is not True:
+        if (said["word"], said["end_sha256"], said["reading_sha256"], said["read_state"]) != ("NOT_READ", None, None, None):
+            p.append("something was seen, but nothing kept")
+        if "END.json" in files or files and said["views"] == 0:
+            p.append("files that the record knows nothing of")
+        return p
+    if "END.json" not in files:
+        return ["no END.json"]
+    end = json.loads(files["END.json"])
+    if _sha(files["END.json"]) != said["end_sha256"]:
+        p.append("another END.json than the record's")
+    if (end["exp"], end["tid"], end["attempt"]) != (*k, n) or end["schema"] != "g6-camera-end-v1" or len(end) != 12:
+        p.append("END.json is not of this attempt")
+    if (end["word"], end["reading_sha256"], end["error"], end["stand_in"], len(end["requests"])) != (said["word"], said["reading_sha256"], said["error"], said["stand_in"], said["views"]):
+        p.append("record and END.json say different things")
+    if any(not re.fullmatch(_END_NAMES, f) for f in files):
+        p.append("a file that the procedure does not write at the end")
+    order = sorted(f for f in files if f.startswith("request_"))
+    asked = [json.loads(files[f]) for f in order]
+    if [_sha(files[f]) for f in order] != end["requests"]:
+        p.append("the requests at the end are not the ones named")
+    shown = {f"picture_{i}_{q}": v["sha256"] for i, r in enumerate(asked, 1) for q, v in enumerate(r["views"], 1)}
+    kept = {f.partition(".")[0]: _sha(files[f]) for f in files if re.fullmatch(_SHOT, f)}
+    if any(shown.get(f) != h for f, h in kept.items()) or end["error"] is None and set(shown) != set(kept) or not end["stand_in"] and any(f.endswith(".txt") for f in files):
+        p.append("the pictures of the end are not the ones named")
+    if any(sorted(r) != ["calibration_sha256", "robot_belief", "robot_joints", "ticket", "views"] or any(sorted(v) != ["camera", "sha256", "view"] for v in r["views"]) for r in asked):
+        p.append("the request at the end has another form than a request at the start")
+    if any(r["ticket"] != end["ticket"] for r in asked):
+        p.append("two tickets at the end")
+    secret = [json.dumps(v, separators=(",", ":")) for v in trial["scramble"]["cubie"].values()] + [json.dumps(trial["scramble"].get("moves") or "\0")]
+    if any(w.encode() in files[f] for w in secret for f in order):
+        p.append("the request at the end holds the scramble")
+    r = json.loads(files["reading.json"]) if "reading.json" in files else None
+    if (_sha(files["reading.json"]) if r else None) != end["reading_sha256"]:
+        p.append("the reading at the end is not the one named")
+    if r and (r["pictures"] != end["pictures"] or r["pictures"] != list(shown.values())):
+        p.append("the reading at the end does not belong to its pictures")
+    # the word, worked out again
+    want, seen = "NOT_READ", None
+    if r:
+        seen = r["fields"]["camera_observed_state"]
+        cube = cubie_state(seen) if seen is not None else None
+        if r["fields"]["camera_status"] == "KNOWN" and seen is not None:
+            want = "ILLEGAL" if cube is None or _letters(cube) != r["fields"]["camera_facelets_g6"] else "SEEN_SOLVED" if cube == IDENTITY else "SEEN_NOT_SOLVED"
+    if end["word"] != want or r and end["error"] is not None or not r and end["error"] is None:
+        p.append(f"END.json says {end['word']}, the reading gives {want}")
+    if said["read_state"] != seen:
+        p.append("the record names a state that was not read")
+    # when the cameras looked
+    if len(end["moments"]) > len(order) or r and len(end["moments"]) != len(order):
+        p.append("looks and moments at the end do not fit together")
+    if any(m["state_before"] != m["state_after"] for m in end["moments"]):
+        p.append("the simulation went on during the reading at the end")
+    log = out / str(k[0]) / f"{k[1]}.trace.npz"
+    if end["moments"] and log.is_file() and not rec.get("harness_exception"):
+        with np.load(log, allow_pickle=False) as z:
+            if {"cubepose_t", "cubepose_state_sha256"} <= set(z.files):
+                if str(z["cubepose_state_sha256"][-1]) != end["moments"][0]["state_before"] or float(z["cubepose_t"][-1]) > min(m["time"] for m in end["moments"]):
+                    p.append("the end was not read in the last state of this tour")
+    begin = out.with_name(out.name + "_camera") / d.name / "START.json"
+    if begin.is_file() and end["moments"] and end["pictures"]:
+        s = json.loads(begin.read_bytes())
+        if s["pictures"] == end["pictures"] and s["moments"][0]["state_before"] != end["moments"][0]["state_before"]:
+            p.append("the end shows the pictures of the start")
+    return p
+
+
+def _camera_ends(out: Path, reg: dict, begun: list, recs: dict, byk: dict) -> dict:
+    """{"problems", "words": {tid: word} or None}. None: no record speaks of the end, as in every run from before this was built."""
+    side = out.with_name(out.name + "_camera_end")
+    speaks = {k for k, r in recs.items() if "camera_end" in (r.get("g6") or {})}
+    if not speaks and not side.exists():
+        return {"problems": [], "words": None}
+    if reg.get("start_source") != "camera":
+        return {"problems": ["end of a solve: read by cameras in a list of compiled plans"], "words": None}
+    p, words, names, tickets = [], {}, set(), []
+    for k, t in byk.items():
+        m = sum(1 for b in begun if (b.get("exp"), b.get("tid")) == k)
+        for n in range(1, m + 1):
+            d, rec = side / f"{k[0]}__{k[1]}__attempt{n}", recs.get(k) if n == m else None
+            names.add(d.name)
+            broke = bool(rec and rec.get("harness_exception"))
+            try:
+                if rec is None:
+                    q = ["left over: a file that is not of the procedure"] if d.is_dir() and any(not re.fullmatch(rf"\.?({_END_NAMES})(\.tmp)?", f.name) for f in d.iterdir()) else []
+                elif k not in speaks:
+                    q = [] if broke and not d.exists() else ["the record is silent about the end"]
+                else:
+                    said = rec["g6"]["camera_end"]
+                    q = _end_attempt(out, d, k, n, t, rec, said)
+                    if not broke:
+                        words[k[1]] = said.get("word")
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+                q = [f"cannot be read ({type(e).__name__}: {e})"]
+            p += [f"end of {k[1]} attempt {n}: {x}" for x in q]
+            for f in (d / "END.json", out.with_name(out.name + "_camera") / d.name / "START.json"):
+                if f.is_file():
+                    found = re.search(rb'"ticket":"([^"]*)"', f.read_bytes())
+                    tickets.append(found.group(1) if found else b"")
+    if len(set(tickets)) != len(tickets):
+        p.append("end of a solve: the same ticket stands in two files")
+    if side.is_dir():
+        p += [f"end of a solve: {x.name} belongs to no begun solve" for x in side.iterdir() if x.name not in names]
+    return {"problems": p, "words": words}
+
+
+def _end_rows(words: dict, per: dict) -> dict:
+    """Beside the score, never in it. Truth is this scorer's own finding on the colours."""
+    rows = {}
+    for tid, w in words.items():
+        solved = bool(per[tid].get("colour_solved"))
+        rows[tid] = [w, {"SEEN_SOLVED": "right" if solved else "WRONG", "SEEN_NOT_SOLVED": "WRONG" if solved else "right"}.get(w, "not read")]
+    bad = sorted(t for t, (w, r) in rows.items() if (w, r) == ("SEEN_SOLVED", "WRONG"))
+    return {"solves": rows, "seen_solved_but_not_solved": bad, "rule": "reported beside the verdict",
+            "statement": f"Cameras at the end, second scorer (reported beside; how it counts is open): {rows}. Seen as solved but not solved: {bad or 'none'}."}

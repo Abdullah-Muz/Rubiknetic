@@ -80,7 +80,7 @@ sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
 import g6_draws as GD  # noqa: E402
 import g6_integrity as GI  # noqa: E402
-import g6_runner as RN, g6_interruptions as IN, g6_camera_run as CR  # noqa: E401,E402
+import g6_runner as RN, g6_interruptions as IN, g6_camera_run as CR, g6_camera_end as CE  # noqa: E401,E402
 
 from rubiknetic.g6 import record_order as RORD  # noqa: E402
 
@@ -660,7 +660,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
                       run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped or "interruption") if run_ended else None,
                       stages={t.get("tid"): V.stage_of(t) for t in manifest.get("trials") or []})   # IR-3
-    unresolved = list(UNRESOLVED) + missing_rule_items(reg) + CR.never_final(recs)
+    unresolved = list(UNRESOLVED) + missing_rule_items(reg) + CR.never_final(recs); ends = CE.verdict_report(recs, per); unresolved += [CE.OPEN] if ends else []  # noqa: E702
     if not G6_FROZEN: unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"crashes": crash_report(verdict_rule.report(recs), recs, len(manifest.get("trials") or [])), "label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
          "block": (reg or {}).get("block") if isinstance(reg, dict) else None,   # review F3 (G-29 tie)
@@ -668,7 +668,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
          "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
-         "camera_starts": CR.report(reg, recs, out), "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
+         "camera_starts": CR.report(reg, recs, out), **({"camera_ends": ends} if ends else {}), "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
@@ -685,7 +685,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         text = (v["crashes"]["statement"] + f"\n\n# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
                 + f"Run attempts: {(res.get('run_attempts') or {}).get('statement')}\n\n"
                 + f"Cube-state discontinuities: {v['state_discontinuities']['statement'] or 'none'}\n\n"
-                + f"G6 gate: {v['g6_gate_statement']}\n\n"
+                + f"G6 gate: {v['g6_gate_statement']}\n\n" + (f"{ends['statement']}\n\n" if ends else "")
                 + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
         v["kept"] = [str(p) for p in GI.I.keep_verdict_run(out, text, v)]
     return v

@@ -145,11 +145,11 @@ def detail(result: dict | None, plan: dict | None, reason: str | None) -> str | 
 # ---- worker side ------------------------------------------------------------------------------------------------------------------------
 class Session:
     def __init__(self, out, key: tuple, attempt: int, start: int, trial: dict, side, log=None):
-        self.dir, self.key, self.attempt, self.start = attempt_folder(out, key, attempt), key, attempt, start
+        self.out, self.dir, self.key, self.attempt, self.start = Path(out), attempt_folder(out, key, attempt), key, attempt, start
         self.before = attempt_folder(out, key, attempt - 1) if attempt > 1 else None
         self.trial, self.side, self.log = trial, side, log
         self.ticket, self.views, self.moments, self.pictures, self.requests = uuid.uuid4().hex, [], [], [], []
-        self.done, self.failed, self.block, self.asked = False, None, {}, 0
+        self.done, self.failed, self.block, self.asked, self.ended = False, None, {}, 0, None
 
     def look(self, pictures: list, calibration_sha256: str, robot_joints: list, robot_belief, moment) -> bool:
         """One view, read once. ``pictures``: [{"camera", "data": bytes}]. True if the state is known now (no further view is needed)."""
@@ -219,6 +219,13 @@ class Session:
             raise StartFailed(why)
         return self.dir / "plan.json"
 
+    def read_end(self, shots, moment) -> None:
+        """After the last operation, arms standing still, in the same simulation (``g6_camera_end.read_at_end``). Never raises an ``Exception`` and says nothing about the result: the tour has nothing to decide with it.
+        Read once: a second call changes nothing."""
+        import g6_camera_end as CE
+        if self.ended is None:
+            self.ended = CE.read_at_end(self, shots, moment) if self.block and self.failed is None else CE.not_read("asked for before there was a plan", bool(getattr(self.side, "STAND_IN", True)))
+
     def _other_than_before(self, reading: dict) -> bool:
         if self.before is None or not (self.before / "reading.json").is_file():
             return False                                 # the first attempt ended before it had read anything
@@ -246,6 +253,7 @@ def looked(j: dict) -> bool:
 
 def run(j: dict, executor, view: dict) -> tuple[dict, dict]:
     """``run_tour`` for a camera solve, in the worker."""
+    import g6_camera_end  # noqa: F401  (here, so that a file that cannot be loaded stops the solve before the tour and not after it)
     c = j["camera"]
     s = c["session"] = Session(c["out"], (j["exp"], j["tid"]), c["attempt"], c["start"], {k: j.get(k) for k in ("tid", "seed", "draw_seed", "scramble", "solution")},
                                executor.camera_side, c.get("log"))
@@ -257,12 +265,16 @@ def run(j: dict, executor, view: dict) -> tuple[dict, dict]:
         return {"start_failed": s.failed, "fail_reasons": [f"camera start: {s.failed}"], "seed": j["seed"], "hold": j["hold"]}, {}
     if not s.block:
         raise RuntimeError("camera start: the tour ended without reading the cube and making a plan")
+    c["finished"] = True
     return rec, arr
 
 
 def block_now(j: dict) -> dict:
     s = (j.get("camera") or {}).get("session")
-    return s.block if s is not None else {}
+    if s is None:
+        return {}
+    import g6_camera_end as CE
+    return {**s.block, "camera_end": CE.block_for(s, broken=not j["camera"].get("finished"))}
 
 
 def block_of(d: Path, st: dict) -> dict:
@@ -548,4 +560,7 @@ def comparable_block(g: dict) -> dict:
     """The repeat run reads and plans again: compared are the state read, the solution, the outcome and every operation, not names and picture hashes."""
     if not isinstance(g.get("camera"), dict):
         return g
+    if "camera_end" in g:
+        import g6_camera_end as CE
+        g = {**g, "camera_end": CE.comparable(g["camera_end"])}
     return {**{k: v for k, v in g.items() if k not in RUN_FIELDS}, "camera": {k: v for k, v in g["camera"].items() if k not in ATTEMPT_FIELDS}}

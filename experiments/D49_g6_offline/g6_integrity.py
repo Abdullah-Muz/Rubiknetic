@@ -83,7 +83,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import d49_readonly as RO  # noqa: E402
-import g6_draws as GD, g6_camera_run as CR  # noqa: E401,E402
+import g6_draws as GD, g6_camera_run as CR, g6_camera_end as CE  # noqa: E401,E402
 import g6_verdict as V  # noqa: E402
 
 from rubiknetic.cube_logic import SOLVED, parse  # noqa: E402
@@ -897,7 +897,7 @@ def check_reproduced(out: Path, **kw) -> dict:
 # pinned code and void the preparation solves (review of 2026-12-24).
 PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
                     "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py",
-                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_camera_run.py", "experiments/D49_g6_offline/g6_camera_g5.py", *(f"experiments/D49_g6_offline/g6_guard{n}.py" for n in ("", "_child", "_probe", "_no_generator")), "experiments/D49_g6_offline/results/guard_made_up_readings_2026-12-24.json", "src/rubiknetic/cube_solve/__init__.py", "src/rubiknetic/cube_solve/facelets.py", "src/rubiknetic/cube_solve/solver.py", "src/rubiknetic/g6/reading_solver.py", "experiments/D49_g6_offline/g6_interruptions.py",
+                    "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_camera_run.py", "experiments/D49_g6_offline/g6_camera_g5.py", "experiments/D49_g6_offline/g6_camera_end.py", *(f"experiments/D49_g6_offline/g6_guard{n}.py" for n in ("", "_child", "_probe", "_no_generator")), "experiments/D49_g6_offline/results/guard_made_up_readings_2026-12-24.json", "src/rubiknetic/cube_solve/__init__.py", "src/rubiknetic/cube_solve/facelets.py", "src/rubiknetic/cube_solve/solver.py", "src/rubiknetic/g6/reading_solver.py", "experiments/D49_g6_offline/g6_interruptions.py",
                     "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py",
                     # draft v2 §2.1 / §10 item 7: the compile driver, its launcher and the logging wrapper
                     "experiments/D49_g6_offline/g6_compile.py", "experiments/D49_g6_offline/g6_compile_inside.py", "experiments/D49_g6_offline/gap_check.py", "experiments/D49_g6_offline/s1_compile.sh",
@@ -1059,4 +1059,4 @@ def log_camera(path: Path, kind: str, attempt_id, folder: Path, time: str, **fie
 def camera_problems(out: Path, manifest: dict, starts: list[dict], begun: list[dict], recs: dict, attempt_registry, plan_root: Path) -> list[str]:
     reg = Path(attempt_registry) if attempt_registry is not None else registry_path(plan_root)
     aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
-    return CR.problems(out, manifest, begun, recs, read_registry(reg), aid)
+    return CR.problems(out, manifest, begun, recs, read_registry(reg), aid) + CE.run_problems(out, manifest, begun, recs)
