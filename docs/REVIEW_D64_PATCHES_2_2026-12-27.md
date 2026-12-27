@@ -74,3 +74,40 @@ Small, no condition: if the gap check fails, A3 still compiles all plans again, 
 Passed on the finished state: list, fill, provenance, import scan and gap check 148 (10 with the robot's shapes skipped); frozen paths, registered list and D-3 list 9; verdict, freeze groups and dry run all but two, both expected: `FROZEN` is not yet `True`, and one test needs MuJoCo.
 
 Not checked: everything that needs MuJoCo or the real compiler, above all the real second measurement of A3 and group five with the robot's shapes; the whole files `test_scored_g4_runner.py` and `test_post_pr2.py`; RW4B and FC4B; `gaps_after.py` beyond its description.
+
+## 7. Third reading, 2026-12-27: only the shared point on A1 and A2
+
+Read: `1fc8debf` on `g4-plan-gap-check`. Tried in a new clone: every step of the order fits, and the tests of list, fill and provenance pass (136).
+
+**A1 AGREED. A2 AGREED.** A3 uses the same check and stays AGREED. My point is settled. The drafts still wait for their time (`NEXT_STEPS.md`).
+
+| Row (`FACT`, the same result in A2 and in the check that A3 uses) | Result |
+|---|---|
+| my two examples: question quoted and answer "Stop"; "does not want to go on with all 30" | both refused now |
+| proper stop | the fill ends (exit 5), also if nobody names the row |
+| proper go on, but not named | asks the user, does not use it by itself |
+| field only inside the quoted question or answer; "The user said not DECISION: GO ON ..." | refused |
+| field in bold, or with a full stop behind it | refused; the safe side |
+| empty answer, wrong number of gaps, P-214 named | refused |
+| two rows, one go on and one stop, whichever is named; two rows with the same number | refused |
+| two rows, both go on | accepted, right |
+| **answer "Stop", field GO ON** | **accepted** |
+| answer "Go on", field STOP | stops |
+| go on row, beside a stop row without the checksum or without the field | accepted; the program cannot recognise that stop |
+
+**No stop is read as a go on any more, as long as the field agrees with the answer.** The contradiction can only be seen by a reader, and so can an invented answer.
+
+**Is the text at exit 4 enough?** Against a mistake in good faith, yes: "ASK THE USER FIRST" is the first line, P-214 is excluded, both choices have the same form. `PROPOSAL`, no condition: add one sentence, "The last words must say what the quoted answer says; if the answer is not clear, ask again", and let the reader of the freeze commit compare field and answer. A program should not try to understand the answer.
+
+Small, no condition: any later row that quotes the other field **and** the checksum blocks the go on, even a row that is only RECORDED. That is the safe side; whoever keeps the log should not quote the fields.
+
+### `NEXT_STEPS.md`: true
+
+`FACT`, tried with `main` `219a4479` and `g4-round4-kit` `60be1360`:
+
+- D64 merges into `main` without conflict: 37 new files, all in its own folder. A0 fits on it.
+- Neither that folder nor `tools/freeze_groups.py` is covered by a list of frozen or controller paths, on `main` or on the round 4 branch.
+- Without A0, `tests/test_freeze_groups.py` fails on the unknown name `D64_CODE`; with it, that failure is gone. (One other test of the file needs a file that my reduced clone did not have, and the one with MuJoCo was not run.)
+- Round 4 merges afterwards without conflict, with A0 as well. Its three measuring programs are the same files byte for byte.
+
+One condition stands there already and matters: after the merge the three programs must not change on either side.

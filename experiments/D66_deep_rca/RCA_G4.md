@@ -9,6 +9,8 @@
 > - Section 2: the table was worked out a second time with separate code. The release check at 80 % is confirmed.
 >
 > No recommendation has changed.
+>
+> **Correction, 2026-12-27, after version 2** (found by two others; `437f16f8`): section 2 said "8 of the 226 releases" were accepted only at the second or third look. That mixed two checks. 18 of the 226 releases are D10's, flown with the older check, which looked only once. With today's check it is **7 of 208**: four in PR3 (s28166 handoffs 5 and 13, s28169 handoff 17, s28172 handoff 15), three in the aimed tours (887114, 887115, 887117), none in PR2. The eighth is s28147, handoff 13, worked out again with today's rule; **the older check stopped that one-layer tour there, a false alarm.** Counted again from the records. `results/margins_second.json` still holds the mixed number.
 
 2026-12-27. UNSCORED; offline. Labels: `FACT` (measured in the records), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **Every rule here was found after the records had been seen.** Where a number was tested on tours that did not make it, this is said.
 Sources: D10, PR2, PR3, the aiming flights of steps 1 to 3 with all sealed files, the straight-cube copies (P-233). Programs beside this page, results in `results/`. Settled earlier and only cited: D40, D41, D43, D51, `RELEASE_CHECK_RISK_2026-12-24.md`, `G4_SOURCE_OF_THE_CROOKED_CUBE_2026-12-24.md`.
@@ -51,7 +53,7 @@ PR3: none. **With one-layer grips and today's program, the twist is the only lim
 **Thinnest after the twist: the release check.** Nothing else is above 70 %. (One value above that, pieces pressed at 76 %, belongs to the lost cube of s28149. The re-centring reached 67 % of its 5 mm, but that is a border of the program, not a limit of G4.) With two layers, twist, drift and grip width all stand at or above the limit; they stay out.
 
 **Worked out twice.** `margins_second.py` shares no code with `margins.py` and takes twist, slip, grip width, handoffs and the release check from the raw signals and poses. All values agree, except the grip width: 62 % by the robot's own reading, 66 % by the last sample of the closing.
-**What the 80 % means, for a page to the user:** in 226 releases the smallest load that was accepted was **0.137 N, where 0.11 N is asked for** (PR2, s28158, handoff 11; 0.151 N without the sensor's noise). The check never stopped a one-layer tour under today's rule. **But 8 of the 226 were accepted only at the second or third look:** at the first look their load was below 0.11 N. So the check has come closer to a false alarm than the 80 % alone says. With two layers the nearest was 94 %.
+**What the 80 % means, for a page to the user:** in 226 releases the smallest load that was accepted was **0.137 N, where 0.11 N is asked for** (PR2, s28158, handoff 11; 0.151 N without the sensor's noise). The check never stopped a one-layer tour under today's rule. **But with today's check 7 of 208 were accepted only at the second or third look:** at the first look their load was below 0.11 N (corrected on 2026-12-27, see the note above section 1). So the check has come closer to a false alarm than the 80 % alone says. With two layers the nearest was 94 %.
 
 ## 3. The twist
 
