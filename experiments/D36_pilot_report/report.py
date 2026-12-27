@@ -401,7 +401,7 @@ def section_a(ctx: dict) -> dict:
             spec = importlib.util.spec_from_file_location("g4_aim_check_report", aim_file)
             aim = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(aim)
-            kw = {"aim_angles": aim.expected_of_file(REPO / it["trial"]["plan"])}
+            kw = {"aim_angles": aim.expected_of_file(REPO / it["trial"]["plan"]), "exp": it["trial"].get("exp")}
         ev = C.evaluate_record(rec, it.get("draw_seed"), it.get("moves"), trace, **kw)
         ids: dict = {}
         for f in ev["failures"]:

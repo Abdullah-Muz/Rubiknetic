@@ -139,7 +139,7 @@ def entries(out: Path, manifest: dict, recs: dict, mode: str, plan_root: Path = 
     for t in manifest.get("trials", []):
         k = (t["exp"], t["tid"])
         rec = recs.get(k)
-        e = {"id": f"{k[0]}/{k[1]}", "record": rec, "draw_seed": t.get("draw_seed"), "moves": t.get("sequence"),
+        e = {"id": f"{k[0]}/{k[1]}", "exp": t["exp"], "record": rec, "draw_seed": t.get("draw_seed"), "moves": t.get("sequence"),
              "scored": bool(t.get("scored")) if mode == "scored" else True}
         if t.get("plan"):
             e["aim_angles"] = AIM.expected_of_file(Path(plan_root) / t["plan"])

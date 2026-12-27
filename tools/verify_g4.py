@@ -985,10 +985,10 @@ def aim_of_trial(repo: Path, trial: dict | None) -> dict | None:
         return None
 
 
-def check_aim(rec: dict, orl: dict, want: dict | None, F: Fails) -> None:
+def check_aim(rec: dict, orl: dict, want: dict | None, F: Fails, exp) -> None:
     """P-277: named numbers, the right receives, exactly the plan's angles."""
     cid, a = "8 thresholds", rec.get("aim")
-    if rec.get("experiment") in FLOWN_WITHOUT_FINGERS:
+    if exp in FLOWN_WITHOUT_FINGERS:
         if a is not None or "aim" in orl:
             F.add(cid, "angles recorded in a round flown without aiming")
         return
@@ -1008,7 +1008,8 @@ def check_aim(rec: dict, orl: dict, want: dict | None, F: Fails) -> None:
         F.add(cid, f"{halves} half turns, but {len(got)} angles and {len(a['not_aimed'])} named without one")
 
 
-def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None) -> None:
+def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None, exp: str | None = None) -> None:
+    exp = rec.get("experiment") if exp is None else exp        # the round by the trial list, if there is one
     """§8: recorded settings and decisions agree with the registered thresholds (none retuned)."""
     cid = "8 thresholds"
     orl = rec.get("online_rules")
@@ -1055,12 +1056,12 @@ def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None) ->
     for k in orl:
         if k not in allowed:
             F.add(cid, f"online_rules[{k!r}] is not a registered setting")
-    if rec.get("experiment") in FLOWN_WITHOUT_FINGERS:
+    if exp in FLOWN_WITHOUT_FINGERS:
         if FINGERS_ENTRY in orl:
             F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] in a round flown without that rule")
     elif type(orl.get(FINGERS_ENTRY)) is not bool or orl[FINGERS_ENTRY] != FINGERS_VALUE:
         F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] = {orl.get(FINGERS_ENTRY)!r}, registered {FINGERS_VALUE!r}")
-    check_aim(rec, orl, aim, F)
+    check_aim(rec, orl, aim, F, exp)
     if not c2c and (mode == "scored" or rec.get("scored") is True):
         F.add(cid, "scored record without online_rules['A7d_c2c'] (NOT_CHECKABLE)")
     if rec.get("signals_thresholds") != SIGNALS:
@@ -1081,6 +1082,12 @@ def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None) ->
         for a in (e.get("A7d") or []) if isinstance(e, dict) else []:
             if a not in log:
                 F.add(cid, f"handoff {kk}: A7d entry {str(a)[:100]} is not in A7d_log (the two records disagree)")
+    if FINGERS_ENTRY in orl:                         # P-277: a finished handoff to arm B without its release entry
+        ops_, done = op_list(rec), rec.get("ops_completed")
+        nums, listed = receive_numbers(ops_), {str(a.get("k")) for a in a7d_entries(rec) if a.get("mode") != "watch"}
+        for i in range(min(len(ops_), done if isinstance(done, int) else 0)):
+            if ops_[i] == "b_receive" and str(nums[i]) not in listed:
+                F.add(cid, f"release {nums[i]}: no drop check entry (NOT_CHECKABLE)")
     for a in a7d_entries(rec):
         w = f"A7d at handoff {a.get('k')}"
         if a.get("mode") == "watch":                 # P-184 (3): any 0.15 s window mean < 0.11 N, no re-check
@@ -1201,7 +1208,7 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
     kind = "clean" if f is None else (fid or "unknown-fault")
     fault_op = f.get("op") if isinstance(f, dict) else None
     check_integrity(rec, F)
-    check_thresholds(rec, mode, F, aim)
+    check_thresholds(rec, mode, F, aim, (trial or {}).get("exp"))
     if rec.get("void") is not False or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
         return _result(kind, F, info)
     check_ops_recorded(rec, kind, fault_op, F)

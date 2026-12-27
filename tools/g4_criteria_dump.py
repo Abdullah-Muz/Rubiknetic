@@ -63,7 +63,7 @@ def main(argv=None) -> int:
             if tp.is_file():
                 with np.load(tp, allow_pickle=False) as z:
                     trace = z["tr"] if "tr" in z.files else None
-        kw = {} if A is None else {"aim_angles": A.expected_of_file(repo / t["plan"]) if t.get("plan") else None}
+        kw = {} if A is None else {"aim_angles": A.expected_of_file(repo / t["plan"]) if t.get("plan") else None, "exp": t.get("exp")}
         ev = C.evaluate_record(rec, draw_seed=t.get("draw_seed"), expected_moves=t.get("sequence"), trace=trace, **kw)
         res[t["tid"]] = {"pass": ev["pass"], "failures": ev["failures"],
                          "first_failing": C.first_failing_criterion(ev["failures"]),

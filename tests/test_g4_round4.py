@@ -168,6 +168,24 @@ def test_the_proof_tours_angles_are_step_3s():
     assert AIM.angles(json.loads(PROOF.read_bytes())["ops"])[1]["angles_deg"] == ANGLES
 
 
+def test_the_program_aims_exactly_as_step_3s_ten_tours_were_flown():
+    """The ten plans of step 3 (cut down to what the aiming reads), the angles that were flown, and the turned targets as step 3's own program works them out (aim_hand.py at 63dba0d7), all three to the last digit. Proof run A flies only one of the
+    ten, and that one has no turn at arm B's own side +x; here all three sides are compared."""
+    D, sides = json.loads((E9 / "pilot_r4/proof_a/step3_angles.json").read_bytes()), {}
+    assert len(D["tours"]) == 10
+    for name, t in D["tours"].items():
+        got, _ = AIM.angles(t["ops"])
+        assert {str(k): v for k, v in got.items()} == t["flown_deg"], name
+        k = 0
+        for i, o in enumerate(t["ops"]):
+            k += o["op"] in ("a_receive", "b_receive")
+            if o["op"] == "a_receive" and str(k) in t["flown_deg"]:
+                sides[t["ops"][i + 1]["side"]] = sides.get(t["ops"][i + 1]["side"], 0) + 1
+                p, R = AIM.turned(np.array(o["plan"]["chosen"]["p_grasp"]), np.array(o["plan"]["chosen"]["R_grasp"]), np.array(D["centre"]), got[k])
+                assert [p.tolist(), R.tolist()] == t["turned_target"][str(k)], (name, k)
+    assert sides == {"+x": 9, "+y": 12, "-y": 6}
+
+
 def test_the_hand_turns_about_the_cube():
     rng = np.random.default_rng(5)
     for _ in range(20):
@@ -280,7 +298,7 @@ def as_round_4(tid: str = "s28163"):
         pytest.skip("round 3's records are not here")
     rec, man = json.loads(f.read_bytes()), json.loads((E9 / "pilot_r3/run/results/MANIFEST.json").read_bytes())
     t = next(x for x in man["trials"] if x["tid"] == tid)
-    rec["experiment"] = "PR4"
+    rec["experiment"], t = "PR4", {**t, "exp": "PR4"}
     rec["online_rules"].update(A7d_fingers=True, aim=AIM.NUMBERS_SHA256)
     rec["aim"] = json.loads(json.dumps(AIM.angles(json.loads((REPO / t["plan"]).read_bytes())["ops"])[1]))
     for e in rec["A7d_log"] + [x for h in rec["handoff_logs"].values() for x in h.get("A7d", [])]:
@@ -291,7 +309,7 @@ def as_round_4(tid: str = "s28163"):
 
 
 def both(rec, t):
-    a = C.evaluate_record(rec, draw_seed=t["draw_seed"], expected_moves=t["sequence"], aim_angles=CHECK.expected_of_file(REPO / t["plan"]))
+    a = C.evaluate_record(rec, draw_seed=t["draw_seed"], expected_moves=t["sequence"], aim_angles=CHECK.expected_of_file(REPO / t["plan"]), exp=t["exp"])
     return a["pass"], V.judge_record(rec, t, "smoke", None, V.aim_of_trial(REPO, t))["pass"]
 
 
@@ -302,7 +320,7 @@ ALTERED = {
     "an angle taken out": lambda r: r["aim"]["angles_deg"].pop(next(iter(r["aim"]["angles_deg"]))), "a small change": lambda r: next(iter(r["aim"]["angles_deg"].values())).__setitem__(0, 0.0123),
     "an angle more": lambda r: r["aim"]["angles_deg"].update({"77": [0.1, 0.0, 0.0]}), "a half turn hidden": lambda r: r["aim"]["not_aimed"].update({"t99": "x"}),
     "the old rule's answer missing": lambda r: r["A7d_log"][0].pop("present_rule"), "a wait made up": lambda r: r["A7d_log"][0].update(fingers_waited=1),
-    "called round 3": lambda r: r.update(experiment="PR3"),
+    "a release not listed": lambda r: r["handoff_logs"][str(r["A7d_log"].pop()["k"])].pop("A7d"),
 }
 
 
@@ -317,6 +335,30 @@ def test_every_altered_copy_is_refused_by_both_judges(name):
     rec, t = as_round_4()
     rec = copy.deepcopy(rec)
     ALTERED[name](rec)
+    assert both(rec, t) == (False, False)
+
+
+@pytest.mark.parametrize("name", ["PR3", "D10", "PR4", None])
+def test_a_flight_of_round_3_in_the_list_of_round_4_is_refused(name):
+    _, t = as_round_4()
+    rec = json.loads((E9 / "pilot_r3/run/results/PR3/s28163.json").read_bytes())
+    rec["experiment"] = name
+    assert both(rec, t) == (False, False)
+
+
+def test_an_ok_after_the_horizon_is_refused():
+    rec, t = as_round_4()
+    for a in [rec["A7d_log"][0], *[x for h in rec["handoff_logs"].values() for x in h.get("A7d", []) if x["k"] == rec["A7d_log"][0]["k"]]]:
+        w, ts = a["windows"][0], a["t_sep"]
+
+        def looks(n):
+            a["windows"] = [{**w, "t0": ts + .15 * i, "t1": ts + .15 * (i + 1), "mean_N": 0.0 if i < n - 1 else 1.0, "slope_N_s": 0.0, "decision": "recheck" if i < n - 1 else "ok", "apB_mm": 55.2, "apB_in_band": True} for i in range(n)]
+            a.update(mean_N=1.0, slope_N_s=0.0, t_decision=a["windows"][-1]["t1"], fingers_waited=n - 1, present_rule={"result": "drop", "t": a["windows"][0]["t1"]})
+        looks(4)
+    assert both(rec, t) == (True, True)                                              # the last look may end at 0.60 s
+    for a in [rec["A7d_log"][0], *[x for h in rec["handoff_logs"].values() for x in h.get("A7d", []) if x["k"] == rec["A7d_log"][0]["k"]]]:
+        w, ts = a["windows"][0], a["t_sep"]
+        looks(5)
     assert both(rec, t) == (False, False)
 
 

@@ -548,7 +548,10 @@ def _ops_recorded(rec: dict) -> list[str]:
 # =====================================================================================================================
 # §8 thresholds in force (the recorded online settings and decisions agree with the registered values)
 # =====================================================================================================================
-def thresholds_in_force(rec: dict, aim_angles: dict | None = None) -> list[str]:
+def thresholds_in_force(rec: dict, aim_angles: dict | None = None, exp: str | None = None) -> list[str]:
+    """`exp`: the round by the trial list (P-277); it decides whether the record flew before aiming and way 4. Without a
+    list the record's own name is taken."""
+    exp = rec.get("experiment") if exp is None else exp
     cid = "8 thresholds"
     out = []
     if rec.get("signals_thresholds") != SIGNALS_ACTIVE:
@@ -570,8 +573,8 @@ def thresholds_in_force(rec: dict, aim_angles: dict | None = None) -> list[str]:
         unknown = sorted(str(k) for k in orl if k not in ONLINE_RULES_KNOWN)      # D65: a setting nobody registered
         if unknown:
             out.append(_f(cid, f"online_rules has unregistered entries {unknown}"))
-        out += _a7d_fingers_entry(rec, orl, cid)
-        out += _aim_failures(rec, orl, aim_angles, cid)
+        out += _a7d_fingers_entry(exp, orl, cid)
+        out += _aim_failures(rec, orl, aim_angles, cid, exp)
     bands = {tuple(A2_BAND_APB_MM), tuple(A2_BAND_APA_MM)}
     for why in (online_decisions_missing(rec), a7d_entries_missing(rec)):     # §5.1 (R3-67): missing is never a pass
         if why:
@@ -589,6 +592,12 @@ def thresholds_in_force(rec: dict, aim_angles: dict | None = None) -> list[str]:
                 inside = _num(ap) and band[0] <= ap <= band[1]
                 if o.get("ok") is not inside:
                     out.append(_f(cid, f"A2 at {o.get('phase')}: ok={o.get('ok')} but aperture {ap} vs band {band}"))
+    if isinstance(orl, dict) and "A7d_fingers" in orl:       # P-277: every release of a finished handoff to arm B is listed
+        ks, seen = handoff_numbers(rec), {str(a.get("k")) for a in _a7d_entries(rec) if a.get("mode") != "watch"}
+        done = rec.get("ops_completed") if isinstance(rec.get("ops_completed"), int) else 0
+        for i, kd in enumerate(op_kinds(rec)[:done]):
+            if kd == "b_receive" and str(ks[i]) not in seen:
+                out.append(_f(cid, f"NOT_CHECKABLE: release {ks[i]} has no drop check entry"))
     for a in _a7d_entries(rec):
         res = a.get("result")
         if a.get("mode") == "watch":                         # P-184 (3): any window mean below A7D_MIN_N
@@ -642,11 +651,11 @@ def aim_places(ops: list) -> tuple[set, set]:
     return aimed, not_aimed
 
 
-def _aim_failures(rec: dict, orl: dict, expected: dict | None, cid: str) -> list[str]:
+def _aim_failures(rec: dict, orl: dict, expected: dict | None, cid: str, exp) -> list[str]:
     """P-277: the aiming switch, the places and the angles as recorded. `expected`: {receive number (str): angle}, worked
     out from the plan file by aim_check.py; None is a failure (nobody compared the angles), never a pass."""
     a = rec.get("aim")
-    if rec.get("experiment") in A7D_FINGERS_BEFORE:
+    if exp in A7D_FINGERS_BEFORE:
         return [_f(cid, "aiming recorded in a round that was flown without it")] if "aim" in orl or a is not None else []
     if orl.get("aim") != AIM_NUMBERS_SHA256:
         return [_f(cid, f"online_rules[aim] = {orl.get('aim', 'missing')!r} is not the registered SHA-256 of the fixed numbers")]
@@ -668,9 +677,9 @@ def _aim_failures(rec: dict, orl: dict, expected: dict | None, cid: str) -> list
     return out
 
 
-def _a7d_fingers_entry(rec: dict, orl: dict, cid: str) -> list[str]:
+def _a7d_fingers_entry(exp, orl: dict, cid: str) -> list[str]:
     """D65: the switch as recorded. Missing, or any other value than the registered one (1 is not True), is a failure."""
-    if rec.get("experiment") in A7D_FINGERS_BEFORE:
+    if exp in A7D_FINGERS_BEFORE:
         return [_f(cid, "online_rules[A7d_fingers] in a round that was flown without it")] if "A7d_fingers" in orl else []
     if orl.get("A7d_fingers", _MISSING) is not A7D_FINGERS:
         return [_f(cid, f"online_rules[A7d_fingers] = {orl.get('A7d_fingers', 'missing')!r} is not the registered {A7D_FINGERS}")]
@@ -691,6 +700,8 @@ def _a7d_fingers_failures(a: dict, cid: str) -> list[str]:
         if first is None and old != "recheck":
             first = {"result": old, "t": w["t1"]}
         waited += old == "drop" and lo <= ap <= hi
+        if i < len(ws) - 1 and _num(a.get("t_sep")) and w["t1"] >= a["t_sep"] + A7D_HORIZON_S - 1e-9:
+            out.append(_f(cid, f"A7d k={k} window {i}: ends at the {A7D_HORIZON_S} s horizon, but another look follows"))
     if a.get("fingers_waited", 0) != waited or isinstance(a.get("fingers_waited"), bool):
         out.append(_f(cid, f"A7d k={k}: fingers_waited {a.get('fingers_waited')} but {waited} look(s) waited for the fingers"))
     if a.get("present_rule") != first:
@@ -1618,7 +1629,8 @@ def prefault_turn_failures(rec: dict) -> list[str]:
 # one record
 # =====================================================================================================================
 def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | None = None, trace=None,
-                    trace_phases=None, carries: dict | None = None, aim_angles: dict | None = None) -> dict:
+                    trace_phases=None, carries: dict | None = None, aim_angles: dict | None = None,
+                    exp: str | None = None) -> dict:
     """{'kind', 'pass', 'failures', 'info'}. kind: 'clean' or the fault id. `trace`: the record's trace rows (the
     ledgered trace array; required for TF5's judged latency, §5.5); `trace_phases`: its phase-name list (the npz
     "phases"), for the reported carry values of clean and TF1 records; `carries`: carry_report() already computed
@@ -1628,7 +1640,7 @@ def evaluate_record(rec, draw_seed: int | None = None, expected_moves: str | Non
     f = rec.get("fault")
     fid = f.get("id") if isinstance(f, dict) else None
     kind = "clean" if f is None else (fid or "unknown-fault")
-    failures = integrity(rec) + thresholds_in_force(rec, aim_angles)
+    failures = integrity(rec) + thresholds_in_force(rec, aim_angles, exp)
     info: dict = {"seed": rec.get("seed"), "hold": rec.get("hold"), "moves": rec.get("moves")}
     if rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
         return {"kind": kind, "pass": False, "failures": failures, "info": info}
@@ -1961,7 +1973,7 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
             problems.append(f"record {tid} does not parse")
             continue
         r = evaluate_record(rec, e.get("draw_seed"), e.get("moves"), e.get("trace"), e.get("trace_phases"),
-                            e.get("carries"), e.get("aim_angles"))
+                            e.get("carries"), e.get("aim_angles"), e.get("exp"))
         r["block"] = block_of(e)
         r["scored"] = e.get("scored", True)
         if e.get("block") and record_block(rec) != e["block"]:       # pre-review B2: never judged as another kind
