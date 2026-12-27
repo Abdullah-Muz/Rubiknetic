@@ -552,7 +552,7 @@ def report(reg, recs: dict, out: Path) -> dict | None:
 
 
 def never_final(recs: dict) -> list[str]:
-    bad = sorted(k[1] for k, r in recs.items() if isinstance(r, dict) and ((r.get("g6") or {}).get("camera") or {}).get("stand_in"))
+    bad = sorted(k[1] for k, r in recs.items() if isinstance(r, dict) and any(((r.get("g6") or {}).get(f) or {}).get("stand_in") for f in ("camera", "camera_end")))
     return [f"solve(s) {bad} were read or planned by a stand-in of G5: a test, never a result"] if bad else []
 
 
@@ -560,7 +560,5 @@ def comparable_block(g: dict) -> dict:
     """The repeat run reads and plans again: compared are the state read, the solution, the outcome and every operation, not names and picture hashes."""
     if not isinstance(g.get("camera"), dict):
         return g
-    if "camera_end" in g:
-        import g6_camera_end as CE
-        g = {**g, "camera_end": CE.comparable(g["camera_end"])}
+    g = {k: v for k, v in g.items() if k != "camera_end"}     # reported beside the comparison (``g6_camera_end.repeat_notes``)
     return {**{k: v for k, v in g.items() if k not in RUN_FIELDS}, "camera": {k: v for k, v in g["camera"].items() if k not in ATTEMPT_FIELDS}}

@@ -24,7 +24,7 @@ import g6_rerun as RR  # noqa: E402
 import g6_rescore as RS  # noqa: E402
 
 R4 = X.R4
-CODE = {"experiments/D49_g6_offline/g6_exec.py": "0" * 64}
+CODE = {"experiments/D49_g6_offline/g6_exec.py": "0" * 64, "experiments/D49_g6_offline/g6_camera_end.py": "0" * 64}
 ENV = {"mujoco": "fake", "numpy": "fake", "scipy": "fake", "python": "fake", "cpu": "fake", "threads": {}}
 
 

@@ -660,7 +660,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                       integrity_status=res["status"], no_record=no_record, never_started=never, run_ended=run_ended,
                       run_end_reason=("start_cap" if n_starts >= MAX_STARTS else run_stopped or "interruption") if run_ended else None,
                       stages={t.get("tid"): V.stage_of(t) for t in manifest.get("trials") or []})   # IR-3
-    unresolved = list(UNRESOLVED) + missing_rule_items(reg) + CR.never_final(recs); ends = CE.verdict_report(recs, per); unresolved += [CE.OPEN] if ends else []  # noqa: E702
+    unresolved = list(UNRESOLVED) + missing_rule_items(reg) + CR.never_final(recs); ends = CE.for_verdict(out, manifest, GI.begun_lines(out), recs, per); unresolved += [CE.OPEN] if ends else []  # noqa: E702
     if not G6_FROZEN: unresolved.append("G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict")
     v = {"crashes": crash_report(verdict_rule.report(recs), recs, len(manifest.get("trials") or [])), "label": "UNSCORED D49 verdict over a G6 runner folder", "final": not unresolved, "unresolved": unresolved,
          "block": (reg or {}).get("block") if isinstance(reg, dict) else None,   # review F3 (G-29 tie)

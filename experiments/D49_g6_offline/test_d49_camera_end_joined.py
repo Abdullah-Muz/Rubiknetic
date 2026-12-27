@@ -1,5 +1,5 @@
 """The reading at the end inside the runner's record, both checks and both verdicts (g6_camera_end.py, second check in g6_rescore.py). MuJoCo blocked; reader, planner, compiler and tour are STAND-INS. Nothing here is
-evidence. Every check is shown twice: it finds exactly its own fault, and with that check switched off the fault is no longer found."""
+evidence. Every check is shown twice: it finds exactly its own fault, and with that check switched off the fault is no longer found. A fault makes the READING void, not the run (review 3c5cfc3a)."""
 from __future__ import annotations
 
 import sys
@@ -141,11 +141,12 @@ def test_seen_as_solved_but_not_solved_stands_in_both_verdicts_and_changes_neith
     b = next(iter(v["primary"]["aggregate"]["per_stage"].values()))
     assert b["k_success"] == 2 and "camera_ends" not in json.dumps(b)
     # the two scorers must agree on it
-    for change in (lambda x: x["solves"][FAILS].update(word="SEEN_NOT_SOLVED"), lambda x: x.update(seen_solved_but_not_solved=[]), lambda x: x.update(rule="needed for a pass")):
+    for change in (lambda x: x["solves"][FAILS].update(word="SEEN_NOT_SOLVED"), lambda x: x.update(seen_solved_but_not_solved=[]), lambda x: x.update(rule="needed for a pass"), lambda x: x.update(void={FAILS: ["x"]})):
         other = copy.deepcopy(v["primary"])
         change(other["camera_ends"])
-        assert RS.compare(other, second)["combined_status"] == "RERUN_REQUIRED"
-    assert RS.compare({k: x for k, x in v["primary"].items() if k != "camera_ends"}, second)["combined_status"] == "RERUN_REQUIRED"
+        c = RS.compare(other, second)
+        assert c["combined_status"] == "REPORTED" and any("the two scorers disagree" in n for n in c["notes"])                # said, and nothing else
+    assert any("disagree" in n for n in RS.compare({k: x for k, x in v["primary"].items() if k != "camera_ends"}, second)["notes"]) and not any("READING" in n for n in v["comparison"]["notes"])
 
 
 def test_what_the_cameras_saw_never_decides(cam, monkeypatch, tmp_path):  # noqa: F811
@@ -165,29 +166,62 @@ def test_what_the_cameras_saw_never_decides(cam, monkeypatch, tmp_path):  # noqa
 # ---- records from before -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def test_a_run_without_camera_end_is_judged_exactly_as_before(cam, monkeypatch):  # noqa: F811
     """A run as the old code wrote it, and the verdict code of the commit before (the new parts taken out): the same verdict, to the last letter."""
+    monkeypatch.delitem(T.CODE, CE.PINNED)                                    # an old manifest does not name the file
     old_block = CR.block_now
     monkeypatch.setattr(CR, "block_now", lambda j: {k: v for k, v in old_block(j).items() if k != "camera_end"})
     assert cam.run() == 3 and "camera_end" not in record(cam)["g6"]
     now = cam.verdict(), cam.rescore()
     assert now[0]["combined_status"] == "REPORTED" and "camera_ends" not in now[0]["primary"] and "camera_ends" not in now[1] and CE.OPEN not in now[0]["primary"]["unresolved"]
     monkeypatch.setattr(CE, "run_problems", lambda *a: [])
-    monkeypatch.setattr(CE, "verdict_report", lambda *a: None)
+    monkeypatch.setattr(CE, "for_verdict", lambda *a: None)
     monkeypatch.setattr(RS, "_camera_ends", lambda *a: {"problems": [], "words": None})
     before = cam.verdict(), cam.rescore()
     text = lambda x: json.dumps(x, sort_keys=True, default=str)  # noqa: E731
     assert text(before) == text(now)
 
 
-def test_the_repeat_compares_what_was_seen_and_not_tickets(cam):  # noqa: F811
-    cam.one()
+def test_a_new_run_that_is_silent_in_every_record_is_found_by_both_checks(cam, monkeypatch):  # noqa: F811
+    """Review 3c5cfc3a, 2: the program forgets the field everywhere, and there is no folder. The manifest pins the file, so the run ought to read."""
+    tid, old_block = cam.one(), CR.block_now
+    monkeypatch.setattr(CR, "block_now", lambda j: {k: v for k, v in old_block(j).items() if k != "camera_end"})
+    assert cam.run() == 1 and "camera_end" not in record(cam)["g6"] and not CE.folder(cam.out).exists()
+    v, s = cam.verdict(), cam.rescore()
+    a, b = v["primary"]["camera_ends"], s["camera_ends"]
+    assert v["combined_status"] == "REPORTED" and T.passed(v) == [tid] and CE.OPEN in v["primary"]["unresolved"]
+    assert "although this run reads there" in str(a["void"][tid]) and b["void"] == {tid: ["the record is silent about the end"]} and a["solves"][tid]["word"] == "NOT_READ" == b["solves"][tid][0] and "1 readings at the end are void" in a["statement"]
+
+
+@pytest.mark.parametrize("second_time, says", [({"shows": GOOD}, None), ({"shows": OTHER}, "word"), ({"shows": GOOD, "shots": boom}, "word")], ids=["same", "seen otherwise", "not read"])
+def test_the_repeat_run_reports_another_end_and_is_reproduced_all_the_same(cam, tmp_path, second_time, says):  # noqa: F811
+    """Review 3c5cfc3a, 1: a difference here made the combined verdict INVALID."""
     cam.ex = {"end": {"shows": GOOD}}
+    assert cam.run() == 3
+    cam.side.fault = None
+    cam.ex = {"end": second_time}
+    RR.run_rerun(cam.out, cam.doc, tmp_path / "again", executor=cam.executor(), base=cam.d, env=T.ENV, head="c", code=T.CODE, log=lambda s: None, in_process=True, check_git=False, mem_available=lambda: 10.0,
+                 find_workers=lambda o: [], sleep=lambda s: cam.t.__setitem__(0, cam.t[0] + s), clock=lambda: cam.t[0], attempt_registry=cam.reg)
+    v = cam.verdict(rerun_out=tmp_path / "again")
+    said = [n for n in v["rerun"]["notes"] if "READING AT THE END differs" in n]
+    assert v["rerun_status"] == "REPRODUCED" and v["combined_status"] == "REPORTED", v["rerun"]["mismatches"]
+    assert said == [] if says is None else len(said) == 1 and says in said[0]
+
+
+@pytest.mark.parametrize("name", ["reading.json", "END.json", "request_1.json"])
+def test_an_error_after_the_file_is_in_its_place_costs_at_most_the_reading(cam, monkeypatch, name):  # noqa: F811
+    """Review 3c5cfc3a, 4: the temporary file could not be removed; it made the whole run INVALID."""
+    tid, cam.ex = cam.one(), {"end": {"shows": GOOD}}
+    real = CR.write_new
+
+    def write(p, raw):
+        real(p, raw)
+        if p.name == name and "_camera_end" in str(p):
+            p.with_name(f".{p.name}.tmp").write_bytes(raw)
+            raise OSError(5, "Input/output error")
+    monkeypatch.setattr(CR, "write_new", write)
     assert cam.run() == 1
-    a = record(cam)
-    b = copy.deepcopy(a)
-    b["g6"]["camera_end"].update(end_sha256="0" * 64, reading_sha256="0" * 64)
-    assert RR.comparable(a) == RR.comparable(b)
-    b["g6"]["camera_end"]["word"] = "SEEN_NOT_SOLVED"
-    assert RR.leaf_diffs(RR.comparable(a), RR.comparable(b)) != []
+    b, v = record(cam)["g6"]["camera_end"], cam.verdict()
+    assert v["combined_status"] == "REPORTED" and T.passed(v) == [tid] and v["primary"]["camera_ends"]["void"] == {} == cam.rescore()["camera_ends"]["void"], v["primary"]["camera_ends"]
+    assert b["word"] == ("NOT_READ" if name == "request_1.json" else "SEEN_SOLVED")
 
 
 # ---- every check finds its own fault, and only it does --------------------------------------------------------------------------------------------------------------------------------------------
@@ -201,6 +235,10 @@ def finished(tmp_path_factory, fixture_list):  # noqa: F811
     assert c.run() == 1
     yield c
     mp.undo()
+
+
+def flat(got):
+    return [*got["invalid"], *(x for q in got["void"].values() for x in q), *got["other"]]
 
 
 class Run:
@@ -234,11 +272,18 @@ class Run:
     def moment(self, **new):
         self.bind(moments=[{**self.e["moments"][0], **new}])
 
+    def sorted_1(self, module=CE):
+        return module.check(self.out, self.man, self.begun, self.recs)
+
+    def sorted_2(self, module=RS):
+        r = module._camera_ends(self.out, self.man, self.man, self.begun, self.recs, {self.k: self.man["trials"][0]})
+        return {"invalid": r["problems"], "void": r["void"], "other": r["other"]}
+
     def first(self, module=CE):
-        return module.run_problems(self.out, self.man, self.begun, self.recs)
+        return flat(self.sorted_1(module))
 
     def second(self, module=RS):
-        return module._camera_ends(self.out, self.man, self.begun, self.recs, {self.k: self.man["trials"][0]})["problems"]
+        return flat(self.sorted_2(module))
 
 
 def start_pictures(r):
@@ -250,6 +295,26 @@ def start_pictures(r):
     shutil.copy(s / "reading.json", r.d)
     r.b["read_state"] = r.load("reading.json")["fields"]["camera_observed_state"]
     r.bind(pictures=r.start["pictures"], word="SEEN_NOT_SOLVED")
+
+
+def as_text(r):
+    d = r.load("reading.json")
+    s = d["fields"]["camera_observed_state"] = r.b["read_state"] = {k: [str(v) for v in q] for k, q in d["fields"]["camera_observed_state"].items()}
+    assert s
+    r.put("reading.json", d)
+    r.bind()
+
+
+def second_is_start(r):
+    s = CR.attempt_folder(r.out, r.k, 1)
+    old = json.loads((s / "request_1.json").read_bytes())
+    for i in (1, 2):
+        shutil.copy(s / f"picture_1_{i}.txt", r.d / f"picture_2_{i}.txt")
+    r.put("request_2.json", {**r.load("request_1.json"), "views": [{**v, "view": 2} for v in old["views"]]})
+    pics = r.e["pictures"] + r.start["pictures"]
+    r.put("reading.json", {**r.load("reading.json"), "pictures": pics})
+    r.b["views"] = 2
+    r.bind(pictures=pics, moments=r.e["moments"] * 2)
 
 
 def swapped(r):
@@ -286,8 +351,13 @@ FAULTS = {  # name: (what is done, words of the first check, words of the second
     "a look without its moment": (lambda r: r.bind(moments=[]), "a view without its moment in the simulation", "looks and moments at the end do not fit together"),
     "movement during the reading": (lambda r: r.moment(state_after="b" * 64), "the simulated state changed while the camera was read", "the simulation went on during the reading at the end"),
     "pictures from an earlier state": (lambda r: r.moment(state_before=CR.sha(b"t5"), state_after=CR.sha(b"t5")), "the cameras did not look at the last state of the tour", "the end was not read in the last state of this tour"),
-    "looked too early": (lambda r: r.moment(time=0.5), "the cameras looked before the end of the tour", "the end was not read in the last state of this tour"),
+    "looked too early": (lambda r: r.moment(time=0.5, steps=1000), "the cameras looked before the end of the tour", "the end was not read in the last state of this tour"),
     "the pictures of the start again": (start_pictures, "the pictures of the start were shown again at the end", "the end shows the pictures of the start"),
+    "a look long after the tour": (lambda r: r.moment(time=1e6, steps=2 * 10 ** 9), "the first look came long after the end of the tour", "more than a minute between the tour and the look at its end"),
+    "steps that cannot be": (lambda r: r.moment(steps=-5), "time and steps of a look do not fit together", "steps and time at the end are not those of one simulation"),
+    "another number of a view": (lambda r: (r.request(views=[{**v, "view": 2} for v in r.load("request_1.json")["views"]]), r.bind()), "a view has the number of another one", "the views at the end are not numbered as they were taken"),
+    "the state as text": (as_text, "the state is not written in whole numbers", "the state read at the end holds something else than whole numbers"),
+    "the second view shows the start": (second_is_start, "the pictures of the start were shown again at the end", "the end shows the pictures of the start"),
     "a strange file": (lambda r: (r.d / "notes.txt").write_text("x"), "there is a file that the procedure does not write", "a file that the procedure does not write at the end"),
     "seen, but nothing kept": (lambda r: unkept(r, word="SEEN_SOLVED"), "the record says that END.json was not kept, and yet that something was seen", "something was seen, but nothing kept"),
     "kept, but the record says no": (lambda r: unkept(r, ("END.json",), views=1), "the record says that END.json was not kept, but it is there", "files that the record knows nothing of"),
@@ -364,6 +434,15 @@ def test_each_check_finds_its_fault_and_without_it_nobody_does(finished, tmp_pat
     assert len(b) == 1 and two in b[0], b
     assert r.first(without(CE, one)) == []
     assert r.second(without(RS, two)) == []
+    assert r.sorted_1()["invalid"] == [] == r.sorted_2()["invalid"] and set(r.sorted_1()["void"]) == set(r.sorted_2()["void"]) and bool(r.sorted_1()["void"]) != bool(r.sorted_1()["other"])                # the reading, never the run
+
+
+def test_movement_before_the_last_state_was_written_touches_the_tour_and_makes_the_run_invalid(finished, tmp_path):
+    r = Run(finished, tmp_path)
+    r.moment(state_before=CR.sha(b"t5"))                                      # the pose log's last state is the one AFTER the movement
+    one, two = "before the tour's last state was written down", "the tour's last state was not yet written"
+    assert any(one in x for x in r.sorted_1()["invalid"]) and any(two in x for x in r.sorted_2()["invalid"])
+    assert r.sorted_1(without(CE, one))["invalid"] == [] == r.sorted_2(without(RS, two))["invalid"]
 
 
 @pytest.mark.parametrize("name", LAST)
@@ -382,8 +461,8 @@ def test_the_two_checks_share_no_code():
 
 
 @pytest.mark.parametrize("do", ["END.json changed", "END.json missing", "movement during the reading"])
-def test_the_whole_verdict_becomes_invalid(cam, do):  # noqa: F811
-    """Through the runner's own check and the re-scorer, with the real registry; the record is not touched."""
+def test_a_void_reading_leaves_run_and_solve_and_only_a_touched_tour_is_invalid(cam, do):  # noqa: F811
+    """Through both whole verdicts, with the real registry; the record is not touched. Movement: without a pose log nobody can say whether the last state was written before it, so it counts against us."""
     tid, cam.ex = cam.one(), {"end": {"shows": GOOD}}
     if do == "movement during the reading":
         n = [0]
@@ -398,9 +477,13 @@ def test_the_whole_verdict_becomes_invalid(cam, do):  # noqa: F811
         (d / "END.json").write_bytes((d / "END.json").read_bytes() + b" ")
     if do == "END.json missing":
         (d / "END.json").unlink()
-    v = X.run_verdict(cam.out, cam.doc, cam.d, code=T.CODE, git=lambda *a: "", attempt_registry=cam.reg)
-    s = cam.rescore()
-    assert v["integrity_status"] == "INVALID" and any("camera end" in p for p in v["integrity_problems"]) and s["status"] == "INVALID" and any("end of " in p for p in s["problems"])
+    v, s = cam.verdict(), cam.rescore()
+    if do == "movement during the reading":
+        assert v["combined_status"] == "INVALID" and s["status"] == "INVALID" and any("camera end" in p for p in v["primary"]["integrity_problems"]) and any("end of " in p for p in s["problems"])
+        return
+    a, b = v["primary"]["camera_ends"], s["camera_ends"]
+    assert v["combined_status"] == "REPORTED" and T.passed(v) == [tid] and list(a["void"]) == [tid] == list(b["void"]), (v["primary"]["integrity_problems"], v["comparison"])
+    assert a["solves"][tid]["word"] == "NOT_READ" == b["solves"][tid][0] and a["passed_and_seen_solved"] == 0 and "1 readings at the end are void" in a["statement"] and "1 readings at the end are void" in b["statement"]
 
 
 def test_the_end_does_not_give_itself_away_more_than_known(cam):  # noqa: F811
