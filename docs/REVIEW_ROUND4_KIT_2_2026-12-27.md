@@ -81,3 +81,34 @@ Before proof run A: the second look in `compare` (F). Before the first tour: H; 
 ## Not checked
 
 A real kill for memory. The new gap program on real shapes. The author's long tests on `60be1360`. No user answer is claimed.
+
+---
+
+# Last short look before the start, 2026-12-27 (`371a3d5c`)
+
+**May proof run A start? Yes. May the ten tours start after it? Yes,** if run A says EQUAL and plans and gaps are in order.
+This is a reader's word. The user's yes is P-281 to P-283 on `main` (`293b5820`).
+
+| Letter | Word | Why |
+|---|---|---|
+| H | **SETTLED** | A kill is now ours by name, size within 0.5 % and time within 30 s; process numbers are no longer used, which answers my finding. The lines quoted from round 3 have the form that the program reads: our worker 1,153,344 kB, the nearest other 1,165,072 kB (1.0 % more). In doubt the word is "not known", never "ours". Tried with made-up lines that carry a foreign number: four kills of ours in one tour go on to the end; a foreign one, then none, ends the round; a power cut passes. **Not tried: a real kill.** If the sizes did not agree, a second kill in the same tour would end the round: the careful side |
+| B | **SETTLED** | After 7 days of silence the program writes INCOMPLETE; a tour that failed before still makes it FAIL (read, and the author's test). If only one judge fails a tour, the word is UNDECIDABLE in both directions, also after a break, and the tour is named (tried) |
+| F | **SETTLED** | "ok" at the second look without 0.11 N is now DIFFERENT; release 11 is no longer taken for release 1 (tried) |
+
+**Nothing else has changed** (`FACT`, compared with `60be1360`): robot program, table (`d2afdcef`), both judges, runner, report and the three gap-measuring programs are the same, file by file. So no verdict can have changed; the author's test on D10, PR2 and PR3 passes again. Of main, the branch lacks only the three log rows. Quick tests: 71 passed. Of the long ones I ran only my own.
+
+**Later fixes are allowed between run A and the first tour, not after it.** Run A's result is bound to the checksums of the robot program only. A fix in kit, report or rules keeps it valid. A fix in the robot program does not. A fix in a judge does keep it, although run A also tests the judges: then let them read run A's record again (`proof_run_a.py`, `judges_say`). After the first start every other commit is refused.
+
+## P-281 compared with `DESIGN_ROUND4.md`
+
+No contradiction. These things are in the rules and not in P-281's words:
+1. **The 7 days.** P-281 says only "a day for giving up". The number belongs in the row of the start.
+2. **An exception to "closer than 5 mm":** arm B's open fingertip passes the cube at 2.2 mm in every plan and does not stop the work. The user's page does not say so either. One sentence to him is enough.
+3. The work also stops if a path could not be measured, or if robot and table, stand or cube come too close, not only the arms. Stricter than told.
+4. One failed tour makes the round FAIL even if it breaks off (it is on the user's page); if the judges disagree, the user decides (it is not on his page).
+5. A start that never reached the runner does not count among the six.
+6. P-281 says "38 % less twist". Measured was the **mean square** of the twist; the twist itself is about 21 % smaller. The user's page had it right.
+7. P-198 (drop check) and P-211 (a) ("controller unchanged") also change. They stand in the claim page's list, but no row on `main` names them yet.
+8. Rules and claim page still say "NOT APPROVED" at the top. To be put right in the commit that is named in the row of the start.
+
+None of these stops run A. Points 1, 2, 7 and 8 should be done before the first tour; they are words, no program.
