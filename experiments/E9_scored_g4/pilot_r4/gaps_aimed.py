@@ -1,6 +1,6 @@
-"""Practice round 4 (PR4): the gaps along arm A's way to every TURNED target, and one result for all gaps. Static geometry: positions and distances; a simulation step raises an error. UNSCORED.
+"""Practice round 4 (PR4): the gaps along arm A's way to every TURNED target and on every path after it while arm A is off its planned pose (gaps_after.py), and one result for all gaps. Static geometry: positions and distances; a simulation step raises an error. UNSCORED.
 
-  measure --out aimed.json                                   needs MuJoCo; every aimed receive of the ten plans, with angle zero and with its angle: A moves in, closes, B opens and moves away (method of aiming step 3, replay_aim_tours.py one_gap)
+  measure --out aimed.json                                   needs MuJoCo; every aimed receive of the ten plans, with angle zero and with its angle: A moves in, closes, B opens and moves away (method of aiming step 3, replay_aim_tours.py one_gap); then the paths after it, until arm A lets go or a carry has led it to a planned posture
   together --aimed aimed.json --paths paths.json --out gaps.json    JSON only; joins it with the result of gap_check.py (all other paths, P-274) into gaps.json, which round_list.py ready reads
 
 It judges by one rule: a target that cannot be reached, a contact, a gap below 5 mm or a path that could not be measured is named, and the work stops for the user (DESIGN_ROUND4.md, section 2). No plan is replaced.
@@ -70,6 +70,7 @@ def measure(out: Path) -> int:
         return 2
     import aim
     import clearance_remeasure as G
+    import gaps_after as GA
     M, res = G.Measure(REPO), {}
     for s in RL.SEEDS:
         f = RL.PLANS / f"seq_{s + 500000}.json"
@@ -77,6 +78,13 @@ def measure(out: Path) -> int:
         aimed, _ = aim.angles(ops)
         res[str(s + 500000)] = {"plan_sha256": RL.sha(f), "receives": {str(k): {"hand_deg": a, "angle zero": one(G, M, aim.turned, ops, k, [0.0, 0.0, 0.0]), "with the angle": one(G, M, aim.turned, ops, k, a)} for k, a in aimed.items()}}
         print(s + 500000, {k: v["with the angle"].get("least_mm", "NOT REACHED") for k, v in res[str(s + 500000)]["receives"].items()}, flush=True)
+    del M                                                                     # one scene at a time
+    N, judge = GA.tools()
+    for s in RL.SEEDS:
+        ops, r = RL.read(RL.PLANS / f"seq_{s + 500000}.json")["ops"], res[str(s + 500000)]["receives"]
+        for k in r:
+            r[k]["after"] = GA.after(N, judge, aim.turned, ops, int(k), r[k]["hand_deg"])
+        print(s + 500000, "after the receives:", sum(len(v["after"]["rows"]) for v in r.values()), "paths", flush=True)
     with open(out, "x", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps({"aim_numbers_sha256": aim.NUMBERS_SHA256, "plans": res}, indent=1) + "\n")
     return 0
@@ -95,7 +103,17 @@ def together(aimed: dict, paths: dict) -> dict:
         with_angle = {k: v["with the angle"].get("least_mm") for k, v in a["receives"].items()}
         named = [f"step {r['op']}, {r['path']}: {r['word']}" for r in rows if r["word"] in ("touches", "not measured") or r.get("below_5_mm")]
         named += [f"turned target of receive {k}: " + ("NOT REACHED" if v is None else f"{v} mm") for k, v in with_angle.items() if v is None or v < RL.LEAST_GAP_MM]
-        out[d] = {"plan_sha256": a["plan_sha256"], "with_the_angle": with_angle, "to_ask_about": named}
+        n = 0
+        for k, v in a["receives"].items():
+            z = v["after"]                                                        # missing: KeyError, no result
+            if not z["reached"]:
+                named.append(f"receive {k}: NOT REACHED by the robot's own tolerance: {z['what']}")
+                continue
+            if {r["posture"] for r in z["rows"]} != {"back", "still turned"} or not all(any(r["path"] == p for r in z["rows"]) for p in ("arm A turns back with the cube", "turn")):
+                raise SystemExit(f"REFUSED: plan {d}, receive {k}: the paths after it were not all measured")
+            n += len(z["rows"])
+            named += [f"after receive {k}, arm A {r['posture']}, step {r['op']}, {r['path']}: {r['word']}" + ("" if r["word"] == "touches" or not r.get("below_5_mm") else f", {r['below_5_mm'][0]['mm']} mm") for r in z["rows"] if r["word"] in ("touches", "not measured") or r.get("below_5_mm")]
+        out[d] = {"plan_sha256": a["plan_sha256"], "with_the_angle": with_angle, "paths_after_an_aimed_receive": n, "to_ask_about": named}
         ask += [f"{d}: {x}" for x in named]
     return {"rule": f"touching, not measured, not reached or below {RL.LEAST_GAP_MM:g} mm: the work stops, the user decides; no plan is replaced", "to_ask_about": ask, "plans": out}
 

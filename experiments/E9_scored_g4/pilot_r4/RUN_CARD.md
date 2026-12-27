@@ -10,7 +10,7 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 | 1 | Make the clone (once), with the robot's model files | 0.1 | `wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_round4/experiments/E9_scored_g4/pilot_r4/make_clone.sh` |
 | 2 | **Proof run A.** Must end with `EQUAL` | 2.4 (2 to 4) | `wsl -d Ubuntu-24.04 --cd /mnt/c/dev/Rubiknetic_pr4_run -- bash experiments/E9_scored_g4/pilot_r4/run_proof_a.sh` |
 | 3a | The ten plans, gate, list, second forecast | 2.1 | the same with `compile_plans.sh` |
-| 3b | All gaps, with the turned hand. Must end with `ALL GAPS IN ORDER` | 0.3 | the same with `measure_gaps.sh` |
+| 3b | All gaps, also where arm A is off its plan because of the angle. Must end with `ALL GAPS IN ORDER`. Not tried on real shapes yet | 0.4 | the same with `measure_gaps.sh` |
 | 4 | Every check, nothing is started | 0 | the same with `run_pilot.sh --check` |
 | 5 | **The ten tours** | 23.4 (19 to 33) | the same with `run_pilot.sh` |
 | 6 | Reports and reading, no simulation | 0.3 | the same with `after_round.sh` |
@@ -23,7 +23,7 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 |---|---|
 | Proof run A says `DIFFERENT` or breaks off with a program error | **no round.** Main stays as it is. Back to the coordinator and the user. Killed from outside: start it again |
 | A plan cannot be made or fails the gate | back to the user; no seed is skipped |
-| `STOP, THE USER DECIDES` in 3b | something touches, was not measured, or is closer than 5 mm. The user decides about the whole round; no plan is exchanged |
+| `STOP, THE USER DECIDES` in 3b | something touches, was not measured, is closer than 5 mm, or arm A cannot reach a turned target. The user decides about the whole round; no plan is exchanged, no angle made smaller |
 | `REFUSED: ...` | the line says why; nothing was started |
 
 ## While the tours run

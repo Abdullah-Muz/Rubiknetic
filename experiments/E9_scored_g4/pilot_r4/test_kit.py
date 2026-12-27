@@ -26,7 +26,7 @@ def load(name):
     return m
 
 
-S, RL, G, PA, TR, RD = (load(n) for n in ("starts", "round_list", "gaps_aimed", "proof_run_a", "turn_reading", "reading"))
+S, RL, G, GA, PA, TR, RD = (load(n) for n in ("starts", "round_list", "gaps_aimed", "gaps_after", "proof_run_a", "turn_reading", "reading"))
 
 
 # ---- the rule for starts ---------------------------------------------------------------------------------------------------------
@@ -77,13 +77,132 @@ def test_only_the_whole_block_of_seeds():
     assert RL.SEEDS == list(range(28173, 28183))
 
 
-def result(paths=(), programs=None, angle=12.0):
+def later(*more, reached=True):
+    rows = [{"posture": p, "path": w, "op": 3, "word": "free", "below_5_mm": []} for p in ("back", "still turned") for w in ("arm A turns back with the cube", "turn")]
+    return {"reached": reached, "what": "the turned target", "rows": [*rows, *[{**rows[0], **m} for m in more]]}
+
+
+def result(paths=(), programs=None, angle=12.0, after=None):
     row = {"used_by_trial": True, "word": "free", "op": 1, "path": "transit", "below_5_mm": []}
     P = programs or {f: (REPO / "experiments/D64_scored_plan_checks" / f).read_bytes() for f in ("gap_check.py", "gap_measure.py", "plan_table.py")}
     import hashlib
     P = {k: hashlib.sha256(v.replace(b"\r\n", b"\n")).hexdigest() for k, v in P.items()}
-    return ({"plans": {"528173": {"plan_sha256": "x", "receives": {"2": {"with the angle": {"reached": angle is not None, **({"least_mm": angle} if angle is not None else {})}}}}}},
+    return ({"plans": {"528173": {"plan_sha256": "x", "receives": {"2": {"with the angle": {"reached": angle is not None, **({"least_mm": angle} if angle is not None else {})}, "after": after or later()}}}}},
             {"body": {"inputs": {"programs": P}, "plans": {"p": {"draw": 528173, "plan_sha256": "x", "paths": [row, *[{**row, **r} for r in paths]]}}}})
+
+
+def test_the_paths_after_an_aimed_receive_stop_the_work_too():
+    assert G.together(*result())["plans"]["528173"]["paths_after_an_aimed_receive"] == 4
+    for bad in ({"word": "touches"}, {"word": "not measured"}, {"below_5_mm": [{"mm": 4.2}]}):
+        (x,) = G.together(*result(after=later(bad)))["to_ask_about"]
+        assert "after receive 2" in x
+    assert "NOT REACHED" in G.together(*result(after=later(reached=False)))["to_ask_about"][0]
+    short = later()
+    short["rows"] = [r for r in short["rows"] if r["posture"] == "back"]
+    with pytest.raises(SystemExit):
+        G.together(*result(after=short))
+    a, p = result()
+    del a["plans"]["528173"]["receives"]["2"]["after"]
+    with pytest.raises(KeyError):
+        G.together(a, p)
+
+
+class FakeScene:
+    """The measuring program without shapes: writes down which path was asked with which posture of arm A. The hand pose is x, y, z and the joints are that same point, so the wanted pose can be read off."""
+
+    def __init__(self, far=None):
+        ns = types.SimpleNamespace
+        self.asked, self.far, self.step = [], far, 0.01
+        self.c = ns(mA=None, dA=None, G={"C": np.zeros(3)}, q_pre=np.zeros(7), b_conf=lambda g, d: {"q": np.r_[np.zeros(6), np.pi / 2]})
+        self.TT = ns(DEPTHS={"c1": 0.014}, LY=ns(ik=self.ik), fk=lambda m, d, q: (np.array(q[:3]), np.eye(3)))
+        self.RC = ns(APPROACH=0.04, quat_of=lambda R: [1, 0, 0, 0])
+        self.sc = ns(set_cube=lambda *a: None, set_arm=lambda *a: None, d=ns(mocap_pos={0: 0}, mocap_quat={0: 0}), mocap={"cube_full": 0})
+
+    def ik(self, m, d, body, p, R, seeds):
+        self.last = (np.array(p), np.array(R))
+        if self.far == "beyond" or self.far == "back" and np.allclose(R, self.R0):
+            return np.r_[p, np.zeros(4)], 5e-5, 0.0                                # 0.05 mm away: the planner's tolerance (0.1 mm) would let it pass
+        return np.r_[p, np.zeros(4)], 1e-9, 1e-9
+
+    def rolled(self, k, roll):
+        return np.zeros(7)
+
+    def begin(self):
+        pass
+
+    def pose(self, roles, corotating=None, at=None):
+        pass
+
+    def end(self, path, **k):
+        return {"path": path}
+
+    def note(self, name, o, q, r):
+        self.asked.append((name, np.array(q), dict(r), copy.deepcopy(o)))
+        return [{"path": "turn" if name == "turn" else name}], q
+
+    def op_turn(self, o, q, r, d):
+        return self.note("turn", o, q, r)
+
+    def op_carry(self, o, q, r, d):
+        return self.note("carry", o, q, r)
+
+    def op_b_receive(self, o, q, r, d):
+        return self.note("b_receive", o, q, r)
+
+    def op_a_receive(self, o, q, r, d):
+        return [{"path": "A leaves its old grasp"}, {"path": "transit"}], q
+
+
+import copy  # noqa: E402
+import types  # noqa: E402
+
+import aim  # noqa: E402
+
+
+def aimed_receive(k=16, far=None):
+    ops = json.loads((HERE / "proof_a/seq_887114.json").read_bytes())["ops"]
+    M, hand = FakeScene(far), aim.angles(ops)[0][k]
+    ch = [o for o in ops if o["op"] in ("a_receive", "b_receive")][k - 1]["plan"]["chosen"]
+    M.R0 = np.array(ch["R_grasp"])
+    return M, GA.after(M, lambda x: x, aim.turned, ops, k, hand), ch, hand, ops
+
+
+def test_which_paths_are_measured_with_which_posture():
+    M, r, ch, hand, ops = aimed_receive()                                       # 887114: receive 16, F2, then a carry
+    p, (p1, _) = np.array(ch["p_grasp"]), aim.turned(np.array(ch["p_grasp"]), np.array(ch["R_grasp"]), np.zeros(3), hand)
+    assert [x[0] for x in M.asked] == ["turn", "carry"] * 2 and r["reached"]
+    back, still = M.asked[0][1], M.asked[2][1]
+    assert np.allclose(back[:3], [p1[0], p[1], p[2]]) and np.allclose(still[:3], p1)              # planned place except along x; and wholly turned
+    for i in (1, 3):
+        o = M.asked[i][3]
+        assert np.allclose(o["plan"]["chosen"]["waypoints"][0], M.asked[i][1])               # the carry leaves from there
+    assert ops[[i for i, o in enumerate(ops) if o["op"] == "carry"][-1]]["plan"]["chosen"]["waypoints"][0] != M.asked[1][3]["plan"]["chosen"]["waypoints"][0]          # the plan itself is unchanged
+    assert [x["path"] for x in r["rows"]] == ["arm A turns back with the cube", "turn", "carry", "turn", "carry"]
+    M, r, *_ = aimed_receive(8)                                                  # receive 8, U2, then a carry as well
+    assert {x["posture"] for x in r["rows"]} == {"back", "still turned"}
+
+
+def test_until_arm_a_lets_go():
+    ops = [{"op": "a_receive"}, {"op": "turn"}, {"op": "turn"}, {"op": "b_receive"}, {"op": "a_receive"}, {"op": "turn"}]
+    M = FakeScene()
+    assert [x["path"] for x in GA.follow(M, ops, 0, np.ones(7), 0.0)] == ["turn", "turn", "b_receive", "A leaves its old grasp"]
+    assert [x["path"] for x in GA.follow(FakeScene(), ops[:2], 0, np.ones(7), 0.0)] == ["turn"]
+
+
+def test_a_target_out_of_reach_is_found_before_the_tours():
+    for far in ("beyond", "back"):
+        _, r, *_ = aimed_receive(far=far)
+        assert r["reached"] is False
+        assert "NOT REACHED" in G.together(*result(after=r))["to_ask_about"][0]
+    src = (REPO / "experiments/D26_handoff_pilot/handoff.py").read_text(encoding="utf-8")
+    assert "assert e < 1e-5 and er < 1e-3" in src and (GA.POS_M, GA.ROT_DEG) == (1e-5, 1e-3)                       # the robot's own tolerance
+
+
+def test_the_robot_turns_back_before_the_turn():
+    """gaps_after.py rests on it: do_turn re-centres first, towards the planned direction, and leaves out x."""
+    src = (REPO / "experiments/D28_g4_planner/seq_tour.py").read_text(encoding="utf-8")
+    assert '    def do_turn(tag, op, nomA, fault=None):\n        recentre(tag, "A", nomA, skip_x=FUSE)\n' in src
+    assert "h.a_ik_local(np.array(d.ctrl[arm.aA], float), e, Rm_.T @ Rn)" in src and "RECENTRE_MAX = 0.005" in src and 'nomA = nominal_A(op["nomA"])' in src
 
 
 def test_gaps_stop_the_work_and_replace_nothing():
@@ -233,7 +352,7 @@ def clone(tmp_path_factory):
         assert c.returncode == 0, c.stdout + c.stderr
     q = json.loads((d / K / "trials.json").read_bytes())["trials"]
     (d / K / "plan_check.json").write_text(json.dumps({"per_seed": {str(s): {"gates_failed": []} for s in RL.SEEDS}}))
-    (d / K / "gaps.json").write_text(json.dumps({"plans": {str(t["draw_seed"]): {"plan_sha256": RL.sha(d / t["plan"]), "with_the_angle": {k: 12.0 for k in RL.aims.expected(RL.read(d / t["plan"]))}, "to_ask_about": []} for t in q}}))
+    (d / K / "gaps.json").write_text(json.dumps({"plans": {str(t["draw_seed"]): {"plan_sha256": RL.sha(d / t["plan"]), "with_the_angle": {k: 12.0 for k in RL.aims.expected(RL.read(d / t["plan"]))}, "paths_after_an_aimed_receive": 9, "to_ask_about": []} for t in q}}))
     c = subprocess.run([e["PR4_P"], "-B", "-c", f"import sys, json; sys.path.insert(0, '{K}'); import round_list as r; json.dump({{'word': 'EQUAL', 'programs': r.programs()}}, open('{K}/proof_a/RESULT.json', 'w'))"], cwd=d, env=e, capture_output=True, text=True)
     assert c.returncode == 0, c.stderr
     save(d)

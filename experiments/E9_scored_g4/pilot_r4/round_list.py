@@ -86,6 +86,8 @@ def problems(seeds: list) -> list:
                 bad.append(f"{t['tid']}: the gaps were not measured for this plan")
             elif sorted(g["with_the_angle"]) != sorted(aims.expected(read(plan))):
                 bad.append(f"{t['tid']}: a turned target was not measured")
+            elif g["with_the_angle"] and not g["paths_after_an_aimed_receive"]:
+                bad.append(f"{t['tid']}: the paths after the aimed receives were not measured")
             elif g["to_ask_about"] or any(v is None or v < LEAST_GAP_MM for v in g["with_the_angle"].values()):
                 bad.append(f"{t['tid']}: a contact or a gap below {LEAST_GAP_MM:g} mm: the user decides")
         a = read(HERE / "proof_a/RESULT.json")

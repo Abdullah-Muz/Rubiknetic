@@ -1,5 +1,5 @@
 #!/bin/bash
-# Practice round 4 (PR4): all gaps along the ten plans, with the turned targets. Static geometry, no simulation step; about 15 minutes. After compile_plans.sh and its commit.
+# Practice round 4 (PR4): all gaps along the ten plans, with the turned targets. Static geometry, no simulation step; about 25 minutes (not tried yet). After compile_plans.sh and its commit.
 #   bash experiments/E9_scored_g4/pilot_r4/measure_gaps.sh        exit 1: something touches, was not measured or is below 5 mm: STOP, the user decides
 {
 . "$(dirname "$0")/common.sh"
