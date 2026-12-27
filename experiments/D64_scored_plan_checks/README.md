@@ -11,7 +11,7 @@ Why: P-239. The planner's own gap values can be too large, so every scored plan 
 4. **Every number compared agrees with 2026-12-24** (1,469 numbers and 3,705 values stored in the plans). That is the same method and shows only that nothing was broken.
 5. After every turn B's open fingertips pass the cube's edge with 2.2 mm to spare by geometry. **In the 60 turns of PR3 no force of a fingertip was recorded there** (section 6, corrected).
 6. **Three plans spoiled on purpose** were all found by the whole command (`results/spoiled_plans.md`).
-7. **Measured again on 2026-12-27 with the present programs** (checksum of all three `b8df50c1ef875a87824d847ab9100c541843345f1d7c890a99a6614ab30eda48`): all 28 plans, 4,858 paths, none touches, 22 below the planner's limit as before, none unmeasured. Every value of the earlier result is the same. New is the hand-over, 884 paths, smallest gap 1.9 mm between the two hands (grip depth straddle). Files `results/dev28_*_2026-12-27.*`; the earlier files are kept. All 43 tests pass, the ten with the robot's shapes included. Where this page still says that this has to be done (sections 2, 5 and 7), it is done.
+7. **Measured again on 2026-12-27 with the present programs** (checksum of all three `b8df50c1ef875a87824d847ab9100c541843345f1d7c890a99a6614ab30eda48`): all 28 plans, 4,858 paths, none touches, 22 below the planner's limit as before, none unmeasured. Every value of the earlier result is the same (each row has two new fields). New is the hand-over, 884 paths, smallest gap 1.9 mm between the two hands with the two-layer grip (straddle), 12.1 mm with the one-layer grip (c1). Files `results/dev28_*_2026-12-27.*`; the earlier files are kept. All 43 tests pass, the ten with the robot's shapes included. Where this page still says that this has to be done (sections 2, 5 and 7), it is done.
 
 ## 2. How to run it
 
@@ -31,7 +31,7 @@ python -B gap_check.py verify  --code CODE --table plans.json --result gaps.json
 One process, 0.77 GB of memory at its peak. About 40 s for a plan with `--planner-view` and both grip depths (28 plans: about 20 minutes), about 10 s with `--grip-depths trial` and without it. `--minutes M` begins no further plan after M minutes, so the work can be done in short pieces.
 Not beside another MuJoCo run of the project, and in the foreground: on 2026-12-25 it ran in the background beside an approved run when the memory of the machine gave out, and both were ended. Check the free memory of the whole machine first, not only that of Linux.
 
-Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). 43 tests. The 33 that need no MuJoCo passed on 2026-12-26 with the present programs. The other 10 use the robot's shapes: 8 passed with the program at `96820eb2`; the two for the hand-over **have not run yet**.
+Tests: `python -B -m pytest -p no:cacheprovider test_d64_plan_checks.py` (with `D64_CODE=CODE` if the shapes lie in another checkout). All 43 tests passed on 2026-12-27 with the present programs, also the 10 that use the robot's shapes.
 Further programs: `compare_reference.py` (section 5), `open_hand.py` (section 6), `text_corrections.py` (checks the proposed corrections).
 
 ## 3. What the list holds and checks (`plan_table.py`)
