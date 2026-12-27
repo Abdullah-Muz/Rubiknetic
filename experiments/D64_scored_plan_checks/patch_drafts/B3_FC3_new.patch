@@ -1,8 +1,8 @@
-DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
+DRAFT for P-278, applied nowhere; needs a second reading of its own.
 In place of FC3, after B1. Pins 90 paths and their checksum.
 
 diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
-index 3318162d..5df6364e 100644
+index 3ec622a6..7207a9b7 100644
 --- a/tests/test_scored_g4_runner.py
 +++ b/tests/test_scored_g4_runner.py
 @@ -6,6 +6,7 @@ test values (no G4 seed is approved, draft §3.4).

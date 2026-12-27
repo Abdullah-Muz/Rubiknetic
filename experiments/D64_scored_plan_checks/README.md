@@ -136,7 +136,7 @@ Limits are read from the planner's files: transit 15 mm (an arm to itself 10), c
 
 The programs show what the proposed rule needs (gaps below 5 mm, draws listed as `path_touches`), but decide nothing by it.
 
-**A. What happens with a scored plan that touches or comes too close?** To be decided before anybody looks at the scored plans. The rule is in `RULE_PROPOSAL.md`, the question to the user in `QUESTION_DRAFT.md`. It needs changes in programs outside this folder before the freeze.
+**A. What happens with a scored plan that touches or comes too close?** Decided: P-278, 2026-12-27. The rule, and where the user's words end, is in `RULE_PROPOSAL.md`; the changes in other programs are drafts in `patch_drafts/`.
 
 **B. Which grip depth counts?** All scored tours grip one layer deep. Recommended: judge that depth, report the other.
 

@@ -1,5 +1,5 @@
-DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
-In place of the text edit P16 (FREEZE_COMMIT_EDITS.md 2.3), after B1.
+DRAFT for P-278, applied nowhere; needs a second reading of its own.
+In place of the text edit P16, after B1.
 
 diff --git a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
 index a5fdcf13..58d4634b 100644

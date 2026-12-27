@@ -1,4 +1,4 @@
-DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
+DRAFT for P-278, applied nowhere; needs a second reading of its own.
 In place of FC2, after B1.
 
 diff --git a/tools/test_post_pr2.py b/tools/test_post_pr2.py

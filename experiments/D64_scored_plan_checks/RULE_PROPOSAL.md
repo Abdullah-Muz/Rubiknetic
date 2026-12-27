@@ -1,6 +1,17 @@
-# What happens if a path of a scored plan touches or comes too close (third version)
+# What happens if a path of a scored plan touches or comes too close
 
-2026-12-26. `PROPOSAL`; nobody has decided on it. The first version is in `f6f64606`, the second in `e07b8617`; the reader's findings are worked in (`docs/REVIEW_D64_RULE_AND_TEXTS.md`, `13315de2`, and `docs/REVIEW_D64_RULE_AND_TEXTS_2.md`, `ab3c001c`, on `g4-decision-audit`). Point 7 is new, in the reader's words. **To be decided before anyone looks at a scored plan.** The question to the user: `QUESTION_DRAFT.md`.
+**APPROVED by the user on 2026-12-27: P-278 in `docs/DECISION_LOG.md`.** The seven points of section 1 are word for word those of `8f9d55db`, the version that P-278 names. Earlier versions: `f6f64606`, `e07b8617`.
+
+## Where the user's words end
+
+| | |
+|---|---|
+| **Asked and answered on 2026-12-27** (P-278) | whether the rule for plans that touch or come too close may be added. Answer: "Approved" |
+| **The rule as told to the user** (P-278) | a plan that touches is replaced by the next one drawn. If the smallest gap is under 5 mm, the user decides whether all 30 go ahead or the work stops |
+| **Told in earlier messages or following from them** (P-278) | no single plan is exchanged for a small gap; a touching plan counts towards the 5 % limit; after a stop neither rule nor limit changes for that list |
+| **From here on details of the author and the readers, not words of the user** | that gaps count with the hull around the fingers; which grip depth counts; the category `separate` and the sentence in the report; what happens with an unmeasured path (point 2); the exception for arm B's open fingertip; points 4, 5 and 6; that a repaired planner plans all 30 again; sections 2 to 5; everything in `patch_drafts/` |
+
+If a detail turns out to matter to the user, it is asked; it is not covered by "Approved" merely because it stands here.
 
 ## 1. The rule
 
@@ -24,34 +35,19 @@ The first version had a circle in it: the program that picks the draws (`fill_sc
 | 2. Compile the 30 draws | as planned (runbook P10) | |
 | 3. List **every** compiled plan, before a trial list exists | `plan_table.py write --before-list c1` | written |
 | 4. Measure all of them | `gap_check.py measure` | written |
-| 5. Pick the draws from the gap result: a touching plan becomes `path_touches`, a plan without a result is a refusal | `fill_scored_trials.py` | **to be changed** |
+| 5. Pick the draws from the gap result: a touching plan becomes `path_touches`; a plan without a result is a refusal; a gap below 5 mm stops until the user's row is named | `fill_scored_trials.py` | drafted (A2) |
 | 6. If a replacement is needed: compile it, then steps 3 to 5 again for all plans | | about 20 minutes to compile, 20 to measure |
-| 7. Proof, both ways: every plan **in use** is in the result with the same checksum, was measured at its grip depth and touches nowhere; every replaced one is named as touching; no other plan touches | `gap_check.py confirm --pin SUM` | written; needs no MuJoCo |
-| 8. Gaps below 5 mm go to the user | section "Below 5 mm" of `gap_check.py report`; plan, step, parts and gap, no turns | written |
-| 9. A second list, from the finished trial list (the plans in use and the replaced ones by name) | `plan_table.py write --trials` | written |
-| 10. At the freeze: step 7 again; `gap_check.py verify` with the list of step 3 (do planner files, shapes and programs still fit the result?); every plan compiled again, and its report checked against the list of step 9 | `gap_check.py confirm` and `verify`, `plan_provenance.py`, then `plan_table.py verify --provenance` | `plan_provenance.py` **to be changed** |
+| 7. Gaps below 5 mm go to the user: plan, step, path and gap, no turns. He decides about all plans; his row names the checksum of the gap result | `fill_scored_trials.py` (exit 4), `gap_check.py report` | drafted (A2) |
+| 8. Proof, both ways: every plan **in use** was measured and touches nowhere, every replaced one touches | rule R11, at every scored start and at the verdict; `gap_check.py confirm` | drafted (A1) |
+| 9. At the freeze: every plan is compiled again and **measured again**, and everything is compared | `plan_provenance.py` | drafted (A3) |
 
-The list of step 3 says of no plan that it is in use. It is therefore **not** for the proof of origin (NR2): `plan_table.py verify --provenance` needs the list of step 9.
-A draw listed as `path_touches` is also measured when the list exists already (before: left out).
+The list of step 3 says of no plan that it is in use. It is therefore not for `plan_table.py verify --provenance`; that needs a second list, written from the finished trial list.
+A draw listed as `path_touches` is also measured when the list exists already.
 `FACT`, tried on the stored result: `confirm` finds the ten plans of PR3 and the ten of PR2 in order.
 
 ## 3. Changes in programs outside this folder
 
-Described here; written as patch drafts in `patch_drafts/`, applied nowhere. They depend on the user's answer.
-
-| File | Change |
-|---|---|
-| `experiments/E9_scored_g4/scored_list.py` | `SKIPPED_DRAW_REASONS`: `path_touches` with category `separate` (the category exists and counts towards the 5 %). `EVIDENCE_FIELDS`: result, checksum of the plan, checksum of the gap result |
-| `experiments/E9_scored_g4/fill_scored_trials.py` (branch `g4-freeze-r3`) | new input: the gap result and its pin. In `outcome`, after the other reasons: a plan that touches gives `path_touches`; a plan that is not in the result, has another checksum or was not measured is a refusal (`Stop`), never a skip |
-| `experiments/E9_scored_g4/plan_provenance.py` | a draw listed as `path_touches` must compile again byte for byte, and the same test as `gap_check.py confirm` must pass, in both directions |
-| `experiments/E9_scored_g4/run.py` | the three programs of this folder, their tests and the gap result become frozen paths |
-| freeze edits FC2 and FC3 | both pin the list of frozen paths (FC2 the count 82 or 85, FC3 the count 85 and its checksum) and must be made again |
-| tests | also those that pin the list of reasons and the counts: `tests/test_g4_scored_list.py:101`, `:242`, `:245`, `:309`, `:393` and `:422` |
-| `tools/sim_import_graph.py` | sorts every frozen path by its role; without an entry its test fails |
-| `fault_smoke_d3/test_fault_smoke_d3.py` | pins the number of frozen paths (text edit P16) |
-| `PREREG_REV3_CANDIDATE.md` §3.3 (3), (4), (6) | the reason, the count and the rule. **In the freeze commit, after the patches (P-211 e).** The first line of (6) must stay as it is until patch 01R is in, otherwise 01R fails; 01R itself brings a sentence in (4) that lists the counted reasons, where `path_touches` is to be added afterwards |
-
-The sentence that E1C reads the planner's own values is a separate edit after 01R (correction 14 in `TEXT_CORRECTIONS_PROPOSAL.md`). E1C itself is approved (P-202 (2)); patch 01R need not change.
+They are drafts in `patch_drafts/`, applied nowhere; its README says what each does, in which order and how the reader's points are settled. They are applied only after a second reading and before the scored plans are compiled. What practice round 4 would change: `patch_drafts/ROUND4_CHANGES.md`.
 
 ## 4. Why like this, and what to expect
 
@@ -64,5 +60,5 @@ The sentence that E1C reads the planner's own values is a separate edit after 01
 
 ## 5. Open
 
-- **The measuring programs have changed since the 28 plans were measured** (hand-over, plans before a list, section below 5 mm). Before they are fixed, the ten tests with the robot's shapes must pass and the 28 plans must be measured again. If a test fails, the programs change once more, and with them the checksum.
-- The changes of section 3 need their own reviewer.
+- The drafts need their second reading.
+- **If round 4 passes,** arm A takes the cube with a small angle that the measuring programs do not know. They have to learn it, with a new checksum. What happens with a turned target that arm A cannot reach is not covered by P-278; the question is in `patch_drafts/ROUND4_CHANGES.md`, section 5.

@@ -1,11 +1,11 @@
-DRAFT, applied nowhere. Depends on the user's answer to QUESTION_DRAFT.md and on a review of its own.
-In the freeze commit after S, SC1_02 and FC1. Five more frozen paths (85 to 90).
+DRAFT for P-278, applied nowhere; needs a second reading of its own.
+Freeze commit, after S, SC1_02, FC1 and FC4. Five more frozen paths (85 to 90).
 
 diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
-index 6cb88585..d006a0cd 100644
+index e551d1b8..c7e1221d 100644
 --- a/experiments/E9_scored_g4/run.py
 +++ b/experiments/E9_scored_g4/run.py
-@@ -135,6 +135,12 @@ FROZEN_PATHS = [
+@@ -137,6 +137,12 @@ FROZEN_PATHS = [
      "experiments/E9_scored_g4/pilot_r2/make_trials.py",  # imported by check_plans.py (parse_seeds, parse_replace)
      "tests/test_g4_check_plans.py",                      # its G6 tests (E1C), frozen with it (R-30 A)
      "tests/test_g4_plan_provenance.py",                  # its tests (P-192)
@@ -18,7 +18,7 @@ index 6cb88585..d006a0cd 100644
      "experiments/D28_g4_planner/compile_batch.py",       # batch driver of the scored compile (allowed set, k / exclude-ranks)
      "experiments/D33_edge_precheck/precheck.py",         # stand_sweep / StandScene, called by the G-1 c carry stand gate
      "tests/test_d28_carry_stand_gate.py",                # tests of the G-1 c gate (P-188; D39 verification)
-@@ -200,7 +206,8 @@ FROZEN_PATHS = [
+@@ -202,7 +208,8 @@ FROZEN_PATHS = [
      "experiments/E8_scored_g2/trials.py",                # imported by residual_arm.py (G2 trial helpers)
      "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
  ]
@@ -29,7 +29,7 @@ index 6cb88585..d006a0cd 100644
  SCORED_LIST = HERE / "scored_list.py"                # loaded from source by scored_list_rules() (frozen path above)
  MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
 diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
-index 6240cf94..3318162d 100644
+index b14c3ee4..3ec622a6 100644
 --- a/tests/test_scored_g4_runner.py
 +++ b/tests/test_scored_g4_runner.py
 @@ -515,7 +515,8 @@ def test_frozen_paths_exist_and_keep_the_provisional_note():

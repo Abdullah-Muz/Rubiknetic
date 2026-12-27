@@ -1,51 +1,74 @@
-# Patch drafts for the rule on touching plans
+# Patch drafts for the rule on touching plans (P-278), second version
 
-2026-12-26. **DRAFTS, applied nowhere.** They only make sense if the user says yes to `QUESTION_DRAFT.md`; no answer is recorded here. If the answer differs, they have to change. They need a review of their own. No program outside this folder was changed.
+2026-12-27. **Drafts, applied nowhere.** The rule is approved (P-278); the drafts need a second reading. The first version was read in `docs/REVIEW_D64_PATCHES_2026-12-27.md` (`308e5298` on `g4-deep-rca`): A1 agreed, the others with points. All points are worked in below. Round 4 is not in here: `ROUND4_CHANGES.md`.
 
 ## What each one does
 
 | Patch | Files | Content |
 |---|---|---|
-| `A1_scored_list_path_touches.patch` | `scored_list.py`, its test | new reason `path_touches`, category `separate`; evidence: checksum of the plan and of the gap result; all from one measurement |
-| `A2_fill_reads_gap_result.patch` | `fill_scored_trials.py`, its test | needs `--gap-result` and `--gap-pin`. A touching plan becomes `path_touches` and the next draw is taken. A plan that is missing in the result, is another file or has an unmeasured path is a refusal, never a skip. At the end the check of `gap_check.py confirm` must find nothing |
-| `A3_provenance_checks_gap_result.patch` | `plan_provenance.py`, its test | a touching draw must compile again to the same file; runs `gap_check.py confirm` as a program of its own, both ways; both options are required |
-| `B1_frozen_paths_d64.patch` | `run.py`, `tests/test_scored_g4_runner.py`, `tools/sim_import_graph.py` | the three programs of D64, their tests and the gap result `results/scored_g4_gaps.json` become frozen paths: 90 instead of 85 |
-| `B2_FC2_new.patch`, `B3_FC3_new.patch` | `tools/test_post_pr2.py`, `tests/test_scored_g4_runner.py` | **in place of** FC2 and FC3: 90 paths and their checksum |
-| `B4_d3_pin_new.patch` | `fault_smoke_d3/test_fault_smoke_d3.py` | **in place of** the text edit P16: 90 instead of 82 |
+| `A0` | `tools/freeze_groups.py` | the D64 tests read `D64_CODE`, a name the freeze test tool does not know. Without this line `tests/test_freeze_groups.py` fails as soon as D64 is on `main` (`FACT`, tried) |
+| `A1` | `scored_list.py`, its test | reason `path_touches`. **New rule R11:** the list always names its gap result, and every scored start and the verdict open it: file unchanged, made by the registered programs, every plan in use measured and free of contact, every replaced one touching, gaps below 5 mm listed and decided |
+| `A2` | `fill_scored_trials.py`, its test | replaces a touching plan, refuses an unmeasured one. **Below 5 mm it stops (exit 4)**, names plan, step and gap, writes nothing, exchanges nothing, until `--go-on-row P-NNN` is given |
+| `A3` | `plan_provenance.py`, its test | `confirm` as a program of its own; the rows in the log; **measures every plan again itself** and compares; a touching draw must compile again to the same file |
+| `A4` | `verdict.py`, its test | every G4 report says how often a planned path touched and that the planner had accepted the plan, 0 included |
+| `B1` | `run.py`, `test_scored_g4_runner.py`, `sim_import_graph.py` | three programs, their tests and the gap result become frozen paths: 90 instead of 85 |
+| `B2`, `B3` | `test_post_pr2.py`, `test_scored_g4_runner.py` | in place of FC2 and FC3 |
+| `B4` | `test_fault_smoke_d3.py` | in place of the text edit P16 |
+| `B5` | `freeze_groups.py`, `freeze_tests.sh`, their tests | the tests of the gap check and of the fill program run at the freeze, in a fifth process |
 
-## When
+## How the reader's points are settled
 
-1. **D64 on `main`,** its ten waiting tests passed, the 28 plans measured again, the checksum in the log.
-2. **A1, A2, A3 after the D-3 fault tours and D45, before the scored plans are compiled** (runbook P10). Not earlier: the D-3 start check (`frozen_check.py`) refuses a changed frozen file that is not on its list, and `tests/test_g4_plan_provenance.py` is not on it.
-3. A1 changes `scored_list.py`, which patch 01R changes too. If the review branch for the pre-registration text exists by then, its check 3a stops, and the branch has to be rebased (`FREEZE_COMMIT_EDITS.md` 2.0).
-4. In the freeze commit: S, SC1_02, FC1, (FC4), then **B1, B2, B3, B4**.
+| Point | Now |
+|---|---|
+| 1. Below 5 mm in silence | A2 stops; the row must be a decision of the user (not the standing approval), hold "go on with all 30" and the checksum of exactly this gap result. A3 reads the row again, R11 demands it at every start |
+| 2. The checksum was only typed in | `GAP_PROGRAMS` in `scored_list.py`: checksum `b8df50c1...` and its row P-274. No option any more. A test holds constant, program files and log row together; fill and provenance read the row. Another value is a visible change of a frozen file with its own row |
+| 3. An edited result with a new checksum | His way (measure again and compare), with one step more: the provenance program does it **itself**, so nobody can hand it a second edited file. It compares gaps, words, planner files, scene, programs and settings; only the commit may differ. That also replaces the separate `gap_check.py verify`. About 20 minutes more |
+| 4. The stop came late | the limit is counted before further plans are asked for |
+| 5. The frozen result was never opened | R11 (A1) |
+| 6. Tests not run at the freeze | B5. A process of its own, because D64 loads the planner's modules under short names. **"Four processes" (P-187 #16 a) becomes five; that needs a line in the log** |
+| 7. Sentence of rule 1, open `FILL` places | A4; no `FILL` is left in these patches |
 
-## Tried (`FACT`, on copies, without MuJoCo)
+What remains (`INFERENCE`): whoever changes the frozen file, the log and the program that measures again can still deceive. That is visible in git, and no program can prevent it.
 
-- Base: `main` (`f7d2846d`) with `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif`, `g4-postpilot-prep` and `g4-freeze-r3` merged (no conflict), then T1 to T3, SC1_01, E4A, E7A.
-- **The complete series applies with the drafts in it:** A1 to A3, then 01R, 02, 03R, 04 to 09, SC1_02, FC1, RW4A, RW7, RW8, FC4A, then B1 to B4. RW4B and FC4B were not tried.
-- A1 and A3 also fit `main` and `g4-freeze-prep` as they are; A2 needs `g4-freeze-r3`.
-- Tests on the finished state: `test_g4_scored_list.py`, `test_g4_plan_provenance.py`, `test_fill_scored_trials.py` (76 together), `test_g4_check_plans.py` (22), `test_sim_import_graph.py` (8), the tests about frozen paths in `test_scored_g4_runner.py` (5) and in the D-3 kit (1), the tests about lists and counts in `test_g4_verdict.py`, and the 33 of D64 that need no MuJoCo: all pass.
-- On the real stored result with the trial list of PR3, `plan_provenance.py` calls `confirm` and gets "in order"; a wrong checksum and a free plan listed as touching are found.
-- **Not run:** everything that needs MuJoCo, the real compiler or the records of tours; the whole test files `test_scored_g4_runner.py` and `test_post_pr2.py` (only the tests about frozen paths of the first; of the second only its new number was written).
+## Order, tried once in a clone of its own
+
+`bash try_order.sh SOURCE EMPTY_TARGET` does it again (git only, nothing in SOURCE is changed). On 2026-12-27, `main` `219a4479`: **every step fits.**
+
+1. Merge `g4-freeze-prep`, `g4-d45-inject`, `g4-tour-gif`, `g4-postpilot-prep`, `g4-freeze-r3`, `g4-plan-gap-check`: no conflict.
+2. With these merges: **A0**; then T1, T2, T3, SC1_01, E4A, E7A.
+3. After the D-3 fault tours and D45, before the scored plans are compiled: **A1, A2, A3, A4.** Not earlier: D-3's start check refuses `tests/test_g4_plan_provenance.py`, a changed frozen file that is not on its list.
+4. Freeze commit: 01R, 02, 03R, 04 to 09, SC1_02, FC1, FC4A.
+5. Freeze commit, in place of FC2, FC3 and P16: **B1, B2, B3, B4, B5.**
+6. Review branch of the pre-registration text: RW4A, RW7, RW8. A1 changes `scored_list.py`, as 01R does. If that branch exists by then, it has to be rebased (`FREEZE_COMMIT_EDITS.md` 2.0, check 3a).
+
+RW4B and FC4B were not tried.
+
+## Tests on the finished state (no MuJoCo)
+
+`FACT`, import of MuJoCo blocked:
+- `test_fill_scored_trials.py` 43, `test_g4_scored_list.py` 44, `test_g4_plan_provenance.py` 20, `test_g4_check_plans.py` 22, D64's own 33: all pass (the 10 of D64 with the robot's shapes were skipped).
+- `test_g4_verdict.py`: 61 pass; `test_the_committed_runner_is_frozen` fails as expected, because `FROZEN` becomes `True` only in the freeze commit.
+- `test_freeze_groups.py` and `test_freeze_tests_dry_run.py`: 10 pass; the one that builds a MuJoCo model could not run.
+- `test_sim_import_graph.py`, `test_g4_opened_files.py`, the D-3 kit's tests: pass.
+- `test_scored_g4_runner.py`: only the five tests about frozen paths. `test_post_pr2.py`: only its new number is written, not run.
+- **On the real measurement of 2026-12-27** the new reading of R11 gives: PR3 ten plans free of contact, none below 5 mm; PR2 21 gaps below 5 mm (its two-layer hand-overs, 1.9 mm); D10 the three known carries (0.6 mm) and one tour "not measured" (the known jump of 28149). As expected.
+
+The reader's list of missing tests: 1 to 7 are there. (7) is the whole chain with the real programs: list before the trial list, measurement, fill, a replacement, a gap of 3 mm with the user's row, `confirm`; only the geometry is a stand-in. For 3, an edited result and one of another planner or scene are found by measuring again. 8 belongs to round 4.
 
 ## Texts that have to follow (not written here)
 
 | Where | What |
 |---|---|
-| `patches/APPLY_ORDER_VARIANT_B.md` | rows for A and B; checksums of the new FC2 and FC3 |
-| `patches/FREEZE_COMMIT_EDITS.md` 2.0 | `FREEZE_ADD` must also name `experiments/D64_scored_plan_checks/results/scored_g4_gaps.json`; otherwise the check of the staged files stops |
-| the same, 2.3, 2.5, 2.7 | 85 becomes 90; P16 is replaced by B4 |
-| runbook, steps 10 and 11, and P10 to P13 | list, measurement, fill with the two new options, `confirm`; `plan_provenance.py` with the two new options |
-| the seed search before the freeze (`seed_search.py --own`) | the gap result and the plan lists contain the draws, so they must be named as own files |
-| pre-registration §3.3 (3), (4), (6) | reason, count and rule, after the patches (P-211 e) |
-| `⟦FILL: DECISION_LOG row⟧` | stands in all three programs of part A; to be filled when they are applied |
+| `patches/APPLY_ORDER_VARIANT_B.md` | rows for A0 to A4 and B1 to B5, checksums |
+| `patches/FREEZE_COMMIT_EDITS.md` | 2.0: `FREEZE_ADD` must name `experiments/D64_scored_plan_checks/results/scored_g4_gaps.json`; 2.3, 2.5, 2.7: 85 becomes 90, P16 is replaced by B4 |
+| runbook, steps 10 to 13 | list, measurement, fill (exit 4 and `--go-on-row`), `plan_provenance.py --gap-table`; five test processes |
+| decision log | the fifth test process; the checksum of the gap result with the user's decision, only if a gap is below 5 mm |
+| the seed search before the freeze (`--own`) | gap result and plan lists contain the draws |
+| pre-registration §3.3 (3), (4), (6) | reason, count, rule, after the patches (P-211 e) |
 
 ## What the reader should look at
 
-1. **A2, `touch` and its place in `build`:** is it asked only after the other reasons, and can no path lead from "not measured" to a replaced draw?
-2. **A2 and the 5 % limit:** a second touching plan is refused by the existing rule R8. Is that the stop that the rule means?
-3. **A3, `compare`:** a touching draw is expected to compile "ok". Can a trial, or a draw with another reason, profit from that?
-4. **A3 runs `confirm` as a program of its own** and does not import it, because the scan of frozen files refuses a path in `plan_table.py` that it cannot work out. The programs are in the frozen list instead (B1). Is that enough?
-5. **B1:** is `results/scored_g4_gaps.json` the right place for the result, and is it right that a scored start is refused while it is missing?
-6. The scored list itself does not name the gap result unless a draw was replaced; the fill report and the provenance report do. Is that enough?
+1. **A2:** can any way lead from "not measured" or "below 5 mm" to a replaced draw, or past exit 4 without the user's row?
+2. **A1, R11** is written a second time on purpose and uses no code of the measuring programs; A2 stops if the two disagree about a plan. Do both say the same as the rule?
+3. **A3:** does measuring again close the edited result, and is it right that only the commit may differ?
+4. **B5:** a fifth process, or another way?

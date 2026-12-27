@@ -1,6 +1,6 @@
 # Draft of the question to the user
 
-`PROPOSAL`; no answer is recorded here. The words are the reader's (`docs/REVIEW_D64_RULE_AND_TEXTS_2.md`, section 4, `ab3c001c` on `g4-decision-audit`); the earlier draft is in `e07b8617`. Background: `RULE_PROPOSAL.md`.
+**Kept for the record.** The user was asked in other words and answered on 2026-12-27; question and answer stand in P-278. This text itself was not put to him. The words are the reader's (`docs/REVIEW_D64_RULE_AND_TEXTS_2.md`, section 4, `ab3c001c` on `g4-decision-audit`); the earlier draft is in `e07b8617`. Background: `RULE_PROPOSAL.md`.
 
 > Before the 30 tours of the final G4 test are fixed, a program works out how close the planned paths bring the robot arms to each other, to the cube, to its stand and to the table. Nothing is simulated. We need a rule for bad results, and it should stand before anyone has seen these plans. None of the 28 practice plans touches anything on paper, so the rule may never be needed. It matters because one failed tour is enough for the whole test not to be passed.
 >
