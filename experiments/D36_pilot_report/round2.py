@@ -350,8 +350,11 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
     pr4 = any(tuple(it.get("key") or ("",))[0] == "PR4" for it in items)          # P-277: the stop belongs to the first start that
     k0 = min([it["record"]["start_k"] for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k")],   # wrote a record
              default=1) if pr4 else 1                                             # (an earlier one may have been killed from outside)
-    f1 = next((f for f in files if f.get("file") == f"start{k0}.log"), None)
-    f2 = next((f for f in files if f.get("file") == f"start{k0 + 1}.log"), None)
+    def log_of(k):                                    # PR4: by the runner's own line "start k:", because a start that never reached the
+        if pr4:                                       # runner (no memory, window closed) has a log of its own and shifts the names
+            return next((f for f in files if any(x.get("k") == k for x in f.get("start_lines") or [])), None)
+        return next((f for f in files if f.get("file") == f"start{k}.log"), None)
+    f1, f2 = log_of(k0), log_of(k0 + 1)
     s1 = [it for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k") == k0]
     if f1 is None or f1.get("exit") is None:
         add("start 1 stopped by --stop-after 1 (exit 3)", "PENDING", "start1.log has no 'start1 exit N' line yet")

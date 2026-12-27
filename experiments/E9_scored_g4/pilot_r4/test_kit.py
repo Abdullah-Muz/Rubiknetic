@@ -34,8 +34,8 @@ def begin(k=2, boot="b1"):
     return {"what": "begin", "k": k, "boot": boot, "kernel_last": ""}
 
 
-def end(exit, ctrl_c=False, records=3, oom=()):
-    return {"what": "end", "exit": exit, "ctrl_c": ctrl_c, "records": records, "oom": list(oom)}
+def end(exit, ctrl_c=False, records=3, oom=(), others=()):
+    return {"what": "end", "exit": exit, "ctrl_c": ctrl_c, "records": records, "oom": list(oom), "oom_others": list(others)}
 
 
 BROKEN = "INTERRUPTED after 17170 s: BrokenProcessPool: A process in the process pool was terminated abruptly. Resume with the same command.\nstart2 exit 3\n"
@@ -52,9 +52,24 @@ BROKEN = "INTERRUPTED after 17170 s: BrokenProcessPool: A process in the process
     (begin(), end(3, oom=["[1.0] Out of memory: Killed process 5 (python)"]), BROKEN, "b1", "outside: memory"),
     (begin(), end(3), "INTERRUPTED after 21600 s: low memory before tour PR4/s28175: free 1.2 < ...", "b1", "outside: no memory"),
     (begin(), end(137), "", "b1", "outside: killed"),
+    (begin(), end(3, others=["[1.0] Out of memory: Killed process 5 (chrome)"]), BROKEN, "b1", "not known"),
+    (begin(), end(1, others=["[1.0] Out of memory: Killed process 5 (chrome)"]), "Traceback (most recent call last)", "b1", "inside"),
     (begin(), end(3), BROKEN, "b1", "inside"), (begin(), end(1), "Traceback (most recent call last)", "b1", "inside"), (begin(), end(139), "", "b1", "inside")])
 def test_the_cause_of_a_break_needs_no_judgement(b, e, log, boot, want):
     assert S.cause(b, e, log, boot) == want
+
+
+def test_only_a_kill_of_our_own_process_counts_as_ours():
+    A = "[8.1] Out of memory: Killed process 4711 (python) total-vm:9kB, anon-rss:8kB, UID:1000"
+    Z = "[8.2] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),task=chrome,pid=4712,uid=1000"
+    assert S.killed([A, Z], {4711, 9}) == ([A], [Z]) and S.killed([A, Z], set()) == ([], [A, Z]) and S.killed([A], {471}) == ([], [A])
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="/proc")
+def test_the_launcher_notes_its_processes(tmp_path):
+    f = tmp_path / "pids"
+    c = subprocess.run(["bash", "-c", f"{sys.executable} -B {HERE}/starts.py pids {f} $(ps -o pgid= -p $$ | tr -d ' ') 0.1 & W=$!; sleep 1 & echo $!; sleep 0.8; kill $W"], capture_output=True, text=True, start_new_session=True)
+    assert c.stdout.strip() in f.read_text().split()
 
 
 def test_which_start_is_allowed():
@@ -62,6 +77,7 @@ def test_which_start_is_allowed():
     assert S.verdict([], 0) is None
     assert S.verdict([x("planned", "a"), x("inside", "b"), x("outside: memory", "b"), x("inside", "c")], 4) is None
     assert "tour b broke off twice" in S.verdict([x("inside", "b"), x("outside: window", "c"), x("inside", "b")], 3)
+    assert "tour b broke off twice" in S.verdict([x("not known", "b"), x("inside", "b")], 3) and S.verdict([x("not known", "b"), x("not known", "c")], 3) is None
     assert "6 starts used" in S.verdict([x("outside: window", "c")] * 6, 6)
     assert S.verdict([x("inside", "b"), x("complete", None)], 3) == "ended"
     from importlib import import_module
@@ -78,12 +94,12 @@ def test_only_the_whole_block_of_seeds():
 
 
 def later(*more, reached=True):
-    rows = [{"posture": p, "path": w, "op": 3, "word": "free", "below_5_mm": []} for p in ("back", "still turned") for w in ("arm A turns back with the cube", "turn")]
+    rows = [{"posture": p, "path": w, "op": 3, "word": "free", "below_5_mm": [], "nearest": {"mm": 9.0}} for p in ("back", "still turned") for w in ("arm A turns back with the cube", "turn")]
     return {"reached": reached, "what": "the turned target", "rows": [*rows, *[{**rows[0], **m} for m in more]]}
 
 
 def result(paths=(), programs=None, angle=12.0, after=None):
-    row = {"used_by_trial": True, "word": "free", "op": 1, "path": "transit", "below_5_mm": []}
+    row = {"used_by_trial": True, "word": "free", "op": 1, "path": "transit", "below_5_mm": [], "nearest": {"mm": 9.1}}
     P = programs or {f: (REPO / "experiments/D64_scored_plan_checks" / f).read_bytes() for f in ("gap_check.py", "gap_measure.py", "plan_table.py")}
     import hashlib
     P = {k: hashlib.sha256(v.replace(b"\r\n", b"\n")).hexdigest() for k, v in P.items()}
@@ -221,6 +237,8 @@ def test_gaps_stop_the_work_and_replace_nothing():
     assert G.together(*result([{"word": "below the planner's limit"}, {"word": "touches", "used_by_trial": False}]))["to_ask_about"] == []
     for bad in ({"word": "touches"}, {"word": "not measured"}, {"below_5_mm": [{"mm": 4.0}]}):
         assert len(G.together(*result([bad]))["to_ask_about"]) == 1
+    x = G.together(*result([{"word": "below the planner's limit"}, {"known_open_hand_mm": 2.23}]))["plans"]["528173"]["named_but_no_reason_to_stop"]
+    assert x == {"below_the_planners_own_limit": ["step 1, transit: 9.1 mm"], "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23}
     assert len(G.together(*result(angle=4.9))["to_ask_about"]) == len(G.together(*result(angle=None))["to_ask_about"]) == 1
     with pytest.raises(SystemExit):
         G.together(*result(programs={"gap_check.py": b"other"}))
@@ -228,16 +246,19 @@ def test_gaps_stop_the_work_and_replace_nothing():
 
 # ---- proof run A: the comparison ---------------------------------------------------------------------------------------------------------
 def pair():
+    ops = ["turn:L2", "b_receive", "a_receive", "turn:R2", "b_receive", "a_receive", "turn:U'"]
     look = {"t0": 1.0, "t1": 1.15, "mean_N": 0.7, "slope_N_s": 0.1, "apB_mm": 55.2, "decision": "ok"}
     R = np.eye(3).tolist()
-    old = {"A7d_log": [{"k": 1, "result": "ok", "windows": [look]}, {"k": 3, "result": "ok", "windows": [look]}], "online_rules": {"R2": 1}, "handoff_logs": {"1": {"A7d": [1]}, "3": {"A7d": [{"k": 3}]}}, "aimed_at": {"t2": [0.1, 0.2, -0.0]},
+    old = {"ops": ops, "A7d_log": [{"k": 1, "result": "ok", "windows": [look], "t_decision": 1.15}, {"k": 3, "result": "ok", "windows": [look], "t_decision": 1.15}], "online_rules": {"R2": 1}, "handoff_logs": {"1": {"A7d": [1]}, "3": {"A7d": [{"k": 3, "result": "ok"}]}}, "aimed_at": {"t2": [0.1, 0.2, -0.0]},
            "turn_logs": {"t2": {"face": "R2"}, "t4": {"face": "U'"}}, "phase_end_core_pose": {f"TA_{t}": {"A": {"R": R}} for t in ("t2", "t4")}, "phases": {"H0": {"x": 1.0}}, "wall_s": 5}
     new = json.loads(json.dumps(old))
     new["A7d_log"][0].update(present_rule={"result": "drop", "t": 1.15}, fingers_waited=1, windows=[{**look, "decision": "recheck"}, {**look, "t0": 1.15}])
-    new["A7d_log"][1]["present_rule"] = {"result": "ok", "t": 1.15}
-    new["online_rules"].update(A7d_fingers=True, aim="abc")
-    new.update(aim={"angles_deg": {"2": [0.1, 0.2, 0.0]}, "not_aimed": {}}, wall_s=9, aimed_at=None)
-    new["turn_places"] = {f"TURN_{t}": {n: {"cube_R": R} for n in ["before the grip", "gripped", *[f"rolled {22.5 * i:g}" for i in range(1, m + 1)], "before opening"]} for t, m in (("t2", 8), ("t4", 4))}
+    for x in (new["A7d_log"][1], new["handoff_logs"]["3"]["A7d"][0]):
+        x["present_rule"] = {"result": "ok", "t": 1.15}
+    new["handoff_logs"]["1"]["A7d"] = []
+    new["online_rules"].update(A7d_fingers=True, aim=RL.aims.REGISTERED)
+    new.update(aim={"angles_deg": {"2": [0.1, 0.2, 0.0]}, "not_aimed": {"t0": "x"}}, wall_s=9, aimed_at=None)
+    new["turn_places"] = {f"TURN_{t}": {n: {"cube_R": R, "axis_B": [0.0, 0.0, -1.0]} for n in ["before the grip", "gripped", *[f"rolled {22.5 * i:g}" for i in range(1, m + 1)], "before opening"]} for t, m in (("t2", 8), ("t4", 4))}
     A = {"trace": {"tr": np.arange(6.0)}, "signals": {"a": np.array([1.0, np.nan])}}
     return old, new, A, {n: {k: v.copy() for k, v in x.items()} for n, x in A.items()}
 
@@ -260,6 +281,42 @@ def test_proof_run_a_sees_every_difference():
     assert but(lambda o, n, a, b: n["turn_places"]["TURN_t4"].pop("rolled 45"))
     assert but(lambda o, n, a, b: n["turn_places"]["TURN_t2"]["before the grip"].update(cube_R=(2 * np.eye(3)).tolist()))
     assert but(lambda o, n, a, b: n.update(new_key=1))
+    assert but(lambda o, n, a, b: n["online_rules"].update(aim="0" * 64))
+    assert but(lambda o, n, a, b: n["online_rules"].update(A7d_fingers=False))
+    assert but(lambda o, n, a, b: n["A7d_log"][1].update(present_rule={"result": "drop", "t": 1.15}))
+    assert but(lambda o, n, a, b: n["handoff_logs"]["3"]["A7d"][0].pop("present_rule"))
+    assert but(lambda o, n, a, b: n["A7d_log"][1].update(fingers_waited=1))
+    assert but(lambda o, n, a, b: n["aim"].update(not_aimed={"t99": "x"}))
+    assert but(lambda o, n, a, b: n["turn_places"]["TURN_t4"]["gripped"].update(axis_B=[]))
+
+
+STEP3 = Path(os.environ.get("PR4_STEP3", "/mnt/c/dev/Rubiknetic_wt_d62_design/experiments/D62_g4_repairs/out/aim3/d887114"))
+
+
+@pytest.mark.skipif(not (STEP3 / "SEALED_tour.json").is_file(), reason="step 3's record is on this computer only")
+def test_both_judges_read_a_proof_run_a_record():
+    """Step 3's real record with the entries that the new program adds. Allowed refusals: those fixed in judges_say, and nothing else."""
+    rec = json.loads((STEP3 / "SEALED_tour.json").read_bytes())
+    first = rec["A7d_log"][0]["k"]
+    for x in rec["A7d_log"] + [y for h in rec["handoff_logs"].values() for y in h.get("A7d", [])]:
+        w = x["windows"]
+        d = next(v for v in w if v["decision"] != "recheck")
+        x["present_rule"] = {"result": d["decision"], "t": d["t1"]}
+        if x["k"] == first:
+            x.update(fingers_waited=1, present_rule={"result": "drop", "t": w[0]["t1"]}, windows=[{**w[0], "decision": "recheck"}, {**w[0], "t0": w[0]["t1"], "t1": w[0]["t1"] + 0.15}], t_decision=w[0]["t1"] + 0.15)
+    rec["online_rules"].update(A7d_fingers=True, aim=RL.aims.REGISTERED)
+    rec["aim"], rec["experiment"] = json.loads(json.dumps(aim.angles(RL.read(PA.PLAN)["ops"])[1])), "PROOF_A"
+    assert PA.judges_say(rec, first) == []
+
+    def but(f):
+        x = copy.deepcopy(rec)
+        f(x)
+        return PA.judges_say(x, first)
+    assert but(lambda r: r["online_rules"].update(aim="0" * 64)) and but(lambda r: r["online_rules"].pop("A7d_fingers"))
+    assert but(lambda r: r.pop("model_audit")) and but(lambda r: r.pop("aim"))
+    assert but(lambda r: r["A7d_log"][3].pop("present_rule"))
+    assert but(lambda r: r["turn_logs"]["t4"]["move"].update(core_rot_deg=2.5))
+    assert but(lambda r: r["turn_logs"]["t16"]["move"].update(core_rot_deg=1.9))             # not even the known failure may be missing
 
 
 def test_the_check_is_told_no_load_once():
@@ -338,13 +395,13 @@ def clone(tmp_path_factory):
               ("checkout", "-q", "-B", "g4-round4-kit", git(REPO, "rev-parse", "HEAD").stdout.strip())):
         c = git(d, *a)
         assert c.returncode == 0, (a, c.stderr)
-    for f in git(REPO, "ls-files", "-m", "-o", "--exclude-standard", K, "experiments/D36_pilot_report", "tools", "tests").stdout.split():        # not yet committed: tried as it lies there
+    for f in git(REPO, "ls-files", "-m", "-o", "--exclude-standard", K, "experiments/E9_scored_g4/*.py", "experiments/D28_g4_planner/*.py", "experiments/D36_pilot_report", "tools", "tests").stdout.split():        # not yet committed: tried as it lies there
         if "/run/" not in f:
             (d / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / f, d / f)
     fake = d / "third_party_cad/robot/generated"
     fake.mkdir(parents=True)
-    (fake / "xarm7_g2_1305+.xml").write_text("<mujoco/>")
+    (fake / "xarm7_g2_1305+.xml").write_text("<mujoco/>")                           # empty: the report's carry section, which reads arm A's lengths from it, says StopIteration in the dry run, and only there
     (fake / "xarm7_g2_1305+_gripper_calibration.json").write_text("{}")
     plans = d / "experiments/D28_g4_planner/results/compiled/pilot_r4"
     plans.mkdir(parents=True)
@@ -371,7 +428,7 @@ def clone(tmp_path_factory):
 
 
 def save(d):
-    git(d, "add", "-A", "--sparse", K, "experiments/D28_g4_planner/results/compiled/pilot_r4", "experiments/D36_pilot_report", "tools", "tests")
+    git(d, "add", "-A", "--sparse", K, "experiments/E9_scored_g4/*.py", "experiments/D28_g4_planner/results/compiled/pilot_r4", "experiments/D28_g4_planner/*.py", "experiments/D36_pilot_report", "tools", "tests")
     c = git(d, "commit", "-q", "-m", "dry run")
     assert c.returncode == 0, c.stdout + c.stderr
     assert git(d, "update-ref", "refs/remotes/origin/g4-round4-kit", "HEAD").returncode == 0
@@ -387,7 +444,7 @@ def env(d, **kw):
     for n in ("kernel", "script"):
         if not (t / n).exists():
             (t / n).write_text("[1.0] boot\n" if n == "kernel" else "{}")
-    return {**{k: v for k, v in os.environ.items() if not k.startswith(("PR4_", "GIT_"))}, "PR4_TEST": "1", "PR4_P": str(t / "python.sh"), "PR4_PS": str(t / "ps.sh"), "PR4_MEMINFO": str(t / "mem"), "PR4_KERNEL": str(t / "kernel"), "PR4_BOOT": "b1", "DRY_SCRIPT": str(t / "script"), "PYTHONPATH": str(d / "src"), **kw}
+    return {**{k: v for k, v in os.environ.items() if not k.startswith(("PR4_", "GIT_"))}, "PR4_TEST": "1", "PR4_P": str(t / "python.sh"), "PR4_PS": str(t / "ps.sh"), "PR4_MEMINFO": str(t / "mem"), "PR4_KERNEL": str(t / "kernel"), "PR4_BOOT": "b1", "DRY_SCRIPT": str(t / "script"), "PR4_PIDS_EVERY_S": "0.2", "PYTHONPATH": str(d / "src"), **kw}
 
 
 def go(d, script="run_pilot.sh", *a, **kw):
@@ -417,6 +474,13 @@ def test_whole_way_refusals(clone):
     assert go(d)[0] == 2 and "one at a time" in go(d)[1]
     (d.parent / "ps_extra").write_text("  78  1 python -m pytest tests/test_g4_plan_provenance.py\n")
     assert go(d, "run_pilot.sh", "--check")[0] == 0
+    for where, want in ((Path("/usr"), 0), (d, 2)):                                     # the user's other work, whatever its programs are called, is no obstacle
+        x = subprocess.Popen(["sleep", "60"], cwd=where)
+        (d.parent / "ps_extra").write_text(f"  {x.pid}  1 python replay_something.py\n")
+        code, text = go(d, "run_pilot.sh", "--check")
+        x.kill()
+        x.wait()
+        assert code == want, (str(where), text)
     (d.parent / "ps_extra").unlink()
     f = d / K / "gaps.json"
     text = f.read_text()
@@ -455,6 +519,8 @@ def test_whole_way_with_breaks_to_a_pass_and_its_reading(clone):
     code, text = go(d, "after_round.sh")
     print(text)
     assert code == 0 and "READING: PASS" in text, text
+    R = json.loads((d / "experiments/D36_pilot_report/results/pr4_pilot_final.json").read_bytes())
+    assert {k: v["error"][:13] for k, v in R.items() if isinstance(v, dict) and "error" in v} == {"e_carry_slip": "StopIteration"}
 
 
 @way
@@ -472,8 +538,10 @@ def test_whole_way_the_same_tour_twice_from_inside_ends_the_round(clone):
     fresh(d, {f"{k}:28174": "vanished" for k in range(2, 7)})
     assert go(d)[0] == 3 and go(d)[0] == 3
     code, text = go(d)
-    assert code == 4 and "INCOMPLETE: tour s28174 broke off twice from inside the program" in text, text
+    assert code == 4 and "INCOMPLETE: tour s28174 broke off twice, and not clearly from outside" in text, text
     assert go(d)[0] == 2
+    code, text = go(d, "after_round.sh", "incomplete")
+    assert code == 4 and "READING: INCOMPLETE" in text and "no ground for another round" in (d / "experiments/D36_pilot_report/results/incomplete_reading.json").read_text(), text
 
 
 @way
@@ -486,3 +554,67 @@ def test_whole_way_the_window_is_closed(clone):
     assert subprocess.run([e["PR4_P"], "-B", f"{K}/starts.py", "begin", str(L), str(d / K / "run/results"), str(d / K / "trials.json")], cwd=d, env=e, capture_output=True, text=True).stdout.strip() == "1"
     assert go(d, PR4_BOOT="b2")[0] == 0
     assert causes(d)[0] == "outside: restart"
+    code, text = go(d, "after_round.sh", "window")                                 # the second reader's case b: the first start never reached the runner
+    assert code == 0 and "READING: PASS" in text, text
+
+
+@way
+def test_whole_way_no_memory_at_first(clone):
+    d = clone                                                                      # the second reader's case a
+    fresh(d, {})
+    env(d)
+    (d.parent / "low").write_text("MemAvailable: 1000000 kB\n")
+    assert go(d, PR4_MEMINFO=str(d.parent / "low"), PR4_MEM_WAIT_MAX_S="0")[0] == 3
+    assert go(d)[0] == 0 and causes(d) == ["outside: no memory", "planned", "complete"]
+    assert (d / K / "logs/HEAD_at_launch.txt").read_text().count("head ") == 1
+    code, text = go(d, "after_round.sh", "memory")
+    assert code == 0 and "READING: PASS" in text, text
+
+
+@way
+def test_whole_way_a_failed_tour_and_then_the_round_is_given_up(clone):
+    d = clone
+    fresh(d, {"2:28174": "core_rot", "2:28175": "vanished"})
+    assert go(d)[0] == 3                                                           # another start would be allowed
+    assert go(d, "run_pilot.sh", "--end")[0] == 2
+    code, text = go(d, "run_pilot.sh", "--end", "no time left")
+    assert code == 4 and "given up by hand" in text, text
+    assert go(d)[0] == 2
+    code, text = go(d, "after_round.sh", "given_up")
+    assert code == 1 and "READING: FAIL" in text and "PR4/s28174" in text, text
+    assert "no time left" in (d / K / "logs/causes.txt").read_text()
+
+
+@way
+def test_whole_way_given_up_without_a_failed_tour(clone):
+    d = clone
+    fresh(d, {"2:28175": "vanished"})
+    assert go(d)[0] == 3 and go(d, "run_pilot.sh", "--end", "no time left")[0] == 4
+    code, text = go(d, "after_round.sh", "given_up_2")
+    assert code == 4 and "READING: INCOMPLETE" in text, text
+
+
+@way
+def test_whole_way_another_process_was_killed_for_memory(clone):
+    d = clone
+    fresh(d, {f"{k}:28174": "foreign" for k in range(2, 7)})
+    code, text = go(d)
+    assert code == 3 and "start 2: not known, tour s28174" in text, text
+    assert go(d)[0] == 3
+    assert go(d)[0] == 4
+
+
+def test_a_failed_tour_is_a_failed_round_whatever_else():
+    ts = {"trials": [{"exp": "PR4", "tid": f"s{s}", "hold": "c1"} for s in RL.SEEDS]}
+    rows = [{"id": f"PR4/s{s}", "pass_": True} for s in RL.SEEDS]
+    rep = lambda state="COMPLETE", **k: {"status": {"run_state": {"state": state}}, "a_verdict_criteria": {"per_trial": [{**r, **({"pass_": k["bad"]} if r["id"] == "PR4/s28175" and "bad" in k else {})} for r in rows], "verdict": {"status": k.get("verdict", "PASS")}, "d8_judged_summary": {"gate": "PASS"}},  # noqa: E731
+                                         "h_round2": {"counting": {"all": {"n_tours": 10, "n_pass": 10, "n_fail": 0, "n_not_evaluated": 0}}, "kill_resume_check": {"overall": "PASS"}}, "e_carry_slip": {"summary": {"n_rca_required": 0}}, "c_resources": {"peak_rss_mb_max": 700}}
+    J = lambda second=True, status="AGREE": {"status": status, "per_tour": {"s28175": {"verify_g4": second}}}  # noqa: E731
+    say = lambda *a: RD.reading(a[0], ts, a[1])["mechanical_outcome"]  # noqa: E731
+    assert say(rep(), J()) == "PASS"
+    for state in ("COMPLETE", "INCOMPLETE", "RUNNING"):
+        assert say(rep(state, bad=False), J(False)) == "FAIL"
+    assert say(rep("INCOMPLETE", bad=False, verdict="INVALID"), J(None, "NOT_COMPARED")) == "FAIL"
+    assert say(rep("INCOMPLETE", bad=None), J(None, "NOT_COMPARED")) == "INCOMPLETE"
+    assert say(rep(bad=False), J(True, "DISAGREE")) == "UNDECIDABLE"                # the judges contradict each other: the user decides
+    assert say(rep(), J(False, "DISAGREE")) == "UNDECIDABLE"

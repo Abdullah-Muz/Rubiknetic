@@ -64,6 +64,25 @@ def releases(rec: dict, first: int) -> tuple[dict, list]:
     return {k: v for k, v in rec.items() if k not in NOT_FLOWN}, mine
 
 
+def judges_say(rec: dict, first: int) -> list:
+    """Both G4 judges read the record that the new program has written; what they may refuse was fixed before the flight, everything else is a difference.
+      5.2 core-rot, 5.4 missed-detections   turn t16 (F2) twists the cube by 2.12 degrees, as in step 3
+      8 thresholds, at the first release    the check was told something false there: its answer does not fit its numbers
+      5.4 sequence (second judge)           a development number: the draw is the number itself, not seed + 500000"""
+    sys.path[:0] = [str(REPO), str(REPO / "src"), str(REPO / "tools")]
+    C, V = RL.load("pr4_criteria", RL.E9 / "criteria.py"), RL.load("pr4_verify_g4", REPO / "tools/verify_g4.py")
+    t = {"exp": "PROOF_A", "tid": f"d{NUMBER}", "seed": NUMBER, "draw_seed": NUMBER, "r": 0, "hold": "c1", "sequence": RL.read(PLAN)["meta"]["moves"], "plan": PLAN.relative_to(REPO).as_posix(), "fault": None, "fault_op": None, "scored": False}
+    a = C.evaluate_record(rec, draw_seed=NUMBER, expected_moves=t["sequence"], aim_angles=RL.aims.expected_of_file(PLAN), exp="PROOF_A")["failures"]
+    b = [f"[{i}] {x}" for i, x in V.judge_record(rec, t, "smoke", None, V.aim_of_trial(REPO, t))["failures"]]
+    may = {"5.2 core-rot": "t16", "5.4 missed-detections": "'t16'", "8 thresholds": f"A7d k={first}"}
+    bad = []
+    for who, said, allowed in (("criteria.py", a, may), ("verify_g4.py", b, {**may, "8 thresholds": f"A7d at handoff {first}:", "5.4 sequence": f"draw seed {NUMBER} != {NUMBER} + 500000"})):
+        ids = {x[1:].split("]")[0] for x in said}
+        bad += [f"{who} refuses: {x[:150]}" for x in said if (w := allowed.get(x[1:].split("]")[0])) is None or not (x.split("] ", 1)[1].startswith(w) or w in x and not w.startswith("A7d"))]
+        bad += [f"{who} should have refused {i} and did not" for i in allowed if i not in ids]
+    return bad
+
+
 def compare(old: dict, new: dict, old_arrays: dict, new_arrays: dict) -> list:
     bad, first = [], old["A7d_log"][0]["k"]
     a, was = releases(old, first)
@@ -75,8 +94,15 @@ def compare(old: dict, new: dict, old_arrays: dict, new_arrays: dict) -> list:
     if not (now and now[0].get("result") == "ok" and now[0].get("fingers_waited") == 1 and (now[0].get("present_rule") or {}).get("result") == "drop" and len(w) == len(was[0]["windows"]) + 1
             and w[0].get("decision") == "recheck" and all(w[0].get(k) == was[0]["windows"][0][k] for k in ("t0", "t1", "mean_N", "slope_N_s", "apB_mm"))):
         bad.append(f"release {first}: the check did not wait once and then say ok")
-    if [k for k in new["online_rules"] if k not in old["online_rules"]] != ["A7d_fingers", "aim"] and set(new["online_rules"]) - set(old["online_rules"]) != {"A7d_fingers", "aim"}:
-        bad.append("the two switches are not named")
+    if new["online_rules"].get("A7d_fingers") is not True or new["online_rules"].get("aim") != RL.aims.REGISTERED:
+        bad.append("the two switches are not named with the registered values")
+    if set((new.get("aim") or {}).get("not_aimed") or {}) != not_aimed(new["ops"]):
+        bad.append("the half turns without an angle are not named rightly")
+    then = {a["k"]: a for a in old["A7d_log"]}
+    for a in new["A7d_log"] + [x for h in new["handoff_logs"].values() for x in h.get("A7d") or [] if isinstance(x, dict)]:
+        o = then.get(a["k"])                                                  # step 3 flew the old rule: its answer is what the new record must call the old rule's
+        if a["k"] != first and o and a.get("mode") != "watch" and o.get("mode") != "watch" and not o.get("failsafe") and a.get("present_rule") != {"result": o["result"], "t": o["t_decision"]}:
+            bad.append(f"release {a['k']}: the old rule's answer {a.get('present_rule')} is not step 3's {o['result']}, {o['t_decision']}")
     for name in old_arrays:
         x, y = old_arrays[name], new_arrays.get(name, {})
         bad += [f"{name}/{k}: not equal" for k in sorted(set(x) | set(y)) if k not in x or k not in y or x[k].shape != y[k].shape or x[k].dtype != y[k].dtype or x[k].tobytes() != y[k].tobytes()]
@@ -88,7 +114,24 @@ def compare(old: dict, new: dict, old_arrays: dict, new_arrays: dict) -> list:
             bad.append(f"log of turn {tag}: {list(p or [])}")
         elif p["before the grip"]["cube_R"] != new["phase_end_core_pose"][f"TA_{tag}"]["A"]["R"]:
             bad.append(f"log of turn {tag}: its first place is not the one noted at the end of TA")
+        elif not all(len(x["axis_B"]) == 3 and all(np.isfinite(x["axis_B"])) for x in p.values()):
+            bad.append(f"log of turn {tag}: arm B's axis is missing")
     return bad[:MAX_DIFFERENCES]
+
+
+def not_aimed(ops: list) -> set:
+    """The half turns without a receive of arm A directly before them."""
+    k, out, seen = 0, set(), set()
+    for i, o in enumerate(ops):
+        k += o in ("a_receive", "b_receive")
+        if o.startswith("turn:"):
+            tag = f"t{k}"
+            while tag in seen:
+                tag += "+"
+            seen.add(tag)
+            if o.endswith("2") and (not i or ops[i - 1] != "a_receive"):
+                out.add(tag)
+    return out
 
 
 def arrays_of(folder: Path, stem: str) -> dict:
@@ -145,6 +188,7 @@ def fly(out: Path) -> None:
 def read(step3: Path, out: Path) -> int:
     new = json.loads((out / "tour.json").read_bytes())
     bad = compare(json.loads((step3 / "SEALED_tour.json").read_bytes()), new, arrays_of(step3, "SEALED_tour"), arrays_of(out, "tour"))
+    bad += judges_say(new, new["A7d_log"][0]["k"])
     doc = {"what": "proof run A: tour 887114 of aiming step 3 with the program of round 4; the first release was told once 'no load'", "word": "DIFFERENT" if bad else "EQUAL", "differences": bad, "wall_s": new["wall_s"], "peak_rss_mb": new["peak_rss_mb"],
            "tour_sha256": {n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in ("tour.json", "tour.trace.npz", "tour.signals.npz")}, "programs": RL.programs()}
     with open(HERE / "proof_a/RESULT.json", "x", encoding="utf-8", newline="\n") as f:

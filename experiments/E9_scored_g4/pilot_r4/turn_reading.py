@@ -138,10 +138,14 @@ def main() -> int:
             continue
         rec = json.loads(f.read_bytes())
         out["tours"][t["tid"]] = {"turns": turns(rec, json.loads((HERE.parents[2] / t["plan"]).read_bytes())["ops"]), "waited": waited(rec)}
+    miss = [r["miss_deg"] for v in out["tours"].values() if isinstance(v, dict) for r in v["turns"] if "miss_deg" in r]
+    out["forecast of all aimed turns"] = {"turns": len(miss), "mean_square_miss_deg2": round(float(np.mean(np.square(miss))), 3) if miss else None, "largest_deg": max(miss, default=None),
+                                          "why": "no judge can see whether the hand was really turned; if it was not, the miss would be about as large as the angles asked for. In step 3: 27 turns, 0.31 deg2 (RCA_G4.md, section 4)"}
     text = json.dumps(out, indent=1) + "\n"
     if a.out:
         with open(a.out, "x", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
+    print("forecast of all aimed turns:", {k: v for k, v in out["forecast of all aimed turns"].items() if k != "why"})
     for tid, v in out["tours"].items():
         for r in v["turns"] if isinstance(v, dict) else []:
             if "read_as" in r:

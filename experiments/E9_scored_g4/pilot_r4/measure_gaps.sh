@@ -4,6 +4,8 @@
 {
 . "$(dirname "$0")/common.sh"
 right_place; model_there; alone
+[ -f "$D/trials.json" ] || die "there is no list yet: compile_plans.sh comes first"
+committed "$D/proof_a/RESULT.json" "$D/trials.json" "$D/beside/angles.json" $($P -B "$D/round_list.py" plans)
 W=$D/gaps_work; T=experiments/D64_scored_plan_checks
 [ ! -e "$D/gaps.json" ] || die "$D/gaps.json exists; nothing is written over"
 awk -v a="$(free_gb)" 'BEGIN {exit !(a >= 2)}' || die "only $(free_gb) GB free, 2 GB needed"

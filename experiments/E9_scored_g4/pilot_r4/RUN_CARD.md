@@ -2,7 +2,7 @@
 
 **DRAFT. Nothing here is started before the user has said yes to the first tour** (only the preparation is approved, P-277). UNSCORED. Rules: `experiments/D67_g4_round4/DESIGN_ROUND4.md`.
 
-Every step runs in **its own window**, never inside a Claude session. Press the Windows key, type *PowerShell*, open it, then paste the line. The window must stay open until its last line. One simulation of this project at a time. Close other large programs first.
+Every step runs in **its own window**, never inside a Claude session. Press the Windows key, type *PowerShell*, open it, then paste the line. The window must stay open until its last line. One simulation of *this* project at a time. Whether the user's other project may run beside it is question 1 of his page. Close other large programs first.
 **Main is not touched.** Everything runs in a clone of its own, `C:\dev\Rubiknetic_pr4_run`. A copy made by Windows git (a worktree) does not work: git inside Linux cannot read it.
 
 | Step | What | Hours | Line for PowerShell |
@@ -10,7 +10,7 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 | 1 | Make the clone (once), with the robot's model files | 0.1 | `wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_round4/experiments/E9_scored_g4/pilot_r4/make_clone.sh` |
 | 2 | **Proof run A.** Must end with `EQUAL` | 2.4 (2 to 4) | `wsl -d Ubuntu-24.04 --cd /mnt/c/dev/Rubiknetic_pr4_run -- bash experiments/E9_scored_g4/pilot_r4/run_proof_a.sh` |
 | 3a | The ten plans, gate, list, second forecast | 2.1 | the same with `compile_plans.sh` |
-| 3b | All gaps, also where arm A is off its plan because of the angle. Must end with `ALL GAPS IN ORDER`. Not tried on real shapes yet | 0.4 | the same with `measure_gaps.sh` |
+| 3b | All gaps, also where arm A is off its plan because of the angle. Must end with `ALL GAPS IN ORDER`. Tried on one plan | 0.4 | the same with `measure_gaps.sh` |
 | 4 | Every check, nothing is started | 0 | the same with `run_pilot.sh --check` |
 | 5 | **The ten tours** | 23.4 (19 to 33) | the same with `run_pilot.sh` |
 | 6 | Reports and reading, no simulation | 0.3 | the same with `after_round.sh` |
@@ -28,14 +28,15 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 
 ## While the tours run
 
-- **If it breaks off, for whatever reason: the same line again.** The program itself works out the cause from its own lines and the system's, writes it down, and says whether another start is allowed (at most 6; not after the same tour broke off twice from inside the program). Nobody has to judge that.
+- **If it breaks off, for whatever reason: the same line again.** The program itself works out the cause from its own lines and the system's, writes it down, and says whether another start is allowed (at most 6, the planned stop included; not after two breaks in the same tour that did not clearly come from outside). Nobody has to judge that.
+- **To give the round up** although another start is allowed: the same line with `run_pilot.sh --end "the reason"`. It is then incomplete, or failed if a finished tour had failed.
 - One break costs at most the tour that was flying (1.7 to 3.6 hours). Finished tours are never flown again.
 - It needs 4 GB of free memory to start and waits up to 6 hours for it.
 - The first stop, right after the first tour, is on purpose; it goes on by itself.
-- **Nobody opens a record before the end.** The lines on the screen (name of the tour, time) may be read.
+- **Nobody opens a record before the end.** The lines on the screen may be read: name of the tour, time, and whether the robot stopped (`safe_stop=`). A stop means that the round has failed; the run still goes on.
 - Ctrl-C stops it cleanly. Closing the window also only costs the tour that was flying.
 - The end is `All tours have been flown` or `INCOMPLETE`. Then step 6.
 
 ## Dry run (no simulation)
 
-`bash experiments/E9_scored_g4/pilot_r4/dry_run.sh` in the clone goes the whole way with made-up records: refusals, the planned stop, a kill for memory, a crash, a closed window, a pass, a failed tour, an incomplete round. About one minute.
+`bash experiments/E9_scored_g4/pilot_r4/dry_run.sh` in the clone goes the whole way with made-up records: refusals, the planned stop, a kill for memory, a crash, a closed window, no memory, a round given up, a pass, a failed tour, an incomplete round. About three minutes. In its reports the section `e_carry_slip` shows `StopIteration`: the made-up robot model is empty. With the real model that section works, as in round 3's report.

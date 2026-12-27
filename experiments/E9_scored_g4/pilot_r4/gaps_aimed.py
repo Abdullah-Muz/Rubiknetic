@@ -116,7 +116,10 @@ def together(aimed: dict, paths: dict) -> dict:
                 raise SystemExit(f"REFUSED: plan {d}, receive {k}: the paths after it were not all measured")
             n += len(z["rows"])
             named += [f"after receive {k}, arm A {r['posture']}, step {r['op']}, {r['path']}: {r['word']}" + ("" if r["word"] == "touches" or not r.get("below_5_mm") else f", {r['below_5_mm'][0]['mm']} mm") for r in z["rows"] if r["word"] in ("touches", "not measured") or r.get("below_5_mm")]
-        out[d] = {"plan_sha256": a["plan_sha256"], "with_the_angle": with_angle, "paths_after_an_aimed_receive": n, "to_ask_about": named}
+        both = [(None, r) for r in rows] + [(k, r) for k, v in a["receives"].items() for r in v["after"]["rows"]]
+        told = {"below_the_planners_own_limit": [f"{'' if k is None else f'after receive {k}, '}step {r['op']}, {r['path']}: {r['nearest']['mm']} mm" for k, r in both if r["word"] == "below the planner's limit"],
+                "arm_Bs_open_fingertip_beside_the_cube_mm": min((r["known_open_hand_mm"] for _, r in both if r.get("known_open_hand_mm")), default=None)}
+        out[d] = {"plan_sha256": a["plan_sha256"], "with_the_angle": with_angle, "named_but_no_reason_to_stop": told, "paths_after_an_aimed_receive": n, "to_ask_about": named}
         ask += [f"{d}: {x}" for x in named]
     return {"rule": f"touching, not measured, not reached or below {RL.LEAST_GAP_MM:g} mm: the work stops, the user decides; no plan is replaced", "to_ask_about": ask, "plans": out}
 

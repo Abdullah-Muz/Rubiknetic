@@ -7,6 +7,7 @@
 right_place; pushed; model_there; alone
 C=experiments/D28_g4_planner
 OUT=results/compile_pilot_r4_k8x568.json; LOG=results/compile_pilot_r4.log
+committed "$D/proof_a/RESULT.json"
 [ -f "$D/proof_a/RESULT.json" ] && $P -B -c "import json,sys; sys.exit(json.load(open(sys.argv[1]))['word'] != 'EQUAL')" "$D/proof_a/RESULT.json" || die "proof run A is not there or not EQUAL"
 for f in "$PLANS" "$C/$OUT" "$D/compiler_commit.txt" "$D/trials.json" "$D/plan_check.json" "$D/beside/angles.json"; do [ ! -e "$f" ] || die "$f exists; nothing is written over"; done
 awk -v a="$(free_gb)" 'BEGIN {exit !(a >= 2)}' || die "only $(free_gb) GB free, 2 GB needed"

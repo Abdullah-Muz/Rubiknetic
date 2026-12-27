@@ -8,6 +8,7 @@ right_place; alone
 L=$D/logs; R=$D/run/results; T=$D/trials.json; O=experiments/D36_pilot_report/results; N=${1:-pr4_pilot_final}
 [ -e "$L/PILOT_DONE" ] || [ -e "$L/PILOT_INCOMPLETE" ] || die "the round has not ended"
 $P -B "$D/starts.py" show "$L" "$R" "$T" | tee "$L/causes.txt"
+[ ! -e "$L/PILOT_INCOMPLETE" ] || tee -a "$L/causes.txt" < "$L/PILOT_INCOMPLETE"
 for f in "$O/$N.json" "$O/${N}_reading.json" "$O/${N}_rejudge.json" "$O/${N}_turns.json"; do [ ! -e "$f" ] || die "$f exists; use another name"; done
 $P -B experiments/D36_pilot_report/report.py "$R" --logs "$L" --trials "$T" --name "$N" || die "the report could not be made"
 W=$(mktemp -d) || exit 1
