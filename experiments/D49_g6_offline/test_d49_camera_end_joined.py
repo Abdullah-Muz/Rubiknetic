@@ -110,6 +110,24 @@ def test_a_program_that_breaks_is_judged_as_before(cam, at, says):  # noqa: F811
     assert v["combined_status"] == "REPORTED" and not T.passed(v) and v["primary"]["camera_ends"]["solves"] == {} and (says in b["error"] if says else b["word"] == "SEEN_SOLVED"), (v["primary"]["integrity_problems"], b)
 
 
+def test_two_views_at_the_end_and_a_second_attempt_after_an_outside_crash(cam):  # noqa: F811
+    tid, cam.side.views_needed = cam.one(), 2
+    cam.ex = {"end": {"shows": GOOD}}
+    cam.boom = {tid: [cam.outside()]}
+    with pytest.raises(X.Interrupted):
+        cam.run()
+    d = CE.attempt_folder(cam.out, ("G6fake", tid), 1)                        # as if the first attempt had been killed while it read at the end
+    d.mkdir(parents=True)
+    (d / "request_1.json").write_bytes(b"{}")
+    (d / ".picture_1_1.txt.tmp").write_bytes(b"x")
+    cam.machine()
+    cam.signal = None
+    assert cam.run() == 1
+    b, v = record(cam)["g6"]["camera_end"], cam.verdict()
+    assert (b["word"], b["views"]) == ("SEEN_SOLVED", 2) and v["combined_status"] == "REPORTED" and T.passed(v) == [tid], (v["primary"]["integrity_problems"], v["comparison"]["disagreements"])
+    assert {f.name for f in CE.attempt_folder(cam.out, ("G6fake", tid), 2).glob("request_*")} == {"request_1.json", "request_2.json"}
+
+
 # ---- the verdicts --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def test_seen_as_solved_but_not_solved_stands_in_both_verdicts_and_changes_neither(cam):  # noqa: F811
     cam.ex = {"end": {"shows": GOOD}}                                         # the cameras claim "solved" for all three; the last cube is not
