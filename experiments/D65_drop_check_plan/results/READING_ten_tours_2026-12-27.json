@@ -1,0 +1,60 @@
+{
+ "rule": "READING_RULE_TEN_TOURS.md",
+ "program": "471b97c9240b8f46",
+ "unscored": true,
+ "always_with_it": "These tours are aimed and picked for half turns. No rate for the scored run follows.",
+ "aiming_report": "5d75ae6a59d92aab8ca82be0ea076ef0db3ec2d6:experiments/D62_g4_repairs/results/REPORT_aim_step3_2026-12-27.json",
+ "tours": 10,
+ "releases": 86,
+ "releases without a decision": [],
+ "held": 86,
+ "not shown as held": [],
+ "present rule, only reported": {
+  "releases with a chance above 1 per cent": {},
+  "low at the first look": 3
+ },
+ "ways": {
+  "way 3, one more look": {
+   "word": "NOT TESTED",
+   "releases with a chance above 1 per cent": {},
+   "a cube not shown as held and reported later or not at all": []
+  },
+  "way 4, ask the fingers": {
+   "word": "NOT TESTED",
+   "releases with a chance above 1 per cent": {},
+   "a cube not shown as held and reported later or not at all": []
+  }
+ },
+ "files": {
+  "d887101/SEALED_tour.json": "eca14e5c6f709ee0c4c212b018d2ff9754b808e23da748598ed158f192d418c9",
+  "d887101/SEALED_tour.trace.npz": "c64cafeb707fe8a8122de78b44a104561d28a73467821d30bb4ca23519a6c3d4",
+  "d887101/SEALED_tour.signals.npz": "7170ab97e8632631d23a855b8c44eeb516ef64aacb163fc537cd54c9d8787dd5",
+  "d887104/SEALED_tour.json": "4d8ef2a0a3642488348a2db0e7c503699d591058a9ee8fe331148b10436b03ae",
+  "d887104/SEALED_tour.trace.npz": "5ff90c35aea21f2a2f2651a66a767cf73d04af7bd7dec64fc5b56d1180b2c353",
+  "d887104/SEALED_tour.signals.npz": "638df964a32decc4217503aa88faa3fdbe94263f9e2dbed258d7f87dfe7a7201",
+  "d887105/SEALED_tour.json": "9322eebcc42b8a86719b5ed612fbdb9b6366d27d39e6adfa70d263e206b4610b",
+  "d887105/SEALED_tour.trace.npz": "328991cbe8412e8705a3e88dae4200f827c5c5d33ea03ffa932a581d7e296cd4",
+  "d887105/SEALED_tour.signals.npz": "1841c4869016d432c2737b88f9b5277c2ea11c838f7b8a3c423b90ba7c3b7cf5",
+  "d887107/SEALED_tour.json": "afba2811676f14caddb9cb3e710b7b9f5f9734dc7990f884fd60e39fa0449f3a",
+  "d887107/SEALED_tour.trace.npz": "2dfb797b6849e3b832af2b70e364463692e6552d6f97d23748a5009284f2ea4e",
+  "d887107/SEALED_tour.signals.npz": "d9a8d59bdbb13cfac659eefcab8b470aec3b759f0d6f6d84ae797a5b9982d6fa",
+  "d887108/SEALED_tour.json": "83453bdbf4ea3f92918e2d49f6db996dd63e5073d573e904ccbe7e6afeef4a94",
+  "d887108/SEALED_tour.trace.npz": "067704000c52acc5e831ccf0826d19b867e2a9d05e7d334f6ffd870fde8f20d4",
+  "d887108/SEALED_tour.signals.npz": "aa7947939057fd88ebfdcd194e85fdfe9fbb21ca6a918b8806e259adc2dc876c",
+  "d887111/SEALED_tour.json": "b18aa4646d703c12eee3fe6eea57c870e455a146470a4dc4df15819733c6b21b",
+  "d887111/SEALED_tour.trace.npz": "9385da1ff9c0d1b960ca705693a137881b1530a2815e5a09ec73b42fc2d91ae8",
+  "d887111/SEALED_tour.signals.npz": "66b5cab9f003df24ca16c280cc8f7135ed710fab924ce77e1cc2e59a8e86555f",
+  "d887114/SEALED_tour.json": "328f239de742d323e5323f17ec428e307a50d8ede8e1c371bd8dc0f3bb1d3742",
+  "d887114/SEALED_tour.trace.npz": "19f5dbe6be6f479df12f2c62d6f17cec6010783639842dc2405ee65cc3d9d947",
+  "d887114/SEALED_tour.signals.npz": "4f88bd0edb4bb3e140e5fd547e30e45338d795b33b9040d9ed2b9d9e6117dffc",
+  "d887115/SEALED_tour.json": "a6b0f2b2f0e81af7680a49651ec653f4a68a038d7969bc62a186996fada74480",
+  "d887115/SEALED_tour.trace.npz": "4c1b8aae65b789d4fbe14bf79b1f68bb23711b414b78268eb7b4084ec4b93132",
+  "d887115/SEALED_tour.signals.npz": "7cf7457da760f03611e14da91c675760a1ae2244155b96131325ee8a8ee10e2a",
+  "d887116/SEALED_tour.json": "9c69f42a1b77fbeb6ac56553f8a5be1104c0c61a83f8601c475132335e2c51ce",
+  "d887116/SEALED_tour.trace.npz": "393e81f252c85d61c2291fe3fcc27a8d12902007287a058267c877b0a022d34f",
+  "d887116/SEALED_tour.signals.npz": "0a712fa1e9d6002b1852e9555ff639ef793ad326385ddb75ab83f7ebc5e8ac38",
+  "d887117/SEALED_tour.json": "04b909ef45576253d8c08fd034f40025f6bd4ea8b703d7b6497ddb19b030851a",
+  "d887117/SEALED_tour.trace.npz": "fe6d1ca24e3ef3ee27f4b9a25870f1be0600ab0880e428fc9fe9e9641a91dc2d",
+  "d887117/SEALED_tour.signals.npz": "02dbc182b27e951b75a65dff2c387437960238fda07a165260b2431b1195579a"
+ }
+}
