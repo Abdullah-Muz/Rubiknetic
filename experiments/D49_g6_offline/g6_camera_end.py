@@ -4,8 +4,10 @@ After the last operation the tour, still in the same simulation, calls ``session
 ``g6.camera_end``: the hash of ``END.json`` and one of four words.
 
 * The reader is asked in exactly the form of the start, with a new ticket. **It is not told that this is the end,** nor what was read or planned before.
-* Whatever goes wrong here becomes the word NOT_READ. The tour is over by then; its record is never lost through this.
-* The word says what the cameras saw. **It decides nothing:** whether a solve has passed is decided by the scorers from the simulation's state, as before. The two stand side by side in the verdict (``RULE``).
+* Every error that Python can catch becomes the word NOT_READ, and the record of the tour is written. **A worker that is ended here** (killed, out of memory, crash of the picture program, Ctrl-C) **leaves no record,**
+  although the tour was over: page, section 5.
+* The word says what the cameras saw. It has no part in whether a solve has passed, nor in whether the repeat run is reproduced: that is decided from the simulation's state and the tour's record, as before. A faulty
+  reading is void. Only a simulation that moved during the reading, before the tour's last state was written down, makes the run INVALID (``check``). The two stand side by side in the verdict (``RULE``).
   How it is to count is a question to the user, who has not answered it.
 * A record without ``camera_end`` is one from before this was built: judged as before, as long as no trace of an end reading exists."""
 from __future__ import annotations
@@ -319,4 +321,4 @@ def repeat_notes(tid: str, first: dict, again: dict) -> list[str]:
         return []
     a, b = (x if isinstance(x, dict) else {} for x in (a, b))
     other = [f"{k}: {a.get(k)!r} and {b.get(k)!r}" for k in SEEN if a.get(k) != b.get(k)]
-    return [f"{tid}: READING AT THE END differs in the repeat (reported only, it decides nothing here): " + "; ".join(other)] if other else []
+    return [f"{tid}: READING AT THE END differs in the repeat (reported only): " + "; ".join(other)] if other else []

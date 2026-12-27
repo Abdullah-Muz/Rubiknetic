@@ -496,5 +496,14 @@ def test_the_end_does_not_give_itself_away_more_than_known(cam):  # noqa: F811
     assert not any(w in json.dumps(b).lower() for w in ("end", "solved", "attempt", "g6f"))
 
 
+def test_a_record_that_was_changed_after_it_was_logged_makes_the_run_invalid(cam):  # noqa: F811
+    """That stays as it was: the record is the evidence of the tour, whatever field was changed."""
+    tid, cam.ex = cam.one(), {"end": {"shows": OTHER}}
+    assert cam.run() == 1
+    f = cam.out / "G6fake" / f"{tid}.json"
+    f.write_bytes(f.read_bytes().replace(b"SEEN_NOT_SOLVED", b"SEEN_SOLVED"))
+    assert cam.verdict()["combined_status"] == "INVALID"
+
+
 def test_the_new_file_is_pinned():
     assert "experiments/D49_g6_offline/g6_camera_end.py" in GI.pinned_code_files()

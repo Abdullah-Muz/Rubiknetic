@@ -27,7 +27,7 @@ def run_camera_tour(view: dict, guard_seeds, paint: dict, session) -> tuple[dict
     """The tour in ONE simulation. ``paint``: the scramble, only for the painted model (it stays on the simulation side). The tour calls
     ``session.look(pictures, calibration_sha256, robot_joints, robot_belief, moment)`` for a view (again after turning the whole cube, if it returns
     False), then ``path = session.plan(moment)`` and follows the plan in that file. ``moment()`` gives {"time", "steps", "state_sha256"} of the
-    simulation. After the last operation, with the arms standing still: ``session.read_end(shots, moment)`` (``g6_camera_end.read_at_end``); it never raises and gives nothing back.
+    simulation. After the last operation, with the arms standing still: ``session.read_end(shots, moment)`` (``g6_camera_end.read_at_end``); it raises no ``Exception`` and gives nothing back.
     Returns (record, arrays) as ``run_tour`` does."""
 
 
