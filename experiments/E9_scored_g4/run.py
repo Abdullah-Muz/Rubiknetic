@@ -142,6 +142,7 @@ FROZEN_PATHS = [
     "experiments/D28_g4_planner/cmp_prefix.py",          # executed by tests/test_g4_selfcheck.py (prefix-rule copy check)
     "experiments/D32_carry_slip/carry_slip.py",          # loaded by tests/test_g4_criteria.py (carry cross-check)
     "experiments/D31_rl_qualification/ledger.py",        # loaded from source by carry_slip.py
+    "experiments/E9_scored_g4/aim_check.py",             # P-277: the judge's own reckoning of the aiming angles (verdict.py)
     "experiments/E9_scored_g4/handoff_pose.py",          # D8 reference computation, cross-checked against criteria.py
     "experiments/E9_scored_g4/scored_list.py",           # rules of the registered scored list (pre-review B4)
     "experiments/E9_scored_g4/scored_trials.json",       # the registered scored list (pre-review B4); written at the
@@ -158,6 +159,10 @@ FROZEN_PATHS = [
                                                          # the folder, so that no draw seed is written in this file)
     "experiments/G3_env/diagnostics/squaring/fresh_check_b1c/sha256_frozen.txt",  # read by test_d42_memory_fixes (F1)
     "experiments/D28_g4_planner/seq_tour.py",
+    "experiments/D28_g4_planner/aim.py",                 # P-277: aiming angles from the plan, imported by seq_tour.py
+    "experiments/D28_g4_planner/aim_numbers.json",       # P-277: the fixed numbers they come from (its SHA-256 is in every record)
+    "experiments/D28_g4_planner/aim_numbers.sha256",     # P-277: their registered SHA-256 (read by the robot and both judges)
+    "experiments/D28_g4_planner/turn_log.py",            # P-277: written down during a turn (simulation truth, audit only)
     "experiments/D28_g4_planner/analyze_faults.py",      # executed from source by criteria.py (§5.5 signals)
     "experiments/D26_handoff_pilot/handoff.py", "experiments/D26_handoff_pilot/signals.py",
     "experiments/D26_handoff_pilot/tour.py",             # named by draft §2; not in the static import scan

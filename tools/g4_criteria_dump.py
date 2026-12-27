@@ -43,6 +43,12 @@ def main(argv=None) -> int:
                                                   "criteria.py")
     C = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(C)
+    aim_file = repo / "experiments" / "E9_scored_g4" / "aim_check.py"      # P-277; absent in older checkouts
+    A = None
+    if aim_file.is_file():
+        spec = importlib.util.spec_from_file_location("g4_aim_check_ro", aim_file)
+        A = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(A)
     man = json.loads((out / "MANIFEST.json").read_text(encoding="utf-8"))
     res = {}
     for t in man["trials"]:
@@ -57,7 +63,8 @@ def main(argv=None) -> int:
             if tp.is_file():
                 with np.load(tp, allow_pickle=False) as z:
                     trace = z["tr"] if "tr" in z.files else None
-        ev = C.evaluate_record(rec, draw_seed=t.get("draw_seed"), expected_moves=t.get("sequence"), trace=trace)
+        kw = {} if A is None else {"aim_angles": A.expected_of_file(repo / t["plan"]) if t.get("plan") else None}
+        ev = C.evaluate_record(rec, draw_seed=t.get("draw_seed"), expected_moves=t.get("sequence"), trace=trace, **kw)
         res[t["tid"]] = {"pass": ev["pass"], "failures": ev["failures"],
                          "first_failing": C.first_failing_criterion(ev["failures"]),
                          "reason": C.failure_reason(ev["failures"])}

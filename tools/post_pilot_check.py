@@ -48,6 +48,8 @@ BRANCHES = ("g4-prereview-fixes", "g4-p188-gate", "g4-verdict-notes")   # P-188 
 # between 2276c24 (PR2 launch), e3fa63b, de6b231 and HEAD when added, so the extension refuses nothing today.
 CONTROLLER_PATHS = (
     "experiments/D28_g4_planner/seq_tour.py",
+    "experiments/D28_g4_planner/aim.py", "experiments/D28_g4_planner/aim_numbers.json",      # P-277
+    "experiments/D28_g4_planner/aim_numbers.sha256", "experiments/D28_g4_planner/turn_log.py",
     "experiments/D26_handoff_pilot/handoff.py", "experiments/D26_handoff_pilot/signals.py",
     "experiments/D26_handoff_pilot/tour.py",
     "experiments/D18_two_arm_m7/two_arm.py", "experiments/D18_two_arm_m7/layout.py",

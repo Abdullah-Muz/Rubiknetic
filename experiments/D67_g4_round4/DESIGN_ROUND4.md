@@ -49,7 +49,7 @@ A carry that moves the cube more than its warning value is a finding, not a fail
 
 Round 3 needed an exception for a restart by hand (V8, P-222), made after its launch. This time the rule stands first.
 
-**Why a restart cannot help the result:** the simulation gives the same numbers every time (`FACT`: replays equal bit for bit, D41, P-265 and others). A tour that broke off is flown again from its beginning with the same seed and plan. A finished tour is never flown again.
+**Why a restart cannot help the result:** the simulation gives the same numbers every time (`FACT`: replays equal bit for bit, D41, P-266 and others). A tour that broke off is flown again from its beginning with the same seed and plan. A finished tour is never flown again.
 
 | Case | Rule |
 |---|---|

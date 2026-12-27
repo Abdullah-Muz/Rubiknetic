@@ -89,7 +89,8 @@ CLASS_CONTROLLER, CLASS_RUNNER, CLASS_COMPILER, CLASS_SCORING, CLASS_TESTS_DOCS 
 # Named controller paths that the scan does not reach: brief #14 / FRP 10.5 names D26 tour.py; seq_tour.py is its
 # generalised copy ("Controller, monitor and audit are D26 tour.py's", seq_tour docstring) and does not import it
 # (run.py FROZEN_PATHS comment: "not in the static import scan"). Kept on the controller list (stricter, never looser).
-NAMED_CONTROLLER = ("experiments/D26_handoff_pilot/tour.py",)
+NAMED_CONTROLLER = ("experiments/D26_handoff_pilot/tour.py",
+                    "experiments/D28_g4_planner/aim_numbers.json", "experiments/D28_g4_planner/aim_numbers.sha256")     # P-277: data that aim.py reads
 COMPILER_PATHS = (
     "experiments/D28_g4_planner/compile.py", "experiments/D28_g4_planner/planner.py",
     "experiments/D28_g4_planner/compile_batch.py", "experiments/D28_g4_planner/indep_check.py",
@@ -108,7 +109,8 @@ SCORING_PATHS = (
     "experiments/E9_scored_g4/integrity.py", "experiments/E9_scored_g4/criteria.py",
     "experiments/E9_scored_g4/verdict.py", "experiments/E9_scored_g4/selfcheck.py",
     "experiments/E9_scored_g4/scored_list.py", "experiments/E9_scored_g4/scored_trials.json",
-    "experiments/E9_scored_g4/handoff_pose.py", "experiments/D28_g4_planner/analyze_faults.py",
+    "experiments/E9_scored_g4/handoff_pose.py", "experiments/E9_scored_g4/aim_check.py",
+    "experiments/D28_g4_planner/analyze_faults.py",
     "experiments/D32_carry_slip/carry_slip.py", "experiments/D31_rl_qualification/ledger.py",
 )
 

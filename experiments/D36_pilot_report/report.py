@@ -394,7 +394,15 @@ def section_a(ctx: dict) -> dict:
             per.append(row)
             continue
         trace = _trace_rows(it["trace_path"]) if _fault_id(rec) == "TF5" else None
-        ev = C.evaluate_record(rec, it.get("draw_seed"), it.get("moves"), trace)
+        kw = {}
+        aim_file = REPO / "experiments" / "E9_scored_g4" / "aim_check.py"      # P-277: angles worked out again from the plan
+        if aim_file.is_file() and (it.get("trial") or {}).get("plan"):
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("g4_aim_check_report", aim_file)
+            aim = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(aim)
+            kw = {"aim_angles": aim.expected_of_file(REPO / it["trial"]["plan"])}
+        ev = C.evaluate_record(rec, it.get("draw_seed"), it.get("moves"), trace, **kw)
         ids: dict = {}
         for f in ev["failures"]:
             m = re.match(r"^\[([^\]]+)\]", f)

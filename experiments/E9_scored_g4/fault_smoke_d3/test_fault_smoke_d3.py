@@ -274,9 +274,9 @@ FREEZE_PREP_FILES = ("experiments/E9_scored_g4/criteria.py", "experiments/E9_sco
 
 def test_frozen_check_lists_on_the_repository_sources():
     frozen = FC.frozen_paths(REPO)
-    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 82        # ast parse == the imported list
+    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 87        # ast parse == the imported list
     ctrl = FC.controller_paths(REPO)
-    assert len(ctrl) == 41 and "experiments/D28_g4_planner/seq_tour.py" in ctrl and "src/rubiknetic/cube_logic" in ctrl
+    assert len(ctrl) == 45 and "experiments/D28_g4_planner/seq_tour.py" in ctrl and "src/rubiknetic/cube_logic" in ctrl
     assert "experiments/D17_real_holder_m7/hold.py" in ctrl     # 2026-12-19 extension (tools/sim_import_graph.py)
     assert FC.list_problems(frozen, ctrl, FC.ALLOWED_TO_DIFFER) == []   # allowed, controller in FROZEN; disjoint
     assert set(FREEZE_PREP_FILES) <= set(FC.ALLOWED_TO_DIFFER)        # g4-freeze-prep's 7 frozen files

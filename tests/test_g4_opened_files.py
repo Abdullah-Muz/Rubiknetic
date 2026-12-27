@@ -90,10 +90,6 @@ root = WORK / "repo"
 (root / "model.xml").write_text("<mujoco/>")
 
 
-def plan_ops(rec_ops):
-    return [{"op": "turn", "move": o.split(":", 1)[1]} if o.startswith("turn:") else {"op": o} for o in rec_ops]
-
-
 def trial_doc(mode, n):
     trials = []
     for i, s in enumerate(range(1, n + 1)):
@@ -102,7 +98,7 @@ def trial_doc(mode, n):
         hold = ("c1", "straddle")[i % 2]
         plan = root / "plans" / f"seq_{ds}.json"
         plan.write_text(json.dumps({"meta": {"moves": seq, "seed": ds},
-                                    "ops": plan_ops(H.clean_record(s, hold)["ops"]), "fail": None}))
+                                    "ops": H.plan_ops(H.clean_record(s, hold)["ops"]), "fail": None}))
         trials.append({"exp": "G4-1" if mode == "scored" else "SMOKE", "tid": f"tour_s{s}", "seed": s, "hold": hold,
                        "sequence": seq, "plan": f"plans/seq_{ds}.json", "fault": None, "fault_op": None,
                        "scored": mode == "scored", "draw_seed": ds, "r": 0})

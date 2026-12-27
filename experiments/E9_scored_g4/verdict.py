@@ -68,6 +68,7 @@ if str(REPO) not in sys.path:
 I = importlib.import_module("experiments.E9_scored_g4.integrity")
 C = importlib.import_module("experiments.E9_scored_g4.criteria")
 SL = importlib.import_module("experiments.E9_scored_g4.scored_list")
+AIM = importlib.import_module("experiments.E9_scored_g4.aim_check")     # P-277: angles worked out again from the plans
 
 SCORED_TRIALS_FILE = HERE / "scored_trials.json"   # run.py's registered scored list (written at the freeze; not yet)
 SELFCHECK_KIND = "G4 selfcheck rerun (draft §7.6)"   # selfcheck.py's result "kind"
@@ -130,7 +131,7 @@ def _fault_id(rec) -> str | None:
     return f.get("id") if isinstance(f, dict) else None
 
 
-def entries(out: Path, manifest: dict, recs: dict, mode: str) -> list[dict]:
+def entries(out: Path, manifest: dict, recs: dict, mode: str, plan_root: Path = REPO) -> list[dict]:
     """One criteria.aggregate entry per manifest trial (manifest order). Traces: a TF5 record keeps its trace rows
     (§5.5 TF5 latency); a clean or TF1 record gets its carry values (P-187 N-R3-2 A, reported only) computed here
     from its trace and phase names, and the trace is not kept (memory: one trace at a time)."""
@@ -140,6 +141,8 @@ def entries(out: Path, manifest: dict, recs: dict, mode: str) -> list[dict]:
         rec = recs.get(k)
         e = {"id": f"{k[0]}/{k[1]}", "record": rec, "draw_seed": t.get("draw_seed"), "moves": t.get("sequence"),
              "scored": bool(t.get("scored")) if mode == "scored" else True}
+        if t.get("plan"):
+            e["aim_angles"] = AIM.expected_of_file(Path(plan_root) / t["plan"])
         if mode == "scored":
             e["block"] = t["exp"]
         fid = _fault_id(rec)
@@ -443,7 +446,7 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     if mode == "scored" and reg_doc is not None:                 # pre-review B4: the rules, again at verdict time
         list_probs = [f"scored list: {p}" for p in SL.list_problems(reg_doc, plan_root, rules)]
     pending, counts = pending_inputs(mode, rules, reg_doc, manifest, sc_ok, sc_probs, excluded, compile_failures)
-    agg = C.aggregate(entries(out, manifest, recs, mode) if manifest else [],
+    agg = C.aggregate(entries(out, manifest, recs, mode, plan_root) if manifest else [],
                       integrity_problems=integ_probs + list_probs + sc_probs, n_starts=len(starts),
                       excluded=counts["excluded"], compile_failures=counts["compile_failures"], n_draws=n_draws)
     res.update(agg)
