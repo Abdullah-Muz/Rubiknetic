@@ -4,22 +4,27 @@
   "half turns": {
    "crookedness alone": 0.32,
    "fixed push per side": 0.77,
-   "swinging axis, full swing": 0.77
+   "swinging axis, full swing": 0.77,
+   "answer in any direction, push per side and direction, 20 numbers": 0.86
   },
   "quarter turns": {
    "crookedness alone": 0.31,
    "fixed push per side": 0.43,
    "swinging axis, full swing": 0.8,
-   "push per side and direction, 20 numbers": 0.67
+   "push per side and direction, 20 numbers": 0.67,
+   "answer in any direction, push per side and direction, 20 numbers": 0.85
   },
   "all": {
    "crookedness alone": 0.31,
    "fixed push per side": 0.52,
    "swinging axis, full swing": 0.75,
    "swinging axis, reached swing free": 0.8,
-   "push per side and direction, 20 numbers": 0.73
+   "push per side and direction, 20 numbers": 0.73,
+   "the table's real rule, half and quarter turns apart": 0.65,
+   "answer in any direction, push per side and direction, 20 numbers": 0.85
   }
  },
+ "arm B's axis as measured after the turn, only share and swings fitted": 0.74,
  "explained in sample, true and with the places swapped among like turns": [
   0.82,
   0.22,
@@ -86,7 +91,11 @@
   "quarter": 0.117,
   "about the turn axis": 0.036
  },
- "numbers from D10 and PR2 only, tested on PR3 and the aiming flights": 0.77,
+ "numbers from D10 and PR2 only, tested on PR3 and the aiming flights": {
+  "swinging axis": 0.77,
+  "the table's real rule": 0.59,
+  "answer in any direction": 0.82
+ },
  "two-layer tours, nothing fitted on them": 0.8,
  "cube set by hand (P-233)": {
   "turns": {
@@ -126,7 +135,16 @@
     "fixed_push_says": 180
    }
   },
-  "explained_20_states": 0.63
+  "explained of the 20 states, their own tour left out of the fit": {
+   "swinging axis": 0.62,
+   "the table's rule": 0.66,
+   "answer in any direction": 0.69
+  },
+  "explained of the change against the unchanged copy": {
+   "swinging axis": 0.9,
+   "the table's rule": 0.66,
+   "answer in any direction": 0.93
+  }
  },
  "does the share follow anything (correlation, swings above 0.6 deg)": {
   "torque": 0.06,

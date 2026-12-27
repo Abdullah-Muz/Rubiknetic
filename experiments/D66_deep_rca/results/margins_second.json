@@ -1,0 +1,318 @@
+{
+ "twist of the cube, 2.0 deg": {
+  "how": "raw",
+  "operations": 165,
+  "over the limit": 1,
+  "largest passing share": 0.908,
+  "three nearest": [
+   [
+    0.908,
+    1.817,
+    "s28145",
+    "t12"
+   ],
+   [
+    0.876,
+    1.751,
+    "s28169",
+    "t18"
+   ],
+   [
+    0.802,
+    1.605,
+    "d887115",
+    "t16"
+   ]
+  ]
+ },
+ "load at the release check, at least 0.11 N": {
+  "how": "raw",
+  "operations": 226,
+  "over the limit": 0,
+  "largest passing share": 0.8,
+  "three nearest": [
+   [
+    0.8,
+    0.137,
+    "s28158",
+    "H4_11 look 1, 0.151 N without noise"
+   ],
+   [
+    0.763,
+    0.144,
+    "s28165",
+    "H4_17 look 1, 0.153 N without noise"
+   ],
+   [
+    0.744,
+    0.148,
+    "s28170",
+    "H4_7 look 1, 0.152 N without noise"
+   ]
+  ]
+ },
+ "width of arm B's grip, 54.68 to 56.18 mm": {
+  "how": "raw",
+  "operations": 226,
+  "over the limit": 0,
+  "largest passing share": 0.661,
+  "three nearest": [
+   [
+    0.661,
+    54.934,
+    "s28170",
+    "H2_9"
+   ],
+   [
+    0.619,
+    54.966,
+    "s28167",
+    "H2_5"
+   ],
+   [
+    0.611,
+    54.972,
+    "s28166",
+    "H2_9"
+   ]
+  ]
+ },
+ "drift of the other layers, 1.0 deg": {
+  "how": "read",
+  "operations": 165,
+  "over the limit": 0,
+  "largest passing share": 0.642,
+  "three nearest": [
+   [
+    0.642,
+    0.642,
+    "s28145",
+    "t12"
+   ],
+   [
+    0.624,
+    0.624,
+    "s28169",
+    "t2"
+   ],
+   [
+    0.59,
+    0.59,
+    "s28164",
+    "t6"
+   ]
+  ]
+ },
+ "jam stop, wrist torque with noise, 1.0 Nm": {
+  "how": "read",
+  "operations": 165,
+  "over the limit": 0,
+  "largest passing share": 0.547,
+  "three nearest": [
+   [
+    0.547,
+    0.547,
+    "s28166",
+    "t10"
+   ],
+   [
+    0.514,
+    0.514,
+    "s28168",
+    "t12"
+   ],
+   [
+    0.514,
+    0.514,
+    "d887104",
+    "t16"
+   ]
+  ]
+ },
+ "tilt of the magnets, 5 deg": {
+  "how": "read",
+  "operations": 28,
+  "over the limit": 0,
+  "largest passing share": 0.519,
+  "three nearest": [
+   [
+    0.519,
+    2.596,
+    "s28149",
+    "largest of the tour"
+   ],
+   [
+    0.501,
+    2.506,
+    "s28156",
+    "largest of the tour"
+   ],
+   [
+    0.499,
+    2.497,
+    "s28154",
+    "largest of the tour"
+   ]
+  ]
+ },
+ "turn in a handoff, 2.0 deg": {
+  "how": "raw",
+  "operations": 450,
+  "over the limit": 0,
+  "largest passing share": 0.387,
+  "three nearest": [
+   [
+    0.387,
+    0.773,
+    "d887104",
+    "H6_5"
+   ],
+   [
+    0.344,
+    0.687,
+    "s28168",
+    "H6_11"
+   ],
+   [
+    0.298,
+    0.596,
+    "s28154",
+    "R6_8"
+   ]
+  ]
+ },
+ "slip in a turn, 1.0 mm": {
+  "how": "raw",
+  "operations": 165,
+  "over the limit": 0,
+  "largest passing share": 0.379,
+  "three nearest": [
+   [
+    0.379,
+    0.379,
+    "d887115",
+    "t14"
+   ],
+   [
+    0.363,
+    0.363,
+    "s28169",
+    "t18"
+   ],
+   [
+    0.339,
+    0.339,
+    "s28156",
+    "t4"
+   ]
+  ]
+ },
+ "pieces into each other in a turn, 0.5 mm": {
+  "how": "read",
+  "operations": 165,
+  "over the limit": 0,
+  "largest passing share": 0.358,
+  "three nearest": [
+   [
+    0.358,
+    0.179,
+    "s28152",
+    "t4"
+   ],
+   [
+    0.333,
+    0.167,
+    "s28165",
+    "t20"
+   ],
+   [
+    0.322,
+    0.161,
+    "s28145",
+    "t4"
+   ]
+  ]
+ },
+ "pieces into each other, any phase, 0.5 mm": {
+  "how": "read",
+  "operations": 28,
+  "over the limit": 0,
+  "largest passing share": 0.358,
+  "three nearest": [
+   [
+    0.358,
+    0.179,
+    "s28152",
+    "largest of the tour"
+   ],
+   [
+    0.333,
+    0.167,
+    "s28165",
+    "largest of the tour"
+   ],
+   [
+    0.322,
+    0.161,
+    "s28145",
+    "largest of the tour"
+   ]
+  ]
+ },
+ "shift in a handoff, 1.0 mm": {
+  "how": "raw",
+  "operations": 450,
+  "over the limit": 0,
+  "largest passing share": 0.279,
+  "three nearest": [
+   [
+    0.279,
+    0.279,
+    "s28154",
+    "R6_8"
+   ],
+   [
+    0.211,
+    0.211,
+    "s28154",
+    "H6_1"
+   ],
+   [
+    0.183,
+    0.183,
+    "s28171",
+    "H6_1"
+   ]
+  ]
+ },
+ "angle error of a turn, 2.0 deg": {
+  "how": "read",
+  "operations": 165,
+  "over the limit": 0,
+  "largest passing share": 0.203,
+  "three nearest": [
+   [
+    0.203,
+    0.406,
+    "s28166",
+    "t10"
+   ],
+   [
+    0.17,
+    0.341,
+    "s28152",
+    "t10"
+   ],
+   [
+    0.159,
+    0.319,
+    "s28149",
+    "t6"
+   ]
+  ]
+ },
+ "release check: accepted only at the second or a later look": {
+  "releases": 226,
+  "of them": 8
+ }
+}

@@ -38,6 +38,33 @@ def main() -> None:
     for k in list(G)[:3]:
         H = drawn(k)
         out[k] = {f"at least one in {t} ordinary tours": [round(float(1 - (1 - np.nanmean(ch[k])) ** (HALF * t) * (1 - np.nanmean(ch["quarter turn"])) ** (QUARTER * t)), 2), *np.percentile(1 - (1 - H) ** (HALF * t) * (1 - Q) ** (QUARTER * t), [2.5, 97.5]).round(2).tolist()] for t in (10, 24)}
+    # the same with the rule and its leftovers fitted again in every draw (the swings stay): this is the wider range that the second reader asked for
+    feat = [np.c_[W.P @ (W.Rz(r["q"], 100 * p[1], 100 * p[2]) - np.eye(3)) @ (W.P @ r["c0"]), *(-W.P @ (W.Rz(r["q"], 100 * p[1], 100 * p[2]) - np.eye(3)) @ (W.P @ r["W"].T @ np.eye(3)[a]) * (r["side"] == s) for s in W.SIDES for a in W.ROOM[s])][:2] for r in R]
+    F, Y, names = np.array(feat), V[:, :2], sorted(set(tour))
+    place = {t: np.flatnonzero(tour == t) for t in names}
+    ends = {k: {10: [], 24: []} for k in list(G)[:2]}
+    for _ in range(600):
+        i = np.concatenate([place[t] for t in rng.choice(names, len(names))])
+        b = np.linalg.lstsq(F[i].reshape(-1, F.shape[2]), Y[i].ravel(), rcond=None)[0]
+        x = F[i] @ b
+        n_ = np.linalg.norm(x, axis=1)
+        u_ = x / n_[:, None]
+        al, ac, z, h = (Y[i] * u_).sum(1) - n_, u_[:, 0] * Y[i][:, 1] - u_[:, 1] * Y[i][:, 0], V[i, 2], half[i]
+
+        def one(sel, pool):
+            v = []
+            for a in sel:
+                j = pool[np.argsort(abs(n_[pool] - n_[a]))[:NEAR]]
+                f = np.clip(n_[a] / np.maximum(n_[j], 0.5), 0.7, 1.5)
+                v.append((np.sqrt((n_[a] + al[j] * f) ** 2 + (ac[j] * f) ** 2 + z[j] ** 2) > LIMIT).mean())
+            return float(np.mean(v)) if v else np.nan
+        quarter = one(np.flatnonzero(~h), np.flatnonzero(~h))
+        for k in ends:
+            hh = one(np.flatnonzero(G[k][i]), np.flatnonzero(h))
+            for t in (10, 24):
+                ends[k][t].append(1 - (1 - hh) ** (HALF * t) * (1 - quarter) ** (QUARTER * t))
+    for k in ends:
+        out[k]["95 % range with the rule fitted again in every draw"] = {f"{t} tours": np.nanpercentile(ends[k][t], [2.5, 97.5]).round(2).tolist() for t in (10, 24)}
     (W.HERE / "results/risk.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
 

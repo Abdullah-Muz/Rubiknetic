@@ -69,22 +69,49 @@ def left_out(R, make, tell) -> float:
 def by_hand(p, R) -> dict:
     """P-233's copies, in which the simulated cube was set by hand before the turn; made before this rule was thought of, and nothing here is fitted on them."""
     raw = subprocess.run(["git", "--no-optional-locks", "-c", "safe.directory=*", "-C", str(T.ROOT), "show", "25e26a93:experiments/D62_g4_repairs/results/straight_cube_reading_2026-12-24.json"], capture_output=True, check=True).stdout
-    rec, out, pairs = {(r["tour"], r["tag"]): r for r in R if r["cell"] == "record"}, {}, []
+    rec, out, fair, change = {(r["tour"], r["tag"]): r for r in R if r["cell"] == "record"}, {}, {}, {}
     angle = lambda a, b: float(np.degrees(np.arctan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])) % 360)  # noqa: E731
     for n, v in json.loads(raw)["turns"].items():
         r = rec[tuple(n.split("_"))]
         x, y = np.array([1.0, *STATES.values()]), np.array([v["twist"][k][:2] for k in ("control", *STATES)])
-        pairs += [(np.array(v["twist"][k][:2]), swing(p, r["q"], r["side"], r["W"], a * r["c0"])[:2]) for k, a in STATES.items()]
+        other = [x for x in R if x["tour"] != r["tour"]]
+        for name, tell in (("swinging axis", lambda x, m=fit(other): swing(m, x["q"], x["side"], x["W"], x["c0"])[:2]), ("the table's rule", lambda x, m=table_fit(other): push_features(x) @ m[x["q"] == 2]), ("answer in any direction", lambda x, m=linear(turned)(other): turned(x) @ m)):
+            q = [(np.array(v["twist"][k][:2]), tell({**r, "c0": a * r["c0"]})) for k, a in {"control": 1.0, **STATES}.items()]
+            fair.setdefault(name, []).extend(q[1:])
+            change.setdefault(name, []).extend((y - q[0][0], t - q[0][1]) for y, t in q[1:])
         answer = ((x - x.mean())[:, None] * (y - y.mean(0))).sum(0) / ((x - x.mean()) ** 2).sum()
         told = p[0] * ((Rz(r["q"], 100 * p[1], 100 * p[2]) - np.eye(3)) @ P @ r["c0"])
         out[n] = {"turn": r["face"], "answer_per_degree": round(float(np.linalg.norm(answer) / np.linalg.norm((P @ r["c0"]))), 2), "direction_of_the_answer_deg": round(angle(r["c0"][:2], answer)), "swinging_axis_says": round(angle(r["c0"][:2], told)), "fixed_push_says": 180}
-    return {"turns": out, "explained_20_states": round(explained(pairs), 2)}
+    return {"turns": out, "explained of the 20 states, their own tour left out of the fit": {k: round(explained(v), 2) for k, v in fair.items()}, "explained of the change against the unchanged copy": {k: round(explained(v), 2) for k, v in change.items()}}
 
 
 def freer(r) -> np.ndarray:
     """A rival with 20 numbers: a push for every side and every direction of turning, one slope for half and one for quarter turns."""
     F = [P @ r["c0"] * (r["q"] == 2), P @ r["c0"] * (r["q"] != 2)] + [P @ r["W"].T @ np.eye(3)[a] * (r["side"] == s and r["q"] == q) for s in SIDES for q in (2, 1, -1) for a in range(3)]
     return np.array(F)[:, :2].T
+
+
+def turned(r) -> np.ndarray:
+    """The second reader's rival (REVIEW_RCA_G4_2026-12-27.md), written anew: the answer to the crookedness may point in any direction (two numbers for half, two for quarter turns, mirrored by the direction), a push for every side and direction."""
+    c, d = P @ r["c0"], np.array([[0, -1, 0], [1, 0, 0], [0, 0, 0]]) @ r["c0"] * np.sign(r["q"])
+    F = [c * (r["q"] == 2), d * (r["q"] == 2), c * (r["q"] != 2), d * (r["q"] != 2)] + [P @ r["W"].T @ np.eye(3)[a] * (r["side"] == s and r["q"] == q) for s in SIDES for q in (2, 1, -1) for a in range(3)]
+    return np.array(F)[:, :2].T
+
+
+def table_fit(R) -> dict:
+    """The aiming table's real rule: one set of numbers for half turns, one for quarter turns."""
+    return {half: push_fit([r for r in R if (r["q"] == 2) == half]) for half in (True, False) if any((r["q"] == 2) == half for r in R)}
+
+
+def linear(feat):
+    return lambda x: np.linalg.lstsq(np.concatenate([feat(r) for r in x]), np.concatenate([r["w"][:2] for r in x]), rcond=None)[0]
+
+
+def measured(R) -> float:
+    """Arm B's axis taken as measured after the turn; fitted are only the share and both swings."""
+    f = lambda p, r: P @ (p[0] * (Rz(r["q"], 100 * p[1], 100 * p[2]) - np.eye(3)) @ (P @ (r["c0"] - r["b1"])))  # noqa: E731
+    m = least_squares(lambda p: np.concatenate([(r["w"] - f(p, r))[:2] for r in R]), X0[:3]).x
+    return round(explained([(r["w"][:2], f(m, r)[:2]) for r in R]), 2)
 
 
 def swapped(R, seed: int) -> list:
@@ -117,6 +144,10 @@ def main() -> None:
     lsq = lambda x: np.linalg.lstsq(np.concatenate([freer(r) for r in x]), np.concatenate([r["w"][:2] for r in x]), rcond=None)[0]  # noqa: E731
     for n in ("quarter turns", "all"):
         out["left_out_tours_explained"][n]["push per side and direction, 20 numbers"] = round(left_out(groups[n], lsq, lambda m, r: freer(r) @ m), 2)
+    out["left_out_tours_explained"]["all"]["the table's real rule, half and quarter turns apart"] = round(left_out(R, table_fit, lambda m, r: push_features(r) @ m[r["q"] == 2]), 2)
+    for n in groups:
+        out["left_out_tours_explained"][n]["answer in any direction, push per side and direction, 20 numbers"] = round(left_out(groups[n], linear(turned), lambda m, r: turned(r) @ m), 2)
+    out["arm B's axis as measured after the turn, only share and swings fitted"] = measured(R)
     p = fit(R)
     out["explained in sample, true and with the places swapped among like turns"] = [round(explained([(r["w"][:2], swing(m, r["q"], r["side"], r["W"], r["c0"])[:2]) for r in Q]), 2) for Q, m in ((R, p), *((Q, fit(Q)) for Q in (swapped(R, 1), swapped(R, 2), swapped(R, 3))))]
     out["mean square of the twist and what would be left"] = {"half turns without the angle": parts(p, [r for r in R if r["q"] == 2 and r["cell"] != "aimed"]), "quarter turns": parts(p, groups["quarter turns"])}
@@ -125,7 +156,8 @@ def main() -> None:
     left = np.array([r["w"][:2] - swing(p, r["q"], r["side"], r["W"], r["c0"])[:2] for r in R])
     out["left over, mean square (deg2)"] = {"half": round(float((left[[r["q"] == 2 for r in R]] ** 2).sum(1).mean()), 3), "quarter": round(float((left[[r["q"] != 2 for r in R]] ** 2).sum(1).mean()), 3), "about the turn axis": round(float(np.mean([r["w"][2] ** 2 for r in R])), 3)}
     old = fit([r for r in R if r["set"] in ("D10", "PR2")])
-    out["numbers from D10 and PR2 only, tested on PR3 and the aiming flights"] = round(explained([(r["w"][:2], swing(old, r["q"], r["side"], r["W"], r["c0"])[:2]) for r in R if r["set"] not in ("D10", "PR2")]), 2)
+    first, later = [r for r in R if r["set"] in ("D10", "PR2")], [r for r in R if r["set"] not in ("D10", "PR2")]
+    out["numbers from D10 and PR2 only, tested on PR3 and the aiming flights"] = {"swinging axis": round(explained([(r["w"][:2], swing(old, r["q"], r["side"], r["W"], r["c0"])[:2]) for r in later]), 2), "the table's real rule": round(explained([(r["w"][:2], push_features(r) @ table_fit(first)[r["q"] == 2]) for r in later]), 2), "answer in any direction": round(explained([(r["w"][:2], turned(r) @ linear(turned)(first)) for r in later]), 2)}
     out["two-layer tours, nothing fitted on them"] = round(explained([(r["w"][:2], swing(p, r["q"], r["side"], r["W"], r["c0"])[:2]) for r in two]), 2)
     out["cube set by hand (P-233)"] = by_hand(p, R)
     size = np.array([np.linalg.norm(swing(p, r["q"], r["side"], r["W"], r["c0"])) for r in R])

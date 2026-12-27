@@ -35,7 +35,17 @@
    0.59,
    0.23,
    0.83
-  ]
+  ],
+  "95 % range with the rule fitted again in every draw": {
+   "10 tours": [
+    0.02,
+    0.62
+   ],
+   "24 tours": [
+    0.04,
+    0.9
+   ]
+  }
  },
  "half turn, with the angle, ten tours": {
   "at least one in 10 ordinary tours": [
@@ -47,7 +57,17 @@
    0.25,
    0.0,
    0.55
-  ]
+  ],
+  "95 % range with the rule fitted again in every draw": {
+   "10 tours": [
+    0.0,
+    0.43
+   ],
+   "24 tours": [
+    0.0,
+    0.74
+   ]
+  }
  },
  "half turn, with the angle, all": {
   "at least one in 10 ordinary tours": [
