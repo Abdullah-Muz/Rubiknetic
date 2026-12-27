@@ -1,32 +1,33 @@
-# G4 practice round 4 (PR4): rules, draft 1
+# G4 practice round 4 (PR4): rules, draft 2
 
-**DRAFT, 2026-12-27. NOT APPROVED: only the preparation is (P-277).** No tour, plan or freeze is started from this page. The user sees rules and claim before the first tour. **Not final before the root cause analysis (D66) is in: section 9 is kept free for it.** Labels: `FACT` with its source, everything unmarked is `PROPOSAL`.
+**DRAFT, 2026-12-27. NOT APPROVED: only the preparation is (P-277).** No tour, plan or freeze is started from this page. The user sees rules and claim before the first tour. Labels: `FACT` with its source, everything unmarked is `PROPOSAL`. Read with it: `CLAIM_ROUND4.md`, `FOR_THE_USER_ROUND4.md`, `LOG_ROWS_DRAFT.md`, run card `experiments/E9_scored_g4/pilot_r4/RUN_CARD.md`.
 
 > Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.
 
 ## 1. What flies
 
-The robot of round 3 with **two changes, both on in every tour**, each with its own switch, both written into every record:
+The robot of round 3 with **two changes, both on in every tour**, each with its own switch, both named in every record:
 
 | Switch | What it does | What is known |
 |---|---|---|
-| `AIM` | arm A's hand is turned by a fixed angle (at most 1.0 degree) at the receive before a half turn. The angle follows from the plan and one file of fixed numbers, whose checksum stands in every record and in the frozen list | ten development tours: less twist, chance test 0.043, size uncertain, no half turn brought from above the limit to below it (P-271, P-272, P-275) |
+| `AIM` | arm A's hand is turned by a fixed angle (at most 1.0 degree) at the receive before a half turn. The angle follows from the plan and **one file of fixed numbers** (`aim_numbers.json`; its checksum stands beside it, in every record and in the frozen list) | ten development tours: less twist, chance test 0.043, size uncertain (P-271, P-275). It lays the cube near arm B's roll axis, by forecast (`RCA_G4.md` version 2, `09197599`; review `67825e1b`: agreed with points) |
 | `A7D_FINGERS` (way 4) | before a stop for "dropped" the robot looks again as long as arm B's fingers stand at a cube's width, at most 0.6 s | on recorded releases only; the ten tours could not test it (P-272) |
 
-Everything else as in round 3: compiler and its settings, one-layer receives (c1), limits, retries, sensor noise. With both switches off the program is round 3's.
-**Aimed is** every half turn whose receive by arm A comes directly before it. A half turn before arm A's first receive, after a carry in the same grip, or as the second in one grip gets no angle; the record names it. (`FACT`: 2 of 37, 0 and 0 so far.)
+Everything else as in round 3: compiler and settings, one-layer receives (c1), limits, retries, sensor noise. With both switches off the program is round 3's (`FACT`: a test compares the two texts).
+**Aimed is** every half turn whose receive by arm A comes directly before it. A half turn before arm A's first receive, after a carry in the same grip, or as the second in one grip gets no angle; the record names it. (`FACT`: 9 of 392 in all 207 stored plans.)
+**New in the record, read by no decision** (`turn_log.py`, simulation truth, audit only; a test shows it): for every turn the cube's place and arm B's axis in arm A's hand before the grip, gripped, every 22.5 degrees of the roll, and before the fingers open.
 
 ## 2. Tours
 
 | Rule | Value | Where it comes from |
 |---|---|---|
-| Number | **10** | as round 3 (P-212 (2)). More tours prove more, but each one can fail the round: at 1 of 27 half turns above the limit (P-271) and about 2 half turns per tour, ten tours pass in about 1 of 2 cases, twenty in 1 of 4 |
-| Seeds | **28173 to 28182**, moves 528173 to 528182 (seed + 500000), the whole block | first ten of the free reserve 28173-28199 (P-212 (1)); inside the robot's list of allowed seeds |
+| Number | **10** | as round 3 (P-212 (2)). More tours prove more, but each one can fail the round: at 1 of 27 half turns above the limit (P-271), counted alone, ten tours pass in about 1 of 2 cases, twenty in 1 of 4 |
+| Seeds | **28173 to 28182**, moves 528173 to 528182 (seed + 500000), the whole block | first ten of the free reserve 28173-28199 (P-212 (1)); a row of its own, only with the user's yes |
 | Choice | **none.** Not picked for half turns or anything else | the ten aiming tours were picked; this round must stand for ordinary six-move tours |
 | Hold | c1 in every tour | P-211 (a) |
-| Used before? | **no** (`FACT`, 2026-12-27: all 13,725 files on all branches searched for 28173-28199 and 528173-528199; found only as the end of a range, in tests that refuse them, or as chance numbers; no plan, trial or record) | repeated just before the plans are made |
+| Used before? | **no** (`FACT`, 2026-12-27: all 13,725 files on all branches searched for 28173-28199 and 528173-528199; found only as the end of a range, in tests that refuse them, or as chance numbers) | repeated just before the plans are made |
 
-**Plans:** compiled with round 3's settings, then round 3's plan gate, then the gap check with the turned hand. A plan that fails the gate goes back to the user, it is not skipped (as round 3). **A plan that touches, or a gap below 5 mm: the work stops and the user decides** (the limits of P-278, which itself speaks of scored plans). Plans, angles and trial list are committed together before the first tour.
+**Plans:** round 3's settings, then round 3's plan gate, then all gaps, also with the turned hand. A plan that fails the gate goes back to the user, it is not skipped. **A contact, a target not reached, a path not measured, or a gap below 5 mm: the work stops, the user decides about the round; no plan is exchanged** (limits of P-278, which itself speaks of scored plans). Plans, angles, list and gaps are committed before the first tour.
 
 ## 3. Pass and fail
 
@@ -35,82 +36,94 @@ Everything else as in round 3: compiler and its settings, one-layer receives (c1
 | Counts as fail | |
 |---|---|
 | any G4 limit broken in any tour | a turn above 2.0 degrees, a contact, a drop, a false drop alarm, a wrong move, a handoff that moves the cube too far, a refused receive that ends the tour |
-| the record does not show both switches with exactly the registered value, or an angle that is not the table's | the changed judges refuse it |
-| the pose check of the handoffs is FAIL or cannot be made | as round 3 |
-| the planned stop and restart does not work | as round 3 |
+| the record does not name both switches with exactly the registered value, an angle is not the plan's, or an unknown setting appears | both judges refuse it, each with its own reckoning from the plan |
+| the pose check of the handoffs is FAIL or cannot be made; the planned stop and restart does not work | as round 3 |
 
-**No top-up, no second try, no tour taken out afterwards, for whatever reason.** Every tour that runs counts and is reported.
-A carry that moves the cube more than its warning value is a finding, not a failure (P-187).
+If the two judges differ, the round is neither passed nor failed; the user decides. **No top-up, no second try, no tour taken out afterwards, for whatever reason.** A carry that moves the cube more than its warning value is a finding, not a failure (P-187).
 
-**Expected** (`INFERENCE`, second reader `30384ac5`): the round passes in about 5 of 6 cases by the curve, in about 1 of 2 by count alone. Way 4 will probably never act: about 12 of 100 rounds on round 2 and 3's releases, fewer on the ten new tours.
+**Expected** (`INFERENCE`, second reader `67825e1b`; odds of the twist, with 5 % false alarms in 20 tours assumed): the round passes with **0.82** (10 to 90 %: 0.61 to 0.95) by the curve, **0.55 by count alone.** Way 4 will probably not act.
 **What ten of ten would show:** a failure rate per tour of at most 26 % (95 % bound). It is a check that nothing breaks, no proof that the scored run will pass.
 
 ## 4. Stops and restarts, fixed beforehand
 
-Round 3 needed an exception for a restart by hand (V8, P-222), made after its launch. This time the rule stands first.
+Round 3 needed an exception for a restart by hand (V8, P-222), made after its launch. This time the rule stands first, and a program applies it (`starts.py`, tested).
 
-**Why a restart cannot help the result:** the simulation gives the same numbers every time (`FACT`: replays equal bit for bit, D41, P-266 and others). A tour that broke off is flown again from its beginning with the same seed and plan. A finished tour is never flown again.
+**Why a restart cannot help the result:** the simulation gives the same numbers every time (`FACT`: replays equal bit for bit, D41, P-266). A tour that broke off is flown again from its beginning, same seed, same plan. A finished tour is never flown again.
+**After any break: the same command again.** At most **6 starts in all** (the first and 5 more; already G4's limit, `criteria.MAX_STARTS`). The first stop, after the first record, is on purpose.
 
-| Case | Rule |
+| How the start ended (first line that fits) | Called |
 |---|---|
-| Planned | after the first record the run is stopped and restarted once, on purpose |
-| Low memory before a tour | the runner waits, at most 6 hours, then stops (P-186 (3)). Same command again |
-| Killed for memory, window closed, power cut, restart of the computer | same command again. The cause is written down with the system's own lines **before any record is opened** |
-| How often | **at most 6 starts in all,** the planned one included. This is already the limit in G4's rules (`criteria.MAX_STARTS`). After that the round is INCOMPLETE |
-| **The same tour breaks off twice without a kill from outside** | INCOMPLETE: this is a fault of the program, a third try would end the same way |
-| The program reports an error inside a tour | that is a record, and it fails |
-| Any change of a frozen file between two starts | the runner refuses; the round is void |
+| no line about the end | **from outside:** the launcher itself was ended. A program error always comes back to the launcher, which then writes a line. If the computer's start number has changed: restart or power cut; if not: window closed |
+| Ctrl-C, or exit 129, 130, 143 | **from outside,** by hand |
+| a new kernel line "Out of memory: Killed process" or "oom-kill" since the start | **from outside,** memory |
+| the runner waited 6 hours in vain for memory before a tour (P-186 (3)) | **from outside,** no memory |
+| exit 137 without such a line | **from outside:** no program of ours kills itself like this |
+| **anything else:** error text, crash, a worker that vanished without a kernel line | **from inside** |
 
-Nobody opens a record before the last tour has ended or the round is INCOMPLETE. Allowed are the launcher's lines (tour finished, time, memory).
-The run has its own window on the desktop, outside any Claude session; it needs 4 GB free to start and 2 GB before each tour (round 3's values; one tour uses about 0.7 GB, `FACT` round 3).
+**The same tour twice "from inside", or 6 starts used: INCOMPLETE.** The cause is written down before any record is opened. An error that the program catches inside a tour is a record, and it fails. A changed frozen file, or another commit than at the first start: refused.
+Nobody opens a record before the end. The run has its own window; it needs 4 GB free to start and 2 GB before each tour (round 3's values).
 
-## 5. What is written down to explain a failure
+## 5. How a failure is read: rules fixed now, a finding and never a verdict
 
-- per receive: the angle and its source; per half turn: aimed or not, and why not; crookedness before and after, twist;
-- per release: both rules' answers (`present_rule`, `fingers_waited`), arm B's width, the load, what really happened to the cube;
-- the reckoned chance of a false alarm at every release, under both rules, after the round;
-- the table of `DROP_CHECK_PLAN_V2.md`, section 6, says which of the two changes a failure belongs to, or "not separable".
+`turn_reading.py` applies them. Numbers from `RCA_G4.md` version 2, section 10. **A turn above 2.0 degrees gets every name that fits:**
 
-**No comparison copies.** They cost about 100 simulated seconds per tour, step 3 has already measured the angle with them, and a round must fly exactly what the scored run flies. The price: this round cannot say how large the gain is.
+| Name | Rule |
+|---|---|
+| forecast error | aimed, and the cube lies more than **0.5 degrees** from the forecast before arm B grips |
+| unusual drag | the cube follows the swinging axis by more than **0.85** (usual: 0.5 to 0.7) |
+| roll | more than **half** of the twist is about the axis of the turn |
+| turned by itself | more than **0.3 degrees** in arm A's hand while arm A holds alone and does not carry |
+| not explained | none of these |
+
+(`FACT`: 887114 t16, the one turn above 2.0 in the ten tours, is read as forecast error, 1.29, and unusual drag, 0.93.)
+
+**Every release where way 4 waited** is judged by the cube's place in arm B's hand: from the closed grip to the end of the release it may move by at most **1 mm and 2 degrees**, and it must sit within 4.5 mm of the usual depth. `FACT`: "1 mm against the plan" would call 124 of 168 good releases of PR3 and the aiming tours bad; against the closed grip the largest is 0.14 mm. **Not a pass rule, because** the limits were chosen on tours already seen, a new pass rule would make PR4 stricter than the gate it practises for, and G4's own limits judge a real loss or slip anyway. "NOT AS IT SHOULD BE" is reported with the result, and the user sees it before he decides anything.
+Also reported: both rules' answers at every release, the load, the chance of a false alarm under both rules.
+
+**No comparison copies.** Step 3 has measured the angle with them, and a round must fly exactly what the scored run flies. The price: this round cannot say how large the gain is.
 
 ## 6. After the round
 
 | Result | What follows |
 |---|---|
-| **Pass** | the changes go to `main`; PR4 becomes the round of record in place of round 3; then only scoring, report and text may change (P-210 (2) read for PR4). The drop test D45 (before the freeze, P-198), the freeze and the five fault tours D-3 follow in the order the user has decided. **The scored run is a question of its own** |
-| **Fail** | **no fifth round by itself.** Cause analysis from the records, then the user decides. Neither change is kept as "passed", also if only one failed. The robot on `main` is still round 3's |
+| **Pass** | the branch goes to `main` by a true merge, so that the launch commit stays in main's history. Check: no frozen path differs between launch commit and merge (other commits on main are fine if they touch none). PR4 becomes the round of record; its launch commit is the base of the self-check and of the zero-difference check. Then D45, freeze and D-3 in the order the user has decided. **The scored run is a question of its own** |
+| **Fail** | **no fifth round by itself. `main` was never touched, so nothing has to be taken back:** its robot is still round 3's. Neither change is kept as "passed", also if only one failed |
 | **Incomplete or void** | reported as such, the user decides. No partial result |
 
-Either way the round is reported with all its tours, and rounds 1 to 3 stay recorded as they are. After a fail, today's robot has not become better: its known risks stay (P-227), and round 3 may not be presented as if this round had not happened.
-
-**What D-3 and D45 then need:** D-3 (seeds 28135, 28137, 28139, 28141, 28143) flies the code to be frozen, so with both switches on and new plans' angles; its early release (28143) also shows way 4 at a real drop. D45 can run on today's robot and be read for both rules afterwards (`DROP_CHECK_PLAN_V2.md`, section 5).
+Records and reports go to `main` in every case, without the robot program. Rounds 1 to 3 stay recorded as they are. After a fail today's robot has not become better (P-227), and round 3 may not be presented as if this round had not happened.
+**What D-3 and D45 then need:** D-3 (seeds 28135, 28137, 28139, 28141, 28143) flies the code to be frozen, with both switches on; its early release (28143) also shows way 4 at a real drop. D45 can run on today's robot and be read for both rules (`DROP_CHECK_PLAN_V2.md`, section 5). Their launchers name main's folder and round 3; that is to be changed then.
 
 ## 7. Proof before the round, and hours
 
 | Run | What it shows | Hours |
 |---|---|---|
-| **A. One aiming tour of step 3 (887105) with the new program, both switches on.** At its first release the check is told once "no load", so that way 4 must act | the new program flies **exactly** what step 3 flew (bit for bit), its own angles are the table's, and way 4 waits, says "ok" and changes no motion | 1.7 (1.5 to 3) |
-| B. A round 3 tour with both switches off | equals round 3 | 1.9: **can be dropped.** The change consists of whole added lines behind switches (a test compares the texts), so with switches off the same lines run; and run A would already differ if something else had changed |
-| C. A release with noise chosen so that today's rule stops | that way 4 acts on real noise | 2.4: **can be dropped.** Run A makes it act on the real robot program, and recorded signals with 600 noise draws have shown the rest |
+| **A. Aiming tour 887114 of step 3 with the new program, both switches on.** At its first release the check is told once "no load", so that way 4 must act | the new program flies **exactly** what step 3 flew, bit for bit; its own angles are step 3's; way 4 waits, says "ok" and changes no motion; the new log changes nothing. This tour holds the hardest release and the largest twist on record | 2.4 (2 to 4) |
+| B. A round 3 tour with both switches off | equals round 3: **can be dropped,** the texts are compared, and A would already differ | (1.9) |
+| C. A release with noise chosen so that today's rule stops | way 4 on real noise: **can be dropped,** A makes it act, and recorded signals with 600 noise draws have shown the rest | (2.4) |
+
+**If proof run A is not equal, or breaks off with a program error: no round. `main` stays untouched, and the matter goes back to the coordinator and the user.**
 
 | | Usual | Range | Source |
 |---|---|---|---|
-| Proof run A | 1.7 | 1.5 to 3 | step 3's hours without the copies |
-| Ten plans, one after the other, with gap check | 2.3 | 2 to 3.5 | step 3: 2.1; round 3: 3.4 |
+| Proof run A | 2.4 | 2 to 4 | step 3's speed, 627 simulated seconds |
+| Ten plans, one after the other, and gaps | 2.3 | 2 to 3.5 | step 3: 2.1; round 3: 3.4 |
 | Ten tours | 23.4 | 19 to 33 | round 3: 23.4, single tours 1.7 to 3.6 |
-| **Together** | **27.4** | **23 to 40** | the user was told 34 to 38 (P-277) |
+| **Together** | **28** | **23 to 41** | the user was told 34 to 38 (P-277) |
 
-One tour is the most that a cut-off can cost: 1.7 to 3.6 hours.
+## 8. Where it runs, and the order
 
-## 8. Order
+`FACT`, checked: the runner asks for no branch name and no main. It asks for a git that works under Linux, clean frozen files, the same frozen files at every restart, and the package from its own folder. A worktree made by Windows fails the first point. So **everything runs from an own clone** (`C:\dev\Rubiknetic_pr4_run`, `make_clone.sh`, tried) at commits of `g4-round4-kit` that are on GitHub. **`main` gets nothing of it before a pass:** a changed controller there would void round 3 as the round of record (P-210 (2)).
 
-Root cause analysis read, section 9 filled → second reader → rules and claim shown to the user → **his yes to the first tour** → rows in the log → the branch goes to `main` in one step → seeds searched again → proof run A → plans, angles, gap check, one commit → the ten tours.
-**Until his yes nothing goes to `main`:** a changed controller there would void round 3 as the round of record (P-210 (2)).
+Second reader → rules and claim shown to the user → **his yes to the first tour** → rows in the log → clone → proof run A → seeds searched again → plans, gate, angles, second forecast, gaps; commits → `run_pilot.sh --check` → the ten tours → `after_round.sh` → report to the user.
 
-## 9. FREE: findings of the root cause analysis (D66)
+## 9. From the root cause analysis: which table flies
 
-*Nothing is entered yet; its interim note was not pushed when this draft was written.* To be decided from it: does it name a cause that these two changes do not touch? Must a rule above change? Is another value worth recording?
+**Recommendation of the coordinator to the user; not his decision yet: round 4 flies today's table unchanged.** The better rule for quarter turns is worked out beside it from the plans (`beside/angles.json`), committed before the first tour, and read by no program of the robot.
+
+- Why not the better rule now: nearly all its reckoned gain comes from 887114 t16, the turn that gave the idea. On PR3's 19 half turns that could have been aimed it forecasts no better (0.17 against 0.15 deg²). A test that could show the average gain needs about 35 to 100 tours.
+- What this costs: **after a passed round the table is fixed for the scored run; a better one later means another round.** The second forecast helps only if the round fails.
+- If the decision changes: `aim_numbers.json` and `aim_numbers.sha256` are exchanged, no program (`FACT`: tested with such a table). Then P-271 no longer speaks for the table that flies, proof run A must be compared differently, and one test line names the new checksum.
 
 ## 10. Open
 
-The size of the angle's gain; whether way 4 works on a real false alarm; the order of D45 and D-3; everything section 9 may bring.
+The table (section 9). The size of the angle's gain. Whether way 4 works on a real false alarm. The order of D45 and D-3. Why some turns drag the cube along more fully, and why a cube turned by itself in s28165.

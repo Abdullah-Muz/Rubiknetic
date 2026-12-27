@@ -15,7 +15,7 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 | 5 | **The ten tours** | 23.4 (19 to 33) | the same with `run_pilot.sh` |
 | 6 | Reports and reading, no simulation | 0.3 | the same with `after_round.sh` |
 
-**Between the steps the coordinator commits and pushes** (each program prints what) and fetches in the clone: after 2 the result `proof_a/RESULT.json`; after 3a plans, list and second forecast; after 3b the gaps. The seeds are searched once more in all branches before 3a. The programs refuse if this is missing.
+**Between the steps the coordinator commits in the clone and pushes from there with Windows git** (`git -C C:\dev\Rubiknetic_pr4_run ...`; each program prints which files): after 2 the result `proof_a/RESULT.json`; after 3a plans, list and second forecast; after 3b the gaps. The seeds are searched once more in all branches before 3a. The programs refuse if this is missing.
 
 ## What stops the work
 

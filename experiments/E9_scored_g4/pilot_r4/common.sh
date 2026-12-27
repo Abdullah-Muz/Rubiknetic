@@ -22,10 +22,11 @@ right_place() {
 }
 pushed() { $G merge-base --is-ancestor HEAD "origin/$BRANCH" 2> /dev/null || die "this commit is not on GitHub yet (push it, then: git fetch origin)"; }
 model_there() { $P -B tools/install_artifact_bundle.py --check > /dev/null || die "the robot's model files are missing or differ (RUN_CARD.md, step 1)"; }
-alone() {
-  local o
-  o=$($PSCMD | RE='seq_tour[.]py|replay[A-Za-z0-9_]*[.]py|after_pilot_queue|E9_scored_g4/run[.]py|compile_batch[.]py|plan_provenance[.]py|selfcheck[.]py|run_pilot[.]sh|run_smoke[.]sh|compile_plans[.]sh|D45_drop_injection|make_tour_gif|proof_run_a[.]py|gaps_aimed[.]py|gap_check[.]py|aim3?_launch' \
-    awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["RE"]')
+alone() {                                              # not others: what called this one, and unit tests
+  local o p=$$ up=" "
+  while [ "${p:-0}" -gt 1 ]; do up="$up$p "; p=$(awk '/^PPid:/ {print $2}' "/proc/$p/status" 2> /dev/null); done
+  o=$($PSCMD | RE='(^|[ /])(seq_tour[.]py|replay[A-Za-z0-9_]*[.]py|after_pilot_queue|E9_scored_g4/run[.]py|compile_batch[.]py|plan_provenance[.]py|selfcheck[.]py|run_pilot[.]sh|run_smoke[.]sh|compile_plans[.]sh|D45_drop_injection|make_tour_gif|proof_run_a[.]py|gaps_aimed[.]py|gap_check[.]py|aim3?_launch)' \
+    awk -v me=$$ -v up="$up" 'NR > 1 && $2 != me && !index(up, " " $1 " ") && $0 !~ /pytest/ && $0 ~ ENVIRON["RE"]')
   [ -z "$o" ] || die "another simulation of this project is running (one at a time):
 $o"
 }

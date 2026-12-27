@@ -285,6 +285,8 @@ def test_whole_way_refusals(clone):
     assert not (d / K / "logs").exists() and not (d / K / "run").exists()
     (d.parent / "ps_extra").write_text("  77  1 python experiments/E9_scored_g4/run.py smoke\n")
     assert go(d)[0] == 2 and "one at a time" in go(d)[1]
+    (d.parent / "ps_extra").write_text("  78  1 python -m pytest tests/test_g4_plan_provenance.py\n")
+    assert go(d, "run_pilot.sh", "--check")[0] == 0
     (d.parent / "ps_extra").unlink()
     f = d / K / "gaps.json"
     text = f.read_text()
