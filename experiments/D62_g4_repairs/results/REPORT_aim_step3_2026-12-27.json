@@ -1,0 +1,1574 @@
+{
+ "what": "Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.",
+ "always_with_it": "Ten development tours, picked for half turns. Not a practice round. No rate for G4 follows.",
+ "row": "P-260",
+ "page": "DESIGN_AIM_V3.md",
+ "unscored": true,
+ "word": "LESS TWIST IN NEW TOURS",
+ "ended_at_the_look": false,
+ "whole tours": "9 of 10 whole tours would have passed G4's own rules",
+ "the others failed by": {
+  "887114": [
+   "5.2 core-rot",
+   "5.4 missed-detections"
+  ]
+ },
+ "first line": {
+  "mean square with the angle": 0.727,
+  "without it": 1.176,
+  "today's robot so far (37 half turns)": 0.94,
+  "in round 3": 0.77,
+  "share of turns above 1.0 degree without the angle": 0.407,
+  "G without the three largest without the angle": 0.22
+ },
+ "G": 0.382,
+ "chance_test": 0.043,
+ "pairs": 27,
+ "left_out": [],
+ "G of the first counted turn of each tour": 0.36,
+ "G of the later ones": 0.389,
+ "G without one tour": {
+  "887101": 0.379,
+  "887104": 0.351,
+  "887105": 0.432,
+  "887107": 0.339,
+  "887108": 0.364,
+  "887111": 0.462,
+  "887114": 0.397,
+  "887115": 0.442,
+  "887116": 0.305,
+  "887117": 0.339
+ },
+ "side reading, no word": {
+  "aimed only from (degrees)": 0.57,
+  "G": 0.308,
+  "aimed": 11
+ },
+ "smaller": [
+  18,
+  27
+ ],
+ "largest": {
+  "without": 2.833,
+  "with": 2.116
+ },
+ "with the angle above 1.5": [
+  "d887114 t16",
+  "d887115 t16"
+ ],
+ "above 2.0 with and without": [
+  "d887114 t16"
+ ],
+ "slope": {
+  "value": -1.34,
+  "low": -1.481,
+  "high": -1.188
+ },
+ "mean_square_across_the_approach_deg2": {
+  "before the turn": {
+   "without": 0.397,
+   "with": 0.529,
+   "turns": 27
+  },
+  "twist": {
+   "without": 1.114,
+   "with": 0.646,
+   "turns": 27
+  },
+  "after the turn": {
+   "without": 0.826,
+   "with": 0.443,
+   "turns": 27
+  },
+  "after the next handoff": {
+   "without": 1.542,
+   "with": 1.152,
+   "turns": 23
+  }
+ },
+ "ended_early": {},
+ "turns that do not count above 2.0": [],
+ "false_alarm_chance": {
+  "per tour": {
+   "887101": 0.0,
+   "887104": 0.0,
+   "887105": 0.0,
+   "887107": 0.0,
+   "887108": 0.0,
+   "887111": 0.0,
+   "887114": 0.0,
+   "887115": 0.0,
+   "887116": 0.0,
+   "887117": 0.0
+  },
+  "releases above 0.001": {},
+  "note": "chance that the check would have stopped the tour under other noise; PR3: 0.02 per tour"
+ },
+ "forecast": {
+  "less twist": 0.55,
+  "not decided": 0.25,
+  "does not help": 0.13,
+  "STOP": 0.07,
+  "G": 0.4
+ },
+ "replaced": [],
+ "pairs_deg": [
+  {
+   "tour": 887101,
+   "turn": "t6",
+   "move": "D2",
+   "side": "+x",
+   "angle": [
+    0.1512,
+    -0.1718
+   ],
+   "wanted": 0.2289,
+   "without the angle": 0.4258,
+   "with it": 0.1923,
+   "without": {
+    "before the turn": [
+     -0.2628,
+     -0.2418
+    ],
+    "twist": [
+     -0.3621,
+     0.2234
+    ],
+    "after the turn": [
+     -0.6256,
+     -0.0194
+    ],
+    "after the next handoff": [
+     0.7455,
+     -0.2313
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.442,
+     -0.0805
+    ],
+    "twist": [
+     -0.1145,
+     0.1168
+    ],
+    "after the turn": [
+     -0.5569,
+     0.0363
+    ],
+    "after the next handoff": [
+     0.6981,
+     -0.1691
+    ]
+   }
+  },
+  {
+   "tour": 887101,
+   "turn": "t16",
+   "move": "D2",
+   "side": "+x",
+   "angle": [
+    -0.1203,
+    -0.0469
+   ],
+   "wanted": 0.1291,
+   "without the angle": 0.4907,
+   "with it": 0.3681,
+   "without": {
+    "before the turn": [
+     -0.2136,
+     -0.1097
+    ],
+    "twist": [
+     -0.0123,
+     -0.4768
+    ],
+    "after the turn": [
+     -0.2258,
+     -0.5863
+    ],
+    "after the next handoff": [
+     0.847,
+     -0.6214
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.1391,
+     -0.1084
+    ],
+    "twist": [
+     -0.2669,
+     -0.2363
+    ],
+    "after the turn": [
+     -0.406,
+     -0.3447
+    ],
+    "after the next handoff": [
+     0.9924,
+     -0.4069
+    ]
+   }
+  },
+  {
+   "tour": 887104,
+   "turn": "t6",
+   "move": "B2",
+   "side": "-y",
+   "angle": [
+    0.5509,
+    -0.8346
+   ],
+   "wanted": 1.1968,
+   "without the angle": 1.0408,
+   "with it": 0.1997,
+   "without": {
+    "before the turn": [
+     0.3193,
+     -0.4003
+    ],
+    "twist": [
+     -0.888,
+     0.5367
+    ],
+    "after the turn": [
+     -0.5715,
+     0.1321
+    ],
+    "after the next handoff": [
+     -0.1035,
+     -0.907
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.1056,
+     0.4995
+    ],
+    "twist": [
+     0.068,
+     -0.1267
+    ],
+    "after the turn": [
+     -0.0363,
+     0.3732
+    ],
+    "after the next handoff": [
+     -0.4858,
+     -0.8925
+    ]
+   }
+  },
+  {
+   "tour": 887104,
+   "turn": "t14",
+   "move": "B2",
+   "side": "+x",
+   "angle": [
+    0.3493,
+    -0.1751
+   ],
+   "wanted": 0.3908,
+   "without the angle": 0.8763,
+   "with it": 0.428,
+   "without": {
+    "before the turn": [
+     0.0845,
+     -0.1614
+    ],
+    "twist": [
+     -0.7481,
+     -0.4496
+    ],
+    "after the turn": [
+     -0.6636,
+     -0.6112
+    ],
+    "after the next handoff": [
+     0.6575,
+     -0.9837
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.267,
+     -0.1072
+    ],
+    "twist": [
+     -0.3528,
+     -0.2236
+    ],
+    "after the turn": [
+     -0.6198,
+     -0.3307
+    ],
+    "after the next handoff": [
+     0.7882,
+     -0.533
+    ]
+   }
+  },
+  {
+   "tour": 887105,
+   "turn": "t6",
+   "move": "L2",
+   "side": "+x",
+   "angle": [
+    0.93,
+    0.1499
+   ],
+   "wanted": 0.942,
+   "without the angle": 0.5817,
+   "with it": 0.5975,
+   "without": {
+    "before the turn": [
+     0.2612,
+     0.0741
+    ],
+    "twist": [
+     -0.4424,
+     -0.3771
+    ],
+    "after the turn": [
+     -0.1819,
+     -0.3024
+    ],
+    "after the next handoff": [
+     0.523,
+     -0.4146
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.5723,
+     -0.0199
+    ],
+    "twist": [
+     0.5058,
+     0.309
+    ],
+    "after the turn": [
+     -0.066,
+     0.2887
+    ],
+    "after the next handoff": [
+     0.5346,
+     0.1826
+    ]
+   }
+  },
+  {
+   "tour": 887105,
+   "turn": "t10",
+   "move": "B2",
+   "side": "-y",
+   "angle": [
+    0.891,
+    -0.4138
+   ],
+   "wanted": 0.9824,
+   "without the angle": 0.2475,
+   "with it": 1.2096,
+   "without": {
+    "before the turn": [
+     -0.2119,
+     0.2457
+    ],
+    "twist": [
+     0.0792,
+     -0.1728
+    ],
+    "after the turn": [
+     -0.1337,
+     0.0726
+    ],
+    "after the next handoff": [
+     -0.1134,
+     0.4249
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.8049,
+     0.6039
+    ],
+    "twist": [
+     1.1228,
+     -0.2164
+    ],
+    "after the turn": [
+     0.3185,
+     0.3829
+    ],
+    "after the next handoff": [
+     -0.6472,
+     0.0559
+    ]
+   }
+  },
+  {
+   "tour": 887107,
+   "turn": "t2",
+   "move": "L2",
+   "side": "-y",
+   "angle": [
+    0.7532,
+    -0.6028
+   ],
+   "wanted": 0.9647,
+   "without the angle": 1.0416,
+   "with it": 0.8566,
+   "without": {
+    "before the turn": [
+     0.0583,
+     -0.1705
+    ],
+    "twist": [
+     -0.68,
+     0.7704
+    ],
+    "after the turn": [
+     -0.623,
+     0.5989
+    ],
+    "after the next handoff": [
+     -0.4463,
+     -0.5508
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.6672,
+     0.5817
+    ],
+    "twist": [
+     0.8195,
+     -0.1239
+    ],
+    "after the turn": [
+     0.1536,
+     0.4603
+    ],
+    "after the next handoff": [
+     -0.6102,
+     -0.5464
+    ]
+   }
+  },
+  {
+   "tour": 887107,
+   "turn": "t4",
+   "move": "R2",
+   "side": "+y",
+   "angle": [
+    0.3869,
+    0.6105
+   ],
+   "wanted": 0.7228,
+   "without the angle": 1.237,
+   "with it": 0.7212,
+   "without": {
+    "before the turn": [
+     -0.3396,
+     0.2824
+    ],
+    "twist": [
+     0.5034,
+     -1.0507
+    ],
+    "after the turn": [
+     0.1609,
+     -0.7689
+    ],
+    "after the next handoff": [
+     -0.3351,
+     1.0564
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.709,
+     -0.4435
+    ],
+    "twist": [
+     0.5246,
+     0.2131
+    ],
+    "after the turn": [
+     -0.1854,
+     -0.2297
+    ],
+    "after the next handoff": [
+     -0.6842,
+     0.6816
+    ]
+   }
+  },
+  {
+   "tour": 887107,
+   "turn": "t12",
+   "move": "B2",
+   "side": "+y",
+   "angle": [
+    0.0965,
+    0.0938
+   ],
+   "wanted": 0.1346,
+   "without the angle": 0.9511,
+   "with it": 0.6664,
+   "without": {
+    "before the turn": [
+     0.3218,
+     -0.0001
+    ],
+    "twist": [
+     -0.2707,
+     -0.9086
+    ],
+    "after the turn": [
+     0.0589,
+     -0.9112
+    ],
+    "after the next handoff": [
+     -0.335,
+     1.2499
+    ]
+   },
+   "with": {
+    "before the turn": [
+     0.2536,
+     -0.168
+    ],
+    "twist": [
+     -0.3387,
+     -0.5637
+    ],
+    "after the turn": [
+     -0.081,
+     -0.7345
+    ],
+    "after the next handoff": [
+     -0.4628,
+     1.0349
+    ]
+   }
+  },
+  {
+   "tour": 887107,
+   "turn": "t14",
+   "move": "D2",
+   "side": "-y",
+   "angle": [
+    0.1603,
+    -0.2628
+   ],
+   "wanted": 0.3079,
+   "without the angle": 0.9333,
+   "with it": 0.7878,
+   "without": {
+    "before the turn": [
+     -0.5198,
+     -0.127
+    ],
+    "twist": [
+     0.3902,
+     0.7944
+    ],
+    "after the turn": [
+     -0.1223,
+     0.6649
+    ],
+    "after the next handoff": [
+     -0.6541,
+     0.4106
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.583,
+     0.1204
+    ],
+    "twist": [
+     0.6127,
+     0.3951
+    ],
+    "after the turn": [
+     0.0337,
+     0.5111
+    ],
+    "after the next handoff": [
+     -0.642,
+     0.4442
+    ]
+   }
+  },
+  {
+   "tour": 887107,
+   "turn": "t16",
+   "move": "U2",
+   "side": "+y",
+   "angle": [
+    0.3382,
+    0.5601
+   ],
+   "wanted": 0.6543,
+   "without the angle": 1.1105,
+   "with it": 0.1441,
+   "without": {
+    "before the turn": [
+     -0.0472,
+     0.3057
+    ],
+    "twist": [
+     0.0192,
+     -1.1096
+    ],
+    "after the turn": [
+     -0.0222,
+     -0.8038
+    ],
+    "after the next handoff": null
+   },
+   "with": {
+    "before the turn": [
+     -0.3252,
+     -0.3577
+    ],
+    "twist": [
+     0.0548,
+     0.1106
+    ],
+    "after the turn": [
+     -0.2712,
+     -0.2466
+    ],
+    "after the next handoff": null
+   }
+  },
+  {
+   "tour": 887108,
+   "turn": "t10",
+   "move": "L2",
+   "side": "+x",
+   "angle": [
+    0.7266,
+    0.4722
+   ],
+   "wanted": 0.8666,
+   "without the angle": 1.1922,
+   "with it": 0.7558,
+   "without": {
+    "before the turn": [
+     0.3451,
+     -0.5003
+    ],
+    "twist": [
+     -0.7556,
+     -0.9218
+    ],
+    "after the turn": [
+     -0.4105,
+     -1.4222
+    ],
+    "after the next handoff": [
+     1.9187,
+     0.7783
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.3148,
+     -0.9696
+    ],
+    "twist": [
+     -0.4433,
+     0.6043
+    ],
+    "after the turn": [
+     -0.7584,
+     -0.3647
+    ],
+    "after the next handoff": [
+     0.9115,
+     0.6384
+    ]
+   }
+  },
+  {
+   "tour": 887108,
+   "turn": "t16",
+   "move": "L2",
+   "side": "-y",
+   "angle": [
+    0.4855,
+    -0.4165
+   ],
+   "wanted": 0.6397,
+   "without the angle": 0.8819,
+   "with it": 0.4966,
+   "without": {
+    "before the turn": [
+     -0.0179,
+     -0.2993
+    ],
+    "twist": [
+     -0.3871,
+     0.7835
+    ],
+    "after the turn": [
+     -0.4029,
+     0.4854
+    ],
+    "after the next handoff": null
+   },
+   "with": {
+    "before the turn": [
+     -0.3388,
+     0.133
+    ],
+    "twist": [
+     0.4121,
+     0.2663
+    ],
+    "after the turn": [
+     0.0742,
+     0.3984
+    ],
+    "after the next handoff": null
+   }
+  },
+  {
+   "tour": 887111,
+   "turn": "t8",
+   "move": "F2",
+   "side": "+y",
+   "angle": [
+    -0.125,
+    0.027
+   ],
+   "wanted": 0.1279,
+   "without the angle": 0.8736,
+   "with it": 1.1902,
+   "without": {
+    "before the turn": [
+     0.8318,
+     0.5938
+    ],
+    "twist": [
+     -0.7397,
+     -0.0868
+    ],
+    "after the turn": [
+     0.0942,
+     0.5063
+    ],
+    "after the next handoff": [
+     -0.472,
+     0.3974
+    ]
+   },
+   "with": {
+    "before the turn": [
+     1.0077,
+     0.4695
+    ],
+    "twist": [
+     -1.0445,
+     -0.0397
+    ],
+    "after the turn": [
+     -0.0346,
+     0.4286
+    ],
+    "after the next handoff": [
+     -0.4212,
+     0.4616
+    ]
+   }
+  },
+  {
+   "tour": 887111,
+   "turn": "t12",
+   "move": "R2",
+   "side": "+y",
+   "angle": [
+    -0.0468,
+    0.3884
+   ],
+   "wanted": 0.3912,
+   "without the angle": 0.7227,
+   "with it": 1.1748,
+   "without": {
+    "before the turn": [
+     0.066,
+     0.4493
+    ],
+    "twist": [
+     0.2317,
+     0.4426
+    ],
+    "after the turn": [
+     0.3011,
+     0.8908
+    ],
+    "after the next handoff": [
+     -0.5939,
+     0.5247
+    ]
+   },
+   "with": {
+    "before the turn": [
+     0.1497,
+     0.0182
+    ],
+    "twist": [
+     -0.1429,
+     1.0437
+    ],
+    "after the turn": [
+     0.0101,
+     1.0617
+    ],
+    "after the next handoff": [
+     -0.582,
+     0.5226
+    ]
+   }
+  },
+  {
+   "tour": 887111,
+   "turn": "t14",
+   "move": "D2",
+   "side": "+x",
+   "angle": [
+    -0.0262,
+    -0.0903
+   ],
+   "wanted": 0.094,
+   "without the angle": 0.7825,
+   "with it": 0.7538,
+   "without": {
+    "before the turn": [
+     0.0516,
+     -0.6075
+    ],
+    "twist": [
+     -0.769,
+     0.1129
+    ],
+    "after the turn": [
+     -0.7177,
+     -0.4933
+    ],
+    "after the next handoff": [
+     1.3297,
+     -0.7265
+    ]
+   },
+   "with": {
+    "before the turn": [
+     0.0555,
+     -0.5214
+    ],
+    "twist": [
+     -0.7462,
+     0.0059
+    ],
+    "after the turn": [
+     -0.6912,
+     -0.5142
+    ],
+    "after the next handoff": [
+     1.2988,
+     -0.7791
+    ]
+   }
+  },
+  {
+   "tour": 887111,
+   "turn": "t18",
+   "move": "F2",
+   "side": "+y",
+   "angle": [
+    0.1002,
+    -0.1277
+   ],
+   "wanted": 0.1623,
+   "without the angle": 0.5693,
+   "with it": 0.6102,
+   "without": {
+    "before the turn": [
+     -0.4285,
+     -0.3871
+    ],
+    "twist": [
+     0.1711,
+     -0.2631
+    ],
+    "after the turn": [
+     -0.2601,
+     -0.649
+    ],
+    "after the next handoff": null
+   },
+   "with": {
+    "before the turn": [
+     -0.4863,
+     -0.3497
+    ],
+    "twist": [
+     0.2642,
+     -0.3448
+    ],
+    "after the turn": [
+     -0.2246,
+     -0.6936
+    ],
+    "after the next handoff": null
+   }
+  },
+  {
+   "tour": 887114,
+   "turn": "t4",
+   "move": "B2",
+   "side": "+y",
+   "angle": [
+    0.1511,
+    0.3003
+   ],
+   "wanted": 0.3362,
+   "without the angle": 0.2106,
+   "with it": 0.6763,
+   "without": {
+    "before the turn": [
+     -0.1847,
+     -0.4605
+    ],
+    "twist": [
+     0.1913,
+     -0.0394
+    ],
+    "after the turn": [
+     0.0065,
+     -0.4984
+    ],
+    "after the next handoff": [
+     -0.3227,
+     0.8961
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.315,
+     -0.8309
+    ],
+    "twist": [
+     0.2151,
+     0.6411
+    ],
+    "after the turn": [
+     -0.1046,
+     -0.1883
+    ],
+    "after the next handoff": [
+     -0.3918,
+     0.7414
+    ]
+   }
+  },
+  {
+   "tour": 887114,
+   "turn": "t8",
+   "move": "U2",
+   "side": "+y",
+   "angle": [
+    0.183,
+    0.0878
+   ],
+   "wanted": 0.2029,
+   "without the angle": 0.5415,
+   "with it": 0.7655,
+   "without": {
+    "before the turn": [
+     0.0454,
+     -1.0084
+    ],
+    "twist": [
+     -0.3369,
+     0.4184
+    ],
+    "after the turn": [
+     -0.2939,
+     -0.5915
+    ],
+    "after the next handoff": [
+     -0.5033,
+     1.118
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.1056,
+     -1.0732
+    ],
+    "twist": [
+     -0.244,
+     0.7165
+    ],
+    "after the turn": [
+     -0.3532,
+     -0.3575
+    ],
+    "after the next handoff": [
+     -0.5723,
+     0.9549
+    ]
+   }
+  },
+  {
+   "tour": 887114,
+   "turn": "t16",
+   "move": "F2",
+   "side": "+y",
+   "angle": [
+    0.085,
+    0.1766
+   ],
+   "wanted": 0.196,
+   "without the angle": 2.8329,
+   "with it": 2.1157,
+   "without": {
+    "before the turn": [
+     -0.2472,
+     0.9737
+    ],
+    "twist": [
+     0.6536,
+     -2.7459
+    ],
+    "after the turn": [
+     0.4035,
+     -1.7729
+    ],
+    "after the next handoff": [
+     -0.0591,
+     2.0366
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.3031,
+     0.6065
+    ],
+    "twist": [
+     0.5828,
+     -1.9977
+    ],
+    "after the turn": [
+     0.2777,
+     -1.3914
+    ],
+    "after the next handoff": [
+     -0.1664,
+     1.7532
+    ]
+   }
+  },
+  {
+   "tour": 887115,
+   "turn": "t10",
+   "move": "L2",
+   "side": "+x",
+   "angle": [
+    0.2338,
+    -0.2686
+   ],
+   "wanted": 0.3561,
+   "without the angle": 1.0051,
+   "with it": 0.9344,
+   "without": {
+    "before the turn": [
+     0.3453,
+     -1.027
+    ],
+    "twist": [
+     -0.9615,
+     -0.2772
+    ],
+    "after the turn": [
+     -0.6177,
+     -1.3023
+    ],
+    "after the next handoff": [
+     0.7953,
+     -1.5133
+    ]
+   },
+   "with": {
+    "before the turn": [
+     0.1067,
+     -0.7771
+    ],
+    "twist": [
+     -0.9314,
+     0.0301
+    ],
+    "after the turn": [
+     -0.8251,
+     -0.7444
+    ],
+    "after the next handoff": [
+     1.1692,
+     -0.8899
+    ]
+   }
+  },
+  {
+   "tour": 887115,
+   "turn": "t16",
+   "move": "F2",
+   "side": "+y",
+   "angle": [
+    0.0876,
+    0.0744
+   ],
+   "wanted": 0.1149,
+   "without the angle": 1.3389,
+   "with it": 1.6046,
+   "without": {
+    "before the turn": [
+     0.4156,
+     -1.3743
+    ],
+    "twist": [
+     -1.0278,
+     0.8576
+    ],
+    "after the turn": [
+     -0.619,
+     -0.5246
+    ],
+    "after the next handoff": null
+   },
+   "with": {
+    "before the turn": [
+     0.2983,
+     -1.4776
+    ],
+    "twist": [
+     -0.9054,
+     1.3243
+    ],
+    "after the turn": [
+     -0.6164,
+     -0.1595
+    ],
+    "after the next handoff": null
+   }
+  },
+  {
+   "tour": 887116,
+   "turn": "t14",
+   "move": "B2",
+   "side": "-y",
+   "angle": [
+    0.6289,
+    -0.7775
+   ],
+   "wanted": 1.2645,
+   "without the angle": 1.267,
+   "with it": 0.252,
+   "without": {
+    "before the turn": [
+     0.1732,
+     -0.4672
+    ],
+    "twist": [
+     -0.9822,
+     0.8002
+    ],
+    "after the turn": [
+     -0.8125,
+     0.3287
+    ],
+    "after the next handoff": [
+     -0.1478,
+     -0.7964
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.0188,
+     0.34
+    ],
+    "twist": [
+     -0.2136,
+     0.0611
+    ],
+    "after the turn": [
+     -0.2323,
+     0.4
+    ],
+    "after the next handoff": [
+     -0.5631,
+     -0.9205
+    ]
+   }
+  },
+  {
+   "tour": 887116,
+   "turn": "t16",
+   "move": "F2",
+   "side": "+y",
+   "angle": [
+    0.3904,
+    0.667
+   ],
+   "wanted": 0.7728,
+   "without the angle": 1.8755,
+   "with it": 1.0181,
+   "without": {
+    "before the turn": [
+     -0.2673,
+     0.3394
+    ],
+    "twist": [
+     0.5363,
+     -1.649
+    ],
+    "after the turn": [
+     0.2603,
+     -1.3114
+    ],
+    "after the next handoff": [
+     -0.215,
+     1.6669
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.7102,
+     -0.4122
+    ],
+    "twist": [
+     0.5929,
+     -0.2742
+    ],
+    "after the turn": [
+     -0.1219,
+     -0.6853
+    ],
+    "after the next handoff": [
+     -0.4276,
+     1.1449
+    ]
+   }
+  },
+  {
+   "tour": 887117,
+   "turn": "t2",
+   "move": "F2",
+   "side": "+x",
+   "angle": [
+    0.2249,
+    0.4591
+   ],
+   "wanted": 0.5112,
+   "without the angle": 0.1899,
+   "with it": 0.541,
+   "without": {
+    "before the turn": [
+     -0.2866,
+     -0.1535
+    ],
+    "twist": [
+     0.1558,
+     -0.0634
+    ],
+    "after the turn": [
+     -0.1309,
+     -0.2167
+    ],
+    "after the next handoff": [
+     0.4342,
+     0.5358
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.4258,
+     -0.4854
+    ],
+    "twist": [
+     0.1275,
+     0.5053
+    ],
+    "after the turn": [
+     -0.2985,
+     0.0204
+    ],
+    "after the next handoff": [
+     0.3004,
+     0.5321
+    ]
+   }
+  },
+  {
+   "tour": 887117,
+   "turn": "t12",
+   "move": "L2",
+   "side": "+y",
+   "angle": [
+    0.1434,
+    -0.2206
+   ],
+   "wanted": 0.2632,
+   "without the angle": 0.6387,
+   "with it": 0.1082,
+   "without": {
+    "before the turn": [
+     0.1455,
+     0.2707
+    ],
+    "twist": [
+     -0.2766,
+     0.5744
+    ],
+    "after the turn": [
+     -0.1356,
+     0.843
+    ],
+    "after the next handoff": [
+     -0.8756,
+     1.0969
+    ]
+   },
+   "with": {
+    "before the turn": [
+     0.0072,
+     0.5865
+    ],
+    "twist": [
+     0.0648,
+     -0.0858
+    ],
+    "after the turn": [
+     0.0726,
+     0.5013
+    ],
+    "after the next handoff": [
+     -0.6405,
+     1.1466
+    ]
+   }
+  },
+  {
+   "tour": 887117,
+   "turn": "t14",
+   "move": "B2",
+   "side": "+x",
+   "angle": [
+    0.9908,
+    -0.1353
+   ],
+   "wanted": 1.379,
+   "without the angle": 1.5211,
+   "with it": 0.374,
+   "without": {
+    "before the turn": [
+     0.6243,
+     -0.6194
+    ],
+    "twist": [
+     -1.4425,
+     -0.4744
+    ],
+    "after the turn": [
+     -0.8205,
+     -1.0886
+    ],
+    "after the next handoff": [
+     1.4692,
+     -1.3101
+    ]
+   },
+   "with": {
+    "before the turn": [
+     -0.2225,
+     -0.4867
+    ],
+    "twist": [
+     -0.3346,
+     -0.1146
+    ],
+    "after the turn": [
+     -0.5581,
+     -0.5995
+    ],
+    "after the next handoff": [
+     1.1492,
+     -0.9215
+    ]
+   }
+  }
+ ],
+ "machine_hours": 29.78,
+ "starts": [
+  {
+   "job": "trial",
+   "code": 0,
+   "seconds": 1891.1
+  },
+  {
+   "job": "plan_887101",
+   "code": 0,
+   "seconds": 806.2
+  },
+  {
+   "job": "gaps_887101",
+   "code": 0,
+   "seconds": 8.6
+  },
+  {
+   "job": "plan_887104",
+   "code": 0,
+   "seconds": 821.9
+  },
+  {
+   "job": "gaps_887104",
+   "code": 0,
+   "seconds": 9.1
+  },
+  {
+   "job": "plan_887105",
+   "code": 0,
+   "seconds": 542.1
+  },
+  {
+   "job": "gaps_887105",
+   "code": 0,
+   "seconds": 9.7
+  },
+  {
+   "job": "plan_887107",
+   "code": 0,
+   "seconds": 659.0
+  },
+  {
+   "job": "gaps_887107",
+   "code": 0,
+   "seconds": 11.0
+  },
+  {
+   "job": "plan_887108",
+   "code": 0,
+   "seconds": 764.1
+  },
+  {
+   "job": "gaps_887108",
+   "code": 0,
+   "seconds": 8.5
+  },
+  {
+   "job": "plan_887111",
+   "code": 0,
+   "seconds": 775.9
+  },
+  {
+   "job": "gaps_887111",
+   "code": 0,
+   "seconds": 12.1
+  },
+  {
+   "job": "plan_887114",
+   "code": 0,
+   "seconds": 733.2
+  },
+  {
+   "job": "gaps_887114",
+   "code": 0,
+   "seconds": 9.8
+  },
+  {
+   "job": "plan_887115",
+   "code": 0,
+   "seconds": 691.2
+  },
+  {
+   "job": "gaps_887115",
+   "code": 0,
+   "seconds": 11.7
+  },
+  {
+   "job": "plan_887116",
+   "code": 0,
+   "seconds": 989.7
+  },
+  {
+   "job": "gaps_887116",
+   "code": 0,
+   "seconds": 9.1
+  },
+  {
+   "job": "plan_887117",
+   "code": 0,
+   "seconds": 801.1
+  },
+  {
+   "job": "gaps_887117",
+   "code": 0,
+   "seconds": 9.9
+  },
+  {
+   "job": "d887101",
+   "code": 0,
+   "seconds": 8633.6
+  },
+  {
+   "job": "d887104",
+   "code": 0,
+   "seconds": 8531.0
+  },
+  {
+   "job": "d887105",
+   "code": 0,
+   "seconds": 7157.2
+  },
+  {
+   "job": "d887107",
+   "code": 0,
+   "seconds": 12031.6
+  },
+  {
+   "job": "d887108",
+   "code": 0,
+   "seconds": 10159.6
+  },
+  {
+   "job": "d887111",
+   "code": 0,
+   "seconds": 13642.4
+  },
+  {
+   "job": "d887114",
+   "code": 0,
+   "seconds": 12832.6
+  },
+  {
+   "job": "d887115",
+   "code": 0,
+   "seconds": 8059.9
+  },
+  {
+   "job": "d887116",
+   "code": 0,
+   "seconds": 9348.6
+  },
+  {
+   "job": "d887117",
+   "code": 0,
+   "seconds": 7233.4
+  }
+ ]
+}
