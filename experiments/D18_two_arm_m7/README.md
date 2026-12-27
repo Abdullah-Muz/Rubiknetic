@@ -248,3 +248,5 @@ it.
 - `INFERENCE`: a transient file-read failure on `/mnt/c` with 8 parallel processes.
 - The log is kept as `logs/tune/..._CRASHED_startup.txt`. The configuration was rerun alone and passed.
 - The G2 runner must treat this as a harness error (a failing record and a resume), never a silent pass.
+
+**Not in the repository (note, 2026-12-24):** the files in `logs/` named on this page. They are git-ignored. Run times and messages quoted from them cannot be checked from a clone.

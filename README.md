@@ -6,7 +6,7 @@
 
 ### Learning-Enabled Bimanual Robotic Manipulation for Physically Solving a Rubik's Cube
 
-**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second pilot failed (7 of 10 tours passed); third pilot passed 10 of 10 (one-layer receives only) under an exception decided after its launch; a first attempt to make turns twist the cube less ended undecided; no G4 result scored or claimed · No cube solve claimed**
+**Simulation research in progress · G1 cube physics passed · G2 two-arm contact turning passed (simulation) · G3 RL closed as a neutral comparison · G4 multi-move work in unscored development: second pilot failed (7 of 10 tours passed); third pilot passed 10 of 10 (one-layer receives only) under an exception decided after its launch; an attempt to make half turns twist the cube less: undecided on recorded turns, less twist in ten new development tours (9 of these 10 would have passed G4's own rules; not a practice round); no G4 result scored or claimed · No cube solve claimed**
 
 <img src="docs/media/g2_two_arm_u_turn.gif" alt="Two simulated xArm7 arms: arm A holds the cube's lower layers, arm B grips the top layer and turns it a quarter turn by contact" width="480">
 
@@ -31,15 +31,15 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 4. How do grasp choice, reorientation, and handoff cost affect the best physically executable cube-solving sequence?
 5. Can camera-derived state and closed-loop monitoring support repeatable complete solves across unseen valid scrambles?
 
-### Where each question stands (2026-12-26, simulation only)
+### Where each question stands (2026-12-27, simulation only)
 
 | # | Answer so far | Evidence |
 | --- | --- | --- |
 | 1 | **Yes, in simulation, for cube model M7.** Layers turn across all three axes through contact forces alone, with no scripted pose updates. Limits: simulation only; clearance and turning torque assumed, not calibrated. | G1: 204/204 pre-registered scored trials incl. cross-axis sequences, every turn checked against an independent cube-state oracle ([G1 report](experiments/E7_scored_m7/G1_REPORT_M7.md)); G2: 360 contact-driven turns by two xArm7 arms; G4 development tours turned all six faces. |
-| 2 | **Partly.** One fingertip design (30 × 30 mm flat stabiliser pad, 25 × 14 mm flat turner pad) is shown sufficient for holding the cube and turning one layer. Sequences with handoffs are not yet shown to be reliable enough: the third pilot passed 10 of 10 tours, under an exception (P-222, P-223), but the estimated risk for a scored run is high (P-227). An attempt to lower it, by receiving the cube with a small calculated angle, was tried on 13 recorded half turns and is not decided (P-256). In the second pre-freeze pilot all 148 completed handoffs kept the cube within 1 mm / 2°, but one receive was rejected by a grip-width check and three turns rotated the cube's core more than the 2° limit. The root-cause analysis points partly at the pads: two flat pads do not resist the cube twisting about the pad axis, so small offsets carry across handoffs. No cause is established, and no comparison of different geometries has been made. | G2: 128/128 scored trials ([G2 report](experiments/E8_scored_g2/G2_REPORT.md)); G4 second pre-freeze pilot: 7 of 10 tours passed (unscored; [report](experiments/D36_pilot_report/results/pr2_pilot_final.md), decision P-207). |
+| 2 | **Partly.** One fingertip design (30 × 30 mm flat stabiliser pad, 25 × 14 mm flat turner pad) is shown sufficient for holding the cube and turning one layer. Sequences with handoffs are not yet shown to be reliable enough: the third pilot passed 10 of 10 tours, under an exception (P-222, P-223), but the estimated risk for a scored run is high (P-227). An attempt to lower it, by receiving the cube with a small calculated angle, was not decided on 13 recorded half turns (P-256). On ten new development tours half turns twisted the cube less; 9 of 10 whole tours would have passed G4's own rules. The margin was narrow, the size of the gain is uncertain, and no half turn was brought from above the limit to below it (P-271, P-272, P-275). It is not part of G4. In the second pre-freeze pilot all 148 completed handoffs kept the cube within 1 mm / 2°, but one receive was rejected by a grip-width check and three turns rotated the cube's core more than the 2° limit. The root-cause analysis points partly at the pads: two flat pads do not resist the cube twisting about the pad axis, so small offsets carry across handoffs. No cause is established, and no comparison of different geometries has been made. | G2: 128/128 scored trials ([G2 report](experiments/E8_scored_g2/G2_REPORT.md)); G4 second pre-freeze pilot: 7 of 10 tours passed (unscored; [report](experiments/D36_pilot_report/results/pr2_pilot_final.md), decision P-207). |
 | 3 | **Inconclusive (closed as a neutral comparison).** No scored RL-vs-classical result exists: after a classical fix to arm A's grasp, the classical controller had 0 failures in 58 episodes, leaving no failure region for a residual policy to improve. RL stays available for skills where the best classical controller still fails at least 10 % of the time. | [G3 root-cause review](experiments/G3_env/G3_RCA_AND_PRACTICE_REVIEW.md); two unscored SAC pilots (22/33 vs 24/33 classical). |
-| 4 | **Open.** A planner exists, and unscored hints, all found after the fact, suggest the hold type and the move type matter. In the second pre-freeze pilot, tours with the "c1" hold (arm B receives the cube with a one-layer, 14 mm deep grip) passed 5 of 5 and tours with the "straddle" hold (a two-layer, 25 mm deep grip) 2 of 5; a split this uneven could still be chance (one-sided p = 0.08). Half turns about one cube axis rotated the cube core more in the first six tours; the check of that written down before the last four tours could not be decided (too few such turns). In the third pilot half turns on two sides twisted the core 0.285° more than quarter turns, just under the 0.3° predicted beforehand, so that prediction failed. Ten tours are too few to conclude anything. A solution choice that minimises handoffs is planned (decision P-205), not built. | [D28 planner](experiments/D28_g4_planner/README.md): 1,000/1,000 random six-move sequences planned (grasps and steps; some compiled plans use a joint angle outside UFACTORY's data sheet); G4 pilot records (unscored). |
-| 5 | **Open.** No complete solve has been attempted. A camera-based cube-state estimator is in development (unscored): it has reported no wrong cube state so far. With realistic camera noise it still answers "unknown" for most states seen in one view, and reads most when two views are combined; with harsher noise it reads nothing. Finding out from pictures where the cameras stand (calibration) failed its first test on rendered pictures and passed one later test, once, with a check made after that failure (P-237, P-249, P-252). | Development branches only; Phases 5 and 6 not started as gates. |
+| 4 | **Open.** A planner exists, and unscored hints, all found after the fact, suggest the hold type and the move type matter. In the second pre-freeze pilot, tours with the "c1" hold (arm B receives the cube with a one-layer, 14 mm deep grip) passed 5 of 5 and tours with the "straddle" hold (a two-layer, 25 mm deep grip) 2 of 5; a split this uneven could still be chance (one-sided p = 0.08). Half turns about one cube axis rotated the cube core more in the first six tours; the check of that written down before the last four tours could not be decided (too few such turns). In the third pilot half turns on two sides twisted the core 0.285° more than quarter turns, just under the 0.3° predicted beforehand, so that prediction failed. Ten tours are too few to conclude anything. How the hand takes the cube before a half turn matters too: with a small calculated angle the twist was smaller in ten new development tours (P-271, P-275; row 2 has the limits). A solution choice that minimises handoffs is planned (decision P-205), not built. | [D28 planner](experiments/D28_g4_planner/README.md): 1,000/1,000 random six-move sequences planned (grasps and steps; some compiled plans use a joint angle outside UFACTORY's data sheet); G4 pilot records (unscored). |
+| 5 | **Open.** No complete solve has been attempted. A camera-based cube-state estimator is in development (unscored): it has reported no wrong cube state so far. With realistic camera noise it still answers "unknown" for most states seen in one view, and reads most when two views are combined; with harsher noise it reads nothing. Finding out from pictures where the cameras stand (calibration) failed its first test on rendered pictures and passed one later test, once, with a check made after that failure (P-237, P-249, P-252). A small trial with three slightly moved camera setups was then passed three times out of three; no rate follows (P-273). | Development branches only; Phases 5 and 6 not started as gates. |
 
 ## System (built so far, and planned)
 
@@ -64,8 +64,8 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 | **1 — Cube physics** | Mechanically credible cubie simulation | Verified one-turn and cross-axis consecutive turns driven by external physical torque | **Passed for M7** (2026-11-26), with stated limitations |
 | **2 — Robot integration** | Two xArm7s, grippers, classical controllers | Contact-driven face turn with one arm stabilizing and the other turning | **Passed for M7** (2026-11-28): 128/128 scored trials, with stated limitations |
 | **3 — Reinforcement learning** | Residual Cartesian RL for manipulation | Reproducible learned-vs-classical benchmark; negative results accepted | **Closed as a neutral comparison** (2026-12-02): no scored RL-vs-classical result; not a pass of the G3 checklist; RL carried into later phases by a measurement rule |
-| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12); fixes merged; second pilot failed (7 of 10 tours passed against a 10-of-10 rule, 2026-12-18/20; P-207); root-cause analysis from the records done; third pre-freeze pilot (PR3: 10 fresh tours, c1 one-layer receives only, chosen after the second pilot) passed 10 of 10 (2026-12-24; P-223), but only under exception V8: the run was stopped once by an out-of-memory kill, by our reading caused by another job, and resumed by hand, and two kill-and-resume checks were waived; the rule was loosened after launch and before any result was seen (P-222, P-224). Known risks before a scored run: about one in two that a turn twists the cube by more than 2° (anything from about 15 to 80 % fits the data), about 23 % for a false drop stop (range 0 to 53 %; P-227, estimates). A test of one possible cause has been made (P-233, corrected in P-238); an attempt to lower the risk ended undecided on recorded turns (P-256); a test on ten new tours was approved on 2026-12-26 (P-260); the scored run is not being prepared now (P-257); pre-registration not in force; no scored result |
-| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started as a gate (unscored development on branches: a cube-state reader, one camera calibration test failed and one passed once; draft pre-registration) |
+| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress** (since 2026-12-02): unscored; first pre-freeze pilot failed (2/6, 2026-12-12); fixes merged; second pilot failed (7 of 10 tours passed against a 10-of-10 rule, 2026-12-18/20; P-207); root-cause analysis from the records done; third pre-freeze pilot (PR3: 10 fresh tours, c1 one-layer receives only, chosen after the second pilot) passed 10 of 10 (2026-12-24; P-223), but only under exception V8: the run was stopped once by an out-of-memory kill, by our reading caused by another job, and resumed by hand, and two kill-and-resume checks were waived; the rule was loosened after launch and before any result was seen (P-222, P-224). Known risks before a scored run: about one in two that a turn twists the cube by more than 2° (anything from about 15 to 80 % fits the data), about 23 % for a false drop stop (range 0 to 53 %; P-227, estimates). A test of one possible cause has been made (P-233, corrected in P-238); an attempt to lower the risk ended undecided on recorded turns (P-256) and gave less twist in ten new development tours: 9 of 10 whole tours would have passed G4's own rules, the chance test was met only just, the size of the gain is uncertain, and no half turn was brought from above the limit to below it (P-271, P-272, P-275). Whether this goes into G4 is the owner's decision and is open (P-209, P-211); the scored run is not being prepared now (P-257); pre-registration not in force; no scored result |
+| **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started as a gate (unscored development on branches: a cube-state reader, one camera calibration test failed, one passed once, and a small trial with three moved camera setups passed three of three, no rate; draft pre-registration) |
 | **6 — Complete solving** | Integrated cube solver and physical actions | Documented complete solves on valid unseen scrambles | Not started (offline judging and planning tools on a development branch; no solve run) |
 | **7 — Evaluation and release** | Robustness studies, ablations, reproducibility | Technical report, benchmarks, failures, runnable documented release | Not started |
 
@@ -104,7 +104,11 @@ from the written records, not by human reviewers.
 **Phase 1 — cube physics: passed for mechanism M7** ([G1 report](experiments/E7_scored_m7/G1_REPORT_M7.md)).
 - A pre-registered, independently reviewed battery of **204/204 scored trials** passed with zero tolerance
   ([pre-registration](experiments/PHASE_1_M7_PREREGISTRATION.md), [results](experiments/E7_scored_m7/RESULTS.md)).
-- It covers quarter, half and reverse turns, cross-axis sequences, 60 s rests, negative controls and a sensitivity
+- **Earlier cube mechanisms did not pass this test:** [M1](experiments/E1_scored/README.md) failed,
+  [M4](experiments/E4_scored_m4/results/SUMMARY.md) failed with 123 of 204 trials passed, and
+  [M5](experiments/E5_scored_m5/SUMMARY.md) failed with 203 of 204. M2 has no valid scored run
+  ([gate table](docs/DECISION_LOG.md#phase-gate-status)). M7 was designed after these failures and judged on new seeds.
+- The M7 battery covers quarter, half and reverse turns, cross-axis sequences, 60 s rests, negative controls and a sensitivity
   screen.
 - Every turn is checked against an independent logical cube-state oracle; any direct state edit is audited and fails
   the trial.
@@ -130,7 +134,9 @@ from the written records, not by human reviewers.
 - **Stickers:** the cube carries coloured stickers in the viewer. They are visual only (no mass, no collision), and the
   physics is bit-identical with and without them.
 
-**Watch it** (WSL with a display, e.g. WSLg on Windows 11):
+**Watch it** (WSL with a display, e.g. WSLg on Windows 11). This needs the robot model and a magnet table, which are
+not in the repository ([what is missing and why](docs/REPRODUCE.md)), and the environment of the section "Check the
+results yourself" below:
 ```bash
 ~/.venvs/rubiknetic/bin/python experiments/D18_two_arm_m7/two_arm.py --view
 ```
@@ -166,7 +172,7 @@ G3 checklist.
   What failed:
   - **3 tours: false drop alarms.** In handoffs where arm A releases the cube from above, A's fingertips were still
     dragging the cube when the drop check ran, so arm B's force sensor read near zero although B held the cube at
-    about 19 N per pad. Exact replays of the pilot tours (bit-identical to the records) confirmed it: A's sideways
+    about 19 N per pad. Exact replays of two of the three tours (bit-identical to the records) confirmed it: A's sideways
     pad force explains 104–105 % of the reading, and A stayed in contact about 0.5 s past the check point.
   - **1 tour: cube thrown during a carry.** A planner bug: two stored arm postures differed by one full turn of a
     wrist-side joint, so the carry spun that joint 360° at up to 7 m/s and flung the cube. About 13 % of compiled
@@ -180,8 +186,8 @@ G3 checklist.
     of 6 recorded drops caught with unchanged delay. Known gap, shared with the old check: a "partial-load" drop in
     which the released cube comes to rest on arm B's open lower finger is not detected; injected-drop tests are
     designed for it;
-  - memory: trace storage preallocated and two diagnostic logs trimmed (about 1.3 GB per tour instead of about
-    2.7 GB); a regression run was bit-identical to the earlier runs.
+  - memory: trace storage preallocated and two diagnostic logs trimmed (about 0.7 GB per tour at most instead of
+    about 1.1 GB, second against first pilot); a regression run was bit-identical to the earlier runs.
 - **Second pre-freeze pilot failed (2026-12-18/20, negative result kept; decision P-207).** Ten unscored tours on
   fresh random sequences (seeds 28151–28160), with fresh plans that all passed an independent plan check. The pass
   rule, fixed before any result existed, was 10 of 10 tours. The owner chose to look at the first six results early
@@ -217,17 +223,35 @@ G3 checklist.
     holding gripper explained about half of the twist in four turns picked for being large. Over all recorded half turns
     of this kind it is only about a quarter; we had first used the higher share for all of them and corrected it (P-233,
     P-238). A planned repair, pressing the cube straight, was dropped and never ran (P-243).
-  - *Aiming: not decided (P-256).* Arm A receives the cube with a small angle worked out beforehand. The angle comes from
-    fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a
+  - *Aiming, first on recorded turns: not decided (P-256).* Arm A receives the cube with a small angle worked out
+    beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a
     robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. On 13
     recorded half turns the twist became smaller in 8 and larger in 5. The range of the gain includes none. Without the
     three largest turns the twist grew, so one of the four conditions fixed beforehand was not met. Before the turn the
     cube lay more crooked than without the angle: a part of the movement is only shifted into the handoff before it.
-  - *Gaps.* A separate check of the 28 development plans found no path that touches (geometry only; P-261, P-265).
-- **Next:** the same aiming on ten new tours, approved on 2026-12-26, as development and not as a practice round (P-260).
-  Its trial, without an angle, has passed (P-266). No result is stated here yet. A change of the robot program
-  for the scored run would need a new practice round and a changed claim; neither is approved (P-257). The scored run is
-  not being prepared now.
+  - *Aiming, then on ten new tours: LESS TWIST IN NEW TOURS (P-271, P-275).*
+    **9 of 10 whole tours would have passed G4's own rules.** Ten development tours, picked
+    for half turns. Not a practice round. No rate for G4 follows. The mean square of the twist was 0.73 deg² with the angle and 1.18 without it; 18 of 27 half turns twisted
+    less, 9 more. The limits belong to this result:
+    - the chance test was met only just (0.043, rule at most 0.05). It says "better than nothing", not how much better;
+    - **the size of the gain is uncertain.** The part of the mean square that went away (G) was 0.38, but anything from
+      0.03 to 0.64 fits (95 %, whole tours drawn again by lot);
+    - these 38 % are measured against copies that started inside tours that were already aimed. Against today's robot so
+      far (0.94 deg²) the difference is about 23 %. Neither number is the true gain;
+    - without the three largest turns the gain is 0.22, below the 0.25 that was asked for;
+    - in three of the ten tours the twist was larger with the angle;
+    - with the angle the twist was larger than expected from the first test (0.73 instead of 0.37 to 0.44 deg²). The page
+      fixed beforehand says of values above 0.6 that the angle does not work as always;
+    - before the turn the cube lay more crooked than without the angle;
+    - one half turn was above the limit of 2.0°, with the angle and without it; it is why the tenth tour failed. No half
+      turn was brought from above the limit to below it (P-272).
+  - *The check for a dropped cube.* Two possible repairs were read on the same ten tours: **not tested,** because at no
+    release did today's check have a chance of more than 1 % for a false alarm (P-272).
+  - *Gaps.* A separate check of the 28 development plans found no path that touches, now with the hand-over from arm to
+    arm included. There the arms come as close as 1.9 mm to each other with the two-layer grip. With the one-layer grip it
+    is 12.9 mm, and the smallest gap of all is then 12.1 mm, arm to stand (geometry only; P-261, P-265, P-274, P-275).
+- **Next:** nothing is approved. Putting the angle into G4 would change the robot program and would need another practice
+  round (P-209) and a changed claim (P-211). Whether that follows is the owner's decision and is open.
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
@@ -239,7 +263,15 @@ one view mostly answers "unknown" (25 of 78 cases read, 26 states). With harsher
 test on new states. Finding out from pictures where the cameras stand: the first test on rendered pictures was **not
 passed** (P-237). A second one, judged by a new check made after that failure, was passed once, and a camera moved on
 purpose was noticed (P-249, P-252). That is one run in
-simulation, a pass had been expected, and it says nothing about how often it would work. A [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) and a
+simulation, a pass had been expected, and it says nothing about how often it would work.
+A small trial, R6, then used three setups in which the cameras had been moved a little: **all three were accepted and
+good** (P-273). The cube was at most 0.043 mm off (line 0.35 mm). **No rate follows:** three of three still allows a true
+rate of refusals of up to 63 %. What belongs to it: the new check is the third development after the failed first test
+and would accept that test's data; the cube has come out 0.23 to 0.26 % too small in all five calibrations so far, for an unknown reason; the lists
+of arm positions were checked beforehand, and the result holds only for such lists; the arms count as exact; the first
+pictures taken again had nothing to find; the cameras were moved by at most 1.5° and 1.5 %, not by the 2 to 5 of the
+planned large test; none of the three breaks the plan's old lines for each camera; an older check refused all three; no
+gate item is met. A second reader agrees with the result (P-275). A [G5 plan](experiments/PHASE_5_G5_PLAN_DRAFT.md) and a
 pre-registration are drafts, not approved.
 
 **Phase 6 — complete solving:** not started. Offline tools exist on a development branch (scramble-to-plan pipeline,
@@ -252,6 +284,28 @@ release (Phase 7). No autonomous cube solve is claimed. A
 [feasibility estimate](docs/G6_FEASIBILITY_AFTER_D10_2026-12-12.md) shows why: a complete solve needs about 100 robot
 operations, and for an 80 % solve rate the per-operation failure rate would have to fall about 23-fold from the first
 pilot's 5.2 % (about 7-fold from the second pilot's 1.5 %).
+
+## Check the results yourself
+
+The results of G1 and G2, the numbers behind G3's closure and the three unscored G4 pilots can be checked from the
+committed records, without a simulation and without a GPU. You need Ubuntu 24.04 (native or WSL2), Python 3.12,
+[uv](https://docs.astral.sh/uv/) 0.13.5, more than 5 GB of disk and about 2.1 GB of free memory for the G1 check. The
+download is more than 2 GB; [docs/REPRODUCE.md](docs/REPRODUCE.md) has a smaller one.
+
+```bash
+git clone https://github.com/Abdullah-Muz/Rubiknetic.git && cd Rubiknetic      # full history: the checks need it
+UV_PROJECT_ENVIRONMENT=~/.venvs/rubiknetic uv sync --locked --python /usr/bin/python3.12
+PY=~/.venvs/rubiknetic/bin/python
+$PY -B tools/verify_g1.py                    # expected: PASS, report equal to RESULTS.md, exit 0
+$PY -B tools/verify_g2.py --no-artifacts     # expected: 128 scored, 0 failures, exit 0
+$PY -B tools/verify_g3.py                    # expected: 53 of 53 documented numbers, exit 0
+$PY -B tools/check_readme_claims.py          # other numbers on this page: 20 of 20, exit 0
+```
+
+What this does not do: the G2 check above leaves out 35 input files (robot model, one magnet table) that are not in the
+repository. Running a simulation again needs those files too. How to rebuild them is described; nobody has done it from
+start to end and compared the result. All of this was tried on the project's own machine only. Expected outputs, the G4
+pilots and all known gaps: [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 ## License
 

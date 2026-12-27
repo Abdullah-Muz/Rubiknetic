@@ -1,0 +1,109 @@
+{
+ "seed": 50305,
+ "cand": "cage",
+ "shift": 0.006,
+ "qcage": 0.3,
+ "tag": "t0_cage_50305",
+ "spec": {
+  "seed": 50305,
+  "mis_bound_deg": 5.881484762179234,
+  "overrides": {
+   "misalign_override": {
+    "U": 4.850359147795206,
+    "D": 5.553937400483543,
+    "F": -2.5319436703464118,
+    "B": 1.6286059176915186,
+    "L": 3.519436077343112,
+    "R": -4.760131073086275
+   }
+  },
+  "moves": "U U' U2"
+ },
+ "t0only": true,
+ "model_edit": {},
+ "wall_s": 96.22645671799546,
+ "delta0_deg": 0.22218974756785648,
+ "delta0_t0_deg": 0.22218974756785648,
+ "delta0_vec_core_deg": [
+  0.177,
+  -0.135,
+  -0.0
+ ],
+ "pad_split_N": {
+  "pad22_D": 10.25,
+  "pad22_E": 10.53,
+  "pad28_D": 9.17,
+  "pad28_E": 11.61
+ },
+ "core_offset_world_mm": [
+  -1.557,
+  0.517,
+  0.306
+ ],
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8945465872796216,
+  "stand_load_after_grasp_N": 1.0024034798927257,
+  "settle_on_stand_mm": 4.245716536098611,
+  "settle_rot_deg": 5.967501232173017,
+  "grasp_shift_mm": 2.1954169714681044,
+  "grasp_rot_deg": 6.10291090370931,
+  "stand_drop_shift_mm": 0.13063687212970604,
+  "stand_drop_rot_deg": 0.015287986373805667,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 1.6686098075923643
+ },
+ "start_contacts": {
+  "pen_cubie": 0.946992097865656,
+  "robot_cube_nonpad": 0,
+  "arm_arm": 0,
+  "robot_table": 0,
+  "robot_stand": 0,
+  "robot_block": 0,
+  "cube_stand": 0
+ },
+ "events": [
+  [
+   "first_contact",
+   0.8229999999999648,
+   0.2901003255187078,
+   0.3
+  ],
+  [
+   "cage",
+   2.6000000000000356,
+   0.3023754768312347,
+   0.0
+  ],
+  [
+   "shiftA",
+   3.1000000000002026,
+   0.006,
+   [
+    -5e-05,
+    0.00452,
+    -2e-05
+   ]
+  ],
+  [
+   "pushed",
+   3.3000000000002694,
+   0.3462249317757387
+  ],
+  [
+   "shiftA",
+   3.8000000000004364,
+   -1.0,
+   [
+    6e-05,
+    -0.00394,
+    2e-05
+   ]
+  ]
+ ],
+ "pass": null,
+ "fail_reasons": null,
+ "per_move": [],
+ "trial": {}
+}

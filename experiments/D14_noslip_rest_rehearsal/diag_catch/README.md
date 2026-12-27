@@ -13,7 +13,7 @@ signal of D14 Stage 3. Stage 3b stays stopped at 26 / 294 trials until the user 
   E1-2 `U_s16100` (PG20). The hooks do not change the trajectory.
 - **Nothing was written under `../results/`.**
 - **Files.**
-  - Raw outputs are in `raw/` (git-ignored, 65 MB, regenerable).
+  - Raw outputs are in `raw/` (git-ignored, regenerable; 166 MB in 74 files on 2026-12-24, this page said 65 MB before).
   - Extracted numbers are in `catch_summary.json` (from `extract.py`) and `static_sweep.json`.
 
 | Script | What it does |

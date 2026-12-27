@@ -1,6 +1,6 @@
 # PR3 numbers in docs/G7_TECH_REPORT_DRAFT.md: check of 2026-12-24
 
-**108 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
+**109 checks, 0 mismatches; 0 numbers of section 4.4.9 not covered.**
 
 | # | Words or fact checked | Where | Result | Source |
 |---|---|---|---|---|
@@ -109,9 +109,10 @@
 | 103 | P-223 says the same | 4.4.9 | OK | DECISION_LOG.md |
 | 104 | "Yes to all three", to "Do you accept round 3 as a passed practice round, with the crash exception stated in every report?" | 4.4.9 | OK | P-223 |
 | 105 | P-223 has the question and the words | 4.4.9 | OK | DECISION_LOG.md |
-| 106 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
-| 107 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
-| 108 | no open PR3 place and no mark NOT ACCEPTED left | report | OK | report (one: the note of 2026-12-22) |
+| 106 | 9 of 10 whole tours would have passed G4's own rules; the size of the gain is uncertain (G 0.03 to 0.64) (P-271, P-275; 4.4.12) | 4.4.9 | OK | P-271, P-275; the ten tours are checked in verify_rows_p229_p275_2026-12-27.py |
+| 107 | every place outside 4.4.9 says PASS only under the exception | report | OK | report |
+| 108 | no '_v8'-less file name of the PR3 report left | report | OK | report (one: the note in A.1) |
+| 109 | no open PR3 place and no mark NOT ACCEPTED left | report | OK | report (one: the note of 2026-12-22) |
 
 ## Numbers not covered
 
@@ -119,7 +120,7 @@ none
 
 ## Files read (SHA-256)
 
-- `docs/DECISION_LOG.md` 0d42d8cd7d4f281e6f5a1ee217b31e7e748c43bcc6aa5f2a01440a8ac647980d
+- `docs/DECISION_LOG.md` 83290089b07ccbe86a949e135412391c92cfa8e3e88a59be6338bcd4ee11af5a
 - `experiments/D28_g4_planner/seq_dev/p184/faults/tour_28143_c1_TF5.json` 268783989d90d66f4d1de0b7c4b11d3af17d45893f34e59dd01efff72e1adb92
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.json` ec87e0e6285cc91e29cf5e1bc0610cff01db735c0b951398b2ff1e1b7edfeb3f
 - `experiments/D36_pilot_report/results/pr3_pilot_final_v8.md` dea920fde3525662f8f583d285e695921f2dd5faffd8350997fe3402369357f2

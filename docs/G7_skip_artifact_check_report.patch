@@ -1,0 +1,69 @@
+diff --git a/experiments/D36_pilot_report/report.py b/experiments/D36_pilot_report/report.py
+index 0b85bec..a407924 100644
+--- a/experiments/D36_pilot_report/report.py
++++ b/experiments/D36_pilot_report/report.py
+@@ -368,8 +368,13 @@ def section_a(ctx: dict) -> dict:
+         mode = ctx["manifest"].get("mode", "smoke")
+         # read-only git (--no-optional-locks): integrity's own _git runs a plain 'git status', which may rewrite the
+         # index while the pilot runs from the same working tree
+-        res = V.verdict(ctx["out"], mode=mode, trials_file=ctx.get("trials_file"), git=lambda *a: _git_ro(*a))
++        res = V.verdict(ctx["out"], mode=mode, trials_file=ctx.get("trials_file"), git=lambda *a: _git_ro(*a),
++                        check_artifacts=ctx.get("check_artifacts", True))
+         out["verdict"] = res
++        if not ctx.get("check_artifacts", True):
++            out["artifact_check"] = ("artifact SHA-256 check SKIPPED (--skip-artifact-check): the run manifest's "
++                                     "git-ignored artifacts were not compared, so 'integrity holds' covers the other "
++                                     "checks only; not a final verdict (G7 PROPOSAL)")
+         out["verdict_note"] = ("verdict.verdict() (integrity run twice, then criteria.aggregate); nothing kept under "
+                                "verdict_runs/ (run_and_keep not called). Smoke mode: never a G4 verdict.")
+         if mode != "scored" and (ctx.get("pilot") or {}).get("is_d10", True):
+@@ -1305,9 +1310,10 @@ def _guard_output(path: Path, source: Path) -> None:
+ 
+ def build_report(source: Path, *, logs: Path | None = None, trials: Path | None = None, name: str = "report",
+                  ledger: bool = True, carry_slip: bool = True, out_dir: Path | None = None,
+-                 d10_reference: Path | None = None) -> dict:
++                 d10_reference: Path | None = None, check_artifacts: bool = True) -> dict:
+     t0 = time.perf_counter()
+     ctx = discover(source, logs, trials)
++    ctx["check_artifacts"] = check_artifacts   # G7 PROPOSAL: False only with --skip-artifact-check (reported)
+     ctx["out_dir"] = Path(out_dir) if out_dir else RESULTS
+     ctx["pilot"] = pilot_info(ctx)
+     ctx["decisions"] = decisions_for(ctx["pilot"])
+@@ -1315,7 +1321,7 @@ def build_report(source: Path, *, logs: Path | None = None, trials: Path | None
+                           "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                           "source": _rel(ctx["out"]), "kind": ctx["kind"], "logs": _rel(ctx["logs"]) if ctx.get("logs")
+                           else None, "trials_file": _rel(ctx["trials_file"]) if ctx.get("trials_file") else None,
+-                          "notes": ctx["notes"]}}
++                          "notes": ctx["notes"], "check_artifacts": check_artifacts}}
+     rep["status"] = {"n_trials": len(ctx["items"]), "n_records": len(records(ctx)),
+                      "n_ledgered": sum(bool(it.get("ledgered")) for it in ctx["items"]),
+                      "trials_without_record": [it["id"] for it in ctx["items"] if it.get("record") is None]}
+@@ -1414,6 +1420,8 @@ def _md_a(rep: dict) -> list[str]:
+         L += [f"- verdict.verdict(): **{v.get('status')}** ({'UNSCORED smoke verdict' if v.get('mode') != 'scored' else 'scored'}"
+               f", run code {str(rep['meta'].get('run_code_commit'))[:12]}; final {v.get('final')}; "
+               f"{v.get('final_note', '')}); integrity: {v['integrity']['status'] or 'holds'}; starts {v.get('n_starts')}"]
++        if a.get("artifact_check"):
++            L += [f"  - **{a['artifact_check']}**"]
+         L += [f"  - integrity problem: {p}" for p in v["integrity"].get("problems", [])[:15] if isinstance(p, str)]
+         L += [f"  - problem: {p}" for p in v.get("problems", [])[:10] if isinstance(p, str)]
+         if "per_turn_max (G4-1)" in v:
+@@ -1748,6 +1756,9 @@ def main(argv=None) -> int:
+                          "main working tree's third_party_cad/robot/generated/xarm7_g2_1305+.xml")
+     ap.add_argument("--d10-reference", type=Path, default=None,
+                     help="D10 results folder for section h's comparison (default the committed pilot_d10 records)")
++    ap.add_argument("--skip-artifact-check", action="store_true",
++                    help="section a: verdict.verdict(check_artifacts=False), for a public clone without the git-ignored "
++                         "robot model and near-field tables; reported in meta and section a (G7 PROPOSAL)")
+     a = ap.parse_args(argv)
+     name = a.name or f"pilot_report_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+     if not re.fullmatch(r"[A-Za-z0-9_.+\-]+", name):
+@@ -1761,7 +1772,8 @@ def main(argv=None) -> int:
+         if p.exists():                       # checked before any work (ledger.py itself would overwrite its --out)
+             ap.error(f"{_rel(p)} exists: outputs are never overwritten; choose another --name")
+     rep = build_report(src, logs=a.logs, trials=a.trials, name=name, ledger=not a.no_ledger,
+-                       carry_slip=not a.no_carry_slip, out_dir=od, d10_reference=a.d10_reference)
++                       carry_slip=not a.no_carry_slip, out_dir=od, d10_reference=a.d10_reference,
++                       check_artifacts=not a.skip_artifact_check)
+     js, md = write_report(rep, name, src, od)
+     print(render_md(rep))
+     print(f"wrote {_rel(js)}\n      {_rel(md)}")

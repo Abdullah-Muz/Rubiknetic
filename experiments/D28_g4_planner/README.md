@@ -335,3 +335,5 @@ Code's memory reaper during 28129 (no record; 29899 kept); the rest ran from the
   `t0_observed_state`, per-turn `turn_logs[k].move.observed_state` (3/3), `final_observed_state`,
   `phase_end_core_pose` (58 phases). Per-handoff pose change from it (E9 `criteria.py` and `handoff_pose.py` agree):
   5/5 handoffs 0.019-0.038 mm and 0.06-0.61 deg.
+
+**Not in the repository (note, 2026-12-24):** the files in `logs/` named on this page. They are git-ignored and some hold local paths. Run times and messages quoted from them cannot be checked from a clone.

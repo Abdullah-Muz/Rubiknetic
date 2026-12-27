@@ -226,3 +226,5 @@ All in `experiments/G3_env/diagnostics/rca_core_physics/`:
   - `rca_plot.py` and `plot_axis.py` → `plots/`.
 - **Launchers:** `run_one.sh`, `ana.sh`, `plot.sh`, `batch1.sh`, `cf*.sh`, `probe_all.sh`.
 - **Data:** `runs/` (json + npz per run), `t0_probe.csv`, and `log_*.txt`.
+  *Note, 2026-12-24:* the `.json` files are committed (`e4db7f8f`); the nine `.npz` traces are git-ignored. What reads them (`plot.sh`)
+  cannot be repeated from a clone; new runs need the robot model.

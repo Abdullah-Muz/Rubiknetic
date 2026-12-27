@@ -188,7 +188,7 @@ Secondary checks over all 45 cage moves (`FACT`):
 
 ## 6. Files
 
-All in `experiments/G3_env/diagnostics/squaring/`; raw `runs/` and `logs/` are git-ignored.
+All in `experiments/G3_env/diagnostics/squaring/`; `logs/` is git-ignored. The records in `runs/` are committed since 2026-12-24, `e4db7f8f`; they were git-ignored before.
 
 - **Scripts:**
   - `sq_run.py`: candidates and run modes `--t0only` / `--nmoves`.

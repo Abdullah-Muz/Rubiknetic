@@ -339,6 +339,8 @@ say("P-223 says the same", "45 input files tracked and unchanged, 0 frozen paths
 words('"Yes to all three", to "Do you accept round 3 as a passed practice round, with the crash exception stated in every report?"', "P-223")
 say("P-223 has the question and the words", "Yes to all three" in log["P-223"] and "Do you accept round 3 as a passed practice round, with the crash exception stated in every report?" in log["P-223"], "DECISION_LOG.md")
 
+words("9 of 10 whole tours would have passed G4's own rules; the size of the gain is uncertain (G 0.03 to 0.64) (P-271, P-275; 4.4.12)", "P-271, P-275; the ten tours are checked in verify_rows_p229_p275_2026-12-27.py")
+
 # short statements elsewhere in the report
 say("every place outside 4.4.9 says PASS only under the exception", all(x in whole for x in (
     "10 of 10 tours, PASS only under that exception (4.4.9)", "PASS **only under an exception** to its own rules",

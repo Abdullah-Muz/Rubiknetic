@@ -1,0 +1,109 @@
+{
+ "seed": 50018,
+ "cand": "cage",
+ "shift": 0.006,
+ "qcage": 0.3,
+ "tag": "t0c_cage_50018",
+ "spec": {
+  "seed": 50018,
+  "mis_bound_deg": 4.379206391074951,
+  "overrides": {
+   "misalign_override": {
+    "U": -3.7198848508624063,
+    "D": 4.322794843971814,
+    "F": -3.564975233966355,
+    "B": 0.14473889455002364,
+    "L": -0.37339196977892986,
+    "R": 1.2458354548257855
+   }
+  },
+  "moves": "U U U'"
+ },
+ "t0only": true,
+ "model_edit": {},
+ "wall_s": 89.22431250900263,
+ "delta0_deg": 0.346263813271329,
+ "delta0_t0_deg": 0.346263813271329,
+ "delta0_vec_core_deg": [
+  0.28,
+  -0.203,
+  0.0
+ ],
+ "pad_split_N": {
+  "pad22_D": 12.31,
+  "pad22_E": 8.47,
+  "pad28_D": 7.14,
+  "pad28_E": 13.62
+ },
+ "core_offset_world_mm": [
+  -0.652,
+  0.459,
+  -0.994
+ ],
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8836753331662038,
+  "stand_load_after_grasp_N": 1.1284499685043738,
+  "settle_on_stand_mm": 2.393117723521619,
+  "settle_rot_deg": 3.3363396973900765,
+  "grasp_shift_mm": 2.3377070983732287,
+  "grasp_rot_deg": 3.5245696299851526,
+  "stand_drop_shift_mm": 0.15186870549108689,
+  "stand_drop_rot_deg": 0.0188945598090923,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 1.2740024889322423
+ },
+ "start_contacts": {
+  "pen_cubie": 0.18079147543295698,
+  "robot_cube_nonpad": 0,
+  "arm_arm": 0,
+  "robot_table": 0,
+  "robot_stand": 0,
+  "robot_block": 0,
+  "cube_stand": 0
+ },
+ "events": [
+  [
+   "first_contact",
+   0.8594999999999607,
+   0.30458810711745576,
+   0.3
+  ],
+  [
+   "cage",
+   2.6000000000000356,
+   0.3023607968865583,
+   0.0
+  ],
+  [
+   "shiftA",
+   3.1000000000002026,
+   0.006,
+   [
+    -5e-05,
+    0.00452,
+    -2e-05
+   ]
+  ],
+  [
+   "pushed",
+   3.3000000000002694,
+   0.47651856185487823
+  ],
+  [
+   "shiftA",
+   3.8000000000004364,
+   -1.0,
+   [
+    6e-05,
+    -0.0039,
+    2e-05
+   ]
+  ]
+ ],
+ "pass": null,
+ "fail_reasons": null,
+ "per_move": [],
+ "trial": {}
+}

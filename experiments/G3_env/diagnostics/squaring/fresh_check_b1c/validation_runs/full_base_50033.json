@@ -1,0 +1,161 @@
+{
+ "seed": 50033,
+ "arm": "base",
+ "mode": "full",
+ "arm_params": {
+  "cand": "base"
+ },
+ "spec": {
+  "seed": 50033,
+  "mis_bound_deg": 5.778304204229918,
+  "overrides": {
+   "misalign_override": {
+    "U": 4.175825843075237,
+    "D": 1.6616468424404562,
+    "F": -4.21815028419892,
+    "B": 4.50556472380542,
+    "L": -2.179030092667019,
+    "R": -3.7876862343948714
+   }
+  },
+  "moves": "U U2 U2"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 3.3401678093826206,
+  "pad_split_N": {
+   "pad22_E": 19.919,
+   "pad28_D": 19.99
+  },
+  "split_frac": 1.0,
+  "t0_offset_world_mm": [
+   0.1774,
+   0.7155,
+   0.0196
+  ],
+  "t0_offset_axial_mm": 0.1774234717146772,
+  "t0_offset_norm_mm": 0.7373973711408487,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8836517600273788,
+   "stand_load_after_grasp_N": 1.4428201547525288,
+   "settle_on_stand_mm": 0.7324896431175847,
+   "settle_rot_deg": 3.720887038051784,
+   "grasp_shift_mm": 0.5872914877003909,
+   "grasp_rot_deg": 0.41808912997415976,
+   "stand_drop_shift_mm": 0.15073138416611068,
+   "stand_drop_rot_deg": 0.0760749583429851,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 0.7373973711408486
+  },
+  "start_contacts": {
+   "pen_cubie": 0.34425261279734176,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "first_contact",
+    0.8794999999999585,
+    0.31830489192462796,
+    0.335551
+   ]
+  ]
+ },
+ "wall_s": 155.2031066569998,
+ "g2_pass": false,
+ "fail_reasons": [
+  "move 1 U: ok_core_rot",
+  "total core rotation 2.77 deg"
+ ],
+ "per_move": [
+  {
+   "move": "U",
+   "turn_error_deg": 0.03318093548292822,
+   "grasp_err_mm": 0.7018126532863115,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.012265483681170149,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.07863056611010392,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.06299326648569903,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.212791339876608,
+   "ft_tau_z_max_Nm": 0.2582380721464598,
+   "nontarget_drift_deg": 0.8823327809813558,
+   "pen_cubie_mm": 0.10982793307998984,
+   "pen_pad_mm": 1.3486686810200126,
+   "max_roll_torque_Nm": 6.181769781849471,
+   "max_tool_torque_on_layer_Nm": 0.2936853168015142,
+   "t_tip_force_s": 6.4344999999991535,
+   "t_layer_motion_rel_core_s": 6.451499999999144,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 1.4399728691145124,
+   "core_slip_mm": 0.3712526877256157,
+   "core_rot_deg": 2.801672100031183,
+   "observed_move": "U",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": false,
+   "ok_all": false
+  }
+ ],
+ "guard_stops": [],
+ "trial": {
+  "core_slip_total_mm": 0.3605715348313569,
+  "core_rot_total_deg": 2.7732266507288164,
+  "residual_end_deg": [
+   1.0147039748378406,
+   0.43772856720954473,
+   0.5778657355441899,
+   0.7809407451947851,
+   0.2760714694818283,
+   0.25614036619860575,
+   1.1086924451503972,
+   0.998202127673281,
+   0.09646777216325603,
+   0.8267700355716434,
+   0.40271615981864106,
+   0.36360421832446227,
+   0.7025286931955022,
+   0.0733768769145385,
+   0.763596626951565,
+   0.2473409051461149,
+   0.09418861636239617,
+   0.7793458347155032,
+   0.2986988848293967,
+   0.24734386346513537,
+   0.6038025630264526,
+   0.6022119738262988,
+   0.2034130098712825,
+   0.6818446625692037,
+   0.33765638283072413,
+   0.22958826223146608
+  ]
+ },
+ "aborted": null,
+ "audit_violations": [],
+ "numerical_failures": []
+}

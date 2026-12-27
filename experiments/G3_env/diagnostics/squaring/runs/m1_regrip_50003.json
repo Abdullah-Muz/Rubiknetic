@@ -1,0 +1,168 @@
+{
+ "seed": 50003,
+ "cand": "regrip",
+ "shift": 0.004,
+ "qcage": 0.26,
+ "tag": "m1_regrip_50003",
+ "spec": {
+  "seed": 50003,
+  "mis_bound_deg": 4.785990274208213,
+  "overrides": {
+   "misalign_override": {
+    "U": -2.4880892214192,
+    "D": -3.5108179381598887,
+    "F": 4.57725312999815,
+    "B": -2.4887549455617006,
+    "L": 0.17931227062497257,
+    "R": 4.486285133459207
+   }
+  },
+  "moves": "U2 U' U'"
+ },
+ "t0only": false,
+ "model_edit": {},
+ "wall_s": 396.410900648043,
+ "delta0_deg": 1.4904054512573153,
+ "delta0_vec_core_deg": [
+  -1.489,
+  0.048,
+  0.0
+ ],
+ "pad_split_N": {
+  "pad22_D": 17.54,
+  "pad22_E": 2.38,
+  "pad28_D": 1.95,
+  "pad28_E": 17.95
+ },
+ "core_offset_world_mm": [
+  -0.711,
+  0.358,
+  -0.349
+ ],
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8837927095904715,
+  "stand_load_after_grasp_N": 1.2658539052230762,
+  "settle_on_stand_mm": 1.589164816198906,
+  "settle_rot_deg": 2.298518996448664,
+  "grasp_shift_mm": 0.9710612889836545,
+  "grasp_rot_deg": 0.7749325847126077,
+  "stand_drop_shift_mm": 0.1488850350779333,
+  "stand_drop_rot_deg": 0.036536783999965315,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 1.075226689323516
+ },
+ "start_contacts": {
+  "pen_cubie": 0.32522056387361126,
+  "robot_cube_nonpad": 0,
+  "arm_arm": 0,
+  "robot_table": 0,
+  "robot_stand": 0,
+  "robot_block": 0,
+  "cube_stand": 0
+ },
+ "events": [
+  [
+   "first_contact",
+   0.8789999999999586,
+   0.3180369245132207,
+   0.33530099999999996
+  ],
+  [
+   "open",
+   2.6000000000000356,
+   0.3493940764046292
+  ],
+  [
+   "reclose",
+   4.4010000000002805,
+   0.19626337435822314,
+   0.0
+  ]
+ ],
+ "pass": false,
+ "fail_reasons": [
+  "move 1 U2: ok_core_rot",
+  "total core rotation 2.48 deg"
+ ],
+ "per_move": [
+  {
+   "move": "U2",
+   "turn_error_deg": -0.053400332141645634,
+   "grasp_err_mm": 0.6412016411304321,
+   "axis_sign_measured": -1.0,
+   "roll_sign_used": -1.0,
+   "rollback_rot_deg": 0.008600257383813708,
+   "rollback_state_unchanged": true,
+   "drive_impulse_Nms": 0.15000747177721022,
+   "robot_stand_max": 0,
+   "robot_block_max": 0,
+   "cube_stand_max": 0,
+   "j7_lag_max_deg": 0.0635845840552634,
+   "jam_stop": null,
+   "j7_budget_used_Nm": 2.2398626186069457,
+   "ft_tau_z_max_Nm": 0.32057194838026315,
+   "nontarget_drift_deg": 0.19376887061177564,
+   "pen_cubie_mm": 0.10030761385176114,
+   "pen_pad_mm": 1.0114253274071006,
+   "max_roll_torque_Nm": 11.004456940453737,
+   "max_tool_torque_on_layer_Nm": 0.3315123092078482,
+   "t_tip_force_s": 9.855000000000553,
+   "t_layer_motion_rel_core_s": 9.868000000000569,
+   "ok_causal": true,
+   "robot_cube_nonpad_max": 0,
+   "arm_arm_max": 0,
+   "robot_table_max": 0,
+   "saturated_steps": 0,
+   "armB_track_err_mm": 1.484512354003184,
+   "core_slip_mm": 0.4497739325844894,
+   "core_rot_deg": 2.4769102225049715,
+   "observed_move": "U2",
+   "ok_oracle": true,
+   "ok_turn_error": true,
+   "ok_drift": true,
+   "ok_penetration_cubie": true,
+   "ok_no_nonpad_cube_contact": true,
+   "ok_no_arm_arm": true,
+   "ok_no_table": true,
+   "ok_no_stand_block": true,
+   "ok_drive": true,
+   "ok_rollback": true,
+   "ok_core_rot": false,
+   "ok_all": false
+  }
+ ],
+ "trial": {
+  "core_slip_total_mm": 0.4481642439225473,
+  "core_rot_total_deg": 2.47808646538885,
+  "residual_end_deg": [
+   0.40209591138909245,
+   0.4886092273082347,
+   0.6032839410115794,
+   0.4360780979080274,
+   0.10361154188310776,
+   0.38390799310152257,
+   0.6365888312030464,
+   0.5676985703305246,
+   0.2879875976095632,
+   0.10202341869952995,
+   0.10608779521885095,
+   0.35737405827683927,
+   0.1643524178927567,
+   0.06289816617048531,
+   0.5228151760949692,
+   0.25668991885065984,
+   0.3570137573484963,
+   0.13106087476824824,
+   0.20903276394400544,
+   0.2237313155874178,
+   1.0190935089711695,
+   0.5336875756484539,
+   0.1904766219115316,
+   0.9358120479321677,
+   0.7330758448106186,
+   0.5087193924489071
+  ]
+ }
+}
