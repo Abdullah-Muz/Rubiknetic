@@ -1,6 +1,6 @@
 # Practice round 4 for G4: what I would like to start, and what may go wrong
 
-**Draft for you, 2026-12-27. Nothing has been started.**
+*Answered by the user on 2026-12-27: P-281 to P-283. The text below stays as it was at `371a3d5c`; P-281 and P-282 hold the words he was shown.*
 
 **What it is.** Ten complete simulated tours of the two arms, six random moves each, never used before. Before the scored test, drop tests and five tours with built-in faults still follow. Two things are new:
 

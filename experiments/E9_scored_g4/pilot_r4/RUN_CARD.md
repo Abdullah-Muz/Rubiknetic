@@ -1,13 +1,13 @@
 # Run card: G4 practice round 4 (PR4)
 
-**DRAFT. Nothing here is started before the user has said yes to the first tour** (only the preparation is approved, P-277). UNSCORED. Rules: `experiments/D67_g4_round4/DESIGN_ROUND4.md`.
+**The user has said yes (P-281 to P-283, 2026-12-27).** UNSCORED. Rules: `experiments/D67_g4_round4/DESIGN_ROUND4.md`.
 
-Every step runs in **its own window**, never inside a Claude session. Press the Windows key, type *PowerShell*, open it, then paste the line. The window must stay open until its last line. One simulation of *this* project at a time. Whether the user's other project may run beside it is question 1 of his page. Close other large programs first.
+Every step runs in **its own window**, never inside a Claude session. Press the Windows key, type *PowerShell*, open it, then paste the line. The window must stay open until its last line. One simulation of *this* project at a time. The user's other project may run beside it (P-281). Close other large programs first.
 **Main is not touched.** Everything runs in a clone of its own, `C:\dev\Rubiknetic_pr4_run`. A copy made by Windows git (a worktree) does not work: git inside Linux cannot read it.
 
 | Step | What | Hours | Line for PowerShell |
 |---|---|---|---|
-| 1 | Make the clone (once), with the robot's model files | 0.1 | `wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_round4/experiments/E9_scored_g4/pilot_r4/make_clone.sh` |
+| 1 | Make the clone (once), with the robot's model files. **It takes longer than 10 minutes on drive C: start it without a time limit;** if it was cut off, delete the unfinished folder first | 0.3 | `wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic_wt_round4/experiments/E9_scored_g4/pilot_r4/make_clone.sh` |
 | 2 | **Proof run A.** Must end with `EQUAL` | 2.4 (2 to 4) | `wsl -d Ubuntu-24.04 --cd /mnt/c/dev/Rubiknetic_pr4_run -- bash experiments/E9_scored_g4/pilot_r4/run_proof_a.sh` |
 | 3a | The ten plans, gate, list, second forecast | 2.1 | the same with `compile_plans.sh` |
 | 3b | All gaps, also where arm A is off its plan because of the angle. Must end with `ALL GAPS IN ORDER`. Tried on one plan | 0.4 | the same with `measure_gaps.sh` |
@@ -16,6 +16,36 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 | 6 | Reports and reading, no simulation | 0.3 | the same with `after_round.sh` |
 
 **Between the steps the coordinator commits in the clone and pushes from there with Windows git** (`git -C C:\dev\Rubiknetic_pr4_run ...`; each program prints which files): after 2 the result `proof_a/RESULT.json`; after 3a plans, list and second forecast; after 3b the gaps. The seeds are searched once more in all branches before 3a. The programs refuse if this is missing.
+
+## Git between the steps (PowerShell, Windows git, never while a program runs in the clone)
+
+First line of every block: `cd C:\dev\Rubiknetic_pr4_run`
+
+After proof run A said `EQUAL` (the first two lines bring in the texts of the approval; they change no program, so the result stays valid):
+```
+git fetch C:/dev/Rubiknetic g4-round4-kit
+git merge --ff-only FETCH_HEAD
+git add experiments/E9_scored_g4/pilot_r4/proof_a/RESULT.json experiments/E9_scored_g4/pilot_r4/proof_a/run_*
+git add -f experiments/E9_scored_g4/pilot_r4/logs/proof_a.log
+git commit -m "PR4: proof run A EQUAL (UNSCORED; development)"
+git push origin g4-round4-kit
+```
+After the plans (`compile_plans.sh` ended with "Next: commit and push"):
+```
+git add experiments/D28_g4_planner/results/compiled/pilot_r4 experiments/D28_g4_planner/results/compile_pilot_r4_k8x568.json experiments/D28_g4_planner/results/compile_pilot_r4.log
+git add experiments/E9_scored_g4/pilot_r4/compiler_commit.txt experiments/E9_scored_g4/pilot_r4/plan_check.json experiments/E9_scored_g4/pilot_r4/trials.json experiments/E9_scored_g4/pilot_r4/beside/angles.json
+git commit -m "PR4: ten plans, trial list, second forecast (UNSCORED)"
+git push origin g4-round4-kit
+```
+After the gaps (`ALL GAPS IN ORDER`); this is the launch commit, nothing is committed in the clone after the first start:
+```
+git add experiments/E9_scored_g4/pilot_r4/gaps.json experiments/E9_scored_g4/pilot_r4/gaps_aimed.json experiments/E9_scored_g4/pilot_r4/gaps_paths.json.gz
+git commit -m "PR4: gaps of the ten plans (UNSCORED)"
+git push origin g4-round4-kit
+git status --short --untracked-files=no
+git rev-parse HEAD origin/g4-round4-kit
+```
+The last two lines must show nothing, and twice the same number.
 
 ## What stops the work
 

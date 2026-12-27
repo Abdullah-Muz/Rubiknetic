@@ -1,6 +1,6 @@
-# G4 practice round 4 (PR4): rules, draft 4
+# G4 practice round 4 (PR4): rules
 
-**DRAFT, 2026-12-27. NOT APPROVED: only the preparation is (P-277).** No tour, plan or freeze is started from this page. The user sees rules and claim before the first tour. Labels: `FACT` with its source, everything unmarked is `PROPOSAL`. Read with it: `CLAIM_ROUND4.md`, `FOR_THE_USER_ROUND4.md`, `LOG_ROWS_DRAFT.md`, run card `experiments/E9_scored_g4/pilot_r4/RUN_CARD.md`.
+**APPROVED by the user, 2026-12-27: P-281** (test run, plans and ten tours by these rules, beside his other project)**, P-282** (words for a pass of the scored test)**, P-283** (today's table). Programs read by a second reader at `371a3d5c` (`73730329`). Not covered: the merge of the robot program into `main`, D45, D-3, the freeze, the scored run. **In these rules, but not in the words of P-281:** the 7 days (section 4); arm B's open fingertip at 2.2 mm that does not stop the work, and that unmeasured paths and table, stand or cube do stop it (section 2); that starts which never reached the runner do not count (section 4); that the user decides if the judges disagree (section 3). They are named in the row of the start. Labels: `FACT` with its source, everything unmarked is a rule. Read with it: `CLAIM_ROUND4.md`, `FOR_THE_USER_ROUND4.md`, `LOG_ROWS_DRAFT.md`, run card `experiments/E9_scored_g4/pilot_r4/RUN_CARD.md`.
 
 > Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter.
 
@@ -22,7 +22,7 @@ Everything else as in round 3: compiler and settings, one-layer receives (c1), l
 | Rule | Value | Where it comes from |
 |---|---|---|
 | Number | **10** | as round 3 (P-212 (2)). More tours prove more, but each one can fail the round: at 1 of 27 half turns above the limit (P-271), counted alone, ten tours pass in about 1 of 2 cases, twenty in 1 of 4 |
-| Seeds | **28173 to 28182**, moves 528173 to 528182 (seed + 500000), the whole block | first ten of the free reserve 28173-28199 (P-212 (1)); a row of its own, only with the user's yes |
+| Seeds | **28173 to 28182**, moves 528173 to 528182 (seed + 500000), the whole block | first ten of the free reserve 28173-28199 (P-212 (1)); P-281 |
 | Choice | **none.** Not picked for half turns or anything else | the ten aiming tours were picked; this round must stand for ordinary six-move tours |
 | Hold | c1 in every tour | P-211 (a) |
 | Used before? | **no** (`FACT`, 2026-12-27: all 13,725 files on all branches searched for 28173-28199 and 528173-528199; found only as the end of a range, in tests that refuse them, or as chance numbers) | repeated just before the plans are made |
@@ -71,7 +71,7 @@ Round 3 needed an exception for a restart by hand (V8, P-222), made after its la
 **What counts as our own kill:** the kernel's process numbers are not those seen inside Ubuntu, so they are not used. The launcher notes every 5 seconds the name and memory size of its own processes and of every other python process it can see. A kernel line is ours if one of our processes has the same name, a size within 0.5 % (about 6 MB), and vanished within 30 seconds of it. If another python process of that size vanished then, too, it is **not known,** never ours by guess. (Round 3, `FACT`: three python processes were killed within three minutes; the nearest in size to ours was 1.0 % larger and three minutes later.) Not seen are processes in another Linux on the same computer. A real kill has not been tried; if the sizes did not agree after all, the word would be "not known". The cause is written down before any record is opened. An error that the program catches inside a tour is a record, and it fails. A changed frozen file, or another commit than at the first start: refused.
 Nobody opens a record before the end. The run has its own window; it needs 4 GB free to start and 2 GB before each tour (round 3's values).
 
-**Beside other work on the same computer** (`PROPOSAL`, question 1 to the user): round 3's exception P-218 also for this round, proof run A, plans and gaps included. Results do not depend on the load; hours are reported as measured beside other work; the memory limits stay. The programs refuse only when another simulation of *this* project is running. The other work can use up the memory and end a start, as in round 3 (P-224); the rule above covers that.
+**Beside other work on the same computer** (P-281): round 3's exception P-218 also for this round, proof run A, plans and gaps included. Results do not depend on the load; hours are reported as measured beside other work; the memory limits stay. The programs refuse only when another simulation of *this* project is running. The other work can use up the memory and end a start, as in round 3 (P-224); the rule above covers that.
 
 ## 5. How a failure is read: rules fixed now, a finding and never a verdict
 
@@ -129,16 +129,16 @@ Records and reports go to `main` in every case, without the robot program. Round
 
 `FACT`, checked: the runner asks for no branch name and no main. It asks for a git that works under Linux, clean frozen files, the same frozen files at every restart, and the package from its own folder. A worktree made by Windows fails the first point. So **everything runs from an own clone** (`C:\dev\Rubiknetic_pr4_run`, `make_clone.sh`, tried from GitHub: 35 of 35 model files, 5.4 GB) at commits of `g4-round4-kit` that are on GitHub. The branch contains main as of `a77ddb21` (P-280). **`main` gets nothing of it before a pass:** a changed controller there would void round 3 as the round of record (P-210 (2)).
 
-Second reader → rules and claim shown to the user → **his yes to the first tour** → rows in the log → clone → proof run A → seeds searched again → plans, gate, angles, second forecast, gaps; commits → `run_pilot.sh --check` → the ten tours → `after_round.sh` → report to the user.
+Second reader, the user's yes and its rows in the log: done (P-281 to P-283) → clone → proof run A → seeds searched again → plans, gate, angles, second forecast, gaps; commits → `run_pilot.sh --check` → row of the start on `main`, with the launch commit → the ten tours → `after_round.sh` → report to the user.
 
 ## 9. From the root cause analysis: which table flies
 
-**Recommendation of the coordinator to the user; not his decision yet: round 4 flies today's table unchanged.** The better rule for quarter turns is worked out beside it from the plans (`beside/angles.json`), committed before the first tour, and read by no program of the robot.
+**Decided by the user (P-283): round 4 flies today's table unchanged.** The better rule for quarter turns is worked out beside it from the plans (`beside/angles.json`), committed before the first tour, and read by no program of the robot.
 
 - Why not the better rule now: nearly all its reckoned gain comes from 887114 t16, the turn that gave the idea. On PR3's 19 half turns that could have been aimed it forecasts no better (0.17 against 0.15 deg²). A test that could show the average gain needs about 35 to 100 tours.
 - What this costs: **after a passed round the table is fixed for the scored run; a better one later means another round.** The second forecast helps only if the round fails.
-- If the decision changes: `aim_numbers.json` and `aim_numbers.sha256` are exchanged, no program (`FACT`: tested with such a table). Then P-271 no longer speaks for the table that flies, proof run A must be compared differently, and one test line names the new checksum.
+- For another round: `aim_numbers.json` and `aim_numbers.sha256` are exchanged, no program (`FACT`: tested with such a table). Then P-271 no longer speaks for the table that flies, proof run A must be compared differently, and one test line names the new checksum.
 
 ## 10. Open
 
-The table (section 9). The size of the angle's gain. Whether way 4 works on a real false alarm. The order of D45 and D-3. **For the scored run:** what happens to a plan whose turned target arm A cannot reach (P-278 names only contact, small gaps and unmeasured paths); the user must decide this before those plans are compiled. Why some turns drag the cube along more fully, and why a cube turned by itself in s28165.
+The size of the angle's gain. Whether way 4 works on a real false alarm. The order of D45 and D-3. **For the scored run:** what happens to a plan whose turned target arm A cannot reach (P-278 names only contact, small gaps and unmeasured paths); the user must decide this before those plans are compiled. Why some turns drag the cube along more fully, and why a cube turned by itself in s28165.
