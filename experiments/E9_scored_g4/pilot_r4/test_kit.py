@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -34,8 +35,8 @@ def begin(k=2, boot="b1"):
     return {"what": "begin", "k": k, "boot": boot, "kernel_last": ""}
 
 
-def end(exit, ctrl_c=False, records=3, oom=(), others=()):
-    return {"what": "end", "exit": exit, "ctrl_c": ctrl_c, "records": records, "oom": list(oom), "oom_others": list(others)}
+def end(exit, ctrl_c=False, records=3, mine=0, others=0):
+    return {"what": "end", "exit": exit, "ctrl_c": ctrl_c, "records": records, "kills_ours": mine, "kills_others": others}
 
 
 BROKEN = "INTERRUPTED after 17170 s: BrokenProcessPool: A process in the process pool was terminated abruptly. Resume with the same command.\nstart2 exit 3\n"
@@ -49,27 +50,50 @@ BROKEN = "INTERRUPTED after 17170 s: BrokenProcessPool: A process in the process
     (begin(), None, "RECORD PR4/s28173", "b2", "outside: restart"),
     (begin(), None, "RECORD PR4/s28173", "b1", "outside: window"),
     (begin(), end(130, True), "", "b1", "outside: by hand"), (begin(), end(143), "", "b1", "outside: by hand"), (begin(), end(129), "", "b1", "outside: by hand"),
-    (begin(), end(3, oom=["[1.0] Out of memory: Killed process 5 (python)"]), BROKEN, "b1", "outside: memory"),
+    (begin(), end(3, mine=1), BROKEN, "b1", "outside: memory"),
     (begin(), end(3), "INTERRUPTED after 21600 s: low memory before tour PR4/s28175: free 1.2 < ...", "b1", "outside: no memory"),
     (begin(), end(137), "", "b1", "outside: killed"),
-    (begin(), end(3, others=["[1.0] Out of memory: Killed process 5 (chrome)"]), BROKEN, "b1", "not known"),
-    (begin(), end(1, others=["[1.0] Out of memory: Killed process 5 (chrome)"]), "Traceback (most recent call last)", "b1", "inside"),
+    (begin(), end(3, others=1), BROKEN, "b1", "not known"),
+    (begin(), end(1, others=1), "Traceback (most recent call last)", "b1", "inside"),
     (begin(), end(3), BROKEN, "b1", "inside"), (begin(), end(1), "Traceback (most recent call last)", "b1", "inside"), (begin(), end(139), "", "b1", "inside")])
 def test_the_cause_of_a_break_needs_no_judgement(b, e, log, boot, want):
     assert S.cause(b, e, log, boot) == want
 
 
-def test_only_a_kill_of_our_own_process_counts_as_ours():
-    A = "[8.1] Out of memory: Killed process 4711 (python) total-vm:9kB, anon-rss:8kB, UID:1000"
-    Z = "[8.2] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),task=chrome,pid=4712,uid=1000"
-    assert S.killed([A, Z], {4711, 9}) == ([A], [Z]) and S.killed([A, Z], set()) == ([], [A, Z]) and S.killed([A], {471}) == ([], [A])
+REAL = [m[0] for m in re.finditer(r"Out of memory: Killed process \d+ \(python\)[^\"]*", (REPO / "experiments/D36_pilot_report/results/pr3_pilot_final_v8_pr3_check.json").read_text())]                        # kernel lines quoted in round 3's report
+
+
+def notes(*processes, line=None, seen=100.0):
+    """What the launcher has noted: (name, kB, last seen, gone, ours); and one real kernel line of round 3."""
+    m = S.KILL.search(line or REAL[0])
+    return {"kills": [{"at": 1.0, "seen": seen, "name": m[1], "kb": int(m[2])}], "processes": {str(i): dict(zip(("name", "kb", "last", "gone", "ours"), p)) for i, p in enumerate(processes)}}
+
+
+def test_a_kill_is_ours_by_name_size_and_time_never_by_number_or_guess():
+    sizes = sorted({int(S.KILL.search(x)[2]) for x in REAL})
+    assert sizes == [1153344, 1165072, 1644980] and all(S.KILL.search(x)[1] == "python" for x in REAL)          # round 3's three python processes; ours was the smallest one
+    kb = 1153344
+    mine, other = ("python", kb + 3000, 97.0, True, True), ("python", kb - 4000, 96.0, True, False)
+    assert S.ours(notes(mine)) == (1, 0)
+    assert S.ours(notes(mine, ("python", 9000, 97.0, True, True), ("python", kb, 100.0, False, False))) == (1, 0)      # others that are still there, or ours of other sizes, do not matter
+    assert S.ours(notes(mine, line=REAL[[S.KILL.search(x)[2] for x in REAL].index("1165072")])) == (0, 1)              # round 3's nearest in size, 1.0 percent larger: not ours
+    for bad in (("python", kb + 7000, 97.0, True, True), ("python3", kb, 97.0, True, True), ("python", kb, 60.0, True, True), ("python", kb, 100.0, False, True)):         # size, name, time, still alive
+        assert S.ours(notes(bad)) == (0, 1), bad
+    assert S.ours(notes(mine, other)) == (0, 1)                                                                        # another python of our size went at the same time: not known
+    assert S.ours(notes()) == (0, 1) and S.ours({"kills": [], "processes": {}}) == (0, 0)
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="/proc")
-def test_the_launcher_notes_its_processes(tmp_path):
-    f = tmp_path / "pids"
-    c = subprocess.run(["bash", "-c", f"{sys.executable} -B {HERE}/starts.py pids {f} $(ps -o pgid= -p $$ | tr -d ' ') 0.1 & W=$!; sleep 1 & echo $!; sleep 0.8; kill $W"], capture_output=True, text=True, start_new_session=True)
-    assert c.stdout.strip() in f.read_text().split()
+def test_the_launcher_notes_name_and_size_of_its_processes(tmp_path):
+    f, k = tmp_path / "watch.json", tmp_path / "kernel"
+    k.write_text("[5.0] Out of memory: Killed process 1 (python) total-vm:1kB\n")
+    c = subprocess.run(["bash", "-c", f"{sys.executable} -B {HERE}/starts.py watch {f} $(ps -o pgid= -p $$ | tr -d ' ') 0.1 & W=$!; sleep 1.2 & X=$!; sleep 0.8; grep VmSize /proc/$X/status; "
+                        f"echo '[6.0] Out of memory: Killed process 99 (secret-name) total-vm:77kB, x' >> {k}; sleep 0.9; kill $W; wait $W"], capture_output=True, text=True, start_new_session=True, env={**os.environ, "PR4_KERNEL": str(k)})
+    w = json.loads(f.read_text())
+    assert {"at": 6.0, "name": "another", "kb": 77} == {a: b for a, b in w["kills"][0].items() if a != "seen"} and len(w["kills"]) == 1        # only new lines, and no foreign name
+    x = [p for p in w["processes"].values() if p["name"] == "sleep" and p["kb"] == int(c.stdout.split()[1])]
+    assert x and all(p["ours"] for p in x) and any(p["gone"] for p in x)
+    assert "secret" not in f.read_text()
 
 
 def test_which_start_is_allowed():
@@ -252,7 +276,7 @@ def pair():
     old = {"ops": ops, "A7d_log": [{"k": 1, "result": "ok", "windows": [look], "t_decision": 1.15}, {"k": 3, "result": "ok", "windows": [look], "t_decision": 1.15}], "online_rules": {"R2": 1}, "handoff_logs": {"1": {"A7d": [1]}, "3": {"A7d": [{"k": 3, "result": "ok"}]}}, "aimed_at": {"t2": [0.1, 0.2, -0.0]},
            "turn_logs": {"t2": {"face": "R2"}, "t4": {"face": "U'"}}, "phase_end_core_pose": {f"TA_{t}": {"A": {"R": R}} for t in ("t2", "t4")}, "phases": {"H0": {"x": 1.0}}, "wall_s": 5}
     new = json.loads(json.dumps(old))
-    new["A7d_log"][0].update(present_rule={"result": "drop", "t": 1.15}, fingers_waited=1, windows=[{**look, "decision": "recheck"}, {**look, "t0": 1.15}])
+    new["A7d_log"][0].update(mean_N=0.7, present_rule={"result": "drop", "t": 1.15}, fingers_waited=1, windows=[{**look, "decision": "recheck"}, {**look, "t0": 1.15}])
     for x in (new["A7d_log"][1], new["handoff_logs"]["3"]["A7d"][0]):
         x["present_rule"] = {"result": "ok", "t": 1.15}
     new["handoff_logs"]["1"]["A7d"] = []
@@ -276,6 +300,8 @@ def test_proof_run_a_sees_every_difference():
     assert but(lambda o, n, a, b: n["aim"]["angles_deg"].update({"2": [0.1, 0.21, 0.0]}))
     assert but(lambda o, n, a, b: n["A7d_log"][0].pop("fingers_waited"))
     assert but(lambda o, n, a, b: n["A7d_log"][0].update(result="drop"))
+    assert but(lambda o, n, a, b: (n["A7d_log"][0]["windows"][1].update(mean_N=0.0), n["A7d_log"][0].update(mean_N=0.0)))       # "ok" at the second look without a load
+    assert but(lambda o, n, a, b: n["A7d_log"][0]["windows"][1].update(mean_N=0.10))
     assert but(lambda o, n, a, b: n["A7d_log"][1].update(result="drop"))
     assert but(lambda o, n, a, b: n["online_rules"].pop("aim"))
     assert but(lambda o, n, a, b: n["turn_places"]["TURN_t4"].pop("rolled 45"))
@@ -315,6 +341,10 @@ def test_both_judges_read_a_proof_run_a_record():
     assert but(lambda r: r["online_rules"].update(aim="0" * 64)) and but(lambda r: r["online_rules"].pop("A7d_fingers"))
     assert but(lambda r: r.pop("model_audit")) and but(lambda r: r.pop("aim"))
     assert but(lambda r: r["A7d_log"][3].pop("present_rule"))
+    x = copy.deepcopy(rec)
+    for a in [a for a in x["A7d_log"] + [y for h in x["handoff_logs"].values() for y in h.get("A7d", [])] if a["k"] == 11]:
+        a["present_rule"] = {"result": "drop", "t": 1.0}
+    assert any("criteria.py" in y for y in PA.judges_say(x, first))                          # release 11 is not release 1
     assert but(lambda r: r["turn_logs"]["t4"]["move"].update(core_rot_deg=2.5))
     assert but(lambda r: r["turn_logs"]["t16"]["move"].update(core_rot_deg=1.9))             # not even the known failure may be missing
 
@@ -444,7 +474,7 @@ def env(d, **kw):
     for n in ("kernel", "script"):
         if not (t / n).exists():
             (t / n).write_text("[1.0] boot\n" if n == "kernel" else "{}")
-    return {**{k: v for k, v in os.environ.items() if not k.startswith(("PR4_", "GIT_"))}, "PR4_TEST": "1", "PR4_P": str(t / "python.sh"), "PR4_PS": str(t / "ps.sh"), "PR4_MEMINFO": str(t / "mem"), "PR4_KERNEL": str(t / "kernel"), "PR4_BOOT": "b1", "DRY_SCRIPT": str(t / "script"), "PR4_PIDS_EVERY_S": "0.2", "PYTHONPATH": str(d / "src"), **kw}
+    return {**{k: v for k, v in os.environ.items() if not k.startswith(("PR4_", "GIT_"))}, "PR4_TEST": "1", "PR4_P": str(t / "python.sh"), "PR4_PS": str(t / "ps.sh"), "PR4_MEMINFO": str(t / "mem"), "PR4_KERNEL": str(t / "kernel"), "PR4_BOOT": "b1", "DRY_SCRIPT": str(t / "script"), "PR4_WATCH_EVERY_S": "0.2", "PYTHONPATH": str(d / "src"), **kw}
 
 
 def go(d, script="run_pilot.sh", *a, **kw):
@@ -595,6 +625,20 @@ def test_whole_way_given_up_without_a_failed_tour(clone):
 
 
 @way
+def test_whole_way_nobody_starts_again(clone):
+    d = clone
+    fresh(d, {"2:28174": "core_rot", "2:28175": "vanished"})
+    assert go(d)[0] == 3
+    code, text = go(d, "after_round.sh", "silent")
+    assert code == 2 and "7 days" in text
+    later = str(os.path.getmtime(d / K / "logs/starts.jsonl") + 8 * 86400)
+    code, text = go(d, PR4_NOW=later)
+    assert code == 4 and "nobody has started" in text, text
+    code, text = go(d, "after_round.sh", "silent")
+    assert code == 1 and "READING: FAIL" in text, text                              # a tour had failed before
+
+
+@way
 def test_whole_way_another_process_was_killed_for_memory(clone):
     d = clone
     fresh(d, {f"{k}:28174": "foreign" for k in range(2, 7)})
@@ -618,3 +662,20 @@ def test_a_failed_tour_is_a_failed_round_whatever_else():
     assert say(rep("INCOMPLETE", bad=None), J(None, "NOT_COMPARED")) == "INCOMPLETE"
     assert say(rep(bad=False), J(True, "DISAGREE")) == "UNDECIDABLE"                # the judges contradict each other: the user decides
     assert say(rep(), J(False, "DISAGREE")) == "UNDECIDABLE"
+    for state in ("COMPLETE", "INCOMPLETE"):                                        # also when the round broke off: the tour and the disagreement are named
+        for bad, second in ((False, True), (True, False)):
+            x = RD.reading(rep(state, bad=bad), ts, J(second, "DISAGREE"))
+            assert x["mechanical_outcome"] == "UNDECIDABLE" and x["judges_disagree_on"] == {"s28175": {"criteria.py": bad, "verify_g4.py": second}} and any("s28175" in y for y in x["undecidable_why"])
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="file times")
+def test_seven_days_of_silence(tmp_path):
+    run = lambda days, *a: subprocess.run([sys.executable, "-B", str(HERE / "starts.py"), "overdue", str(tmp_path), "x", "x"], capture_output=True, text=True, env={**os.environ, "PR4_NOW": str(os.path.getmtime(tmp_path / "start1.log") + days * 86400)})  # noqa: E731
+    (tmp_path / "start1.log").write_text("x")
+    assert run(30).returncode == 0                                                  # a round that has not begun is not overdue
+    (tmp_path / "starts.jsonl").write_text("{}\n")
+    os.utime(tmp_path / "starts.jsonl", (1, 1))
+    assert run(6.9).returncode == 0 and not (tmp_path / "PILOT_INCOMPLETE").exists()
+    c = run(7.1)
+    assert c.returncode == 4 and "within 7 days" in (tmp_path / "PILOT_INCOMPLETE").read_text()
+    assert run(8).returncode == 0                                                   # said once

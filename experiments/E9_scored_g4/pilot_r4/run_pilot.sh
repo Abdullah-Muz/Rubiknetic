@@ -19,6 +19,7 @@ if [ "${1:-}" = --end ]; then
   echo "INCOMPLETE: given up by hand, $(date -u +%Y-%m-%dT%H:%M:%SZ): $2" | tee "$L/PILOT_INCOMPLETE"; exit 4
 fi
 [ $# -le 1 ] && case "${1:-}" in ""|--check) ;; *) die "unknown: $1";; esac
+[ ! -s "$L/starts.jsonl" ] || [ $# = 1 ] || $P -B "$D/starts.py" overdue "$L" "$R" "$T" || exit 4
 pushed; model_there
 [ -f "$D/proof_a/RESULT.json" ] || die "proof run A has no result (RUN_CARD.md, step 2)"
 $P -B "$D/round_list.py" ready --seeds 28173-28182 || die "list, plans, angles, gaps or proof run A are not in order"
@@ -50,7 +51,7 @@ while :; do
   done
   [ -s "$L/HEAD_at_launch.txt" ] || { echo "launch_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "head $($G rev-parse HEAD)"; echo "kill_resume 1"; echo "label PR4"; } > "$L/HEAD_at_launch.txt"
   STOP=; ls "$R"/PR4/s?????.json > /dev/null 2>&1 || STOP="--stop-after 1 --stop-point after_link"     # until a first record exists
-  $P -B "$D/starts.py" pids "$L/pids$K.txt" "$(ps -o pgid= -p $$ | tr -d " ")" "${PR4_PIDS_EVERY_S:-5}" & W=$!
+  $P -B "$D/starts.py" watch "$L/watch$K.json" "$(ps -o pgid= -p $$ | tr -d " ")" "${PR4_WATCH_EVERY_S:-5}" & W=$!
   RC=0; run_logged "$L/start$K.log" $P -u experiments/E9_scored_g4/run.py $ARGS $STOP || RC=$?
   kill "$W" 2> /dev/null; wait "$W" 2> /dev/null
   echo "start$K exit $RC" | tee -a "$L/start$K.log"

@@ -6,7 +6,8 @@
 . "$(dirname "$0")/common.sh"
 right_place; alone
 L=$D/logs; R=$D/run/results; T=$D/trials.json; O=experiments/D36_pilot_report/results; N=${1:-pr4_pilot_final}
-[ -e "$L/PILOT_DONE" ] || [ -e "$L/PILOT_INCOMPLETE" ] || die "the round has not ended"
+[ ! -s "$L/starts.jsonl" ] || $P -B "$D/starts.py" overdue "$L" "$R" "$T"                      # 7 days of silence: INCOMPLETE
+[ -e "$L/PILOT_DONE" ] || [ -e "$L/PILOT_INCOMPLETE" ] || die "the round has not ended (start it again; or run_pilot.sh --end \"why\"; after 7 days of silence it is INCOMPLETE by itself)"
 $P -B "$D/starts.py" show "$L" "$R" "$T" | tee "$L/causes.txt"
 [ ! -e "$L/PILOT_INCOMPLETE" ] || tee -a "$L/causes.txt" < "$L/PILOT_INCOMPLETE"
 for f in "$O/$N.json" "$O/${N}_reading.json" "$O/${N}_rejudge.json" "$O/${N}_turns.json"; do [ ! -e "$f" ] || die "$f exists; use another name"; done

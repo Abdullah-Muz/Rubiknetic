@@ -29,6 +29,7 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 ## While the tours run
 
 - **If it breaks off, for whatever reason: the same line again.** The program itself works out the cause from its own lines and the system's, writes it down, and says whether another start is allowed (at most 6, the planned stop included; not after two breaks in the same tour that did not clearly come from outside). Nobody has to judge that.
+- **Do not wait longer than 7 days** with starting again: the round is then incomplete.
 - **To give the round up** although another start is allowed: the same line with `run_pilot.sh --end "the reason"`. It is then incomplete, or failed if a finished tour had failed.
 - One break costs at most the tour that was flying (1.7 to 3.6 hours). Finished tours are never flown again.
 - It needs 4 GB of free memory to start and waits up to 6 hours for it.

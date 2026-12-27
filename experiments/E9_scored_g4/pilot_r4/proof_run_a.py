@@ -74,11 +74,11 @@ def judges_say(rec: dict, first: int) -> list:
     t = {"exp": "PROOF_A", "tid": f"d{NUMBER}", "seed": NUMBER, "draw_seed": NUMBER, "r": 0, "hold": "c1", "sequence": RL.read(PLAN)["meta"]["moves"], "plan": PLAN.relative_to(REPO).as_posix(), "fault": None, "fault_op": None, "scored": False}
     a = C.evaluate_record(rec, draw_seed=NUMBER, expected_moves=t["sequence"], aim_angles=RL.aims.expected_of_file(PLAN), exp="PROOF_A")["failures"]
     b = [f"[{i}] {x}" for i, x in V.judge_record(rec, t, "smoke", None, V.aim_of_trial(REPO, t))["failures"]]
-    may = {"5.2 core-rot": "t16", "5.4 missed-detections": "'t16'", "8 thresholds": f"A7d k={first}"}
+    may = {"5.2 core-rot": "t16", "5.4 missed-detections": "'t16'", "8 thresholds": f"A7d k={first}"}                          # followed by a colon or a space, so that 1 is not 11
     bad = []
-    for who, said, allowed in (("criteria.py", a, may), ("verify_g4.py", b, {**may, "8 thresholds": f"A7d at handoff {first}:", "5.4 sequence": f"draw seed {NUMBER} != {NUMBER} + 500000"})):
+    for who, said, allowed in (("criteria.py", a, may), ("verify_g4.py", b, {**may, "8 thresholds": f"A7d at handoff {first}", "5.4 sequence": f"draw seed {NUMBER} != {NUMBER} + 500000"})):
         ids = {x[1:].split("]")[0] for x in said}
-        bad += [f"{who} refuses: {x[:150]}" for x in said if (w := allowed.get(x[1:].split("]")[0])) is None or not (x.split("] ", 1)[1].startswith(w) or w in x and not w.startswith("A7d"))]
+        bad += [f"{who} refuses: {x[:150]}" for x in said if (w := allowed.get(x[1:].split("]")[0])) is None or not (x.split("] ", 1)[1].startswith((f"{w}:", f"{w} ")) if w.startswith("A7d") else w in x)]
         bad += [f"{who} should have refused {i} and did not" for i in allowed if i not in ids]
     return bad
 
@@ -94,6 +94,8 @@ def compare(old: dict, new: dict, old_arrays: dict, new_arrays: dict) -> list:
     if not (now and now[0].get("result") == "ok" and now[0].get("fingers_waited") == 1 and (now[0].get("present_rule") or {}).get("result") == "drop" and len(w) == len(was[0]["windows"]) + 1
             and w[0].get("decision") == "recheck" and all(w[0].get(k) == was[0]["windows"][0][k] for k in ("t0", "t1", "mean_N", "slope_N_s", "apB_mm"))):
         bad.append(f"release {first}: the check did not wait once and then say ok")
+    elif not (w[-1].get("decision") == "ok" and w[-1].get("mean_N", 0) >= 0.11 and now[0].get("mean_N") == w[-1]["mean_N"]):                # P-198: at least 0.11 N
+        bad.append(f"release {first}: the second look said ok without a load of 0.11 N: {w[-1]}")
     if new["online_rules"].get("A7d_fingers") is not True or new["online_rules"].get("aim") != RL.aims.REGISTERED:
         bad.append("the two switches are not named with the registered values")
     if set((new.get("aim") or {}).get("not_aimed") or {}) != not_aimed(new["ops"]):
