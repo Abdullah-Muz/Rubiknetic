@@ -1,6 +1,6 @@
 # D47 step 24: result of R6. ALL ACCEPTED AND GOOD (three of three)
 
-**DEVELOPMENT; UNSCORED; simulated pictures; one trial, 2026-12-27, 10:22 to 10:45 local time.** Approved by the user in P-254. Rules: `STEP24_R6_PROTOCOL.md`; program `c01e557a`. Data as the program left them: `results_step24_r6.json` and `out/R6/` (`a7849ede`). Not read by a second reader yet.
+**DEVELOPMENT; UNSCORED; simulated pictures; one trial, 2026-12-27, 10:19 to 10:45 local time.** Approved by the user in P-254. Rules: `STEP24_R6_PROTOCOL.md`; program `c01e557a`. Data as the program left them: `results_step24_r6.json` and `out/R6/` (`a7849ede`). Not read by a second reader yet.
 
 ## 1. What may be said
 
@@ -34,7 +34,7 @@ The older checker d3, printed beside it, refused all three good setups ("camera 
 
 ## 3. The run
 
-22.8 minutes in all, one start; no step lost, repeated or failed; no repair; no file changed after it was saved. About 7.6 minutes per setup.
+22.8 minutes of steps, 25.5 by the clock, one start; no step lost, repeated or failed; no repair; no file changed after it was saved. About 7.6 minutes per setup.
 **What else ran:** in Linux nothing else, before and after. **The look at Windows' own programs that the run card asks for was not made before the start and right after the end;** that is a gap of the main session. It could affect the times, not the verdicts.
 
 **Changed by the second reader's looks between the user's yes (page `65008682`) and the first picture:** a sign of life and what happens if it fails; which stops count as failures; two checks of R5 taken over (cameras differing between parts, pictures shown again); an outcome for every end, also for a verdict without a score; closing by hand; "not now" and commits count no start; retries if a file is held for a moment; a person looks for other projects before and after. None touched d5, the lines, the setups, the lists or the outcomes (protocol, section 10).
