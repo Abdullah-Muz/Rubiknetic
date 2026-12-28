@@ -31,9 +31,10 @@ of_this_project() {                                   # reads ps lines; leaves o
   done
 }
 alone() {                                              # not others: what called this one, and unit tests
-  local o p=$$ up=" "
+  local l o p=$$ up=" "
   while [ "${p:-0}" -gt 1 ]; do up="$up$p "; p=$(awk '/^PPid:/ {print $2}' "/proc/$p/status" 2> /dev/null); done
-  o=$($PSCMD | RE='(^|[ /])(seq_tour[.]py|replay[A-Za-z0-9_]*[.]py|after_pilot_queue|E9_scored_g4/run[.]py|compile_batch[.]py|plan_provenance[.]py|selfcheck[.]py|run_pilot[.]sh|run_smoke[.]sh|compile_plans[.]sh|D45_drop_injection|make_tour_gif|proof_run_a[.]py|gaps_aimed[.]py|gap_check[.]py|aim3?_launch)' \
+  l=$($PSCMD)                                         # the list first, by itself: the shells of the line below carry this script's own name and would be taken for a second run
+  o=$(echo "$l" | RE='(^|[ /])(seq_tour[.]py|replay[A-Za-z0-9_]*[.]py|after_pilot_queue|E9_scored_g4/run[.]py|compile_batch[.]py|plan_provenance[.]py|selfcheck[.]py|run_pilot[.]sh|run_smoke[.]sh|compile_plans[.]sh|D45_drop_injection|make_tour_gif|proof_run_a[.]py|gaps_aimed[.]py|gap_check[.]py|aim3?_launch)' \
     awk -v me=$$ -v up="$up" 'NR > 1 && $2 != me && !index(up, " " $1 " ") && $0 !~ /pytest/ && $0 ~ ENVIRON["RE"]' | of_this_project)
   [ -z "$o" ] || die "another simulation of this project is running (one at a time):
 $o"

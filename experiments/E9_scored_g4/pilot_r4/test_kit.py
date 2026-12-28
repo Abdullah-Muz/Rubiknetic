@@ -453,6 +453,7 @@ def clone(tmp_path_factory):
     (d / K / "gaps.json").write_text(json.dumps({"plans": {str(t["draw_seed"]): {"plan_sha256": RL.sha(d / t["plan"]), "with_the_angle": {k: 12.0 for k in RL.aims.expected(RL.read(d / t["plan"]))}, "paths_after_an_aimed_receive": 9, "to_ask_about": []} for t in q}}))
     c = subprocess.run([e["PR4_P"], "-B", "-c", f"import sys, json; sys.path.insert(0, '{K}'); import round_list as r; json.dump({{'word': 'EQUAL', 'programs': r.programs()}}, open('{K}/proof_a/RESULT.json', 'w'))"], cwd=d, env=e, capture_output=True, text=True)
     assert c.returncode == 0, c.stderr
+    shutil.rmtree(d / K / "logs", ignore_errors=True)                               # proof run A's log is committed in the real clone; fresh() empties this folder
     save(d)
     return d
 
@@ -679,3 +680,23 @@ def test_seven_days_of_silence(tmp_path):
     c = run(7.1)
     assert c.returncode == 4 and "within 7 days" in (tmp_path / "PILOT_INCOMPLETE").read_text()
     assert run(8).returncode == 0                                                   # said once
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="process list of Linux")
+def test_a_program_does_not_take_itself_for_a_second_run(tmp_path):
+    """2026-12-27: compile_plans.sh refused because the shells of its own check carry its name. With the real process list, not a made-up one."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PR4_")}
+    d = tmp_path / "pr4"
+    d.mkdir()
+    for n in ("compile_plans.sh", "run_pilot.sh"):
+        (d / n).write_text(f'. "{HERE}/common.sh"\nalone\necho free\n')
+        for _ in range(5):                                                          # a real run elsewhere on this computer may refuse too; its line has a longer path
+            c = subprocess.run(["bash", n], cwd=d, env=env, capture_output=True, text=True)
+            assert (c.returncode == 0 and "free" in c.stdout) or f" bash {n}\n" not in c.stderr, c.stderr
+        (d / "gaps_aimed.py").write_text("import time; time.sleep(60)\n")
+        second = subprocess.Popen([sys.executable, "gaps_aimed.py"], cwd=d)
+        try:
+            c = subprocess.run(["bash", n], cwd=d, env=env, capture_output=True, text=True)
+            assert c.returncode == 2 and "another simulation" in c.stderr and str(second.pid) in c.stderr
+        finally:
+            second.kill(); second.wait()
