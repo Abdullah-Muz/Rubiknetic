@@ -256,7 +256,7 @@ G3 checklist.
   is no comparison without the angle; the new part of the drop check never had to act. The owner confirmed
   the pass; robot program, records and reports are on `main` (P-288, P-289).
 - **Next, in this order (P-290):** a test in which the robot drops the cube on purpose, the freeze of the rules, tours with
-  planned faults, the scored run. The drop test is prepared (P-291); none of the four has been started or approved to start.
+  planned faults, the scored run. The drop test is approved to start (P-293); the other three are not.
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
