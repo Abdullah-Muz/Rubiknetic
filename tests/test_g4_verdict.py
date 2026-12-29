@@ -59,7 +59,9 @@ def _rules(**over):
 
 def _plan_ops(rec_ops):
     """The compiled-plan ops a record's ops come from (seq_tour encodes turn ops as "turn:<move>")."""
-    return [{"op": "turn", "move": o.split(":", 1)[1]} if o.startswith("turn:") else {"op": o} for o in rec_ops]
+    return H.plan_ops(rec_ops)
+
+
 NOW = datetime(2026, 12, 10, 1, 2, 3, 456789, tzinfo=timezone.utc)
 
 

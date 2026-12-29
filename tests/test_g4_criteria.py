@@ -41,6 +41,41 @@ def _load(name: str, path: Path):
 
 C = _load("g4_criteria", E9 / "criteria.py")
 
+
+AIMCHK = _load("g4_aim_check", E9 / "aim_check.py")
+_HANDS = ([[0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0]], [[0.0, 0.0, -1.0], [1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])
+
+
+def plan_ops(rec_ops) -> list[dict]:
+    """The compiled-plan operations of a record's ops, with a made-up side, grasp name, hand and carry wherever a real
+    plan has them (what the reckoning of the aiming angles reads)."""
+    out, n = [], 0
+    for o in rec_ops:
+        kind, _, mv = str(o).partition(":")
+        if kind == "turn":
+            out.append({"op": "turn", "move": mv, "side": "+y"})
+        elif kind == "carry":
+            out.append({"op": "carry", "plan": {"Qc": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]}})
+        else:
+            n += 1
+            out.append({"op": kind, "A_gid": f"g{n}:c1:U", "plan": {"chosen": {"R_grasp": _HANDS[n % 4 // 2]}}})
+    return out
+
+
+def _angles(rec) -> dict | None:
+    """The record's own angles, handed to the judge as if worked out from its plan: these synthetic records have no plan
+    file. That the judge refuses other angles, or none, is tested in test_aim_*."""
+    a = rec.get("aim") if isinstance(rec, dict) else None
+    return copy.deepcopy(a["angles_deg"]) if isinstance(a, dict) else None
+
+
+def _judge(rec, *a, **kw):
+    return C.evaluate_record(rec, *a, **{"aim_angles": _angles(rec), **kw})
+
+
+def _agg(entries, *a, **kw):
+    return C.aggregate([{"aim_angles": _angles(e.get("record")), **e} for e in entries], *a, **kw)
+
 # ---------------------------------------------------------------------------------------------------------------------
 # synthetic records (seq_tour format)
 # ---------------------------------------------------------------------------------------------------------------------
@@ -135,7 +170,10 @@ def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
         "plan_meta": {"moves": " ".join(moves), "allowed": "x56", "seed": ds}, "moves": " ".join(moves), "ops": ops,
         "stop_mode": "robot signals (P-181 R1); oracle audit only", "fault": None,
         "online_rules": {"A2/I1": "dev3", "jam_stop": "two_arm FT_STOP / stall", "R2": [58.5, 2],
-                         "A7d": [0.15, 0.11], "retry_max_tour": 3},
+                         "A7d": [0.15, 0.11], "retry_max_tour": 3, "A7d_fingers": True,
+                         "aim": C.AIM_NUMBERS_SHA256},
+        "aim": {"angles_deg": AIMCHK.expected({"ops": plan_ops(ops)}),
+                "not_aimed": {t_: "no receive of arm A directly before it" for t_ in C.aim_places(ops)[1]}},
         "safe_stop": None, "missed_detections": [], "ops_completed": len(ops), "retries": 0, "A7d_log": a7d,
         "state_label": None, "handoffs_completed": k, "handoff_logs": handoff_logs,
         "stages": [{"k": 0, "holder": "A", "t": 7.4, "core_in_holder_minus_nominal_mm": [0.4, 0.1, 1.0],
@@ -286,7 +324,7 @@ def _ev(rec, trace=_AUTO):
     if trace is _AUTO:
         f = rec.get("fault") if isinstance(rec, dict) else None
         trace = tf5_trace() if isinstance(f, dict) and f.get("id") == "TF5" else None
-    return C.evaluate_record(rec, trace=trace)
+    return _judge(rec, trace=trace)
 
 
 def _ids(res):
@@ -661,12 +699,12 @@ def test_tf5_latency_first_unsupported_is_reported_not_judged():
 
 
 def test_tf5_latency_missing_trace_or_last_contact_is_not_checkable_and_fails():
-    for res in (C.evaluate_record(tf5_record()), _ev(tf5_record(), None), _ev(tf5_record(), np.zeros((0, 13))),
+    for res in (_judge(tf5_record()), _ev(tf5_record(), None), _ev(tf5_record(), np.zeros((0, 13))),
                 _ev(tf5_record(), tf5_trace(t_last=99.0))):
         assert not res["pass"]
         assert any(f.startswith("[5.5 TF5-latency] NOT_CHECKABLE") for f in res["failures"]), res["failures"]
         assert res["info"]["tf5_latency"]["status"] == "NOT_CHECKABLE"
-    assert "trace missing" in " ".join(C.evaluate_record(tf5_record())["failures"])
+    assert "trace missing" in " ".join(_judge(tf5_record())["failures"])
 
 
 def test_tf5_latency_needs_a_drop_decision_and_first_unsupported():
@@ -964,7 +1002,7 @@ def test_prefault_handoff_failure_reason():
     """FRP Q2 order: a pre-fault contact in a TF2 tour is 5.3 (before 5.5) -> ROBOT_COLLISION."""
     rec = tf2_record()
     rec["phases"]["H3_1"]["robot_stand"] = 1
-    res = C.aggregate(_entries([rec]))
+    res = _agg(_entries([rec]))
     assert res["failure_reasons"]["T0"]["reason"] == "ROBOT_COLLISION"
     assert res["failure_reasons"]["T0"]["first_failing"] == "5.3 contacts"
 
@@ -1052,7 +1090,7 @@ def test_handoff_pose_judged_as_decided_p186():
     res = _ev(_with_pose(clean_record(), {3: ((0.0, 0.0, 1.5), 0.0)}))
     assert not res["pass"] and [f for f in res["failures"] if "handoff-pose" in f][0].startswith(
         "[5.3 handoff-pose] handoff 3 ")
-    agg = C.aggregate(_entries([clean_record()]))["per_handoff (G4-1)"]["pose_change"]
+    agg = _agg(_entries([clean_record()]))["per_handoff (G4-1)"]["pose_change"]
     assert agg["n"] == 10 and agg["statuses"]["PASS"] == 10 and agg["judged"] is True
     for build in (tf2_record, tf3_record, tf4_record, tf5_record):  # TF2-TF5: only the handoffs before the fault op
         rec = _with_pose(build(), {3: ((0.0, 0.0, 3.0), 0.0), 4: ((0.0, 0.0, 3.0), 0.0)})   # (P-188 D-2 a)
@@ -1187,25 +1225,25 @@ def _entries(recs):
 
 def test_verdict_pass_not_passed_incomplete_invalid():
     recs = [clean_record(33000 + i, "c1" if i % 2 == 0 else "straddle") for i in range(4)] + [tf3_record()]
-    res = C.aggregate(_entries(recs))
+    res = _agg(_entries(recs))
     assert res["status"] == "PASS" and res["clean"]["n"] == 4 and res["clean"]["failures"] == 0
     assert res["unresolved"] == C.unresolved() and res["final"] is (not C.unresolved())
     assert res["clean"]["failure_rate_upper95"] == pytest.approx(1 - 0.05 ** 0.25)
     assert res["blocks"] == {"G4-1": {"n": 4, "pass": 4}, "G4-4": {"n": 1, "pass": 1}}
     bad = copy.deepcopy(recs)
     bad[1]["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
-    res = C.aggregate(_entries(bad))
+    res = _agg(_entries(bad))
     assert res["status"] == "NOT PASSED" and list(res["failed"]) == ["T1"]
     ent = _entries(recs) + [{"id": "T9", "record": None}]
-    assert C.aggregate(ent)["status"] == "INCOMPLETE"
-    assert C.aggregate(ent, n_starts=6)["status"] == "NOT PASSED"
-    assert C.aggregate(_entries(recs), integrity_problems=["ledger SHA-256 mismatch"])["status"] == "INVALID"
-    assert C.aggregate(_entries(recs) + [{"id": "T9", "record": "{not json"}])["status"] == "INVALID"
+    assert _agg(ent)["status"] == "INCOMPLETE"
+    assert _agg(ent, n_starts=6)["status"] == "NOT PASSED"
+    assert _agg(_entries(recs), integrity_problems=["ledger SHA-256 mismatch"])["status"] == "INVALID"
+    assert _agg(_entries(recs) + [{"id": "T9", "record": "{not json"}])["status"] == "INVALID"
     stored = copy.deepcopy(recs)
     stored[0]["pass"] = False                       # a stored pass (here differing from the recomputation)
-    assert C.aggregate(_entries(stored))["status"] == "INVALID"
+    assert _agg(_entries(stored))["status"] == "INVALID"
     stored[0]["pass"] = True                        # P-187 #7 a: even an agreeing stored pass is INVALID
-    assert C.aggregate(_entries(stored))["status"] == "INVALID"
+    assert _agg(_entries(stored))["status"] == "INVALID"
 
 
 # ---- review 1 NR1: a failing judged scored record while trials still lack a record ----------------------------------
@@ -1221,42 +1259,42 @@ def test_failed_record_while_incomplete_decided_value_is_not_passed():
 
 def test_failed_record_while_incomplete_undecided_stays_incomplete_and_is_reported(monkeypatch):
     monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", None)      # the undecided mechanism is kept and tested
-    res = C.aggregate(_failed_and_missing())
+    res = _agg(_failed_and_missing())
     assert res["status"] == "INCOMPLETE" and res["final"] is False
     fwi = res["failed_while_incomplete"]
     assert fwi["failed"] == ["T1"] and fwi["missing"] == ["T9"] and fwi["rule"] is None
     assert list(res["failed"]) == ["T1"] and "T1" in res["failure_reasons"]
     assert any(u.startswith("FAILED_WHILE_INCOMPLETE_RULE: 1 judged scored record") for u in res["unresolved"])
-    assert C.aggregate(_failed_and_missing(), n_starts=C.MAX_STARTS)["status"] == "NOT PASSED"   # §7.3 cap unchanged
+    assert _agg(_failed_and_missing(), n_starts=C.MAX_STARTS)["status"] == "NOT PASSED"   # §7.3 cap unchanged
 
 
 def test_failed_record_while_incomplete_rule_options(monkeypatch):
     monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "not_passed")
-    res = C.aggregate(_failed_and_missing())
+    res = _agg(_failed_and_missing())
     assert res["status"] == "NOT PASSED" and res["final"] is (not C.unresolved())
     assert any("still without a record" in p for p in res["problems"]) and "T9" in res["problems"][0]
     assert not any(u.startswith("FAILED_WHILE_INCOMPLETE_RULE") for u in res["unresolved"])
     monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "incomplete")
-    res = C.aggregate(_failed_and_missing())
+    res = _agg(_failed_and_missing())
     assert res["status"] == "INCOMPLETE" and res["failed_while_incomplete"]["rule"] == "incomplete"
     assert not any(u.startswith("FAILED_WHILE_INCOMPLETE_RULE") for u in res["unresolved"])
     monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "pass")
     with pytest.raises(ValueError):
-        C.aggregate(_failed_and_missing())
+        _agg(_failed_and_missing())
 
 
 def test_missing_record_without_a_failure_is_plain_incomplete(monkeypatch):
     recs = [clean_record(33000 + i, "c1" if i % 2 == 0 else "straddle") for i in range(2)]
     for rule in (None, "not_passed"):
         monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", rule)
-        res = C.aggregate(_entries(recs) + [{"id": "T9", "record": None}])
+        res = _agg(_entries(recs) + [{"id": "T9", "record": None}])
         assert res["status"] == "INCOMPLETE" and "failed_while_incomplete" not in res
         assert res["unresolved"] == C.unresolved()
     bad = _failed_and_missing()                      # an unscored failing record does not count
     bad[1]["scored"] = False
     monkeypatch.setattr(C, "FAILED_WHILE_INCOMPLETE_RULE", "not_passed")
-    assert C.aggregate(bad)["status"] == "INCOMPLETE"
-    assert C.aggregate(bad, integrity_problems=["x"])["status"] == "INVALID"   # INVALID still first
+    assert _agg(bad)["status"] == "INCOMPLETE"
+    assert _agg(bad, integrity_problems=["x"])["status"] == "INVALID"   # INVALID still first
 
 
 # ---- review 1 NB2 item 1: §5.1 "an absent online_decisions, or no A7d entry in a record with a completed handoff, is
@@ -1331,24 +1369,24 @@ def test_stored_pass_key_makes_the_run_invalid(value):
     value and whether or not it agrees with the recomputation."""
     assert C.STORED_PASS_RULE == "invalid_if_present"
     assert not any(u.startswith("STORED_PASS_RULE") for u in C.unresolved())
-    res = C.aggregate(_entries([clean_record(), dict(clean_record(33001, "straddle"), **{"pass": value})]))
+    res = _agg(_entries([clean_record(), dict(clean_record(33001, "straddle"), **{"pass": value})]))
     assert res["status"] == "INVALID" and len(res["problems"]) == 1
     assert res["problems"][0].startswith("record T1: carries a stored pass") and "P-187 #7 a" in res["problems"][0]
-    assert C.aggregate(_entries([clean_record()]))["status"] == "PASS"
+    assert _agg(_entries([clean_record()]))["status"] == "PASS"
     bad = clean_record()
     bad["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
-    assert C.aggregate(_entries([dict(bad, **{"pass": False})]))["status"] == "INVALID"   # not NOT PASSED
+    assert _agg(_entries([dict(bad, **{"pass": False})]))["status"] == "INVALID"   # not NOT PASSED
 
 
 def test_stored_pass_rule_options(monkeypatch):
     """The rejected option b (compare) and an unknown value, kept testable."""
     agree = dict(clean_record(), **{"pass": True})
     monkeypatch.setattr(C, "STORED_PASS_RULE", "compare")
-    assert C.aggregate(_entries([agree]))["status"] == "PASS"
-    assert C.aggregate(_entries([dict(agree, **{"pass": False})]))["status"] == "INVALID"
+    assert _agg(_entries([agree]))["status"] == "PASS"
+    assert _agg(_entries([dict(agree, **{"pass": False})]))["status"] == "INVALID"
     monkeypatch.setattr(C, "STORED_PASS_RULE", "drop")
     with pytest.raises(ValueError, match="STORED_PASS_RULE"):
-        C.aggregate(_entries([clean_record()]))
+        _agg(_entries([clean_record()]))
 
 
 def test_failure_reason_criterion_order_decides_not_table_row_order(monkeypatch):
@@ -1361,7 +1399,7 @@ def test_failure_reason_criterion_order_decides_not_table_row_order(monkeypatch)
     table = [[r"5\.1 .*", "OTHER"], [r"(5\.5 S6 / )?5\.3 contacts", "ROBOT_COLLISION"],
              [r"5\.2 core-(slip|rot)", "CONTACT_SLIP"]]
     monkeypatch.setattr(C, "FAILURE_REASON_TABLE", table)
-    res = C.aggregate(_entries([bad]))
+    res = _agg(_entries([bad]))
     assert res["status"] == "NOT PASSED"
     assert res["failure_reasons"]["T0"] == {"reason": "CONTACT_SLIP", "first_failing": "5.2 core-slip",
                                             "criteria": ["5.2 core-slip", "5.3 contacts"]}
@@ -1371,9 +1409,9 @@ def test_failure_reason_criterion_order_decides_not_table_row_order(monkeypatch)
     assert C.first_failing_criterion(["[5.2 drift] t2", "[5.2 core-rot] t0"]) == "5.2 drift"   # list order within
     assert C.first_failing_criterion([]) is None and C.failure_reason([]) is None
     monkeypatch.setattr(C, "FAILURE_REASON_TABLE", [])
-    assert C.aggregate(_entries([bad]))["failure_reasons"]["T0"]["reason"] is None
+    assert _agg(_entries([bad]))["failure_reasons"]["T0"]["reason"] is None
     monkeypatch.setattr(C, "FAILURE_REASON_TABLE", None)
-    res = C.aggregate(_entries([bad]))
+    res = _agg(_entries([bad]))
     assert res["status"] == "NOT PASSED" and "undecided" in res["failure_reasons"]
     with pytest.raises(ValueError, match="brief #8"):
         C.failure_reason(res["failed"]["T0"])
@@ -1431,7 +1469,7 @@ def test_failure_reasons_on_records():
     rec["phases"]["SAFE_STOP"]["unsupported_steps"] = 5                     # S4 fails as well
     tf1 = tf1_record()
     tf1["phases"]["C2_carry"]["robot_stand"] = 1
-    res = C.aggregate(_entries([rec, tf1, clean_record()]))
+    res = _agg(_entries([rec, tf1, clean_record()]))
     assert res["status"] == "NOT PASSED" and sorted(res["failed"]) == ["T0", "T1"]
     assert res["failure_reasons"]["T0"]["reason"] == "WRONG_LAYER_TURN"
     assert res["failure_reasons"]["T0"]["first_failing"] == "5.2 drift" and "5.5 S4" in \
@@ -1508,9 +1546,9 @@ def test_carry_rca_trigger_is_reported_and_never_changes_the_verdict(post, trips
     c = C.carry_report(carry_record(), tr, names)
     assert c["carries"][0]["rca_required"] is trips and c["rca_required"] is trips
     rec = clean_record()
-    r = C.evaluate_record(rec, carries=c)
+    r = _judge(rec, carries=c)
     assert r["pass"] and r["info"]["carries"] is c
-    res = C.aggregate([{"id": "T0", "record": rec, "carries": c}, {"id": "T1", "record": clean_record(33001)}])
+    res = _agg([{"id": "T0", "record": rec, "carries": c}, {"id": "T1", "record": clean_record(33001)}])
     assert res["status"] == "PASS"
     cs = res["carries (reported, N-R3-2 A)"]
     assert cs["reported_only"] is True and cs["rca_trigger_mm"] == 0.10 and cs["n_carries"] == 2
@@ -1522,7 +1560,7 @@ def test_carry_rca_trigger_is_reported_and_never_changes_the_verdict(post, trips
 def test_carry_report_from_trace_and_phase_names_in_aggregate():
     tr, names = carry_trace(post2=(0.2, 0.0, 0.0))
     tf1 = tf1_record()
-    res = C.aggregate([{"id": "T0", "record": tf1, "trace": tr, "trace_phases": names},
+    res = _agg([{"id": "T0", "record": tf1, "trace": tr, "trace_phases": names},
                        {"id": "T1", "record": tf3_record(), "trace": tr, "trace_phases": names}])
     cs = res["carries (reported, N-R3-2 A)"]
     assert res["status"] == "PASS" and cs["n_records"] == 1                 # clean and TF1 only (R3-21), not TF3
@@ -1595,15 +1633,15 @@ def test_carry_values_agree_with_d32_carry_slip(tmp_path, monkeypatch, post1, po
 def test_registered_block_must_match_the_records_fault():
     """Pre-review B2: a scored entry is never judged as another kind (G4-4 entry, record without its fault)."""
     ent = [{"id": "G4-4/t1", "record": clean_record(), "block": "G4-4"}]
-    res = C.aggregate(ent)
+    res = _agg(ent)
     assert res["status"] == "INVALID" and "registered block G4-4" in res["problems"][0]
-    assert C.aggregate([{"id": "G4-4/t1", "record": tf3_record(), "block": "G4-4"}])["status"] == "PASS"
-    assert C.aggregate([{"id": "G4-5/t1", "record": tf3_record(), "block": "G4-5"}])["status"] == "INVALID"
-    assert C.aggregate([{"id": "G4-1/t1", "record": clean_record(), "block": "G4-1"}])["status"] == "PASS"
+    assert _agg([{"id": "G4-4/t1", "record": tf3_record(), "block": "G4-4"}])["status"] == "PASS"
+    assert _agg([{"id": "G4-5/t1", "record": tf3_record(), "block": "G4-5"}])["status"] == "INVALID"
+    assert _agg([{"id": "G4-1/t1", "record": clean_record(), "block": "G4-1"}])["status"] == "PASS"
 
 
 def test_verdict_reports_plans_and_maxima():
-    res = C.aggregate(_entries([clean_record()]), excluded=3, compile_failures=3, n_draws=100)
+    res = _agg(_entries([clean_record()]), excluded=3, compile_failures=3, n_draws=100)
     assert res["plans"]["fraction"] == 0.06 and res["plans"]["above_stop_fraction"] is True
     assert res["per_turn_max (G4-1)"]["n_turns"] == 6
     assert res["per_turn_max (G4-1)"]["core_rot_deg"] == pytest.approx(0.29)
@@ -1693,6 +1731,7 @@ def _consts(path: Path) -> dict:
 
 EXP = REPO / "experiments"
 SEQ = _consts(D28 / "seq_tour.py")
+AIM_SRC = _consts(D28 / "aim.py")
 TWO = _consts(EXP / "D18_two_arm_m7" / "two_arm.py")
 SCO = _consts(REPO / "src" / "rubiknetic" / "cube_physics" / "scored.py")["THRESHOLDS"]
 SIG = _consts(EXP / "D26_handoff_pilot" / "signals.py")
@@ -1728,6 +1767,8 @@ CHECKED = {
     "A7D_SLOPE_N_S": (SEQ["A7D_SLOPE_N_S"], "seq_tour.py (C2c; P-198)"),
     "A7D_HORIZON_S": (SEQ["A7D_HORIZON_S"], "seq_tour.py (C2c; P-198)"),
     "A7D_C2C": ([SEQ["A7D_SLOPE_N_S"], SEQ["A7D_HORIZON_S"]], "seq_tour.py online_rules['A7d_c2c'] (P-198)"),
+    "A7D_FINGERS": (SEQ["A7D_FINGERS"], "seq_tour.py (way 4; P-277)"),
+    "AIM_LIMIT_DEG": (AIM_SRC["LIMIT_DEG"], "D28 aim.py (P-277)"),
     "RETRY_MAX_TOUR": (SEQ["RETRY_MAX_TOUR"], "seq_tour.py"),
     "FAULT_OP_KIND": (SEQ["FAULTS"], "seq_tour.py"),
     "SIGNALS_ACTIVE": (SIG["ACTIVE"], "signals.py"),
@@ -1795,6 +1836,9 @@ DOCUMENTED_ONLY = {
     "A_EMPTY_REASON": "seq_tour's 'A2/I1 failed (A empty)' stop reason, D42 P4 / P-195 (test_d42_stop_reasons_*)",
     "D42_STOP_STATES": "P-195 state labels of the D42 stops (test_d42_stop_reasons_and_labels_match_the_executor)",
     "D42_ONLINE_RULES": "seq_tour online_rules keys of D42 (test_d42_online_rules_match_the_executor)",
+    "A7D_FINGERS_BEFORE": "P-277: the finished rounds D10, PR2, PR3 flew without way 4 and without aiming",
+    "AIM_NUMBERS_SHA256": "P-277: read from D28 aim_numbers.sha256, as the robot does (tests/test_g4_round4.py)",
+    "ONLINE_RULES_KNOWN": "P-277: every setting that seq_tour records (test_online_rules_known_is_what_the_executor_writes)",
     "CARRY_RULE_WHY": "seq_tour.carry_loss_update's reason texts (test_d42_stop_reasons_and_labels_match_the_executor)",
 }
 NOT_LIMITS = {"HERE", "REPO", "ANALYZE_FAULTS_PATH", "EXECUTOR_MODULES", "TBD", "TURN_CONTACT_KEYS", "TURN_MAX_KEYS",
@@ -1833,7 +1877,7 @@ def test_real_records_run_without_exceptions():
     for p in REAL:
         rec = json.loads(Path(p).read_text(encoding="utf-8"))
         tp = Path(p).with_name("trace_" + Path(p).stem[len("tour_"):] + ".npz")
-        res = C.evaluate_record(rec, trace=np.load(tp, allow_pickle=True)["tr"] if tp.exists() else None)
+        res = _judge(rec, trace=np.load(tp, allow_pickle=True)["tr"] if tp.exists() else None)
         assert isinstance(res["failures"], list) and isinstance(res["pass"], bool)
         ids = {}
         for f in res["failures"]:
@@ -1845,7 +1889,7 @@ def test_real_records_run_without_exceptions():
                   "numerical_failures not recorded", "observed_state not recorded")
         lines += [f"    {f[:170]}" for f in res["failures"] if not any(c in f for c in common)]
         entries.append({"id": Path(p).name, "record": rec})
-    agg = C.aggregate(entries)
+    agg = _agg(entries)
     lines.append(f"aggregate: status={agg['status']} final={agg['final']} blocks={agg['blocks']}")
     warnings.warn("G4 criteria on committed development records (UNSCORED; reported, not asserted):\n  "
                   + "\n  ".join(lines))
@@ -1882,6 +1926,18 @@ def _c2c_win(t0, mean, slope, dec):
             "apB_mm": 55.5, "apB_in_band": True, "A_act_force": 0.0, "A_ctrl": 0.0}
 
 
+def _fingers(a: dict) -> dict:
+    """What the executor adds to a release decision since P-277 (way 4): the answer of P-198 alone, and the number of
+    looks that waited because B's fingers stand at a cube's width. Works on the windows as given."""
+    for w in a["windows"]:
+        old = C.a7d_c2c_window_decision(w["mean_N"], w["slope_N_s"])
+        if old != "recheck" and "present_rule" not in a:
+            a["present_rule"] = {"result": old, "t": w["t1"]}
+        if old == "drop" and w["apB_in_band"]:
+            a["fingers_waited"] = a.get("fingers_waited", 0) + 1
+    return a
+
+
 def _c2c_rec(windows, result, failsafe=None):
     """d42_record with release k=1's A7d decision replaced by a C2c chain (in A7d_log and handoff_logs)."""
     rec = d42_record()
@@ -1889,13 +1945,14 @@ def _c2c_rec(windows, result, failsafe=None):
          "mean_N": windows[-1]["mean_N"], "slope_N_s": windows[-1]["slope_N_s"], "t_decision": windows[-1]["t1"]}
     if failsafe is not None:
         a["failsafe"] = failsafe
+    _fingers(a)
     rec["A7d_log"] = [a if x.get("k") == 1 and x.get("mode") != "watch" else x for x in rec["A7d_log"]]
     rec["handoff_logs"]["1"]["A7d"] = [dict(a)]
     return rec
 
 
 def _c2c_8(rec):
-    return [f for f in C.thresholds_in_force(rec) if "A7d" in f]
+    return [f for f in C.thresholds_in_force(rec, _angles(rec)) if "A7d" in f]
 
 
 def test_c2c_window_rule_matches_the_executor():
@@ -1918,12 +1975,12 @@ def test_c2c_chains_pass_and_inconsistent_chains_fail():
     t = 10.0
     ok2 = [_c2c_win(t, -0.64, 10.6, "recheck"), _c2c_win(t + 0.15, 0.4, 0.2, "ok")]     # the D10 false-alarm shape
     assert _c2c_8(_c2c_rec(ok2, "ok")) == []
-    drop1 = [_c2c_win(t, 0.01, 0.0, "drop")]
+    drop1 = [dict(_c2c_win(t, 0.01, 0.0, "drop"), apB_mm=49.0, apB_in_band=False)]       # nothing between B's fingers
     assert _c2c_8(_c2c_rec(drop1, "drop")) == []
     fs = [_c2c_win(t + 0.15 * i, -0.5, 5.0, "recheck") for i in range(4)]             # unresolved at 0.6 s
     assert _c2c_8(_c2c_rec(fs, "drop", failsafe=True)) == []
     bad = [
-        (_c2c_rec([_c2c_win(t, 0.01, 0.0, "recheck")], "drop", failsafe=True), "decision recheck"),  # wrong decision
+        (_c2c_rec([dict(drop1[0], decision="recheck")], "drop", failsafe=True), "decision recheck"),  # wrong decision
         (_c2c_rec(ok2, "drop"), "result drop"),                                                     # result != last
         (_c2c_rec(fs, "drop"), "last window re-check"),                                             # no failsafe flag
         (_c2c_rec([_c2c_win(t, -0.64, 10.6, "recheck"), _c2c_win(t + 0.2, 0.4, 0.2, "ok")], "ok"), "starts at"),
@@ -1946,13 +2003,14 @@ def test_c2c_settings_required_in_scored_records_only():
     _assert_pass(rec)
     del rec["online_rules"]["A7d_c2c"]
     for a in rec["A7d_log"] + [x for h in rec["handoff_logs"].values() for x in h.get("A7d", [])]:
-        a.pop("windows", None)
-    assert any("A7d_c2c" in x for x in C.thresholds_in_force(rec))
+        for key in ("windows", "present_rule", "fingers_waited"):
+            a.pop(key, None)
+    assert any("A7d_c2c" in x for x in C.thresholds_in_force(rec, _angles(rec)))
     rec["scored"] = False                                   # smoke (the D10 pilot): V0 records judged as before
-    assert not any("A7d" in x for x in C.thresholds_in_force(rec))
+    assert not any("A7d" in x for x in C.thresholds_in_force(rec, _angles(rec)))
     rec = d42_record()
     rec["online_rules"]["A7d_c2c"] = [2.0, 0.6]
-    assert any("online_rules[A7d_c2c]" in x for x in C.thresholds_in_force(rec))
+    assert any("online_rules[A7d_c2c]" in x for x in C.thresholds_in_force(rec, _angles(rec)))
 
 
 def _guard(dev=0.05, shift=None):
@@ -1985,6 +2043,7 @@ def d42_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
     for a in rec["A7d_log"] + [x for h in rec["handoff_logs"].values() for x in h.get("A7d", [])]:
         if a.get("mode") != "watch" and a.get("t_sep") is not None:
             a["windows"] = [_c2c_win(a["t_sep"], a["mean_N"], 0.1, "ok" if a["mean_N"] >= 0.11 else "drop")]
+            _fingers(a)
     hn = C.handoff_numbers(rec)
     for i, kd in enumerate(kinds):
         if kd == "a_receive":
@@ -1993,7 +2052,7 @@ def d42_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
 
 
 def _d42_8(rec):
-    return [f for f in C.thresholds_in_force(rec) if "online_rules[carry" in f or "start guard" in f
+    return [f for f in C.thresholds_in_force(rec, _angles(rec)) if "online_rules[carry" in f or "start guard" in f
             or "carry" in f or "SAFE_STOP" in f or "start_guard" in f]
 
 
@@ -2183,3 +2242,97 @@ def test_d42_analyze_faults_rules():
     rec["fault"] = {"id": "TF3", "op": 3, "op_kind": "turn"}
     assert AF.signal5_state_label(rec)["checks"].get("label_KNOWN") is True
     assert AF.rules_fired(clean_record()) == {}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# P-277: aiming and the more patient drop check (way 4), both named by every record
+# ---------------------------------------------------------------------------------------------------------------------
+
+def _section8(rec, **kw):
+    return [f for f in _judge(rec, **kw)["failures"] if f.startswith("[8 ")]
+
+
+def test_online_rules_known_is_what_the_executor_writes():
+    tree = ast.parse((D28 / "seq_tour.py").read_text(encoding="utf-8"))
+    keys = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Dict):
+            for k, v in zip(n.keys, n.values):
+                if isinstance(k, ast.Constant) and k.value == "online_rules":
+                    keys |= {x.value for x in v.keys}
+        if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Subscript) and isinstance(n.value.slice, ast.Constant) \
+                and n.value.slice.value == "online_rules" and isinstance(n.slice, ast.Constant):
+            keys.add(n.slice.value)
+    assert keys == set(C.ONLINE_RULES_KNOWN)
+
+
+@pytest.mark.parametrize("change", [
+    lambda r: r["online_rules"].pop("A7d_fingers"), lambda r: r["online_rules"].update(A7d_fingers=False),
+    lambda r: r["online_rules"].update(A7d_fingers=1), lambda r: r["online_rules"].update(A7d_fingers="True"),
+    lambda r: r["online_rules"].pop("aim"), lambda r: r["online_rules"].update(aim=True),
+    lambda r: r["online_rules"].update(aim="0" * 64), lambda r: r["online_rules"].update(new_rule=1),
+    lambda r: r.pop("aim"), lambda r: r.update(aim={"angles_deg": r["aim"]["angles_deg"]}),
+    lambda r: r.update(experiment="PR3")])
+def test_switches_must_be_named_exactly_and_nothing_else(change):
+    rec = clean_record()
+    assert _section8(rec) == []
+    kept = _angles(rec)
+    change(rec)
+    assert _section8(rec, aim_angles=kept)
+
+
+def _record_with_half_turns():
+    rec = next(r for r in (clean_record(s) for s in range(33000, 33100)) if len(r["aim"]["angles_deg"]) >= 2 and r["aim"]["not_aimed"])
+    _assert_pass(rec)
+    return rec
+
+
+@pytest.mark.parametrize("change", [
+    lambda a: a["angles_deg"].update({next(iter(a["angles_deg"])): [0.3, -0.4001, 0.0]}),        # not the plan's angle
+    lambda a: a["angles_deg"].pop(next(iter(a["angles_deg"]))),                                  # a half turn without its angle
+    lambda a: a["angles_deg"].update({"99": [0.1, 0.1, 0.0]}),                                   # an angle where none belongs
+    lambda a: a["not_aimed"].clear(),                                                            # a half turn not named
+    lambda a: a["angles_deg"].update({next(iter(a["angles_deg"])): None})])
+def test_aim_places_and_angles_must_be_the_plans(change):
+    rec = _record_with_half_turns()
+    kept = _angles(rec)
+    change(rec["aim"])
+    assert _section8(rec, aim_angles=kept)
+
+
+def test_aim_angles_above_the_limit_or_about_the_approach_fail_even_if_the_plan_says_so():
+    for bad in ([0.9, 0.9, 0.0], [0.1, 0.0, 0.2]):
+        rec = _record_with_half_turns()
+        rec["aim"]["angles_deg"][next(iter(rec["aim"]["angles_deg"]))] = bad
+        assert any("breaks the limit" in f for f in _section8(rec))
+
+
+def test_aim_never_passes_uncompared():
+    rec = _record_with_half_turns()
+    assert not C.evaluate_record(rec)["pass"] and any("not compared" in f for f in C.evaluate_record(rec)["failures"])
+    assert C.aggregate([{"id": "T0", "record": rec}])["status"] == "NOT PASSED"
+
+
+def test_aim_places():
+    ops = ["turn:U2", "b_receive", "a_receive", "turn:R2", "b_receive", "a_receive", "carry", "turn:F2", "b_receive",
+           "a_receive", "turn:L", "turn:D2", "b_receive", "a_receive", "turn:B2", "turn:B2"]
+    assert C.aim_places(ops) == ({"2", "8"}, {"t0", "t4", "t6+", "t8+"})
+
+
+def _c2c_entry(**kw):
+    w = {"t0": 10.0, "t1": 10.15, "n": 30, "mean_N": 0.03, "slope_N_s": 0.1, "decision": "recheck", "apB_mm": 55.2, "apB_in_band": True}
+    v = {"t0": 10.15, "t1": 10.3, "n": 30, "mean_N": 0.8, "slope_N_s": 0.1, "decision": "ok", "apB_mm": 55.2, "apB_in_band": True}
+    return {"k": 3, "result": "ok", "sep_mm": 57.0, "t_sep": 10.0, "t_decision": 10.3, "mean_N": 0.8, "slope_N_s": 0.1,
+            "windows": [w, v], "present_rule": {"result": "drop", "t": 10.15}, "fingers_waited": 1, **kw}
+
+
+def test_a_look_that_waited_for_the_fingers():
+    f = C._a7d_c2c_failures
+    assert f(_c2c_entry(), "x", True) == [] and f(_c2c_entry(), "x")            # only with the switch named
+    for bad in ({"fingers_waited": 0}, {"fingers_waited": 2}, {"fingers_waited": True}, {"present_rule": None},
+                {"present_rule": {"result": "ok", "t": 10.3}}, {"present_rule": {"result": "drop", "t": 10.3}}, {"result": "drop"}):
+        assert f(_c2c_entry(**bad), "x", True), bad
+    for key, v in (("apB_mm", 60.0), ("apB_in_band", False), ("mean_N", 0.5), ("slope_N_s", 9.0), ("decision", "drop")):
+        e = copy.deepcopy(_c2c_entry())
+        e["windows"][0][key] = v
+        assert f(e, "x", True), key

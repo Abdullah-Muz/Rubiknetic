@@ -346,7 +346,7 @@ controller paths must not change); P-188 R3-79 a (base `e3fa63b`, `src` = its `F
 ```bash
 OMP_NUM_THREADS=1 ~/.venvs/rubiknetic/bin/python -B experiments/E9_scored_g4/verdict.py \
     experiments/E9_scored_g4/pilot_d10/run/results --mode smoke --trials experiments/E9_scored_g4/pilot_d10/trials.json
-CP="experiments/D28_g4_planner/seq_tour.py experiments/D26_handoff_pilot/handoff.py experiments/D26_handoff_pilot/signals.py
+CP="experiments/D28_g4_planner/seq_tour.py experiments/D28_g4_planner/aim.py experiments/D28_g4_planner/aim_numbers.json experiments/D28_g4_planner/aim_numbers.sha256 experiments/D28_g4_planner/turn_log.py experiments/D26_handoff_pilot/handoff.py experiments/D26_handoff_pilot/signals.py
 experiments/D26_handoff_pilot/tour.py experiments/D18_two_arm_m7/two_arm.py experiments/D18_two_arm_m7/layout.py
 experiments/G3_env/diagnostics/squaring/fresh_check_b1c/fresh_run.py experiments/G3_env/diagnostics/squaring/sq_run.py
 experiments/G3_env/diagnostics/squaring/offset_fix/of_run.py experiments/G3_env/diagnostics/rca_core_physics/rca_run.py

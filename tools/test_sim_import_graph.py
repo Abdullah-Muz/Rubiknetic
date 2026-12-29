@@ -153,5 +153,5 @@ def test_every_reachable_frozen_file_is_a_controller_path():
     assert all(c in frozen for c in ctrl), [c for c in ctrl if c not in frozen]      # entries are frozen paths
     assert r["controller_entries_not_reachable"] == []         # nothing listed that the worker cannot load (tour.py
     assert set(ctrl) == set(r["proposed_controller_list"])     # is the one named exception, NAMED_CONTROLLER)
-    assert len(ctrl) == len(set(ctrl)) == 41
+    assert len(ctrl) == len(set(ctrl)) == 45
     assert S.RUN_PY not in ctrl                                 # the harness is not a controller path (O-9)

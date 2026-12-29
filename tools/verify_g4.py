@@ -130,6 +130,12 @@ MAX_STARTS = 6                        # §7.3 the first start and at most 5 resu
 TIME_EPS = 1e-9                       # float rounding of time comparisons (not a margin)
 ONLINE_RULES = {"A2/I1": "dev3", "R2": [58.5, 2], "A7d": [0.15, 0.11], "retry_max_tour": 3}           # §8
 ONLINE_RULES_C2C = {"A7d_c2c": [2.5, 0.6]}                                                            # §8, P-198
+FINGERS_ENTRY, FINGERS_VALUE = "A7d_fingers", True     # P-277 (way 4): named by every record, except of the rounds
+FLOWN_WITHOUT_FINGERS = {"D10", "PR2", "PR3"}          # that were flown before it
+AIM_FILE = "experiments/D28_g4_planner/aim_numbers.json"   # P-277; its registered SHA-256 stands beside it
+AIM_SHA256 = (Path(__file__).resolve().parents[1] / AIM_FILE).with_suffix(".sha256").read_text().split()[0]
+FINGERS_BAND_MM = (54.68, 56.18)                       # B's grasp band (dev3)
+OTHER_ENTRIES = {"jam_stop"}                           # recorded text, not a threshold
 ONLINE_RULES_D42 = {"carry_loss": [2, 5.0, 10.0, 20], "start_guard_rad": 0.2, "a_empty_mm": 45.0}     # §8, P-195
 SIGNALS = "dev3"                      # §2 / §8
 A2_BANDS = ((54.68, 56.18), (55.01, 56.51))   # §8 dev3 band apB, apA
@@ -930,7 +936,80 @@ def _tagged(fn) -> Fails:
     return G
 
 
-def check_thresholds(rec: dict, mode: str, F: Fails) -> None:
+def aim_from_plan(plan: dict, numbers: dict) -> dict:
+    """P-277: the aiming angles that a plan asks for, worked out here from the rule's text. The expected crookedness of
+    the cube is followed as a vector in the room (not in the hand, as the executor and criteria's helper do)."""
+    import numpy as np
+    whole = lambda M: np.rint(np.array(M, dtype=float))  # noqa: E731
+    name = lambda H: "".join(("-" if a.sum() < 0 else "+") + "xyz"[int(np.abs(a).argmax())] for a in (H[:, 2], H[:, 1]))  # noqa: E731
+    H, room, no, frm, res, prev = np.array(numbers["start_direction_of_the_hand"], dtype=float), np.zeros(3), 0, None, {}, None
+    zero = [0.0] * 3
+    for o in plan["ops"]:
+        kind = o["op"]
+        no += kind in ("a_receive", "b_receive")
+        if kind == "b_receive":
+            frm = o["A_gid"][o["A_gid"].index(":") + 1:]
+        elif kind == "a_receive":
+            to = o["A_gid"][o["A_gid"].index(":") + 1:]
+            room = np.array(numbers["kept_through_a_pair"]) * room + np.array(numbers["added_by_a_pair"].get(f"{frm} > {to}", zero))
+            H = whole(o["plan"]["chosen"]["R_grasp"])
+        elif kind == "carry":
+            Q = whole(o["plan"]["Qc"])
+            room = Q @ (room + H @ np.array(numbers["added_by_a_carry"].get(f"{name(H)} > {name(Q @ H)}", zero)))
+            H = Q @ H
+        else:
+            two = o["move"][-1] == "2"
+            T = numbers["half_turn" if two else "quarter_turn"]
+            flat = np.eye(3) - np.outer(H[:, 2], H[:, 2])                      # leaves out the approach
+            get = lambda d: np.array(d.get(o["side"] + "'" * (o["move"][-1] == "'"), d.get(o["side"])), dtype=float)  # noqa: B023, E731
+            push = flat @ get(T["push"])
+            S = flat @ get(T["slope"]) @ flat if isinstance(T["slope"], dict) else T["slope"] * flat
+            if two and prev == "a_receive":
+                turn = H.T @ (flat @ room + np.linalg.pinv(S) @ push)
+                size = float(np.sqrt((turn ** 2).sum()))
+                turn = turn / max(size, 1.0)
+                res[str(no)] = [round(float(turn[0]), 4), round(float(turn[1]), 4), 0.0]
+            room = room + S @ room + push
+        prev = kind
+    return res
+
+
+def aim_of_trial(repo: Path, trial: dict | None) -> dict | None:
+    """Angles of the trial's plan; None: plan or numbers not readable, or the numbers are not the registered ones."""
+    try:
+        data = (repo / AIM_FILE).read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(data).hexdigest() != AIM_SHA256:
+            return None
+        return aim_from_plan(json.loads((repo / trial["plan"]).read_text(encoding="utf-8")), json.loads(data)["fixed_numbers"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def check_aim(rec: dict, orl: dict, want: dict | None, F: Fails, exp) -> None:
+    """P-277: named numbers, the right receives, exactly the plan's angles."""
+    cid, a = "8 thresholds", rec.get("aim")
+    if exp in FLOWN_WITHOUT_FINGERS:
+        if a is not None or "aim" in orl:
+            F.add(cid, "angles recorded in a round flown without aiming")
+        return
+    if orl.get("aim") != AIM_SHA256:
+        F.add(cid, f"online_rules['aim'] = {orl.get('aim')!r}, registered {AIM_SHA256!r}")
+    got = a.get("angles_deg") if isinstance(a, dict) else None
+    if not isinstance(got, dict) or not isinstance(a.get("not_aimed"), dict) or len(a) != 2:
+        F.add(cid, "aim not recorded (NOT_CHECKABLE)")
+        return
+    if want is None:
+        F.add(cid, "no angles from the plan to compare with (NOT_CHECKABLE)")
+        return
+    if got != want:
+        F.add(cid, f"angles {got}, the plan gives {want}")
+    halves = sum(op_kind(o) == "turn" and o.endswith("2") for o in op_list(rec))
+    if len(got) + len(a["not_aimed"]) != halves:
+        F.add(cid, f"{halves} half turns, but {len(got)} angles and {len(a['not_aimed'])} named without one")
+
+
+def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None, exp: str | None = None) -> None:
+    exp = rec.get("experiment") if exp is None else exp        # the round by the trial list, if there is one
     """§8: recorded settings and decisions agree with the registered thresholds (none retuned)."""
     cid = "8 thresholds"
     orl = rec.get("online_rules")
@@ -973,6 +1052,16 @@ def check_thresholds(rec: dict, mode: str, F: Fails) -> None:
     c2c = "A7d_c2c" in orl
     if c2c and orl.get("A7d_c2c") != ONLINE_RULES_C2C["A7d_c2c"]:
         F.add(cid, f"online_rules['A7d_c2c'] = {orl.get('A7d_c2c')!r}, registered {ONLINE_RULES_C2C['A7d_c2c']!r}")
+    allowed = {*ONLINE_RULES, *ONLINE_RULES_C2C, *ONLINE_RULES_D42, *OTHER_ENTRIES, FINGERS_ENTRY, "aim"}
+    for k in orl:
+        if k not in allowed:
+            F.add(cid, f"online_rules[{k!r}] is not a registered setting")
+    if exp in FLOWN_WITHOUT_FINGERS:
+        if FINGERS_ENTRY in orl:
+            F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] in a round flown without that rule")
+    elif type(orl.get(FINGERS_ENTRY)) is not bool or orl[FINGERS_ENTRY] != FINGERS_VALUE:
+        F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] = {orl.get(FINGERS_ENTRY)!r}, registered {FINGERS_VALUE!r}")
+    check_aim(rec, orl, aim, F, exp)
     if not c2c and (mode == "scored" or rec.get("scored") is True):
         F.add(cid, "scored record without online_rules['A7d_c2c'] (NOT_CHECKABLE)")
     if rec.get("signals_thresholds") != SIGNALS:
@@ -993,6 +1082,12 @@ def check_thresholds(rec: dict, mode: str, F: Fails) -> None:
         for a in (e.get("A7d") or []) if isinstance(e, dict) else []:
             if a not in log:
                 F.add(cid, f"handoff {kk}: A7d entry {str(a)[:100]} is not in A7d_log (the two records disagree)")
+    if FINGERS_ENTRY in orl:                         # P-277: a finished handoff to arm B without its release entry
+        ops_, done = op_list(rec), rec.get("ops_completed")
+        nums, listed = receive_numbers(ops_), {str(a.get("k")) for a in a7d_entries(rec) if a.get("mode") != "watch"}
+        for i in range(min(len(ops_), done if isinstance(done, int) else 0)):
+            if ops_[i] == "b_receive" and str(nums[i]) not in listed:
+                F.add(cid, f"release {nums[i]}: no drop check entry (NOT_CHECKABLE)")
     for a in a7d_entries(rec):
         w = f"A7d at handoff {a.get('k')}"
         if a.get("mode") == "watch":                 # P-184 (3): any 0.15 s window mean < 0.11 N, no re-check
@@ -1007,7 +1102,7 @@ def check_thresholds(rec: dict, mode: str, F: Fails) -> None:
         if a.get("sep_mm") not in A7D_SEP_MM:
             F.add(cid, f"{w}: separation threshold {a.get('sep_mm')} mm not registered")
         if isinstance(a.get("windows"), list) and a["windows"]:
-            _check_c2c(a, w, F)
+            _check_c2c(a, w, F, orl.get(FINGERS_ENTRY) is True)
         elif c2c and a.get("windows") is None:
             F.add(cid, f"{w}: C2c record entry without windows (NOT_CHECKABLE)")
         else:
@@ -1030,13 +1125,16 @@ def check_thresholds(rec: dict, mode: str, F: Fails) -> None:
             F.add(cid, f"state_label {rec.get('state_label')!r} != safe_stop.state {ss.get('state')!r}")
 
 
-def _check_c2c(a: dict, w: str, F: Fails) -> None:
+def _check_c2c(a: dict, w: str, F: Fails, fingers: bool = False) -> None:
     """§8 A7d (C2c, P-198): per closed 0.15 s window, mean >= 0.11 N -> ok; mean < -0.11 N or slope > 2.5 N/s ->
     re-check; otherwise drop; still unresolved 0.6 s after the separation (tested when a window closes), or when the
     release ends, -> drop (fail-safe)."""
     cid = "8 thresholds"
     t_sep = a.get("t_sep")
     derived = None
+    waits, before = 0, None                        # D65: looks that waited for the fingers; what P-198 alone says first
+    if not fingers and ("fingers_waited" in a or "present_rule" in a):
+        F.add(cid, f"{w}: log of the finger rule without its setting")
     for n, x in enumerate(a["windows"]):
         m, s, t0, t1 = (x.get("mean_N"), x.get("slope_N_s"), x.get("t0"), x.get("t1")) if isinstance(x, dict) else \
             (None,) * 4
@@ -1044,6 +1142,18 @@ def _check_c2c(a: dict, w: str, F: Fails) -> None:
             F.add(cid, f"{w}: window {n} incomplete (NOT_CHECKABLE)")
             return
         d = "ok" if m >= A7D_MIN_N else ("recheck" if (m < -A7D_MIN_N or s > A7D_SLOPE_N_S) else "drop")
+        if fingers:
+            ap = x.get("apB_mm")
+            if not _num(ap):
+                F.add(cid, f"{w}: window {n} without B's width (NOT_CHECKABLE)")
+                return
+            closed_on_cube = FINGERS_BAND_MM[0] <= ap <= FINGERS_BAND_MM[1]
+            if x.get("apB_in_band") is not closed_on_cube:
+                F.add(cid, f"{w}: window {n} apB_in_band {x.get('apB_in_band')!r} with width {ap} mm")
+            if d != "recheck" and before is None:
+                before = (d, t1)
+            if d == "drop" and closed_on_cube:
+                d, waits = "recheck", waits + 1
         if x.get("decision") not in (None, d) and not (d == "recheck" and x.get("decision") == "drop"
                                                         and t1 - t_sep >= A7D_HORIZON_S - 1e-6):
             F.add(cid, f"{w}: window {n} decision {x.get('decision')!r}, the rule gives {d!r}")
@@ -1059,6 +1169,12 @@ def _check_c2c(a: dict, w: str, F: Fails) -> None:
             break
     if derived is None:
         derived = "drop"                              # still re-checking when the release ended: fail-safe
+    if fingers:
+        said, n_said = a.get("present_rule"), a.get("fingers_waited", 0)
+        if type(n_said) is not int or n_said != waits:
+            F.add(cid, f"{w}: fingers_waited {n_said!r}, the windows give {waits}")
+        if (None if said is None else (said.get("result"), said.get("t")) if isinstance(said, dict) else said) != before:
+            F.add(cid, f"{w}: present_rule {said!r}, the windows give {before}")
     rec_ok = a.get("result") == "ok"
     if rec_ok != (derived == "ok"):
         F.add(cid, f"{w}: result {a.get('result')!r}, the C2c rule gives {derived!r}")
@@ -1079,7 +1195,7 @@ def failure_reason(ids: list[str]) -> tuple[str | None, str | None]:
     return first, "UNMAPPED"
 
 
-def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_loader=None) -> dict:
+def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_loader=None, aim: dict | None = None) -> dict:
     """Independent per-record judgement: {'kind', 'pass', 'failures': [(id, detail)], 'ids', 'first', 'reason',
     'info'}."""
     F = Fails()
@@ -1092,7 +1208,7 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
     kind = "clean" if f is None else (fid or "unknown-fault")
     fault_op = f.get("op") if isinstance(f, dict) else None
     check_integrity(rec, F)
-    check_thresholds(rec, mode, F)
+    check_thresholds(rec, mode, F, aim, (trial or {}).get("exp"))
     if rec.get("void") is not False or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
         return _result(kind, F, info)
     check_ops_recorded(rec, kind, fault_op, F)
@@ -1590,7 +1706,7 @@ def main(argv=None) -> int:
             rec = R["records"].get(tid)
             if rec is None:
                 continue
-            judged[tid] = judge_record(rec, t, mode, load_trace_fn(out, t.get("exp"), tid))
+            judged[tid] = judge_record(rec, t, mode, load_trace_fn(out, t.get("exp"), tid), aim_of_trial(repo, t))
         cmp_sources = []
         if default_folder and (repo / D10_REJUDGE).is_file():
             cmp_sources.append((D10_REJUDGE.as_posix() + " (committed; criteria.py pass and reason)",

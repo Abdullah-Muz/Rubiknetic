@@ -1,0 +1,11 @@
+start 1: commit 15f7ade005b271921b171b90ddaba53b8ac4451c+smoke; 10 of 10 trials to run; orphans moved 0; ledger lines reconciled 0; workers stopped 0
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_pr4_run/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+launcher: 2 process(es) of this run were still alive 2 s after it exited; sent TERM:
+launcher:    633844 /home/fwdev/.venvs/rubiknetic/bin/python -c from multiprocessing.resource_tracker import main;main(8)
+launcher:    647121 /home/fwdev/.venvs/rubiknetic/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=9, pipe_handle=16) --multiprocessing-fork
+start1 exit 3

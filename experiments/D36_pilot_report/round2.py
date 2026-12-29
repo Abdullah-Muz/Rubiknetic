@@ -136,7 +136,8 @@ def a7d_summary(rec: dict, ez_k: list[int]) -> dict:
                    f"{res} (no window log: runner before C2c)")
         rows.append({"k": a.get("k"), "e_z": a.get("k") in ez_k, "result": res, "failsafe": bool(a.get("failsafe")),
                      "n_windows": n_w, "recheck": (n_w or 0) > 1, "latency_s": lat, "sep_mm": a.get("sep_mm"),
-                     "outcome": outcome,
+                     "outcome": outcome, "fingers_waited": a.get("fingers_waited", 0),              # P-277 (way 4)
+                     "false_alarm_prevented": res == "ok" and (a.get("present_rule") or {}).get("result") == "drop",
                      "windows": [{x: v.get(x) for x in ("mean_N", "slope_N_s", "decision")} for v in w or []
                                  if isinstance(v, dict)]})
     decided = [r for r in rows if r["result"] is not None]
@@ -152,6 +153,8 @@ def a7d_summary(rec: dict, ez_k: list[int]) -> dict:
             "recheck_outcomes": [{"k": r["k"], "e_z": r["e_z"], "outcome": r["outcome"], "latency_s": r["latency_s"]}
                                  for r in rows if r["recheck"]],
             "n_drop": sum(r["result"] == "drop" for r in rows), "n_failsafe": sum(r["failsafe"] for r in rows),
+            "n_fingers_waited": sum(r["fingers_waited"] > 0 for r in rows),
+            "n_false_alarms_prevented": sum(r["false_alarm_prevented"] for r in rows),
             "latency_s_max": max(lat, default=None), "latency_s_mean": (sum(lat) / len(lat)) if lat else None,
             "e_z": split([r for r in rows if r["e_z"]]), "other": split([r for r in rows if not r["e_z"]]),
             "e_z_executed": sum(r["e_z"] and r["result"] is not None for r in rows),
@@ -299,6 +302,8 @@ def figures(rows: list[dict]) -> dict:
         "c2c": {"releases": sum(c["n_releases"] for c in c2), "decided": sum(c["n_decided"] for c in c2),
                 "recheck": sum(c["n_recheck"] for c in c2), "drop": sum(c["n_drop"] for c in c2),
                 "failsafe": sum(c["n_failsafe"] for c in c2), "latency_s_max": max(lat, default=None),
+                "fingers_waited": sum(c["n_fingers_waited"] for c in c2),
+                "false_alarms_prevented": sum(c["n_false_alarms_prevented"] for c in c2),
                 "e_z_recheck": sum(c["e_z"]["recheck"] for c in c2),
                 "other_recheck": sum(c["other"]["recheck"] for c in c2),
                 "watch": sum(c["n_watch"] for c in c2), "records_with_window_log": sum(c["c2c_window_log"] for c in c2)},
@@ -342,9 +347,15 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
         return {"checks": [], "overall": "n/a", "note": "section b not applicable or failed"}
     starts = b.get("starts") or []
     files = (b.get("logs") or {}).get("files") or []
-    f1 = next((f for f in files if f.get("file") == "start1.log"), None)
-    f2 = next((f for f in files if f.get("file") == "start2.log"), None)
-    s1 = [it for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k") == 1]
+    pr4 = any(tuple(it.get("key") or ("",))[0] == "PR4" for it in items)          # P-277: the stop belongs to the first start that
+    k0 = min([it["record"]["start_k"] for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k")],   # wrote a record
+             default=1) if pr4 else 1                                             # (an earlier one may have been killed from outside)
+    def log_of(k):                                    # PR4: by the runner's own line "start k:", because a start that never reached the
+        if pr4:                                       # runner (no memory, window closed) has a log of its own and shifts the names
+            return next((f for f in files if any(x.get("k") == k for x in f.get("start_lines") or [])), None)
+        return next((f for f in files if f.get("file") == f"start{k}.log"), None)
+    f1, f2 = log_of(k0), log_of(k0 + 1)
+    s1 = [it for it in items if isinstance(it.get("record"), dict) and it["record"].get("start_k") == k0]
     if f1 is None or f1.get("exit") is None:
         add("start 1 stopped by --stop-after 1 (exit 3)", "PENDING", "start1.log has no 'start1 exit N' line yet")
     else:
@@ -357,7 +368,7 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
             "PASS" if not f1.get("records") else "FAIL", f"RECORD lines: {[r['key'] for r in f1.get('records', [])]}")
     else:
         add("start 1 wrote exactly one record", "PENDING", f"records with start_k 1 so far: {len(s1)}")
-    st2 = next((s for s in starts if s.get("k") == 2), None)
+    st2 = next((s for s in starts if s.get("k") == k0 + 1), None)
     inter = b.get("interrupted_trials") or []
     if st2 is None:
         add("start 2 reconciled the interrupted record", "PENDING", "no start 2 in STARTS.txt yet")
@@ -365,12 +376,12 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
         rk = [r.get("key") for r in st2.get("reconciled") or []]
         ok = len(rk) == 1 and len(s1) == 1 and list(rk[0]) == list(s1[0]["key"])
         add("start 2 reconciled the interrupted record", "PASS" if ok else "FAIL", f"reconciled {rk}")
-        x = next((x for x in inter if x.get("reconciled_at_start") == 2), None)
+        x = next((x for x in inter if x.get("reconciled_at_start") == k0 + 1), None)
         if x is None:
             add("interrupted record not re-run on resume", "FAIL", "no interrupted trial reconciled at start 2")
         else:
             add("interrupted record not re-run on resume", "PASS" if x.get("re_run_on_resume") is False and
-                not x.get("RECORD_log_lines") and x.get("record_start_k") == 1 else "FAIL",
+                not x.get("RECORD_log_lines") and x.get("record_start_k") == k0 else "FAIL",
                 f"re_run_on_resume {x.get('re_run_on_resume')}, RECORD lines {x.get('RECORD_log_lines')}, record "
                 f"start_k {x.get('record_start_k')}")
             add("ledger SHA equals the reconciled SHA", "PASS" if x.get("ledger_sha_equals_reconciled_sha") else
@@ -384,6 +395,14 @@ def kill_resume_check(b: dict, items: list[dict], kill_resume_expected: bool | N
             n = tl.get("of")
             add("resume todo line 'N-1 of N trials to run'", "PASS" if _num(n) and tl.get("todo") == n - 1 else
                 "FAIL", f"{tl.get('todo')} of {n}")
+    if pr4:                                                            # up to six starts, by a rule fixed before the launch
+        add("no more than six starts", "PASS" if len(starts) <= 6 else "FAIL", f"starts {[s.get('k') for s in starts]}")
+        f2 = max((f for f in files if str(f.get("file")).startswith("start")), key=lambda f: int("".join(filter(str.isdigit, f["file"]))), default=None)
+        add("the last start ended with exit 0", "PENDING" if f2 is None or f2.get("exit") is None else "PASS" if f2["exit"] == 0 else "FAIL",
+            f"{(f2 or {}).get('file')} exit {(f2 or {}).get('exit')}")
+        states = [c["state"] for c in checks]
+        return {"expected": kill_resume_expected, "checks": checks, "decided_by": "P-196 with the start rule of PR4 (DESIGN_ROUND4.md, section 4)",
+                "overall": "FAIL" if "FAIL" in states else "PENDING" if "PENDING" in states else "PASS"}
     add("one scripted resume only (no start k >= 3)", "PASS" if not any((s.get("k") or 0) >= 3 for s in starts) else
         "FAIL", f"starts {[s.get('k') for s in starts]}")
     if f2 is not None and f2.get("exit") is not None:
@@ -408,6 +427,8 @@ def c2c_d42_fill_text(rows: list[dict]) -> str:
         if rech else ""))
     parts.append(f"drops {f['c2c']['drop']} (fail-safe {f['c2c']['failsafe']}); max time from separation to decision "
                  + (f"{f['c2c']['latency_s_max']:.2f} s" if _num(f['c2c']['latency_s_max']) else "n/a"))
+    parts.append(f"finger rule (way 4) acted in {f['c2c']['fingers_waited']} release(s); P-198 alone would have stopped "
+                 f"{f['c2c']['false_alarms_prevented']} release(s) that ended ok")
     parts.append(f"P2 start-guard shifts {f['carry']['start_guard_shifts']}, stops {f['carry']['start_guard_stops']}"
                  + "".join(f" ({r['id']})" for r in rows if r["carry"].get("start_guard_stop")))
     parts.append(f"P4 carry-rule fires {f['carry']['carry_rule_fires']}"

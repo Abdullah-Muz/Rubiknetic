@@ -1,0 +1,6 @@
+{"what": "begin", "k": 1, "runner_starts": 0, "boot": "39546f3c-6b2a-4d86-a296-72d6bd64df6c", "kernel_at": 771719.681272, "utc": "2026-12-28T09:07:33Z"}
+{"what": "end", "k": 1, "exit": 3, "ctrl_c": false, "records": 1, "kills_ours": 0, "kills_others": 0, "utc": "2026-12-28T11:09:29Z"}
+{"what": "closed", "k": 1, "cause": "planned", "tour": "s28173", "utc": "2026-12-28T11:09:30Z"}
+{"what": "begin", "k": 2, "runner_starts": 1, "boot": "39546f3c-6b2a-4d86-a296-72d6bd64df6c", "kernel_at": 773889.236652, "utc": "2026-12-28T11:09:30Z"}
+{"what": "end", "k": 2, "exit": 0, "ctrl_c": false, "records": 10, "kills_ours": 0, "kills_others": 0, "utc": "2026-12-29T08:50:07Z"}
+{"what": "closed", "k": 2, "cause": "complete", "tour": null, "utc": "2026-12-29T08:50:07Z"}

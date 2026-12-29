@@ -83,6 +83,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "D26_handoff_pilot"))
 import handoff as HO  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parent))
+import aim as AM  # noqa: E402
+import turn_log as TL  # noqa: E402
 
 H, LY, TA, TR, FR, RA, SQR, bm, SG = HO.H, HO.LY, HO.TA, HO.TR, HO.FR, HO.RA, HO.SQR, HO.bm, HO.SG
 HERE = Path(__file__).resolve().parent
@@ -107,6 +110,8 @@ A7D_WIN_S, A7D_MIN_N = 0.15, 0.11                    # P-182: clean min 0.216 N 
 # not a drop decision: the next A7D_WIN_S window is evaluated instead; still unresolved A7D_HORIZON_S after the
 # separation point -> drop (fail-safe). Window start and threshold unchanged (P-182 basis).
 A7D_SLOPE_N_S, A7D_HORIZON_S = 2.5, 0.6
+A7D_FINGERS = True                                   # P-277 (way 4, D65): before a stop, ask B's own fingers; False = the rule of P-198
+AIM = True                                           # P-277 (D62): arm A's hand is turned by a fixed small angle at the receive before a half turn
 
 
 def a7d_window_decision(ts, fz):
@@ -307,6 +312,12 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                                  "A7d_c2c": [A7D_SLOPE_N_S, A7D_HORIZON_S], "retry_max_tour": RETRY_MAX_TOUR,
                                  "carry_loss": [CARRY_AP_N, CARRY_FT_N, CARRY_TRACK_MM, CARRY_FT_REF_N],
                                  "start_guard_rad": START_TOL_RAD, "a_empty_mm": A_EMPTY_MM}})
+    aim = {}                                         # number of the receive -> angle; from the plan and fixed numbers alone (aim.py)
+    if A7D_FINGERS:
+        rec["online_rules"]["A7d_fingers"] = True
+    if AIM:
+        aim, rec["aim"] = AM.angles(ops)
+        rec["online_rules"]["aim"] = AM.NUMBERS_SHA256
     if rec["void"]:                                  # P-185 audit fields of a void start (no step follows)
         obs_v = arm.ro.observe(arm.d)
         rec.update(audit_t0_fields(arm, obs_v))
@@ -347,6 +358,11 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 else:                                                    # a window closed: C2c (P-198)
                     dec, m, slope = a7d_window_decision(a["ts"], a["fz"])
                     lo, hi = SG.THRESHOLDS[SG.ACTIVE]["band"]["apB"]
+                    if A7D_FINGERS:                                      # P-277: robot signals only (B's aperture encoder)
+                        if dec != "recheck" and "present_rule" not in a:  # logged, not acted on: where P-198 alone would decide
+                            a["present_rule"] = {"result": dec, "t": s["t"]}
+                        if dec == "drop" and lo <= s["apB"] <= hi:       # no load, but B's fingers stand at a cube's width:
+                            dec, a["fingers_waited"] = "recheck", a.get("fingers_waited", 0) + 1   # look again, at most to the horizon
                     a["windows"].append({"t0": a["win_t0"], "t1": s["t"], "n": len(a["fz"]), "mean_N": m,
                                          "slope_N_s": slope, "decision": dec,
                                          "apB_mm": float(s["apB"]), "apB_in_band": bool(lo <= s["apB"] <= hi),
@@ -388,6 +404,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                 on_sample(S[-1])
 
     h.step = step_hooked
+    turn_places = {}                                  # audit (P-277): read by nothing below, only stored
+    h.step = TL.with_log(h, arm, step_hooked, turn_places)
 
     def a7d_arm(k):
         ctl["a7d"] = {"k": k, "result": None}
@@ -728,6 +746,8 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
         def r1():
             off = cube_from_B() - C
             p1, R1 = np.array(c["p_grasp"]) + off, np.array(c["R_grasp"])
+            if k in aim:                             # P-277: about the believed cube centre
+                p1, R1 = AM.turned(p1, R1, C + off, aim[k])
             pa, Ra = h.a_fk(np.array(c["q_app"]))
             q = h.a_ik_local(np.array(c["q_app"]), Ra.T @ (p1 - APPROACH * R1[:, 2] - pa), Ra.T @ R1)
             h.move_A(q, 1.0)
@@ -1202,6 +1222,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     rec.update({
         "handoffs_completed": completed, "handoff_logs": logs, "stages": stages, "phases": phases,
         "phase_end_core_pose": phase_end_core_pose(poses, pose_t),   # P-185 audit (D8), from the readings above
+        "turn_places": turn_places,                   # P-277 audit: cube and arm B's axis in arm A's hand during every turn
         "turn_logs": {str(k): v for k, v in turns.items()},
         "state_matches_expected": bool(obs1.valid and expect["state"] is not None and obs1.state == expect["state"]),
         "online_decisions": h.mon.online, "first_unsupported_t": h.first_unsupported_t,
