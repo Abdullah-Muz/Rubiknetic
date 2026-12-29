@@ -255,8 +255,8 @@ G3 checklist.
   Largest twist in a turn 1.78° (limit 2°). Limits: ten tours still fit a failure rate of up to 31 % per tour (95 %); there
   is no comparison without the angle; the new part of the drop check never had to act. The owner confirmed
   the pass; robot program, records and reports are on `main` (P-288, P-289).
-- **Next:** two fault tests (a drop on purpose, and planned faults) and the freeze of the rules come before the scored run. None of them is
-  approved yet.
+- **Next, in this order (P-290):** a test in which the robot drops the cube on purpose, the freeze of the rules, tours with
+  planned faults, the scored run. The drop test is prepared (P-291); none of the four has been started or approved to start.
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
