@@ -434,6 +434,10 @@ def clone(tmp_path_factory):
     (fake / "xarm7_g2_1305+.xml").write_text("<mujoco/>")                           # empty: the report's carry section, which reads arm A's lengths from it, says StopIteration in the dry run, and only there
     (fake / "xarm7_g2_1305+_gripper_calibration.json").write_text("{}")
     plans = d / "experiments/D28_g4_planner/results/compiled/pilot_r4"
+    # since the round has ended its own results are committed: out of this throwaway clone (files and index; the *.npz are only in the index), the dry run makes up its own
+    own = [f"{K}/{n}" for n in ("run", "logs", "trials.json", "plan_check.json", "gaps.json", "gaps_aimed.json", "gaps_paths.json.gz", "compiler_commit.txt", "beside/angles.json")]
+    c = git(d, "rm", "-r", "-f", "-q", "--sparse", "--ignore-unmatch", "--", *own, "experiments/D28_g4_planner/results/compiled/pilot_r4", "experiments/D36_pilot_report/results/pr4_*")
+    assert c.returncode == 0, c.stderr
     plans.mkdir(parents=True)
     R = RL.load("pr4_kit_run", REPO / "experiments/E9_scored_g4/run.py")
     old = sorted((d / "experiments/D28_g4_planner/results/compiled/pilot_r3").glob("seq_*.json"))
