@@ -93,13 +93,15 @@ def test_import_loads_no_mujoco_and_no_executor():
     assert r.stdout.strip() == "ok"
 
 
-def test_dry_run_imports_no_executor(capsys):
-    assert inj.main(["--trial", "A05", "--dry-run"]) == 0
-    assert "DRY RUN" in capsys.readouterr().out
-    for m in ("seq_tour", "handoff", "two_arm"):
-        assert m not in sys.modules
-    if not _MUJOCO_BEFORE:
-        assert "mujoco" not in sys.modules
+def test_dry_run_imports_no_executor():
+    # in a process of its own: in a run of the whole suite other tests have loaded the executors before
+    code = ("import sys; sys.modules['mujoco'] = None; sys.path.insert(0, sys.argv[1]); import inject; "
+            "rc = inject.main(['--trial', 'A05', '--dry-run']); "
+            "bad = [m for m in ('mujoco', 'seq_tour', 'handoff', 'two_arm') if sys.modules.get(m)]; "
+            "assert rc == 0 and not bad, (rc, bad)")
+    r = subprocess.run([sys.executable, "-B", "-c", code, str(D45)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert "DRY RUN" in r.stdout
 
 
 # ---- seeds ----------------------------------------------------------------------------------------------------------
