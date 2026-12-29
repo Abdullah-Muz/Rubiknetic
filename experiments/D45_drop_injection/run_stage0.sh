@@ -4,8 +4,8 @@
 # prefix check, then A03-A12 and the C0 sweep. It stops at the first nonzero exit (DESIGN §8 item 4: stop and report);
 # the plain `;` command list in README.md did not. Readiness review: STAGE0_READINESS.md.
 # Refuses before any simulation when:
-#   - --approval does not name a docs/DECISION_LOG.md row that mentions D45 (DESIGN §9 items 1, 2, 6, 7 and P-198's
-#     "separate approval of machine time and the inject.py wrapper"; this script cannot check what the row says);
+#   - --approval does not name a docs/DECISION_LOG.md row that says "D45 stage 0 may be started" and ends in an approval by
+#     the user (P-290: the start is asked for on its own; P-201 and P-290 mention D45 but do not allow a start);
 #   - tools/run_logged.sh is missing (merge g4-launcher-fix first) or the round-2 pilot has not ended
 #     (pilot_r2/logs/PILOT_DONE absent; P-198: stage 0 runs after the round-2 pilot);
 #   - inject.py, trials_proposed.json, this script or run_logged.sh differ from the commit, or the tree has any tracked
@@ -44,8 +44,8 @@ done
 
 # ---- pre-flight (no simulation) ------------------------------------------------------------------------------------
 echo "$APPROVAL" | grep -qE '^P-[0-9]+$' || usage
-grep -E "^\| $APPROVAL \|" docs/DECISION_LOG.md | grep -q "D45" \
-  || die "docs/DECISION_LOG.md has no row $APPROVAL that mentions D45 (stage 0 needs the user's approval: DESIGN §9 items 1, 2, 6, 7)"
+grep -E "^\| $APPROVAL \|" docs/DECISION_LOG.md | grep -F "D45 stage 0 may be started" | grep -qE "\| APPROVED by the user [^|]*\|[[:space:]]*$" \
+  || die "docs/DECISION_LOG.md has no row $APPROVAL in which the user allows the start (\"D45 stage 0 may be started\" ... \"| APPROVED by the user ... |\")"
 if [ -n "$FROM" ]; then
   echo " $TRIALS " | grep -q " $FROM " || die "--from $FROM is not a stage-0 trial ($TRIALS)"
 fi

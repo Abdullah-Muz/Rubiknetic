@@ -70,6 +70,10 @@ SCORED_MIN = 33000                                    # G4 scored blocks
 SEQ_SEEDS = ((28100, 28150), (29875, 29899))          # seq_tour development seeds with repository records
 D26_SEEDS = ((29810, 29849),)                         # D26 single-handoff development seeds (DESIGN §6 table)
 HOLDS = ("c1", "straddle")
+# P-290: since P-289 seq_tour.py aims its receives and asks B's fingers before a stop. Stage 0 flies with both off, i.e. with
+# the program its plans, references and readings were written for: aiming would turn arm A before the fault, so no trial could
+# equal its old record. The rule with the fingers is read from the same records (score_options.py, form (e)).
+ROBOT_SWITCHES = {"AIM": False, "A7D_FINGERS": False}
 
 # ---- ground truth (DESIGN §3) ----------------------------------------------------------------------------------------
 SUPPORT_N = 0.5                                       # handoff.SUPPORT_N: a gripper supports when both tips exceed it
@@ -887,6 +891,10 @@ def run_trial(spec: dict, out: Path, plan_info: dict, stop_before_phase: str | N
         st.FAULT, st.FAULT_OP = spec["fault"], spec["fault_op"]        # as seq_tour.main sets them
         st.SCORED_SEEDS = frozenset()                                  # command-line guard (SEEDS_OK)
         st.REZERO, st.RECENTRE, st.FUSE = True, True, True             # main's defaults
+        for name, val in ROBOT_SWITCHES.items():
+            if not hasattr(st, name):
+                raise Refusal(f"seq_tour.py has no switch {name}")
+            setattr(st, name, val)
         stop_after = spec["stop_after"] if stop_before_phase is None else 10 ** 6
         try:
             rec = st.run(int(spec["seed"]), spec["hold"], plan_info["plan_path"], stop_after)
@@ -940,6 +948,7 @@ def run_trial(spec: dict, out: Path, plan_info: dict, stop_before_phase: str | N
         summary["frozen_porcelain"] = frozen_status()
     except Exception as e:  # noqa: BLE001
         summary["git_error"] = f"{type(e).__name__}: {e}"
+    summary["robot_switches"] = {n: getattr(st, n) for n in ROBOT_SWITCHES} if spec["executor"] == "seq_tour" else None
     prefix = None
     ref = prefix_ref(spec)
     if stop_before_phase is not None:                                 # --prefix-check: clean run to P1_k

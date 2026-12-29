@@ -903,3 +903,56 @@ def test_no_mujoco_loaded_by_this_module():
     if _MUJOCO_BEFORE:
         pytest.skip("mujoco was loaded before this module (another test in the same process)")
     assert "mujoco" not in sys.modules
+
+
+# ---- P-290: stage 0 flies without aiming and without the question to B's fingers; the start needs a row of its own --------
+def test_stage0_switches_off_what_seq_tour_has_gained():
+    src = (REPO / "experiments/D28_g4_planner/seq_tour.py").read_text(encoding="utf-8")
+    top = {n.targets[0].id: n.value.value for n in ast.parse(src).body
+           if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Constant)}
+    assert inj.ROBOT_SWITCHES == {"AIM": False, "A7D_FINGERS": False}
+    assert all(top[n] is True for n in inj.ROBOT_SWITCHES)                      # on in the robot, so they must be set
+    run = src[src.index("def run("):]
+    assert "if AIM:" in run and "if A7D_FINGERS:" in run                        # read when a tour starts, not at import
+
+
+def test_run_trial_sets_the_switches_before_the_tour(monkeypatch, tmp_path):
+    import types
+    seen = {}
+    class Stop(BaseException):
+        pass
+    def run(*a):
+        seen.update({n: getattr(st, n) for n in inj.ROBOT_SWITCHES})
+        raise Stop
+    tr = types.SimpleNamespace(MagnetSystem=types.SimpleNamespace(uninstall=lambda: None))
+    st = types.SimpleNamespace(HO=types.SimpleNamespace(LY=None), TA=None, TR=tr, run=run, AIM=True, A7D_FINGERS=True)
+    monkeypatch.setattr(inj, "_import", lambda name, folder: st)
+    monkeypatch.setattr(inj, "install_hooks", lambda *a: {})
+    spec = inj.spec_from_trial(inj.load_trials()["A07"])
+    with pytest.raises(Stop):
+        inj.run_trial(spec, tmp_path, {"plan_path": "x"})
+    assert seen == {"AIM": False, "A7D_FINGERS": False}
+    del st.AIM
+    with pytest.raises(inj.Refusal, match="no switch AIM"):
+        inj.run_trial(spec, tmp_path, {"plan_path": "x"})
+
+
+@pytest.mark.parametrize("row,ok", [
+    ("| P-900 | **D45 stage 0 may be started.** x | APPROVED by the user 2026-12-30 |", True),
+    ("| P-900 | the drop test D45 is prepared, no start | APPROVED by the user 2026-12-29 (order and preparation only) |", False),
+    ("| P-900 | D45 stage 0 may be started | PROPOSAL |", False),
+    ("| P-901 | D45 stage 0 may be started | APPROVED by the user 2026-12-30 |", False)])
+def test_launcher_starts_only_on_a_row_that_allows_the_start(row, ok, tmp_path):
+    sh = (REPO / "experiments/D45_drop_injection/run_stage0.sh").read_text(encoding="utf-8")
+    i = sh.index('grep -E "^\\| $APPROVAL')
+    cmd = sh[i:sh.index("\\\n", i)]
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/DECISION_LOG.md").write_text("| P-899 | D45 | x |\n" + row + "\n", encoding="utf-8")
+    assert (subprocess.run(["bash", "-c", "APPROVAL=P-900; " + cmd], cwd=tmp_path).returncode == 0) is ok
+
+
+def test_no_row_so_far_allows_a_start_by_accident():
+    log = (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8").splitlines()
+    for r in ("P-201", "P-290"):
+        row = next(x for x in log if x.startswith(f"| {r} |"))
+        assert "D45" in row and "D45 stage 0 may be started" not in row

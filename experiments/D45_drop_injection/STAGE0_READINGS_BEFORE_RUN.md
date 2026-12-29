@@ -168,3 +168,20 @@ Both columns are printed in every case, and the output names the one that counts
 
 `FACT` for a normal release and for TF5: the robot acts on the check only after the release phase has ended, so the present records can also be judged under another form. The exception: after a recorded stop B never closed, so what
 the watch would have done later is not known; the scorer says so.
+
+## 8. Added 2026-12-29, before any trial: the robot's rule has changed (P-289, P-290)
+
+Nothing above is changed: no reading, no number, no table. Since P-289 the robot on `main` aims its receives and, before it stops, asks arm B's fingers (way 4, here form **(e)**).
+
+- **Stage 0 flies with both switched off** (`inject.py`, `ROBOT_SWITCHES`; written into every `summary.json`). Aiming would turn arm A before the fault, so no trial could equal its old record, and the first comparison run would end the series.
+- **"The present rule" in T1 to T3 therefore means the rule of P-198,** without the fingers. That is no longer the robot's rule. So one more line is read:
+
+| T2 for the rule of P-198 | T4 for form (e), same kind | What it says about the robot's rule of today |
+|---|---|---|
+| UNSAFE or TOO SLOW | any | the same: (e) passes every load that the rule of P-198 passes, and never stops earlier |
+| ADEQUATE | not blocked | the same reading holds for today's rule |
+| any other than UNSAFE or TOO SLOW | **BLOCKED** | **today's rule misses, or notices late, a drop that the old one stops in time: back to the user before the freeze** |
+| SAYS NOTHING | not blocked | says nothing |
+
+- In the A/D trials arm B's fingers are open, so (e) should decide exactly like the rule of P-198 (`INFERENCE`; it is checked trial by trial). In the C0 trials no check runs online; both rules are worked out from the record.
+- **What stage 0 then does not show:** how the robot handles a drop while it aims. The planned-fault tours (D-3) fly the final program with both switches on, one of them with an early release.
