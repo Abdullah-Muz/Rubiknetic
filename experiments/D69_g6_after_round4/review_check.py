@@ -18,7 +18,7 @@ N = 3000
 
 
 def made_up(T: dict, ops: list, n: int, aim: bool, start) -> list:
-    """As crooked.one_flight, but from the tour's own start and with every pair kept: [(pair, n values)]."""
+    """As crooked.made_up, written apart from it: [(pair, n values)]."""
     m, asked, k, out = np.tile(start, (n, 1)), C.AM.angles(ops)[0] if aim else {}, 0, []
     more = lambda V: RNG.multivariate_normal(np.zeros(3), V, n)  # noqa: E731
     for o, f in zip(ops, K.kinds(ops)):
