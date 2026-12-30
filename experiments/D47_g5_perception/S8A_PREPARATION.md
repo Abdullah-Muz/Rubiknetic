@@ -1,25 +1,26 @@
 # S8a with checker d5: what is missing, hours, cap, and the question to the user (2026-12-30)
 
 **Paper only. `PROPOSAL`, not in force. S8a, its cap, new renders, new seeds and new simulations are not approved.** The plan (v2.1) is closed and is not changed here. S8a is the scored test of reading still pictures under settings nobody has seen; it runs **once**.
-Part A is the state of 2026-12-30 and counts. Part B is the page of 2026-12-25, kept; where the two differ, part A counts.
+Part A is the state of 2026-12-30, corrected the same day after a fresh reader did not agree with its first version (`9e6560c6`), and counts. Part B is the page of 2026-12-25, kept; where the two differ, part A counts.
 Labels: `FACT` (measured or in a file), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`, **OPEN** (for the user).
 
 # Part A. State of 2026-12-30
 
 ## A1. What is new since 2026-12-25
 
-- `FACT` **R6** (P-273): three slightly moved camera setups accepted and good, by one program that runs alone. No rate follows. Not read by a second reader yet.
-- **The cube comes out 0.25 % too small:** most of it is explained by the side walls of the stickers (`STEP25_SIZE_RESULT.md`). With four cameras it costs about 0.01 mm. Nothing is repaired, nothing has to be waited for.
-- `FACT` **The robot on `main` is another one** (P-289): arm A receives the cube with a small angle, at most 1 degree for each axis, and looks a second time at a release. What that means for G5 is in A2.
+- `FACT` **R6** (P-273): three slightly moved camera setups accepted and good, by one program that runs alone. No rate follows. Read by a second reader: agreed (P-275).
+- **The cube comes out 0.25 % too small:** very probably most of it comes from the side walls of the stickers; not formally proved (`STEP25_SIZE_RESULT.md`). With four cameras it costs about 0.01 mm. Nothing is repaired, nothing has to be waited for.
+- `FACT` **The robot on `main` is another one** (P-289): arm A receives the cube with a small angle, **at most 1 degree in all** (`aim.py`, `LIMIT_DEG`; the first version of this page said "for each axis", which was wrong), and looks a second time at a release. What that means for G5 is in A2.
 
 ## A2. What the new robot changes for G5
 
 | | |
 |---|---|
 | R1, R5, R6, d5, the calibration | **nothing.** They use still poses of arm A that a program of ours chose, not tours. Scene, cube, stickers and cameras are the same files on `main` and on this branch (compared) |
-| Pictures of standing cubes (S2, S8a) | the cube then lies in the hand turned by up to 1 degree more than planned before. The plan's range for a displaced cube is 0.5 to 2 degrees, for the unseen group 2 to 4. It fits, **but the reading must be told the turned hand, not the old one:** the belief about the cube's place has to come from the joint angles, which contain the angle |
-| Slip test | measured inside one grasp, a new grasp starts anew: no change. The angle must not be taken for a slip at a receive: `PROPOSAL`, one test with made-up poses |
-| **Recorded tour for arm postures (W-10, S3): s28158** | **out of date.** It is a tour of round 2, with the old robot. `PROPOSAL`: use a tour of round 4. `FACT`: the ten plans of round 4 hold the joint angles of both arms at every grasp and way point, so **the postures may need no new tour at all** (saves about 3 hours; to be checked against one record). Pictures along a tour (S3) still need one |
+| Pictures of standing cubes (S2, S8a) | **the hand turns, and the cube goes with it** (P-245). The cube does **not** lie more crooked in the hand: round 4, tilt in arm A's hand after a receive, middle / largest: aimed 0.72 / 1.30 degrees (27), not aimed 0.71 / 1.40 (56) (`FACT`, calculated from the ten records). The plan's range for a displaced cube (0.5 to 2 degrees; unseen group 2 to 4) needs no change. The belief about the cube's place has to come from the hand as it really stands, from the joint angles |
+| Slip test | measured inside one grasp, against the hand. `slip.py` takes the **commanded** pose of the hand. If it is given the planned hand without the angle at one check point and the real one at another, it sees a change of up to 1 degree that is none (flag at 3, allowed up to 2). `PROPOSAL`: always the hand from the joint angles, and one test for it |
+| **Tilt before a turn (plan 3.4: start offset within 1 degree)** | **the assumption does not fit the robot,** old or new: in round 4 the cube is tilted by more than 1 degree in the hand before **16 of 60 turns** (largest 1.46), 7 of them aimed, 9 not (`FACT`, from the records). It concerns the closed loop (S8b), not S8a, and has to be settled in the new version of the plan |
+| **Recorded tour for arm postures (W-10, S3): s28158** | **out of date.** It is a tour of round 2, with the old robot. `PROPOSAL`: use a tour of round 4 instead. **The postures cannot simply be taken from files we have:** the plans of round 4 hold planned joint angles, for arm A without the small angle (it is added in flight) and for both arms before the last correction at the cube; the records hold the places of the hands, not joint angles; and the plan asks for postures from **recorded** tours and allows S8a no substitute. What S8a needs are postures of **arm B,** which does not aim, so its planned angles would be near the flown ones. Using them would be a **change of the plan** (**OPEN**), not only a saving of about 3 hours |
 | Seeds | round 4 used 28173 to 28182. The G5 plan excludes 28151 to 28199 already: no change |
 | Drafts for the closed loop (S7, S8b: a tour that pauses, a plan from the camera; own branches) | written for the old robot. They have to be brought to `main` before anything is asked. The claim must say "the G4 robot with aiming" |
 | Words | the angle of arm A "was not measured by a robot" (P-282). G5's cameras might measure the cube's place in the hand one day; **that is not part of G5 and nothing here shows it** |
@@ -31,50 +32,54 @@ Hours are machine hours of ours on a quiet laptop. Work is programs, tests and r
 | | What | Machine | Work | Needs the user? |
 |---|---|---|---|---|
 | 1 | **G4 signed off:** freeze, planned-fault tours, scored run. No scored stage of G5 starts before (plan 3.1) | not G5's | not G5's | yes, G4's own questions |
-| 2 | A second reader for R6 and for step 25 | 0 | 0.5 | no |
-| 3 | **S1 written anew and registered:** 80 + 8 poses, d5, lines at the cube instead of 1 mm for each camera (P-247). Then one run | 0.2 to 0.5 | 1 | **yes** (wording and run) |
+| 2 | **A new version of the plan, brought into force before S2.** Changed since v2.1: lines and poses of S1 (P-247, d5), the cap, the rule for refused and accepted setups, the source of the postures, the robot (aiming), the tilt before a turn, tours of round 4. Read by somebody else | 0 | 2 to 3 | **yes** |
+| 3 | **S1 registered** by that version: 80 + 8 poses, d5, lines at the cube instead of 1 mm for each camera. Then one run | 0.2 to 0.5 | 1 | **yes** (wording and run) |
 | 4 | Final check of the reader at the nominal sensor (step 15b), then the test for look-alike shifts (step 16). At today's rate its line fails almost surely | 2.7 to 3.2 | 1 to 2 | **yes** (runs) |
 | 5 | Test after a turn, layer test, second view with its own exposure (W-5) | below 1 | 1 | **yes** |
-| 6 | Slip: 40 pairs of pictures (W-3); **a slip that can be caused on purpose (W-4), way unknown** | 0.2; a few hours | 2 or more | **yes** |
+| 6 | **Pose reader for the cube without a standing error (W-3), needed for H10:** a program for it exists from step 17 (`edge_pose.fit_pose`), never judged on states with a displaced cube. Slip: 40 pairs of pictures. **A slip that can be caused on purpose (W-4), way unknown** | 0.2; a few hours | 3 or more | **yes** |
+| 6a | **The part that decides "stop or go on" (W-7), tested in S8a as H11:** a draft exists on a branch of its own; missing are the belief from the first reading, the rule for a pending slip warning, and the stand-ins that always stop or never stop | 0 | 2 to 3 | no |
 | 7 | List, runner, judge and second judge for standing pictures brought to plan 2.1; first run with real pictures (W-8) | 0.5 | 3 to 4 | **yes** (first run) |
 | 8 | Render tools for turned, slipped and displaced cubes (W-16); white balance error and dark corners in the sensor (W-9) | 0 | 2 to 3 | no |
-| 9 | Arm postures from the plans of round 4 (W-10) | 0, or 3 with a new tour | 0.5 | only for a new tour |
+| 9 | Arm postures from a recorded tour of today's robot (W-10); or, if the new plan allows it, arm B's planned ones | 3, or 0 | 0.5 | **yes** (tour, or change of the plan) |
 | 10 | **S2,** the large development gate: 460 states | 2.9 to 4.3 | 1 | **yes** |
 | 11 | S4 (turns) and S5 (place and slip), on S2's states | 1 to 2 (`ASSUMPTION`) | 1 | **yes** |
-| 12 | For S8a itself: 60 moved setups and their pose lists (the program of R6 with a new list), rules of A4, rehearsal, second reader, freeze | below 1 | 2 to 3 | rules: **yes** |
-| | **Sum before S8a, without G4** | **about 8 to 16** | **about 15 to 20 days** | |
+| 12 | For S8a itself: 60 moved setups and their pose lists (the program of R6 with a new list), rehearsal, second reader, freeze | below 1 | 2 to 3 | |
+| | **Sum before S8a, without G4** | **about 9 to 19** | **about 20 to 26 days** | |
 
 Any of 4, 6, 10 and 11 can stop G5. If 4 fails, S8a is not asked for.
+**Rows 2 to 11 need not wait for G4's sign-off;** only scored stages do (plan 3.1). They need the user's yes row by row, and none of them runs beside a scored run of G4.
+**A risk that no row removes:** R6 moved the cameras by at most 1.5 degrees and 1.5 %. S8a moves them by 2 to 5, and nobody may try that before. So calibration at these places happens **for the first time in the one run of S8a.** If d5 refuses many setups there, or the pose lists show the cube too little, the camera group fails and with it G5. `PROPOSAL` (**OPEN**): a development trial at
+2 to 3 degrees, with S8a's range moved up accordingly in the new plan.
 
 ## A4. Hours and cap, with R6's times
 
 | Part | Hours | |
 |---|---|---|
-| 60 moved setups, pictures, verdict **and score:** R6 took 22.8 minutes for three | **7.6** | `FACT` for three setups, `INFERENCE` for 60 |
+| 60 moved setups, pictures, verdict, score **and the time between the steps:** R6 took 25.5 minutes by the clock for three (journal; 22.8 without the time between) | **8.5** | `FACT` for three setups, `INFERENCE` for 60 |
 | S8a itself, 660 states | 6.2 to 9.0 | `INFERENCE` of the plan, never measured; **S2 measures it** |
-| **Sum** | **13.8 to 16.6** | cap today 16 |
-| A slower laptop (the same step once took 28 % longer) | 17.7 to 21.3 | |
+| **Sum** | **14.7 to 17.5** | cap today 16 |
+| A slower laptop (the same step once took 28 % longer) | 18.9 to 22.4 | |
 
-**`PROPOSAL`: cap 22 machine-hours** (part B said 24, before R6's times). It covers the upper end on a slower laptop. It is asked for **after S2**, whose times replace the 6.2 to 9.0. It must run alone.
+**No number for the cap is proposed now.** The larger part has never been measured, and the 22 hours of the first version of this page did not even cover its own upper end. The 24 of part B stays as a placeholder. The cap is worked out **after S2**, whose times replace the 6.2 to 9.0: upper end, a quarter for a slower laptop, one hour for lost steps. S8a must run alone.
 
 **Rules to be fixed before S8a (`PROPOSAL`, all OPEN):**
 1. A setup that d5 refuses counts as "not read"; no second try.
-2. At least 54 of the 60 setups accepted (chance 0.97 if d5 refuses 5 % of good ones, 0.58 if 10 %).
+2. At least 54 of the 60 setups accepted (chance 0.97 if d5 refuses 5 % of good ones, 0.61 if 10 %; part B's 0.58 belongs to 10.3 %).
 3. An accepted setup that is wrong by the labels: G5 is not passed.
 4. Accepted setups that break the old 1 mm line are counted in the summary and decide nothing.
-5. d5's alarm for the size of the cube stays at 0.5 %. In five sets it stood at -0.23 to -0.26, so half of it is used up beforehand, in one direction. If S8a's calibrations are made in unusual light, the walls count more or less; `PROPOSAL`: calibrate in the normal light, as in R6.
+5. d5's alarm for the size of the cube stays at 0.5 %. In five sets it stood at -0.23 to -0.26, so half of it is used up beforehand on one side, while on the other side +0.75 would pass. In our simulation the arms are exact; for a real robot it is a gap (`STEP25_SIZE_RESULT.md` section 6). If S8a's calibrations are made in unusual light, the walls count more or less; `PROPOSAL`: calibrate in the normal light, as in R6.
 
 ## A5. The question to the user (exact draft; **to be asked only when points 1 to 12 are done**; nothing is asked now)
 
-> **May I run the big camera test (S8a) once, with a limit of 22 hours of computing?**
+> **May I run the big camera test (S8a) once, with a limit of [number, worked out after S2] hours of computing?**
 >
 > - **What it is:** the system reads the cube from still pictures of the simulation in situations it has never seen: other light, a shifted cube, moved cameras, a worse camera. 660 situations. For 60 of them the cameras are moved, and the system first has to work out again where the cube is.
-> - **How long:** about 14 to 17 hours, on a slow day up to 21. It has to run alone, not beside your other projects.
+> - **How long:** by today's estimate about 15 to 18 hours, on a slow day up to 22 [replaced by S2's times]. It has to run alone, not beside your other projects.
 > - **Only once.** Passed: in the simulation the cameras read the cube reliably in new situations; the last test, with moving robots, is still missing. Failed: the camera part (G5) is not passed, and a new try needs a new plan. Time used up before the end: not finished, and the one try is gone.
 > - **Strict rules, fixed beforehand:** if the system says "not sure" about moved cameras, that case counts as "not read", without a second try; at least 54 of the 60 must be accepted; if it accepts one that is wrong, the test is failed.
-> - **You should know:** the first camera test (R1) was not passed; the check used now was made after it, and you dropped the 1 mm rule for it. [S2: ... of 420 read, 0 wrong.] [S1: ...] A pass is about simulated pictures only.
+> - **You should know:** the cameras stand 2 to 5 degrees and per cent off their usual place in this test; we have tried only up to 1.5 before [or: the result of a trial in between]. The first camera test (R1) was not passed; the check used now was made after it, and you dropped the 1 mm rule for it. [S2: ... of 420 read, 0 wrong.] [S1: ...] A pass is about simulated pictures only.
 
-**What the user has to decide now: nothing.** The next question of G5 would be point 3 or 4, about 3 hours of computing together, and it can wait until G4 is signed off.
+**What the user has to decide now: nothing.** The next questions of G5 would be the new version of the plan (point 2) and then points 3 and 4, about 3 hours of computing together. They need not wait for G4's sign-off, but nothing is lost if they do.
 
 # Part B. Page of 2026-12-25 (kept; out of date where part A says otherwise)
 
