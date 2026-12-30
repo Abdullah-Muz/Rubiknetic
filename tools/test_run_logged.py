@@ -209,10 +209,10 @@ def test_launchers_use_run_logged_and_parse(path):
 
 
 def _section(path: Path, start_marker: str) -> str:
-    """The launcher's own start section, from `start_marker` to the closing `exit; }` (run verbatim below)."""
+    """The launcher's own start section, from `start_marker` to the closing `exit; }` or `exit N; }` (run verbatim below)."""
     text = path.read_text()
     body = text[text.index(start_marker):]
-    return body[:body.rindex("exit; }")]
+    return body[:[m.start() for m in re.finditer(r"exit( \S+)?; \}", body)][-1]]
 
 
 def _fake_python(tmp: Path) -> Path:
@@ -262,7 +262,7 @@ def test_run_smoke_start_section_records_exit_and_writes_pilot_done_only_on_0(tm
     r, _ = _run_section(tmp_path, f'P={fp}\nL=logs\nk=1\nARGS="smoke --stop-after 1"', sec)   # exit-3 path
     assert r.returncode == 0, r.stdout + r.stderr
     assert (tmp_path / "logs/start1.log").read_text().splitlines()[-1] == "start1 exit 3"
-    assert not (tmp_path / "logs/PILOT_DONE").exists() and "resume with" in r.stdout
+    assert not (tmp_path / "logs/PILOT_DONE").exists() and "the same command" in r.stdout
     r, _ = _run_section(tmp_path, f'P={fp}\nL=logs\nk=2\nARGS="smoke"', sec)                  # clean path
     assert (tmp_path / "logs/start2.log").read_text().splitlines()[-1] == "start2 exit 0"
     assert (tmp_path / "logs/PILOT_DONE").exists()

@@ -1,148 +1,108 @@
-"""D-3 launcher frozen-path check, option B (PROPOSAL; awaiting the user's choice between options A and B, README.md
-"Frozen-path check: options A and B"). Standard library only: no MuJoCo, no import of run.py or of any experiment module.
+"""D-3 flies the frozen code, and the robot in it is the one of practice round 4. Read-only git; standard library only; run.py is read as text.
 
-Option A (the check before this file existed): refuse when ANY of the 82 G4 `run.FROZEN_PATHS` differs between the
-round-2 launch commit and HEAD. It refuses D-3 once `g4-freeze-prep` (7 scoring/documentation frozen files) is merged.
+  python -B frozen_check.py --freeze COMMIT [--head HEAD]        exit 0 in order, 1 refused, 2 error
 
-Option B (this file): P-199 (2) "any change under the frozen controller paths voids the round-2 pilot"; "only scoring,
-report and documentation changes may follow without a new pilot". Each frozen path that differs is put in one class:
-  * controller  -> REFUSED (P-199 (2): the round-2 pilot would no longer be the pilot of record; user's decision);
-  * allowed     -> listed on a "note:" line and accepted (ALLOWED_TO_DIFFER: the explicit scoring/report/documentation
-                   list below; every entry is a frozen path and none is a controller path, tests check both);
-  * other       -> REFUSED (a frozen path that is neither a controller path nor on the allowed list, e.g.
-                   integrity.py or compile.py: the launcher does not guess; adding one to ALLOWED_TO_DIFFER is a
-                   reviewed edit of this file).
-Controller paths: `tools/post_pilot_check.py` CONTROLLER_PATHS (the list of docs/G4_POST_PILOT_RUNBOOK.md step 7, the
-zero-diff rule's list; a test checks the two agree), loaded from source, not copied. Since 2026-12-19 (PROPOSAL) it has
-41 entries: the 16 of brief #14 plus the 25 frozen files layout.py loads in the simulation worker (D17 hold.py and the
-rest of its chain), found by tools/sim_import_graph.py; tools/test_sim_import_graph.py fails if a frozen file reachable
-from seq_tour.py is missing from it. run.py also runs in the worker (the harness, not a controller) and stays on
-ALLOWED_TO_DIFFER (open item O-9; README "Frozen-path check").
-
-Read-only git: `git --no-optional-locks -C <repo> diff --name-only <base> <head> -- <frozen paths>`.
-
-Usage (WSL, repo root):
-  python3 -B experiments/E9_scored_g4/fault_smoke_d3/frozen_check.py --base <round-2 launch commit> [--head HEAD]
-Exit codes: 0 accepted (no controller or other frozen difference), 1 refused, 2 error (git, sources).
+Four comparisons (P-290: freeze, then D-3; P-210 (2), P-287, P-288: round 4 is the round of record):
+  1. freeze commit -> HEAD: no path of run.py FROZEN_PATHS differs, FROZEN is True at both, the freeze commit is an ancestor of HEAD, the two lists are the same;
+  2. round 4's launch commit -> HEAD: no path that moves the robot differs (tools/post_pilot_check.py CONTROLLER_PATHS);
+  3. freeze commit -> HEAD: nor does what judges or reports without being a frozen path (JUDGING);
+  4. round 4's manifest -> this computer: the same versions of Python, MuJoCo, NumPy and SciPy (run.py compares them only between two starts of one run).
+STRICTER THAN DECIDED: P-201 (1) fixed this check to option B, the controller paths only (number 2 here), and P-290 did not change that. Option A was left out then because it would have refused the scoring fixes still to be merged; compared with the freeze commit that reason
+is gone. Whether numbers 1, 3 and 4 stay is question 7 of D3_READINGS_BEFORE_RUN.md. They can only refuse more, never let more through.
+Not checked: whether the freeze itself changed the judges rightly (that is the freeze's own review); it is printed how many frozen paths differ from round 4.
 """
 from __future__ import annotations
 
+import argparse
+import ast
+import importlib.metadata
+import importlib.util
+import json
+import platform
+import subprocess
 import sys
-
-sys.dont_write_bytecode = True
-
-import argparse  # noqa: E402
-import ast  # noqa: E402
-import importlib.util  # noqa: E402
-import subprocess  # noqa: E402
-from pathlib import Path  # noqa: E402
+from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 RUN_PY = "experiments/E9_scored_g4/run.py"
-POST_PILOT_CHECK = "tools/post_pilot_check.py"
+CONTROLLERS = "tools/post_pilot_check.py"
+PR4_LAUNCH = "15f7ade005b271921b171b90ddaba53b8ac4451c"                      # pilot_r4/logs/HEAD_at_launch.txt (a test compares them)
 
-# Scoring, report and documentation frozen paths allowed to differ from the round-2 launch commit (PROPOSAL; P-199 (2)
-# class). The first seven are the frozen files `g4-freeze-prep` changes (FACT, `git diff --name-only 2276c24
-# g4-freeze-prep -- <FROZEN_PATHS>`, 2026-12-19; classes from experiments/E9_scored_g4/POST_PR2_MERGE_PLAN.md
-# section 3, branch g4-postpilot-prep). scored_list.py may change again under P-200 (2) (min_free_mem_gb from the PR2
-# peak RSS, a scoring change). The preregistration draft is documentation that revision 3 may update before D-3.
-ALLOWED_TO_DIFFER = (
-    "experiments/E9_scored_g4/verdict.py",          # scoring (verdict): --run-stopped (P-192 NR1 a; candidate D-4)
-    "experiments/E9_scored_g4/criteria.py",         # scoring (criteria): comment only in g4-freeze-prep
-    "experiments/E9_scored_g4/scored_list.py",      # scoring (scored-list config): min_free_mem_gb (P-193; P-200 (2))
-    "experiments/E9_scored_g4/run.py",              # runner: module docstring only in g4-freeze-prep (see README)
-    "experiments/E9_scored_g4/plan_provenance.py",  # freeze tool: module docstring only in g4-freeze-prep
-    "tests/test_g4_verdict.py",                     # tests of the verdict change
-    "tests/test_g4_scored_list.py",                 # tests of the scored-list change
-    "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md",   # documentation (revision 3 text)
-)
+JUDGING = ("tools/verify_g4.py", "tools/verify_g1.py", "tools/g4_criteria_dump.py", "tools/post_pr3_lib.py", ":(glob)experiments/D36_pilot_report/*.py")      # verify_g1.py: read guard and git helpers of the other two
+FLOWN_WITH = REPO / "experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json"
 
 
-def frozen_paths(repo: Path) -> list[str]:
-    """run.py FROZEN_PATHS, parsed with ast (run.py is not imported)."""
-    tree = ast.parse((repo / RUN_PY).read_text(encoding="utf-8"))
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "FROZEN_PATHS" for t in node.targets):
-            return list(ast.literal_eval(node.value))
-    raise ValueError(f"no FROZEN_PATHS assignment in {RUN_PY}")
+def versions(manifest: Path = FLOWN_WITH, here: dict | None = None) -> list:
+    """Differences between round 4's versions and those of the Python that runs this (the one that flies)."""
+    then = json.loads(manifest.read_bytes())["environment"]
+    here = {"python": platform.python_version(), **{m: importlib.metadata.version(m) for m in ("mujoco", "numpy", "scipy")}} if here is None else here
+    return [f"{k} is {v} here, round 4 flew with {then.get(k)}" for k, v in here.items() if then.get(k) != v]
 
 
-def controller_paths(repo: Path) -> tuple[str, ...]:
-    """tools/post_pilot_check.py CONTROLLER_PATHS (stdlib-only module; loaded from source)."""
-    spec = importlib.util.spec_from_file_location("_d3_post_pilot_check", repo / POST_PILOT_CHECK)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return tuple(mod.CONTROLLER_PATHS)
+def constant(source: str, name: str):
+    for n in ast.parse(source).body:
+        if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == name for t in n.targets):
+            return ast.literal_eval(n.value)
+    raise ValueError(f"no {name} in the source")
+
+
+def controller_paths(repo: Path) -> tuple:
+    spec = importlib.util.spec_from_file_location("_d3_post_pilot_check", repo / CONTROLLERS)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return tuple(m.CONTROLLER_PATHS)
 
 
 def under(path: str, entries) -> bool:
-    """True if path is one of entries or lies under a directory entry."""
     return any(path == e or path.startswith(e.rstrip("/") + "/") for e in entries)
 
 
-def classify(changed, controller, allowed) -> dict[str, list[str]]:
-    out: dict[str, list[str]] = {"controller": [], "allowed": [], "other": []}
-    for f in changed:
-        if under(f, controller):
-            out["controller"].append(f)
-        elif f in allowed:
-            out["allowed"].append(f)
-        else:
-            out["other"].append(f)
-    return out
-
-
-def list_problems(frozen, controller, allowed) -> list[str]:
-    """Consistency of the three lists: allowed and controller entries are frozen paths; the two are disjoint."""
-    p = [f"controller path not in FROZEN_PATHS: {c}" for c in controller if not under(c, frozen)]
-    p += [f"allowed path not in FROZEN_PATHS: {a}" for a in allowed if not under(a, frozen)]
-    p += [f"allowed path is a controller path: {a}" for a in allowed if under(a, controller)]
-    return p
-
-
-def changed_frozen(repo: Path, base: str, head: str, frozen) -> list[str]:
-    r = subprocess.run(["git", "--no-optional-locks", "-C", str(repo), "diff", "--name-only", base, head, "--",
-                        *frozen], capture_output=True, text=True)
+def git(repo: Path, *a: str) -> str:
+    r = subprocess.run(["git", "--no-optional-locks", "-C", str(repo), *a], capture_output=True, text=True)
     if r.returncode:
-        raise RuntimeError(f"git diff {base} {head} failed: {r.stderr.strip()}")
-    return [x for x in r.stdout.splitlines() if x.strip()]
+        raise RuntimeError(f"git {' '.join(a[:3])}: {r.stderr.strip()[:300]}")
+    return r.stdout
+
+
+def problems(repo: Path, freeze: str, head: str, base: str = PR4_LAUNCH) -> tuple[list, str]:
+    now, then = (git(repo, "show", f"{c}:{RUN_PY}") for c in (head, freeze))
+    paths, controllers, bad = constant(now, "FROZEN_PATHS"), controller_paths(repo), []
+    if constant(then, "FROZEN") is not True:
+        bad.append(f"{freeze} is not a freeze: FROZEN is not True in {RUN_PY} there (P-290: the freeze comes before D-3)")
+    if constant(now, "FROZEN") is not True:
+        bad.append(f"FROZEN is not True in {RUN_PY} at {head}")
+    if constant(then, "FROZEN_PATHS") != paths:
+        bad.append("the list of frozen paths is not the one of the freeze")
+    for c, what in ((freeze, "the freeze commit"), (base, "round 4's launch commit")):
+        if git(repo, "merge-base", c, head).strip() != git(repo, "rev-parse", f"{c}^{{commit}}").strip():
+            bad.append(f"{what} {c[:12]} is not in the history of {head}")
+    changed = lambda c, ps: [x for x in git(repo, "diff", "--name-only", c, head, "--", *ps).splitlines() if x]  # noqa: E731
+    bad += [f"frozen path changed since the freeze: {x}" for x in changed(freeze, paths)]
+    bad += [f"a judge or report changed since the freeze: {x}" for x in changed(freeze, JUDGING)]
+    bad += [f"changed since round 4 has flown (P-210 (2): the round would no longer stand for this robot): {x}" for x in changed(base, controllers)]
+    bad += [f"moves the robot, but is not a frozen path: {c}" for c in controllers if not under(c, paths)]
+    since = changed(base, paths)
+    return bad, f"{len(paths)} frozen paths as at the freeze {freeze[:12]}; {len(controllers)} entries that move the robot as in round 4; {len(since)} other frozen paths differ from round 4 (the freeze's own changes)"
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--base", required=True, help="round-2 launch commit (pilot_r2/logs/HEAD_at_launch.txt head line)")
+    ap.add_argument("--freeze", required=True)
     ap.add_argument("--head", default="HEAD")
-    ap.add_argument("--repo", default=str(REPO))
+    ap.add_argument("--repo", type=Path, default=REPO)
+    ap.add_argument("--base", default=PR4_LAUNCH, help="tests only")
     a = ap.parse_args(argv)
-    repo = Path(a.repo)
     try:
-        frozen = frozen_paths(repo)
-        controller = controller_paths(repo)
-        probs = list_problems(frozen, controller, ALLOWED_TO_DIFFER)
-        if probs:
-            raise ValueError("; ".join(probs))
-        cls = classify(changed_frozen(repo, a.base, a.head, frozen), controller, ALLOWED_TO_DIFFER)
-    except Exception as e:  # noqa: BLE001 -- any source or git problem is an error exit, never an acceptance
+        bad, told = problems(a.repo, a.freeze, a.head, a.base)
+        bad += versions()
+    except Exception as e:  # noqa: BLE001 -- whatever cannot be read is never "in order"
         print(f"frozen_check: ERROR: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
-    print(f"frozen_check (option B): {len(frozen)} frozen paths, {len(controller)} controller entries, "
-          f"base {a.base[:12]}, head {a.head}")
-    for f in cls["allowed"]:
-        print(f"note: frozen path differs, on the allowed scoring/report/documentation list: {f}")
-    bad = False
-    if cls["controller"]:
-        bad = True
-        print("REFUSED: frozen CONTROLLER paths differ from the round-2 launch commit (P-199 (2): the round-2 pilot "
-              "would no longer be the pilot of record; user's decision):\n  " + "\n  ".join(cls["controller"]),
-              file=sys.stderr)
-    if cls["other"]:
-        bad = True
-        print("REFUSED: frozen paths differ that are neither controller paths nor on ALLOWED_TO_DIFFER "
-              "(frozen_check.py; classifying them is the user's decision):\n  " + "\n  ".join(cls["other"]),
-              file=sys.stderr)
-    if not bad:
-        print(f"accepted: no controller or unlisted frozen path differs ({len(cls['allowed'])} allowed differences)")
-    return 1 if bad else 0
+    if bad:
+        print("REFUSED:\n  " + "\n  ".join(bad), file=sys.stderr)
+        return 1
+    print("frozen_check: " + told)
+    return 0
 
 
 if __name__ == "__main__":
