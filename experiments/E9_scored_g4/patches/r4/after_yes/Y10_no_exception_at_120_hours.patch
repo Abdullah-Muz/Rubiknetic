@@ -1,8 +1,48 @@
-Written after P-300, so that the programs do what the user read. NOT READ by a second reader; applied nowhere. Texts and reasons: TEXTS.md in this folder.
-Y10: run.py: the line at 120 hours no longer names an exception (P-300, rule 6). Words only.
+Written after P-300, so that the programs do what the user read. Y7 to Y9: second version, after the first reading (REVIEW_R4.md, R1 to R11). NOT READ in this form; applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Y10: run.py, the candidate and the runbook: no exception at 120 hours any more (P-300, rule 6). Words only.
 
+diff --git a/docs/G4_POST_PILOT_RUNBOOK.md b/docs/G4_POST_PILOT_RUNBOOK.md
+index da0f249d..7bc0a3ec 100644
+--- a/docs/G4_POST_PILOT_RUNBOOK.md
++++ b/docs/G4_POST_PILOT_RUNBOOK.md
+@@ -595,8 +595,8 @@ cd /mnt/c/dev/Rubiknetic && free -g && bash tools/freeze_tests.sh --dry-run && b
+ ## 14. Scored launch
+ 
+ **Who:** **U** launches and watches. **Duration:** ~78 h serial for 20 clean + 10 fault tours + 2 re-runs (sheet step
+-14), at most +6.4 h from the gate (brief §4), ≤ 6 starts; stop-and-report trigger ~5 machine-days for D10 plus scored
+-(P-187 #18 a). **Authorised by:** the freeze row of step 13; P-186 (5) (foreground, own terminal); P-187 #15 a
++14), at most +6.4 h from the gate (brief §4), ≤ 6 starts; above 120 h for D10 plus scored the user is told the hours and the run
++continues, without an exception (P-300, rule 6). **Authorised by:** the freeze row of step 13; P-186 (5) (foreground, own terminal); P-187 #15 a
+ (concurrency 1).
+ 
+ ```bash
+diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+index 46e05165..d53b227c 100644
+--- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
++++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+@@ -1045,7 +1045,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
+   sets NOT PASSED. The code gives NOT PASSED as soon as a judged scored record fails while a trial lacks a record
+   (PASS is then unreachable); since `c5edce0` (branch `g4-freeze-prep`; DISCREPANCIES D-4) `verdict.py` keeps that
+   NOT PASSED non-final (pending input `run_stopped`, so PROVISIONAL) until the run has stopped: the start cap is used
+-  (read from `STARTS.txt`) or the operator states the stop with `--run-stopped compute_cap|abandoned`, recorded in
++  (read from `STARTS.txt`) or the operator states the stop with `--run-stopped abandoned`, recorded in
+   the verdict. **Decided (F2, ⟦FILL: DECISION_LOG row⟧):** a scored run that stops (compute cap or abandonment,
+   stated with `--run-stopped`) with trials lacking a record and **no** failed record is **NOT PASSED**, final once
+   every other pending input is resolved; the missing records are reported, and no pass rate is reported for it
+@@ -1105,9 +1105,8 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
+   run's records over all starts (tours lost to an interruption and time between tours are not counted, so a lower
+   bound) against 120 h, at the start and after each record; above the cap the line reads REPORT-AND-CONTINUE: the
+   operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours (and the §7.6
+-  re-runs) unless a reason written down before the scored launch applies; the runner does not stop itself. Only a
+-  real stop is stated to the verdict: `--run-stopped abandoned`, or `--run-stopped compute_cap` when such a written
+-  reason applies (F2). With the result, the report also gives the elapsed time
++  re-runs), without an exception (P-300, rule 6); the runner does not stop itself. Only a real stop with tours missing is
++  stated to the verdict: `--run-stopped abandoned` (F2). With the result, the report also gives the elapsed time
+   from the first STARTS line to the last record (reported only). Budget left for the scored run: the cap minus D10's
+   8.95 h of record wall time, against about 82 h modelled (`INFERENCE`).
+ 
 diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
-index 6aebe59b..f1f1433c 100644
+index b04de956..3ea23552 100644
 --- a/experiments/E9_scored_g4/run.py
 +++ b/experiments/E9_scored_g4/run.py
 @@ -54,9 +54,8 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
@@ -17,7 +57,7 @@ index 6aebe59b..f1f1433c 100644
    * thread pins (§7.3, addendum R3-64): OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are set to 1 at the
      start of main(), before any import of numpy and before any worker is spawned (execute() sets them again for its
      spawned workers); the values are recorded in the manifest's environment ("threads", in ENV_COMPARED: a resume
-@@ -1094,16 +1093,15 @@ def compute_line(records_s: float, n_records: int, cap_h: float, d10_h: float |
+@@ -1108,16 +1107,15 @@ def compute_line(records_s: float, n_records: int, cap_h: float, d10_h: float |
      The compute used is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its
      starts. A tour lost to an interruption has no record and is not counted (nor is the time between tours): a lower
      bound. The runner does not stop itself: the line is the trigger for the operator to tell the user the hours used,
@@ -38,10 +78,10 @@ index 6aebe59b..f1f1433c 100644
  
  
 diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
-index 9cfa15b7..f862d76a 100644
+index 7d5dacda..342125e4 100644
 --- a/tests/test_scored_g4_runner.py
 +++ b/tests/test_scored_g4_runner.py
-@@ -1525,7 +1525,7 @@ def test_compute_line():
+@@ -1607,7 +1607,7 @@ def test_compute_line():
      line = R.compute_line(3600.0 * 100, 30, 120.0, 21.0)
      assert line.startswith("REPORT-AND-CONTINUE compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
      assert "not a target" in line and "never a per-tour result" in line and "continues to 30 tours" in line
