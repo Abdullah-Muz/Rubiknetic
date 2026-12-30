@@ -49,6 +49,10 @@ The old estimate was 5 to 8 hours. `plan_summary.json` gives the hours for the r
 
 `python -B -m pytest -q -p no:cacheprovider experiments/E9_scored_g4/fault_smoke_d3` (WSL, `PYTHONPATH=src` of this copy). The five `test_whole_way*` need a git that works under Linux: a clone, not a worktree made by Windows.
 
+## What the report says that must not be misread
+
+`FACT`, dry run: `D36_pilot_report/report.py` reads the records, but it was written for clean rounds. (1) Its kill-and-resume check says **FAIL**, because D-3 has no planned stop. (2) Its "per-op failure" rates count a planned fault stop as a failure. (3) It says "no counting rule recorded for label D3F". `reading.py` uses none of the three.
+
 ## Not proved
 
 - `measure_gaps.sh`, `make_clone.sh` and the real `compile_plans.sh` have not run; their programs are round 4's, which have.

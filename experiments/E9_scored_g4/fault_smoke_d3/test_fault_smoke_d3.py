@@ -501,6 +501,8 @@ def test_all_five_together():
     assert RD.reading(ts, recs, bad, J())["whole"] == "THE USER DECIDES"
     assert RD.reading(ts[:4], recs, dump, J())["whole"] == "THE USER DECIDES"
     assert RD.reading(ts, recs, dump, {**J(), "why": ["verify_g4.py run level: INVALID: s28135: ledger SHA-256 differs"]})["whole"] == "THE USER DECIDES"
+    error = {**J(s28139=False), "why": ["verify_g4.py run level: INVALID: s28139: trace array missing"]}
+    assert RD.reading(ts, {**recs, "s28139": {"harness_exception": "x"}}, bad, error)["whole"] == "NOT ALL PASSED"
 
 
 def test_known_differences_between_the_judges():
@@ -702,6 +704,8 @@ def test_whole_way_tours_fail(clone):
     code, text = go(d, "after_tours.sh", "second", row=None)
     print(text)
     assert code == 1 and "READING: NOT ALL PASSED" in text, text
+    said = json.loads((d / "experiments/D36_pilot_report/results/second_rejudge.json").read_bytes())["why"]
+    assert any("INVALID: s28139" in x for x in said) and "NOT PASSED" in (d / "experiments/D36_pilot_report/results/second_verdict.txt").read_text()       # known difference 4 between the judges
     for want in ("s28137 TF2: tour FAILED; reaction AS EXPECTED", "s28141 TF4: tour FAILED; reaction NOT AS EXPECTED", "s28139 TF3: tour FAILED; reaction SAYS NOTHING", "s28143 TF5: tour PASSED"):
         assert want in text, text
 

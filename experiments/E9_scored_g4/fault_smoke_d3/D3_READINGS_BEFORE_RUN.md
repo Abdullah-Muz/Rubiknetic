@@ -19,7 +19,7 @@ A tour can fail for a reason that has nothing to do with its fault. So each gets
 | **NOT AS EXPECTED** | one of them is |
 | **SAYS NOTHING** | the robot stopped before it reached the fault, the program broke off with an error, the start was void, or there is no record |
 
-All five together: `ALL FIVE PASSED`; `NOT ALL PASSED` as soon as one has failed, whatever else is missing; `INCOMPLETE` if none failed but one is missing; `THE USER DECIDES` if the judges disagree anywhere, or if the second judge calls the files of the run INVALID.
+All five together: `ALL FIVE PASSED`; `NOT ALL PASSED` as soon as one has failed, whatever else is missing; `INCOMPLETE` if none failed but one is missing; `THE USER DECIDES` if the judges disagree anywhere, or if the second judge calls the files of the run INVALID for another reason than a program error (section 5, case 4).
 A finished tour is never flown again. The simulation gives the same numbers every time (`FACT`: D41, P-266), so a second try would prove nothing.
 
 ## 2. The five tours
@@ -60,7 +60,7 @@ Expected (`INFERENCE`): D-3 flies about 10 turns, 6 of them in TF1. At 1 of 54 a
 3. **Do round 4's rules for restarts hold?** `PROPOSAL`: yes (six starts; not after two breaks in the same tour that did not clearly come from outside), without the seven days, because nothing is counted here.
 4. **The text of the pre-registration** still says that D-3 runs before the freeze and has places to fill in with its result (`PREREG_REV3_CANDIDATE.md` §0.15, §10 item 11). With P-290 they cannot be filled at the freeze. `PROPOSAL`: before the freeze both places say "flown after the freeze; the result stands in the decision log and in the report; it changes no rule".
 5. **The file watcher** that was to ride on these tours (which files a real worker opens; addendum R3-59) was never built. `PROPOSAL`: leave it out and say so; the test without a worker stays.
-6. **The judges' differences 1 and 2 of section 5:** `PROPOSAL`: settle them before the freeze, with a second reader, because afterwards they are frozen in.
+6. **The judges' differences 1, 2 and 4 of section 5:** `PROPOSAL`: settle them before the freeze, with a second reader, because afterwards they are frozen in. Case 4 matters most: in the scored test one program error would leave NOT PASSED against INVALID. `PROPOSAL` for the words: NOT PASSED.
 
 ## 5. Where the two judges are known to differ
 
@@ -71,7 +71,7 @@ Expected (`INFERENCE`): D-3 flies about 10 turns, 6 of them in TF1. At 1 of 54 a
 | 1 | TF5: the check never saw arm A's fingers part, then the watch stops | passes | fails, "8 thresholds" | very unlikely: seen in 83 of 83 releases of PR4 and in all five early releases of D45 |
 | 2 | TF3 or TF4: the turn arrives at the asked-for state, but more than 2 degrees off | passes: the turn has failed | fails S1: the asked-for move was observed | unlikely: the recorded faulted turns ended with no recognisable move |
 | 3 | TF1 with a bad turn **before** the fault | fails, "5.2" | fails, "5.2" and "5.5 S6" | as likely as a twist in TF1. Both fail it; only the comparison says DISAGREE, and `reading.py` reads FAILED |
-| 4 | a program error inside a tour (clean tours too) | fails, also "5.1 ops-recorded" | fails without it | both fail it; as 3 |
+| 4 | **a program error inside any tour, clean ones too** | the tour fails; the run is NOT PASSED | the tour fails, **and the whole run is INVALID**: such a record names no fault, plan or arrays | never in the 36 recorded tours of the four rounds, but possible. `verdict.py` also counts it as a clean tour (block G4-1), whatever it was |
 
 ## 6. What the tours do not show
 

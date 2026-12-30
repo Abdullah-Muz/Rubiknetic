@@ -60,8 +60,9 @@ def reading(trials: list, recs: dict, dump: dict, rejudge: dict) -> dict:
     per = {t["tid"]: one(t, recs.get(t["tid"]), dump.get(t["tid"]), (rejudge["per_tour"].get(t["tid"]) or {}).get("verify_g4")) for t in trials}
     words = [x["tour"] for x in per.values()]
     whole = ("THE USER DECIDES" if "THE JUDGES DISAGREE" in words else "NOT ALL PASSED" if "FAILED" in words else "INCOMPLETE" if "SAYS NOTHING" in words else "ALL FIVE PASSED" if len(words) == 5 else "THE USER DECIDES")
-    if any("INVALID" in x for x in rejudge.get("why") or []):                 # a record, a ledger line or the list does not hold together: no word above can be relied on
-        whole = "THE USER DECIDES"
+    broken = [t for t, x in recs.items() if x.get("harness_exception")]         # verify_g4.py calls the whole run INVALID after a program error, because such a record names no fault, plan or arrays; the first judge fails that tour only (page, section 5)
+    if any("run level" in x and "INVALID" in x and not any(f" {t}:" in x for t in broken) for x in rejudge.get("why") or []):
+        whole = "THE USER DECIDES"                                              # a record, a ledger line or the list does not hold together: no word above can be relied on
     return {"rule": "D3_READINGS_BEFORE_RUN.md", "whole": whole, "per_tour": per, "judges": rejudge.get("status"), "judges_why": rejudge.get("why"), "status": "for the user's confirmation; UNSCORED; never a G4 verdict"}
 
 
