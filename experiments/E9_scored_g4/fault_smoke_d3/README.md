@@ -14,7 +14,7 @@
 | `approval.py` | the two rows that can let D-3 fly: the draft letter by letter, one of a short list of answers, and no later line about the same matter (a test tries every row of the log) |
 | `frozen_check.py` | nothing frozen, no judge and no report program differs from the freeze commit; nothing that moves the robot differs from round 4's launch commit; Python, MuJoCo, NumPy and SciPy are round 4's. **Stricter than decided** (P-201 (1): the robot's paths only): question 7 of the readings page |
 | `make_clone.sh`, `compile_plans.sh`, `measure_gaps.sh`, `run_smoke.sh`, `after_tours.sh`, `common.sh` | the steps. What is not named in `common.sh` is `pilot_r4/common.sh` |
-| `make_trials.py`, `ready.py`, `gaps_aimed.py`, `reading.py` | list; readiness; gaps by round 4's programs; reading |
+| `make_trials.py`, `ready.py`, `gaps_aimed.py`, `reading.py` | list; readiness; gaps by round 4's rule; reading |
 | `stand_in/` | made-up fault records for the tests; `tf5_drops.*` are cut from D45's A07 and A11 |
 
 ## What changed against the version for round 3
@@ -30,7 +30,7 @@
 
 Taken over unchanged: seeds, faults, the rule for the faulted operation (P-183 D7), compiler settings, 2 GB before each tour.
 
-**The gap programs come from round 4's launch commit, not from the checkout** (`gaps_aimed.py tools`): `gap_check.py` is being changed for the freeze (it learns the angle), and round 4's two halves only fit together in that version. If the freeze's own `gap_check.py` is to be used instead, `measure_gaps.sh` has to be changed.
+**The gap programs are those of the freeze** (`experiments/D64_scored_plan_checks/gap_check.py`, which knows the turned hand and what follows it), because D-3 flies after the freeze and the same programs measure the scored plans. `gaps_aimed.py programs` compares them with the freeze commit; `gaps_aimed.py together` reads their result by round 4's rule and refuses one that is not complete. `FACT` (test): for round 4's ten plans they give the same smallest gap at each of the 27 turned targets as round 4's two programs, to 0.005 mm.
 
 ## Hours
 
@@ -48,7 +48,7 @@ The old estimate was 5 to 8 hours. `plan_summary.json` gives the hours for the r
 
 ## Tests
 
-`python -B -m pytest -q -p no:cacheprovider experiments/E9_scored_g4/fault_smoke_d3` (WSL, `PYTHONPATH=src` of this copy). The five `test_whole_way*` need a git that works under Linux: a clone, not a worktree made by Windows.
+`python -B -m pytest -q -p no:cacheprovider experiments/E9_scored_g4/fault_smoke_d3` (WSL, `PYTHONPATH=src` of this copy). The six `test_whole_way*` need a git that works under Linux: a clone, not a worktree made by Windows.
 
 ## What the report says that must not be misread
 
@@ -56,7 +56,7 @@ The old estimate was 5 to 8 hours. `plan_summary.json` gives the hours for the r
 
 ## Not proved
 
-- `measure_gaps.sh`, `make_clone.sh` and the real `compile_plans.sh` have not run; their programs are round 4's, which have. Tried on real shapes (`FACT`, 2026-12-30): `gaps_aimed.py measure` on round 4's plan 528174 gives exactly the committed values of round 4 (17 s), and `plan_table.py` accepts a list with planned faults.
+- `measure_gaps.sh`, `make_clone.sh` and the real `compile_plans.sh` have not run on D-3's plans, which do not exist yet. The gap programs have measured round 4's ten plans (`D64_scored_plan_checks/results/round4_gaps_2026-12-30.md`).
 - Two more things no program sees: whether the user was really asked, and whether a later repair of a judge has made section 5 of the readings page wrong (its tests then fail).
 - The made-up records show that everything can be **read**. How today's robot reacts to a fault is what the tours are for.
 - In the faulted turn of TF3 arm B goes 11 mm deeper than planned; no gap was measured for that.

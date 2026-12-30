@@ -49,7 +49,7 @@ git push origin g4-d3-run
 ```
 After the gaps (`ALL GAPS IN ORDER`); this is the launch commit, nothing is committed in the clone after the first start:
 ```
-git add experiments/E9_scored_g4/fault_smoke_d3/gaps.json experiments/E9_scored_g4/fault_smoke_d3/gaps_aimed.json experiments/E9_scored_g4/fault_smoke_d3/gaps_paths.json.gz
+git add experiments/E9_scored_g4/fault_smoke_d3/gaps.json experiments/E9_scored_g4/fault_smoke_d3/gaps_paths.json.gz
 git commit -m "D-3: gaps of the five plans (UNSCORED)"
 git push origin g4-d3-run
 git status --short --untracked-files=no
