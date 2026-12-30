@@ -1,4 +1,4 @@
-"""Writes the trial list of the P-188 D-3 fault smoke tours (UNSCORED; smoke mode of run.py; DRAFT until reviewed).
+"""Writes the trial list of the P-188 D-3 fault smoke tours (UNSCORED; smoke mode of run.py; round 4 version, 2026-12-30).
 
 P-188 D-3 a: one fault-kind smoke tour each through `run.py smoke` at the code to be frozen, seeds 28135 TF1,
 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5 (the c1 seeds of the fault pilot, in seq_tour.SEEDS_OK), plans recompiled
@@ -7,8 +7,7 @@ property of each plan (P-183 D7), so it runs AFTER compile_plans.sh. Same format
 pilot_r2/make_trials.py, with these differences:
 
 - the seeds and their faults are fixed (FAULT_BY_SEED, P-188 D-3 a); no other seed is accepted;
-- hold c1 for every tour (P-188 D-3 a: "c1 seeds of the fault pilot"), not the scored parity rule R4 (which would
-  give these odd seeds `straddle`); see README "Open questions";
+- hold c1 for every tour (P-188 D-3 a; the scored list has c1 only since P-211 (a));
 - fault_op = scored_list.first_eligible_fault_op(scored_list.plan_kinds(...), fault), the D7 rule the registered list
   uses (R6; the same function criteria.first_eligible_fault_op applies to records); a plan with no eligible op is
   refused (no replacement rule is decided for D-3; a `--replace` needs the user's decision);
@@ -19,13 +18,14 @@ pilot_r2/make_trials.py, with these differences:
                              format checked with scored_list.provenance_entry_problems; R10 itself binds scored lists
                              only, this is a record for review)
     plan_summary.json        per trial: op kinds, first turn, fault op, the faulted op (A grasp id and whether it is
-                             an E_z release for b_receive faults), ops the tour is expected to run, and the D28 wall
-                             model hours (375 s per handoff / reorient / carry, 470 s per turn; check_plans.py)
+                             an E_z release for b_receive faults), ops the tour is expected to run, arm A's aimed
+                             receives with their angles and which of them are flown before the planned stop, and the
+                             hours expected from round 4's mean seconds per operation
 - the document is checked by run.load_trials (scramble, plan binding, meta, seed ranges, fault-op kind, P-181).
 
 Usage (WSL, repo root; after compile_plans.sh and pilot_r2/check_plans.py):
   python -B experiments/E9_scored_g4/fault_smoke_d3/make_trials.py
-  (defaults: --plans experiments/D28_g4_planner/results/compiled/smoke_d3,
+  (compile_plans.sh calls it; defaults: --plans experiments/D28_g4_planner/results/compiled/smoke_d3,
    --summary-json experiments/D28_g4_planner/results/compile_smoke_d3_k8x568.json,
    --compiler-commit-file experiments/E9_scored_g4/fault_smoke_d3/compiler_commit.txt, outputs in this folder)
 Exit 0 written, 1 refused by this script, 2 refused by run.load_trials.
@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -45,6 +46,17 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent))
 import run as R  # noqa: E402
 import scored_list as SL  # noqa: E402
+
+
+def _round4():
+    """pilot_r4/round_list.py: checksums of plans and the judge's own reckoning of the angles (aim_check.py)."""
+    spec = importlib.util.spec_from_file_location("d3_round_list_of_round4", HERE.parent / "pilot_r4" / "round_list.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+AIMS = _round4()
 
 SEQ_TOUR = REPO / "experiments" / "D28_g4_planner" / "seq_tour.py"
 PLANS_DEFAULT = REPO / "experiments" / "D28_g4_planner" / "results" / "compiled" / "smoke_d3"
@@ -60,7 +72,8 @@ CONFIG = {"min_free_mem_gb": 2.0,    # P-193 (scored value, six-move tours)
           "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"},   # P-187 #8 a
           "workers": 1}              # one tour at a time (runbook step 9 (3))
 SKIP_REASONS = ("not_plannable", "compile_failure", "no_eligible_fault_op")   # draft §3.3 vocabulary (scored_list R7)
-WALL_HANDOFF_S, WALL_TURN_S = 375, 470                                        # D28 wall model (check_plans.py)
+WALL_S = {"b_receive": 194, "a_receive": 334, "turn": 338, "carry": 115}      # round 4: mean seconds of computing per
+WALL_START_S = 160                                                            # operation, and before and after them
 
 
 class Stop(Exception):
@@ -128,6 +141,8 @@ def summarize(plan: dict, fault: str, fault_op: int) -> dict:
     n_run = len(ops) if fault == "TF1" else fault_op + 1          # TF2-TF5 stop at the faulted op (SAFE_STOP)
     part = kinds[:n_run]
     n_ho = sum(k in ("b_receive", "a_receive") for k in part)
+    receives = [i for i, k in enumerate(kinds) if k in ("b_receive", "a_receive")]
+    aimed = AIMS.aims.expected(plan)
     n_carry = sum(k == "carry" for k in part)
     n_turn = sum(k == "turn" for k in part)
     a_gid = ops[fault_op].get("A_gid")
@@ -137,7 +152,8 @@ def summarize(plan: dict, fault: str, fault_op: int) -> dict:
             "fault_op_kind": kinds[fault_op], "fault_op_A_gid": a_gid, "fault_op_is_e_z_release": e_z,
             "ops_expected_to_run": n_run, "handoffs_expected": n_ho, "carries_expected": n_carry,
             "turns_expected": n_turn,
-            "wall_model_h": round((WALL_HANDOFF_S * (n_ho + n_carry) + WALL_TURN_S * n_turn) / 3600, 2),
+            "aimed_receives_deg": aimed, "aimed_receives_flown": [k for k in aimed if receives[int(k) - 1] < n_run],
+            "wall_model_h": round((WALL_START_S + sum(WALL_S[k] for k in part)) / 3600, 2),
             "plan_handoffs_total": sum(k in ("b_receive", "a_receive") for k in kinds),
             "plan_turns_total": kinds.count("turn")}
 
@@ -248,14 +264,14 @@ def main(argv=None) -> int:
         R.load_trials(doc, plan_root=REPO)                     # raises Refusal on any problem
         out_dir = (a.out_dir if a.out_dir.is_absolute() else Path.cwd() / a.out_dir).resolve()
         if out_dir.is_relative_to((HERE.parent / "pilot_d10").resolve()) or \
-                out_dir.is_relative_to((HERE.parent / "pilot_r2").resolve()):
+                any(out_dir.is_relative_to((HERE.parent / f"pilot_r{n}").resolve()) for n in (2, 3, 4)):
             raise Stop(f"refusing to write into {out_dir}")
         out_dir.mkdir(parents=True, exist_ok=True)
         _write(out_dir / "trials.json", doc, a.force)
         _write(out_dir / "compile_provenance.json", {"note": "P-188 D-3 smoke plans; R10 format (P-192 NR2); "
                                                      "record only, R10 binds scored lists", "entries": prov}, a.force)
-        _write(out_dir / "plan_summary.json", {"note": "static plan content; wall model = D28 (375 s per handoff / "
-                                               "carry, 470 s per turn); UNSCORED", "per_trial": summ,
+        _write(out_dir / "plan_summary.json", {"note": "static plan content; hours from round 4's mean seconds "
+                                               "per operation; UNSCORED", "per_trial": summ,
                                                "wall_model_h_total": round(sum(v["wall_model_h"]
                                                                                for v in summ.values()), 2)}, a.force)
     except Stop as e:

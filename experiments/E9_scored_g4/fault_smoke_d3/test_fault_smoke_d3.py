@@ -1,5 +1,5 @@
-"""Pure-Python tests of the D-3 fault smoke preparation (make_trials.py, the two launch scripts). No MuJoCo, no compile,
-no simulation: synthetic plan files in a temporary folder stand in for compiled plans.
+"""Tests of the D-3 kit (planned-fault tours, round 4 version). No simulation, no compile, no MuJoCo model: synthetic plans and made-up records (stand_in/fault_records.py). The way through the whole kit (test_whole_way*)
+runs in a throwaway clone and needs a git that works under Linux.
 
 Run (WSL, repo root):
   PYTHONPATH=src python -B -m pytest -q -p no:cacheprovider experiments/E9_scored_g4/fault_smoke_d3
@@ -7,8 +7,11 @@ Run (WSL, repo root):
 from __future__ import annotations
 
 import ast
+import copy
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,11 +22,22 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE / "stand_in"))
 import make_trials as M  # noqa: E402
 import run as R  # noqa: E402
 import scored_list as SL  # noqa: E402
 
 TAG, NOTE = M.ALLOWED_TAG, "test note"
+ANGLES = M.AIMS.aims.expected
+HERE_WORKS = sys.platform == "linux" and subprocess.run(["git", "-c", "safe.directory=*", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True).returncode == 0
+
+
+@pytest.fixture(autouse=True)
+def synthetic_plans_have_no_angles(monkeypatch):
+    """The synthetic plans below hold no hand poses, from which the angles are worked out; real plans are left alone."""
+    monkeypatch.setattr(M.AIMS.aims, "expected", lambda plan, N=None: {} if not plan["ops"][0]["plan"] else ANGLES(plan, N))
+
+
 # op kinds of a typical gated plan (pilot_r2 seq_528151's first ops): first turn at 5, then b_receive 6, turn 9
 KINDS = ["b_receive", "a_receive", "carry", "b_receive", "a_receive", "turn", "b_receive", "a_receive", "carry",
          "turn", "carry", "b_receive", "a_receive", "turn"]
@@ -117,7 +131,13 @@ def test_summary_counts_and_e_z(tmp_path):
     assert tf5["fault_op_is_e_z_release"] is True and tf2["fault_op_is_e_z_release"] is False
     assert tf3["fault_op_is_e_z_release"] is None
     assert tf2["handoffs_expected"] == 5 and tf2["carries_expected"] == 1 and tf2["turns_expected"] == 1
-    assert tf2["wall_model_h"] == round((375 * 6 + 470) / 3600, 2)
+    assert tf2["wall_model_h"] == round((160 + 3 * 194 + 2 * 334 + 115 + 338) / 3600, 2)
+
+
+def test_summary_names_the_aimed_receives_that_are_flown():
+    p = json.loads((REPO / "experiments/D28_g4_planner/results/compiled/pilot_r4/seq_528173.json").read_bytes())      # half turns after receives 2, 10 and 14
+    s = {f: M.summarize(p, f, F.fault_op([o["op"] for o in p["ops"]], f)) for f in ("TF1", "TF2")}
+    assert list(s["TF1"]["aimed_receives_deg"]) == s["TF1"]["aimed_receives_flown"] == ["2", "10", "14"] and s["TF2"]["aimed_receives_flown"] == ["2"]
 
 
 def test_provenance_entries_have_r10_format(tmp_path):
@@ -206,7 +226,8 @@ def test_main_writes_three_files_and_never_overwrites(tmp_path, monkeypatch):
     assert {p.name for p in out.iterdir()} == {"trials.json", "compile_provenance.json", "plan_summary.json"}
     assert M.main(argv) == 1                               # refuses to overwrite
     assert M.main(argv + ["--force"]) == 0
-    assert M.main(argv[:-2] + ["--out-dir", str(HERE.parent / "pilot_r2" / "x")]) == 1
+    for n in (2, 3, 4):
+        assert M.main(argv[:-2] + ["--out-dir", str(HERE.parent / f"pilot_r{n}" / "x")]) == 1
 
 
 def test_main_refuses_without_commit_file_or_summary(tmp_path):
@@ -245,133 +266,468 @@ def test_check_plans_defaults_match_this_compile():
     assert '"--exclude-ranks", default="5,6,8"' in src and '"--tol", type=float, default=0.2' in src
 
 
-@pytest.mark.parametrize("script", ["compile_plans.sh", "run_smoke.sh"])
+SCRIPTS = ("make_clone.sh", "compile_plans.sh", "measure_gaps.sh", "run_smoke.sh", "after_tours.sh")
+
+
+@pytest.mark.parametrize("script", (*SCRIPTS, "common.sh"))
 def test_shell_scripts_parse(script):
     r = subprocess.run(["bash", "-n", str(HERE / script)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
 
 
-def test_run_script_refuses_without_trials_and_bad_args():
-    if (HERE / "trials.json").exists():
-        pytest.skip("trials.json exists: the refusal path is not reachable")
-    r = subprocess.run(["bash", str(HERE / "run_smoke.sh")], capture_output=True, text=True)
-    assert r.returncode == 2 and "does not exist" in r.stderr
-    r = subprocess.run(["bash", str(HERE / "run_smoke.sh"), "--force"], capture_output=True, text=True)
-    assert r.returncode == 2 and "usage" in r.stderr
+def test_what_flies_needs_the_row():
+    for s in ("compile_plans.sh", "measure_gaps.sh", "run_smoke.sh"):
+        t = (HERE / s).read_text(encoding="utf-8")
+        assert t.index("; approved ") < t.index("$P -B"), s
+        for bad in ((), ("--check",), ("--approval",), ("P-188",)):
+            c = subprocess.run(["bash", str(HERE / s), *bad], capture_output=True, text=True)
+            assert c.returncode == 2 and "usage" in c.stderr, (s, bad, c.stderr)
 
 
 def test_no_mujoco_loaded():
     assert "mujoco" not in sys.modules
 
 
-# ---- frozen_check.py (option B of README "Frozen-path check: options A and B"; PROPOSAL) ------------------------------
+# ---- the row that allows the tours ------------------------------------------------------------------------------------
+import approval as A  # noqa: E402
+import fault_records as F  # noqa: E402
 import frozen_check as FC  # noqa: E402
+import gaps_aimed as G  # noqa: E402
+import reading as RD  # noqa: E402
+import ready as RY  # noqa: E402
 
-FREEZE_PREP_FILES = ("experiments/E9_scored_g4/criteria.py", "experiments/E9_scored_g4/plan_provenance.py",
-                     "experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/scored_list.py",
-                     "experiments/E9_scored_g4/verdict.py", "tests/test_g4_scored_list.py", "tests/test_g4_verdict.py")
+LOG = (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8")
+GOOD = "| P-9999 | **D-3 may be started:** the five planned-fault tours. Question: \"...\"; the user answered \"Yes\". freeze commit `0123abcdef` | APPROVED by the user 2027-01-02 |"
 
 
-def test_frozen_check_lists_on_the_repository_sources():
-    frozen = FC.frozen_paths(REPO)
-    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 87        # ast parse == the imported list
-    ctrl = FC.controller_paths(REPO)
-    assert len(ctrl) == 45 and "experiments/D28_g4_planner/seq_tour.py" in ctrl and "src/rubiknetic/cube_logic" in ctrl
-    assert "experiments/D17_real_holder_m7/hold.py" in ctrl     # 2026-12-19 extension (tools/sim_import_graph.py)
-    assert FC.list_problems(frozen, ctrl, FC.ALLOWED_TO_DIFFER) == []   # allowed, controller in FROZEN; disjoint
-    assert set(FREEZE_PREP_FILES) <= set(FC.ALLOWED_TO_DIFFER)        # g4-freeze-prep's 7 frozen files
-    assert len(set(FC.ALLOWED_TO_DIFFER)) == len(FC.ALLOWED_TO_DIFFER) == 8
+def test_every_row_that_exists_is_refused():
+    rows = sorted(set(re.findall(r"^\|\s*(P-\d+)\s*\|", LOG, re.M)))
+    assert len(rows) > 250 and {"P-188", "P-201", "P-290", "P-293", "P-296"} <= set(rows)
+    assert not re.search(r"\*\*D-3 may be started", LOG), "a row allows D-3 now: this test has done its work and is to be changed with that row"
+    for r in rows:
+        with pytest.raises(ValueError):
+            A.freeze_commit(LOG, r)
+
+
+def test_only_a_plain_yes_of_the_user_counts():
+    assert A.freeze_commit(GOOD, "P-9999") == "0123abcdef"
+    for old, new in (("**D-3 may be started", "**D-3 is prepared; NOT covered: that D-3 may be started"), ("**D-3 may be started", "**D-3 may not be started"), ("APPROVED by the user 2027-01-02", "RECORDED 2027-01-02"),
+                     ("APPROVED by the user 2027-01-02", "APPROVED by the user 2027-01-02 (order and preparation only)"), ("APPROVED by the user 2027-01-02", "**APPROVED (USER STANDING APPROVAL, P-214)**"), ("answered \"Yes\"", "gave a standing approval"),
+                     ("freeze commit `0123abcdef`", ""), ("freeze commit `0123abcdef`", "freeze commit `0123abcdef`, no, freeze commit `9999abcdef`")):
+        assert old in GOOD
+        with pytest.raises(ValueError):
+            A.freeze_commit(GOOD.replace(old, new), "P-9999")
+    for name in ("P-999", "9999", "", None, "P-9999|"):
+        with pytest.raises(ValueError):
+            A.freeze_commit(GOOD, name)
+    with pytest.raises(ValueError):
+        A.freeze_commit(GOOD + "\n" + GOOD, "P-9999")
+
+
+# ---- the frozen code, and round 4's robot in it --------------------------------------------------------------------------
+def test_round4s_launch_commit_and_the_two_lists():
+    assert f"head {FC.PR4_LAUNCH}\n" in (HERE.parent / "pilot_r4/logs/HEAD_at_launch.txt").read_text() and G.LAUNCH == FC.PR4_LAUNCH
+    src = (REPO / FC.RUN_PY).read_text(encoding="utf-8")
+    frozen, ctrl = FC.constant(src, "FROZEN_PATHS"), FC.controller_paths(REPO)
+    assert frozen == list(R.FROZEN_PATHS) and all(FC.under(c, frozen) for c in ctrl)                     # no number here: the freeze adds paths, and the check asks the freeze commit
+    assert {f"experiments/D28_g4_planner/{f}" for f in ("seq_tour.py", "aim.py", "aim_numbers.json", "aim_numbers.sha256", "turn_log.py")} <= set(ctrl)
+    assert not any(FC.under((HERE / f).relative_to(REPO).as_posix(), frozen) for f in ("run_smoke.sh", "trials.json"))
 
 
 def test_controller_paths_match_runbook_step7():
     text = (REPO / "docs" / "G4_POST_PILOT_RUNBOOK.md").read_text(encoding="utf-8")
     sec = text[text.index("## 7. Re-judge the pilot records"):]
-    cp = re.search(r'CP="([^"]+)"', sec).group(1).split()
-    assert tuple(cp) == FC.controller_paths(REPO)
-
-
-def test_classify_freeze_prep_controller_and_unlisted():
-    ctrl, allowed = FC.controller_paths(REPO), FC.ALLOWED_TO_DIFFER
-    c = FC.classify(list(FREEZE_PREP_FILES), ctrl, allowed)
-    assert c == {"controller": [], "allowed": list(FREEZE_PREP_FILES), "other": []}
-    c = FC.classify(["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/x.py",
-                     "experiments/D17_real_holder_m7/hold.py", "experiments/E9_scored_g4/integrity.py"], ctrl, allowed)
-    assert c["controller"] == ["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_physics/x.py",
-                               "experiments/D17_real_holder_m7/hold.py"]       # a controller path since 2026-12-19
-    assert c["other"] == ["experiments/E9_scored_g4/integrity.py"]
-    assert not FC.under("src/rubiknetic/cube_logicX/a.py", ["src/rubiknetic/cube_logic"])
-
-
-def test_list_problems_catches_bad_lists():
-    p = FC.list_problems(["a.py", "d"], ("d", "b.py"), ("a.py", "d/x.py", "c.py"))
-    assert p == ["controller path not in FROZEN_PATHS: b.py", "allowed path not in FROZEN_PATHS: c.py",
-                 "allowed path is a controller path: d/x.py"]
+    assert tuple(re.search(r'CP="([^"]+)"', sec).group(1).split()) == FC.controller_paths(REPO)
 
 
 def _git(repo: Path, *a: str) -> str:
-    r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
-                        "-C", str(repo), *a], capture_output=True, text=True)
+    r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "safe.directory=*", "-C", str(repo), *a], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     return r.stdout.strip()
 
 
-def _synthetic_repo(tmp_path: Path) -> tuple[Path, str]:
-    repo = tmp_path / "repo"
-    frozen = list(FC.ALLOWED_TO_DIFFER) + ["experiments/D28_g4_planner/seq_tour.py", "src/rubiknetic/cube_logic",
-                                           "experiments/D17_real_holder_m7/hold.py"]
-    files = {f: "x = 1\n" for f in frozen if f != "src/rubiknetic/cube_logic"}
-    files["src/rubiknetic/cube_logic/state.py"] = "s = 0\n"
-    files["experiments/E9_scored_g4/run.py"] = f"FROZEN_PATHS = {frozen!r}\n"
-    files["tools/post_pilot_check.py"] = ('CONTROLLER_PATHS = ("experiments/D28_g4_planner/seq_tour.py", '
-                                          '"src/rubiknetic/cube_logic")\n')
-    files["docs/notes.md"] = "not frozen\n"
-    for f, s in files.items():
-        (repo / f).parent.mkdir(parents=True, exist_ok=True)
-        (repo / f).write_text(s, encoding="utf-8")
+def test_frozen_check_in_a_small_repository(tmp_path, capsys):
+    repo, robot, judge = tmp_path / "repo", "experiments/D28_g4_planner/seq_tour.py", "experiments/E9_scored_g4/criteria.py"
+
+    def put(rel, text, msg="x"):
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", msg)
+        return _git(repo, "rev-parse", "HEAD")
+    repo.mkdir()
     _git(repo, "init", "-q")
-    _git(repo, "add", "-A")
-    _git(repo, "commit", "-q", "-m", "base")
-    return repo, _git(repo, "rev-parse", "HEAD")
+    run = lambda frozen, more="": f"FROZEN = {frozen}\nFROZEN_PATHS = ['{FC.RUN_PY}', '{robot}', '{judge}'{more}]\n"  # noqa: E731
+    put(robot, "x = 1\n")
+    put(judge, "x = 1\n")
+    put(FC.CONTROLLERS, f"CONTROLLER_PATHS = ('{robot}',)\n")
+    flown = put(FC.RUN_PY, run(False))
+    say = lambda freeze: (FC.main(["--freeze", freeze, "--base", flown, "--repo", str(repo)]), capsys.readouterr())  # noqa: E731
+    code, x = say(flown)
+    assert code == 1 and "is not a freeze" in x.err                                             # before the freeze: refused (P-290)
+    put(judge, "x = 2\n")
+    freeze = put(FC.RUN_PY, run(True))
+    code, x = say(freeze)
+    assert code == 0 and "2 other frozen paths differ from round 4" in x.out                     # the freeze's own changes are told, not refused
+    put("docs/log.md", "row\n")
+    assert say(freeze)[0] == 0
+    good = _git(repo, "rev-parse", "HEAD")
+    for rel, text, want in ((judge, "x = 3\n", "changed since the freeze"), (robot, "x = 2\n", "changed since round 4 has flown"), (FC.RUN_PY, run(True, ", 'docs/log.md'"), "not the one of the freeze"), (FC.RUN_PY, run(False), "FROZEN is not True")):
+        put(rel, text)
+        code, x = say(freeze)
+        assert code == 1 and want in x.err, x.err
+        _git(repo, "reset", "-q", "--hard", good)
+    put(robot, "x = 2\n")
+    moved = put(FC.RUN_PY, run(True) + "# again\n")
+    code, x = say(moved)
+    assert code == 1 and "changed since round 4 has flown" in x.err                              # a freeze that changes the robot does not help
+    assert say("0" * 40)[0] == 2
 
 
-def _change_and_check(repo: Path, base: str, rel: str, capsys) -> tuple[int, str, str]:
-    p = repo / rel
-    p.write_text(p.read_text(encoding="utf-8") + "# changed\n", encoding="utf-8")
-    _git(repo, "commit", "-q", "-am", f"change {rel}")
-    rc = FC.main(["--base", base, "--repo", str(repo)])
-    out = capsys.readouterr()
-    return rc, out.out, out.err
+# ---- gaps -------------------------------------------------------------------------------------------------------------------
+def test_gaps_behind_the_planned_stop_are_marked_and_still_named():
+    ops = [{"op": o} for o in ("a_receive", "turn", "b_receive", "a_receive", "turn")]
+    named = ["step 2, transit: touches", "step 3, transit: touches", "turned target of receive 3: 4.0 mm", "after receive 1, arm A back, step 1, turn: touches"]
+    doc = lambda: {"plans": {"1": {"to_ask_about": list(named)}}, "to_ask_about": [f"1: {x}" for x in named]}  # noqa: E731
+    x = G.mark(doc(), [{"draw_seed": 1, "fault": "TF2", "fault_op": 2}], lambda t: {"ops": ops})
+    assert x["plans"]["1"]["never_flown_if_the_robot_stops_as_planned"] == named[1:3] and len(x["to_ask_about"]) == 4 and sum("never flown" in y for y in x["to_ask_about"]) == 2
+    x = G.mark(doc(), [{"draw_seed": 1, "fault": "TF1", "fault_op": 2}], lambda t: {"ops": ops})
+    assert not any("never flown" in y for y in x["to_ask_about"])
 
 
-def test_main_on_a_synthetic_git_repo(tmp_path, capsys):
-    repo, base = _synthetic_repo(tmp_path)
-    assert FC.main(["--base", base, "--repo", str(repo)]) == 0                       # nothing changed
-    assert "accepted" in capsys.readouterr().out
-    rc, out, _ = _change_and_check(repo, base, "docs/notes.md", capsys)            # not frozen: ignored
-    assert rc == 0 and "note:" not in out
-    for rel in ("experiments/E9_scored_g4/verdict.py", "tests/test_g4_verdict.py"):   # allowed: noted, accepted
-        rc, out, _ = _change_and_check(repo, base, rel, capsys)
-        assert rc == 0 and f"note: frozen path differs, on the allowed scoring/report/documentation list: {rel}" in out
-    rc, _, err = _change_and_check(repo, base, "experiments/D17_real_holder_m7/hold.py", capsys)   # unlisted
-    assert rc == 1 and "neither controller paths nor on ALLOWED_TO_DIFFER" in err and "hold.py" in err
-    assert "CONTROLLER" not in err
-    rc, _, err = _change_and_check(repo, base, "src/rubiknetic/cube_logic/state.py", capsys)       # controller
-    assert rc == 1 and "CONTROLLER paths differ" in err and "src/rubiknetic/cube_logic/state.py" in err
-    assert FC.main(["--base", "0" * 40, "--repo", str(repo)]) == 2                  # unknown base: error, not accept
-    assert "ERROR" in capsys.readouterr().err
+def test_the_gap_programs_are_round_4s_and_know_the_five_plans(tmp_path):
+    m = G.round4()
+    assert m.RL.SEEDS == G.SEEDS == sorted(M.FAULT_BY_SEED) and m.RL.PLANS == M.PLANS_DEFAULT
+    if HERE_WORKS:
+        G.fetch(tmp_path)                                                                       # from round 4's launch commit
+    else:
+        for f in G.PROGRAMS:
+            shutil.copy(REPO / G.D64 / f, tmp_path / f)
+    G.check(tmp_path)
+    (tmp_path / "gap_check.py").write_text("# other\n")
+    with pytest.raises(SystemExit):
+        G.check(tmp_path)
 
 
-def test_main_refuses_inconsistent_lists(tmp_path, capsys):
-    repo, base = _synthetic_repo(tmp_path)
-    (repo / "tools/post_pilot_check.py").write_text('CONTROLLER_PATHS = ("experiments/E9_scored_g4/verdict.py",)\n',
-                                                     encoding="utf-8")
-    assert FC.main(["--base", base, "--repo", str(repo)]) == 2
-    assert "allowed path is a controller path" in capsys.readouterr().err
+# ---- can today's programs read a fault record that today's robot writes? ---------------------------------------------------
+import aim_check  # noqa: E402
+import criteria as C  # noqa: E402
+
+sys.path[:0] = [str(REPO / "tools"), str(REPO / "experiments/D28_g4_planner")]
+import analyze_faults as AF  # noqa: E402
+import verify_g4 as V  # noqa: E402
+
+BASE = {"TF1": "s28173", "TF2": "s28174", "TF3": "s28175", "TF4": "s28176", "TF5": "s28177"}
+_made = {}
 
 
-def test_run_smoke_uses_option_b_check():
-    text = (HERE / "run_smoke.sh").read_text(encoding="utf-8")
-    assert '$P -B $D/frozen_check.py --base "$PH" || die' in text
-    assert 'diff --name-only "$PH"' not in text                                     # option A's whole-list diff gone
-    dirty = text[text.index("DIRTY=$("):text.index('[ -z "$DIRTY" ]')]
-    assert "$D/frozen_check.py" in dirty and "tools/post_pilot_check.py" in dirty
+def made(fid, how="A07"):
+    if (fid, how) not in _made:
+        rec, arrays = F.make(*F.of_pr4(BASE[fid]), fid, how)
+        n = int(BASE[fid][1:]) + 500000
+        rec = json.loads(json.dumps(rec, default=float))
+        rec.update(experiment="D3F", scored=False, draw_seed=n, replacement_r=0)
+        t = {"exp": "D3F", "tid": BASE[fid], "seed": n - 500000, "draw_seed": n, "r": 0, "sequence": rec["moves"], "fault": fid, "fault_op": rec["fault"]["op"], "plan": f"experiments/D28_g4_planner/results/compiled/pilot_r4/seq_{n}.json", "scored": False, "hold": "c1"}
+        _made[fid, how] = rec, arrays["trace"], t
+    rec, trace, t = _made[fid, how]
+    return copy.deepcopy(rec), trace, t
+
+
+def judges(rec, trace, t):
+    """(criteria.py's result, verify_g4.py's, where they differ)."""
+    a = C.evaluate_record(rec, t["draw_seed"], t["sequence"], trace=trace["tr"], trace_phases=[str(x) for x in trace["phases"]], aim_angles=aim_check.expected_of_file(REPO / t["plan"]), exp="D3F")
+    b = V.judge_record(rec, t, "smoke", lambda: trace["tr"], V.aim_of_trial(REPO, t))
+    c = {t["tid"]: {"pass": a["pass"], "failures": a["failures"], "first_failing": C.first_failing_criterion(a["failures"]), "reason": C.failure_reason(a["failures"])}}
+    return a, b, V.compare({t["tid"]: b}, c, True, V.criteria_order_rule(REPO))[0]["diffs"]
+
+
+def say(rec, trace, t, second=None):
+    a, b, _ = judges(rec, trace, t)
+    return RD.one(t, rec, {"pass": a["pass"], "failures": a["failures"]}, b["pass"] if second is None else second)
+
+
+@pytest.mark.parametrize("fid, how", [("TF1", "A07"), ("TF2", "A07"), ("TF3", "A07"), ("TF4", "A07"), ("TF5", "A07"), ("TF5", "A11")])
+def test_both_judges_and_the_fault_analysis_read_todays_fault_records(fid, how):
+    rec, trace, t = made(fid, how)
+    assert rec["online_rules"]["A7d_fingers"] is True and rec["online_rules"]["aim"] == C.AIM_NUMBERS_SHA256 and rec["aim"] and rec["carry_logs"] is not None and rec["turn_places"]
+    a, b, diff = judges(rec, trace, t)
+    assert (a["pass"], b["pass"], diff) == (True, True, []), (a["failures"], b["failures"])
+    x = AF.analyze_record(rec, None, t["tid"], trace["tr"])
+    assert x["verdict"] == "PASS"
+    r = say(rec, trace, t)
+    assert (r["tour"], r["reaction"]) == ("PASSED", "AS EXPECTED")
+    if fid == "TF5":
+        assert r["stopped_by"] == "the watch" and "NEEDS THE WATCH" in r["must_be_said"]
+        if how == "A11":
+            assert x["timing"]["in_contact_at_end"] is a["info"]["tf5_latency"]["in_contact_at_end"] is b["info"]["tf5_latency"]["touching_at_end"] is True
+        else:
+            assert x["timing"]["latency_last_contact_s"] == pytest.approx(0.055, abs=1e-6)
+
+
+def turn_of(rec):
+    return list(rec["turn_logs"].values())[-1]
+
+
+def test_failures_that_the_page_tells_apart():
+    rec, tr, t = made("TF4")
+    turn_of(rec)["R2"]["fired"], rec["safe_stop"]["reason"] = None, "jam_stop"                       # stopped by the wrong rule
+    x = say(rec, tr, t)
+    assert (x["tour"], x["reaction"], x["failing"]) == ("FAILED", "NOT AS EXPECTED", ["5.5 S1"])
+    rec, tr, t = made("TF2")
+    next(iter(rec["turn_logs"].values()))["move"]["core_rot_deg"] = 2.1                              # a turn before the fault: the tour fails, the reaction is as expected
+    x = say(rec, tr, t)
+    assert (x["tour"], x["reaction"], x["failing"], x["largest_twist_deg"]) == ("FAILED", "AS EXPECTED", ["5.2 core-rot"], 2.1)
+    rec, tr, t = made("TF3")
+    rec.update(safe_stop={"k": 1, "op": 0, "reason": "A2/I1 failed", "state": "KNOWN", "t": 1.0}, ops_completed=0)     # stopped before the fault
+    x = say(rec, tr, t)
+    assert (x["tour"], x["reaction"]) == ("FAILED", "SAYS NOTHING") and "before the fault" in x["why"]
+    x = RD.one(t, {"harness_exception": "x"}, {"pass": False, "failures": ["[5.1 harness] x"]}, False)
+    assert (x["tour"], x["reaction"]) == ("FAILED", "SAYS NOTHING")
+    assert RD.one(t, None, None, None)["tour"] == "SAYS NOTHING"
+    rec, tr, t = made("TF1")
+    assert say(rec, tr, t, second=False)["tour"] == "THE JUDGES DISAGREE"
+
+
+def test_all_five_together():
+    ts = [{"tid": f"s{s}", "fault": f, "fault_op": 1} for s, f in M.FAULT_BY_SEED.items()]
+    recs = {t["tid"]: {"ops_completed": 1} for t in ts}
+    dump = {t["tid"]: {"pass": True, "failures": []} for t in ts}
+    J = lambda **k: {"status": "x", "per_tour": {t["tid"]: {"verify_g4": k.get(t["tid"], True)} for t in ts}}  # noqa: E731
+    assert RD.reading(ts, recs, dump, J())["whole"] == "ALL FIVE PASSED"
+    assert RD.reading(ts, {k: v for k, v in recs.items() if k != "s28143"}, dump, J())["whole"] == "INCOMPLETE"
+    bad = {**dump, "s28139": {"pass": False, "failures": ["[5.5 S1] x"]}}
+    assert RD.reading(ts, recs, bad, J(s28139=False))["whole"] == "NOT ALL PASSED"
+    assert RD.reading(ts, {k: v for k, v in recs.items() if k != "s28143"}, bad, J(s28139=False))["whole"] == "NOT ALL PASSED"
+    assert RD.reading(ts, recs, bad, J())["whole"] == "THE USER DECIDES"
+    assert RD.reading(ts[:4], recs, dump, J())["whole"] == "THE USER DECIDES"
+
+
+def test_known_differences_between_the_judges():
+    """Found 2026-12-30 with made-up records and left as they are (no judge is changed here): D3_READINGS_BEFORE_RUN.md, section 5. If one of these lines fails, a judge has been changed: change the page too."""
+    rec, tr, t = made("TF5")                                                                         # 1: no separation seen while arm A lets go, then the watch stops
+    for log in (rec["A7d_log"], rec["handoff_logs"][str(rec["safe_stop"]["k"])]["A7d"]):
+        a = next(x for x in log if str(x["k"]) == str(rec["safe_stop"]["k"]) and x.get("mode") != "watch")
+        for q in ("t_sep", "windows", "win_t0", "present_rule", "mean_N", "slope_N_s", "t_decision"):
+            a.pop(q, None)
+        a["result"] = None
+    a, b, _ = judges(rec, tr, t)
+    assert a["pass"] and not b["pass"]
+    rec, tr, t = made("TF3")                                                                         # 2: the faulted turn arrives at the asked-for state, but 2.5 degrees off
+    turn_of(rec)["move"].update(observed_move=turn_of(rec)["move"]["move"], turn_error_deg=2.5)
+    a, b, _ = judges(rec, tr, t)
+    assert a["pass"] and not b["pass"]
+    rec, tr, t = made("TF1")                                                                         # 3: both fail the tour, but name different criteria
+    next(iter(rec["turn_logs"].values()))["move"]["core_rot_deg"] = 2.1
+    a, b, diff = judges(rec, tr, t)
+    assert not a["pass"] and not b["pass"] and "5.5 S6" in diff[0]
+
+
+# ---- list, plans, gaps, switches -------------------------------------------------------------------------------------------
+def lay_out(d: Path, repo: Path) -> None:
+    """Made-up plans, list, gate and gaps in ``d`` (the kit's folder in ``repo``)."""
+    plans = repo / "experiments/D28_g4_planner/results/compiled/smoke_d3"
+    plans.mkdir(parents=True, exist_ok=True)
+    for s, tid in zip(sorted(M.FAULT_BY_SEED), BASE.values(), strict=True):
+        n = M.draw_of(s)
+        (plans / f"seq_{n}.json").write_text(json.dumps(F.made_up_plan(tid, n, R.scramble_string(n), "MADE UP for the dry run")), encoding="utf-8")
+    doc, _, _ = M.build(plans, repo)
+    (d / "trials.json").write_text(json.dumps(doc), encoding="utf-8")
+    (d / "plan_check.json").write_text(json.dumps({"per_seed": {str(s): {"gates_failed": []} for s in M.FAULT_BY_SEED}}))
+    (d / "gaps.json").write_text(json.dumps({"plans": {str(t["draw_seed"]): {"plan_sha256": M.AIMS.sha(repo / t["plan"]), "with_the_angle": {k: 12.0 for k in ANGLES(json.loads((repo / t["plan"]).read_bytes()))}, "paths_after_an_aimed_receive": 9, "to_ask_about": []} for t in doc["trials"]}}))
+
+
+def test_ready(tmp_path):
+    d, robot = tmp_path / "kit", tmp_path / "experiments/D28_g4_planner/seq_tour.py"
+    d.mkdir()
+    robot.parent.mkdir(parents=True)
+    shutil.copy(REPO / "experiments/D28_g4_planner/seq_tour.py", robot)
+    assert "trials.json is missing" in RY.problems(d, tmp_path)[0]
+    lay_out(d, tmp_path)
+    assert RY.problems(d, tmp_path) == []
+
+    def but(name, f):
+        old = (d / name).read_text()
+        x = json.loads(old)
+        f(x)
+        (d / name).write_text(json.dumps(x))
+        bad = RY.problems(d, tmp_path)
+        (d / name).write_text(old)
+        return bad
+    aimed = lambda x: next(p for p in x["plans"].values() if p["with_the_angle"])  # noqa: E731
+    assert but("trials.json", lambda x: x["trials"][0].update(fault_op=x["trials"][0]["fault_op"] + 5))
+    assert but("trials.json", lambda x: x["trials"].pop())
+    assert but("plan_check.json", lambda x: x["per_seed"]["28139"].update(gates_failed=["G1"]))
+    assert "the user decides" in but("gaps.json", lambda x: aimed(x).update(to_ask_about=["step 1: touches"]))[0]
+    assert "the user decides" in but("gaps.json", lambda x: aimed(x)["with_the_angle"].update({next(iter(aimed(x)["with_the_angle"])): 4.9}))[0]
+    assert but("gaps.json", lambda x: aimed(x).update(plan_sha256="x")) and but("gaps.json", lambda x: aimed(x).update(with_the_angle={}))
+    robot.write_text(re.sub(r"(?m)^AIM = True", "AIM = False", robot.read_text(encoding="utf-8")), encoding="utf-8")
+    assert "AIM is not True" in RY.problems(d, tmp_path)[0]
+
+
+# ---- the whole way, with made-up records -----------------------------------------------------------------------------------
+K = "experiments/E9_scored_g4/fault_smoke_d3"
+way = pytest.mark.skipif(not HERE_WORKS, reason="git does not work here under Linux; run it in a clone")
+ROW = "P-9999"
+
+
+def save(d, msg="dry run"):
+    _git(d, "add", "-A", "--sparse", ".")
+    _git(d, "commit", "-q", "-m", msg)
+    _git(d, "update-ref", "refs/remotes/origin/g4-d3-run", "HEAD")
+    return _git(d, "rev-parse", "HEAD")
+
+
+@pytest.fixture(scope="module")
+def clone(tmp_path_factory):
+    d = tmp_path_factory.mktemp("d3") / "clone"
+    _git(REPO, "clone", "-q", "--shared", "--no-checkout", str(REPO), str(d))
+    for a in (("config", "user.name", "dry"), ("config", "user.email", "dry@example.invalid"), ("config", "core.autocrlf", "false"),
+              ("sparse-checkout", "set", "--no-cone", "/*", "!*.npz", "!*.gif", "!*.mp4", "!*.png", "!*.pdf", "/experiments/E9_scored_g4/pilot_r4/run/results/PR4/*.npz", f"/{K}/stand_in/*.npz"), ("checkout", "-q", "-B", "g4-d3-run", _git(REPO, "rev-parse", "HEAD"))):
+        _git(d, *a)
+    for f in _git(REPO, "ls-files", "-m", "-o", "--exclude-standard", K, "tools").split():                # not yet committed: tried as it lies there
+        (d / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / f, d / f)
+    fake = d / "third_party_cad/robot/generated"
+    fake.mkdir(parents=True)
+    (fake / "xarm7_g2_1305+.xml").write_text("<mujoco/>")                                         # empty, as in round 4's dry run: the report's carry section says StopIteration
+    (fake / "xarm7_g2_1305+_gripper_calibration.json").write_text("{}")
+    run = d / FC.RUN_PY
+    run.write_text(re.sub(r"(?m)^FROZEN = \w+", "FROZEN = True", run.read_text(encoding="utf-8")), encoding="utf-8")
+    freeze = save(d, "a made-up freeze")
+    log = d / "docs/DECISION_LOG.md"
+    log.write_text(log.read_text(encoding="utf-8") + "\n" + GOOD.replace("0123abcdef", freeze) + "\n", encoding="utf-8")
+    for x in ("trials.json", "plan_check.json", "gaps.json", "logs", "run"):                       # once the real tours are flown, their files are committed: out of this copy
+        shutil.rmtree(d / K / x) if (d / K / x).is_dir() else (d / K / x).unlink(missing_ok=True)
+    lay_out(d / K, d)
+    save(d)
+    return d
+
+
+def env(d, **kw):
+    t = d.parent
+    (t / "ps.sh").write_text("#!/bin/bash\necho '  PID  PPID COMMAND'\ncat \"$(dirname \"$0\")/ps_extra\" 2> /dev/null\n")
+    (t / "mem").write_text("MemAvailable: 9000000 kB\n")
+    (t / "python.sh").write_text((HERE / "stand_in/python.sh").read_text().replace('H=$(cd "$(dirname "$0")" && pwd)', f'H={d / K / "stand_in"}'))
+    for n in ("ps.sh", "python.sh"):
+        (t / n).chmod(0o755)
+    for n in ("kernel", "script"):
+        if not (t / n).exists():
+            (t / n).write_text("[1.0] boot\n" if n == "kernel" else "{}")
+    return {**{k: v for k, v in os.environ.items() if not k.startswith(("PR4_", "GIT_", "D3_"))}, "PR4_TEST": "1", "PR4_P": str(t / "python.sh"), "PR4_PS": str(t / "ps.sh"), "PR4_MEMINFO": str(t / "mem"), "PR4_KERNEL": str(t / "kernel"), "PR4_BOOT": "b1", "DRY_SCRIPT": str(t / "script"),
+            "PR4_WATCH_EVERY_S": "0.2", "PYTHONPATH": str(d / "src"), **kw}
+
+
+def go(d, script="run_smoke.sh", *a, row=ROW, **kw):
+    c = subprocess.run(["bash", f"{K}/{script}", *(["--approval", row] if row else []), *a], cwd=d, env=env(d, **kw), capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=500)
+    return c.returncode, c.stdout + c.stderr
+
+
+def fresh(d, script: dict):
+    for f in ("logs", "run"):
+        shutil.rmtree(d / K / f, ignore_errors=True)
+    (d.parent / "script").write_text(json.dumps(script))
+    (d.parent / "kernel").write_text("[1.0] boot\n")
+
+
+@way
+def test_whole_way_refusals(clone):
+    d = clone
+    fresh(d, {})
+    code, text = go(d, "run_smoke.sh", "--check")
+    assert code == 0 and "nothing started" in text, text
+    assert not (d / K / "logs").exists() and not (d / K / "run").exists()
+    for script in ("run_smoke.sh", "compile_plans.sh", "measure_gaps.sh"):
+        for row in ("P-188", "P-201", "P-290", "P-293", "P-296", "P-1"):
+            code, text = go(d, script, row=row)
+            assert code == 2 and "no approval" in text, (script, row, text)
+    assert "exists; nothing is written over" in go(d, "compile_plans.sh")[1] and "exists; nothing is written over" in go(d, "measure_gaps.sh")[1]
+    (d.parent / "ps_extra").write_text("  77  1 python experiments/E9_scored_g4/run.py smoke\n")
+    assert "one at a time" in go(d)[1]
+    (d.parent / "ps_extra").unlink()
+    assert "of disk free" in go(d, D3_DISK_GB="3")[1]
+    good = _git(d, "rev-parse", "HEAD")
+
+    def back():
+        _git(d, "reset", "-q", "--hard", good)
+        _git(d, "update-ref", "refs/remotes/origin/g4-d3-run", good)
+    f = d / K / "gaps.json"
+    f.write_text(f.read_text().replace("12.0", "4.0"))
+    assert "differ from the commit" in go(d)[1]
+    save(d)
+    assert "the user decides" in go(d)[1]
+    back()
+    _git(d, "update-ref", "refs/remotes/origin/g4-d3-run", "HEAD~1")
+    assert "not on GitHub" in go(d)[1]
+    back()
+    for rel, want in (("experiments/E9_scored_g4/criteria.py", "changed since the freeze"), ("experiments/D28_g4_planner/aim.py", "changed since round 4 has flown")):
+        (d / rel).write_text((d / rel).read_text(encoding="utf-8") + "\n# changed\n", encoding="utf-8")
+        save(d)
+        code, text = go(d)
+        assert code == 2 and want in text, text
+        back()
+    assert not (d / K / "run").exists()
+
+
+@way
+def test_whole_way_with_breaks_to_five_passes(clone):
+    d = clone
+    fresh(d, {"1:28137": "killed", "2:28139": "vanished", "3:28143": "touching"})
+    code, text = go(d)
+    assert code == 3 and "start 1: outside: memory, tour s28137" in text, text
+    first = (d / K / "run/results/D3F/s28135.json").read_bytes()
+    code, text = go(d)
+    assert code == 3 and "start 2: inside, tour s28139" in text, text
+    code, text = go(d)
+    assert code == 0 and "All five tours have ended" in text, text
+    assert (d / K / "run/results/D3F/s28135.json").read_bytes() == first and len((d / K / "run/results/LEDGER.txt").read_text().splitlines()) == 5      # no finished tour was flown again
+    assert go(d)[0] == 2
+    code, text = go(d, "after_tours.sh", row=None)
+    print(text)
+    assert code == 0 and "READING: ALL FIVE PASSED (judges: AGREE)" in text and "verdict.py --mode smoke: exit 0" in text and "NEEDS THE WATCH" in text, text
+    out = d / "experiments/D36_pilot_report/results"
+    rep = json.loads((out / "d3_fault_smoke.json").read_bytes())
+    errors = {k: v["error"][:200] for k, v in rep.items() if isinstance(v, dict) and "error" in v}
+    print(errors)
+    assert set(errors) <= {"e_carry_slip"}, errors
+    x = json.loads((out / "d3_fault_smoke_reading.json").read_bytes())["per_tour"]
+    assert x["s28143"]["times"]["in_contact_at_end"] is True and all("not worked out" not in str(v["times"]) for v in x.values())
+
+
+@way
+def test_whole_way_tours_fail(clone):
+    d = clone
+    fresh(d, {"1:28137": "twist", "1:28141": "no_stop", "1:28139": "exception"})
+    assert go(d)[0] == 0
+    code, text = go(d, "after_tours.sh", "second", row=None)
+    print(text)
+    assert code == 1 and "READING: NOT ALL PASSED" in text, text
+    for want in ("s28137 TF2: tour FAILED; reaction AS EXPECTED", "s28141 TF4: tour FAILED; reaction NOT AS EXPECTED", "s28139 TF3: tour FAILED; reaction SAYS NOTHING", "s28143 TF5: tour PASSED"):
+        assert want in text, text
+
+
+@way
+def test_whole_way_the_same_tour_twice_from_inside_and_given_up(clone):
+    d = clone
+    fresh(d, {f"{k}:28139": "vanished" for k in range(1, 7)})
+    assert go(d)[0] == 3 and go(d, "run_smoke.sh", "--end")[0] == 2
+    code, text = go(d)
+    assert code == 3, text
+    code, text = go(d)
+    assert code == 4 and "tour s28139 broke off twice" in text, text
+    code, text = go(d, "after_tours.sh", "incomplete", row=None)
+    assert code == 4 and "READING: INCOMPLETE" in text and "s28139 TF3: tour SAYS NOTHING" in text, text
+    fresh(d, {"1:28137": "vanished"})
+    assert go(d)[0] == 3 and go(d, "run_smoke.sh", "--end", "no time left")[0] == 4 and go(d)[0] == 2
+
+
+@way
+def test_whole_way_no_memory_at_first(clone):
+    d = clone
+    fresh(d, {})
+    env(d)
+    (d.parent / "low").write_text("MemAvailable: 1000000 kB\n")
+    code, text = go(d, PR4_MEMINFO=str(d.parent / "low"), PR4_MEM_WAIT_MAX_S="0")
+    assert code == 3 and "4 GB needed" in text, text
+    assert go(d)[0] == 0
+    h = (d / K / "logs/HEAD_at_launch.txt").read_text()
+    assert h.count("head ") == 1 and f"approval {ROW}" in h
