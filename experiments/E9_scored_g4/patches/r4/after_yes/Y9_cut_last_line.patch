@@ -1,8 +1,8 @@
-Written after P-300, so that the programs do what the user read. Y7 to Y9: second version, after the first reading (REVIEW_R4.md, R1 to R11). NOT READ in this form; applied nowhere. Texts and reasons: TEXTS.md in this folder.
-Y9: run.py resumes after a power cut in the middle of a line of STARTS.txt or LEDGER.txt: a torn piece is set aside, kept and logged; a line that lacks only its line end is a line. run.py is not on the controller list (tools/post_pilot_check.py) and moves no robot.
+Written after P-300, so that the programs do what the user read. Read twice (REVIEW_R4.md, R1 to R11 and S1 to S3); the last repairs are the lines of review_rule6/second_reading_repairs.diff as they stand, with tests added. Applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Y9: run.py resumes after a power cut in the middle of a line of STARTS.txt or LEDGER.txt: a torn piece is set aside, kept and logged; a line that lacks only its line end is a line. Its own line in STARTS.txt names its launch. run.py is not on the controller list (tools/post_pilot_check.py) and moves no robot.
 
 diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
-index b4f49ae2..b04de956 100644
+index b4f49ae2..6c3c21d7 100644
 --- a/experiments/E9_scored_g4/run.py
 +++ b/experiments/E9_scored_g4/run.py
 @@ -26,6 +26,10 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
@@ -106,7 +106,7 @@ index b4f49ae2..b04de956 100644
      _append_line(sp, {"k": start_k, "time": _now(), "head": head, "present": present,
                        "orphans": plan["orphans"], "reconciled": plan["reconciled"],
 -                      "stopped_workers": stopped, "free_mem_gb": mem_available(),
-+                      **({"set_aside": cut} if cut else {}), "stopped_workers": stopped, "free_mem_gb": mem_available(),
++                      **({"set_aside": cut} if cut else {}), "launch": os.environ.get("G4_LAUNCH"), "stopped_workers": stopped, "free_mem_gb": mem_available(),
                        "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
                        "frozen_porcelain": porcelain, "threads": thread_env(),
                        "manifest_sha256": _sha(man.read_bytes()),                    # §7.3 (R3-69) hash chain

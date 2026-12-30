@@ -1,6 +1,6 @@
 # G4 freeze after practice round 4: order of all patches
 
-2026-12-30, fourth version, branch `g4-freeze-text-r4`, tried on `main` `48e2fe0d` (P-300). **PROPOSAL. Not approved, applied nowhere. Read three times by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` and `e8182cae` "may be merged as preparation". None of those patches has changed since. **`Y7` to `Y9` were changed after their first reading ("must change first"), `Y11` is new; all five are to be read once more.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
+2026-12-30, fourth version, branch `g4-freeze-text-r4`, tried on `main` `48e2fe0d` (P-300). **PROPOSAL. Not approved, applied nowhere. Read three times by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` and `e8182cae` "may be merged as preparation". None of those patches has changed since. **`Y7` to `Y11` were read twice; the last repairs were taken over exactly as the reader gave them (`r4/review_rule6/second_reading_repairs.diff`), so by his word they may be merged as preparation without a further reading.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
 
 ## Prove it
 
@@ -27,7 +27,7 @@ python -B experiments/E9_scored_g4/patches/r4/frozen_commits.py --repo STATE  ev
 | 7 | after the freeze | D-3 (P-290), then the scored run; each needs its own yes |
 
 **Changed by P-290 (freeze before D-3).** The D64 pages say "A1 to A4 only after D-3, because D-3's start check refuses them". `FACT`: that no longer holds. The new D-3 kit, on `main` since P-297, compares with the freeze commit itself. (The old kit refused the freeze state: ten frozen files outside its list; no file that moves the robot differs.)
-**Answered (P-300, 2026-12-30):** yes to `FC4A` with `RW4A` (at 120 hours report and go on), `RW7` (rules for interruptions) and the six rules behind `r4/after_yes/` (`TEXTS.md` there). `Y7` to `Y11` came after the answer: they make the programs do what he read, and need another reading first. `Y10` has a second file for the candidate of the text; it comes in step 6, after `RW4A`.
+**Answered (P-300, 2026-12-30):** yes to `FC4A` with `RW4A` (at 120 hours report and go on), `RW7` (rules for interruptions) and the six rules behind `r4/after_yes/` (`TEXTS.md` there). `Y7` to `Y11` came after the answer: they make the programs do what he read, and have been read (see above). `Y10` has a second file for the candidate of the text; it comes in step 6, after `RW4A`.
 
 ## Every patch: how it stood on 2026-12-30, and why
 

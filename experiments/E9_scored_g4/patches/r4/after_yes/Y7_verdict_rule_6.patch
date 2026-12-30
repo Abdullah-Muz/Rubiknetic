@@ -1,8 +1,8 @@
-Written after P-300, so that the programs do what the user read. Y7 to Y9: second version, after the first reading (REVIEW_R4.md, R1 to R11). NOT READ in this form; applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Written after P-300, so that the programs do what the user read. Read twice (REVIEW_R4.md, R1 to R11 and S1 to S3); the last repairs are the lines of review_rule6/second_reading_repairs.diff as they stand, with tests added. Applied nowhere. Texts and reasons: TEXTS.md in this folder.
 Y7: verdict.py, rules 4 and 6 of P-300: PASS must be proven. Every start log, every line of STARTS.txt and every re-run must have ended well or have its cause written down under its own name and time; a signal of our own program or a Python error that only our own code raises is NOT PASSED whatever is written; every lost tour needs an identical repeat; the second judge (tools/verify_g4.py --compare) is asked on the same files and must agree. What is unknown is INCOMPLETE. After Y6; its tests need Y9.
 
 diff --git a/experiments/E9_scored_g4/verdict.py b/experiments/E9_scored_g4/verdict.py
-index d50b1328..2b75e5d0 100644
+index d50b1328..ed0fd285 100644
 --- a/experiments/E9_scored_g4/verdict.py
 +++ b/experiments/E9_scored_g4/verdict.py
 @@ -15,9 +15,9 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
@@ -75,7 +75,7 @@ index d50b1328..2b75e5d0 100644
 +MEMWAIT = "low memory before tour "                 # no tour was in flight: a clean end
 +LOAD_FAILED = "OSError: model load failed"          # run.run_job: three attempts to begin a tour failed; their errors stand behind it
 +OWN_SIGNALS = {4: "illegal instruction", 5: "trap", 6: "abort", 7: "bus error", 8: "arithmetic error", 11: "segmentation fault", 31: "bad system call"}
-+EITHER = ("KeyboardInterrupt", "BrokenProcessPool", "CalledProcessError", "TimeoutExpired")      # with every MemoryError and OSError: the name does not tell whose fault it was
++EITHER = ("KeyboardInterrupt", "BrokenProcessPool", "CalledProcessError", "TimeoutExpired", "EOFError", "UnpicklingError")      # with every MemoryError and OSError: the name does not tell whose fault it was
 +NOT_SHOWN_ALLOWED = 1                               # per run, starts and re-runs together
  
  # Inputs this driver settles; reported as unresolved (never guessed) until the condition in pending_inputs() holds.
@@ -218,7 +218,7 @@ index d50b1328..2b75e5d0 100644
      out["folder_problems"] = probs
      out["problems"] = probs + out["nonidentical"]
      return out
-@@ -348,6 +412,137 @@ def _registered_doc(trials_file: Path | None, registered) -> dict | None:
+@@ -348,6 +412,135 @@ def _registered_doc(trials_file: Path | None, registered) -> dict | None:
      return registered if isinstance(registered, dict) else None
  
  
@@ -247,9 +247,10 @@ index d50b1328..2b75e5d0 100644
 +        return False, OWN_SIGNALS.get((code or 0) - 128, "a fatal Python error")
 +    if stop and code in (3, None):
 +        return code == 3 and begun and stop[-1].startswith(MEMWAIT), own_error(stop[-1])
-+    if code in (1, None) and (parts := text.split("Traceback (most recent call last):"))[1:]:
-+        last = [x for x in parts[-1].splitlines() if x.strip() and not x[0].isspace()]        # the error stands first behind the indented frames
-+        if last and (code == 1 or not re.search(r"^(RECORD|COMPUTE|REPORT-AND-CONTINUE|MEMWAIT|start \d+:) ", parts[-1], re.M)):
++    tbs = [m.end() for m in re.finditer(r"^Traceback \(most recent call last\):$", text, re.M) if not re.search(r"^Exception ignored [^\n]*\n\Z", text[:m.start()], re.M)]
++    if code in (1, None) and tbs:                    # an error that Python ignored while closing down ended nothing
++        last = [x for x in text[tbs[-1]:].splitlines() if x.strip() and not x[0].isspace()]        # the error stands first behind the indented frames
++        if last and (code == 1 or not re.search(r"^(RECORD|COMPUTE|REPORT-AND-CONTINUE|MEMWAIT|start \d+:) ", text[tbs[-1]:], re.M)):
 +            return False, own_error(last[0])                                                     # else the run survived it
 +    return code == 0 and begun or code == 2 and not begun, None
 +
@@ -259,7 +260,7 @@ index d50b1328..2b75e5d0 100644
 +    missing for a PASS, "events", "lost"}. What is not known to have ended well is named; nothing is passed over in silence."""
 +    logs = Path(out).parent / LOGS_DIRNAME
 +    f, said, seen, failed, unstated, todo, events, lost = logs / INTERRUPTIONS, {}, set(), [], [], [], [], []
-+    for i, x in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines() if f.is_file() else [], 1):
++    for i, x in enumerate(f.read_text(encoding="utf-8-sig", errors="replace").splitlines() if f.is_file() else [], 1):
 +        if m := CAUSE_RE.match(x.strip()):
 +            said.setdefault((m[1], m[2]), []).append(m[3])
 +        elif x.strip():
@@ -290,7 +291,9 @@ index d50b1328..2b75e5d0 100644
 +    head = logs / "HEAD_at_launch.txt"                                                        # the launcher's own list: a log that is gone is missed here
 +    known = [int(x) for x in re.findall(r"^start (\d+)$", head.read_text(encoding="utf-8", errors="replace"), re.M)] if head.is_file() else []
 +    line = {n: int(m[1]) for n, t in texts.items() if (m := STARTED_RE.search(t))}             # log -> its line of STARTS.txt; after a torn line two logs can have the same
-+    spare = 0
++    for i, s in enumerate(starts, 1):                                                          # run.py names its launch (run_scored.sh, G4_LAUNCH): a log that lost its end is still paired
++        if (m := re.match(r"(\d+) (\S+)\Z", str(s.get("launch") or ""))) and (t := LAUNCH_RE.match(texts.get(int(m[1]), ""))) and t[1] == m[2]:
++            line.setdefault(int(m[1]), i)
 +    for n in range(1, max([*texts, *known], default=0) + 1):
 +        text, name = texts.get(n, ""), f"start{n}.log"
 +        when = m[1] if (m := LAUNCH_RE.match(text)) else "no time"
@@ -301,14 +304,9 @@ index d50b1328..2b75e5d0 100644
 +        cause(name, when, own)
 +        if n in line:
 +            lost_in(name, line[n] if n == max(x for x in line if line[x] == line[n]) else line[n] - 1)
-+        else:
-+            spare += not EXIT_RE.search(text)                                                    # may be the log of a line of STARTS.txt that no log names
 +    for k in range(1, len(starts) + 1):
 +        if k not in line.values():
-+            if spare:
-+                spare -= 1
-+            else:
-+                cause(f"STARTS {k}", starts[k - 1].get("time"))                                 # started without the launcher, or its log is gone
++            cause(f"STARTS {k}", starts[k - 1].get("time"))                                 # started without the launcher, or its log is gone
 +            lost_in(f"STARTS {k}", k)
 +    for a in runs["aborted"]:
 +        cause(f"rerun {a['attempt']}", a["time"], own_error(a["error"]) if a.get("error") else None)
@@ -356,7 +354,7 @@ index d50b1328..2b75e5d0 100644
  def pending_inputs(mode: str, rules: dict, reg_doc: dict | None, manifest: dict | None, sc_ok: list,
                     sc_probs: list, excluded: int | None, compile_failures: int | None) -> tuple[dict, dict]:
      """(the UNRESOLVED_INPUTS still pending, with the reason each is pending; D6 plan counts {"excluded",
-@@ -422,14 +617,15 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+@@ -422,14 +615,15 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
              plan_root: Path = REPO, check_artifacts: bool = True, check_code: bool = True,
              frozen_paths: list | None = None, git=I._git, repo: Path = REPO, excluded: int | None = None,
              compile_failures: int | None = None, selfchecks: list[Path] | None = None,
@@ -376,7 +374,7 @@ index d50b1328..2b75e5d0 100644
      out = Path(out)
      if failed_by_rule is not None and len(failed_by_rule.strip()) < 20:
          raise ValueError("failed_by_rule: say in words what happened and which rule applies")
-@@ -469,6 +665,7 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+@@ -469,6 +663,7 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
      if mode == "scored" and reg_doc is not None:                 # pre-review B4: the rules, again at verdict time
          list_probs = [f"scored list: {p}" for p in SL.list_problems(reg_doc, plan_root, rules)]
      pending, counts = pending_inputs(mode, rules, reg_doc, manifest, sc_ok, sc_probs, excluded, compile_failures)
@@ -384,7 +382,7 @@ index d50b1328..2b75e5d0 100644
      agg = C.aggregate(entries(out, manifest, recs, mode, plan_root) if manifest else [],
                        integrity_problems=integ_probs + list_probs + sc_probs, n_starts=len(starts),
                        excluded=counts["excluded"], compile_failures=counts["compile_failures"], n_draws=n_draws)
-@@ -508,15 +705,33 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+@@ -508,15 +703,33 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
          if stopped is None:
              pending["run_stopped"] = RUN_STOPPED_INPUT
      elif mode == "scored" and res["status"] == "INCOMPLETE" and run_stopped is not None:
@@ -423,7 +421,7 @@ index d50b1328..2b75e5d0 100644
      res["unresolved_inputs"] = list(pending.values())
      res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
                          and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))
-@@ -546,9 +761,20 @@ def report(res: dict) -> str:
+@@ -546,9 +759,20 @@ def report(res: dict) -> str:
          if "run_stopped" in fwi:                     # P-192 NR1 a: final only once the run has stopped
              lines += [f"Run stopped: {fwi['run_stopped'] or 'not stated (the verdict stays PROVISIONAL until the start '
                                                              'cap is used or --run-stopped is given)'}."]
@@ -446,7 +444,7 @@ index d50b1328..2b75e5d0 100644
      if res.get("problems"):
          lines += ["", "Problems:"] + [f"- {p}" for p in res["problems"] if isinstance(p, str)]
      sc = res.get("selfcheck")
-@@ -628,19 +854,27 @@ def main(argv: list[str] | None = None) -> int:
+@@ -628,19 +852,27 @@ def main(argv: list[str] | None = None) -> int:
      ap.add_argument("--selfcheck", type=Path, nargs="*", default=[],
                      help="cross-check only: selfcheck.py rerun result files, matched against the registered folder "
                           "RESULTS_DIR/../selfcheck_runs, which the verdict reads in full (§7.6, R3-60)")
@@ -481,7 +479,7 @@ index d50b1328..2b75e5d0 100644
      print(f"\nkept: {md}\n      {js}")
      return EXIT.get(res["status"], 4)
 diff --git a/tests/test_g4_verdict.py b/tests/test_g4_verdict.py
-index 3d5515fd..f8454373 100644
+index 3d5515fd..ce8346ba 100644
 --- a/tests/test_g4_verdict.py
 +++ b/tests/test_g4_verdict.py
 @@ -10,6 +10,7 @@ import hashlib
@@ -687,7 +685,7 @@ index 3d5515fd..f8454373 100644
          res = V.verdict(out, **kw, failed_by_rule=why)
          assert res["status"] == then and res["failed_by_rule"] == why and why in V.report(res)
          assert (f"by the records alone: {now}" in V.report(res)) or now == then
-@@ -920,3 +956,329 @@ def test_a_stated_rule_can_only_make_the_verdict_worse(tmp_path, monkeypatch):
+@@ -920,3 +956,380 @@ def test_a_stated_rule_can_only_make_the_verdict_worse(tmp_path, monkeypatch):
      for empty in ("", "   ", "crash"):
          with pytest.raises(ValueError, match="say in words"):
              V.verdict(out, **kw, failed_by_rule=empty)
@@ -722,6 +720,7 @@ index 3d5515fd..f8454373 100644
 +
 +OK = "outside | the operator's word"
 +TB = "Traceback (most recent call last):\n  File \"run.py\", line 1, in <module>\n"
++IGN = "Exception ignored in: <function Pool.__del__ at 0x7f>\n"
 +STOP = "INTERRUPTED after 5 s: %s. Resume with the same command.\nstart1 exit 3"
 +STATED = "a segfault of our own worker after the last record, recorder line 88: §7.3, inside"
 +
@@ -755,6 +754,11 @@ index 3d5515fd..f8454373 100644
 +    (STOP % "OSError: model load failed 3 times: ['OSError: [Errno 12] x', \"KeyError: 'x'\", 'OSError: [Errno 12] x']", OK, "NOT PASSED"), (STOP % "OSError: model load failed 3 times: cut", None, "INCOMPLETE"),
 +    # A6, A7 and a traceback that the run survived
 +    (TB + "ValueError: the file said:\nOSError: disk\nstart1 exit 1", OK, "NOT PASSED"), (TB + "ValueError: a bug", OK, "NOT PASSED"), (TB + "ValueError: a bug\nstart1 exit 1", OK, "NOT PASSED"),
++    # N2 (second reading): an error that Python ignored while closing down ended nothing; the last words of a half-started worker decide nothing
++    (TB + "KeyError: 'x'\n" + IGN + TB + "BrokenPipeError: [Errno 32] Broken pipe\nstart1 exit 1", OK, "NOT PASSED"),
++    (TB + "OSError: [Errno 28] No space left on device\n" + IGN + TB + "AttributeError: 'NoneType' object has no attribute 'x'\nstart1 exit 1", OK, "PASS"),
++    *[(TB + e, said, word) for e in ("EOFError: Ran out of input", "_pickle.UnpicklingError: pickle data was truncated") for said, word in ((OK, "PASS"), (None, "INCOMPLETE"))],
++    ("Exception in thread QueueManager:\n" + TB + "ValueError: a bug\ncomplete: 3 records\nstart1 exit 0", None, "PASS"),
 +    (TB + "ValueError: survived\nRECORD G4-1/tour_s2 void=False\n", OK, "PASS"), (TB + "ValueError: survived\nRECORD x\nstart1 exit 137", OK, "PASS")])
 +def test_what_ended_a_start_and_what_the_verdict_says(tmp_path, monkeypatch, log, said, word):
 +    out, kw = _decided(tmp_path, monkeypatch)
@@ -859,6 +863,51 @@ index 3d5515fd..f8454373 100644
 +        _log(out, 2, end, number=3)
 +        _cause(out, *said, *more)
 +        assert _word(out, kw) == word
++
++
++@pytest.mark.parametrize("launch, word", [(None, "INCOMPLETE"), (f"2 {T0}", "PASS"), ("2 2027-01-01T00:00:01Z", "INCOMPLETE"), (f"3 {T0}", "INCOMPLETE")])
++def test_a_log_that_lost_its_end_stands_only_for_its_own_start(tmp_path, monkeypatch, launch, word):
++    """N1 (second reading): run.py writes the launch into its line of STARTS.txt; a line that names no launch, or another one, needs a cause of its own."""
++    root, raw, out = _run(tmp_path, n=3, mode="scored", executor=make_exec(interrupt_seed=2))
++    doc = R.load_trials(raw, plan_root=root)
++    arts = {"model.xml": R._sha((root / "model.xml").read_bytes()), **doc["plan_hashes"]}
++    monkeypatch.setenv("G4_LAUNCH", launch) if launch else monkeypatch.delenv("G4_LAUNCH", raising=False)
++    R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), arts=arts, check_git=False, log=lambda s: None, in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])
++    tf = tmp_path / "scored_trials.json"
++    tf.write_text(json.dumps(raw))
++    _decide_all(monkeypatch)
++    kw = {**_kw(root, raw, mode="scored", list_rules=_rules(n_clean=3)), "registered": None, "trials_file": tf}
++    (out.parent / V.LOGS_DIRNAME / "start2.log").write_text(f"launch 2 {T0} boot b\n")
++    _cause(out, f"start 1: {OK}", f"start 2: {OK}")
++    _rerun(out)
++    _rerun(out, key="G4-1/tour_s2")
++    assert _word(out, kw) == word, V.verdict(out, **kw)["rule6"]
++
++
++def test_the_file_of_causes_may_come_from_a_windows_editor(tmp_path, monkeypatch):
++    """N5 (second reading): what the programs print is pasted, whatever the editor does to the line ends and the first bytes."""
++    out, kw = _decided(tmp_path, monkeypatch)
++    _rerun(out)
++    _log(out, 1, "start1 exit 137")
++    f = out.parent / V.LOGS_DIRNAME / V.INTERRUPTIONS
++    f.unlink()
++    f.write_text(re.search(r"The line begins '(.*?: outside \| )'", V.may_resume(out)[0])[1] + "power cut 14:05, boot id changed\n")
++    text = f.read_bytes()
++    for b, word in ((text, "PASS"), (text.replace(b"\n", b"\r\n"), "PASS"), (b"\xef\xbb\xbf" + text, "PASS"), (text.decode().encode("utf-16"), "INCOMPLETE")):
++        f.write_bytes(b)
++        assert _word(out, kw) == word
++
++
++@pytest.mark.parametrize("text", ["", "\0" * 400, None])
++def test_an_empty_or_lost_log_needs_a_cause(tmp_path, monkeypatch, text):
++    """N9 (second reading)."""
++    out, kw = _decided(tmp_path, monkeypatch)
++    _rerun(out)
++    logs = out.parent / V.LOGS_DIRNAME
++    (logs / "HEAD_at_launch.txt").write_text("start 1\nstart 2\n")
++    if text is not None:
++        (logs / "start2.log").write_text(text)
++    assert _word(out, kw) == "INCOMPLETE" and "start2.log (no time)" in V.report(V.verdict(out, **kw))
 +
 +
 +def test_the_words_of_the_operator(tmp_path, monkeypatch):

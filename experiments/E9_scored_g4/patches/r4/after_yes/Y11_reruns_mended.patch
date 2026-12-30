@@ -1,8 +1,8 @@
-Written after P-300, so that the programs do what the user read. Y7 to Y9: second version, after the first reading (REVIEW_R4.md, R1 to R11). NOT READ in this form; applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Written after P-300, so that the programs do what the user read. Read twice (REVIEW_R4.md, R1 to R11 and S1 to S3); the last repairs are the lines of review_rule6/second_reading_repairs.diff as they stand, with tests added. Applied nowhere. Texts and reasons: TEXTS.md in this folder.
 Y11: selfcheck.py: after a power cut the log of the re-runs is mended before the next attempt, a finished result is neither lost nor drawn again; an attempt that ends with a Python error leaves it in the log; threads pinned, python -O refused, as in run.py. In the frozen list, not on the controller list. After Y7.
 
 diff --git a/experiments/E9_scored_g4/selfcheck.py b/experiments/E9_scored_g4/selfcheck.py
-index 2d36054c..5e897c2f 100644
+index 2d36054c..bed8d91b 100644
 --- a/experiments/E9_scored_g4/selfcheck.py
 +++ b/experiments/E9_scored_g4/selfcheck.py
 @@ -20,6 +20,11 @@ rerun     re-executes one manifest trial of a results folder the way run.py's wo
@@ -83,7 +83,7 @@ index 2d36054c..5e897c2f 100644
      old = os.environ.get(R.RUNNER_ENV)
      if marker is None:
          os.environ.pop(R.RUNNER_ENV, None)
-@@ -376,7 +433,10 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
+@@ -376,7 +433,11 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
      reg = scratch is None
      kstr = f"{key[0]}/{key[1]}"
      if reg:
@@ -92,10 +92,11 @@ index 2d36054c..5e897c2f 100644
 +        if V.broken_off(d):                           # first whether this attempt may start at all: a refusal changes nothing
 +            plan_rerun(results, key, d / "next", as_runner_worker, head, git, mem_available)
 +            said = repair_log(d)
++            print(f"{V.SELFCHECK_LOG}: mended after a power cut (§7.3)", flush=True)
          bad = V.selfcheck_runs_findings(results, None)["folder_problems"]
          if bad:
              raise Refused(f"the registered selfcheck folder {d} does not reconcile (nothing written): " + "; ".join(bad))
-@@ -404,9 +464,14 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
+@@ -404,17 +465,22 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
          except FileExistsError as e:
              raise Refused(f"attempt folder {scratch} already exists (unlogged): the folder does not reconcile") from e
          append_log(d, {"event": "start", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"],
@@ -103,16 +104,19 @@ index 2d36054c..5e897c2f 100644
 +                       "attempt_dir": scratch.name, "head": head, **({"set_aside": said} if said else {}),
                         "time": datetime.now(timezone.utc).isoformat(timespec="seconds")})
 -    k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
+-    comps = _compare_in_memory(arrays, results, key, scratch)
+-    old_rec = json.loads(I.rec_path(results, key).read_bytes())
+-    rdiff = record_diff(_strip(old_rec), _strip(rec))
 +    try:
 +        k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
++        comps = _compare_in_memory(arrays, results, key, scratch)
++        old_rec = json.loads(I.rec_path(results, key).read_bytes())
++        rdiff = record_diff(_strip(old_rec), _strip(rec))
 +    except BaseException as e:
 +        if reg:
 +            append_log(d, {"event": "end", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"], "error": f"{type(e).__name__}: {e}"[:2000], "time": _utc()})
 +        raise
-     comps = _compare_in_memory(arrays, results, key, scratch)
-     old_rec = json.loads(I.rec_path(results, key).read_bytes())
-     rdiff = record_diff(_strip(old_rec), _strip(rec))
-@@ -414,7 +479,7 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
+     res = {"kind": KIND, "results": str(results), "manifest_sha256": plan["manifest_sha256"],
             "manifest_mode": plan["manifest"].get("mode"), "manifest_commit": plan["manifest"].get("commit"),
             "head": head, "code_problems": plan["code_problems"], "key": kstr,
             "scratch": str(scratch), "registered_folder": str(d) if reg else None, "attempt": n if reg else None,
@@ -121,7 +125,7 @@ index 2d36054c..5e897c2f 100644
             "scored_seeds_passed": plan["job"]["scored_seeds"], "comparison_mode": "full",
             "harness_exception": bool(rec.get("harness_exception")), "comparisons": comps,
             "record_differences (reported)": rdiff[:50], "n_record_differences": len(rdiff),
-@@ -469,6 +534,10 @@ def main(argv: list[str] | None = None) -> int:
+@@ -469,6 +535,10 @@ def main(argv: list[str] | None = None) -> int:
      c.add_argument("--ref-tag")
      c.add_argument("--mode", choices=MODES, default="full")
      a = ap.parse_args(argv)
@@ -133,10 +137,10 @@ index 2d36054c..5e897c2f 100644
          try:
              out = [{"array": n, **compare_files(_side(a.new, a.new_key, a.new_tag, n),
 diff --git a/tests/test_g4_selfcheck.py b/tests/test_g4_selfcheck.py
-index e21d2d35..e7a684d7 100644
+index e21d2d35..0a33fef5 100644
 --- a/tests/test_g4_selfcheck.py
 +++ b/tests/test_g4_selfcheck.py
-@@ -416,6 +416,103 @@ def test_smoke_rerun_worker_has_no_marker_and_the_parent_env_is_restored(tmp_pat
+@@ -416,6 +416,139 @@ def test_smoke_rerun_worker_has_no_marker_and_the_parent_env_is_restored(tmp_pat
      assert os.environ[R.RUNNER_ENV] == "/some/other/run"
  
  
@@ -222,6 +226,42 @@ index e21d2d35..e7a684d7 100644
 +    got = V.selfcheck_runs_findings(out, sha)
 +    assert got["folder_problems"] == [] and got["broken_off"] == {} and got["aborted"][0]["error"] == x["error"]
 +    assert _rerun(out, None)["identical"]
++
++
++def test_an_error_after_the_tour_stands_in_the_log_too(tmp_path, monkeypatch):
++    """N3 (second reading): the re-run breaks off while the arrays are compared."""
++    out = _run(tmp_path)
++
++    def bad(*a, **k):
++        raise KeyError("a bug of ours")
++    monkeypatch.setattr(S, "_compare_in_memory", bad)
++    with pytest.raises(KeyError):
++        _rerun(out, None)
++    d = V.selfcheck_dir(out)
++    x = V.read_selfcheck_log(d)[0][-1]
++    assert (x["event"], x["error"]) == ("end", "KeyError: 'a bug of ours'") and V.own_error(x["error"])
++
++
++def test_a_result_that_is_mended_keeps_its_word(tmp_path, capsys):
++    """N6, N7 (second reading): "not identical" and an error of our own survive the mending; a torn result is set aside and named."""
++    out = _run(tmp_path)
++    _rerun(out, None)
++    d, sha = V.selfcheck_dir(out), V.sha256_file(out / R.MANIFEST)
++    log, f = d / V.SELFCHECK_LOG, next(d.glob("SELFCHECK_0001*.json"))
++    lines, good = log.read_bytes().splitlines(keepends=True), json.loads(f.read_bytes())
++    for change, own in (({"identical": False}, 0), ({"identical": False, "harness_exception": True}, 1)):
++        f.write_bytes(json.dumps({**good, **change}).encode())
++        log.write_bytes(b"".join(lines[:-1]))
++        with pytest.raises(S.Refused, match="already has a result"):
++            _rerun(out, None)
++        assert "mended after a power cut" in capsys.readouterr().out
++        got = V.selfcheck_runs_findings(out, sha)
++        assert len(got["nonidentical"]) == 1 and len(got["own_errors"]) == own and got["folder_problems"] == []
++    f.write_bytes(f.read_bytes()[:-5])
++    log.write_bytes(b"".join(lines[:-1]))
++    assert _rerun(out, None)["attempt"] == 2
++    got = V.selfcheck_runs_findings(out, sha)
++    assert [a["attempt"] for a in got["aborted"]] == [1] and any(f.name in p.name for p in (d.parent / "set_aside").iterdir())
 +
 +
 +def test_threads_are_pinned_and_optimised_python_is_refused(tmp_path, monkeypatch, capsys):

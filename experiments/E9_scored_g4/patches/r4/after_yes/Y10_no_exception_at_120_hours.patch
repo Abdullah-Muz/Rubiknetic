@@ -1,4 +1,4 @@
-Written after P-300, so that the programs do what the user read. Y7 to Y9: second version, after the first reading (REVIEW_R4.md, R1 to R11). NOT READ in this form; applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Written after P-300, so that the programs do what the user read. Read twice (REVIEW_R4.md, R1 to R11 and S1 to S3); the last repairs are the lines of review_rule6/second_reading_repairs.diff as they stand, with tests added. Applied nowhere. Texts and reasons: TEXTS.md in this folder.
 Y10: run.py, the candidate and the runbook: no exception at 120 hours any more (P-300, rule 6). Words only.
 
 diff --git a/docs/G4_POST_PILOT_RUNBOOK.md b/docs/G4_POST_PILOT_RUNBOOK.md
@@ -17,7 +17,7 @@ index da0f249d..7bc0a3ec 100644
  
  ```bash
 diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
-index b04de956..3ea23552 100644
+index 6c3c21d7..3b6f0e63 100644
 --- a/experiments/E9_scored_g4/run.py
 +++ b/experiments/E9_scored_g4/run.py
 @@ -54,9 +54,8 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):

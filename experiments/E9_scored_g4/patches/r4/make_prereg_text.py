@@ -109,7 +109,7 @@ WRITTEN = ("- **Written down before every resume and every further re-run:** one
 
 
 CUT = ("A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: the torn piece is copied to `set_aside/`, cut off, and named in the next start's own line and in the verdict (P-300, rule 6). A last line that is whole and lacks only its line end is a line and counts. A finished line that does not parse stays INVALID (§7.4); there is no repair. "
-       "The log of the re-runs, `SELFCHECK_RUNS.txt`, is mended the same way before the next re-run; a result that was written but not yet entered is entered, so that it can neither be lost nor drawn again (`selfcheck.py`). ⟦PROGRAMS Y7 to Y11: written after P-300; Y7 to Y9 changed after their first reading, Y11 new; to be read once more⟧")
+       "The log of the re-runs, `SELFCHECK_RUNS.txt`, is mended the same way before the next re-run; a result that was written but not yet entered is entered, so that it can neither be lost nor drawn again (`selfcheck.py`).")
 
 CHANCE = ("**How likely is it that no turn goes above the limit?** For today's robot it was reckoned twice before round 4. The root cause page has about 3 in 4 (`experiments/D66_deep_rca/RCA_G4.md`, branch `g4-deep-rca`: 25 % for at least one such turn, 95 % range 0 to 74). Its second reader has, and this text uses, about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97; `docs/REVIEW_RCA_G4_2026-12-27.md` section 2, branch `g4-decision-audit`, `67825e1b`; today's angle numbers), and by simple counting **about 1 in 4** (0.23, from 1 of 27). It was reckoned for 38.4 half turns; the 0.82 for round 4 in the same table, told to the user as \"about 8 of 10\" (P-281), was for 16. It counts the turn above the limit in the tour that is known to fail (887114, §12 item 19; one of the 27 half turns used); without that tour the page reckons 0.82 instead of 0.55 for round 4 and the scored run together. It covers this one danger only and is therefore "
           "**not** the chance to pass, which is lower. Since then round 4 had 0 of 27 aimed half turns above the limit; the curve was not fitted again. By simple counting it is now about 1 in 2 (`INFERENCE`: (53/54) to the power of 38.4 = 0.49). A NOT PASSED is the result of G4 and is reported as such (P-188 D-6).")
@@ -357,7 +357,7 @@ EDITS = [
      "arm B's fingers, and an audit-only log of each turn (`turn_log.py`)."),
     ("a broken pool are interruptions (exit 3); any other exception is a failing record.", "", "a broken pool are interruptions (exit 3); any other exception is a failing record, in a fault tour as in a clean one (§5.6; P-300, rule 2). Whether an interruption is resumed is decided by its cause, below."),
     ("a tour lost this way is re-run, never scored as failed.", "", "a tour lost this way is re-run, never scored as failed, unless our own program was above 1.5 GB (below)."),
-    ("The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost.", "", "The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost. **The recorder** (`tools/scored_run_recorder.py`) must be running before the first start and before every resume and re-run: the user starts it by hand in a second window; no program checks it, and without its file a kill for lack of memory is \"not shown\"."),
+    ("The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost.", "", "The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost. **The recorder** (`tools/scored_run_recorder.py`) must be running before the first start and before every resume and re-run: the user starts it by hand in a second window; the launcher refuses every start and every resume while it does not run (it cannot do so for a re-run, which has no launcher), and without its file a kill for lack of memory is \"not shown\"."),
     ("`run.py` and `selfcheck.py` set `OMP_NUM_THREADS`,", "`selfcheck.py` not re-read for this.", "`run.py` sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` to 1 before any worker is spawned (`THREAD_VARS`, `THREAD_PIN`); the values are recorded in the manifest's `environment` and compared on resume. `selfcheck.py` did not do this until 2026-12-30; it does now (patch `Y11`), and writes the values into its result."),
     ("- `run.py` and `selfcheck.py` refuse to run when `sys.flags.optimize` is set:", "", "- `run.py` refuses to run when `sys.flags.optimize` is set (`selfcheck.py` only since patch `Y11`):"),
     ("`main` `run.py` refuses in both modes when `sys.flags.optimize` is set (exit 2; `aea37cc`); `selfcheck.py` not re-read for this.", "", "`main` `run.py` refuses in both modes when `sys.flags.optimize` is set (exit 2; `aea37cc`)."),
@@ -568,7 +568,7 @@ def words(s: str) -> str:
         "**Rule 4**\n\n" + q(Y3C[:60], Y3C[-50:]) + "\n>\n" + q(Y3D, Y3D) + "\n>\n" + q(ONE_MEASURE[:50], ONE_MEASURE[-30:]),
         "**Rule 5:** in part 7.",
         "**Rule 6, interruptions**\n\n" + q("- *Outside*: an out-of-memory kill", "⟧") + "\n>\n" + q(INSIDE[:50], "⟧") + "\n>\n" + q(EITHER[:50], EITHER[-40:]) + "\n>\n" + q("- *Not shown*: anything else", "count together.") + "\n>\n" + q("- **Every tour lost in flight is re-run once", "(crash rule 4).")
-        + "\n>\n" + q("Inside (a crash line of the re-run's worker,", "a crash of our own in the run.") + "\n>\n" + q(WRITTEN[:50], WRITTEN[-40:]) + "\n>\n" + q(CUT[:50], "⟧"),
+        + "\n>\n" + q("Inside (a crash line of the re-run's worker,", "a crash of our own in the run.") + "\n>\n" + q(WRITTEN[:50], WRITTEN[-40:]) + "\n>\n" + q(CUT[:50], CUT[-40:]),
         "**Rule 6, 120 hours**\n\n" + q("above the cap the line reads REPORT-AND-CONTINUE:", "the runner does not stop itself."),
     ))
     return f"""# The words for the scored G4 test, to be read before the freeze
@@ -581,7 +581,7 @@ def words(s: str) -> str:
 
 - **The robot we would freeze fails one tour that we know.** Tour 887114, one of ten made to test the aiming, ended with 2.12 degrees of twist in the cube's core; the limit is 2.0. Round 4's program flew it again and it came out equal (P-271, P-285). Round 4 itself was 10 of 10, in other tours.
 - **Thin margin, few tours.** The largest twist in round 4 was 1.78 degrees. In new tours 1 of 54 aimed half turns was above the limit; the test has about 38.
-- **The chance.** That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3 (likely range: 1 in 3 to nearly 1). Simple counting gave about 1 in 4 then (1 bad half turn in 27) and gives about 1 in 2 with round 4 (1 in 54). The failed tour is counted each time. **For round 4 you were told about 8 of 10, and 1 of 2 by counting.** That came from the same table (`REVIEW_RCA_G4_2026-12-27.md`, section 2), but for 16 half turns; the test has about 38, and one bad turn is enough. Other faults, such as a false stop of the drop check, are not in these numbers, so the chance to pass is lower. One bad tour means "not passed".
+- **The chance.** That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3; by counting it is about 1 in 2 with round 4. The failed tour is counted both times. For round 4 you were told about 8 of 10, but that was for 16 half turns; the test has about 38. Other faults come on top, so the chance to pass is lower. One bad tour means "not passed". (How it was reckoned: part 3.)
 - **The angles were learned from the cube's true place in the simulator**, which a real robot does not know.
 - **No tour with a planned fault has been flown with today's robot,** and the test needs 10 of 10. Five are flown after the freeze and before the test (part 7).
 - **The drop check misses some drops.** In a test without aiming it let all five early releases of a one-layer cube pass; a second watch stopped all five (part 6).
@@ -598,9 +598,11 @@ def words(s: str) -> str:
 | 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported. Round 4 needed at most 0.7 GB | you read "Our program using too much memory counts as a crash", without this limit |
 | 5 | After round 4 the runner (`run.py`), which starts every tour, and the repeat program (`selfcheck.py`) change: both mend their own logs after a power cut, and the runner refuses other versions than round 4's. The robot's own program does not change. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | no practice round was flown with them, and one crash of the runner would end the test as not passed (rule 6). The five planned-fault tours are its first real use |
 
-Two things that go further than your words of rule 5 stand in part 7, and six smaller things that you have not been told yet in part 8. If you object to one of them, say so with question 1. Behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
+Two things that go further than your words of rule 5 stand in part 7, and six smaller things that you have not been told yet in part 8. If you object to one of them, say so with question 1.
 
 ## 1. Short phrase, behind every one-line statement of a pass
+
+*From here on,* behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
 
 {q(SCOPE, SCOPE)}
 
@@ -619,6 +621,8 @@ And what nobody may write:
 ## 3. The paragraph on aiming, the drop check and the fourth round
 
 {q(AIMING[:70], AIMING[-60:])}
+
+**How the chance was reckoned** (the long form of the first part). That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3 (likely range: 1 in 3 to nearly 1). Simple counting gave about 1 in 4 then (1 bad half turn in 27) and gives about 1 in 2 with round 4 (1 in 54). The failed tour is counted each time. **For round 4 you were told about 8 of 10, and 1 of 2 by counting.** That came from the same table (`REVIEW_RCA_G4_2026-12-27.md`, section 2), but for 16 half turns; the test has about 38, and one bad turn is enough. Other faults, such as a false stop of the drop check, are not in these numbers, so the chance to pass is lower. One bad tour means "not passed". A second reckoning, by the root cause page itself, has about 3 in 4 for no such turn (`RCA_G4.md`, section 9: 25 % for at least one, 95 % range 0 to 74); that page says that neither of the two is better founded and asks that you see both.
 
 ## 4. What was changed, and in which direction
 
@@ -669,12 +673,12 @@ As you read them:
 
 What ended a start is written down by the assistant, with the evidence. The programs check what they can see by themselves.
 
-**What was added to the programs after your yes, so that they do what you read** (read once by a second reader, changed after that, to be read again; applied nowhere):
+**What was added to the programs after your yes, so that they do what you read** (read twice by a second reader, the last small repairs taken over as given; applied nowhere):
 
 | Change | In plain words | Passing becomes |
 |---|---|---|
 | `Y7`, the judge | "Passed" has to be proven: every start and every repeat ended well or has its cause written down, every lost tour was repeated identically, and the second judge was asked and agrees. A crash of our own is "not passed" whatever anybody writes. What is unknown is "not yet" | harder |
-| `Y8`, the start program | Before every restart it asks the judge whether the run may go on | harder |
+| `Y8`, the start program | Before every restart it asks the judge whether the run may go on. It also refuses to start while the recorder is not running, the program that writes down what else happens on the computer | harder |
 | `Y9`, the runner | After a power cut in the middle of a line of its log the run can go on; the torn piece is kept and named. Until now the run would have ended there | easier: it does what "always resumed" says |
 | `Y10`, the runner | The line at 120 hours no longer mentions an exception | no difference |
 | `Y11`, the repeats | The same mending for the log of the repeats; a finished repeat is neither lost nor flown again | easier, for the same reason |

@@ -48,16 +48,20 @@ def test_the_users_words_are_those_of_the_log():
 
 def test_the_first_part_of_the_page_says_what_speaks_against_a_pass():
     top = PAGE.split("## 1. ")[0]
-    assert len(top.split()) < 960                                              # as short as the closing reading's exact words allow
-    for x in ("fails one tour that we know", "887114", "2.12 degrees", "P-285", "1 of 54", "about 2 in 3", "about 1 in 4", "REVIEW_RCA_G4_2026-12-27.md", "116", "565", "same stored measurements", "8 of 10", "about 1 in 2", "No tour with a planned fault has been flown", "misses some drops", "you were not asked", "no practice round was flown with them"):
+    assert len(top.split()) < 880
+    for x in ("fails one tour that we know", "887114", "2.12 degrees", "P-285", "1 of 54", "about 2 in 3", "about 38", "16 half turns", "The failed tour is counted both times", "the chance to pass is lower", "One bad tour means", "116", "565", "same stored measurements", "8 of 10", "about 1 in 2", "No tour with a planned fault has been flown", "misses some drops", "you were not asked", "no practice round was flown with them"):
         assert x in top, x
+    part3 = PAGE.split("## 3. ")[1].split("## 4. ")[0]
+    for x in ("REVIEW_RCA_G4_2026-12-27.md", "about 1 in 4 then", "1 in 54", "`RCA_G4.md`, section 9", "about 3 in 4"):
+        assert x in part3, x
+    assert "while the recorder is not running" in PAGE and "no program checks" not in TEXT + PAGE
     assert re.findall(r"(?m)^\| (\d) \|", top) == ["1", "2", "3", "4", "5"]
     assert M.KNOWN in TEXT and M.CHANCE in TEXT and all(f"{n}. {x}" in TEXT for n, x in enumerate(M.LIMITS, 22))
 
 
 def test_only_the_named_places_are_open():
     names = sorted({re.split(r"[: ]", x)[0] for _, x in M.open_places(TEXT)})
-    assert names == ["AFTER", "CLAIM", "COMMIT", "DATE", "FREEZE", "GAPS", "JOINT", "NOT", "PROGRAMS", "PROVENANCE", "REGRESSION", "REVIEWS", "SCORED", "SEED", "SKIPPED", "STATUS", "STORED", "TO", "WRIST", "ZERO"], names
+    assert names == ["AFTER", "CLAIM", "COMMIT", "DATE", "FREEZE", "GAPS", "JOINT", "NOT", "PROVENANCE", "REGRESSION", "REVIEWS", "SCORED", "SEED", "SKIPPED", "STATUS", "STORED", "TO", "WRIST", "ZERO"], names
     assert {"AFTER ROUND 4", "JOINT RANGES AND WRIST SPEED", "WRIST SPEED", "JOINT RANGES"} <= {x.split(":")[0] for _, x in M.open_places(TEXT)}           # questions 2 and 5
     assert "FILL" not in names and "PILOT:" not in TEXT and "Appendix Z" not in TEXT and "Appendix Y" not in TEXT
     for old in ("round 2 of at most 2", "even seed c1", "one c1, one straddle", "10 c1 / 10 straddle", "before the freeze, one record of each fault kind", "unless a reason written down"):
