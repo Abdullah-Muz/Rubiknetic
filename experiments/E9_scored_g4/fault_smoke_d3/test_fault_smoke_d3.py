@@ -500,6 +500,7 @@ def test_all_five_together():
     assert RD.reading(ts, {k: v for k, v in recs.items() if k != "s28143"}, bad, J(s28139=False))["whole"] == "NOT ALL PASSED"
     assert RD.reading(ts, recs, bad, J())["whole"] == "THE USER DECIDES"
     assert RD.reading(ts[:4], recs, dump, J())["whole"] == "THE USER DECIDES"
+    assert RD.reading(ts, recs, dump, {**J(), "why": ["verify_g4.py run level: INVALID: s28135: ledger SHA-256 differs"]})["whole"] == "THE USER DECIDES"
 
 
 def test_known_differences_between_the_judges():

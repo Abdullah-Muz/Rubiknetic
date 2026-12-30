@@ -19,7 +19,7 @@ A tour can fail for a reason that has nothing to do with its fault. So each gets
 | **NOT AS EXPECTED** | one of them is |
 | **SAYS NOTHING** | the robot stopped before it reached the fault, the program broke off with an error, the start was void, or there is no record |
 
-All five together: `ALL FIVE PASSED`; `NOT ALL PASSED` as soon as one has failed, whatever else is missing; `INCOMPLETE` if none failed but one is missing; `THE USER DECIDES` if the judges disagree anywhere.
+All five together: `ALL FIVE PASSED`; `NOT ALL PASSED` as soon as one has failed, whatever else is missing; `INCOMPLETE` if none failed but one is missing; `THE USER DECIDES` if the judges disagree anywhere, or if the second judge calls the files of the run INVALID.
 A finished tour is never flown again. The simulation gives the same numbers every time (`FACT`: D41, P-266), so a second try would prove nothing.
 
 ## 2. The five tours
