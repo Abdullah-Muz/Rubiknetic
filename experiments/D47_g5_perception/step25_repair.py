@@ -6,8 +6,9 @@ beforehand for a real cube and real light. It is taken from R1 only (results_ste
 **This is not d5.** Nothing that R1, R5 or R6 used is changed; ``with walls():`` exchanges the function only inside this program.
 
   python step25_repair.py fit SET WALL     the calibration of a set again, with the same programs; WALL 0 has to give the stored one
+  python step25_repair.py together         the cube read by all four cameras: as before, and with walls in calibration and reading
   python step25_repair.py alone            the cube seen by one camera alone, at the true cameras: error along its line of sight
-Results: results_step25_repair.json, results_step25_alone.json"""
+Results: results_step25_repair.json, results_step25_alone.json, results_step25_together.json"""
 from __future__ import annotations
 
 import contextlib
@@ -91,12 +92,13 @@ def fit(name: str, wall: float) -> None:
     grip = np.array(lab[0]["states"][0]["cube_in_gripper"]["t"])
     r = {"wall": wall, "size_pct": round(size, 4), "camera_errors": np.round([SC.camera_errors(x, y) for x, y in zip(est, true)], 4).tolist(), "place_along_across_mm": along_and_across(est, true),
          "cube_120_mm": round(S23.cube_error([c.to_dict() for c in est], lab[0]["cameras"], lab), 4), "cube_in_gripper_mm": round(1e3 * float(np.linalg.norm(T[1] - grip)), 4), "residual_px": round(g["rms_px_unrounded"], 4),
-         "two_sd_cube_mm": np.round(sd, 4).tolist(), "sd_position_mm": [round(x[2], 4) for x in g["sd_per_camera"]], "quarters_px": np.round(q, 3).tolist(), "pose_mm": g["pose_mm"], "step_mm": g["step_mm"], "d3": d3["reasons"], "seconds": round(time.time() - t0)}
+         "two_sd_cube_mm": np.round(sd, 4).tolist(), "sd_position_mm": [round(x[2], 4) for x in g["sd_per_camera"]], "quarters_px": np.round(q, 3).tolist(), "pose_mm": g["pose_mm"], "step_mm": g["step_mm"], "d3": d3["reasons"], "seconds": round(time.time() - t0),
+         "cams": [c.to_dict() for c in est]}
     f = HERE / "results_step25_repair.json"
     d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"status": "UNSCORED DEVELOPMENT (D47 step 25): calibrations of spent pictures made again; not d5, not a new reading of R1, R5 or R6"}
     d.setdefault(name, {})[str(wall)] = r
     f.write_text(json.dumps(d, indent=1), encoding="utf-8", newline="\n")
-    print(name, json.dumps(r))
+    print(name, json.dumps({k: v for k, v in r.items() if k != "cams"}))
 
 
 # ------------------------------------------------------------------------------------------------- one camera alone
@@ -134,8 +136,68 @@ def alone(wall: float) -> dict:
     return out
 
 
+# ------------------------------------------------------------------------------------------------- the cube read by all four cameras
+def stored(name: str) -> list:
+    """The four cameras as the finished tests judged them (d3's joint fit; d5 of 585c3edc)."""
+    from rubiknetic.perception.camera import Camera
+    f = {"R1": "step18_s1_R1_p0+1_nominal.json", "R5": "step18_s1_R5_p0+1_nominal.json"}.get(name) or f"R6/rig{name[-1]}/verdict_d5.json"
+    d = json.loads((HERE / "out" / f).read_text(encoding="utf-8"))
+    return [Camera.from_dict(c) for c in d.get("cams_judged") or d["cams"] or d["diagnostics"]["rejected_cams"]]
+
+
+def together(name: str, cams: list | None, wall: float) -> dict:
+    """The cube of every pose read from its four pictures: place and turn that fit the found edges best, with these cameras (None: the true ones) and edges with or without walls. Error against the labels. The found edges are
+    those of step25_edges.py; only the calculated ones change."""
+    import step19_accept as AC
+    import step20_score_r1 as SC
+    import step25_edges as E
+    cfg = AC.config("d3").edges
+    r = np.load(E.OUT / f"step25_edges_{name}.npz")["rows"].astype(float)
+    c = {k: r[:, i] for i, k in enumerate(E.COLS)}
+    folder, stem, _, _ = E.SETS[name]
+    lab = [json.loads((folder / f"{stem.format(p)}_labels.json").read_text(encoding="utf-8")) for p in (0, 1)]
+    states, true = [s for x in lab for s in x["states"]], [SC.Camera.from_dict(x) for x in lab[0]["cameras"]]
+    use, err, corner = cams or true, [], []
+    for k, s in enumerate(states):
+        R, t, A, b = np.array(s["cube_pose"]["R"]), np.array(s["cube_pose"]["t"]), [], []
+        for i in range(4):
+            m = np.flatnonzero((c["pose"] == k) & (c["camera"] == i))
+            e0 = _plain(true[i], SC.DESIGN, R, t, cfg)
+            n3 = place(SC.DESIGN, R, t)[1][e0["facelet"]]
+            seen = (EP._point_jac(true[i], e0["X"], e0["n"]) * n3).sum(1) < 0
+            X = e0["X"] - np.where(seen, wall * SC.DESIGN.sticker_t, 0.0)[:, None] * n3
+            ok = c["ok1"][m] > 0
+            J = EP._point_jac(use[i], X, e0["n"])
+            A.append(np.c_[J, np.cross(X - t, J)][ok])
+            b.append((((e0["uv"] - use[i].project(X)[0]) * e0["n"]).sum(1) + c["nominal_native"][m])[ok])
+        x, _, _ = E.robust(np.concatenate(A) @ np.diag([1e-3] * 3 + [1 / 30] * 3), np.concatenate(b))
+        err.append(x[:3])
+        corner.append(1e3 * EP.displacement(SC.DESIGN, EP.exp_so3(x[3:] / 30) @ R, t + 1e-3 * x[:3], R, t))
+    err, corner = np.array(err), np.array(corner)
+    n = np.linalg.norm(err, axis=1)
+    return {"place_mm_median": round(float(np.median(n)), 4), "place_mm_largest": round(float(n.max()), 4), "place_mm_constant_part": np.round(np.median(err, 0), 4).tolist(), "corner_mm_median": round(float(np.median(corner)), 4),
+            "corner_mm_largest": round(float(corner.max()), 4)}
+
+
+def all_together() -> None:
+    import step25_edges as E
+    from rubiknetic.perception.camera import Camera
+    new = json.loads((HERE / "results_step25_repair.json").read_text(encoding="utf-8"))
+    out = {"status": "UNSCORED DEVELOPMENT (D47 step 25): the cube read by four cameras, spent pictures"}
+    for name in E.SETS:
+        out[name] = {"true cameras, edges as before": together(name, None, 0.0), "true cameras, edges with walls": together(name, None, WALL), "calibrated and read as before": together(name, stored(name), 0.0)}
+        if "cams" in new.get(name, {}).get(str(WALL), {}):
+            cams = [Camera.from_dict(x) for x in new[name][str(WALL)]["cams"]]
+            out[name]["calibrated and read with walls"] = together(name, cams, WALL)
+        for k, v in out[name].items():
+            print(name, k, v, flush=True)
+    (HERE / "results_step25_together.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "fit":
+    if sys.argv[1] == "together":
+        all_together()
+    elif sys.argv[1] == "fit":
         fit(sys.argv[2], float(sys.argv[3]))
     else:
         d = {"status": "UNSCORED DEVELOPMENT (D47 step 25), one picture at a time, true cameras, spent pictures", **{str(w): alone(w) for w in (0.0, WALL)}}
