@@ -24,7 +24,7 @@ E = HERE.parent
 D10 = E / "E9_scored_g4/pilot_d10/run/results/D10"
 PR4 = E / "E9_scored_g4/pilot_r4/run/results/PR4"
 PLAN = json.loads((C.D28 / "results/compiled/pilot_r4/seq_528173.json").read_text(encoding="utf-8"))
-RESULT = {n: json.loads((HERE / "results" / f"{n}.json").read_text(encoding="utf-8")) for n in ("coverage", "forecast", "chance")}
+RESULT = {n: json.loads((HERE / "results" / f"{n}.json").read_text(encoding="utf-8")) for n in ("coverage", "forecast", "chance", "crooked")}
 
 
 def load(f: Path) -> dict:
@@ -101,6 +101,44 @@ def test_late_half_turns_as_counted():
     assert (len(early), sum(r["twist"] > 1.5 for r in early), len(late), sum(r["twist"] > 1.5 for r in late), sum(r["twist"] > 2 for r in late)) == (39, 0, 35, 5, 1)
 
 
+# ---- the cube from handoff to handoff ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_the_place_before_a_turn_is_the_one_of_the_rounds_own_reading():
+    import crooked as K
+    rec = load(PR4 / "s28173.json")
+    told = json.loads((E / "D36_pilot_report/results/pr4_pilot_final_turns.json").read_text(encoding="utf-8"))["tours"]["s28173"]["turns"]
+    mine = [z for z in K.steps(rec, PLAN["ops"]) if z["f"][0] == "turn"]
+    assert [z["tag"] for z in mine] == [t["turn"] for t in told] and all(np.allclose(z["before"], t["place"], atol=0.002) for z, t in zip(mine, told))
+
+
+def test_the_bookkeeping_finds_numbers_that_were_put_in():
+    """Made-up tours: a known share kept by a pair, known pushes, no chance."""
+    import crooked as K
+    keep, rng, X = np.diag([0.5, 0.9, 0.8]), np.random.default_rng(1), []
+    ops = [load(f)["ops"] for f in sorted((C.D28 / "results/compiled/pilot_r3").glob("seq_*.json"))]
+    for o in ops:
+        c = rng.normal(0, 0.5, 3)
+        for f in K.kinds(o):
+            if f is None:
+                continue
+            kind, name, W, W1, *_ = f
+            new = W1.T @ (keep @ W @ c + 0.1) if kind == "pair" else c + 0.05 if kind == "carry" else c + np.array([-0.9 * c[0], -0.9 * c[1], 0]) + 0.2
+            X.append({"f": f, "c0": c, "c1": new + rng.normal(0, 1e-6, 3), "hand": np.zeros(3)})
+            c = X[-1]["c1"]
+    T = K.fit(X)
+    assert np.allclose(T["keep"], keep, atol=1e-3) and np.allclose(T["kept per axis"], [0.5, 0.9, 0.8], atol=0.05) and np.allclose(T["carry"], 0.05, atol=1e-4)
+    assert all(np.allclose(s[0, 0], -0.9, atol=1e-3) and np.allclose(p, 0.2, atol=1e-3) for s, p, _ in T["turn"].values())
+    turns, pairs = K.carried_on(T, ops[0], aim=False)
+    assert len(turns) == 6 and pairs[-1][0] == max(f[4] for f in K.kinds(ops[0]) if f)
+
+
+def test_the_picture_that_the_page_tells():
+    r = RESULT["crooked"]["rounds 3 and 4"]
+    assert r["crooked2 after the first pair"] == [20, 0.31] and r["crooked2 after the pairs, records"]["8 to 12"] == [25, 1.2] and r["the same by the bookkeeping"]["8 to 12"][1] < 1.0          # its weakness: too low at the end
+    assert 0.9 < r["largest share that a pair keeps in any direction"][0] <= 1.0
+    one = r["one long flight of 880021"]
+    assert one["one flight says, if it levels off"]["levels off"] > 0.85 and one["one flight says, if it keeps growing"]["keeps growing"] > 0.65
+
+
 # ---- the chances ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def test_the_bounds_are_the_known_ones():
     assert H.bound(0, 141, 0.05) == pytest.approx(0.02102, abs=1e-5) and H.bound(0, 10, 0.025) == pytest.approx(0.3085, abs=1e-4)      # draft v3.1 section 7; P-287: "up to 31 %"
@@ -128,11 +166,12 @@ def phase(**k):
     return {**dict.fromkeys(S.CONTACTS, 0), "unsupported_steps": 0, "pen_cubie": 0.04, **k}
 
 
-def solve(stop=None, done=4, **change):
-    P = {"C1_park": phase(), "C2_carry": phase(), "C3_unpark": phase(), "C1_park#2": phase(), "C2_carry#2": phase()}
+def solve(stop=None, done=4, total=None, **change):
+    P = {"C1_park": phase(), "C2_carry": phase(), "C3_unpark": phase(), "C1_park#2": phase(), "C2_carry#2": phase(), "Z_9": phase(), "H1_9": phase(), "H2_9": phase(), "H3_9": phase()}
     for n, v in change.items():
         P[n.replace("_2nd", "#2")] = v
-    return {"ops": ["a_receive", "carry", "turn:R", "carry"], "ops_completed": done, "phases": P, "safe_stop": stop}
+    total = sum(e.get("unsupported_steps", 0) for e in P.values()) if total is None else total
+    return {"ops": ["a_receive", "carry", "turn:R", "carry"], "ops_completed": done, "phases": P, "safe_stop": stop, "unsupported_steps_total": total}
 
 
 def words(rec):
@@ -152,10 +191,41 @@ def test_every_end_of_a_carry_has_a_word_and_only_safe_ones_go_on(rec, word, go_
     assert words(rec) == [S.CLEAN, word] and S.after_solve(rec)["go_on"] is go_on and (go_on or "operation 3" in S.after_solve(rec)["why"][0])
 
 
+@pytest.mark.parametrize("name", ["Z_9", "H1_9", "H2_9"])
+def test_a_loss_after_the_carry_and_before_the_next_grip_is_seen(name):
+    """First hole (reader of 1ed16d77): 5,000 steps without support in the phase after a carry said "go on"."""
+    r = solve(**{name: phase(unsupported_steps=5000)})
+    a = S.after_solve(r)
+    assert words(r) == [S.CLEAN, S.UNNOTICED] and not a["go_on"] and name in a["why"][0]
+
+
+def test_a_loss_anywhere_else_ends_the_run_too():
+    r = solve(H3_9=phase(unsupported_steps=3))
+    assert words(r) == [S.CLEAN, S.CLEAN] and not S.after_solve(r)["go_on"] and "H3_9" in S.after_solve(r)["why"][0]
+    assert not S.after_solve(solve(total=7))["go_on"]                         # the sum alone is enough
+
+
+def test_a_program_error_is_read_and_not_waved_through():
+    """Second hole: any record with a program error went on, a lost cube included."""
+    lost = {**load(D10 / "s28149.json"), "harness_exception": "ValueError: x"}
+    assert not S.after_solve(lost)["go_on"] and S.UNNOTICED in S.after_solve(lost)["why"][0]
+    assert S.after_solve({**solve(), "harness_exception": "x"})["go_on"]      # the record shows that the cube was held
+    empty = S.after_solve({"harness_exception": "x"})
+    assert not empty["go_on"] and any("program error" in w for w in empty["why"])
+
+
+@pytest.mark.parametrize("rec, go_on", [({"start_failed": "no_plan"}, True), ({"void": True}, True), ({"void": True, "harness_exception": "x"}, False), ({}, False), ({"start_failed": "x", "phases": {"H0": {}}}, False)])
+def test_only_a_solve_in_which_nothing_moved_needs_no_record(rec, go_on):
+    assert S.after_solve(rec)["go_on"] is go_on
+
+
 def test_what_is_not_known_never_goes_on():
     assert not S.after_solve({"ops": ["carry"], "phases": {}})["go_on"]
     r = solve()
     del r["phases"]["C2_carry#2"]
+    assert words(r) == [S.CLEAN, S.UNCLEAR]
+    r = solve()
+    del r["phases"]["Z_9"]["unsupported_steps"]
     assert words(r) == [S.CLEAN, S.UNCLEAR]
     assert words(solve({"op": 2, "reason": "jam_stop"}, 2)) == [S.CLEAN]      # a carry that was never begun is none
 

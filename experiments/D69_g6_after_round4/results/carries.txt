@@ -4,7 +4,7 @@ D10
   carries: {'clean': 20, 'TOUCHED SOMETHING, NOT NOTICED': 1, 'LOST, NOT NOTICED IN THE CARRY': 1}
   robot's rule tried on: 22
   it stops at: [('s28149', 'C2_carry#3', 280.055, ['A aperture out of band'], 280.18149999683055)]
-  longer watch, phases: 87
+  longer watch, phases: 85
   it would stop at: [('Z_9', 4.369789145775627, 4.370007223240386, True), ('P1_9', 4.3699271208354205, 4.369964786820598, True), ('H1_9', 4.369871856127645, 4.369926978333161, True)]
   width seen (mm): [4.37, 55.86]
 
@@ -34,4 +34,4 @@ PR4
 
 after these tours the next one would not have begun:
   D10 s28147 ['carry at operation 4: TOUCHED SOMETHING, NOT NOTICED (robot_stand)']
-  D10 s28149 ['carry at operation 14: LOST, NOT NOTICED IN THE CARRY (13445 steps without support; the robot went on)']
+  D10 s28149 ['carry at operation 14: LOST, NOT NOTICED IN THE CARRY (13445 steps without support; the robot went on)', 'the cube was without support for 50113 steps in all (phases C2_carry#3, Z_9, P1_9, H1_9, H2_9, BACK_9, H1_9#2, H2_9#2, BACK_9#2, SAFE_STOP)']
