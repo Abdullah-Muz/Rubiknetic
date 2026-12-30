@@ -303,12 +303,12 @@ def test_tf5_latency_on_committed_record(g4):
         assert crit.tf5_latency(r_late, rows)["status"] != "PASS", name
     after_end = {**r, "first_unsupported_t": tr[-1][0] + 1.0}
     assert "5.5 TF5-latency" in g4.judge_record(after_end, None, "smoke", lambda: touch)["ids"]
-    variants = {"touching": (touch, True), "exactly 0.05 N": (end([0.0, 0.0, 0.0, 0.05]), True), "just below": (end([0.0, 0.0, 0.0, 0.0499]), False), "missing": (end([float("nan")] * 4), False),
+    variants = {"touching": (touch, True), "exactly 0.05 N": (end([0.0, 0.0, 0.0, 0.05]), True), "one row missing": (touch[:-9] + touch[-8:], True), "two rows missing": (touch[:-9] + touch[-7:], False), "just below": (end([0.0, 0.0, 0.0, 0.0499]), False), "missing": (end([float("nan")] * 4), False),
                 "ends before the decision": ([x for x in touch if x[0] < t_dec - 0.02], False), "as recorded": (tr, True)}
     for name, (rows, ok) in variants.items():
         v = g4.judge_record(r, None, "smoke", lambda rows=rows: rows)
         assert ("5.5 TF5-latency" not in v["ids"]) is ok, name
-        assert v["info"]["tf5_latency"]["touching_at_end"] is (name in ("touching", "exactly 0.05 N")), name
+        assert v["info"]["tf5_latency"]["touching_at_end"] is (name in ("touching", "exactly 0.05 N", "one row missing")), name
         assert (crit.tf5_latency(r, rows)["status"] == "PASS") is ok, name
     bad = [list(x) for x in touch]
     bad[len(bad) // 2][4] = "x"                                          # a row that cannot be read never helps

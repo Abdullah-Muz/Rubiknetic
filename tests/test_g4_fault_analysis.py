@@ -545,6 +545,10 @@ def test_tf5_p295_is_no_wider_than_its_words():
     for odd in (float("nan"), True, 99.0):                               # support loss: no number, or after the end
         assert AF.timing({**rec, "first_unsupported_t": odd}, None, whole)["status"] == "NOT_CHECKABLE", odd
     assert fu < whole[-1, 0] and AF.timing(rec, None, whole)["status"] == "PASS"
+    short = whole[whole[:, 0] < t_dec - 0.02]                            # ends after the support loss, before the decision
+    assert short[-1, 0] > t_dec - 0.1 and AF.timing({**rec, "first_unsupported_t": t_dec - 0.1}, None, short)["status"] == "NOT_CHECKABLE"
+    assert AF.timing(rec, None, np.delete(whole, 50, axis=0))["status"] == "PASS"
+    assert AF.timing(rec, None, np.delete(whole, [50, 51], axis=0))["status"] == "NOT_CHECKABLE"
     whole[-1, 4] = 0.05
     assert AF.timing(rec, None, whole)["status"] == "PASS"
     whole[-1, 4] = 0.0499

@@ -949,7 +949,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   counts as in time, without a latency. **Disclosed: made after a result was seen** (D45 trial A11, unscored, P-294: the
   robot had stopped, the cube ended against arm B's finger). It needs a whole recording (finite values, begun before the
   support loss, no more than one row missing in a place). The time from the support loss to the decision has no limit,
-  with or without the exception (D45: up to 2.8 s, the cube lying on a finger); it is reported. **Disclosed:** this reference was chosen after seeing 28134/28143/28144
+  with or without the exception (D45: up to 2.9 s, the cube lying on a finger); it is reported. **Disclosed:** this reference was chosen after seeing 28134/28143/28144
   (§0.8). `FACT` (`analyze_faults.py` and `criteria.py`, committed in `ff6148d`): both implement it for A7d,
   `criteria.py` with its own copies of 0.05 N, 0.1 s and 0.2 s; on the P-184 records they give -1.745 s (28134),
   +0.04 s (28143) and -0.05 s (28144). Branch (ii) in S1 and in `tf5_latency`: §4.1, §10 item 9. **Under C2c
