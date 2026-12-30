@@ -99,7 +99,7 @@ Two differences from the real run: REST ran in four pieces (files 1-2, 3, 4-34, 
 
 | Also | Result |
 |---|---|
-| **with every patch, `Y7` to `Y10` included, `main` `48e2fe0d`, and the text draft in the frozen place** (`test_r4.sh` 1 to 4) | 1,395 passed; 209; 221 and the same 1 skipped; 104. The new tests of `Y7` to `Y10` fail on the old programs |
+| **with every patch, `Y7` to `Y11` included, `main` `c4e6cc49`, and the text draft in the frozen place** (`test_r4.sh` 1 to 4) | 1,471 passed; 220; 222 and the same 1 skipped; 104. The new tests of `Y7` to `Y11` fail on the old programs. The second judge was started for real on the records of rounds 3 and 4: PASS, no difference, and one judgement turned round on purpose is found |
 | what the patches change without `r4/after_yes/` (`test_r4.sh` 1 to 4) | 1,364 passed; 156; **213 and 1 skipped** (a check that only an unfrozen tree needs), the six `test_whole_way*` of D-3's kit included; 104. An earlier version of this page said 182 and 1: that was D-3's old kit; the new one's six failed on frozen code until its made-up freeze commit was allowed to be empty |
 | with a no to questions 5 and 6 (`NO="FC4A RW4A RW7"`): judges, runner, `fill_check.py` | 1,364 passed; 48 and the same 1 skipped |
 | with every waiting patch (`YES`): judges, runner; D-3's kit whole | 1,370 passed; 59 passed |
