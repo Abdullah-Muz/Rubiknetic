@@ -1,5 +1,7 @@
 # Patch drafts for the rule on touching plans (P-278), third version
 
+> **Out of date since 2026-12-30.** Only A4 and B1 are still used from this folder. A0 is on `main`; A1, A2, A3, B2, B3, B4 and B5 have round 4 versions in `experiments/E9_scored_g4/patches/r4/`; the order is in `../../E9_scored_g4/patches/APPLY_ORDER_R4.md` (P-290: freeze before D-3).
+
 2026-12-27. **Drafts, applied nowhere.** The rule is approved (P-278). Read twice on `g4-deep-rca`: `docs/REVIEW_D64_PATCHES_2026-12-27.md` (`308e5298`) and `docs/REVIEW_D64_PATCHES_2_2026-12-27.md` (`2f6d9c0c`). **A0, A4 and B1 to B5 are agreed and unchanged since. A1 and A2 were agreed except for one point, the reading of the user's row; it is changed here, with one place in A3, and is to be read again.** What may be merged when: `../NEXT_STEPS.md`. Round 4 is not in here: `ROUND4_CHANGES.md`.
 
 ## What each one does

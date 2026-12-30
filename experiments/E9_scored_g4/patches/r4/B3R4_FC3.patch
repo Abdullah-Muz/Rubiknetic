@@ -1,0 +1,38 @@
+DRAFT for P-278 on round 4's code, applied nowhere; not read by a second reader.
+In place of B3_FC3_new.patch, after B1. Pins 95 paths and their checksum.
+
+diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
+index 3ec622a6..7bdbfd13 100644
+--- a/tests/test_scored_g4_runner.py
++++ b/tests/test_scored_g4_runner.py
+@@ -6,6 +6,7 @@ test values (no G4 seed is approved, draft §3.4).
+ from __future__ import annotations
+ 
+ import ast
++import hashlib
+ import importlib
+ import json
+ import os
+@@ -510,6 +511,22 @@ def test_static_closure_on_a_synthetic_tree(tmp_path):
+     assert not _covered("src/pkgx/a.py", ["src/pkg"])
+ 
+ 
++def test_frozen_paths_after_series_s():
++    """Freeze commit FC3 (edit P16's name check in a freeze-test group; review of the freeze fixes 2026-12-22, question 2):
++    round 4 (P-277) brought five, the first below; series S three; the gap check (D64, P-239) five; the SHA-256 of the list (in order, joined by newlines)
++    pins it, so a swapped entry fails too."""
++    frozen = list(R.FROZEN_PATHS)
++    assert len(frozen) == 95 and len(set(frozen)) == 95
++    assert {"experiments/E9_scored_g4/aim_check.py", *("experiments/D28_g4_planner/" + x for x in (
++        "aim.py", "aim_numbers.json", "aim_numbers.sha256", "turn_log.py"))} <= set(frozen)
++    assert {"experiments/E9_scored_g4/pilot_r2/check_plans.py", "experiments/E9_scored_g4/pilot_r2/make_trials.py",
++            "tests/test_g4_check_plans.py"} <= set(frozen)
++    assert {"experiments/D64_scored_plan_checks/" + x for x in (
++        "gap_check.py", "gap_measure.py", "plan_table.py", "test_d64_plan_checks.py", "results/scored_g4_gaps.json")} <= set(frozen)
++    assert hashlib.sha256("\n".join(frozen).encode()).hexdigest() == \
++        "071eb5c96d57e334776b7a915082e8054bb7ef0e790ef5222b1a1bc53971de34"
++
++
+ def test_frozen_paths_exist_and_keep_the_provisional_note():
+     """Every frozen path exists, except the registered scored list, which is written at the freeze (pre-review B4).
+     Until then a scored start is refused (test_scored_start_needs_the_registered_list); a frozen path that does not

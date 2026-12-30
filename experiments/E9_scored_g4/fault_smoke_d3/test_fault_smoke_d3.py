@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import copy
 import datetime
+import functools
 import json
 import os
 import re
@@ -293,7 +294,8 @@ def test_no_mujoco_loaded():
 import approval as A  # noqa: E402
 import fault_records as F  # noqa: E402
 import frozen_check as FC  # noqa: E402
-import gaps_aimed as G  # noqa: E402
+import gaps_aimed as GA  # noqa: E402
+import gaps_here as GH  # noqa: E402
 import reading as RD  # noqa: E402
 import ready as RY  # noqa: E402
 
@@ -406,7 +408,7 @@ def test_the_row_about_the_gaps_speaks_of_one_measurement():
 
 # ---- the frozen code, and round 4's robot in it --------------------------------------------------------------------------
 def test_round4s_launch_commit_and_the_two_lists():
-    assert f"head {FC.PR4_LAUNCH}\n" in (HERE.parent / "pilot_r4/logs/HEAD_at_launch.txt").read_text() and G.LAUNCH == FC.PR4_LAUNCH
+    assert f"head {FC.PR4_LAUNCH}\n" in (HERE.parent / "pilot_r4/logs/HEAD_at_launch.txt").read_text()
     src = (REPO / FC.RUN_PY).read_text(encoding="utf-8")
     frozen, ctrl = FC.constant(src, "FROZEN_PATHS"), FC.controller_paths(REPO)
     assert frozen == list(R.FROZEN_PATHS) and all(FC.under(c, frozen) for c in ctrl)                     # no number here: the freeze adds paths, and the check asks the freeze commit
@@ -480,26 +482,111 @@ def test_the_versions_are_those_of_round_4(monkeypatch):
 
 
 # ---- gaps -------------------------------------------------------------------------------------------------------------------
-def test_gaps_behind_the_planned_stop_are_marked_and_still_named():
-    ops = [{"op": o} for o in ("a_receive", "turn", "b_receive", "a_receive", "turn")]
-    named = ["step 2, transit: touches", "step 3, transit: touches", "turned target of receive 3: 4.0 mm", "after receive 1, arm A back, step 1, turn: touches"]
-    doc = lambda: {"plans": {"1": {"to_ask_about": list(named)}}, "to_ask_about": [f"1: {x}" for x in named]}  # noqa: E731
-    x = G.mark(doc(), [{"draw_seed": 1, "fault": "TF2", "fault_op": 2}], lambda t: {"ops": ops})
-    assert x["plans"]["1"]["never_flown_if_the_robot_stops_as_planned"] == named[1:3] and len(x["to_ask_about"]) == 4 and sum("never flown" in y for y in x["to_ask_about"]) == 2
-    x = G.mark(doc(), [{"draw_seed": 1, "fault": "TF1", "fault_op": 2}], lambda t: {"ops": ops})
-    assert not any("never flown" in y for y in x["to_ask_about"])
+def made_up_gaps(repo: Path, trials: list, change=lambda t, rows: None) -> dict:
+    """A made-up result of gap_check.py for the plans of ``trials``: every path that must be there, 9 mm everywhere. ``change`` alters a plan's rows."""
+    G = GA.GC
+    body = {"kind": G.KIND, "commit": "c" * 40, "settings": {"aim": True, "jump_named_from_rad": 0.2}, "inputs": GH.made_up_inputs(repo), "plans": {}}
+    for t in trials:
+        data = (repo / t["plan"]).read_bytes()
+        ops = json.loads(data)["ops"]
+        aims, rows, recv, n = ANGLES(json.loads(data)), [], None, 0
+        order = {i: None for i in range(len(ops))}
+        for i, o in enumerate(ops):                                                                   # the aimed receive that each step's paths belong to
+            before, n = recv, n + (o["op"] in ("a_receive", "b_receive"))
+            recv = str(n) if o["op"] == "a_receive" and str(n) in aims else None if o["op"] == "a_receive" else recv
+            order[i] = before, recv
+        for i, path, at in sorted(G.must_have(ops, {int(k) for k in aims}), key=str):
+            k = None if at is None else order[i][0] if ops[i]["op"] == "a_receive" and path in (G.LEAVES, "B centres the cube") else order[i][1]
+            rows.append({"op": i, "path": path, "grip_depth": t["hold"], "used_by_trial": True, "word": "free", "below_5_mm": [], "nearest": {"mm": 9.0}, "start_jump_rad": 0.0, **({"aim": {"receive": int(k), "hand_deg": aims[k], "arm_A": at}} if at else {})})
+        change(t, rows)
+        body["plans"][t["plan"]] = {"plan_sha256": G.T.sha(data), "draw": t["draw_seed"], "grip_depth_of_the_trial": t["hold"], "aimed_receives": aims, "paths": rows}
+    return json.loads(json.dumps(body))
 
 
-def test_the_gap_programs_are_round_4s_and_know_the_five_plans(tmp_path):
-    m = G.round4()
-    assert m.RL.SEEDS == G.SEEDS == sorted(M.FAULT_BY_SEED) and m.RL.PLANS == M.PLANS_DEFAULT
-    if not HERE_WORKS:
-        pytest.skip("git does not work here under Linux: the programs come from round 4's launch commit")
-    G.fetch(tmp_path)
-    G.check(tmp_path)
-    (tmp_path / "gap_check.py").write_text("# other\n")
-    with pytest.raises(SystemExit):
-        G.check(tmp_path)
+def joined(body, trials, repo):
+    return GA.together(body, trials, repo, GH.made_up_inputs(repo), HASH)
+
+
+@pytest.fixture
+def five(tmp_path):
+    robot = tmp_path / "experiments/D28_g4_planner/seq_tour.py"
+    robot.parent.mkdir(parents=True)
+    shutil.copy(REPO / "experiments/D28_g4_planner/seq_tour.py", robot)
+    (tmp_path / "kit").mkdir()
+    lay_out(tmp_path / "kit", tmp_path)
+    return tmp_path, json.loads((tmp_path / "kit/trials.json").read_bytes())["trials"]
+
+
+def test_gaps_behind_the_planned_stop_are_marked_and_still_named(five):
+    repo, trials = five
+    at = lambda **k: lambda t, rows: [r.update(word="touches") for r in rows if t["fault"] == k["fault"] and r["op"] == t["fault_op"] + k["step"] and r["op"] >= 0]  # noqa: E731
+    assert joined(made_up_gaps(repo, trials), trials, repo)["to_ask_about"] == []
+    for fault, step, late in (("TF2", 0, False), ("TF2", 1, True), ("TF5", -1, False), ("TF1", 1, False)):
+        x = joined(made_up_gaps(repo, trials, at(fault=fault, step=step)), trials, repo)
+        p = next(p for p in x["plans"].values() if p["fault"] == fault)
+        assert p["to_ask_about"] and p["never_flown_if_the_robot_stops_as_planned"] == (p["to_ask_about"] if late else [])
+        assert len(x["to_ask_about"]) == len(p["to_ask_about"]) and all(("never flown" in y) is late for y in x["to_ask_about"])
+
+
+def test_the_gap_result_is_read_by_round_4s_rule_and_only_if_complete(five):
+    repo, trials = five
+    aimed = next(t for t in trials if ANGLES(json.loads((repo / t["plan"]).read_bytes())))
+    first = lambda f: lambda t, rows: f(rows, next(r for r in rows if (r.get("aim") or {}).get("arm_A") == GA.GC.G.TURNED)) if t is aimed else None  # noqa: E731
+    d = str(aimed["draw_seed"])
+
+    def ask(f):
+        return joined(made_up_gaps(repo, trials, first(f)), trials, repo)["plans"][d]
+    k = next(iter(ANGLES(json.loads((repo / aimed["plan"]).read_bytes()))))
+    fine = ask(lambda rows, r: None)
+    assert set(fine["with_the_angle"].values()) == {9.0} and fine["paths_after_an_aimed_receive"] > 5
+    low = ask(lambda rows, r: r.update(below_5_mm=[{"mm": 4.9}], nearest={"mm": 4.9}))
+    assert low["with_the_angle"][k] == 4.9 and low["to_ask_about"][0].startswith(f"turned target of receive {k}: step") and low["to_ask_about"][0].endswith("free, 4.9 mm")
+    out = ask(lambda rows, r: r.update(word="out of reach"))
+    assert out["with_the_angle"][k] is None and "NOT REACHED" in out["to_ask_about"][0]
+    assert "first posture" in ask(lambda rows, r: r.update(start_jump_rad=0.3))["to_ask_about"][0] and "not measured" in ask(lambda rows, r: r.update(word="not measured"))["to_ask_about"][0]
+    told = ask(lambda rows, r: r.update(word="below the planner's limit"))
+    assert told["to_ask_about"] == [] and len(told["named_but_no_reason_to_stop"]["below_the_planners_own_limit"]) == 1
+    every = lambda b: [r for p in b["plans"].values() for r in p["paths"]]  # noqa: E731
+    with pytest.raises(SystemExit, match="paths are missing"):
+        ask(lambda rows, r: rows.remove(r))
+    for why, f in (("other programs", lambda b: b["inputs"]["programs"].update({"gap_check.py": "0" * 64})), ("other programs", lambda b: b.update(kind=GA.GC.OLD_KIND)), ("turned targets", lambda b: b["settings"].update(aim=False)), ("turned targets", lambda b: b["inputs"].update(aim_numbers_sha256="0")),
+                   ("planner's files", lambda b: b["inputs"]["planner_files"].update({"x.py": "0"})), ("exactly the five", lambda b: b["plans"].pop(aimed["plan"])), ("another plan", lambda b: b["plans"][aimed["plan"]].update(plan_sha256="0")),
+                   ("angles", lambda b: b["plans"][aimed["plan"]]["aimed_receives"].update({k: [1.0, 1.0, 1.0]})),
+                   ("the scene is another", lambda b: b["inputs"].update(scene_sha256="0" * 64)), ("robot's shapes", lambda b: b["inputs"].update(files_outside_the_repository={"number": 1, "sha256_of_all": "0"})), ("another version", lambda b: b["inputs"].update(versions={"mujoco": "9.9"})),
+                   ("planner's files", lambda b: b["inputs"].update(planner_files={})), ("unknown words: looks fine", lambda b: every(b)[0].update(word="looks fine")),
+                   ("belong to no trial", lambda b: [r.update(used_by_trial=False, word="touches") for r in every(b) if not r.get("aim")]), ("belong to no trial", lambda b: b["plans"][aimed["plan"]]["paths"].append({**every(b)[0], "grip_depth": "straddle", "used_by_trial": False, "word": "touches"}))):
+        b = made_up_gaps(repo, trials)
+        f(b)
+        with pytest.raises(SystemExit, match=why):
+            joined(b, trials, repo)
+
+
+def test_round_4s_own_gaps_come_out_the_same(monkeypatch):
+    """Round 4's ten plans, measured again by today's programs (D64 results): the same smallest gaps at the turned targets as round 4's two halves gave, and nothing named."""
+    import gzip
+    body = json.loads(gzip.decompress((REPO / GA.D64 / "results/round4_gaps_2026-12-30.json.gz").read_bytes()))["body"]
+    then = json.loads((HERE.parent / "pilot_r4/gaps.json").read_bytes())["plans"]
+    monkeypatch.setattr(GA.GC, "programs", lambda: body["inputs"]["programs"])                       # the result says itself what it rests on
+    trials = [{"plan": n, "draw_seed": p["draw"], "hold": p["grip_depth_of_the_trial"], "fault": "TF1", "fault_op": 0} for n, p in body["plans"].items()]
+    now = GA.together(body, trials, REPO, body["inputs"], HASH)
+    assert now["to_ask_about"] == [] and set(now["plans"]) == set(then) and len(then) == 10
+    for d, p in now["plans"].items():
+        assert p["plan_sha256"] == then[d]["plan_sha256"] and p["with_the_angle"].keys() == then[d]["with_the_angle"].keys()
+        assert all(abs(v - then[d]["with_the_angle"][k]) < 0.0051 for k, v in p["with_the_angle"].items())
+
+
+def test_the_gap_programs_must_be_those_of_the_freeze(tmp_path):
+    (tmp_path / GA.D64).mkdir(parents=True)
+    for f in GA.GC.TOOL:
+        shutil.copy(REPO / GA.D64 / f, tmp_path / GA.D64 / f)
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "x")
+    freeze = _git(tmp_path, "rev-parse", "HEAD")
+    assert GA.programs(freeze, tmp_path) == []
+    (tmp_path / GA.D64 / "gap_measure.py").write_text("# other\n")
+    assert [x for x in GA.programs(freeze, tmp_path) if "gap_measure.py" in x] == GA.programs(freeze, tmp_path) != []
+    assert len(GA.programs("0" * 40, tmp_path)) == 3 and GA.main(["programs"]) == GA.main(["together"]) == 2
 
 
 # ---- can today's programs read a fault record that today's robot writes? ---------------------------------------------------
@@ -670,7 +757,7 @@ def test_what_the_judges_now_read_alike():
 
 
 # ---- list, plans, gaps, switches -------------------------------------------------------------------------------------------
-def lay_out(d: Path, repo: Path) -> None:
+def lay_out(d: Path, repo: Path, freeze: str = HASH) -> None:
     """Made-up plans, list, gate and gaps in ``d`` (the kit's folder in ``repo``)."""
     plans = repo / "experiments/D28_g4_planner/results/compiled/smoke_d3"
     plans.mkdir(parents=True, exist_ok=True)
@@ -680,17 +767,18 @@ def lay_out(d: Path, repo: Path) -> None:
     doc, _, _ = M.build(plans, repo)
     (d / "trials.json").write_text(json.dumps(doc), encoding="utf-8")
     (d / "plan_check.json").write_text(json.dumps({"per_seed": {str(s): {"gates_failed": []} for s in M.FAULT_BY_SEED}}))
-    (d / "gaps.json").write_text(json.dumps({"plans": {str(t["draw_seed"]): {"plan_sha256": M.AIMS.sha(repo / t["plan"]), "with_the_angle": {k: 12.0 for k in ANGLES(json.loads((repo / t["plan"]).read_bytes()))}, "paths_after_an_aimed_receive": 9, "to_ask_about": []} for t in doc["trials"]}}))
+    (d / "gaps.json").write_text(json.dumps({"freeze": freeze, "programs": GA.GC.programs(), "plans": {str(t["draw_seed"]): {"plan_sha256": M.AIMS.sha(repo / t["plan"]), "with_the_angle": {k: 12.0 for k in ANGLES(json.loads((repo / t["plan"]).read_bytes()))}, "paths_after_an_aimed_receive": 9, "to_ask_about": []} for t in doc["trials"]}}))
 
 
 def test_ready(tmp_path):
+    ready = functools.partial(RY.problems, freeze=HASH)
     d, robot = tmp_path / "kit", tmp_path / "experiments/D28_g4_planner/seq_tour.py"
     d.mkdir()
     robot.parent.mkdir(parents=True)
     shutil.copy(REPO / "experiments/D28_g4_planner/seq_tour.py", robot)
-    assert "trials.json is missing" in RY.problems(d, tmp_path)[0]
+    assert "trials.json is missing" in ready(d, tmp_path)[0]
     lay_out(d, tmp_path)
-    assert RY.problems(d, tmp_path) == [] and "no gap has to be accepted" in RY.problems(d, tmp_path, "P-9999", "P-10000")[0]
+    assert ready(d, tmp_path) == [] and "no gap has to be accepted" in ready(d, tmp_path, "P-9999", "P-10000")[0]
     (tmp_path / "docs").mkdir()
 
     def but(name, f, row=None):
@@ -700,15 +788,17 @@ def test_ready(tmp_path):
         (d / name).write_text(json.dumps(x))
         g, p = RY.checksums(d, tmp_path)
         (tmp_path / "docs/DECISION_LOG.md").write_text(GOOD + "\n" + (row or gap_row)(g, p), encoding="utf-8")
-        bad = RY.problems(d, tmp_path), RY.problems(d, tmp_path, "P-9999", "P-10000", TODAY)
+        bad = ready(d, tmp_path), ready(d, tmp_path, "P-9999", "P-10000", TODAY)
         (d / name).write_text(old)
         return bad
     aimed = lambda x: next(p for p in x["plans"].values() if p["with_the_angle"])  # noqa: E731
     named = lambda x: aimed(x).update(to_ask_about=["step 1: touches", "step 2, transit: free, 4.0 mm"])  # noqa: E731
-    for name, f in (("trials.json", lambda x: x["trials"][0].update(fault_op=x["trials"][0]["fault_op"] + 5)), ("plan_check.json", lambda x: x["per_seed"]["28139"].update(gates_failed=["G1"])), ("gaps.json", lambda x: aimed(x).update(plan_sha256="x")), ("gaps.json", lambda x: aimed(x).update(with_the_angle={})),
+    for name, f in (("trials.json", lambda x: x["trials"][0].update(fault_op=x["trials"][0]["fault_op"] + 5)), ("plan_check.json", lambda x: x["per_seed"]["28139"].update(gates_failed=["G1"])), ("gaps.json", lambda x: aimed(x).update(plan_sha256="x")), ("gaps.json", lambda x: x.update(programs={**x["programs"], "gap_check.py": "0" * 64})), ("gaps.json", lambda x: x.pop("programs")), ("gaps.json", lambda x: x.update(freeze="1" * 40)), ("gaps.json", lambda x: x.pop("freeze")), ("gaps.json", lambda x: aimed(x).update(with_the_angle={})),
                     ("gaps.json", lambda x: (named(x), aimed(x)["with_the_angle"].update({next(iter(aimed(x)["with_the_angle"])): 4.9}))), ("gaps.json", lambda x: (named(x), aimed(x).update(paths_after_an_aimed_receive=0)))):
         a, b = but(name, f)
         assert a and b, name                                                                        # these no row can accept
+    assert "other gap programs" in but("gaps.json", lambda x: x.update(programs={}))[1][0] and "measured for the freeze 1111" in but("gaps.json", lambda x: x.update(freeze="1" * 40))[1][0]
+    assert "none was given" in RY.problems(d, tmp_path)[0]
     a, b = but("gaps.json", named)
     assert "the user decides" in a[-1] and "**D-3 may go on with its gaps as measured:** gap file `" in a[-1] and "2 named." in a[-1] and a[0].endswith("step 1: touches")
     assert b == []                                                                                   # the way on
@@ -721,11 +811,11 @@ def test_ready(tmp_path):
     (tmp_path / "docs/DECISION_LOG.md").write_text(log, encoding="utf-8")
     for more, fine in (("", True), ("\n| P-10001 | P-10000 is withdrawn | RECORDED 2026-12-31 |", False)):
         other.write_text(log + more, encoding="utf-8")
-        assert (RY.problems(d, tmp_path, "P-9999", "P-10000", TODAY, other) == []) is fine
+        assert (ready(d, tmp_path, "P-9999", "P-10000", TODAY, other) == []) is fine
     (d / "gaps.json").write_text(old)
     assert but("gaps.json", named, lambda g, p: gap_row(g, p, 1))[1] and but("gaps.json", named, lambda g, p: gap_row("c" * 64, p))[1] and but("gaps.json", named, lambda g, p: gap_row(g, "c" * 64))[1]
     robot.write_text(re.sub(r"(?m)^AIM = True", "AIM = False", robot.read_text(encoding="utf-8")), encoding="utf-8")
-    assert "AIM is not True" in RY.problems(d, tmp_path)[0]
+    assert "AIM is not True" in ready(d, tmp_path)[0]
 
 
 # ---- the whole way, with made-up records -----------------------------------------------------------------------------------
@@ -734,9 +824,9 @@ way = pytest.mark.skipif(not HERE_WORKS, reason="git does not work here under Li
 ROW = "P-9999"
 
 
-def save(d, msg="dry run"):
+def save(d, msg="dry run", *more):
     _git(d, "add", "-A", "--sparse", ".")
-    _git(d, "commit", "-q", "-m", msg)
+    _git(d, "commit", "-q", "-m", msg, *more)
     on_github(d)
     return _git(d, "rev-parse", "HEAD")
 
@@ -765,12 +855,12 @@ def clone(tmp_path_factory):
     (fake / "xarm7_g2_1305+_gripper_calibration.json").write_text("{}")
     run = d / FC.RUN_PY
     run.write_text(re.sub(r"(?m)^FROZEN = \w+", "FROZEN = True", run.read_text(encoding="utf-8")), encoding="utf-8")
-    freeze = save(d, "a made-up freeze")
+    freeze = save(d, "a made-up freeze", "--allow-empty")                                        # empty where the code is frozen already: the real freeze commit is then behind it
     log = d / "docs/DECISION_LOG.md"
     log.write_text(log.read_text(encoding="utf-8") + "\n" + GOOD.replace(HASH, freeze) + "\n", encoding="utf-8")
     for x in ("trials.json", "plan_check.json", "gaps.json", "logs", "run"):                       # once the real tours are flown, their files are committed: out of this copy
         shutil.rmtree(d / K / x) if (d / K / x).is_dir() else (d / K / x).unlink(missing_ok=True)
-    lay_out(d / K, d)
+    lay_out(d / K, d, freeze)
     save(d)
     return d
 
@@ -873,22 +963,14 @@ def test_whole_way_refusals(clone):
 
 
 def measured(d, touch: bool):
-    """Made-up results of the two measuring programs for the five plans, in measure_gaps.sh's work folder."""
-    import hashlib as h
+    """A made-up result of gap_check.py for the five plans, in measure_gaps.sh's work folder."""
     w = d / K / "gaps_work"
     shutil.rmtree(w, ignore_errors=True)
     w.mkdir()
     ts = json.loads((d / K / "trials.json").read_bytes())["trials"]
-    row = lambda **k: {"used_by_trial": True, "word": "free", "op": 1, "path": "transit", "below_5_mm": [], "nearest": {"mm": 9.0}, **k}  # noqa: E731
-    later = [row(posture=p, path=x) for p in ("back", "still turned") for x in ("arm A turns back with the cube", "turn")]
-    P = {f: h.sha256(subprocess.run(["git", "-c", "safe.directory=*", "-C", str(REPO), "show", f"{G.LAUNCH}:{G.D64}/{f}"], capture_output=True).stdout).hexdigest() for f in G.PROGRAMS}
-    aimed, paths = {"plans": {}}, {"body": {"inputs": {"programs": P}, "plans": {}}}
-    for t in ts:
-        s, n = M.AIMS.sha(d / t["plan"]), str(t["draw_seed"])
-        aimed["plans"][n] = {"plan_sha256": s, "receives": {k: {"with the angle": {"reached": True, "least_mm": 12.0}, "after": {"reached": True, "rows": later}} for k in ANGLES(json.loads((d / t["plan"]).read_bytes()))}}
-        paths["body"]["plans"][n] = {"draw": t["draw_seed"], "plan_sha256": s, "paths": [row(word="touches") if touch and t["fault"] == "TF2" else row()]}
-    for n, x in (("plans", {}), ("aimed", aimed), ("paths", paths)):
-        (w / f"{n}.json").write_text(json.dumps(x))
+    body = made_up_gaps(d, ts, lambda t, rows: rows[0].update(word="touches") if touch and t["fault"] == "TF2" else None)
+    (w / "plans.json").write_text("{}")
+    (w / "paths.json").write_text(json.dumps({"sha256": GA.GC.T.sha(GA.GC.canonical(body)), "body": body}))
 
 
 @way
@@ -904,7 +986,7 @@ def test_whole_way_gaps_a_closed_window_and_the_users_yes(clone):
         assert code == 2 and not (d / K / "gaps.json").exists(), text
         (d / K / "gaps_paths.json.gz").rmdir()
         code, text = go(d, "measure_gaps.sh")
-        assert code == 0 and "ALL GAPS IN ORDER" in text and all((d / K / f).is_file() for f in ("gaps.json", "gaps_aimed.json", "gaps_paths.json.gz")), text
+        assert code == 0 and "ALL GAPS IN ORDER" in text and all((d / K / f).is_file() for f in ("gaps.json", "gaps_paths.json.gz")), text
         (d / K / "gaps.json").unlink()
         measured(d, touch=True)
         code, text = go(d, "measure_gaps.sh")

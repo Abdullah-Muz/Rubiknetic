@@ -1,0 +1,59 @@
+WAITS FOR THE USER'S YES. Applied nowhere; not read by a second reader. Question and text for the pre-registration: TEXTS.md in this folder.
+Y3a, after C1R4: criteria.py, a program error in a scored fault tour fails the tour (NOT PASSED) instead of the run (INVALID).
+
+diff --git a/experiments/E9_scored_g4/criteria.py b/experiments/E9_scored_g4/criteria.py
+index 66af5fb2..a173a611 100644
+--- a/experiments/E9_scored_g4/criteria.py
++++ b/experiments/E9_scored_g4/criteria.py
+@@ -2095,7 +2095,11 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None,
+                             e.get("carries"), e.get("aim_angles"), e.get("exp"))
+         r["block"] = block_of(e)
+         r["scored"] = e.get("scored", True)
+-        if e.get("block") and record_block(rec) != e["block"]:       # pre-review B2: never judged as another kind
++        # §7.3 against §5.6: a program error after the first step is a failing record, not a broken run. The tour returned
++        # nothing, so the record has no fault field to compare; it is counted in its registered block and can never pass
++        # (5.1 harness). A record that does carry a fault field is compared as before (user decision, Y3a).
++        crashed = isinstance(rec.get("harness_exception"), str) and rec["harness_exception"] != "" and "fault" not in rec
++        if e.get("block") and record_block(rec) != e["block"] and not crashed:       # pre-review B2: never judged as another kind
+             problems.append(f"record {tid}: registered block {e['block']} but the record's fault "
+                             f"{rec.get('fault')!r} belongs to {record_block(rec)}")
+         if STORED_PASS_RULE not in (None,) + STORED_PASS_RULES:
+diff --git a/tests/test_g4_judges_agree.py b/tests/test_g4_judges_agree.py
+index 3e3ed98c..28e77f20 100644
+--- a/tests/test_g4_judges_agree.py
++++ b/tests/test_g4_judges_agree.py
+@@ -77,6 +77,25 @@ def test_program_error_and_void_start_fail_the_tour_not_the_run(tmp_path, mode,
+     assert not j["pass"] and ("5.1 harness" if what == "exception" else "5.1 pre-t0") in j["ids"]
+ 
+ 
++@pytest.mark.parametrize("seed", [1, 3])                                # a clean and a fault tour
++def test_a_program_error_leaves_the_run_not_passed_in_both_judges(tmp_path, seed):
++    """Until this patch the verdict called the scored run INVALID if the error hit a fault tour (no fault field to compare with
++    the registered block), and NOT PASSED if it hit a clean one."""
++    root, out, tf = _run(tmp_path, "exception", seed)
++    man = json.loads((out / "MANIFEST.json").read_text())
++    blocks = {t["tid"]: C.FAULT_BLOCK.get(t.get("fault"), "G4-1") for t in man["trials"]}
++    entries = [{"id": t["tid"], "record": json.loads((out / t["exp"] / f"{t['tid']}.json").read_text()), "block": blocks[t["tid"]]} for t in man["trials"]]
++    res = C.aggregate(entries)
++    bad = man["trials"][seed - 1]["tid"]
++    assert res["status"] == "NOT PASSED" and bad in res["failed"] and any("5.1 harness" in f for f in res["failed"][bad])
++    assert res["records"][bad]["block"] == blocks[bad]                                                   # counted where it is registered
++    for change in ({"fault": None}, {"harness_exception": ""}, {"harness_exception": None}):              # nothing else profits from it
++        e2 = copy.deepcopy(entries)
++        rec = next(x for x in e2 if x["id"] == bad)["record"]
++        rec.update(change)
++        assert (C.aggregate(e2)["status"] == "INVALID") is (blocks[bad] != "G4-1"), change
++
++
+ def test_what_a_crashed_or_void_record_does_carry_is_still_checked(tmp_path):
+     root, out, tf = _run(tmp_path, "exception", 3)
+     tid = V4.check_run(root, out, tf, False)["manifest"]["trials"][2]["tid"]
+diff --git a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+index f4691128..9d922169 100644
+--- a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
++++ b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+@@ -648,3 +648,3 @@ def test_known_differences_between_the_judges():
+     entry = lambda block: {"id": "x", "record": error, "block": block, "scored": True}  # noqa: E731
+-    assert C.aggregate([entry("G4-4")])["status"] == "INVALID" and C.aggregate([entry("G4-1")])["status"] == "NOT PASSED"
++    assert C.aggregate([entry("G4-4")])["status"] == C.aggregate([entry("G4-1")])["status"] == "NOT PASSED"       # INVALID until Y3a
+     assert C.aggregate([{k: v for k, v in entry("").items() if k != "block"}])["status"] == "NOT PASSED"           # D-3 has no blocks

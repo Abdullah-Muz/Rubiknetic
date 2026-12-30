@@ -23,7 +23,7 @@ if [ "${1:-}" = --end ]; then
   echo "INCOMPLETE: given up by hand, $(date -u +%Y-%m-%dT%H:%M:%SZ): $2" | tee "$L/PILOT_INCOMPLETE"; exit 4
 fi
 pushed; model_there; disk_there
-$P -B "$D/ready.py" --start "$ROW" ${GO:+--go-on "$GO"} --also-log "$MAINLOG" || die "list, plans, gaps or switches are not in order"
+$P -B "$D/ready.py" --freeze "$FREEZE" --start "$ROW" ${GO:+--go-on "$GO"} --also-log "$MAINLOG" || die "list, plans, gaps or switches are not in order"
 committed "$T" "$D/plan_check.json" "$D/gaps.json" "$D/D3_READINGS_BEFORE_RUN.md" $($P -B "$D/ready.py" plans)
 ARGS="smoke --trials $T --smoke-dir $D/run"
 $P -B -u experiments/E9_scored_g4/run.py $ARGS --dry-run || die "the runner refuses the list"
