@@ -24,18 +24,16 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 1. **The start** (always): plans, gaps and tours, all five, at one freeze commit (all 40 digits). Put in the freeze commit, the date and the user's answer, word for word.
 2. **The gaps** (only after `STOP, THE USER DECIDES`, and only if he accepts them): `run_smoke.sh --approval P-NNN --check` prints its first sentence with the right checksums and the number. It stands after the first row. Then every start is called with `--approval P-NNN --gaps P-MMM`.
 
-**The programs refuse such a row if**
-- its first sentence is not that of the draft, letter by letter, or it does not quote question and answer once;
-- the answer does not begin with yes, ok, okay, approved, agreed, sure or go ahead, or holds: not, but, only, except, unless, until, if, wait, later, after, when, first, one, or a "no" (except "no objection", "no problem", "no concern", "no further question"). An answer with a condition is no plain yes: ask again. Never change what the user has said;
-- it says anywhere else: not yet, nobody, no one, unless, provided that, on condition, withdrawn, revoked, postponed, on hold, standing approval, P-214, "not be started", "not to be flown" and the like, or "only" before a tour, a number, first, after, when, once or if. ("If a tour fails, the scored run does not start" and "until the user has decided" are fine.);
-- it names a second freeze commit (other commits may be named), or its date does not exist, lies in the future, or is older than the question.
+**Three rules, applied by `approval.py`:**
+1. **The row is the draft, letter by letter.** Free are the places in `<...>` alone: freeze commit, date, answer (for the gaps also the two checksums, the number and what he was shown). Nothing may be added, not even something harmless; that goes into another row. Dates must exist, not lie in the future, and the question must not be younger than the decision.
+2. **The user's answer is one of these, word for word** (capitals and closing punctuation do not matter): yes, yep, ok, okay, approved, all approved, I approve, I approve(d) your recommendations, approved go with your recommendations (with a comma after "approved"), go ahead, do it, start it. Alone, or two of them joined by a comma, a full stop or "and"; "please" or "no objections" may stand with it. **With any other answer the user is asked again,** also if it sounds like a yes. Never change what he has said.
+3. **Any later line of the log that speaks of the same matter ends the approval, whatever it says:** D-3 (with any hyphen or none), planned faults, fault tours, fault smoke, practice tours, one of the five seeds, TF1 to TF5, the first seven digits of the freeze commit, or the number of one of the two rows. Not counted: the one row about the gaps named with `--gaps`, and a RECORDED row that begins `**D-3, for information only:**`. A later "no" to the gaps therefore ends an earlier yes. So:
+   - results and notes about D-3 begin with that sentence. **Never write with it that the user has stopped or changed something;** for that any other wording ends the approval by itself;
+   - if another decision has to name D-3, also as "NOT covered: D-3", the start row is written once more after it, with a new number (same question and answer), and the commands get the new number.
 
-**What ends its force: any later line of the log that names D-3, "planned fault", "fault tours", "fault smoke" or the row, whatever it says**, also "NOT covered: D-3" in another decision. Two kinds of rows do not: the row about the gaps, and a RECORDED row that begins `**D-3, for information only:**`. So:
-- results and notes about D-3 begin with that sentence. **Never write with it that the user has stopped or changed something;** for that any other wording ends the approval by itself;
-- if another decision has to name D-3, the start row is written once more after it, with a new number (same question and answer, and a word that nothing has changed), and the commands get the new number.
+**What no program can catch: a general stop that names none of this,** such as "no simulation until further notice". Whoever writes such a row, or reads one, stops D-3 by hand. Nor does a program see whether the user was really asked.
 
-**Every start asks two logs: that of the clone and that on GitHub's `main` at that moment.** A yes taken back on `main` is seen at the next start (not while a start is running: then Ctrl-C). Without internet there is no start; giving up (`--end`) works without.
-A row can still lie (`INFERENCE`): no program sees whether the user was really asked.
+**Every start asks two logs: that of the clone and that on GitHub's `main` at that moment.** A yes taken back on `main` is seen at the next start (not while a start is running: then Ctrl-C). Without internet there is no start; giving up (`--end`) works without. On a slow line the fetch may need more than 120 seconds: `... -- env D3_FETCH_S=600 bash experiments/...`.
 
 ## Git between the steps (PowerShell, Windows git, never while a program runs in the clone)
 

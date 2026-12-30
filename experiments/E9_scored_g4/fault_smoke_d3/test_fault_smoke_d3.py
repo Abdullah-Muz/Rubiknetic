@@ -303,11 +303,25 @@ import starts as S4  # noqa: E402
 LOG = (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8")
 HASH = "0123456789abcdef0123456789abcdef01234567"
 TODAY = datetime.date.today()
-GOOD = f'| P-9999 | **D-3 may be started:** all five planned-fault tours ({A.TOURS}), with their plans and gaps, at freeze commit `{HASH}`. Question, {TODAY}: "May I start them?" Answer: "Yes". NOT covered: the scored run | APPROVED by the user {TODAY} |'
+
+
+def fill(name, row, answer="Yes", **places):
+    """The draft of LOG_ROW_DRAFT.md with its places filled in."""
+    x = A.draft(name).replace(name, row, 1)
+    for a, b in {"DATE": str(TODAY), "ANSWER": answer, "FREEZE": HASH, "GAPS": "a" * 64, "PLANS": "b" * 64, "N": "2", "SHOWN": "tour 28137, arm A beside the stand, 4.2 mm; tour 28141, behind the planned stop, 3.9 mm", **places}.items():
+        x = x.replace(f"<{a}>", str(b))
+    return x
+
+
+GOOD = fill("P-NNN", "P-9999")
+
+
+def gap_row(g="a" * 64, p="b" * 64, n=2, name="P-10000", answer="Yes"):
+    return fill("P-MMM", name, answer, GAPS=g, PLANS=p, N=n)
 
 
 def test_every_row_that_exists_is_refused():
-    names = [x[0] for x in A.rows(LOG)]
+    names = re.findall(r"^\|\s*(P-\d+)\s*\|", LOG, re.M)
     assert len(names) > 250 and {"P-188", "P-201", "P-290", "P-293", "P-296"} <= set(names)
     assert not re.search(r"\*\*D-3 may (be started|go on)", LOG), "a row allows D-3 now: this test has done its work and is to be changed with that row"
     for r in names:
@@ -315,93 +329,79 @@ def test_every_row_that_exists_is_refused():
             A.freeze_commit(LOG, r)
 
 
-def refused(log, row="P-9999"):
+def refused(log, row="P-9999", **k):
     with pytest.raises(ValueError) as e:
-        A.freeze_commit(log, row, TODAY)
+        A.freeze_commit(log, row, TODAY, **k)
     return str(e.value)
 
 
-def test_only_a_plain_yes_of_the_user_counts():
+def test_the_drafts_as_they_stand():
+    page = (HERE / "LOG_ROW_DRAFT.md").read_text(encoding="utf-8")
+    start, gaps = A.draft("P-NNN"), A.draft("P-MMM")
+    asked = [x[2:] for x in page.splitlines() if x.startswith("> ")]
+    assert len(asked) == 2 and f'"{asked[0]}"' in start and f'"{asked[1]}"' in gaps                   # what is asked is what is quoted
+    assert sorted(set(re.findall(r"<[A-Z]+>", start))) == ["<ANSWER>", "<DATE>", "<FREEZE>"] and set(re.findall(r"<[A-Z]+>", start + gaps)) == set(A.PLACES)
+    assert start.startswith("| P-NNN | **D-3 may be started:** all five planned-fault tours (" + ", ".join(f"{s} {f}" for s, f in M.FAULT_BY_SEED.items()) + ")")
     assert A.freeze_commit(LOG + "\n" + GOOD, "P-9999", TODAY) == HASH
-    user = f"APPROVED by the user {TODAY}"
-    assert A.freeze_commit(GOOD.replace(user, f"**APPROVED (USER DECISION {TODAY})**"), "P-9999", TODAY) == HASH
-    start = "**D-3 may be started:** all five"
-    cases = [
-        ("**D-3 may be started:**", "**D-3 may be started only after the scored run:**"), ("**D-3 may be started:**", "**D-3 may be started? The user was asked. No, not yet:**"), ("**D-3 may be started:**", "**D-3 may be started by nobody yet:**"), ("**D-3 may be started:**", "**D-3 may not be started:**"),
-        (start, "**D-3 is prepared; NOT covered: that D-3 may be started:** all five"), ("28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5", "28135 TF1"), (start, "**D-3 may be started:** one of the five"),
-        ("NOT covered: the scored run", "Only 28135 for now"), ("NOT covered: the scored run", "NOT covered: the scored run. 28143 not yet"), ("NOT covered: the scored run", "It holds unless the laptop is needed"), ("NOT covered: the scored run", "It is on hold"), ("NOT covered: the scored run", "They may be flown only after the scored run"), ("NOT covered: the scored run", "28143 is not to be flown"),
-        ('Answer: "Yes"', 'Answer: "No"'), ('Answer: "Yes"', 'Answer: "Yes, but wait"'), ('Answer: "Yes"', 'Answer: "Yes, after the weekend"'), ('Answer: "Yes"', 'Answer: "Which tours?"'), ('Answer: "Yes"', 'Answer: "Yes", then: Answer: "No"'), ('Answer: "Yes"', "He said yes"), ('Answer: "Yes"', 'Answer: "Yes" by his standing approval'),
-        (user, f"RECORDED {TODAY}"), (user, user + " (order and preparation only)"), (user, "**APPROVED (USER STANDING APPROVAL, P-214)**"), (user, "APPROVED by the user 2027-99-99"), (user, f"APPROVED by the user {TODAY + datetime.timedelta(1)}"), (user, f"APPROVED by the user {TODAY - datetime.timedelta(1)}"),
-        (f"`{HASH}`", "`0123abcdef`"), ("the scored run", f"the scored run; the older freeze commit `{HASH[::-1]}`"), (f", at freeze commit `{HASH}`", "")]
-    for old, new in cases:
-        assert old in GOOD
-        refused(GOOD.replace(old, new))
-    for no in ("Yes, if the gaps are fine", "OK, but only the first", "Yes. Not before Friday", "Yes, no, wait", "Maybe", "No objections? I have one"):
-        refused(GOOD.replace('Answer: "Yes"', f'Answer: "{no}"'))
+    A.gaps_accepted(GOOD + "\n" + gap_row(), "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
+    refused(start.replace("P-NNN", "P-9999"))                                                          # not filled in
+
+
+def test_a_start_row_is_the_draft_letter_by_letter():
+    user, end = f"APPROVED by the user {TODAY}", "NOT covered: "
+    for more in ("Only these two tours: 28135, 28137. ", "Without TF5. ", "Not before Friday. ", "The plans only. ", "Taken back by the user. ", "Cancelled by the user. ", "Superseded by P-10001. ", "Something harmless. ", " "):
+        for x in (GOOD.replace(end, more + end), GOOD.replace(f" | {user}", f". {more.strip()} | {user}"), GOOD.replace("Question, ", more + "Question, ")):
+            assert x != GOOD and "letter by letter" in refused(x), x
+    for old, new in (("**D-3 may be started:**", "**D-3 may be started only after the scored run:**"), ("28143 TF5", "28143 TF4"), ("all five", "All five"), (user, f"RECORDED {TODAY}"), (user, user + " (order and preparation only)"), (user, f"**APPROVED (USER DECISION {TODAY})**"), (f"`{HASH}`", "`0123abcdef`"), ("May I start", "May I not start")):
+        assert old in GOOD and "letter by letter" in refused(GOOD.replace(old, new))
+    for day in ("2027-99-99", str(TODAY + datetime.timedelta(1))):
+        refused(GOOD.replace(user, f"APPROVED by the user {day}"))
+    assert "younger" in refused(GOOD.replace(user, f"APPROVED by the user {TODAY - datetime.timedelta(1)}"))
     for name in ("P-999", "9999", "", None, "P-9999|"):
         refused(GOOD, name)
     refused(GOOD + "\n" + GOOD)
 
 
-def test_a_natural_yes_is_accepted():
-    for yes in ("OK", "Yes. No objections", "yes, go ahead", "Approved.", "Go ahead, no problem"):
-        assert A.freeze_commit(GOOD.replace('Answer: "Yes"', f'Answer: "{yes}"'), "P-9999", TODAY) == HASH, yes
-    for more in ("If a tour fails, the scored run does not start", "The scored run waits until the user has decided", "Kit: `64aa6898`, read by a second reader", "One simulation at a time, but the other project may run beside it", "Told: only few faults are shown"):
-        assert A.freeze_commit(GOOD.replace("NOT covered: the scored run", more), "P-9999", TODAY) == HASH, more
+def test_which_answers_are_a_yes():
+    for yes in ("Yes", "yep", "OK", "okay.", "Approved", "all approved", "I approve", "I approve your recommendations", "I approved your recommendations.", "approved, go with your recommendations", "Go ahead!", "do it", "Start it", "Yes, go ahead", "ok and start it", "Yes, approved", "yes please", "Yes, please", "Yes. No objections", "Ok, no objections.",
+                "please start it", "Yes, do it please", "Yes, and go ahead"):
+        assert A.freeze_commit(fill("P-NNN", "P-9999", yes), "P-9999", TODAY) == HASH, yes
+    for no in ("Yes for TF1 and TF2", "Yes, once the laptop is free", "Ok, hold on", "Yes, never mind, cancel it", "No", "Yes, but wait", "Yes, if the gaps are fine", "Not yet", "Maybe", "No objections", "please", "", "Yes?", "Yes, yes, yes", "Yes, after the weekend", "Which tours?", "Yes, tomorrow", "go", "I approve the first", "do it later", "Yes, no"):
+        assert "ask the user again" in refused(fill("P-NNN", "P-9999", no)), no
+        with pytest.raises(ValueError, match="ask the user again"):
+            A.gaps_accepted(GOOD + "\n" + gap_row(answer=no), "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
 
 
-def later_rows(log, more):
-    return log + "\n" + more
-
-
-def test_any_later_line_about_d3_ends_the_yes():
+def test_any_later_line_about_the_same_matter_ends_the_yes():
     d = "2026-12-31"
-    ends = (f"| P-10000 | USER: D-3 is not to be started for now | RECORDED {d} |", f"| P-10000 | **D-3 is on hold** because of the laptop | RECORDED {d} |", f"| P-10000 | The user has stopped D-3 (P-9999) | DONE {d} |", f"| P-10000 | **The planned-fault tours are not flown** | APPROVED by the user {d} |",
-            f"| P-10000 | **P-9999 is withdrawn** | RECORDED {d}", "P-10000: the user has stopped the fault tours", f"| P-10000 | **The fault smoke tours wait** | RECORDED {d} |", f"| P-10000 | **P-9999 changes:** two tours | APPROVED (USER DECISION {d}) |", f"| P-10000 | **Another matter.** NOT covered: D-3 | APPROVED by the user {d} |",
-            f"| P-10000 | **D-3, for information only:** the user has changed his mind | APPROVED by the user {d} |", f"| P-10000 | As said, **D-3, for information only:** x | RECORDED {d} |", GOOD.replace("P-9999", "P-10000"))
+    ends = [f"| P-10000 | {x} | {s} {d} |" for x, s in (("USER: D-3 is not to be started for now", "RECORDED"), ("**D-3 is on hold** because of the laptop", "RECORDED"), ("The user has stopped D-3 (P-9999)", "DONE"), ("**The planned-fault tours are not flown**", "APPROVED by the user"), ("**The fault smoke tours wait**", "RECORDED"),
+                                                       ("**P-9999 changes:** two tours", "RECORDED"), ("**Another matter.** NOT covered: D-3", "APPROVED by the user"), ("**D-3, for information only:** the user has changed his mind", "APPROVED by the user"), ("As said, **D-3, for information only:** x", "RECORDED"),
+                                                       ("Nothing flies at `0123456`", "RECORDED"), ("Nothing flies at 0123456789ab", "RECORDED"), *((f"No tour with {s}", "RECORDED") for s in M.FAULT_BY_SEED), *((f"No {f} for now", "RECORDED") for f in M.FAULT_BY_SEED.values()), ("The practice tours wait", "RECORDED"), ("D 3 waits", "RECORDED"),
+                                                       *((f"D{h}3 waits", "RECORDED") for h in ("‐", "‑", "–", "—", "−", "")), ("planned‑fault flights wait", "RECORDED"))]
+    ends += [f"| P-10000 | **P-9999 is withdrawn** | RECORDED {d}", "P-10000: the user has stopped the fault tours", f"| P-10000 | **D-3, for information only:** stopped | RECORDED {d}", GOOD.replace("P-9999", "P-10000"), gap_row(answer="No"), gap_row()]
     for x in ends:
-        assert "later than P-9999" in refused(later_rows(GOOD, x)), x
+        assert "later than P-9999" in refused(GOOD + "\n" + x), x
         if x.startswith("| P-10000"):
             assert "P-10000, later than P-9999" in refused(x + "\n" + GOOD), x                        # a higher number further up is later, too
-        assert A.freeze_commit(x.replace("P-10000", "P-9998") + "\n" + GOOD, "P-9999", TODAY) == HASH         # an earlier one does not
-    for x in (f"| P-10000 | **D-3, for information only:** five plans made, gaps in order (P-9999) | RECORDED {d} (FACT) |", f"| P-10000 | **Something else** | APPROVED by the user {d} |", gap_row(), "| G4 Bimanual autonomy | **AUTHORISED** |"):
-        assert A.freeze_commit(later_rows(GOOD, x), "P-9999", TODAY) == HASH, x
-    for x in (f"| P-10000 | **Another matter.** NOT covered: D-3 | APPROVED by the user {d} |",):            # the way on: the row is written once more
-        assert A.freeze_commit(later_rows(later_rows(GOOD, x), GOOD.replace("P-9999", "P-10001")), "P-10001", TODAY) == HASH
-
-
-def test_the_drafts_as_they_stand():
-    page = (HERE / "LOG_ROW_DRAFT.md").read_text(encoding="utf-8")
-    start, gaps = (next(x for x in page.splitlines() if x.startswith(f"| {n} |")) for n in ("P-NNN", "P-MMM"))
-    asked = [x[2:] for x in page.splitlines() if x.startswith("> ")]
-    assert len(asked) == 2 and f'"{asked[0]}"' in start and f'"{asked[1]}"' in gaps                       # what is asked is what is quoted
-    assert sorted(set(re.findall(r"<[A-Z]+>", start))) == ["<ANSWER>", "<DATE>", "<FREEZE>"]
-
-    def fill(x, answer="Yes", **k):
-        for a, b in {"P-NNN": "P-9999", "P-MMM": "P-10000", "<DATE>": str(TODAY), "<ANSWER>": answer, "<FREEZE>": HASH, "<GAPS>": "a" * 64, "<PLANS>": "b" * 64, "<N>": "2", "<SHOWN>": "tour 28137, arm A beside the stand, 4.2 mm; tour 28141, behind the planned stop, 3.9 mm", **k}.items():
-            x = x.replace(a, b)
-        return x
-    for yes in ("Yes", "OK", "Approved", "Yes. No objections"):
-        assert A.freeze_commit(LOG + "\n" + fill(start, yes), "P-9999", TODAY) == HASH
-        A.gaps_accepted(fill(start, yes) + "\n" + fill(gaps, yes), "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
-    refused(start.replace("P-NNN", "P-9999"))                                                              # not filled in
-    refused(fill(start, "No"))
-
-
-def gap_row(g="a" * 64, p="b" * 64, n=2, name="P-10000"):
-    return f'| {name} | **D-3 may go on with its gaps as measured:** gap file `{g}`, plans `{p}`, {n} named. Question, {TODAY}: "Two paths come closer than 5 mm. May the tours fly all the same?" Answer: "Yes" | APPROVED by the user {TODAY} |'
+        assert A.freeze_commit(x.replace("P-10000", "P-9998") + "\n" + GOOD, "P-9999", TODAY) == HASH, x     # an earlier one does not
+    for x in (f"| P-10000 | **D-3, for information only:** five plans made, gaps in order (P-9999) | RECORDED {d} (FACT) |", f"| P-10000 | **Something else**, D30, 281350, P-99990 | APPROVED by the user {d} |", "| G4 Bimanual autonomy | **AUTHORISED** |"):
+        assert A.freeze_commit(GOOD + "\n" + x, "P-9999", TODAY) == HASH, x
+    x = f"| P-10000 | **Another matter.** NOT covered: D-3 | APPROVED by the user {d} |"               # the way on: the row is written once more
+    assert A.freeze_commit("\n".join((GOOD, x, fill("P-NNN", "P-10001"))), "P-10001", TODAY) == HASH
 
 
 def test_the_row_about_the_gaps_speaks_of_one_measurement():
-    log = GOOD + "\n" + gap_row()
-    A.gaps_accepted(log, "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
-    assert A.freeze_commit(log, "P-9999", TODAY) == HASH
+    log, good = GOOD + "\n" + gap_row(), ("P-10000", "P-9999", "a" * 64, "b" * 64, 2)
+    A.gaps_accepted(log, *good, TODAY)
+    assert A.freeze_commit(log, "P-9999", TODAY, "P-10000") == HASH and "--gaps P-10000" in refused(log)
     for args in (("P-10000", "P-9999", "c" * 64, "b" * 64, 2), ("P-10000", "P-9999", "a" * 64, "c" * 64, 2), ("P-10000", "P-9999", "a" * 64, "b" * 64, 3), ("P-9999", "P-9999", "a" * 64, "b" * 64, 2), ("P-10000", "P-1", "a" * 64, "b" * 64, 2), ("P-10000", "", "a" * 64, "b" * 64, 2)):
         with pytest.raises(ValueError):
             A.gaps_accepted(log, *args, TODAY)
-    for bad in (gap_row() + "\n" + GOOD, log + "\n| P-10001 | **P-10000 is withdrawn** | RECORDED 2026-12-31 |", log.replace('fly all the same?" Answer: "Yes"', 'fly all the same?" Answer: "No"')):
+    no = gap_row(name="P-10001", answer="No").replace("APPROVED by the user", "RECORDED")              # a later no, in the very words of the row
+    for bad in (gap_row() + "\n" + GOOD, log + "\n| P-10001 | **P-10000 is withdrawn** | RECORDED 2026-12-31 |", log + "\n" + no, log + "\n" + gap_row(name="P-10001"), GOOD + "\n" + gap_row().replace("NOT covered", "Not on Friday. NOT covered")):
         with pytest.raises(ValueError):
-            A.gaps_accepted(bad, "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
+            A.gaps_accepted(bad, *good, TODAY)
+        refused(bad, gaps_row="P-10000")
 
 
 # ---- the frozen code, and round 4's robot in it --------------------------------------------------------------------------
@@ -856,6 +856,18 @@ def test_whole_way_refusals(clone):
     code, text = go(d)
     _git(d, "remote", "set-url", "origin", str(d.parent / "github.git"))
     assert code == 2 and "GitHub's main cannot be read" in text and "the same command again" in text, text
+    # a tag called main must not win against the branch
+    _git(d, "push", "-q", "-f", "origin", f"{good}:refs/tags/main")
+    log.write_text(log.read_text(encoding="utf-8") + "| P-10000 | **P-9999 is withdrawn** | RECORDED 2026-12-31 |\n", encoding="utf-8")
+    save(d)
+    _git(d, "reset", "-q", "--hard", good)
+    _git(d, "update-ref", "refs/remotes/origin/g4-d3-run", good)
+    code, text = go(d)
+    _git(d, "push", "-q", "origin", ":refs/tags/main")
+    assert code == 2 and "P-10000, later than P-9999" in text, text
+    back()
+    code, text = go(d, D3_FETCH_S="0.001")
+    assert code == 2 and "after 0.001 seconds" in text and "D3_FETCH_S=600" in text, text
     assert go(d, "run_smoke.sh", "--check")[0] == 0
     assert not (d / K / "run").exists()
 
@@ -905,10 +917,15 @@ def test_whole_way_gaps_a_closed_window_and_the_users_yes(clone):
         log = d / "docs/DECISION_LOG.md"
         log.write_text(log.read_text(encoding="utf-8") + gap_row(*words.groups()) + "\n", encoding="utf-8")
         save(d)
-        assert go(d, "run_smoke.sh", "--check")[0] == 2                                             # the row has to be named
+        code, text = go(d, "run_smoke.sh", "--check")                                               # the row has to be named
+        assert code == 2 and "--gaps P-10000" in text, text
         code, text = go(d, "run_smoke.sh", "--gaps", "P-10000", "--check")
         assert code == 0 and "P-10000 accepts the named gaps" in text and "nothing started" in text, text
         assert go(d, "run_smoke.sh", "--gaps", "P-9999", "--check")[0] == 2
+        log.write_text(log.read_text(encoding="utf-8") + gap_row(*words.groups(), name="P-10001", answer="No").replace("APPROVED by the user", "RECORDED") + "\n", encoding="utf-8")
+        save(d)
+        code, text = go(d, "run_smoke.sh", "--gaps", "P-10000", "--check")                          # a later no
+        assert code == 2 and "P-10001, later than P-9999" in text, text
     finally:
         _git(d, "reset", "-q", "--hard", good)
         _git(d, "clean", "-q", "-f", "-d", K)

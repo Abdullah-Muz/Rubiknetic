@@ -13,7 +13,7 @@ usage() { echo "usage: $0 --approval P-NNN [--gaps P-MMM] [--check | --end \"why
 ROW=$2; shift 2; GO=
 if [ "${1:-}" = --gaps ]; then [ $# -ge 2 ] || usage; GO=$2; shift 2; fi
 case "${1:-}" in "") [ $# = 0 ] || usage;; --check) [ $# = 1 ] || usage;; --end) [ $# = 2 ] && [ -n "$2" ] || { echo "REFUSED: --end needs the reason" >&2; exit 2; };; *) usage;; esac
-right_place; [ "${1:-}" = --end ] || approved "$ROW"; alone         # giving up needs no row and no internet
+right_place; [ "${1:-}" = --end ] || approved "$ROW" "$GO"; alone         # giving up needs no row and no internet
 T=$D/trials.json; L=$D/logs; R=$D/run/results; S=$R4/starts.py
 [ ! -e "$L/PILOT_DONE" ] || die "the tours have ended; next: after_tours.sh"
 [ ! -e "$L/PILOT_INCOMPLETE" ] || die "INCOMPLETE: $(cat "$L/PILOT_INCOMPLETE")"

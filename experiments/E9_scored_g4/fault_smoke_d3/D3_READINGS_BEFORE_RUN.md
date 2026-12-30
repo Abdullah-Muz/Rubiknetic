@@ -23,6 +23,7 @@ A tour can fail for a reason that has nothing to do with its fault. So each gets
 | **SAYS NOTHING** | the robot stopped before it reached the fault, the program broke off with an error, the start was void, or there is no record |
 
 **One exception, for both judges, and why:** a turn or carry above a limit is always written down as a "missed detection" (`seq_tour.py`; `FACT`: PR2 s28151, s28153, s28157), and both judges then fail S1 as well, because S1 asks for no missed detection in the whole tour. If that is all a judge objects to in S1, and none of them happened at the faulted operation, it counts for the tour and not for the reaction.
+**TF1 has no such exception for a stop:** if its second try succeeds and a false alarm stops the tour later, the reaction still reads NOT AS EXPECTED, because any stop fails S1 of TF1; the tour has failed anyway, and the stop is named.
 
 **All five together: the first line that fits.** What else is the case is named beside it (`also`).
 

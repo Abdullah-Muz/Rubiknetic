@@ -1,6 +1,6 @@
 # Drafts for the decision log: D-3 (nothing here is decided or asked)
 
-2026-12-30. A test takes the two rows from this page as they stand, puts in a commit, a date and an answer, and asks `approval.py`. Whoever changes a word here runs that test again. Nothing but the places in `<...>` may be filled in. What the programs refuse: `RUN_CARD.md`, "The rows".
+2026-12-30. A test takes the two rows from this page as they stand, puts in a commit, a date and an answer, and asks `approval.py`. Whoever changes a word here runs that test again. **The programs compare a row with this page letter by letter;** only the places in `<...>` may be filled in. `<ANSWER>` is what the user said, word for word; which answers count, and what ends a row's force: `RUN_CARD.md`, "The rows".
 
 ## 1. The start
 
