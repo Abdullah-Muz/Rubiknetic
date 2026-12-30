@@ -124,9 +124,8 @@ def later(*more, reached=True):
 
 def result(paths=(), programs=None, angle=12.0, after=None):
     row = {"used_by_trial": True, "word": "free", "op": 1, "path": "transit", "below_5_mm": [], "nearest": {"mm": 9.1}}
-    P = programs or {f: (REPO / "experiments/D64_scored_plan_checks" / f).read_bytes() for f in ("gap_check.py", "gap_measure.py", "plan_table.py")}
-    import hashlib
-    P = {k: hashlib.sha256(v.replace(b"\r\n", b"\n")).hexdigest() for k, v in P.items()}
+    import gzip                                                                                    # the programs that made round 4's result; D64 has learnt the angles since then
+    P = programs or json.loads(gzip.decompress((HERE / "gaps_paths.json.gz").read_bytes()))["body"]["inputs"]["programs"]
     return ({"plans": {"528173": {"plan_sha256": "x", "receives": {"2": {"with the angle": {"reached": angle is not None, **({"least_mm": angle} if angle is not None else {})}, "after": after or later()}}}}},
             {"body": {"inputs": {"programs": P}, "plans": {"p": {"draw": 528173, "plan_sha256": "x", "paths": [row, *[{**row, **r} for r in paths]]}}}})
 
@@ -265,7 +264,7 @@ def test_gaps_stop_the_work_and_replace_nothing():
     assert x == {"below_the_planners_own_limit": ["step 1, transit: 9.1 mm"], "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23}
     assert len(G.together(*result(angle=4.9))["to_ask_about"]) == len(G.together(*result(angle=None))["to_ask_about"]) == 1
     with pytest.raises(SystemExit):
-        G.together(*result(programs={"gap_check.py": b"other"}))
+        G.together(*result(programs={"gap_check.py": "other"}))
 
 
 # ---- proof run A: the comparison ---------------------------------------------------------------------------------------------------------

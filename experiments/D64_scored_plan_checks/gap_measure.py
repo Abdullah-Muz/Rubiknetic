@@ -14,6 +14,13 @@ Paths of an operation, in the order in which the arms are there. ``seen``: the p
   turn, +x   B's line to the turn; the turn.   turn, +y or -y   B leaves its pre-grasp; B's way to the turn; B goes in; B's last 40 mm (not seen); the turn
              after every turn B's open hand rolls back beside the cube (not seen, new; here B's fingertips count as well, because they are meant to be free)
   before a b_receive or a turn: B's hand rolls back at its pre-grasp, if it has to (not seen, new)
+Aiming (P-277, P-288): the robot takes the cube with a small turn of arm A's hand at every receive directly before a half turn. The angle is the plan's own, from ``experiments/D28_g4_planner/aim.py`` and the registered numbers beside it. There the TURNED
+target is measured in place of the planned one, and every path after it with arm A where it then stands. The method is that of practice round 4 (``pilot_r4/gaps_aimed.py``, ``gaps_after.py``):
+  a_receive  A goes to its turned grasp (from the planned pre-grasp, as the robot does); the hand-over and B's leaving with arm A turned; arm A turns back with the cube (the re-centring before the turn: planned direction and place, only along x where it stands)
+  after it   every path until arm A lets go or a carry has led it to a planned posture, twice: "turned back" (as flown) and "still turned" (the robot leaves the re-centring out if it finds an error above 5 mm; never seen so far)
+A turned target counts as reached only within the tolerance at which the ROBOT stops with an error (0.01 mm, 0.001 degrees); the planner's own is ten times wider. If it is not reached, the row says so, and the rest of the plan is measured with the planned
+posture, so that nothing else stays unseen. The cube stands at its planned place: its own small turn in the hand (at most 1 degree, 0.7 mm at its edge) is left out.
+
 Samples: at most 0.01 rad per joint between two postures (the planner's step; in carries the planner looked at 37 postures only); the turn every 10 degrees (planner: 30), the open hand every 5. Both senses of a turn are measured, as the planner does; a tour uses one of them.
 """
 from __future__ import annotations
@@ -28,15 +35,18 @@ JUDGED = ("arm_arm", "robot_table", "self_A", "self_B", "robot_cube", "robot_sta
 CLASSES = JUDGED + ("finger_hull_cube",)                        # the last one: the extra hull of the own finger beside the cube it grips; never judged
 PLANNER = ("arm_arm", "robot_table", "self_A", "self_B", "robot_cube")
 TURN_DEG, OPEN_DEG = 10, 5
+TURNED, BACK, STILL = "turned", "turned back", "still turned"   # where arm A's hand is, in the rows that belong to an aimed receive
+REACH_M, REACH_DEG = 1e-5, 1e-3                                 # handoff.py, a_ik_local: beyond this the robot's own program stops with an error
 JUMP_RAD = 0.2                                                  # as compile.py CONTINUITY_TOL: a path that begins further than this from where the arm is, is named
 
 
 def load(code: Path):
     """The planner's own modules of the given code folder, unchanged."""
     sys.path[:0] = [str(code / "src"), str(code / "experiments/D28_g4_planner"), str(code / "experiments/D33_edge_precheck")]
+    import aim as AM
     import compile as CP
     import precheck as PC
-    return CP, PC
+    return CP, PC, AM
 
 
 def no_step(mujoco) -> None:
@@ -49,6 +59,17 @@ def fine(a, b, step: float) -> list:
     a, b = np.asarray(a, float), np.asarray(b, float)
     n = max(2, int(np.ceil(np.max(np.abs(b - a)) / step)) + 1)
     return [a + s * (b - a) for s in np.linspace(0, 1, n)]
+
+
+def carry_from(W: list, qA, aimed: bool) -> tuple[list, float]:
+    """(the carry's postures, how far its first one is from where arm A stands). After an aimed receive arm A stands a little beside the plan and the carry leads it from there; a first posture that is far away (a whole joint turn) stays and is named."""
+    jump = float(np.max(np.abs(np.asarray(W[0], float) - qA)))
+    return ([np.asarray(qA, float), *W[1:]], 0.0) if aimed and jump <= JUMP_RAD else (W, jump)
+
+
+def mark(rows: list, about: dict | None, posture: str) -> list:
+    """Says in every row to which aimed receive it belongs and where arm A's hand is."""
+    return rows if about is None else [{**r, "aim": {"receive": about["receive"], "hand_deg": about["hand_deg"], "arm_A": posture}} for r in rows]
 
 
 HAND_OVER = "hand-over: one hand closes, the other opens"
@@ -141,10 +162,12 @@ class Real:
 
 
 class Measure:
-    def __init__(self, code: Path, planner_view: bool = False):
+    def __init__(self, code: Path, planner_view: bool = False, aim: bool = True):
         import mujoco
         no_step(mujoco)
-        self.CP, self.PC = load(code)
+        self.CP, self.PC, self.AM = load(code)
+        self.AM.numbers()                                                       # read now, so that the checksums cover the file; refuses one that is not registered
+        self.aim_numbers_sha256, self.with_aim = self.AM.NUMBERS_SHA256, aim
         self.mj, self.RC, self.TT = mujoco, self.CP.RC, self.CP.TT
         self.c = self.CP.Compiler()
         self.sc = self.PC.StandScene(self.c.G, "p97", "c1")
@@ -210,6 +233,45 @@ class Measure:
             self.pose({"A": "grasp", "B": "grasp"}, at=[what, i])
         return self.end(HAND_OVER, hold=hold, seen=False, new=True)
 
+    def aimed(self, ops: list) -> dict:
+        """{number of the receive: turn of arm A's hand in degrees}, by the robot's own program."""
+        return self.AM.angles(ops)[0] if self.with_aim else {}
+
+    def turned_target(self, ch: dict, hand: list) -> tuple[dict | None, str | None]:
+        """Arm A's joints on its way to the turned target ("in", from the planned pre-grasp) and after it has turned back ("back"), or what cannot be reached."""
+        c, TT, RC = self.c, self.TT, self.RC
+        p, R = np.array(ch["p_grasp"], float), np.array(ch["R_grasp"], float)
+        p1, R1 = self.AM.turned(p, R, c.G["C"], hand)
+
+        def to(p_, R_, seed):
+            q, ep, er = TT.LY.ik(c.mA, c.dA, "xarm_gripper_base_link", p_, R_, [seed])
+            return None if q is None or ep >= REACH_M or er >= REACH_DEG else q
+        way = [np.asarray(ch["q_app"], float)]
+        for s in np.linspace(0, 1, 6):
+            q = to(p1 - (1 - s) * RC.APPROACH * R1[:, 2], R1, way[-1])
+            if q is None:
+                return None, "the turned target"
+            way.append(q)
+        back = to(np.array([p1[0], p[1], p[2]]), R, way[-1])
+        return ({"in": way, "back": back}, None) if back is not None else (None, "the way back to the planned direction")
+
+    def turns_back(self, q0, q1, qB, hold) -> dict:
+        """Arm A with the cube from the turned posture to the planned direction; B open at its pre-grasp, its hand as it is."""
+        sc, C = self.sc, self.c.G["C"]
+        p0, R0 = self.TT.fk(self.c.mA, self.c.dA, q0)
+        sc.set_cube("full")
+        sc.set_arm("B", qB, "open")
+        self.begin()
+        for i, q in enumerate(fine(q0, q1, self.step)):
+            p, R = self.TT.fk(self.c.mA, self.c.dA, q)
+            sc.set_cube("full")
+            sc.d.mocap_pos[sc.mocap["cube_full"]] = p + R @ R0.T @ (C - p0)
+            sc.d.mocap_quat[sc.mocap["cube_full"]] = self.RC.quat_of(R @ R0.T)
+            sc.set_arm("A", q, "closed")
+            self.pose({"A": "grasp", "B": "free"}, at=[0, i])
+        sc.set_cube("full")
+        return self.end("arm A turns back with the cube", hold=hold, seen=False, new=True)
+
     def line_a(self, q0, back: float):
         """Arm A along its own approach axis; joints, or None."""
         p, R = self.TT.fk(self.c.mA, self.c.dA, q0)
@@ -227,10 +289,32 @@ class Measure:
         """One row for every path of the plan. ``depths``: grip depths of B's hold to be measured."""
         rows, qA = [], self.start_A.copy()
         roll = {k: 0.0 for k in depths}                                         # B's hand at its pre-grasp against the planner's (0 = pads level), per grip depth
+        aimed, n, off = self.aimed(ops), 0, None                                # off: the aimed receive after which arm A is not yet at a planned posture again
         for i, o in enumerate(ops):
-            new, qA = getattr(self, "op_" + o["op"])(o, qA, roll, depths)
+            n += o["op"] in ("a_receive", "b_receive")
+            if o["op"] == "a_receive":
+                new, qA, off = self.receive(o, qA, roll, depths, off, {"receive": n, "hand_deg": aimed.pop(n)} if n in aimed else None)
+            else:
+                here, q1 = getattr(self, "op_" + o["op"])(o, qA, roll, depths, **({"aimed": off is not None} if o["op"] == "carry" else {}))
+                new = mark(here, off, BACK)
+                if off:
+                    new += mark(getattr(self, "op_" + o["op"])(o, off["still"], off["roll"], depths, **({"aimed": True} if o["op"] == "carry" else {}))[0], off, STILL)
+                    off = None if o["op"] == "carry" else off
+                qA = q1
             rows += [{"op": i, "kind": o["op"], "move": o.get("move"), "side": o.get("side"), **r} for r in new]
+        if aimed:
+            raise ValueError(f"angles for receives {sorted(aimed)} that arm A does not make")
         return rows
+
+    def receive(self, o, qA, roll, depths, off, aim):
+        """(rows, arm A's posture afterwards, what stays different because of the angle). ``off``: the aimed receive whose cube arm A gave away just now; ``aim``: this receive's own angle."""
+        way = what = None
+        if aim:
+            way, what = self.turned_target(o["plan"]["chosen"], aim["hand_deg"])
+        rows, qg = self.op_a_receive(o, qA, roll, depths, off, {**aim, **way} if way else None)
+        if aim and not way:
+            rows.append(mark([{"path": "A goes to its turned grasp", "grip_depth": None, "out_of_reach": what}], aim, TURNED)[0])
+        return rows, qg, {**aim, "still": way["in"][-1], "roll": dict(roll)} if way else None
 
     def missing(self, name, hold=None, **k) -> dict:
         return {"path": name, "grip_depth": hold, "no_way": "the arm's joints could not be found", **k}
@@ -249,7 +333,7 @@ class Measure:
                 roll[k] = 0.0
         return out
 
-    def op_a_receive(self, o, qA, roll, depths):
+    def op_a_receive(self, o, qA, roll, depths, off=None, aim=None):
         CP, TT, RC, c = self.CP, self.TT, self.RC, self.c
         ch, rows = o["plan"]["chosen"], []
         W = [np.array(q, float) for q in ch["waypoints"]]
@@ -258,27 +342,33 @@ class Measure:
         for k in depths:
             qB = c.b_conf(o["B_gid"], TT.DEPTHS[k])["q"]
             both = {"A": "grasp", "B": "grasp"}
-            L = self.line_a(qA, -RC.APPROACH)
-            rows.append(self.arm_path("A", L, "B", qB, "open", "closed", both, "A leaves its old grasp", hold=k, seen=False) if L else self.missing("A leaves its old grasp", k))
+            for posture, q in ((STILL, off["still"]), (BACK, qA)) if off else ((None, qA),):
+                L = self.line_a(q, -RC.APPROACH)
+                rows += mark([self.arm_path("A", L, "B", qB, "open", "closed", both, "A leaves its old grasp", hold=k, seen=False) if L else self.missing("A leaves its old grasp", k)], off, posture)
             jump = np.max(np.abs(W[0] - L[-1])) if L else 0.0
             rows.append(self.arm_path("A", W, "B", qB, "open", "closed", {"A": "free", "B": "grasp"}, "transit", hold=k, limits=lim, stored=ch["per_class_min"], start_jump=jump))
-            L = self.line_a(qg, -RC.APPROACH)
-            rows.append(self.arm_path("A", L, "B", qB, "open", "closed", both, "A goes to its new grasp", hold=k, seen=False, start_jump=np.max(np.abs(L[-1] - W[-1]))) if L else self.missing("A goes to its new grasp", k))
-            rows.append(self.hand_over("A", qg, "B", qB, k))
+            q = aim["in"][-1] if aim else qg
+            if aim:
+                rows += mark([self.arm_path("A", aim["in"], "B", qB, "open", "closed", {"A": "free", "B": "grasp"}, "A goes to its turned grasp", hold=k, seen=False, new=True, start_jump=np.max(np.abs(aim["in"][0] - W[-1])))], aim, TURNED)
+            else:
+                L = self.line_a(qg, -RC.APPROACH)
+                rows.append(self.arm_path("A", L, "B", qB, "open", "closed", both, "A goes to its new grasp", hold=k, seen=False, start_jump=np.max(np.abs(L[-1] - W[-1]))) if L else self.missing("A goes to its new grasp", k))
+            rows += mark([self.hand_over("A", q, "B", qB, k)], aim, TURNED)
             L = self.b_line_from(qB, [RC.APPROACH, 0, 0])
-            rows.append(self.arm_path("B", L, "A", qg, "open", "closed", both, "B leaves after A took the cube", hold=k, seen=False, new=True) if L else self.missing("B leaves after A took the cube", k))
+            rows += mark([self.arm_path("B", L, "A", q, "open", "closed", both, "B leaves after A took the cube", hold=k, seen=False, new=True) if L else self.missing("B leaves after A took the cube", k)], aim, TURNED)
             roll[k] = float((qB[6] - c.q_pre[6] + np.pi) % (2 * np.pi) - np.pi)
             if abs(roll[k]) < np.radians(10):                                       # level pads: the small rest comes from the arm's other joints, not from a roll of the hand
                 roll[k] = 0.0
-        return rows, qg
+            if aim:
+                rows += mark([self.turns_back(q, aim["back"], self.rolled(k, roll), k)], aim, BACK)
+        return rows, aim["back"] if aim else qg
 
-    def op_carry(self, o, qA, roll, depths):
+    def op_carry(self, o, qA, roll, depths, aimed=False):
         TT, RC, c, sc = self.TT, self.RC, self.c, self.sc
         ch, rows = o["plan"]["chosen"], []
-        W = [np.array(q, float) for q in ch["waypoints"]]
+        W, jump = carry_from([np.array(q, float) for q in ch["waypoints"]], qA, aimed)
         p0, R0 = TT.fk(c.mA, c.dA, W[0])
         C = c.G["C"]
-        jump = np.max(np.abs(W[0] - qA))
         lim = {**{k: self.limits["carry"] for k in PLANNER}, "robot_stand": self.limits["carry, arm to stand"]}
         one = {"A": "grasp", "B": "free"}
 

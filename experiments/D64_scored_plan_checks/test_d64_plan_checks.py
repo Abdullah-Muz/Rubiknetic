@@ -26,6 +26,8 @@ CODE = Path(os.environ.get("D64_CODE", REPO))
 PLANS = "experiments/D28_g4_planner/results/compiled/pilot_r3"
 LIST = "experiments/E9_scored_g4/pilot_r3/trials.json"
 DRAWS = (528163, 528164)
+R4 = REPO / "experiments/E9_scored_g4/pilot_r4/gaps_aimed.json"                               # practice round 4: the ten flown plans with their turned targets, committed before the first tour
+R4_PLANS = REPO / "experiments/D28_g4_planner/results/compiled/pilot_r4"
 
 
 def git(d, *a):
@@ -209,9 +211,9 @@ def test_a_replaced_plan_is_listed_with_turns_and_grip_depth(code):
 
 # ---- the run, with a stand-in for the geometry ------------------------------------------------------------------------------------------------------------------
 class Stand:
-    step, limits = 0.01, {"transit": 0.015}
+    step, limits, aim_numbers_sha256 = 0.01, {"transit": 0.015}, C.judges_angles().REGISTERED
     TT = SimpleNamespace(DEPTHS={"c1": 0.014, "straddle": 0.025})
-    gap, stop_at, late, by_length = 20.0, None, [], {}                                      # by_length: a gap for the plan with so many steps (528163 has 28, 528164 has 25)
+    gap, stop_at, late, by_length, aim_change = 20.0, None, [], {}, None                                      # by_length: a gap for the plan with so many steps (528163 has 28, 528164 has 25)
 
     def plan(self, ops, depths):
         if Stand.stop_at is not None:
@@ -219,7 +221,13 @@ class Stand:
             if Stand.stop_at < 0:
                 raise KeyboardInterrupt
         real = {**{c: 60.0 for c in G.CLASSES}, "arm_arm": Stand.by_length.get(len(ops), Stand.gap)}
-        return [{"op": 0, "kind": "a_receive", "path": "transit", "grip_depth": k, "real_mm": real, "limit_mm": {"arm_arm": 15.0}, "stored_mm": {}, "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0} for k in depths]
+        row = {"op": 0, "kind": "a_receive", "path": "transit", "real_mm": real, "limit_mm": {"arm_arm": 15.0}, "stored_mm": {}, "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0}
+        far = {**row, "op": 1, "real_mm": {c: 60.0 for c in G.CLASSES}, "limit_mm": {}}
+        rows = [{**row, "grip_depth": k} for k in depths] + [{**far, "path": w, "grip_depth": k, "aim": {"receive": n, "hand_deg": a, "arm_A": x}} for k in depths for n, a in self.aimed(ops).items() for w, x in C.AIMED_PATHS]
+        return Stand.aim_change(rows) if Stand.aim_change else rows
+
+    def aimed(self, ops):
+        return {int(k): v for k, v in C.judges_angles().expected({"ops": ops}).items()}
 
     def model_bytes(self):
         return b"m"
@@ -230,13 +238,13 @@ class Stand:
 
 @pytest.fixture
 def go(code, tmp_path, monkeypatch):
-    Stand.gap, Stand.stop_at, Stand.by_length = 20.0, None, {}
-    inputs = {"planner_files": {"a.py": "1"}, "programs": {"p": "1"}}
+    Stand.gap, Stand.stop_at, Stand.by_length, Stand.aim_change = 20.0, None, {}, None
+    inputs = {"planner_files": {"a.py": "1"}, "programs": {"p": "1"}, "aim_numbers_sha256": C.judges_angles().REGISTERED}
     monkeypatch.setattr(C, "inputs_of", lambda *_: (copy.deepcopy(inputs), []))
     f = table(code, tmp_path)
 
     def run(what="measure", out="r.json", work="w", **k):
-        a = SimpleNamespace(code=code, table=f, work=tmp_path / work, out=tmp_path / out, result=tmp_path / out, grip_depths="both", planner_view=False, minutes=None)
+        a = SimpleNamespace(code=code, table=f, work=tmp_path / work, out=tmp_path / out, result=tmp_path / out, grip_depths="both", planner_view=False, no_aim=False, minutes=None)
         a.__dict__.update(k)
         return getattr(C, what)(a, make=lambda *_: (Stand(), [], copy.deepcopy(inputs)))
     run.inputs, run.tmp, run.code, run.table = inputs, tmp_path, code, f
@@ -347,8 +355,9 @@ def test_the_result_covers_the_finished_list(go):
     assert look(new) == ["trial PR3/s28164: its plan is not in the result, so nothing is known about it"]                     # the replacement has to be measured too
     b = copy.deepcopy(body)
     rel = new["trials"][1]["plan"]
-    (go.code / rel).write_bytes(b"{}")
-    b["plans"][rel] = {**copy.deepcopy(b["plans"][ok["trials"][0]["plan"]]), "draw": 529164, "plan_sha256": T.sha(b"{}")}
+    empty = b'{"ops": []}'
+    (go.code / rel).write_bytes(empty)
+    b["plans"][rel] = {**copy.deepcopy(b["plans"][ok["trials"][0]["plan"]]), "draw": 529164, "plan_sha256": T.sha(empty), "aimed_receives": {}}
     assert look(new, body=b) == []
     alone = copy.deepcopy(new)
     alone["skipped_draws"] = []
@@ -376,7 +385,7 @@ def test_a_replaced_plan_is_measured(go, monkeypatch):
     Stand.by_length = {25: -1.0}
     assert go() == 0
     d = C.read_result(go.tmp / "r.json")
-    rows = d["plans"][f"{PLANS}/seq_528164.json"]["paths"]
+    rows = [r for r in d["plans"][f"{PLANS}/seq_528164.json"]["paths"] if r["path"] == "transit"]
     assert [(r["grip_depth"], r["word"], r["used_by_trial"]) for r in rows] == [("c1", C.TOUCH, True), ("straddle", C.TOUCH, False)] and d["not_measured_skipped_draws"] == []
 
 
@@ -403,6 +412,151 @@ def test_an_older_result_does_not_say_none(go):
     assert "0 of them with a gap below 5 mm" in C.words(b)
     del next(iter(b["plans"].values()))["paths"][0]["below_5_mm"]
     assert "NOT NOTED" in C.words(b) and "NOT NOTED" in C.page(b).split("## Below 5 mm")[1].split("## Not measured")[0]
+
+
+# ---- turned targets (P-277): the angles, and what is measured with them ---------------------------------------------------------------------------------------
+def test_a_result_without_the_plans_own_angles_is_refused(go):
+    """The second reader's number 8: no angle, another table of numbers, an angle that is not the plan's own, paths that were left out."""
+    assert go() == 0
+    body, ok = C.read_result(go.tmp / "r.json"), json.loads((go.code / LIST).read_bytes())
+    p = ok["trials"][0]["plan"]
+    k, a = next(iter(body["plans"][p]["aimed_receives"].items()))
+    assert body["settings"]["aim"] is True and C.covers(body, ok, go.code) == [] and "arm A's hand turned at" in C.words(body)
+
+    def look(how):
+        b = copy.deepcopy(body)
+        how(b)
+        return C.covers(b, ok, go.code)
+    own = lambda b: b["plans"][p]  # noqa: E731
+    for how in (lambda b: b["settings"].update(aim=False), lambda b: b["settings"].pop("aim"), lambda b: b["inputs"].update(aim_numbers_sha256="0" * 64), lambda b: b["inputs"].pop("aim_numbers_sha256")):
+        assert look(how) == ["the result was not measured with the robot's turned targets and the registered numbers (P-277)"]
+    for how in (lambda b: own(b)["aimed_receives"].update({k: [a[0] + 0.001, a[1], a[2]]}), lambda b: own(b)["aimed_receives"].pop(k), lambda b: own(b)["aimed_receives"].update({"99": [0.1, 0.1, 0.0]}),
+                lambda b: own(b).pop("aimed_receives"), lambda b: own(b)["aimed_receives"].update({k: [-a[0], -a[1], -a[2]]})):
+        (x,) = look(how)
+        assert "PR3/s28163: was measured with the angles" in x and "the plan's own are" in x
+    for path, posture in C.AIMED_PATHS:
+        bad = look(lambda b: own(b).update(paths=[r for r in own(b)["paths"] if not (r["path"] == path and (r.get("aim") or {}).get("arm_A") == posture)]))
+        assert len(bad) == len(body["plans"][p]["aimed_receives"]) and all("not measured with the turned hand" in x and f"{path} ({posture})" in x for x in bad)
+    x, *_ = look(lambda b: own(b).update(paths=[{**r, "aim": {**r["aim"], "hand_deg": [0.1, 0.1, 0.0]}} if "aim" in r else r for r in own(b)["paths"]]))
+    assert "measured with another angle" in x
+
+
+def test_measured_without_angles_only_to_compare(go):
+    assert go(no_aim=True) == 0
+    b = C.read_result(go.tmp / "r.json")
+    assert b["settings"]["aim"] is False and "NOT measured at the turned targets" in C.words(b) and "Receives with arm A's hand turned" not in C.page(b)
+    assert C.covers(b, json.loads((go.code / LIST).read_bytes()), go.code) == ["the result was not measured with the robot's turned targets and the registered numbers (P-277)"]
+
+
+def test_a_turned_target_out_of_reach_has_a_word_of_its_own(go):
+    """Neither "touches" (then the draw would be replaced: not decided by anybody) nor "not measured"."""
+    gone = {"op": 5, "kind": "a_receive", "path": "A goes to its turned grasp", "grip_depth": None, "out_of_reach": "the turned target", "aim": {"receive": 4, "hand_deg": [0.1, 0.2, 0.0], "arm_A": G.TURNED}}
+    assert C.judge(gone)["word"] == C.OUT
+    ops = json.loads((go.code / PLANS / "seq_528163.json").read_bytes())["ops"]
+    n = next(iter(Stand().aimed(ops)))                                                                # an aimed receive of this plan
+    gone["aim"]["receive"] = n
+    Stand.aim_change = lambda rows: [r for r in rows if r.get("aim", {}).get("receive") != n] + [gone] if any(r.get("aim", {}).get("receive") == n for r in rows) else rows
+    assert go() == 0
+    b = C.read_result(go.tmp / "r.json")
+    p = b["plans"][f"{PLANS}/seq_528163.json"]
+    assert C.state_at(p, "c1", 0.2) == C.OUT and "1 out of reach" in C.words(b)
+    assert "PR3/s28163: arm A cannot reach a turned target of its plan; the user decides" in " ".join(C.covers(b, json.loads((go.code / LIST).read_bytes()), go.code))
+    assert f"- 528163, step 5, receive {n}: the turned target" in C.page(b).split("## Out of reach")[1]
+    p["paths"].append({"path": "x", "grip_depth": "c1", "word": C.TOUCH})
+    assert C.state_at(p, "c1", 0.2) == C.TOUCH                                                            # a contact is the stronger word
+
+
+def test_an_old_result_can_be_shown_but_not_used(tmp_path):
+    f = tmp_path / "old.json"
+    f.write_bytes(__import__("gzip").decompress((REPO / "experiments/E9_scored_g4/pilot_r4/gaps_paths.json.gz").read_bytes()))
+    b = C.read_result(f)
+    assert b["kind"] == C.OLD_KIND and "NOT measured at the turned targets" in C.words(b) and C.page(b)
+    assert C.covers(b, json.loads((REPO / "experiments/E9_scored_g4/pilot_r4/trials.json").read_bytes()), REPO) == ["the result was not measured with the robot's turned targets and the registered numbers (P-277)"]
+
+
+def test_the_angles_are_those_round_4_flew_with():
+    """The robot's program, the judge's own reckoning and the committed gaps of round 4: 27 turned receives in ten plans."""
+    AM, AC = _module("aim", REPO / "experiments/D28_g4_planner/aim.py"), C.judges_angles()
+    d, n = json.loads(R4.read_bytes()), 0
+    assert d["aim_numbers_sha256"] == AM.NUMBERS_SHA256 == AC.REGISTERED and len(d["plans"]) == 10
+    for draw, x in d["plans"].items():
+        data = (R4_PLANS / f"seq_{draw}.json").read_bytes().replace(b"\r\n", b"\n")
+        assert T.sha(data) == x["plan_sha256"]
+        plan = json.loads(data)
+        aimed = {str(k): v for k, v in AM.angles(plan["ops"])[0].items()}
+        assert aimed == {k: r["hand_deg"] for k, r in x["receives"].items()}
+        p = {"aimed_receives": aimed, "paths": [{"path": w, "grip_depth": "c1", "word": C.FREE, "aim": {"receive": int(k), "hand_deg": a, "arm_A": s}} for k, a in aimed.items() for w, s in C.AIMED_PATHS]}
+        assert C.aim_problems(p, plan, "c1") == []
+        n += len(aimed)
+    assert n == 27
+
+
+def _module(name, path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class Steps(G.Measure):
+    """The order of work of ``Measure.plan`` without any geometry: which operation is looked at with which posture of arm A."""
+
+    def __init__(self, reach=True):
+        self.AM, self.with_aim, self.start_A, self.reach, self.seen = _module("aim", REPO / "experiments/D28_g4_planner/aim.py"), True, SimpleNamespace(copy=lambda: "planned"), reach, []
+
+    def turned_target(self, ch, hand):
+        self.seen.append(hand)
+        return ({"in": [0, "turned"], "back": "back"}, None) if self.reach else (None, "the turned target")
+
+    def op_a_receive(self, o, qA, roll, depths, off=None, aim=None):
+        rows = [r for posture, q in (((G.STILL, off["still"]), (G.BACK, qA)) if off else ((None, qA),)) for r in G.mark([{"path": "A leaves its old grasp", "stands": q}], off, posture)]
+        return rows + (G.mark([{"path": "in"}], aim, G.TURNED) + G.mark([{"path": "arm A turns back with the cube"}], aim, G.BACK) if aim else [{"path": "in"}]), aim["back"] if aim else "planned"
+
+    def op_b_receive(self, o, qA, roll, depths):
+        return [{"path": "b", "stands": qA}], qA
+
+    op_turn = op_b_receive
+
+    def op_carry(self, o, qA, roll, depths, aimed=False):
+        return [{"path": "carry", "stands": qA, "aimed": aimed}], "planned"
+
+
+def test_the_order_of_work_is_that_of_round_4():
+    """After every aimed receive the same operations, with the same two postures of arm A, as in the committed gaps of round 4; everywhere else arm A at its planned posture, and nothing marked."""
+    for draw, x in json.loads(R4.read_bytes())["plans"].items():
+        ops, M = json.loads((R4_PLANS / f"seq_{draw}.json").read_bytes())["ops"], Steps()
+        rows = M.plan(ops, ["c1"])
+        assert M.seen == [r["hand_deg"] for r in x["receives"].values()]
+        mine = {}
+        for r in rows:
+            if "stands" in r:                                                                             # "planned": no mark
+                assert {"back": G.BACK, "turned": G.STILL, "planned": None}[r["stands"]] == (r.get("aim") or {}).get("arm_A"), r
+            assert r.get("aimed", False) == (r["kind"] == "carry" and "aim" in r)
+            if "aim" in r and r["aim"]["arm_A"] != G.TURNED:
+                # round 4 wrote arm A's turning back to the turn after the receive, and arm A's leaving to the receive of arm B before it
+                at = r["op"] + (r["path"] == "arm A turns back with the cube") - (r["path"] == "A leaves its old grasp")
+                mine.setdefault(str(r["aim"]["receive"]), set()).add((at, {G.BACK: "back", G.STILL: "still turned"}[r["aim"]["arm_A"]]))
+        assert mine == {k: {(r["op"], r["posture"]) for r in v["after"]["rows"]} for k, v in x["receives"].items()}
+
+
+def test_an_unreachable_target_is_named_and_the_rest_is_still_measured():
+    ops = json.loads((R4_PLANS / "seq_528178.json").read_bytes())["ops"]
+    rows = Steps(reach=False).plan(ops, ["c1"])
+    assert sum("out_of_reach" in r for r in rows) == 5 and all(r.get("stands", "planned") == "planned" for r in rows)
+    assert {r["op"] for r in rows} == set(range(len(ops)))
+
+
+def test_a_carry_after_an_aimed_receive_starts_where_arm_a_stands():
+    import numpy as np
+    W, q = [np.zeros(7), np.ones(7)], np.full(7, 0.003)
+    new, jump = G.carry_from(W, q, True)
+    assert (new[0] == q).all() and new[1] is W[1] and jump == 0.0
+    assert G.carry_from(W, q, False) == (W, 0.003)                                                       # as before
+    far = np.full(7, 0.0)
+    far[6] = 2 * np.pi                                                                                  # the known fault of 528149 (P-193) must not be hidden by the angle
+    kept, jump = G.carry_from(W, far, True)
+    assert kept is W and jump > 6
 
 
 def test_confirm_says_whether_the_programs_were_compared(go, capsys):
@@ -542,3 +696,36 @@ def test_a_jump_before_a_path_is_named(M, ops):
         w[6] += 1.0
     rows, _ = M.op_a_receive(o, M.start_A.copy(), {"c1": 0.0}, ["c1"])
     assert next(x for x in rows if x["path"] == "transit")["start_jump_rad"] > 0.9
+
+
+# ---- turned targets on the real shapes, beside the committed gaps of round 4 (made by other programs) ---------------------------------------------------------------------
+@pytest.mark.parametrize("draw, k", [("528174", "10"), ("528175", "4")])
+def test_an_aimed_receive_gives_the_gaps_of_round_4(M, draw, k):
+    """One receive before a carry, one before arm B takes the cube. Way in, hand-over, B's leaving, turning back, and all paths after it in both postures."""
+    ops, want = json.loads((R4_PLANS / f"seq_{draw}.json").read_bytes())["ops"], json.loads(R4.read_bytes())["plans"][draw]["receives"][k]
+    i = [n for n, o in enumerate(ops) if o["op"] in ("a_receive", "b_receive")][int(k) - 1]
+    end = next(j for j in range(i + 1, len(ops)) if ops[j]["op"] in ("carry", "b_receive"))
+    assert M.aimed(ops)[int(k)] == want["hand_deg"]
+    aim, roll = {"receive": int(k), "hand_deg": want["hand_deg"]}, {"c1": 0.0}
+    rows, qA, off = M.receive(ops[i], M.CP.np.array(ops[i]["plan"]["chosen"]["waypoints"][0]), roll, ["c1"], None, aim)
+    small = lambda path: min(v for c, v in next(r for r in rows if r["path"] == path and r.get("aim"))["real_mm"].items() if c in G.JUDGED and not c.startswith("cube"))  # noqa: E731
+    way_in, closed, away = want["with the angle"]["moving in, closed, B away"]
+    assert abs(small("A goes to its turned grasp") - way_in) < 0.02 and abs(small("B leaves after A took the cube") - away) < 0.05 and small(G.HAND_OVER) <= closed + 0.02
+    got = {("turned back", i + 1, "arm A turns back with the cube"): C.judge(next(r for r in rows if r["path"] == "arm A turns back with the cube"))}
+    for name, q, r_ in ((G.BACK, qA, roll), (G.STILL, off["still"], off["roll"])):
+        for j in range(i + 1, end + 1):
+            o = ops[j]
+            for r in getattr(M, "op_" + o["op"])(o, q, r_, ["c1"], **({"aimed": True} if o["op"] == "carry" else {}))[0]:
+                got[name, j, r["path"]] = C.judge(r)
+    then = {({"back": G.BACK}.get(r["posture"], r["posture"]), r["op"], r["path"]): r for r in want["after"]["rows"] if r["path"] != "A leaves its old grasp"}
+    assert set(then) == set(got)
+    for key, r in then.items():
+        assert got[key]["word"] == r["word"] and abs(got[key]["nearest"]["mm"] - r["nearest"]["mm"]) < 0.002, (key, got[key]["nearest"], r["nearest"])
+
+
+def test_an_angle_that_cannot_be_reached_is_said(M):
+    ops = json.loads((R4_PLANS / "seq_528174.json").read_bytes())["ops"]
+    i = [n for n, o in enumerate(ops) if o["op"] in ("a_receive", "b_receive")][9]
+    ch = copy.deepcopy(ops[i]["plan"]["chosen"])
+    ch["p_grasp"] = [3.0, 0.0, 0.3]                                                                     # out of the arm's reach
+    assert M.turned_target(ch, [0.1, 0.1, 0.0]) == (None, "the turned target")
