@@ -1,6 +1,6 @@
 """D47 step 25 (DEVELOPMENT; UNSCORED; no MuJoCo): two tests of the explanation "side walls of the stickers", STEP25_SIZE_PROTOCOL.md section 5.
   python step25_walls.py light           (1) brightness of the walls from the known lights of the scene, against the edges collected by step25_edges.py
-  python step25_walls.py draw KIND       (2) KIND: flat | boxes. R5's 80 poses drawn by a ray caster, through the unchanged fit and d5; writes out/step25_drawn_<KIND>.json
+  python step25_walls.py draw KIND       (2) KIND: flat | boxes, and after the second reading flat_same_body | boxes_in_shadow (see KINDS). R5's 80 poses drawn by a ray caster, through the unchanged fit and d5; writes out/step25_drawn_<KIND>.json
   python step25_walls.py ruler KIND      (section 6) the factor of test 1 on drawn pictures
 Results: results_step25_light.json, results_step25_drawn.json"""
 from __future__ import annotations
@@ -79,8 +79,14 @@ def test_light() -> None:
 COLOUR = {"U": (1.0, 1.0, 1.0), "R": (0.8, 0.05, 0.05), "F": (0.0, 0.6, 0.15), "D": (1.0, 0.85, 0.0), "L": (1.0, 0.45, 0.0), "B": (0.0, 0.25, 0.8)}
 
 
-def cast(cam, R, t, truth: str, boxes: bool, ss: int = 6, gain: float = 0.4) -> np.ndarray:
-    """The cube alone, uint8. Black body with matt light, stickers flat at the height of their upper surface, or boxes on the body. Lights are dimmed by the exposure and clipped at white, as in the drawn scene."""
+def light_wall(n: np.ndarray, forward: np.ndarray, lamps: float) -> np.ndarray:
+    """Brightness of a wall when the two lamps reach it only with the part ``lamps`` (shadow)."""
+    return lamps * light(n, forward) + (1 - lamps) * (AMBIENT + HEAD * np.maximum(0, -(n @ forward)))
+
+
+def cast(cam, R, t, truth: str, boxes: bool, ss: int = 6, gain: float = 0.4, body_top: bool | None = None, lamps: float = 1.0) -> np.ndarray:
+    """The cube alone, uint8. Black body with matt light, stickers flat at the height of their upper surface, or boxes on the body. Lights are dimmed by the exposure and clipped at white, as in the drawn scene.
+    ``body_top``: the black faces lie at the height of the upper surface (as the first flat pictures were drawn; standard for flat); False: 0.2 mm lower, as with walls. ``lamps``: part of the lamp light that reaches the walls."""
     D, W, H = SC.DESIGN, cam.width, cam.height
     img = np.full((H, W, 3), 0.35)
     mid, z = cam.project(t[None])
@@ -93,7 +99,7 @@ def cast(cam, R, t, truth: str, boxes: bool, ss: int = 6, gain: float = 0.4) -> 
     sub = np.repeat(np.repeat(img[v0:v1, u0:u1], ss, 0), ss, 1)
     body = D.pitch + (D.pitch - D.gap) / 2                                # the black faces
     top = body + D.sticker_t
-    low = body if boxes else top
+    low = top if (not boxes if body_top is None else body_top) else body
     with np.errstate(divide="ignore", invalid="ignore"):
         a, b = (-low - o) / d, (low - o) / d
     near, far = np.minimum(a, b), np.maximum(a, b)
@@ -134,13 +140,16 @@ def cast(cam, R, t, truth: str, boxes: bool, ss: int = 6, gain: float = 0.4) -> 
                 q = out.argmax(1)
                 nn = np.zeros((len(w), 3))
                 nn[np.arange(len(w)), np.array(j)[q]] = np.sign((P1 - ij * D.pitch)[w, q])
-                col[w] = np.minimum(1.0, gain * own[w] * light(nn @ R.T, cam.forward)[:, None])
+                col[w] = np.minimum(1.0, gain * own[w] * light_wall(nn @ R.T, cam.forward, lamps)[:, None])
             sub[m] = col
     img[v0:v1, u0:u1] = sub.reshape(v1 - v0, ss, u1 - u0, ss, 3).mean((1, 3))
     return np.rint(np.clip(img, 0, 1) * 255).astype(np.uint8)
 
 
 from rubiknetic.perception.facelets import SLOTS as E_SLOTS  # noqa: E402
+
+
+KINDS = {"flat": {"boxes": False}, "boxes": {"boxes": True}, "flat_same_body": {"boxes": False, "body_top": False}, "boxes_in_shadow": {"boxes": True, "lamps": 0.31}}
 
 
 def draw(kind: str) -> None:
@@ -154,7 +163,7 @@ def draw(kind: str) -> None:
         for j, s in enumerate(lab["states"]):
             row = []
             for i, c in enumerate(cams):
-                im = cast(c, np.array(s["cube_pose"]["R"]), np.array(s["cube_pose"]["t"]), s["truth_facelets"], kind == "boxes")
+                im = cast(c, np.array(s["cube_pose"]["R"]), np.array(s["cube_pose"]["t"]), s["truth_facelets"], **KINDS[kind])
                 if maps is None:
                     maps = [SN.pattern_maps(cfg, im.shape, np.random.default_rng([*pattern, x])) for x in range(4)]
                 row.append(PI.PackedPicture(SN.apply(im, cfg, np.random.default_rng([47, 25, 30, part, j, i]), maps[i])))
@@ -194,7 +203,7 @@ def ruler(kind: str) -> None:
         assert (c["pose"][m] == k).all() and (c["camera"][m] == i).all() and (c["facelet"][m] == e["facelet"]).all()
         if k % 2:
             continue
-        im = cast(cam, R, t, s["truth_facelets"], kind == "boxes")
+        im = cast(cam, R, t, s["truth_facelets"], **KINDS[kind])
         if maps is None:
             maps = [SN.pattern_maps(SN.LEVELS["nominal"], im.shape, np.random.default_rng([47, 25, 31, x])) for x in range(4)]
         d, ok = AC.NA.NativeCrop(SN.apply(im, SN.LEVELS["nominal"], np.random.default_rng([47, 25, 32, k, i]), maps[i])).measure(e, 1.5, ecfg)

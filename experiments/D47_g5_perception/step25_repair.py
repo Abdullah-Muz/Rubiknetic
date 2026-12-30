@@ -7,6 +7,7 @@ beforehand for a real cube and real light. It is taken from R1 only (results_ste
 
   python step25_repair.py fit SET WALL     the calibration of a set again, with the same programs; WALL 0 has to give the stored one
   python step25_repair.py together         the cube read by all four cameras: as before, and with walls in calibration and reading
+  python step25_repair.py cameras          places and focal lengths of the 20 cameras before and after
   python step25_repair.py alone            the cube seen by one camera alone, at the true cameras: error along its line of sight
 Results: results_step25_repair.json, results_step25_alone.json, results_step25_together.json"""
 from __future__ import annotations
@@ -191,12 +192,40 @@ def all_together() -> None:
             out[name]["calibrated and read with walls"] = together(name, cams, WALL)
         for k, v in out[name].items():
             print(name, k, v, flush=True)
-    (HERE / "results_step25_together.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
+    f = HERE / "results_step25_together.json"
+    f.write_text(json.dumps({**(json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}), **out}, indent=1), encoding="utf-8", newline="\n")
+
+
+def cameras() -> None:
+    """All 20 cameras of the five sets, as judged and with walls: place along and across the line of sight, focal length, place of the cube within 120 mm (key cameras_along_across_mm)."""
+    import step20_score_r1 as SC
+    import step23_score as S23
+    import step25_edges as E
+    from rubiknetic.perception.camera import Camera
+    new, res, a, b = json.loads((HERE / "results_step25_repair.json").read_text(encoding="utf-8")), {}, [], []
+    for name in E.SETS:
+        folder, stem, _, _ = E.SETS[name]
+        lab = [json.loads((folder / f"{stem.format(p)}_labels.json").read_text(encoding="utf-8")) for p in (0, 1)]
+        true, old = [Camera.from_dict(c) for c in lab[0]["cameras"]], stored(name)
+        neu = [Camera.from_dict(c) for c in new[name][str(WALL)]["cams"]]
+        row = [np.c_[np.array(along_and_across(e, true)), [100 * (x.f / y.f - 1) for x, y in zip(e, true)]] for e in (old, neu)]
+        a.append(row[0])
+        b.append(row[1])
+        res[name] = {"before": row[0][:, :2].tolist(), "after": row[1][:, :2].tolist(), "focal_pct_before": row[0][:, 2].round(4).tolist(), "focal_pct_after": row[1][:, 2].round(4).tolist(),
+                     "cube_120_before": round(S23.cube_error([c.to_dict() for c in old], lab[0]["cameras"], lab), 4), "cube_120_after": new[name][str(WALL)]["cube_120_mm"]}
+    rms = lambda v: round(float(np.sqrt((v ** 2).mean())), 3)  # noqa: E731
+    res["all_20_cameras"] = {k: {"rms_place_mm": round(float(np.sqrt((v[:, :2] ** 2).sum(1).mean())), 3), "rms_along": rms(v[:, 0]), "mean_along": round(float(v[:, 0].mean()), 3), "rms_across": rms(v[:, 1]), "rms_focal_pct": rms(v[:, 2]),
+                                 "largest_focal_pct": round(float(np.abs(v[:, 2]).max()), 3)} for k, v in (("before", np.concatenate(a)), ("after", np.concatenate(b)))}
+    f = HERE / "results_step25_together.json"
+    f.write_text(json.dumps({**json.loads(f.read_text(encoding="utf-8")), "cameras_along_across_mm": res}, indent=1), encoding="utf-8", newline="\n")
+    print(json.dumps(res["all_20_cameras"]))
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "together":
         all_together()
+    elif sys.argv[1] == "cameras":
+        cameras()
     elif sys.argv[1] == "fit":
         fit(sys.argv[2], float(sys.argv[3]))
     else:
