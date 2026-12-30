@@ -45,7 +45,7 @@ SERIES_REAL='
 08_F2b_snapshot_live_pr2_test.patch dc408184943e0421dc90c1b98e1f5d3dd9223b485812ac76a226495bd30e2847
 09R4_reason_mapping_D.patch 393637b97f8e4dd9d038673c7e6b866d1a252c71cadded8c0c73000a991ee5a1
 '
-AWAITING_REVIEW_REAL='04R4_reason_mapping_A_criteria.patch 05R4_reason_mapping_B_section_order.patch 06R4_reason_mapping_C_verify_g4.patch 09R4_reason_mapping_D.patch'   # remade for round 4, not read by a second reader yet; empty this in a commit that names the review. Before: P-206 (2026-12-20): 09 (part D) approved for the freeze series after review (REVIEW_09_PART_D.md, g4-partd-review d5a0e87); released when the freeze branches are merged
+AWAITING_REVIEW_REAL=''   # 04R4, 05R4, 06R4 and 09R4, remade for round 4, were read: experiments/E9_scored_g4/patches/r4/REVIEW_R4.md. Before: P-206 (2026-12-20): 09 (part D) approved for the freeze series after review (REVIEW_09_PART_D.md, g4-partd-review d5a0e87); released when the freeze branches are merged
 SUPERSEDED_REAL='01_appendix_B_recommended_set.patch 03_E3A_selfcheck_defaults_pr2.patch 04_reason_mapping_A_criteria.patch 05_reason_mapping_B_section_order.patch 06_reason_mapping_C_verify_g4.patch 09_reason_mapping_D.patch'   # round 3: replaced by 01R (APPLY_ORDER_VARIANT_B.md) and 03R (APPLY_ORDER_R3.md); round 4: by 04R4, 05R4, 06R4, 09R4 (APPLY_ORDER_R4.md); kept, never applied
 REAL_REPO_WSL=/mnt/c/dev/Rubiknetic
 REAL_REPO_GB=/c/dev/Rubiknetic
