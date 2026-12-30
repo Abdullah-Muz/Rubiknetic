@@ -13,7 +13,7 @@ usage() { echo "usage: $0 --approval P-NNN [--gaps P-MMM] [--check | --end \"why
 ROW=$2; shift 2; GO=
 if [ "${1:-}" = --gaps ]; then [ $# -ge 2 ] || usage; GO=$2; shift 2; fi
 case "${1:-}" in "") [ $# = 0 ] || usage;; --check) [ $# = 1 ] || usage;; --end) [ $# = 2 ] && [ -n "$2" ] || { echo "REFUSED: --end needs the reason" >&2; exit 2; };; *) usage;; esac
-right_place; approved "$ROW"; alone
+right_place; [ "${1:-}" = --end ] || approved "$ROW"; alone         # giving up needs no row and no internet
 T=$D/trials.json; L=$D/logs; R=$D/run/results; S=$R4/starts.py
 [ ! -e "$L/PILOT_DONE" ] || die "the tours have ended; next: after_tours.sh"
 [ ! -e "$L/PILOT_INCOMPLETE" ] || die "INCOMPLETE: $(cat "$L/PILOT_INCOMPLETE")"
@@ -23,7 +23,7 @@ if [ "${1:-}" = --end ]; then
   echo "INCOMPLETE: given up by hand, $(date -u +%Y-%m-%dT%H:%M:%SZ): $2" | tee "$L/PILOT_INCOMPLETE"; exit 4
 fi
 pushed; model_there; disk_there
-$P -B "$D/ready.py" --start "$ROW" ${GO:+--go-on "$GO"} || die "list, plans, gaps or switches are not in order"
+$P -B "$D/ready.py" --start "$ROW" ${GO:+--go-on "$GO"} --also-log "$MAINLOG" || die "list, plans, gaps or switches are not in order"
 committed "$T" "$D/plan_check.json" "$D/gaps.json" "$D/D3_READINGS_BEFORE_RUN.md" $($P -B "$D/ready.py" plans)
 ARGS="smoke --trials $T --smoke-dir $D/run"
 $P -B -u experiments/E9_scored_g4/run.py $ARGS --dry-run || die "the runner refuses the list"

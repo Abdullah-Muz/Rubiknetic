@@ -1,6 +1,6 @@
 """D-3: do list, plans, plan gate, gaps and the robot's two switches fit together? JSON and text only; no MuJoCo.
 
-  python -B ready.py [--start P-NNN --go-on P-MMM]     exit 0 READY, 1 NOT READY. --go-on: the user's row that accepts exactly these named gaps of exactly these plans (approval.py)
+  python -B ready.py [--start P-NNN --go-on P-MMM [--also-log FILE]]     exit 0 READY, 1 NOT READY. --go-on: the user's row that accepts exactly these named gaps of exactly these plans (approval.py)
   python -B ready.py plans                             prints the plans' names
 
 A named gap (touching, not reached, not measured, below 5 mm) stops the work; the user's own row is the one way on. A gap file that does not belong to the plans, or in which a turned target or the paths after it are missing, no row can accept.
@@ -66,7 +66,7 @@ def look(here: Path = HERE, repo: Path = REPO) -> tuple[list, list]:
     return bad, named
 
 
-def problems(here: Path = HERE, repo: Path = REPO, start: str = "", go_on: str = "", today=None) -> list:
+def problems(here: Path = HERE, repo: Path = REPO, start: str = "", go_on: str = "", today=None, also_log: Path | None = None) -> list:
     bad, named = look(here, repo)
     if bad or not named and not go_on:
         return bad
@@ -76,7 +76,8 @@ def problems(here: Path = HERE, repo: Path = REPO, start: str = "", go_on: str =
     try:
         if not go_on:
             raise ValueError("no row accepts them")
-        A.gaps_accepted((repo / "docs/DECISION_LOG.md").read_text(encoding="utf-8"), go_on, start, g, p, len(named), today)
+        for log in (repo / "docs/DECISION_LOG.md", *([also_log] if also_log else [])):
+            A.gaps_accepted(log.read_text(encoding="utf-8"), go_on, start, g, p, len(named), today)
     except (ValueError, OSError) as e:
         return [*named, f"touching, not reached, not measured or below {LEAST_GAP_MM:g} mm: the user decides ({e}). If he accepts them, his row begins: **D-3 may go on with its gaps as measured:** gap file `{g}`, plans `{p}`, {len(named)} named."]
     return []
@@ -87,11 +88,12 @@ def main(argv=None) -> int:
     ap.add_argument("what", nargs="?", choices=["plans"])
     ap.add_argument("--start", default="")
     ap.add_argument("--go-on", default="")
+    ap.add_argument("--also-log", type=Path, help="the log on GitHub's main: the row has to hold there, too")
     a = ap.parse_args(argv)
     if a.what:
         print(" ".join(t["plan"] for t in read(HERE / "trials.json")["trials"]))
         return 0
-    bad = problems(start=a.start, go_on=a.go_on)
+    bad = problems(start=a.start, go_on=a.go_on, also_log=a.also_log)
     print("READY" + (f" ({a.go_on} accepts the named gaps)" if a.go_on else "") if not bad else "NOT READY:\n  " + "\n  ".join(bad if len(bad) <= 20 else [*bad[:19], bad[-1]]))
     return 1 if bad else 0
 

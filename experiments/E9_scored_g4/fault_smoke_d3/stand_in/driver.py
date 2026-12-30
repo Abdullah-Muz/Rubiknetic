@@ -1,7 +1,9 @@
 """STAND-IN for the dry run of D-3: run.py's own main() with an executor that hands out made-up fault records (fault_records.py). No simulation; a throwaway clone only.
 DRY_SCRIPT names a JSON file: {"<start>:<seed>": "killed" | "vanished" | "twist" | "no_stop" | "exception" | "touching"}."""
 import json
+import mmap
 import os
+import random
 import signal
 import sys
 import time
@@ -41,6 +43,7 @@ class Exec:
         k = len((E9 / "fault_smoke_d3/run/results/STARTS.txt").read_text().splitlines())
         what = json.loads(Path(os.environ["DRY_SCRIPT"]).read_bytes()).get(f"{k}:{trial['seed']}")
         if what in ("killed", "vanished"):
+            Exec.odd = mmap.mmap(-1, random.randrange(20_000_000, 60_000_000) * 4096, mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS | mmap.MAP_NORESERVE)      # 80 to 240 GB of addresses, no memory: starts.py knows a kill by the size, and another Python that ends meanwhile must not have the same
             time.sleep(1.0)
             if what == "killed":
                 kb = next(int(x.split()[1]) for x in Path("/proc/self/status").read_text().splitlines() if x.startswith("VmSize:"))

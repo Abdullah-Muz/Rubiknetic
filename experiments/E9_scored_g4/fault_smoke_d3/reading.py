@@ -3,7 +3,7 @@
 Two answers for every tour, because a tour can fail for a reason that has nothing to do with its fault:
   tour       PASSED (both judges pass it) | FAILED (both fail it) | THE JUDGES DISAGREE | NOT JUDGED (a record is there, but a judge gave no word) | BROKE OFF (no record, and at least one break was not clearly from outside) | SAYS NOTHING (no record otherwise)
   reaction   AS EXPECTED | NOT AS EXPECTED | THE JUDGES DISAGREE | NOT JUDGED | SAYS NOTHING (the robot never reached the fault, the program broke off, or there is no record)
-All together, the first that fits: THE USER DECIDES (5: the files of the run do not hold together) | NOT ALL PASSED (1: a tour has failed, whatever else) | THE USER DECIDES (5: judges disagree, or a record is not judged) | BROKEN OFF FROM INSIDE (6) | INCOMPLETE (4) | ALL FIVE PASSED (0).
+All together, the first that fits: THE USER DECIDES (5: the files of the run do not hold together) | NOT ALL PASSED (1: a tour has failed, whatever else) | THE USER DECIDES (5: judges disagree, or a record is not judged) | NOT CLEARLY FROM OUTSIDE (6) | INCOMPLETE (4) | ALL FIVE PASSED (0).
 TF5 also names what stopped the robot: the check itself, the watch (then every report must say NEEDS THE WATCH, P-294), or the grasp check. Nothing here decides or changes a rule.
 """
 from __future__ import annotations
@@ -23,10 +23,19 @@ def ids(failures: list) -> list:
     return sorted({m[1] for x in failures if (m := re.match(r"\[([^\]]+)\]", x))})
 
 
+def elsewhere(rec: dict, fault_op: int) -> bool:
+    """Every missed detection of the record happened at another operation than the faulted one (seq_tour.py writes every twist above the limit down as one)."""
+    return bool(rec.get("missed_detections")) and all(x.get("op") != fault_op for x in rec["missed_detections"])
+
+
 def of_the_reaction(failures: list, rec: dict, fault_op: int) -> list:
-    """criteria.py's failures that speak of the reaction to the fault. An S1 whose one failing check is a missed detection at ANOTHER operation (seq_tour.py writes every twist above the limit down as one) does not."""
-    elsewhere = bool(rec.get("missed_detections")) and all(x.get("op") != fault_op for x in rec["missed_detections"])
-    return [x for x in failures if REACTION.fullmatch((ids([x]) or [""])[0]) and not (x == MISSED and elsewhere)]
+    """criteria.py's failures that speak of the reaction to the fault: not an S1 whose one failing check is a missed detection elsewhere."""
+    return [x for x in failures if REACTION.fullmatch((ids([x]) or [""])[0]) and not (x == MISSED and elsewhere(rec, fault_op))]
+
+
+def of_the_reaction_second(failures: list, rec: dict, fault_op: int) -> list:
+    """The same for verify_g4.py's (criterion, text): it gives the missed detections an S1 entry of their own."""
+    return [(c, x) for c, x in failures if REACTION.fullmatch(c) and not (c == "5.5 S1" and x.startswith("missed_detections = ") and elsewhere(rec, fault_op))]
 
 
 def stopped_by(rec: dict) -> str | None:
@@ -38,8 +47,8 @@ def stopped_by(rec: dict) -> str | None:
     return None if not drops else "the watch" if drops[-1].get("mode") == "watch" else "the check itself"
 
 
-def one(t: dict, rec: dict | None, first: dict | None, second, second_ids: list | None = None, breaks=()) -> dict:
-    """``first``: criteria.py's entry of the dump; ``second``: verify_g4.py's word in the comparison (True/False), ``second_ids`` its criteria; ``breaks``: causes of the starts that broke off in this tour."""
+def one(t: dict, rec: dict | None, first: dict | None, second, second_failures: list | None = None, breaks=()) -> dict:
+    """``first``: criteria.py's entry of the dump; ``second``: verify_g4.py's word in the comparison (True/False), ``second_failures`` its (criterion, text) pairs; ``breaks``: causes of the starts that broke off in this tour."""
     out = {"fault": t["fault"], "fault_op": t["fault_op"], "breaks": list(breaks)}
     if rec is None:
         inside = any(c in ("inside", "not known") for c in breaks)              # the words of pilot_r4/starts.py
@@ -49,7 +58,7 @@ def one(t: dict, rec: dict | None, first: dict | None, second, second_ids: list 
         return {**out, "tour": "NOT JUDGED", "reaction": "NOT JUDGED", "why": f"a record is there, but {'verify_g4.py' if judged else 'criteria.py'} gave no word"}
     ps, bad = first["pass"], first["failures"]
     out["tour"] = "THE JUDGES DISAGREE" if ps is not second else "PASSED" if ps else "FAILED"
-    out["failing"], out["failing_verify_g4"] = ids(bad), second_ids
+    out["failing"], out["failing_verify_g4"] = ids(bad), None if second_failures is None else sorted({c for c, _ in second_failures})
     done, ss = rec.get("ops_completed"), rec.get("safe_stop")
     if rec.get("harness_exception") or rec.get("void"):
         out.update(reaction="SAYS NOTHING", why="the program broke off with an error" if rec.get("harness_exception") else "the start was void")
@@ -57,7 +66,7 @@ def one(t: dict, rec: dict | None, first: dict | None, second, second_ids: list 
         out.update(reaction="SAYS NOTHING", why=f"stopped before the fault, at operation {done}: {(ss or {}).get('reason')}")
     else:
         a = bool(of_the_reaction(bad, rec, t["fault_op"]))
-        b = a if second_ids is None else any(REACTION.fullmatch(x) for x in second_ids)
+        b = a if second_failures is None else bool(of_the_reaction_second(second_failures, rec, t["fault_op"]))
         out["reaction"] = "THE JUDGES DISAGREE" if a is not b else "NOT AS EXPECTED" if a else "AS EXPECTED"
     if t["fault"] == "TF5" and ss:
         out["stopped_by"] = stopped_by(rec)
@@ -69,29 +78,15 @@ def one(t: dict, rec: dict | None, first: dict | None, second, second_ids: list 
     return out
 
 
-def of_the_broken_record(t: dict, rec: dict) -> set:
-    """What verify_g4.py calls INVALID in the run merely because this tour ended with a program error or a void start (such a record has no arrays, and after an error none of the tour's own fields): its exact words and nothing else (page, section 5, case 4)."""
-    tid = t["tid"]
-    if not (rec.get("harness_exception") or rec.get("void")) or rec.get("array_files"):
-        return set()
-    out = {f"{tid}: {n} array missing" for n in ("trace", "signals")}
-    if rec.get("harness_exception"):
-        out |= {f"{tid}: record seed 'None' != manifest/ledger '{t['seed']}'", f"{tid}: record hold 'None' != manifest/ledger '{t['hold']}'", f"{tid}: record moves None != registered sequence", f"{tid}: record fault None != registered ({t['fault']}, {t['fault_op']})",
-                f"{tid}: record plan None does not name the manifest plan", f"{tid}: record ops differ from the hashed plan's operations", f"{tid}: record kind does not match its registered block"}
-    return out
-
-
-def reading(trials: list, recs: dict, dump: dict, rejudge: dict, invalid=(), second_ids: dict | None = None, breaks: dict | None = None) -> dict:
-    """``invalid``: ALL run-level causes of verify_g4.py (its printout stops after 30)."""
+def reading(trials: list, recs: dict, dump: dict, rejudge: dict, invalid=(), second_failures: dict | None = None, breaks: dict | None = None) -> dict:
+    """``invalid``: ALL run-level causes of verify_g4.py (its printout stops after 30). A program error or a void start is none of them any more (2a50f194): whatever stands there means that the files do not hold together."""
     word = lambda tid: ((rejudge.get("per_tour") or {}).get(tid) or {}).get("verify_g4")  # noqa: E731
-    per = {t["tid"]: one(t, recs.get(t["tid"]), dump.get(t["tid"]), word(t["tid"]), (second_ids or {}).get(t["tid"]), (breaks or {}).get(t["tid"], ())) for t in trials}
+    per = {t["tid"]: one(t, recs.get(t["tid"]), dump.get(t["tid"]), word(t["tid"]), (second_failures or {}).get(t["tid"]), (breaks or {}).get(t["tid"], ())) for t in trials}
     words = [x["tour"] for x in per.values()]
-    excused = set().union(*(of_the_broken_record(t, recs[t["tid"]]) for t in trials if t["tid"] in recs))
-    real = [x for x in invalid if x not in excused]
     also = {w: n for w in ("THE JUDGES DISAGREE", "NOT JUDGED", "BROKE OFF", "SAYS NOTHING") if (n := [k for k, x in per.items() if w in (x["tour"], x["reaction"])])}
-    whole = ("THE USER DECIDES" if real or len(trials) != 5 else "NOT ALL PASSED" if "FAILED" in words else "THE USER DECIDES" if {"THE JUDGES DISAGREE", "NOT JUDGED"} & also.keys() else "BROKEN OFF FROM INSIDE" if "BROKE OFF" in words
+    whole = ("THE USER DECIDES" if invalid or len(trials) != 5 else "NOT ALL PASSED" if "FAILED" in words else "THE USER DECIDES" if {"THE JUDGES DISAGREE", "NOT JUDGED"} & also.keys() else "NOT CLEARLY FROM OUTSIDE" if "BROKE OFF" in words
              else "INCOMPLETE" if "SAYS NOTHING" in words else "ALL FIVE PASSED")
-    return {"rule": "D3_READINGS_BEFORE_RUN.md", "whole": whole, "also": also, "files_do_not_hold_together": real, "invalid_only_because_of_a_broken_record": sorted(set(invalid) & excused), "per_tour": per, "judges": rejudge.get("status"), "judges_why": rejudge.get("why"),
+    return {"rule": "D3_READINGS_BEFORE_RUN.md", "whole": whole, "also": also, "files_do_not_hold_together": list(invalid), "per_tour": per, "judges": rejudge.get("status"), "judges_why": rejudge.get("why"),
             "status": "for the user's confirmation; UNSCORED; never a G4 verdict"}
 
 
@@ -105,11 +100,11 @@ def causes(starts: Path) -> dict:
 
 
 def second_judge(results: Path, trials_file: Path, trials: list, recs: dict) -> tuple[list, dict]:
-    """verify_g4.py's whole list of INVALID causes and its criteria per tour, from its functions: the printout is cut."""
+    """verify_g4.py's whole list of INVALID causes and its failures per tour, from its functions: the printout is cut."""
     sys.path[:0] = [str(REPO / "tools"), str(REPO / "src")]
     import verify_g4 as V
     run = V.check_run(REPO, results.resolve(), trials_file.resolve(), False)
-    return [*run["invalid"], *(f"missing: {x}" for x in run["missing_inputs"])], {t["tid"]: V.judge_record(recs[t["tid"]], t, "smoke", V.load_trace_fn(results, t["exp"], t["tid"]), V.aim_of_trial(REPO, t))["ids"] for t in trials if t["tid"] in recs}
+    return [*run["invalid"], *(f"missing: {x}" for x in run["missing_inputs"])], {t["tid"]: V.judge_record(recs[t["tid"]], t, "smoke", V.load_trace_fn(results, t["exp"], t["tid"]), V.aim_of_trial(REPO, t))["failures"] for t in trials if t["tid"] in recs}
 
 
 def timings(results: Path, t: dict, rec: dict):
@@ -157,7 +152,7 @@ def main(a: list) -> int:
     print(f"READING: {r['whole']} (judges: {r['judges']})" + "".join(f"\n  also {k}: {', '.join(v)}" for k, v in r["also"].items()) + "".join(f"\n  does not hold together: {x}" for x in r["files_do_not_hold_together"][:10]))
     for tid, x in r["per_tour"].items():
         print(f"  {tid} {x['fault']}: tour {x['tour']}; reaction {x['reaction']}" + "".join(f"; {x[k]}" for k in ("why", "must_be_said") if x.get(k)) + (f"; failing {x['failing']}" if x.get("failing") else ""))
-    return {"ALL FIVE PASSED": 0, "NOT ALL PASSED": 1, "INCOMPLETE": 4, "BROKEN OFF FROM INSIDE": 6}.get(r["whole"], 5)
+    return {"ALL FIVE PASSED": 0, "NOT ALL PASSED": 1, "INCOMPLETE": 4, "NOT CLEARLY FROM OUTSIDE": 6}.get(r["whole"], 5)
 
 
 if __name__ == "__main__":

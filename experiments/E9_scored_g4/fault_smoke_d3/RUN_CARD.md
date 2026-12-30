@@ -19,23 +19,22 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 
 ## The rows
 
-**Two rows can let D-3 fly, and the programs know them by one fixed first sentence, letter by letter.** On 2026-12-30 there is neither.
+**Two rows can let D-3 fly. Their exact texts, and the question to the user, lie ready in `LOG_ROW_DRAFT.md`; a test reads that very draft.** On 2026-12-30 neither row is in the log.
 
-1. **The start** (always). It allows plans, gaps and tours, all five, at one freeze commit (all 40 digits):
-```
-| P-NNN | **D-3 may be started:** all five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5), with their plans and gaps, at freeze commit `<40 digits>`. Question, YYYY-MM-DD: "..." Answer: "..." ... | APPROVED by the user YYYY-MM-DD |
-```
-2. **The gaps** (only after `STOP, THE USER DECIDES`, and only if he accepts them). `run_smoke.sh --approval P-NNN --check` prints the first sentence with the right checksums and the number. The row stands after the first one. Then every start is called with `--approval P-NNN --gaps P-MMM`:
-```
-| P-MMM | **D-3 may go on with its gaps as measured:** gap file `<64 digits>`, plans `<64 digits>`, N named. Question, YYYY-MM-DD: "..." Answer: "..." ... | APPROVED by the user YYYY-MM-DD |
-```
+1. **The start** (always): plans, gaps and tours, all five, at one freeze commit (all 40 digits). Put in the freeze commit, the date and the user's answer, word for word.
+2. **The gaps** (only after `STOP, THE USER DECIDES`, and only if he accepts them): `run_smoke.sh --approval P-NNN --check` prints its first sentence with the right checksums and the number. It stands after the first row. Then every start is called with `--approval P-NNN --gaps P-MMM`.
 
-What such a row must not hold after its first sentence, wherever it stands, **the question and the answer included** (the programs refuse it):
-- **these words:** only, not yet, nobody, no one, unless, until, except, if, but, provided, condition, conditional, withdraw, withdrawn, revoked, postponed, instead, standing approval, P-214. In the answer also: no, not, after, when, one, first. It must begin with "Yes" or "Approved". An answer with a condition is no plain yes: ask again. Never change what the user has said;
-- **a second hash in backticks** (7 to 64 digits). Name other commits without backticks or in another row;
-- a date that does not exist, lies in the future, or a question younger than the decision.
+**The programs refuse such a row if**
+- its first sentence is not that of the draft, letter by letter, or it does not quote question and answer once;
+- the answer does not begin with yes, ok, okay, approved, agreed, sure or go ahead, or holds: not, but, only, except, unless, until, if, wait, later, after, when, first, one, or a "no" (except "no objection", "no problem", "no concern", "no further question"). An answer with a condition is no plain yes: ask again. Never change what the user has said;
+- it says anywhere else: not yet, nobody, no one, unless, provided that, on condition, withdrawn, revoked, postponed, on hold, standing approval, P-214, "not be started", "not to be flown" and the like, or "only" before a tour, a number, first, after, when, once or if. ("If a tour fails, the scored run does not start" and "until the user has decided" are fine.);
+- it names a second freeze commit (other commits may be named), or its date does not exist, lies in the future, or is older than the question.
 
-**What ends its force:** any later row that decides something and names it or D-3 (every status other than RECORDED or DONE; the row about the gaps does not count), and any later RECORDED row that names it or D-3 and holds withdr..., revok..., amend..., supersed..., replac..., cancel..., postpon..., "no longer", "not in force", "taken back" or void. Then a new row of the start is needed. So write the start **after** all other decisions about D-3, and in later notes say "no other plan was taken" instead of "no plan was replaced".
+**What ends its force: any later line of the log that names D-3, "planned fault", "fault tours", "fault smoke" or the row, whatever it says**, also "NOT covered: D-3" in another decision. Two kinds of rows do not: the row about the gaps, and a RECORDED row that begins `**D-3, for information only:**`. So:
+- results and notes about D-3 begin with that sentence. **Never write with it that the user has stopped or changed something;** for that any other wording ends the approval by itself;
+- if another decision has to name D-3, the start row is written once more after it, with a new number (same question and answer, and a word that nothing has changed), and the commands get the new number.
+
+**Every start asks two logs: that of the clone and that on GitHub's `main` at that moment.** A yes taken back on `main` is seen at the next start (not while a start is running: then Ctrl-C). Without internet there is no start; giving up (`--end`) works without.
 A row can still lie (`INFERENCE`): no program sees whether the user was really asked.
 
 ## Git between the steps (PowerShell, Windows git, never while a program runs in the clone)
@@ -78,7 +77,7 @@ The last two lines must show nothing, and twice the same number.
 - `safe_stop=` in a line of TF2 to TF5 is **what should happen**; in the line of TF1 it means that the tour has failed. The run goes on either way. **Nobody opens a record before the end.**
 - `measure_gaps.sh` may be closed at any time, too: the same command goes on.
 - Ctrl-C stops it cleanly. Closing the window also only costs the tour that was flying.
-- The end is `All five tours have ended` or `INCOMPLETE`. Then step 6. If a tour has broken off from inside, its reading says so and names the causes: that is a finding, not a gap in the list.
+- The end is `All five tours have ended` or `INCOMPLETE`. Then step 6. If a tour has broken off and not clearly from outside, its reading says so and names the causes: that is a finding, not a gap in the list.
 - **Nothing is committed in the clone between the first start and step 6:** step 6 refuses another commit, because the judges and the page of readings must be those of the start.
 
 ## Dry run (no simulation)

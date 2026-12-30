@@ -10,6 +10,7 @@
 |---|---|
 | `RUN_CARD.md` | how it is started, step by step; the row that is needed |
 | `D3_READINGS_BEFORE_RUN.md` | how each result is read and what it means; seven open questions for the user |
+| `LOG_ROW_DRAFT.md` | the question to the user and the two rows, ready but for freeze commit, date and answer |
 | `approval.py` | the two rows that can let D-3 fly: a fixed first sentence, the user's plain yes, not taken back by a later row (a test tries every row of the log) |
 | `frozen_check.py` | nothing frozen, no judge and no report program differs from the freeze commit; nothing that moves the robot differs from round 4's launch commit; Python, MuJoCo, NumPy and SciPy are round 4's. **Stricter than decided** (P-201 (1): the robot's paths only): question 7 of the readings page |
 | `make_clone.sh`, `compile_plans.sh`, `measure_gaps.sh`, `run_smoke.sh`, `after_tours.sh`, `common.sh` | the steps. What is not named in `common.sh` is `pilot_r4/common.sh` |
@@ -56,7 +57,7 @@ The old estimate was 5 to 8 hours. `plan_summary.json` gives the hours for the r
 ## Not proved
 
 - `measure_gaps.sh`, `make_clone.sh` and the real `compile_plans.sh` have not run; their programs are round 4's, which have. Tried on real shapes (`FACT`, 2026-12-30): `gaps_aimed.py measure` on round 4's plan 528174 gives exactly the committed values of round 4 (17 s), and `plan_table.py` accepts a list with planned faults.
-- Two more things no program sees: whether the user was really asked, and whether a repair of the judges on another branch has made section 5 of the readings page wrong (its tests then fail).
+- Two more things no program sees: whether the user was really asked, and whether a later repair of a judge has made section 5 of the readings page wrong (its tests then fail).
 - The made-up records show that everything can be **read**. How today's robot reacts to a fault is what the tours are for.
 - In the faulted turn of TF3 arm B goes 11 mm deeper than planned; no gap was measured for that.
 
