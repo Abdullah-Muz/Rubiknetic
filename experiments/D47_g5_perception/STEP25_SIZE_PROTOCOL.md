@@ -51,3 +51,12 @@ instead of a third). So H1 is **not yet the cause by my own rule**, although it 
    If boxes stay near 0, H1 is wrong.
 
 **New rule:** H1 is called the cause if both predictions hold. If only one does, it stays open.
+
+## 6. Second addendum, 2026-12-30, after both tests of section 5
+
+- **Test 2 holds:** flat stickers -0.03 %, stickers with walls -0.22 % (predicted 0.00 +- 0.05 and -0.24 +- 0.06). The only difference between the two sets of pictures is the wall.
+- **Test 1 just fails:** the edges move out in step with the calculated brightness of the wall (in all five sets, for four classes of brightness), but the factor is 0.66 to 0.70 and not 0.75 to 1.25.
+- **By the rule of section 5 the cause therefore stays formally open.** The rule is not changed.
+
+**One check of the ruler itself, written before it is run:** the 1.0 of test 1 assumed that the edge finder follows a narrow second step fully. Whether it does can be measured on the drawn pictures with walls, where the wall is the only cause by construction: same edges, same finder, same table. If the factor there is also 0.60 to 0.76, the failure of test 1 says something about the finder and
+nothing against the walls. If it is near 1.0, something else takes part in the rendered pictures. In both cases the report says that this check came after the failure.
