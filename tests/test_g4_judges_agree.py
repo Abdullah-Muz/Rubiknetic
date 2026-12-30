@@ -95,6 +95,7 @@ def test_what_a_crashed_or_void_record_does_carry_is_still_checked(tmp_path):
     assert "plan_sha256" in cause(lambda r: r.update(plan_sha256="0" * 64))
     assert "start_head" in cause(lambda r: r.update(start_head="0" * 40))
     assert "trace array missing" in cause(None, lambda x: x.update(arrays={"trace": "0" * 64}))
+    assert "array missing" in cause(lambda r: r.pop("array_files")) and "array missing" in cause(lambda r: r.update(array_files=None))
     for empty in ("", None, False, 1):                                                      # no error text, no exception
         assert "record fault" in cause(lambda r, e=empty: r.update(harness_exception=e)), empty
     assert cause() == ""
@@ -132,6 +133,23 @@ def test_what_counts_as_a_failed_turn_is_the_same_in_both_judges(name, move, err
     m = rec["turn_logs"][tag]["move"]
     m.update(observed_move=next(c for i, _, c in V4.turn_ops(V4.op_list(rec)) if i == op) if move else None, turn_error_deg=err, nontarget_drift_deg=drift)
     assert _s1(rec) == (not failed_turn, not failed_turn)
+
+
+@pytest.mark.parametrize("name", ["tour_28139_c1_TF3.json", "tour_28141_c1_TF4.json"])
+@pytest.mark.parametrize("key", ["turn_error_deg", "nontarget_drift_deg"])
+@pytest.mark.parametrize("value", ["gone", None, float("nan"), "3.0", True])
+def test_a_missing_value_does_not_show_a_failed_turn(name, key, value):
+    """Missing is never a pass (§5.1): S1 fails in both judges."""
+    rec = _tour(name)
+    op = rec["fault"]["op"]
+    tag, asked = next((t, c) for i, t, c in V4.turn_ops(V4.op_list(rec)) if i == op)
+    m = rec["turn_logs"][tag]["move"]
+    m.update(observed_move=asked, turn_error_deg=0.5, nontarget_drift_deg=0.1)
+    if value == "gone":
+        del m[key]
+    else:
+        m[key] = value
+    assert _s1(rec) == (True, True)
 
 
 @pytest.mark.parametrize("name", sorted(p.name for p in FAULTS.glob("tour_*_TF*.json")))

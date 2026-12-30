@@ -861,13 +861,14 @@ def check_fault(rec: dict, trial: dict | None, fid: str, trace_loader, F: Fails,
             if fid == "TF4" and not ("R2" in comps and set(comps) <= {"jam_stop", "R2"} and r2):
                 F.add("5.5 S1", f"TF4: reason {ss.get('reason')!r}, R2 fired {r2} (expected R2; jam_stop alone "
                                 f"fails)")
-            # a turn has failed if it ended as another move, or outside §5.2's limits for its error or the drift (§5.5)
+            # a turn has failed if it ended as another move, or with a recorded error or drift above §5.2's limits (§5.5); a
+            # value that is missing shows nothing (§5.1: missing is never a pass)
             if (isinstance(m, dict) and norm_move(m.get("observed_move")) == norm_move(
                     next(c for i, _, c in turn_ops(ops) if i == fop))
-                    and all(_num(m.get(q)) and abs(m[q]) <= lim for q, lim in (
+                    and not any(_num(m.get(q)) and abs(m[q]) > lim for q, lim in (
                         ("turn_error_deg", TURN_ERR_MAX_DEG), ("nontarget_drift_deg", DRIFT_MAX_DEG)))):
-                F.add("5.5 S1", f"{fid}: the audit does not confirm a failed turn (observed move = commanded, turn error "
-                                f"and drift within the limits)")
+                F.add("5.5 S1", f"{fid}: the audit does not confirm a failed turn (observed move = commanded, no turn error "
+                                f"or drift recorded above its limit)")
         elif fid == "TF5":
             if comps not in (["A7d: drop suspected"], ["A2/I1 failed (A separated)"]):
                 F.add("5.5 S1", f"TF5: reason {ss.get('reason')!r} (expected A7d drop or A2/I1 failed "
@@ -1491,12 +1492,12 @@ def check_run(repo: Path, out: Path, trials_file: Path, require_artifacts: bool)
         # itself and its arrays do not exist. §7.2: a void start fails the trial; it has no arrays. Neither is INVALID, and
         # neither can pass (5.1 harness, 5.1 pre-t0). What such a record does carry is still checked.
         crashed = isinstance(rec.get("harness_exception"), str) and rec["harness_exception"] != ""
-        no_arrays = crashed or (rec.get("void") is True and rec.get("void_start") is True)
+        no_arrays = (crashed or (rec.get("void") is True and rec.get("void_start") is True)) and rec.get("array_files") == {}
         af = rec.get("array_files") if isinstance(rec.get("array_files"), dict) else {}
         for name in ("trace", "signals"):
             ap = out / str(e) / f"{tid}.{name}.npz"
             want = (x.get("arrays") or {}).get(name)
-            if not ap.is_file() and no_arrays and want is None and name not in af:
+            if not ap.is_file() and no_arrays and want is None:
                 continue
             if not ap.is_file():
                 inv.append(f"{tid}: {name} array missing")
