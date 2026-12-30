@@ -2,7 +2,7 @@
 
   python -B make_prereg_text.py make  --state STATE --text DRAFT.md --words WORDS.md      writes both files (never over an existing one, unless --again)
   python -B make_prereg_text.py check --state STATE --text DRAFT.md --words WORDS.md      exit 0: both files are exactly what STATE gives
-STATE: what apply_r4.sh makes with the default YES (every patch that P-300 allows), or the first commit of the review branch (RB) plus RW4A, RW7 and RW8. Standard library only; git for the commit table.
+STATE: what apply_r4.sh makes with the default YES (every patch that P-300 allows), or the first commit of the review branch (RB) plus RW4A, RW7, RW8 and Y10_candidate_120_hours. Standard library only; git for the commit table.
 
 Three steps: (1) PILOT places by fill_rev3_pilot.py from round 4's report; (2) the exchanges of EDITS below: each names the first and the last words of the old passage, which must stand in the candidate exactly once (line breaks do not count);
 (3) the note for the candidate and Appendices Y and Z go. An old passage that is not there stops the program, so a changed candidate cannot pass unnoticed.
