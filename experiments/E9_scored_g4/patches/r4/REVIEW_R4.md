@@ -8,6 +8,7 @@
 | closing check | `4a48b8a5` | **"may be merged as preparation"; the gap programs "may be pinned as they are"** (`ebe5449afab9fa8666f9ffb78af1149e3696cac8f432fd0e1b02efde121ed961`); eight last points |
 | final read | `e8182cae` | **"may be merged as preparation"**, after four small points |
 | `Y7` to `Y10` | `3ef29b93` | **"must change first"**, R1 to R11 below |
+| `Y7` to `Y11` | `0a09f9af` | **"must change first"**, S1 to S3 below, exact lines given; R1 to R11 closed |
 
 ## First reading: found, and what became of it
 
@@ -98,6 +99,65 @@ On R9: no accident known to me leads there, because the record is on the disk be
 **Not checked:** a real run, `scored_run_recorder.py`, whether a real power cut on this disk leaves what the tests assume, the wording of the text (its own reader has done that).
 
 **Must change first: R1 to R9 in `Y7`, `Y8` and `Y9`; R10 and R11 before the freeze; `Y10` may be merged as it is.**
+
+## Second reading of `Y7` to `Y9`, first reading of `Y11` (rule 6 of P-300)
+
+2026-12-30, state `0a09f9af` (the patches are the same in `33c9760b` and `ca49dae2`), built with `apply_r4.sh` on main `c4e6cc49`: every step fits. A model's reading. No simulation. Reproduce: copy `review_rule6/attack_*.py` into `tests/` of the finished state, then `pytest -s -p no:cacheprovider -o addopts= tests/<file>`; each line with `@@` is one attack. New: `attack_second_reading.py` (N1 to N10), `attack_launcher_walk.py` (one power cut through the real launcher). `review_rule6/second_reading_repairs.diff` holds the exact lines of every repair below that has some, tried in a throwaway copy.
+
+**R1 to R9 and R11 are closed.** All my old attacks give the right word now, in the verdict and in the launcher; R10 is closed too: the real second judge, asked through `second_judge()` on round 4's records, says PASS and agrees on 10 of 10, and one tour judged otherwise, left out, or invented gives a disagreement each time. R12 and the six starts are the user's, as before.
+
+### Must change first (small, exact lines in the diff)
+
+| # | Input | Result | Repair |
+|---|---|---|---|
+| **S1** (N3), `Y11` | A re-run ends with a Python error of our own **after** the tour, while the arrays are compared. The `try` stands around `execute_job` only | the log has the start line and nothing else, against the text ("an attempt that ends with a Python error leaves it in the log"). With the word "outside": **PASS, final** | the three lines `comps`, `old_rec`, `rdiff` go inside the `try`. Then NOT PASSED, whatever the line says |
+| **S2** (N2), `Y7`, `log_end()` | It reads the **last** traceback of the log. Python prints one more, "Exception ignored in: ...", for errors while closing down | both ways wrong: our own `KeyError` followed by an ignored `BrokenPipeError`, word "outside": **PASS, final**. Disk full, followed by an ignored `AttributeError`, word "outside": **NOT PASSED, final** | a traceback right behind "Exception ignored" does not count |
+| **S2** (N2c), `own_error()` | the program is ended from outside while it is starting a worker. The half-started worker then prints `EOFError: Ran out of input` or `UnpicklingError: pickle data was truncated`, and there is no exit line | **NOT PASSED, final**, against a proven outside cause. The window is short, once per tour | both names into `EITHER`: the written cause decides |
+| **S3**, `Y8` | **Hand work that nobody will think of:** a power cut ends the recorder too. Nothing asks for it before the resume; the procedure says so itself ("nothing checks that it runs"). Without its file the next kill for lack of memory is "not shown" | the second one is NOT PASSED, final, for an end that came from outside | the launcher refuses every start while no `scored_run_recorder.py` runs. The launcher is not a frozen file. If P-300's text says that no program checks it, that half sentence goes |
+
+### Nice to have
+
+- **N1, a line of `STARTS.txt` without a log (`spare`): the author's own doubt is right.** `start2.log` is cut off right behind its launch line (cause written), and line 2 of `STARTS.txt` is another start, begun by hand with `run.py scored`. The two are paired, nobody asks how that start ended: PASS, final. It needs both accidents at once, and a tour lost there still needs its repeat; so not a must. Clean repair (in the diff): the launcher hands `run.py` its number and time, `run.py` writes them into its line, the verdict pairs by them and `spare` goes. One test has to change (`test_a_number_is_never_used_twice`: a second cause line).
+- N5: `INTERRUPTIONS.txt` saved with a byte order mark cannot be read (INCOMPLETE, "line 1 cannot be read"). `utf-8-sig` instead of `utf-8`.
+- After a power cut in the re-runs the program mends the log and then says "REFUSED ... already has a result" (N6a to N6c). It has done the right thing, but reads like a failure. One printed line: "mended after a power cut".
+- N8: if the second judge cannot be started at all, `verdict.py` ends with a traceback and keeps no report. No PASS, so harmless.
+- N2e: a thread of our own dies of a `ValueError`, the run goes on and ends with exit 0: clean end. The report could name every traceback in a log that ended well.
+- Exit 135 (bus error) and `RuntimeError: can't start new thread` count as our own. On this kind of machine a bus error comes from a disk or file that can no longer be read, so from outside more often than from us. I had asked for it in R1; asking for a cause would be fairer. A choice, not a fault.
+- N4: whoever judges between the power cut and the resume can read INVALID (an array without its record, a record without its line). It is not final and the resume mends it, but only a torn last line gets the sentence "resume once".
+- N6e: a result "not identical" that is itself torn is set aside and may be drawn again. It takes a power cut within the writing of a few kilobytes; the piece stays in `set_aside/` and in the report.
+
+### The two choices
+
+- **An end by our own program before every INVALID: right.** P-300 makes it the end of the test, INVALID would leave a second try open, and the causes stay listed.
+- **INCOMPLETE, never "PASS (provisional)": right.** `status_by_the_records` still says what the first judge found. Exit code 1 as before for INCOMPLETE.
+
+### What the operator writes, and when
+
+| Case | By hand | Who reminds |
+|---|---|---|
+| no interruption | nothing in `INTERRUPTIONS.txt`. Before: the recorder. After: re-runs of 33000 and 33001, commit records and logs, `verdict.py` | recorder: nobody (S3). The rest: `verdict.py` says INCOMPLETE and names it, also when the commit was forgotten |
+| one power cut in the run | start the recorder again; `--resume` is refused and prints how the line begins; **one line**: `start1.log 2026-12-30T20:17:09Z: outside \| power cut, boot id changed`; `--resume` again. After the end also the re-run of the lost tour | the line: the launcher. The lost tour: `verdict.py`, by name. The recorder: nobody (S3) |
+| a power cut in a re-run | the same command again. If the attempt has no result: one line `rerun 3 TIME: outside \| ...` | `verdict.py` prints its beginning |
+| waited for memory in vain (exit 3) | nothing | |
+
+Tried with stand-ins, pasting only what the programs print: both ways through end with PASS. Between two starts nothing may be committed (a changed tracked file stops the launcher); the procedure commits only at the end, so this fits.
+
+### `Y11`: does it change what a repeat computes?
+
+No. The job, the seeds, the comparison and the list of fields left out of it are unchanged. Round 4's record of s28175, handed back by a stand-in, is identical with the old and the new program (0 differences), and one changed last bit is not identical in both. New is only: the worker always gets one thread, also when the shell says 7 (tried with a real worker; the old one got 7). Round 4 was flown with 1, so the repeat is now closer to the record, not further from it. A real repeat was not flown.
+
+### Checked and found right
+
+- No file of the patches is on the controller list (`run.py`, `verdict.py`, `selfcheck.py`, `run_scored.sh` and tests only). What was said above about P-210 (2) still holds.
+- The 36 recorded tours: the same verdicts and failures with old and new programs in both judges, checksum `fa0061ab9b668a86` as in the first reading; the judges differ on none.
+- Second judge: no word, a crash, another exit code, "INCOMPLETE": never PASS. "INVALID", "NOT PASSED" or one tour judged otherwise: NOT PASSED. It is asked afresh each time, so an old result cannot stand in.
+- Logs: empty, all zeros, gone (seen through `HEAD_at_launch.txt`): a cause is asked for. A log deleted together with that list is not noticed; that is no accident.
+- Re-run log: a result without its line, a torn line, a missing line end are mended and nothing is drawn twice; a result "not identical" survives the mending and gives INVALID; one with an error of our own gives NOT PASSED.
+- Tests (verdict, runner, re-runs, launcher, lost tours) on the finished state: 391 pass, 1 fails (the flag `FROZEN`, as it must), 1 skipped. With all repairs of the diff the same tests pass, after the one change named in N1.
+
+**Not checked:** a real run and a real repeat; the recorder; a real power cut; the frozen-path and freeze-test groups; the text and the page.
+
+**Must change first: S1 (`Y11`), S2 (`Y7`), S3 (`Y8`). With the lines of the diff taken over as they are, `Y7` to `Y11` may be merged as preparation without a further reading.**
 
 ## The four remade patches
 
