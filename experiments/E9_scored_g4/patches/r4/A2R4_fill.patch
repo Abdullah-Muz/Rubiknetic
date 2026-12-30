@@ -227,7 +227,7 @@ index 8c56edea..3399de1c 100644
          print(f"REFUSED (run.load_trials / scored_list): {e}", file=sys.stderr)
          return 2
 diff --git a/experiments/E9_scored_g4/test_fill_scored_trials.py b/experiments/E9_scored_g4/test_fill_scored_trials.py
-index b1aef851..589b7009 100644
+index b1aef851..ced68fe9 100644
 --- a/experiments/E9_scored_g4/test_fill_scored_trials.py
 +++ b/experiments/E9_scored_g4/test_fill_scored_trials.py
 @@ -8,12 +8,14 @@ from __future__ import annotations
@@ -260,7 +260,7 @@ index b1aef851..589b7009 100644
             for k in kinds]
      return {"meta": {"moves": R.scramble_string(draw), "allowed": TAG, "seed": draw, "note": NOTE},
              "plan_cost": [0, 0], "steps": [], "unrun_edges": [], "ops": ops, "fail": fail, "search": {},
-@@ -67,9 +74,285 @@ def _setup(tmp_path: Path, special: dict | None = None, extra_draws=(), omit=())
+@@ -67,9 +74,294 @@ def _setup(tmp_path: Path, special: dict | None = None, extra_draws=(), omit=())
      return repo, plans, summ
  
  
@@ -475,9 +475,9 @@ index b1aef851..589b7009 100644
 +    for m in N.parse(R.scramble_string(draw)):
 +        q = next(q for q in rot if (q @ now @ np.array(N.FACE_NORMAL[m.face]) == [1, 0, 0]).all())
 +        now = q @ now
-+        for kind in ("b_receive", "a_receive"):
-+            add(kind, {"kind": "handoff"}, {})
 +        add("carry", {"kind": "reorient", "R_after": now.tolist()}, {"Qc": q.tolist()})
++        add("b_receive", {"kind": "handoff"}, {}, A_gid="g:n-x:y+y")
++        add("a_receive", {"kind": "handoff"}, {"chosen": {"R_grasp": I3}}, A_gid="g:n+y:y+z")      # a half turn follows: aimed (P-277)
 +        add("turn", {"kind": "turn", "move": str(m), "edge": ["turn", "", "", m.quarter_turns]},
 +            {"turn_check": {"needed_deg": [0, 180 if m.quarter_turns == 2 else 90]}}, move=str(m), side="+x")
 +    p = _plan(draw)
@@ -486,14 +486,21 @@ index b1aef851..589b7009 100644
 +
 +class _Stand:
 +    """In place of the robot's shapes: free everywhere, except in plans whose first turn is in `words`."""
-+    step, limits, words = 0.01, {}, {}
++    step, limits, words, aim_numbers_sha256 = 0.01, {}, {}, F.GC.judges_angles().REGISTERED
 +    TT = type("TT", (), {"DEPTHS": {"c1": 0.014, "straddle": 0.025}})
 +
 +    def plan(self, ops, depths):
 +        gap = _Stand.words.get(json.dumps([o.get("move") for o in ops]), 20.0)
 +        far = {**{c: 60.0 for c in F.GC.G.CLASSES}, "arm_arm": gap}
-+        return [{"op": 0, "kind": "a_receive", "path": "transit", "grip_depth": k, "real_mm": far, "limit_mm": {}, "stored_mm": {},
-+                 "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0} for k in depths]
++        row = {"op": 0, "kind": "a_receive", "path": "transit", "real_mm": far, "limit_mm": {}, "stored_mm": {},
++               "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0}
++        free = {**row, "real_mm": {c: 60.0 for c in F.GC.G.CLASSES}}
++        return [{**row, "grip_depth": k} for k in depths] + [
++            {**free, "path": p, "grip_depth": k, "aim": {"receive": n, "hand_deg": a, "arm_A": x}}
++            for k in depths for n, a in self.aimed(ops).items() for p, x in F.GC.AIMED_PATHS]
++
++    def aimed(self, ops):
++        return {int(k): v for k, v in F.GC.judges_angles().expected({"ops": ops}).items()}
 +
 +    def model_bytes(self):
 +        return b"m"
@@ -514,16 +521,18 @@ index b1aef851..589b7009 100644
 +    _log(repo)
 +    result = repo / SL.GAP_RESULT_FILE
 +    result.parent.mkdir(parents=True)
-+    monkeypatch.setattr(F.GC, "inputs_of", lambda *_: ({"planner_files": {}, "programs": F.GC.programs()}, []))
++    monkeypatch.setattr(F.GC, "inputs_of", lambda *_: ({"planner_files": {}, "programs": F.GC.programs(), "aim_numbers_sha256": _Stand.aim_numbers_sha256}, []))
 +    turns = lambda x: json.dumps([o.get("move") for o in _real_shape_plan(x)["ops"]])  # noqa: E731
 +
 +    def measure(n):
 +        table = tmp_path / f"plans{n}.json"
 +        assert F.GC.T.main(["write", "--code", str(repo), "--plans", "plans", "--before-list", "c1", "--out", str(table)]) == 0
-+        a = type("A", (), dict(code=repo, table=table, work=tmp_path / f"w{n}", out=result, grip_depths="trial", planner_view=False, minutes=None))
++        a = type("A", (), dict(code=repo, table=table, work=tmp_path / f"w{n}", out=result, grip_depths="trial", planner_view=False, no_aim=False,
++                                 minutes=None))
 +        assert F.GC.measure(a, make=lambda *_: (_Stand(), [], F.GC.inputs_of()[0])) == 0
 +    _Stand.words = {turns(d): -1.0}
 +    measure(1)
++    assert sum(len(p["aimed_receives"]) for p in json.loads(result.read_text())["body"]["plans"].values()) > 10       # P-277
 +    with pytest.raises(F.NeedCompile) as e:
 +        _build(repo, plans, [summ], measure=False)
 +    assert e.value.draws == [d + 1000]
@@ -547,7 +556,7 @@ index b1aef851..589b7009 100644
  
  
  def test_fake_block_rules_mirror_the_registered_rules():
-@@ -87,7 +370,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
+@@ -87,7 +379,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
      doc, rep = _build(repo, plans, [summ])
      R.load_trials(copy.deepcopy(doc), plan_root=repo)
      assert SL.list_problems(doc, repo, RULES) == []
@@ -556,7 +565,7 @@ index b1aef851..589b7009 100644
      assert len(doc["trials"]) == 30 and doc["skipped_draws"] == [] and rep["d6_fraction"] == 0.0
      for t in doc["trials"]:
          assert list(t) == list(R.TRIAL_FIELDS)
-@@ -250,6 +533,8 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+@@ -250,6 +542,8 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
      sp.write_text(json.dumps(summ), encoding="utf-8")
      out = tmp_path / "out" / "scored_trials_test.json"
      out.parent.mkdir()
@@ -565,7 +574,7 @@ index b1aef851..589b7009 100644
      base = ["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
              "--min-free-mem-gb", "2.0"]
      assert F.main(base + ["--out", str(out), "--test-block", "--repo", str(repo)]) == 0
-@@ -266,6 +551,29 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+@@ -266,6 +560,29 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
      assert "registered frozen path" in err and "test mode never writes inside the repository" in err
  
  
@@ -595,7 +604,7 @@ index b1aef851..589b7009 100644
  def test_cli_need_compile_exit_3(tmp_path, capsys):
      d = _skeleton()["trials"][4]["draw_seed"]
      repo, plans, summ = _setup(tmp_path, omit=[d])
-@@ -273,6 +581,8 @@ def test_cli_need_compile_exit_3(tmp_path, capsys):
+@@ -273,6 +590,8 @@ def test_cli_need_compile_exit_3(tmp_path, capsys):
      sl.write_text(json.dumps(_skeleton()), encoding="utf-8")
      sp = tmp_path / "summary.json"
      sp.write_text(json.dumps(summ), encoding="utf-8")
@@ -604,7 +613,7 @@ index b1aef851..589b7009 100644
      rc = F.main(["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
                   "--min-free-mem-gb", "2.0", "--out", str(tmp_path / "o.json"), "--test-block", "--repo", str(repo)])
      assert rc == 3 and f"--seeds {d}" in capsys.readouterr().err and not (tmp_path / "o.json").exists()
-@@ -291,7 +601,10 @@ def test_dry_run_branch_returns_before_any_simulation():
+@@ -291,7 +610,10 @@ def test_dry_run_branch_returns_before_any_simulation():
  
  
  def test_no_mujoco_loaded():

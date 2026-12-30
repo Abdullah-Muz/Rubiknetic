@@ -345,7 +345,7 @@ index 3de4a164..259a720f 100644
  SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
      "min_free_mem_gb": 2.0,    # P-193 (P-186 (2) rule on the D10 peak RSS 1138 MB; P-188 MEM a); re-derivation from
 diff --git a/tests/test_g4_scored_list.py b/tests/test_g4_scored_list.py
-index df7497cd..586bb155 100644
+index df7497cd..dcd36123 100644
 --- a/tests/test_g4_scored_list.py
 +++ b/tests/test_g4_scored_list.py
 @@ -35,10 +35,20 @@ def _rules(**over):
@@ -578,14 +578,14 @@ index df7497cd..586bb155 100644
 +        assert _has(_probs(root, doc), "R11 G4-1/tour_33003", "the plan's own are"), angles
 +    for gone in SL.AIMED_PATHS:
 +        _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows(a, leave_out=gone)]}, angles={rel: want})
-+        assert _has(_probs(root, doc), f"receive 2: not measured with the turned hand: {gone[0]} ({gone[1]})")
++        assert _has(_probs(root, doc), "R11 G4-1/tour_33003", f"receive 2: not measured with the turned hand: {gone[0]} ({gone[1]})")
 +    _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows([0.1, 0.1, 0.0])]}, angles={rel: want})
-+    assert _has(_probs(root, doc), "receive 2: a path was measured with another angle")
++    assert _has(_probs(root, doc), "R11 G4-1/tour_33003", "receive 2: a path was measured with another angle")
 +    _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows(a), _gap_row("out of reach", None)]}, angles={rel: want})
 +    probs = _probs(root, doc)
 +    assert probs == [f"R11 G4-1/tour_33003: plan {rel}: out of reach at hold c1"]                 # never "touches": no draw is replaced for it
 +    _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows(a), _gap_row("out of reach", None), _gap_row("touches")]}, angles={rel: want})
-+    assert _has(_probs(root, doc), "touches at hold c1")
++    assert _has(_probs(root, doc), "R11 G4-1/tour_33003", "touches at hold c1")
 +
 +
 +def test_r11_both_programs_ask_for_the_same_paths():

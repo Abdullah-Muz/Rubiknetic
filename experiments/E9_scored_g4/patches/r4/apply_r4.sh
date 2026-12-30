@@ -59,10 +59,10 @@ if (cd "$T" && bash tools/apply_freeze_patches.sh --check --selfcheck-key $KEY) 
 if (cd "$T" && bash tools/apply_freeze_patches.sh --selfcheck-key $KEY) > /dev/null 2>&1; then no "the tool applied patches that wait for review"; else echo "   the tool refuses to apply before the review, as it should"; fi
 sed -i "s/^AWAITING_REVIEW_REAL='[^']*'/AWAITING_REVIEW_REAL=''/" "$T/tools/apply_freeze_patches.sh"; g add -u; keep "STAND-IN: the four remade patches taken as reviewed"
 if (cd "$T" && bash tools/apply_freeze_patches.sh --selfcheck-key $KEY) > "$T/.git/series" 2>&1; then echo "   $(grep -c '^applied' "$T/.git/series") patches applied"; else no "series, for real: $(grep -A3 -E 'REFUSED|FAILED' "$T/.git/series" | tr '\n' ' ' | cut -c1-300)"; fi
-fit $P/scored_c1/SC1_02_verify_g4_hold_scope.patch; fit $P/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch; fit $P/freeze_commit/FC4A_cap_report_and_continue_120.patch
+fit $P/r4/S1R4_round4_test_reason.patch; fit $P/scored_c1/SC1_02_verify_g4_hold_scope.patch; fit $P/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch; fit $P/freeze_commit/FC4A_cap_report_and_continue_120.patch
 
 echo "5. freeze commit: frozen list, its tests, the fifth test process"
-fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; fit $P/r4/B4R4_d3_pin.patch; fit $D/B5_freeze_tests_plans_group.patch; keep "steps 4 and 5"
+fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; fit $P/r4/B4R4_d3_pin.patch; fit $P/r4/B5R4_freeze_tests_plans_group.patch; keep "steps 4 and 5"
 
 echo "6. pre-registration text (review branch)"
 fit $P/freeze_commit/RW4A_prereg_cap_report_and_continue_120.patch; fit $P/freeze_commit/RW7_prereg_crash_rules_1_to_4.patch; fit $P/freeze_commit/RW8_prereg_limitation_18_stored_state.patch; keep "step 6"
