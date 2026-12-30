@@ -1,16 +1,18 @@
 # G6 (complete solves) after G4's practice round 4
 
-2026-12-30. UNSCORED; offline: stored plans and records only, nothing was simulated or compiled. Written on `main` `af23834f`; the G6 tools are read at `679dfc3c` (branch `g6-offline-tools`) and not touched. Labels: `FACT`, `INFERENCE`, `PROPOSAL`. **Second version:** a fresh reader (a model) recomputed the first one (`1ed16d77`). His points were checked and are worked in; what changed stands in section 7. The changes themselves are not reviewed.
-Programs, results and 40 tests lie beside this page. "Half turn" = a face by 180 degrees. "Twist" = how far the cube turns in arm A's hand during a turn; G4's limit is 2.0 degrees.
+2026-12-30. UNSCORED; offline: stored plans and records only, nothing was simulated or compiled. Written on `main` `af23834f`; the rules of P-300 are read on `main` `a2016a36`; the G6 tools are read at `679dfc3c` (branch `g6-offline-tools`) and not touched. Labels: `FACT`, `INFERENCE`, `PROPOSAL`. **Third version:** a reader (a model) recomputed the first one (`1ed16d77`) and read the second (`9b2f5b23`, [REVIEW_2_2026-12-30.md](REVIEW_2_2026-12-30.md): "must change first"). The points were checked and are worked in; what changed stands in section 8. The last changes are not reviewed.
+Programs, results and 46 tests lie beside this page. "Half turn" = a face by 180 degrees. "Twist" = how far the cube turns in arm A's hand during a turn; G4's limit is 2.0 degrees.
 
 ## In short
 
 1. **Run B and the two long plans stay as they are, and are still worth running** (`FACT`). They only plan; no arm moves. None of the planner, compiler or robot files they use has changed on `main`. What they do not show is the path with the new aiming.
 2. **G6's own programs do not know today's robot.** On its own branch G6 still uses the older judge, and that one **does not notice the aiming at all** (`FACT`: no complaint about any of round 4's ten tours). Joined with today's `main` it is the other way round: the verdict **fails every solve,** because it does not hand over the angles (`FACT`, ten of ten good tours). The first is worse, because nobody would see it. To repair without any run: about 5 to 9 hours of my work, and a review.
 3. **The angle table covers every half turn of both long plans** (`FACT`: 8 of 8 and 11 of 11).
-4. **A worry, not a finding:** in our six-turn tours, half turns after six or more handoff pairs twisted the cube somewhat more than earlier ones (mean square 0.91 against 0.58; five of 35 above 1.5 degrees against none of 39, one above the limit); we saw this only afterwards, it could still be chance, nearly all of it comes from half turns on one side with no carry before them, and nobody has flown a longer tour. **What is solid:** the cube lies more crooked in arm A's hand with every handoff pair, and a handoff does not straighten it. By our bookkeeping that roughly levels off in a long solve; one long flight could test it.
-5. **A long solve passes with roughly 1 in 3 to 3 in 4** by today's records (`INFERENCE`). Where in this range depends more on how one counts than on what was measured (section 3). My older estimates used one failure rate for everything.
-6. **A cube lost while it is carried stops the robot today.** Two gaps are left. One is closed here offline, not connected. The other needs a controller file, so it is only described.
+4. **A worry, not a finding:** in our six-turn tours, half turns after six or more handoff pairs twisted the cube somewhat more than earlier ones (mean square 0.91 against 0.58; five of 35 above 1.5 degrees against none of 39, one above the limit); we saw this only afterwards, it could still be chance, nearly all of it comes from half turns on one side with no carry before them, and nobody has flown a longer tour. **What is solid:** the cube lies more crooked in arm A's hand with every handoff pair, and a handoff does not straighten it. **How that goes on after 11 pairs, nobody knows:** in the tours with aiming it grows slowly after the fourth pair, and both a levelling off and a slow further growth fit.
+5. **The chance of a long solve:** our best guess lies between 1 in 3 and 3 in 4, depending on how one counts; with so few turns flown, anything from about 1 in 10 to 19 in 20 still fits, and only if late turns get no worse (`INFERENCE`, section 3).
+6. **Today's robot has a known tour that it fails: 887114.** One half turn twists by 2.12 degrees with the aiming, and the limit is 2.0. Round 4 passed 10 of 10, but that is not its whole record.
+7. **A cube lost while it is carried stops the robot today.** Two gaps are left. One is closed here offline, not connected. The other needs a controller file, so it is only described.
+8. **G4 has new rules since today (P-300), and G6's draft differs from them in eight places,** partly in the other direction. They are questions to the user (section 6).
 
 ## 1. What still assumes the old robot
 
@@ -33,7 +35,7 @@ Programs, results and 40 tests lie beside this page. "Half turn" = a face by 180
 |---|---|---|---|
 | **`g6_verdict.py:366`** | the judge is asked without the plan's angles. The judge on G6's own branch (`679dfc3c`) knows neither aiming nor the finger rule and says nothing about them | join with `main`, and hand over `aim_check.expected(plan)`; for a camera solve from the plan made during the run. Joined but without that: "NOT_CHECKABLE: the angles were not compared", every solve fails | 1 |
 | **Up to 28 test and helper files** that replay round D10 as a "good solve" | a record without aiming and without the finger rule is fine | today's judge accepts that only for the rounds D10, PR2 and PR3 by name. The made-up good solve must come from round 4 | 2 to 3 |
-| `g6_rescore.py` | knows none of the new fields | a second, separate check of the angles, or an open word that only the first judge looks at them | 0.5 to 1 |
+| `g6_rescore.py` | knows none of the new fields | a second, separate check of the angles. (The first versions left open whether one judge is enough. For G4 it is not, P-300; for G6 see section 6) | 0.5 to 1 |
 | `src/rubiknetic/g6/seq_tour_adapter.py:53` | three online rules must stand in the record | add `A7d_fingers` and `aim`, so that an old robot is noticed at once | 0.5 |
 | `g6_adapter_contract.py:50-64`, `experiments/D53_g6_s1_tools/s1_contract_check.py` | list of fields | add `aim`, `turn_places` | 0.5 |
 | `g6_reasons.py`, 19 references into G4's files | line numbers | all 19 have moved | 0.5 |
@@ -94,8 +96,20 @@ The long plans are not compiled. Their steps were rebuilt from the planner's; on
 | the bookkeeping, same tours | 0.39 | 0.74 | 0.98 | 0.87 | 0.97 |
 
 - **A handoff does not straighten the cube:** it keeps 61, 101 and 89 % of the crookedness in the room's three directions. In the worst direction nothing is lost (99 %, range 94 to 105). What takes crookedness away are the turns.
-- **Carried on over the long plans, step by step, it roughly levels off** (`INFERENCE`): 1.04 deg² after the 13th pair (95 % range 0.85 to 1.40); 0.88 at pairs 8 to 12, 1.05 at 24 to 31. The mean square of the twist at late half turns would then be 0.96 (0.74 to 1.25), about what late half turns have today. The reader got 0.90 (0.75 to 1.09) with the ten aiming tours added; those are not on `main`.
-- **The weakness:** the bookkeeping is too high in the middle and **too low at the end** (0.97 against 1.20 recorded), just where it matters. A straight line through the records would give about 2.9 at the end of a long solve. The records alone do not decide between the two.
+
+**Does it level off? The records of the robot that flies today do not say** (corrected after the second reading). A bookkeeping, step by step, carries the crookedness on: a handoff keeps most of it, a turn takes some away. Over the long plans it levels off at about 1.0 to 1.2 deg². But can it make the records it was fitted on? It made up the same tours 3,000 times:
+
+| Tours | Records after pair 1; 2 to 3; 4 to 5; 6 to 7; 8 and more (deg²) | Made-up sets as steep as the records | Straight line at the end of a long solve |
+|---|---|---|---|
+| **round 3, without aiming** (ten) | 0.31; 0.35; 0.57; 0.87; **1.59** | **0.3 %** | 3.9 |
+| round 4, with aiming (ten) | 0.31; 0.54; 0.80; 0.73; **0.84** | 28 % | 1.9 |
+| **the 20 aimed tours** (round 4 and step 3) | 0.32; 0.53; 0.78; 0.75; **0.99** | **11 %** | **2.2** |
+| rounds 3 and 4 together (what this page showed before) | 0.31; 0.45; 0.68; 0.80; 1.20 | 0.6 % | 2.9 |
+
+The line of the 20 aimed tours is the second reader's; the tours of step 3 lie outside `main` in files that I do not open. The other three I worked out again (he has 0.4, 30 and 0.6 %).
+- **The older tours contradict the bookkeeping.** So its range of 0.85 to 1.40 was too narrow: it held the chance of the draw, not the error of the method.
+- **With aiming the records fit a levelling off, and they also fit a slow further growth.** That aiming makes the difference is not shown: ten tours each in rounds 3 and 4, and it was seen only afterwards.
+- **"Roughly levels off", as this page said, is withdrawn.** The steep part came from a robot that no longer flies, and the levelling part from a method that did not fit it.
 
 **And the twist? Weaker than I first wrote.** Everything here was asked after seeing the data.
 
@@ -129,6 +143,13 @@ The long plans are not compiled. Their steps were rebuilt from the planner's; on
 
 "At most": one-sided, 95 %, exact. The ten aimed tours of step 3 were picked for half turns and flew the older drop check; the 35 tours are of three versions of the robot.
 
+**The one failure has a name: tour 887114** (P-271, aiming step 3).
+- Its half turn t16 (F2) twisted the cube by **2.12 degrees with the angle,** and by 2.83 without; the limit is 2.0. Aiming helped and was not enough.
+- **Today's robot fails it, too** (P-285): the program of round 4 flew the same tour again, and no difference was found. (For that proof its first release was told once "no load"; nothing else was changed.)
+- So "round 4 alone", 0 of 60 turns, is not the whole record of today's robot. **The basis to use is the 20 aimed tours: 1 of 120 turns.**
+- The cause is known in part (`D66`, section 4): at the quarter turn before it (B' on side -y) the forecast missed the cube's place by about 1.5 degrees, so the table asked for 0.2 degrees where it may ask for 1.0 at most. Long solves have 9 to 11 quarter turns.
+- It is of the kind that carries the excess in section 2: side +y, no carry before, after 8 pairs.
+
 **What follows for a solve** (`INFERENCE`; basis: the 20 aimed tours; operations of one kind fail alike and independently)
 
 | | Short solve (10 turns, 48 operations) | Long, 19 turns (95) | Long, 20 turns (104) |
@@ -139,15 +160,15 @@ The long plans are not compiled. Their steps were rebuilt from the planner's; on
 | the late half turns alone, at the seen rate | 93 % | 77 % | 71 % |
 | the same, at both ends of the 95 % range | 66 to 100 % | **23 to 99 %** | **15 to 99 %** |
 
-**How much of this is counting and how much is the way of counting?** Long solve of 20 turns, the same 20 tours:
+**How much is the way of counting, and how much the small counts?** Long solve of 20 turns, the same 20 tours (`chance.py`):
 
-| Way | Chance (two priors) |
-|---|---|
-| each of the five kinds with its own rate (above) | 32 to 48 % |
-| only two groups, turns and handling | 62 to 73 % |
-| the four kinds that **never failed,** alone | 56 to 75 % |
+| Way | Mean (uniform; Jeffreys prior) | What still fits, 95 % |
+|---|---|---|
+| each of the five kinds with its own rate (above) | 32 %; 48 % | 7 to 65 %; 14 to 83 % |
+| only two groups, turns and handling | 62 %; 73 % | 28 to 90 %; 38 to 96 % |
 
-- **Much of the pessimism is the prior and not the robot:** each kind that never failed is still charged for what was not tried often. So the honest range for a long solve is about **1 in 3 to 3 in 4,** and no single figure should be quoted. A short solve: about 2 in 3 to 17 in 20.
+- **Our best guess lies between 1 in 3 and 3 in 4, depending on how one counts. With so few turns flown, anything from about 1 in 10 to 19 in 20 still fits, and only if late turns get no worse.** The one must not be quoted without the other. Both matter about equally. (For 19 turns 11 to 96 % still fit; for a short solve 39 to 98 %, with a best guess between 2 in 3 and 17 in 20.)
+- Part of the pessimism is the prior and not the robot: the four kinds that never failed are still charged for what was not tried often (56 to 75 % for them alone).
 - **"15 to 99 %" covers one thing only:** the late half turns alone, at a split that I chose after seeing the data. It is no range for a whole solve.
 - All of it assumes that a turn after 25 pairs is no worse than one after 8. Nobody has tested that.
 - A curve through the late twists gives 0.3 to 1 % above 2 degrees instead of 1 in 27. The largest values (1.60, 1.71, 1.78, 2.12) lie further out than such a curve expects, so I do not rely on it.
@@ -180,8 +201,8 @@ The long plans are not compiled. Their steps were rebuilt from the planner's; on
 **(a), the design** (`PROPOSAL`)
 - After each solve every carry gets one word: clean; stopped before the cube was lost; refused before any movement; **stopped after the loss; lost, not noticed; touched something, not noticed; cannot be judged.** A carry is followed until arm B has closed its fingers again.
 - After one of the last four, **or if the cube was without support at any other time, or if the record does not say it** (also after a program error of ours), **the run ends and a person looks.** Nothing is repeated, the solve keeps its failure, and no failed solve becomes a passed one. Only a solve in which the arms never moved needs no such record.
-- **Two holes of the first version are closed** (found by the reader, each with a test): a cube lost in the phase right after a carry said "go on", and so did every record with a program error, a lost cube included.
-- **One contradiction to settle:** the plan says that the run goes on after an error of our own (draft v3.1, section 5.4). This check stops it if the record does not show that the cube was held.
+- **Three holes are closed** (found by the reader, each with a test): a cube lost in the phase right after a carry said "go on"; so did every record with a program error, a lost cube included; and so did a contact with stand, table or arm right after a carry.
+- **One contradiction to settle:** the plan says that the run goes on after an error of our own (draft v3.1, section 5.4). This check stops it if the record does not show that the cube was held. It belongs to question 1 of section 6.
 - It uses the simulation's true contacts, as every audit does. The robot never sees them.
 - `FACT`, tried on the 36 stored tours: it lets every tour of rounds 2 to 4 go on, and stops after exactly two of round D10: the lost cube, and a carry that touched the stand unnoticed. That shows no false alarm there; it does not show that every kind of loss would be seen.
 - Place for it: `g6_exec.py:497`, right after a record is written. 1 to 2 hours of my work. **It ends a run in a new way, so it belongs into the plan's stop rules (draft v3.1, section 5.3), and that is the user's word.** Until then the solves not flown would count as failures.
@@ -199,13 +220,32 @@ All are questions to the user; **none was asked, none is approved.** The hours f
 > May I bring the programs for complete solves up to date with the robot of the fourth practice round? They still expect the older robot and would count every solve as failed. I'd work on their own branch, start nothing, and leave the main branch and everything of G4 alone.
 
 **Step 3, later. One long flight, for the crookedness.** The records first: that is done (section 2), and they do not decide. One tour of 19 turns with today's robot, not counted: about 7 machine hours, up to 13 on a busy laptop. **What is read from it is fixed beforehand:** [LONG_FLIGHT_PROTOCOL_DRAFT.md](LONG_FLIGHT_PROTOCOL_DRAFT.md). It needs the plan from step 1 and a free development seed. No G6 program is needed.
-> May I fly one made-up cube with 19 turns, as a trial that doesn't count? So far no tour was longer than six turns, and the cube lies a little more crooked in the hand after every handover. One long flight would show whether that levels off or goes on. What I read from it is written down beforehand. The flight itself may well fail; that is not the question. It takes 7 to 13 hours in its own window and doesn't change the robot.
+> May I fly one made-up cube with 19 turns, as a trial that doesn't count? So far no tour was longer than six turns, and the cube lies a little more crooked in the hand after every handover. One long flight would show whether it lies very crooked after 20 or more handovers. It can rule out a strong growth, but not a slow one: that it would miss about one time in four. What I read from it is written down beforehand. The flight itself may well fail, and then that counts as a failed long tour. It takes 7 to 13 hours in its own window and doesn't change the robot.
 
 **When?** Not before G4's scored run (corrected; the first version proposed that). It must not take the laptop from G4, and its answer changes nothing in G4, whose question is six turns. Best when the laptop is free and before G6 commits to long solves. If the crookedness keeps growing, whole cubes need another robot or another way of planning, and G6 has to say so before it registers long solves.
 
 **Run B** can follow at any time (29 to 42 minutes). It is not among the three because its answer changes no plan.
 
-## 6. Limits of this page
+## 6. Where G6's draft rules differ from G4's since P-300
+
+The user approved six rules for **G4's** scored test on 2026-12-30 (P-300). They say nothing about G6. **G6's draft (v3.1) was written before and differs in these places. Differences only; nothing is settled here. Each line is a question to the user; none was asked.** "Easier" and "harder": for a pass.
+
+| # | | G4 since P-300 | G6, draft v3.1 | `PROPOSAL` for G6, a question to the user |
+|---|---|---|---|---|
+| 1 | **A crash or error of our own program** | one ends the whole test as not passed | that solve has failed, the others go on (section 5.4, point 5) | Keep G6's: it reports k of N, a crashed solve stays in N, and one crash would throw away up to 16 days. **But** hold the run if the record does not show that the cube was held (`carry_stop.py`), and say in the claim how many solves crashed. *Against:* it is easier than G4's rule |
+| 2 | **The same during the repeat run** | not passed, even after 30 good tours | the run is final and says "not reproduced"; its count stands (section 5.5) | Keep G6's, with "not reproduced" in the first line of every report |
+| 3 | **Power cut, restart of the laptop or of WSL** | always resumed; the lost tour is flown again and must come out identical | cannot be proven to come from outside, so the solve has failed (section 5.4, point 4) | Take over G4's: resumed, flown again once. *Against:* it is easier. And in G6 less can be compared: only the reading and the plan of the broken-off solve are saved, not its flight |
+| 4 | **A second interruption without a provable cause** | ends the test as not passed | the solve has failed, the run goes on; at most six starts | Take over G4's idea, but as "no further start, the solves not flown count as failed" |
+| 5 | **Too much memory** | a worker with more than 1.5 GB when it is ended counts as our own crash | more than 1.5 times its plan: 1.5 GB for a short solve, 2.2 GB for a long one (sections 5.4 and 6.3) | **A limit of G6's own.** The draft expects 1.0 to 1.5 GB for a long solve, so G4's number would call a healthy one a crash of ours. Keep "1.5 times the plan", and fix the plan after the first long solve was measured. Six turns took 0.7 GB (`FACT`, round 4) |
+| 6 | **The two judges** | a pass only if both say so on every tour; the second one is frozen too | both must agree, but the second does not check everything the first does, the angles for one | Take over G4's: the second scorer checks the angles as well, and what it does not check is listed in the verdict |
+| 7 | **Arm A cannot reach a turned place** | the next drawn tour takes its place, within 5 % | not mentioned; no redraw at all, a solve without a plan has failed (section 3.2) | **No replacement:** the cube is already there. Another plan for the same cube may be tried before the arms move, by a rule fixed beforehand; otherwise the solve has failed. For the long plans the reach is not checked yet; G4's gap programs can do it |
+| 8 | **The drop check never saw arm A's fingers open** | the tour fails | not mentioned | Take it over, as it stands |
+
+**Beside these:** after 120 hours G4's run goes on and the user is told; G6's caps stop the run, and the solves not flown count as failed (section 6.2). `PROPOSAL`: decide it together with the caps (V3-5). And P-300 adds one more way in which G6 may never start: if a planned-fault tour fails after the freeze, G4's scored test does not begin.
+
+P-300 approves neither the freeze, nor the planned-fault tours, nor the scored run.
+
+## 7. Limits of this page
 
 - Counts are small, above all for late half turns. The split at six pairs and the kind "side +y without a carry" were chosen after seeing the data.
 - The ten aiming tours lie outside `main`. Their turns are in the tables of the twist (from `D66`), but not in `crooked.py`.
@@ -214,17 +254,19 @@ All are questions to the user; **none was asked, none is approved.** The hours f
 - Not looked at: heat of the machine, memory over a solve of 2,000 simulated seconds, the camera part.
 - **For a reader, first:** `forecast.py` (`expected`, `rows`: is the place compared with the right forecast?), then the split into kinds in `chance.py`, then `carries` in `carry_stop.py`.
 
-## 7. What changed since the first version (`1ed16d77`)
+## 8. What changed since the first version (`1ed16d77`)
 
 | | First version | Now |
 |---|---|---|
 | late half turns | "the main worry", shown at a split of my choice | could still be chance (11 % over all splits); nearly all in one kind of half turn; rounds D10 and 2 added |
-| the cube from handoff to handoff | not looked at | `crooked.py`; roughly levels off by the bookkeeping, with a weakness at the end |
+| the cube from handoff to handoff | not looked at | `crooked.py`; grows with every handoff. Second version: "roughly levels off". **Now: open,** shown robot by robot |
 | error of the forecast | "about twice as bad" | 1.3 times, half turns 1.5 times; an error of mine in `forecast.py` |
 | G6's verdict | "would fail every solve" | only once joined with today's `main`; on its own branch it notices nothing, which is worse |
-| chances | "1 in 3 to 1 in 2"; "68 to 73 %" was in no program | 1 in 3 to 3 in 4, both priors, all in `chance.py`; how much is the prior is shown |
+| chances | "1 in 3 to 1 in 2"; "68 to 73 %" was in no program | best guess 1 in 3 to 3 in 4; about 1 in 10 to 19 in 20 still fits (missing in the second version) |
 | most handoff pairs flown | 10 | 11 (887116, last turn) |
-| `carry_stop.py` | two holes | closed, with tests |
-| the long flight | before G4's scored run | later, with a reading fixed beforehand |
+| `carry_stop.py` | three holes | closed, with tests |
+| tour 887114 | "one failure in 35 tours" | named: today's robot fails it |
+| P-300 | did not exist | section 6 |
+| the long flight | before G4's scored run | later; every possible end has a word fixed beforehand, a failure always counts, and its weak power is stated |
 
-**Where I see it a little differently from the reader:** "0.73 to 0.74 with only two groups" holds with one of the two priors; with the other it is 0.62 to 0.63. And with the records on `main` alone the bookkeeping is less calm than his: 1.04 deg² (0.85 to 1.40), and one direction in which a handoff keeps everything.
+**What I took over from the reader without working it out again:** all numbers of the ten tours of step 3 in `crooked.py`'s table and in the protocol. Everything else was checked.
