@@ -1,11 +1,12 @@
 # The second reading of the freeze preparation after round 4
 
-2026-12-30. **Both readings were made by a model, not by a person and not by the user. They approve nothing**; every yes in `../../FREEZE_READINESS_R4.md` is still open. The reader worked in copies of his own and did not write any of the files he read; his findings reached the author through the coordinator, and this page sums them up from there.
+2026-12-30. **All readings were made by a model, not by a person and not by the user. They approve nothing**; every yes in `../../FREEZE_READINESS_R4.md` is still open. The reader worked in copies of his own and did not write any of the files he read; his findings reached the author through the coordinator, and this page sums them up from there.
 
 | Reading | State | Result |
 |---|---|---|
 | first | `312ca64a` | **"must change first"**, points 1 to 9; three more came with it from the coordinator (10 to 12) |
 | closing check | `4a48b8a5` | **"may be merged as preparation"; the gap programs "may be pinned as they are"** (`ebe5449afab9fa8666f9ffb78af1149e3696cac8f432fd0e1b02efde121ed961`); eight last points |
+| final read | `e8182cae` | **"may be merged as preparation"**, after four small points |
 
 ## First reading: found, and what became of it
 
@@ -22,9 +23,13 @@
 
 ## Closing check: eight last points
 
-All worked in after `4a48b8a5`; **these last changes have not been read by anybody.** 1 the way back would have deleted the 30 plans; 2 missing steps and commands in the procedure, and this page; 3 six tests of D-3's kit could not run on frozen code; 4 the questions to the user understated objections; 5 a no to questions 5 and 6 could not be tried; 6 two more places in the text that put D-3 before the freeze; 7 D-3 measured its gaps with old programs; 8 the 28 development plans measured by the reader, now on record.
+All worked in after `4a48b8a5`; **read once more at `e8182cae`, see below.** 1 the way back would have deleted the 30 plans; 2 missing steps and commands in the procedure, and this page; 3 six tests of D-3's kit could not run on frozen code; 4 the questions to the user understated objections; 5 a no to questions 5 and 6 could not be tried; 6 two more places in the text that put D-3 before the freeze; 7 D-3 measured its gaps with old programs; 8 the 28 development plans measured by the reader, now on record.
 
 No patch file and no gap program has changed since the closing check (`SHA256SUMS` and the checksum above are the same). Changed were `apply_r4.sh` (switches for a no), D-3's kit, pages and results.
+
+## Final read: four small points
+
+1 `ready.py` took a gap file of other programs or of an older freeze, and `gaps_aimed.py` a result from another scene, with other shapes, with unknown words or with paths "of no trial" that touch: all refused now, each with a test. 2 the way back when a commit fails after `git add`. 3 a wrong reason for committing the plans early. 4 where the report of the seed search lies. Worked in after `e8182cae`; **these last changes nobody has read.**
 
 ## The four remade patches
 

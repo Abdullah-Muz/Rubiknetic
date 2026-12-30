@@ -1,6 +1,6 @@
 # G4 freeze after practice round 4: order of all patches
 
-2026-12-30, third version, branch `g4-freeze-r4`, tried on `main` `59699025` (P-297). **PROPOSAL. Not approved, applied nowhere. Read twice by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` "may be merged as preparation". No patch has changed since then.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
+2026-12-30, third version, branch `g4-freeze-r4`, tried on `main` `59699025` (P-297). **PROPOSAL. Not approved, applied nowhere. Read three times by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` and `e8182cae` "may be merged as preparation". No patch has changed since then.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
 
 ## Prove it
 

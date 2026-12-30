@@ -7,17 +7,17 @@
 | 1 | The user's answers (questions 1 to 6 of `../../FREEZE_READINESS_R4.md`), each with its log row | every patch that waits has its row, or is left out and `apply_r4.sh` was tried without it (`YES=`, `NO=`) |
 | 2 | On `main`: the merges and the tool patches (steps 1 and 2 of the order). Then **a commit of its own that empties the list of patches waiting for review and names the review** (command 1). Log row with the checksum of the gap programs; both measurements it needs are done (28 development plans, round 4's ten) | `gap_check.py pin` gives the checksum of the row; `apply_freeze_patches.sh --check --selfcheck-key PR4/s28173` says `check OK` and names nothing as `AWAITING` |
 | 3 | `A1R4` to `A4` (and `Y2`, if yes), one commit; the row's number goes into `GAP_PROGRAMS` | its tests pass |
-| 4 | **U** The 30 plans, first draws (runbook step 10, tag `k8-x568-sg10`). `INFERENCE`: 30 x 751 s, 6 hours with one process. **Then commit plans and compile summary at once** (command 2); `plan_table.py` refuses plans that are not committed | the compiler's files do not change any more from here on |
+| 4 | **U** The 30 plans, first draws (runbook step 10, tag `k8-x568-sg10`). `INFERENCE`: 30 x 751 s, 6 hours with one process. **Then commit plans and compile summary at once** (command 2), so that no way back can delete them. No program asks for it here: `plan_table.py write --before-list` (step 5) also takes plans that are not committed; only with a trial list does it refuse them | the compiler's files do not change any more from here on |
 | 5 | The first plan list, over every compiled plan: `plan_table.py write --before-list c1 --out experiments/D64_scored_plan_checks/results/scored_g4_first_list.json`. Step 10 needs exactly this file (`--gap-table`) | |
 | 6 | `gap_check.py measure --table <first list> --out experiments/D64_scored_plan_checks/results/scored_g4_gaps.json` | exit 0. It refuses to write over an old result |
 | 7 | `fill_scored_trials.py`. Exit 3: compile the named draws, commit them as in 4, rename the old list and gap result (`..._1`), **then 5 and 6 again for all plans**. Exit 4: **U**, gaps below 5 mm. "ASK THE USER": **U**. Exit 0: its output becomes `scored_trials.json`. **Commit first list, gap result and scored list** (command 3) | the three files are in a commit of their own, before any edit of the freeze |
 | 8 | The text on its review branch, in a worktree of its own made from `main` after step 3. First commit there, `RB`: series S, `S1R4`, `SC1_02`, `FC1`, `FC4A` (if yes), `B1` to `B5R4`, `C1R4`, `E1R4`, and of `after_yes/` what has a yes. Second commit: **`RW4A` (if `FC4A`), `RW7` (if yes to question 6), `RW8`**. Then the texts of `FILL_LIST_R4.md`, read until accepted. May begin before step 4 | only the two pre-registration files change after `RB`; no `⟦` left in the draft |
-| 9 | On `main`, nothing committed yet: check A (command 4); the same patches as in `RB`, series S with `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`; check B, which takes the text from the branch; then the fills in the code, `FROZEN = True`, the seed search recorded (`seed_search.py` with `--own` for the plans, the compile summary, first list, gap result and scored list), `git add` for each file by name | A and B say OK |
-| 10 | **`plan_provenance.py --gap-table <first list> --out REPORT.json`: exit 0 is a condition of the freeze commit.** It compiles every plan again and measures every gap again, in today's scene with today's shapes; no other program compares those. About as long as steps 4 and 6 together. `REPORT.json` lies outside the repository until the freeze commit is made | `ok: true` |
+| 9 | On `main`, nothing committed yet: check A (command 4); the same patches as in `RB`, series S with `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`; check B, which takes the text from the branch; then the fills in the code, `FROZEN = True`, the seed search (`seed_search.py` with `--own` for the plans, the compile summary, first list, gap result and scored list; **`--out` to a file outside the repository**, otherwise check C stops on it; it is committed with the log row of step 14), `git add` for each file by name | A and B say OK |
+| 10 | **`plan_provenance.py --gap-table <first list> --out REPORT.json`: exit 0 is a condition of the freeze commit.** It compiles every plan again and measures every gap again, in today's scene with today's shapes; no other program compares those. About as long as steps 4 and 6 together. `REPORT.json` lies outside the repository until step 14 | `ok: true` |
 | 11 | `fill_check.py --provenance REPORT.json`: exit 0. It refuses a report that is not in order, not complete or made for another list | |
 | 12 | Check C (command 4). **U** The freeze commit | C says OK |
 | 13 | `freeze_tests.sh` with `G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r4/run/results`: six processes, 0 failed, 0 skipped | PASS |
-| 14 | Log row with the freeze commit; push | |
+| 14 | Log row with the freeze commit, with the reports of the seed search and of `plan_provenance.py`; push | |
 | 15 | **U** D-3 (P-290), from a clone of its own. Its result changes no rule | |
 | 16 | **U** The scored run: a question of its own | |
 
@@ -31,10 +31,10 @@ CAND=$E9/PREREG_REV3_CANDIDATE.md; DRAFT=experiments/PHASE_4_G4_PREREGISTRATION_
 sed -i "s/^AWAITING_REVIEW_REAL='[^']*'/AWAITING_REVIEW_REAL=''/" tools/apply_freeze_patches.sh
 git add tools/apply_freeze_patches.sh && git commit -m "04R4, 05R4, 06R4 and 09R4 released: read, see experiments/E9_scored_g4/patches/r4/REVIEW_R4.md (a model's reading)"
 
-# 2 (step 4)
+# 2 (step 4). If the commit failed: commit again, NEVER git reset (the plans are staged and would be deleted)
 git add $D28/compiled/scored_g4 $D28/compile_scored_g4_k8x568sg10.json && git commit -m "G4: the 30 scored plans, first draws"
 
-# 3 (step 7)
+# 3 (step 7). The same holds
 git add $D64R/scored_g4_first_list.json $D64R/scored_g4_first_list.md $D64R/scored_g4_gaps.json $E9/scored_trials.json && git commit -m "G4: scored list and gaps of its plans (before the freeze)"
 
 # 4 (steps 9 and 12), one shell. RB: the first commit of the review branch; TEXT: that branch
@@ -56,7 +56,8 @@ EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE
 
 | When | What to do |
 |---|---|
-| **before command 2 or 3** | nothing is staged; the new files lie there untracked. Never `git clean`. Go on at the step that failed |
+| **before command 2 or 3** | the new files lie there untracked. Never `git clean`. Go on at the step that failed |
+| **command 2 or 3 stopped between `git add` and the commit** (a hook, a full disk, a closed window) | the files **are staged**. **Commit again, never reset:** `git reset --hard` would delete them all, the 30 plans included. `git log -1 --stat` must show them before anything else is done |
 | **steps 9 to 12, before the freeze commit** | `git reset --hard HEAD`, then `git status --porcelain --untracked-files=no` must print nothing. This takes back every patch and edit; plans, lists and gaps stay, because they are committed. (**The version before this one had them staged with the freeze: the same command would have deleted all 30 plans.**) Then again from step 9. The compiled plans are the drawn plans; a second drawing would be a choice |
 | **a plan, planner file, gap program or shape has changed** | rename first list, gap result and scored list (`git mv`, commit), then from step 5 for all plans |
 | **the user stops for a gap below 5 mm** | the list is not used; plans, gaps and list are kept and reported with every later result (P-278, point 7). What follows is a new decision |

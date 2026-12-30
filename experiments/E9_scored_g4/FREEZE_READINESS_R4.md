@@ -1,6 +1,6 @@
 # Is G4 ready to be frozen? (after practice round 4)
 
-2026-12-30, third version, branch `g4-freeze-r4`, tried on `main` `59699025`. **Prepared only. The freeze is not approved, nothing is applied to any branch.** A second reader (a model, not a person) read it twice: `312ca64a` "must change first", `4a48b8a5` "may be merged as preparation; the gap programs may be pinned as they are" (`patches/r4/REVIEW_R4.md`). His last eight points are worked in since; those last changes nobody has read.
+2026-12-30, third version, branch `g4-freeze-r4`, tried on `main` `59699025`. **Prepared only. The freeze is not approved, nothing is applied to any branch.** A second reader (a model, not a person) read it three times: `312ca64a` "must change first", `4a48b8a5` "may be merged as preparation; the gap programs may be pinned as they are" (`patches/r4/REVIEW_R4.md`). `e8182cae` "may be merged as preparation" after four small points. These are worked in since; those last changes nobody has read.
 Details: `patches/APPLY_ORDER_R4.md` (patches, frozen list, tests), `patches/r4/FREEZE_PROCEDURE_R4.md` (steps, what to undo), `patches/r4/FILL_LIST_R4.md` (numbers and texts), `patches/r4/after_yes/TEXTS.md` (what waits for an answer).
 
 ## In short
