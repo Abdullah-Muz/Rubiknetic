@@ -2,7 +2,7 @@
 # Tries the whole freeze of round 4 in a clone of its own. Git only: no Python, no MuJoCo, no test, no push; nothing in the source changes.
 #   [MORE='name:commit ...'] [YES='Y2 Y3a Y3b Y3d Y6'] bash apply_r4.sh SOURCE EMPTY_TARGET [BASE] [THIS_BRANCH]
 # SOURCE: a checkout with all remote branches fetched. TARGET must not exist. BASE: the state of main (default origin/main). THIS_BRANCH: where the round 4 files are
-# taken from (default origin/g4-freeze-r4). MORE: further branches to merge, to see whether they fit (for example MORE=g4-d3-round4:a961c282). YES: patches of after_yes/, each of which
+# taken from (default origin/g4-freeze-r4). MORE: further branches to merge, to see whether they fit (for example MORE=some-branch:1a2b3c4d). YES: patches of after_yes/, each of which
 # waits for its own answer of the user; without it none is applied. Order and reasons: APPLY_ORDER_R4.md. Tests of the result: test_r4.sh (WSL).
 # Two things are STAND-INS and exist in the target only: the log row that names the checksum of the measuring programs, and the release of the four remade
 # series patches from "awaiting review". Both are commits of their own there, with STAND-IN in the message.
@@ -18,6 +18,7 @@ sg() { git -C "$SRC" "$@"; }
 g config core.autocrlf false; g config remote.origin.pushurl DISABLED
 no() { echo "   FAILS $*"; BAD=1; }
 
+MINE=experiments/E9_scored_g4/fault_smoke_d3/README.md
 echo "1. main and the waiting branches"
 cur=$(sg rev-parse --verify -q "$BASE^{commit}") || exit 2; echo "   start: ${cur:0:8} $(sg log -1 --format=%s "$cur" | cut -c1-90)"
 while read -r b pin; do
@@ -25,14 +26,19 @@ while read -r b pin; do
   h=$(sg rev-parse --verify -q "$pin^{commit}") || { no "$b: commit $pin is not in the source"; continue; }
   [ "$b" = - ] || [ "$(sg rev-parse -q --verify "origin/$b")" = "$h" ] || echo "   note: origin/$b has moved on; used is the commit tried here, ${h:0:8}"
   if sg merge-base --is-ancestor "$h" "$cur" 2> /dev/null; then echo "   already in: $b ${h:0:8}"; continue; fi
-  if ! out=$(g merge-tree --write-tree --name-only "$cur" "$h"); then no "conflict with $b: $(echo "$out" | sed -n '2,/^$/p' | tr '\n' ' ')"; fi
-  cur=$(g commit-tree "$(echo "$out" | head -1)" -p "$cur" -p "$h" -m "trial: merge $b"); echo "   merged $b ${h:0:8}"
+  tree=; if ! out=$(g merge-tree --write-tree --name-only "$cur" "$h"); then
+    what=$(echo "$out" | sed -n '2,/^$/p' | tr -d ' ' | grep .)
+    if [ "$what" = "$MINE" ]; then                          # known: D-3's page was written new for round 4; main's version stands
+      tree=$(export GIT_INDEX_FILE="$T/.git/merge_index"; g read-tree "$(echo "$out" | head -1)" && g update-index --cacheinfo "100644,$(g rev-parse "$cur:$MINE"),$MINE" && g write-tree); rm -f "$T/.git/merge_index"
+      echo "   known conflict with $b, main's version taken: $MINE"
+    else no "conflict with $b: $what"; fi
+  fi
+  cur=$(g commit-tree "${tree:-$(echo "$out" | head -1)}" -p "$cur" -p "$h" -m "trial: merge $b"); echo "   merged $b ${h:0:8}"
 done <<LIST
 g4-freeze-prep 0f0258a4
 g4-tour-gif e67d2a63
 g4-postpilot-prep 3c04385f
 g4-freeze-r3 acacdb5f
-g4-judges-agree cc6dd7b2
 - $(sg rev-parse --verify -q "$ME^{commit}")
 $(for m in ${MORE:-}; do echo "${m%%:*} ${m##*:}"; done)
 LIST
@@ -67,9 +73,7 @@ if (cd "$T" && bash tools/apply_freeze_patches.sh --selfcheck-key $KEY) > "$T/.g
 fit $P/r4/S1R4_round4_test_reason.patch; fit $P/scored_c1/SC1_02_verify_g4_hold_scope.patch; fit $P/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch; fit $P/freeze_commit/FC4A_cap_report_and_continue_120.patch
 
 echo "5. freeze commit: frozen list, its tests, the fifth test process"
-fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; 
-if grep -q 'len(frozen) == 87' "$T/$E9/fault_smoke_d3/test_fault_smoke_d3.py"; then fit $P/r4/B4R4_d3_pin.patch; else echo "   left out: B4R4, the D-3 kit names no number of frozen paths any more"; fi
- fit $P/r4/B5R4_freeze_tests_plans_group.patch; fit $P/r4/C1R4_fill_check.patch; fit $P/r4/E1R4_same_environment.patch
+fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; fit $P/r4/B5R4_freeze_tests_plans_group.patch; fit $P/r4/C1R4_fill_check.patch; fit $P/r4/E1R4_same_environment.patch
 yes Y3a program_error_not_passed; yes Y3b parting_never_seen_fails; yes Y3d second_judge_frozen; yes Y6 failed_by_rule; keep "steps 4 and 5"
 
 echo "6. pre-registration text (review branch)"
