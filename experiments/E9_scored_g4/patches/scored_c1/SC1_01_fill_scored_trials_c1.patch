@@ -1,0 +1,60 @@
+diff --git a/experiments/E9_scored_g4/fill_scored_trials.py b/experiments/E9_scored_g4/fill_scored_trials.py
+index b3b4b68b..8c56edea 100644
+--- a/experiments/E9_scored_g4/fill_scored_trials.py
++++ b/experiments/E9_scored_g4/fill_scored_trials.py
+@@ -18,8 +18,8 @@ Inputs
+   --out FILE         a NEW file; never the registered path experiments/E9_scored_g4/scored_trials.json (a frozen
+                      path written in the freeze commit after the user approves the list), never an existing file
+ 
+-Rules applied (FACT, sources): draw seed = seed + 500000 + 1000 r (candidate §3.3 (1), (3)); hold by seed parity,
+-even c1 / odd straddle, copied from the skeleton (§3.2; P-187 #12 a; scored_list R4); fault op = the first operation
++Rules applied (FACT, sources): draw seed = seed + 500000 + 1000 r (candidate §3.3 (1), (3)); hold copied from the
++skeleton, c1 for every seed (P-211 (a), amending P-187 #12 a's even c1 / odd straddle; scored_list R4); fault op = the first operation
+ of the fault's kind after the first turn (P-183 D7; scored_list.first_eligible_fault_op, R6); a draw is skipped, in
+ order r = 0, 1, ..., when the planner gave no plan (`not_plannable`: compile_batch fail kind "graph"), the compile
+ failed (`compile_failure`: any other fail kind except "harness"), or a fault trial's plan has no eligible op
+@@ -60,7 +60,7 @@ import scored_list as SL  # noqa: E402  (standard library only)
+ 
+ TEST_SEED_BLOCK = (990000, 990999)          # fake block for tests; outside every registered range
+ MAX_R = 20                                  # replacement draws per seed this tool will look for
+-PROTECTED_DIRS = ("pilot_d10", "pilot_r2", "fault_smoke_d3")
++PROTECTED_DIRS = ("pilot_d10", "pilot_r2", "pilot_r3", "fault_smoke_d3")   # pilot_r3: round 3 (P-212)
+ 
+ 
+ class Stop(Exception):
+diff --git a/experiments/E9_scored_g4/test_fill_scored_trials.py b/experiments/E9_scored_g4/test_fill_scored_trials.py
+index ebe2bd8f..b1aef851 100644
+--- a/experiments/E9_scored_g4/test_fill_scored_trials.py
++++ b/experiments/E9_scored_g4/test_fill_scored_trials.py
+@@ -75,7 +75,7 @@ def _build(repo, plans, summs, **kw):
+ def test_fake_block_rules_mirror_the_registered_rules():
+     reg = SL.current_rules()
+     assert RULES["seed_range"] == (990000, 990999) and RULES["blocks"] == reg["blocks"]
+-    assert RULES["hold_by_seed_parity"] == reg["hold_by_seed_parity"] == {"even": "c1", "odd": "straddle"}
++    assert RULES["hold_by_seed_parity"] == reg["hold_by_seed_parity"] == {"even": "c1", "odd": "c1"}   # P-211 (a)
+     assert RULES["n_clean"] == reg["n_clean"] and RULES["n_fault_per_tf"] == reg["n_fault_per_tf"]
+     assert RULES["compile_provenance"] == reg["compile_provenance"]
+     assert all(F.TEST_SEED_BLOCK[0] <= s <= F.TEST_SEED_BLOCK[1] for s in RULES["rerun_seeds"])
+@@ -91,7 +91,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
+     assert len(doc["trials"]) == 30 and doc["skipped_draws"] == [] and rep["d6_fraction"] == 0.0
+     for t in doc["trials"]:
+         assert list(t) == list(R.TRIAL_FIELDS)
+-        assert t["hold"] == ("c1" if t["seed"] % 2 == 0 else "straddle")          # R4 parity (P-187 #12 a)
++        assert t["hold"] == "c1"                                   # R4: c1 for every seed (P-211 (a))
+         assert t["draw_seed"] == t["seed"] + 500000 and t["r"] == 0
+         assert t["sequence"] == R.scramble_string(t["draw_seed"]) and t["plan"] == f"plans/seq_{t['draw_seed']}.json"
+         assert t["fault_op"] == {None: None, "TF1": 6, "TF2": 6, "TF5": 6, "TF3": 9, "TF4": 9}[t["fault"]]
+@@ -292,3 +292,13 @@ def test_dry_run_branch_returns_before_any_simulation():
+ 
+ def test_no_mujoco_loaded():
+     assert "mujoco" not in sys.modules
++
++
++@pytest.mark.parametrize("d", ["pilot_d10", "pilot_r2", "pilot_r3", "fault_smoke_d3"])
++def test_out_inside_a_pilot_folder_is_refused_before_any_write(d):
++    """scored_c1 readiness (2026-12-22): PROTECTED_DIRS lacked pilot_r3 (round 3, P-212); the check only resolves the
++    path, it writes nothing."""
++    out = F.HERE / d / "sc1_never_written.json"
++    with pytest.raises(F.Stop, match="refusing to write into"):
++        F._guard_out(out, test=False)
++    assert not out.exists()
