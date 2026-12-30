@@ -1,0 +1,526 @@
+Written after P-300, so that the programs do what the user read. NOT READ by a second reader; applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Y7: verdict.py follows rule 6 of P-300 by itself: it reads the start logs and scored_logs/INTERRUPTIONS.txt; an end by our own program, a second one without a shown cause, or --failed-by-rule gives NOT PASSED, final by itself, also over a re-run that our own program broke off; a lost tour without an identical repeat, or an end without a stated cause, is no PASS. After Y6.
+
+diff --git a/experiments/E9_scored_g4/verdict.py b/experiments/E9_scored_g4/verdict.py
+index d50b1328..fc539f52 100644
+--- a/experiments/E9_scored_g4/verdict.py
++++ b/experiments/E9_scored_g4/verdict.py
+@@ -30,6 +30,11 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
+      as STARTS.txt / LEDGER.txt are committed (§7.3), anchors it outside the folder.
+   5. (scored) the registered list's rules are checked again (scored_list.py, pre-review B4): a broken rule makes the
+      run INVALID; an undecided rule parameter keeps the verdict pending.
++  5b. (scored) §7.3, rule 6 of P-300 (rule6()): every start and every re-run that did not end by itself needs one line in
++     RESULTS_DIR/../scored_logs/INTERRUPTIONS.txt that says what ended it. "inside" once, or "not shown" twice, or a Python
++     error of our own in a start log or a re-run, makes the verdict NOT PASSED, final by itself. A line that is missing, or a
++     tour lost in flight without an identical repeat, turns a PASS into INCOMPLETE. --failed-by-rule states the same for what
++     no file shows. None of this can improve a verdict.
+   6. Every unresolved item is reported: criteria.py's TBD constants (criteria.unresolved()) and the inputs this driver
+      settles (UNRESOLVED_INPUTS, each cleared only by the condition named in pending_inputs()). A verdict with any
+      unresolved item is PROVISIONAL ("final": false); a smoke run is never a G4 verdict. "final" is true only for a
+@@ -59,6 +64,7 @@ import ast
+ import hashlib
+ import importlib
+ import json
++import re
+ import sys
+ from datetime import datetime
+ from pathlib import Path
+@@ -83,6 +89,17 @@ SELFCHECK_DIRNAME = "selfcheck_runs"                # RESULTS_DIR/../selfcheck_r
+ SELFCHECK_LOG = "SELFCHECK_RUNS.txt"
+ SELFCHECK_EVENTS = ("start", "result")
+ 
++# §7.3, rule 6 of P-300: how every start and every re-run ended. The launcher (run_scored.sh) writes the start logs there
++LOGS_DIRNAME = "scored_logs"                        # RESULTS_DIR/../scored_logs, beside selfcheck_runs
++INTERRUPTIONS = "INTERRUPTIONS.txt"                 # "start 2: outside | <why, evidence>" or "rerun 4: not shown | ..."; written before a resume
++CAUSES = ("outside", "inside", "not shown")
++CAUSE_RE = re.compile(r"^(start|rerun) (\d+): (outside|inside|not shown)(?: \| (\S.*))?$")
++STARTED_RE = re.compile(r"^start (\d+): commit ", re.M)       # run.py's own line, printed after its line in STARTS.txt
++MEMWAIT_RE = re.compile(r"^INTERRUPTED after .* low memory before tour ", re.M)
++LOAD_FAILED = "OSError: model load failed"         # run.run_job: three attempts to begin a tour failed
++OUTSIDE_ERRORS = ("MemoryError", "OSError", "KeyboardInterrupt")        # an end by one of these needs a cause; any other Python error is ours
++NOT_SHOWN_ALLOWED = 1                               # per run, starts and re-runs together
++
+ # Inputs this driver settles; reported as unresolved (never guessed) until the condition in pending_inputs() holds.
+ # (The stored-pass clause, brief #7, and the failure-reason table, brief #8, are criteria.py constants decided by
+ # P-187: STORED_PASS_RULE "invalid_if_present", FAILURE_REASON_TABLE = FRP Q2's table.)
+@@ -243,7 +260,7 @@ def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
+     file or folder the log does not name, a missing attempt folder), "nonidentical" (this manifest's non-identical
+     results), "problems" (both: each makes the run INVALID, §5.6 / §7.6, P-188 X-2 b)}."""
+     d = selfcheck_dir(results)
+-    out = {"folder": str(d), "attempts": [], "aborted": [], "folder_problems": [], "nonidentical": [], "problems": []}
++    out = {"folder": str(d), "attempts": [], "aborted": [], "folder_problems": [], "nonidentical": [], "problems": [], "own_errors": []}
+     if not d.is_dir():
+         return out
+     lines, probs = read_selfcheck_log(d)
+@@ -285,7 +302,7 @@ def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
+             probs.append(f"§7.6 selfcheck folder {d}: result {name} does not match its log line ({bad})")
+             continue
+         results_of[att] = {"attempt": att, "key": key, "identical": x["identical"], "file": str(fp),
+-                           "manifest_sha256": x.get("manifest_sha256")}
++                           "manifest_sha256": x.get("manifest_sha256"), "own_error": s.get("harness_exception") is True}
+     for e in sorted(d.iterdir()):
+         if e.name not in allowed:
+             probs.append(f"§7.6 selfcheck folder {d}: {e.name} is not named by {SELFCHECK_LOG} (unlogged)")
+@@ -298,8 +315,10 @@ def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
+             continue
+         out["attempts"].append({k: r[k] for k in ("attempt", "key", "identical", "file")})
+         if not r["identical"]:
+-            out["nonidentical"].append(f"§7.6 reproducibility re-run of {r['key']} (attempt {r['attempt']}) is not "
+-                                       f"bitwise identical ({r['file']})")
++            msg = f"§7.6 reproducibility re-run of {r['key']} (attempt {r['attempt']}) is not bitwise identical ({r['file']})"
++            out["nonidentical"].append(msg)
++            if r["own_error"]:                       # not another result, but no result: our own program broke off
++                out["own_errors"].append((r["attempt"], msg))
+     out["folder_problems"] = probs
+     out["problems"] = probs + out["nonidentical"]
+     return out
+@@ -348,6 +367,84 @@ def _registered_doc(trials_file: Path | None, registered) -> dict | None:
+     return registered if isinstance(registered, dict) else None
+ 
+ 
++def start_ends(logs: Path) -> dict:
++    """{number in STARTS.txt: {"exit", "memwait", "own_error"}} from the launcher's start logs. A start that never wrote its line in STARTS.txt
++    (refused, or ended before) is not in it, but its Python error is, under the name of its log, once the run had begun. Two logs of
++    one start: the key maps to None."""
++    out: dict = {}
++    for _, p in sorted((int(m[1]), p) for p in (logs.iterdir() if logs.is_dir() else []) if (m := re.fullmatch(r"start(\d+)\.log", p.name))):
++        text = p.read_text(encoding="utf-8", errors="replace")
++        m = STARTED_RE.search(text)
++        if not m:
++            if out and own_error(text):
++                out[p.name] = {"exit": None, "memwait": False, "own_error": own_error(text)}
++            continue
++        k, last = int(m[1]), re.search(r"^start\d+ exit (-?\d+)\s*\Z", text, re.M)
++        out[k] = None if k in out else {"exit": int(last[1]) if last else None, "memwait": bool(MEMWAIT_RE.search(text)), "own_error": own_error(text)}
++    return out
++
++
++def own_error(text: str) -> str | None:
++    """The Python error of our own that ended a start, from its log; None if there is none. What run.py calls an interruption
++    (MemoryError, OSError, a broken pool) is not one, except three failed attempts to begin a tour; Python ends with exit 1 by an error, so
++    a traceback in a start that ended otherwise says nothing about its end."""
++    if (i := text.find(LOAD_FAILED)) >= 0:
++        return text[i:].splitlines()[0][:200]
++    if "Traceback (most recent call last)" not in text or not re.search(r"^start\d+ exit 1\s*\Z", text, re.M) or re.search(r"^INTERRUPTED after ", text, re.M):
++        return None
++    errs = re.findall(r"^((?:[A-Za-z_]\w*\.)*[A-Z]\w*(?:Error|Exception|Interrupt|Exit|Iteration|Pool)\b.*)$", text[text.rindex("Traceback (most recent call last)"):], re.M)
++    return None if errs and errs[-1].split(":")[0].split(".")[-1] in OUTSIDE_ERRORS else (errs[-1][:200] if errs else "a Python error without a name")
++
++
++def rule6(out: Path, starts: list, manifest: dict | None, runs: dict) -> dict:
++    """§7.3 (P-300, rule 6), read-only: {"failed": why the run is not passed, "open": what is not settled, "events", "lost"}."""
++    logs = Path(out).parent / LOGS_DIRNAME
++    f, causes, failed, still, events, lost = logs / INTERRUPTIONS, {}, [], [], [], []
++    for i, x in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines() if f.is_file() else [], 1):
++        if x.strip():
++            m = CAUSE_RE.match(x.strip())
++            if m:
++                causes.setdefault((m[1], int(m[2])), []).append(m[3])
++            else:
++                still.append(f"{INTERRUPTIONS} line {i} is not of the form 'start 2: outside | why'")
++
++    def cause(what, n, own=None):
++        c = causes.pop((what, n), [])
++        got = "inside" if own or "inside" in c else c[0] if len(set(c)) == 1 else None      # inside wins over every other word
++        events.append({"what": what, "n": n, "cause": got, "own_error": own})
++        if got is None:
++            still.append(f"{what} {n} did not end by itself, and {INTERRUPTIONS} " + (f"calls it {' and '.join(sorted(set(c)))}" if c else "does not say what ended it"))
++        elif got == "inside":
++            failed.append(f"{what} {n}: ended by our own program" + (f" ({own})" if own else ""))
++    order = [(t["exp"], t["tid"]) for t in (manifest or {}).get("trials", [])]
++    identical, ends = {a["key"] for a in runs["attempts"] if a["identical"]}, start_ends(logs)
++    for i, s in enumerate(starts):
++        k = s.get("k", i + 1)
++        e = ends.get(k) or {"exit": None, "memwait": False, "own_error": None}
++        if e["exit"] == 0 or e["memwait"] and not e["own_error"]:                          # waited for memory in vain: no tour was in flight
++            continue
++        cause("start", k, e["own_error"])
++        there = {tuple(x) for x in starts[i + 1].get("present", [])} if i + 1 < len(starts) else {q for q in order if I.rec_path(Path(out), q).exists()}
++        gone = next((q for q in order if q not in there), None)                              # one tour at a time, in this order
++        if gone and I.rec_path(Path(out), gone).exists():
++            key = f"{gone[0]}/{gone[1]}"
++            lost.append({"start": k, "key": key, "repeated": key in identical})
++            if key not in identical:
++                still.append(f"{key} was lost in flight in start {k} and has no identical repeat (selfcheck.py rerun)")
++    for name, e in ends.items():
++        if isinstance(name, str):                                                            # broke off before its line in STARTS.txt
++            cause("log", name, e["own_error"])
++    for a in runs["aborted"]:
++        cause("rerun", a["attempt"])
++    for n, _ in runs["own_errors"]:
++        cause("rerun", n, "a Python error in the re-run")
++    still += [f"{INTERRUPTIONS} names {w} {n}, which ended by itself or does not exist" for w, n in causes]
++    unknown = [f"{e['what']} {e['n']}" for e in events if e["cause"] == "not shown"]
++    if len(unknown) > NOT_SHOWN_ALLOWED:
++        failed.append(f"{len(unknown)} interruptions without a shown cause ({', '.join(unknown)}); {NOT_SHOWN_ALLOWED} is allowed in a run")
++    return {"failed": failed, "open": still, "events": events, "lost": lost}
++
++
+ def pending_inputs(mode: str, rules: dict, reg_doc: dict | None, manifest: dict | None, sc_ok: list,
+                    sc_probs: list, excluded: int | None, compile_failures: int | None) -> tuple[dict, dict]:
+     """(the UNRESOLVED_INPUTS still pending, with the reason each is pending; D6 plan counts {"excluded",
+@@ -428,8 +525,9 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+     run has stopped and why (RUN_STOP_REASONS; P-192 NR1 a), recorded in the verdict; it makes a NOT PASSED reached
+     with records missing final, and (F2, ⟦FILL: DECISION_LOG row⟧) turns a scored INCOMPLETE with no failed record
+     into NOT PASSED (final once nothing else is pending), the missing records reported. `failed_by_rule`: an event outside the records for
+-    which the pre-registration says "G4 is not passed" (§7.3 rule 4: a re-run ended by a crash of our own code; user decision,
+-    Y6), stated by the operator in words; it turns a PASS or INCOMPLETE into NOT PASSED and can improve nothing."""
++    which §7.3 (P-300, rule 6) says "not passed", stated by the operator in words. That statement, or the same found by rule6(), gives
++    NOT PASSED, final by itself: no re-run and no other input is waited for. It can improve nothing: an INVALID stays, unless its
++    only cause is a re-run that our own program broke off."""
+     out = Path(out)
+     if failed_by_rule is not None and len(failed_by_rule.strip()) < 20:
+         raise ValueError("failed_by_rule: say in words what happened and which rule applies")
+@@ -469,8 +567,10 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+     if mode == "scored" and reg_doc is not None:                 # pre-review B4: the rules, again at verdict time
+         list_probs = [f"scored list: {p}" for p in SL.list_problems(reg_doc, plan_root, rules)]
+     pending, counts = pending_inputs(mode, rules, reg_doc, manifest, sc_ok, sc_probs, excluded, compile_failures)
++    r6 = rule6(out, starts, manifest, runs) if mode == "scored" else {"failed": [], "open": [], "events": [], "lost": []}
++    own = {m for _, m in runs["own_errors"]} if mode == "scored" else set()      # judged by rule 6, not as a second result
+     agg = C.aggregate(entries(out, manifest, recs, mode, plan_root) if manifest else [],
+-                      integrity_problems=integ_probs + list_probs + sc_probs, n_starts=len(starts),
++                      integrity_problems=integ_probs + list_probs + [p for p in sc_probs if p not in own], n_starts=len(starts),
+                       excluded=counts["excluded"], compile_failures=counts["compile_failures"], n_draws=n_draws)
+     res.update(agg)
+     if s1 == "NOT PASSED" and res["status"] == "INCOMPLETE":     # integrity counts starts the same way; keep agreement
+@@ -514,9 +614,17 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+         res["status"] = "NOT PASSED"
+         res["stopped_incomplete"] = {"run_stopped": run_stopped, "n_starts": len(starts),
+                                      "note": "F2: stopped before every trial had a record; NOT PASSED, missing listed"}
+-    if failed_by_rule is not None and res["status"] in ("PASS", "INCOMPLETE"):
++    why = r6["failed"] + ([failed_by_rule] if failed_by_rule is not None else [])
++    res["rule6"] = r6
++    if why and res["status"] in ("PASS", "INCOMPLETE", "NOT PASSED"):
+         res["status_by_the_records"], res["status"] = res["status"], "NOT PASSED"
+-        pending.pop("selfcheck", None)                           # the missing re-run is what the rule is about
++        res["inputs_not_waited_for"], pending = list(pending.values()), {}       # nothing that is still missing could change it
++    elif res["status"] == "PASS" and run_stopped is not None:
++        raise ValueError("run_stopped: every trial has a record, so nothing was stopped. If rule 6 of §7.3 ends the run, say so with --failed-by-rule")
++    elif res["status"] == "PASS" and r6["open"]:
++        res["status_by_the_records"], res["status"] = "PASS", "INCOMPLETE"
++    if r6["open"] and res["status"] == "INCOMPLETE":
++        pending["rule6"] = "§7.3, rule 6 of P-300: " + "; ".join(r6["open"])
+     res["unresolved_inputs"] = list(pending.values())
+     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
+                         and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))
+@@ -546,9 +654,16 @@ def report(res: dict) -> str:
+         if "run_stopped" in fwi:                     # P-192 NR1 a: final only once the run has stopped
+             lines += [f"Run stopped: {fwi['run_stopped'] or 'not stated (the verdict stays PROVISIONAL until the start '
+                                                             'cap is used or --run-stopped is given)'}."]
+-    if res.get("failed_by_rule"):
++    r6 = res.get("rule6") or {"failed": [], "open": [], "events": [], "lost": []}
++    if r6["failed"] or res.get("failed_by_rule"):
+         lines += ["", f"**NOT PASSED BY A RULE OF THE PRE-REGISTRATION (§7.3), whatever the records say (by the records alone: "
+-                      f"{res.get('status_by_the_records', res['status'])}):** {res['failed_by_rule']}"]
++                      f"{res.get('status_by_the_records', res['status'])}):** " + "; ".join(r6["failed"] + ([res["failed_by_rule"]] if res.get("failed_by_rule") else []))]
++        lines += [f"- not waited for: {x}" for x in res.get("inputs_not_waited_for", [])]
++    elif r6["open"]:
++        lines += ["", "**NO PASS YET (§7.3, rule 6 of P-300):** " + "; ".join(r6["open"])]
++    if r6["events"] or r6["lost"]:
++        lines += ["", "Interruptions (§7.3):"] + [f"- {e['what']} {e['n']}: {e['cause'] or 'NOT STATED'}" + (f" ({e['own_error']})" if e["own_error"] else "") for e in r6["events"]]
++        lines += [f"- lost in flight: {x['key']} (start {x['start']}), repeated identically: {'yes' if x['repeated'] else 'NO'}" for x in r6["lost"]]
+     if res.get("problems"):
+         lines += ["", "Problems:"] + [f"- {p}" for p in res["problems"] if isinstance(p, str)]
+     sc = res.get("selfcheck")
+@@ -632,15 +747,18 @@ def main(argv: list[str] | None = None) -> int:
+                     help="the scored run has stopped (P-192 NR1 a): lets a NOT PASSED with missing records be final; "
+                          "the start cap is read from STARTS.txt")
+     ap.add_argument("--failed-by-rule", metavar="TEXT",
+-                    help="an event outside the records for which §7.3 says G4 is not passed (a re-run ended by a crash of our "
+-                         "own code): what happened and which rule; can only make the verdict worse")
++                    help="an event for which §7.3 (P-300, rule 6) says G4 is not passed and which no file shows: what happened and "
++                         "which rule. NOT PASSED, final by itself; can only make the verdict worse")
+     a = ap.parse_args(argv)
+     trials = a.trials or (SCORED_TRIALS_FILE if a.mode == "scored" else None)
+     if trials is None:
+         ap.error("--mode smoke needs --trials (the smoke trial list)")
+-    res, text, md, js = run_and_keep(a.results, mode=a.mode, trials_file=trials, plan_root=a.plan_root,
+-                                     excluded=a.excluded, compile_failures=a.compile_failures,
+-                                     selfchecks=a.selfcheck, run_stopped=a.run_stopped, failed_by_rule=a.failed_by_rule)
++    try:
++        res, text, md, js = run_and_keep(a.results, mode=a.mode, trials_file=trials, plan_root=a.plan_root,
++                                         excluded=a.excluded, compile_failures=a.compile_failures,
++                                         selfchecks=a.selfcheck, run_stopped=a.run_stopped, failed_by_rule=a.failed_by_rule)
++    except ValueError as e:
++        ap.error(str(e))
+     print(text)
+     print(f"\nkept: {md}\n      {js}")
+     return EXIT.get(res["status"], 4)
+diff --git a/tests/test_g4_verdict.py b/tests/test_g4_verdict.py
+index 3d5515fd..2109096f 100644
+--- a/tests/test_g4_verdict.py
++++ b/tests/test_g4_verdict.py
+@@ -131,15 +131,33 @@ def _run(tmp_path, n=4, mode="smoke", executor=None, starts=1, **dkw):
+     (root / "model.xml").write_text("<mujoco/>")
+     arts = {"model.xml": R._sha((root / "model.xml").read_bytes()), **doc["plan_hashes"]}
+     out = tmp_path / "run" / "results"
++    ends = []
+     for _ in range(starts):
+         try:
++            ends.append("start{k} exit 0")
+             R.execute(out, doc, "abc", ENV, "abc", executor=executor or make_exec(), arts=arts, check_git=False,
+                       log=lambda s: None, in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])
+-        except R.Interrupted:
+-            pass
++        except R.Interrupted as e:
++            ends[-1] = f"INTERRUPTED after 1 s: {e}. Resume with the same command.\nstart{{k}} exit 3"
++    if mode == "scored":                                         # what run_scored.sh leaves beside the results
++        for k, end in enumerate(ends, 1):
++            _log(out, k, end.format(k=k))
++        _cause(out, *[f"start {k}: outside | made up" for k, end in enumerate(ends, 1) if "exit 3" in end])
+     return root, raw, out
+ 
+ 
++def _log(out, k, end, number=None):
++    p = out.parent / V.LOGS_DIRNAME / f"start{number or k}.log"
++    p.parent.mkdir(exist_ok=True)
++    p.write_text(f"start {k}: commit abc; 4 of 4 trials to run\n{end}\n")
++
++
++def _cause(out, *lines):
++    p = out.parent / V.LOGS_DIRNAME / V.INTERRUPTIONS
++    p.parent.mkdir(exist_ok=True)
++    p.write_text("".join(x + "\n" for x in lines))
++
++
+ def _kw(root, raw, mode="smoke", **kw):
+     base = dict(mode=mode, registered=raw, plan_root=root, repo=root, check_code=False)
+     if mode == "scored":
+@@ -327,7 +345,8 @@ def test_stopped_incomplete_is_scored_only_and_waits_for_every_other_pending_inp
+     """F2 boundaries: (1) a stopped scored INCOMPLETE with another input pending (no §7.6 re-run in the registered
+     folder) is NOT PASSED but PROVISIONAL; (2) a failing record while a record is missing stays the NR1 path
+     (failed_while_incomplete), never stopped_incomplete; (3) a smoke run with a missing record stays INCOMPLETE with
+-    the flag; (4) the flag leaves a complete scored PASS a PASS."""
++    the flag; (4) with every record there nothing was stopped: the flag is refused, because it would print PASS where rule 6 of §7.3
++    may say not passed (P-300)."""
+     out, kw = _incomplete_scored(tmp_path / "a", monkeypatch, rerun=False)
+     res = V.verdict(out, **kw, run_stopped="compute_cap")
+     assert res["status"] == "NOT PASSED" and res["final"] is False and "stopped_incomplete" in res
+@@ -351,8 +370,10 @@ def test_stopped_incomplete_is_scored_only_and_waits_for_every_other_pending_inp
+     tf = tmp_path / "d" / "scored_trials.json"
+     tf.write_text(json.dumps(raw))
+     _rerun(out)
+-    res = V.verdict(out, **{**_kw(root, raw, mode="scored", list_rules=_rules()), "registered": None,
+-                            "trials_file": tf}, run_stopped="abandoned")
++    kw = {**_kw(root, raw, mode="scored", list_rules=_rules()), "registered": None, "trials_file": tf}
++    with pytest.raises(ValueError, match="--failed-by-rule"):
++        V.verdict(out, **kw, run_stopped="abandoned")
++    res = V.verdict(out, **kw)
+     assert res["status"] == "PASS" and res["final"] is True and "stopped_incomplete" not in res
+ 
+ 
+@@ -694,6 +715,8 @@ def test_aborted_attempt_is_reported_and_a_later_attempt_counts(tmp_path):
+     root, raw, out = _run(tmp_path, n=2, mode="scored")
+     with pytest.raises(MemoryError):
+         _rerun(out, executor=Dies)
++    assert V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))["status"] == "INCOMPLETE"     # §7.3: what ended it?
++    _cause(out, "rerun 1: outside | made up")
+     res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))
+     assert res["status"] == "PASS" and res["selfcheck"]["aborted"][0]["attempt"] == 1
+     assert any(u.startswith("§7.6: no identical") for u in res["unresolved_inputs"])
+@@ -920,3 +943,164 @@ def test_a_stated_rule_can_only_make_the_verdict_worse(tmp_path, monkeypatch):
+     for empty in ("", "   ", "crash"):
+         with pytest.raises(ValueError, match="say in words"):
+             V.verdict(out, **kw, failed_by_rule=empty)
++
++
++# ---- rule 6 of P-300 (§7.3): the verdict never says PASS where the text says "not passed" -----------------------------------------
++def _decided(tmp_path, monkeypatch, n=3, **kw):
++    """A frozen, fully decided scored run with its registered re-run: PASS and final as it stands."""
++    root, raw, out = _run(tmp_path, n=n, mode="scored", **kw)
++    tf = tmp_path / "scored_trials.json"
++    tf.write_text(json.dumps(raw))
++    _decide_all(monkeypatch)
++    return out, {**_kw(root, raw, mode="scored", list_rules=_rules(n_clean=n)), "registered": None, "trials_file": tf}
++
++
++def _broken(kind):
++    """An executor whose tour breaks off: a Python error of our own after the first step, or before it (three attempts), or no memory."""
++    class Broken(make_exec()):
++        @classmethod
++        def run_tour(cls, trial, scored_seeds):
++            cls.started = kind != "load"
++            raise MemoryError("made up") if kind == "memory" else ZeroDivisionError("made up")
++    return Broken
++
++
++STATED = "a segfault of our own worker after the last record, recorder line 88: §7.3, inside"
++
++
++def test_a_crash_after_the_last_record_is_never_a_pass(tmp_path, monkeypatch):
++    out, kw = _decided(tmp_path, monkeypatch)
++    _rerun(out)
++    assert V.verdict(out, **kw)["final"] and V.verdict(out, **kw)["status"] == "PASS"
++    _log(out, 1, "start1 exit 139")                                        # every record is there, but the start did not end by itself
++    res = V.verdict(out, **kw)
++    assert res["status"] == "INCOMPLETE" and res["final"] is False and "does not say what ended it" in V.report(res) and V.EXIT[res["status"]] == 1
++    for lines, status in ((["start 1: inside | segfault, recorder line 88"], "NOT PASSED"), (["start 1: outside | boot id changed"], "PASS"), (["start 1: not shown | window closed"], "PASS"),
++                          (["start 1: outside | low memory", "start 1: inside | 1.9 GB of our own"], "NOT PASSED"),              # two words fit: inside wins
++                          (["start 1: outside | a", "start 1: not shown | b"], "INCOMPLETE"), (["start 1: probably outside"], "INCOMPLETE"), (["start 1: outside | a", "start 7: outside | b"], "INCOMPLETE")):
++        _cause(out, *lines)
++        res = V.verdict(out, **kw)
++        assert (res["status"], res["final"]) == (status, status != "INCOMPLETE"), (lines, res["rule6"])
++    with pytest.raises(ValueError, match="--failed-by-rule"):                # it used to print PASS, final
++        V.verdict(out, **kw, run_stopped="abandoned")
++    for more in ({}, {"run_stopped": "abandoned"}):
++        res = V.verdict(out, **kw, failed_by_rule=STATED, **more)
++        assert res["status"] == "NOT PASSED" and res["final"] is True
++
++
++def test_the_stated_rule_is_final_without_the_reruns(tmp_path, monkeypatch):
++    """After a crash of our own the re-runs of 33000 and 33001 may be impossible; nothing they say could change the verdict."""
++    out, kw = _decided(tmp_path, monkeypatch)
++    _drop_record(out, ("G4-1", "tour_s3"))
++    res = V.verdict(out, **kw, run_stopped="abandoned")
++    assert res["status"] == "NOT PASSED" and res["final"] is False
++    res = V.verdict(out, **kw, failed_by_rule=STATED)
++    assert res["status"] == "NOT PASSED" and res["final"] is True and any("§7.6" in x for x in res["inputs_not_waited_for"])
++
++
++def test_our_own_error_in_a_rerun_is_not_passed_and_a_real_difference_stays_invalid(tmp_path, monkeypatch):
++    out, kw = _decided(tmp_path / "a", monkeypatch)
++    assert _rerun(out, executor=_broken("own"))["identical"] is False
++    for more in ({}, {"failed_by_rule": STATED}):                             # it used to be INVALID, final, both ways
++        res = V.verdict(out, **kw, **more)
++        assert res["status"] == "NOT PASSED" and res["final"] is True and res["status_by_the_records"] == "PASS"
++        assert "a Python error in the re-run" in V.report(res)
++    for i, spoil in enumerate(("another tour", "folder")):
++        out, kw = _decided(tmp_path / f"b{i}", monkeypatch)
++        _rerun(out, executor=_broken("own"))
++        if spoil == "folder":
++            (V.selfcheck_dir(out) / "notes.txt").write_text("x")
++        else:
++            _rerun(out, key="G4-1/tour_s2", executor=_differs(make_exec()))
++        assert V.verdict(out, **kw, failed_by_rule=STATED)["status"] == "INVALID", spoil
++
++
++def test_reruns_that_break_off_need_a_cause_and_count_with_the_starts(tmp_path, monkeypatch):
++    out, kw = _decided(tmp_path, monkeypatch)
++    for _ in range(2):
++        with pytest.raises(MemoryError):
++            _rerun(out, executor=_broken("memory"))
++    _rerun(out)
++    for lines, status in (([], "INCOMPLETE"), (["rerun 1: outside | a"], "INCOMPLETE"), (["rerun 1: outside | a", "rerun 2: not shown | b"], "PASS"),
++                          (["rerun 1: not shown | a", "rerun 2: not shown | b"], "NOT PASSED"), (["rerun 1: outside | a", "rerun 2: inside | b"], "NOT PASSED")):
++        _cause(out, *lines)
++        assert V.verdict(out, **kw)["status"] == status, lines
++    _cause(out, "rerun 1: outside | a", "rerun 2: not shown | b", "start 1: not shown | c")
++    _log(out, 1, "start1 exit 137")
++    res = V.verdict(out, **kw)
++    assert res["status"] == "NOT PASSED" and res["final"] is True and "2 interruptions without a shown cause" in V.report(res)
++
++
++@pytest.mark.parametrize("loses", [True, False])
++def test_a_lost_tour_needs_an_identical_repeat(tmp_path, monkeypatch, loses):
++    """Tour 2 is lost in flight in start 1 and flown again by start 2."""
++    root, raw, out = _run(tmp_path, n=3, mode="scored", executor=make_exec(interrupt_seed=2))
++    doc = R.load_trials(raw, plan_root=root)
++    arts = {"model.xml": R._sha((root / "model.xml").read_bytes()), **doc["plan_hashes"]}
++    R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), arts=arts, check_git=False, log=lambda s: None, in_process=True, mem_available=lambda: 64.0, find_workers=lambda o: [])
++    _log(out, 2, "start2 exit 0")
++    if not loses:
++        _log(out, 1, "INTERRUPTED after 21700 s: low memory before tour G4-1/tour_s2: free 1.20 GB. Resume with the same command.\nstart1 exit 3")
++        _cause(out)
++    tf = tmp_path / "scored_trials.json"
++    tf.write_text(json.dumps(raw))
++    _decide_all(monkeypatch)
++    kw = {**_kw(root, raw, mode="scored", list_rules=_rules(n_clean=3)), "registered": None, "trials_file": tf}
++    _rerun(out)
++    res = V.verdict(out, **kw)                                               # it used to be PASS, final
++    assert (res["status"], res["final"]) == (("INCOMPLETE", False) if loses else ("PASS", True)), res["rule6"]
++    assert [x["key"] for x in res["rule6"]["lost"]] == (["G4-1/tour_s2"] if loses else [])
++    if loses:
++        assert "G4-1/tour_s2 was lost in flight" in V.report(res)
++        _rerun(out, key="G4-1/tour_s2")
++        assert V.verdict(out, **kw)["status"] == "PASS" and V.verdict(out, **kw)["final"] is True
++
++
++@pytest.mark.parametrize("log, own", [
++    ("Traceback (most recent call last):\n  File \"run.py\", line 1\nValueError: a bug\nstart1 exit 1", "ValueError: a bug"),
++    ("Traceback (most recent call last):\n  File \"run.py\"\njson.decoder.JSONDecodeError: a bug\nstart1 exit 1", "json.decoder.JSONDecodeError: a bug"),
++    ("INTERRUPTED after 9 s: OSError: model load failed 3 times: ['KeyError: x']. Resume with the same command.\nstart1 exit 3", "OSError: model load failed 3 times"),
++    ("Traceback (most recent call last):\n  File \"run.py\"\nMemoryError\nstart1 exit 1", None),
++    ("Traceback (most recent call last):\n  File \"run.py\"\nOSError: [Errno 28] No space left on device\nstart1 exit 1", None),
++    ("Traceback (most recent call last):\n  File \"run.py\"\nKeyboardInterrupt\nstart1 exit 130", None),
++    ("INTERRUPTED after 9 s: BrokenProcessPool: A process in the process pool was terminated abruptly. Resume with the same command.\nstart1 exit 3", None),
++    ("Traceback (most recent call last):\n  File \"x.py\"\nValueError: the run went on\nRECORD x\nstart1 exit 137", None),
++    ("", None)])
++def test_a_python_error_of_our_own_needs_no_word_of_the_operator(tmp_path, monkeypatch, log, own):
++    out, kw = _decided(tmp_path, monkeypatch)
++    _rerun(out)
++    _log(out, 1, log)
++    _cause(out, "start 1: outside | a word that would let it pass")
++    res = V.verdict(out, **kw)
++    assert res["status"] == ("NOT PASSED" if own else "PASS") and res["final"] is True
++    assert (res["rule6"]["events"][0]["own_error"] or "").startswith(own or "") and bool(res["rule6"]["events"][0]["own_error"]) is bool(own)
++
++
++def test_a_start_that_breaks_off_before_it_is_logged_counts_too(tmp_path, monkeypatch):
++    out, kw = _decided(tmp_path, monkeypatch)
++    _rerun(out)
++    p = out.parent / V.LOGS_DIRNAME / "start2.log"
++    for text, status in (("REFUSED: x\nstart2 exit 2\n", "PASS"), ("Traceback (most recent call last):\nKeyError: 'x'\nstart2 exit 1\n", "NOT PASSED")):
++        p.write_text(text)
++        assert V.verdict(out, **kw)["status"] == status
++
++
++def test_no_logs_no_pass_and_a_smoke_run_is_left_alone(tmp_path, monkeypatch):
++    out, kw = _decided(tmp_path / "a", monkeypatch)
++    _rerun(out)
++    shutil.rmtree(out.parent / V.LOGS_DIRNAME)
++    assert V.verdict(out, **kw)["status"] == "INCOMPLETE"
++    root, raw, out = _run(tmp_path / "b")
++    res = V.verdict(out, **_kw(root, raw))
++    assert res["status"] == "PASS" and res["rule6"]["events"] == []
++
++
++def test_a_failed_or_invalid_run_does_not_wait_for_rule_6(tmp_path, monkeypatch):
++    def slip(rec, trial):
++        if trial["seed"] == 2:
++            rec["turn_logs"]["t2"]["move"]["core_slip_mm"] = 1.2
++    out, kw = _decided(tmp_path, monkeypatch, executor=make_exec(slip))
++    _rerun(out, executor=make_exec(slip))
++    _log(out, 1, "start1 exit 139")
++    res = V.verdict(out, **kw)
++    assert res["status"] == "NOT PASSED" and res["final"] is True and res["rule6"]["open"]
+diff --git a/tools/test_check_lost_tour_reruns.py b/tools/test_check_lost_tour_reruns.py
+index 5a651f6a..8883002f 100644
+--- a/tools/test_check_lost_tour_reruns.py
++++ b/tools/test_check_lost_tour_reruns.py
+@@ -6,6 +6,7 @@ from __future__ import annotations
+ import hashlib
+ import importlib.util
+ import json
++import sys
+ from pathlib import Path
+ 
+ import pytest
+@@ -135,3 +136,28 @@ def test_logs_and_starts_that_cannot_be_paired_are_unusable(tmp_path, capsys):
+         run(res, logs)
+     assert C.main(["--results", str(res), "--logs", str(logs)]) == 2
+     assert "UNUSABLE" in capsys.readouterr().err
++
++
++@pytest.mark.parametrize("starts, reruns", [
++    ([([], 0, "")], ()),
++    ([([], 3, "INTERRUPTED after 900 s: BrokenProcessPool"), ([0, 1], 0, "")], ()),
++    ([([], 3, "INTERRUPTED after 900 s: BrokenProcessPool"), ([0, 1], 0, "")], [(2, "result", True)]),
++    ([([], 3, "INTERRUPTED after 21700 s: low memory before tour G4-1/s33002: free 1.20 GB"), ([0, 1], 0, "")], ()),
++    ([([], 137, ""), ([0], 2, ""), ([0], 3, ""), ([0, 1, 2], 0, "")], [(1, "result", True)])])
++def test_the_verdict_finds_the_same_lost_tours(tmp_path, starts, reruns):
++    """verdict.py works them out by itself since P-300 (rule 6); it and this tool must say the same."""
++    sys.path.insert(0, str(HERE.parent))
++    V = importlib.import_module("experiments.E9_scored_g4.verdict")
++    res, logs = build(tmp_path, starts, [0, 1, 2, 3, 4, 5], reruns)
++    k = 0
++    for n, (_, rc, _) in enumerate(starts, 1):
++        if rc != 2:                                                 # the line that run.py prints after its line in STARTS.txt
++            k += 1
++            f = logs / f"start{n}.log"
++            f.write_text(f"start {k}: commit abc\n" + f.read_text())
++    for e, t in ORDER:
++        (res / e).mkdir(exist_ok=True)
++        V.I.rec_path(res, (e, t)).write_text("{}")
++    said = {"attempts": [{"key": "/".join(ORDER[i]), "identical": ident} for i, ev, ident in reruns if ev == "result"], "aborted": [], "own_errors": []}
++    got = V.rule6(res, [json.loads(x) for x in (res / "STARTS.txt").read_text().splitlines()], json.loads((res / "MANIFEST.json").read_bytes()), said)
++    assert [(x["key"], x["repeated"]) for x in got["lost"]] == [(f"{x['exp']}/{x['tid']}", x["status"] == "OK") for x in run(res, logs)[1]]

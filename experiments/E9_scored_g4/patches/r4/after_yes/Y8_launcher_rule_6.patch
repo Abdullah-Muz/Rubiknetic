@@ -1,0 +1,121 @@
+Written after P-300, so that the programs do what the user read. NOT READ by a second reader; applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Y8: run_scored.sh refuses a resume that rule 6 of P-300 forbids, and one whose cause is not written down. Not a frozen file.
+
+diff --git a/experiments/E9_scored_g4/run_scored.sh b/experiments/E9_scored_g4/run_scored.sh
+index 1dfbc67e..06329610 100644
+--- a/experiments/E9_scored_g4/run_scored.sh
++++ b/experiments/E9_scored_g4/run_scored.sh
+@@ -24,6 +24,10 @@
+ #     folder with a MANIFEST is resumed only with --resume, which the user gives after reading the last start log
+ #     (P-188 O-2; run.py resumes with the same command, at most MAX_STARTS = 6 starts); --resume without a MANIFEST,
+ #     after a start that ended with exit 0, or with 6 starts already in STARTS.txt, is refused;
++#  7b. §7.3, rule 6 of P-300: --resume needs in scored_logs/INTERRUPTIONS.txt one line for every start that did not end by itself, "start 2: outside | why,
++#     evidence", "start 2: not shown | why" or "start 2: inside | why" (a start that waited for memory in vain needs none). Never resumed: after "inside", after
++#     a second "not shown" (re-runs, "rerun 4: ...", count, too), after a Python error of our own in a start log (another one than MemoryError, OSError or Ctrl-C), or
++#     after three failed attempts to begin a tour. Then: verdict.py --failed-by-rule. verdict.py reads the same file and logs and finds the same by itself;
+ #  8. not in the foreground of a terminal (stdin not a TTY; P-186 (5): the user's own terminal, no nohup/setsid).
+ # Logs: experiments/E9_scored_g4/scored_logs/start<k>.log and HEAD_at_launch.txt (PROPOSAL; the runbook step 14 text
+ # names scored_run_log.txt for the bare command).
+@@ -150,6 +154,23 @@ if [ -f "$RES/MANIFEST.json" ]; then
+   LAST=$(ls "$L"/start*.log 2> /dev/null | sed 's/.*start\([0-9]*\)\.log/\1/' | sort -n | tail -1)
+   [ -n "$LAST" ] && tail -1 "$L/start$LAST.log" | grep -qx "start$LAST exit 0" \
+     && die "start $LAST ended with exit 0 (complete): nothing to resume"
++  I=$L/INTERRUPTIONS.txt; SAY="the run is not passed (§7.3, rule 6 of P-300) and is never resumed: verdict.py --failed-by-rule"; BEGUN=0
++  grep -qE '^(start|rerun) [0-9]+: inside( |$)' "$I" 2> /dev/null && die "$I names an end by our own program: $SAY"
++  [ "$(grep -cE '^(start|rerun) [0-9]+: not shown( |$)' "$I" 2> /dev/null)" -gt 1 ] 2> /dev/null && die "$I names a second interruption without a shown cause: $SAY"
++  for n in $(ls "$L"/start*.log 2> /dev/null | sed 's/.*start\([0-9]*\)\.log/\1/' | sort -n); do
++    grep -q '^start [0-9]*: commit ' "$L/start$n.log" && BEGUN=1
++    [ "$BEGUN" = 1 ] || continue                                          # before the first start nothing was run yet
++    grep -q 'OSError: model load failed' "$L/start$n.log" && die "$L/start$n.log: three attempts to begin a tour failed: $SAY"
++    if grep -q '^Traceback (most recent call last)' "$L/start$n.log" && tail -1 "$L/start$n.log" | grep -qx "start$n exit 1" && ! grep -q '^INTERRUPTED after ' "$L/start$n.log"; then
++      E=$(awk '/^Traceback \(most recent call last\)/ { e = "a Python error without a name" } /^([A-Za-z_][A-Za-z_0-9]*\.)*[A-Z][A-Za-z_0-9]*(Error|Exception|Interrupt|Exit|Iteration|Pool)([: ]|$)/ { e = $0 } END { print e }' "$L/start$n.log")
++      case "${E%%:*}" in MemoryError|OSError|KeyboardInterrupt) ;; *) die "$L/start$n.log: a Python error of our own ended the start ($E): $SAY";; esac
++    fi
++  done
++  for K in $(seq 1 "$NSTARTS"); do
++    LOGK=$(grep -l "^start $K: commit " "$L"/start*.log 2> /dev/null | head -1)
++    [ -n "$LOGK" ] && grep -q '^INTERRUPTED after .* low memory before tour ' "$LOGK" && continue
++    grep -qE "^start $K: (outside|not shown) \| ." "$I" 2> /dev/null || die "start $K did not end by itself, and $I does not say what ended it: write 'start $K: outside | why, evidence' or 'start $K: not shown | why' first (§7.3)"
++  done
+   [ "$NSTARTS" -lt "$MAX_STARTS" ] || die "$NSTARTS starts in $RES/STARTS.txt: MAX_STARTS = $MAX_STARTS reached (verdict.py --run-stopped, user)"
+ else
+   [ "$RESUME" = 1 ] && die "--resume given but $RES has no MANIFEST (nothing to resume)"
+diff --git a/experiments/E9_scored_g4/test_run_scored.py b/experiments/E9_scored_g4/test_run_scored.py
+index ea8f1060..9566ef09 100644
+--- a/experiments/E9_scored_g4/test_run_scored.py
++++ b/experiments/E9_scored_g4/test_run_scored.py
+@@ -78,6 +78,7 @@ fi
+ mkdir -p experiments/E9_scored_g4/results
+ [ -f experiments/E9_scored_g4/results/MANIFEST.json ] || echo '{}' > experiments/E9_scored_g4/results/MANIFEST.json
+ echo '{"start": 1}' >> experiments/E9_scored_g4/results/STARTS.txt
++echo "start $(grep -c . experiments/E9_scored_g4/results/STARTS.txt): commit abc; 1 of 1 trials to run"      # as run.py, after its line in STARTS.txt
+ exec "$REAL" -u "%(stand_in)s" "${FAKE_MODE:-clean0}"
+ '''
+ 
+@@ -213,6 +214,9 @@ def test_interruption_is_never_restarted_resume_only_on_request(tmp_path):
+     assert "the user decides" in r.stdout and "--resume" in r.stdout and not (repo / LOGS / "RUN_DONE").exists()
+     r = _launch(repo, _env(tmp_path, repo, fc))                         # no --resume: refused
+     assert r.returncode == 2 and "has a MANIFEST" in r.stderr and len(_starts(tmp_path)) == 1
++    r = _launch(repo, _env(tmp_path, repo, fc), "--resume")             # §7.3: first it must be written down what ended it
++    assert r.returncode == 2 and "does not say what ended it" in r.stderr and len(_starts(tmp_path)) == 1
++    _say(repo, "start 1: outside | made up")
+     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")             # the user's resume
+     assert r.returncode == 0, r.stderr
+     assert (repo / LOGS / "start2.log").read_text().splitlines()[-1] == "start2 exit 0"
+@@ -230,6 +234,7 @@ def test_killed_start_is_named_as_a_signal_and_resumable_on_request(tmp_path):
+     assert log[-1] == "start1 exit 137" and any(x.startswith("launcher: ") for x in log)  # the orphan worker reaped
+     assert "killed by signal 9 (SIGKILL" in r.stdout and "the user decides" in r.stdout
+     assert not (repo / LOGS / "RUN_DONE").exists()
++    _say(repo, "start 1: outside | made up")
+     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+     assert r.returncode == 0, r.stderr
+     assert (repo / LOGS / "start2.log").read_text().splitlines()[-1] == "start2 exit 0"
+@@ -243,6 +248,7 @@ def test_resume_refusals(tmp_path):
+     res.mkdir(parents=True)
+     (res / "MANIFEST.json").write_text("{}")
+     (res / "STARTS.txt").write_text("{}\n" * 6)
++    _say(repo, *[f"start {k}: outside | made up" for k in range(1, 7)])
+     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+     assert r.returncode == 2 and "MAX_STARTS = 6 reached" in r.stderr
+     (res / "STARTS.txt").write_text("{}\n")
+@@ -254,6 +260,40 @@ def test_resume_refusals(tmp_path):
+     assert r.returncode == 2 and "usage" in r.stderr
+ 
+ 
++def _say(repo: Path, *lines: str) -> None:
++    _w(repo, f"{LOGS}/INTERRUPTIONS.txt", "".join(x + "\n" for x in lines))
++
++
++BUG = "start 1: commit abc\nTraceback (most recent call last):\n  File \"run.py\", line 1\n%s\nstart1 exit 1\n"
++CUT = "start 1: commit abc\nINTERRUPTED after 9 s: %s. Resume with the same command.\nstart1 exit 3\n"
++OUT = "start 1: outside | made up"
++
++
++@pytest.mark.parametrize("log, said, starts, why", [                      # P-300, rule 6
++    (CUT % "BrokenProcessPool: x", ["start 1: inside | segfault"], 1, "an end by our own program"),
++    (CUT % "BrokenProcessPool: x", [OUT, "start 1: inside | 1.9 GB of our own"], 1, "an end by our own program"),
++    (CUT % "BrokenProcessPool: x", ["start 1: not shown | a", "start 2: not shown | b"], 2, "a second interruption without a shown cause"),
++    (CUT % "BrokenProcessPool: x", ["start 1: outside"], 1, "does not say what ended it"),
++    (CUT % "BrokenProcessPool: x", [OUT], 2, "start 2 did not end by itself"),
++    (CUT % "OSError: model load failed 3 times: ['KeyError: x']", [OUT], 1, "three attempts to begin a tour failed"),
++    (BUG % "ValueError: a bug", [OUT], 1, "a Python error of our own ended the start (ValueError: a bug)"),
++    (BUG % "json.decoder.JSONDecodeError: a bug", [OUT], 1, "a Python error of our own"),
++    (BUG % "MemoryError", [OUT], 1, None), (BUG % "OSError: [Errno 28] No space left on device", [OUT], 1, None), (BUG % "KeyboardInterrupt", ["start 1: not shown | a"], 1, None),
++    ((BUG % "ValueError: a bug that the run survived").replace("exit 1", "exit 137"), [OUT], 1, None),
++    (CUT % "low memory before tour G4-1/s33002: free 1.20 GB", [], 1, None)])
++def test_a_resume_follows_rule_6(tmp_path, log, said, starts, why):
++    repo, fc = _repo(tmp_path)
++    _w(repo, "experiments/E9_scored_g4/results/MANIFEST.json", "{}")
++    _w(repo, "experiments/E9_scored_g4/results/STARTS.txt", "{}\n" * starts)
++    _w(repo, f"{LOGS}/start1.log", log)
++    _say(repo, *said)
++    r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
++    if why is None:
++        assert r.returncode == 0, r.stderr
++    else:
++        assert r.returncode == 2 and why in r.stderr and _starts(tmp_path) == [], r.stderr
++
++
+ def _commit_change(repo: Path, rel: str, text: str) -> None:
+     _w(repo, rel, text)
+     _git(repo, "add", "-A")

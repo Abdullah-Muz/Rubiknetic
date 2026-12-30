@@ -1,0 +1,52 @@
+Written after P-300, so that the programs do what the user read. NOT READ by a second reader; applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Y10: run.py: the line at 120 hours no longer names an exception (P-300, rule 6). Words only.
+
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index 6aebe59b..f1f1433c 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -54,9 +54,8 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
+   * compute cap (P-187 #18 a, amended by ⟦FILL: cap row⟧): a scored start logs the compute used (the D10 pilot's
+     D10_COMPUTE_H plus the summed wall_s of the run's records over all starts; a lower bound) against
+     COMPUTE_CAP_H = 120 h at the start and after each record; above the cap the line reads REPORT-AND-CONTINUE: the
+-    operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours unless a reason
+-    written down before the scored launch applies (a machine-time trigger, not a target and never a result; the
+-    runner does not stop itself);
++    operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours, without an exception
++    (P-300, rule 6; a machine-time trigger, not a target and never a result; the runner does not stop itself);
+   * thread pins (§7.3, addendum R3-64): OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are set to 1 at the
+     start of main(), before any import of numpy and before any worker is spawned (execute() sets them again for its
+     spawned workers); the values are recorded in the manifest's environment ("threads", in ENV_COMPARED: a resume
+@@ -1094,16 +1093,15 @@ def compute_line(records_s: float, n_records: int, cap_h: float, d10_h: float |
+     The compute used is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its
+     starts. A tour lost to an interruption has no record and is not counted (nor is the time between tours): a lower
+     bound. The runner does not stop itself: the line is the trigger for the operator to tell the user the hours used,
+-    never a per-tour result; the run continues to 30 tours unless a reason written down before the scored launch
+-    applies."""
++    never a per-tour result; the run continues to 30 tours, without an exception (P-300, rule 6)."""
+     used = records_s / 3600.0 + (d10_h or 0.0)
+     d10 = "D10 pilot not set (D10_COMPUTE_H; counted as 0)" if d10_h is None else f"D10 pilot {d10_h:.1f} h"
+     msg = (f"compute used {used:.1f} h of the {cap_h:g} h cap: {d10} + {records_s / 3600.0:.1f} h in {n_records} "
+            "records (wall_s; lost tours not counted)")
+     if used > cap_h:
+         return (f"REPORT-AND-CONTINUE {msg}. The cap is exceeded (P-187 #18 a as amended, a machine-time trigger, not a "
+-                "target): tell the user the hours used, never a per-tour result; the run continues to 30 tours unless a "
+-                "reason written down before the scored launch applies")
++                "target): tell the user the hours used, never a per-tour result; the run continues to 30 tours "
++                "(P-300, rule 6)")
+     return f"COMPUTE {msg}"
+ 
+ 
+diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
+index 9cfa15b7..f862d76a 100644
+--- a/tests/test_scored_g4_runner.py
++++ b/tests/test_scored_g4_runner.py
+@@ -1525,7 +1525,7 @@ def test_compute_line():
+     line = R.compute_line(3600.0 * 100, 30, 120.0, 21.0)
+     assert line.startswith("REPORT-AND-CONTINUE compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
+     assert "not a target" in line and "never a per-tour result" in line and "continues to 30 tours" in line
+-    assert "STOP" not in line and "stop the run" not in line
++    assert "STOP" not in line and "stop the run" not in line and "unless" not in line and "P-300" in line       # rule 6: no exception
+     assert R.compute_line(3600.0 * 99, 30, 120.0, 21.0).startswith("COMPUTE ")      # 120.0 h: not above the cap
+ 
+ 

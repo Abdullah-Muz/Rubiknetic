@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # Tries the whole freeze of round 4 in a clone of its own. Git only: no Python, no MuJoCo, no test, no push; nothing in the source changes.
-#   [MORE='name:commit ...'] [YES='Y2 Y3a Y3b Y3d Y6'] [NO='FC4A RW4A RW7'] bash apply_r4.sh SOURCE EMPTY_TARGET [BASE] [THIS_BRANCH]
+#   [MORE='name:commit ...'] [YES='Y2 ...'] [NO='FC4A RW4A RW7'] bash apply_r4.sh SOURCE EMPTY_TARGET [BASE] [THIS_BRANCH]
 # SOURCE: a checkout with all remote branches fetched. TARGET must not exist. BASE: the state of main (default origin/main). THIS_BRANCH: where the round 4 files are
-# taken from (default origin/g4-freeze-r4). MORE: further branches to merge, to see whether they fit (for example MORE=some-branch:1a2b3c4d). YES: patches of after_yes/, each of which
-# waits for its own answer of the user; without it none is applied. NO: what falls away if the user says no: FC4A and RW4A belong together (question 5, the cap of 120 hours), RW7 to
-# question 6 (rules for interruptions). Order and reasons: APPLY_ORDER_R4.md. Tests of the result: test_r4.sh (WSL).
+# taken from (default origin/g4-freeze-r4). MORE: further branches to merge, to see whether they fit (for example MORE=some-branch:1a2b3c4d). YES: patches of after_yes/. Default: all of them. The user has said
+# yes to the rules behind Y2 to Y6 (P-300, 2026-12-30); Y7 to Y10 were written after that, so that the programs do what he read, and are UNREAD by a second reader. YES= (empty) applies
+# none. NO: leaves out FC4A and RW4A (the cap of 120 hours; both or neither) or RW7 (rules for interruptions); P-300 says yes to all three. Order and reasons: APPLY_ORDER_R4.md. Tests of the result: test_r4.sh (WSL).
 # Two things are STAND-INS and exist in the target only: the log row that names the checksum of the measuring programs, and the release of the four remade
 # series patches from "awaiting review". Both are commits of their own there, with STAND-IN in the message.
 # Exit codes: 0 every step fits; 1 a merge, checksum or patch does not; 2 wrong call.
 set -u
 [ $# -ge 2 ] && [ -d "$1" ] && [ ! -e "$2" ] || { sed -n '2,12p' "$0"; exit 2; }
 for x in ${NO:-}; do case $x in FC4A|RW4A|RW7) ;; *) echo "NO knows FC4A, RW4A and RW7, not $x" >&2; exit 2;; esac; done
-for x in ${YES:-}; do case $x in Y2|Y3a|Y3b|Y3d|Y6) ;; *) echo "YES knows Y2, Y3a, Y3b, Y3d and Y6, not $x" >&2; exit 2;; esac; done
+YES=${YES-Y2 Y3a Y3b Y3d Y6 Y7 Y8 Y9 Y10}
+for x in $YES; do case $x in Y2|Y3a|Y3b|Y3d|Y6|Y7|Y8|Y9|Y10) ;; *) echo "YES knows Y2, Y3a, Y3b, Y3d and Y6 to Y10, not $x" >&2; exit 2;; esac; done
 without() { case " ${NO:-} " in *" $1 "*) return 0;; *) return 1;; esac; }
 [ "$(without FC4A; echo $?)" = "$(without RW4A; echo $?)" ] || { echo "FC4A (program) and RW4A (text) say the same rule: both or neither" >&2; exit 2; }
 SRC=$(cd "$1" && pwd); BASE=${3:-origin/main}; ME=${4:-origin/g4-freeze-r4}; KEY=PR4/s28173; ROW=P-9001
@@ -57,7 +58,7 @@ fit() { # path of the patch
   if g apply --index "$T/$1" 2> "$T/.git/why"; then echo "   ok    $1"; else no "$1: $(grep -v '^warning' "$T/.git/why" | head -1)"; fi; }
 unless() { if without "$1"; then echo "   left out: $1"; else fit "$2"; fi; }
 keep() { g commit -q -m "trial: $1"; }
-yes() { case " ${YES:-} " in *" $1 "*) fit $P/r4/after_yes/$1_$2.patch;; *) echo "   waits for the user: $1 $2";; esac; }
+yes() { case " $YES " in *" $1 "*) fit $P/r4/after_yes/$1_$2.patch;; *) echo "   left out: $1 $2";; esac; }
 
 echo "2. tools and texts, with the merges"
 fit $P/R3_apply_freeze_patches.patch; fit $P/R3B_apply_freeze_patches_01R.patch; fit $P/P206_release_09_from_awaiting_review.patch; fit $P/R4_apply_freeze_patches.patch
@@ -80,7 +81,8 @@ fit $P/r4/S1R4_round4_test_reason.patch; fit $P/scored_c1/SC1_02_verify_g4_hold_
 
 echo "5. freeze commit: frozen list, its tests, the fifth test process"
 fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; fit $P/r4/B5R4_freeze_tests_plans_group.patch; fit $P/r4/C1R4_fill_check.patch; fit $P/r4/E1R4_same_environment.patch
-yes Y3a program_error_not_passed; yes Y3b parting_never_seen_fails; yes Y3d second_judge_frozen; yes Y6 failed_by_rule; keep "steps 4 and 5"
+yes Y3a program_error_not_passed; yes Y3b parting_never_seen_fails; yes Y3d second_judge_frozen; yes Y6 failed_by_rule
+yes Y7 verdict_rule_6; yes Y8 launcher_rule_6; yes Y9 cut_last_line; yes Y10 no_exception_at_120_hours; keep "steps 4 and 5"
 
 echo "6. pre-registration text (review branch)"
 unless RW4A $P/freeze_commit/RW4A_prereg_cap_report_and_continue_120.patch; unless RW7 $P/freeze_commit/RW7_prereg_crash_rules_1_to_4.patch; fit $P/freeze_commit/RW8_prereg_limitation_18_stored_state.patch; keep "step 6"
