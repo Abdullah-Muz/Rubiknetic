@@ -1,5 +1,5 @@
-"""Freeze-time plan provenance check of the registered scored G4 list (G4 review 1 NR2; UNSCORED tool; PROPOSAL until
-the user records the freeze step in docs/DECISION_LOG.md).
+"""Freeze-time plan provenance check of the registered scored G4 list (G4 review 1 NR2; UNSCORED tool; the freeze step
+is decided, P-192 NR2 a, and this file and its tests are in run.py FROZEN_PATHS).
 
 For every scored trial and every skipped draw of the list it recompiles the draw with the frozen compiler, exactly as
 compile_batch does per sequence (compile_batch._init(k, exclude_ranks) then compile_batch._one_inner((0, length,

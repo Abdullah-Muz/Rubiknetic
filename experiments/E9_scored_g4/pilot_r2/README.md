@@ -1,4 +1,10 @@
-# G4 pre-freeze pilot, round 2 of at most 2 (DRAFT; UNSCORED; not authorised to run yet)
+# G4 pre-freeze pilot, round 2 of at most 2 (UNSCORED; authorised by P-196, launched 2026-12-18)
+
+> **Current status:** see "Status 2026-12-18" at the end of this file. Authorised by P-196 (option C), counting rule
+> and failure path by P-199; inputs committed in `420fdef` (12/12 plans, `check_plans` 0 failing, 21 E_z releases
+> in 28151-28160, so no top-up; `trials.json` 10 tours); the launcher logged head `2276c24` at 2026-12-18T20:33:15Z.
+> The text below is the 2026-12-12 proposal, kept as written; its "not authorised", "nothing committed" and
+> "placeholder" statements are superseded.
 
 **Status: `PROPOSAL`, prepared 2026-12-12 against `main` `47b25e3` by static reading, read-only git and JSON-only
 scripts (no MuJoCo, no simulation, no compile, no git write).** Nothing in this folder is committed. The seed list and
