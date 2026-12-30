@@ -759,7 +759,7 @@ def test_whole_way_refusals(clone):
     f.write_text(f.read_text().replace("12.0", "4.0"))
     assert "differ from the commit" in go(d)[1]
     save(d)
-    assert "the user decides" in go(d)[1]
+    assert "contradicts itself" in go(d)[1]
     back()
     _git(d, "update-ref", "refs/remotes/origin/g4-d3-run", "HEAD~1")
     assert "not on GitHub" in go(d)[1]
