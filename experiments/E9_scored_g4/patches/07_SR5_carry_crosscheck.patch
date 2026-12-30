@@ -1,0 +1,41 @@
+diff --git a/experiments/E9_scored_g4/criteria.py b/experiments/E9_scored_g4/criteria.py
+index e91a891..07bb58c 100644
+--- a/experiments/E9_scored_g4/criteria.py
++++ b/experiments/E9_scored_g4/criteria.py
+@@ -1692,6 +1692,12 @@ def carry_report(rec: dict, trace=None, phase_names=None) -> dict:
+             cur.append(nm)
+         else:
+             cur = None
++    done = rec.get("ops_completed")
++    if isinstance(done, int) and not isinstance(done, bool) and isinstance(rec.get("ops"), list):
++        n_done = sum(1 for o in rec["ops"][:done] if str(o).split(":")[0] == "carry")
++        if len(groups) < n_done:                     # scored-run rehearsal SR-5: never "0 carries" for executed carries
++            out["problems"] = [f"the trace has {len(groups)} carry phase group(s) for {n_done} completed carry op(s)"]
++            return out
+     pose = rec.get(POSE_FIELD) if isinstance(rec.get(POSE_FIELD), dict) else {}
+     for n_c, phs in enumerate(groups, start=1):
+         c1 = phs[0]
+diff --git a/tests/test_g4_criteria.py b/tests/test_g4_criteria.py
+index 0b08ad6..d547c2a 100644
+--- a/tests/test_g4_criteria.py
++++ b/tests/test_g4_criteria.py
+@@ -1501,6 +1501,19 @@ def test_carry_report_values():
+     assert [s["carries"] for s in c["segments"]] == [[1], [1], [2]]         # D32's segment rule, incl. trace start
+ 
+ 
++def test_carry_report_not_computable_when_the_trace_lacks_completed_carries():
++    """Scored-run rehearsal 2026-12-19 SR-5: a trace with fewer carry phase groups than the record's completed carry
++    ops is NOT_COMPUTABLE (listed), never "0 carries" with the RCA trigger reported as not tripped."""
++    tr, names = carry_trace()
++    rec = dict(carry_record(), ops=["carry", "b_receive", "carry", "carry"], ops_completed=4)
++    c = C.carry_report(rec, tr, names)
++    assert c["status"] == "NOT_COMPUTABLE" and "2 carry phase group(s) for 3 completed carry op(s)" in c["problems"][0]
++    assert C.carry_report(dict(rec, ops_completed=3), tr, names)["status"] == "OK"     # 2 completed: computed
++    assert C.carry_report(carry_record(), tr, names)["status"] == "OK"                # no ops_completed: as before
++    s = C.carry_summary({"X/t": {"info": {"carries": c}}})
++    assert s["n_carries"] == 0 and s["not_computable"] == [{"trial": "X/t", "problems": c["problems"]}]
++
++
+ @pytest.mark.parametrize("post, trips", [((0.0999, 0.0, 0.0), False), ((0.0, 0.08, 0.07), True)])
+ def test_carry_rca_trigger_is_reported_and_never_changes_the_verdict(post, trips):
+     """> 0.10 mm trips the pre-registered RCA trigger (0.0999 mm does not); the record's pass/fail is unchanged."""
