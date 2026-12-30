@@ -1,5 +1,5 @@
-DRAFT for P-278 on round 4's code, applied nowhere; not read by a second reader.
-In place of A3_provenance.patch, after A1R4. New: only the tests (angles, checksums).
+DRAFT for P-278 on round 4's code, applied nowhere; revised after the second reader (2026-12-30), the revision unread.
+In place of A3_provenance.patch, after A1R4. New: only the tests (angles, complete paths, checksums).
 
 diff --git a/experiments/E9_scored_g4/plan_provenance.py b/experiments/E9_scored_g4/plan_provenance.py
 index 6b4bba09..c825e3c7 100644
@@ -137,7 +137,7 @@ index 6b4bba09..c825e3c7 100644
          print(f"plan_provenance: unusable input: {type(e).__name__}: {e}", file=sys.stderr)
          return 2
 diff --git a/tests/test_g4_plan_provenance.py b/tests/test_g4_plan_provenance.py
-index e227a35c..e0d7779f 100644
+index e227a35c..8d0ad331 100644
 --- a/tests/test_g4_plan_provenance.py
 +++ b/tests/test_g4_plan_provenance.py
 @@ -32,11 +32,16 @@ BEHAVIOUR: dict = {}
@@ -158,13 +158,13 @@ index e227a35c..e0d7779f 100644
             "search": {"expansions": 3, "dead_ends": 0}, "carry_stand_gate_mm": ARGS["carry_stand_gate_mm"]}
      return json.dumps(out, default=float).encode()
  
-@@ -225,21 +230,157 @@ def test_only_and_workers(lst):
+@@ -225,21 +230,162 @@ def test_only_and_workers(lst):
      assert two["ok"] and strip(one) == strip(two) and two["workers"] == 2
  
  
 +# ---- path_touches and the gap result (P-278) ----------------------------------------------------------------------------
-+PROGRAMS = {"gap_check.py": "ae3406e9a517c76d30eedf0f62eca44344ec2f7a8320540b1536b3c76eb7e1ed",
-+            "gap_measure.py": "34e898dd41553d8b85819b3ac350abe8f47cdf443fc188a180937d62407810e0",
++PROGRAMS = {"gap_check.py": "59275bdcec68accd0812a3507b4bf3ffd1381b8d35ca8d28850496639124a935",
++            "gap_measure.py": "ace167e27877ab0b38344f874e6c5b0cc93fdd71b46d393db7173560272734c4",
 +            "plan_table.py": "b8865d1993e7b5e5b79ea5d2059cc571474040e6597deb2ac09907082c97353f"}
 +
 +
@@ -181,9 +181,14 @@ index e227a35c..e0d7779f 100644
 +    """The gap result of the list's plans at its registered place, named by the list, and the log rows it needs."""
 +    row = {"path": "transit", "op": 1, "grip_depth": "c1", "word": "free", "start_jump_rad": 0.0,
 +           "below_5_mm": [{"gap": "arm_arm", "mm": m} for m in near]}
-+    body = {"kind": "G4 gap check, version 2", "commit": "c1", "inputs": {"programs": PROGRAMS, "aim_numbers_sha256": SL._aim_check().REGISTERED, "scene_sha256": "s", "planner_files": {"reach.py": "1"}},
++    (root / "reach.py").write_text("x = 1")
++
++    def rows(rel):                                                                   # complete, and nothing in these plans is aimed
++        need = SL.must_have(json.loads((root / rel).read_bytes())["ops"], set())
++        return [row] + [{**row, "path": w, "op": i, "below_5_mm": []} for i, w, _ in sorted(need, key=str)]
++    body = {"kind": "G4 gap check, version 2", "commit": "c1", "inputs": {"programs": PROGRAMS, "aim_numbers_sha256": SL._aim_check().REGISTERED, "scene_sha256": "s", "planner_files": {"reach.py": _sha(b"x = 1")}},
 +            "settings": {"jump_named_from_rad": 0.2, "shown_below_mm": 5.0, "aim": True, "grip_depths": "both", "planner_view": True},
-+            "plans": {t["plan"]: {"draw": t["draw_seed"], "plan_sha256": _sha((root / t["plan"]).read_bytes()), "aimed_receives": {}, "paths": [row]}
++            "plans": {t["plan"]: {"draw": t["draw_seed"], "plan_sha256": _sha((root / t["plan"]).read_bytes()), "aimed_receives": {}, "paths": rows(t["plan"])}
 +                      for t in doc["trials"]}}
 +    f = root / SL.GAP_RESULT_FILE
 +    f.parent.mkdir(parents=True, exist_ok=True)

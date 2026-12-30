@@ -1,0 +1,50 @@
+WAITS FOR THE USER'S YES. Applied nowhere; not read by a second reader. Question and text for the pre-registration: TEXTS.md in this folder.
+Y3b, after C1R4: criteria.py, a release whose parting was never seen fails.
+
+diff --git a/experiments/E9_scored_g4/criteria.py b/experiments/E9_scored_g4/criteria.py
+index 66af5fb2..220f6b55 100644
+--- a/experiments/E9_scored_g4/criteria.py
++++ b/experiments/E9_scored_g4/criteria.py
+@@ -768,8 +768,8 @@ def _a7d_c2c_failures(a: dict, cid: str, fingers: bool = False) -> list[str]:
+     t_sep + A7D_HORIZON_S, or at the end of the release); t_decision and mean_N are the last window's."""
+     k, res, ts, td = a.get("k"), a.get("result"), a.get("t_sep"), a.get("t_decision")
+     ws = a.get("windows")
+-    if res is None and ts is None:
+-        return []                                          # no separation seen in the release: nothing decided
++    if res is None and ts is None:                         # user decision (Y3b): the release check never began, so nothing was
++        return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: arm A's parting was never seen, the release check decided nothing")]  # checked
+     if not isinstance(ws, list) or not ws or not all(isinstance(w, dict) for w in ws):
+         return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: C2c windows not recorded")]
+     out = _a7d_fingers_failures(a, cid) if fingers else [
+diff --git a/tests/test_g4_judges_agree.py b/tests/test_g4_judges_agree.py
+index 3e3ed98c..5ce1829c 100644
+--- a/tests/test_g4_judges_agree.py
++++ b/tests/test_g4_judges_agree.py
+@@ -162,6 +162,27 @@ def test_a_missed_detection_fails_s1_in_both_judges(name):
+     assert _s1(rec) == (True, True)
+ 
+ 
++def test_a_release_whose_parting_was_never_seen_fails_in_both_judges():
++    """The check of a release begins when arm A's fingers have parted. If that was never seen it decided nothing: until this patch
++    the verdict let it pass, the second judge did not. Seen in all 83 releases of round 4 and in every release of D45."""
++    import test_g4_round4 as R4
++    rec = json.loads((REPO / "experiments/E9_scored_g4/pilot_r4/run/results/PR4/s28173.json").read_text())
++    man = json.loads((REPO / "experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json").read_text())
++    t = next(x for x in man["trials"] if x["tid"] == "s28173")
++    aim = R4.CHECK.expected_of_file(REPO / t["plan"])
++
++    def both(r):
++        a = C.evaluate_record(r, draw_seed=t["draw_seed"], expected_moves=t["sequence"], aim_angles=aim, exp="PR4")
++        return a["pass"], V4.judge_record(r, t, "smoke", None, V4.aim_of_trial(REPO, t))["pass"]
++    assert both(rec) == (True, True)
++    new = {"k": rec["A7d_log"][2]["k"], "result": None}
++    old, rec["A7d_log"][2] = rec["A7d_log"][2], new
++    for h in rec["handoff_logs"].values():
++        if h.get("A7d"):
++            h["A7d"] = [new if x == old else x for x in h["A7d"]]
++    assert both(rec) == (False, False)
++
++
+ @pytest.mark.parametrize("starts, status", [(5, "INCOMPLETE"), (6, "NOT PASSED")])
+ def test_incomplete_after_the_last_start_is_not_passed(tmp_path, capsys, starts, status):
+     root, out, tf = _run(tmp_path, None, 0)

@@ -1,11 +1,11 @@
-DRAFT, applied nowhere; not read by a second reader.
-The last check before the freeze commit (fill_check.py) looked for round 3's names and an old text of the draft; now round 4's too, and the draft as it is.
+DRAFT for P-278 on round 4's code, applied nowhere; revised after the second reader (2026-12-30), the revision unread.
+The last check before the freeze commit (fill_check.py): round 4's names, the draft as it is, and the report of plan_provenance.py (exit 0) as a condition.
 
 diff --git a/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py b/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py
-index 53e47852..6bcdb993 100644
+index 53e47852..c269f460 100644
 --- a/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py
 +++ b/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py
-@@ -12,7 +12,8 @@ on several wrong states.
+@@ -12,11 +12,15 @@ on several wrong states.
       and no bracket-less "FILL: DECISION_LOG". There is no exception: the candidate's one RESULT marker (N-R3-7) is
       replaced at application by the run's result or by its "had not run at the freeze" text (candidate note);
    4. experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md is not its pre-freeze text (blob 020af592..., unchanged by series
@@ -13,9 +13,26 @@ index 53e47852..6bcdb993 100644
 +     S; since round 4 blob 2ead4d4f...) and names rounds 3 and 4 ("PR3", "28163", "PR4", "28173"): the candidate was
 +     copied over it (section 2.8);
    5. every "P-<n>" in run.py, verdict.py and seed_search_ack.json (where L1-L6 are filled) is a row of
-      docs/DECISION_LOG.md (a line starting "| P-<n> |").
+-     docs/DECISION_LOG.md (a line starting "| P-<n> |").
++     docs/DECISION_LOG.md (a line starting "| P-<n> |");
++  6. the report of plan_provenance.py (--provenance, required): it is in order (exit 0: every scored plan and every skipped
++     draw compiled again to the same file, all gaps measured again to the same values, in the same scene with the same shapes),
++     it is complete (not --only), and it was made for exactly the scored list that lies here.
  
-@@ -32,8 +33,9 @@ MARKERS = ("⟦", "FILL: DECISION_LOG")
+-Usage: python -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py [--repo DIR]
++Usage: python -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py --provenance REPORT.json [--repo DIR]
+ Exit codes: 0 nothing found, 1 problems listed, 2 unusable input (run.py, FROZEN_PATHS or the decision log unreadable).
+ """
+ from __future__ import annotations
+@@ -24,6 +28,7 @@ from __future__ import annotations
+ import argparse
+ import ast
+ import hashlib
++import json
+ import re
+ import sys
+ from pathlib import Path
+@@ -32,11 +37,13 @@ MARKERS = ("⟦", "FILL: DECISION_LOG")
  EXTRA = ("experiments/E9_scored_g4/seed_search_ack.json",)
  RUNNER = "experiments/E9_scored_g4/run.py"
  DRAFT = "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md"
@@ -27,11 +44,65 @@ index 53e47852..6bcdb993 100644
  ROW_FILES = ("experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/verdict.py",
               "experiments/E9_scored_g4/seed_search_ack.json")
  DECISION_LOG = "docs/DECISION_LOG.md"
++SCORED_TRIALS = "experiments/E9_scored_g4/scored_trials.json"
+ TEXT_SUFFIXES = {".py", ".md", ".json", ".txt", ".sh", ".toml", ".yaml", ".yml", ".cfg", ".ini"}
+ 
+ 
+@@ -100,18 +107,37 @@ def problems(repo: Path) -> list[str]:
+     return out
+ 
+ 
++def provenance_problems(repo: Path, report: Path) -> list[str]:
++    try:
++        rep = json.loads(report.read_text(encoding="utf-8"))
++        ok, only, sha, gaps = rep["ok"], rep["only"], rep["list"]["sha256"], rep["gaps"]["problems"]
++        n, n_match = len(rep["results"]), rep["n_match"]
++    except (OSError, ValueError, KeyError, TypeError) as e:
++        return [f"provenance report {report.name}: not a report of plan_provenance.py with its gap check ({type(e).__name__})"]
++    out = []
++    if ok is not True or gaps != [] or n != n_match or not n:
++        out.append(f"provenance report {report.name}: not in order (ok {ok!r}, {n_match} of {n} match, gap problems {len(gaps) if isinstance(gaps, list) else gaps!r})")
++    if only:
++        out.append(f"provenance report {report.name}: covers only {only}")
++    p = repo / SCORED_TRIALS
++    if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != sha:
++        out.append(f"provenance report {report.name}: was made for another scored list than {SCORED_TRIALS}")
++    return out
++
++
+ def main(argv: list[str] | None = None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[4])
++    ap.add_argument("--provenance", type=Path, required=True, help="what plan_provenance.py --out wrote for the scored list")
+     a = ap.parse_args(argv)
+     try:
+-        found = problems(a.repo)
++        found = problems(a.repo) + provenance_problems(a.repo, a.provenance)
+     except (OSError, ValueError, SyntaxError) as e:
+         print(f"REFUSED: {e}", file=sys.stderr)
+         return 2
+     for x in found:
+         print(x)
+-    print(f"{len(found)} problem line(s) in the frozen paths, the ack file and the draft", file=sys.stderr)
++    print(f"{len(found)} problem line(s) in the frozen paths, the ack file, the draft and the provenance report", file=sys.stderr)
+     return 1 if found else 0
+ 
+ 
 diff --git a/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py b/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
-index 00dc4fbd..b4b5e9cf 100644
+index 00dc4fbd..39413982 100644
 --- a/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
 +++ b/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
-@@ -14,7 +14,7 @@ spec.loader.exec_module(FC)
+@@ -2,7 +2,9 @@
+ the review of the freeze fixes (docs/REVIEW_FREEZE_FIXES_2026-12-22.md, g4-post-pr3-plan) each have a test."""
+ from __future__ import annotations
+ 
++import hashlib
+ import importlib.util
++import json
+ from pathlib import Path
+ 
+ import pytest
+@@ -14,7 +16,7 @@ spec.loader.exec_module(FC)
  SCORED_LIST = "experiments/E9_scored_g4/scored_list.py"
  VERDICT = "experiments/E9_scored_g4/verdict.py"
  ACK = "experiments/E9_scored_g4/seed_search_ack.json"
@@ -40,7 +111,40 @@ index 00dc4fbd..b4b5e9cf 100644
  
  
  def _repo(tmp_path, frozen="True", draft=GOOD_DRAFT, ack='[{"source": "P-202 (2) (E9A)"}]\n', extra_paths=()):
-@@ -79,6 +79,17 @@ def test_the_real_pre_freeze_blob_is_recognised_with_either_line_ending():
+@@ -38,8 +40,13 @@ def _repo(tmp_path, frozen="True", draft=GOOD_DRAFT, ack='[{"source": "P-202 (2)
+     return r
+ 
+ 
+-def _run(r, capsys):
+-    rc = FC.main(["--repo", str(r)])
++def _run(r, capsys, **over):
++    if FC.SCORED_TRIALS not in (r / FC.RUNNER).read_text(encoding="utf-8"):                             # else the test wants it missing
++        (r / FC.SCORED_TRIALS).write_text("{}")
++    sha = hashlib.sha256((r / FC.SCORED_TRIALS).read_bytes()).hexdigest() if (r / FC.SCORED_TRIALS).is_file() else "0" * 64
++    rep = {"ok": True, "only": None, "list": {"sha256": sha}, "gaps": {"problems": []}, "results": [{}] * 30, "n_match": 30, **over}
++    (r / "report.json").write_text(json.dumps(rep))
++    rc = FC.main(["--repo", str(r), "--provenance", str(r / "report.json")])
+     return rc, capsys.readouterr().out.splitlines()
+ 
+ 
+@@ -55,6 +62,16 @@ def test_a_row_that_does_not_exist_is_listed(tmp_path, capsys):
+     assert rc == 1 and out == [f"{VERDICT}:1: P-000 is not a row of docs/DECISION_LOG.md: \"\"\"F2 (P-000, rehearsal placeholder).\"\"\""]
+ 
+ 
++@pytest.mark.parametrize("over, why", [
++    ({"ok": False}, "not in order"), ({"gaps": {"problems": ["measured again, the gap result differs"]}}, "not in order"), ({"n_match": 29}, "not in order"),
++    ({"results": [], "n_match": 0}, "not in order"), ({"only": ["G4-1/s33000"]}, "covers only"), ({"list": {"sha256": "0" * 64}}, "another scored list"), ({"gaps": None}, "not a report")])
++def test_the_provenance_report_is_a_condition_of_the_freeze(tmp_path, capsys, over, why):
++    rc, out = _run(_repo(tmp_path), capsys, **over)
++    assert rc == 1 and len(out) == 1 and why in out[0], out
++    with pytest.raises(SystemExit):
++        FC.main(["--repo", str(tmp_path / "repo")])                                                   # not optional
++
++
+ def test_frozen_false_is_listed(tmp_path, capsys):
+     rc, out = _run(_repo(tmp_path, frozen="False"), capsys)
+     assert rc == 1 and out == [f"{FC.RUNNER}: FROZEN is False, not True"]
+@@ -79,6 +96,17 @@ def test_the_real_pre_freeze_blob_is_recognised_with_either_line_ending():
  def test_draft_without_round_3_is_listed(tmp_path, capsys):
      rc, out = _run(_repo(tmp_path, draft="revision 3, pilot of record PR2, seeds 28151-28162\n"), capsys)
      assert rc == 1 and any("does not name 'PR3'" in x for x in out) and any("'28163'" in x for x in out)

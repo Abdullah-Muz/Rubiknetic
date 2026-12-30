@@ -1,6 +1,5 @@
-DRAFT for P-278 on round 4's code, applied nowhere; not read by a second reader.
-In place of A2_fill.patch, after A1R4. New: a turned target out of reach stops the work and replaces nothing; no decision exists for it.
-
+DRAFT for P-278 on round 4's code, applied nowhere; revised after the second reader (2026-12-30), the revision unread.
+In place of A2_fill.patch, after A1R4. A turned target out of reach stops the work and replaces nothing; no decision exists for it (after_yes/Y2).
 
 diff --git a/experiments/E9_scored_g4/fill_scored_trials.py b/experiments/E9_scored_g4/fill_scored_trials.py
 index 8c56edea..bf3d041e 100644
@@ -235,7 +234,7 @@ index 8c56edea..bf3d041e 100644
          print(f"REFUSED (run.load_trials / scored_list): {e}", file=sys.stderr)
          return 2
 diff --git a/experiments/E9_scored_g4/test_fill_scored_trials.py b/experiments/E9_scored_g4/test_fill_scored_trials.py
-index b1aef851..6f321e53 100644
+index b1aef851..0d988a12 100644
 --- a/experiments/E9_scored_g4/test_fill_scored_trials.py
 +++ b/experiments/E9_scored_g4/test_fill_scored_trials.py
 @@ -8,12 +8,14 @@ from __future__ import annotations
@@ -268,7 +267,7 @@ index b1aef851..6f321e53 100644
             for k in kinds]
      return {"meta": {"moves": R.scramble_string(draw), "allowed": TAG, "seed": draw, "note": NOTE},
              "plan_cost": [0, 0], "steps": [], "unrun_edges": [], "ops": ops, "fail": fail, "search": {},
-@@ -67,9 +74,294 @@ def _setup(tmp_path: Path, special: dict | None = None, extra_draws=(), omit=())
+@@ -67,9 +74,319 @@ def _setup(tmp_path: Path, special: dict | None = None, extra_draws=(), omit=())
      return repo, plans, summ
  
  
@@ -290,16 +289,32 @@ index b1aef851..6f321e53 100644
 +            "below_5_mm": [{"gap": "arm_arm", "mm": mm} for mm in near], **over}
 +
 +
++def _complete(ops, hold="c1", row=None):
++    """A free row for every path that a complete result must have for these operations; the marks as gap_measure.py writes them."""
++    want = {int(k): v for k, v in F.GC.judges_angles().expected({"ops": ops}).items()}
++    out, n, last = [], 0, None
++    for i, o in enumerate(ops):
++        n += o["op"] in ("a_receive", "b_receive")
++        own = n if o["op"] == "a_receive" and n in want else last
++        for _, path, where in sorted((x for x in SL.must_have(ops, set(want)) if x[0] == i), key=str):
++            k = last if path in (F.GC.LEAVES, "B centres the cube") else own
++            out.append({**(row or _row(hold=hold)), "path": path, "op": i, "grip_depth": hold, **({"aim": {"receive": k, "hand_deg": want[k], "arm_A": where}} if where else {})})
++        last = own
++    return out
++
++
 +def _gap_file(repo, plans, rows=None, leave_out=(), programs=None, aim=True):
-+    """The gap result over every plan file (rows {draw: [row, ...]}; default: free), at its registered place; returns its
-+    SHA-256. The two-layer hold touches in every plan: it decides nothing."""
++    """The gap result over every plan file (rows {draw: [row, ...]} beside the complete free set; an empty list: no row at all),
++    at its registered place; returns its SHA-256. The two-layer hold touches in every plan: it decides nothing."""
 +    body = {"kind": F.GC.KIND, "settings": {"jump_named_from_rad": 0.2, "shown_below_mm": 5.0, "aim": aim},
-+            "inputs": {"programs": programs or F.GC.programs(), "aim_numbers_sha256": F.GC.judges_angles().REGISTERED}, "plans": {}}
++            "inputs": {"programs": programs or F.GC.programs(), "aim_numbers_sha256": F.GC.judges_angles().REGISTERED,
++                       "planner_files": {"planner.py": F._sha(b"x = 1")}}, "plans": {}}
++    (repo / "planner.py").write_text("x = 1")
 +    for f in sorted(plans.glob("seq_*.json")):
 +        d = int(f.stem[4:])
 +        if d not in leave_out:
-+            body["plans"][f"plans/{f.name}"] = {"draw": d, "plan_sha256": F._sha(f.read_bytes()), "aimed_receives": {}, "paths": [
-+                *(rows or {}).get(d, [_row()]), _row(F.GC.TOUCH, "straddle", (0.5,))]}
++            body["plans"][f"plans/{f.name}"] = {"draw": d, "plan_sha256": F._sha(f.read_bytes()), "aimed_receives": F.GC.judges_angles().expected(json.loads(f.read_bytes())), "paths": [
++                *([] if (rows or {}).get(d) == [] or json.loads(f.read_bytes()).get("fail") else _complete(json.loads(f.read_bytes())["ops"])), *(rows or {}).get(d, []), _row(F.GC.TOUCH, "straddle", (0.5,))]}
 +    out = repo / SL.GAP_RESULT_FILE
 +    out.parent.mkdir(parents=True, exist_ok=True)
 +    out.write_text(json.dumps({"sha256": F.GC.T.sha(F.GC.canonical(body)), "body": body}), encoding="utf-8")
@@ -364,6 +379,16 @@ index b1aef851..6f321e53 100644
 +    p.write_bytes(p.read_bytes() + b" ")
 +    with pytest.raises(F.Stop, match="not the file that was measured"):
 +        _build(repo, plans, [summ], measure=False)
++
++
++def test_both_programs_ask_for_the_same_paths():
++    """scored_list.must_have and gap_check.must_have were written apart; over round 4's ten plans they are the same set."""
++    fs = sorted((REPO / "experiments/D28_g4_planner/results/compiled/pilot_r4").glob("seq_*.json"))
++    assert len(fs) == 10
++    for f in fs:
++        ops = json.loads(f.read_bytes())["ops"]
++        aimed = {int(k) for k in F.GC.judges_angles().expected({"ops": ops})}
++        assert aimed and SL.must_have(ops, aimed) == F.GC.must_have(ops, aimed) and SL.must_have(ops, set()) == F.GC.must_have(ops, set())
 +
 +
 +def test_a_turned_target_out_of_reach_stops_and_replaces_nothing(tmp_path):
@@ -503,9 +528,7 @@ index b1aef851..6f321e53 100644
 +        row = {"op": 0, "kind": "a_receive", "path": "transit", "real_mm": far, "limit_mm": {}, "stored_mm": {},
 +               "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0}
 +        free = {**row, "real_mm": {c: 60.0 for c in F.GC.G.CLASSES}}
-+        return [{**row, "grip_depth": k} for k in depths] + [
-+            {**free, "path": p, "grip_depth": k, "aim": {"receive": n, "hand_deg": a, "arm_A": x}}
-+            for k in depths for n, a in self.aimed(ops).items() for p, x in F.GC.AIMED_PATHS]
++        return [{**row, "grip_depth": k} for k in depths] + [r for k in depths for r in _complete(ops, k, free)]
 +
 +    def aimed(self, ops):
 +        return {int(k): v for k, v in F.GC.judges_angles().expected({"ops": ops}).items()}
@@ -529,7 +552,8 @@ index b1aef851..6f321e53 100644
 +    _log(repo)
 +    result = repo / SL.GAP_RESULT_FILE
 +    result.parent.mkdir(parents=True)
-+    monkeypatch.setattr(F.GC, "inputs_of", lambda *_: ({"planner_files": {}, "programs": F.GC.programs(), "aim_numbers_sha256": _Stand.aim_numbers_sha256}, []))
++    (repo / "planner.py").write_text("x = 1")
++    monkeypatch.setattr(F.GC, "inputs_of", lambda *_: ({"planner_files": {"planner.py": F._sha(b"x = 1")}, "programs": F.GC.programs(), "aim_numbers_sha256": _Stand.aim_numbers_sha256}, []))
 +    turns = lambda x: json.dumps([o.get("move") for o in _real_shape_plan(x)["ops"]])  # noqa: E731
 +
 +    def measure(n):
@@ -564,7 +588,7 @@ index b1aef851..6f321e53 100644
  
  
  def test_fake_block_rules_mirror_the_registered_rules():
-@@ -87,7 +379,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
+@@ -87,7 +404,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
      doc, rep = _build(repo, plans, [summ])
      R.load_trials(copy.deepcopy(doc), plan_root=repo)
      assert SL.list_problems(doc, repo, RULES) == []
@@ -573,7 +597,7 @@ index b1aef851..6f321e53 100644
      assert len(doc["trials"]) == 30 and doc["skipped_draws"] == [] and rep["d6_fraction"] == 0.0
      for t in doc["trials"]:
          assert list(t) == list(R.TRIAL_FIELDS)
-@@ -250,6 +542,8 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+@@ -250,6 +567,8 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
      sp.write_text(json.dumps(summ), encoding="utf-8")
      out = tmp_path / "out" / "scored_trials_test.json"
      out.parent.mkdir()
@@ -582,7 +606,17 @@ index b1aef851..6f321e53 100644
      base = ["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
              "--min-free-mem-gb", "2.0"]
      assert F.main(base + ["--out", str(out), "--test-block", "--repo", str(repo)]) == 0
-@@ -266,6 +560,29 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+@@ -259,13 +578,38 @@ def test_cli_test_mode_writes_new_file_only_outside_the_repo(tmp_path, capsys):
+     assert F.main(base + ["--out", str(out), "--test-block", "--repo", str(repo)]) == 1      # never overwritten
+     assert F.main(base + ["--out", str(tmp_path / "o2.json"), "--repo", str(repo)]) == 1     # --repo needs test mode
+     assert F.main(base + ["--out", str(tmp_path / "o3.json")]) == 1                          # fake seeds, real rules
++    before = R.SCORED_TRIALS_FILE.read_bytes() if R.SCORED_TRIALS_FILE.is_file() else None
+     assert F.main(base + ["--out", str(R.SCORED_TRIALS_FILE)]) == 1                         # registered frozen path
+     assert F.main(base + ["--out", str(HERE / "fill_test_never.json"), "--test-block", "--repo", str(repo)]) == 1
+-    assert not (HERE / "fill_test_never.json").exists() and not R.SCORED_TRIALS_FILE.exists()
++    assert not (HERE / "fill_test_never.json").exists()
++    assert (R.SCORED_TRIALS_FILE.read_bytes() if R.SCORED_TRIALS_FILE.is_file() else None) == before          # after the freeze the list is there
+     err = capsys.readouterr().err
      assert "registered frozen path" in err and "test mode never writes inside the repository" in err
  
  
@@ -612,7 +646,7 @@ index b1aef851..6f321e53 100644
  def test_cli_need_compile_exit_3(tmp_path, capsys):
      d = _skeleton()["trials"][4]["draw_seed"]
      repo, plans, summ = _setup(tmp_path, omit=[d])
-@@ -273,6 +590,8 @@ def test_cli_need_compile_exit_3(tmp_path, capsys):
+@@ -273,6 +617,8 @@ def test_cli_need_compile_exit_3(tmp_path, capsys):
      sl.write_text(json.dumps(_skeleton()), encoding="utf-8")
      sp = tmp_path / "summary.json"
      sp.write_text(json.dumps(summ), encoding="utf-8")
@@ -621,7 +655,7 @@ index b1aef851..6f321e53 100644
      rc = F.main(["--seed-list", str(sl), "--plans", str(plans), "--summary-json", str(sp), "--compiler-commit", COMMIT,
                   "--min-free-mem-gb", "2.0", "--out", str(tmp_path / "o.json"), "--test-block", "--repo", str(repo)])
      assert rc == 3 and f"--seeds {d}" in capsys.readouterr().err and not (tmp_path / "o.json").exists()
-@@ -291,10 +610,13 @@ def test_dry_run_branch_returns_before_any_simulation():
+@@ -291,10 +637,13 @@ def test_dry_run_branch_returns_before_any_simulation():
  
  
  def test_no_mujoco_loaded():

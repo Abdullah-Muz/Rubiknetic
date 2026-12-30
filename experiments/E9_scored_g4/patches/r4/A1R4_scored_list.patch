@@ -1,8 +1,8 @@
-DRAFT for P-278 on round 4's code, applied nowhere; not read by a second reader.
-In place of A1_scored_list.patch. New against it: R11 demands the gaps at arm A's turned targets (P-277) with the plan's own angles; new checksum of the measuring programs, its log row still to be filled in.
+DRAFT for P-278 on round 4's code, applied nowhere; revised after the second reader (2026-12-30), the revision unread.
+In place of A1_scored_list.patch. R11 demands the gaps at arm A's turned targets (P-277) with the plan's own angles, every path the plan must have, finite numbers and the planner files that lie here; the frozen test no longer asks that the scored list be absent. The log row of the gap programs is still to be filled in.
 
 diff --git a/experiments/E9_scored_g4/scored_list.py b/experiments/E9_scored_g4/scored_list.py
-index 3de4a164..259a720f 100644
+index 3de4a164..c9ee6660 100644
 --- a/experiments/E9_scored_g4/scored_list.py
 +++ b/experiments/E9_scored_g4/scored_list.py
 @@ -34,6 +34,9 @@ Rules (R-ids are this module's; sources cited):
@@ -15,7 +15,7 @@ index 3de4a164..259a720f 100644
    R8 D6 stop rule   D6-counted skipped draws / all draws <= 5 % (P-183 D6; draft §3.3 (4)); computed only when the
                      counts come from the manifest (R7)                                                  as R7
    R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
-@@ -53,6 +56,20 @@ Rules (R-ids are this module's; sources cited):
+@@ -53,6 +56,22 @@ Rules (R-ids are this module's; sources cited):
                      freeze by plan_provenance.py (recompile and compare). R10 applies when the rules carry
                      "compile_provenance" (the registered rules do; rule sets without the key skip it)      decided
  
@@ -27,8 +27,10 @@ index 3de4a164..259a720f 100644
 +                    and touches nowhere; every path_touches draw touches there; arm A's aimed receives (P-277) were
 +                    measured at their TURNED targets: the result names the registered aim_numbers.json, and for every
 +                    plan in use exactly the angles that aim_check.py (the judge's own reckoning, not the robot's program)
-+                    works out from the plan, with the paths that belong to them; no turned target is out of reach (what
-+                    happens with such a plan is not decided: the list is refused); the gaps below 5 mm at the trial's hold
++                    works out from the plan; no path is missing that the plan's operations must have (must_have); no value is
++                    NaN or infinite; the planner files named in it are the ones here (the scene and the robot's shapes need
++                    MuJoCo: plan_provenance.py measures again, and exit 0 of it is a condition of the freeze commit); no turned
++                    target is out of reach (what happens with such a plan is not decided: the list is refused); the gaps below 5 mm at the trial's hold
 +                    are the ones listed, and if there is one, the user's decision to go on with all plans is named
 +                    (go_on_row). What the named rows say is checked by the fill and provenance tools
 +                    (log_row_problems, user_decision): the log is not a frozen path                           decided
@@ -36,7 +38,7 @@ index 3de4a164..259a720f 100644
  Undecided parameters are None. They are never guessed: `undecided()` names each with the decision it waits for. Since
  P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for any later change.
  
-@@ -72,7 +89,10 @@ from __future__ import annotations
+@@ -72,7 +91,10 @@ from __future__ import annotations
  
  import argparse
  import copy
@@ -47,7 +49,7 @@ index 3de4a164..259a720f 100644
  import sys
  from pathlib import Path
  
-@@ -113,11 +133,12 @@ D6_COUNT_SOURCE = "manifest"   # R7/R8: the verdict derives the D6 counts from t
+@@ -113,11 +135,12 @@ D6_COUNT_SOURCE = "manifest"   # R7/R8: the verdict derives the D6 counts from t
                                 # command-line counts are a cross-check only (P-187 N-R3-8 a; Rev3 R3-12)
  SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "excluded", "compile_failure", "separate"
                                 # (counted toward D6's 5 % total, reported as its own count under its reason, in neither
@@ -61,7 +63,7 @@ index 3de4a164..259a720f 100644
  }
  
  UNDECIDED = {                  # rule parameter -> the decision it waits for
-@@ -144,7 +165,21 @@ EVIDENCE_FIELDS = {            # per skip reason: the fields of the skipped draw
+@@ -144,7 +167,22 @@ EVIDENCE_FIELDS = {            # per skip reason: the fields of the skipped draw
      "not_plannable": ("result",),                                 # planner.plan over the allowed set gave no plan
      "compile_failure": ("result", "fail", "plan_sha256"),         # compile's fail dict; SHA-256 of the failed plan file
      "no_eligible_fault_op": ("result", "fault", "op_kinds", "plan_sha256"),   # the compiled plan's op kinds and hash
@@ -69,12 +71,13 @@ index 3de4a164..259a720f 100644
  }
 +# ---- R11 gap check (P-278) --------------------------------------------------------------------------------------------
 +GAP_RESULT_FILE = "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json"
-+GAP_PROGRAMS = {"sha256": "1122d84eb89b4b0319b2d69fe1cbb1712f026189429dad128df44526c2a4261d", "row": "⟦FILL: gap programs row⟧"}
++GAP_PROGRAMS = {"sha256": "ebe5449afab9fa8666f9ffb78af1149e3696cac8f432fd0e1b02efde121ed961", "row": "⟦FILL: gap programs row⟧"}
 +                               # the measuring programs (gap_check.py pin) and the DECISION_LOG row that fixes them. Any
 +                               # other value needs its own row, with the reason, before those programs measure (P-278)
-+AIMED_PATHS = (("A goes to its turned grasp", "turned"), ("arm A turns back with the cube", "turned back"),
-+               ("turn", "turned back"), ("turn", "still turned"))     # for every aimed receive the result has at least these
-+                               # (path, where arm A's hand is); "still turned": the robot's re-centring was left out
++PATHS_OF = {"carry": ("B goes up before the carry", "carry", "B comes down after the carry"),
++            "b_receive": ("B's line to its grasp", "hand-over: one hand closes, the other opens"),
++            "+x": ("B's line to the turn",), "side": ("B leaves its pre-grasp", "B's way to the turn", "B goes in", "B's last 40 mm to the turn"),
++            "turn": ("turn", "B's open hand rolls back after the turn")}       # what a complete result has for every operation (must_have)
 +AIM_TOL_DEG = 1.5e-4           # both reckonings round the angle to 4 decimals
 +GAP_NEAR_MM = 5.0              # below it, without contact: the user decides about all plans (P-278); never a single plan
 +GAP_CHECK_FIELDS = ("result_sha256", "programs_sha256", "below_5_mm", "go_on_row")
@@ -83,7 +86,7 @@ index 3de4a164..259a720f 100644
  D6_SOURCES = ("manifest", "cli")
  D6_CATEGORIES = ("excluded", "compile_failure", "separate", None)
  
-@@ -156,7 +191,9 @@ def current_rules() -> dict:
+@@ -156,7 +194,9 @@ def current_rules() -> dict:
                            "seed_sub_blocks": SEED_SUB_BLOCKS, "rerun_seeds": RERUN_SEEDS,
                            "d6_count_source": D6_COUNT_SOURCE, "skipped_draw_reasons": SKIPPED_DRAW_REASONS,
                            "stop_fraction": EXCLUSION_STOP_FRACTION,
@@ -94,7 +97,7 @@ index 3de4a164..259a720f 100644
      # a copy: callers cannot change the rules
  
  
-@@ -393,6 +430,9 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None)
+@@ -393,6 +433,9 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None)
      # R10 compile provenance (format; the recompile is plan_provenance.py's, at the freeze)
      if r.get("compile_provenance") is not None and _provenance_rule_ok(r["compile_provenance"]):
          probs += provenance_problems(doc, plan_root, r["compile_provenance"])
@@ -104,7 +107,7 @@ index 3de4a164..259a720f 100644
      return probs
  
  
-@@ -440,6 +480,8 @@ def evidence_problems(s: dict, fault, tag: str) -> list[str]:
+@@ -440,6 +483,8 @@ def evidence_problems(s: dict, fault, tag: str) -> list[str]:
          probs.append(f"R10 {tag}: evidence result {ev.get('result')!r} != reason {reason!r}")
      if "plan_sha256" in EVIDENCE_FIELDS[reason] and not _hex(ev.get("plan_sha256"), 64):
          probs.append(f"R10 {tag}: evidence plan_sha256 {ev.get('plan_sha256')!r} is not a SHA-256 hex digest")
@@ -113,17 +116,42 @@ index 3de4a164..259a720f 100644
      if reason == "compile_failure" and not (isinstance(ev.get("fail"), dict) and ev["fail"]):
          probs.append(f"R10 {tag}: compile_failure evidence needs the compile's fail dict")
      if reason == "no_eligible_fault_op":
-@@ -511,6 +553,230 @@ def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
+@@ -511,6 +556,261 @@ def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
      return probs
  
  
 +# ---- R11 gap check (P-278); written for this module, no code of the measuring programs is used -----------------------
 +def _canonical(x) -> bytes:
-+    return json.dumps(x, sort_keys=True, separators=(",", ":")).encode()
++    return json.dumps(x, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()      # ValueError for NaN, infinity
 +
 +
 +def _sha256(b: bytes) -> str:
 +    return hashlib.sha256(b).hexdigest()
++
++
++def must_have(ops: list, aimed: set) -> set:
++    """{(step, path, where arm A's hand is)}: every path that a complete gap result has for a plan, by the order in which the
++    robot moves (seq_tour.py). From an aimed receive on until a carry, or until arm A has given the cube away and arm B has
++    centred it, every path is there twice: with the hand turned back, and still turned."""
++    need, n, moved = set(), 0, False
++    for i, o in enumerate(ops):
++        kind, where = o["op"], ("turned back", "still turned") if moved else (None,)
++        n += kind in ("a_receive", "b_receive")
++        if kind == "a_receive":
++            need |= {(i, "A leaves its old grasp", w) for w in where} | {(i, "transit", None)}
++            if moved:
++                need.add((i, "B centres the cube", "turned back"))
++            moved = n in aimed
++            hand = "turned" if moved else None
++            need |= {(i, "A goes to its turned grasp" if moved else "A goes to its new grasp", hand), (i, PATHS_OF["b_receive"][1], hand),
++                     (i, "B leaves after A took the cube", hand)}
++            if moved:
++                need.add((i, "arm A turns back with the cube", "turned back"))
++            continue
++        paths = PATHS_OF[kind] + (PATHS_OF["+x" if o["side"] == "+x" else "side"] if kind == "turn" else ())
++        need |= {(i, p, w) for p in paths for w in where}
++        moved = moved and kind != "carry"
++    return need
 +
 +
 +def _aim_check():
@@ -149,9 +177,9 @@ index 3de4a164..259a720f 100644
 +        good = doc["sha256"] == _sha256(_canonical(body)) and str(body["kind"]).startswith("G4 gap check") \
 +            and isinstance(body["plans"], dict) and isinstance(body["settings"]["jump_named_from_rad"], (int, float))
 +        near, aimed = body["settings"].get("shown_below_mm"), body["settings"].get("aim")
-+        numbers = body["inputs"].get("aim_numbers_sha256")
++        numbers, files = body["inputs"].get("aim_numbers_sha256"), dict(body["inputs"].get("planner_files") or {})
 +    except (ValueError, KeyError, TypeError):
-+        return None, sha, f"gap result {reg['file']} is not a result of the gap check"
++        return None, sha, f"gap result {reg['file']} is not a result of the gap check, or a value in it is no number"
 +    if not good:
 +        return None, sha, f"gap result {reg['file']} was changed after it was written"
 +    if programs != reg["programs_sha256"]:
@@ -160,6 +188,9 @@ index 3de4a164..259a720f 100644
 +    if aimed is not True or numbers != _aim_check().REGISTERED:
 +        return None, sha, (f"gap result {reg['file']} was not measured at arm A's turned targets with the registered numbers "
 +                           f"(P-277; aim {aimed!r}, numbers {numbers!r})")
++    other = sorted(p for p, h in files.items() if not (Path(root) / p).is_file() or _sha256((Path(root) / p).read_bytes()) != h)
++    if other or not files:
++        return None, sha, f"gap result {reg['file']} was measured with other planner files than those here: {other[:5] or 'it names none'}"
 +    if near != reg["near_mm"]:
 +        return None, sha, f"gap result {reg['file']} does not note the gaps below {reg['near_mm']} mm (it notes {near!r})"
 +    return body, sha, None
@@ -180,7 +211,8 @@ index 3de4a164..259a720f 100644
 +
 +
 +def aim_problems(body: dict, rel, hold, data: bytes) -> list[str]:
-+    """Was the plan measured with its own angles, on the paths that belong to them (P-277)? data: the plan file's bytes."""
++    """Was the plan measured with its own angles (P-277), and on every path that its operations must have? data: the plan
++    file's bytes."""
 +    p = body["plans"].get(rel) or {}
 +    try:
 +        want = _aim_check().expected(json.loads(data))
@@ -188,22 +220,24 @@ index 3de4a164..259a720f 100644
 +        return [f"its aiming angles cannot be worked out ({type(e).__name__})"]
 +    got = p.get("aimed_receives")
 +    try:
-+        same = set(got) == set(want) and all(len(got[k]) == 3 and max(abs(a - b) for a, b in zip(got[k], want[k])) <= AIM_TOL_DEG
++        same = set(got) == set(want) and all(len(got[k]) == 3 and all(abs(a - b) <= AIM_TOL_DEG for a, b in zip(got[k], want[k]))
 +                                             for k in want)
 +    except (TypeError, KeyError):
 +        same = False
 +    if not same:
 +        return [f"measured with the angles {got}, the plan's own are {want}"]
-+    out = []
++    try:
++        need = must_have(json.loads(data)["ops"], {int(k) for k in want})
++    except (KeyError, TypeError) as e:
++        return [f"its operations cannot be read ({type(e).__name__})"]
++    rows, out = [x for x in p.get("paths") or [] if x.get("grip_depth") in (None, hold)], []
++    aim = lambda x: x.get("aim") if isinstance(x.get("aim"), dict) else {}  # noqa: E731
 +    for k in want:
-+        rows = [x for x in p.get("paths") or [] if x.get("grip_depth") in (None, hold) and isinstance(x.get("aim"), dict)
-+                and x["aim"].get("receive") == int(k)]
-+        if any(x["aim"].get("hand_deg") != got[k] for x in rows):
++        if any(aim(x).get("hand_deg") != got[k] for x in rows if aim(x).get("receive") == int(k)):
 +            out.append(f"receive {k}: a path was measured with another angle")
-+        there = {(x.get("path"), x["aim"].get("arm_A")) for x in rows}
-+        gone = [f"{a} ({b})" for a, b in AIMED_PATHS if (a, b) not in there]
-+        if gone:
-+            out.append(f"receive {k}: not measured with the turned hand: {', '.join(gone)}")
++    gone = sorted(need - {(x.get("op"), x.get("path"), aim(x).get("arm_A")) for x in rows}, key=str)
++    if gone:
++        out.append(f"{len(gone)} paths are missing, the first: " + "; ".join(f"step {i}, {p_}" + (f" ({w})" if w else "") for i, p_, w in gone[:4]))
 +    return out
 +
 +
@@ -345,7 +379,7 @@ index 3de4a164..259a720f 100644
  SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
      "min_free_mem_gb": 2.0,    # P-193 (P-186 (2) rule on the D10 peak RSS 1138 MB; P-188 MEM a); re-derivation from
 diff --git a/tests/test_g4_scored_list.py b/tests/test_g4_scored_list.py
-index df7497cd..dcd36123 100644
+index df7497cd..58844340 100644
 --- a/tests/test_g4_scored_list.py
 +++ b/tests/test_g4_scored_list.py
 @@ -35,10 +35,20 @@ def _rules(**over):
@@ -370,14 +404,14 @@ index df7497cd..dcd36123 100644
  
  
  def _plan(root: Path, name: str, kinds=KINDS, draw_seed=None) -> str:
-@@ -64,6 +74,35 @@ def _list(root: Path) -> dict:
+@@ -64,6 +74,55 @@ def _list(root: Path) -> dict:
              "compile_provenance": {f"{t['exp']}/{t['tid']}": copy.deepcopy(PROV) for t in trials}}
  
  
 +# R11 gap check: the registered measuring programs (their SHA-256s; the sum over them is GAP_PROGRAMS) and a synthetic
 +# result in the form gap_check.py writes
-+PROGRAMS = {"gap_check.py": "ae3406e9a517c76d30eedf0f62eca44344ec2f7a8320540b1536b3c76eb7e1ed",
-+            "gap_measure.py": "34e898dd41553d8b85819b3ac350abe8f47cdf443fc188a180937d62407810e0",
++PROGRAMS = {"gap_check.py": "59275bdcec68accd0812a3507b4bf3ffd1381b8d35ca8d28850496639124a935",
++            "gap_measure.py": "ace167e27877ab0b38344f874e6c5b0cc93fdd71b46d393db7173560272734c4",
 +            "plan_table.py": "b8865d1993e7b5e5b79ea5d2059cc571474040e6597deb2ac09907082c97353f"}
 +
 +
@@ -386,14 +420,34 @@ index df7497cd..dcd36123 100644
 +            "below_5_mm": [{"gap": "arm_arm", "mm": mm} for mm in near], **over}
 +
 +
-+def _gaps(root, doc, rows=None, programs=None, draws=(), settings=None, angles=None, numbers=None):
-+    """Writes the gap result over the list's plans (rows {plan: [row, ...]}; draws: further plans as (rel, draw)) and
-+    names it in the list. The two-layer hold touches in every plan: it decides nothing."""
++def _complete(root, rel, hand=None):
++    """A free row for every path that a complete result must have for this plan, with the plan's own angles."""
++    ops = json.loads((root / rel).read_bytes())["ops"]
++    want = {int(k): v for k, v in SL._aim_check().expected({"ops": ops}).items()}
++    out, n, last = [], 0, None
++    for i, o in enumerate(ops):
++        n += o["op"] in ("a_receive", "b_receive")
++        own = n if o["op"] == "a_receive" and n in want else last
++        for _, path, where in sorted((x for x in SL.must_have(ops, set(want)) if x[0] == i), key=str):
++            k = last if path in ("A leaves its old grasp", "B centres the cube") else own
++            out.append(_gap_row(path=path, op=i, **({"aim": {"receive": k, "hand_deg": hand or want[k], "arm_A": where}} if where else {})))
++        last = own
++    return out
++
++
++def _gaps(root, doc, rows=None, programs=None, draws=(), settings=None, angles=None, numbers=None, files=None, drop=None, hand=None):
++    """Writes the gap result over the list's plans and names it in the list. rows {plan: [row, ...]}: further rows beside the
++    complete set, an empty list: none at all; draws: further plans as (rel, draw); drop: rows left out; hand: another angle in
++    the rows. The two-layer hold touches in every plan: it decides nothing."""
++    (root / "planner.py").write_text("x = 1")
++    own = {rel: SL._aim_check().expected(json.loads((root / rel).read_bytes())) for rel in [t["plan"] for t in doc["trials"]] + [d[0] for d in draws]}
++    paths = lambda rel: [] if (rows or {}).get(rel) == [] else [x for x in _complete(root, rel, hand) if not (drop and drop(x))] + (rows or {}).get(rel, [])  # noqa: E731
 +    plans = {t["plan"]: t["draw_seed"] for t in doc["trials"]} | dict(draws)
 +    body = {"kind": "G4 gap check, version 2", "settings": {"jump_named_from_rad": 0.2, "shown_below_mm": 5.0, "aim": True, **(settings or {})},
-+            "inputs": {"programs": programs or PROGRAMS, "aim_numbers_sha256": numbers or SL._aim_check().REGISTERED}, "plans": {
-+                rel: {"draw": d, "plan_sha256": SL._sha256((root / rel).read_bytes()), "aimed_receives": (angles or {}).get(rel, {}),
-+                      "paths": (rows or {}).get(rel, [_gap_row()]) + [_gap_row("touches", "straddle", near=(0.5,))]}
++            "inputs": {"programs": programs or PROGRAMS, "aim_numbers_sha256": numbers or SL._aim_check().REGISTERED,
++                       "planner_files": {"planner.py": SL._sha256(b"x = 1")} if files is None else files}, "plans": {
++                rel: {"draw": d, "plan_sha256": SL._sha256((root / rel).read_bytes()), "aimed_receives": (angles or own).get(rel, own[rel]),
++                      "paths": paths(rel) + [_gap_row("touches", "straddle", near=(0.5,))]}
 +                for rel, d in plans.items()}}
 +    f = root / SL.GAP_RESULT_FILE
 +    f.parent.mkdir(parents=True, exist_ok=True)
@@ -406,7 +460,7 @@ index df7497cd..dcd36123 100644
  def _evidence(reason, fault=None, kinds=None):
      """R10 evidence of a skip reason (synthetic hash and fail dict)."""
      return {"not_plannable": {"result": "not_plannable"},
-@@ -75,7 +114,9 @@ def _evidence(reason, fault=None, kinds=None):
+@@ -75,7 +134,9 @@ def _evidence(reason, fault=None, kinds=None):
  
  @pytest.fixture
  def lst(tmp_path):
@@ -417,7 +471,7 @@ index df7497cd..dcd36123 100644
  
  
  def _probs(root, doc, **over):
-@@ -99,7 +140,8 @@ def test_registered_rules_are_the_p187_decisions():
+@@ -99,7 +160,8 @@ def test_registered_rules_are_the_p187_decisions():
      assert SL.RERUN_SEEDS == [33000, 33001]
      assert SL.D6_COUNT_SOURCE == "manifest"                                                    # N-R3-8 a
      assert SL.SKIPPED_DRAW_REASONS == {"not_plannable": "excluded", "compile_failure": "compile_failure",
@@ -427,7 +481,7 @@ index df7497cd..dcd36123 100644
      assert SL.undecided() == [] and SL.rule_value_problems(RULES) == []
      # the sub-blocks hold exactly each block's size; fault sub-blocks follow the §4 order TF1..TF5
      for b, f in SL.SCORED_EXP_FAULT.items():
-@@ -239,9 +281,9 @@ def test_r8_d6_stop_rule(lst):
+@@ -239,9 +301,9 @@ def test_r8_d6_stop_rule(lst):
      d["skipped_draws"][1]["reason"] = "no_eligible_fault_op"                            # #13 a: counted too
      assert _has(_probs(root, d), "R8: 2 of 32 draws")
      assert SL.d6_counts(d["skipped_draws"], RULES) == {"excluded": 2, "compile_failures": 0,
@@ -439,7 +493,7 @@ index df7497cd..dcd36123 100644
      d["trials"][1]["r"] = 0
      d["skipped_draws"] = d["skipped_draws"][:1]
      assert _probs(root, d, compile_provenance=None) == []                                # 1 / 31 = 3.2 %
-@@ -304,9 +346,10 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
+@@ -304,9 +366,10 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
      d["skipped_draws"] = [{"seed": 33504, "r": 0, "reason": "no_eligible_fault_op", "draw_seed": 33504 + 500000,
                             "compile": copy.deepcopy(PROV),
                             "evidence": _evidence("no_eligible_fault_op", "TF3", ["turn", "b_receive", "a_receive"])}]
@@ -451,7 +505,7 @@ index df7497cd..dcd36123 100644
                                                  "not_counted": 0, "unknown_reasons": []}
  
  
-@@ -353,6 +396,7 @@ def test_filled_skeleton_meets_every_rule_and_the_runner_checks(tmp_path):
+@@ -353,6 +416,7 @@ def test_filled_skeleton_meets_every_rule_and_the_runner_checks(tmp_path):
          p.parent.mkdir(parents=True, exist_ok=True)
          p.write_text(json.dumps(_plan_doc(KINDS, t["draw_seed"])))
          t.update(sequence="U", plan=rel, fault_op=FIRST[t["fault"]] if t["fault"] else None)
@@ -459,7 +513,16 @@ index df7497cd..dcd36123 100644
      probs = SL.list_problems(sk, tmp_path)
      assert probs and all(p.startswith("R10 ") for p in probs)        # provenance not filled yet
      for e in sk["compile_provenance"].values():
-@@ -391,7 +435,7 @@ def test_verdict_d6_counts_from_the_manifest_cli_cross_check_only():
+@@ -376,7 +440,7 @@ def test_skeleton_cli_prints_json_and_writes_nothing(capsys):
+     before = sorted(p.name for p in SL.HERE.iterdir())
+     assert SL.main(["--skeleton"]) == 0
+     assert json.loads(capsys.readouterr().out) == SL.skeleton()
+-    assert sorted(p.name for p in SL.HERE.iterdir()) == before and not SL.SCORED_TRIALS_FILE.exists()
++    assert sorted(p.name for p in SL.HERE.iterdir()) == before
+ 
+ 
+ # ---- the verdict's D6 counts come from the manifest (P-187 N-R3-8 a); the command line is a cross-check -------------
+@@ -391,7 +455,7 @@ def test_verdict_d6_counts_from_the_manifest_cli_cross_check_only():
          return p.get("plan_counts"), c
      p, c = pend()                                                     # no flags: derived from the manifest
      assert p is None and (c["excluded"], c["compile_failures"], c["source"]) == (2, 1, "manifest")
@@ -468,7 +531,7 @@ index df7497cd..dcd36123 100644
      assert c["cross_check"] is None
      p, c = pend(2, 1)                                                 # flags agree
      assert p is None and c["cross_check"] is True and "note" not in c
-@@ -426,6 +470,243 @@ def test_r10_registered_values():
+@@ -426,6 +490,260 @@ def test_r10_registered_values():
                  "rule R10")
  
  
@@ -557,42 +620,59 @@ index df7497cd..dcd36123 100644
 +    return t["plan"], want
 +
 +
-+def _aimed_rows(angle, k=2, leave_out=None, word="free"):
-+    return [_gap_row(path=p, word=word, aim={"receive": k, "hand_deg": angle, "arm_A": where}) for p, where in SL.AIMED_PATHS if (p, where) != leave_out]
-+
-+
 +def test_r11_the_gaps_were_measured_at_the_plans_own_turned_targets(lst):
 +    """P-277: a result without the angle, with another table of numbers, with an angle that is not the plan's, or without the
 +    paths of an aimed receive is refused at every scored start."""
 +    root, doc = lst
 +    rel, want = _aimed_plan(root, doc["trials"][3])
 +    a = want["2"]
-+    good = {"rows": {rel: [_gap_row(), *_aimed_rows(a)]}, "angles": {rel: want}}
-+    _gaps(root, doc, **good)
++    _gaps(root, doc)
 +    assert _probs(root, doc) == [] and R.scored_list_problems(doc, root) == []
 +    for how in ({"settings": {"aim": False}}, {"settings": {"aim": None}}, {"numbers": "0" * 64}):
-+        _gaps(root, doc, **good, **how)
++        _gaps(root, doc, **how)
 +        assert _has(_probs(root, doc), "R11: gap result", "was not measured at arm A's turned targets")
 +    for angles in ({}, {"2": [a[0] + 0.001, a[1], a[2]]}, {"2": a, "4": [0.1, 0.1, 0.0]}, {"4": a}, None, {"2": None}):
-+        _gaps(root, doc, rows=good["rows"], angles={rel: angles})
++        _gaps(root, doc, angles={rel: angles})
 +        assert _has(_probs(root, doc), "R11 G4-1/tour_33003", "the plan's own are"), angles
-+    for gone in SL.AIMED_PATHS:
-+        _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows(a, leave_out=gone)]}, angles={rel: want})
-+        assert _has(_probs(root, doc), "R11 G4-1/tour_33003", f"receive 2: not measured with the turned hand: {gone[0]} ({gone[1]})")
-+    _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows([0.1, 0.1, 0.0])]}, angles={rel: want})
++    need = SL.must_have(json.loads((root / rel).read_bytes())["ops"], {2})
++    assert {w for _, _, w in need} == {None, "turned", "turned back", "still turned"} and len(need) == 28
++    for i, path, where in sorted(need, key=str):                                                     # each single one, the hand-over and the planned ones too
++        _gaps(root, doc, drop=lambda x: (x["op"], x["path"], (x.get("aim") or {}).get("arm_A")) == (i, path, where))
++        assert _has(_probs(root, doc), "R11 G4-1/tour_33003", f"1 paths are missing, the first: step {i}, {path}" + (f" ({where})" if where else "")), (i, path, where)
++    _gaps(root, doc, hand=[0.1, 0.1, 0.0])
 +    assert _has(_probs(root, doc), "R11 G4-1/tour_33003", "receive 2: a path was measured with another angle")
-+    _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows(a), _gap_row("out of reach", None)]}, angles={rel: want})
++    _gaps(root, doc, rows={rel: [_gap_row("out of reach", None)]})
 +    probs = _probs(root, doc)
 +    assert probs == [f"R11 G4-1/tour_33003: plan {rel}: out of reach at hold c1"]                 # never "touches": no draw is replaced for it
-+    _gaps(root, doc, rows={rel: [_gap_row(), *_aimed_rows(a), _gap_row("out of reach", None), _gap_row("touches")]}, angles={rel: want})
++    _gaps(root, doc, rows={rel: [_gap_row("out of reach", None), _gap_row("touches")]})
 +    assert _has(_probs(root, doc), "R11 G4-1/tour_33003", "touches at hold c1")
 +
 +
-+def test_r11_both_programs_ask_for_the_same_paths():
-+    """The paths this module asks for are among those the measuring program asks for (read as text; it is not imported)."""
-+    src = (REPO / "experiments/D64_scored_plan_checks/gap_measure.py").read_text(encoding="utf-8")
-+    assert 'TURNED, BACK, STILL = "turned", "turned back", "still turned"' in src
-+    assert all(f'"{p}"' in src for p, _ in SL.AIMED_PATHS)
++def test_r11_a_value_that_is_no_number_is_refused(lst):
++    """The second reader got NaN as the second angle and as a start jump through: every comparison with it is false."""
++    root, doc = lst
++    rel, want = _aimed_plan(root, doc["trials"][3])
++    f = root / SL.GAP_RESULT_FILE
++    for how in (lambda p: p["aimed_receives"].update({"2": [want["2"][0], float("nan"), 0.0]}), lambda p: p["paths"][0].update(start_jump_rad=float("nan")),
++                lambda p: p["paths"][0].update(start_jump_rad=float("inf")), lambda p: p["paths"][0]["below_5_mm"].append({"gap": "arm_arm", "mm": float("nan")})):
++        body = _gaps(root, doc)
++        how(body["plans"][rel])
++        with pytest.raises(ValueError):
++            SL._canonical(body)
++        text = json.dumps({"sha256": SL._sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()), "body": body})        # a checksum as a program without the rule would make it
++        f.write_text(text.replace("Infinity", "1e999"))
++        doc["gap_check"]["result_sha256"] = SL._sha256(f.read_bytes())
++        assert _has(_probs(root, doc), "R11: gap result", "a value in it is no number")
++
++
++def test_r11_the_planner_files_are_the_ones_measured_with(lst):
++    root, doc = lst
++    for files in ({}, {"planner.py": "0" * 64}, {"gone.py": "0" * 64}):
++        _gaps(root, doc, files=files)
++        assert _has(_probs(root, doc), "R11: gap result", "with other planner files than those here")
++    _gaps(root, doc)
++    (root / "planner.py").write_text("x = 2")                                                      # changed after the measurement
++    assert _has(_probs(root, doc), "R11: gap result", "['planner.py']")
 +
 +
 +def test_r11_replaced_draws_must_touch_in_the_result(lst):
