@@ -1,7 +1,7 @@
 # One long flight: does the cube lie more and more crooked? (protocol, DRAFT)
 
 2026-12-30, second version, after the second reading (`REVIEW_2_2026-12-30.md`, section 4). `PROPOSAL`; UNSCORED; development. **Not approved, not asked, nothing prepared to start.** Written before any such flight exists. Reasons and numbers: `G6_AFTER_ROUND4.md`, section 2.
-Programs: `crooked.py`: `values_of` reads the values out of the flight's record and names every gap, `word_of_flight` gives the word. The first one was missing until now. Both are tested on tours of round 4 and on made-up flights; **neither was read by a second reader yet.**
+Programs: `crooked.py`: `values_of` reads the values out of the flight's record and names every gap, `word_of_flight` gives the word. The first one was missing until now. Both are tested on tours of round 4 and on made-up flights and were read once by a second reader (`REVIEW_3_2026-12-30.md`). **To be done before a flight** (section 3 there): values must also be saved during the flight, because a crash leaves none today; how the flight ended must come from the record, not from a word given by hand; values after a lost cube must not count; a record without the number of completed operations must be refused.
 
 ## 1. The question
 
@@ -29,14 +29,15 @@ What today's tours lead one to expect over the last ten pairs (`INFERENCE`):
 
 | What ended it | Then |
 |---|---|
-| shown to be from outside: power cut, restart, low memory | the same tour is flown again from its beginning, once. What was already flown must come out identical; if it does not, the flight ends without a word and the cause is sought. The values of the first start are kept and shown |
-| **an error or crash of our own program,** or our program held more memory than planned | **no second start.** The values so far are read, and the word is given |
-| a cause that cannot be shown, the second time | no further start; the same |
+| shown to be from outside: power cut, restart, low memory | the same tour is flown again from its beginning, once. What was already flown must come out identical; if it does not, the flight gets the word ENDED EARLY with the reason "not identical"; both starts are shown, no further one is made, and the cause is sought. (Today a crash leaves nothing to compare, see the head of this page) |
+| **an error or crash of our own program,** or our program held more memory than planned | **no second start.** If values were saved, they are read; today a crash leaves none, and the word is then ENDED EARLY |
+| a cause that cannot be shown | the first time it counts as one from outside |
+| a second interruption, of any kind | no further start; the word is given from what is there |
 | **the robot stopped itself** | no second start. That is a result |
 
 ## 3. What is read, fixed now
 
-After every receive of arm A the record holds the cube's true position in arm A's hand. Its crookedness squared is one value, 29 in all. The mean is taken over the **last 10 handoff pairs that were flown** (over all, if there are fewer, but at least three). **The first line that fits gives the word:**
+After every receive of arm A the record holds the cube's true position in arm A's hand. Its crookedness squared is one value, 29 in all. The mean is taken over the **last 10 handoff pairs that were flown and have a value** (over all, if there are fewer, but at least three). **The first line that fits gives the word:**
 
 | # | What the flight shows | Word |
 |---|---|---|
@@ -47,7 +48,7 @@ After every receive of arm A the record holds the cube's true position in arm A'
 | 5 | the mean is at most 1.6 deg², but more than 0.5 deg² above the mean of the ten pairs before | **LOW, BUT STILL RISING** |
 | 6 | everything else | **STAYS LOW** |
 
-Beside every word stand: how the flight ended ("flown to the end", "stopped by the robot", "ended from outside", "ended by an error of ours"), the pairs flown, the mean, the rise, the largest value.
+Beside every word stand: how the flight ended ("flown to the end", "stopped by the robot", "ended from outside", "ended by an error of ours"), the pairs flown, the mean, the rise, the largest value (the last one is not given by `word_of_flight` yet).
 - A growth to 6 deg² reads HIGH, also if it ends the flight after 5 or 24 pairs. In the first version it read "not decided".
 - HIGH after an early end is hardly ever a false alarm: by the bookkeeping of round 4 it happens in 0 to 2 % of flights, after 5, 10, 15 or 24 pairs.
 - **STAYS LOW does not mean "levels off".** It says only what was measured.
@@ -60,7 +61,7 @@ Beside every word stand: how the flight ended ("flown to the end", "stopped by t
 | round 4 alone | about 36 % | 36 % | 29 % |
 | rounds 3 and 4 together (the first version's table) | 8 % | 20 % | 72 % |
 
-If the bookkeeping is right, the flight says low in about 84 % of cases and high in 3 % (round 4). The line of the 20 aimed tours is the second reader's; I did not work it out again, because the ten tours of step 3 lie in files that I do not open. **So: one flight can rule out a strong growth. It cannot rule out a slow one: that is wrongly read as low about one time in four.** The user should know this before saying yes.
+If the bookkeeping is right, the flight says low in about 84 % of cases and high in 3 % (round 4). The line of the 20 aimed tours was worked out twice by the second reader, not by the author. **So: one flight can rule out a strong growth. It cannot rule out a slow one: that is wrongly read as low about one time in four.** The user should know this before saying yes.
 
 **Shown beside it, without a word:** all values; the twist of each turn, half turns apart, and the three half turns on side +y without a carry before them (after pairs 4, 19 and 28); how far the forecast missed.
 
