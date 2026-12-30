@@ -25,7 +25,7 @@ KNOWN = {   # commit: (row, can it raise the chance to pass, why). INFERENCE of 
     "9b85bcfd": ("P-277, P-278", "no", "gap check at the turned targets"), "4c1a068f": ("P-277, P-278", "no", "cube and arm B where the robot puts them"), "d1004d94": ("P-278", "no", "infinite values refused"),
     # the second judge, frozen since P-300 (rule 4). A pass needs both judges, so it can only take one away
     "24a4f3b0": ("P-300", "no", "the second judge itself, written apart from the first"), "bb87c1f4": ("P-300", "no", "second judge, after its first review"),
-    "2a50f194": ("P-297, P-300", "no", "second judge: a program error and a void start fail the tour instead of making the run invalid; more reasons to fail"),
+    "2a50f194": ("P-297, P-300", "YES", "second judge: a failed turn of TF3 or TF4 that came out as asked but outside the limits is accepted now, as by the first judge; before, the tour failed. Its other changes are stricter: a program error and a void start fail the tour, a missed detection fails S1"),
     "cc6dd7b2": ("P-297, P-300", "no", "second judge, after its reader"),
 }
 FREEZE = (  # what the freeze commit itself brings: patches of APPLY_ORDER_R4.md
@@ -41,6 +41,7 @@ FREEZE = (  # what the freeze commit itself brings: patches of APPLY_ORDER_R4.md
     ("Y7", "P-300, rule 6", "no", "a crash of our own or a second unexplained stop is NOT PASSED by the program, too; a lost tour without a repeat is no PASS"),
     ("Y9", "P-300, rule 6", "YES", "after a power cut in the middle of a line the run can be resumed; until then it would have ended there"),
     ("Y10", "P-300, rule 6", "no", "words of the line at 120 hours"),
+    ("Y11", "P-300, rule 6", "YES", "after a power cut while a re-run is logged the re-runs can go on; before, the run would have read INVALID. Pinned threads and the refusal of python -O can only refuse"),
 )
 SKIP = ("trial: ", "STAND-IN: ")                                                 # commits of the trial itself
 

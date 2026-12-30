@@ -155,7 +155,7 @@
     - **Rounds:** two were allowed at most (P-193), then three (P-209), then a fourth (P-277).
     - **Run:** fixed rules for interruptions; after 120 hours the run goes on (P-300).
 
-    **What makes a pass more likely** (each approved by the user; the first six after results had been seen):
+    **What makes a pass more likely** (1 to 9 approved by the user, the first six after results had been seen; 10 follows from his rule 6; 11 is recorded, he was not asked):
     1. one-layer grips only (P-211): after round 2 had failed with the other grip;
     2. arm A aims (P-277): after round 3, on the very quantity that is judged;
     3. the more patient drop check (P-277): after round 3;
@@ -165,19 +165,19 @@
     7. a drawn tour that touches is replaced by the next draw (P-278); flown as it is, it would very likely fail;
     8. a drawn tour in which arm A cannot reach a turned place is replaced, too (P-300, rule 1); it could not have passed;
     9. after 120 hours of computing the run goes on (P-300, rule 6); stopped there, it would be NOT PASSED;
-    10. after a power cut in the middle of a line of its own log the run can go on (P-300, rule 6); before, it would have ended there.
+    10. after a power cut in the middle of a line of its own logs the run can go on (P-300, rule 6); before, it would have ended there;
+    11. in a planned-fault tour with a failed turn (TF3, TF4) the second judge now also accepts a turn that came out as asked but outside the limits (P-297, `2a50f194`); before, it failed such a tour. The first judge always accepted it; since both must pass a tour (rule 4), it counts.
     Older, decided before D10 had flown: edges 5, 6 and the rank-8 carry are left out (P-183 D1, P-184, P-188 G-1 c); a successful second try at a handoff does not fail a clean tour (P-183 D4 (a)); TF5's 0.2 s count from the last contact (P-185 (2)) and its second way to stop is accepted (P-187 #10 a). More practice rounds than planned were flown (two were allowed, then three, then four): that does not change the scored run's rules, but it gave more tries to find a robot that passes.
 
-    **What makes a pass harder or can only take it away:**
+    **What makes a pass harder:**
     1. one crash of our own program ends the run as NOT PASSED, also in a repeat after 30 good tours, and so does a second interruption without a shown cause (P-300, rule 6); the verdict program finds it in the logs by itself; before, both were resumed;
     2. every tour lost in flight is flown once more after the run and must be identical (rule 6), and without that there is no PASS; before, only two tours were;
-    3. a program error in a planned-fault tour fails the run (rule 2); before, it made the run INVALID;
-    4. a release in which arm A's fingers were never seen to part fails its tour (rule 3); before, one judge passed it;
-    5. both judges must pass the run and agree on every tour (rule 4); before, one judge decided;
-    6. a failed planned-fault tour after the freeze keeps the scored run from starting (rule 5);
-    7. a run that stops with tours missing is NOT PASSED instead of INCOMPLETE (P-192 NR1 a, P-202 (2) F2);
-    8. a clean tour also fails by the guards added after D10: start guard, carry loss, empty hand (P-195, P-197); a record that does not name aiming and the more patient drop check with their registered values fails (P-277);
-    9. the first scored start is refused unless versions, robot model and tables are those of PR4 (`run.py`).
+    3. a release in which arm A's fingers were never seen to part fails its tour (rule 3); before, one judge passed it;
+    4. both judges must pass the run and agree on every tour (rule 4); before, one judge decided;
+    5. a failed planned-fault tour after the freeze keeps the scored run from starting (rule 5);
+    6. a clean tour also fails by the guards added after D10: start guard, carry loss, empty hand (P-195, P-197); a record that does not name aiming and the more patient drop check with their registered values fails (P-277);
+    7. the first scored start is refused unless versions, robot model and tables are those of PR4 (`run.py`; new, no row of its own).
+    **Two more changes do not make this run harder to pass; they only take away a second try,** because the run was no pass before either: a program error in a planned-fault tour makes it NOT PASSED instead of INVALID (rule 2), and a run that stops with tours missing is NOT PASSED instead of INCOMPLETE (P-192 NR1 a, P-202 (2) F2).
 
    
     P-188 (G-1, G-4, D-1..D-6, R3-79, X-1..X-3, T-split, F-order, O-2, the MEM rule), P-189 (`min_free_disk_gb`), P-190
@@ -205,7 +205,7 @@
 | `1f773d88` | 2026-12-27 | D67: judges take the round's name from the trial list, refuse a missing release entry and  | P-277 | no: both judges stricter |
 | `4a097dc2` | 2026-12-30 | P-295: TF5, a stop counts as in time when the cube still touches a finger at the end of a  | P-295, P-296 | YES: a planned-fault tour passes that would have failed; decided after such a trial was seen |
 | `9b85bcfd` | 2026-12-30 | D64: the gap check measures arm A's turned targets (P-277) and the paths after them, with  | P-277, P-278 | no: gap check at the turned targets |
-| `2a50f194` | 2026-12-30 | Second judge follows the registered text: program error and void start fail the tour, not  | P-297, P-300 | no: second judge: a program error and a void start fail the tour instead of making the run invalid; more reasons to fail |
+| `2a50f194` | 2026-12-30 | Second judge follows the registered text: program error and void start fail the tour, not  | P-297, P-300 | YES: second judge: a failed turn of TF3 or TF4 that came out as asked but outside the limits is accepted now, as by the first judge; before, the tour failed. Its other changes are stricter: a program error and a void start fail the tour, a missed detection fails S1 |
 | `cc6dd7b2` | 2026-12-30 | Second judge, after its reader: a missing turn error or drift shows no failed turn; arrays | P-297, P-300 | no: second judge, after its reader |
 | `4c1a068f` | 2026-12-30 | D64: after an aimed receive the cube and arm B's target stand beside the plan, as the robo | P-277, P-278 | no: cube and arm B where the robot puts them |
 | `d1004d94` | 2026-12-30 | D64: infinity refused too; round 4's ten plans measured with cube and arm B where the robo | P-278 | no: infinite values refused |
@@ -221,6 +221,7 @@
 | the freeze commit | | Y7 | P-300, rule 6 | no: a crash of our own or a second unexplained stop is NOT PASSED by the program, too; a lost tour without a repeat is no PASS |
 | the freeze commit | | Y9 | P-300, rule 6 | YES: after a power cut in the middle of a line the run can be resumed; until then it would have ended there |
 | the freeze commit | | Y10 | P-300, rule 6 | no: words of the line at 120 hours |
+| the freeze commit | | Y11 | P-300, rule 6 | YES: after a power cut while a re-run is logged the re-runs can go on; before, the run would have read INVALID. Pinned threads and the refusal of python -O can only refuse |
 
     ⟦COMMIT LIST: made again at the freeze commit; exit 0 of `frozen_commits.py`⟧
    
@@ -304,7 +305,7 @@
     (D42, D43): P4 fires on 0 of 100 held recorded carries (margins 0.588/0.618 mm on aperture, max 0.554 N, max
     3.255 mm) and on 3 of 3 lost carries (s28149 at 280.0555 s); "A empty": lowest holding aperture 55.107 mm over
     497 decisions, empty 4.37-4.63 mm; P2 shifts only s28149 op 14 of 22 D10 carries and slows none of 910 compiled
-    carries; C2c: 0 of 193 clean false positives, 5 of 6 recorded drops detected with unchanged latency, clean
+    carries; C2c: 0 of 193 clean false positives in recorded runs (not the rate to expect: §12 item 28), 5 of 6 recorded drops detected with unchanged latency, clean
     decisions at 0.15 s (max 0.30 s). Dynamic checks (development seeds): the P-194 regression (29899 c1 to handoff
     5, all of F1/F2/P1/P2/P4) is bit-identical (`04365de`); D46 (`3d5f039`): the C2c executor is bit-identical on the
     same prefix, and D10 tour s28148 no longer stops at k7 (window 1 mean −0.648 N, slope 10.6 N/s → re-check;
@@ -313,9 +314,9 @@
     partial-load drops of the 28143 type (an E_z early release onto B's open lower fingertip, so B carries part of the
     load) are missed by C2c as by the previous rule V0 (28143: window mean +0.507 N, slope −7.1 N/s, so "ok", D45
     `DESIGN.md` §1); a real drop whose first window is reversed or rising would be delayed 0.15 s per re-check (none
-    recorded). **Tested by D45 stage 0** (`FACT`, P-291 to P-294; `dbad8334`; UNSCORED; 20 trials, with aiming and the question to arm B's fingers switched off): ten cubes were dropped, the robot stopped ten times, none too late. **At an early release of a one-layer cube the drop check alone did not see the drop; the watch that follows it did** (D45: the check passed 5 of 5 such drops, the watch stopped all five). Every report on the drop check says so. Where arm B grips too short, no cube was dropped, so that says nothing. Not shown: how often a good tour is stopped by mistake, how reliably drops are found (5 of 5 fits a miss rate of up to 45 %), and drops while arm A aims.
-18. **Round 2 failed, the scope was narrowed, and round 3 passed under an exception** (`FACT`). PR2 failed with 7 of 10 (P-207): s28151 and s28157 by a core rotation of 2.195 and 2.263 degrees in a turn (limit 2.0), s28153 by two refused grasps at a handoff, and one of its turns was above the limit, too (2.155). The user had looked at 6 of the 10 records (P-203). With the one-layer grip 5 of 5 tours passed, with the two-layer grip 2 of 5. **The one-layer restriction was chosen after that** (P-211 (d)): "The c1 restriction was selected after inspecting PR2 by hold, turn type, edge and pre-turn offset; the PR2 hold difference was not significant (Fisher one-sided p = 0.083). A pre-data preference for C1 existed (P-168 D-2, 2026-12-02: 'prefer C1 if margins are similar')." PR2's one-layer tours are not pooled with later rounds, and no tour is excluded, re-classified or re-judged by any subset after its record exists. PR3 (P-223), the robot of PR2 unchanged, passed 10 of 10. **Without the exception V8 it would not have passed:** start 2 was killed for lack of memory, another project on the laptop having used it up, and the user allowed one restart by hand, after the launch and before any result had been seen (P-222, P-224). That exception belongs to PR3 only; PR4 needed none, and the scored run has its own rules (§7.3).
-19. **After round 3 the robot was changed for the quantity that is judged, and a fourth round was flown** (P-277 to P-289). What was changed, on what evidence, and what it does not show: §12 item 19. Known before the freeze (P-227): a turn can twist the core by more than 2.0 degrees, and the drop check can stop a good tour by mistake; the largest twist with one-layer grips was 1.817 degrees in D10, 1.751 in PR3 and 1.776 in PR4.
+    recorded). **Tested by D45 stage 0** (`FACT`, P-291 to P-294; `dbad8334`; UNSCORED; 20 trials, with aiming and the question to arm B's fingers switched off): ten cubes were dropped, the robot stopped ten times. None of the six stops whose time could be worked out was too late; for four (one with the one-layer grip) there was no last contact, and they count as in time only since P-295. **At an early release of a one-layer cube the drop check alone did not see the drop; the watch that follows it did** (D45: the check passed 5 of 5 such drops, the watch stopped all five). Every report on the drop check says so. Where arm B grips too short, no cube was dropped, so that says nothing. Not shown: how often a good tour is stopped by mistake, how reliably drops are found (5 of 5 fits a miss rate of up to 45 %), and drops while arm A aims.
+18. **Round 2 failed, the scope was narrowed, and round 3 passed under an exception** (`FACT`). PR2 failed with 7 of 10 (P-207): s28151 and s28157 by a core rotation of 2.195 and 2.263 degrees in a turn (limit 2.0; s28151 also by a drift of 1.391, limit 1.0), s28153 by two refused grasps at a handoff, and one of its turns was above the limit, too (2.155). The user had looked at 6 of the 10 records (P-203). With the one-layer grip 5 of 5 tours passed, with the two-layer grip 2 of 5. **The one-layer restriction was chosen after that** (P-211 (d)): "The c1 restriction was selected after inspecting PR2 by hold, turn type, edge and pre-turn offset; the PR2 hold difference was not significant (Fisher one-sided p = 0.083). A pre-data preference for C1 existed (P-168 D-2, 2026-12-02: 'prefer C1 if margins are similar')." PR2's one-layer tours are not pooled with later rounds, and no tour is excluded, re-classified or re-judged by any subset after its record exists. PR3 (P-223), the robot of PR2 unchanged, passed 10 of 10. **Without the exception V8 it would not have passed:** start 2 was killed for lack of memory, another project on the laptop having used it up, and the user allowed one restart by hand, after the launch and before any result had been seen (P-222, P-224). That exception belongs to PR3 only; PR4 needed none, and the scored run has its own rules (§7.3).
+19. **After round 3 the robot was changed for the quantity that is judged, and a fourth round was flown** (P-277 to P-289). What was changed, on what evidence, and what it does not show: §12 item 19. Known before the freeze (P-227): a turn can twist the core by more than 2.0 degrees, and the drop check can stop a good tour by mistake; the largest twist with one-layer grips was 1.817 degrees in D10, 1.751 in PR3 and 1.776 in PR4. **Nine of the ten tours of the last aiming test (P-271) would have passed G4's rules. The tenth, 887114, failed by the very quantity that aiming is for: a half turn twisted the core by 2.12 degrees with the angle, limit 2.0 (2.83 without it).**
 
 ## 1. Question and mapping to VALIDATION_PLAN G4
 **Question (`PROPOSAL`):** with the classical controllers frozen at the step-4 configuration as amended by P-184, does
@@ -326,7 +327,7 @@ retry or a safe stop decided from robot signals only?
 | G4 item (`docs/VALIDATION_PLAN.md` lines 76-80) | Measurement / criterion (`PROPOSAL`) | Evidence today (`FACT`) |
 |---|---|---|
 | 1. Unique cube/orientation/arm frames; no ambiguous notation | `tests/test_g4_frames.py` frozen and run with 0 skipped; every scored turn's observed move equals the commanded move (§5.2) | 26 tests (commit `dcc9db0`); they pin D22 and D26 `tour.py` tables, not `compile.py` output (§11 item 7) |
-| 2. Planner generates only feasible, collision-checked actions | every op of every scored plan passes `compile.py`'s static checks (recorded clearances, checked in scored mode, §3.3 (2)); executed with no judged contact (§5.2, §5.3); plan and compile failures counted and reported (§3.3) | 1000/1000 scored draws plannable with the allowed set (`results/coverage_x56_533000.json`); D10 pilot plans compiled 6/6 (`a01ce92`); the 30 scored plans: §3.3; static only |
+| 2. Planner generates only feasible, collision-checked actions | every op of every scored plan passes `compile.py`'s static checks (feasible = within the joint ranges of the model, §12 item 22; recorded clearances, checked in scored mode, §3.3 (2)); executed with no judged contact (§5.2, §5.3); plan and compile failures counted and reported (§3.3) | 1000/1000 scored draws plannable with the allowed set (`results/coverage_x56_533000.json`); D10 pilot plans compiled 6/6 (`a01ce92`); the 30 scored plans: §3.3; static only |
 | 3. Regrasp, support transfer, role swap without teleportation | every handoff and reorient: 0 unsupported steps, empty edit audit, clean model audit, no judged contact (§5.1, §5.3). Role swap = holder swap (P-168 D-6); **"turner/stabiliser swap not demonstrated" is stated with any result** | 3c and step-3 pilot tours: 0 unsupported steps |
 | 4. Physical/logical continuity across multiple nonparallel moves | per-turn oracle (observed = commanded, state = expected), final state = symbolic expectation, end misalignment (§5.2, §5.4). `FACT` (code, `src/rubiknetic/cube_logic/scramble.py`): `random_scramble` forbids a repeat of the same face and an X, opposite-X, X pattern, so every six-move draw turns faces on at least two axes | 3c: 12/12 turns, final states as expected |
 | 5. Failed manipulations -> bounded retry/replan/stop, no hidden reset | fault block TF1-TF5 (§4, §5.5); robot-signal-only control flow with the oracle as audit (P-181 R1); control-flow independence check at the frozen code; static controller-blindness test; edit audit; missed detections zero-tolerance | fault pilot 8/10 PASS (`1a78321`); after P-184, reruns of 28143, 28134, 28144 PASS (`49c989a`, `0e77962`); `indep_check.py` PASS at the P-184 code (`ec99c3d`) and after the P-185 merge (`460cec1`); fault block sizes n = 2 per fault (P-187 #11 a) |
@@ -383,7 +384,7 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   module `run.py`, `criteria.py` and `integrity.py` may load. The scan is conservative (modules reached only inside
   functions count), and it reaches far beyond the G4 files: through `layout.py` → D17 `hold.py` → D16 `grip_probe.py`
   the G4 worker loads E7's runner and with it the E4/E5/E1 runners and D8/D10/D11/D13/ER7/ER9 modules (all listed).
-  Opened data files are covered by the manifest's artifact hashes and by `tests/test_g4_opened_files.py`, which runs the offline scored path with a fake executor. The test that watches which files a real worker opens was to ride on the planned-fault tours; it was not built. The test without a worker stays. **Flown with what round 4 was flown with:** the first scored start is refused unless MuJoCo, NumPy, SciPy, Python and the 41 shape and table files that git does not see are those of PR4's manifest (`run.py` `pilot_differences`).
+  Opened data files are covered by the manifest's artifact hashes and by `tests/test_g4_opened_files.py`, which runs the offline scored path with a fake executor. The test that watches which files a real worker opens was to ride on the planned-fault tours; it was not built. The test without a worker stays. **Flown with what round 4 was flown with:** the first scored start is refused unless MuJoCo, NumPy, SciPy, Python and the 41 shape, table and check files are those of PR4's manifest (35 of them are not in the repository; `run.py` `pilot_differences`).
 - The verdict driver `E9_scored_g4/verdict.py` and the re-run tool `E9_scored_g4/selfcheck.py` (`19579f0`), with
   `tests/test_g4_verdict.py` and `tests/test_g4_selfcheck.py`, are in `FROZEN_PATHS`, and the coverage scan starts from both scripts, too. Also frozen: `tests/test_g4_frames.py` (§1 row 1),
   `experiments/D28_g4_planner/indep_check.py` (§7.7), `experiments/D28_g4_planner/compile.py` and `planner.py` (§2)
@@ -512,7 +513,7 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   the list's own artifacts; JSON record in the freeze log. Acknowledged in advance (before the search is run): the
   two built-in uses named below (`coverage_x56_533000.json`, `tests/test_g4_criteria.py`) and the planner-only D35
   cost file `D35_stand_gate/results/gate_cost.json` (draws 533000-533999, cited in §3.1; not a simulation start).
-  Any other STRONG hit fails the search and goes to the user; REVIEW hits are read by hand and listed in the record.
+  **Disclosed (P-226):** the search was run once on this block by mistake, on 2026-12-22, in a throwaway copy; its output was thrown away and not used. Any other STRONG hit fails the search and goes to the user; REVIEW hits are read by hand and listed in the record.
 - **Sub-blocks (decided, P-187 #12 a, as amended by P-211 (a)):** clean tours 33000-33019 in trial order, all c1; fault tours 33500-33509 in the order TF1, TF1, TF2, TF2, ..., TF5, TF5, all c1 (so G4-2 33500-33501, G4-3
   33502-33503, G4-4 33504-33505, G4-5 33506-33507, G4-6 33508-33509); replacements only by §3.3's draw rule (the seed
   stays, the draw changes). §7.6 re-run trials: 33000 and 33001 (both c1).
@@ -622,8 +623,7 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by 
   not detected by C2c's window and relies on branch (ii) or the watch; in D45 the watch stopped all five one-layer early releases (§0.17 (d)). The more patient drop check does not act here: arm B is open, and it waits only while arm B's fingers stand at a cube's width (`INFERENCE`).
 
 ## 5. Criteria (stated before any scored data; `PROPOSAL`)
-The worker records raw values; the independent verdict script (`criteria.py`, §7.5) recomputes every criterion from
-them with its own copy of the limits. **A trial passes only if all apply.** Zero tolerance wherever G2 used it.
+The worker records raw values; the independent verdict script (`criteria.py`, §7.5) judges every criterion from them with its own copy of the limits. Turn angle, drift, cubie penetration, twist and slip are measured once, by the executor; the script reads these stored values and does not measure them again (§12 item 25). **A trial passes only if all apply.** Zero tolerance wherever G2 used it.
 
 ### 5.1 Integrity (every trial; as G2 §4.1)
 - no harness exception, numerical failure, edit-audit violation (`audit_violations` empty), or model-audit finding
@@ -814,11 +814,11 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   checks are `integrity.binding_problems` (record ops compared in seq_tour's `op[:move]` encoding) and the block/kind
   check in `criteria.aggregate`, on `g4-prereview-fixes` (`8cf86da`, pre-review B2, with tamper tests).
 - G2's further cause "stored pass differing from the independent recomputation" does not apply (decided, P-187 #7
-  a): the runner stores no pass and `criteria.py` is the only verdict path. A record that carries a `pass` key is
-  INVALID (guard against a second verdict path; `criteria.py` `STORED_PASS_RULE = "invalid_if_present"`, mechanism
+  a): the runner stores no pass, and `verdict.py` judges by `criteria.py` alone; the second judge is a program of its own (below). A record that carries a `pass` key is
+  INVALID (guard against a verdict that comes from the run itself; `criteria.py` `STORED_PASS_RULE = "invalid_if_present"`, mechanism
   `8cf86da`, value `b304ab6`, PF).
 - **INCOMPLETE**: a manifest trial without a record; after the last allowed start, NOT PASSED. **Exception (decided,
-  P-192 NR1 a):** a scored run that stops (start cap, compute cap or abandonment) after one or more scored records
+  P-192 NR1 a):** a scored run that stops (start cap, compute cap or abandonment; since rule 6 of P-300 the 120 hours stop nothing, and `compute_cap` is no longer used) after one or more scored records
   have failed is **NOT PASSED**, final once every other pending input is resolved; the missing records are reported.
   `FACT` (`main` `aea37cc`; `g4-review1-verdict` `2bbb0b5`, merged): `criteria.FAILED_WHILE_INCOMPLETE_RULE =
   "not_passed"`; `criteria.aggregate` reports the case as `failed_while_incomplete` (failed and missing trials) and
@@ -834,12 +834,12 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   the report lists every file in `verdict_runs/` with its status, inputs and flags, and two runs after the stop with
   the same inputs and different statuses are reported and make the result INVALID pending review. (Before NR1, at PF `27a0f2d`, INCOMPLETE took precedence over a failing record, so such a run was not
   final until six starts were used; review 1 NR1.)
-- **PASS**: every scored trial passes (zero tolerance).
-- **NOT PASSED**: otherwise.
+- **PASS**: every scored trial passes (zero tolerance), at both judges (below).
+- **NOT PASSED**: otherwise; also every disagreement of the two judges (below) and what rule 6 of P-300 ends (§7.3).
 - **RERUN_REQUIRED (not a verdict):** the verdict driver runs the integrity checks twice; if they disagree, no verdict
   is given and the driver is run again (§7.4, "a file-read INVALID must reproduce", as G2 §6).
 - **PROVISIONAL:** a verdict is final only in scored mode, with `run.py` `FROZEN = True`, no TBD constant left in
-  `criteria.py` and the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL. A smoke run
+  `criteria.py` and the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL. One exception: a NOT PASSED by rule 6 of P-300 (§7.3) is final by itself and waits for no input. A smoke run
   (the D10 pilot) is never a G4 verdict. Each pending input clears only on its own condition
   (`verdict.pending_inputs`, `g4-prereview-fixes` `8cf86da`, pre-review B1): `list_rules` when no `scored_list.py`
   parameter is undecided (§3.4); `plan_counts` when the D6 counts come from the manifest's registered `skipped_draws`
@@ -849,7 +849,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   `criteria.TBD` has no constant left at None). A test drives a complete, frozen, fully decided synthetic run to `final:
   true`
   (`tests/test_g4_verdict.py`, `8cf86da`).
-- **Two judges.** Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them. The result is PASS only if both say so and agree on every tour: pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). In every other case the result is not PASS (P-300, rule 4). Both judges are frozen: neither is changed for this run. If one of them is shown to be wrong, the report gives both readings and the cause, the result stays as it is, and what follows is a new decision of the user.
+- **Two judges, one word.** Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them (P-300, rule 4). **PASS** only if both say PASS and agree on every tour: pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). **INVALID** only if both say INVALID. **INCOMPLETE** only as long as the run can still be finished. **Every other combination is NOT PASSED:** a disagreement on one tour is enough. The word that one program prints is one of two readings and is never reported alone. Both judges are frozen: neither is changed for this run. If one of them is shown to be wrong, the report gives both readings and the cause, the result stays as it is, and what follows is a new decision of the user. **What their agreement does not show:** both read the same stored measurements. Turn angle, drift, twist, slip and penetration are measured once, by the program that flies the tour; if that measuring is wrong, both judges are wrong together (§12 item 25). ⟦PROGRAM Y7: `verdict.py` does not ask the second judge yet; until it does, its PASS is only the first half⟧
 - **Reported:** one-sided 95 % Clopper-Pearson upper bound on the per-tour failure rate of G4-1 (G2's form:
   `E8_scored_g2/G2_REPORT.md` reports 0/100 as 3.0 %); per-turn and per-handoff maxima; the excluded and
   compile-failure counts; G4-7; the failure reason of every failing record (§7.1, report only); every plan replaced and why (§3.3), every interruption (§7.3), which rule stopped each fault tour, and whether it was the watch (§0.17 (d)).
@@ -889,6 +889,8 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   re-runs) without an exception (P-300, rule 6); the runner does not stop itself. Only a real stop with tours missing is stated to the verdict (`--run-stopped`, F2); where rule 6 of P-300 ends the run, `--failed-by-rule` (§7.3). With the result, the report also gives the elapsed time
   from the first STARTS line to the last record (reported only). Budget left for the scored run: the cap minus D10's
   8.95 h of record wall time, against about 82 h modelled. From the hours of PR4 (1.8 to 2.1 per whole tour) about 50 to 55 h, with D10's 8.95 h about 60 (`INFERENCE`).
+
+**How likely is it that no turn goes above the limit?** One reckoning is on record, made before round 4 (`docs/REVIEW_RCA_G4_2026-12-27.md`, branch `g4-decision-audit`, `67825e1b`; table, today's angle numbers): about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97), and by simple counting **about 1 in 4** (0.23). It covers this one danger only and is therefore **not** the chance to pass, which is lower. Since then round 4 had 0 of 27 aimed half turns above the limit; nobody has reckoned again. A NOT PASSED is the result of G4 and is reported as such (P-188 D-6).
 
 **Zero-failure design:** PASS requires 0 failures in N_clean tours. With 0/N the one-sided 95 % upper bound on the
 per-tour failure rate is 1 − 0.05^(1/N) (rule of three: 3/N). Per-turn and per-handoff bounds would assume
@@ -983,7 +985,7 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
   peak RSS was known): one at a time for G4. Tours are handed to the worker one at a time, each
   after its memory check (below), and none is queued in advance.
 - Any exception before the first control step is a load error: retried in the same worker at most 3 times, then an
-  interruption, never a failing record. After it: MemoryError, OSError, a broken pool are interruptions (exit 3); any other exception is a failing record, in a fault tour as in a clean one (§5.6; P-300, rule 2).
+  interruption, never a failing record. After it: MemoryError, OSError, a broken pool are interruptions (exit 3); any other exception is a failing record, in a fault tour as in a clean one (§5.6; P-300, rule 2). Whether an interruption is resumed is decided by its cause, below.
 - At most 5 resumes (6 starts); still INCOMPLETE after that is NOT PASSED. A code fix needs a new revision, review,
   freeze and a fresh run in an empty folder.
 - Before a resume, leftover workers are stopped; in-flight temporary files of manifest trials move to `_interrupted/`;
@@ -991,7 +993,7 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
 - Each STARTS line carries the SHA-256 of `MANIFEST.json` and of the previous STARTS content. `STARTS.txt`,
   `LEDGER.txt` and `MANIFEST.json` are committed after the run, as G2's results were. **Launch and logs (P-202 (2)):** every start is made by `E9_scored_g4/run_scored.sh` with
   `G4_FREEZE_COMMIT` = the freeze commit named in the freeze row (the launcher refuses a start whose frozen paths
-  differ from it); each start's output goes to `E9_scored_g4/scored_logs/start<k>.log` (last line `start<k> exit N`),
+  differ from it; the launcher itself is not a frozen file: it refuses to start if it differs from the last commit, and any change of it stands in the history); each start's output goes to `E9_scored_g4/scored_logs/start<k>.log` (last line `start<k> exit N`),
   with `HEAD_at_launch.txt` and `RUN_DONE`; the folder is committed with the records and is part of the reported
   run. `FACT`: the two SHA-256 fields
   were not in PF `27a0f2d` (`run.py` start logging, `integrity.starts_problems`; review 1 NB2 item 6); they are on
@@ -1040,9 +1042,8 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
   - Recorded per record (`FACT`, `run.py`): load average and free memory at the tour's start, peak RSS of the worker,
     and `mem_wait`.
   - Interruptions caused by memory pressure, including Claude Code's background-shell memory reaper stopping a run,
-    are handled by the rules above (resume, at most 6 starts) and by the cause rules below; a tour lost this way is
-    re-run, never scored as failed. Exception, unchanged: after the first control step an error that is neither
-    `MemoryError` nor `OSError` is a failing record (above). A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: what stands behind the last line end is copied to `set_aside/`, cut off, and named in the next start's own line (P-300, rule 6). A finished line that does not parse stays INVALID (§7.4); there is no repair. ⟦TO SETTLE D6: the same in the log of the re-runs, `SELFCHECK_RUNS.txt`, is not repaired; such a run would read INVALID, although rule 6 says an interruption from outside is always resumed⟧
+    are handled by the rules above (resume, at most 6 starts) and by the cause rules below; a tour lost this way is re-run, never scored as failed, unless our own program was above 1.5 GB (below). Exception, unchanged: after the first control step an error that is neither
+    `MemoryError` nor `OSError` is a failing record (above). A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: what stands behind the last line end is copied to `set_aside/`, cut off, and named in the next start's own line (P-300, rule 6). A finished line that does not parse stays INVALID (§7.4); there is no repair. The log of the re-runs, `SELFCHECK_RUNS.txt`, is mended the same way before the next re-run; a result that was written but not yet entered is entered, so that it can neither be lost nor drawn again (`selfcheck.py`). ⟦PROGRAM Y11: written after P-300, unread; without it this sentence and the one on threads below are false⟧
   - **Limitation (stated with any result):** the run shares CPU and memory with unrelated jobs. `INFERENCE`: this can
     change wall time, real-time factor (G4-7) and the number of interruptions; the physics is single-process and
     deterministic per seed, which §7.6's bitwise re-run tests.
@@ -1066,7 +1067,7 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
     of the machine, or a power loss (a new boot id in the recorder's file); and in every case no python crash line of
     the run (`segfault`, `traps:`, `general protection`, or WSL's `CaptureCrash … executable: …python…, signal: N`).
     The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says "always resumed" and names no limit; his word on the six starts⟧
-  - *Inside*: a python crash line of the run; a Python error of our own that ended a start (any but `MemoryError`, `OSError` and Ctrl-C; the runner's own errors count, too); three failed attempts to begin a tour; or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It is stated with `verdict.py --failed-by-rule "..."`; that verdict is final by itself and waits for no re-run. ⟦TO SETTLE D2: rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported⟧
+  - *Inside*: a python crash line of the run; a Python error of our own that ended a start (any but `MemoryError`, `OSError` with its kinds, and Ctrl-C; the runner's own errors count, too); three failed attempts to begin a tour, unless memory or disk space was short ("Cannot allocate memory", "No space left on device"; then the end is judged like any other); or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It is stated with `verdict.py --failed-by-rule "..."`; that verdict is final by itself and waits for no re-run. ⟦TO SETTLE D2: rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported⟧
   - *Not shown*: anything else, including Ctrl-C, a closed terminal and a kill by a person, which are never
     "outside". The run may be resumed after **one** such interruption **per run**, and the lost tour is marked "cause
     not shown" in the report. A second "not shown" interruption anywhere in the run applies crash rule 2: counted per run,
@@ -1087,7 +1088,7 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
     identical result for this manifest. `FACT` (`verdict.py`, `main` `49cac47`): at that commit the verdict did not notice a missing re-run of a lost tour. Since 2026-12-30 it works the lost tours out by itself and says INCOMPLETE until each has an identical repeat; the tool is a second reading of the same. A repeat that is not identical makes the run INVALID. Cost (`INFERENCE`, PR2's walls): about 2.4 h per lost tour, at most
     about 17 h for five; not in `compute_line`, reported.
   - **Written down before every resume and every further re-run:** one line in `scored_logs/INTERRUPTIONS.txt` for each start and each re-run that did not end by itself, "start 2: outside | why, evidence", or "rerun 4: ..." (the number in `STARTS.txt` or in `SELFCHECK_RUNS.txt`); a start that waited for memory in vain needs none. The launcher refuses a resume that these rules forbid or whose cause is not written down. `verdict.py` reads the same file and the start logs: "inside" once, "not shown" twice, or a Python error of our own in a log or a re-run gives NOT PASSED, final; a cause that is missing or a lost tour without an identical repeat is no PASS. What the files say of the cause is still the word of whoever wrote it; the evidence is what a second reader checks.
-  - The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost.
+  - The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost. **The recorder** (`tools/scored_run_recorder.py`) must be running before the first start and before every resume and re-run: the user starts it by hand in a second window; no program checks it, and without its file a kill for lack of memory is "not shown".
 - **Launch procedure (P-186 (5)):** the practice rounds and the scored run are started in the foreground of the user's own
   WSL terminal (Ubuntu-24.04, `~/.venvs/rubiknetic`, repository `/mnt/c/dev/Rubiknetic`), not from a Claude Code
   background shell and not detached with `setsid`/`nohup` (`docs/REPRODUCE.md` §2.2). `FACT`: Claude Code's
@@ -1110,18 +1111,12 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
   guarantee; development runs that need a dirty tree use the `seq_tour` command line. `FACT` (`run.py` at `e3fa63b`):
   a smoke run's commit is `head + "+smoke"` with no clean-tree check (`:989`); resume compares commits only
   (`:645-649`); a scored start already refuses a dirty tree (`require_clean_commit`, `:937-940`).
-- `run.py` and `selfcheck.py` set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` to 1 before any
-  worker is spawned; the values are recorded in the manifest's `environment` and compared on resume. `FACT`: today the
-  pin is set only in `pilot_d10/run_pilot.sh:6`; `ENV_COMPARED` is at `run.py:69` and `environment()` at `:910`
-  (`e3fa63b`); unchanged at PF `27a0f2d` (`ENV_COMPARED` at `run.py:95`; review 1 NB2 item 5). On `main` (`FACT`,
-  `aea37cc`): `run.py` `THREAD_VARS` pinned to `THREAD_PIN` = "1" and `"threads"` in `ENV_COMPARED`; `selfcheck.py`
-  not re-read for this. `INFERENCE`: the pilot records ran with the same values, so re-judging them is
+- `run.py` sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` to 1 before any worker is spawned (`THREAD_VARS`, `THREAD_PIN`); the values are recorded in the manifest's `environment` and compared on resume. `selfcheck.py` did not do this until 2026-12-30; it does now (patch `Y11`), and writes the values into its result. `INFERENCE`: the pilot records ran with the same values, so re-judging them is
   unaffected.
-- `run.py` and `selfcheck.py` refuse to run when `sys.flags.optimize` is set: `FACT` (`seq_tour.py`), `python -O` would
+- `run.py` refuses to run when `sys.flags.optimize` is set (`selfcheck.py` only since patch `Y11`): `FACT` (`seq_tour.py`), `python -O` would
   strip the seed guard (`:133`) and the plan and fault-op asserts (`:135-137, 151-155`); the `RUNNER_ENV` check
   (`:1022-1024`) is a `raise` and is not affected. `FACT`: no such refusal in PF `27a0f2d` (review 1 NB2 item 5); on
-  `main` `run.py` refuses in both modes when `sys.flags.optimize` is set (exit 2; `aea37cc`); `selfcheck.py` not
-  re-read for this.
+  `main` `run.py` refuses in both modes when `sys.flags.optimize` is set (exit 2; `aea37cc`).
 
 ### 7.4 Integrity checks in the verdict
 As G2 §4.4 and §6, by the verdict driver `experiments/E9_scored_g4/verdict.py` (`19579f0`; `tests/test_g4_verdict.py`;
@@ -1147,7 +1142,7 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in 
 - The verdict script is `experiments/E9_scored_g4/criteria.py` (`a1c2a7e`; `tests/test_g4_criteria.py`). `FACT`: it
   imports nothing from the executor (`seq_tour`, `handoff`, `signals`, `two_arm`), holds its own copy of every limit
   (a test checks each copy against the executor's or `analyze_faults.py`'s value, or lists it as documented-only),
-  recomputes each criterion from raw record values (never the stored `ok_*` flags), and recomputes the expected final
+  judges each criterion from the stored record values, never the stored `ok_*` flags (what it cannot measure again: §12 item 25), and recomputes the expected final
   state from the move string with `cube_logic`. It loads `analyze_faults.py` from source (after checking its imports)
   for S1-S6 and replaces the two `ok_*`-based checks (§5.5). For TF5 it needs the record's trace array.
 - It was written from this text and the record format, not from the executor's logic, as `analyze_faults.py` was (D28
@@ -1170,9 +1165,8 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in 
 
 ### 7.6 Reproducible state traces
 - After the scored run, the pre-listed trials 33000 and 33001 (both c1) (§3.4, P-187 #12 a, P-211 (a)) are re-run with
-  `experiments/E9_scored_g4/selfcheck.py rerun RESULTS_DIR EXP/TID --scratch DIR --as-runner-worker` (`19579f0`;
-  `tests/test_g4_selfcheck.py`) at the frozen commit, each in one fresh spawned worker through `run.run_job`, into a
-  separate scratch folder, with `run.py`'s own file writer. The trace and every signal array must be bitwise equal
+  `experiments/E9_scored_g4/selfcheck.py rerun RESULTS_DIR EXP/TID --as-runner-worker` (`19579f0`;
+  `tests/test_g4_selfcheck.py`) at the frozen commit, each in one fresh spawned worker through `run.run_job`, into the registered folder beside the results, with `run.py`'s own file writer. The trace and every signal array must be bitwise equal
   (mode `full`: every array of either file, same dtype, shape and bytes). The re-run keys are registered in
   `scored_trials.json` (`selfcheck_rerun`, §3.4; P-187 formats). `selfcheck.py` writes each result, in
   exclusive-create mode, into a fixed folder beside the results; `verdict.py` reads every result there for this
@@ -1183,8 +1177,7 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in 
   reported as the G4 result. `FACT`: at PF `27a0f2d` `selfcheck.py` still writes `SELFCHECK_<UTC>_<exp>_<tid>.json`
   into the scratch folder, `verdict.py` reads only the files named with `--selfcheck` (others are not looked for), and
   a non-identical result leaves the `selfcheck` input pending, so that INVALID is never final (review 1 NB3). Fixed
-  on branch `g4-review1-verdict` (`2bbb0b5`), on `main` since `6b520cf` (`FACT`: `selfcheck.py` and `verdict.py` name
-  `selfcheck_runs` / `SELFCHECK_RUNS`; behaviour not re-read in detail): every attempt goes to the fixed folder `RESULTS_DIR/../selfcheck_runs`
+  on branch `g4-review1-verdict` (`2bbb0b5`), on `main` since `6b520cf` (`FACT`, read again on 2026-12-30): every attempt goes to the fixed folder `RESULTS_DIR/../selfcheck_runs`
   with an append-only, hash-chained `SELFCHECK_RUNS.txt`; a second attempt for a key that has a result is refused; the
   verdict reads every attempt there; a non-identical result or an unreconciled folder is INVALID and clears the
   input, so that INVALID can be final; `--selfcheck` files become a cross-check only.
@@ -1629,8 +1622,7 @@ any round-2 record; §0.12, §0.17):**
     (TF3/TF4) and S6 read `ok_*` flags, against §7.5; resolved by naming `criteria.py` as the scored verdict (§5.5,
     §7.5).
 19. (2026-12-10) `verdict.py` and `selfcheck.py` (`19579f0`) and their tests were not in `run.py` `FROZEN_PATHS`, and the
-    coverage scan's roots were `run.py`, `criteria.py` and `integrity.py` only (§2). Still so at PF `27a0f2d` (review 1
-    NB2 item 2; pending).
+    coverage scan's roots were `run.py`, `criteria.py` and `integrity.py` only (§2). *Resolved:* all are listed now (§2).
 20. (2026-12-10) §7.6's scored re-run had no approved path: `selfcheck.py` refuses scored seeds by default; the
     `--as-runner-worker` path relies on the seed guard's truthiness check, against `seq_tour.py:74`'s comment
     (resolved, P-187 N-R3-3 a, disclosed in §7.6).
@@ -1657,8 +1649,7 @@ any round-2 record; §0.12, §0.17):**
     alarms on that edge. A detector calibrated on so few releases of one geometry is a gap that the pilot of record
     alone cannot close (§0.16 `INFERENCE`; research brief P3.3). **Since P-198:** C2c removes the three D10 false
     alarms offline and in D46 (s28148), and P-196's E_z floor guarantees at least 15 E_z releases in the pilot of
-    record; the calibration basis is still small (C2c "rests on 3 FP + 5 drops", D43 commit `76927e6`), no E_z drop is
-    recorded, and the injection tests (D45) were flown after PR4 (§0.17 (d)).
+    record; the calibration basis is still small (C2c "rests on 3 FP + 5 drops", D43 commit `76927e6`), the only E_z drop recorded before D45 (28143) was missed, and the injection tests (D45) were flown after PR4 (§0.17 (d)).
 29. (2026-12-12, D10; D40 `carry_s28149`) The compiler's static checks did not catch the 2π J3 wrap mismatch between
     `q_app` and `q_grasp` (`compile.py` unwinds both by the same 2π multiple; the next op chains from `q_grasp`), and
     R10's provenance recompile (§3.3 (2)) checks only that a plan is reproduced byte-identically, so it would reproduce
@@ -1691,19 +1682,18 @@ any round-2 record; §0.12, §0.17):**
     was found on `main` `aea37cc` (grep). The first is done at the freeze step (§3.3 (2)), the second is waived and disclosed (§7.7).
 
 ## 12. Limitations (to be stated with any G4 result)
-1. Simulation only; every `ASSUMPTION` of §0.6 applies.
+1. Simulation only; every `ASSUMPTION` of §0.6 applies, with the limits of G1 and G2, including the unsettled fit of the magnets in a real piece.
 2. Arm A always holds and arm B always turns (D28 README); the role swap shown is the holder swap (P-168 D-6). Turner /
    stabiliser swap not demonstrated.
 3. Coax grasps and six-move sequences only; uniform over `random_scramble` restricted to the eligible set (§3.1), not
    solves (G6). Edges 5 and 6 excluded (P-183 D1, P-184 (1)), their causes not fixed. Rank 8 excluded by the 10 mm
-   carry stand gate, decided before any D10 record on static evidence only (P-188 G-1 c; §0.14, §3.1); it costs about
-   2.7 handoffs and 0.21 modelled h per draw (D35 §4 (a)).
+   carry stand gate, decided before any D10 record on static evidence only (P-188 G-1 c; §0.14, §3.1); it costs about 2.7 handoffs and 0.21 modelled h per draw (D35 §4 (a)). Arm B receives the cube only with the one-layer grip, a restriction made after PR2's results (P-211); nothing is claimed for the two-layer grip, which failed 3 of 5 tours there.
 4. The planner's checks are static; dynamics are tested only by execution.
 5. No camera state; recovery after an UNKNOWN state is out of scope (G5). No replanning after a failure.
 6. Faults are injected early in the tour (first eligible operation, D7), n = 2 per fault (P-187 #11 a); detection on
    n instances is not a detection rate.
 7. Controllers and monitor thresholds were set on development and pilot seeds; margins (A5-tau on straddle at
-   0.103-0.104 N·m against 0.1 log-only; TF5 +0.04 s against +0.2 s in 28143) are stated, not guaranteed. **The thinnest judged margin of all is the twist of the core in a turn: 1.776° of 2.0° in PR4** (s28181, turn t18, L2), next 1.708° (s28173, t14); PR3 had 1.751°, D10 1.817°. Handoff translation: 0.239 mm of 1 mm in PR4, 0.330 mm in D10. The A7d C2c rule and the P2/P4 thresholds were chosen after seeing the D10
+   0.103-0.104 N·m against 0.1 log-only; TF5 +0.04 s against +0.2 s in 28143) are stated, not guaranteed. **The thinnest judged margin of all is the twist of the core in a turn: 1.776° of 2.0° in PR4** (s28181, turn t18, L2), next 1.708° (s28173, t14); PR3 had 1.751°, D10 1.817°. **The one tour above the limit with aiming was none of a practice round:** 887114, 2.12° (item 19). Handoff: 0.343 mm of 1 mm (PR2) and 0.731° of 2° (PR4) at most. The A7d C2c rule and the P2/P4 thresholds were chosen after seeing the D10
    records (§0.17); their offline margins (C2c clean decisions within 0.30 s; P4 0.588/0.618 mm on aperture, 0.554 N
    against 5 N, 3.255 mm against 10 mm on 100 held carries; "A empty" 55.107 mm against 45 mm) are stated, not
    guaranteed.
@@ -1711,8 +1701,8 @@ any round-2 record; §0.12, §0.17):**
    latency is reported beside it. The exception for a cube that still touches a finger at the end of the recording was
    made after D45 (P-294, P-295); without it one of five one-layer and three of five two-layer drops there would have failed. How long the cube may lie on a finger before the robot stops has no limit.
 9. The run shares the machine with another project's jobs (P-185 (3)); wall time and real-time factor are affected.
-10. During every carry the cube slides about 1-2 mm in arm A's grip (up to 1.847 mm per carry and 3.119 mm over one holding stretch in PR4), along A's approach axis and in the pad plane, in this simulation's
-    contact model. It is reported, not judged (§5.3), and it is removed when A releases at the next handoff. Its driver
+10. During every carry the cube slides about 1-2 mm in arm A's grip (up to 1.847 mm per carry, PR4, and 3.328 mm over one holding stretch, PR3), along A's approach axis and in the pad plane, in this simulation's
+    contact model. It is reported, not judged (§5.3): there is no limit for it, so a larger slip would not fail a tour by itself. It is removed when A releases at the next handoff. Its driver
     is not identified: not gravity on compliant pads (net motion against gravity in 67/68 carries, D32). D32's four-arm
     replay is authorised after the pilot, not blocking the freeze (P-187 N-R3-7 a): the four-arm replay had not run at the freeze. `INFERENCE`: a real gripper may behave differently.
 11. RL is not part of this gate (P-168 R-3). The R-3 ledger (D31, `04a9baf`) finds no skill that qualifies for RL
@@ -1728,7 +1718,7 @@ any round-2 record; §0.12, §0.17):**
 13. The records keep no full simulator state (P-186 (6)); later camera re-rendering (G5) depends on deterministic
     re-simulation, shown so far by bitwise regressions on development prefixes (`874558e`, `460cec1`).
 14. The per-tour low-memory wait (§7.3) was coded after the D10 pilot (P-186 (3)); brief #3 a had asked for it before
-    the pilot. It is tested with fake executors (`5d0b43c`, `7060f9e`) and, if it waits, in the pilot of record; the fault tours fly after the freeze (P-290) and prove nothing for this text.
+    the pilot. It is tested with fake executors (`5d0b43c`, `7060f9e`) and, if it waits, in a flown tour. It never did: in none of the 36 tours of the four rounds did the runner have to wait, so the rule has not been tried in a real run.
 15. **Four practice rounds, each reported with any G4 result:** D10 failed (2 of 6: three false alarms of the drop check, one cube lost by a defect of the compiler), PR2 failed (7 of 10: a turn above 2.0 degrees in all three failed tours, and in one of them two refused grasps), PR3 passed 10 of 10 under an exception for one restart (P-223), PR4 passed 10 of 10 (P-287). At first two were allowed, and round 3 had been called the last. After each of the first three something was changed: the carry, the compiler, the drop check and the memory use after D10 (P-194, P-195, P-198); the scope after PR2 (P-211); aiming and the drop check after PR3 (P-277). The robot of the scored run has been flown in PR4 only: 10 tours, 166 judged handoffs.
 16. **A7d detector limits** (P-198): partial-load drops of the 28143 type are missed by C2c's window, as by the earlier
     rule; a real drop whose first window is reversed or rising is delayed 0.15 s per re-check (up to the 0.6 s
@@ -1737,12 +1727,23 @@ any round-2 record; §0.12, §0.17):**
     rule, a drop on any 0.15 s window mean below 0.11 N with no re-check (`seq_tour.py:367-376`; P-198 does not change it; §9.2); `FACT` (committed records, read-only scan 2026-12-18): it armed in no clean record (D10: 33 A7d
     releases, D46: 7) and only in the two TF5 28143 reruns of P-184.
 17. **Fault paths at the frozen code** (P-188 D-3 a, P-202 (2), P-211 (a), P-290): until the planned-fault tours no fault tour has been flown with today's robot. They fly one tour per fault, after the freeze; five of five would still fit a failure rate of up to 45 % per tour. Every scored fault tour uses c1.
-18. **The cube states are stored readings** (⟦STORED STATES: the row that records this limitation; none exists yet⟧; decided under P-214 after the G6 closure review, `experiments/D49_g6_offline/REVIEW_DRAFT_v3_CLOSURE.md` §2 (d)): the cube states in the records (at the
+18. **The cube states are stored readings** (recorded under P-214, not decided: the user has not answered on it; ⟦STORED STATES: its row in the log. A draft is there, C8 in `patches/FREEZE_COMMIT_EDITS.md` section 2.10, never entered⟧; from the G6 closure review, `experiments/D49_g6_offline/REVIEW_DRAFT_v3_CLOSURE.md` §2 (d)): the cube states in the records (at the
     start, after each turn, at the end) are labels read by the simulator's oracle, which the controller does not use.
     The poses behind them are not saved, so the states can be checked against the moves but not recomputed; for that the tour has to be run again (§7.6).
-19. **The controller was changed after PR3, for the quantity that is scored** (`FACT`). (a) *Aiming.* Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. It lays the cube near arm B's roll axis; how well depends on a forecast of where the cube will lie (`RCA_G4.md` version 2, `09197599`; review `67825e1b`). The rule reads only the plan and the fixed numbers (sha256 `d2afdcefbd1aa87b43bf090e04410a6f6919b90ef1567384e8c60773df3ae051`, frozen); no value of the running simulation enters it, and only contact moves the cube (P-16). Its numbers come from the true cube pose of development runs, and it was made to lower the very quantity that G4 limits to 2.0 degrees. It was tried on thirteen half turns of PR3 (NOT DECIDED, P-256) and on ten new development tours (LESS TWIST, P-271; chance test 0.043; 38 % less **mean square** of the twist against copies without the angle, which is a twist about 21 % smaller; uncertain, 3 to 64 % of the mean square; against the robot of rounds 2 and 3 about 23 % of the mean square, a twist about 12 % smaller; neither is the true gain (P-275); in three of the ten tours it was more; no half turn was brought from above the limit to below it). The angle in the hand before a turn becomes larger, not smaller. A better rule for quarter turns was known before PR4 and was not used, because its gain rests on one turn; both forecasts were written down beforehand (P-283). In PR4 arm A aimed at all 27 half turns; the largest twist of the core in any turn was 1.776 degrees of 2.0, and the mean square over the 27 half turns 0.73 deg². PR4 has no comparison without aiming, so it does not show that aiming made it pass (P-287). (b) *Drop check.* Before a stop the robot looks again while arm B's fingers stand at a cube's width, at most 0.6 s. The change was made after a reckoning on PR2 and PR3 that the check of P-198 might stop about one in four scored runs by mistake (P-227). The older check before it had stopped tours by mistake, one of them with one-layer receives (D10, s28147, handoff 13). The check of P-198 had stopped none, but in 7 of 208 one-layer releases only its second or third look was good enough. The new part has never prevented a real false alarm in a flown tour: 0 in PR4 (83 releases, 2 looked at twice, both by the older rule). (c) *A fourth practice round* was allowed after the third had been called the last (P-209, P-277). (d) G2 tested the turn itself with a cube that was not laid at an angle on purpose; it supports G4's half turns less directly than before.
+19. **The controller was changed after PR3, for the quantity that is scored** (`FACT`). (a) *Aiming.* Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. It lays the cube near arm B's roll axis; how well depends on a forecast of where the cube will lie (`RCA_G4.md` version 2, `09197599`; review `67825e1b`). The rule reads only the plan and the fixed numbers (sha256 `d2afdcefbd1aa87b43bf090e04410a6f6919b90ef1567384e8c60773df3ae051`, frozen); no value of the running simulation enters it, and only contact moves the cube (P-16). Its numbers come from the true cube pose of development runs, and it was made to lower the very quantity that G4 limits to 2.0 degrees. It was tried on thirteen half turns of PR3 (NOT DECIDED, P-256) and on ten new development tours, picked for half turns (LESS TWIST, P-271). **Nine of these ten tours would have passed G4's rules. The tenth, 887114, failed by the very quantity that aiming is for: a half turn twisted the core by 2.12 degrees with the angle, limit 2.0 (2.83 without it).** Numbers of that test (chance test 0.043, passed only just; 38 % less **mean square** of the twist against copies without the angle, which is a twist about 21 % smaller; uncertain, 3 to 64 % of the mean square; against the robot of rounds 2 and 3 about 23 % of the mean square, a twist about 12 % smaller; neither is the true gain (P-275); in three of the ten tours and in 9 of the 27 half turns it was more; without the three turns that twisted most without the angle the 38 % are 22 %; no half turn was brought from above the limit to below it). The angle in the hand before a turn becomes larger, not smaller. A better rule for quarter turns was known before PR4 and was not used, because its gain rests on one turn; both forecasts were written down beforehand (P-283). In PR4 arm A aimed at all 27 half turns; the largest twist of the core in any turn was 1.776 degrees of 2.0, and the mean square over the 27 half turns 0.73 deg². PR4 has no comparison without aiming, so it does not show that aiming made it pass (P-287). **So far 1 of 54 aimed half turns in new tours was above the limit** (27 in that test, 27 in PR4), and the scored run will have some 38 (`67825e1b`): a turn above 2.0 degrees there would be no rare event (`INFERENCE`; how likely it is: §6). (b) *Drop check.* Before a stop the robot looks again while arm B's fingers stand at a cube's width, at most 0.6 s. The change was made after a reckoning on PR2 and PR3 that the check of P-198 might stop about one in four scored runs by mistake (P-227). The older check before it had stopped tours by mistake, one of them with one-layer receives (D10, s28147, handoff 13). The check of P-198 had stopped none, but in 7 of 208 one-layer releases only its second or third look was good enough. The new part has never prevented a real false alarm in a flown tour: 0 in PR4 (83 releases, 2 looked at twice, both by the older rule). (c) *A fourth practice round* was allowed after the third had been called the last (P-209, P-277). (d) G2 tested the turn itself with a cube that was not laid at an angle on purpose; it supports G4's half turns less directly than before.
 20. **What PR4 does not show** (P-287): it has no comparison without aiming, and the new part of the drop check acted in none of its tours. The gaps of the plans are those of the places the robot is sent to, not of the places it reaches (§3.3 (2)).
 21. **The rules of this text were written by those who built the robot, after seeing it fly.** What was changed after results were seen, and in which direction, is listed in §0 item 12. The second readers were AI assistants.
+22. **Joint ranges wider than the maker's data sheet.** The model lets joint 2 of each arm go to 120 degrees and joint 4 to -11. Both values are the maker's own (robot description, developer manual); its data sheet for this revision (1305) ends at **116 and -6** (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md`, sources RM-05 and RM-07; the sheet itself was not opened again for this text). **In PR4 2 of 47 carries, in 2 of 10 tours (draws 528179 and 528180), go to 120.0 degrees at arm A's joint 2, 4 degrees beyond the sheet;** in all four rounds 19 of 179 carries in 12 of 36 tours. Joint 4 stays inside it in every plan of the four rounds. A robot with the narrower range could not fly these plans as they are. The narrower ranges had been approved (P-17, P-97 (4)) and were never switched on; what follows from that is not decided (P-223). "Feasible" in this text means: within the ranges of the model. ⟦JOINT RANGES: the user's word, go on with the wider ranges and say so, or narrow them, which means new plans, a new practice round and a new freeze (P-210 (2)); and the number of carries and tours above 116 degrees in the scored plans⟧
+23. **In the simulation the wrist of arm B turns back faster than the real one can.** After each turn arm B's last joint turns back in one second, the hand open but still around the cube, which arm A holds. For a way back of 180, 270 or 360 degrees the commanded peak is 283, 424 or 565 degrees per second; the maker states at most 180, and the project's own limit of the same size (R2-17, kept by P-97 (4)) was not built in. In PR4 this concerns 34 of 60 turns (22, 7 and 5), in PR3 29 of 60. The real speed is not recorded. The same joint comes close to its end stop: to 2.9 degrees in PR4 and 2.2 at the closest in the rounds before (commanded; no record holds the angle and no code checks it). At the stop a turn would end short, or the tour would stop.
+24. **Commands the real arm does not take.** Both arms are controlled by joint torques. The real xArm accepts only positions or speeds (P-134).
+25. **One measuring program.** The angle of a turn, the twist and the slip of the cube in arm A's hand, the drift of the other layers and the pressing of cubies into each other are measured by one program during the run and stored, and both judges read the stored values. That both agree does not test the measuring. Twist and slip can be worked out again from the poses stored at the end of each phase (done for the 140 turns of D10, PR2 and PR3: the same values), but these poses come from the same run. Turn angle, drift and pressing cannot be worked out again without a new run.
+26. **Sinking pads are not judged.** The finger pads sink into the cube by up to 2.0 mm (PR4: 2.009). This is recorded, no criterion judges it, and it is not shown that real pads do the same.
+27. **Not visible in the records:** force peaks shorter than 5 ms, the forces between cubies, and the first seconds of each tour (the pick-up from the stand), for which only summary values exist.
+28. **The drop check can stop a good tour by mistake.** One such stop fails the tour, and with it G4. For the rule before round 4 the chance of at least one false stop in 20 clean tours was reckoned at about 23 % (0 to 53 %; it rests on 15 tours, and one single release makes most of it). For today's more patient rule it was not reckoned from flown tours; in PR4 there was none in 83 releases. An "ok" means that arm B carries weight, not that arm A has let go: in 59 of 82 releases of PR3 arm A still touched the cube.
+29. **Tested length.** No tour of the four rounds had more than 33 operations or 20 handoffs; the scored tours can have up to 24 handoffs (§0 item 3).
+30. **The start sequence.** Each tour begins with the start B1c (arm A first closes to a wide cage, squares the cube, then grips), not with the start that passed G2. B1c was checked only in unscored runs; the separate re-validation foreseen in P-160, P-163 and P-164 (7) was not carried out. The scored run tests it only for G4's start range and as part of a whole tour.
+31. **Assumed noise of the force sensor.** The drop check was built and judged with noise of 0.1 N, independent in each sample, without drift. A real sensor may behave differently.
+32. **One computer.** That a run repeats exactly was shown on one computer with one set of versions only.
 
 ## Appendix A. Failure-reason table (P-187 #8 a; order P-188 F-order a; FRP Q2; report only)
 The runner records `OTHER` for a harness exception or a void start (with the traceback or `void_reasons`). For every
