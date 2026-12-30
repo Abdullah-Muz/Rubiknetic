@@ -835,7 +835,10 @@ def check_fault(rec: dict, trial: dict | None, fid: str, trace_loader, F: Fails,
     k = rn.get(fop)
     tag = next((t for i, t, _ in turn_ops(ops) if i == fop), None)
     att = attempts_of(rec, k) if k is not None else None
-    # S1: expected decision (§4.1) at the faulted op, confirmed by the audit
+    # S1: expected decision (§4.1) at the faulted op, confirmed by the audit; "a missed or wrong detection fails the
+    # signal" (STEP4_FAULT_BLOCK_PROPOSAL.md §4), wherever in the tour
+    if rec.get("missed_detections") != []:
+        F.add("5.5 S1", f"missed_detections = {str(rec.get('missed_detections', 'absent'))[:200]}")
     if fid == "TF1":
         if ss is not None:
             F.add("5.5 S1", f"TF1: SAFE_STOP {ss}")
@@ -858,9 +861,14 @@ def check_fault(rec: dict, trial: dict | None, fid: str, trace_loader, F: Fails,
             if fid == "TF4" and not ("R2" in comps and set(comps) <= {"jam_stop", "R2"} and r2):
                 F.add("5.5 S1", f"TF4: reason {ss.get('reason')!r}, R2 fired {r2} (expected R2; jam_stop alone "
                                 f"fails)")
-            if isinstance(m, dict) and norm_move(m.get("observed_move")) == norm_move(
-                    next(c for i, _, c in turn_ops(ops) if i == fop)):
-                F.add("5.5 S1", f"{fid}: the audit does not confirm a failed turn (observed move = commanded)")
+            # a turn has failed if it ended as another move, or with a recorded error or drift above §5.2's limits (§5.5); a
+            # value that is missing shows nothing (§5.1: missing is never a pass)
+            if (isinstance(m, dict) and norm_move(m.get("observed_move")) == norm_move(
+                    next(c for i, _, c in turn_ops(ops) if i == fop))
+                    and not any(_num(m.get(q)) and abs(m[q]) > lim for q, lim in (
+                        ("turn_error_deg", TURN_ERR_MAX_DEG), ("nontarget_drift_deg", DRIFT_MAX_DEG)))):
+                F.add("5.5 S1", f"{fid}: the audit does not confirm a failed turn (observed move = commanded, no turn error "
+                                f"or drift recorded above its limit)")
         elif fid == "TF5":
             if comps not in (["A7d: drop suspected"], ["A2/I1 failed (A separated)"]):
                 F.add("5.5 S1", f"TF5: reason {ss.get('reason')!r} (expected A7d drop or A2/I1 failed "
@@ -1480,10 +1488,17 @@ def check_run(repo: Path, out: Path, trials_file: Path, require_artifacts: bool)
             inv.append(f"{tid}: record does not parse")
             continue
         R["records"][tid] = rec
+        # §7.3: a program error after the first step is a failing record; the tour returned nothing, so the fields it writes
+        # itself and its arrays do not exist. §7.2: a void start fails the trial; it has no arrays. Neither is INVALID, and
+        # neither can pass (5.1 harness, 5.1 pre-t0). What such a record does carry is still checked.
+        crashed = isinstance(rec.get("harness_exception"), str) and rec["harness_exception"] != ""
+        no_arrays = (crashed or (rec.get("void") is True and rec.get("void_start") is True)) and rec.get("array_files") == {}
         af = rec.get("array_files") if isinstance(rec.get("array_files"), dict) else {}
         for name in ("trace", "signals"):
             ap = out / str(e) / f"{tid}.{name}.npz"
             want = (x.get("arrays") or {}).get(name)
+            if not ap.is_file() and no_arrays and want is None:
+                continue
             if not ap.is_file():
                 inv.append(f"{tid}: {name} array missing")
                 continue
@@ -1504,6 +1519,8 @@ def check_run(repo: Path, out: Path, trials_file: Path, require_artifacts: bool)
                   ("replacement_r", rec.get("replacement_r"), t.get("r")),
                   ("plan_sha256", rec.get("plan_sha256"), t.get("plan_sha256"))]
         for name, got, want in checks:
+            if crashed and name in ("seed", "hold") and name not in rec:
+                continue
             if got != want:
                 inv.append(f"{tid}: record {name} {str(got)[:80]!r} != manifest/ledger {str(want)[:80]!r}")
         sk = rec.get("start_k")
@@ -1517,23 +1534,24 @@ def check_run(repo: Path, out: Path, trials_file: Path, require_artifacts: bool)
             notes.append(f"{tid}: written by start {sk}, ledgered by start {x.get('start')} (reconciled at a resume)")
         if _int(sk) and 1 <= sk <= K and rec.get("start_head") != starts[sk - 1].get("head"):
             inv.append(f"{tid}: start_head != HEAD logged by start {sk}")
-        if norm_seq(rec.get("moves")) != norm_seq(t.get("sequence")):
+        if not (crashed and "moves" not in rec) and norm_seq(rec.get("moves")) != norm_seq(t.get("sequence")):
             inv.append(f"{tid}: record moves {rec.get('moves')!r} != registered sequence")
         f = rec.get("fault")
-        if (f.get("id") if isinstance(f, dict) else f) != t.get("fault") or \
-                ((f or {}).get("op") if isinstance(f, dict) else None) != t.get("fault_op"):
+        no_fault_field = crashed and "fault" not in rec
+        if not no_fault_field and ((f.get("id") if isinstance(f, dict) else f) != t.get("fault") or
+                                   ((f or {}).get("op") if isinstance(f, dict) else None) != t.get("fault_op")):
             inv.append(f"{tid}: record fault {f} != registered ({t.get('fault')}, {t.get('fault_op')})")
-        if not str(rec.get("plan", "")).endswith(str(t.get("plan"))):
+        if not (crashed and "plan" not in rec) and not str(rec.get("plan", "")).endswith(str(t.get("plan"))):
             inv.append(f"{tid}: record plan {rec.get('plan')!r} does not name the manifest plan")
         try:
             plan = json.loads((repo / t["plan"]).read_text(encoding="utf-8"))
-            if plan_op_codes(plan) != op_list(rec):
+            if not (crashed and "ops" not in rec) and plan_op_codes(plan) != op_list(rec):
                 inv.append(f"{tid}: record ops differ from the hashed plan's operations")
         except (OSError, KeyError, json.JSONDecodeError, TypeError):
             pass
         if "pass" in rec:
             inv.append(f"{tid}: record carries a 'pass' key (P-187 #7 a: a second verdict path)")
-        if (FAULT_BLOCK.get(t.get("fault"), "?") != FAULT_BLOCK.get(f.get("id") if isinstance(f, dict) else f, "!")):
+        if not no_fault_field and (FAULT_BLOCK.get(t.get("fault"), "?") != FAULT_BLOCK.get(f.get("id") if isinstance(f, dict) else f, "!")):
             inv.append(f"{tid}: record kind does not match its registered block")
     for kk in seen:
         if kk not in set(keys):
@@ -1790,7 +1808,7 @@ def main(argv=None) -> int:
     failed = [tid for tid in scored_tids if tid in judged and not judged[tid]["pass"]]
     if R["invalid"]:
         status = "INVALID"
-    elif failed and missing:
+    elif failed and missing or missing and (R["kill_resume"].get("starts") or 0) >= MAX_STARTS:     # §7.3, P-192 NR1 a
         status = "NOT PASSED"
     elif missing:
         status = "INCOMPLETE"
