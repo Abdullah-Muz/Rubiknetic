@@ -38,6 +38,9 @@ FREEZE = (  # what the freeze commit itself brings: patches of APPLY_ORDER_R4.md
     ("03R, 07, 08, SC1_01, SC1_02, FC1, B1 to B5, C1R4", "P-202, P-212, P-217, P-278", "no", "tools, tests, one more check of the grip"),
     ("E1R4", "no row of its own", "no", "can only refuse a start"),
     ("Y3a, Y3b, Y3d, Y6", "P-300, rules 2, 3, 4 and 6", "no", "Y3a: NOT PASSED in place of INVALID; Y3b and Y6 can only fail a tour or the run; Y3d freezes the second judge"),
+    ("Y7", "P-300, rule 6", "no", "a crash of our own or a second unexplained stop is NOT PASSED by the program, too; a lost tour without a repeat is no PASS"),
+    ("Y9", "P-300, rule 6", "YES", "after a power cut in the middle of a line the run can be resumed; until then it would have ended there"),
+    ("Y10", "P-300, rule 6", "no", "words of the line at 120 hours"),
 )
 SKIP = ("trial: ", "STAND-IN: ")                                                 # commits of the trial itself
 

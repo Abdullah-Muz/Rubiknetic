@@ -69,13 +69,14 @@ LIKELIER = (
     "    6. the repairs of the carry and of the compiler (P-194, P-195): after a lost cube in D10;\n"
     "    7. a drawn tour that touches is replaced by the next draw (P-278); flown as it is, it would very likely fail;\n"
     "    8. a drawn tour in which arm A cannot reach a turned place is replaced, too (P-300, rule 1); it could not have passed;\n"
-    "    9. after 120 hours of computing the run goes on (P-300, rule 6); stopped there, it would be NOT PASSED.\n"
+    "    9. after 120 hours of computing the run goes on (P-300, rule 6); stopped there, it would be NOT PASSED;\n"
+    "    10. after a power cut in the middle of a line of its own log the run can go on (P-300, rule 6); before, it would have ended there.\n"
     "    Older, decided before D10 had flown: edges 5, 6 and the rank-8 carry are left out (P-183 D1, P-184, P-188 G-1 c); a successful second try at a handoff does not fail a clean tour (P-183 D4 (a)); TF5's 0.2 s count from the last contact (P-185 (2)) and its "
     "second way to stop is accepted (P-187 #10 a). More practice rounds than planned were flown (two were allowed, then three, then four): that does not change the scored run's rules, but it gave more tries to find a robot that passes.")
 HARDER = (
     "**What makes a pass harder or can only take it away:**\n"
-    "    1. one crash of our own program ends the run as NOT PASSED, also in a repeat after 30 good tours, and so does a second interruption without a shown cause (P-300, rule 6); before, both were resumed;\n"
-    "    2. every tour lost in flight is flown once more after the run and must be identical (rule 6); before, only two tours were;\n"
+    "    1. one crash of our own program ends the run as NOT PASSED, also in a repeat after 30 good tours, and so does a second interruption without a shown cause (P-300, rule 6); the verdict program finds it in the logs by itself; before, both were resumed;\n"
+    "    2. every tour lost in flight is flown once more after the run and must be identical (rule 6), and without that there is no PASS; before, only two tours were;\n"
     "    3. a program error in a planned-fault tour fails the run (rule 2); before, it made the run INVALID;\n"
     "    4. a release in which arm A's fingers were never seen to part fails its tour (rule 3); before, one judge passed it;\n"
     "    5. both judges must pass the run and agree on every tour (rule 4); before, one judge decided;\n"
@@ -90,10 +91,19 @@ Y3A = ("A program error after the first step is a failing record in a clean tour
        "names no fault to compare with the registered one.")
 Y3B = ("A release whose parting of arm A's fingers was never seen has decided nothing; the record is NOT_CHECKABLE and fails (P-300, rule 3). It was seen in all 83 releases of round 4 and in every release of D45.")
 Y3C = ("Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them. The result is PASS only if both say so and agree on every tour: pass or fail, first failing criterion, all failing criteria "
-       "(`verify_g4.py --compare`, exit 0). If one judge does not pass the run, the result is not PASS. If both pass it but differ in a criterion, the result is held back until the cause is shown from the records. A mistake in a judge may be repaired only by a decision "
-       "of the user, with the readings of both judges before and after the repair in the report; no tour is flown again for it (P-300, rule 4).")
+       "(`verify_g4.py --compare`, exit 0). In every other case the result is not PASS (P-300, rule 4). Both judges are frozen: neither is changed for this run. If one of them is shown to be wrong, the report gives both readings and the cause, the result stays as it is, and what follows is a "
+       "new decision of the user.")
 Y3D = "The second judge `tools/verify_g4.py` and the write guard it loads from `tools/verify_g1.py` are frozen, too (P-300, rule 4)."
-Y6 = "`verdict.py` is then given the event in words (`--failed-by-rule`); it says NOT PASSED and names what the records alone would have given (P-300, rule 6)."
+OUTSIDE = ("The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no "
+           "row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says \"always resumed\" and names no limit; his word on the six starts⟧")
+INSIDE = ("- *Inside*: a python crash line of the run; a Python error of our own that ended a start (any but `MemoryError`, `OSError` and Ctrl-C; the runner's own errors count, too); three failed attempts to begin a tour; or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** "
+          "if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before "
+          "(crash rule 2). It is stated with `verdict.py --failed-by-rule \"...\"`; that verdict is final by itself and waits for no re-run. ")
+WRITTEN = ("- **Written down before every resume and every further re-run:** one line in `scored_logs/INTERRUPTIONS.txt` for each start and each re-run that did not end by itself, \"start 2: outside | why, evidence\", or \"rerun 4: ...\" (the number in `STARTS.txt` or in `SELFCHECK_RUNS.txt`); a start that waited for memory in vain "
+           "needs none. The launcher refuses a resume that these rules forbid or whose cause is not written down. `verdict.py` reads the same file and the start logs: \"inside\" once, \"not shown\" twice, or a Python error of our own in a log or a re-run gives NOT PASSED, final; a cause that is missing or a lost tour without an identical "
+           "repeat is no PASS. What the files say of the cause is still the word of whoever wrote it; the evidence is what a second reader checks.")
+CUT = ("A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: what stands behind the last line end is copied to `set_aside/`, cut off, and named in the next start's own line (P-300, rule 6). A finished line that does not parse stays INVALID (§7.4); there is no repair. "
+       "⟦TO SETTLE D6: the same in the log of the re-runs, `SELFCHECK_RUNS.txt`, is not repaired; such a run would read INVALID, although rule 6 says an interruption from outside is always resumed⟧")
 
 CHANGED = [  # row, what it said, what holds now (CLAIM_ROUND4.md section 2, brought up to 2026-12-30)
     ("P-183 D9, D2; P-187 #12 a", "both grips, balanced; even seeds one layer, odd seeds two", "one-layer grip (c1) in every tour (P-211)"),
@@ -132,13 +142,9 @@ def rules_text() -> str:
     return "\n".join(out)
 
 
-# ---- open differences between the words of P-300 and the approved patches: marked, not smoothed over ------------------------------------------------------------
+# ---- open differences between the words of P-300 and the text: marked, not smoothed over ------------------------------------------------------------
 SETTLE = {
-    "D1": "rule 6 says one crash of our own program ends the test; by the text here only a crash with a line of the kernel or of WSL, or a worker above 1.5 GB, does. A Python error that ends the runner, or a worker that disappears without such a line, is \"not shown\" and may be resumed once",
-    "D2": "rule 6 says too much memory counts as a crash; the text here names the worker, and only when it was ended. The runner above 1.5 GB is neither \"outside\" nor \"inside\", and a worker that grows above it and goes on is not stopped",
-    "D3": "rule 6 says an interruption from outside is always resumed; the text here allows six starts in all, and then the run is NOT PASSED",
-    "D4": "rule 4 says the test only passes if both judges agree; the text here lets the user repair a judge after the run, and both judges are frozen: after a repair `verdict.py` finds a changed frozen file and says INVALID",
-    "D5": "rule 6 says the run continues after 120 hours; the text here keeps an exception, a reason written down before the launch",
+    "D2": "rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported",
 }
 
 
@@ -287,7 +293,7 @@ EDITS = [
     ("**Decided (F2, ⟦FILL: DECISION_LOG row⟧):** a scored run that stops", "", "**Decided (F2, P-202 (2)):** a scored run that stops"),
     ("(`verdict.py` `stopped_incomplete`, ⟦FILL: commit⟧).", "", "(`verdict.py` `stopped_incomplete`, in the freeze commit)."),
     ("(decided, F3, ⟦FILL: DECISION_LOG row⟧);", "", "(decided, F3, P-202 (2));"),
-    ("- **Reported:** one-sided 95 % Clopper-Pearson", "", "- **Two judges.** " + Y3C + " " + settle("D4") + "\n- **Reported:** one-sided 95 % Clopper-Pearson"),
+    ("- **Reported:** one-sided 95 % Clopper-Pearson", "", "- **Two judges.** " + Y3C + "\n- **Reported:** one-sided 95 % Clopper-Pearson"),
     ("the failure reason of every failing record (§7.1, report only).", "",
      "the failure reason of every failing record (§7.1, report only); every plan replaced and why (§3.3), every interruption (§7.3), which rule stopped each fault tour, and whether it was the watch (§0.17 (d)).\n\n"
      "### 5.7 The words for a pass (P-282, P-211 (b))\n"
@@ -304,7 +310,7 @@ EDITS = [
     ("**Decided (O-5 A, ⟦FILL: DECISION_LOG row⟧, as P-187 #18 a reads):** only the D10 pilot and the scored run count against the cap; the pre-freeze pilot of record (round 2), the D41 replays, the D46 checks, the P-194 regression, the D-3 smoke tours and the D45 injection tests (if approved) are reported with their wall time but not counted.", "",
      "**Decided (O-5 A, P-202 (2), as P-187 #18 a reads):** only the D10 pilot and the scored run count against the cap; practice rounds 2, 3 and 4, the aiming tests, the replays and regressions, D45 and the planned-fault tours are reported with their wall time but not counted."),
     ("`D10_COMPUTE_H` = 8.95 (⟦FILL: freeze commit⟧),", "", "`D10_COMPUTE_H` = 8.95 (in the freeze commit),"),
-    ("unless a reason written down before the scored launch applies; the runner does not stop itself.", "", "unless a reason written down before the scored launch applies " + settle("D5") + "; the runner does not stop itself."),
+    ("unless a reason written down before the scored launch applies; the runner does not stop itself.", "", "without an exception (P-300, rule 6); the runner does not stop itself."),
     ("against about 82 h modelled (`INFERENCE`).", "", "against about 82 h modelled. From the hours of PR4 (1.8 to 2.1 per whole tour) about 50 to 55 h, with D10's 8.95 h about 60 (`INFERENCE`)."),
     ("| Option | N_clean (c1 / straddle) | Upper bound 0/N (rule of 3) |", "9.5 % (10 %) |", "| Option | N_clean | Upper bound 0/N (rule of 3) |\n|---|---|---|\n| A | 10 | 25.9 % (30 %) |\n| **B (decided, P-183 D2; all c1 since P-211 (a))** | **20** | **13.9 % (15 %)** |\n| C | 30 | 9.5 % (10 %) |"),
     ("0.40 at 3 %, 0.21 at 5 %. Per hold (10 clean tours) the 0/10 upper bound is 25.9 %.", "",
@@ -320,10 +326,10 @@ EDITS = [
     ("- **Cause of an interruption (decided before the freeze, ⟦FILL: crash rules row⟧;", "", "- **Cause of an interruption (decided before the freeze, P-300, rule 6;"),
     ("while the run and the §7.6 re-runs go on, ⟦FILL: recorder commit⟧),", "", "while the run and the §7.6 re-runs go on, `tools/scored_run_recorder.py`, `e01518be`),"),
     ("(not frozen, ⟦FILL: recorder commit⟧) must exit 0:", "", "(not frozen, `e01518be`) must exit 0:"),
-    ("there is no choice, so no result can influence it (rule 1).", "", "there is no choice, so no result can influence it (crash rule 1). " + settle("D3")),
-    ("(F2, §5.6), where it was a resumable interruption before (rule 2).", "", "(F2, §5.6), where it was a resumable interruption before (crash rule 2). " + settle("D2")),
-    ("cannot hit different tours and still end in PASS (rule 3).", "", "cannot hit different tours and still end in PASS (crash rule 3). " + settle("D1")),
-    ("so `--run-stopped` cannot express this and the verdict tool may still print PASS; the report states NOT PASSED with this rule, beside the verdict tool's output.", "", "so `--run-stopped` cannot express this. " + Y6),
+    ("The run is then **always** resumed, within the 6 starts,", "no result can influence it (rule 1).", OUTSIDE),
+    ("- *Inside*: a python crash line of the run,", "a resumable interruption before (rule 2).", INSIDE + settle("D2")),
+    ("cannot hit different tours and still end in PASS (rule 3).", "", "cannot hit different tours and still end in PASS (crash rule 3). Starts and re-runs count together."),
+    ("All records exist by then, so `--run-stopped` cannot express this", "beside the verdict tool's output.", "`--failed-by-rule` states it, or the verdict finds it by itself; it is not an INVALID, although no identical repeat exists."),
     ("- **Launch procedure (P-186 (5)):** the D10 pilot and the scored run are started", "", "- **Launch procedure (P-186 (5)):** the practice rounds and the scored run are started"),
     ("The pilot of record has its own launcher and folder (`FACT`:", "The pilot of record starts from a clean, committed HEAD (FRP N7):", "Each later round has its own launcher and folder; PR4 ran from a clone of its own (`experiments/E9_scored_g4/pilot_r4/`), from a clean, committed HEAD:"),
     ("The pilot of record runs the merged runner, which logs", "", "Every round since runs the merged runner, which logs"),
@@ -415,6 +421,11 @@ EDITS = [
     ("for that the tour has to be run again (§7.6).", "", "for that the tour has to be run again (§7.6).\n19. " + AIMING + "\n"
      "20. **What PR4 does not show** (P-287): it has no comparison without aiming, and the new part of the drop check acted in none of its tours. The gaps of the plans are those of the places the robot is sent to, not of the places it reaches (§3.3 (2)).\n"
      "21. **The rules of this text were written by those who built the robot, after seeing it fly.** What was changed after results were seen, and in which direction, is listed in §0 item 12. The second readers were AI assistants."),
+    ("A broken line in `STARTS.txt` or `LEDGER.txt` stays INVALID (§7.4); there is no repair.", "", CUT),
+    ("- The report lists every interruption with its class,", "", WRITTEN + "\n  - The report lists every interruption with its class,"),
+    ("Only a real stop is stated to the verdict: `--run-stopped abandoned`, or `--run-stopped compute_cap` when such a written reason applies (F2).", "", "Only a real stop with tours missing is stated to the verdict (`--run-stopped`, F2); where rule 6 of P-300 ends the run, `--failed-by-rule` (§7.3)."),
+    ("the verdict is held pending only for the registered keys, so it does not notice a missing re-run of a lost tour, but it reads every attempt and a non-identical one makes the run INVALID.", "", "at that commit the verdict did not notice a missing re-run of a lost tour. Since 2026-12-30 it works the lost tours out by itself and says INCOMPLETE until each has an identical repeat; the tool is a second reading of the same. A repeat that is not identical makes the run INVALID."),
+    ("plus a failed reproducibility re-run (§7.6);", "", "plus a reproducibility re-run with another result (§7.6; a re-run that our own program broke off is NOT PASSED instead, §7.3);"),
     # ---- the crash rules 1 to 4 of the patch RW7 are not the rules 1 to 6 of P-300: named apart
     ("A second \"not shown\" interruption anywhere in the run applies rule 2:", "", "A second \"not shown\" interruption anywhere in the run applies crash rule 2:"),
     ("loses no tour and is resumed like rule 1.", "", "loses no tour and is resumed like crash rule 1."),
@@ -500,10 +511,10 @@ def words(s: str) -> str:
         "**Rule 1**\n\n" + q(Y2[:60], Y2[-50:]),
         "**Rule 2**\n\n" + q(Y3A[:60], Y3A[-50:]),
         "**Rule 3**\n\n" + q(Y3B[:60], Y3B[-50:]),
-        "**Rule 4**\n\n" + q(Y3C[:60], "⟧") + "\n>\n" + q(Y3D, Y3D),
+        "**Rule 4**\n\n" + q(Y3C[:60], Y3C[-50:]) + "\n>\n" + q(Y3D, Y3D),
         "**Rule 5:** in part 7.",
-        "**Rule 6, interruptions**\n\n" + q("- *Outside*: an out-of-memory kill", "⟧") + "\n>\n" + q("- *Inside*: a python crash line", "⟧") + "\n>\n" + q("- *Not shown*: anything else", "⟧") + "\n>\n" + q("- **Every tour lost in flight is re-run once", "(crash rule 4).")
-        + "\n>\n" + q("Inside (a crash line of the re-run's worker,", "a crash of our own in the run."),
+        "**Rule 6, interruptions**\n\n" + q("- *Outside*: an out-of-memory kill", "⟧") + "\n>\n" + q("- *Inside*: a python crash line", "⟧") + "\n>\n" + q("- *Not shown*: anything else", "count together.") + "\n>\n" + q("- **Every tour lost in flight is re-run once", "(crash rule 4).")
+        + "\n>\n" + q("Inside (a crash line of the re-run's worker,", "a crash of our own in the run.") + "\n>\n" + q(WRITTEN[:50], WRITTEN[-40:]) + "\n>\n" + q(CUT[:50], "⟧"),
         "**Rule 6, 120 hours**\n\n" + q("above the cap the line reads REPORT-AND-CONTINUE:", "the runner does not stop itself."),
     ))
     return f"""# The words for the scored G4 test, to be read before the freeze
@@ -567,7 +578,24 @@ As you read them:
 
 {quoted(rules_text())}
 
-As they will stand in the text ("crash rule 1" to "4" are the four parts of your rule 6). **Where a line says TO SETTLE, the text says something else than what you read; each needs your word:**
+**What your words did not say, and what you have not been told yet:**
+
+1. **Six starts.** "Always resumed" has a limit in the text: the first start and five more. A run that is still incomplete after the sixth is not passed. The number comes from the turning test G2 (P-129); no entry in the decision log sets it for this test. It makes passing harder.
+2. **Too much memory** counts as a crash only if the program is above 1.5 GB when it is ended. A tour that grows above that and finishes does not end the test (round 4 needed 0.7 GB).
+3. **A lost tour whose repeat is not identical** makes the test invalid, which is no pass either, but would allow a new test.
+4. **What ended a start** is written down by the assistant from the logs. The program checks what it can see by itself: errors of our own in the logs, missing causes, missing repeats.
+5. **A power cut while the log of the repeats is being written** would make the test invalid instead of being resumed. Nothing repairs that yet.
+
+**What was added to the programs after your yes, so that they do what you read** (none of it has been read by a second reader or applied):
+
+| Change | In plain words | Passing becomes |
+|---|---|---|
+| `Y7`, the judge | Until now it could print "passed" after a crash behind the last tour, or with a lost tour never flown again, and "invalid" for a crash in a repeat. Now each of these is "not passed" or "not yet", and a stated crash is final at once | harder |
+| `Y8`, the start program | It refuses to go on after a crash of our own or a second unexplained stop, and as long as nobody has written down what stopped the run | harder |
+| `Y9`, the runner | After a power cut in the middle of a line of its log the run can go on; the unfinished piece is kept and named. Until now the run would have ended there | easier: it does what "always resumed" says |
+| `Y10`, the runner | The line at 120 hours no longer mentions an exception | no difference |
+
+As they will stand in the text ("crash rule 1" to "4" are the four parts of your rule 6; what stands between ⟦ and ⟧ needs your word):
 
 {six}
 """

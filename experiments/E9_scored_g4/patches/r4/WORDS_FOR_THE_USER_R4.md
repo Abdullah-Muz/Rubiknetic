@@ -36,12 +36,13 @@ And what nobody may write:
 > 6. the repairs of the carry and of the compiler (P-194, P-195): after a lost cube in D10;
 > 7. a drawn tour that touches is replaced by the next draw (P-278); flown as it is, it would very likely fail;
 > 8. a drawn tour in which arm A cannot reach a turned place is replaced, too (P-300, rule 1); it could not have passed;
-> 9. after 120 hours of computing the run goes on (P-300, rule 6); stopped there, it would be NOT PASSED.
+> 9. after 120 hours of computing the run goes on (P-300, rule 6); stopped there, it would be NOT PASSED;
+> 10. after a power cut in the middle of a line of its own log the run can go on (P-300, rule 6); before, it would have ended there.
 > Older, decided before D10 had flown: edges 5, 6 and the rank-8 carry are left out (P-183 D1, P-184, P-188 G-1 c); a successful second try at a handoff does not fail a clean tour (P-183 D4 (a)); TF5's 0.2 s count from the last contact (P-185 (2)) and its second way to stop is accepted (P-187 #10 a). More practice rounds than planned were flown (two were allowed, then three, then four): that does not change the scored run's rules, but it gave more tries to find a robot that passes.
 
 > **What makes a pass harder or can only take it away:**
-> 1. one crash of our own program ends the run as NOT PASSED, also in a repeat after 30 good tours, and so does a second interruption without a shown cause (P-300, rule 6); before, both were resumed;
-> 2. every tour lost in flight is flown once more after the run and must be identical (rule 6); before, only two tours were;
+> 1. one crash of our own program ends the run as NOT PASSED, also in a repeat after 30 good tours, and so does a second interruption without a shown cause (P-300, rule 6); the verdict program finds it in the logs by itself; before, both were resumed;
+> 2. every tour lost in flight is flown once more after the run and must be identical (rule 6), and without that there is no PASS; before, only two tours were;
 > 3. a program error in a planned-fault tour fails the run (rule 2); before, it made the run INVALID;
 > 4. a release in which arm A's fingers were never seen to part fails its tour (rule 3); before, one judge passed it;
 > 5. both judges must pass the run and agree on every tour (rule 4); before, one judge decided;
@@ -106,7 +107,24 @@ As you read them:
 > - **Rule 5** (§0.15, §10 item 11): "If a planned-fault practice tour fails after the freeze, the scored test doesn't start. We find the cause, then you choose."
 > - **Rule 6** (§6, §7.3, §7.6), Fixed rules for interruptions and long runs: "An interruption from outside, such as a power cut, a restart or low memory, is always resumed. Lost tours are flown again and must come out identical." "One crash of our own program ends the test as not passed, even in a repeat after 30 good tours. Our program using too much memory counts as a crash." "A second interruption without a provable cause also ends it as not passed." "After 120 hours of computing, the run continues and I tell you, instead of stopping. This makes passing easier; I expect about 60 hours."
 
-As they will stand in the text ("crash rule 1" to "4" are the four parts of your rule 6). **Where a line says TO SETTLE, the text says something else than what you read; each needs your word:**
+**What your words did not say, and what you have not been told yet:**
+
+1. **Six starts.** "Always resumed" has a limit in the text: the first start and five more. A run that is still incomplete after the sixth is not passed. The number comes from the turning test G2 (P-129); no entry in the decision log sets it for this test. It makes passing harder.
+2. **Too much memory** counts as a crash only if the program is above 1.5 GB when it is ended. A tour that grows above that and finishes does not end the test (round 4 needed 0.7 GB).
+3. **A lost tour whose repeat is not identical** makes the test invalid, which is no pass either, but would allow a new test.
+4. **What ended a start** is written down by the assistant from the logs. The program checks what it can see by itself: errors of our own in the logs, missing causes, missing repeats.
+5. **A power cut while the log of the repeats is being written** would make the test invalid instead of being resumed. Nothing repairs that yet.
+
+**What was added to the programs after your yes, so that they do what you read** (none of it has been read by a second reader or applied):
+
+| Change | In plain words | Passing becomes |
+|---|---|---|
+| `Y7`, the judge | Until now it could print "passed" after a crash behind the last tour, or with a lost tour never flown again, and "invalid" for a crash in a repeat. Now each of these is "not passed" or "not yet", and a stated crash is final at once | harder |
+| `Y8`, the start program | It refuses to go on after a crash of our own or a second unexplained stop, and as long as nobody has written down what stopped the run | harder |
+| `Y9`, the runner | After a power cut in the middle of a line of its log the run can go on; the unfinished piece is kept and named. Until now the run would have ended there | easier: it does what "always resumed" says |
+| `Y10`, the runner | The line at 120 hours no longer mentions an exception | no difference |
+
+As they will stand in the text ("crash rule 1" to "4" are the four parts of your rule 6; what stands between ⟦ and ⟧ needs your word):
 
 **Rule 1**
 
@@ -122,7 +140,7 @@ As they will stand in the text ("crash rule 1" to "4" are the four parts of your
 
 **Rule 4**
 
-> Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them. The result is PASS only if both say so and agree on every tour: pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). If one judge does not pass the run, the result is not PASS. If both pass it but differ in a criterion, the result is held back until the cause is shown from the records. A mistake in a judge may be repaired only by a decision of the user, with the readings of both judges before and after the repair in the report; no tour is flown again for it (P-300, rule 4). ⟦TO SETTLE D4: rule 4 says the test only passes if both judges agree; the text here lets the user repair a judge after the run, and both judges are frozen: after a repair `verdict.py` finds a changed frozen file and says INVALID⟧
+> Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them. The result is PASS only if both say so and agree on every tour: pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). In every other case the result is not PASS (P-300, rule 4). Both judges are frozen: neither is changed for this run. If one of them is shown to be wrong, the report gives both readings and the cause, the result stays as it is, and what follows is a new decision of the user.
 >
 > The second judge `tools/verify_g4.py` and the write guard it loads from `tools/verify_g1.py` are frozen, too (P-300, rule 4).
 
@@ -135,25 +153,27 @@ As they will stand in the text ("crash rule 1" to "4" are the four parts of your
 > recorder shows less than `min_free_mem_gb` available or under 1 GB free on the results' disk; a restart of WSL or
 > of the machine, or a power loss (a new boot id in the recorder's file); and in every case no python crash line of
 > the run (`segfault`, `traps:`, `general protection`, or WSL's `CaptureCrash … executable: …python…, signal: N`).
-> The run is then **always** resumed, within the 6 starts, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). ⟦TO SETTLE D3: rule 6 says an interruption from outside is always resumed; the text here allows six starts in all, and then the run is NOT PASSED⟧
+> The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says "always resumed" and names no limit; his word on the six starts⟧
 >
-> - *Inside*: a python crash line of the run, or the worker above 1.5 GB of its own memory when it was ended. The run
-> is then stopped, and the stop is stated with `--run-stopped abandoned`. Plainly: **one crash of our own code
-> ends the scored run as NOT PASSED** (F2, §5.6), where it was a resumable interruption before (crash rule 2). ⟦TO SETTLE D2: rule 6 says too much memory counts as a crash; the text here names the worker, and only when it was ended. The runner above 1.5 GB is neither "outside" nor "inside", and a worker that grows above it and goes on is not stopped⟧
+> - *Inside*: a python crash line of the run; a Python error of our own that ended a start (any but `MemoryError`, `OSError` and Ctrl-C; the runner's own errors count, too); three failed attempts to begin a tour; or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It is stated with `verdict.py --failed-by-rule "..."`; that verdict is final by itself and waits for no re-run. ⟦TO SETTLE D2: rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported⟧
 >
 > - *Not shown*: anything else, including Ctrl-C, a closed terminal and a kill by a person, which are never
 > "outside". The run may be resumed after **one** such interruption **per run**, and the lost tour is marked "cause
 > not shown" in the report. A second "not shown" interruption anywhere in the run applies crash rule 2: counted per run,
-> not per tour, so that a fault of our own that comes and goes cannot hit different tours and still end in PASS (crash rule 3). ⟦TO SETTLE D1: rule 6 says one crash of our own program ends the test; by the text here only a crash with a line of the kernel or of WSL, or a worker above 1.5 GB, does. A Python error that ends the runner, or a worker that disappears without such a line, is "not shown" and may be resumed once⟧
+> not per tour, so that a fault of our own that comes and goes cannot hit different tours and still end in PASS (crash rule 3). Starts and re-runs count together.
 >
 > - **Every tour lost in flight is re-run once after the scored run** by §7.6's procedure and compared bit by bit
 > with its record, besides 33000 and 33001 (crash rule 4).
 >
 > Inside (a crash line
 > of the re-run's worker, or it above 1.5 GB): **G4 is not passed**, as for a crash of our own in the run.
+>
+> - **Written down before every resume and every further re-run:** one line in `scored_logs/INTERRUPTIONS.txt` for each start and each re-run that did not end by itself, "start 2: outside | why, evidence", or "rerun 4: ..." (the number in `STARTS.txt` or in `SELFCHECK_RUNS.txt`); a start that waited for memory in vain needs none. The launcher refuses a resume that these rules forbid or whose cause is not written down. `verdict.py` reads the same file and the start logs: "inside" once, "not shown" twice, or a Python error of our own in a log or a re-run gives NOT PASSED, final; a cause that is missing or a lost tour without an identical repeat is no PASS. What the files say of the cause is still the word of whoever wrote it; the evidence is what a second reader checks.
+>
+> A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: what stands behind the last line end is copied to `set_aside/`, cut off, and named in the next start's own line (P-300, rule 6). A finished line that does not parse stays INVALID (§7.4); there is no repair. ⟦TO SETTLE D6: the same in the log of the re-runs, `SELFCHECK_RUNS.txt`, is not repaired; such a run would read INVALID, although rule 6 says an interruption from outside is always resumed⟧
 
 **Rule 6, 120 hours**
 
 > above the cap the line reads REPORT-AND-CONTINUE: the
 > operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours (and the §7.6
-> re-runs) unless a reason written down before the scored launch applies ⟦TO SETTLE D5: rule 6 says the run continues after 120 hours; the text here keeps an exception, a reason written down before the launch⟧; the runner does not stop itself.
+> re-runs) without an exception (P-300, rule 6); the runner does not stop itself.

@@ -164,12 +164,13 @@
     6. the repairs of the carry and of the compiler (P-194, P-195): after a lost cube in D10;
     7. a drawn tour that touches is replaced by the next draw (P-278); flown as it is, it would very likely fail;
     8. a drawn tour in which arm A cannot reach a turned place is replaced, too (P-300, rule 1); it could not have passed;
-    9. after 120 hours of computing the run goes on (P-300, rule 6); stopped there, it would be NOT PASSED.
+    9. after 120 hours of computing the run goes on (P-300, rule 6); stopped there, it would be NOT PASSED;
+    10. after a power cut in the middle of a line of its own log the run can go on (P-300, rule 6); before, it would have ended there.
     Older, decided before D10 had flown: edges 5, 6 and the rank-8 carry are left out (P-183 D1, P-184, P-188 G-1 c); a successful second try at a handoff does not fail a clean tour (P-183 D4 (a)); TF5's 0.2 s count from the last contact (P-185 (2)) and its second way to stop is accepted (P-187 #10 a). More practice rounds than planned were flown (two were allowed, then three, then four): that does not change the scored run's rules, but it gave more tries to find a robot that passes.
 
     **What makes a pass harder or can only take it away:**
-    1. one crash of our own program ends the run as NOT PASSED, also in a repeat after 30 good tours, and so does a second interruption without a shown cause (P-300, rule 6); before, both were resumed;
-    2. every tour lost in flight is flown once more after the run and must be identical (rule 6); before, only two tours were;
+    1. one crash of our own program ends the run as NOT PASSED, also in a repeat after 30 good tours, and so does a second interruption without a shown cause (P-300, rule 6); the verdict program finds it in the logs by itself; before, both were resumed;
+    2. every tour lost in flight is flown once more after the run and must be identical (rule 6), and without that there is no PASS; before, only two tours were;
     3. a program error in a planned-fault tour fails the run (rule 2); before, it made the run INVALID;
     4. a release in which arm A's fingers were never seen to part fails its tour (rule 3); before, one judge passed it;
     5. both judges must pass the run and agree on every tour (rule 4); before, one judge decided;
@@ -217,6 +218,9 @@
 | the freeze commit | | 03R, 07, 08, SC1_01, SC1_02, FC1, B1 to B5, C1R4 | P-202, P-212, P-217, P-278 | no: tools, tests, one more check of the grip |
 | the freeze commit | | E1R4 | no row of its own | no: can only refuse a start |
 | the freeze commit | | Y3a, Y3b, Y3d, Y6 | P-300, rules 2, 3, 4 and 6 | no: Y3a: NOT PASSED in place of INVALID; Y3b and Y6 can only fail a tour or the run; Y3d freezes the second judge |
+| the freeze commit | | Y7 | P-300, rule 6 | no: a crash of our own or a second unexplained stop is NOT PASSED by the program, too; a lost tour without a repeat is no PASS |
+| the freeze commit | | Y9 | P-300, rule 6 | YES: after a power cut in the middle of a line the run can be resumed; until then it would have ended there |
+| the freeze commit | | Y10 | P-300, rule 6 | no: words of the line at 120 hours |
 
     ⟦COMMIT LIST: made again at the freeze commit; exit 0 of `frozen_commits.py`⟧
    
@@ -803,8 +807,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
 ### 5.6 Verdict (as G2 §4.4)
 - **INVALID**: any G2 §4.4 cause (no manifest, unparsable record, ledger mismatch, unlogged or foreign files, any
   `*.json.tmp`, inconsistent start log, frozen path differing from the manifest commit or dirty, trial list differing
-  from the registered list, artifact SHA-256 mismatch incl. every compiled plan, record metadata mismatch), plus a
-  failed reproducibility re-run (§7.6); a manifest `config` or `skipped_draws` differing from the registered list's, or
+  from the registered list, artifact SHA-256 mismatch incl. every compiled plan, record metadata mismatch), plus a reproducibility re-run with another result (§7.6; a re-run that our own program broke off is NOT PASSED instead, §7.3); a manifest `config` or `skipped_draws` differing from the registered list's, or
   a registered list breaking a decided rule of §3.4; a record whose `fault` (`id`, `op`) differs from its manifest
   entry's `fault` / `fault_op`, whose `ops` differ from the hashed plan's operations, or whose `plan` does not name the
   manifest plan; a record whose kind (clean or fault id) does not match its registered block. A program error after the first step is a failing record in a clean tour and in a fault tour alike: the run is then NOT PASSED, not INVALID (P-300, rule 2). Until 2026-12-30 the text of §7.3 and the program disagreed for fault tours, because such a record names no fault to compare with the registered one. `FACT`: these binding
@@ -846,7 +849,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   `criteria.TBD` has no constant left at None). A test drives a complete, frozen, fully decided synthetic run to `final:
   true`
   (`tests/test_g4_verdict.py`, `8cf86da`).
-- **Two judges.** Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them. The result is PASS only if both say so and agree on every tour: pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). If one judge does not pass the run, the result is not PASS. If both pass it but differ in a criterion, the result is held back until the cause is shown from the records. A mistake in a judge may be repaired only by a decision of the user, with the readings of both judges before and after the repair in the report; no tour is flown again for it (P-300, rule 4). ⟦TO SETTLE D4: rule 4 says the test only passes if both judges agree; the text here lets the user repair a judge after the run, and both judges are frozen: after a repair `verdict.py` finds a changed frozen file and says INVALID⟧
+- **Two judges.** Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them. The result is PASS only if both say so and agree on every tour: pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). In every other case the result is not PASS (P-300, rule 4). Both judges are frozen: neither is changed for this run. If one of them is shown to be wrong, the report gives both readings and the cause, the result stays as it is, and what follows is a new decision of the user.
 - **Reported:** one-sided 95 % Clopper-Pearson upper bound on the per-tour failure rate of G4-1 (G2's form:
   `E8_scored_g2/G2_REPORT.md` reports 0/100 as 3.0 %); per-turn and per-handoff maxima; the excluded and
   compile-failure counts; G4-7; the failure reason of every failing record (§7.1, report only); every plan replaced and why (§3.3), every interruption (§7.3), which rule stopped each fault tour, and whether it was the watch (§0.17 (d)).
@@ -883,9 +886,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   run's records over all starts (tours lost to an interruption and time between tours are not counted, so a lower
   bound) against 120 h, at the start and after each record; above the cap the line reads REPORT-AND-CONTINUE: the
   operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours (and the §7.6
-  re-runs) unless a reason written down before the scored launch applies ⟦TO SETTLE D5: rule 6 says the run continues after 120 hours; the text here keeps an exception, a reason written down before the launch⟧; the runner does not stop itself. Only a
-  real stop is stated to the verdict: `--run-stopped abandoned`, or `--run-stopped compute_cap` when such a written
-  reason applies (F2). With the result, the report also gives the elapsed time
+  re-runs) without an exception (P-300, rule 6); the runner does not stop itself. Only a real stop with tours missing is stated to the verdict (`--run-stopped`, F2); where rule 6 of P-300 ends the run, `--failed-by-rule` (§7.3). With the result, the report also gives the elapsed time
   from the first STARTS line to the last record (reported only). Budget left for the scored run: the cap minus D10's
   8.95 h of record wall time, against about 82 h modelled. From the hours of PR4 (1.8 to 2.1 per whole tour) about 50 to 55 h, with D10's 8.95 h about 60 (`INFERENCE`).
 
@@ -1041,8 +1042,7 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
   - Interruptions caused by memory pressure, including Claude Code's background-shell memory reaper stopping a run,
     are handled by the rules above (resume, at most 6 starts) and by the cause rules below; a tour lost this way is
     re-run, never scored as failed. Exception, unchanged: after the first control step an error that is neither
-    `MemoryError` nor `OSError` is a failing record (above). A broken line in `STARTS.txt` or `LEDGER.txt` stays
-    INVALID (§7.4); there is no repair.
+    `MemoryError` nor `OSError` is a failing record (above). A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: what stands behind the last line end is copied to `set_aside/`, cut off, and named in the next start's own line (P-300, rule 6). A finished line that does not parse stays INVALID (§7.4); there is no repair. ⟦TO SETTLE D6: the same in the log of the re-runs, `SELFCHECK_RUNS.txt`, is not repaired; such a run would read INVALID, although rule 6 says an interruption from outside is always resumed⟧
   - **Limitation (stated with any result):** the run shares CPU and memory with unrelated jobs. `INFERENCE`: this can
     change wall time, real-time factor (G4-7) and the number of interruptions; the physics is single-process and
     deterministic per seed, which §7.6's bitwise re-run tests.
@@ -1065,14 +1065,12 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
     recorder shows less than `min_free_mem_gb` available or under 1 GB free on the results' disk; a restart of WSL or
     of the machine, or a power loss (a new boot id in the recorder's file); and in every case no python crash line of
     the run (`segfault`, `traps:`, `general protection`, or WSL's `CaptureCrash … executable: …python…, signal: N`).
-    The run is then **always** resumed, within the 6 starts, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). ⟦TO SETTLE D3: rule 6 says an interruption from outside is always resumed; the text here allows six starts in all, and then the run is NOT PASSED⟧
-  - *Inside*: a python crash line of the run, or the worker above 1.5 GB of its own memory when it was ended. The run
-    is then stopped, and the stop is stated with `--run-stopped abandoned`. Plainly: **one crash of our own code
-    ends the scored run as NOT PASSED** (F2, §5.6), where it was a resumable interruption before (crash rule 2). ⟦TO SETTLE D2: rule 6 says too much memory counts as a crash; the text here names the worker, and only when it was ended. The runner above 1.5 GB is neither "outside" nor "inside", and a worker that grows above it and goes on is not stopped⟧
+    The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says "always resumed" and names no limit; his word on the six starts⟧
+  - *Inside*: a python crash line of the run; a Python error of our own that ended a start (any but `MemoryError`, `OSError` and Ctrl-C; the runner's own errors count, too); three failed attempts to begin a tour; or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It is stated with `verdict.py --failed-by-rule "..."`; that verdict is final by itself and waits for no re-run. ⟦TO SETTLE D2: rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported⟧
   - *Not shown*: anything else, including Ctrl-C, a closed terminal and a kill by a person, which are never
     "outside". The run may be resumed after **one** such interruption **per run**, and the lost tour is marked "cause
     not shown" in the report. A second "not shown" interruption anywhere in the run applies crash rule 2: counted per run,
-    not per tour, so that a fault of our own that comes and goes cannot hit different tours and still end in PASS (crash rule 3). ⟦TO SETTLE D1: rule 6 says one crash of our own program ends the test; by the text here only a crash with a line of the kernel or of WSL, or a worker above 1.5 GB, does. A Python error that ends the runner, or a worker that disappears without such a line, is "not shown" and may be resumed once⟧
+    not per tour, so that a fault of our own that comes and goes cannot hit different tours and still end in PASS (crash rule 3). Starts and re-runs count together.
   - A `MEMWAIT` stop (the runner gave up waiting for memory before a tour; its log says "low memory before tour")
     loses no tour and is resumed like crash rule 1.
   - **Every tour lost in flight is re-run once after the scored run** by §7.6's procedure and compared bit by bit
@@ -1084,13 +1082,11 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
   - **A re-run that is lost** (of a lost tour or of 33000/33001) is classed by the same rules. Outside: made again
     (`selfcheck.py` allows a new attempt for a key without a result and lists the aborted one). Not shown: it counts
     toward the same one per run as the scored starts; within it, made again; beyond it, crash rule 2. Inside (a crash line
-    of the re-run's worker, or it above 1.5 GB): **G4 is not passed**, as for a crash of our own in the run. All
-    records exist by then, so `--run-stopped` cannot express this. `verdict.py` is then given the event in words (`--failed-by-rule`); it says NOT PASSED and names what the records alone would have given (P-300, rule 6). Before the first verdict after the stop,
+    of the re-run's worker, or it above 1.5 GB): **G4 is not passed**, as for a crash of our own in the run. `--failed-by-rule` states it, or the verdict finds it by itself; it is not an INVALID, although no identical repeat exists. Before the first verdict after the stop,
     `tools/check_lost_tour_reruns.py` (not frozen, `e01518be`) must exit 0: every lost tour has an
-    identical result for this manifest. `FACT` (`verdict.py`, `main` `49cac47`): the verdict is held pending only for
-    the registered keys, so it does not notice a missing re-run of a lost tour, but it reads every attempt and a
-    non-identical one makes the run INVALID. Cost (`INFERENCE`, PR2's walls): about 2.4 h per lost tour, at most
+    identical result for this manifest. `FACT` (`verdict.py`, `main` `49cac47`): at that commit the verdict did not notice a missing re-run of a lost tour. Since 2026-12-30 it works the lost tours out by itself and says INCOMPLETE until each has an identical repeat; the tool is a second reading of the same. A repeat that is not identical makes the run INVALID. Cost (`INFERENCE`, PR2's walls): about 2.4 h per lost tour, at most
     about 17 h for five; not in `compute_line`, reported.
+  - **Written down before every resume and every further re-run:** one line in `scored_logs/INTERRUPTIONS.txt` for each start and each re-run that did not end by itself, "start 2: outside | why, evidence", or "rerun 4: ..." (the number in `STARTS.txt` or in `SELFCHECK_RUNS.txt`); a start that waited for memory in vain needs none. The launcher refuses a resume that these rules forbid or whose cause is not written down. `verdict.py` reads the same file and the start logs: "inside" once, "not shown" twice, or a Python error of our own in a log or a re-run gives NOT PASSED, final; a cause that is missing or a lost tour without an identical repeat is no PASS. What the files say of the cause is still the word of whoever wrote it; the evidence is what a second reader checks.
   - The report lists every interruption with its class, its evidence, the tour lost, its re-run and the time lost.
 - **Launch procedure (P-186 (5)):** the practice rounds and the scored run are started in the foreground of the user's own
   WSL terminal (Ubuntu-24.04, `~/.venvs/rubiknetic`, repository `/mnt/c/dev/Rubiknetic`), not from a Claude Code
