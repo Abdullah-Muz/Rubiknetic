@@ -1,0 +1,60 @@
+DRAFT, applied nowhere; not read by a second reader.
+The last check before the freeze commit (fill_check.py) looked for round 3's names and an old text of the draft; now round 4's too, and the draft as it is.
+
+diff --git a/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py b/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py
+index 53e47852..6bcdb993 100644
+--- a/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py
++++ b/experiments/E9_scored_g4/patches/freeze_commit/fill_check.py
+@@ -12,7 +12,8 @@ on several wrong states.
+      and no bracket-less "FILL: DECISION_LOG". There is no exception: the candidate's one RESULT marker (N-R3-7) is
+      replaced at application by the run's result or by its "had not run at the freeze" text (candidate note);
+   4. experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md is not its pre-freeze text (blob 020af592..., unchanged by series
+-     S) and names round 3 ("PR3" and the PR3 seed "28163"): the candidate was copied over it (section 2.8);
++     S; since round 4 blob 2ead4d4f...) and names rounds 3 and 4 ("PR3", "28163", "PR4", "28173"): the candidate was
++     copied over it (section 2.8);
+   5. every "P-<n>" in run.py, verdict.py and seed_search_ack.json (where L1-L6 are filled) is a row of
+      docs/DECISION_LOG.md (a line starting "| P-<n> |").
+ 
+@@ -32,8 +33,9 @@ MARKERS = ("⟦", "FILL: DECISION_LOG")
+ EXTRA = ("experiments/E9_scored_g4/seed_search_ack.json",)
+ RUNNER = "experiments/E9_scored_g4/run.py"
+ DRAFT = "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md"
+-DRAFT_PRE_FREEZE_BLOBS = ("020af5923ca0e3813fdafd12050af1fa27a262c9",)   # main 49cac47 = after series S (S leaves it)
+-DRAFT_MUST_NAME = ("PR3", "28163")
++DRAFT_PRE_FREEZE_BLOBS = ("020af5923ca0e3813fdafd12050af1fa27a262c9",   # main 49cac47 = after series S (S leaves it)
++                          "2ead4d4f9b0b6797c29d7b1df22a940833508b7d")   # main c1bdcc58; a test compares it with the tree
++DRAFT_MUST_NAME = ("PR3", "28163", "PR4", "28173")                       # the pilot of record is PR4 (P-288); PR3 stays recorded
+ ROW_FILES = ("experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/verdict.py",
+              "experiments/E9_scored_g4/seed_search_ack.json")
+ DECISION_LOG = "docs/DECISION_LOG.md"
+diff --git a/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py b/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
+index 00dc4fbd..b4b5e9cf 100644
+--- a/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
++++ b/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
+@@ -14,7 +14,7 @@ spec.loader.exec_module(FC)
+ SCORED_LIST = "experiments/E9_scored_g4/scored_list.py"
+ VERDICT = "experiments/E9_scored_g4/verdict.py"
+ ACK = "experiments/E9_scored_g4/seed_search_ack.json"
+-GOOD_DRAFT = "G4 pre-registration, revision 3; pilot of record PR3, seeds 28163-28172; the four-arm replay had not run.\n"
++GOOD_DRAFT = "G4 pre-registration, revision 3; pilot of record PR4, seeds 28173-28182, after PR3, seeds 28163-28172; the four-arm replay had not run.\n"
+ 
+ 
+ def _repo(tmp_path, frozen="True", draft=GOOD_DRAFT, ack='[{"source": "P-202 (2) (E9A)"}]\n', extra_paths=()):
+@@ -79,6 +79,17 @@ def test_the_real_pre_freeze_blob_is_recognised_with_either_line_ending():
+ def test_draft_without_round_3_is_listed(tmp_path, capsys):
+     rc, out = _run(_repo(tmp_path, draft="revision 3, pilot of record PR2, seeds 28151-28162\n"), capsys)
+     assert rc == 1 and any("does not name 'PR3'" in x for x in out) and any("'28163'" in x for x in out)
++    rc, out = _run(_repo(tmp_path / "b", draft="revision 3, pilot of record PR3, seeds 28163-28172\n"), capsys)
++    assert rc == 1 and any("does not name 'PR4'" in x for x in out) and any("'28173'" in x for x in out)
++
++
++def test_the_draft_of_this_tree_is_known_as_the_pre_freeze_text():
++    """On 2026-12-30 the list held an old text only: the draft had changed twice since (P-277, P-295), and a freeze with the
++    uncopied draft would not have been noticed by this check."""
++    root = Path(__file__).resolve().parents[4]
++    if "\nFROZEN = True" in (root / FC.RUNNER).read_text(encoding="utf-8"):
++        pytest.skip("this tree is frozen: the draft is the pre-registration now")
++    assert FC._blob((root / FC.DRAFT).read_text(encoding="utf-8")) in FC.DRAFT_PRE_FREEZE_BLOBS
+ 
+ 
+ # question 4 (2): the ack file or the draft missing

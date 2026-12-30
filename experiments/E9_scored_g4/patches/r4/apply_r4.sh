@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Tries the whole freeze of round 4 in a clone of its own. Git only: no Python, no MuJoCo, no test, no push; nothing in the source changes.
-#   bash apply_r4.sh SOURCE EMPTY_TARGET [BASE] [THIS_BRANCH]
+#   [MORE='name:commit ...'] bash apply_r4.sh SOURCE EMPTY_TARGET [BASE] [THIS_BRANCH]
 # SOURCE: a checkout with all remote branches fetched. TARGET must not exist. BASE: the state of main (default origin/main). THIS_BRANCH: where the round 4 files are
-# taken from (default origin/g4-freeze-r4). Order and reasons: APPLY_ORDER_R4.md. Tests of the result: test_r4.sh (WSL).
+# taken from (default origin/g4-freeze-r4). MORE: further branches to merge, to see whether they fit (for example MORE=g4-d3-round4:480ad729). Order and reasons: APPLY_ORDER_R4.md. Tests of the result: test_r4.sh (WSL).
 # Two things are STAND-INS and exist in the target only: the log row that names the checksum of the measuring programs, and the release of the four remade
 # series patches from "awaiting review". Both are commits of their own there, with STAND-IN in the message.
 # Exit codes: 0 every step fits; 1 a merge, checksum or patch does not; 2 wrong call.
 set -u
-[ $# -ge 2 ] && [ -d "$1" ] && [ ! -e "$2" ] || { sed -n '2,9p' "$0"; exit 2; }
+[ $# -ge 2 ] && [ -d "$1" ] && [ ! -e "$2" ] || { sed -n '2,10p' "$0"; exit 2; }
 SRC=$(cd "$1" && pwd); BASE=${3:-origin/main}; ME=${4:-origin/g4-freeze-r4}; KEY=PR4/s28173; ROW=P-9001
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 git clone -q --shared --no-checkout "$SRC" "$2" 2> /dev/null || exit 2
@@ -20,6 +20,7 @@ no() { echo "   FAILS $*"; BAD=1; }
 echo "1. main and the waiting branches"
 cur=$(sg rev-parse --verify -q "$BASE^{commit}") || exit 2; echo "   start: ${cur:0:8} $(sg log -1 --format=%s "$cur" | cut -c1-90)"
 while read -r b pin; do
+  [ -n "$b" ] || continue
   h=$(sg rev-parse --verify -q "$pin^{commit}") || { no "$b: commit $pin is not in the source"; continue; }
   [ "$b" = - ] || [ "$(sg rev-parse -q --verify "origin/$b")" = "$h" ] || echo "   note: origin/$b has moved on; used is the commit tried here, ${h:0:8}"
   if sg merge-base --is-ancestor "$h" "$cur" 2> /dev/null; then echo "   already in: $b ${h:0:8}"; continue; fi
@@ -31,6 +32,7 @@ g4-tour-gif e67d2a63
 g4-postpilot-prep 3c04385f
 g4-freeze-r3 acacdb5f
 - $(sg rev-parse --verify -q "$ME^{commit}")
+$(for m in ${MORE:-}; do echo "${m%%:*} ${m##*:}"; done)
 LIST
 g checkout -q --detach "$cur" || exit 2
 
@@ -62,7 +64,9 @@ if (cd "$T" && bash tools/apply_freeze_patches.sh --selfcheck-key $KEY) > "$T/.g
 fit $P/r4/S1R4_round4_test_reason.patch; fit $P/scored_c1/SC1_02_verify_g4_hold_scope.patch; fit $P/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch; fit $P/freeze_commit/FC4A_cap_report_and_continue_120.patch
 
 echo "5. freeze commit: frozen list, its tests, the fifth test process"
-fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; fit $P/r4/B4R4_d3_pin.patch; fit $P/r4/B5R4_freeze_tests_plans_group.patch; keep "steps 4 and 5"
+fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; 
+if grep -q 'len(frozen) == 87' "$T/$E9/fault_smoke_d3/test_fault_smoke_d3.py"; then fit $P/r4/B4R4_d3_pin.patch; else echo "   left out: B4R4, the D-3 kit names no number of frozen paths any more"; fi
+ fit $P/r4/B5R4_freeze_tests_plans_group.patch; fit $P/r4/C1R4_fill_check.patch; keep "steps 4 and 5"
 
 echo "6. pre-registration text (review branch)"
 fit $P/freeze_commit/RW4A_prereg_cap_report_and_continue_120.patch; fit $P/freeze_commit/RW7_prereg_crash_rules_1_to_4.patch; fit $P/freeze_commit/RW8_prereg_limitation_18_stored_state.patch; keep "step 6"
