@@ -1,6 +1,6 @@
 # Run card: the five planned-fault tours D-3 (round 4 version)
 
-**NOT APPROVED. Nothing here may be started before (1) the freeze has been made and (2) the user has allowed D-3 in a row of its own** (order: P-290). UNSCORED. How the results are read: `D3_READINGS_BEFORE_RUN.md`, written before the tours.
+**NOT APPROVED. Nothing here may be started before (1) the freeze has been made and (2) the user has allowed D-3 in a row of its own** (order: P-290). P-300 does not allow it either: it says only what follows if a tour fails. The question is asked separately, after the freeze. UNSCORED. How the results are read: `D3_READINGS_BEFORE_RUN.md`, written before the tours.
 
 Every step runs in **its own window**, never inside a Claude session. Press the Windows key, type *PowerShell*, open it, then paste the line. The window must stay open until its last line. One simulation of *this* project at a time. Close other large programs first.
 **Main is not touched.** Everything runs in a clone of its own, `C:\dev\Rubiknetic_d3_run`, on the branch `g4-d3-run`.
@@ -72,6 +72,7 @@ The last two lines must show nothing, and twice the same number.
 - The laptop may sleep; the tour goes on by itself afterwards (`FACT`: twice in round 4, twice in D45).
 - It needs 4 GB of free memory to start and waits up to 6 hours for it; 2 GB before each tour; 10 GB of disk.
 - **To give up** although another start is allowed: the same line with `--end "the reason"`.
+- **If a tour has failed, the scored test does not start:** "We find the cause, then you choose" (P-300 (5)). The other tours of D-3 are flown all the same.
 - `safe_stop=` in a line of TF2 to TF5 is **what should happen**; in the line of TF1 it means that the tour has failed. The run goes on either way. **Nobody opens a record before the end.**
 - `measure_gaps.sh` may be closed at any time, too: the same command goes on.
 - Ctrl-C stops it cleanly. Closing the window also only costs the tour that was flying.

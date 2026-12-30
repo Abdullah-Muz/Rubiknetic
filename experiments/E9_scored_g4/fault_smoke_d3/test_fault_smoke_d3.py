@@ -737,6 +737,36 @@ def test_known_differences_between_the_judges():
     assert C.aggregate([{k: v for k, v in entry("").items() if k != "block"}])["status"] == "NOT PASSED"           # D-3 has no blocks
 
 
+def test_a_parting_never_seen_is_no_pass_before_and_after_the_freeze():
+    """P-300 (3): such a release fails. criteria.py learns it with the freeze (patch Y3b); until then the judges disagree and the user decides. In neither state may reading.py say PASSED."""
+    rec, tr, t = made("TF5")
+    k = str(rec["safe_stop"]["k"])
+    for log in (rec["A7d_log"], rec["handoff_logs"][k]["A7d"]):
+        x = next(x for x in log if str(x["k"]) == k and x.get("mode") != "watch")
+        for q in set(x) - {"k", "sep_mm"}:
+            del x[q]
+        x["result"] = None
+    a, b, _ = judges(rec, tr, t)
+    learnt = "arm A's parting was never seen" in (REPO / "experiments/E9_scored_g4/criteria.py").read_text(encoding="utf-8")
+    assert b["pass"] is False and a["pass"] is not learnt
+    x = say(rec, tr, t)
+    assert (x["tour"], x["reaction"]) == ("FAILED" if learnt else "THE JUDGES DISAGREE", "AS EXPECTED")
+    ts = [{"tid": f"s{s}", "fault": f, "fault_op": 1} for s, f in M.FAULT_BY_SEED.items()]
+    recs, dump = {y["tid"]: {"ops_completed": 1} for y in ts}, {y["tid"]: {"pass": True, "failures": []} for y in ts}
+    dump["s28143"], J = {"pass": a["pass"], "failures": a["failures"]}, {"status": "x", "per_tour": {y["tid"]: {"verify_g4": y["tid"] != "s28143"} for y in ts}}
+    assert RD.reading(ts, recs, dump, J)["whole"] == ("NOT ALL PASSED" if learnt else "THE USER DECIDES")
+
+
+def test_a_program_error_reads_alike_before_and_after_the_freeze():
+    """P-300 (2) is about the scored run; in D-3 the tour fails in both states, and the reaction says nothing."""
+    _, tr, t = made("TF3")
+    rec = {"harness_exception": "Traceback: made up", "fail_reasons": ["made up"], "failure_reason": "OTHER", "experiment": "D3F", "scored": False, "draw_seed": t["draw_seed"], "replacement_r": 0, "array_files": {}}
+    a, b, _ = judges(rec, tr, t)
+    x = say(rec, tr, t)
+    assert not a["pass"] and not b["pass"] and (x["tour"], x["reaction"]) == ("FAILED", "SAYS NOTHING")
+    assert C.aggregate([{"id": t["tid"], "record": rec, "exp": "D3F"}])["status"] == "NOT PASSED"
+
+
 def test_what_the_judges_now_read_alike():
     for fid in BASE:                                                                                 # a turn above the limit, as the robot writes it
         rec, tr, t = made(fid)
