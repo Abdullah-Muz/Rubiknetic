@@ -137,3 +137,402 @@ The quotations of all six rules are word for word those of P-300.
 - Line references inside the text to older code versions.
 
 **Must change first: A1 to A8 in the text, part B on the user's page.**
+
+---
+
+# Second section: closing look at `0a09f9af`
+
+2026-12-30. Same reader, same limits (AI assistant; nothing simulated, planned or changed). `Y7` to `Y11` were not read here. T and W as above, line numbers of `0a09f9af`.
+RAN in a new trial state (`main` `c4e6cc49` + `0a09f9af`): `EVERY STEP FITS`, 97 paths, checksum `a28ef8a6...`; `make_prereg_text.py check` exit 0; `test_prereg_text.py` passes.
+
+## Word
+
+**Must change first: M1 to M6, all with the exact words below.** No number is wrong and no rule has to change. Once they are in as written, the page may be shown to the user and the branch merged as preparation, without another round. S1 to S7 are small; take them in the same step.
+Every old passage below occurs exactly once in its file (RAN). The files are made by `make_prereg_text.py`, so the change belongs there; the three new open places have to go into its list of open places as well.
+
+## 1. The first review: closed?
+
+| Point | State |
+|---|---|
+| A1 failed tour | closed, and first on the page. "Known to fail", not "failed once": right, since P-285 flew it again |
+| A2 limitations | closed; see 2 and M2 |
+| A3 same measurements | closed (T §5, §5.6, §7.5, §12 item 25; W) |
+| A4 failed loading for lack of memory | closed in the text ("can be either") |
+| A5 Ctrl-C, closed window | closed: told to the user in part 8, point 1 |
+| A6 PASS without the second judge | closed in the text; a disagreement now has a word (NOT PASSED) |
+| A7 commit `2a50f194` | closed. The extension is right: only the second judge was loosened, `criteria.py` accepted such a turn before as well. It still counts, because both must pass |
+| A8 re-run tool | closed by `Y11` (it pins the threads and refuses `python -O`; READ) |
+| B1 to B7 | closed, but for B5 (M3) and half of B7 (S7) |
+| C1 | closed. The extension is right: every early release tried in D45 was an E_z release (`trials_proposed.json`, `DESIGN.md` section 1) |
+| C2 to C9, C11 to C14 | closed |
+| C10 | one leftover (S1) |
+
+Nothing was closed by softer words. The two lists are sorted honestly: the points that only take away a second try stand apart, and point 11 says that the user was not asked.
+
+## 2. The eleven new limitations
+
+RAN, from the plans and records of all four rounds; the joint 7 commands with the project's own method (`arm_b_last_joint.py`, `515c8236`):
+
+| Statement | Result |
+|---|---|
+| joint 2 above 116 degrees in PR4: 2 of 47 carries, 2 of 10 tours, draws 528179 and 528180, 120.0 | right |
+| all rounds: 19 of 179 carries, 12 of 36 tours | right (2, 6, 9, 2) |
+| joint 4 inside the data sheet in every plan | right: smallest -1.7 degrees, limit -6; joint 6 stays inside, too |
+| wrist: 34 of 60 turns in PR4 (22 by 180, 7 by 270, 5 by 360 degrees), 29 of 60 in PR3; 283, 424, 565 degrees per second | right |
+| end stop: 2.9 degrees in PR4, 2.2 the closest before | right (2.88; 2.24 in PR2) |
+| pads sink in by up to 2.009 mm | right (s28181) |
+| 33 operations, 20 handoffs at most | right |
+| 23 % (0 to 53 %), 59 of 82 releases | as in P-227 and the limits page; not worked out again |
+
+**P-17, P-96, P-97.** Told correctly in substance. P-17 approved the narrower ranges *if* the arms are 1305+; P-96 (3) set 1305+; P-97 (4) accepted the list that keeps R2-15 (joint ranges) **and** R2-17 (speed). The row P-97 gives only the number of requirements; the list is section 4 of `docs/research/G2_STEP2_GRIPPER_FINGERTIP_PROPOSAL.md` (S2). What is missing is the speed in question 2 (M2).
+
+## 3. Must change first
+
+### M1. Question 5 is not marked open; the text already answers it with yes.
+
+T's row on P-210 (2) keeps only the half on controller paths and drops "only scoring, report and text may change"; the runner and the re-run tool change all the same (`E1R4`, `FC4A`, `Y9`, `Y10`, `Y11`). RAN: neither is on the controller list, and no file on that list differs from round 4's launch commit.
+
+**M1a**, T l. 1462
+
+Old:
+
+```text
+read for PR4: any change of a controller path voids PR4 as the round of record |
+```
+
+New:
+
+```text
+read for PR4: any change of a controller path voids PR4 as the round of record. Two programs beside the robot's own change after PR4 although they are neither scoring nor report: the runner (`run.py`) and the re-run tool (`selfcheck.py`), §0 item 12. ⟦AFTER ROUND 4: the user's word on this exception⟧ |
+```
+
+**M1b**, T l. 1269
+
+Old:
+
+```text
+only scoring, report and documentation changes may follow without a new round; any change
+```
+
+New:
+
+```text
+only scoring, report and documentation changes may follow without a new round (two programs outside the controller list, `run.py` and `selfcheck.py`, change all the same: §9.1, row P-210 (2)); any change
+```
+
+### M2. The user is asked about one of two limits that he had approved, and the promised number stands in no rule.
+
+The wrist speed (R2-17) was approved by the same sentence as the joint ranges (R2-15) and not built in either; P-234 names both as not covered. The page mentions the speed as a fact but does not ask. And the recommendation "with the number beside every result" is written down nowhere: neither the pass sentence nor the list "With every statement" has it.
+
+**M2a**, W l. 21
+
+Old:
+
+```text
+| 2 | In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees. The maker's data sheet ends at 116, his robot model at 120. Go on and say so? | yes, with the number beside every result | you had approved the narrower range (P-17, P-97) and it was never switched on. Doing it now needs new plans, a new practice round and a new freeze |
+```
+
+New:
+
+```text
+| 2 | Two limits of the maker are not kept. In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees; his data sheet ends at 116, his robot description, which our model follows, at 120. And in 34 of 60 turns arm B's wrist turns back faster than his 180 degrees per second, up to 565. Go on and say so? | yes, with both numbers in every report of a result | you had approved keeping both limits (P-17, P-97) and neither was built in. A robot that keeps them could not fly these tours as they are. Doing it now needs a new practice round and a new freeze, for the joint also new plans |
+```
+
+**M2b**, T l. 860
+
+Old:
+
+```text
+- With every statement: what the number of tours allows
+```
+
+New:
+
+```text
+- With every report of a result: in how many of the 30 scored plans arm A's joint 2 goes beyond 116 degrees, and in how many turns arm B's wrist turns back faster than 180 degrees per second (§12 items 22 and 23) ⟦JOINT RANGES AND WRIST SPEED: with the user's word⟧.
+- With every statement: what the number of tours allows
+```
+
+**M2c**, T l. 1737
+
+Old:
+
+```text
+(R2-17, kept by P-97 (4)) was not built in.
+```
+
+New:
+
+```text
+(R2-17, kept by P-97 (4)) was not built in; P-234 left it open, like the joint ranges ⟦WRIST SPEED: the user's word, together with the joint ranges⟧.
+```
+
+### M3. The chance needs the comparison with what he was told, and it is not the only reckoning.
+
+The figures are those of the source (0.68, 0.34 to 0.97, 0.23), and the branch is right (`g4-decision-audit`, not on `main`). But the reader sees "1 of 54" one line above and "1 in 4 by counting" beside it, which rests on 1 of 27; and he remembers "8 of 10". Both can be explained in two sentences. "One reckoning is on record" is wrong: the root cause page has its own (25 % for at least one turn).
+
+**M3a**, W l. 11
+
+Old:
+
+```text
+- **The chance.** That no turn goes above the limit was reckoned before round 4 at about 2 in 3 (range: 1 in 3 to nearly 1), by simple counting at about 1 in 4; the failed tour is counted in it (`REVIEW_RCA_G4_2026-12-27.md`, section 2). Other faults are not, so the chance to pass is lower. One bad tour means "not passed".
+```
+
+New:
+
+```text
+- **The chance.** That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3 (likely range: 1 in 3 to nearly 1). Simple counting gave about 1 in 4 then (1 bad half turn in 27) and gives about 1 in 2 with round 4 (1 in 54). The failed tour is counted each time. **For round 4 you were told about 8 of 10, and 1 of 2 by counting.** That came from the same table (`REVIEW_RCA_G4_2026-12-27.md`, section 2), but for 16 half turns; the test has about 38, and one bad turn is enough. Other faults, such as a false stop of the drop check, are not in these numbers, so the chance to pass is lower. One bad tour means "not passed".
+```
+
+**M3b**, T l. 892
+
+Old:
+
+```text
+One reckoning is on record, made before round 4 (`docs/REVIEW_RCA_G4_2026-12-27.md`, branch `g4-decision-audit`, `67825e1b`; table, today's angle numbers): about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97), and by simple counting **about 1 in 4** (0.23). It counts the tour that is known to fail (887114, §12 item 19; one of its 27 half turns); without that tour
+```
+
+New:
+
+```text
+For today's robot it was reckoned twice before round 4. The root cause page has about 3 in 4 (`experiments/D66_deep_rca/RCA_G4.md`, branch `g4-deep-rca`: 25 % for at least one such turn, 95 % range 0 to 74). Its second reader has, and this text uses, about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97; `docs/REVIEW_RCA_G4_2026-12-27.md` section 2, branch `g4-decision-audit`, `67825e1b`; today's angle numbers), and by simple counting **about 1 in 4** (0.23, from 1 of 27). It was reckoned for 38.4 half turns; the 0.82 for round 4 in the same table, told to the user as "about 8 of 10" (P-281), was for 16. It counts the turn above the limit in the tour that is known to fail (887114, §12 item 19; one of the 27 half turns used); without that tour
+```
+
+**M3c**, T l. 892
+
+Old:
+
+```text
+Since then round 4 had 0 of 27 aimed half turns above the limit; nobody has reckoned again.
+```
+
+New:
+
+```text
+Since then round 4 had 0 of 27 aimed half turns above the limit; the curve was not fitted again. By simple counting it is now about 1 in 2 (`INFERENCE`: (53/54) to the power of 38.4 = 0.49).
+```
+
+### M4. Three things that matter stand only further down on the page.
+
+The first sentence states a pass without the one-layer grip, although part 1 wants that phrase behind every such statement. That no fault tour was flown with today's robot stands in T (§12 item 17) and nowhere on the page. That the drop check alone missed five of five drops stands only in part 6, although P-294 wants it in every report.
+
+**M4a**, W l. 5
+
+Old:
+
+```text
+were good by rules written before. Arm A aims
+```
+
+New:
+
+```text
+were good by rules written before. Every grip in a handoff holds one layer only; this was narrowed after round 2 had failed. Arm A aims
+```
+
+**M4b**, W l. 13
+
+Old:
+
+```text
+- **Some movements go beyond the maker's data sheet** (question 2), and in 34 of round 4's 60 turns arm B's wrist turns back faster than the real one can.
+```
+
+New:
+
+```text
+- **No tour with a planned fault has been flown with today's robot,** and the test needs 10 of 10. Five are flown after the freeze and before the test (part 7).
+- **The drop check misses some drops.** In a test without aiming it let all five early releases of a one-layer cube pass; a second watch stopped all five (part 6).
+- **The real arm could not do all of this.** Some movements go beyond the maker's data sheet, one of them in more than half of the turns (question 2), and the real arm does not take the kind of commands used here (joint torques, P-134).
+```
+
+**M4c**, W l. 26
+
+Old:
+
+```text
+Six smaller things that you have not been told yet stand in part 8.
+```
+
+New:
+
+```text
+Two things that go further than your words of rule 5 stand in part 7, and six smaller things that you have not been told yet in part 8. If you object to one of them, say so with question 1.
+```
+
+### M5. Two objections are weaker than the strongest ones.
+
+**M5a**, W l. 24
+
+Old:
+
+```text
+| 5 | After round 4 two programs change, the runner (`run.py`) and the repeat program (`selfcheck.py`): they mend their own logs after a power cut and refuse other versions. They move no robot. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | it is an exception, and exceptions add up |
+```
+
+New:
+
+```text
+| 5 | After round 4 the runner (`run.py`), which starts every tour, and the repeat program (`selfcheck.py`) change: both mend their own logs after a power cut, and the runner refuses other versions than round 4's. The robot's own program does not change. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | no practice round was flown with them, and one crash of the runner would end the test as not passed (rule 6). The five planned-fault tours are its first real use |
+```
+
+**M5b**, W l. 20
+
+Old:
+
+```text
+six of the eleven changes that make a pass more likely were decided after results had been seen |
+```
+
+New:
+
+```text
+six of the eleven changes that make a pass more likely were decided after results had been seen, and about one (part 4, point 11) you were not asked |
+```
+
+### M6. The open place for question 1 names less than the question asks.
+
+**M6**, T l. 858
+
+Old:
+
+```text
+were not yet shown to the user word for word (P-282); his answer and its row⟧
+```
+
+New:
+
+```text
+were not yet shown to the user word for word (P-282), nor were the two lists of §0 item 12 and what §0 item 15 adds to rule 5 (no second flight; a new practice round if the robot's program changes); his answer and its row⟧
+```
+
+## 4. Small, in the same step
+
+**S1**, T l. 821: left over from C10
+
+Old:
+
+```text
+(start cap, compute cap or abandonment; since rule 6 of P-300 the 120 hours stop nothing)
+```
+
+New:
+
+```text
+(start cap or abandonment; since rule 6 of P-300 the 120 hours stop nothing)
+```
+
+**S2**, T l. 1736: P-17 has a condition, and P-97 names only numbers of requirements
+
+Old:
+
+```text
+The narrower ranges had been approved (P-17, P-97 (4)) and were never switched on;
+```
+
+New:
+
+```text
+The narrower ranges had been approved (P-17, for arms of revision 1305+, which P-96 (3) set; P-97 (4) with `G2_STEP2_GRIPPER_FINGERTIP_PROPOSAL.md` section 4, R2-15) and were never switched on;
+```
+
+**S3**, T l. 1068: the number stands in more places
+
+Old:
+
+```text
+his word on the six starts⟧
+```
+
+New:
+
+```text
+his word on the six starts; §5.6, §7.3 (three places) and §7.6 follow it⟧
+```
+
+**S4**, T l. 1069: the same
+
+Old:
+
+```text
+its memory stands in the record and is reported⟧
+```
+
+New:
+
+```text
+its memory stands in the record and is reported; the bound of 1.5 GB also stands in "Outside", in the rule for lost re-runs and in the paragraph on memory pressure⟧
+```
+
+**S5**, W l. 23: the objection in the words he read; 709 MB in PR4
+
+Old:
+
+```text
+| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported | your words can be read more strictly |
+```
+
+New:
+
+```text
+| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported. Round 4 needed at most 0.7 GB | you read "Our program using too much memory counts as a crash", without this limit |
+```
+
+**S6**, W l. 22: point 2 of part 8 belongs to this question
+
+Old:
+
+```text
+| 3 | "Always resumed" ends after six starts. Keep six? | yes | power cuts alone could then fail the test |
+```
+
+New:
+
+```text
+| 3 | "Always resumed" ends after six starts. Keep six? | yes; round 4 needed two | you read "always resumed", and power cuts alone could then fail the test. A start that waits for memory in vain counts, too |
+```
+
+**S7**, W l. 99: my first B7, only half done
+
+Old:
+
+```text
+## 5. The exception for the planned early release (fault TF5)
+```
+
+New:
+
+```text
+## 5. The exception for the planned early release (fault TF5)
+
+It was needed for 4 of the 10 cubes dropped in D45, one of the 5 with the one-layer grip: without it such a planned-fault tour would fail although the robot had stopped.
+```
+
+`FREEZE_READINESS_R4.md` repeats questions 2, 4 and 5 in its own words; change them there, too.
+
+## 5. The five recommendations
+
+- **1, words:** fair, with M4 and M5.
+- **2, data sheet:** "go on and say so" is defensible, because the claim is about a simulation. It is fair only if both limits are asked and the saying is a rule (M2).
+- **3, six starts:** fair; with S6 the objection uses the words he read.
+- **4, memory:** fair; round 4's largest tour used 0.7 GB, so the bound is wide.
+- **5, two programs:** fair. The strongest objection was missing: no round was flown with them, and rule 6 makes a crash of the runner final (M5).
+
+## 6. Does every place that hangs on an answer say so?
+
+| Question | Marked | Not marked |
+|---|---|---|
+| 1 | §5.7 | the lists of §0 item 12, the additions in §0 item 15 (M6) |
+| 2 | §12 item 22 | §12 item 23; the rule for reports (M2) |
+| 3 | §7.3 | §5.6, §7.3 and §7.6 repeat the six (S3) |
+| 4 | §7.3 | the 1.5 GB in three more places (S4) |
+| 5 | **nowhere** | §8 and §9.1 (M1) |
+
+With the recommended answers no other sentence of the text has to change.
+
+## 7. Not checked
+
+`Y7` to `Y11` and their tests; whether the programs do what §7.3 says of them; "23 %", "59 of 82", "7 of 208"; the maker's data sheet itself; the chance beyond comparing it with its two sources and the one power worked out in M3.
+
+**Must change first: M1 to M6, word for word as above. Then: may be shown to the user and merged as preparation.**
