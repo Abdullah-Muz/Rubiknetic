@@ -48,3 +48,12 @@ index 3e3ed98c..28e77f20 100644
  def test_what_a_crashed_or_void_record_does_carry_is_still_checked(tmp_path):
      root, out, tf = _run(tmp_path, "exception", 3)
      tid = V4.check_run(root, out, tf, False)["manifest"]["trials"][2]["tid"]
+diff --git a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+index f4691128..9d922169 100644
+--- a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
++++ b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+@@ -648,3 +648,3 @@ def test_known_differences_between_the_judges():
+     entry = lambda block: {"id": "x", "record": error, "block": block, "scored": True}  # noqa: E731
+-    assert C.aggregate([entry("G4-4")])["status"] == "INVALID" and C.aggregate([entry("G4-1")])["status"] == "NOT PASSED"
++    assert C.aggregate([entry("G4-4")])["status"] == C.aggregate([entry("G4-1")])["status"] == "NOT PASSED"       # INVALID until Y3a
+     assert C.aggregate([{k: v for k, v in entry("").items() if k != "block"}])["status"] == "NOT PASSED"           # D-3 has no blocks

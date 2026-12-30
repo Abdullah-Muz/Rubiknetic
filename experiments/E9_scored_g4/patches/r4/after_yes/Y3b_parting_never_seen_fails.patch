@@ -48,3 +48,17 @@ index 3e3ed98c..5ce1829c 100644
  @pytest.mark.parametrize("starts, status", [(5, "INCOMPLETE"), (6, "NOT PASSED")])
  def test_incomplete_after_the_last_start_is_not_passed(tmp_path, capsys, starts, status):
      root, out, tf = _run(tmp_path, None, 0)
+diff --git a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+index f4691128..3e90c51e 100644
+--- a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
++++ b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+@@ -638,3 +638,3 @@ def test_known_differences_between_the_judges():
+     a, b, _ = judges(rec, tr, t)
+-    assert a["pass"] and not b["pass"]
++    assert not a["pass"] and not b["pass"]                                                         # the first judge passed it until Y3b
+     rec, tr, t = made("TF1")                                                                         # 1 reaches clean tours, too
+@@ -645,3 +645,3 @@ def test_known_differences_between_the_judges():
+     a, b, _ = judges(clean, tr, plain)
+-    assert a["pass"] and not b["pass"]
++    assert not a["pass"] and not b["pass"]                                                         # the first judge passed it until Y3b
+     error = {"harness_exception": "x", "failure_reason": "OTHER", "scored": True}                     # 2: a program error in a fault tour of the scored run
