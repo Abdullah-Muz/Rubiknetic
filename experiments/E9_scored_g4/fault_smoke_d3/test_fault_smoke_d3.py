@@ -398,11 +398,9 @@ def test_gaps_behind_the_planned_stop_are_marked_and_still_named():
 def test_the_gap_programs_are_round_4s_and_know_the_five_plans(tmp_path):
     m = G.round4()
     assert m.RL.SEEDS == G.SEEDS == sorted(M.FAULT_BY_SEED) and m.RL.PLANS == M.PLANS_DEFAULT
-    if HERE_WORKS:
-        G.fetch(tmp_path)                                                                       # from round 4's launch commit
-    else:
-        for f in G.PROGRAMS:
-            shutil.copy(REPO / G.D64 / f, tmp_path / f)
+    if not HERE_WORKS:
+        pytest.skip("git does not work here under Linux: the programs come from round 4's launch commit")
+    G.fetch(tmp_path)
     G.check(tmp_path)
     (tmp_path / "gap_check.py").write_text("# other\n")
     with pytest.raises(SystemExit):

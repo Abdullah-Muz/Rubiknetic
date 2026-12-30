@@ -55,7 +55,7 @@ The old estimate was 5 to 8 hours. `plan_summary.json` gives the hours for the r
 
 ## Not proved
 
-- `measure_gaps.sh`, `make_clone.sh` and the real `compile_plans.sh` have not run; their programs are round 4's, which have.
+- `measure_gaps.sh`, `make_clone.sh` and the real `compile_plans.sh` have not run; their programs are round 4's, which have. Tried on real shapes (`FACT`, 2026-12-30): `gaps_aimed.py measure` on round 4's plan 528174 gives exactly the committed values of round 4 (17 s), and `plan_table.py` accepts a list with planned faults.
 - The made-up records show that everything can be **read**. How today's robot reacts to a fault is what the tours are for.
 - In the faulted turn of TF3 arm B goes 11 mm deeper than planned; no gap was measured for that.
 
