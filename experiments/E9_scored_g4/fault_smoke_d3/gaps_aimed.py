@@ -1,7 +1,7 @@
-"""D-3: the gaps of the five plans, measured by the gap programs of the freeze (D64_scored_plan_checks/gap_check.py, which knows the turned hand, P-277) and read by round 4's rule: touching, not measured, out of reach or below 5 mm is named, and the work stops for the user. JSON and git only; what needs MuJoCo is ``gap_check.py measure`` itself (measure_gaps.sh).
+"""D-3: the gaps of the five plans, measured by the gap programs of the freeze (D64_scored_plan_checks/gap_check.py, which knows the turned hand, P-277) and read by round 4's rule: touching, not measured, out of reach or below 5 mm is named, and the work stops for the user. No simulation step. ``together`` loads the scene once (MuJoCo, under a minute) to compare it with the measured one; so it has to run in the folder of the measurement.
 
   programs --freeze COMMIT             exit 0: the three measuring programs that lie here are those of the freeze commit
-  together --paths FILE --out FILE     gap_check.py's result of the five plans -> gaps.json, which ready.py reads; exit 1: something is named
+  together --freeze COMMIT --paths FILE --out FILE     gap_check.py's result of the five plans -> gaps.json, which ready.py reads; exit 1: something is named, 2: refused
 
 Besides round 4's rule: a named gap that lies behind the operation at which the robot is to stop (TF2 to TF5) is marked "never flown"; it is named all the same.
 NOT MEASURED: in the faulted turn of TF3 arm B goes in 25 mm instead of the planned 14 mm (seq_tour.py, TF3_INSERTION); that is the fault itself.
@@ -55,16 +55,25 @@ def named_of(p: dict, jump: float) -> list:
     return out
 
 
-def together(body: dict, trials: list, repo: Path = REPO) -> dict:
-    """Refuses (SystemExit) a result that is not a complete measurement of exactly these plans with the programs, the planner's files and the angles that lie here."""
+def inputs_here(repo: Path) -> dict:
+    """What a measurement would rest on if it were made here and now: scene, shapes, planner files, programs, versions."""
+    return GC.begin(repo, False, True)[2]
+
+
+def together(body: dict, trials: list, repo: Path, here: dict, freeze: str) -> dict:
+    """Refuses (SystemExit) a result that is not a complete measurement of exactly these plans with the programs, scene, shapes, planner files and angles that lie here. ``here``: inputs_here."""
     refuse = lambda why: SystemExit(f"REFUSED: {why}")  # noqa: E731
     if body["kind"] != GC.KIND or body["inputs"]["programs"] != GC.programs():
         raise refuse("the paths were measured by other programs than those that lie here")
     if body["settings"].get("aim") is not True or body["inputs"].get("aim_numbers_sha256") != GC.judges_angles().REGISTERED:
         raise refuse("the paths were not measured with the robot's turned targets (P-277)")
-    files = body["inputs"].get("planner_files") or {}
-    if not files or any(not (repo / f).is_file() or GC.T.sha((repo / f).read_bytes()) != h for f, h in files.items()):
+    files, now = body["inputs"].get("planner_files") or {}, here["planner_files"]
+    mine = {x for x in now if x.startswith(HERE.relative_to(REPO).as_posix() + "/")}                    # this program itself, loaded beside the planner
+    if not files or files != {k: v for k, v in now.items() if k not in mine}:
         raise refuse("the planner's files that lie here are not the ones measured with")
+    for k, what in (("scene_sha256", "the scene is another one, or the measurement was made in another folder"), ("files_outside_the_repository", "the robot's shapes are not the ones measured with"), ("versions", "Python, MuJoCo, NumPy or SciPy is another version")):
+        if body["inputs"].get(k) != here[k]:
+            raise refuse(what)
     if set(body["plans"]) != {t["plan"] for t in trials}:
         raise refuse("the result does not hold exactly the five plans of the list")
     out, ask = {}, []
@@ -75,7 +84,11 @@ def together(body: dict, trials: list, repo: Path = REPO) -> dict:
             raise refuse(f"plan {d} was not measured, or is another plan")
         if (bad := GC.aim_problems(p, plan, t["hold"])):
             raise refuse(f"plan {d}: {bad[0]}")
-        rows = [r for r in p["paths"] if r["used_by_trial"]]
+        rows = [r for r in p["paths"] if r["grip_depth"] in (None, t["hold"])]                             # as gap_check.py state_at; what a row says about its use decides nothing
+        if len(rows) != len(p["paths"]) or any(r["used_by_trial"] is not True for r in rows):
+            raise refuse(f"plan {d}: has paths that are said to belong to no trial; D-3 measures only the grip depth of its tours (--grip-depths trial)")
+        if (odd := sorted({str(r["word"]) for r in rows} - set(GC.WORDS))):
+            raise refuse(f"plan {d}: unknown words: {', '.join(odd)}")
         named = named_of({"paths": rows}, body["settings"]["jump_named_from_rad"])
         at = lambda k: [r for r in rows if (r.get("aim") or {}).get("receive") == int(k) and r["aim"]["arm_A"] == GC.G.TURNED]  # noqa: E731,B023
         far = lambda k: None if any(r["word"] in (GC.OUT, GC.NOT) for r in at(k)) else min(r["nearest"]["mm"] for r in at(k))  # noqa: E731,B023
@@ -86,7 +99,7 @@ def together(body: dict, trials: list, repo: Path = REPO) -> dict:
                   "paths_after_an_aimed_receive": sum((r.get("aim") or {}).get("arm_A") in (GC.G.BACK, GC.G.STILL) for r in rows), "named_but_no_reason_to_stop": told,
                   "to_ask_about": named, "never_flown_if_the_robot_stops_as_planned": [x for x in named if x in late]}
         ask += [f"{d}: {x}" + (" (behind the planned stop: never flown if the robot stops)" if x in late else "") for x in named]
-    return {"rule": f"touching, not measured, not reached or below {LEAST_GAP_MM:g} mm: the work stops, the user decides; no plan is replaced", "programs": body["inputs"]["programs"], "measured_at_commit": body["commit"], "to_ask_about": ask, "plans": out}
+    return {"rule": f"touching, not measured, not reached or below {LEAST_GAP_MM:g} mm: the work stops, the user decides; no plan is replaced", "freeze": freeze, "programs": body["inputs"]["programs"], "measured_at_commit": body["commit"], "to_ask_about": ask, "plans": out}
 
 
 def step_of(name: str) -> int:
@@ -101,11 +114,11 @@ def main(argv=None) -> int:
     for x in ("--out", "--paths"):
         ap.add_argument(x, type=Path)
     a = ap.parse_args(argv)
-    if a.what == "programs":
-        bad = programs(a.freeze or "")
+    bad = programs(a.freeze or "")
+    if bad or a.what == "programs":
         print("REFUSED:\n  " + "\n  ".join(bad) if bad else "The gap programs are those of the freeze.")
         return 2 if bad else 0
-    doc = together(GC.read_result(a.paths), json.loads((HERE / "trials.json").read_bytes())["trials"])
+    doc = together(GC.read_result(a.paths), json.loads((HERE / "trials.json").read_bytes())["trials"], REPO, inputs_here(REPO), a.freeze)
     with open(a.out, "x", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(doc, indent=1) + "\n")
     print("ALL GAPS IN ORDER" if not doc["to_ask_about"] else "STOP, THE USER DECIDES:\n  " + "\n  ".join(doc["to_ask_about"]))

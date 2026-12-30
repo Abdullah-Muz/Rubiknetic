@@ -30,7 +30,7 @@
 
 Taken over unchanged: seeds, faults, the rule for the faulted operation (P-183 D7), compiler settings, 2 GB before each tour.
 
-**The gap programs are those of the freeze** (`experiments/D64_scored_plan_checks/gap_check.py`, which knows the turned hand and what follows it), because D-3 flies after the freeze and the same programs measure the scored plans. `gaps_aimed.py programs` compares them with the freeze commit; `gaps_aimed.py together` reads their result by round 4's rule and refuses one that is not complete. `FACT` (test): for round 4's ten plans they give the same smallest gap at each of the 27 turned targets as round 4's two programs, to 0.005 mm.
+**The gap programs are those of the freeze** (`experiments/D64_scored_plan_checks/gap_check.py`, which knows the turned hand and what follows it), because D-3 flies after the freeze and the same programs measure the scored plans. `gaps_aimed.py programs` compares them with the freeze commit; `gaps_aimed.py together` reads their result by round 4's rule and refuses one that is not complete or rests on another scene, other shapes, versions or planner files than those that lie there (it loads the scene once; so it runs in the folder of the measurement). `ready.py` takes `gaps.json` only if it was made by the programs that lie there and for the freeze commit of the approval row. `FACT` (test): for round 4's ten plans they give the same smallest gap at each of the 27 turned targets as round 4's two programs, to 0.005 mm.
 
 ## Hours
 

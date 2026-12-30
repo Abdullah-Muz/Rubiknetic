@@ -1,9 +1,9 @@
 """D-3: do list, plans, plan gate, gaps and the robot's two switches fit together? JSON and text only; no MuJoCo.
 
-  python -B ready.py [--start P-NNN --go-on P-MMM [--also-log FILE]]     exit 0 READY, 1 NOT READY. --go-on: the user's row that accepts exactly these named gaps of exactly these plans (approval.py)
+  python -B ready.py --freeze COMMIT [--start P-NNN --go-on P-MMM [--also-log FILE]]     exit 0 READY, 1 NOT READY. --go-on: the user's row that accepts exactly these named gaps of exactly these plans (approval.py)
   python -B ready.py plans                             prints the plans' names
 
-A named gap (touching, not reached, not measured, below 5 mm) stops the work; the user's own row is the one way on. A gap file that does not belong to the plans, or in which a turned target or the paths after it are missing, no row can accept.
+A named gap (touching, not reached, not measured, below 5 mm) stops the work; the user's own row is the one way on. A gap file that was made for another freeze or by other gap programs than those here, that does not belong to the plans, or in which a turned target or the paths after it are missing, no row can accept.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 import approval as A  # noqa: E402
 import frozen_check as FC  # noqa: E402
+import gaps_aimed as GA  # noqa: E402
 import make_trials as M  # noqa: E402
 
 LEAST_GAP_MM = 5.0
@@ -34,7 +35,7 @@ def checksums(here: Path, repo: Path) -> tuple[str, str]:
     return M.AIMS.sha(here / "gaps.json"), hashlib.sha256("".join(f"{Path(p).name} {M.AIMS.sha(repo / p)}\n" for p in plans).encode()).hexdigest()
 
 
-def look(here: Path = HERE, repo: Path = REPO) -> tuple[list, list]:
+def look(here: Path = HERE, repo: Path = REPO, freeze: str = "") -> tuple[list, list]:
     """(what is not in order, the named gaps about which the user decides)."""
     bad, named = [f"seq_tour.py: {s} is not True" for s in SWITCHES if FC.constant((repo / "experiments/D28_g4_planner/seq_tour.py").read_text(encoding="utf-8"), s) is not True], []
     if not (here / "trials.json").is_file():
@@ -47,7 +48,12 @@ def look(here: Path = HERE, repo: Path = REPO) -> tuple[list, list]:
             bad.append("trials.json is not the list that the plans give (five seeds, one fault each, first possible operation after the first turn)")
         gate = read(here / "plan_check.json")["per_seed"]
         bad += [f"s{s}: the plan gate fails or was not run" for s in M.FAULT_BY_SEED if gate.get(str(s), {}).get("gates_failed") != []]
-        gaps = read(here / "gaps.json")["plans"]
+        doc_g = read(here / "gaps.json")
+        gaps, again = doc_g["plans"], "; put it aside and measure again (measure_gaps.sh says how)"
+        if doc_g.get("programs") != GA.GC.programs():
+            bad.append("gaps.json was made by other gap programs than those that lie here" + again)
+        if not freeze or doc_g.get("freeze") != freeze:
+            bad.append(f"gaps.json was measured for the freeze {doc_g.get('freeze')}, not for {freeze or '(none was given)'}" + again)
         for t in doc["trials"]:
             g, plan = gaps.get(str(t["draw_seed"])), repo / t["plan"]
             if not g or g["plan_sha256"] != M.AIMS.sha(plan):
@@ -66,8 +72,8 @@ def look(here: Path = HERE, repo: Path = REPO) -> tuple[list, list]:
     return bad, named
 
 
-def problems(here: Path = HERE, repo: Path = REPO, start: str = "", go_on: str = "", today=None, also_log: Path | None = None) -> list:
-    bad, named = look(here, repo)
+def problems(here: Path = HERE, repo: Path = REPO, start: str = "", go_on: str = "", today=None, also_log: Path | None = None, freeze: str = "") -> list:
+    bad, named = look(here, repo, freeze)
     if bad or not named and not go_on:
         return bad
     if not named:
@@ -86,6 +92,7 @@ def problems(here: Path = HERE, repo: Path = REPO, start: str = "", go_on: str =
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", nargs="?", choices=["plans"])
+    ap.add_argument("--freeze", default="", help="the freeze commit, all 40 digits")
     ap.add_argument("--start", default="")
     ap.add_argument("--go-on", default="")
     ap.add_argument("--also-log", type=Path, help="the log on GitHub's main: the row has to hold there, too")
@@ -93,7 +100,7 @@ def main(argv=None) -> int:
     if a.what:
         print(" ".join(t["plan"] for t in read(HERE / "trials.json")["trials"]))
         return 0
-    bad = problems(start=a.start, go_on=a.go_on, also_log=a.also_log)
+    bad = problems(start=a.start, go_on=a.go_on, also_log=a.also_log, freeze=a.freeze)
     print("READY" + (f" ({a.go_on} accepts the named gaps)" if a.go_on else "") if not bad else "NOT READY:\n  " + "\n  ".join(bad if len(bad) <= 20 else [*bad[:19], bad[-1]]))
     return 1 if bad else 0
 
