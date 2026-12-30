@@ -75,8 +75,28 @@ def test_by_its_own_numbers_the_error_does_not_grow_without_end():
     assert max(m[6:]) < 1.3 * max(m[:12]) and m[0] < m[5]
 
 
+def test_a_pair_adds_its_error_on_the_two_axes_it_was_measured_on():
+    """D66 sums over the two axes across the approach; spread over three, a third of it was lost (reader of 1ed16d77)."""
+    ops = [o for o in PLAN["ops"]][:3]
+    assert [o["op"] for o in ops] == ["b_receive", "a_receive", "turn"] and F.spread(ops)[0]["miss2"] == pytest.approx(F.ADDED["pair"])
+
+
+def test_the_late_half_turns_with_everything_that_was_left_out():
+    late = RESULT["forecast"]["late half turns"]
+    count = lambda name: [(g["half_turns"], g["above_1.5"]) for g in late[name].values()]  # noqa: E731
+    assert count("all five") == [(53, 1), (38, 6)] and count("side +y, no carry since the last turn (three rounds)") == [(6, 0), (11, 4)] and count("all others (three rounds)") == [(33, 0), (24, 1)]
+    assert 0.09 < late["chance test, three rounds"]["by chance, best of all splits"] < 0.13 and late["chance test, three rounds without 887114"]["by chance, trend"] > 0.05
+
+
+def test_the_search_for_the_best_split_is_paid_for():
+    """Made-up tours without any trend: the best of all splits must not look rarer than it is."""
+    rng = np.random.default_rng(3)
+    p = [F.shuffled([{"set": "x", "tour": t, "pairs": k, "twist": float(rng.uniform(0.2, 1.5))} for t in range(10) for k in range(1, 9)], 300)["by chance, best of all splits"] for _ in range(30)]
+    assert 0.3 < np.mean(p) < 0.7
+
+
 def test_late_half_turns_as_counted():
-    R = [r for r in RESULT["forecast"]["rows"] if r["half"]]
+    R = [r for r in RESULT["forecast"]["rows"] if r["half"] and r["set"] in F.NEW]
     early, late = [r for r in R if r["pairs"] < H.LATE], [r for r in R if r["pairs"] >= H.LATE]
     assert (len(early), sum(r["twist"] > 1.5 for r in early), len(late), sum(r["twist"] > 1.5 for r in late), sum(r["twist"] > 2 for r in late)) == (39, 0, 35, 5, 1)
 

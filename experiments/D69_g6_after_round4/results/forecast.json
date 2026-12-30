@@ -21,35 +21,35 @@
    "0 to 1": {
     "turns": 22,
     "miss2": 0.06,
-    "model": 0.043,
+    "model": 0.062,
     "half_turns": 11,
     "twist2_half": 0.466
    },
    "2 to 3": {
     "turns": 38,
     "miss2": 0.196,
-    "model": 0.137,
+    "model": 0.172,
     "half_turns": 12,
     "twist2_half": 0.486
    },
    "4 to 5": {
     "turns": 41,
     "miss2": 0.27,
-    "model": 0.177,
+    "model": 0.214,
     "half_turns": 16,
     "twist2_half": 0.736
    },
    "6 to 7": {
     "turns": 42,
     "miss2": 0.244,
-    "model": 0.177,
+    "model": 0.215,
     "half_turns": 17,
     "twist2_half": 0.621
    },
    "8 to 12": {
     "turns": 37,
     "miss2": 0.318,
-    "model": 0.163,
+    "model": 0.195,
     "half_turns": 18,
     "twist2_half": 1.185
    }
@@ -58,42 +58,42 @@
    "0 to 0": {
     "turns": 30,
     "miss2": 0.109,
-    "model": 0.051,
+    "model": 0.076,
     "half_turns": 14,
     "twist2_half": 0.482
    },
    "1 to 1": {
     "turns": 30,
     "miss2": 0.221,
-    "model": 0.147,
+    "model": 0.181,
     "half_turns": 10,
     "twist2_half": 0.401
    },
    "2 to 2": {
     "turns": 30,
     "miss2": 0.245,
-    "model": 0.168,
+    "model": 0.203,
     "half_turns": 8,
     "twist2_half": 0.883
    },
    "3 to 3": {
     "turns": 30,
     "miss2": 0.242,
-    "model": 0.189,
+    "model": 0.228,
     "half_turns": 15,
     "twist2_half": 0.559
    },
    "4 to 4": {
     "turns": 30,
     "miss2": 0.26,
-    "model": 0.167,
+    "model": 0.203,
     "half_turns": 13,
     "twist2_half": 1.034
    },
    "5 to 5": {
     "turns": 30,
     "miss2": 0.318,
-    "model": 0.175,
+    "model": 0.207,
     "half_turns": 14,
     "twist2_half": 1.069
    }
@@ -118,35 +118,35 @@
    "0 to 1": {
     "turns": 14,
     "miss2": 0.063,
-    "model": 0.047,
+    "model": 0.067,
     "half_turns": 6,
     "twist2_half": 0.403
    },
    "2 to 3": {
     "turns": 25,
     "miss2": 0.223,
-    "model": 0.13,
+    "model": 0.165,
     "half_turns": 8,
     "twist2_half": 0.447
    },
    "4 to 5": {
     "turns": 26,
     "miss2": 0.289,
-    "model": 0.163,
+    "model": 0.2,
     "half_turns": 13,
     "twist2_half": 0.753
    },
    "6 to 7": {
     "turns": 28,
     "miss2": 0.261,
-    "model": 0.167,
+    "model": 0.205,
     "half_turns": 14,
     "twist2_half": 0.622
    },
    "8 to 12": {
     "turns": 27,
     "miss2": 0.328,
-    "model": 0.161,
+    "model": 0.193,
     "half_turns": 13,
     "twist2_half": 1.139
    }
@@ -155,42 +155,42 @@
    "0 to 0": {
     "turns": 20,
     "miss2": 0.131,
-    "model": 0.054,
+    "model": 0.081,
     "half_turns": 8,
     "twist2_half": 0.486
    },
    "1 to 1": {
     "turns": 20,
     "miss2": 0.249,
-    "model": 0.138,
+    "model": 0.171,
     "half_turns": 8,
     "twist2_half": 0.482
    },
    "2 to 2": {
     "turns": 20,
     "miss2": 0.285,
-    "model": 0.161,
+    "model": 0.196,
     "half_turns": 6,
     "twist2_half": 0.706
    },
    "3 to 3": {
     "turns": 20,
     "miss2": 0.235,
-    "model": 0.178,
+    "model": 0.216,
     "half_turns": 13,
     "twist2_half": 0.56
    },
    "4 to 4": {
     "turns": 20,
     "miss2": 0.297,
-    "model": 0.167,
+    "model": 0.203,
     "half_turns": 10,
     "twist2_half": 1.153
    },
    "5 to 5": {
     "turns": 20,
     "miss2": 0.311,
-    "model": 0.162,
+    "model": 0.192,
     "half_turns": 9,
     "twist2_half": 0.946
    }
@@ -211,81 +211,133 @@
   }
  },
  "late half turns": {
+  "round 3, step 3, round 4": {
+   "0 to 5 pairs": {
+    "half_turns": 39,
+    "tours": 26,
+    "twist2": 0.58,
+    "above_1.5": 0,
+    "above_2.0": 0,
+    "largest": 1.4
+   },
+   "6 or more": {
+    "half_turns": 35,
+    "tours": 24,
+    "twist2": 0.91,
+    "above_1.5": 5,
+    "above_2.0": 1,
+    "largest": 2.12
+   }
+  },
   "aimed (step 3 and round 4)": {
    "0 to 5 pairs": {
     "half_turns": 27,
-    "twist2": 0.585,
+    "tours": 19,
+    "twist2": 0.58,
     "above_1.5": 0,
     "above_2.0": 0,
-    "largest": 1.21,
-    "place2_across": 0.53,
-    "place2_about": 0.244
+    "largest": 1.21
    },
-   "6 to 12 pairs": {
+   "6 or more": {
     "half_turns": 27,
-    "twist2": 0.871,
+    "tours": 17,
+    "twist2": 0.87,
     "above_1.5": 4,
     "above_2.0": 1,
-    "largest": 2.12,
-    "place2_across": 0.394,
-    "place2_about": 0.305
-   },
-   "twist2 per one more pair": {
-    "slope": 0.0821,
-    "95 %": [
-     -0.0054,
-     0.1913
-    ]
-   },
-   "shuffled within each tour: share of draws with at least this slope": 0.0618
+    "largest": 2.12
+   }
   },
-  "not aimed (round 3)": {
+  "round 3, not aimed": {
    "0 to 5 pairs": {
     "half_turns": 12,
-    "twist2": 0.579,
+    "tours": 7,
+    "twist2": 0.58,
     "above_1.5": 0,
     "above_2.0": 0,
-    "largest": 1.4,
-    "place2_across": 0.269,
-    "place2_about": 0.126
+    "largest": 1.4
    },
-   "6 to 12 pairs": {
+   "6 or more": {
     "half_turns": 8,
-    "twist2": 1.046,
+    "tours": 7,
+    "twist2": 1.05,
     "above_1.5": 1,
     "above_2.0": 0,
-    "largest": 1.75,
-    "place2_across": 0.683,
-    "place2_about": 0.609
-   },
-   "twist2 per one more pair": {
-    "slope": 0.0948,
-    "95 %": [
-     0.0232,
-     0.1523
-    ]
-   },
-   "shuffled within each tour: share of draws with at least this slope": 0.1041
+    "largest": 1.75
+   }
   },
-  "all": {
+  "D10 and round 2 (left out at first)": {
    "0 to 5 pairs": {
-    "half_turns": 39,
-    "twist2": 0.583,
+    "half_turns": 14,
+    "tours": 8,
+    "twist2": 1.12,
+    "above_1.5": 1,
+    "above_2.0": 0,
+    "largest": 1.56
+   },
+   "6 or more": {
+    "half_turns": 3,
+    "tours": 3,
+    "twist2": 1.32,
+    "above_1.5": 1,
+    "above_2.0": 0,
+    "largest": 1.82
+   }
+  },
+  "all five": {
+   "0 to 5 pairs": {
+    "half_turns": 53,
+    "tours": 34,
+    "twist2": 0.72,
+    "above_1.5": 1,
+    "above_2.0": 0,
+    "largest": 1.56
+   },
+   "6 or more": {
+    "half_turns": 38,
+    "tours": 27,
+    "twist2": 0.94,
+    "above_1.5": 6,
+    "above_2.0": 1,
+    "largest": 2.12
+   }
+  },
+  "side +y, no carry since the last turn (three rounds)": {
+   "0 to 5 pairs": {
+    "half_turns": 6,
+    "tours": 6,
+    "twist2": 0.62,
     "above_1.5": 0,
     "above_2.0": 0,
-    "largest": 1.4,
-    "place2_across": 0.449,
-    "place2_about": 0.208
+    "largest": 1.19
    },
-   "6 to 12 pairs": {
-    "half_turns": 35,
-    "twist2": 0.911,
-    "above_1.5": 5,
+   "6 or more": {
+    "half_turns": 11,
+    "tours": 11,
+    "twist2": 1.62,
+    "above_1.5": 4,
     "above_2.0": 1,
-    "largest": 2.12,
-    "place2_across": 0.46,
-    "place2_about": 0.374
+    "largest": 2.12
+   }
+  },
+  "all others (three rounds)": {
+   "0 to 5 pairs": {
+    "half_turns": 33,
+    "tours": 24,
+    "twist2": 0.58,
+    "above_1.5": 0,
+    "above_2.0": 0,
+    "largest": 1.4
    },
+   "6 or more": {
+    "half_turns": 24,
+    "tours": 19,
+    "twist2": 0.58,
+    "above_1.5": 1,
+    "above_2.0": 0,
+    "largest": 1.75
+   }
+  },
+  "chance test, three rounds": {
    "twist2 per one more pair": {
     "slope": 0.0848,
     "95 %": [
@@ -293,34 +345,928 @@
      0.1595
     ]
    },
-   "shuffled within each tour: share of draws with at least this slope": 0.0205
+   "by chance, trend": 0.021,
+   "by chance, best of all splits": 0.113,
+   "best split at": 9
+  },
+  "chance test, three rounds without 887114": {
+   "twist2 per one more pair": {
+    "slope": 0.0651,
+    "95 %": [
+     0.0077,
+     0.125
+    ]
+   },
+   "by chance, trend": 0.057,
+   "by chance, best of all splits": 0.107,
+   "best split at": 9
+  },
+  "chance test, aimed": {
+   "twist2 per one more pair": {
+    "slope": 0.0821,
+    "95 %": [
+     -0.0054,
+     0.1913
+    ]
+   },
+   "by chance, trend": 0.062,
+   "by chance, best of all splits": 0.107,
+   "best split at": 8
+  },
+  "chance test, all five": {
+   "twist2 per one more pair": {
+    "slope": 0.064,
+    "95 %": [
+     -0.0081,
+     0.1416
+    ]
+   },
+   "by chance, trend": 0.027,
+   "by chance, best of all splits": 0.111,
+   "best split at": 9
   }
  },
- "factor, half turns": 1.88,
+ "factor, all turns": 1.27,
+ "factor, half turns": 1.531,
  "long plan 880020, expected miss2 at its half turns": [
-  0.29,
-  0.26,
-  0.24,
-  0.32,
-  0.32,
-  0.21,
-  0.2,
-  0.2,
-  0.46,
-  0.19,
-  0.28
+  0.28,
+  0.28,
+  0.27,
+  0.31,
+  0.3,
+  0.23,
+  0.22,
+  0.22,
+  0.44,
+  0.22,
+  0.27
  ],
  "long plan 880021, expected miss2 at its half turns": [
-  0.34,
-  0.27,
-  0.49,
-  0.25,
-  0.25,
+  0.32,
   0.29,
+  0.47,
   0.24,
-  0.28
+  0.27,
+  0.28,
+  0.26,
+  0.26
  ],
  "rows": [
+  {
+   "set": "D10",
+   "tour": "s28145",
+   "tag": "t2",
+   "miss": 0.34424320902774114,
+   "twist": 0.439172,
+   "place": [
+    -0.05298,
+    -0.54241,
+    -0.06179
+   ],
+   "model": 0.069,
+   "pairs": 1,
+   "turns": 0,
+   "halves": 0,
+   "half": false,
+   "side": "-y",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28145",
+   "tag": "t4",
+   "miss": 0.2540107652544268,
+   "twist": 0.588636,
+   "place": [
+    -0.04642,
+    -0.96141,
+    0.25838
+   ],
+   "model": 0.2055096947682458,
+   "pairs": 2,
+   "turns": 1,
+   "halves": 0,
+   "half": true,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28145",
+   "tag": "t6",
+   "miss": 0.44697493201388544,
+   "twist": 0.324255,
+   "place": [
+    -0.18523,
+    0.11633,
+    0.90642
+   ],
+   "model": 0.16220944096002493,
+   "pairs": 3,
+   "turns": 2,
+   "halves": 1,
+   "half": true,
+   "side": "-y",
+   "carried": true
+  },
+  {
+   "set": "D10",
+   "tour": "s28145",
+   "tag": "t10",
+   "miss": 0.12464207611698462,
+   "twist": 1.271119,
+   "place": [
+    0.44957,
+    -0.24624,
+    0.26013
+   ],
+   "model": 0.25761998418633414,
+   "pairs": 5,
+   "turns": 3,
+   "halves": 2,
+   "half": true,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "D10",
+   "tour": "s28145",
+   "tag": "t12",
+   "miss": 0.2192084264558817,
+   "twist": 1.816724,
+   "place": [
+    0.14032,
+    -0.83988,
+    -1.07408
+   ],
+   "model": 0.15780571608954463,
+   "pairs": 6,
+   "turns": 4,
+   "halves": 3,
+   "half": true,
+   "side": "-y",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28145",
+   "tag": "t14",
+   "miss": 0.5603262634259173,
+   "twist": 1.039743,
+   "place": [
+    0.32581,
+    0.54827,
+    0.77307
+   ],
+   "model": 0.1707087428709595,
+   "pairs": 7,
+   "turns": 5,
+   "halves": 4,
+   "half": false,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28147",
+   "tag": "t2",
+   "miss": 0.6660144676074924,
+   "twist": 0.828721,
+   "place": [
+    0.1393,
+    -0.0283,
+    0.00725
+   ],
+   "model": 0.069,
+   "pairs": 1,
+   "turns": 0,
+   "halves": 0,
+   "half": true,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28147",
+   "tag": "t4",
+   "miss": 0.3934506890948173,
+   "twist": 0.039351,
+   "place": [
+    0.25918,
+    0.67423,
+    0.00215
+   ],
+   "model": 0.17440523211002162,
+   "pairs": 2,
+   "turns": 1,
+   "halves": 1,
+   "half": false,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "D10",
+   "tour": "s28147",
+   "tag": "t8",
+   "miss": 0.30014171723194977,
+   "twist": 1.424013,
+   "place": [
+    0.04176,
+    -0.68346,
+    -0.51086
+   ],
+   "model": 0.14204602502094277,
+   "pairs": 4,
+   "turns": 2,
+   "halves": 1,
+   "half": true,
+   "side": "-y",
+   "carried": true
+  },
+  {
+   "set": "D10",
+   "tour": "s28147",
+   "tag": "t10",
+   "miss": 0.011279963565301143,
+   "twist": 0.282211,
+   "place": [
+    0.23564,
+    -0.04778,
+    0.42644
+   ],
+   "model": 0.17029455632723117,
+   "pairs": 5,
+   "turns": 3,
+   "halves": 2,
+   "half": false,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28147",
+   "tag": "t12",
+   "miss": 0.08393818477799529,
+   "twist": 0.344485,
+   "place": [
+    0.22925,
+    0.59061,
+    -0.67604
+   ],
+   "model": 0.21474253792387502,
+   "pairs": 6,
+   "turns": 4,
+   "halves": 2,
+   "half": false,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "D10",
+   "tour": "s28149",
+   "tag": "t0",
+   "miss": 0.16933919953749635,
+   "twist": 0.138266,
+   "place": [
+    0.11638,
+    0.12301,
+    0.06202
+   ],
+   "model": 0.0,
+   "pairs": 0,
+   "turns": 0,
+   "halves": 0,
+   "half": true,
+   "side": "+x",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28149",
+   "tag": "t2",
+   "miss": 0.61820311431764,
+   "twist": 1.021156,
+   "place": [
+    -0.27348,
+    -0.54878,
+    0.43352
+   ],
+   "model": 0.15065171973724714,
+   "pairs": 1,
+   "turns": 1,
+   "halves": 1,
+   "half": false,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "D10",
+   "tour": "s28149",
+   "tag": "t4",
+   "miss": 0.2445930432425032,
+   "twist": 1.069305,
+   "place": [
+    0.56102,
+    -0.75404,
+    -0.30622
+   ],
+   "model": 0.20032472350942077,
+   "pairs": 2,
+   "turns": 2,
+   "halves": 1,
+   "half": false,
+   "side": "-y",
+   "carried": false
+  },
+  {
+   "set": "D10",
+   "tour": "s28149",
+   "tag": "t6",
+   "miss": 0.7400662938952365,
+   "twist": 1.240045,
+   "place": [
+    -0.25102,
+    -1.52544,
+    0.32143
+   ],
+   "model": 0.2182228058030793,
+   "pairs": 3,
+   "turns": 3,
+   "halves": 1,
+   "half": true,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28152",
+   "tag": "t0",
+   "miss": 0.34286576338269764,
+   "twist": 0.184598,
+   "place": [
+    0.21201,
+    0.26946,
+    0.01652
+   ],
+   "model": 0.0,
+   "pairs": 0,
+   "turns": 0,
+   "halves": 0,
+   "half": false,
+   "side": "+x",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28152",
+   "tag": "t4",
+   "miss": 0.07048774549549938,
+   "twist": 0.296827,
+   "place": [
+    -0.14605,
+    -0.30771,
+    -0.938
+   ],
+   "model": 0.12793480821625286,
+   "pairs": 2,
+   "turns": 1,
+   "halves": 0,
+   "half": true,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28152",
+   "tag": "t6",
+   "miss": 0.4894405501092296,
+   "twist": 0.396851,
+   "place": [
+    0.41147,
+    -0.78788,
+    -0.89761
+   ],
+   "model": 0.17995974062093162,
+   "pairs": 3,
+   "turns": 2,
+   "halves": 1,
+   "half": false,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28152",
+   "tag": "t8",
+   "miss": 0.20940011433569858,
+   "twist": 1.229167,
+   "place": [
+    0.11794,
+    -1.03721,
+    -0.62095
+   ],
+   "model": 0.21250194121722865,
+   "pairs": 4,
+   "turns": 3,
+   "halves": 1,
+   "half": false,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28152",
+   "tag": "t10",
+   "miss": 0.2681417550226865,
+   "twist": 0.843233,
+   "place": [
+    0.08467,
+    -1.32487,
+    -0.28868
+   ],
+   "model": 0.21314183767309872,
+   "pairs": 5,
+   "turns": 4,
+   "halves": 1,
+   "half": false,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28152",
+   "tag": "t14",
+   "miss": 0.22681459525696077,
+   "twist": 0.123568,
+   "place": [
+    0.23056,
+    -0.22426,
+    -0.61402
+   ],
+   "model": 0.1580983001236163,
+   "pairs": 7,
+   "turns": 5,
+   "halves": 1,
+   "half": false,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28154",
+   "tag": "t4",
+   "miss": 0.05127013374707569,
+   "twist": 1.481212,
+   "place": [
+    0.17327,
+    -0.43733,
+    -0.11601
+   ],
+   "model": 0.10220957936875985,
+   "pairs": 2,
+   "turns": 0,
+   "halves": 0,
+   "half": true,
+   "side": "-y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28154",
+   "tag": "t6",
+   "miss": 0.13000565879448103,
+   "twist": 1.472248,
+   "place": [
+    0.28564,
+    0.06506,
+    0.27625
+   ],
+   "model": 0.16952567009042438,
+   "pairs": 3,
+   "turns": 1,
+   "halves": 1,
+   "half": true,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28154",
+   "tag": "t8",
+   "miss": 0.4218737259153321,
+   "twist": 0.606131,
+   "place": [
+    0.20465,
+    0.48819,
+    0.91917
+   ],
+   "model": 0.16704859693038857,
+   "pairs": 4,
+   "turns": 2,
+   "halves": 2,
+   "half": false,
+   "side": "-y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28154",
+   "tag": "t10",
+   "miss": 0.2172646980503194,
+   "twist": 0.30683,
+   "place": [
+    -0.2233,
+    -0.4421,
+    -0.57491
+   ],
+   "model": 0.21506621423995767,
+   "pairs": 5,
+   "turns": 3,
+   "halves": 2,
+   "half": false,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28154",
+   "tag": "t12",
+   "miss": 0.2488273706043063,
+   "twist": 0.269024,
+   "place": [
+    0.02648,
+    -0.58943,
+    -0.64857
+   ],
+   "model": 0.20878994846055654,
+   "pairs": 6,
+   "turns": 4,
+   "halves": 2,
+   "half": false,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28154",
+   "tag": "t16",
+   "miss": 0.12131570261595706,
+   "twist": 0.574947,
+   "place": [
+    0.29066,
+    -0.53751,
+    -0.89486
+   ],
+   "model": 0.15852784395704353,
+   "pairs": 8,
+   "turns": 5,
+   "halves": 2,
+   "half": true,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28156",
+   "tag": "t0",
+   "miss": 0.33837839307497164,
+   "twist": 0.351373,
+   "place": [
+    0.32012,
+    0.10965,
+    -0.01715
+   ],
+   "model": 0.0,
+   "pairs": 0,
+   "turns": 0,
+   "halves": 0,
+   "half": false,
+   "side": "+x",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28156",
+   "tag": "t2",
+   "miss": 0.4896422083586993,
+   "twist": 1.292628,
+   "place": [
+    -0.61054,
+    -0.83062,
+    0.33113
+   ],
+   "model": 0.17551872020643486,
+   "pairs": 1,
+   "turns": 1,
+   "halves": 0,
+   "half": false,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28156",
+   "tag": "t4",
+   "miss": 0.27264763339403164,
+   "twist": 1.443942,
+   "place": [
+    0.40928,
+    -0.84621,
+    0.11109
+   ],
+   "model": 0.2064076594526825,
+   "pairs": 2,
+   "turns": 2,
+   "halves": 0,
+   "half": true,
+   "side": "-y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28156",
+   "tag": "t8",
+   "miss": 0.2914738079986043,
+   "twist": 0.113251,
+   "place": [
+    -0.02933,
+    -0.34783,
+    -1.25076
+   ],
+   "model": 0.1484553340487051,
+   "pairs": 4,
+   "turns": 3,
+   "halves": 1,
+   "half": false,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28156",
+   "tag": "t10",
+   "miss": 0.7218222997409265,
+   "twist": 1.520098,
+   "place": [
+    0.33199,
+    -1.17372,
+    -0.66098
+   ],
+   "model": 0.21361412742054303,
+   "pairs": 5,
+   "turns": 4,
+   "halves": 1,
+   "half": false,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28156",
+   "tag": "t14",
+   "miss": 0.4607314289370474,
+   "twist": 0.56993,
+   "place": [
+    0.14819,
+    -0.22036,
+    -1.70194
+   ],
+   "model": 0.1567497065570717,
+   "pairs": 7,
+   "turns": 5,
+   "halves": 1,
+   "half": true,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28158",
+   "tag": "t4",
+   "miss": 0.2058946881036434,
+   "twist": 0.948144,
+   "place": [
+    0.32892,
+    -0.44483,
+    -0.17769
+   ],
+   "model": 0.10220957936875985,
+   "pairs": 2,
+   "turns": 0,
+   "halves": 0,
+   "half": false,
+   "side": "-y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28158",
+   "tag": "t6",
+   "miss": 0.8460205709430682,
+   "twist": 0.42806,
+   "place": [
+    -0.22905,
+    0.07805,
+    0.16221
+   ],
+   "model": 0.20865845319671028,
+   "pairs": 3,
+   "turns": 1,
+   "halves": 0,
+   "half": false,
+   "side": "+y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28158",
+   "tag": "t8",
+   "miss": 0.15569520688546926,
+   "twist": 0.215602,
+   "place": [
+    -0.2631,
+    -0.40164,
+    -0.35454
+   ],
+   "model": 0.19816608803211472,
+   "pairs": 4,
+   "turns": 2,
+   "halves": 0,
+   "half": true,
+   "side": "+y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28158",
+   "tag": "t12",
+   "miss": 0.17761716198614608,
+   "twist": 0.770502,
+   "place": [
+    0.1272,
+    -0.66161,
+    -0.49482
+   ],
+   "model": 0.15512299353630846,
+   "pairs": 6,
+   "turns": 3,
+   "halves": 1,
+   "half": false,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28158",
+   "tag": "t14",
+   "miss": 0.2549973334659439,
+   "twist": 0.926896,
+   "place": [
+    -0.19121,
+    -0.9775,
+    0.41851
+   ],
+   "model": 0.20490812791159413,
+   "pairs": 7,
+   "turns": 4,
+   "halves": 1,
+   "half": false,
+   "side": "-y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28158",
+   "tag": "t18",
+   "miss": 0.43975109845342436,
+   "twist": 0.691261,
+   "place": [
+    0.27924,
+    -0.63374,
+    0.15624
+   ],
+   "model": 0.307022129489411,
+   "pairs": 9,
+   "turns": 5,
+   "halves": 1,
+   "half": false,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28160",
+   "tag": "t2",
+   "miss": 0.4736690813234247,
+   "twist": 0.861299,
+   "place": [
+    0.33283,
+    -0.76812,
+    -0.02135
+   ],
+   "model": 0.069,
+   "pairs": 1,
+   "turns": 0,
+   "halves": 0,
+   "half": false,
+   "side": "-y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28160",
+   "tag": "t6",
+   "miss": 0.5153761289920212,
+   "twist": 0.522003,
+   "place": [
+    -0.1027,
+    -0.13662,
+    -0.29566
+   ],
+   "model": 0.22736649697967692,
+   "pairs": 3,
+   "turns": 1,
+   "halves": 0,
+   "half": true,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28160",
+   "tag": "t8",
+   "miss": 0.49672190022711527,
+   "twist": 1.563238,
+   "place": [
+    0.52508,
+    0.39915,
+    0.19555
+   ],
+   "model": 0.19775013604671005,
+   "pairs": 4,
+   "turns": 2,
+   "halves": 1,
+   "half": true,
+   "side": "+x",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28160",
+   "tag": "t10",
+   "miss": 0.3091078849213445,
+   "twist": 0.676913,
+   "place": [
+    0.13517,
+    -0.96823,
+    -0.69389
+   ],
+   "model": 0.1589203871005152,
+   "pairs": 5,
+   "turns": 3,
+   "halves": 2,
+   "half": false,
+   "side": "-y",
+   "carried": false
+  },
+  {
+   "set": "PR2",
+   "tour": "s28160",
+   "tag": "t14",
+   "miss": 0.06880223173950235,
+   "twist": 1.044009,
+   "place": [
+    0.50318,
+    -0.01076,
+    1.14033
+   ],
+   "model": 0.14731785312716414,
+   "pairs": 7,
+   "turns": 4,
+   "halves": 2,
+   "half": false,
+   "side": "-y",
+   "carried": true
+  },
+  {
+   "set": "PR2",
+   "tour": "s28160",
+   "tag": "t18",
+   "miss": 0.40466014295940783,
+   "twist": 0.76006,
+   "place": [
+    0.40292,
+    -0.95852,
+    0.23374
+   ],
+   "model": 0.29850719030334244,
+   "pairs": 9,
+   "turns": 5,
+   "halves": 2,
+   "half": false,
+   "side": "+x",
+   "carried": true
+  },
   {
    "set": "PR3",
    "tour": "s28163",
@@ -332,12 +1278,13 @@
     -0.642,
     0.25769
    ],
-   "side": "+x",
-   "model": 0.05,
+   "model": 0.07500000000000001,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -350,12 +1297,13 @@
     -0.401,
     -0.06501
    ],
-   "side": "+x",
-   "model": 0.18384590564374437,
+   "model": 0.2186959672583156,
    "pairs": 2,
    "turns": 1,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -368,12 +1316,13 @@
     -0.23216,
     -0.50447
    ],
-   "side": "+y",
-   "model": 0.09649832369150002,
+   "model": 0.13285493116272062,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -386,12 +1335,13 @@
     -0.03921,
     -0.5079
    ],
-   "side": "-y",
-   "model": 0.12415079693418546,
+   "model": 0.16894302643194922,
    "pairs": 6,
    "turns": 3,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -404,12 +1354,13 @@
     0.13918,
     0.39976
    ],
-   "side": "+x",
-   "model": 0.19282600006472267,
+   "model": 0.22177413577161467,
    "pairs": 7,
    "turns": 4,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -422,12 +1373,13 @@
     -0.42491,
     -0.61986
    ],
-   "side": "+x",
-   "model": 0.2603385648296051,
+   "model": 0.307733188681669,
    "pairs": 8,
    "turns": 5,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -440,12 +1392,13 @@
     0.17004,
     -0.07429
    ],
-   "side": "+x",
-   "model": 0.04899183975778449,
+   "model": 0.07348775963667672,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -458,12 +1411,13 @@
     -0.10052,
     0.0507
    ],
-   "side": "+x",
-   "model": 0.15192714383202588,
+   "model": 0.1849369021564813,
    "pairs": 2,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -476,12 +1430,13 @@
     -0.51819,
     -0.42844
    ],
-   "side": "-y",
-   "model": 0.16120847330229826,
+   "model": 0.189047542934856,
    "pairs": 3,
    "turns": 2,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -494,12 +1449,13 @@
     0.02793,
     0.10405
    ],
-   "side": "+x",
-   "model": 0.2301500852883146,
+   "model": 0.2793962323008715,
    "pairs": 5,
    "turns": 3,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -512,12 +1468,13 @@
     0.01887,
     -0.01986
    ],
-   "side": "+x",
-   "model": 0.20002901339818135,
+   "model": 0.2372534016064635,
    "pairs": 6,
    "turns": 4,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -530,12 +1487,13 @@
     0.3242,
     -0.12606
    ],
-   "side": "+x",
-   "model": 0.2236907878828841,
+   "model": 0.2589880344214597,
    "pairs": 7,
    "turns": 5,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -548,12 +1506,13 @@
     -0.07689,
     -0.24713
    ],
-   "side": "-y",
-   "model": 0.08049243312831988,
+   "model": 0.12073864969247981,
    "pairs": 3,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -566,12 +1525,13 @@
     0.77787,
     0.48361
    ],
-   "side": "+y",
-   "model": 0.18422348544390355,
+   "model": 0.2106198069158967,
    "pairs": 4,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -584,12 +1544,13 @@
     -0.40733,
     -0.115
    ],
-   "side": "+x",
-   "model": 0.22760331916150284,
+   "model": 0.27790630508978637,
    "pairs": 5,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -602,12 +1563,13 @@
     -1.11105,
     -0.01494
    ],
-   "side": "+x",
-   "model": 0.26369510328600204,
+   "model": 0.30989913374313,
    "pairs": 7,
    "turns": 3,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -620,12 +1582,13 @@
     -0.37735,
     1.36105
    ],
-   "side": "-y",
-   "model": 0.10172481905117751,
+   "model": 0.13907981272833073,
    "pairs": 9,
    "turns": 4,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -638,12 +1601,13 @@
     -1.07802,
     -0.91505
    ],
-   "side": "+y",
-   "model": 0.18447612742825478,
+   "model": 0.21052235843828837,
    "pairs": 10,
    "turns": 5,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -656,12 +1620,13 @@
     -0.31567,
     -0.95804
    ],
-   "side": "+y",
-   "model": 0.06889735932054306,
+   "model": 0.1033460389808146,
    "pairs": 2,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -674,12 +1639,13 @@
     -0.30204,
     0.27934
    ],
-   "side": "+x",
-   "model": 0.16595318993402425,
+   "model": 0.20597597130947892,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -692,12 +1658,13 @@
     0.6047,
     -0.12545
    ],
-   "side": "+x",
-   "model": 0.21023863150159583,
+   "model": 0.2446450296367501,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -710,12 +1677,13 @@
     -1.05993,
     0.09371
    ],
-   "side": "+y",
-   "model": 0.1650762451720747,
+   "model": 0.19310812609396297,
    "pairs": 5,
    "turns": 3,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -728,12 +1696,13 @@
     -0.59131,
     -0.72279
    ],
-   "side": "+y",
-   "model": 0.11239375912084289,
+   "model": 0.14924310498164656,
    "pairs": 7,
    "turns": 4,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -746,12 +1715,13 @@
     -0.58827,
     1.01765
    ],
-   "side": "-y",
-   "model": 0.17632113814226785,
+   "model": 0.20665549978674755,
    "pairs": 8,
    "turns": 5,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -764,12 +1734,13 @@
     -0.52105,
     0.06194
    ],
-   "side": "+y",
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -782,12 +1753,13 @@
     -0.44052,
     -0.27491
    ],
-   "side": "-y",
-   "model": 0.08447030833137743,
+   "model": 0.1241996555816922,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -800,12 +1772,13 @@
     -0.62467,
     0.35238
    ],
-   "side": "+x",
-   "model": 0.18836121564144737,
+   "model": 0.21673964099828702,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -818,12 +1791,13 @@
     -0.8725,
     -0.23696
    ],
-   "side": "+x",
-   "model": 0.2594814991330847,
+   "model": 0.3066859524063401,
    "pairs": 5,
    "turns": 3,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -836,12 +1810,13 @@
     0.58687,
     0.57872
    ],
-   "side": "+x",
-   "model": 0.22247170273356737,
+   "model": 0.25731259057479194,
    "pairs": 6,
    "turns": 4,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -854,12 +1829,13 @@
     0.2022,
     -0.36544
    ],
-   "side": "+x",
-   "model": 0.22400509491618625,
+   "model": 0.25931150485082277,
    "pairs": 7,
    "turns": 5,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -872,12 +1848,13 @@
     0.25459,
     0.00272
    ],
-   "side": "+x",
    "model": 0.0,
    "pairs": 0,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -890,12 +1867,13 @@
     -0.35838,
     0.18709
    ],
-   "side": "+x",
-   "model": 0.2037509550269159,
+   "model": 0.24544995351306892,
    "pairs": 2,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -908,12 +1886,13 @@
     -0.39972,
     -0.56121
    ],
-   "side": "-y",
-   "model": 0.1432496302670664,
+   "model": 0.1849829125871312,
    "pairs": 5,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -926,12 +1905,13 @@
     -1.00371,
     0.65566
    ],
-   "side": "+y",
-   "model": 0.19126713643741144,
+   "model": 0.21781982420567308,
    "pairs": 6,
    "turns": 3,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -944,12 +1924,13 @@
     -0.16786,
     -0.37873
    ],
-   "side": "+x",
-   "model": 0.12070602169235281,
+   "model": 0.16321355761584777,
    "pairs": 8,
    "turns": 4,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -962,12 +1943,13 @@
     -0.09133,
     -0.84305
    ],
-   "side": "+x",
-   "model": 0.1189321056511752,
+   "model": 0.1597502016441094,
    "pairs": 10,
    "turns": 5,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -980,12 +1962,13 @@
     -0.47951,
     -0.34695
    ],
-   "side": "-y",
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -998,12 +1981,13 @@
     0.03794,
     0.07279
    ],
-   "side": "+x",
-   "model": 0.1567926797569729,
+   "model": 0.20510078012180688,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1016,12 +2000,13 @@
     -1.0709,
     0.00311
    ],
-   "side": "+x",
-   "model": 0.20649716165448045,
+   "model": 0.24904227123199682,
    "pairs": 5,
    "turns": 2,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1034,12 +2019,13 @@
     0.53839,
     -0.12608
    ],
-   "side": "+x",
-   "model": 0.1974038543308046,
+   "model": 0.23510458406450097,
    "pairs": 6,
    "turns": 3,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1052,12 +2038,13 @@
     0.35751,
     -1.15708
    ],
-   "side": "+y",
-   "model": 0.10640887315664936,
+   "model": 0.14314893201770157,
    "pairs": 8,
    "turns": 4,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1070,12 +2057,13 @@
     -0.58082,
     0.37103
    ],
-   "side": "+x",
-   "model": 0.2250258805485842,
+   "model": 0.2665135889038667,
    "pairs": 9,
    "turns": 5,
    "halves": 3,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1088,12 +2076,13 @@
     -0.40549,
     0.24474
    ],
-   "side": "+y",
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -1106,12 +2095,13 @@
     -0.36883,
     -0.08587
    ],
-   "side": "+x",
-   "model": 0.2496598419740412,
+   "model": 0.2945330524016336,
    "pairs": 3,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1124,12 +2114,13 @@
     0.51177,
     0.10642
    ],
-   "side": "+x",
-   "model": 0.19994518492887806,
+   "model": 0.23773355542065308,
    "pairs": 4,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1142,12 +2133,13 @@
     0.34221,
     0.55669
    ],
-   "side": "+y",
-   "model": 0.16422465380408624,
+   "model": 0.1924499647461366,
    "pairs": 5,
    "turns": 3,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -1160,12 +2152,13 @@
     -0.1956,
     -0.05428
    ],
-   "side": "+x",
-   "model": 0.2895145692172326,
+   "model": 0.32522573385647785,
    "pairs": 6,
    "turns": 4,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1178,12 +2171,13 @@
     -0.12713,
     0.07914
    ],
-   "side": "+x",
-   "model": 0.22190771439138118,
+   "model": 0.25675559165121936,
    "pairs": 7,
    "turns": 5,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1196,12 +2190,13 @@
     -0.06755,
     -0.01516
    ],
-   "side": "+x",
-   "model": 0.04899183975778449,
+   "model": 0.07348775963667672,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1214,12 +2209,13 @@
     -0.53169,
     0.35434
    ],
-   "side": "+y",
-   "model": 0.1272363705879533,
+   "model": 0.15302869601330638,
    "pairs": 2,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -1232,12 +2228,13 @@
     -0.01276,
     0.31135
    ],
-   "side": "-y",
-   "model": 0.17510117789460347,
+   "model": 0.20313949009259955,
    "pairs": 3,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1250,12 +2247,13 @@
     -0.39132,
     0.09138
    ],
-   "side": "+x",
-   "model": 0.2591937271545086,
+   "model": 0.3098160470666085,
    "pairs": 5,
    "turns": 3,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1268,12 +2266,13 @@
     -1.0681,
     -0.37795
    ],
-   "side": "+x",
-   "model": 0.20829070479353862,
+   "model": 0.25087634767317213,
    "pairs": 7,
    "turns": 4,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1286,12 +2285,13 @@
     -1.19031,
     -0.00621
    ],
-   "side": "-y",
-   "model": 0.13038905248295257,
+   "model": 0.15704407736978174,
    "pairs": 8,
    "turns": 5,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -1304,12 +2304,13 @@
     0.20075,
     0.06754
    ],
-   "side": "+x",
    "model": 0.0,
    "pairs": 0,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -1322,12 +2323,13 @@
     -0.54472,
     -0.24324
    ],
-   "side": "-y",
-   "model": 0.13650042070567225,
+   "model": 0.1767466372698322,
    "pairs": 3,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1340,12 +2342,13 @@
     -0.02048,
     0.38411
    ],
-   "side": "+y",
-   "model": 0.19052937140395532,
+   "model": 0.21692569287594854,
    "pairs": 4,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR3",
@@ -1358,12 +2361,13 @@
     -0.0247,
     -0.07525
    ],
-   "side": "+x",
-   "model": 0.26384727295396865,
+   "model": 0.3141502588822521,
    "pairs": 5,
    "turns": 3,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1376,12 +2380,13 @@
     -0.21605,
     -0.92925
    ],
-   "side": "+y",
-   "model": 0.1062716017092532,
+   "model": 0.14294009537544122,
    "pairs": 7,
    "turns": 4,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR3",
@@ -1394,12 +2399,13 @@
     -0.44655,
     0.38516
    ],
-   "side": "+x",
-   "model": 0.22893433635746027,
+   "model": 0.2712717971205108,
    "pairs": 8,
    "turns": 5,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1412,12 +2418,13 @@
     -0.56876,
     -0.36345
    ],
-   "side": "-y",
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1430,12 +2437,13 @@
     -0.08054,
     -0.35226
    ],
-   "side": "+x",
-   "model": 0.17822990150626072,
+   "model": 0.22736649697967692,
    "pairs": 3,
    "turns": 1,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1448,12 +2456,13 @@
     -1.04284,
     0.00886
    ],
-   "side": "-y",
-   "model": 0.1304119860973771,
+   "model": 0.15707489881622083,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1466,12 +2475,13 @@
     0.50802,
     0.32874
    ],
-   "side": "+y",
-   "model": 0.1257015543890841,
+   "model": 0.17067895063636243,
    "pairs": 7,
    "turns": 3,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1484,12 +2494,13 @@
     -0.10842,
     -0.02321
    ],
-   "side": "+x",
-   "model": 0.2648359161683548,
+   "model": 0.3138246095479319,
    "pairs": 8,
    "turns": 4,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1502,12 +2513,13 @@
     -0.80745,
     -0.31314
    ],
-   "side": "-y",
-   "model": 0.1360951091493432,
+   "model": 0.16244992211283096,
    "pairs": 9,
    "turns": 5,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1520,12 +2532,13 @@
     -0.06377,
     -0.14556
    ],
-   "side": "+x",
-   "model": 0.08339799697230607,
+   "model": 0.1250969954584591,
    "pairs": 2,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1538,12 +2551,13 @@
     0.49948,
     -0.57025
    ],
-   "side": "-y",
-   "model": 0.1571945765351089,
+   "model": 0.18553250469944593,
    "pairs": 3,
    "turns": 1,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1556,12 +2570,13 @@
     0.20572,
     0.26953
    ],
-   "side": "-y",
-   "model": 0.1097715096437063,
+   "model": 0.14672953096304647,
    "pairs": 5,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1574,12 +2589,13 @@
     -0.10724,
     -0.03715
    ],
-   "side": "+x",
-   "model": 0.22713003407459925,
+   "model": 0.2827316113441273,
    "pairs": 7,
    "turns": 3,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1592,12 +2608,13 @@
     -1.1397,
     0.38246
    ],
-   "side": "+y",
-   "model": 0.1314696998468336,
+   "model": 0.1582658098898236,
    "pairs": 8,
    "turns": 4,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1610,12 +2627,13 @@
     -0.16384,
     -0.35108
    ],
-   "side": "+x",
-   "model": 0.11782400706454378,
+   "model": 0.15675432110325208,
    "pairs": 10,
    "turns": 5,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1628,12 +2646,13 @@
     0.08865,
     0.0
    ],
-   "side": "+x",
    "model": 0.0,
    "pairs": 0,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1646,12 +2665,13 @@
     -0.56327,
     0.3308
    ],
-   "side": "+y",
-   "model": 0.14651872020643483,
+   "model": 0.16951872020643485,
    "pairs": 1,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1664,12 +2684,13 @@
     -0.34141,
     -0.35785
    ],
-   "side": "+y",
-   "model": 0.18048338246081297,
+   "model": 0.20817132897028293,
    "pairs": 2,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1682,12 +2703,13 @@
     -0.01992,
     0.18201
    ],
-   "side": "+x",
-   "model": 0.2876841761813203,
+   "model": 0.32354811040799936,
    "pairs": 3,
    "turns": 3,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1700,12 +2722,13 @@
     0.60388,
     0.74676
    ],
-   "side": "-y",
-   "model": 0.096715069387656,
+   "model": 0.13308120582410693,
    "pairs": 5,
    "turns": 4,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1718,12 +2741,13 @@
     0.25683,
     -0.20501
    ],
-   "side": "+y",
-   "model": 0.14631845654374187,
+   "model": 0.1699016492151163,
    "pairs": 6,
    "turns": 5,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1736,12 +2760,13 @@
     0.58175,
     -0.17344
    ],
-   "side": "-y",
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1754,12 +2779,13 @@
     -0.44351,
     0.45594
    ],
-   "side": "+y",
-   "model": 0.1455787746703095,
+   "model": 0.16890986587309126,
    "pairs": 2,
    "turns": 1,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1772,12 +2798,13 @@
     -0.26568,
     -0.40296
    ],
-   "side": "+x",
-   "model": 0.09881296458023647,
+   "model": 0.1387627893760856,
    "pairs": 4,
    "turns": 2,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1790,12 +2817,13 @@
     -0.16804,
     -0.85594
    ],
-   "side": "+y",
-   "model": 0.11098103430532998,
+   "model": 0.14960628875510773,
    "pairs": 6,
    "turns": 3,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1808,12 +2836,13 @@
     0.12039,
     1.08984
    ],
-   "side": "-y",
-   "model": 0.15210205459911735,
+   "model": 0.18126211453913355,
    "pairs": 7,
    "turns": 4,
    "halves": 3,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1826,12 +2855,13 @@
     -0.35774,
     -0.56
    ],
-   "side": "+y",
-   "model": 0.1474903501443987,
+   "model": 0.17087882630896264,
    "pairs": 8,
    "turns": 5,
    "halves": 4,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1844,12 +2874,13 @@
     -0.24159,
     -0.02082
    ],
-   "side": "-y",
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1862,12 +2893,13 @@
     0.15244,
     0.92619
    ],
-   "side": "-y",
-   "model": 0.09504953417327722,
+   "model": 0.1317476567588509,
    "pairs": 3,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1880,12 +2912,13 @@
     -0.7093,
     -0.52707
    ],
-   "side": "+x",
-   "model": 0.18961204824440503,
+   "model": 0.21748368952729624,
    "pairs": 4,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1898,12 +2931,13 @@
     -0.96962,
     0.08074
    ],
-   "side": "+x",
-   "model": 0.2671947704966346,
+   "model": 0.31486211025246263,
    "pairs": 5,
    "turns": 3,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1916,12 +2950,13 @@
     0.01475,
     -0.36802
    ],
-   "side": "+y",
-   "model": 0.10094738662621956,
+   "model": 0.14103636120667334,
    "pairs": 7,
    "turns": 4,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1934,12 +2969,13 @@
     0.13296,
     0.32671
    ],
-   "side": "-y",
-   "model": 0.176646448834508,
+   "model": 0.20679165322284992,
    "pairs": 8,
    "turns": 5,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1952,12 +2988,13 @@
     -0.14835,
     -0.22554
    ],
-   "side": "-y",
-   "model": 0.08049243312831988,
+   "model": 0.12073864969247981,
    "pairs": 3,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -1970,12 +3007,13 @@
     0.46954,
     0.42155
    ],
-   "side": "+y",
-   "model": 0.18422348544390355,
+   "model": 0.2106198069158967,
    "pairs": 4,
    "turns": 1,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -1988,12 +3026,13 @@
     0.01821,
     0.3566
    ],
-   "side": "+y",
-   "model": 0.10680816646343547,
+   "model": 0.15768389742461586,
    "pairs": 6,
    "turns": 2,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2006,12 +3045,13 @@
     -0.5214,
     0.20084
    ],
-   "side": "+x",
-   "model": 0.21622259913593006,
+   "model": 0.2567464494951872,
    "pairs": 7,
    "turns": 3,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2024,12 +3064,13 @@
     -1.05122,
     -0.62276
    ],
-   "side": "-y",
-   "model": 0.13404642537979922,
+   "model": 0.16019187288762257,
    "pairs": 8,
    "turns": 4,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2042,12 +3083,13 @@
     -0.3497,
     0.40877
    ],
-   "side": "+y",
-   "model": 0.18994179035368225,
+   "model": 0.2147905283821764,
    "pairs": 9,
    "turns": 5,
    "halves": 3,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2060,12 +3102,13 @@
     -0.83089,
     -0.83524
    ],
-   "side": "+y",
-   "model": 0.06889735932054306,
+   "model": 0.1033460389808146,
    "pairs": 2,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2078,12 +3121,13 @@
     -0.23818,
     0.71005
    ],
-   "side": "-y",
-   "model": 0.13334684290469656,
+   "model": 0.16219440448842126,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2096,12 +3140,13 @@
     -1.07324,
     -0.40599
    ],
-   "side": "+y",
-   "model": 0.18989718709841463,
+   "model": 0.2148715818734216,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2114,12 +3159,13 @@
     0.33306,
     -0.19674
    ],
-   "side": "-y",
-   "model": 0.12621644763996331,
+   "model": 0.16723808309592939,
    "pairs": 7,
    "turns": 3,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2132,12 +3178,13 @@
     0.60646,
     0.22449
    ],
-   "side": "+y",
-   "model": 0.1892828963992807,
+   "model": 0.2157488435007997,
    "pairs": 8,
    "turns": 4,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2150,12 +3197,13 @@
     -0.3331,
     1.40867
    ],
-   "side": "-y",
-   "model": 0.1479198950336504,
+   "model": 0.17957549739611067,
    "pairs": 9,
    "turns": 5,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2168,12 +3216,13 @@
     -0.46217,
     -0.04484
    ],
-   "side": "-y",
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2186,12 +3235,13 @@
     -0.98466,
     0.1891
    ],
-   "side": "+x",
-   "model": 0.1848167440121362,
+   "model": 0.2115096947682458,
    "pairs": 2,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2204,12 +3254,13 @@
     -0.85448,
     0.65049
    ],
-   "side": "-y",
-   "model": 0.16222991770809195,
+   "model": 0.19134533326008069,
    "pairs": 3,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2222,12 +3273,13 @@
     -0.77709,
     0.32327
    ],
-   "side": "+x",
-   "model": 0.2605309863725578,
+   "model": 0.31078035023625084,
    "pairs": 5,
    "turns": 3,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2240,12 +3292,13 @@
     0.41227,
     1.3291
    ],
-   "side": "-y",
-   "model": 0.09345188403000072,
+   "model": 0.13018209303009387,
    "pairs": 7,
    "turns": 4,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2258,12 +3311,13 @@
     -1.47763,
     -0.76599
    ],
-   "side": "+y",
-   "model": 0.18424015544588168,
+   "model": 0.21025954960320362,
    "pairs": 8,
    "turns": 5,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2276,12 +3330,13 @@
     -0.08616,
     0.13976
    ],
-   "side": "+x",
-   "model": 0.08339799697230607,
+   "model": 0.1250969954584591,
    "pairs": 2,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2294,12 +3349,13 @@
     -0.66578,
     -0.10077
    ],
-   "side": "+x",
-   "model": 0.25078037119090807,
+   "model": 0.2962138462269338,
    "pairs": 4,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2312,12 +3368,13 @@
     0.34,
     -0.5985
    ],
-   "side": "-y",
-   "model": 0.14473128672702257,
+   "model": 0.186584956208731,
    "pairs": 7,
    "turns": 2,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2330,12 +3387,13 @@
     -0.41216,
     0.74327
    ],
-   "side": "+y",
-   "model": 0.14765498697129997,
+   "model": 0.17135233828120228,
    "pairs": 8,
    "turns": 3,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "AIM3",
@@ -2348,12 +3406,13 @@
     -0.73001,
     -0.83286
    ],
-   "side": "+x",
-   "model": 0.15566297075924956,
+   "model": 0.18947544601087785,
    "pairs": 9,
    "turns": 4,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2366,12 +3425,13 @@
     -0.58097,
     -1.19716
    ],
-   "side": "+y",
-   "model": 0.11368212083956312,
+   "model": 0.15055324146437865,
    "pairs": 11,
    "turns": 5,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2384,12 +3444,13 @@
     -0.48539,
     0.0724
    ],
-   "side": "+x",
-   "model": 0.04899183975778449,
+   "model": 0.07348775963667672,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2402,12 +3463,13 @@
     0.08651,
     0.22468
    ],
-   "side": "+x",
-   "model": 0.15192714383202588,
+   "model": 0.1849369021564813,
    "pairs": 2,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2420,12 +3482,13 @@
     -0.29809,
     -0.23141
    ],
-   "side": "+x",
-   "model": 0.25691770065255903,
+   "model": 0.3015729852092416,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2438,12 +3501,13 @@
     0.58655,
     -0.89605
    ],
-   "side": "+y",
-   "model": 0.10158136613593666,
+   "model": 0.13889515376915273,
    "pairs": 6,
    "turns": 3,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2456,12 +3520,13 @@
     -0.48667,
     0.49585
    ],
-   "side": "+x",
-   "model": 0.23025816127155713,
+   "model": 0.2716780913259528,
    "pairs": 7,
    "turns": 4,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "AIM3",
@@ -2474,12 +3539,13 @@
     -0.8793,
     -0.76479
    ],
-   "side": "-y",
-   "model": 0.13440520700374078,
+   "model": 0.16057944430028384,
    "pairs": 8,
    "turns": 5,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2492,12 +3558,13 @@
     0.208,
     0.034
    ],
-   "side": null,
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2510,12 +3577,13 @@
     -0.399,
     0.396
    ],
-   "side": null,
-   "model": 0.0905561294366154,
+   "model": 0.1352944045395092,
    "pairs": 4,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2528,12 +3596,13 @@
     0.058,
     -0.237
    ],
-   "side": null,
-   "model": 0.18527181458490144,
+   "model": 0.21217361091829814,
    "pairs": 5,
    "turns": 2,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2546,12 +3615,13 @@
     -0.62,
     0.107
    ],
-   "side": null,
-   "model": 0.21294126310854822,
+   "model": 0.26186593496491145,
    "pairs": 6,
    "turns": 3,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2564,12 +3634,13 @@
     -0.126,
     1.087
    ],
-   "side": null,
-   "model": 0.16782493615458405,
+   "model": 0.19744823868078495,
    "pairs": 7,
    "turns": 4,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2582,12 +3653,13 @@
     -0.606,
     -1.216
    ],
-   "side": null,
-   "model": 0.15688955197588322,
+   "model": 0.18394079167067762,
    "pairs": 8,
    "turns": 5,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2600,12 +3672,13 @@
     0.214,
     0.043
    ],
-   "side": null,
    "model": 0.0,
    "pairs": 0,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2618,12 +3691,13 @@
     -0.272,
     -0.672
    ],
-   "side": null,
-   "model": 0.09748612855598134,
+   "model": 0.13393480821625287,
    "pairs": 2,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2636,12 +3710,13 @@
     -0.883,
     -0.191
    ],
-   "side": null,
-   "model": 0.17960126665762383,
+   "model": 0.20914636998583075,
    "pairs": 3,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2654,12 +3729,13 @@
     -0.725,
     -0.834
    ],
-   "side": null,
-   "model": 0.1192175863844186,
+   "model": 0.15649770189867526,
    "pairs": 5,
    "turns": 3,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2672,12 +3748,13 @@
     -0.179,
     0.179
    ],
-   "side": null,
-   "model": 0.2264172414510636,
+   "model": 0.26791246224364396,
    "pairs": 6,
    "turns": 4,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2690,12 +3767,13 @@
     -0.876,
     -0.064
    ],
-   "side": null,
-   "model": 0.2635888806054397,
+   "model": 0.3090041057303007,
    "pairs": 8,
    "turns": 5,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2708,12 +3786,13 @@
     0.346,
     -0.17
    ],
-   "side": null,
-   "model": 0.08339799697230607,
+   "model": 0.1250969954584591,
    "pairs": 2,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2726,12 +3805,13 @@
     0.391,
     0.332
    ],
-   "side": null,
-   "model": 0.12865840867063005,
+   "model": 0.1551617531373215,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2744,12 +3824,13 @@
     -0.411,
     0.206
    ],
-   "side": null,
-   "model": 0.2529031730333395,
+   "model": 0.28735749988077675,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2762,12 +3843,13 @@
     0.163,
     -1.318
    ],
-   "side": null,
-   "model": 0.1060097841983198,
+   "model": 0.14268300381156054,
    "pairs": 6,
    "turns": 3,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2780,12 +3862,13 @@
     -1.01,
     -0.557
    ],
-   "side": null,
-   "model": 0.18320370336158134,
+   "model": 0.21377758648068002,
    "pairs": 7,
    "turns": 4,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2798,12 +3881,13 @@
     -0.692,
     -0.886
    ],
-   "side": null,
-   "model": 0.11962550533415281,
+   "model": 0.15705929945537425,
    "pairs": 9,
    "turns": 5,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2816,12 +3900,13 @@
     0.255,
     -0.192
    ],
-   "side": null,
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2834,12 +3919,13 @@
     0.09,
     -0.056
    ],
-   "side": null,
-   "model": 0.089244063254172,
+   "model": 0.12571781888045652,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2852,12 +3938,13 @@
     0.198,
     0.926
    ],
-   "side": null,
-   "model": 0.10906349428001684,
+   "model": 0.14761296780326835,
    "pairs": 5,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2870,12 +3957,13 @@
     0.373,
     -0.536
    ],
-   "side": null,
-   "model": 0.1861149040077364,
+   "model": 0.21205946435029172,
    "pairs": 6,
    "turns": 3,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2888,12 +3976,13 @@
     -0.192,
     0.53
    ],
-   "side": null,
-   "model": 0.2672338787426115,
+   "model": 0.3145141674843681,
    "pairs": 7,
    "turns": 4,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2906,12 +3995,13 @@
     -1.105,
     0.67
    ],
-   "side": null,
-   "model": 0.14023375959385387,
+   "model": 0.16857925326438145,
    "pairs": 8,
    "turns": 5,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2924,12 +4014,13 @@
     0.214,
     -0.18
    ],
-   "side": null,
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -2942,12 +4033,13 @@
     0.051,
     -0.149
    ],
-   "side": null,
-   "model": 0.089244063254172,
+   "model": 0.12571781888045652,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2960,12 +4052,13 @@
     -0.507,
     -0.658
    ],
-   "side": null,
-   "model": 0.1039665556958604,
+   "model": 0.14211289315017922,
    "pairs": 5,
    "turns": 2,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2978,12 +4071,13 @@
     -0.134,
     0.944
    ],
-   "side": null,
-   "model": 0.14709358807961836,
+   "model": 0.17612834225930774,
    "pairs": 6,
    "turns": 3,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -2996,12 +4090,13 @@
     0.838,
     -0.403
    ],
-   "side": null,
-   "model": 0.19040603918224458,
+   "model": 0.2153873972916207,
    "pairs": 7,
    "turns": 4,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3014,12 +4109,13 @@
     -0.235,
     0.047
    ],
-   "side": null,
-   "model": 0.25885086692825093,
+   "model": 0.30023351233348883,
    "pairs": 8,
    "turns": 5,
    "halves": 3,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3032,12 +4128,13 @@
     -0.015,
     -0.032
    ],
-   "side": null,
-   "model": 0.04899183975778449,
+   "model": 0.07348775963667672,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3050,12 +4147,13 @@
     0.14,
     -0.613
    ],
-   "side": null,
-   "model": 0.15431336464416145,
+   "model": 0.1812106868630248,
    "pairs": 2,
    "turns": 1,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3068,12 +4166,13 @@
     0.391,
     -0.093
    ],
-   "side": null,
-   "model": 0.1093656453383409,
+   "model": 0.14612073450499835,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3086,12 +4185,13 @@
     0.009,
     0.924
    ],
-   "side": null,
-   "model": 0.1473154977037932,
+   "model": 0.1762609516435449,
    "pairs": 5,
    "turns": 3,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3104,12 +4204,13 @@
     0.078,
     0.1
    ],
-   "side": null,
-   "model": 0.20770904141891144,
+   "model": 0.25676209386775356,
    "pairs": 7,
    "turns": 4,
    "halves": 3,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3122,12 +4223,13 @@
     -0.593,
     0.172
    ],
-   "side": null,
-   "model": 0.13112562952685658,
+   "model": 0.15779120672621924,
    "pairs": 8,
    "turns": 5,
    "halves": 4,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3140,12 +4242,13 @@
     -0.115,
     -0.089
    ],
-   "side": null,
-   "model": 0.08339799697230607,
+   "model": 0.1250969954584591,
    "pairs": 2,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3158,12 +4261,13 @@
     0.202,
     -0.97
    ],
-   "side": null,
-   "model": 0.09895045425363158,
+   "model": 0.13613129676272823,
    "pairs": 4,
    "turns": 1,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3176,12 +4280,13 @@
     -0.209,
     0.456
    ],
-   "side": null,
-   "model": 0.2246097306919752,
+   "model": 0.2659567886577291,
    "pairs": 5,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3194,12 +4299,13 @@
     1.092,
     -0.158
    ],
-   "side": null,
-   "model": 0.2103745574047859,
+   "model": 0.24479060310250605,
    "pairs": 6,
    "turns": 3,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3212,12 +4318,13 @@
     0.788,
     -0.271
    ],
-   "side": null,
-   "model": 0.16552670178101428,
+   "model": 0.19356837588918743,
    "pairs": 7,
    "turns": 4,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3230,12 +4337,13 @@
     -0.022,
     0.395
    ],
-   "side": null,
-   "model": 0.1520193006888541,
+   "model": 0.1774196845528352,
    "pairs": 8,
    "turns": 5,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3248,12 +4356,13 @@
     -0.447,
     0.066
    ],
-   "side": null,
-   "model": 0.08339799697230607,
+   "model": 0.1250969954584591,
    "pairs": 2,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3266,12 +4375,13 @@
     0.834,
     0.624
    ],
-   "side": null,
-   "model": 0.09895045425363158,
+   "model": 0.13613129676272823,
    "pairs": 4,
    "turns": 1,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3284,12 +4394,13 @@
     -0.29,
     -0.173
    ],
-   "side": null,
-   "model": 0.14626965066411457,
+   "model": 0.16986292911897746,
    "pairs": 5,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3302,12 +4413,13 @@
     -0.169,
     0.418
    ],
-   "side": null,
-   "model": 0.2624558831533648,
+   "model": 0.3094992799630242,
    "pairs": 6,
    "turns": 3,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3320,12 +4432,13 @@
     0.453,
     0.014
    ],
-   "side": null,
-   "model": 0.10076993521903235,
+   "model": 0.1408337293558819,
    "pairs": 8,
    "turns": 4,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3338,12 +4451,13 @@
     -0.259,
     0.204
    ],
-   "side": null,
-   "model": 0.14662891493974411,
+   "model": 0.17029651648561392,
    "pairs": 9,
    "turns": 5,
    "halves": 3,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3356,12 +4470,13 @@
     -0.502,
     0.042
    ],
-   "side": null,
-   "model": 0.04899183975778449,
+   "model": 0.07348775963667672,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3374,12 +4489,13 @@
     -0.039,
     -0.913
    ],
-   "side": null,
-   "model": 0.0950712179119001,
+   "model": 0.13335391022176185,
    "pairs": 3,
    "turns": 1,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3392,12 +4508,13 @@
     -0.178,
     -0.09
    ],
-   "side": null,
-   "model": 0.24291835003292955,
+   "model": 0.2862284573321489,
    "pairs": 4,
    "turns": 2,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3410,12 +4527,13 @@
     0.059,
     -0.479
    ],
-   "side": null,
-   "model": 0.1059254273890726,
+   "model": 0.14264131990300838,
    "pairs": 6,
    "turns": 3,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3428,12 +4546,13 @@
     0.072,
     -0.29
    ],
-   "side": null,
-   "model": 0.13782913826609003,
+   "model": 0.1836753077181022,
    "pairs": 8,
    "turns": 4,
    "halves": 2,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3446,12 +4565,13 @@
     0.538,
     0.338
    ],
-   "side": null,
-   "model": 0.19036497365529143,
+   "model": 0.2174317322368828,
    "pairs": 9,
    "turns": 5,
    "halves": 2,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3464,12 +4584,13 @@
     0.075,
     -0.278
    ],
-   "side": null,
-   "model": 0.046000000000000006,
+   "model": 0.069,
    "pairs": 1,
    "turns": 0,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": false
   },
   {
    "set": "PR4",
@@ -3482,12 +4603,13 @@
     -0.564,
     0.435
    ],
-   "side": null,
-   "model": 0.1848167440121362,
+   "model": 0.2115096947682458,
    "pairs": 2,
    "turns": 1,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+x",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3500,12 +4622,13 @@
     -0.282,
     -0.902
    ],
-   "side": null,
-   "model": 0.10354738667009995,
+   "model": 0.14164248233672477,
    "pairs": 4,
    "turns": 2,
    "halves": 0,
-   "half": false
+   "half": false,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3518,12 +4641,13 @@
     -1.176,
     -0.531
    ],
-   "side": null,
-   "model": 0.18226832155132497,
+   "model": 0.2126929241702527,
    "pairs": 5,
    "turns": 3,
    "halves": 0,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3536,12 +4660,13 @@
     -0.031,
     -0.085
    ],
-   "side": null,
-   "model": 0.14425101099182755,
+   "model": 0.18585371879702248,
    "pairs": 7,
    "turns": 4,
    "halves": 1,
-   "half": false
+   "half": false,
+   "side": "-y",
+   "carried": true
   },
   {
    "set": "PR4",
@@ -3554,12 +4679,13 @@
     0.249,
     0.196
    ],
-   "side": null,
-   "model": 0.191088685152694,
+   "model": 0.21767745227665924,
    "pairs": 8,
    "turns": 5,
    "halves": 1,
-   "half": true
+   "half": true,
+   "side": "+y",
+   "carried": false
   }
  ]
 }
