@@ -159,3 +159,6 @@ committed and pushed; **only then the first counted rig.** The program refuses t
 > 6. **What a pass would then mean:** "the camera system knows where the cube is", not "it knows where the cameras are". A reader of the paper may ask about this.
 
 Found on the way in the closed plan (not changed): section 2.2 says "plus the arm's plus the arm's joint angles".
+
+**Note of 2026-12-30 to section 2, table "Which length from outside?":** the row "known edge of the cube: only errors above about 0.5 % safely" does not hold in both directions. On rendered pictures the size of the cube always comes out about 0.25 % too small although the arm is exact (R1, R5, R6; `STEP25_SIZE_RESULT.md`). With the limit of 0.5 % d5 refuses a further -0.25 % but lets +0.75 % through (its own value; about -0.17 and +0.5 % of the arm's length).
+For our simulation nothing changes; for a real robot this alarm is no protection against arms that are recorded too long. The plate stays the precondition. The page above is unchanged.

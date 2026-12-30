@@ -1,6 +1,6 @@
 # D47 step 24: result of R6. ALL ACCEPTED AND GOOD (three of three)
 
-**DEVELOPMENT; UNSCORED; simulated pictures; one trial, 2026-12-27, 10:19 to 10:45 local time.** Approved by the user in P-254. Rules: `STEP24_R6_PROTOCOL.md`; program `c01e557a`. Data as the program left them: `results_step24_r6.json` and `out/R6/` (`a7849ede`). Not read by a second reader yet.
+**DEVELOPMENT; UNSCORED; simulated pictures; one trial, 2026-12-27, 10:19 to 10:45 local time.** Approved by the user in P-254. Rules: `STEP24_R6_PROTOCOL.md`; program `c01e557a`. Data as the program left them: `results_step24_r6.json` and `out/R6/` (`a7849ede`). Read by a second reader on 2026-12-27: agreed (`docs/REVIEW_RESULTS_2026-12-27.md`, `30384ac5` on `g4-decision-audit`; P-275). (Until 2026-12-30 this line said "not read yet".)
 
 ## 1. What may be said
 
