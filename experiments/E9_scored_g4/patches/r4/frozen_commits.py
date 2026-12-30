@@ -23,17 +23,25 @@ KNOWN = {   # commit: (row, can it raise the chance to pass, why). INFERENCE of 
     "1f773d88": ("P-277", "no", "both judges stricter"),
     "4a097dc2": ("P-295, P-296", "YES", "a planned-fault tour passes that would have failed; decided after such a trial was seen"),
     "9b85bcfd": ("P-277, P-278", "no", "gap check at the turned targets"), "4c1a068f": ("P-277, P-278", "no", "cube and arm B where the robot puts them"), "d1004d94": ("P-278", "no", "infinite values refused"),
+    # the second judge, frozen since P-300 (rule 4). A pass needs both judges, so it can only take one away
+    "24a4f3b0": ("P-300", "no", "the second judge itself, written apart from the first"), "bb87c1f4": ("P-300", "no", "second judge, after its first review"),
+    "2a50f194": ("P-297, P-300", "YES", "second judge: a failed turn of TF3 or TF4 that came out as asked but outside the limits is accepted now, as by the first judge; before, the tour failed. Its other changes are stricter: a program error and a void start fail the tour, a missed detection fails S1"),
+    "cc6dd7b2": ("P-297, P-300", "no", "second judge, after its reader"),
 }
 FREEZE = (  # what the freeze commit itself brings: patches of APPLY_ORDER_R4.md
     ("A1R4 to A3R4, A4", "P-278", "YES", "a drawn tour that touches is replaced by the next draw; flown as it is, it would very likely fail"),
-    ("FC4A, RW4A (only with the user's yes)", "open", "YES", "after 120 hours the run goes on; stopped there, it would be NOT PASSED"),
-    ("Y2 (only with the user's yes)", "open", "YES", "a drawn tour with a target out of reach is replaced; it could not pass"),
-    ("RW7 (only with the user's yes)", "open", "both ways", "an interruption from outside is always resumed; a crash of our own, or a second one without a shown cause, ends the run"),
+    ("FC4A, RW4A", "P-300, rule 6", "YES", "after 120 hours the run goes on; stopped there, it would be NOT PASSED"),
+    ("Y2", "P-300, rule 1", "YES", "a drawn tour with a target out of reach is replaced; it could not pass"),
+    ("RW7", "P-300, rule 6", "both ways", "an interruption from outside is always resumed; a crash of our own, or a second one without a shown cause, ends the run"),
     ("01R, 02", "P-202 (2)", "no", "a stopped run without a failure becomes NOT PASSED instead of INCOMPLETE; further checks"),
     ("04R4, 05R4, 06R4, 09R4, S1R4", "P-202, P-204, P-206", "no", "names of causes only"),
     ("03R, 07, 08, SC1_01, SC1_02, FC1, B1 to B5, C1R4", "P-202, P-212, P-217, P-278", "no", "tools, tests, one more check of the grip"),
-    ("E1R4", "to be told", "no", "can only refuse a start"),
-    ("Y3a, Y3b, Y3d, Y6 (only with the user's yes)", "open", "no", "Y3a: NOT PASSED in place of INVALID; Y3b and Y6 can only fail a tour or the run; Y3d freezes the second judge"),
+    ("E1R4", "no row of its own", "no", "can only refuse a start"),
+    ("Y3a, Y3b, Y3d, Y6", "P-300, rules 2, 3, 4 and 6", "no", "Y3a: NOT PASSED in place of INVALID; Y3b and Y6 can only fail a tour or the run; Y3d freezes the second judge"),
+    ("Y7", "P-300, rule 6", "no", "a crash of our own or a second unexplained stop is NOT PASSED by the program, too; a lost tour without a repeat is no PASS"),
+    ("Y9", "P-300, rule 6", "YES", "after a power cut in the middle of a line the run can be resumed; until then it would have ended there"),
+    ("Y10", "P-300, rule 6", "no", "words of the line at 120 hours"),
+    ("Y11", "P-300, rule 6", "YES", "after a power cut while a re-run is logged the re-runs can go on; before, the run would have read INVALID. Pinned threads and the refusal of python -O can only refuse"),
 )
 SKIP = ("trial: ", "STAND-IN: ")                                                 # commits of the trial itself
 

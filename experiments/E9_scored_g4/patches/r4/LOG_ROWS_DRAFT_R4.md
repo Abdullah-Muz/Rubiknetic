@@ -6,4 +6,8 @@ Needed before step 3 of `../APPLY_ORDER_R4.md` (P-278, point 6), after a second 
 
 With the freeze commit (P-187 #16 a and P-188 T-split were decisions of the user, so he should be told): the line on the test processes in `experiments/D64_scored_plan_checks/NEXT_STEPS.md`, with **six** instead of five: PLANS as there, and OFFLINE for three files that prove that nothing in them loads MuJoCo (D36 reports, D45 injection), which cannot hold in one process with files that load it.
 
+Limitation 18, which `RW8` cites (draft C8 of `../FREEZE_COMMIT_EDITS.md`, section 2.10, branch `g4-freeze-r3`; never entered). It is recorded only; the row must not say that the user answered:
+
+> | P-NNN | **G4 limitation 18, recorded: the cube states in the records are stored readings.** "The cube states in the records (at the start, after each turn, at the end) are labels read by the simulator's oracle, which the controller does not use. The poses behind them are not saved, so the states can be checked against the moves but not recomputed; for that the tour has to be run again." (G6 closure review section 2 (d).) | RECORDED (standing approval P-214; the user has not answered on it) |
+
 No rows are drafted for the questions in `FREEZE_READINESS_R4.md`: they need the user's answers first.

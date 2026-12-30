@@ -1,0 +1,147 @@
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index 3ea23552..3b6f0e63 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -1185,7 +1185,7 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
+     sp = out / STARTS
+     _append_line(sp, {"k": start_k, "time": _now(), "head": head, "present": present,
+                       "orphans": plan["orphans"], "reconciled": plan["reconciled"],
+-                      **({"set_aside": cut} if cut else {}), "stopped_workers": stopped, "free_mem_gb": mem_available(),
++                      **({"set_aside": cut} if cut else {}), "launch": os.environ.get("G4_LAUNCH"), "stopped_workers": stopped, "free_mem_gb": mem_available(),
+                       "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
+                       "frozen_porcelain": porcelain, "threads": thread_env(),
+                       "manifest_sha256": _sha(man.read_bytes()),                    # §7.3 (R3-69) hash chain
+diff --git a/experiments/E9_scored_g4/run_scored.sh b/experiments/E9_scored_g4/run_scored.sh
+index 915c9450..bfad85ef 100644
+--- a/experiments/E9_scored_g4/run_scored.sh
++++ b/experiments/E9_scored_g4/run_scored.sh
+@@ -124,6 +124,9 @@ OTHERS=$($PSCMD | RS_RE='seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_ba
+   awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["RS_RE"]')
+ [ -z "$OTHERS" ] || die "another MuJoCo job or launcher is running (one job at a time, P-196):
+ $OTHERS"
++# 4b the recorder: without its file an end from outside cannot be shown (§7.3), and a restart of the machine ends the recorder too
++$PSCMD | RS_RE='scored_run_recorder\.py' awk 'NR > 1 && $0 ~ ENVIRON["RS_RE"] { f = 1 } END { exit !f }' \
++  || die "the recorder is not running: start tools/scored_run_recorder.py in a second window first, before every start and resume (§7.3)"
+ # 5 memory gate (P-200 (2)) and disk (P-189)
+ MIN=$(cfg min_free_mem_gb) || die "cannot read config.min_free_mem_gb"
+ awk -v m="$MIN" 'BEGIN { if (m !~ /^[0-9]+(\.[0-9]+)?$/) exit 1; if (m + 0 < 2.0) exit 1; if (m * 2 != int(m * 2)) exit 1 }' \
+@@ -172,6 +175,7 @@ free -g 2> /dev/null
+ # ---- one start -----------------------------------------------------------------------------------------------------
+ echo "launch $k $AT boot $(cat /proc/sys/kernel/random/boot_id 2> /dev/null || echo unknown)" > "$L/start$k.log"      # number and time name this start for good
+ sync "$L/start$k.log" "$L/HEAD_at_launch.txt" "$L"                        # on the disk before anything can break off
++export G4_LAUNCH="$k $AT"                                                  # run.py writes it into its line of STARTS.txt
+ RC=0; run_logged "$L/start$k.log" $P -u "$RUNPY" scored || RC=$?
+ echo "start$k exit $RC" | tee -a "$L/start$k.log"                          # 0 complete, 2 refused, 3 interrupted
+ [ "$RK_INTERRUPTED" = 1 ] && { echo "interrupted (Ctrl-C) during start $k (exit $RC): stopped; read $L/start$k.log; any resume is the user's decision (--resume)"; exit 130; }
+diff --git a/experiments/E9_scored_g4/selfcheck.py b/experiments/E9_scored_g4/selfcheck.py
+index 5e897c2f..b930424e 100644
+--- a/experiments/E9_scored_g4/selfcheck.py
++++ b/experiments/E9_scored_g4/selfcheck.py
+@@ -468,13 +468,13 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
+                        "time": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+     try:
+         k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
++        comps = _compare_in_memory(arrays, results, key, scratch)
++        old_rec = json.loads(I.rec_path(results, key).read_bytes())
++        rdiff = record_diff(_strip(old_rec), _strip(rec))
+     except BaseException as e:
+         if reg:
+             append_log(d, {"event": "end", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"], "error": f"{type(e).__name__}: {e}"[:2000], "time": _utc()})
+         raise
+-    comps = _compare_in_memory(arrays, results, key, scratch)
+-    old_rec = json.loads(I.rec_path(results, key).read_bytes())
+-    rdiff = record_diff(_strip(old_rec), _strip(rec))
+     res = {"kind": KIND, "results": str(results), "manifest_sha256": plan["manifest_sha256"],
+            "manifest_mode": plan["manifest"].get("mode"), "manifest_commit": plan["manifest"].get("commit"),
+            "head": head, "code_problems": plan["code_problems"], "key": kstr,
+diff --git a/experiments/E9_scored_g4/test_run_scored.py b/experiments/E9_scored_g4/test_run_scored.py
+index fff336b3..c27b49f8 100644
+--- a/experiments/E9_scored_g4/test_run_scored.py
++++ b/experiments/E9_scored_g4/test_run_scored.py
+@@ -82,7 +82,7 @@ echo "start $(grep -c . experiments/E9_scored_g4/results/STARTS.txt): commit abc
+ exec "$REAL" -u "%(stand_in)s" "${FAKE_MODE:-clean0}"
+ '''
+ 
+-FAKE_PS = "#!/bin/bash\necho '  PID  PPID COMMAND'\necho '    1     0 /sbin/init'\n[ -n \"$FAKE_OTHER\" ] && echo \"  4242     1 $FAKE_OTHER\"\nexit 0\n"
++FAKE_PS = "#!/bin/bash\necho '  PID  PPID COMMAND'\necho '    1     0 /sbin/init'\n[ $NO_RECORDER ] || echo '   77     1 python tools/scored_run_recorder.py x'\n[ -n \"$FAKE_OTHER\" ] && echo \"  4242     1 $FAKE_OTHER\"\nexit 0\n"
+ 
+ 
+ def _git(repo: Path, *a: str) -> str:
+@@ -318,11 +318,13 @@ def test_a_resume_that_crashed_before_its_line_needs_a_cause_too(tmp_path):
+ 
+ def test_a_number_is_never_used_twice(tmp_path):
+     repo, fc = _repo(tmp_path)
++    r = _launch(repo, _env(tmp_path, repo, fc, NO_RECORDER=1))
++    assert r.returncode == 2 and "recorder is not running" in r.stderr and _starts(tmp_path) == []
+     _launch(repo, _env(tmp_path, repo, fc, FAKE_MODE="kill9"))
+     (repo / LOGS / "start1.log").unlink()
+     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+     assert r.returncode == 2 and "start1.log (no time)" in r.stderr
+-    _say(repo, OUT)
++    _say(repo, OUT, "STARTS 1 no time: outside | made up, its log is gone")
+     assert _launch(repo, _env(tmp_path, repo, fc), "--resume").returncode == 0
+     assert (repo / LOGS / "start2.log").exists() and not (repo / LOGS / "start1.log").exists()
+ 
+diff --git a/experiments/E9_scored_g4/verdict.py b/experiments/E9_scored_g4/verdict.py
+index 2b75e5d0..ed0fd285 100644
+--- a/experiments/E9_scored_g4/verdict.py
++++ b/experiments/E9_scored_g4/verdict.py
+@@ -107,7 +107,7 @@ STOP_RE = re.compile(r"^INTERRUPTED after \S+ s: (.*)$", re.M)
+ MEMWAIT = "low memory before tour "                 # no tour was in flight: a clean end
+ LOAD_FAILED = "OSError: model load failed"          # run.run_job: three attempts to begin a tour failed; their errors stand behind it
+ OWN_SIGNALS = {4: "illegal instruction", 5: "trap", 6: "abort", 7: "bus error", 8: "arithmetic error", 11: "segmentation fault", 31: "bad system call"}
+-EITHER = ("KeyboardInterrupt", "BrokenProcessPool", "CalledProcessError", "TimeoutExpired")      # with every MemoryError and OSError: the name does not tell whose fault it was
++EITHER = ("KeyboardInterrupt", "BrokenProcessPool", "CalledProcessError", "TimeoutExpired", "EOFError", "UnpicklingError")      # with every MemoryError and OSError: the name does not tell whose fault it was
+ NOT_SHOWN_ALLOWED = 1                               # per run, starts and re-runs together
+ 
+ # Inputs this driver settles; reported as unresolved (never guessed) until the condition in pending_inputs() holds.
+@@ -437,9 +437,10 @@ def log_end(text: str) -> tuple[bool, str | None]:
+         return False, OWN_SIGNALS.get((code or 0) - 128, "a fatal Python error")
+     if stop and code in (3, None):
+         return code == 3 and begun and stop[-1].startswith(MEMWAIT), own_error(stop[-1])
+-    if code in (1, None) and (parts := text.split("Traceback (most recent call last):"))[1:]:
+-        last = [x for x in parts[-1].splitlines() if x.strip() and not x[0].isspace()]        # the error stands first behind the indented frames
+-        if last and (code == 1 or not re.search(r"^(RECORD|COMPUTE|REPORT-AND-CONTINUE|MEMWAIT|start \d+:) ", parts[-1], re.M)):
++    tbs = [m.end() for m in re.finditer(r"^Traceback \(most recent call last\):$", text, re.M) if not re.search(r"^Exception ignored [^\n]*\n\Z", text[:m.start()], re.M)]
++    if code in (1, None) and tbs:                    # an error that Python ignored while closing down ended nothing
++        last = [x for x in text[tbs[-1]:].splitlines() if x.strip() and not x[0].isspace()]        # the error stands first behind the indented frames
++        if last and (code == 1 or not re.search(r"^(RECORD|COMPUTE|REPORT-AND-CONTINUE|MEMWAIT|start \d+:) ", text[tbs[-1]:], re.M)):
+             return False, own_error(last[0])                                                     # else the run survived it
+     return code == 0 and begun or code == 2 and not begun, None
+ 
+@@ -449,7 +450,7 @@ def rule6(out: Path, starts: list, manifest: dict | None, runs: dict) -> dict:
+     missing for a PASS, "events", "lost"}. What is not known to have ended well is named; nothing is passed over in silence."""
+     logs = Path(out).parent / LOGS_DIRNAME
+     f, said, seen, failed, unstated, todo, events, lost = logs / INTERRUPTIONS, {}, set(), [], [], [], [], []
+-    for i, x in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines() if f.is_file() else [], 1):
++    for i, x in enumerate(f.read_text(encoding="utf-8-sig", errors="replace").splitlines() if f.is_file() else [], 1):
+         if m := CAUSE_RE.match(x.strip()):
+             said.setdefault((m[1], m[2]), []).append(m[3])
+         elif x.strip():
+@@ -480,7 +481,9 @@ def rule6(out: Path, starts: list, manifest: dict | None, runs: dict) -> dict:
+     head = logs / "HEAD_at_launch.txt"                                                        # the launcher's own list: a log that is gone is missed here
+     known = [int(x) for x in re.findall(r"^start (\d+)$", head.read_text(encoding="utf-8", errors="replace"), re.M)] if head.is_file() else []
+     line = {n: int(m[1]) for n, t in texts.items() if (m := STARTED_RE.search(t))}             # log -> its line of STARTS.txt; after a torn line two logs can have the same
+-    spare = 0
++    for i, s in enumerate(starts, 1):                                                          # run.py names its launch (run_scored.sh, G4_LAUNCH): a log that lost its end is still paired
++        if (m := re.match(r"(\d+) (\S+)\Z", str(s.get("launch") or ""))) and (t := LAUNCH_RE.match(texts.get(int(m[1]), ""))) and t[1] == m[2]:
++            line.setdefault(int(m[1]), i)
+     for n in range(1, max([*texts, *known], default=0) + 1):
+         text, name = texts.get(n, ""), f"start{n}.log"
+         when = m[1] if (m := LAUNCH_RE.match(text)) else "no time"
+@@ -491,14 +494,9 @@ def rule6(out: Path, starts: list, manifest: dict | None, runs: dict) -> dict:
+         cause(name, when, own)
+         if n in line:
+             lost_in(name, line[n] if n == max(x for x in line if line[x] == line[n]) else line[n] - 1)
+-        else:
+-            spare += not EXIT_RE.search(text)                                                    # may be the log of a line of STARTS.txt that no log names
+     for k in range(1, len(starts) + 1):
+         if k not in line.values():
+-            if spare:
+-                spare -= 1
+-            else:
+-                cause(f"STARTS {k}", starts[k - 1].get("time"))                                 # started without the launcher, or its log is gone
++            cause(f"STARTS {k}", starts[k - 1].get("time"))                                 # started without the launcher, or its log is gone
+             lost_in(f"STARTS {k}", k)
+     for a in runs["aborted"]:
+         cause(f"rerun {a['attempt']}", a["time"], own_error(a["error"]) if a.get("error") else None)

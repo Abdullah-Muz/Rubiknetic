@@ -1,0 +1,246 @@
+Written after P-300, so that the programs do what the user read. Read twice (REVIEW_R4.md, R1 to R11 and S1 to S3); the last repairs are the lines of review_rule6/second_reading_repairs.diff as they stand, with tests added. Applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Y9: run.py resumes after a power cut in the middle of a line of STARTS.txt or LEDGER.txt: a torn piece is set aside, kept and logged; a line that lacks only its line end is a line. Its own line in STARTS.txt names its launch. run.py is not on the controller list (tools/post_pilot_check.py) and moves no robot.
+
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index b4f49ae2..6c3c21d7 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -26,6 +26,10 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
+     manifest trials and array files without their record move to _interrupted/ (logged); records without a ledger
+     line are reconciled; anything else that a verdict would count as INVALID stops the resume; every start logs the
+     records present. At most MAX_STARTS starts (the first and 5 resumes; §7.3);
++  * a power cut in the middle of a line (P-300, rule 6: such an interruption is always resumed): a torn last line of STARTS.txt or
++    LEDGER.txt is copied to RESULTS/../set_aside/, cut off and named in the next STARTS line ("set_aside"); the tour it belonged to is
++    reconciled from its record. A last line that is whole and lacks only its line end is a line: it gets the line end and counts. A
++    finished line that does not parse stops the resume, as before;
+   * void starts (§7.2) go through the configured void policy (P-183 D5: "fail", the only policy implemented);
+   * the runner refuses to start (first start and every resume; exit 2, no start used) with less free memory
+     (MemAvailable) than the config's min_free_mem_gb (§7.3; a required value with no default here: the trial
+@@ -621,8 +625,60 @@ def _append_line(path: Path, obj: dict) -> None:
+         os.fsync(f.fileno())
+ 
+ 
++def whole_lines(b: bytes) -> tuple[bytes, bytes]:
++    """(the finished lines, a torn last one). A last line that is a whole JSON object lacks nothing but its line end and is finished (verdict.py
++    has the same function; a test compares them)."""
++    n = b.rfind(b"\n") + 1
++    try:
++        return (b + b"\n", b"") if b[n:] and isinstance(json.loads(b[n:]), dict) else (b[:n], b[n:])
++    except ValueError:
++        return b[:n], b[n:]
++
++
++def _bytes(path: Path) -> bytes:
++    return path.read_bytes() if path.exists() else b""
++
++
+ def read_lines(path: Path) -> list[dict]:
+-    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
++    """The finished lines; one that does not parse is a refusal."""
++    out = []
++    for i, x in enumerate(whole_lines(_bytes(path))[0].splitlines(), 1):
++        if x.strip():
++            try:
++                out.append(json.loads(x))
++            except ValueError as e:
++                raise Refusal(f"refusing: {path.name} line {i} is finished and does not parse; the run is INVALID (§7.4)") from e
++    return out
++
++
++def set_aside(out: Path, start_k: int) -> list[dict]:
++    """Mends the end of STARTS.txt and LEDGER.txt: a torn last line is copied to RESULTS/../set_aside/ and cut off, a whole one gets its line
++    end. Returns what the STARTS line says of it, with what an earlier start put there and could not name any more."""
++    d, said = out.parent / "set_aside", []
++    for name in (STARTS, LEDGER):
++        b = _bytes(out / name)
++        head, tail = whole_lines(b)
++        if tail:
++            d.mkdir(exist_ok=True)
++            with open(d / f"k{start_k}__{_sha(tail)[:12]}__{name}", "wb") as f:
++                f.write(tail)
++                f.flush()
++                os.fsync(f.fileno())
++            _fsync_dir(d)
++        if head != b:
++            with open(out / name, "r+b") as f:
++                f.truncate(min(len(head), len(b)))
++                f.seek(0, 2)
++                f.write(head[len(b):])
++                f.flush()
++                os.fsync(f.fileno())
++            if not tail:
++                said.append({"file": name, "line_end_added": True})
++    named = {x.get("kept") for s in read_lines(out / STARTS) for x in s.get("set_aside", [])}
++    for p in sorted(d.iterdir()) if d.is_dir() else []:
++        if p.name.endswith((STARTS, LEDGER)) and f"set_aside/{p.name}" not in named:
++            said.append({"file": p.name.split("__")[-1], "bytes": p.stat().st_size, "sha256": _sha(p.read_bytes()), "kept": f"set_aside/{p.name}"})
++    return said
+ 
+ 
+ def starts_chain_problems(starts_bytes: bytes, manifest_bytes: bytes | None, mode: str) -> tuple[list[str], list[str]]:
+@@ -1105,7 +1161,7 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
+             raise Refusal(f"refusing first start: {out} is not empty and has no manifest")
+         write_manifest(out, body)
+         manifest = json.loads(man.read_text())
+-        start_k, plan = 1, {"orphans": [], "reconciled": [], "problems": []}
++        start_k, plan, cut = 1, {"orphans": [], "reconciled": [], "problems": []}, []
+     else:
+         manifest = json.loads(man.read_text())
+         starts = read_lines(out / STARTS)
+@@ -1117,7 +1173,7 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
+                   if not is_inflight_tmp(f, manifest)]
+         probs += ledger_problems(out, manifest) + ledger_hash_problems(out)
+         sp = out / STARTS
+-        probs += starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), doc["mode"])[0]
++        probs += starts_chain_problems(whole_lines(_bytes(sp))[0], man.read_bytes(), doc["mode"])[0]
+         if probs:
+             raise Refusal("refusing resume:\n  " + "\n  ".join(probs))
+         stopped = stop_workers(find_workers(out))                # before the plan: they may hold temporary files
+@@ -1126,11 +1182,12 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
+         plan = plan_resume(out, manifest, start_k)
+         if plan["problems"]:
+             raise Refusal("refusing resume:\n  " + "\n  ".join(plan["problems"]))
++        cut = set_aside(out, start_k)
+     present = sorted([t["exp"], t["tid"]] for t in manifest["trials"] if record_path(out, key_of(t)).exists())
+     sp = out / STARTS
+     _append_line(sp, {"k": start_k, "time": _now(), "head": head, "present": present,
+                       "orphans": plan["orphans"], "reconciled": plan["reconciled"],
+-                      "stopped_workers": stopped, "free_mem_gb": mem_available(),
++                      **({"set_aside": cut} if cut else {}), "launch": os.environ.get("G4_LAUNCH"), "stopped_workers": stopped, "free_mem_gb": mem_available(),
+                       "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
+                       "frozen_porcelain": porcelain, "threads": thread_env(),
+                       "manifest_sha256": _sha(man.read_bytes()),                    # §7.3 (R3-69) hash chain
+diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
+index ef54c9ca..7d5dacda 100644
+--- a/tests/test_scored_g4_runner.py
++++ b/tests/test_scored_g4_runner.py
+@@ -1110,6 +1110,129 @@ def test_smoke_dir_may_not_be_the_scored_folder(tmp_path):
+         R.main(["smoke", "--trials", str(tf), "--smoke-dir", str(R.OUT / "x")])
+ 
+ 
++@pytest.mark.parametrize("name, tail", [("LEDGER.txt", "cut"), ("LEDGER.txt", "no line end"), ("LEDGER.txt", "zeros"), ("STARTS.txt", "cut"), ("STARTS.txt", "no line end")])
++def test_a_power_cut_in_the_middle_of_a_line_is_resumed(tmp_path, name, tail):
++    """P-300, rule 6: an interruption from outside is always resumed. Only a torn piece behind the last line end is set aside, kept
++    and logged; a line that lacks only its line end is a line."""
++    root, raw, doc = _setup(tmp_path, n=3)
++    out = tmp_path / "run" / "results"
++    kw = dict(executor=make_exec(), arts=_arts(root, doc), check_git=False, log=lambda s: None, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
++    with pytest.raises(R.Interrupted):
++        R.execute(out, doc, "abc", ENV, "abc", stop_after=2, kill=lambda: None, **kw)
++    f = out / name
++    whole = f.read_bytes()
++    lines = whole.splitlines(keepends=True)
++    if name == "STARTS.txt":                                       # start 2 was writing its line when the power went
++        lines.append((json.dumps({**json.loads(lines[0]), "k": 2, "prev_starts_sha256": R._sha(whole), "present": [["SMOKE", "tour_s1"], ["SMOKE", "tour_s2"]]}, sort_keys=True) + "\n").encode())
++    piece = {"cut": lines[-1][:25], "no line end": lines[-1][:-1], "zeros": b"\x00" * 40}[tail]
++    f.write_bytes(b"".join(lines[:-1]) + piece)
++    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
++    with pytest.raises(R.Refusal):                                  # a refused resume changes nothing
++        R.execute(out, doc, "abc", {**ENV, "mujoco": "other"}, "abc", **kw)
++    assert before == {p: p.read_bytes() for p in out.rglob("*") if p.is_file()} and not (out.parent / "set_aside").exists()
++    assert R.execute(out, doc, "abc", ENV, "abc", **kw) == 1
++    if tail == "no line end":
++        starts = R.read_lines(out / R.STARTS)
++        assert [s["k"] for s in starts] == ([1, 2] if name == "LEDGER.txt" else [1, 2, 3]) and starts[-1]["set_aside"] == [{"file": name, "line_end_added": True}]
++        assert f.read_bytes().startswith(b"".join(lines)) and not (out.parent / "set_aside").exists() and _integrity(out, raw, root)[:2] == (None, [])
++        return
++    starts, (kept,) = R.read_lines(out / R.STARTS), (out.parent / "set_aside").iterdir()
++    assert [s["k"] for s in starts] == [1, 2] and kept.read_bytes() == piece
++    assert starts[1]["set_aside"] == [{"file": name, "bytes": len(piece), "sha256": R._sha(piece), "kept": f"set_aside/{kept.name}"}] and "set_aside" not in starts[0]
++    assert _integrity(out, raw, root)[:2] == (None, [])
++    assert len(R.read_lines(out / R.LEDGER)) == 3
++
++
++def _begun(tmp_path, n=3, after=2):
++    root, raw, doc = _setup(tmp_path, n=n)
++    out = tmp_path / "run" / "results"
++    kw = dict(arts=_arts(root, doc), check_git=False, log=lambda s: None, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
++    if after:
++        with pytest.raises(R.Interrupted):
++            R.execute(out, doc, "abc", ENV, "abc", stop_after=after, kill=lambda: None, executor=make_exec(), **kw)
++    return root, raw, doc, out, kw
++
++
++@pytest.mark.parametrize("what", ["deleted", "changed"])
++@pytest.mark.parametrize("line_end", [True, False])
++def test_a_missing_line_end_hides_nothing(tmp_path, what, line_end):
++    """The second reader's P1, P2: the last ledger line is whole, only its line end is gone. A finished tour is not flown again, a changed record is not accepted."""
++    root, raw, doc, out, kw = _begun(tmp_path)
++    led = out / R.LEDGER
++    last = json.loads(led.read_text().splitlines()[-1])
++    rec = R.record_path(out, (last["exp"], last["tid"]))
++    if what == "deleted":
++        for p in rec.parent.glob(f"*{last['tid']}*"):
++            p.unlink()
++    else:
++        rec.write_text(json.dumps({**json.loads(rec.read_text()), "made_up": 1}))
++    if not line_end:
++        led.write_bytes(led.read_bytes()[:-1])
++    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
++    with pytest.raises(R.Refusal):
++        R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw)
++    assert before == {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
++
++
++def test_a_missing_line_end_gives_no_seventh_start(tmp_path):
++    """The second reader's P3."""
++    root, raw, doc, out, kw = _begun(tmp_path, after=0)
++
++    class Low(make_exec()):
++        @classmethod
++        def run_tour(cls, trial, scored_seeds):
++            cls.started = True
++            raise MemoryError("x")
++    for _ in range(6):
++        with pytest.raises(R.Interrupted):
++            R.execute(out, doc, "abc", ENV, "abc", executor=Low, **kw)
++    st = out / R.STARTS
++    for b in (st.read_bytes(), st.read_bytes()[:-1]):
++        st.write_bytes(b)
++        with pytest.raises(R.Refusal, match="start"):
++            R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw)
++        assert st.read_bytes() == b
++
++
++def test_a_second_power_cut_loses_no_trace(tmp_path, monkeypatch):
++    """The second reader's P4, P5: cut between the cutting and the new line of STARTS.txt; the next start names the piece, and both judges take it."""
++    root, raw, doc, out, kw = _begun(tmp_path)
++    led = out / R.LEDGER
++    led.write_bytes(led.read_bytes()[:-9])
++    real = R._append_line
++
++    def dies(p, o):
++        raise KeyboardInterrupt
++    monkeypatch.setattr(R, "_append_line", dies)
++    with pytest.raises(KeyboardInterrupt):
++        R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw)
++    monkeypatch.setattr(R, "_append_line", real)
++    assert R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw) == 1
++    (kept,) = (out.parent / "set_aside").iterdir()
++    assert [x["kept"] for x in R.read_lines(out / R.STARTS)[1]["set_aside"]] == [f"set_aside/{kept.name}"]
++    assert _integrity(out, raw, root)[:2] == (None, [])
++    tools = str(Path(__file__).resolve().parents[1] / "tools")
++    monkeypatch.syspath_prepend(tools)
++    import verify_g4
++    tf = tmp_path / "trials.json"
++    tf.write_text(json.dumps(raw))
++    assert verify_g4.check_run(root, out, tf, False)["invalid"] == [f"tour_s{i}: record moves None != registered sequence" for i in (1, 2, 3)]          # the made-up records name no moves
++
++
++@pytest.mark.parametrize("name", ["LEDGER.txt", "STARTS.txt"])
++def test_a_finished_line_that_does_not_parse_still_stops_the_resume(tmp_path, name):
++    root, raw, doc = _setup(tmp_path, n=3)
++    out = tmp_path / "run" / "results"
++    kw = dict(executor=make_exec(), arts=_arts(root, doc), check_git=False, log=lambda s: None, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
++    with pytest.raises(R.Interrupted):
++        R.execute(out, doc, "abc", ENV, "abc", stop_after=2, kill=lambda: None, **kw)
++    f = out / name
++    f.write_bytes(f.read_bytes()[:-9] + b"\n")
++    with pytest.raises(R.Refusal, match="does not parse"):
++        R.execute(out, doc, "abc", ENV, "abc", **kw)
++    assert not (out.parent / "set_aside").exists()
++
++
+ def test_resume_refusals(tmp_path):
+     root, raw, doc = _setup(tmp_path)
+     out = tmp_path / "results"

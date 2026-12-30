@@ -20,9 +20,9 @@ grep -q '^FROZEN = True' $E9/run.py || { echo "first: bash test_r4.sh STATE prep
 case $G in
   1) F="tests/test_g4_criteria.py tests/test_g4_scored_list.py tests/test_g4_verdict.py tests/test_g4_check_plans.py tests/test_scored_g4_runner.py tests/test_verify_g4.py tests/test_g4_plan_provenance.py
        tests/test_g4_opened_files.py tests/test_g4_round4.py tests/test_g4_fault_analysis.py tests/test_g4_handoff_pose.py tests/test_g4_judges_agree.py";;
-  2) F="tests/test_freeze_groups.py tools/test_apply_freeze_patches.py tools/test_freeze_patch_03r.py tools/test_freeze_tests_dry_run.py tools/test_sim_import_graph.py tools/test_post_pilot_check.py tools/test_post_pr3.py tools/test_post_pr2.py";;
+  2) F="tests/test_freeze_groups.py tools/test_apply_freeze_patches.py tools/test_freeze_patch_03r.py tools/test_freeze_tests_dry_run.py tools/test_sim_import_graph.py tools/test_post_pilot_check.py tools/test_post_pr3.py tools/test_post_pr2.py tools/test_check_lost_tour_reruns.py $E9/test_run_scored.py";;
   3) F="experiments/D36_pilot_report/test_report.py experiments/D36_pilot_report/test_pr2_report.py experiments/D36_pilot_report/test_pr2_progress.py $E9/test_fill_rev3_pilot.py $E9/fault_smoke_d3/test_fault_smoke_d3.py
-       $E9/patches/freeze_commit/test_fill_check.py";;
+       $E9/patches/freeze_commit/test_fill_check.py $E9/patches/r4/test_prereg_text.py";;
   4) F="experiments/D64_scored_plan_checks/test_d64_plan_checks.py $E9/test_fill_scored_trials.py";;
   *) sed -n '2,8p' "$0"; exit 2;;
 esac

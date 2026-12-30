@@ -1,0 +1,282 @@
+Written after P-300, so that the programs do what the user read. Read twice (REVIEW_R4.md, R1 to R11 and S1 to S3); the last repairs are the lines of review_rule6/second_reading_repairs.diff as they stand, with tests added. Applied nowhere. Texts and reasons: TEXTS.md in this folder.
+Y11: selfcheck.py: after a power cut the log of the re-runs is mended before the next attempt, a finished result is neither lost nor drawn again; an attempt that ends with a Python error leaves it in the log; threads pinned, python -O refused, as in run.py. In the frozen list, not on the controller list. After Y7.
+
+diff --git a/experiments/E9_scored_g4/selfcheck.py b/experiments/E9_scored_g4/selfcheck.py
+index 2d36054c..bed8d91b 100644
+--- a/experiments/E9_scored_g4/selfcheck.py
++++ b/experiments/E9_scored_g4/selfcheck.py
+@@ -20,6 +20,11 @@ rerun     re-executes one manifest trial of a results folder the way run.py's wo
+           attempt without a result (a re-run that crashed or was stopped) is reported. A further attempt for a key that
+           already has a result for the manifest is refused (exit 2), and so is any attempt while the folder does not
+           reconcile. One selfcheck at a time per folder (the log has no lock; a broken chain is detected).
++          A POWER CUT in between (P-300, rule 6: always resumed) is mended before the next attempt (repair_log): a torn last line of the log
++          goes to RESULTS/../set_aside/, a whole one gets its line end; an attempt folder without a start line (empty: no tour had
++          begun) is removed; a whole result file without its line gets the line, so a result is neither lost nor drawn again; a torn result
++          file is set aside, its attempt counts as broken off. Anything else that does not reconcile is refused. An attempt that ends with a
++          Python error leaves an "end" line with that error; verdict.py judges it (rule 6).
+           FREE SCRATCH (--scratch DIR; smoke manifests only, e.g. the freeze-time real re-run of a D10 pilot record):
+           the old behaviour, never read by verdict.py: the re-run's files and SELFCHECK_<UTC %Y%m%dT%H%M%S.%fZ>_<exp>_
+           <tid>.json go into DIR (exclusive create).
+@@ -98,6 +103,57 @@ class Refused(Exception):
+     pass
+ 
+ 
++# ---- after a power cut ------------------------------------------------------------------------------------------------
++def _aside(d: Path, name: str, data: bytes) -> dict:
++    """Keeps ``data`` in RESULTS/../set_aside/ and returns what the log says of it."""
++    keep = Path(d).parent / "set_aside"
++    keep.mkdir(exist_ok=True)
++    sha = hashlib.sha256(data).hexdigest()
++    p = keep / f"{sha[:12]}__{name}"
++    if not (p.exists() and p.read_bytes() == data):
++        with open(p, "wb") as f:
++            f.write(data)
++            f.flush()
++            os.fsync(f.fileno())
++    return {"file": name, "bytes": len(data), "sha256": sha, "kept": f"set_aside/{p.name}"}
++
++
++def repair_log(d: Path) -> list[dict]:
++    """Mends what V.broken_off() finds (module docstring); returns what the next start line has to say of it."""
++    left, said, p = V.broken_off(d), [], Path(d) / V.SELFCHECK_LOG
++    if "log" in left:
++        b = p.read_bytes()
++        head, tail = V.whole_lines(b)
++        said.append(_aside(d, V.SELFCHECK_LOG, tail) if tail else {"file": V.SELFCHECK_LOG, "line_end_added": True})
++        with open(p, "r+b") as f:
++            f.truncate(min(len(head), len(b)))
++            f.seek(0, 2)
++            f.write(head[len(b):])
++            f.flush()
++            os.fsync(f.fileno())
++    if "dir" in left:
++        left["dir"].rmdir()
++        said.append({"removed_empty": left["dir"].name})
++    if "result" in left:
++        n, start, f = left["result"]
++        data = f.read_bytes()
++        try:
++            s = json.loads(data)
++        except ValueError:
++            s = None
++        if isinstance(s, dict) and s.get("kind") == KIND and (s.get("attempt"), s.get("key"), s.get("manifest_sha256")) == (n, start["key"], start["manifest_sha256"]) and isinstance(s.get("identical"), bool):
++            append_log(d, {"event": "result", "attempt": n, "key": s["key"], "manifest_sha256": s["manifest_sha256"], "file": f.name, "file_sha256": hashlib.sha256(data).hexdigest(),
++                           "identical": s["identical"], "time": _utc(), "reconciled": True, "set_aside": said})
++            return []
++        said.append(_aside(d, f.name, data))
++        f.unlink()
++    return said
++
++
++def _utc() -> str:
++    return datetime.now(timezone.utc).isoformat(timespec="seconds")
++
++
+ # ---- file-name adapter ------------------------------------------------------------------------------------------------
+ def runner_file(d: Path, key: tuple[str, str], name: str) -> Path:
+     """run.py's names: DIR/EXP/TID.<name>.npz."""
+@@ -293,6 +349,7 @@ def execute_job(job: dict, marker: str | None, executor=None, in_process: bool =
+     executor = executor or R.SeqTourExecutor
+     if in_process:                                   # unit tests only
+         return R.run_job(job, executor)
++    R.pin_threads()                                  # as run.py: before the worker is spawned (§7.3, R3-64)
+     old = os.environ.get(R.RUNNER_ENV)
+     if marker is None:
+         os.environ.pop(R.RUNNER_ENV, None)
+@@ -376,7 +433,11 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
+     reg = scratch is None
+     kstr = f"{key[0]}/{key[1]}"
+     if reg:
+-        d = V.selfcheck_dir(results)
++        d, said = V.selfcheck_dir(results), []
++        if V.broken_off(d):                           # first whether this attempt may start at all: a refusal changes nothing
++            plan_rerun(results, key, d / "next", as_runner_worker, head, git, mem_available)
++            said = repair_log(d)
++            print(f"{V.SELFCHECK_LOG}: mended after a power cut (§7.3)", flush=True)
+         bad = V.selfcheck_runs_findings(results, None)["folder_problems"]
+         if bad:
+             raise Refused(f"the registered selfcheck folder {d} does not reconcile (nothing written): " + "; ".join(bad))
+@@ -404,17 +465,22 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
+         except FileExistsError as e:
+             raise Refused(f"attempt folder {scratch} already exists (unlogged): the folder does not reconcile") from e
+         append_log(d, {"event": "start", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"],
+-                       "attempt_dir": scratch.name, "head": head,
++                       "attempt_dir": scratch.name, "head": head, **({"set_aside": said} if said else {}),
+                        "time": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+-    k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
+-    comps = _compare_in_memory(arrays, results, key, scratch)
+-    old_rec = json.loads(I.rec_path(results, key).read_bytes())
+-    rdiff = record_diff(_strip(old_rec), _strip(rec))
++    try:
++        k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
++        comps = _compare_in_memory(arrays, results, key, scratch)
++        old_rec = json.loads(I.rec_path(results, key).read_bytes())
++        rdiff = record_diff(_strip(old_rec), _strip(rec))
++    except BaseException as e:
++        if reg:
++            append_log(d, {"event": "end", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"], "error": f"{type(e).__name__}: {e}"[:2000], "time": _utc()})
++        raise
+     res = {"kind": KIND, "results": str(results), "manifest_sha256": plan["manifest_sha256"],
+            "manifest_mode": plan["manifest"].get("mode"), "manifest_commit": plan["manifest"].get("commit"),
+            "head": head, "code_problems": plan["code_problems"], "key": kstr,
+            "scratch": str(scratch), "registered_folder": str(d) if reg else None, "attempt": n if reg else None,
+-           "worker_marker_set": plan["marker"] is not None,
++           "worker_marker_set": plan["marker"] is not None, "threads": R.thread_env(),
+            "scored_seeds_passed": plan["job"]["scored_seeds"], "comparison_mode": "full",
+            "harness_exception": bool(rec.get("harness_exception")), "comparisons": comps,
+            "record_differences (reported)": rdiff[:50], "n_record_differences": len(rdiff),
+@@ -469,6 +535,10 @@ def main(argv: list[str] | None = None) -> int:
+     c.add_argument("--ref-tag")
+     c.add_argument("--mode", choices=MODES, default="full")
+     a = ap.parse_args(argv)
++    if (bad := R.optimize_problems()):               # as run.py (§7.3, R3-74): python -O strips seq_tour's guards
++        print("REFUSED: " + "; ".join(bad), file=sys.stderr)
++        return 2
++    R.pin_threads()
+     if a.cmd == "compare":
+         try:
+             out = [{"array": n, **compare_files(_side(a.new, a.new_key, a.new_tag, n),
+diff --git a/tests/test_g4_selfcheck.py b/tests/test_g4_selfcheck.py
+index e21d2d35..0a33fef5 100644
+--- a/tests/test_g4_selfcheck.py
++++ b/tests/test_g4_selfcheck.py
+@@ -416,6 +416,139 @@ def test_smoke_rerun_worker_has_no_marker_and_the_parent_env_is_restored(tmp_pat
+     assert os.environ[R.RUNNER_ENV] == "/some/other/run"
+ 
+ 
++# ---- a power cut while the re-runs are logged (P-300, rule 6), threads and python -O (§7.3) ---------------------------------
++KEY2, V = "SMOKE/tour_s2", S.V
++
++
++def _cut(d, how):
++    """Leaves the registered folder as a power cut would: ``how`` names the moment, always in the last attempt."""
++    log = d / V.SELFCHECK_LOG
++    b = log.read_bytes()
++    lines = b.splitlines(keepends=True)
++    if how == "in the result line":
++        log.write_bytes(b"".join(lines[:-1]) + lines[-1][:40])
++    elif how == "before the result line":
++        log.write_bytes(b"".join(lines[:-1]))
++    elif how == "in the result file":
++        log.write_bytes(b"".join(lines[:-1]))
++        f = next(d.glob("SELFCHECK_0001*.json"))
++        f.write_bytes(f.read_bytes()[:50])
++    elif how == "in the next start line":
++        (d / V.selfcheck_attempt_dir_name(2)).mkdir()
++        log.write_bytes(b + b'{"attempt": 2, "eve')
++    elif how == "before the next start line":
++        (d / V.selfcheck_attempt_dir_name(2)).mkdir()
++    elif how == "before the line end":
++        log.write_bytes(b[:-1])
++
++
++@pytest.mark.parametrize("how", ["in the result line", "before the result line", "in the result file", "in the next start line", "before the next start line", "before the line end"])
++@pytest.mark.parametrize("same", [True, False])
++def test_a_power_cut_is_resumed_and_no_result_is_lost(tmp_path, how, same):
++    out = _run(tmp_path)
++    first = _rerun(out, None) if same else _rerun(out, None, executor=OneBitExec)
++    assert first["identical"] is same
++    d, sha = V.selfcheck_dir(out), V.sha256_file(out / R.MANIFEST)
++    _cut(d, how)
++    cut = V.selfcheck_runs_findings(out, sha)
++    assert cut["folder_problems"] == [] and cut["broken_off"] and cut["aborted"] == []            # not INVALID: open until it is mended
++    before = _snapshot(d)
++    with pytest.raises(S.Refused, match="memory|free"):                                   # a refused attempt changes nothing
++        _rerun(out, None, key=S.parse_key(KEY2), mem_available=lambda: 0.1)
++    assert _snapshot(d) == before
++    second = _rerun(out, None, key=S.parse_key(KEY2))
++    got = V.selfcheck_runs_findings(out, sha)
++    assert got["folder_problems"] == [] and second["identical"]
++    lost = how == "in the result file"                                                    # the only one without a result: broken off, to be named and repeated
++    assert [(a["key"], a["identical"]) for a in got["attempts"]] == ([] if lost else [("/".join(KEY), same)]) + [(KEY2, True)]
++    assert [a["attempt"] for a in got["aborted"]] == ([1] if lost else [])
++    said = [x["set_aside"] for x in V.read_selfcheck_log(d)[0] if x.get("set_aside")]
++    kept = sorted(p.read_bytes() for p in (d.parent / "set_aside").iterdir()) if (d.parent / "set_aside").exists() else []
++    assert len(kept) == (how in ("in the result line", "in the next start line")) + lost
++    assert bool(said) == (how != "before the result line")
++    if not lost:
++        with pytest.raises(S.Refused, match="already has a result"):                     # it cannot be drawn again
++            _rerun(out, None)
++
++
++def test_a_broken_finished_line_is_still_refused(tmp_path):
++    out = _run(tmp_path)
++    _rerun(out, None)
++    log = V.selfcheck_dir(out) / V.SELFCHECK_LOG
++    log.write_bytes(log.read_bytes()[:-9] + b"\n")
++    before = _snapshot(log.parent)
++    with pytest.raises(S.Refused, match="does not reconcile"):
++        _rerun(out, None, key=S.parse_key(KEY2))
++    assert _snapshot(log.parent) == before
++
++
++def test_an_attempt_that_breaks_off_leaves_its_error(tmp_path):
++    out = _run(tmp_path)
++    d, sha = V.selfcheck_dir(out), V.sha256_file(out / R.MANIFEST)
++
++    class Low(DetExec):
++        @classmethod
++        def run_tour(cls, trial, scored_seeds):
++            cls.started = True
++            raise MemoryError("made up")
++    with pytest.raises(MemoryError):
++        _rerun(out, None, executor=Low)
++    x = V.read_selfcheck_log(d)[0][-1]
++    assert (x["event"], x["attempt"], x["error"]) == ("end", 1, "MemoryError: made up")
++    got = V.selfcheck_runs_findings(out, sha)
++    assert got["folder_problems"] == [] and got["broken_off"] == {} and got["aborted"][0]["error"] == x["error"]
++    assert _rerun(out, None)["identical"]
++
++
++def test_an_error_after_the_tour_stands_in_the_log_too(tmp_path, monkeypatch):
++    """N3 (second reading): the re-run breaks off while the arrays are compared."""
++    out = _run(tmp_path)
++
++    def bad(*a, **k):
++        raise KeyError("a bug of ours")
++    monkeypatch.setattr(S, "_compare_in_memory", bad)
++    with pytest.raises(KeyError):
++        _rerun(out, None)
++    d = V.selfcheck_dir(out)
++    x = V.read_selfcheck_log(d)[0][-1]
++    assert (x["event"], x["error"]) == ("end", "KeyError: 'a bug of ours'") and V.own_error(x["error"])
++
++
++def test_a_result_that_is_mended_keeps_its_word(tmp_path, capsys):
++    """N6, N7 (second reading): "not identical" and an error of our own survive the mending; a torn result is set aside and named."""
++    out = _run(tmp_path)
++    _rerun(out, None)
++    d, sha = V.selfcheck_dir(out), V.sha256_file(out / R.MANIFEST)
++    log, f = d / V.SELFCHECK_LOG, next(d.glob("SELFCHECK_0001*.json"))
++    lines, good = log.read_bytes().splitlines(keepends=True), json.loads(f.read_bytes())
++    for change, own in (({"identical": False}, 0), ({"identical": False, "harness_exception": True}, 1)):
++        f.write_bytes(json.dumps({**good, **change}).encode())
++        log.write_bytes(b"".join(lines[:-1]))
++        with pytest.raises(S.Refused, match="already has a result"):
++            _rerun(out, None)
++        assert "mended after a power cut" in capsys.readouterr().out
++        got = V.selfcheck_runs_findings(out, sha)
++        assert len(got["nonidentical"]) == 1 and len(got["own_errors"]) == own and got["folder_problems"] == []
++    f.write_bytes(f.read_bytes()[:-5])
++    log.write_bytes(b"".join(lines[:-1]))
++    assert _rerun(out, None)["attempt"] == 2
++    got = V.selfcheck_runs_findings(out, sha)
++    assert [a["attempt"] for a in got["aborted"]] == [1] and any(f.name in p.name for p in (d.parent / "set_aside").iterdir())
++
++
++def test_threads_are_pinned_and_optimised_python_is_refused(tmp_path, monkeypatch, capsys):
++    for v in R.THREAD_VARS:
++        monkeypatch.setenv(v, "7")
++    out = _run(tmp_path)
++    monkeypatch.setattr(S.R, "optimize_problems", lambda flags=None: ["python runs optimised"])
++    assert S.main(["rerun", str(out), "/".join(KEY)]) == 2 and "optimised" in capsys.readouterr().err
++    assert os.environ[R.THREAD_VARS[0]] == "7" and not V.selfcheck_dir(out).exists()
++    monkeypatch.setattr(S.R, "optimize_problems", lambda flags=None: [])
++    S.main(["compare", "--new", str(out), "--new-key", "/".join(KEY), "--ref", str(out), "--ref-key", "/".join(KEY)])
++    assert {os.environ[v] for v in R.THREAD_VARS} == {R.THREAD_PIN}
++    assert set(_rerun(out, None)["threads"].values()) == {R.THREAD_PIN}
++
++
+ # ---- real simulation: skipped by design --------------------------------------------------------------------------------
+ @pytest.mark.skipif(os.environ.get("G4_SELFCHECK_REAL_SIM") != "1",
+                     reason="skipped by design: re-runs one real MuJoCo tour (about 3 h, seq_tour via run.run_job); "
