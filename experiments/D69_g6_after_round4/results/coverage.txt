@@ -1,0 +1,76 @@
+207 compiled plans, rebuilt from the planner's steps: {'same receives': 207, 'same receives and angles': 153, 'same receives and sizes of the angles': 167}
+
+PR2, PR3, PR4 (six turns)
+  plans: 32
+  operations: {'b_receive': 261, 'a_receive': 261, 'carry': 162, 'turn': 192}
+  turns: 192
+  half_turns: 74
+  half_turns_aimed: 73
+  half_turns_not_aimed: ['U2 after a carry or turn']
+  half_turn_sides: {'+x': 22, '+y': 36, '-y': 16}
+  sides_without_a_number: 0
+  half_turns_with_an_unknown_pair_or_carry_just_before: 0
+  unknown: {}
+  angle_deg_mean_and_largest: [0.54, 1.0]
+  angles_at_the_limit_of_1_deg: 10
+  largest_number_of_pairs_before_a_turn: 10
+
+PR4 alone
+  plans: 10
+  operations: {'b_receive': 83, 'a_receive': 83, 'turn': 60, 'carry': 47}
+  turns: 60
+  half_turns: 27
+  half_turns_aimed: 27
+  half_turns_not_aimed: []
+  half_turn_sides: {'-y': 8, '+y': 14, '+x': 5}
+  sides_without_a_number: 0
+  half_turns_with_an_unknown_pair_or_carry_just_before: 0
+  unknown: {}
+  angle_deg_mean_and_largest: [0.59, 1.0]
+  angles_at_the_limit_of_1_deg: 5
+  largest_number_of_pairs_before_a_turn: 9
+
+all compiled plans
+  plans: 207
+  operations: {'turn': 1242, 'carry': 1071, 'b_receive': 1420, 'a_receive': 1420}
+  turns: 1242
+  half_turns: 392
+  half_turns_aimed: 383
+  half_turns_not_aimed: ['U2 after a carry or turn', 'U2 after a carry or turn', 'U2 after a carry or turn', 'U2 after a carry or turn', 'U2 after a carry or turn', 'U2 after a carry or turn', 'U2 after a carry or turn', 'U2 after a carry or turn', 'U2 after a carry or turn']
+  half_turn_sides: {'+y': 171, '+x': 115, '-y': 106}
+  sides_without_a_number: 0
+  half_turns_with_an_unknown_pair_or_carry_just_before: 0
+  unknown: {}
+  angle_deg_mean_and_largest: [0.58, 1.0]
+  angles_at_the_limit_of_1_deg: 65
+  largest_number_of_pairs_before_a_turn: 10
+
+long plan 880020
+  plans: 1
+  operations: {'carry': 22, 'b_receive': 31, 'a_receive': 31, 'turn': 20}
+  turns: 20
+  half_turns: 11
+  half_turns_aimed: 11
+  half_turns_not_aimed: []
+  half_turn_sides: {'-y': 3, '+y': 7, '+x': 1}
+  sides_without_a_number: 0
+  half_turns_with_an_unknown_pair_or_carry_just_before: 0
+  unknown: {}
+  angle_deg_mean_and_largest: [0.49, 1.0]
+  angles_at_the_limit_of_1_deg: 2
+  largest_number_of_pairs_before_a_turn: 31
+
+long plan 880021
+  plans: 1
+  operations: {'b_receive': 29, 'a_receive': 29, 'carry': 18, 'turn': 19}
+  turns: 19
+  half_turns: 8
+  half_turns_aimed: 8
+  half_turns_not_aimed: []
+  half_turn_sides: {'+y': 4, '-y': 3, '+x': 1}
+  sides_without_a_number: 0
+  half_turns_with_an_unknown_pair_or_carry_just_before: 0
+  unknown: {}
+  angle_deg_mean_and_largest: [0.61, 1.0]
+  angles_at_the_limit_of_1_deg: 1
+  largest_number_of_pairs_before_a_turn: 29
