@@ -942,7 +942,10 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   the failing H2_k A2/I1 decision, branch (ii)), must come no later than last contact + 0.2 s (HD). Last contact = the
   first trace time after `first_unsupported_t` from which all four fingertip forces stay below 0.05 N for 0.1 s. A
   decision before last contact passes. A missing trace, decision, `first_unsupported_t` or last-contact time makes the
-  item NOT_CHECKABLE, which fails the trial. **Disclosed:** this reference was chosen after seeing 28134/28143/28144
+  item NOT_CHECKABLE, which fails the trial. **One exception (P-295, user, 2026-12-30):** if no last contact exists and
+  the last trace sample, at or after the decision, still has a fingertip force of at least 0.05 N on the cube, the stop
+  counts as in time, without a latency. **Disclosed: made after a result was seen** (D45 trial A11, unscored, P-294: the
+  robot had stopped, the cube ended against arm B's finger). **Disclosed:** this reference was chosen after seeing 28134/28143/28144
   (§0.8). `FACT` (`analyze_faults.py` and `criteria.py`, committed in `ff6148d`): both implement it for A7d,
   `criteria.py` with its own copies of 0.05 N, 0.1 s and 0.2 s; on the P-184 records they give -1.745 s (28134),
   +0.04 s (28143) and -0.05 s (28144). Branch (ii) in S1 and in `tf5_latency`: §4.1, §10 item 9. **Under C2c
@@ -1847,7 +1850,8 @@ any round-2 record; §0.12, §0.17):**
    against 5 N, 3.255 mm against 10 mm on 100 held carries; "A empty" 55.107 mm against 45 mm) are stated, not
    guaranteed.
 8. TF5's latency reference (last contact) was chosen after seeing the TF5 records (§0.8); the first-unsupported
-   latency is reported beside it.
+   latency is reported beside it. The exception for a cube that still touches a finger at the end of the recording was
+   made after D45 (P-294, P-295); without it one of five one-layer drops there would have failed.
 9. The run shares the machine with another project's jobs (P-185 (3)); wall time and real-time factor are affected.
 10. During every carry the cube slides about 1-2 mm in arm A's grip (0.77-1.83 mm per carry; 2.71 mm over two
     consecutive carries in one holding segment), along A's approach axis and in the pad plane, in this simulation's

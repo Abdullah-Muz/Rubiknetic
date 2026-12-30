@@ -37,6 +37,7 @@ Criterion ids:
   5.5 fault tours    fault-definition, S1-S6 (analyze_faults.py's signals; its two ok_*-based checks are replaced by raw
                      recomputation), penetration, TF5-latency (P-185 (2), P-187 #10 a: the decision of whichever TF5
                      rule stopped the tour, A7d or "A2/I1 failed (A separated)", no later than last contact + 0.2 s,
+                     or, P-295, the cube still touches a fingertip at the end of the recording,
                      recomputed here from the trace with this module's own constants; no trace -> failure); the
                      turns before the fault are judged under §5.2 (P-187 #9 a, FAULT_PREFAULT_TURNS_JUDGED); in
                      TF2-TF5 the operations before the fault under §5.3 (P-188 D-2 a, "5.3 pre-fault" above)
@@ -1502,6 +1503,15 @@ def tf5_last_contact_t(trace, t_from: float) -> float | None:
     return None
 
 
+def tf5_in_contact_at_end(trace, t_from: float) -> bool:
+    """P-295: the cube still touches a fingertip at the end of the recording, and the decision and the support loss (t_from,
+    the later of the two) lie inside it: the last trace row is at or after t_from and has a fingertip force >= TF5_CONTACT_N (a missing value never
+    counts as contact). Used only when tf5_last_contact_t finds no last contact. Pure Python."""
+    last = trace[len(trace) - 1]
+    return (float(last[TRACE_T_COL]) >= t_from - TIME_EPS_S
+            and any(float(last[c]) >= TF5_CONTACT_N for c in TRACE_TIP_FORCE_COLS))
+
+
 def _a7d_decision_at(rec: dict, k) -> dict | None:
     """The A7d drop decision (incl. P-184 (3) watch) at handoff k, the last if several."""
     drops = [a for a in _a7d_entries(rec) if str(a.get("k")) == str(k) and a.get("result") == "drop"]
@@ -1533,7 +1543,10 @@ def tf5_latency(rec: dict, trace=None) -> dict:
     (searched from first_unsupported_t); pass if <= TF5_MAX_LATENCY_S (a decision before last contact passes). The
     decision: branch (i) the A7d drop decision's t_decision at the faulted handoff; branch (ii) the last failing A2/I1
     online decision at H2_k / H2_k#n (its t). Reported: t_decision - first_unsupported_t. status PASS / FAIL /
-    NOT_CHECKABLE (tour not stopped by a TF5 rule, missing decision, first_unsupported_t, trace or last contact)."""
+    NOT_CHECKABLE (tour not stopped by a TF5 rule, missing decision, first_unsupported_t, trace or last contact).
+    P-295 (user, 2026-12-30, made after D45 trial A11 was seen): no last contact, but the cube still touches a fingertip
+    at the end of the recording (tf5_in_contact_at_end) -> PASS without a latency, "in_contact_at_end" true: the decision
+    came before the contact ended. Wherever a last contact exists, the 0.2 s decide as before."""
     f = rec.get("fault") if isinstance(rec.get("fault"), dict) else {}
     k = handoff_numbers(rec).get(f.get("op")) if _int(f.get("op")) else None
     rule = tf5_stop_rule(rec)
@@ -1545,7 +1558,7 @@ def tf5_latency(rec: dict, trace=None) -> dict:
         td = a.get("t_decision") if a else None
     fu = rec.get("first_unsupported_t")
     out = {"status": "NOT_CHECKABLE", "stop_rule": rule, "fault_handoff_k": k, "t_decision": td,
-           "first_unsupported_t": fu, "t_last_contact": None, "latency_last_contact_s": None,
+           "first_unsupported_t": fu, "t_last_contact": None, "latency_last_contact_s": None, "in_contact_at_end": None,
            "limit_s": TF5_MAX_LATENCY_S, "problems": []}
     if rule is None:
         ss = rec.get("safe_stop")
@@ -1566,8 +1579,13 @@ def tf5_latency(rec: dict, trace=None) -> dict:
         tl = tf5_last_contact_t(trace, fu)
         out["t_last_contact"] = tl
         if tl is None:
-            out["problems"].append(f"no last-contact time after first_unsupported_t (fingertip forces never all < "
-                                   f"{TF5_CONTACT_N} N for {TF5_CONTACT_GONE_S} s)")
+            out["in_contact_at_end"] = _num(td) and tf5_in_contact_at_end(trace, max(td, fu))
+            if out["in_contact_at_end"]:                    # P-295
+                out["status"] = "PASS"
+            else:
+                out["problems"].append(f"no last-contact time after first_unsupported_t (fingertip forces never all < "
+                                       f"{TF5_CONTACT_N} N for {TF5_CONTACT_GONE_S} s), and not P-295 (decision inside the "
+                                       "recording, a fingertip force at its last sample)")
         elif _num(td):
             lat = td - tl
             out["latency_last_contact_s"] = lat

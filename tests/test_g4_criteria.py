@@ -698,9 +698,65 @@ def test_tf5_latency_first_unsupported_is_reported_not_judged():
     assert res["info"]["tf5_latency"]["latency_first_unsupported_s (reported)"] == pytest.approx(0.65)
 
 
+def _ends_in_a_gap():
+    """The cube touches until 0.05 s before the end: too short a gap for a last contact, and no contact at the last sample."""
+    return tf5_trace(t_last=40.95)
+
+
+# P-295 (user, 2026-12-30): no last contact, the cube still touches a fingertip at the end of the recording -> in time
+def test_tf5_still_touching_at_the_end_of_the_recording_passes():
+    res = _assert_pass_with(tf5_record(), tf5_trace(t_last=99.0))
+    lat = res["info"]["tf5_latency"]
+    assert lat["status"] == "PASS" and lat["in_contact_at_end"] is True and lat["problems"] == []
+    assert lat["t_last_contact"] is None and lat["latency_last_contact_s"] is None
+    assert _assert_pass_with(tf5_record(), tf5_trace(t_last=99.0).tolist())
+
+
+def _assert_pass_with(rec, trace):
+    res = _ev(rec, trace)
+    assert res["pass"], res["failures"]
+    return res
+
+
+def _late_then_touching():
+    """The cube leaves the fingers at 39.90 s and touches again from 40.30 s to the end: the first last contact decides."""
+    tr = tf5_trace(t_last=39.90)
+    tr[tr[:, 0] >= 40.30, 6] = 0.9
+    return tr
+
+
+def _touching(change=None, **kw):
+    tr = tf5_trace(t_last=99.0, **kw)
+    if change:
+        change(tr)
+    return tr
+
+
+@pytest.mark.parametrize("name, trace, status", [
+    ("left the fingers, stopped 0.25 s later, touched again", _late_then_touching(), "FAIL"),
+    ("last sample just below 0.05 N", _touching(lambda tr: tr.__setitem__((-1, slice(3, 7)), 0.0499)), "NOT_CHECKABLE"),
+    ("last force missing", _touching(lambda tr: tr.__setitem__((-1, 4), np.nan)), "NOT_CHECKABLE"),
+    ("recording ends before the decision", _touching(t_end=40.10), "NOT_CHECKABLE"),
+    ("last sample exactly 0.05 N", _touching(lambda tr: tr.__setitem__((-1, 4), 0.05)), "PASS"),
+])
+def test_tf5_the_rule_p295_is_no_wider_than_its_words(name, trace, status):
+    rec = tf5_record()
+    rec["first_unsupported_t"] = 39.80
+    res = _ev(rec, trace)
+    assert res["info"]["tf5_latency"]["status"] == status, name
+    assert res["pass"] is (status == "PASS") and ("[5.5 TF5-latency]" in _ids(res)) is (status != "PASS")
+
+
+def test_tf5_p295_needs_the_robots_own_stop():
+    for change in ({"safe_stop": None}, {"safe_stop": {"k": 3, "op": 4, "reason": "carry loss suspected", "t": 40.2, "state": "UNKNOWN"}},
+                   {"first_unsupported_t": None}, {"first_unsupported_t": 99.0}):
+        res = _ev({**tf5_record(), **change}, tf5_trace(t_last=99.0))
+        assert not res["pass"] and res["info"]["tf5_latency"]["status"] == "NOT_CHECKABLE", change
+
+
 def test_tf5_latency_missing_trace_or_last_contact_is_not_checkable_and_fails():
     for res in (_judge(tf5_record()), _ev(tf5_record(), None), _ev(tf5_record(), np.zeros((0, 13))),
-                _ev(tf5_record(), tf5_trace(t_last=99.0))):
+                _ev(tf5_record(), _ends_in_a_gap())):
         assert not res["pass"]
         assert any(f.startswith("[5.5 TF5-latency] NOT_CHECKABLE") for f in res["failures"]), res["failures"]
         assert res["info"]["tf5_latency"]["status"] == "NOT_CHECKABLE"

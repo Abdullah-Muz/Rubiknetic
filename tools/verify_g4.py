@@ -749,6 +749,19 @@ def first_fault_op(ops: list[str], fid: str) -> int | None:
     return next((i for i, o in enumerate(ops) if i > t and op_kind(o) == FAULT_OP_KIND[fid]), None)
 
 
+def tf5_touching_at_end(trace, t_dec: float, t_loss: float) -> bool:
+    """P-295 (user, 2026-12-30, after D45 A11): the recording reaches the decision and the support loss, and its last sample
+    still has a fingertip force of at least 0.05 N on the cube. Then the decision came before the contact ended; there is no
+    latency to compute. A trace with a row that cannot be read never counts (tf5_last_contact is None for it as well)."""
+    try:
+        rows = [[float(r[c]) for c in (TRACE_T_COL, *TRACE_TIP_COLS)] for r in trace]
+    except (TypeError, ValueError, IndexError):
+        return False
+    if not rows or not all(math.isfinite(x) for r in rows for x in r):
+        return False
+    return rows[-1][0] + TIME_EPS >= max(t_dec, t_loss) and max(rows[-1][1:]) >= TF5_FORCE_N
+
+
 def tf5_last_contact(trace, t_from: float) -> float | None:
     """§5.5: the first trace time >= t_from from which all four fingertip forces stay below 0.05 N for 0.1 s."""
     try:
@@ -914,9 +927,14 @@ def check_fault(rec: dict, trial: dict | None, fid: str, trace_loader, F: Fails,
         trace = trace_loader() if trace_loader else None
         lc = tf5_last_contact(trace, fu) if (trace is not None and _num(fu)) else None
         lat = (t_dec - lc) if (t_dec is not None and lc is not None) else None
+        touching = (lc is None and trace is not None and _num(fu) and t_dec is not None
+                    and tf5_touching_at_end(trace, t_dec, fu))                                                     # P-295
         info["tf5_latency"] = {"rule": rule, "t_decision": t_dec, "last_contact": lc, "latency_s": lat,
+                               "touching_at_end": touching,
                                "from_first_unsupported_s": (t_dec - fu) if (t_dec is not None and _num(fu)) else None}
-        if lat is None:
+        if touching:
+            pass
+        elif lat is None:
             F.add("5.5 TF5-latency", f"NOT_CHECKABLE (trace {'present' if trace is not None else 'missing'}, "
                                      f"decision {t_dec}, first_unsupported_t {fu}, last contact {lc})")
         elif lat > TF5_LATENCY_S + TIME_EPS:

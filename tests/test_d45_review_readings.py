@@ -158,7 +158,8 @@ def rests_unfelt(t, tips, z, s):
 
 
 def test_FACT_a_stop_while_the_cube_still_lies_on_the_finger_says_nothing_here_but_would_fail_in_G4(tmp_path):
-    """No last contact exists: this page reads R4; criteria.tf5_latency gives NOT_CHECKABLE, and fault_criteria turns that into a failed tour."""
+    """No last contact exists: this page reads R4; criteria.tf5_latency gave NOT_CHECKABLE, and fault_criteria turned that into a failed tour.
+    Since P-295 (after the run) the gate passes this case; the page keeps its words, section 9 names the change."""
     r = trial(tmp_path, "rest_forever", change=rests_unfelt)
     assert r["first_stop"][0] == "check" and r["present"] == "time not decidable"
     assert approved([*good(tmp_path), r])["present_rule_AD"]["reading"].startswith("SAYS NOTHING")

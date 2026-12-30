@@ -51,3 +51,8 @@ scorer, and NOT_CHECKABLE, which is a failure, for A04, A05, A10 and A11.
 - How often a good tour is stopped by mistake (no clean tours here). In C0 neither rule would have stopped any of the eight held cubes; that is no rate.
 - That drops are found reliably: 5 of 5 one-layer drops stopped still allows a miss rate of up to 45 %.
 - How the robot handles a drop while it aims: both new switches were off.
+
+## Added 2026-12-30: the user's decision (P-295)
+
+The proposal above was accepted: a stop counts as in time when the cube still touches a finger at the end of the recording. `FACT`: with it A04, A05, A10 and A11 pass this one rule in both judges and in the fault analysis; the other six trials and the
+seven committed TF5 records keep their status and their times. The readings of stage 0 stay as they are.

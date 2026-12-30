@@ -185,3 +185,8 @@ Nothing above is changed: no reading, no number, no table. Since P-289 the robot
 
 - In the A/D trials arm B's fingers are open, so (e) should decide exactly like the rule of P-198 (`INFERENCE`; it is checked trial by trial). In the C0 trials no check runs online; both rules are worked out from the record.
 - **What stage 0 then does not show:** how the robot handles a drop while it aims. The planned-fault tours (D-3) fly the final program with both switches on, one of them with an early release.
+
+## 9. Added 2026-12-30, after the run: the gate's rule has changed (P-295)
+
+Nothing above is changed, and no reading of stage 0 changes. Section 2 says that a scored fault tour would fail if the cube still lies on a finger at the end of the record. The user has changed that rule of G4 after stage 0
+had shown such a case (A11): the stop now counts as in time. In D45 such a trial stays TIME UNKNOWN.

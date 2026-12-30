@@ -34,7 +34,9 @@ Per fault record:
                   time (the first trace time after first_unsupported_t from which all four fingertip forces stay
                   below 0.05 N for 0.1 s): within if the decision is no later than last contact + 0.2 s (a decision
                   before last contact is within). A7d t_decision - first_unsupported_t is reported only. No trace,
-                  no first_unsupported_t, no A7d decision or no last-contact time -> NOT_CHECKABLE (never a pass).
+                  no first_unsupported_t, no A7d decision or no last-contact time -> NOT_CHECKABLE (never a pass);
+                  P-295 (made after D45 A11 was seen): no last contact, but the cube still touches a fingertip at the end
+                  of the recording, at or after the decision -> within, without a latency.
                   The TF5 timing status is not one of S1-S6 (the signals stated before the fault tours ran); it is
                   a separate judged item of the record verdict (P-185 (2)).
 
@@ -631,6 +633,12 @@ def last_contact_t(tr, t_from: float) -> float | None:
     return None
 
 
+def in_contact_at_end(tr, t_from: float) -> bool:
+    """P-295: the last trace row is at or after t_from (the later of decision and support loss) and has a fingertip force >= CONTACT_N (NaN is no contact).
+    Asked only when last_contact_t finds no last contact: the decision then came before the contact ended."""
+    return bool(tr[-1, 0] >= t_from - TIME_EPS_S and np.any(tr[-1, 3:7] >= CONTACT_N))
+
+
 def timing(rec: dict, S: dict | None, tr=None) -> dict | None:
     """Detection timing for TF3/TF4/TF5 (None for other faults)."""
     ctx = context(rec)
@@ -673,7 +681,8 @@ def tf5_timing(rec: dict, ctx: dict, tr=None) -> dict:
     before last contact is within); status PASS / FAIL, or NOT_CHECKABLE when the decision, first_unsupported_t (the
     search start), the trace or a last-contact time is missing. Decision time: branch (ii) ("A2/I1 failed (A
     separated)") the last failing A2/I1 online decision at H2_k / H2_k#n (as decision_time); otherwise the A7d
-    t_decision at the faulted handoff. Reported only: latency_first_unsupported_s = decision - first_unsupported_t."""
+    t_decision at the faulted handoff. Reported only: latency_first_unsupported_s = decision - first_unsupported_t.
+    P-295: no last contact, but the cube still touches a fingertip at the end of the recording -> PASS without a latency."""
     a = a7d_entry(rec, ctx["fault_k"])
     branch = tf5_branch(ctx["ss"])
     if branch == "ii":
@@ -689,7 +698,7 @@ def tf5_timing(rec: dict, ctx: dict, tr=None) -> dict:
                     "#10 a); reported: decision - first_unsupported_t"),
            "branch": branch, "A7d": a, "A2/I1_failure": o, "t_decision": td, "first_unsupported_t": fu,
            "limit_s": TF5_MAX_LATENCY_S, "t_all_contact_lost": None, "latency_last_contact_s": None,
-           "within_limit": None, "status": "NOT_CHECKABLE"}
+           "in_contact_at_end": None, "within_limit": None, "status": "NOT_CHECKABLE"}
     errs = []
     if td is None:
         errs.append("no failing A2/I1 decision at the faulted handoff" if branch == "ii" else
@@ -707,7 +716,10 @@ def tf5_timing(rec: dict, ctx: dict, tr=None) -> dict:
     if fu is not None and tr is not None and len(tr):
         tl = last_contact_t(tr, float(fu))
         out["t_all_contact_lost"] = tl
-        if tl is None:
+        if tl is None and td is not None and branch is not None and in_contact_at_end(tr, max(td, float(fu))):    # P-295
+            out.update(in_contact_at_end=True, within_limit=True, status="PASS")
+        elif tl is None:
+            out["in_contact_at_end"] = False
             errs.append(f"no last-contact time in the trace after first_unsupported_t (fingertip forces never all "
                         f"below {CONTACT_N} N for {CONTACT_GONE_S} s)")
         elif td is not None:
