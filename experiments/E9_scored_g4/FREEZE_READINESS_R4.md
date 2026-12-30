@@ -1,59 +1,59 @@
 # Is G4 ready to be frozen? (after practice round 4)
 
-2026-12-30, branch `g4-freeze-r4`, checked on `main` `c1bdcc58`. **Prepared only. The freeze is not approved, nothing is applied to any branch, no second reader has seen this.** Details: `patches/APPLY_ORDER_R4.md` (patches, frozen list, tests) and `patches/r4/FILL_LIST_R4.md` (numbers and texts).
+2026-12-30, second version, branch `g4-freeze-r4`, tried on `main` `59699025`. **Prepared only. The freeze is not approved, nothing is applied to any branch.** A second reader read the first version (`312ca64a`): "must change first". His twelve points are worked in; **the repairs themselves have not been read by anybody.**
+Details: `patches/APPLY_ORDER_R4.md` (patches, frozen list, tests), `patches/r4/FREEZE_PROCEDURE_R4.md` (steps, what to undo), `patches/r4/FILL_LIST_R4.md` (numbers and texts), `patches/r4/after_yes/TEXTS.md` (what waits for an answer).
 
 ## In short
 
-**Not ready: the programs are close, the text and seven questions are not.** The freeze patches fit today's `main` again and pass their tests in a copy. Missing are a second reader, the text of the pre-registration, the scored plans, and the user's answers below.
+**Not ready.** The programs fit today's `main`, and their tests pass in a copy that is frozen on trial. Missing: a reader for the repairs, the user's answers below, the text of the pre-registration, the 30 scored plans.
 
-## Ready (`FACT`, tried from an empty copy; unread)
+## Ready (`FACT`, tried from an empty copy; repairs unread)
 
-- **All patches in one order, with one script.** Ten patches were made again (04, 05, 06, 09, A1 to A3, B2, B3, B5); a B4 is there in case D-3's new kit is not merged first; three are new. Content carried over; what is new in it is named in the apply order.
-- **The gap check measures what the robot flies.** At every receive before a half turn it takes arm A's turned target, with the robot's own `aim.py`, and all paths after it. Compared with round 4's committed gaps: one whole plan (107 paths that both have) identical, one further receive equal within 0.002 mm. A result without the angle, with other numbers or with an angle that is not the plan's own is refused at every scored start.
-- **The frozen list has 95 paths**, worked out by the coverage scan; nothing that the scored path loads is missing.
-- **No verdict of the 36 recorded tours changes**, and both judges agree on all of them.
-- **Round 4 stays valid:** the freeze changes no file that moves the robot.
+- **One order, one script,** and a second one that runs all six test processes without a simulation step.
+- **The gap check** takes arm A's turned targets and, since the reader's finding, puts **cube and arm B where the robot then sends them** (up to 2.5 mm beside the plan). All ten plans of round 4, old against new: 143 of 1,200 compared paths change, **no word changes, nothing touches, nothing is below 5 mm** but arm B's known open fingertip (2.23 mm). Largest losses: 12.0 to 11.2 mm and 10.3 to 9.7 mm (carries). It does not measure what the arms miss their targets by (round 4: up to 0.95 mm there).
+- **The frozen list has 95 paths,** worked out by the coverage scan; 97 if the second judge joins (question 3c).
+- **The freeze tests can now reach "0 failed, 0 skipped".** Before, they could not, on `main` either: three files prove that they load no MuJoCo, which cannot hold beside files that load it. They get a process of their own; the skipped test of a branch that no longer exists now asks today's program. Two tests would have failed only after the freeze, because the scored list then exists; every trial now runs with stand-ins for it.
+- **No verdict of the 36 recorded tours changes**, and both judges agree on all of them, also with every waiting patch applied. **No file that moves the robot changes.**
+- The first scored start is refused if MuJoCo, numpy, scipy, Python or one of the 41 shape and table files is not round 4's.
 
 ## Missing
 
-| What | Who or what it waits for |
+| What | Waits for |
 |---|---|
-| Second reader for everything above | first; the tool refuses to apply the four remade series patches until then |
-| **The two judges differ in four cases** (section below) | being checked by a second reader; to be settled **before** the freeze, because it freezes one of the two judges |
-| New checksum of the gap programs (`1122d84e...`) in the log, with the reason (P-278) | a reader's yes; then `GAP_PROGRAMS` gets its row number |
-| All 28 development plans and round 4's ten measured again: without the angle (must equal the old values) and with it | about 25 minutes of geometry; not done, only one plan and one receive were tried |
-| The text of the pre-registration, read until accepted | the answers below; `FILL_LIST_R4.md` |
-| The 30 scored plans, their gaps, the scored list | the user's yes; about 6 hours (`INFERENCE`: 751 s per plan in round 4) |
-| Seed search, repeated and recorded | right before the freeze |
-| The freeze tests themselves | about 3 hours, real simulations |
+| Reader for the repairs | first |
+| New checksum of the gap programs in the log (P-278) | the reader; the 28 development plans measured again, without angles (old values) and with them: about 15 minutes, not done |
+| Text of the pre-registration, read until accepted | the answers below |
+| 30 scored plans, gaps, scored list | the user's yes; about 6 hours, and about as long again for the proof before the commit |
+| Seed search, freeze commit, freeze tests (3 hours, real simulations) | at the freeze |
 
-## Where the two judges differ
+## Questions to the user
 
-Reported by the D-3 preparation (`480ad729`). Nothing was changed here. `verify_g4.py` is not frozen, `criteria.py` is.
+Nothing is decided. In this order; each needs its own answer.
 
-| Case | `criteria.py`, `verdict.py` | `verify_g4.py` | Checked here |
-|---|---|---|---|
-| **(a) a program error in any tour** | the run is NOT PASSED | the whole run is INVALID | not checked |
-| (b) TF3, TF4: the turn arrives as asked, but more than 2 degrees off | passes | fails | yes, read in the code |
-| (c) TF5: arm A's parting never seen, then the watch stops | passes | fails | not checked |
-| (d) TF1 with a bad turn before the fault | fails | fails, names one criterion more, so the comparison says DISAGREE | yes, read in the code |
+**1. May the pre-registration carry these words?** Shown word for word before the freeze, as promised (P-282): scope phrase, the paragraph on aiming, the changed decisions (`CLAIM_ROUND4.md`), the exception for planned faults, "the drop check alone did not see an early release; the watch that follows it did", and that the planned-fault tours fly after the freeze.
+*Recommended:* yes. *Strongest objection:* the list of what was changed after results were seen is long, and three of the changes make a pass more likely. *Cost:* reading time.
 
-(a) matters most, because it can hit any of the 30 tours.
+**2. If arm A cannot reach a turned place in a drawn tour, may the next draw replace that tour, as for a tour that touches, within the same 5 %?** It did not happen in round 4 (27 of 27 reached).
+*Recommended:* yes; a program finds it before the tour is flown, and the tour would certainly break off. *Objection:* it takes out a tour that could only fail, so it helps us; the report must say so. *Cost:* none; if the answer is no, such a find stops the freeze. Needed before the plans are made.
 
-## What the user must decide, in this order
+**3. The two judges.**
+- **a. A program error in a planned-fault tour: NOT PASSED or INVALID?** The text says one thing in one place and another in the other. *Recommended:* NOT PASSED, as for a clean tour. *Objection:* INVALID would leave the door open to a new run; that is the reason against it.
+- **b. If the check of a release never saw arm A's fingers part, does the tour fail?** Today one judge passes it, the other does not. *Recommended:* fail, because nothing was checked. *Objection:* a good tour could be lost for a recording fault; it was seen in 83 of 83 releases.
+- **c. PASS only if both judges say so, and the second one frozen, too?** *Recommended:* yes. *Objection:* a mistake in the second judge could then block a good result until you decide. *Cost:* two more frozen files.
 
-Nothing here is decided. Each has a recommendation (`PROPOSAL`).
+**4. What happens if a planned-fault tour fails after the freeze?** No rule exists.
+*Recommended:* no scored run, no repetition, the cause is worked out, then you choose. *Objection:* the scored plans exist by then. *Cost:* a repair of the robot's program means a new practice round (about a day) and a new freeze.
 
-1. **The words of the claim.** P-282 promises that these are shown again before the freeze: the short scope phrase, the paragraph for the pre-registration, the list of changed decisions (`CLAIM_ROUND4.md`). New since then: the sentence on TF5 (P-295), "the check needs the watch" (P-294), and the wording that **D-3 flies after the freeze** (`FILL_LIST_R4.md`, part 5). *Recommended: as drafted.*
-2. **A drawn tour in which arm A cannot reach a turned place: replace it by the next draw, as for a touching plan, and count it towards the same 5 %?** P-278 does not name this case; the programs now stop and ask. It did not happen in round 4 (27 of 27 reached). *Recommended: yes; such a tour would certainly break off, and a program decides. It must be answered before the scored plans are made; then three programs change once more.*
-3. **How the judges' four differences are settled,** above all (a). *Recommended: NOT PASSED for a program error; the rest after the second reader's report.*
-4. **What happens if a planned-fault tour (D-3) fails after the freeze?** No rule exists. *Recommended: the scored run does not start, no tour is flown again, the cause is worked out, then the user chooses. A repair of the robot's program would need a new practice round and a new freeze.* The user should know the price of the order freeze, then D-3: the scored plans would then exist already.
-5. **At 120 hours of computing: go on and report, instead of stopping?** Today's rule stops (P-187 #18 a), and a stopped run without a failure then counts as NOT PASSED for good (approved in P-202 (2), to be confirmed). `INFERENCE`: about 60 hours are expected. *Recommended: go on and report.*
-6. **Rules for an interrupted scored run** (`RW7`): an interruption from outside is always resumed; one crash of our own program ends the run as NOT PASSED; two whose cause cannot be shown end it, too; a lost tour is flown again afterwards. *Recommended: yes. It is stricter than today.*
-7. **The freeze itself,** together with making the 30 scored plans. *Only after 1 to 6 and the second reader.*
+**5. At 120 hours of computing: go on and tell you, instead of stopping?** About 60 hours are expected (`INFERENCE`).
+*Recommended:* go on. *Objection:* it raises the chance to pass, because a stopped run counts as NOT PASSED. *Cost:* computing time beyond 120 hours, if it comes to that.
 
-To be told, no question: the freeze tests run as five processes instead of four (P-187 #16 a); the drop check's limits stay as they are.
+**6. Fixed rules for an interrupted run?** An interruption from outside (memory, power, restart) is always resumed. **One** crash of our own program ends the run as NOT PASSED; so does a second interruption whose cause cannot be shown, a closed window included. Lost tours are flown again afterwards and must be identical.
+*Recommended:* yes, with the small addition to the verdict program (`Y6`): the rules are only text today, so the program could still print PASS where they say NOT PASSED. *Objection:* two closed windows could cost 60 hours. *Cost:* about 2 hours for every lost tour.
+
+**7. May the 30 scored plans be made, and then the freeze?** *Only after 1 to 6 and the reader.*
+
+To be told, no question: the freeze tests run as six processes instead of four; the start of the scored run is checked against round 4's versions and shapes.
 
 ## Order of work
 
-1. Second reader: this branch and the judges' differences. 2. Questions 1 to 6. 3. Merge the branches and tools (steps 1 and 2 of the apply order), D-3's new kit with them. 4. Log row for the gap programs, all development plans measured again. 5. Step 3; with the user's yes the scored plans, gaps, list. 6. Text on its review branch. 7. Freeze commit, freeze tests. 8. D-3. 9. Question of its own: the scored run.
+Reader for the repairs; questions 1 to 6; then the steps of `patches/r4/FREEZE_PROCEDURE_R4.md`; then D-3; then, as a question of its own, the scored run.

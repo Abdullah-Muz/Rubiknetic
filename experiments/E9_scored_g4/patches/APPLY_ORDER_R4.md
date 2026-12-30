@@ -1,12 +1,15 @@
 # G4 freeze after practice round 4: order of all patches
 
-2026-12-30, branch `g4-freeze-r4`, tried on `main` `c1bdcc58`. **PROPOSAL. Not approved, applied nowhere, not read by a second reader.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`.
+2026-12-30, second version, branch `g4-freeze-r4`, tried on `main` `59699025` (P-297). **PROPOSAL. Not approved, applied nowhere. The first version was read ("must change first"); the repairs are unread.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
 
 ## Prove it
 
 ```
 bash experiments/E9_scored_g4/patches/r4/apply_r4.sh SOURCE EMPTY_TARGET      git only, about 1 minute in WSL; prints every step, the frozen list and all checksums; exit 0 = every step fits
-bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             tests of the result, no simulation step
+bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE prepare             FROZEN = True, stand-ins for the scored list and the gap result (two tests failed only with them)
+bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             tests of what the patches change, no simulation step
+bash experiments/E9_scored_g4/patches/r4/groups_r4.sh STATE LOGS G1|...|sum   the six processes of the freeze tests, every gate on, no simulation step: what would simulate is counted by itself
+python -B experiments/E9_scored_g4/patches/r4/frozen_commits.py --repo STATE  every commit since round 2 that touches a frozen path, with a judgement; exit 1 if one has none
 ```
 `r4/SHA256SUMS` holds the checksum of every patch; the script refuses any other file. Two **stand-ins** exist in the target only: a made-up log row `P-9001` for the new checksum of the gap programs, and the release of the four remade series patches from "awaiting review".
 
@@ -14,17 +17,17 @@ bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             te
 
 | Step | When | What |
 |---|---|---|
-| 1 | before anything else | merge `g4-freeze-prep` `0f0258a4`, `g4-tour-gif` `e67d2a63`, `g4-postpilot-prep` `3c04385f`, `g4-freeze-r3` `acacdb5f`, this branch. No conflict. (`g4-d45-inject`, `g4-plan-gap-check` and `g4-round4-kit` are on `main`.) `g4-d3-round4` `480ad729`: one conflict, `fault_smoke_d3/README.md` against `g4-freeze-prep`; take D-3's page |
+| 1 | before anything else | merge `g4-freeze-prep` `0f0258a4`, `g4-tour-gif` `e67d2a63`, `g4-postpilot-prep` `3c04385f`, `g4-freeze-r3` `acacdb5f`, this branch. One known conflict: `fault_smoke_d3/README.md`; `main`'s page stands (the script does that). On `main` already: D45, D64, round 4, and since P-297 the second judge's repair (`cc6dd7b2`) and D-3's new kit |
 | 2 | with the merges | `R3`, `R3B`, `P206`, **`R4_apply_freeze_patches`** (tool and index); `SC1_01`, `E4A`, `E7A` |
-| 3 | before the scored plans are compiled | **`A1R4`**, **`A2R4`**, **`A3R4`**, `A4`. Needs first: a log row with the checksum of the gap programs |
+| 3 | before the scored plans are compiled | **`A1R4`**, **`A2R4`**, **`A3R4`**, `A4`; `Y2` only with the user's yes. Needs first: a log row with the checksum of the gap programs |
 | | | then the scored plans, their gaps, the scored list (runbook; needs the user's yes) |
 | 4 | freeze commit | series S by `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`: `01R`, `02`, `03R`, **`04R4`**, **`05R4`**, **`06R4`**, `07`, `08`, **`09R4`**; then **`S1R4`**, `SC1_02`, `FC1`, `FC4A` |
-| 5 | freeze commit | `B1`, **`B2R4`**, **`B3R4`**, (**`B4R4`**), **`B5R4`**, **`C1R4`** |
+| 5 | freeze commit | `B1`, **`B2R4`**, **`B3R4`**, **`B5R4`**, **`C1R4`**, **`E1R4`**; `Y3a`, `Y3b`, `Y3d`, `Y6` only with the user's yes |
 | 6 | review branch of the text, before the freeze commit | `RW4A`, `RW7`, `RW8`, then the texts of `r4/FILL_LIST_R4.md` |
 | 7 | after the freeze | D-3 (P-290), then the scored run; each needs its own yes |
 
-**Changed by P-290 (freeze before D-3).** The D64 pages say "A1 to A4 only after D-3, because D-3's start check refuses them". `FACT`: that no longer holds. The new D-3 kit (`480ad729`, unread) compares with the freeze commit itself. With the *old* kit on `main` the freeze state is refused (tried: ten frozen files outside its list; no file that moves the robot differs), so the new kit has to be on `main` before D-3.
-**Only with the user's yes** (no row exists): `FC4A` with `RW4A` (at the cap of 120 hours report and go on), `RW7` (rules for interruptions). Without it they are left out; the script then has to be tried again.
+**Changed by P-290 (freeze before D-3).** The D64 pages say "A1 to A4 only after D-3, because D-3's start check refuses them". `FACT`: that no longer holds. The new D-3 kit, on `main` since P-297, compares with the freeze commit itself. (The old kit refused the freeze state: ten frozen files outside its list; no file that moves the robot differs.)
+**Only with the user's yes** (no row exists): `FC4A` with `RW4A` (at the cap of 120 hours report and go on), `RW7` (rules for interruptions), and everything in `r4/after_yes/` (`TEXTS.md` there: what each changes, and its text for the pre-registration). `YES="Y2 Y3a Y3b Y3d Y6" bash apply_r4.sh ...` tries them; each also fits alone.
 
 ## Every patch: how it stood on 2026-12-30, and why
 
@@ -35,7 +38,7 @@ bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             te
 | A0 | **outdated**: its line is on `main` already | left out |
 | R3, R3B, P206 | apply | unchanged; `R4_apply_freeze_patches` follows: key `PR4/s<N>`, the four remade files, old ones superseded, new ones locked until a review is recorded |
 | SC1_01, E4A, E7A | apply | unchanged |
-| A1 | applies, but **outdated**: pins the gap programs that know no angle | `A1R4`: rule R11 also demands the registered numbers, exactly the plan's own angles (worked out by the judge's `aim_check.py`) and the paths of every aimed receive; "out of reach" refuses the list |
+| A1 | applies, but **outdated**: pins the gap programs that know no angle | `A1R4`: rule R11 also demands the registered numbers, exactly the plan's own angles (worked out by the judge's `aim_check.py`), **every path that the plan's operations must have, only finite numbers, and the planner files that lie here** (the reader got a NaN and a missing hand-over through); "out of reach" refuses the list. Scene and shapes need MuJoCo; `plan_provenance.py` compares them. A frozen test no longer asks that the scored list be absent |
 | A2 | the same | `A2R4`: a turned target out of reach stops with "ask the user" and replaces nothing; folder `pilot_r4` protected |
 | A3 | applies; its tests pin the old programs | `A3R4`: tests only |
 | A4 | applies | unchanged |
@@ -48,14 +51,16 @@ bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             te
 | SC1_02, FC1, FC4A | SC1_02 failed only because 06 was missing | unchanged |
 | B1 | applies | unchanged |
 | B2, B3 | apply, their tests fail: 90 instead of 95 | `B2R4` (87, 90 or 95; and the copy in which that test judges now gets the aiming numbers, without which both judges stop), `B3R4` (95 and the checksum) |
-| B4 | **conflict**: 87 stands where 82 was | `B4R4`, **needed only if D-3's new kit is not merged**; that kit names no number (checked). The text edit P16 is not needed in either case. The script finds out by itself |
-| B5 | applies, but **breaks** `tools/test_freeze_patch_03r.py`: 03R can then be found neither forwards nor backwards | `B5R4`: the test knows that B5 changes lines beside it |
-| *(new)* | `fill_check.py`, the last check before the commit, looked for PR3 only and knew only an old text of the draft: an uncopied draft would have passed that point | `C1R4` |
-| RW4A, RW7, RW8 | apply | unchanged; RW7 needs decisions |
+| B4 | conflict | **left out, removed**: D-3's new kit on `main` names no number. The text edit P16 neither |
+| B5 | applies, but **breaks** `tools/test_freeze_patch_03r.py`, and the process REST could never reach "0 failed, 0 skipped" (also on plain `main`): three files prove that they load no MuJoCo, beside files that load it; one test was skipped because its branch is gone | `B5R4`: six processes instead of five, `OFFLINE` for those three files (a test finds every such file); D36's test asks today's `criteria.py` instead of the lost branch, whose commit `8cf86da` is in `main`; the test of 03R knows the lines beside it |
+| *(new)* | `fill_check.py`, the last check before the commit, looked for round 3 only and knew only an old text of the draft | `C1R4`; since the reader also: **the report of `plan_provenance.py` must be in order (exit 0), complete and made for exactly this list** |
+| *(new)* | the first scored start accepted any MuJoCo version and any robot model | `E1R4` (`run.py`, frozen): refused unless versions and the 41 shape and table files are those of round 4's manifest. It can only refuse; the user is told |
+| *(new, waiting)* | | `Y2`, `Y3a`, `Y3b`, `Y3d`, `Y6`: `r4/after_yes/TEXTS.md` |
+| RW4A, RW7, RW8 | apply | unchanged; RW4A and RW7 need decisions |
 
 `test_real_round_4_files_change_the_same_lines_as_the_reviewed_ones` compares 04R4, 05R4, 06R4 and 09R4 with the reviewed files line by line.
 
-## The frozen list: 95 paths
+## The frozen list: 95 paths (97 with `Y3d`)
 
 Checksum `071eb5c96d57e334776b7a915082e8054bb7ef0e790ef5222b1a1bc53971de34`. `FACT`, worked out from the coverage scan of `tests/test_scored_g4_runner.py` on the finished state, not from the old number:
 
@@ -73,18 +78,29 @@ Checksum `071eb5c96d57e334776b7a915082e8054bb7ef0e790ef5222b1a1bc53971de34`. `FA
 | + 5 = 95 | D64: `gap_check.py`, `gap_measure.py`, `plan_table.py`, their test, `results/scored_g4_gaps.json` | B1. The turned targets add no path: `gap_measure.py` now also loads `aim.py`, which is frozen already; `scored_list.py` loads `aim_check.py`, too |
 
 **13 of the 95 are not reached by the two scans that the tests make**; each is on the list for another reason: the pre-registration; the scored list and the gap result (written at the freeze); `plan_provenance.py`, the three D64 programs and their test (run as programs of their own); the two aiming number files, the carry signals, the D10 plans and the checksum file of `fresh_run` (data).
-**Not frozen although they belong nearby** (`PROPOSAL`: leave it so): `tests/test_g4_round4.py`, the test of `aim.py` and `aim_check.py` (freezing it would pull in `tools/verify_g4.py` and `verify_g1.py`, which stay outside on purpose; it runs at the freeze in the group REST); the plans and gaps of rounds 3 and 4 that the D64 test reads (P-195 froze such data for D42's tests; here the test compares their checksums).
+**Not frozen although they belong nearby** (`PROPOSAL`): `tools/verify_g4.py` with `verify_g1.py`, which it loads: **they should join, that is `Y3d`, 97 paths, checksum `a28ef8a6...`, and needs the user's yes**; `tests/test_g4_round4.py`, `test_verify_g4.py`, `test_g4_judges_agree.py` (the scan cannot follow all that they load; they run at the freeze in the process REST); the plans and gaps of rounds 3 and 4 that the D64 test reads (P-195 froze such data for D42's tests; here the test compares their checksums).
 
-## Test results on the finished state (`FACT`, 2026-12-30, patches as in `r4/SHA256SUMS` `c48431cb...`, no simulation)
+## Test results on the finished state (`FACT`, 2026-12-30, no simulation step)
 
-| Group | Result |
+State: `apply_r4.sh` on `main` `59699025`, then `test_r4.sh prepare` (`FROZEN = True`, stand-ins for the scored list and the gap result), with real copies of the robot's shapes and the magnet table.
+
+**The six processes of the freeze tests** (`groups_r4.sh`: files, gates and options of `freeze_tests.sh`; a call of a simulation step ends the test, and it is counted by itself):
+
+| Process | Tests | Passed | Would simulate, not run | Failed | Skipped for another reason |
+|---|---|---|---|---|---|
+| G1 | 35 | 35 | 0 | 0 | 0 |
+| G2 | 63 | 59 | 4 | 0 | 0 |
+| G3 | 92 | 76 | 16 | 0 | 0 |
+| REST | 2,184 | 2,163 | 21 | 0 | 0 |
+| PLANS | 104 | 104 | 0 | 0 | 0 |
+| OFFLINE | 209 | 209 | 0 | 0 | 0 |
+
+Two differences from the real run: REST ran in four pieces (files 1-2, 3, 4-34, 35-43), because one command here may take 9 minutes; and one long batch of the cube solver (`test_batch_100_scrambles_target_20`, 907 s when it was written, no simulation) was not run to its end. The first try of piece 35-43 had one failure: G2's re-check calls the run invalid if the robot's folder is only linked into the copy. With a real copy it passes; the scored run's own check (`E1R4`) would refuse a linked folder, too.
+
+| Also | Result |
 |---|---|
-| 1 judges and runner | 1309 passed, 1 failed: `test_the_committed_runner_is_frozen`, as it must while `FROZEN` is `False`. With `True` set in the copy, that whole file passes (62) |
-| 2 freeze tools | 156 passed |
-| 3 reports, D-3 kit, texts | 175 passed, 1 skipped |
-| 4 gap check and fill program, with the robot's shapes | 100 passed |
-| round 4's kit (`pilot_r4/test_kit.py`) | 47 passed |
-| D-3's new kit merged into the finished state | 48 passed |
-| all 36 recorded tours of D10, PR2, PR3, PR4 judged again by both judges, before and after the patches | no verdict, no failure and no first criterion differs; the two judges agree on 36 of 36. Five stopped tours of D10 and PR2 now name a cause instead of OTHER, as decided in P-202 (2) |
+| what the patches change (`test_r4.sh` 1 to 4) | 1,364 passed; 156; 182 and 1 skipped (a check that only an unfrozen tree needs); 104 |
+| with all five waiting patches (`YES`): judges, runner, import graph, D-3's kit, fill program | pass; first run found one wrong assertion in `Y3d`, repaired |
+| all 36 recorded tours by both judges, before the patches, after them, and with every waiting patch | no verdict, failure or first criterion differs; the judges agree on 36 of 36. Five stopped tours of D10 and PR2 now name a cause instead of OTHER (P-202 (2)) |
 
-Not run: `tools/freeze_tests.sh` itself (3 hours, real simulations), the groups G1, G2 and G3.
+Not run: the 41 tests that simulate, and with them `tools/freeze_tests.sh` itself.
