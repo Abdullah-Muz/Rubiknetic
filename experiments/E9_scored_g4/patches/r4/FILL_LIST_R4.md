@@ -1,6 +1,6 @@
 # What the pre-registration still needs, with round 4 as the round of record
 
-2026-12-30. **PROPOSAL: a list for whoever writes the text on the review branch. Nothing is filled in anywhere.** Line numbers: `PREREG_REV3_CANDIDATE.md` in the finished trial state (`apply_r4.sh` on `main` `59699025`), before anything is filled in. Revised after the second reader's points 4 to 6 and his closing check. Short forms: **R** = `experiments/D36_pilot_report/results/pr4_pilot_final.json`, **G** = `experiments/E9_scored_g4/pilot_r4/`. `FACT` unless marked.
+2026-12-30. **Used: every value and text below is in `PREREG_TEXT_R4_DRAFT.md`, made by `make_prereg_text.py`, which also lists what is still open. This page stays as the source of the numbers; where it says that something waits for the user, P-300 has answered it.** Line numbers: `PREREG_REV3_CANDIDATE.md` in the finished trial state (`apply_r4.sh` on `main` `59699025`), before anything is filled in. Revised after the second reader's points 4 to 6 and his closing check. Short forms: **R** = `experiments/D36_pilot_report/results/pr4_pilot_final.json`, **G** = `experiments/E9_scored_g4/pilot_r4/`. `FACT` unless marked.
 
 ## 1. Filled by the program: 11 of 11
 

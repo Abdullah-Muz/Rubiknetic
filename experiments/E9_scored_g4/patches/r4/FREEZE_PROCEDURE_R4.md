@@ -1,25 +1,25 @@
 # The freeze of G4 after round 4, step by step
 
-2026-12-30, third version. **PROPOSAL. Not approved; nothing of it has been done.** It takes the place of sections 1, 2.0, 2.3 and 5 of `../FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), which still puts D-3 before the freeze and does not know the gap result. What is applied: `../APPLY_ORDER_R4.md`. Texts and numbers: `FILL_LIST_R4.md`. "U" = only the user can say yes. Everything runs in the foreground, one job at a time, **from step 4 on in one and the same folder** (the scene's checksum contains the folder's path, see `../../../D64_scored_plan_checks/results/dev28_gaps_2026-12-30.md`; step 10 would refuse a result of step 6 from another folder).
+2026-12-30, fourth version. **PROPOSAL. Not approved; nothing of it has been done.** It takes the place of sections 1, 2.0, 2.3 and 5 of `../FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), which still puts D-3 before the freeze and does not know the gap result. What is applied: `../APPLY_ORDER_R4.md`. Texts and numbers: `FILL_LIST_R4.md`. "U" = only the user can say yes. Everything runs in the foreground, one job at a time, **from step 4 on in one and the same folder** (the scene's checksum contains the folder's path, see `../../../D64_scored_plan_checks/results/dev28_gaps_2026-12-30.md`; step 10 would refuse a result of step 6 from another folder).
 
 | # | Step | Must be true before going on |
 |---|---|---|
-| 1 | The user's answers (questions 1 to 6 of `../../FREEZE_READINESS_R4.md`), each with its log row | every patch that waits has its row, or is left out and `apply_r4.sh` was tried without it (`YES=`, `NO=`) |
+| 1 | The user's answers. The six rules: yes (P-300). **Open: the words** (`WORDS_FOR_THE_USER_R4.md`), with the points there that he has not been told yet. A second reader for `Y7` to `Y10` and for the text | both have their log row; `apply_r4.sh` fits with its default |
 | 2 | On `main`: the merges and the tool patches (steps 1 and 2 of the order). Then **a commit of its own that empties the list of patches waiting for review and names the review** (command 1). Log row with the checksum of the gap programs; both measurements it needs are done (28 development plans, round 4's ten) | `gap_check.py pin` gives the checksum of the row; `apply_freeze_patches.sh --check --selfcheck-key PR4/s28173` says `check OK` and names nothing as `AWAITING` |
-| 3 | `A1R4` to `A4` (and `Y2`, if yes), one commit; the row's number goes into `GAP_PROGRAMS` | its tests pass |
+| 3 | `A1R4` to `A4` and `Y2`, one commit; the row's number goes into `GAP_PROGRAMS` | its tests pass |
 | 4 | **U** The 30 plans, first draws (runbook step 10, tag `k8-x568-sg10`). `INFERENCE`: 30 x 751 s, 6 hours with one process. **Then commit plans and compile summary at once** (command 2), so that no way back can delete them. No program asks for it here: `plan_table.py write --before-list` (step 5) also takes plans that are not committed; only with a trial list does it refuse them | the compiler's files do not change any more from here on |
 | 5 | The first plan list, over every compiled plan: `plan_table.py write --before-list c1 --out experiments/D64_scored_plan_checks/results/scored_g4_first_list.json`. Step 10 needs exactly this file (`--gap-table`) | |
 | 6 | `gap_check.py measure --table <first list> --out experiments/D64_scored_plan_checks/results/scored_g4_gaps.json` | exit 0. It refuses to write over an old result |
 | 7 | `fill_scored_trials.py`. Exit 3: compile the named draws, commit them as in 4, rename the old list and gap result (`..._1`), **then 5 and 6 again for all plans**. Exit 4: **U**, gaps below 5 mm. "ASK THE USER": **U**. Exit 0: its output becomes `scored_trials.json`. **Commit first list, gap result and scored list** (command 3) | the three files are in a commit of their own, before any edit of the freeze |
-| 8 | The text on its review branch, in a worktree of its own made from `main` after step 3. First commit there, `RB`: series S, `S1R4`, `SC1_02`, `FC1`, `FC4A` (if yes), `B1` to `B5R4`, `C1R4`, `E1R4`, and of `after_yes/` what has a yes. Second commit: **`RW4A` (if `FC4A`), `RW7` (if yes to question 6), `RW8`**. Then the texts of `FILL_LIST_R4.md`, read until accepted. May begin before step 4 | only the two pre-registration files change after `RB`; no `⟦` left in the draft |
+| 8 | The text on its review branch, in a worktree of its own made from `main` after step 3. First commit there, `RB`: series S, `S1R4`, `SC1_02`, `FC1`, `FC4A`, `B1` to `B5R4`, `C1R4`, `E1R4`, and `Y3a`, `Y3b`, `Y3d`, `Y6` to `Y10`. Second commit: **`RW4A`, `RW7`, `RW8`**. Then **`make_prereg_text.py make --state . --text <the draft> --words <page>`** writes the whole text over the frozen draft (command 5; the candidate stays as the patches leave it, a test reads its markers) and lists every open place; these are filled in as they become known, and the result is read until accepted. May begin before step 4 | only the two pre-registration files change after `RB`; no `⟦` left in the draft |
 | 9 | On `main`, nothing committed yet: check A (command 4); the same patches as in `RB`, series S with `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`; check B, which takes the text from the branch; then the fills in the code, `FROZEN = True`, the seed search (`seed_search.py` with `--own` for the plans, the compile summary, first list, gap result and scored list; **`--out` to a file outside the repository**, otherwise check C stops on it; it is committed with the log row of step 14), `git add` for each file by name | A and B say OK |
 | 10 | **`plan_provenance.py --gap-table <first list> --out REPORT.json`: exit 0 is a condition of the freeze commit.** It compiles every plan again and measures every gap again, in today's scene with today's shapes; no other program compares those. About as long as steps 4 and 6 together. `REPORT.json` lies outside the repository until step 14 | `ok: true` |
 | 11 | `fill_check.py --provenance REPORT.json`: exit 0. It refuses a report that is not in order, not complete or made for another list | |
 | 12 | Check C (command 4). **U** The freeze commit | C says OK |
-| 13 | `freeze_tests.sh` with `G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r4/run/results`: six processes, 0 failed, 0 skipped | PASS |
+| 13 | **U, simulation, about 2 hours:** `indep_check.py` and the bitwise regression at the freeze commit. The text asks for both, because the robot's program has changed since they last ran (P-187 #14 a; §10 item 5), and the old runbook has them, this page did not until now. `freeze_tests.sh` with `G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r4/run/results`: six processes, 0 failed, 0 skipped | PASS |
 | 14 | Log row with the freeze commit, with the reports of the seed search and of `plan_provenance.py`; push | |
-| 15 | **U** D-3 (P-290), from a clone of its own. Its result changes no rule | |
-| 16 | **U** The scored run: a question of its own | |
+| 15 | **U** D-3 (P-290), from a clone of its own. Its result changes no rule; **if one tour fails, the scored run does not start** (P-300, rule 5) | |
+| 16 | **U** The scored run: a question of its own. While it runs: `scored_logs/INTERRUPTIONS.txt` before every resume and every further re-run (§7.3; the launcher asks for it) | |
 
 ## Commands
 
@@ -51,6 +51,12 @@ EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE
 `FREEZE_ADD` is only the draft now: plans, compile summary, lists and gaps are committed before (steps 4 and 7). D-3's test needs no edit.
 
 `FACT` (2026-12-30, git in a throwaway clone with the real patches and made-up plans): A, B and C pass on the way through; C stops on a change that is not staged and on a foreign file, and names it. After the undo below the plans, lists and gaps are there byte for byte, nothing else is changed, and check A passes again. In the state after command 3, before the freeze, the tests of runner, judge, scored list, fill program, seed search and `fill_check.py` pass (368).
+
+```bash
+# 5 (step 8), on the review branch, WSL; the draft is a frozen path, the page goes beside the patches
+python -B experiments/E9_scored_g4/patches/r4/make_prereg_text.py make --again --state . --text "$DRAFT" --words experiments/E9_scored_g4/patches/r4/WORDS_FOR_THE_USER_R4.md
+```
+`PREREG_TEXT_R4_DRAFT.md` is what it gives today; `test_prereg_text.py` (group 3 of `test_r4.sh`) makes it again and compares.
 
 ## If it breaks off
 
