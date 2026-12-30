@@ -1,12 +1,14 @@
 """Makes the text of the G4 pre-registration from the finished trial state, for step 8 of FREEZE_PROCEDURE_R4.md (PROPOSAL: nothing here is in force, and it freezes nothing).
 
-  python -B make_prereg_text.py make  --state STATE --text DRAFT.md --words WORDS.md      writes both files (never over an existing one, unless --again)
-  python -B make_prereg_text.py check --state STATE --text DRAFT.md --words WORDS.md      exit 0: both files are exactly what STATE gives
-STATE: what apply_r4.sh makes with the default YES (every patch that P-300 allows), or the first commit of the review branch (RB) plus RW4A, RW7, RW8 and Y10_candidate_120_hours. Standard library only; git for the commit table.
+  python -B make_prereg_text.py make  --state STATE --text DRAFT.md --words WORDS.md      writes the text (never over an existing one, unless --again); WORDS.md is only read
+  python -B make_prereg_text.py check --state STATE --text DRAFT.md --words WORDS.md      exit 0: the text is exactly what STATE gives
+STATE: what apply_r4.sh makes with the default YES (on main with steps 2 and 3 of the procedure), or the first commit of the review branch (RB) plus RW4A, RW7, RW8 and Y10_candidate_120_hours. Standard library only; git for the commit table.
 
 Three steps: (1) PILOT places by fill_rev3_pilot.py from round 4's report; (2) the exchanges of EDITS below: each names the first and the last words of the old passage, which must stand in the candidate exactly once (line breaks do not count);
 (3) the note for the candidate and Appendices Y and Z go. An old passage that is not there stops the program, so a changed candidate cannot pass unnoticed.
-What cannot be known yet stays in the text between ⟦ and ⟧; fill_check.py refuses the freeze while one is left. ⟦CLAIM⟧ marks words that wait for the user's answer to question 1 of FREEZE_READINESS_R4.md (P-282).
+What cannot be known yet stays in the text between ⟦ and ⟧; fill_check.py refuses the freeze while one is left. 
+WORDS.md is WORDS_FOR_THE_USER_R4.md as the user read and approved it on 2026-12-30 (P-303). It is a record: nothing writes it any more, and its checksum is fixed here. The passages that it quotes stand in
+the constants below as he read them, with their marks; the last step (closed()) puts the words of CLOSED in the place of the three marks that he answered. page_problems() undoes that and compares every quoted passage word for word.
 """
 from __future__ import annotations
 
@@ -86,6 +88,10 @@ HARDER = (
     "    6. a clean tour also fails by the guards added after D10: start guard, carry loss, empty hand (P-195, P-197); a record that does not name aiming and the more patient drop check with their registered values fails (P-277);\n"
     "    7. the first scored start is refused unless versions, robot model and tables are those of PR4 (`run.py`; new, no row of its own).\n"
     "    **Two more changes do not make this run harder to pass; they only take away a second try,** because the run was no pass before either: a program error in a planned-fault tour makes it NOT PASSED instead of INVALID (rule 2), and a run that stops with tours missing is NOT PASSED instead of INCOMPLETE (P-192 NR1 a, P-202 (2) F2).")
+P303 = ("**P-303 (2026-12-30, before any scored plan existed):** the user read the page with these words and said yes to it and to four more points. (1) The words, both lists above included; point 11 of the first list, on which he had not been asked before, was named to him. With them: a window closed by hand twice ends the test as not passed; at most one of the 30 tours may be replaced; neither judge may be repaired during this test; a repeat that is not identical makes the "
+        "test invalid; a failed planned-fault tour is not flown again, and if one has no clear result he is asked before the scored test starts. (2) Two limits of the maker are not kept, and every report of a result states both numbers (§5.7). (3) At most six starts, although he had read \"always resumed\". (4) Too much memory counts as a crash only if our program is above 1.5 GB when it is ended. (5) `run.py` and `selfcheck.py` may change after round 4 (`E1R4`, `Y9`, `Y11`), as an "
+        "exception to P-210 (2). He was told that today's robot fails tour 887114 (§12 item 19). **Not approved by it:** the scored plans, the freeze, the planned-fault tours, the scored run.")
+BOTH = ("- **Every report of a result states both numbers (P-303 (2)):** arm A's joint 2 goes to 120 degrees instead of the 116 of the maker's data sheet, and arm B's wrist turns at up to 565 degrees per second instead of 180. Beside them stands in how many carries, tours and turns of the 30 scored plans this happens, and how far it goes there (§12 items 22 and 23).")
 P300_WHERE = {1: "§3.3 (3), (4), (6)", 2: "§5.6, §7.3", 3: "§5.5, §8", 4: "§5.6, §2", 5: "§0.15, §10 item 11", 6: "§6, §7.3, §7.6"}
 Y2 = ("The same holds for a compiled plan in which arm A cannot reach a turned target (P-277) within the robot's own tolerance (0.01 mm, 0.001 degrees), found by the same gap check: the tour would break off there with an error. The next draw of the same seed takes "
       "its place; the reason is `target_out_of_reach`, counted on its own and towards the 5 % (P-300, rule 1; decided before any scored plan existed). Every report says how often it happened, 0 included. This raises the chance to pass: such a tour could not have passed.")
@@ -115,11 +121,11 @@ CHANCE = ("**How likely is it that no turn goes above the limit?** For today's r
           "**not** the chance to pass, which is lower. Since then round 4 had 0 of 27 aimed half turns above the limit; the curve was not fitted again. By simple counting it is now about 1 in 2 (`INFERENCE`: (53/54) to the power of 38.4 = 0.49). A NOT PASSED is the result of G4 and is reported as such (P-188 D-6).")
 SHEET = ("**Joint ranges wider than the maker's data sheet.** The model lets joint 2 of each arm go to 120 degrees and joint 4 to -11. Both values are the maker's own (robot description, developer manual); its data sheet for this revision (1305) ends at **116 and -6** (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md`, sources RM-05 and RM-07; the sheet itself was not opened again for this text). "
          "**In PR4 2 of 47 carries, in 2 of 10 tours (draws 528179 and 528180), go to 120.0 degrees at arm A's joint 2, 4 degrees beyond the sheet;** in all four rounds 19 of 179 carries in 12 of 36 tours. Joint 4 stays inside it in every plan of the four rounds. A robot with the narrower range could not fly these plans as they are. The narrower ranges had been approved (P-17, for arms of revision 1305+, which P-96 (3) set; P-97 (4) with `G2_STEP2_GRIPPER_FINGERTIP_PROPOSAL.md` section 4, R2-15) and were never "
-         "switched on; what follows from that is not decided (P-223). \"Feasible\" in this text means: within the ranges of the model. ⟦JOINT RANGES: the user's word, go on with the wider ranges and say so, or narrow them, which means new plans, a new practice round and a new freeze (P-210 (2)); and the number of carries and tours above 116 degrees in the scored plans⟧")
+         "switched on; what follows from that was open since P-223 and is decided now (P-303 (2)): go on, and say so in every report of a result (§5.7). \"Feasible\" in this text means: within the ranges of the model. In the 30 scored plans: ⟦SCORED CARRIES: number of carries and of tours in which arm A's joint 2 goes beyond 116 degrees, largest value; number of turns in which arm B's wrist turns back faster than 180 degrees per second, highest value; from the plans, before the first scored start⟧.")
 LIMITS = [   # docs/G4_LIMITS_FOUND_AFTER_PR3.md and RW9 (branch g7-stranger-test), with the numbers of round 4; the first is item 22 of section 12
     SHEET,
     "**In the simulation the wrist of arm B turns back faster than the real one can.** After each turn arm B's last joint turns back in one second, the hand open but still around the cube, which arm A holds. For a way back of 180, 270 or 360 degrees the commanded peak is 283, 424 or 565 degrees per second; the maker states at most 180, and the project's own limit of the same size (R2-17, kept by P-97 (4)) was not "
-    "built in; P-234 left it open, like the joint ranges ⟦WRIST SPEED: the user's word, together with the joint ranges⟧. In PR4 this concerns 34 of 60 turns (22, 7 and 5), in PR3 29 of 60. The real speed is not recorded. The same joint comes close to its end stop: to 2.9 degrees in PR4 and 2.2 at the closest in the rounds before (commanded; no record holds the angle and no code checks it). At the stop a turn would end short, or the tour would stop.",
+    "built in; P-234 left it open, like the joint ranges, and P-303 (2) decides both. In PR4 this concerns 34 of 60 turns (22, 7 and 5), in PR3 29 of 60. The real speed is not recorded. The same joint comes close to its end stop: to 2.9 degrees in PR4 and 2.2 at the closest in the rounds before (commanded; no record holds the angle and no code checks it). At the stop a turn would end short, or the tour would stop.",
     "**Commands the real arm does not take.** Both arms are controlled by joint torques. The real xArm accepts only positions or speeds (P-134).",
     "**One measuring program.** The angle of a turn, the twist and the slip of the cube in arm A's hand, the drift of the other layers and the pressing of cubies into each other are measured by one program during the run and stored, and both judges read the stored values. That both agree does not test the measuring. Twist and slip can be worked out again from the poses stored at the end of each phase (done for the "
     "140 turns of D10, PR2 and PR3: the same values), but these poses come from the same run. Turn angle, drift and pressing cannot be worked out again without a new run.",
@@ -180,6 +186,56 @@ def settle(k: str) -> str:
     return f"⟦TO SETTLE {k}: {SETTLE[k]}⟧"
 
 
+# ---- what the user's answer of 2026-12-30 closes (P-303). The key is the mark as he read it on the page, the value the words that take its place; nothing else in a passage of the page may change ----
+def _mark(s: str) -> str:
+    return re.search(r"⟦.*?⟧", s, re.S)[0]
+
+
+APPROVED = ("03c9b9f2", "35510f47c168341aeaba163fd1962503a7798451ff49f4fb4592438c7a10eae2")     # commit and SHA-256 (LF line ends) of the page he read
+CLOSED = {
+    _mark(OUTSIDE): "**Since 2026-12-30 a row does: at most six starts (P-303 (3)).**",
+    settle("D2"): "**The user has approved it as it stands here (P-303 (4)).**",
+    _mark(next(c for a, _, c in CHANGED if a == "P-210 (2)")): "**The user has approved this exception (P-303 (5)).**",
+}
+
+
+def _swap_all(text: str, pairs, what: str) -> str:
+    for a, b in pairs:
+        if text.count(a) != 1:
+            raise SystemExit(f"REFUSED: {what}: {text.count(a)} places instead of one: {a[:90]!r}")
+        text = text.replace(a, b)
+    return text
+
+
+def closed(text: str) -> str:
+    return _swap_all(text, CLOSED.items(), "a mark that the user's answer closes")
+
+
+def reopened(text: str) -> str:
+    return _swap_all(text, ((b, a) for a, b in CLOSED.items()), "the words that closed a mark")
+
+
+def page_problems(page: str, text: str) -> list[str]:
+    """[] if `page` is the page that the user approved and every passage it quotes stands word for word in `text`, but for the marks of CLOSED."""
+    sha = hashlib.sha256(page.encode()).hexdigest()
+    bad = [] if sha == APPROVED[1] else [f"the page is not the one that the user read ({sha[:12]}, approved is {APPROVED[1][:12]})"]
+    flat = lambda s: " ".join(s.split())  # noqa: E731
+    try:
+        before = flat(reopened(text))
+    except SystemExit as e:
+        return bad + [str(e)]
+    parts = [p for m in re.finditer(r"(?m)(?:^>.*\n?)+", page) for p in re.split(r"\n\s*\n", "\n".join(ln[2:] for ln in m[0].splitlines()))]
+    rows = re.search(r"(?m)^\| Row \| Said \| Holds now \|\n\|[-|]+\|\n((?:\|.*\n)+)", page)
+    parts += rows[1].splitlines() if rows else []
+    if len(parts) < 40 or not rows:
+        bad.append("the passages of the page cannot be read")
+    bad += [f"not word for word in the text: {flat(p)[:120]!r}" for p in parts if flat(p) not in before]
+    on_page = {flat(x) for x in re.findall(r"⟦.*?⟧", " ".join(flat(p) for p in parts), re.S)}
+    if on_page != {flat(a) for a in CLOSED}:
+        bad.append(f"the marks on the page are not those that were closed: {sorted(x[:40] for x in on_page)}")
+    return bad
+
+
 # ---- the exchanges: (first words, last words, new text). "" as last words: only the first words are exchanged ---------------------------------------------------
 EDITS = [
     # ---- status and change notes
@@ -221,7 +277,7 @@ EDITS = [
      "    - **Plans:** a drawn tour that touches (P-278) or in which arm A cannot reach a turned place (P-300) is replaced; decided before any scored plan existed.\n"
      "    - **Rounds:** two were allowed at most (P-193), then three (P-209), then a fourth (P-277).\n"
      "    - **Run:** fixed rules for interruptions; after 120 hours the run goes on (P-300).\n"
-     "\n    " + LIKELIER + "\n\n    " + HARDER + "\n\n   "),
+     "\n    " + LIKELIER + "\n\n    " + HARDER + "\n\n    " + P303 + "\n\n   "),
     ("Choices made after the pilot results were seen are listed here:", "pre-freeze pilot of record⟧.",
      "Choices made after pilot results were seen, row by row: after D10 P-193 to P-206 (P-199 to P-202 before any result of PR2 had been read, P-203 and P-204 after a look at 6 of its 10 records); after PR2 P-207 to P-212, P-214 and P-217; during PR3, before any of its results had been seen, P-222; after PR3 P-223, P-224, P-227, P-228, P-277, P-278, "
      "P-281 to P-284 and P-286; after PR4 P-287 to P-290, P-292, P-293 and P-297 to P-300; after D45 P-294 to P-296."),
@@ -333,13 +389,12 @@ EDITS = [
     ("a scored run that stops (compute cap or abandonment, stated with", "", "a scored run that stops (abandonment, stated with"),
     ("- **Reported:** one-sided 95 % Clopper-Pearson", "", "- **Two judges, one word.** " + Y3C + " " + ONE_MEASURE + "\n- **Reported:** one-sided 95 % Clopper-Pearson"),
     ("the failure reason of every failing record (§7.1, report only).", "",
-     "the failure reason of every failing record (§7.1, report only); every plan replaced and why (§3.3), every interruption (§7.3), which rule stopped each fault tour, and whether it was the watch (§0.17 (d)).\n\n"
+     "the failure reason of every failing record (§7.1, report only); every plan replaced and why (§3.3), every interruption (§7.3), which rule stopped each fault tour, whether it was the watch (§0.17 (d)), and the two limits of the maker that are not kept, with both numbers (§5.7, P-303 (2)).\n\n"
      "### 5.7 The words for a pass (P-282, P-211 (b))\n"
      "- **Pass sentence, approved word for word (P-282):** \"" + PASS + "\"\n"
-     "- **Scope phrase of every pass statement in one line** (sign-off line of `docs/VALIDATION_PLAN.md`, log row of the pass, README and status files, title and summary of the report): \"" + SCOPE + "\" ⟦CLAIM: this phrase, its short form, §12 item 19 and the table of changed decisions in §9.1 were not yet shown to the user word for word (P-282), nor were the two lists of §0 item 12 and what §0 item 15 adds to rule 5 "
-     "(no second flight; a new practice round if the robot's program changes); his answer and its row⟧\n"
+     "- **Scope phrase of every pass statement in one line** (sign-off line of `docs/VALIDATION_PLAN.md`, log row of the pass, README and status files, title and summary of the report): \"" + SCOPE + "\" (approved word for word with the rest of the page: P-303 (1))\n"
      "- **Short form for a passing mention:** \"" + SHORT + "\".\n"
-     "- With every report of a result: in how many of the 30 scored plans arm A's joint 2 goes beyond 116 degrees, and in how many turns arm B's wrist turns back faster than 180 degrees per second (§12 items 22 and 23) ⟦JOINT RANGES AND WRIST SPEED: with the user's word⟧.\n- With every statement: what the number of tours allows (0 of 20 still fits a failure rate of up to 13.9 % per clean tour, one-sided 95 %), and the limitations of §12.\n"
+     + BOTH + "\n- With every statement: what the number of tours allows (0 of 20 still fits a failure rate of up to 13.9 % per clean tour, one-sided 95 %), and the limitations of §12.\n"
      "- " + NOBODY),
     # ---- section 6
     ("pre-freeze pilot of record (one at a time; `INFERENCE`, `pilot_r2/README.md`: about 20-35 h for 10-12 gated tours, about 1.9-2.0 h per full tour on a quiet host, 2.7-3.0 h busy, plus about 1.2-1.6 h of compile):", "", "pilot of record, PR4 (one at a time, beside other work; the laptop slept at least twice):"),
@@ -463,7 +518,7 @@ EDITS = [
     ("P-198 does not change it; open, §9.2 O-1);", "", "P-198 does not change it; §9.2);"),
     ("17. **Fault paths at the frozen code** (P-188 D-3 a; O-8 (2) a, ⟦FILL: DECISION_LOG row⟧; P-210 (3), P-211 (a)):", "narrowed after PR2).",
      "17. **Fault paths at the frozen code** (P-188 D-3 a, P-202 (2), P-211 (a), P-290): until the planned-fault tours no fault tour has been flown with today's robot. They fly one tour per fault, after the freeze; five of five would still fit a failure rate of up to 45 % per tour. Every scored fault tour uses c1."),
-    ("18. **The cube states are stored readings** (⟦FILL: stored-state row⟧; decided under P-214 after the G6 closure review,", "", "18. **The cube states are stored readings** (recorded under P-214, not decided: the user has not answered on it; ⟦STORED STATES: its row in the log. A draft is there, C8 in `patches/FREEZE_COMMIT_EDITS.md` section 2.10, never entered⟧; from the G6 closure review,"),
+    ("18. **The cube states are stored readings** (⟦FILL: stored-state row⟧; decided under P-214 after the G6 closure review,", "", "18. **The cube states are stored readings** (recorded under P-214, not decided: the user has not answered on it; ⟦STORED STATES: its row in the log. A draft is in `patches/r4/LOG_ROWS_DRAFT_R4.md`, not entered; P-303 does not name it⟧; from the G6 closure review,"),
     ("for that the tour has to be run again (§7.6).", "", "for that the tour has to be run again (§7.6).\n19. " + AIMING + "\n"
      "20. **What PR4 does not show** (P-287): it has no comparison without aiming, and the new part of the drop check acted in none of its tours. The gaps of the plans are those of the places the robot is sent to, not of the places it reaches (§3.3 (2)).\n"
      "21. **The rules of this text were written by those who built the robot, after seeing it fly.** What was changed after results were seen, and in which direction, is listed in §0 item 12. The second readers were AI assistants.\n"
@@ -493,6 +548,7 @@ EDITS = [
     ("order, Appendix Z item 9);", "", "order);"),
     ("and the injection tests (D45) are deferred to after the pilot (§0.17, §11 item 32).", "", "and the injection tests (D45) were flown after PR4 (§0.17 (d))."),
     ("pilot of record uses 28151-28162, inside `SEEDS_OK`; no guard change.", "", "rounds 2 to 4 used 28151-28182, inside `SEEDS_OK`; no guard change."),
+    ("- At most 5 resumes (6 starts); still INCOMPLETE after that is NOT PASSED.", "", "- At most 5 resumes (6 starts; P-303 (3)); still INCOMPLETE after that is NOT PASSED."),
 ]
 
 
@@ -512,7 +568,7 @@ def load(path: Path, name: str):
     return m
 
 
-def make(state: Path, commits_to: str = "HEAD") -> tuple[str, str]:
+def make(state: Path, commits_to: str = "HEAD") -> str:
     cand = (state / CANDIDATE).read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(cand).hexdigest() != CANDIDATE_SHA:
         raise SystemExit("REFUSED: the candidate in STATE is not the one that apply_r4.sh gives with the default YES")
@@ -524,8 +580,7 @@ def make(state: Path, commits_to: str = "HEAD") -> tuple[str, str]:
     head = "# Phase 4 (G4) pre-registration: multi-move bimanual autonomy on random six-move sequences\n\n"
     for first, last, new in EDITS:
         s = swap(s, first, last, new.replace("{COMMITS}", table.stdout.strip()))
-    s = head + s.rstrip() + "\n"
-    return s, words(s)
+    return closed(head + s.rstrip() + "\n")
 
 
 def pilot_values(state: Path) -> str:
@@ -543,178 +598,26 @@ def open_places(text: str) -> list[tuple[int, str]]:
     return [(text.count("\n", 0, m.start()) + 1, " ".join(m[1].split())) for m in re.finditer(r"⟦(.*?)⟧", text, re.S)]
 
 
-# ---- the page for the user --------------------------------------------------------------------------------------------------------------------------------------
-def cut(text: str, first: str, last: str) -> str:
-    """The passage of the finished text from ``first`` to ``last``, as it stands there."""
-    pat = lambda x: r"\s+".join(map(re.escape, x.split()))  # noqa: E731
-    a = re.search(pat(first), text)
-    z = a and re.compile(pat(last)).search(text, a.start())
-    if not z:
-        raise SystemExit(f"REFUSED: the text has no passage {first[:80]!r} ... {last[-40:]!r}")
-    return text[a.start():z.end()]
-
-
-def quoted(p: str) -> str:
-    return "\n".join("> " + ln.strip() if ln.strip() else ">" for ln in p.split("\n"))
-
-
-def words(s: str) -> str:
-    """The page for the user. Everything behind '> ' is cut out of the finished text; test_prereg_text.py compares it again."""
-    q = lambda a, b: quoted(cut(s, a, b))  # noqa: E731
-    six = "\n\n".join((
-        "**Rule 1**\n\n" + q(Y2[:60], Y2[-50:]),
-        "**Rule 2**\n\n" + q(Y3A[:60], Y3A[-50:]),
-        "**Rule 3**\n\n" + q(Y3B[:60], Y3B[-50:]),
-        "**Rule 4**\n\n" + q(Y3C[:60], Y3C[-50:]) + "\n>\n" + q(Y3D, Y3D) + "\n>\n" + q(ONE_MEASURE[:50], ONE_MEASURE[-30:]),
-        "**Rule 5:** in part 7.",
-        "**Rule 6, interruptions**\n\n" + q("- *Outside*: an out-of-memory kill", "⟧") + "\n>\n" + q(INSIDE[:50], "⟧") + "\n>\n" + q(EITHER[:50], EITHER[-40:]) + "\n>\n" + q("- *Not shown*: anything else", "count together.") + "\n>\n" + q("- **Every tour lost in flight is re-run once", "(crash rule 4).")
-        + "\n>\n" + q("Inside (a crash line of the re-run's worker,", "a crash of our own in the run.") + "\n>\n" + q(WRITTEN[:50], WRITTEN[-40:]) + "\n>\n" + q(CUT[:50], CUT[-40:]),
-        "**Rule 6, 120 hours**\n\n" + q("above the cap the line reads REPORT-AND-CONTINUE:", "the runner does not stop itself."),
-    ))
-    return f"""# The words for the scored G4 test, to be read before the freeze
-
-**Nothing is in force or frozen, and a yes starts nothing: no plan, no freeze, no tour.** This first part is the matter in short; the passages follow word for word, as promised (P-282).
-
-**What a pass would claim:** in the simulation, 20 of 20 tours without a fault and 10 of 10 with a planned fault were good by rules written before. Every grip in a handoff holds one layer only; this was narrowed after round 2 had failed. Arm A aims with fixed angles from earlier simulation runs; no robot measured them.
-
-**What speaks against it**
-
-- **The robot we would freeze fails one tour that we know.** Tour 887114, one of ten made to test the aiming, ended with 2.12 degrees of twist in the cube's core; the limit is 2.0. Round 4's program flew it again and it came out equal (P-271, P-285). Round 4 itself was 10 of 10, in other tours.
-- **Thin margin, few tours.** The largest twist in round 4 was 1.78 degrees. In new tours 1 of 54 aimed half turns was above the limit; the test has about 38.
-- **The chance.** That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3; by counting it is about 1 in 2 with round 4. The failed tour is counted both times. For round 4 you were told about 8 of 10, but that was for 16 half turns; the test has about 38. Other faults come on top, so the chance to pass is lower. One bad tour means "not passed". (How it was reckoned: part 3.)
-- **The angles were learned from the cube's true place in the simulator**, which a real robot does not know.
-- **No tour with a planned fault has been flown with today's robot,** and the test needs 10 of 10. Five are flown after the freeze and before the test (part 7).
-- **The drop check misses some drops.** In a test without aiming it let all five early releases of a one-layer cube pass; a second watch stopped all five (part 6).
-- **The real arm could not do all of this.** Some movements go beyond the maker's data sheet, one of them in more than half of the turns (question 2), and the real arm does not take the kind of commands used here (joint torques, P-134).
-- **Both judges read the same stored measurements.** If the measuring is wrong, both are wrong.
-
-**What I need from you**
-
-| | Question | I recommend | Strongest objection |
-|---|---|---|---|
-| 1 | May the written rules carry the words of parts 1 to 7? | yes | six of the eleven changes that make a pass more likely were decided after results had been seen, and about one (part 4, point 11) you were not asked |
-| 2 | Two limits of the maker are not kept. In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees; his data sheet ends at 116, his robot description, which our model follows, at 120. And in 34 of 60 turns arm B's wrist turns back faster than his 180 degrees per second, up to 565. Go on and say so? | yes, with both numbers in every report of a result | you had approved keeping both limits (P-17, P-97) and neither was built in. A robot that keeps them could not fly these tours as they are. Doing it now needs a new practice round and a new freeze, for the joint also new plans |
-| 3 | "Always resumed" ends after six starts. Keep six? | yes; round 4 needed two | you read "always resumed", and power cuts alone could then fail the test. A start that waits for memory in vain counts, too |
-| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported. Round 4 needed at most 0.7 GB | you read "Our program using too much memory counts as a crash", without this limit |
-| 5 | After round 4 the runner (`run.py`), which starts every tour, and the repeat program (`selfcheck.py`) change: both mend their own logs after a power cut, and the runner refuses other versions than round 4's. The robot's own program does not change. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | no practice round was flown with them, and one crash of the runner would end the test as not passed (rule 6). The five planned-fault tours are its first real use |
-
-Two things that go further than your words of rule 5 stand in part 7, and six smaller things that you have not been told yet in part 8. If you object to one of them, say so with question 1.
-
-## 1. Short phrase, behind every one-line statement of a pass
-
-*From here on,* behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
-
-{q(SCOPE, SCOPE)}
-
-Shorter still, for a passing mention:
-
-{q(SHORT, SHORT)}
-
-## 2. The pass sentence (yours since 2026-12-27, unchanged)
-
-{q(PASS, PASS)}
-
-And what nobody may write:
-
-{q(NOBODY, NOBODY)}
-
-## 3. The paragraph on aiming, the drop check and the fourth round
-
-{q(AIMING[:70], AIMING[-60:])}
-
-**How the chance was reckoned** (the long form of the first part). That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3 (likely range: 1 in 3 to nearly 1). Simple counting gave about 1 in 4 then (1 bad half turn in 27) and gives about 1 in 2 with round 4 (1 in 54). The failed tour is counted each time. **For round 4 you were told about 8 of 10, and 1 of 2 by counting.** That came from the same table (`REVIEW_RCA_G4_2026-12-27.md`, section 2), but for 16 half turns; the test has about 38, and one bad turn is enough. Other faults, such as a false stop of the drop check, are not in these numbers, so the chance to pass is lower. One bad tour means "not passed". A second reckoning, by the root cause page itself, has about 3 in 4 for no such turn (`RCA_G4.md`, section 9: 25 % for at least one, 95 % range 0 to 74); that page says that neither of the two is better founded and asks that you see both.
-
-## 4. What was changed, and in which direction
-
-Point 7 of the second list, the comparison of versions and shapes with round 4, is new and stands in no decision row.
-
-{quoted(LIKELIER_TEXT(s))}
-
-{quoted(HARDER_TEXT(s))}
-
-**Earlier decisions that changed:**
-
-{table_changed()}
-
-{q(NOT_TOUCHED[:30], NOT_TOUCHED[-40:])}
-
-## 5. The exception for the planned early release (fault TF5)
-
-It was needed for 4 of the 10 cubes dropped in D45, one of the 5 with the one-layer grip: without it such a planned-fault tour would fail although the robot had stopped.
-
-{q(TF5[:50], TF5[-50:])}
-
-## 6. What the drop check did not see
-
-{q(WATCH, WATCH)}
-
-## 7. The planned-fault tours fly after the freeze (with your rule 5)
-
-{q(D3[:60], D3[-60:])}
-
-{q(RULE5[:60], RULE5[-50:])}
-
-Two things here go further than the words you approved: no tour is flown a second time, and a change of the robot's program needs a new practice round and a new freeze.
-
-## 8. The six rules
-
-As you read them:
-
-{quoted(rules_text())}
-
-**What your words did not say, and what you have not been told yet** (the limit of six starts and the memory are questions 3 and 4 above):
-
-1. **A closed window, Ctrl-C or a kill by hand** counts as "cause not shown". The second one ends the test as not passed.
-2. **A start that waits six hours for memory in vain** loses no tour, but uses up one of the six starts.
-3. **"Within the same 5 % limit"** means in practice: at most one replaced tour among the 30. With two, nothing is frozen and you are asked.
-4. **Neither judge may be repaired** for this run. If one is shown to be wrong, the result stays "not passed", and what follows is a new decision of yours.
-5. **A lost tour whose repeat is not identical** makes the test invalid. That is no pass, but it would allow a new test.
-6. **A planned-fault tour that neither passed nor failed** (it broke off, or the judges disagree) is not in your words of rule 5. You are asked before the scored run starts.
-
-What ended a start is written down by the assistant, with the evidence. The programs check what they can see by themselves.
-
-**What was added to the programs after your yes, so that they do what you read** (read twice by a second reader, the last small repairs taken over as given; applied nowhere):
-
-| Change | In plain words | Passing becomes |
-|---|---|---|
-| `Y7`, the judge | "Passed" has to be proven: every start and every repeat ended well or has its cause written down, every lost tour was repeated identically, and the second judge was asked and agrees. A crash of our own is "not passed" whatever anybody writes. What is unknown is "not yet" | harder |
-| `Y8`, the start program | Before every restart it asks the judge whether the run may go on. It also refuses to start while the recorder is not running, the program that writes down what else happens on the computer | harder |
-| `Y9`, the runner | After a power cut in the middle of a line of its log the run can go on; the torn piece is kept and named. Until now the run would have ended there | easier: it does what "always resumed" says |
-| `Y10`, the runner | The line at 120 hours no longer mentions an exception | no difference |
-| `Y11`, the repeats | The same mending for the log of the repeats; a finished repeat is neither lost nor flown again | easier, for the same reason |
-
-As they will stand in the text ("crash rule 1" to "4" are the four parts of your rule 6; what stands between ⟦ and ⟧ needs your word):
-
-{six}
-"""
-
-
-def LIKELIER_TEXT(s: str) -> str:
-    return cut(s, LIKELIER[:45], LIKELIER[-60:])
-
-
-def HARDER_TEXT(s: str) -> str:
-    return cut(s, HARDER[:45], HARDER[-60:])
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=["make", "check"])
     ap.add_argument("--state", type=Path, required=True)
     ap.add_argument("--text", type=Path, required=True)
-    ap.add_argument("--words", type=Path, required=True)
+    ap.add_argument("--words", type=Path, required=True, help="the page that the user approved; only read and compared")
     ap.add_argument("--commits-to", default="HEAD", help="last commit of the list of commits (section 0, item 12). On the review branch and at the freeze: main before the first freeze patch, because the patches stand in the list as such")
-    ap.add_argument("--again", action="store_true", help="write over the two files")
+    ap.add_argument("--again", action="store_true", help="write over the text")
     a = ap.parse_args(argv)
-    text, page = make(a.state.resolve(), a.commits_to)
+    text = make(a.state.resolve(), a.commits_to)
+    bad = page_problems(a.words.read_bytes().replace(b"\r\n", b"\n").decode("utf-8"), text)
+    if bad:
+        raise SystemExit("REFUSED: " + "\n  ".join(bad))
     if a.what == "check":
-        bad = [str(p) for p, want in ((a.text, text), (a.words, page)) if not p.is_file() or p.read_bytes().replace(b"\r\n", b"\n") != want.encode()]
-        print("DIFFERENT: " + ", ".join(bad) if bad else "Both files are what the state gives.")
-        return 1 if bad else 0
-    if not a.again and (a.text.exists() or a.words.exists()):
+        same = a.text.is_file() and a.text.read_bytes().replace(b"\r\n", b"\n") == text.encode()
+        print("The text is what the state gives, and the approved page stands in it word for word." if same else f"DIFFERENT: {a.text}")
+        return 0 if same else 1
+    if not a.again and a.text.exists():
         raise SystemExit("REFUSED: a file is there already (--again writes over it)")
-    for p, want in ((a.text, text), (a.words, page)):
-        p.write_bytes(want.encode())
+    a.text.write_bytes(text.encode())
     for n, x in open_places(text):
         print(f"{n}: {x[:160]}")
     return 0
