@@ -85,7 +85,7 @@ yes Y3a program_error_not_passed; yes Y3b parting_never_seen_fails; yes Y3d seco
 yes Y7 verdict_rule_6; yes Y8 launcher_rule_6; yes Y9 cut_last_line; yes Y10 no_exception_at_120_hours; yes Y11 reruns_mended; keep "steps 4 and 5"
 
 echo "6. pre-registration text (review branch)"
-unless RW4A $P/freeze_commit/RW4A_prereg_cap_report_and_continue_120.patch; unless RW7 $P/freeze_commit/RW7_prereg_crash_rules_1_to_4.patch; fit $P/freeze_commit/RW8_prereg_limitation_18_stored_state.patch; keep "step 6"
+unless RW4A $P/freeze_commit/RW4A_prereg_cap_report_and_continue_120.patch; unless RW7 $P/freeze_commit/RW7_prereg_crash_rules_1_to_4.patch; fit $P/freeze_commit/RW8_prereg_limitation_18_stored_state.patch; yes Y10 candidate_120_hours; keep "step 6"
 
 L=$(sed -n '/^FROZEN_PATHS = \[/,/^\]/p' "$T/$E9/run.py" | sed 's/ #.*//; s/^    #.*//' | grep -o '"[^"]*"' | tr -d '"')
 echo "frozen paths: $(echo "$L" | wc -l | tr -d ' '), checksum $(printf '%s' "$L" | sha256sum | cut -c1-64)"

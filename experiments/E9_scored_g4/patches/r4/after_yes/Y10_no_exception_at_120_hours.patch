@@ -16,31 +16,6 @@ index da0f249d..7bc0a3ec 100644
  (concurrency 1).
  
  ```bash
-diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
-index 46e05165..d53b227c 100644
---- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
-+++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
-@@ -1045,7 +1045,7 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
-   sets NOT PASSED. The code gives NOT PASSED as soon as a judged scored record fails while a trial lacks a record
-   (PASS is then unreachable); since `c5edce0` (branch `g4-freeze-prep`; DISCREPANCIES D-4) `verdict.py` keeps that
-   NOT PASSED non-final (pending input `run_stopped`, so PROVISIONAL) until the run has stopped: the start cap is used
--  (read from `STARTS.txt`) or the operator states the stop with `--run-stopped compute_cap|abandoned`, recorded in
-+  (read from `STARTS.txt`) or the operator states the stop with `--run-stopped abandoned`, recorded in
-   the verdict. **Decided (F2, ⟦FILL: DECISION_LOG row⟧):** a scored run that stops (compute cap or abandonment,
-   stated with `--run-stopped`) with trials lacking a record and **no** failed record is **NOT PASSED**, final once
-   every other pending input is resolved; the missing records are reported, and no pass rate is reported for it
-@@ -1105,9 +1105,8 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
-   run's records over all starts (tours lost to an interruption and time between tours are not counted, so a lower
-   bound) against 120 h, at the start and after each record; above the cap the line reads REPORT-AND-CONTINUE: the
-   operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours (and the §7.6
--  re-runs) unless a reason written down before the scored launch applies; the runner does not stop itself. Only a
--  real stop is stated to the verdict: `--run-stopped abandoned`, or `--run-stopped compute_cap` when such a written
--  reason applies (F2). With the result, the report also gives the elapsed time
-+  re-runs), without an exception (P-300, rule 6); the runner does not stop itself. Only a real stop with tours missing is
-+  stated to the verdict: `--run-stopped abandoned` (F2). With the result, the report also gives the elapsed time
-   from the first STARTS line to the last record (reported only). Budget left for the scored run: the cap minus D10's
-   8.95 h of record wall time, against about 82 h modelled (`INFERENCE`).
- 
 diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
 index b04de956..3ea23552 100644
 --- a/experiments/E9_scored_g4/run.py
