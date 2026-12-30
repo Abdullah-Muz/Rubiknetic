@@ -1,6 +1,6 @@
 # What the pre-registration still needs, with round 4 as the round of record
 
-2026-12-30. **PROPOSAL: a list for whoever writes the text on the review branch. Nothing is filled in anywhere.** Line numbers: `PREREG_REV3_CANDIDATE.md` in the finished trial state (`apply_r4.sh`, `9e3f5e2a`). Short forms: **R** = `experiments/D36_pilot_report/results/pr4_pilot_final.json`, **G** = `experiments/E9_scored_g4/pilot_r4/`. `FACT` unless marked.
+2026-12-30. **PROPOSAL: a list for whoever writes the text on the review branch. Nothing is filled in anywhere.** Line numbers: `PREREG_REV3_CANDIDATE.md` in the finished trial state (`apply_r4.sh` on `main` `59699025`), before anything is filled in. Revised after the second reader's points 4 to 6. Short forms: **R** = `experiments/D36_pilot_report/results/pr4_pilot_final.json`, **G** = `experiments/E9_scored_g4/pilot_r4/`. `FACT` unless marked.
 
 ## 1. Filled by the program: 11 of 11
 
@@ -8,22 +8,22 @@
 
 | Key | Line | Value |
 |---|---|---|
-| `run_summary` | 203, 282 | 10 of 10 records and tours; smoke status PASS; no failure |
+| `run_summary` | 201, 280 | 10 of 10 records and tours; smoke status PASS; no failure |
 | `starts` | 282 | 1: 2026-12-28T09:07:44Z; 2: 2026-12-28T11:09:43Z; both at `15f7ade` |
-| `rank8_stand` | 402 | 0 rank-8 carries, 0 stand contacts outside carries |
-| `d8` | 926 | 166 handoffs: 166 PASS; largest 0.239 mm and 0.73 deg |
-| `carry` | 963 | 47 carries; 1.004 to 1.847 mm; drift after a carry at most 0.047 mm (trigger 0.10): 0 |
-| `wall` | 1088 | 108 to 128 minutes per tour, 19.7 hours |
-| `frozen_checks` | 1342 | 87 frozen paths, no difference, no refusal |
-| `online_fires` | 1519 | 0 retries, 0 R2, 0 jam stops over 60 turns, 0 safe stops |
-| `kill_resume` | 1883 | s28173 reconciled at start 2, not flown again |
-| `d31_rows` | 2064 | turns 0 of 60, handoffs and carries as in R |
+| `rank8_stand` | 398 | 0 rank-8 carries, 0 stand contacts outside carries |
+| `d8` | 922 | 166 handoffs: 166 PASS; largest 0.239 mm and 0.73 deg |
+| `carry` | 959 | 47 carries; 1.004 to 1.847 mm; drift after a carry at most 0.047 mm (trigger 0.10): 0 |
+| `wall` | 1084 | 108 to 128 minutes per tour, 19.7 hours |
+| `frozen_checks` | 1338 | 87 frozen paths, no difference, no refusal |
+| `online_fires` | 1515 | 0 retries, 0 R2, 0 jam stops over 60 turns, 0 safe stops |
+| `kill_resume` | 1879 | s28173 reconciled at start 2, not flown again |
+| `d31_rows` | 2060 | turns 0 of 60, handoffs and carries as in R |
 
 ## 2. Filled by hand, numbers
 
 | Place | Value | Source |
 |---|---|---|
-| commit of the pilot results (204, 282, 1881) | `a731b61d` | `git log -- G/run/results` |
+| commit of the pilot results (203, 283, 1881) | `a731b61d` | `git log -- G/run/results` |
 | base of the zero-difference check (1847) | `15f7ade005b271921b171b90ddaba53b8ac4451c` | G`logs/HEAD_at_launch.txt` |
 | `pilot-of-record seeds` (763) | 28173 to 28182, draws 528173 to 528182, all c1; no draw replaced; releases over the edge 20 of 83 (24.1 %) | G`plan_check.json` (`totals`), G`trials.json` |
 | tours and handoffs (2076) | 10 tours, 166 judged handoffs | R |
@@ -35,21 +35,22 @@
 | scored `min_free_mem_gb` | 2.0, unchanged: PR4 709 MB, PR3 751, PR2 727 | R `c_resources`; `pr3_pilot_final_v8_mem_threshold.json` |
 | self-check record | `PR4/s28173`; `G4_SELFCHECK_RESULTS=`G`run/results` (tried: key derived, record found) | G`run/results/LEDGER.txt` |
 | D45 (476) | 20 trials, 10 drops, all stopped; one-layer early release: the check alone saw 0 of 5, the watch stopped 5 of 5; arm B too short: no drop. **"NEEDS THE WATCH" must be said** | `experiments/D45_drop_injection/RESULT_STAGE0_2026-12-30.md`, commit `dbad8334`, P-294 |
+| recorder commit (1279 and 1319; only with RW7) | `e01518be` (`tools/scored_run_recorder.py`, `tools/check_lost_tour_reruns.py`; with the merge of `g4-freeze-r3`, its merge commit) | `git log -1 -- tools/scored_run_recorder.py` |
 | N-R3-7, four-arm replay (2042) | "had not run at the freeze" | no row and no result found |
 | gap result of the scored plans; draws replaced; scored list | **not there yet** | after the scored compile |
 | `--rmax` of the seed search (690); freeze commit; dates | **not there yet** | at the freeze |
 
-## 3. Commits that changed a frozen path after a pilot (353)
+## 3. What was changed after results were seen
 
-By the registered rule, `git log 2276c24..FREEZE -- <frozen paths>`; without merges on `main` `c1bdcc58`:
+**(a) `post_pilot_changes` (336), the most important place for honesty.** The registered rule: every row after the first D10 record (2026-12-12T07:28:38Z) that changes a controller path, a threshold or a criterion, with the result it followed. `PROPOSAL` for the text:
 
-| Commit | Row | Can it raise the chance to pass? (`INFERENCE`) |
-|---|---|---|
-| `1c72db67` one-layer grips only | P-211, P-212 | yes; said so in P-211 |
-| `3446904e` aiming, way 4, log of the turns, both judges | P-277, P-288 | yes; made for that |
-| `1f773d88` judges stricter | P-277 | no |
-| `4a097dc2` TF5, cube still touching at the end | P-295 | **yes** |
-| the freeze's own (steps 1 to 5 of `APPLY_ORDER_R4.md`) | P-202, P-204, P-206, P-217, P-278 | no: reasons, checks and the plan rule; the rule for touching plans replaces a draw that would fail |
+> "changed as follows, with the user's approval. **Robot:** carry fixes and a guard at the start of a carry (P-194, P-195, after D10: 2 of 6 passed); a second look of the drop check (P-198, after D10); arm A aims, and the drop check is more patient (P-277, P-281, P-288, after round 3 had passed; made to lower the very twist that is judged). **Scope:** one-layer grips only (P-211, after round 2: 7 of 10, all three failures with the other grip). **Criteria:** a planned-fault stop counts as in time while the cube still touches a finger at the end of a whole recording (P-295, P-296, after D45 trial A11 had shown a tour that would fail). **Rounds:** two were allowed at most, then three (P-209), then a fourth (P-277). **Limits of the judged quantities:** none was changed. **Plans:** a drawn tour that touches is replaced (P-278, before any scored plan existed)." *Added only if the user says yes:* going on after 120 hours; the rules for interruptions; replacing a tour with a target out of reach; Y3a, Y3b, Y6 (`after_yes/TEXTS.md`).
+
+The list at 345 ("every DECISION_LOG entry that changes this text") needs the same rows one by one, with those of part 4.
+
+**(b) `post_pilot_commits` (354).** Not written by hand any more: `python -B frozen_commits.py --repo STATE` makes the table from git over the 95 frozen paths and exits 1 if a commit has no judgement. Today 17 commits; run it again at the freeze commit. The first version of this page missed `c5edce06`, `11eb92d8`, `f984f1c4` and the eight of D64, and said "no" where it is "yes":
+
+**What can raise the chance to pass:** one-layer grips (P-211); aiming and the patient drop check (P-277); the exception for planned faults (P-295); **replacing a drawn tour that touches** (P-278: flown as it is, it would very likely fail); and, each only after the user's yes, **going on after 120 hours** (stopped there, the run would be NOT PASSED) and replacing a tour with a target out of reach. RW7 works both ways: an interruption from outside is always resumed, but one crash of our own ends the run.
 
 ## 4. Rows the text must name
 
@@ -89,6 +90,9 @@ The candidate names neither PR3's result nor PR4 nor aiming. The edits P1 to P13
 | §8, §4.1 | way 4: the robot looks again while arm B's fingers stand at a cube's width; the registered settings `A7d_fingers`, `aim` |
 | §3.3 (3), (4), (6) | the rule of P-278, with turned targets |
 | §12 | limits of round 4 as in P-287: no comparison without aiming; way 4 never acted |
+| §12 item 7 (2036): "thinnest judged margins ... core rotation 1.389 deg" | wrong since round 3: **1.776 deg of 2.0** (PR4, s28181, turn t18, L2), next 1.708 (s28173, t14); round 3 had 1.751 and D10 1.817 (P-227). It is the thinnest margin of all |
+| §12 item 10 (2048), §5.3 (954): "0.77-1.83 mm per carry; 2.71 mm over two" | round 4: up to **1.847 mm** per carry, **3.119 mm** over one holding stretch (R, `e_carry_slip.summary`) |
+| wherever gaps are named | the gaps are those of the places the robot is sent to; what the arms miss them by (round 4: up to 0.95 mm at aimed turns, 1.7 mm at others, along x) is not in them |
 
 **D-3 (§0.15, l. 406; §10 item 11, l. 1908; §12 item 17, l. 2085; §2's file watcher).** The text puts D-3 before the freeze and has two places for its result; after P-290 they cannot be filled. `PROPOSAL`, to be shown to the user:
 

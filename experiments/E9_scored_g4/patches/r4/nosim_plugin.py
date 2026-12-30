@@ -74,3 +74,6 @@ if pytest and os.environ.get("NOSIM_MARK") and __name__ != "sitecustomize":
         item.session._nosim = _size()
         if r.failed and (_size() != before or "RealSimulation" in str(r.longrepr)):
             r.outcome, r.longrepr = "skipped", (str(item.fspath), 0, "Skipped: " + WHY)
+            mj = sys.modules.get("mujoco")                       # broken off in the middle, the test left its callbacks (magnets) behind; the next model could not be built
+            for n in [n for n in dir(mj) if n.startswith("set_mjcb_")] if mj else []:
+                getattr(mj, n)(None)
