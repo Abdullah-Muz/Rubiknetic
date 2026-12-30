@@ -479,6 +479,9 @@ def test_a_value_that_is_no_number_is_refused_everywhere(go, monkeypatch):
             C.read_result(f)
         with pytest.raises(ValueError):
             C.canonical(d["body"])                                                                    # no checksum can be made over it either
+    f.write_text(json.dumps({"sha256": "x", "body": {"kind": C.KIND, "x": 1.5}}).replace("1.5", "1e999"))
+    with pytest.raises(C.Refused, match="not a number"):
+        C.read_result(f)
     assert "was measured with the angles" in C.aim_problems(p, json.loads((go.code / PLANS / "seq_528163.json").read_bytes()), "c1")[0]
 
 

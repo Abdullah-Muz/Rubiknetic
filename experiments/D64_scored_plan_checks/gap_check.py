@@ -402,7 +402,11 @@ def finite_only(x: str):
 def read_result(p: Path) -> dict:
     d, data = T.read_json(p, "the result")
     json.loads(data, parse_constant=finite_only)
-    if d.get("body", {}).get("kind") not in (KIND, OLD_KIND) or d.get("sha256") != T.sha(canonical(d["body"])):
+    try:
+        own = T.sha(canonical(d.get("body", {})))
+    except ValueError:                                                          # 1e999 is read as infinity
+        finite_only("a value")
+    if d.get("body", {}).get("kind") not in (KIND, OLD_KIND) or d.get("sha256") != own:
         raise Refused(f"{p.name} is not an unchanged result of this program")
     return d["body"]
 
