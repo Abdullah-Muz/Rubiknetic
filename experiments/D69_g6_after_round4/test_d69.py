@@ -131,6 +131,15 @@ def test_the_bookkeeping_finds_numbers_that_were_put_in():
     assert len(turns) == 6 and pairs[-1][0] == max(f[4] for f in K.kinds(ops[0]) if f)
 
 
+def test_the_word_of_a_long_flight_is_fixed():
+    import crooked as K
+    say = lambda v: K.word_of_flight(v)["word"]  # noqa: E731
+    assert say([0.3] * 19 + [1.6] * 10) == "LEVELS OFF" and say([0.3] * 19 + [2.2] * 10) == "KEEPS GROWING" and say([5.0] * 19 + [1.9] * 10) == "NOT DECIDED"
+    assert say([9.0] * 24) == "NOT DECIDED" == say([1.0] * 28 + [float("nan")]) and say([1.0] * 25) == "LEVELS OFF"
+    page = (HERE / "LONG_FLIGHT_PROTOCOL_DRAFT.md").read_text(encoding="utf-8")
+    assert all(f"{v} deg²" in page for v in K.LIMITS) and f"at least {K.NEEDED} handoff pairs" in page and f"last {K.LAST} handoff pairs" in page
+
+
 def test_the_picture_that_the_page_tells():
     r = RESULT["crooked"]["rounds 3 and 4"]
     assert r["crooked2 after the first pair"] == [20, 0.31] and r["crooked2 after the pairs, records"]["8 to 12"] == [25, 1.2] and r["the same by the bookkeeping"]["8 to 12"][1] < 1.0          # its weakness: too low at the end

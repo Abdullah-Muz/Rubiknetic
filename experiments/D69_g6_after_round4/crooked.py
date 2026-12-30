@@ -167,6 +167,18 @@ def one_flight(T: dict, ops: list, n: int = 4000, seed: int = 20261230) -> np.nd
     return np.mean(seen[-LAST:], 0)
 
 
+NEEDED = 25                                                               # with fewer handoff pairs the two answers cannot be told apart
+
+
+def word_of_flight(values: list) -> dict:
+    """The reading of ONE long flight, fixed beforehand (LONG_FLIGHT_PROTOCOL_DRAFT.md): ``values`` = crookedness squared (deg2) after every handoff pair, in order."""
+    v = np.asarray(values, float)
+    if len(v) < NEEDED or not np.isfinite(v).all():
+        return {"word": "NOT DECIDED", "pairs": len(v), "why": f"fewer than {NEEDED} pairs, or a value is missing"}
+    m = float(np.mean(v[-LAST:]))
+    return {"word": "LEVELS OFF" if m <= LIMITS[0] else "KEEPS GROWING" if m >= LIMITS[1] else "NOT DECIDED", "pairs": len(v), "mean of the last ten (deg2)": round(m, 2)}
+
+
 def tell_apart(X: dict, ops: list) -> dict:
     """How surely can one long flight tell "levels off" from "keeps growing"? Growing: the straight line through the records of today's tours, carried on (ASSUMPTION: the same relative spread)."""
     S = [z for t in X.values() for z in t if z["f"][0] == "pair"]
