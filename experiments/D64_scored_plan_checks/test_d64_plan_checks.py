@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -209,6 +210,18 @@ def test_a_replaced_plan_is_listed_with_turns_and_grip_depth(code):
     assert any("replaced because a path touches, but its plan is not there" in x for x in build(code)[1])
 
 
+def complete(ops, aimed, **over):
+    """A row for every path that a complete result must have, all free; the marks as gap_measure.py writes them."""
+    far, k, n, rows = {"real_mm": {c: 60.0 for c in G.CLASSES}, "limit_mm": {}, "stored_mm": {}, "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0}, None, 0, []
+    for i, o in enumerate(ops):
+        n += o["op"] in ("a_receive", "b_receive")
+        for _, w, x in sorted((r for r in C.must_have(ops, set(aimed)) if r[0] == i), key=str):
+            own = n if o["op"] == "a_receive" and n in aimed and w not in (C.LEAVES, "B centres the cube") else k
+            rows.append({"op": i, "kind": o["op"], "path": w, **far, **({"aim": {"receive": own, "hand_deg": aimed[own], "arm_A": x}} if x else {}), **over})
+        k = n if o["op"] == "a_receive" and n in aimed else k
+    return rows
+
+
 # ---- the run, with a stand-in for the geometry ------------------------------------------------------------------------------------------------------------------
 class Stand:
     step, limits, aim_numbers_sha256 = 0.01, {"transit": 0.015}, C.judges_angles().REGISTERED
@@ -222,8 +235,7 @@ class Stand:
                 raise KeyboardInterrupt
         real = {**{c: 60.0 for c in G.CLASSES}, "arm_arm": Stand.by_length.get(len(ops), Stand.gap)}
         row = {"op": 0, "kind": "a_receive", "path": "transit", "real_mm": real, "limit_mm": {"arm_arm": 15.0}, "stored_mm": {}, "where": {}, "planner_looked": True, "new": False, "start_jump_rad": 0.0}
-        far = {**row, "op": 1, "real_mm": {c: 60.0 for c in G.CLASSES}, "limit_mm": {}}
-        rows = [{**row, "grip_depth": k} for k in depths] + [{**far, "path": w, "grip_depth": k, "aim": {"receive": n, "hand_deg": a, "arm_A": x}} for k in depths for n, a in self.aimed(ops).items() for w, x in C.AIMED_PATHS]
+        rows = [{**row, "grip_depth": k} for k in depths] + [r for k in depths for r in complete(ops, self.aimed(ops), grip_depth=k)]
         return Stand.aim_change(rows) if Stand.aim_change else rows
 
     def aimed(self, ops):
@@ -239,7 +251,8 @@ class Stand:
 @pytest.fixture
 def go(code, tmp_path, monkeypatch):
     Stand.gap, Stand.stop_at, Stand.by_length, Stand.aim_change = 20.0, None, {}, None
-    inputs = {"planner_files": {"a.py": "1"}, "programs": {"p": "1"}, "aim_numbers_sha256": C.judges_angles().REGISTERED}
+    (code / "a.py").write_text("x = 1")
+    inputs = {"planner_files": {"a.py": T.sha(b"x = 1")}, "programs": {"p": "1"}, "aim_numbers_sha256": C.judges_angles().REGISTERED}
     monkeypatch.setattr(C, "inputs_of", lambda *_: (copy.deepcopy(inputs), []))
     f = table(code, tmp_path)
 
@@ -270,7 +283,7 @@ def test_parts_of_other_inputs_or_damaged_ones_are_refused(go):
     with pytest.raises(C.Refused, match="other plans, programs or settings"):
         go(out="s.json")
     assert go("verify") == 1
-    go.inputs["planner_files"]["a.py"] = "1"
+    go.inputs["planner_files"]["a.py"] = T.sha(b"x = 1")
     with pytest.raises(C.Refused, match="other plans, programs or settings"):
         go(out="s.json", grip_depths="trial")
     (p, *_) = sorted((go.tmp / "w").iterdir())
@@ -373,6 +386,12 @@ def test_the_result_covers_the_finished_list(go):
     assert any("was not measured" in x for x in look(new, body=gone))
     (go.code / rel).write_bytes(b"{ }")
     assert any("not the one that was measured" in x for x in look(new, body=b))
+    (go.code / "a.py").write_text("x = 2")
+    assert look(new) == ["the planner's files that lie there are not the ones measured with: a.py", "trial PR3/s28164: its plan is not in the result, so nothing is known about it"]
+    (go.code / "a.py").write_text("x = 1")
+    none = copy.deepcopy(body)
+    none["inputs"]["planner_files"] = {}
+    assert "the result names none" in look(ok, body=none)[0]
     assert look(ok, pin="0") [0] == "the result was not made by the pinned programs" and "pinned" not in str(look(ok, pin=T.sha(C.canonical(go.inputs["programs"]))))
     assert C.covers(body, {}, go.code) == ["the trial list has no trials"]
 
@@ -385,7 +404,7 @@ def test_a_replaced_plan_is_measured(go, monkeypatch):
     Stand.by_length = {25: -1.0}
     assert go() == 0
     d = C.read_result(go.tmp / "r.json")
-    rows = [r for r in d["plans"][f"{PLANS}/seq_528164.json"]["paths"] if r["path"] == "transit"]
+    rows = [r for r in d["plans"][f"{PLANS}/seq_528164.json"]["paths"] if r["op"] == 0 and r["path"] == "transit"]
     assert [(r["grip_depth"], r["word"], r["used_by_trial"]) for r in rows] == [("c1", C.TOUCH, True), ("straddle", C.TOUCH, False)] and d["not_measured_skipped_draws"] == []
 
 
@@ -434,11 +453,33 @@ def test_a_result_without_the_plans_own_angles_is_refused(go):
                 lambda b: own(b).pop("aimed_receives"), lambda b: own(b)["aimed_receives"].update({k: [-a[0], -a[1], -a[2]]})):
         (x,) = look(how)
         assert "PR3/s28163: was measured with the angles" in x and "the plan's own are" in x
-    for path, posture in C.AIMED_PATHS:
-        bad = look(lambda b: own(b).update(paths=[r for r in own(b)["paths"] if not (r["path"] == path and (r.get("aim") or {}).get("arm_A") == posture)]))
-        assert len(bad) == len(body["plans"][p]["aimed_receives"]) and all("not measured with the turned hand" in x and f"{path} ({posture})" in x for x in bad)
+    ops = json.loads((go.code / p).read_bytes())["ops"]
+    need = C.must_have(ops, {int(x) for x in body["plans"][p]["aimed_receives"]})
+    assert len(need) > 100 and {x for _, _, x in need} == {None, G.TURNED, G.BACK, G.STILL}
+    for i, path, posture in need:                                                                    # each single one, at an aimed receive or not
+        (x,) = look(lambda b: own(b).update(paths=[r for r in own(b)["paths"] if (r["op"], r["path"], (r.get("aim") or {}).get("arm_A")) != (i, path, posture)]))
+        assert "1 paths are missing, the first: " in x and f"step {i}, {path}" in x and (posture or "") in x
     x, *_ = look(lambda b: own(b).update(paths=[{**r, "aim": {**r["aim"], "hand_deg": [0.1, 0.1, 0.0]}} if "aim" in r else r for r in own(b)["paths"]]))
     assert "measured with another angle" in x
+
+
+def test_a_value_that_is_no_number_is_refused_everywhere(go, monkeypatch):
+    """The second reader: NaN is smaller than nothing and larger than nothing, so every comparison lets it through."""
+    assert go() == 0
+    f = go.tmp / "r.json"
+    d = json.loads(f.read_bytes())
+    p = d["body"]["plans"][f"{PLANS}/seq_528163.json"]
+    nan = float("nan")
+    k = next(iter(p["aimed_receives"]))
+    for how in (lambda: p["aimed_receives"].update({k: [p["aimed_receives"][k][0], nan, 0.0]}), lambda: p["paths"][3].update(start_jump_rad=nan), lambda: p["paths"][3]["nearest"].update(mm=float("inf"))):
+        how()
+        d["sha256"] = "x"
+        f.write_text(json.dumps(d))
+        with pytest.raises(C.Refused, match="not a number"):
+            C.read_result(f)
+        with pytest.raises(ValueError):
+            C.canonical(d["body"])                                                                    # no checksum can be made over it either
+    assert "was measured with the angles" in C.aim_problems(p, json.loads((go.code / PLANS / "seq_528163.json").read_bytes()), "c1")[0]
 
 
 def test_measured_without_angles_only_to_compare(go):
@@ -485,7 +526,7 @@ def test_the_angles_are_those_round_4_flew_with():
         plan = json.loads(data)
         aimed = {str(k): v for k, v in AM.angles(plan["ops"])[0].items()}
         assert aimed == {k: r["hand_deg"] for k, r in x["receives"].items()}
-        p = {"aimed_receives": aimed, "paths": [{"path": w, "grip_depth": "c1", "word": C.FREE, "aim": {"receive": int(k), "hand_deg": a, "arm_A": s}} for k, a in aimed.items() for w, s in C.AIMED_PATHS]}
+        p = {"aimed_receives": aimed, "paths": complete(plan["ops"], {int(k): a for k, a in aimed.items()}, grip_depth="c1", word=C.FREE)}
         assert C.aim_problems(p, plan, "c1") == []
         n += len(aimed)
     assert n == 27
@@ -504,22 +545,29 @@ class Steps(G.Measure):
 
     def __init__(self, reach=True):
         self.AM, self.with_aim, self.start_A, self.reach, self.seen = _module("aim", REPO / "experiments/D28_g4_planner/aim.py"), True, SimpleNamespace(copy=lambda: "planned"), reach, []
+        self.x = 0.0
 
     def turned_target(self, ch, hand):
         self.seen.append(hand)
-        return ({"in": [0, "turned"], "back": "back"}, None) if self.reach else (None, "the turned target")
+        return ({"in": [0, "turned"], "back": "back", "cube_x": 0.002}, None) if self.reach else (None, "the turned target")
 
     def op_a_receive(self, o, qA, roll, depths, off=None, aim=None):
         rows = [r for posture, q in (((G.STILL, off["still"]), (G.BACK, qA)) if off else ((None, qA),)) for r in G.mark([{"path": "A leaves its old grasp", "stands": q}], off, posture)]
         return rows + (G.mark([{"path": "in"}], aim, G.TURNED) + G.mark([{"path": "arm A turns back with the cube"}], aim, G.BACK) if aim else [{"path": "in"}]), aim["back"] if aim else "planned"
 
     def op_b_receive(self, o, qA, roll, depths):
-        return [{"path": "b", "stands": qA}], qA
+        return [{"path": "b", "stands": qA, "cube_x": self.x}], qA
 
     op_turn = op_b_receive
 
     def op_carry(self, o, qA, roll, depths, aimed=False):
-        return [{"path": "carry", "stands": qA, "aimed": aimed}], "planned"
+        return [{"path": "carry", "stands": qA, "aimed": aimed, "cube_x": self.x}], "planned"
+
+    @contextmanager
+    def standing(self, x):
+        self.x = x
+        yield
+        self.x = 0.0
 
 
 def test_the_order_of_work_is_that_of_round_4():
@@ -533,6 +581,9 @@ def test_the_order_of_work_is_that_of_round_4():
             if "stands" in r:                                                                             # "planned": no mark
                 assert {"back": G.BACK, "turned": G.STILL, "planned": None}[r["stands"]] == (r.get("aim") or {}).get("arm_A"), r
             assert r.get("aimed", False) == (r["kind"] == "carry" and "aim" in r)
+            if "stands" in r and r["path"] != "A leaves its old grasp":                                    # the cube beside the plan only where arm A has turned back
+                assert r["cube_x"] == (0.002 if r["stands"] == "back" else 0.0), r
+                assert "aim" not in r or r["aim"]["cube_x_mm"] == 1e3 * r["cube_x"]
             if "aim" in r and r["aim"]["arm_A"] != G.TURNED:
                 # round 4 wrote arm A's turning back to the turn after the receive, and arm A's leaving to the receive of arm B before it
                 at = r["op"] + (r["path"] == "arm A turns back with the cube") - (r["path"] == "A leaves its old grasp")
@@ -699,9 +750,51 @@ def test_a_jump_before_a_path_is_named(M, ops):
 
 
 # ---- turned targets on the real shapes, beside the committed gaps of round 4 (made by other programs) ---------------------------------------------------------------------
+def test_the_cube_stands_where_round_4s_robot_believed_it_to_be(M):
+    """``B_target_offset_mm`` in the records of round 4 is how far the robot sent arm B beside the plan at a turn. Along x the calculated place explains it; the rest is following error, which no plan holds. Across x the re-centring brings it back."""
+    seen = []
+    for f in sorted((REPO / "experiments/E9_scored_g4/pilot_r4/run/results/PR4").glob("s281*.json")):
+        ops, turns, n = json.loads((R4_PLANS / f"seq_{int(f.stem[1:]) + 500000}.json").read_bytes())["ops"], json.loads(f.read_bytes())["turn_logs"], 0
+        for o in ops:
+            n += o["op"] in ("a_receive", "b_receive")
+            if o["op"] == "a_receive" and n in M.aimed(ops):
+                way, what = M.turned_target(o["plan"]["chosen"], M.aimed(ops)[n])
+                q = way["back"]
+                p = M.TT.fk(M.c.mA, M.c.dA, q)[0] - o["plan"]["chosen"]["p_grasp"]                       # arm A itself stands off by the same
+                assert what is None and abs(p[0] - way["cube_x"]) < 2e-5 and abs(p[1]) < 2e-5 and abs(p[2]) < 2e-5
+                seen.append((1e3 * way["cube_x"], *turns[f"t{n}"]["B_target_offset_mm"]))
+    rest = [r[1] - r[0] for r in seen]
+    assert len(seen) == 27 and max(r[0] for r in seen) > 2.5 and max(abs(x) for x in rest) < 1.0 and sum(x * x for x in rest) < 0.12 * sum(r[1] ** 2 for r in seen)
+    assert max(abs(v) for r in seen for v in r[2:]) < 0.25
+
+
+def test_cube_and_arm_b_stand_beside_the_plan_until_it_is_centred(M):
+    """The places themselves: cube, arm B's hand at the turn, and back again after the context."""
+    import numpy as np
+    ops, C0 = json.loads((R4_PLANS / "seq_528179.json").read_bytes())["ops"], M.c.G["C"].copy()
+    turns = [o for o in ops if o["op"] == "turn"]
+    seen, old = [], M.pose
+    M.pose = lambda roles, corotating=None, at=None: (old(roles, corotating, at), seen.append((M.sc.d.geom_xpos[M.real.cubes["cube_full"]].copy(), M.sc.d.xpos[M.sc.gb["B"]].copy(), corotating)))[0]
+    try:
+        for side in ("+x", "-y", "+y"):
+            o, at = next(t for t in turns if t["side"] == side), {}
+            for x in (0.0, 0.0025):
+                seen.clear()
+                with M.standing(x):
+                    M.op_turn(o, M.start_A.copy(), {"c1": 0.0}, ["c1"])
+                at[x] = [s for s in seen if s[0][2] < 10], [s[1] for s in seen if s[2] == "B"]
+            assert all(np.allclose(s[0], C0 + [0.0025, 0, 0], atol=1e-9) for s in at[0.0025][0]) and all(np.allclose(s[0], C0, atol=1e-9) for s in at[0.0][0])
+            assert np.allclose(at[0.0025][1][0] - at[0.0][1][0], [0.0025, 0, 0], atol=1.5e-4), side                  # the planner's own tolerance for a place is 0.1 mm
+    finally:
+        del M.pose
+        M.rest_x = 0.0
+    assert (M.c.G["C"] == C0).all() and M.cube_x == 0.0
+
+
 @pytest.mark.parametrize("draw, k", [("528174", "10"), ("528175", "4")])
 def test_an_aimed_receive_gives_the_gaps_of_round_4(M, draw, k):
-    """One receive before a carry, one before arm B takes the cube. Way in, hand-over, B's leaving, turning back, and all paths after it in both postures."""
+    """One receive before a carry, one before arm B takes the cube. Way in, hand-over, B's leaving, turning back, and all paths after it in both postures. Round 4 had left cube and arm B at the planned place; with that the values are the same, and
+    beside the plan none becomes smaller than by about the distance itself."""
     ops, want = json.loads((R4_PLANS / f"seq_{draw}.json").read_bytes())["ops"], json.loads(R4.read_bytes())["plans"][draw]["receives"][k]
     i = [n for n, o in enumerate(ops) if o["op"] in ("a_receive", "b_receive")][int(k) - 1]
     end = next(j for j in range(i + 1, len(ops)) if ops[j]["op"] in ("carry", "b_receive"))
@@ -711,16 +804,27 @@ def test_an_aimed_receive_gives_the_gaps_of_round_4(M, draw, k):
     small = lambda path: min(v for c, v in next(r for r in rows if r["path"] == path and r.get("aim"))["real_mm"].items() if c in G.JUDGED and not c.startswith("cube"))  # noqa: E731
     way_in, closed, away = want["with the angle"]["moving in, closed, B away"]
     assert abs(small("A goes to its turned grasp") - way_in) < 0.02 and abs(small("B leaves after A took the cube") - away) < 0.05 and small(G.HAND_OVER) <= closed + 0.02
-    got = {("turned back", i + 1, "arm A turns back with the cube"): C.judge(next(r for r in rows if r["path"] == "arm A turns back with the cube"))}
-    for name, q, r_ in ((G.BACK, qA, roll), (G.STILL, off["still"], off["roll"])):
-        for j in range(i + 1, end + 1):
-            o = ops[j]
-            for r in getattr(M, "op_" + o["op"])(o, q, r_, ["c1"], **({"aimed": True} if o["op"] == "carry" else {}))[0]:
-                got[name, j, r["path"]] = C.judge(r)
+    first = C.judge(next(r for r in rows if r["path"] == "arm A turns back with the cube"))
+
+    def after(x):
+        out = {("turned back", i + 1, "arm A turns back with the cube"): first}
+        for name, q, r_, at in ((G.BACK, qA, dict(roll), x), (G.STILL, off["still"], dict(off["roll"]), 0.0)):
+            for j in range(i + 1, end + 1):
+                o = ops[j]
+                with M.standing(at):
+                    for r in getattr(M, "op_" + o["op"])(o, q, r_, ["c1"], **({"aimed": True} if o["op"] == "carry" else {}))[0]:
+                        out[name, j, r["path"]] = C.judge(r)
+        M.rest_x = 0.0
+        return out
+    got = after(0.0)
     then = {({"back": G.BACK}.get(r["posture"], r["posture"]), r["op"], r["path"]): r for r in want["after"]["rows"] if r["path"] != "A leaves its old grasp"}
     assert set(then) == set(got)
     for key, r in then.items():
         assert got[key]["word"] == r["word"] and abs(got[key]["nearest"]["mm"] - r["nearest"]["mm"]) < 0.002, (key, got[key]["nearest"], r["nearest"])
+    x, beside = abs(off["cube_x"]), after(off["cube_x"])
+    assert set(beside) == set(got)
+    for key, r in beside.items():
+        assert r["nearest"]["mm"] > got[key]["nearest"]["mm"] - 1e3 * x - 0.3 and (key[0] == G.BACK or r == got[key]), (key, r["nearest"], got[key]["nearest"])
 
 
 def test_an_angle_that_cannot_be_reached_is_said(M):

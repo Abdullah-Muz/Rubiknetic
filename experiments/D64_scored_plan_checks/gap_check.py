@@ -10,12 +10,12 @@ CODE: the checkout with planner and plans. TABLE: the list written by ``plan_tab
 --no-aim: every receive at the planned pose, as before P-277; only to compare with older results. ``confirm`` refuses such a result.
 Exit codes: 0 measured, or in order (whatever the gaps are); 1 ``verify`` or ``confirm`` found something; 2 refused, no result written; 3 not finished, give the same command again.
 
-The robot turns arm A's hand a little at the receive before a half turn (P-277). The gaps are measured at these TURNED targets and on every path after them, with the angles that the robot's own program works out from the plan (gap_measure.py). The result
-names the checksum of the registered numbers and every angle.
+The robot turns arm A's hand a little at the receive before a half turn (P-277). The gaps are measured at these TURNED targets and on every path after them, with the angles that the robot's own program works out from the plan, and with cube and arm B where
+the robot then puts them (gap_measure.py). These are the places the robot is SENT to: what the arms miss them by is in no plan and is not measured. The result names the checksum of the registered numbers and every angle.
 
 Three words, never mixed: "touches" = gap of 0 or less; "below the planner's limit" = no contact, but less than the limit that the planner itself uses on this path; "free" = neither (on many paths the planner has no limit).
 A path that could not be measured is called "not measured". A turned target that arm A cannot reach within the robot's own tolerance is called "out of reach": there the tour would break off with an error; it is neither "touches" nor "not measured". Shown besides: gaps below 5 mm without contact, at the grip depth of the trial. B's open fingertip beside the cube after a turn is the same in every plan; it is named once, as long as it has 2.2 mm.
-``confirm``: every plan that a trial uses is in the result with the same checksum, measured at the trial's grip depth, and touches nowhere; the angles of the result are the ones that a second program (``experiments/E9_scored_g4/aim_check.py``, the judge's) works out from the plan, and the paths of every aimed receive are there; every draw listed as "path_touches" is in the result and touches; no other plan touches. It says so or names the exceptions; it changes no list. The program judges no plan: what happens with a plan that touches or lies below a limit is decided by the user (README.md).
+``confirm``: every plan that a trial uses is in the result with the same checksum, measured at the trial's grip depth, and touches nowhere; the planner's files are the measured ones (the scene and the robot's shapes are compared by ``verify``, which needs them); the angles of the result are the ones that a second program (``experiments/E9_scored_g4/aim_check.py``, the judge's) works out from the plan, and no path is missing that the plan's operations must have, at an aimed receive also with the turned hand; every number is finite; every draw listed as "path_touches" is in the result and touches; no other plan touches. It says so or names the exceptions; it changes no list. The program judges no plan: what happens with a plan that touches or lies below a limit is decided by the user (README.md).
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ if str(HERE) not in sys.path:
 import gap_measure as G  # noqa: E402
 import plan_table as T  # noqa: E402
 
-KIND = "G4 gap check, version 2"                                               # 2: turned targets (P-277)
+KIND = "G4 gap check, version 2"                                               # 2: turned targets (P-277), cube and arm B beside the plan after them
 OLD_KIND = "G4 gap check, version 1"                                           # can still be read for a page; ``confirm`` refuses it, because it knows no angle
 TOOL = ("gap_check.py", "gap_measure.py", "plan_table.py")
 NEAR_MM, OPEN_HAND_MM = 5.0, 2.2                                                # shown besides the three words; the same in every plan (README.md, section 6)
@@ -54,7 +54,7 @@ def judges_angles():
 
 
 def canonical(x) -> bytes:
-    return json.dumps(x, sort_keys=True, separators=(",", ":")).encode()
+    return json.dumps(x, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()             # a value that is no number stops the program
 
 
 # ---- what the result depends on ---------------------------------------------------------------------------------------------------------------------------------
@@ -159,8 +159,26 @@ def programs() -> dict:
 
 
 ANGLE_TOL_DEG = 1.5e-4                                                          # both programs round to 4 decimals
-AIMED_PATHS = (("A goes to its turned grasp", G.TURNED), (G.HAND_OVER, G.TURNED), ("B leaves after A took the cube", G.TURNED), ("arm A turns back with the cube", G.BACK), ("turn", G.BACK), ("turn", G.STILL),
-               (G.OPEN_HAND, G.BACK), (G.OPEN_HAND, G.STILL))                  # at least these for every aimed receive: a half turn follows directly on it
+LEAVES, B_LEAVES = "A leaves its old grasp", "B leaves after A took the cube"
+PATHS = {"carry": ("B goes up before the carry", "carry", "B comes down after the carry"), "b_receive": ("B's line to its grasp", G.HAND_OVER), "+x": ("B's line to the turn", "turn", G.OPEN_HAND),
+         "side": ("B leaves its pre-grasp", "B's way to the turn", "B goes in", "B's last 40 mm to the turn", "turn", G.OPEN_HAND)}           # of every operation; "B's hand rolls back" and "carry with B's hand as it is" only where they are needed
+
+
+def must_have(ops: list, aimed) -> set:
+    """{(step, path, where arm A's hand is, or None)}: every path that a complete result has for these operations. ``aimed``: the numbers of the receives with an angle."""
+    out, n, after = set(), 0, False                                             # after: arm A holds the cube of an aimed receive
+    both = lambda: (G.BACK, G.STILL) if after else (None,)  # noqa: E731
+    for i, o in enumerate(ops):
+        n += o["op"] in ("a_receive", "b_receive")
+        if o["op"] == "a_receive":
+            out |= {(i, LEAVES, x) for x in both()} | ({(i, "B centres the cube", G.BACK)} if after else set()) | {(i, "transit", None)}
+            after = n in aimed
+            out |= {(i, "A goes to its turned grasp" if after else "A goes to its new grasp", G.TURNED if after else None), *((i, w, G.TURNED if after else None) for w in (G.HAND_OVER, B_LEAVES))}
+            out |= {(i, "arm A turns back with the cube", G.BACK)} if after else set()
+        else:
+            out |= {(i, w, x) for w in PATHS["side" if o["op"] == "turn" and o["side"] != "+x" else "+x" if o["op"] == "turn" else o["op"]] for x in both()}
+            after = after and o["op"] != "carry"
+    return out
 
 
 def state_at(plan: dict, hold: str, jump: float) -> str:
@@ -178,18 +196,17 @@ def state_at(plan: dict, hold: str, jump: float) -> str:
 def aim_problems(p: dict, plan: dict, hold: str, reckon=None) -> list:
     """Was this plan measured with its own angles, on all paths that belong to them? ``p``: the plan in the result; ``plan``: the compiled plan."""
     want, got = (reckon or judges_angles().expected)(plan), p.get("aimed_receives")
-    if not isinstance(got, dict) or set(got) != set(want) or any(len(got[k]) != 3 or max(abs(a - b) for a, b in zip(got[k], want[k])) > ANGLE_TOL_DEG for k in want):
+    if not isinstance(got, dict) or set(got) != set(want) or not all(len(got[k]) == 3 and all(abs(a - b) <= ANGLE_TOL_DEG for a, b in zip(got[k], want[k])) for k in want):
         return [f"was measured with the angles {got}, the plan's own are {want}"]
-    out = []
+    rows, out = [r for r in p["paths"] if r["grip_depth"] in (None, hold)], []
     for k in want:
-        rows = [r for r in p["paths"] if (r.get("aim") or {}).get("receive") == int(k) and r["grip_depth"] in (None, hold)]
-        if any(r["word"] == OUT for r in rows):                                                             # said by state_at
-            continue
-        if any(r["aim"]["hand_deg"] != got[k] for r in rows):
+        if any(r["aim"]["hand_deg"] != got[k] for r in rows if (r.get("aim") or {}).get("receive") == int(k)):
             out.append(f"receive {k}: its paths were measured with another angle")
-        there = {(r["path"], r["aim"]["arm_A"]) for r in rows}
-        if (gone := sorted(x for x in AIMED_PATHS if x not in there)):
-            out.append(f"receive {k}: not measured with the turned hand: " + "; ".join(f"{a} ({b})" for a, b in gone))
+    if any(r["word"] == OUT for r in rows):                                                                 # said by state_at; the paths after it are the planned ones
+        return out
+    there = {(r.get("op"), r["path"], (r.get("aim") or {}).get("arm_A")) for r in rows}
+    if (gone := sorted(must_have(plan["ops"], {int(k) for k in want}) - there, key=str)):
+        out.append(f"{len(gone)} paths are missing, the first: " + "; ".join(f"step {i}, {w}" + (f" ({x})" if x else "") for i, w, x in gone[:4]))
     return out
 
 
@@ -204,6 +221,10 @@ def covers(body: dict, doc: dict, code: Path, pin: str | None = None) -> list:
     registered = judges_angles().REGISTERED
     if body["settings"].get("aim") is not True or body["inputs"].get("aim_numbers_sha256") != registered:
         return [*bad, "the result was not measured with the robot's turned targets and the registered numbers (P-277)"]
+    files = body["inputs"].get("planner_files") or {}
+    other = sorted(f for f, h in files.items() if not (code / f).is_file() or T.sha((code / f).read_bytes()) != h)
+    if other or not files:
+        bad.append("the planner's files that lie there are not the ones measured with: " + (", ".join(other[:5]) or "the result names none"))
     by_draw, hold_of = {v["draw"]: k for k, v in plans.items()}, {t["seed"]: t["hold"] for t in trials}
 
     def there(p, who):
@@ -374,8 +395,13 @@ def words(body: dict) -> str:
     return "\n".join(out)
 
 
+def finite_only(x: str):
+    raise Refused(f"the result holds {x}, which is not a number")
+
+
 def read_result(p: Path) -> dict:
-    d, _ = T.read_json(p, "the result")
+    d, data = T.read_json(p, "the result")
+    json.loads(data, parse_constant=finite_only)
     if d.get("body", {}).get("kind") not in (KIND, OLD_KIND) or d.get("sha256") != T.sha(canonical(d["body"])):
         raise Refused(f"{p.name} is not an unchanged result of this program")
     return d["body"]
@@ -443,7 +469,8 @@ def page(body: dict) -> str:
     if body["settings"].get("aim"):
         D = [(n, k, a, [r["nearest"]["mm"] for r in p["paths"] if (r.get("aim") or {}).get("receive") == int(k) and r["used_by_trial"] and r["path"] != G.OPEN_HAND and "nearest" in r]) for n, p in body["plans"].items() for k, a in p["aimed_receives"].items()]
         L += ["## Receives with arm A's hand turned", "", "The angle comes from the plan and fixed numbers (P-277). Smallest gap: over the way in, the hand-over and every path until arm A is at a planned posture again; B's open hand rolling back beside the cube is named further up.", "",
-              "| Plan, receive | Across the pads, degrees | Pads' normal, degrees | Paths | Smallest gap |", "|---|---|---|---|---|", *[f"| {n.split('_')[-1][:-5]}, {k} | {a[0]:+.4f} | {a[1]:+.4f} | {len(v)} | {f(min(v)) if v else '-'} |" for n, k, a, v in D], ""]
+              "| Plan, receive | Across the pads, degrees | Pads' normal, degrees | Cube then stands off along x, mm | Paths | Smallest gap |", "|---|---|---|---|---|---|",
+              *[f"| {n.split('_')[-1][:-5]}, {k} | {a[0]:+.4f} | {a[1]:+.4f} | {next((r['aim']['cube_x_mm'] for r in body['plans'][n]['paths'] if (r.get('aim') or {}).get('receive') == int(k) and r['aim'].get('cube_x_mm')), 0.0):+.2f} | {len(v)} | {f(min(v)) if v else '-'} |" for n, k, a, v in D], ""]
     J = [(n, r) for n, p in body["plans"].items() for r in p["paths"] if r.get("start_jump_rad", 0) > body["settings"]["jump_named_from_rad"]]
     L += ["## Paths that do not begin where the arm is", "", "None." if not J else "The way from the arm's place to the first posture of the path was not measured:", *[f"- {n.split('_')[-1][:-5]}, step {r['op']}, {r['path']}, grip depth {r['grip_depth'] or '-'}: {r['start_jump_rad']:.2f} rad" for n, r in J], ""]
     L += ["\"(extra hull)\": the hull around a finger that the planner adds; the simulation does not have it. The words count it, as the planner does. \"Without the extra hull\" is the same smallest gap for all other parts; where both numbers are equal, a part that the simulation has comes just as close.", ""]
