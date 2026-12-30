@@ -347,6 +347,61 @@
    }
   }
  },
+ "the same records, cut otherwise (uniform and Jeffreys prior)": {
+  "short solve (ten made-up plans of ten turns, mean)": {
+   "all turns one group, all handling one group": [
+    0.783,
+    0.85
+   ],
+   "the four kinds that never failed, alone": [
+    0.734,
+    0.855
+   ]
+  },
+  "long solve 880021 (19 turns)": {
+   "all turns one group, all handling one group": [
+    0.634,
+    0.739
+   ],
+   "the four kinds that never failed, alone": [
+    0.592,
+    0.768
+   ]
+  },
+  "long solve 880020 (20 turns)": {
+   "all turns one group, all handling one group": [
+    0.615,
+    0.725
+   ],
+   "the four kinds that never failed, alone": [
+    0.561,
+    0.747
+   ]
+  }
+ },
+ "after 20 more tours like round 4's without a failure": {
+  "short solve (ten made-up plans of ten turns, mean)": {
+   "mean, by kind of operation": [
+    0.791,
+    0.872
+   ],
+   "late half turns alone, at least (one-sided 95 %)": 0.829
+  },
+  "long solve 880021 (19 turns)": {
+   "mean, by kind of operation": [
+    0.591,
+    0.719
+   ],
+   "late half turns alone, at least (one-sided 95 %)": 0.518
+  },
+  "long solve 880020 (20 turns)": {
+   "mean, by kind of operation": [
+    0.537,
+    0.673
+   ],
+   "late half turns alone, at least (one-sided 95 %)": 0.429
+  }
+ },
  "late aimed half turns, twist in degrees": [
   0.11,
   0.14,

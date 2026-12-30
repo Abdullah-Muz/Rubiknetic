@@ -93,6 +93,20 @@ def main() -> None:
             print(f"    {s}")
             for q, v in c.items():
                 print(f"      {q}: {v}")
+    # how much of this is the prior and the cut into groups; and what 20 more tours like those of round 4 would change, if none fails
+    n, k = add([r for s in ("AIM3", "PR4") for r in flown[s]]), {q: FAILED.get(("AIM3", q), 0) for q in KINDS}
+    more = add(flown["PR4"])
+    out["the same records, cut otherwise (uniform and Jeffreys prior)"], out["after 20 more tours like round 4's without a failure"] = {}, {}
+    print("\naimed tours, cut otherwise; and after 20 more tours like round 4's without a failure (uniform and Jeffreys prior)")
+    turns, handling = KINDS[2:], KINDS[:2]
+    for s, m in need.items():
+        two = [mean_power(sum(k[q] for q in turns), sum(n[q] for q in turns), sum(m[q] for q in turns), pr) * mean_power(0, sum(n[q] for q in handling), sum(m[q] for q in handling), pr) for pr in (1.0, 0.5)]
+        never = [math.prod(mean_power(0, n[q], m[q], pr) for q in KINDS if not k[q]) for pr in (1.0, 0.5)]
+        N2 = {q: n[q] + 2 * more[q] for q in KINDS}
+        then = [math.prod(mean_power(k[q], N2[q], m[q], pr) for q in KINDS) for pr in (1.0, 0.5)]
+        out["the same records, cut otherwise (uniform and Jeffreys prior)"][s] = a1 = {"all turns one group, all handling one group": [round(v, 3) for v in two], "the four kinds that never failed, alone": [round(v, 3) for v in never]}
+        out["after 20 more tours like round 4's without a failure"][s] = a2 = {"mean, by kind of operation": [round(v, 3) for v in then], "late half turns alone, at least (one-sided 95 %)": round((1 - bound(k["late half turn"], N2["late half turn"], 0.05)) ** m["late half turn"], 3)}
+        print(f"  {s}: {a1}; then: {a2}")
     # by the size of the twist and not by counting: late half turns with the angle
     R = [r for r in F.rows(a.data) if r["half"] and r["set"] in ("AIM3", "PR4") and r["pairs"] >= LATE]
     t2 = np.array([r["twist"] ** 2 for r in R])

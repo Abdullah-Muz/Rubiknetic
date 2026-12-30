@@ -151,9 +151,17 @@ def test_the_operations_of_round_4_are_those_of_its_report():
     assert n["handoff"] == 166 and n["carry"] == 47 and n["quarter turn"] + n["early half turn"] + n["late half turn"] == 60 and n["early half turn"] + n["late half turn"] == 27      # P-287
 
 
+def test_what_the_scored_run_could_change_and_what_is_only_the_prior():
+    r = RESULT["chance"]
+    a, b = (r["after 20 more tours like round 4's without a failure"][f"long solve {n} ({t} turns)"] for n, t in ((880021, 19), (880020, 20)))
+    assert a["mean, by kind of operation"] == [0.591, 0.719] and b["mean, by kind of operation"] == [0.537, 0.673]                # the reader's own reckoning gave the same
+    cut = r["the same records, cut otherwise (uniform and Jeffreys prior)"]["long solve 880020 (20 turns)"]
+    assert cut["all turns one group, all handling one group"][1] == pytest.approx(0.725, abs=0.001) and cut["the four kinds that never failed, alone"] == [0.561, 0.747]
+
+
 # ---- G6's verdict and today's robot ------------------------------------------------------------------------------------------------------------------------------------------------------------------
-def test_g6_as_it_is_would_fail_every_solve_of_todays_robot():
-    """g6_verdict.py:366 (branch g6-offline-tools) asks the judge without the plan's angles. Shown on a tour of round 4 that passed."""
+def test_g6_joined_with_todays_judge_would_fail_every_solve():
+    """Once joined with today's main: g6_verdict.py:366 (branch g6-offline-tools) asks the judge without the plan's angles. Shown on a tour of round 4 that passed. On its own branch the older judge does not know aiming at all and says nothing."""
     import aim_check
     import criteria as K
     rec = {**load(PR4 / "s28173.json"), "experiment": "G6S"}
