@@ -387,6 +387,16 @@ def test_manifest_config_and_skipped_draws_compared_with_the_registered_list(tmp
             res["problems"], res["problems"]
 
 
+def test_the_report_says_how_often_a_planned_path_touched(tmp_path):
+    """P-278 rule 1: the sentence stands in every report whose rules know the reason, 0 included."""
+    root, raw, out = _run(tmp_path, n=2, mode="scored")
+    voc = {**TEST_RULES["skipped_draw_reasons"], "path_touches": "separate"}
+    res = V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules(skipped_draw_reasons=voc)))
+    assert res["plans"]["separate"] == {"path_touches": 0} and res["plans"]["path_touches_note"].startswith("0 draw(s) replaced")
+    assert "The planner had accepted each of these plans" in res["plans"]["path_touches_note"]
+    assert "path_touches_note" not in V.verdict(out, **_kw(root, raw, mode="scored", list_rules=_rules()))["plans"]
+
+
 def test_plan_counts_clear_only_when_known_and_consistent(tmp_path):
     root, raw, out = _run(tmp_path, n=2, mode="scored")
     pc = V.UNRESOLVED_INPUTS["plan_counts"]

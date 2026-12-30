@@ -478,6 +478,15 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     if counts.get("d6_total") is not None:                      # P-187 #13 a: "separate" reasons (no_eligible_fault_op)
         res["plans"]["separate"] = counts["separate"]           # count toward the 5 % total as their own count (X-1
         res["plans"]["d6_total"] = counts["d6_total"]           # decided by P-188 X-1 a, scored_list.py)
+        if "path_touches" in counts["separate"]:                # P-278 rule 1: every G4 report says it, 0 included
+            res["plans"]["path_touches_note"] = (
+                f"{counts['separate']['path_touches']} draw(s) replaced because a path of the compiled plan touches (gap check, "
+                "P-278). The planner had accepted each of these plans: a fault of the planner, to be stated beside G4 item 2 "
+                "(only feasible, collision-checked actions)")
+        if "target_out_of_reach" in counts["separate"]:         # user decision (Y2): said in every report, 0 included
+            res["plans"]["target_out_of_reach_note"] = (
+                f"{counts['separate']['target_out_of_reach']} draw(s) replaced because arm A cannot reach a turned target (P-277) of the "
+                "compiled plan; the planner checks the planned pose only")
         if n_draws:
             fr = counts["d6_total"] / n_draws
             res["plans"].update(fraction=fr, above_stop_fraction=fr > C.EXCLUSION_STOP_FRACTION,
