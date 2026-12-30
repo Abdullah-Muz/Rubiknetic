@@ -1,0 +1,8 @@
+D45 trial C0-12-1 (C0: B axial grasp target short by s, A from -x, k = 1 (D26 F2, F2_SHORT_M = s, RETURN = False))
+  executor handoff seed 29826 hold c1 fault F2 fault_op None stop_after None constants {'RETURN': False, 'F2_SHORT_M': 0.012} hook None
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+D45 C0-12-1: label held (None), prefix None, stop-and-report none, wall 402 s -> /mnt/c/dev/Rubiknetic/experiments/D45_drop_injection/runs/C0-12-1
+C0-12-1 exit 0

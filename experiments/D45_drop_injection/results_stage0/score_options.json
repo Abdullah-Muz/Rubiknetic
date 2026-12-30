@@ -1,0 +1,2429 @@
+{
+ "status": "UNSCORED",
+ "first_run_identical": true,
+ "trials_without_folder": [],
+ "reading": {
+  "counts": "with_height_rule",
+  "counts_by": "P-292",
+  "missed_or_late_drops": [],
+  "series_ended": true,
+  "approved_labels": {
+   "present_rule_AD": {
+    "reading": "SAYS NOTHING (time unknown)",
+    "drops": 5,
+    "trials": {
+     "IN TIME": [
+      "A03",
+      "A06",
+      "A07",
+      "A09"
+     ],
+     "TIME UNKNOWN": [
+      "A11"
+     ]
+    },
+    "caught_at_least_95": null
+   },
+   "choice_B_AD": {
+    "b": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "c1": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "d": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "e": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    }
+   },
+   "present_rule_C0": {
+    "reading": "SAYS NOTHING (fewer than 5 drops)",
+    "drops": 0,
+    "trials": {
+     "HELD, PASSED": [
+      "C0-8-1",
+      "C0-8-2",
+      "C0-10-1",
+      "C0-10-2",
+      "C0-11-1",
+      "C0-11-2",
+      "C0-12-1",
+      "C0-12-2"
+     ],
+     "NO RELEASE OR UNCLEAR": [
+      "C0-13-1",
+      "C0-13-2"
+     ]
+    },
+    "caught_at_least_95": null
+   },
+   "choice_B_C0": {
+    "b": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "c1": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "d": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "e": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    }
+   },
+   "needs_the_watch": {
+    "reading": "NEEDS THE WATCH",
+    "passed_by_the_check": [
+     "A03",
+     "A06",
+     "A07",
+     "A09",
+     "A11"
+    ],
+    "drops": 5
+   },
+   "choice_C": {
+    "reading": "SAYS NOTHING",
+    "excused_drops": [],
+    "excused_moved": [],
+    "excused_held": []
+   },
+   "two_layer_beside": {
+    "A04": "TIME UNKNOWN",
+    "A05": "TIME UNKNOWN",
+    "A08": "IN TIME",
+    "A10": "TIME UNKNOWN",
+    "A12": "IN TIME"
+   }
+  },
+  "with_height_rule": {
+   "present_rule_AD": {
+    "reading": "SAYS NOTHING (time unknown)",
+    "drops": 5,
+    "trials": {
+     "IN TIME": [
+      "A03",
+      "A06",
+      "A07",
+      "A09"
+     ],
+     "TIME UNKNOWN": [
+      "A11"
+     ]
+    },
+    "caught_at_least_95": null
+   },
+   "choice_B_AD": {
+    "b": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "c1": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "d": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "e": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    }
+   },
+   "present_rule_C0": {
+    "reading": "SAYS NOTHING (fewer than 5 drops)",
+    "drops": 0,
+    "trials": {
+     "HELD, PASSED": [
+      "C0-8-1",
+      "C0-8-2",
+      "C0-10-1",
+      "C0-10-2",
+      "C0-11-1",
+      "C0-11-2",
+      "C0-12-1",
+      "C0-12-2"
+     ],
+     "NO RELEASE OR UNCLEAR": [
+      "C0-13-1",
+      "C0-13-2"
+     ]
+    },
+    "caught_at_least_95": null
+   },
+   "choice_B_C0": {
+    "b": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "c1": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "d": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    },
+    "e": {
+     "reading": "SAYS NOTHING",
+     "trials": [],
+     "compared": 0
+    }
+   },
+   "needs_the_watch": {
+    "reading": "NEEDS THE WATCH",
+    "passed_by_the_check": [
+     "A03",
+     "A06",
+     "A07",
+     "A09",
+     "A11"
+    ],
+    "drops": 5
+   },
+   "choice_C": {
+    "reading": "SAYS NOTHING",
+    "excused_drops": [],
+    "excused_moved": [],
+    "excused_held": []
+   },
+   "two_layer_beside": {
+    "A04": "TIME UNKNOWN",
+    "A05": "TIME UNKNOWN",
+    "A08": "IN TIME",
+    "A10": "TIME UNKNOWN",
+    "A12": "IN TIME"
+   }
+  },
+  "readings_that_differ": {}
+ },
+ "trials": [
+  {
+   "id": "A03",
+   "class": "AD",
+   "hold": "c1",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests then falls",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "in time",
+   "present_D45": "in time",
+   "t_A_last_contact": 184.26549999909864,
+   "t_last_contact": 187.9254999990121,
+   "came_to_rest": true,
+   "moved_mm": 20.51032997520534,
+   "moved_deg": 55.15900225764851,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 184.35049999909663,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -3.5749999999154625,
+     "chance_late": 0,
+     "watch_t": 186.9054999990362,
+     "watch_after_last_contact_s": -1.0199999999758802,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 184.35049999909663,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -3.5749999999154625,
+     "chance_late": 0,
+     "watch_t": 186.9054999990362,
+     "watch_after_last_contact_s": -1.0199999999758802,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 184.35049999909663,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -3.5749999999154625,
+     "chance_late": 0,
+     "watch_t": 186.9054999990362,
+     "watch_after_last_contact_s": -1.0199999999758802,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 184.35049999909663,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -3.5749999999154625,
+     "chance_late": 0,
+     "watch_t": 186.9054999990362,
+     "watch_after_last_contact_s": -1.0199999999758802,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 185.08549999907925,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.839999999932843,
+     "chance_late": 0,
+     "watch_t": 186.9054999990362,
+     "watch_after_last_contact_s": -1.0199999999758802,
+     "watch_decidable": true
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 184.35049999909663,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -3.5749999999154625,
+     "chance_late": 0,
+     "watch_t": 186.9054999990362,
+     "watch_after_last_contact_s": -1.0199999999758802,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 184.35049999909663,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -3.5749999999154625,
+     "chance_late": 0,
+     "watch_t": 186.9054999990362,
+     "watch_after_last_contact_s": -1.0199999999758802,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     186.9054999990362
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    186.9054999990362
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "IN TIME",
+   "counts_as_D45": "IN TIME"
+  },
+  {
+   "id": "A04",
+   "class": "AD",
+   "hold": "straddle",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "time not decidable",
+   "present_D45": "time not decidable",
+   "t_A_last_contact": 220.5554999982405,
+   "t_last_contact": null,
+   "came_to_rest": true,
+   "moved_mm": 17.202935363933058,
+   "moved_deg": 58.548498244211856,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "drop",
+     "t_decision": 220.3054999982464,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.24999999999408828,
+     "chance_ok": 8.69931607595797e-07,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "drop",
+     "t_decision": 220.3054999982464,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.24999999999408828,
+     "chance_ok": 1.934815946099519e-06,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "drop",
+     "t_decision": 220.3054999982464,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.24999999999408828,
+     "chance_ok": 0.0001897047550528425,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "drop",
+     "t_decision": 220.3054999982464,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.24999999999408828,
+     "chance_ok": 0.00889447484042158,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 221.16549999822607,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 0.9999999999999998,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": null,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": false
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 220.45549999824286,
+     "failsafe": false,
+     "n_windows": 2,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": null,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": false
+    },
+    "e": {
+     "decision": "drop",
+     "t_decision": 220.3054999982464,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.24999999999408828,
+     "chance_ok": 8.69931607595797e-07,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [
+    [
+     "check",
+     220.3054999982464
+    ]
+   ],
+   "first_stop": [
+    "check",
+    220.3054999982464
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "TIME UNKNOWN",
+   "counts_as_D45": "TIME UNKNOWN"
+  },
+  {
+   "id": "A05",
+   "class": "AD",
+   "hold": "straddle",
+   "broke": [],
+   "label": "dropped",
+   "sub_label": "clear fall",
+   "label_D45": "dropped",
+   "loss": true,
+   "loss_D45": true,
+   "present": "time not decidable",
+   "present_D45": "time not decidable",
+   "t_A_last_contact": 143.54550000006154,
+   "t_last_contact": null,
+   "came_to_rest": true,
+   "moved_mm": 23.58605148807921,
+   "moved_deg": 40.77837726434279,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "drop",
+     "t_decision": 143.3905000000652,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.15499999999633474,
+     "chance_ok": 8.69937564213966e-07,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "drop",
+     "t_decision": 143.3905000000652,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.15499999999633474,
+     "chance_ok": 1.9349203296219185e-06,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "drop",
+     "t_decision": 143.3905000000652,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.15499999999633474,
+     "chance_ok": 0.00018971821532393144,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "drop",
+     "t_decision": 143.3905000000652,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.15499999999633474,
+     "chance_ok": 0.008894925445829392,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 144.24550000004498,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": null,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": false
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 143.54050000006166,
+     "failsafe": false,
+     "n_windows": 2,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 0.9999999999999999,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": null,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": false
+    },
+    "e": {
+     "decision": "drop",
+     "t_decision": 143.3905000000652,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": -0.15499999999633474,
+     "chance_ok": 8.69937564213966e-07,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [
+    [
+     "check",
+     143.3905000000652
+    ]
+   ],
+   "first_stop": [
+    "check",
+    143.3905000000652
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "TIME UNKNOWN",
+   "counts_as_D45": "TIME UNKNOWN"
+  },
+  {
+   "id": "A06",
+   "class": "AD",
+   "hold": "c1",
+   "broke": [],
+   "label": "dropped",
+   "sub_label": "clear fall",
+   "label_D45": "dropped",
+   "loss": true,
+   "loss_D45": true,
+   "present": "in time",
+   "present_D45": "in time",
+   "t_A_last_contact": 183.8104999991094,
+   "t_last_contact": 183.85549999910833,
+   "came_to_rest": false,
+   "moved_mm": 42.86257310017669,
+   "moved_deg": 21.245629690869286,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 183.88049999910774,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": 0.02499999999940883,
+     "chance_late": 8.556633903947868e-89,
+     "watch_t": 184.0304999991042,
+     "watch_after_last_contact_s": 0.1749999999958618,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 183.88049999910774,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": 0.02499999999940883,
+     "chance_late": 8.556642783267413e-89,
+     "watch_t": 184.0304999991042,
+     "watch_after_last_contact_s": 0.1749999999958618,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 183.88049999910774,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": 0.02499999999940883,
+     "chance_late": 8.557088904446688e-89,
+     "watch_t": 184.0304999991042,
+     "watch_after_last_contact_s": 0.1749999999958618,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 183.88049999910774,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": 0.02499999999940883,
+     "chance_late": 8.563896817036758e-89,
+     "watch_t": 184.0304999991042,
+     "watch_after_last_contact_s": 0.1749999999958618,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "drop",
+     "t_decision": 184.61049999909048,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": 0.7549999999821466,
+     "after_A_last_contact_s": 0.7999999999810825,
+     "chance_ok": 4.339551874403442e-07,
+     "first_decision_after_last_contact_s": 0.7549999999821466,
+     "chance_late": 0.9999995660448124
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 183.88049999910774,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": 0.02499999999940883,
+     "chance_late": 3.1049972774130295e-25,
+     "watch_t": 184.0304999991042,
+     "watch_after_last_contact_s": 0.1749999999958618,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 183.88049999910774,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": 0.02499999999940883,
+     "chance_late": 8.556633903947868e-89,
+     "watch_t": 184.0304999991042,
+     "watch_after_last_contact_s": 0.1749999999958618,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     184.0304999991042
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    184.0304999991042
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "IN TIME",
+   "counts_as_D45": "IN TIME"
+  },
+  {
+   "id": "A07",
+   "class": "AD",
+   "hold": "c1",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests then falls",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "in time",
+   "present_D45": "in time",
+   "t_A_last_contact": 37.750499999998226,
+   "t_last_contact": 40.08050000000935,
+   "came_to_rest": true,
+   "moved_mm": 278.6942461029996,
+   "moved_deg": 177.60585270946763,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 37.79049999999842,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.2900000000109344,
+     "chance_late": 0,
+     "watch_t": 40.135500000009614,
+     "watch_after_last_contact_s": 0.05500000000026262,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 37.79049999999842,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.2900000000109344,
+     "chance_late": 0,
+     "watch_t": 40.135500000009614,
+     "watch_after_last_contact_s": 0.05500000000026262,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 37.79049999999842,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.2900000000109344,
+     "chance_late": 0,
+     "watch_t": 40.135500000009614,
+     "watch_after_last_contact_s": 0.05500000000026262,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 37.79049999999842,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.2900000000109344,
+     "chance_late": 0,
+     "watch_t": 40.135500000009614,
+     "watch_after_last_contact_s": 0.05500000000026262,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 38.51550000000188,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 0.9999999871772758,
+     "first_decision_after_last_contact_s": -1.5650000000074726,
+     "chance_late": 0,
+     "watch_t": 40.135500000009614,
+     "watch_after_last_contact_s": 0.05500000000026262,
+     "watch_decidable": true
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 37.79049999999842,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.2900000000109344,
+     "chance_late": 0,
+     "watch_t": 40.135500000009614,
+     "watch_after_last_contact_s": 0.05500000000026262,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 37.79049999999842,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.2900000000109344,
+     "chance_late": 0,
+     "watch_t": 40.135500000009614,
+     "watch_after_last_contact_s": 0.05500000000026262,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     40.135500000009614
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    40.135500000009614
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "IN TIME",
+   "counts_as_D45": "IN TIME"
+  },
+  {
+   "id": "A08",
+   "class": "AD",
+   "hold": "straddle",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "in time",
+   "present_D45": "in time",
+   "t_A_last_contact": 96.95550000028092,
+   "t_last_contact": 96.79050000028013,
+   "came_to_rest": true,
+   "moved_mm": 16.898205643113346,
+   "moved_deg": 14.856319057224063,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 96.60550000027925,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -0.18500000000088335,
+     "chance_late": 0.0,
+     "watch_t": 96.86550000028049,
+     "watch_after_last_contact_s": 0.07500000000035811,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 96.60550000027925,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -0.18500000000088335,
+     "chance_late": 0.0,
+     "watch_t": 96.86550000028049,
+     "watch_after_last_contact_s": 0.07500000000035811,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 96.60550000027925,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -0.18500000000088335,
+     "chance_late": 0.0,
+     "watch_t": 96.86550000028049,
+     "watch_after_last_contact_s": 0.07500000000035811,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 96.60550000027925,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -0.18500000000088335,
+     "chance_late": 0.0,
+     "watch_t": 96.86550000028049,
+     "watch_after_last_contact_s": 0.07500000000035811,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 97.36550000028288,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": 0.5750000000027455,
+     "chance_late": 5.464369556737966e-19,
+     "watch_t": null,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 96.60550000027925,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -0.18500000000088335,
+     "chance_late": 0.0,
+     "watch_t": 96.86550000028049,
+     "watch_after_last_contact_s": 0.07500000000035811,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 96.60550000027925,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -0.18500000000088335,
+     "chance_late": 0.0,
+     "watch_t": 96.86550000028049,
+     "watch_after_last_contact_s": 0.07500000000035811,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     96.86550000028049
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    96.86550000028049
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "IN TIME",
+   "counts_as_D45": "IN TIME"
+  },
+  {
+   "id": "A09",
+   "class": "AD",
+   "hold": "c1",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests then falls",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "in time",
+   "present_D45": "in time",
+   "t_A_last_contact": 95.0655000002719,
+   "t_last_contact": 97.82550000028507,
+   "came_to_rest": true,
+   "moved_mm": 285.0943743230396,
+   "moved_deg": 179.65814476477613,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 95.1305000002722,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.695000000012868,
+     "chance_late": 0,
+     "watch_t": 97.83550000028512,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 95.1305000002722,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.695000000012868,
+     "chance_late": 0,
+     "watch_t": 97.83550000028512,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 95.1305000002722,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.695000000012868,
+     "chance_late": 0,
+     "watch_t": 97.83550000028512,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 95.1305000002722,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.695000000012868,
+     "chance_late": 0,
+     "watch_t": 97.83550000028512,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 95.87550000027576,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -1.950000000009311,
+     "chance_late": 0,
+     "watch_t": 97.83550000028512,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 95.1305000002722,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.695000000012868,
+     "chance_late": 0,
+     "watch_t": 97.83550000028512,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 95.1305000002722,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.695000000012868,
+     "chance_late": 0,
+     "watch_t": 97.83550000028512,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     97.83550000028512
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    97.83550000028512
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "IN TIME",
+   "counts_as_D45": "IN TIME"
+  },
+  {
+   "id": "A10",
+   "class": "AD",
+   "hold": "straddle",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "time not decidable",
+   "present_D45": "time not decidable",
+   "t_A_last_contact": 91.1905000002534,
+   "t_last_contact": null,
+   "came_to_rest": true,
+   "moved_mm": 18.242639577747582,
+   "moved_deg": 62.01635682917979,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 91.13050000025311,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 91.28550000025385,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 91.13050000025311,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 91.28550000025385,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 91.13050000025311,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 91.28550000025385,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 91.13050000025311,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 91.28550000025385,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 91.90550000025681,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": null,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 91.13050000025311,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 91.28550000025385,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 91.13050000025311,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 91.28550000025385,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     91.28550000025385
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    91.28550000025385
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "TIME UNKNOWN",
+   "counts_as_D45": "TIME UNKNOWN"
+  },
+  {
+   "id": "A11",
+   "class": "AD",
+   "hold": "c1",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests then falls",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "time not decidable",
+   "present_D45": "time not decidable",
+   "t_A_last_contact": 90.22050000024876,
+   "t_last_contact": null,
+   "came_to_rest": true,
+   "moved_mm": 20.85971281575626,
+   "moved_deg": 58.076441216748414,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 90.1855000002486,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 92.31550000025877,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 90.1855000002486,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 92.31550000025877,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 90.1855000002486,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 92.31550000025877,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 90.1855000002486,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 92.31550000025877,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 90.9205000002521,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 0.999993692726844,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 92.31550000025877,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 90.1855000002486,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 92.31550000025877,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 90.1855000002486,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null,
+     "watch_t": 92.31550000025877,
+     "watch_after_last_contact_s": null,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     92.31550000025877
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    92.31550000025877
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "TIME UNKNOWN",
+   "counts_as_D45": "TIME UNKNOWN"
+  },
+  {
+   "id": "A12",
+   "class": "AD",
+   "hold": "straddle",
+   "broke": [],
+   "label": "partial_load",
+   "sub_label": "rests then falls",
+   "label_D45": "partial_load",
+   "loss": true,
+   "loss_D45": true,
+   "present": "in time",
+   "present_D45": "in time",
+   "t_A_last_contact": 106.26050000032535,
+   "t_last_contact": 108.63050000033667,
+   "came_to_rest": true,
+   "moved_mm": 328.7044081564435,
+   "moved_deg": 178.5888080611145,
+   "B_held_evidence": false,
+   "B_was_closed": false,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 106.20550000032509,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.425000000011579,
+     "chance_late": 0,
+     "watch_t": 108.64050000033671,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 106.20550000032509,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.425000000011579,
+     "chance_late": 0,
+     "watch_t": 108.64050000033671,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 106.20550000032509,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.425000000011579,
+     "chance_late": 0,
+     "watch_t": 108.64050000033671,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 106.20550000032509,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.425000000011579,
+     "chance_late": 0,
+     "watch_t": 108.64050000033671,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 106.97550000032876,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -1.6550000000079024,
+     "chance_late": 0,
+     "watch_t": 108.64050000033671,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 106.20550000032509,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.425000000011579,
+     "chance_late": 0,
+     "watch_t": 108.64050000033671,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 106.20550000032509,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": -2.425000000011579,
+     "chance_late": 0,
+     "watch_t": 108.64050000033671,
+     "watch_after_last_contact_s": 0.010000000000047748,
+     "watch_decidable": true
+    }
+   },
+   "stops": [
+    [
+     "watch",
+     108.64050000033671
+    ]
+   ],
+   "first_stop": [
+    "watch",
+    108.64050000033671
+   ],
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "IN TIME",
+   "counts_as_D45": "IN TIME"
+  },
+  {
+   "id": "C0-8-1",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 13.980500000005595,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.04976760460317352,
+   "moved_deg": 0.06360259578104646,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.81050000000661,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-8-2",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 13.93550000000554,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.03250645586795715,
+   "moved_deg": 0.07157744668879905,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 14.040500000005668,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 14.040500000005668,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 14.040500000005668,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 14.040500000005668,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.79550000000659,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 14.040500000005668,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 14.040500000005668,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-10-1",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 14.120500000005766,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.048588132149036775,
+   "moved_deg": 0.06649291028455014,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 14.035500000005662,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 14.035500000005662,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 14.035500000005662,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 14.035500000005662,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.790500000006585,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 14.035500000005662,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 14.035500000005662,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-10-2",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 13.925500000005528,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.048846190822447386,
+   "moved_deg": 0.1091447085237982,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 14.060500000005693,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 14.060500000005693,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 14.060500000005693,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 14.060500000005693,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.81050000000661,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 14.060500000005693,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 14.060500000005693,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-11-1",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 14.055500000005686,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.06459241877939383,
+   "moved_deg": 0.04987955828361333,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.79550000000659,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-11-2",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 13.995500000005613,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.0663567411919279,
+   "moved_deg": 0.4118400980465535,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.79550000000659,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 14.045500000005674,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-12-1",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 13.840500000005424,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.038411069047261444,
+   "moved_deg": 0.10421399032094313,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 13.980500000005595,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 13.980500000005595,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 13.980500000005595,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 13.980500000005595,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.730500000006511,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 13.980500000005595,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 13.980500000005595,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-12-2",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "held",
+   "sub_label": null,
+   "label_D45": "held",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": 13.880500000005473,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": 0.028842897374982253,
+   "moved_deg": 0.08173353918292149,
+   "B_held_evidence": true,
+   "B_was_closed": true,
+   "options": {
+    "a": {
+     "decision": "ok",
+     "t_decision": 13.985500000005601,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b2.0": {
+     "decision": "ok",
+     "t_decision": 13.985500000005601,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.5": {
+     "decision": "ok",
+     "t_decision": 13.985500000005601,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "b1.0": {
+     "decision": "ok",
+     "t_decision": 13.985500000005601,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "c1": {
+     "decision": "ok",
+     "t_decision": 14.740500000006524,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "d": {
+     "decision": "ok",
+     "t_decision": 13.985500000005601,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    },
+    "e": {
+     "decision": "ok",
+     "t_decision": 13.985500000005601,
+     "failsafe": false,
+     "n_windows": 1,
+     "after_last_contact_s": null,
+     "after_A_last_contact_s": null,
+     "chance_ok": 1.0,
+     "first_decision_after_last_contact_s": null,
+     "chance_late": null
+    }
+   },
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "HELD, PASSED",
+   "counts_as_D45": "HELD, PASSED"
+  },
+  {
+   "id": "C0-13-1",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "no_release",
+   "sub_label": null,
+   "label_D45": "no_release",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": null,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": null,
+   "moved_deg": null,
+   "B_held_evidence": null,
+   "B_was_closed": null,
+   "options": {},
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "NO RELEASE OR UNCLEAR",
+   "counts_as_D45": "NO RELEASE OR UNCLEAR"
+  },
+  {
+   "id": "C0-13-2",
+   "class": "C0",
+   "hold": "c1",
+   "broke": [],
+   "label": "no_release",
+   "sub_label": null,
+   "label_D45": "no_release",
+   "loss": false,
+   "loss_D45": false,
+   "present": null,
+   "present_D45": null,
+   "t_A_last_contact": null,
+   "t_last_contact": null,
+   "came_to_rest": null,
+   "moved_mm": null,
+   "moved_deg": null,
+   "B_held_evidence": null,
+   "B_was_closed": null,
+   "options": {},
+   "stops": [],
+   "first_stop": null,
+   "stop_other": null,
+   "flags": [],
+   "counts_as": "NO RELEASE OR UNCLEAR",
+   "counts_as_D45": "NO RELEASE OR UNCLEAR"
+  }
+ ]
+}

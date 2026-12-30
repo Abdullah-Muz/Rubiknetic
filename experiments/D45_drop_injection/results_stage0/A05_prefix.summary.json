@@ -1,0 +1,149 @@
+{
+ "status": "UNSCORED development tooling (D45 inject.py); PROPOSAL, not approved to run",
+ "spec": {
+  "id": "A05_prefix",
+  "class": "AD",
+  "what": "A/D: TF5 at an E_z b_receive (A's ramped release after H1, before B closes)",
+  "executor": "seq_tour",
+  "stage": 0,
+  "seed": 28150,
+  "hold": "straddle",
+  "fault": null,
+  "fault_op": null,
+  "plan": "results/compiled/pilot_d10/seq_528150.json",
+  "k": 5,
+  "stop_after": 5,
+  "module_constants": {},
+  "hook": null,
+  "status": "UNSCORED development tooling (D45 inject.py); PROPOSAL, not approved to run",
+  "op": 7,
+  "phases": {
+   "window_start": "H1_5",
+   "release": "H4_5",
+   "h3": "H3_5(#\\d+)?",
+   "handoff_end": "H6_5",
+   "p1": "P1_5"
+  },
+  "prefix_check_of": "A05"
+ },
+ "plan": {
+  "plan_path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/pilot_d10/seq_528150.json",
+  "plan_sha256": "997dcfa8cf2bdc3d1da35c82d1ce4dfda381079bfad06e1343a9df77aa7af92d"
+ },
+ "hooks": {
+  "Handoff.__init__": "/mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/handoff.py",
+  "TwoArm.ctrl_step": "/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py"
+ },
+ "ctrl_step_overrides": [
+  "rca_run.RCAArm.ctrl_step"
+ ],
+ "wall_s": 1766.55828547501,
+ "peak_rss_mb": 587.4296875,
+ "ctrl_steps_hooked": 272491,
+ "audited_sim_steps": 272491,
+ "every_sim_step_hooked": true,
+ "audit_window": {
+  "t0": null,
+  "t1": null,
+  "rows": 0,
+  "audit_hook_wall_s": 0.0
+ },
+ "hook_write": null,
+ "columns": {
+  "t": [
+   0,
+   1
+  ],
+  "mon_k": [
+   1,
+   2
+  ],
+  "phase_idx": [
+   2,
+   3
+  ],
+  "qgA": [
+   3,
+   4
+  ],
+  "ctrl_gA": [
+   4,
+   5
+  ],
+  "actf_gA": [
+   5,
+   6
+  ],
+  "apA_mm": [
+   6,
+   7
+  ],
+  "qgB": [
+   7,
+   8
+  ],
+  "ctrl_gB": [
+   8,
+   9
+  ],
+  "actf_gB": [
+   9,
+   10
+  ],
+  "apB_mm": [
+   10,
+   11
+  ],
+  "tip_fn": [
+   11,
+   15
+  ],
+  "tip_ft_world": [
+   15,
+   27
+  ],
+  "core_world": [
+   27,
+   30
+  ],
+  "core_p_A": [
+   30,
+   33
+  ],
+  "core_R_A": [
+   33,
+   42
+  ],
+  "core_p_B": [
+   42,
+   45
+  ],
+  "core_R_B": [
+   45,
+   54
+  ],
+  "forcerange_gB": [
+   54,
+   56
+  ]
+ },
+ "phase_names": [],
+ "git_head": "fc8bbf3252920367adfe8e102cf1cb5174e378fa",
+ "frozen_porcelain": [],
+ "robot_switches": {
+  "AIM": false,
+  "A7D_FINGERS": false
+ },
+ "stop": "first step of phase P1_5 at t=136.2455",
+ "prefix_bitwise": {
+  "precision": "bitwise (float64 bit patterns)",
+  "cut_phase": "P1_5",
+  "first_mismatch": null,
+  "trace_rows_compared": 25870,
+  "trace_identical": true,
+  "signal_keys_compared": 302,
+  "signals_identical": true,
+  "identical": true
+ },
+ "stop_and_report": []
+}
