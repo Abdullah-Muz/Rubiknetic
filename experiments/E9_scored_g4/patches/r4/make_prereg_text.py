@@ -458,12 +458,12 @@ def load(path: Path, name: str):
     return m
 
 
-def make(state: Path) -> tuple[str, str]:
+def make(state: Path, commits_to: str = "HEAD") -> tuple[str, str]:
     cand = (state / CANDIDATE).read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(cand).hexdigest() != CANDIDATE_SHA:
         raise SystemExit("REFUSED: the candidate in STATE is not the one that apply_r4.sh gives with the default YES")
     filled = pilot_values(state)
-    table = subprocess.run([sys.executable, "-B", str(HERE / "frozen_commits.py"), "--repo", str(state)], capture_output=True, text=True, encoding="utf-8")
+    table = subprocess.run([sys.executable, "-B", str(HERE / "frozen_commits.py"), "--repo", str(state), "--to", commits_to], capture_output=True, text=True, encoding="utf-8")
     if table.returncode:
         raise SystemExit(f"REFUSED: frozen_commits.py: {table.stderr.strip()}")
     s = filled[filled.index("**Status: DRAFT PROPOSAL"):filled.index("## Appendix Y.")]
@@ -585,6 +585,7 @@ As you read them:
 3. **A lost tour whose repeat is not identical** makes the test invalid, which is no pass either, but would allow a new test.
 4. **What ended a start** is written down by the assistant from the logs. The program checks what it can see by itself: errors of our own in the logs, missing causes, missing repeats.
 5. **A power cut while the log of the repeats is being written** would make the test invalid instead of being resumed. Nothing repairs that yet.
+6. **A planned-fault tour that neither passed nor failed** (it broke off, or the two judges disagree) is not in your words of rule 5. You are asked before the scored run starts.
 
 **What was added to the programs after your yes, so that they do what you read** (none of it has been read by a second reader or applied):
 
@@ -615,9 +616,10 @@ def main(argv=None) -> int:
     ap.add_argument("--state", type=Path, required=True)
     ap.add_argument("--text", type=Path, required=True)
     ap.add_argument("--words", type=Path, required=True)
+    ap.add_argument("--commits-to", default="HEAD", help="last commit of the list of commits (section 0, item 12). On the review branch and at the freeze: main before the first freeze patch, because the patches stand in the list as such")
     ap.add_argument("--again", action="store_true", help="write over the two files")
     a = ap.parse_args(argv)
-    text, page = make(a.state.resolve())
+    text, page = make(a.state.resolve(), a.commits_to)
     if a.what == "check":
         bad = [str(p) for p, want in ((a.text, text), (a.words, page)) if not p.is_file() or p.read_bytes().replace(b"\r\n", b"\n") != want.encode()]
         print("DIFFERENT: " + ", ".join(bad) if bad else "Both files are what the state gives.")

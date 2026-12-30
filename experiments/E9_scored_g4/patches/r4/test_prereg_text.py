@@ -5,6 +5,7 @@ In the finished trial state of apply_r4.sh (test_r4.sh, group 3) both files are 
 """
 import hashlib
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -59,6 +60,9 @@ def test_the_state_gives_exactly_these_files():
     cand = (REPO / M.CANDIDATE).read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(cand).hexdigest() != M.CANDIDATE_SHA:
         pytest.skip("not the finished trial state: the candidate here is another one")
+    log = subprocess.run(["git", "-c", "safe.directory=*", "-C", str(REPO), "log", "--format=%s", "-40"], capture_output=True, text=True, encoding="utf-8").stdout
+    if "trial: step 6" not in log:
+        pytest.skip("not a trial state of apply_r4.sh: here make_prereg_text.py needs --commits-to")
     text, page = M.make(REPO)
     assert text == TEXT and page == PAGE
 

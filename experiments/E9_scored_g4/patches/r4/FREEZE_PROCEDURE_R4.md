@@ -54,7 +54,7 @@ EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE
 
 ```bash
 # 5 (step 8), on the review branch, WSL; the draft is a frozen path, the page goes beside the patches
-python -B experiments/E9_scored_g4/patches/r4/make_prereg_text.py make --again --state . --text "$DRAFT" --words experiments/E9_scored_g4/patches/r4/WORDS_FOR_THE_USER_R4.md
+python -B experiments/E9_scored_g4/patches/r4/make_prereg_text.py make --again --state . --commits-to <main before step 3> --text "$DRAFT" --words experiments/E9_scored_g4/patches/r4/WORDS_FOR_THE_USER_R4.md
 ```
 `PREREG_TEXT_R4_DRAFT.md` is what it gives today; `test_prereg_text.py` (group 3 of `test_r4.sh`) makes it again and compares.
 

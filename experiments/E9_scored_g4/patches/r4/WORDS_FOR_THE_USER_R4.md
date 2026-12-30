@@ -114,6 +114,7 @@ As you read them:
 3. **A lost tour whose repeat is not identical** makes the test invalid, which is no pass either, but would allow a new test.
 4. **What ended a start** is written down by the assistant from the logs. The program checks what it can see by itself: errors of our own in the logs, missing causes, missing repeats.
 5. **A power cut while the log of the repeats is being written** would make the test invalid instead of being resumed. Nothing repairs that yet.
+6. **A planned-fault tour that neither passed nor failed** (it broke off, or the two judges disagree) is not in your words of rule 5. You are asked before the scored run starts.
 
 **What was added to the programs after your yes, so that they do what you read** (none of it has been read by a second reader or applied):
 
