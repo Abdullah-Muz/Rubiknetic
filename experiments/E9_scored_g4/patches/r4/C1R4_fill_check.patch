@@ -89,7 +89,7 @@ index 53e47852..c269f460 100644
  
  
 diff --git a/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py b/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
-index 00dc4fbd..39413982 100644
+index 00dc4fbd..63be1101 100644
 --- a/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
 +++ b/experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
 @@ -2,7 +2,9 @@
@@ -162,3 +162,12 @@ index 00dc4fbd..39413982 100644
  
  
  # question 4 (2): the ack file or the draft missing
+@@ -121,6 +149,6 @@ def test_unlisted_file_is_not_read_and_unusable_inputs_are_refused(tmp_path, cap
+     r = _repo(tmp_path)
+     (r / "other.py").write_text("# ⟦FILL⟧ P-999\n", encoding="utf-8")
+     assert _run(r, capsys) == (0, [])
+-    assert FC.main(["--repo", str(tmp_path / "nowhere")]) == 2
++    assert FC.main(["--repo", str(tmp_path / "nowhere"), "--provenance", "x"]) == 2
+     (r / FC.DECISION_LOG).unlink()
+-    assert FC.main(["--repo", str(r)]) == 2
++    assert FC.main(["--repo", str(r), "--provenance", "x"]) == 2

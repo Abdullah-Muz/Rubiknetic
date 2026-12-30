@@ -43,7 +43,7 @@ index 05e0848c..94d964be 100644
      rows = cli_regress["e_carry_slip"]["carries"]
      cc = RP.criteria_carry_report(RP.records(ctx), Cb, rows)
 diff --git a/tests/test_freeze_groups.py b/tests/test_freeze_groups.py
-index 9d7d2d6c..19a3f765 100644
+index 9d7d2d6c..c9773781 100644
 --- a/tests/test_freeze_groups.py
 +++ b/tests/test_freeze_groups.py
 @@ -4,6 +4,7 @@ from __future__ import annotations
@@ -78,8 +78,8 @@ index 9d7d2d6c..19a3f765 100644
 +    assert gr["OFFLINE"] == list(FG.OFFLINE_FILES) == ["experiments/D36_pilot_report/test_report.py",          # P-190
 +                                                       "experiments/D36_pilot_report/test_pr2_report.py",      # P-200 (4)
 +                                                       "tests/test_d45_inject.py"]
-+    own = {f for f in sum(gr.values(), []) if re.search(r"^def test_no_mujoco", (REPO / f).read_text(encoding="utf-8"), re.M)}
-+    assert own == set(FG.OFFLINE_FILES)                              # every file with such a proof is in the process where it can hold
++    own = {f for f in sum(gr.values(), []) if re.search(r'^    assert "mujoco" not in sys\.modules', (REPO / f).read_text(encoding="utf-8"), re.M)}
++    assert own == set(FG.OFFLINE_FILES)                              # every file that asks its own process is where it can hold (others ask a child process)
 +    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_pr2_progress.py",             # P-200 (4)
                               "experiments/E9_scored_g4/test_fill_rev3_pilot.py")
      assert gr["REST"][-len(FG.EXTRA_REST):] == list(FG.EXTRA_REST)

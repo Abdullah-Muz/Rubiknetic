@@ -635,7 +635,7 @@ index df7497cd..58844340 100644
 +        _gaps(root, doc, angles={rel: angles})
 +        assert _has(_probs(root, doc), "R11 G4-1/tour_33003", "the plan's own are"), angles
 +    need = SL.must_have(json.loads((root / rel).read_bytes())["ops"], {2})
-+    assert {w for _, _, w in need} == {None, "turned", "turned back", "still turned"} and len(need) == 28
++    assert {w for _, _, w in need} == {None, "turned", "turned back", "still turned"} and len(need) == 31
 +    for i, path, where in sorted(need, key=str):                                                     # each single one, the hand-over and the planned ones too
 +        _gaps(root, doc, drop=lambda x: (x["op"], x["path"], (x.get("aim") or {}).get("arm_A")) == (i, path, where))
 +        assert _has(_probs(root, doc), "R11 G4-1/tour_33003", f"1 paths are missing, the first: step {i}, {path}" + (f" ({where})" if where else "")), (i, path, where)
