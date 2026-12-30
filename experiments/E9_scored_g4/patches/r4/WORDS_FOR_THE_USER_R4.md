@@ -2,28 +2,30 @@
 
 **Nothing is in force or frozen, and a yes starts nothing: no plan, no freeze, no tour.** This first part is the matter in short; the passages follow word for word, as promised (P-282).
 
-**What a pass would claim:** in the simulation, 20 of 20 tours without a fault and 10 of 10 with a planned fault were good by rules written before. Arm A aims with fixed angles from earlier simulation runs; no robot measured them.
+**What a pass would claim:** in the simulation, 20 of 20 tours without a fault and 10 of 10 with a planned fault were good by rules written before. Every grip in a handoff holds one layer only; this was narrowed after round 2 had failed. Arm A aims with fixed angles from earlier simulation runs; no robot measured them.
 
 **What speaks against it**
 
 - **The robot we would freeze fails one tour that we know.** Tour 887114, one of ten made to test the aiming, ended with 2.12 degrees of twist in the cube's core; the limit is 2.0. Round 4's program flew it again and it came out equal (P-271, P-285). Round 4 itself was 10 of 10, in other tours.
 - **Thin margin, few tours.** The largest twist in round 4 was 1.78 degrees. In new tours 1 of 54 aimed half turns was above the limit; the test has about 38.
-- **The chance.** That no turn goes above the limit was reckoned before round 4 at about 2 in 3 (range: 1 in 3 to nearly 1), by simple counting at about 1 in 4; the failed tour is counted in it (`REVIEW_RCA_G4_2026-12-27.md`, section 2). Other faults are not, so the chance to pass is lower. One bad tour means "not passed".
+- **The chance.** That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3 (likely range: 1 in 3 to nearly 1). Simple counting gave about 1 in 4 then (1 bad half turn in 27) and gives about 1 in 2 with round 4 (1 in 54). The failed tour is counted each time. **For round 4 you were told about 8 of 10, and 1 of 2 by counting.** That came from the same table (`REVIEW_RCA_G4_2026-12-27.md`, section 2), but for 16 half turns; the test has about 38, and one bad turn is enough. Other faults, such as a false stop of the drop check, are not in these numbers, so the chance to pass is lower. One bad tour means "not passed".
 - **The angles were learned from the cube's true place in the simulator**, which a real robot does not know.
-- **Some movements go beyond the maker's data sheet** (question 2), and in 34 of round 4's 60 turns arm B's wrist turns back faster than the real one can.
+- **No tour with a planned fault has been flown with today's robot,** and the test needs 10 of 10. Five are flown after the freeze and before the test (part 7).
+- **The drop check misses some drops.** In a test without aiming it let all five early releases of a one-layer cube pass; a second watch stopped all five (part 6).
+- **The real arm could not do all of this.** Some movements go beyond the maker's data sheet, one of them in more than half of the turns (question 2), and the real arm does not take the kind of commands used here (joint torques, P-134).
 - **Both judges read the same stored measurements.** If the measuring is wrong, both are wrong.
 
 **What I need from you**
 
 | | Question | I recommend | Strongest objection |
 |---|---|---|---|
-| 1 | May the written rules carry the words of parts 1 to 7? | yes | six of the eleven changes that make a pass more likely were decided after results had been seen |
-| 2 | In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees. The maker's data sheet ends at 116, his robot model at 120. Go on and say so? | yes, with the number beside every result | you had approved the narrower range (P-17, P-97) and it was never switched on. Doing it now needs new plans, a new practice round and a new freeze |
-| 3 | "Always resumed" ends after six starts. Keep six? | yes | power cuts alone could then fail the test |
-| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported | your words can be read more strictly |
-| 5 | After round 4 two programs change, the runner (`run.py`) and the repeat program (`selfcheck.py`): they mend their own logs after a power cut and refuse other versions. They move no robot. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | it is an exception, and exceptions add up |
+| 1 | May the written rules carry the words of parts 1 to 7? | yes | six of the eleven changes that make a pass more likely were decided after results had been seen, and about one (part 4, point 11) you were not asked |
+| 2 | Two limits of the maker are not kept. In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees; his data sheet ends at 116, his robot description, which our model follows, at 120. And in 34 of 60 turns arm B's wrist turns back faster than his 180 degrees per second, up to 565. Go on and say so? | yes, with both numbers in every report of a result | you had approved keeping both limits (P-17, P-97) and neither was built in. A robot that keeps them could not fly these tours as they are. Doing it now needs a new practice round and a new freeze, for the joint also new plans |
+| 3 | "Always resumed" ends after six starts. Keep six? | yes; round 4 needed two | you read "always resumed", and power cuts alone could then fail the test. A start that waits for memory in vain counts, too |
+| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported. Round 4 needed at most 0.7 GB | you read "Our program using too much memory counts as a crash", without this limit |
+| 5 | After round 4 the runner (`run.py`), which starts every tour, and the repeat program (`selfcheck.py`) change: both mend their own logs after a power cut, and the runner refuses other versions than round 4's. The robot's own program does not change. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | no practice round was flown with them, and one crash of the runner would end the test as not passed (rule 6). The five planned-fault tours are its first real use |
 
-Six smaller things that you have not been told yet stand in part 8. Behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
+Two things that go further than your words of rule 5 stand in part 7, and six smaller things that you have not been told yet in part 8. If you object to one of them, say so with question 1. Behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
 
 ## 1. Short phrase, behind every one-line statement of a pass
 
@@ -83,7 +85,7 @@ Point 7 of the second list, the comparison of versions and shapes with round 4, 
 | P-211 (a) | "the controller code and the G4 gate text are unchanged" | the gate text is unchanged; the controller has two changes, aiming and the more patient drop check (P-284) |
 | P-211 (b) | scope phrase of every pass statement | the new phrase of §5.7 |
 | P-211 (d) | PR3 tests "with c1 receives the PR2 controller passes every tour" | PR4 tested "with c1 receives, aiming and the more patient drop check the controller passes every tour". No pooling with PR3 or with the ten aiming tours; no tour is taken out afterwards |
-| P-210 (2) | after a pass only scoring, report and text may change | read for PR4: any change of a controller path voids PR4 as the round of record |
+| P-210 (2) | after a pass only scoring, report and text may change | read for PR4: any change of a controller path voids PR4 as the round of record. Two programs beside the robot's own change after PR4 although they are neither scoring nor report: the runner (`run.py`) and the re-run tool (`selfcheck.py`), §0 item 12. ⟦AFTER ROUND 4: the user's word on this exception⟧ |
 | P-212 (1) | seeds 28173 to 28199 are a reserve | 28173 to 28182 were PR4's; 28183 to 28199 stay free |
 | P-212 (2), P-188 (O-2) | one planned stop and one restart; after a break the user chooses | for PR4 up to six starts by a rule written before the launch; it needed two |
 | P-212 (3) | no controller path changes | the controller list grew from 41 to 45; the frozen list from 82 to 87, and with the freeze to 97 |
@@ -97,6 +99,8 @@ Point 7 of the second list, the comparison of versions and shapes with round 4, 
 > **Not touched:** the limit of 2.0 degrees and every other limit, the 0.2 s of TF5 included; a stop in a clean tour fails it (P-183 D4); the seeds of the scored run (33000 to 33019, 33500 to 33509); 20 clean and 10 fault tours; no force that knows the target (P-16).
 
 ## 5. The exception for the planned early release (fault TF5)
+
+It was needed for 4 of the 10 cubes dropped in D45, one of the 5 with the one-layer grip: without it such a planned-fault tour would fail although the robot had stopped.
 
 > **One exception (P-295, user, 2026-12-30):** if no last contact exists and
 > the last trace sample, at or after the decision, still has a fingertip force of at least 0.05 N on the cube, the stop
@@ -181,9 +185,9 @@ As they will stand in the text ("crash rule 1" to "4" are the four parts of your
 > recorder shows less than `min_free_mem_gb` available or under 1 GB free on the results' disk; a restart of WSL or
 > of the machine, or a power loss (a new boot id in the recorder's file); and in every case no python crash line of
 > the run (`segfault`, `traps:`, `general protection`, or WSL's `CaptureCrash … executable: …python…, signal: N`).
-> The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says "always resumed" and names no limit; his word on the six starts⟧
+> The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says "always resumed" and names no limit; his word on the six starts; §5.6, §7.3 (three places) and §7.6 follow it⟧
 >
-> - *Inside*, whatever anyone writes down: a start that ended by a signal of its own program (exit 132 to 136, 139, 159: segmentation fault, abort and the like); a Python error that only our own code can raise, in a start, in the runner or in a re-run, also when it was one of three failed attempts to begin a tour. And by the evidence: a python crash line of the run, or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It comes before INVALID, whose causes stay listed. `verdict.py` finds it in the logs; what no file shows is stated with `--failed-by-rule "..."`. That verdict is final by itself and waits for no re-run. ⟦TO SETTLE D2: rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported⟧
+> - *Inside*, whatever anyone writes down: a start that ended by a signal of its own program (exit 132 to 136, 139, 159: segmentation fault, abort and the like); a Python error that only our own code can raise, in a start, in the runner or in a re-run, also when it was one of three failed attempts to begin a tour. And by the evidence: a python crash line of the run, or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It comes before INVALID, whose causes stay listed. `verdict.py` finds it in the logs; what no file shows is stated with `--failed-by-rule "..."`. That verdict is final by itself and waits for no re-run. ⟦TO SETTLE D2: rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported; the bound of 1.5 GB also stands in "Outside", in the rule for lost re-runs and in the paragraph on memory pressure⟧
 >
 > - *Can be either:* errors whose name does not tell whose fault they were (memory, disk, files, pipes, a broken worker, Ctrl-C), also while a tour is being loaded. They need the written cause with its evidence, like every other end.
 >

@@ -98,7 +98,7 @@ Y3C = ("Two programs judge the scored run: `verdict.py` with `criteria.py`, and 
 ONE_MEASURE = ("**What their agreement does not show:** both read the same stored measurements. Turn angle, drift, twist, slip and penetration are measured once, by the program that flies the tour; if that measuring is wrong, both judges are wrong together (§12 item 25).")
 Y3D = "The second judge `tools/verify_g4.py` and the write guard it loads from `tools/verify_g1.py` are frozen, too (P-300, rule 4)."
 OUTSIDE = ("The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no "
-           "row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says \"always resumed\" and names no limit; his word on the six starts⟧")
+           "row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says \"always resumed\" and names no limit; his word on the six starts; §5.6, §7.3 (three places) and §7.6 follow it⟧")
 INSIDE = ("- *Inside*, whatever anyone writes down: a start that ended by a signal of its own program (exit 132 to 136, 139, 159: segmentation fault, abort and the like); a Python error that only our own code can raise, in a start, in the runner or in a re-run, also when it was one of three failed attempts to begin a tour. And by the evidence: a python crash line of the run, or the runner or the worker above 1.5 GB of its own memory when it was ended. "
           "**Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It comes before INVALID, whose causes stay listed. "
           "`verdict.py` finds it in the logs; what no file shows is stated with `--failed-by-rule \"...\"`. That verdict is final by itself and waits for no re-run. ")
@@ -111,15 +111,15 @@ WRITTEN = ("- **Written down before every resume and every further re-run:** one
 CUT = ("A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: the torn piece is copied to `set_aside/`, cut off, and named in the next start's own line and in the verdict (P-300, rule 6). A last line that is whole and lacks only its line end is a line and counts. A finished line that does not parse stays INVALID (§7.4); there is no repair. "
        "The log of the re-runs, `SELFCHECK_RUNS.txt`, is mended the same way before the next re-run; a result that was written but not yet entered is entered, so that it can neither be lost nor drawn again (`selfcheck.py`). ⟦PROGRAMS Y7 to Y11: written after P-300; Y7 to Y9 changed after their first reading, Y11 new; to be read once more⟧")
 
-CHANCE = ("**How likely is it that no turn goes above the limit?** One reckoning is on record, made before round 4 (`docs/REVIEW_RCA_G4_2026-12-27.md`, branch `g4-decision-audit`, `67825e1b`; table, today's angle numbers): about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97), and by simple counting **about 1 in 4** (0.23). It counts the tour that is known to fail (887114, §12 item 19; one of its 27 half turns); without that tour the page reckons 0.82 instead of 0.55 for round 4 and the scored run together. It covers this one danger only and is therefore "
-          "**not** the chance to pass, which is lower. Since then round 4 had 0 of 27 aimed half turns above the limit; nobody has reckoned again. A NOT PASSED is the result of G4 and is reported as such (P-188 D-6).")
+CHANCE = ("**How likely is it that no turn goes above the limit?** For today's robot it was reckoned twice before round 4. The root cause page has about 3 in 4 (`experiments/D66_deep_rca/RCA_G4.md`, branch `g4-deep-rca`: 25 % for at least one such turn, 95 % range 0 to 74). Its second reader has, and this text uses, about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97; `docs/REVIEW_RCA_G4_2026-12-27.md` section 2, branch `g4-decision-audit`, `67825e1b`; today's angle numbers), and by simple counting **about 1 in 4** (0.23, from 1 of 27). It was reckoned for 38.4 half turns; the 0.82 for round 4 in the same table, told to the user as \"about 8 of 10\" (P-281), was for 16. It counts the turn above the limit in the tour that is known to fail (887114, §12 item 19; one of the 27 half turns used); without that tour the page reckons 0.82 instead of 0.55 for round 4 and the scored run together. It covers this one danger only and is therefore "
+          "**not** the chance to pass, which is lower. Since then round 4 had 0 of 27 aimed half turns above the limit; the curve was not fitted again. By simple counting it is now about 1 in 2 (`INFERENCE`: (53/54) to the power of 38.4 = 0.49). A NOT PASSED is the result of G4 and is reported as such (P-188 D-6).")
 SHEET = ("**Joint ranges wider than the maker's data sheet.** The model lets joint 2 of each arm go to 120 degrees and joint 4 to -11. Both values are the maker's own (robot description, developer manual); its data sheet for this revision (1305) ends at **116 and -6** (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md`, sources RM-05 and RM-07; the sheet itself was not opened again for this text). "
-         "**In PR4 2 of 47 carries, in 2 of 10 tours (draws 528179 and 528180), go to 120.0 degrees at arm A's joint 2, 4 degrees beyond the sheet;** in all four rounds 19 of 179 carries in 12 of 36 tours. Joint 4 stays inside it in every plan of the four rounds. A robot with the narrower range could not fly these plans as they are. The narrower ranges had been approved (P-17, P-97 (4)) and were never "
+         "**In PR4 2 of 47 carries, in 2 of 10 tours (draws 528179 and 528180), go to 120.0 degrees at arm A's joint 2, 4 degrees beyond the sheet;** in all four rounds 19 of 179 carries in 12 of 36 tours. Joint 4 stays inside it in every plan of the four rounds. A robot with the narrower range could not fly these plans as they are. The narrower ranges had been approved (P-17, for arms of revision 1305+, which P-96 (3) set; P-97 (4) with `G2_STEP2_GRIPPER_FINGERTIP_PROPOSAL.md` section 4, R2-15) and were never "
          "switched on; what follows from that is not decided (P-223). \"Feasible\" in this text means: within the ranges of the model. ⟦JOINT RANGES: the user's word, go on with the wider ranges and say so, or narrow them, which means new plans, a new practice round and a new freeze (P-210 (2)); and the number of carries and tours above 116 degrees in the scored plans⟧")
 LIMITS = [   # docs/G4_LIMITS_FOUND_AFTER_PR3.md and RW9 (branch g7-stranger-test), with the numbers of round 4; the first is item 22 of section 12
     SHEET,
     "**In the simulation the wrist of arm B turns back faster than the real one can.** After each turn arm B's last joint turns back in one second, the hand open but still around the cube, which arm A holds. For a way back of 180, 270 or 360 degrees the commanded peak is 283, 424 or 565 degrees per second; the maker states at most 180, and the project's own limit of the same size (R2-17, kept by P-97 (4)) was not "
-    "built in. In PR4 this concerns 34 of 60 turns (22, 7 and 5), in PR3 29 of 60. The real speed is not recorded. The same joint comes close to its end stop: to 2.9 degrees in PR4 and 2.2 at the closest in the rounds before (commanded; no record holds the angle and no code checks it). At the stop a turn would end short, or the tour would stop.",
+    "built in; P-234 left it open, like the joint ranges ⟦WRIST SPEED: the user's word, together with the joint ranges⟧. In PR4 this concerns 34 of 60 turns (22, 7 and 5), in PR3 29 of 60. The real speed is not recorded. The same joint comes close to its end stop: to 2.9 degrees in PR4 and 2.2 at the closest in the rounds before (commanded; no record holds the angle and no code checks it). At the stop a turn would end short, or the tour would stop.",
     "**Commands the real arm does not take.** Both arms are controlled by joint torques. The real xArm accepts only positions or speeds (P-134).",
     "**One measuring program.** The angle of a turn, the twist and the slip of the cube in arm A's hand, the drift of the other layers and the pressing of cubies into each other are measured by one program during the run and stored, and both judges read the stored values. That both agree does not test the measuring. Twist and slip can be worked out again from the poses stored at the end of each phase (done for the "
     "140 turns of D10, PR2 and PR3: the same values), but these poses come from the same run. Turn angle, drift and pressing cannot be worked out again without a new run.",
@@ -140,7 +140,7 @@ CHANGED = [  # row, what it said, what holds now (CLAIM_ROUND4.md section 2, bro
     ("P-211 (a)", "\"the controller code and the G4 gate text are unchanged\"", "the gate text is unchanged; the controller has two changes, aiming and the more patient drop check (P-284)"),
     ("P-211 (b)", "scope phrase of every pass statement", "the new phrase of §5.7"),
     ("P-211 (d)", "PR3 tests \"with c1 receives the PR2 controller passes every tour\"", "PR4 tested \"with c1 receives, aiming and the more patient drop check the controller passes every tour\". No pooling with PR3 or with the ten aiming tours; no tour is taken out afterwards"),
-    ("P-210 (2)", "after a pass only scoring, report and text may change", "read for PR4: any change of a controller path voids PR4 as the round of record"),
+    ("P-210 (2)", "after a pass only scoring, report and text may change", "read for PR4: any change of a controller path voids PR4 as the round of record. Two programs beside the robot's own change after PR4 although they are neither scoring nor report: the runner (`run.py`) and the re-run tool (`selfcheck.py`), §0 item 12. ⟦AFTER ROUND 4: the user's word on this exception⟧"),
     ("P-212 (1)", "seeds 28173 to 28199 are a reserve", "28173 to 28182 were PR4's; 28183 to 28199 stay free"),
     ("P-212 (2), P-188 (O-2)", "one planned stop and one restart; after a break the user chooses", "for PR4 up to six starts by a rule written before the launch; it needed two"),
     ("P-212 (3)", "no controller path changes", "the controller list grew from 41 to 45; the frozen list from 82 to 87, and with the freeze to 97"),
@@ -172,7 +172,7 @@ def rules_text() -> str:
 
 # ---- open differences between the words of P-300 and the text: marked, not smoothed over ------------------------------------------------------------
 SETTLE = {
-    "D2": "rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported",
+    "D2": "rule 6 says our program using too much memory counts as a crash. By the text here it does when the program is above 1.5 GB at the moment it is ended. A worker that grows above 1.5 GB and finishes its tour does not end the run; its memory stands in the record and is reported; the bound of 1.5 GB also stands in \"Outside\", in the rule for lost re-runs and in the paragraph on memory pressure",
 }
 
 
@@ -328,7 +328,7 @@ EDITS = [
     ("- **NOT PASSED**: otherwise.", "", "- **NOT PASSED**: otherwise; also every disagreement of the two judges (below) and what rule 6 of P-300 ends (§7.3)."),
     ("a): the runner stores no pass and `criteria.py` is the only verdict path. A record", "", "a): the runner stores no pass, and `verdict.py` judges by `criteria.py` alone; the second judge is a program of its own (below). A record"),
     ("INVALID (guard against a second verdict path;", "", "INVALID (guard against a verdict that comes from the run itself;"),
-    ("(start cap, compute cap or abandonment) after one or more scored records", "", "(start cap, compute cap or abandonment; since rule 6 of P-300 the 120 hours stop nothing) after one or more scored records"),
+    ("(start cap, compute cap or abandonment) after one or more scored records", "", "(start cap or abandonment; since rule 6 of P-300 the 120 hours stop nothing) after one or more scored records"),
     ("the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL.", "", "the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL. One exception: a NOT PASSED by rule 6 of P-300 (§7.3) is final by itself and waits for no input. A scored run that passes every record but is not final reads INCOMPLETE, never PASS."),
     ("a scored run that stops (compute cap or abandonment, stated with", "", "a scored run that stops (abandonment, stated with"),
     ("- **Reported:** one-sided 95 % Clopper-Pearson", "", "- **Two judges, one word.** " + Y3C + " " + ONE_MEASURE + "\n- **Reported:** one-sided 95 % Clopper-Pearson"),
@@ -336,10 +336,10 @@ EDITS = [
      "the failure reason of every failing record (§7.1, report only); every plan replaced and why (§3.3), every interruption (§7.3), which rule stopped each fault tour, and whether it was the watch (§0.17 (d)).\n\n"
      "### 5.7 The words for a pass (P-282, P-211 (b))\n"
      "- **Pass sentence, approved word for word (P-282):** \"" + PASS + "\"\n"
-     "- **Scope phrase of every pass statement in one line** (sign-off line of `docs/VALIDATION_PLAN.md`, log row of the pass, README and status files, title and summary of the report): \"" + SCOPE + "\" ⟦CLAIM: this phrase, its short form, §12 item 19 and the table of changed decisions in §9.1 were not yet shown to the user word for word (P-282); his "
-     "answer and its row⟧\n"
+     "- **Scope phrase of every pass statement in one line** (sign-off line of `docs/VALIDATION_PLAN.md`, log row of the pass, README and status files, title and summary of the report): \"" + SCOPE + "\" ⟦CLAIM: this phrase, its short form, §12 item 19 and the table of changed decisions in §9.1 were not yet shown to the user word for word (P-282), nor were the two lists of §0 item 12 and what §0 item 15 adds to rule 5 "
+     "(no second flight; a new practice round if the robot's program changes); his answer and its row⟧\n"
      "- **Short form for a passing mention:** \"" + SHORT + "\".\n"
-     "- With every statement: what the number of tours allows (0 of 20 still fits a failure rate of up to 13.9 % per clean tour, one-sided 95 %), and the limitations of §12.\n"
+     "- With every report of a result: in how many of the 30 scored plans arm A's joint 2 goes beyond 116 degrees, and in how many turns arm B's wrist turns back faster than 180 degrees per second (§12 items 22 and 23) ⟦JOINT RANGES AND WRIST SPEED: with the user's word⟧.\n- With every statement: what the number of tours allows (0 of 20 still fits a failure rate of up to 13.9 % per clean tour, one-sided 95 %), and the limitations of §12.\n"
      "- " + NOBODY),
     # ---- section 6
     ("pre-freeze pilot of record (one at a time; `INFERENCE`, `pilot_r2/README.md`: about 20-35 h for 10-12 gated tours, about 1.9-2.0 h per full tour on a quiet host, 2.7-3.0 h busy, plus about 1.2-1.6 h of compile):", "", "pilot of record, PR4 (one at a time, beside other work; the laptop slept at least twice):"),
@@ -401,7 +401,7 @@ EDITS = [
      "C2c re-checks and the D42 rules in the same round: 83 releases of arm A, 20 of them over the edge E_z; 2 looked at twice (s28176 handoff 13 and s28179 handoff 9, both E_z, both ok after 0.30 s); 0 drops, 0 fail-safe stops; the more patient part acted in none, and the rule of P-198 alone would have stopped none; start guard 0 shifts and 0 stops; carry rule "
      "0; \"A empty\" 0."),
     ("Changes found necessary in the D10 pilot need the user's approval", "the next step is the user's scope decision.",
-     "Every change made after a practice round needed the user's approval and another round (§0 items 12 and 16 to 19). **For the round of record (P-210 (2), read for PR4):** only scoring, report and documentation changes may follow without a new round; any change under the frozen controller paths (this table's online rules, the controller settings of §2, the "
+     "Every change made after a practice round needed the user's approval and another round (§0 items 12 and 16 to 19). **For the round of record (P-210 (2), read for PR4):** only scoring, report and documentation changes may follow without a new round (two programs outside the controller list, `run.py` and `selfcheck.py`, change all the same: §9.1, row P-210 (2)); any change under the frozen controller paths (this table's online rules, the controller settings of §2, the "
      "compiler) voids PR4 as the round of record."),
     # ---- section 9
     ("**Recommended and decided: B (20 clean tours, 10 per hold).**", "", "**Recommended and decided: B (20 clean tours, 10 per hold; all c1 since P-211 (a)).**"),
@@ -575,28 +575,30 @@ def words(s: str) -> str:
 
 **Nothing is in force or frozen, and a yes starts nothing: no plan, no freeze, no tour.** This first part is the matter in short; the passages follow word for word, as promised (P-282).
 
-**What a pass would claim:** in the simulation, 20 of 20 tours without a fault and 10 of 10 with a planned fault were good by rules written before. Arm A aims with fixed angles from earlier simulation runs; no robot measured them.
+**What a pass would claim:** in the simulation, 20 of 20 tours without a fault and 10 of 10 with a planned fault were good by rules written before. Every grip in a handoff holds one layer only; this was narrowed after round 2 had failed. Arm A aims with fixed angles from earlier simulation runs; no robot measured them.
 
 **What speaks against it**
 
 - **The robot we would freeze fails one tour that we know.** Tour 887114, one of ten made to test the aiming, ended with 2.12 degrees of twist in the cube's core; the limit is 2.0. Round 4's program flew it again and it came out equal (P-271, P-285). Round 4 itself was 10 of 10, in other tours.
 - **Thin margin, few tours.** The largest twist in round 4 was 1.78 degrees. In new tours 1 of 54 aimed half turns was above the limit; the test has about 38.
-- **The chance.** That no turn goes above the limit was reckoned before round 4 at about 2 in 3 (range: 1 in 3 to nearly 1), by simple counting at about 1 in 4; the failed tour is counted in it (`REVIEW_RCA_G4_2026-12-27.md`, section 2). Other faults are not, so the chance to pass is lower. One bad tour means "not passed".
+- **The chance.** That no turn in the test goes above the limit was reckoned before round 4 at about 2 in 3 (likely range: 1 in 3 to nearly 1). Simple counting gave about 1 in 4 then (1 bad half turn in 27) and gives about 1 in 2 with round 4 (1 in 54). The failed tour is counted each time. **For round 4 you were told about 8 of 10, and 1 of 2 by counting.** That came from the same table (`REVIEW_RCA_G4_2026-12-27.md`, section 2), but for 16 half turns; the test has about 38, and one bad turn is enough. Other faults, such as a false stop of the drop check, are not in these numbers, so the chance to pass is lower. One bad tour means "not passed".
 - **The angles were learned from the cube's true place in the simulator**, which a real robot does not know.
-- **Some movements go beyond the maker's data sheet** (question 2), and in 34 of round 4's 60 turns arm B's wrist turns back faster than the real one can.
+- **No tour with a planned fault has been flown with today's robot,** and the test needs 10 of 10. Five are flown after the freeze and before the test (part 7).
+- **The drop check misses some drops.** In a test without aiming it let all five early releases of a one-layer cube pass; a second watch stopped all five (part 6).
+- **The real arm could not do all of this.** Some movements go beyond the maker's data sheet, one of them in more than half of the turns (question 2), and the real arm does not take the kind of commands used here (joint torques, P-134).
 - **Both judges read the same stored measurements.** If the measuring is wrong, both are wrong.
 
 **What I need from you**
 
 | | Question | I recommend | Strongest objection |
 |---|---|---|---|
-| 1 | May the written rules carry the words of parts 1 to 7? | yes | six of the eleven changes that make a pass more likely were decided after results had been seen |
-| 2 | In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees. The maker's data sheet ends at 116, his robot model at 120. Go on and say so? | yes, with the number beside every result | you had approved the narrower range (P-17, P-97) and it was never switched on. Doing it now needs new plans, a new practice round and a new freeze |
-| 3 | "Always resumed" ends after six starts. Keep six? | yes | power cuts alone could then fail the test |
-| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported | your words can be read more strictly |
-| 5 | After round 4 two programs change, the runner (`run.py`) and the repeat program (`selfcheck.py`): they mend their own logs after a power cut and refuse other versions. They move no robot. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | it is an exception, and exceptions add up |
+| 1 | May the written rules carry the words of parts 1 to 7? | yes | six of the eleven changes that make a pass more likely were decided after results had been seen, and about one (part 4, point 11) you were not asked |
+| 2 | Two limits of the maker are not kept. In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees; his data sheet ends at 116, his robot description, which our model follows, at 120. And in 34 of 60 turns arm B's wrist turns back faster than his 180 degrees per second, up to 565. Go on and say so? | yes, with both numbers in every report of a result | you had approved keeping both limits (P-17, P-97) and neither was built in. A robot that keeps them could not fly these tours as they are. Doing it now needs a new practice round and a new freeze, for the joint also new plans |
+| 3 | "Always resumed" ends after six starts. Keep six? | yes; round 4 needed two | you read "always resumed", and power cuts alone could then fail the test. A start that waits for memory in vain counts, too |
+| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported. Round 4 needed at most 0.7 GB | you read "Our program using too much memory counts as a crash", without this limit |
+| 5 | After round 4 the runner (`run.py`), which starts every tour, and the repeat program (`selfcheck.py`) change: both mend their own logs after a power cut, and the runner refuses other versions than round 4's. The robot's own program does not change. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | no practice round was flown with them, and one crash of the runner would end the test as not passed (rule 6). The five planned-fault tours are its first real use |
 
-Six smaller things that you have not been told yet stand in part 8. Behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
+Two things that go further than your words of rule 5 stand in part 7, and six smaller things that you have not been told yet in part 8. If you object to one of them, say so with question 1. Behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
 
 ## 1. Short phrase, behind every one-line statement of a pass
 
@@ -633,6 +635,8 @@ Point 7 of the second list, the comparison of versions and shapes with round 4, 
 {q(NOT_TOUCHED[:30], NOT_TOUCHED[-40:])}
 
 ## 5. The exception for the planned early release (fault TF5)
+
+It was needed for 4 of the 10 cubes dropped in D45, one of the 5 with the one-layer grip: without it such a planned-fault tour would fail although the robot had stopped.
 
 {q(TF5[:50], TF5[-50:])}
 

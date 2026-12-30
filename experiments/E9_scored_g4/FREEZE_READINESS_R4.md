@@ -5,7 +5,7 @@ Details: `patches/APPLY_ORDER_R4.md` (patches, frozen list, tests), `patches/r4/
 
 ## In short
 
-**Not ready.** The user has said yes to the six rules (P-300). The programs fit today's `main`, and their tests pass in a copy that is frozen on trial. Missing: his answer to the words, one more reading of `Y7` to `Y11`, of the text and of the page (all changed after their first reading), the 30 scored plans.
+**Not ready.** The user has said yes to the six rules (P-300). The programs fit today's `main`, and their tests pass in a copy that is frozen on trial. Missing: his answer to the words, one more reading of `Y7` to `Y11` (changed after their first reading), the 30 scored plans. Text and page were read twice: they may be shown to the user since the closing reading's exact words are in (`patches/r4/REVIEW_TEXT_R4.md`, second section).
 
 **To be known before any yes:** the robot that would be frozen fails one known development tour. Tour 887114 ended with a core twist of 2.12 degrees with the aiming angle (limit 2.0; P-271), and round 4's program flew it equal once more (P-285). Round 4 was 10 of 10 in other tours.
 
@@ -25,7 +25,7 @@ Details: `patches/APPLY_ORDER_R4.md` (patches, frozen list, tests), `patches/r4/
 | What | Waits for |
 |---|---|
 | `Y7` to `Y11`, read again: the program that judges the scored run, the launcher, the runner's and the re-run tool's logs. First reading: "must change first", R1 to R11 (`patches/r4/REVIEW_R4.md`); all worked in, unread in this form | next |
-| What follows from joint ranges beyond the maker's data sheet (P-223 "not decided"; 2 of 47 carries of round 4) | the user |
+| What follows from two limits of the maker that are not kept: joint range (P-223 "not decided"; 2 of 47 carries of round 4) and wrist speed (34 of 60 turns; P-234 left both open) | the user |
 | The words (`patches/r4/WORDS_FOR_THE_USER_R4.md`) and the points there that the user has not been told | the user |
 | Text of the pre-registration, read until accepted. The whole draft is there: `patches/r4/PREREG_TEXT_R4_DRAFT.md`, made by a program | the two above; then the numbers that only the scored plans and the freeze can give |
 | 30 scored plans, gaps, scored list | the user's yes; about 6 hours, and about as long again for the proof before the commit |
@@ -43,18 +43,18 @@ Yes to all six rules, word for word in the log and in the draft: next draw if ar
 
 **1. May the written rules of the test carry these words?** `patches/r4/WORDS_FOR_THE_USER_R4.md`, parts 1 to 7. *Recommended:* yes. *Strongest objection:* the list of what was changed after results had been seen is long: eleven changes make a pass more likely, seven make it harder, two only take away a second try. *Cost:* reading time, about 15 minutes.
 
-**2. Joint ranges.** In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees; the maker's data sheet ends at 116, his robot model at 120. *Recommended:* go on and say so beside every result. *Objection:* the narrower range had been approved (P-17, P-97 (4)) and was never switched on. *Cost of narrowing:* new plans, a new practice round, a new freeze.
+**2. Two limits of the maker are not kept.** In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees; the maker's data sheet ends at 116, his robot description, which our model follows, at 120. In 34 of 60 turns arm B's wrist turns back faster than his 180 degrees per second, up to 565. *Recommended:* go on and say so, with both numbers in every report of a result. *Objection:* the user had approved keeping both limits (P-17, P-97) and neither was built in; a robot that keeps them could not fly these tours as they are. *Cost of keeping them:* a new practice round and a new freeze, for the joint also new plans.
 
 **3. Six starts at most?** He read "an interruption from outside is always resumed"; the program allows six starts, then the test is not passed. *Recommended:* keep six; round 4 needed two. *Objection:* a bad week with many power cuts could end the test although the robot did nothing wrong.
 
-**4. Too much memory:** does a tour that grows above 1.5 GB and still finishes count as a crash? *Recommended:* no, only if the program is above 1.5 GB when it is ended; it is reported. *Objection:* his words were "using too much memory counts as a crash", without that limit.
+**4. Too much memory:** does a tour that grows above 1.5 GB and still finishes count as a crash? *Recommended:* no, only if the program is above 1.5 GB when it is ended; the number is reported. Round 4 needed at most 0.7 GB. *Objection:* he read "Our program using too much memory counts as a crash", without this limit.
 
-**5. Two programs change after round 4** (`run.py`, `selfcheck.py`): they mend their own logs after a power cut and refuse other versions. Neither moves the robot nor stands on the controller list. By the letter of P-210 (2) only scoring, report and text may follow without a new round. *Recommended:* accept. *Objection:* it is an exception, and exceptions add up.
+**5. Two programs change after round 4:** the runner (`run.py`), which starts every tour, and the repeat program (`selfcheck.py`). Both mend their own logs after a power cut, and the runner refuses other versions than round 4's. The robot's own program does not change; neither stands on the controller list. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. *Recommended:* accept. *Objection:* no practice round was flown with them, and one crash of the runner would end the test as not passed (rule 6). The five planned-fault tours are its first real use.
 
-**6. May the 30 scored plans be made, and then the freeze?** Only after 1 to 5 and the second reader.
+**6. May the 30 scored plans be made, and then the freeze?** Only after 1 to 5 and the reading of `Y7` to `Y11`.
 
 To be told, no question: the freeze tests run as six processes instead of four; the start of the scored run is checked against round 4's versions and shapes.
 
 ## Order of work
 
-Second reader for `Y7` to `Y11` and the text; questions 1 to 5; then the steps of `patches/r4/FREEZE_PROCEDURE_R4.md`; then D-3; then, as a question of its own, the scored run.
+Second reader for `Y7` to `Y11`; questions 1 to 5; then the steps of `patches/r4/FREEZE_PROCEDURE_R4.md`; then D-3; then, as a question of its own, the scored run.
