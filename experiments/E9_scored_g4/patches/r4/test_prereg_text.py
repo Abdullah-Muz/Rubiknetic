@@ -33,7 +33,7 @@ def test_everything_the_page_quotes_stands_in_the_text_word_for_word():
 
 def test_the_page_has_every_passage_that_was_promised():
     """P-282 and the list of FREEZE_READINESS_R4.md, question 1."""
-    for p in (M.SCOPE, M.SHORT, M.PASS, M.AIMING, M.LIKELIER, M.HARDER, M.NOT_TOUCHED, M.TF5, M.WATCH, M.D3, M.RULE5, M.NOBODY, M.Y2, M.Y3A, M.Y3B, M.Y3C, M.Y3D, M.OUTSIDE, M.INSIDE, M.WRITTEN):
+    for p in (M.SCOPE, M.SHORT, M.PASS, M.AIMING, M.LIKELIER, M.HARDER, M.NOT_TOUCHED, M.TF5, M.WATCH, M.D3, M.RULE5, M.NOBODY, M.Y2, M.Y3A, M.Y3B, M.Y3C, M.Y3D, M.OUTSIDE, M.INSIDE, M.EITHER, M.WRITTEN, M.CUT, M.ONE_MEASURE):
         bare = flat(re.sub(r"(?m)^\s*>\s?", "", PAGE))
         assert flat(p) in bare, p[:100]
 
@@ -46,9 +46,18 @@ def test_the_users_words_are_those_of_the_log():
     assert f'"{M.PASS}"' in words                                              # the pass sentence, approved word for word
 
 
+def test_the_first_part_of_the_page_says_what_speaks_against_a_pass():
+    top = PAGE.split("## 1. ")[0]
+    assert len(top.split()) < 640                                              # about one screen
+    for x in ("fails one tour that we know", "887114", "2.12 degrees", "P-285", "1 of 54", "about 2 in 3", "about 1 in 4", "REVIEW_RCA_G4_2026-12-27.md", "116", "same stored measurements"):
+        assert x in top, x
+    assert re.findall(r"(?m)^\| (\d) \|", top) == ["1", "2", "3", "4", "5"]
+    assert M.KNOWN in TEXT and M.CHANCE in TEXT and all(f"{n}. {x}" in TEXT for n, x in enumerate(M.LIMITS, 22))
+
+
 def test_only_the_named_places_are_open():
     names = sorted({re.split(r"[: ]", x)[0] for _, x in M.open_places(TEXT)})
-    assert names == ["CLAIM", "COMMIT", "DATE", "FREEZE", "GAPS", "NOT", "PROVENANCE", "REGRESSION", "REVIEWS", "SCORED", "SEED", "SKIPPED", "STATUS", "STORED", "TO", "ZERO"], names
+    assert names == ["CLAIM", "COMMIT", "DATE", "FREEZE", "GAPS", "JOINT", "NOT", "PROGRAMS", "PROVENANCE", "REGRESSION", "REVIEWS", "SCORED", "SEED", "SKIPPED", "STATUS", "STORED", "TO", "ZERO"], names
     assert "FILL" not in names and "PILOT:" not in TEXT and "Appendix Z" not in TEXT and "Appendix Y" not in TEXT
     for old in ("round 2 of at most 2", "even seed c1", "one c1, one straddle", "10 c1 / 10 straddle", "before the freeze, one record of each fault kind", "unless a reason written down"):
         assert old not in flat(TEXT), old

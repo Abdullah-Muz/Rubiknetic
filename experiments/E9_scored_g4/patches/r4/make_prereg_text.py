@@ -21,7 +21,7 @@ from pathlib import Path
 
 E9 = "experiments/E9_scored_g4"
 CANDIDATE, REPORT = f"{E9}/PREREG_REV3_CANDIDATE.md", "experiments/D36_pilot_report/results/pr4_pilot_final.json"
-CANDIDATE_SHA = "d2311c19852f38bd9121abac7e78d3a4baf4104577bb4f4c9ed9c6616e0182a8"      # after apply_r4.sh with the default YES; LF line ends
+CANDIDATE_SHA = "640b6c4b1fcc049068f05ba88346886f6fc6a712bbc2e187331a60935710019e"      # after apply_r4.sh with the default YES; LF line ends
 HERE = Path(__file__).resolve().parent
 
 # ---- passages that are also shown to the user (WORDS_FOR_THE_USER_R4.md takes them from the finished text) ------------------------------------------------------
@@ -32,9 +32,10 @@ SCOPE = "(c1 one-layer receives only, narrowed after PR2; arm A aims by fixed an
 PASS = ("G4 passed in simulation: 20 of 20 clean tours and 10 of 10 fault tours. A clean tour has six random moves. Every grip in a handoff holds one layer only; this was narrowed after the second practice round. The third practice round was called "
         "the last, and it passed; after it two things were added, and a fourth round was flown: arm A aims, and the drop check is more patient. " + LONG + " A real robot would have to measure these angles itself; that has not been shown.")
 FAILED = ("Nine of these ten tours would have passed G4's rules. The tenth, 887114, failed by the very quantity that aiming is for: a half turn twisted the core by 2.12 degrees with the angle, limit 2.0 (2.83 without it).")
+KNOWN = ("**The robot that is to be frozen is known to fail one development tour:** tour 887114 was flown again with round 4's program just before that round and came out exactly equal (P-285), so it still ends with a core twist of 2.12 degrees. Round 4 itself was 10 of 10, in other tours.")
 AIMING = ("**The controller was changed after PR3, for the quantity that is scored** (`FACT`). (a) *Aiming.* " + LONG + " It lays the cube near arm B's roll axis; how well depends on a forecast of where the cube will lie (`RCA_G4.md` version 2, `09197599`; "
           "review `67825e1b`). The rule reads only the plan and the fixed numbers (sha256 `d2afdcefbd1aa87b43bf090e04410a6f6919b90ef1567384e8c60773df3ae051`, frozen); no value of the running simulation enters it, and only contact moves the cube (P-16). Its "
-          "numbers come from the true cube pose of development runs, and it was made to lower the very quantity that G4 limits to 2.0 degrees. It was tried on thirteen half turns of PR3 (NOT DECIDED, P-256) and on ten new development tours, picked for half turns (LESS TWIST, P-271). **" + FAILED + "** Numbers of that test ("
+          "numbers come from the true cube pose of development runs, and it was made to lower the very quantity that G4 limits to 2.0 degrees. It was tried on thirteen half turns of PR3 (NOT DECIDED, P-256) and on ten new development tours, picked for half turns (LESS TWIST, P-271). **" + FAILED + "** " + KNOWN + " Numbers of that test ("
           "chance test 0.043, passed only just; 38 % less **mean square** of the twist against copies without the angle, which is a twist about 21 % smaller; uncertain, 3 to 64 % of the mean square; against the robot of rounds 2 and 3 about 23 % of the mean square, a twist about "
           "12 % smaller; neither is the true gain (P-275); in three of the ten tours and in 9 of the 27 half turns it was more; without the three turns that twisted most without the angle the 38 % are 22 %; no half turn was brought from above the limit to below it). The angle in the hand before a turn becomes larger, not smaller. A better rule for quarter turns was "
           "known before PR4 and was not used, because its gain rests on one turn; both forecasts were written down beforehand (P-283). In PR4 arm A aimed at all 27 half turns; the largest twist of the core in any turn was 1.776 degrees of 2.0, and the mean square "
@@ -91,23 +92,26 @@ Y2 = ("The same holds for a compiled plan in which arm A cannot reach a turned t
 Y3A = ("A program error after the first step is a failing record in a clean tour and in a fault tour alike: the run is then NOT PASSED, not INVALID (P-300, rule 2). Until 2026-12-30 the text of §7.3 and the program disagreed for fault tours, because such a record "
        "names no fault to compare with the registered one.")
 Y3B = ("A release whose parting of arm A's fingers was never seen has decided nothing; the record is NOT_CHECKABLE and fails (P-300, rule 3). It was seen in all 83 releases of round 4 and in every release of D45.")
-Y3C = ("Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them (P-300, rule 4). **PASS** only if both say PASS and agree on every tour: pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). **INVALID** only if both say INVALID. "
-       "**INCOMPLETE** only as long as the run can still be finished. **Every other combination is NOT PASSED:** a disagreement on one tour is enough. The word that one program prints is one of two readings and is never reported alone. Both judges are frozen: neither is changed for this run. If one of them is shown to be wrong, the report gives both readings and the cause, the result stays as it "
-       "is, and what follows is a new decision of the user.")
+Y3C = ("Two programs judge the scored run: `verdict.py` with `criteria.py`, and `tools/verify_g4.py`, written apart from them (P-300, rule 4). `verdict.py` asks the second judge itself, in a process of its own, on the same files and against its own judgement of every tour, and writes both words and the checksums of all programs and record lists into its report. **PASS** only if both say PASS and agree on every tour: "
+       "pass or fail, first failing criterion, all failing criteria (`verify_g4.py --compare`, exit 0). **If the second judge says NOT PASSED or INVALID, or differs on one single tour, the run is NOT PASSED.** If it gives no result (a file missing, records not committed), there is no verdict yet. **INVALID** is the word of `verdict.py`, which alone checks the re-runs (§7.6) and the rules of the list (§3.4); an end by our own program (§7.3) comes "
+       "before it. Both judges are frozen: neither is changed for this run. If one of them is shown to be wrong, the report gives both readings and the cause, the result stays as it is, and what follows is a new decision of the user.")
 ONE_MEASURE = ("**What their agreement does not show:** both read the same stored measurements. Turn angle, drift, twist, slip and penetration are measured once, by the program that flies the tour; if that measuring is wrong, both judges are wrong together (§12 item 25).")
 Y3D = "The second judge `tools/verify_g4.py` and the write guard it loads from `tools/verify_g1.py` are frozen, too (P-300, rule 4)."
 OUTSIDE = ("The run is then **always** resumed, whatever has been recorded so far: there is no choice, so no result can influence it (crash rule 1). It uses up one of the **six starts**: a run that is still incomplete after the sixth is NOT PASSED. That number was taken over from G2 (P-129); no "
            "row sets it for the scored G4 run. ⟦NOT YET TOLD TO THE USER: rule 6 of P-300 says \"always resumed\" and names no limit; his word on the six starts⟧")
-INSIDE = ("- *Inside*: a python crash line of the run; a Python error of our own that ended a start (any but `MemoryError`, `OSError` with its kinds, and Ctrl-C; the runner's own errors count, too); three failed attempts to begin a tour, unless memory or disk space was short (\"Cannot allocate memory\", \"No space left on device\"; then the end is judged like any other); or the runner or the worker above 1.5 GB of its own memory when it was ended. **Inside wins:** "
-          "if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before "
-          "(crash rule 2). It is stated with `verdict.py --failed-by-rule \"...\"`; that verdict is final by itself and waits for no re-run. ")
-WRITTEN = ("- **Written down before every resume and every further re-run:** one line in `scored_logs/INTERRUPTIONS.txt` for each start and each re-run that did not end by itself, \"start 2: outside | why, evidence\", or \"rerun 4: ...\" (the number in `STARTS.txt` or in `SELFCHECK_RUNS.txt`); a start that waited for memory in vain "
-           "needs none. The launcher refuses a resume that these rules forbid or whose cause is not written down. `verdict.py` reads the same file and the start logs: \"inside\" once, \"not shown\" twice, or a Python error of our own in a log or a re-run gives NOT PASSED, final; a cause that is missing or a lost tour without an identical "
-           "repeat is no PASS. What the files say of the cause is still the word of whoever wrote it; the evidence is what a second reader checks.")
-CUT = ("A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: what stands behind the last line end is copied to `set_aside/`, cut off, and named in the next start's own line (P-300, rule 6). A finished line that does not parse stays INVALID (§7.4); there is no repair. "
-       "The log of the re-runs, `SELFCHECK_RUNS.txt`, is mended the same way before the next re-run; a result that was written but not yet entered is entered, so that it can neither be lost nor drawn again (`selfcheck.py`). ⟦PROGRAM Y11: written after P-300, unread; without it this sentence and the one on threads below are false⟧")
+INSIDE = ("- *Inside*, whatever anyone writes down: a start that ended by a signal of its own program (exit 132 to 136, 139, 159: segmentation fault, abort and the like); a Python error that only our own code can raise, in a start, in the runner or in a re-run, also when it was one of three failed attempts to begin a tour. And by the evidence: a python crash line of the run, or the runner or the worker above 1.5 GB of its own memory when it was ended. "
+          "**Inside wins:** if one of these is there, it does not matter that memory was short or the machine restarted as well. The run is then never resumed. Plainly: **one crash of our own program ends the scored run as NOT PASSED**, also after the last record and in a re-run after 30 good tours, where it was a resumable interruption before (crash rule 2). It comes before INVALID, whose causes stay listed. "
+          "`verdict.py` finds it in the logs; what no file shows is stated with `--failed-by-rule \"...\"`. That verdict is final by itself and waits for no re-run. ")
+EITHER = ("- *Can be either:* errors whose name does not tell whose fault they were (memory, disk, files, pipes, a broken worker, Ctrl-C), also while a tour is being loaded. They need the written cause with its evidence, like every other end. ")
+WRITTEN = ("- **Written down before every resume and every further re-run:** one line in `scored_logs/INTERRUPTIONS.txt` for each start and each re-run that is not known to have ended well. The line begins with the name of the log and the time of the launch, so that it can never stand for another start: \"start2.log 2027-01-31T12:00:00Z: outside | why, evidence\"; for a re-run \"rerun 4 TIME: ...\"; for a line of `STARTS.txt` whose log is gone \"STARTS 2 TIME: ...\". "
+           "The programs print the beginning to copy. **Known to have ended well** is only: exit 0; exit 3 after waiting for memory in vain; exit 2 (refused) before the run's own line. **PASS must be proven:** a start without its line in `STARTS.txt`, a log that is missing or has no last line, a cause that is not written down, a lost tour without an identical repeat: each of these is \"not yet\" (INCOMPLETE), never PASS and never silently NOT PASSED. "
+           "The launcher asks the same function of `verdict.py` before every resume. What the file says of the cause is still the word of whoever wrote it; the evidence is what a second reader checks.")
 
-CHANCE = ("**How likely is it that no turn goes above the limit?** One reckoning is on record, made before round 4 (`docs/REVIEW_RCA_G4_2026-12-27.md`, branch `g4-decision-audit`, `67825e1b`; table, today's angle numbers): about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97), and by simple counting **about 1 in 4** (0.23). It covers this one danger only and is therefore "
+
+CUT = ("A power cut in the middle of a line of `STARTS.txt` or `LEDGER.txt` is an interruption like any other: the torn piece is copied to `set_aside/`, cut off, and named in the next start's own line and in the verdict (P-300, rule 6). A last line that is whole and lacks only its line end is a line and counts. A finished line that does not parse stays INVALID (§7.4); there is no repair. "
+       "The log of the re-runs, `SELFCHECK_RUNS.txt`, is mended the same way before the next re-run; a result that was written but not yet entered is entered, so that it can neither be lost nor drawn again (`selfcheck.py`). ⟦PROGRAMS Y7 to Y11: written after P-300; Y7 to Y9 changed after their first reading, Y11 new; to be read once more⟧")
+
+CHANCE = ("**How likely is it that no turn goes above the limit?** One reckoning is on record, made before round 4 (`docs/REVIEW_RCA_G4_2026-12-27.md`, branch `g4-decision-audit`, `67825e1b`; table, today's angle numbers): about **2 in 3** (0.68; 10 to 90 % range 0.34 to 0.97), and by simple counting **about 1 in 4** (0.23). It counts the tour that is known to fail (887114, §12 item 19; one of its 27 half turns); without that tour the page reckons 0.82 instead of 0.55 for round 4 and the scored run together. It covers this one danger only and is therefore "
           "**not** the chance to pass, which is lower. Since then round 4 had 0 of 27 aimed half turns above the limit; nobody has reckoned again. A NOT PASSED is the result of G4 and is reported as such (P-188 D-6).")
 SHEET = ("**Joint ranges wider than the maker's data sheet.** The model lets joint 2 of each arm go to 120 degrees and joint 4 to -11. Both values are the maker's own (robot description, developer manual); its data sheet for this revision (1305) ends at **116 and -6** (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md`, sources RM-05 and RM-07; the sheet itself was not opened again for this text). "
          "**In PR4 2 of 47 carries, in 2 of 10 tours (draws 528179 and 528180), go to 120.0 degrees at arm A's joint 2, 4 degrees beyond the sheet;** in all four rounds 19 of 179 carries in 12 of 36 tours. Joint 4 stays inside it in every plan of the four rounds. A robot with the narrower range could not fly these plans as they are. The narrower ranges had been approved (P-17, P-97 (4)) and were never "
@@ -324,9 +328,10 @@ EDITS = [
     ("- **NOT PASSED**: otherwise.", "", "- **NOT PASSED**: otherwise; also every disagreement of the two judges (below) and what rule 6 of P-300 ends (§7.3)."),
     ("a): the runner stores no pass and `criteria.py` is the only verdict path. A record", "", "a): the runner stores no pass, and `verdict.py` judges by `criteria.py` alone; the second judge is a program of its own (below). A record"),
     ("INVALID (guard against a second verdict path;", "", "INVALID (guard against a verdict that comes from the run itself;"),
-    ("(start cap, compute cap or abandonment) after one or more scored records", "", "(start cap, compute cap or abandonment; since rule 6 of P-300 the 120 hours stop nothing, and `compute_cap` is no longer used) after one or more scored records"),
-    ("the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL.", "", "the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL. One exception: a NOT PASSED by rule 6 of P-300 (§7.3) is final by itself and waits for no input."),
-    ("- **Reported:** one-sided 95 % Clopper-Pearson", "", "- **Two judges, one word.** " + Y3C + " " + ONE_MEASURE + " ⟦PROGRAM Y7: `verdict.py` does not ask the second judge yet; until it does, its PASS is only the first half⟧\n- **Reported:** one-sided 95 % Clopper-Pearson"),
+    ("(start cap, compute cap or abandonment) after one or more scored records", "", "(start cap, compute cap or abandonment; since rule 6 of P-300 the 120 hours stop nothing) after one or more scored records"),
+    ("the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL.", "", "the driver's list of pending inputs empty; any other verdict is labelled PROVISIONAL. One exception: a NOT PASSED by rule 6 of P-300 (§7.3) is final by itself and waits for no input. A scored run that passes every record but is not final reads INCOMPLETE, never PASS."),
+    ("a scored run that stops (compute cap or abandonment, stated with", "", "a scored run that stops (abandonment, stated with"),
+    ("- **Reported:** one-sided 95 % Clopper-Pearson", "", "- **Two judges, one word.** " + Y3C + " " + ONE_MEASURE + "\n- **Reported:** one-sided 95 % Clopper-Pearson"),
     ("the failure reason of every failing record (§7.1, report only).", "",
      "the failure reason of every failing record (§7.1, report only); every plan replaced and why (§3.3), every interruption (§7.3), which rule stopped each fault tour, and whether it was the watch (§0.17 (d)).\n\n"
      "### 5.7 The words for a pass (P-282, P-211 (b))\n"
@@ -343,7 +348,6 @@ EDITS = [
     ("**Decided (O-5 A, ⟦FILL: DECISION_LOG row⟧, as P-187 #18 a reads):** only the D10 pilot and the scored run count against the cap; the pre-freeze pilot of record (round 2), the D41 replays, the D46 checks, the P-194 regression, the D-3 smoke tours and the D45 injection tests (if approved) are reported with their wall time but not counted.", "",
      "**Decided (O-5 A, P-202 (2), as P-187 #18 a reads):** only the D10 pilot and the scored run count against the cap; practice rounds 2, 3 and 4, the aiming tests, the replays and regressions, D45 and the planned-fault tours are reported with their wall time but not counted."),
     ("`D10_COMPUTE_H` = 8.95 (⟦FILL: freeze commit⟧),", "", "`D10_COMPUTE_H` = 8.95 (in the freeze commit),"),
-    ("unless a reason written down before the scored launch applies; the runner does not stop itself.", "", "without an exception (P-300, rule 6); the runner does not stop itself."),
     ("against about 82 h modelled (`INFERENCE`).", "", "against about 82 h modelled. From the hours of PR4 (1.8 to 2.1 per whole tour) about 50 to 55 h, with D10's 8.95 h about 60 (`INFERENCE`).\n\n" + CHANCE),
     ("| Option | N_clean (c1 / straddle) | Upper bound 0/N (rule of 3) |", "9.5 % (10 %) |", "| Option | N_clean | Upper bound 0/N (rule of 3) |\n|---|---|---|\n| A | 10 | 25.9 % (30 %) |\n| **B (decided, P-183 D2; all c1 since P-211 (a))** | **20** | **13.9 % (15 %)** |\n| C | 30 | 9.5 % (10 %) |"),
     ("0.40 at 3 %, 0.21 at 5 %. Per hold (10 clean tours) the 0/10 upper bound is 25.9 %.", "",
@@ -366,13 +370,13 @@ EDITS = [
     ("while the run and the §7.6 re-runs go on, ⟦FILL: recorder commit⟧),", "", "while the run and the §7.6 re-runs go on, `tools/scored_run_recorder.py`, `e01518be`),"),
     ("(not frozen, ⟦FILL: recorder commit⟧) must exit 0:", "", "(not frozen, `e01518be`) must exit 0:"),
     ("The run is then **always** resumed, within the 6 starts,", "no result can influence it (rule 1).", OUTSIDE),
-    ("- *Inside*: a python crash line of the run,", "a resumable interruption before (rule 2).", INSIDE + settle("D2")),
+    ("- *Inside*: a python crash line of the run,", "a resumable interruption before (rule 2).", INSIDE + settle("D2") + "\n  " + EITHER),
     ("cannot hit different tours and still end in PASS (rule 3).", "", "cannot hit different tours and still end in PASS (crash rule 3). Starts and re-runs count together."),
     ("All records exist by then, so `--run-stopped` cannot express this", "beside the verdict tool's output.", "`--failed-by-rule` states it, or the verdict finds it by itself; it is not an INVALID, although no identical repeat exists."),
     ("- **Launch procedure (P-186 (5)):** the D10 pilot and the scored run are started", "", "- **Launch procedure (P-186 (5)):** the practice rounds and the scored run are started"),
     ("The pilot of record has its own launcher and folder (`FACT`:", "The pilot of record starts from a clean, committed HEAD (FRP N7):", "Each later round has its own launcher and folder; PR4 ran from a clone of its own (`experiments/E9_scored_g4/pilot_r4/`), from a clean, committed HEAD:"),
     ("The pilot of record runs the merged runner, which logs", "", "Every round since runs the merged runner, which logs"),
-    ("5. Unresolved items (TBD constants in `criteria.py`,", "", "5. The second judge `tools/verify_g4.py` reads the same records by itself, and `verify_g4.py --compare` holds the two side by side (§5.6; P-300, rule 4).\n6. Unresolved items (TBD constants in `criteria.py`,"),
+    ("5. Unresolved items (TBD constants in `criteria.py`,", "", "5. The second judge `tools/verify_g4.py` reads the same records by itself, and `verdict.py` starts it with `--compare` against its own judgements (§5.6; P-300, rule 4).\n6. Unresolved items (TBD constants in `criteria.py`,"),
     ("**Disclosed (waived, ⟦FILL: DECISION_LOG row⟧; review 1 NB2 item 8):**", "", "**Disclosed (waived, P-202 (2); review 1 NB2 item 8):**"),
     ("the pre-listed trials 33000 (c1) and 33001 (straddle) (§3.4, P-187 #12 a)", "", "the pre-listed trials 33000 and 33001 (both c1) (§3.4, P-187 #12 a, P-211 (a))"),
     ("and one real re-run of a D10 pilot record at the freeze commit", "record replaces it is open, §9.2, Appendix Z item 24).", "and one real re-run of a record of the pilot of record, `PR4/s28173`, at the freeze commit (`G4_SELFCHECK_REAL_SIM=1`, §7.8; P-187 N-R3-4 a, P-212 (5))."),
@@ -450,7 +454,7 @@ EDITS = [
     ("three of five two-layer drops there would have failed.", "", "three of five two-layer drops there would have failed. How long the cube may lie on a finger before the robot stops has no limit."),
     ("(0.77-1.83 mm per carry; 2.71 mm over two consecutive carries in one holding segment),", "", "(up to 1.847 mm per carry, PR4, and 3.328 mm over one holding stretch, PR3),"),
     ("⟦RESULT: N-R3-7 four-arm replay", "Rev3 R3-42⟧.", "the four-arm replay had not run at the freeze."),
-    ("in the pilot of record (the merged runner, P-196) and the pre-freeze fault smoke run (P-188 D-3 a, §10 item 11) (addendum R3-75).", "", "in a flown tour. It never did: in none of the 36 tours of the four rounds did the runner have to wait, so the rule has not been tried in a real run."),
+    ("in the pilot of record (the merged runner, P-196) and the pre-freeze fault smoke run (P-188 D-3 a, §10 item 11) (addendum R3-75).", "", "in a flown tour. It never did: in none of the 30 tours of rounds 2 to 4 did the runner have to wait, so the rule has not been tried in a real run."),
     ("15. **Two pre-freeze pilot rounds** (P-193, P-196): the first (D10) failed,", "pilot of record⟧ only.",
      "15. **Four practice rounds, each reported with any G4 result:** D10 failed (2 of 6: three false alarms of the drop check, one cube lost by a defect of the compiler), PR2 failed (7 of 10: a turn above 2.0 degrees in all three failed tours, and in one of them two refused grasps), PR3 passed 10 of 10 under an exception for one restart (P-223), PR4 passed 10 of 10 (P-287). At first "
      "two were allowed, and round 3 had been called the last. After each of the first three something was changed: the carry, the compiler, the drop check and the memory use after D10 (P-194, P-195, P-198); the scope after PR2 (P-211); aiming and the drop check after PR3 (P-277). The robot of the scored run has been flown in PR4 only: 10 tours, 166 judged "
@@ -473,7 +477,7 @@ EDITS = [
     ("Still so at PF `27a0f2d` (review 1 NB2 item 2; pending).", "", "*Resolved:* all are listed now (§2)."),
     ("A broken line in `STARTS.txt` or `LEDGER.txt` stays INVALID (§7.4); there is no repair.", "", CUT),
     ("- The report lists every interruption with its class,", "", WRITTEN + "\n  - The report lists every interruption with its class,"),
-    ("Only a real stop is stated to the verdict: `--run-stopped abandoned`, or `--run-stopped compute_cap` when such a written reason applies (F2).", "", "Only a real stop with tours missing is stated to the verdict (`--run-stopped`, F2); where rule 6 of P-300 ends the run, `--failed-by-rule` (§7.3)."),
+    ("Only a real stop with tours missing is stated to the verdict: `--run-stopped abandoned` (F2).", "", "Only a real stop with tours missing is stated to the verdict (`--run-stopped abandoned`, F2); where rule 6 of P-300 ends the run, `--failed-by-rule` (§7.3)."),
     ("the verdict is held pending only for the registered keys, so it does not notice a missing re-run of a lost tour, but it reads every attempt and a non-identical one makes the run INVALID.", "", "at that commit the verdict did not notice a missing re-run of a lost tour. Since 2026-12-30 it works the lost tours out by itself and says INCOMPLETE until each has an identical repeat; the tool is a second reading of the same. A repeat that is not identical makes the run INVALID."),
     ("plus a failed reproducibility re-run (§7.6);", "", "plus a reproducibility re-run with another result (§7.6; a re-run that our own program broke off is NOT PASSED instead, §7.3);"),
     # ---- the crash rules 1 to 4 of the patch RW7 are not the rules 1 to 6 of P-300: named apart
@@ -561,18 +565,38 @@ def words(s: str) -> str:
         "**Rule 1**\n\n" + q(Y2[:60], Y2[-50:]),
         "**Rule 2**\n\n" + q(Y3A[:60], Y3A[-50:]),
         "**Rule 3**\n\n" + q(Y3B[:60], Y3B[-50:]),
-        "**Rule 4**\n\n" + q(Y3C[:60], Y3C[-50:]) + "\n>\n" + q(Y3D, Y3D),
+        "**Rule 4**\n\n" + q(Y3C[:60], Y3C[-50:]) + "\n>\n" + q(Y3D, Y3D) + "\n>\n" + q(ONE_MEASURE[:50], ONE_MEASURE[-30:]),
         "**Rule 5:** in part 7.",
-        "**Rule 6, interruptions**\n\n" + q("- *Outside*: an out-of-memory kill", "⟧") + "\n>\n" + q("- *Inside*: a python crash line", "⟧") + "\n>\n" + q("- *Not shown*: anything else", "count together.") + "\n>\n" + q("- **Every tour lost in flight is re-run once", "(crash rule 4).")
+        "**Rule 6, interruptions**\n\n" + q("- *Outside*: an out-of-memory kill", "⟧") + "\n>\n" + q(INSIDE[:50], "⟧") + "\n>\n" + q(EITHER[:50], EITHER[-40:]) + "\n>\n" + q("- *Not shown*: anything else", "count together.") + "\n>\n" + q("- **Every tour lost in flight is re-run once", "(crash rule 4).")
         + "\n>\n" + q("Inside (a crash line of the re-run's worker,", "a crash of our own in the run.") + "\n>\n" + q(WRITTEN[:50], WRITTEN[-40:]) + "\n>\n" + q(CUT[:50], "⟧"),
         "**Rule 6, 120 hours**\n\n" + q("above the cap the line reads REPORT-AND-CONTINUE:", "the runner does not stop itself."),
     ))
     return f"""# The words for the scored G4 test, to be read before the freeze
 
-**Nothing here is in force and nothing is frozen.** Everything behind a line on the left, and the table of part 4, is copied word for word from the draft of the test's written rules (`PREREG_TEXT_R4_DRAFT.md`); a test compares the two. Text between ⟦ and ⟧ is still open.
+**Nothing is in force or frozen, and a yes starts nothing: no plan, no freeze, no tour.** This first part is the matter in short; the passages follow word for word, as promised (P-282).
 
-**What is asked:** may the test's written rules carry the words of parts 1 to 7? They were promised to you word for word before the freeze (P-282). The pass sentence (part 2) and the six rules (part 8) have your yes already; they stand here because the final wording is longer than what you read.
-**What a yes does not start:** no plan is made, nothing is frozen, no tour flies.
+**What a pass would claim:** in the simulation, 20 of 20 tours without a fault and 10 of 10 with a planned fault were good by rules written before. Arm A aims with fixed angles from earlier simulation runs; no robot measured them.
+
+**What speaks against it**
+
+- **The robot we would freeze fails one tour that we know.** Tour 887114, one of ten made to test the aiming, ended with 2.12 degrees of twist in the cube's core; the limit is 2.0. Round 4's program flew it again and it came out equal (P-271, P-285). Round 4 itself was 10 of 10, in other tours.
+- **Thin margin, few tours.** The largest twist in round 4 was 1.78 degrees. In new tours 1 of 54 aimed half turns was above the limit; the test has about 38.
+- **The chance.** That no turn goes above the limit was reckoned before round 4 at about 2 in 3 (range: 1 in 3 to nearly 1), by simple counting at about 1 in 4; the failed tour is counted in it (`REVIEW_RCA_G4_2026-12-27.md`, section 2). Other faults are not, so the chance to pass is lower. One bad tour means "not passed".
+- **The angles were learned from the cube's true place in the simulator**, which a real robot does not know.
+- **Some movements go beyond the maker's data sheet** (question 2), and in 34 of round 4's 60 turns arm B's wrist turns back faster than the real one can.
+- **Both judges read the same stored measurements.** If the measuring is wrong, both are wrong.
+
+**What I need from you**
+
+| | Question | I recommend | Strongest objection |
+|---|---|---|---|
+| 1 | May the written rules carry the words of parts 1 to 7? | yes | six of the eleven changes that make a pass more likely were decided after results had been seen |
+| 2 | In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees. The maker's data sheet ends at 116, his robot model at 120. Go on and say so? | yes, with the number beside every result | you had approved the narrower range (P-17, P-97) and it was never switched on. Doing it now needs new plans, a new practice round and a new freeze |
+| 3 | "Always resumed" ends after six starts. Keep six? | yes | power cuts alone could then fail the test |
+| 4 | "Too much memory" is a crash only if our program is above 1.5 GB when it is ended, not if such a tour finishes well. Right? | yes; the number is reported | your words can be read more strictly |
+| 5 | After round 4 two programs change, the runner (`run.py`) and the repeat program (`selfcheck.py`): they mend their own logs after a power cut and refuse other versions. They move no robot. By the letter of P-210 (2) only scoring, report and text may change without a new practice round. Accept them? | yes | it is an exception, and exceptions add up |
+
+Six smaller things that you have not been told yet stand in part 8. Behind a line on the left, and in the table of part 4, everything is copied word for word from the draft (`PREREG_TEXT_R4_DRAFT.md`; a test compares them). Text between ⟦ and ⟧ is still open.
 
 ## 1. Short phrase, behind every one-line statement of a pass
 
@@ -595,6 +619,8 @@ And what nobody may write:
 {q(AIMING[:70], AIMING[-60:])}
 
 ## 4. What was changed, and in which direction
+
+Point 7 of the second list, the comparison of versions and shapes with round 4, is new and stands in no decision row.
 
 {quoted(LIKELIER_TEXT(s))}
 
@@ -628,23 +654,26 @@ As you read them:
 
 {quoted(rules_text())}
 
-**What your words did not say, and what you have not been told yet:**
+**What your words did not say, and what you have not been told yet** (the limit of six starts and the memory are questions 3 and 4 above):
 
-1. **Six starts.** "Always resumed" has a limit in the text: the first start and five more. A run that is still incomplete after the sixth is not passed. The number comes from the turning test G2 (P-129); no entry in the decision log sets it for this test. It makes passing harder.
-2. **Too much memory** counts as a crash only if the program is above 1.5 GB when it is ended. A tour that grows above that and finishes does not end the test (round 4 needed 0.7 GB).
-3. **A lost tour whose repeat is not identical** makes the test invalid, which is no pass either, but would allow a new test.
-4. **What ended a start** is written down by the assistant from the logs. The program checks what it can see by itself: errors of our own in the logs, missing causes, missing repeats.
-5. **A power cut while the log of the repeats is being written** would make the test invalid instead of being resumed. Nothing repairs that yet.
-6. **A planned-fault tour that neither passed nor failed** (it broke off, or the two judges disagree) is not in your words of rule 5. You are asked before the scored run starts.
+1. **A closed window, Ctrl-C or a kill by hand** counts as "cause not shown". The second one ends the test as not passed.
+2. **A start that waits six hours for memory in vain** loses no tour, but uses up one of the six starts.
+3. **"Within the same 5 % limit"** means in practice: at most one replaced tour among the 30. With two, nothing is frozen and you are asked.
+4. **Neither judge may be repaired** for this run. If one is shown to be wrong, the result stays "not passed", and what follows is a new decision of yours.
+5. **A lost tour whose repeat is not identical** makes the test invalid. That is no pass, but it would allow a new test.
+6. **A planned-fault tour that neither passed nor failed** (it broke off, or the judges disagree) is not in your words of rule 5. You are asked before the scored run starts.
 
-**What was added to the programs after your yes, so that they do what you read** (none of it has been read by a second reader or applied):
+What ended a start is written down by the assistant, with the evidence. The programs check what they can see by themselves.
+
+**What was added to the programs after your yes, so that they do what you read** (read once by a second reader, changed after that, to be read again; applied nowhere):
 
 | Change | In plain words | Passing becomes |
 |---|---|---|
-| `Y7`, the judge | Until now it could print "passed" after a crash behind the last tour, or with a lost tour never flown again, and "invalid" for a crash in a repeat. Now each of these is "not passed" or "not yet", and a stated crash is final at once | harder |
-| `Y8`, the start program | It refuses to go on after a crash of our own or a second unexplained stop, and as long as nobody has written down what stopped the run | harder |
-| `Y9`, the runner | After a power cut in the middle of a line of its log the run can go on; the unfinished piece is kept and named. Until now the run would have ended there | easier: it does what "always resumed" says |
+| `Y7`, the judge | "Passed" has to be proven: every start and every repeat ended well or has its cause written down, every lost tour was repeated identically, and the second judge was asked and agrees. A crash of our own is "not passed" whatever anybody writes. What is unknown is "not yet" | harder |
+| `Y8`, the start program | Before every restart it asks the judge whether the run may go on | harder |
+| `Y9`, the runner | After a power cut in the middle of a line of its log the run can go on; the torn piece is kept and named. Until now the run would have ended there | easier: it does what "always resumed" says |
 | `Y10`, the runner | The line at 120 hours no longer mentions an exception | no difference |
+| `Y11`, the repeats | The same mending for the log of the repeats; a finished repeat is neither lost nor flown again | easier, for the same reason |
 
 As they will stand in the text ("crash rule 1" to "4" are the four parts of your rule 6; what stands between ⟦ and ⟧ needs your word):
 

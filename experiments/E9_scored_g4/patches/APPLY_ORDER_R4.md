@@ -1,6 +1,6 @@
 # G4 freeze after practice round 4: order of all patches
 
-2026-12-30, fourth version, branch `g4-freeze-text-r4`, tried on `main` `48e2fe0d` (P-300). **PROPOSAL. Not approved, applied nowhere. Read three times by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` and `e8182cae` "may be merged as preparation". None of those patches has changed since. **`Y7` to `Y10` are new and unread.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
+2026-12-30, fourth version, branch `g4-freeze-text-r4`, tried on `main` `48e2fe0d` (P-300). **PROPOSAL. Not approved, applied nowhere. Read three times by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` and `e8182cae` "may be merged as preparation". None of those patches has changed since. **`Y7` to `Y9` were changed after their first reading ("must change first"), `Y11` is new; all five are to be read once more.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
 
 ## Prove it
 
@@ -22,12 +22,12 @@ python -B experiments/E9_scored_g4/patches/r4/frozen_commits.py --repo STATE  ev
 | 3 | before the scored plans are compiled | **`A1R4`**, **`A2R4`**, **`A3R4`**, `A4`, `Y2`. Needs first: a log row with the checksum of the gap programs |
 | | | then the scored plans, their gaps, the scored list (runbook; needs the user's yes), **each committed at once, before the freeze commit** (`r4/FREEZE_PROCEDURE_R4.md`) |
 | 4 | freeze commit | series S by `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`: `01R`, `02`, `03R`, **`04R4`**, **`05R4`**, **`06R4`**, `07`, `08`, **`09R4`**; then **`S1R4`**, `SC1_02`, `FC1`, `FC4A` |
-| 5 | freeze commit | `B1`, **`B2R4`**, **`B3R4`**, **`B5R4`**, **`C1R4`**, **`E1R4`**; `Y3a`, `Y3b`, `Y3d`, `Y6`, `Y7`, `Y8`, `Y9`, `Y10` |
+| 5 | freeze commit | `B1`, **`B2R4`**, **`B3R4`**, **`B5R4`**, **`C1R4`**, **`E1R4`**; `Y3a`, `Y3b`, `Y3d`, `Y6`, `Y7`, `Y8`, `Y9`, `Y10`, `Y11` |
 | 6 | review branch of the text, before the freeze commit | `RW4A`, `RW7`, `RW8`, then `r4/make_prereg_text.py`, which makes the whole text and lists what is still open |
 | 7 | after the freeze | D-3 (P-290), then the scored run; each needs its own yes |
 
 **Changed by P-290 (freeze before D-3).** The D64 pages say "A1 to A4 only after D-3, because D-3's start check refuses them". `FACT`: that no longer holds. The new D-3 kit, on `main` since P-297, compares with the freeze commit itself. (The old kit refused the freeze state: ten frozen files outside its list; no file that moves the robot differs.)
-**Answered (P-300, 2026-12-30):** yes to `FC4A` with `RW4A` (at 120 hours report and go on), `RW7` (rules for interruptions) and the six rules behind `r4/after_yes/` (`TEXTS.md` there). `Y7` to `Y10` came after the answer: they make the programs do what he read, and need a second reader first.
+**Answered (P-300, 2026-12-30):** yes to `FC4A` with `RW4A` (at 120 hours report and go on), `RW7` (rules for interruptions) and the six rules behind `r4/after_yes/` (`TEXTS.md` there). `Y7` to `Y11` came after the answer: they make the programs do what he read, and need another reading first. `Y10` has a second file for the candidate of the text; it comes in step 6, after `RW4A`.
 
 ## Every patch: how it stood on 2026-12-30, and why
 
@@ -55,7 +55,7 @@ python -B experiments/E9_scored_g4/patches/r4/frozen_commits.py --repo STATE  ev
 | B5 | applies, but **breaks** `tools/test_freeze_patch_03r.py`, and the process REST could never reach "0 failed, 0 skipped" (also on plain `main`): three files prove that they load no MuJoCo, beside files that load it; one test was skipped because its branch is gone | `B5R4`: six processes instead of five, `OFFLINE` for those three files (a test finds every such file); D36's test asks today's `criteria.py` instead of the lost branch, whose commit `8cf86da` is in `main`; the test of 03R knows the lines beside it |
 | *(new)* | `fill_check.py`, the last check before the commit, looked for round 3 only and knew only an old text of the draft | `C1R4`; since the reader also: **the report of `plan_provenance.py` must be in order (exit 0), complete and made for exactly this list** |
 | *(new)* | the first scored start accepted any MuJoCo version and any robot model | `E1R4` (`run.py`, frozen): refused unless versions and the 41 shape and table files are those of round 4's manifest. It can only refuse; the user is told |
-| *(new)* | | `Y2`, `Y3a`, `Y3b`, `Y3d`, `Y6` to `Y10`: `r4/after_yes/TEXTS.md` |
+| *(new)* | | `Y2`, `Y3a`, `Y3b`, `Y3d`, `Y6` to `Y11`: `r4/after_yes/TEXTS.md` |
 | RW4A, RW7, RW8 | apply | unchanged; RW4A and RW7 approved (P-300) |
 
 `test_real_round_4_files_change_the_same_lines_as_the_reviewed_ones` compares 04R4, 05R4, 06R4 and 09R4 with the reviewed files line by line.

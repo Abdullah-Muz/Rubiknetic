@@ -1,6 +1,6 @@
 # The patches for the six rules of P-300, and what each one changes
 
-2026-12-30. **The user has said yes to the six rules (P-300, 2026-12-30): `Y2` to `Y6`, `FC4A`, `RW4A`, `RW7`. Applied nowhere; the freeze is not approved.** `Y7` to `Y10` were written after that, because the D-3 author found that text and programs did not do what the user had read; **no second reader has seen them.** `bash ../apply_r4.sh SOURCE TARGET` applies all of them by default. The text of the pre-registration is no longer kept here: `../make_prereg_text.py` makes it (`../PREREG_TEXT_R4_DRAFT.md`), the passages for the user are in `../WORDS_FOR_THE_USER_R4.md`.
+2026-12-30. **The user has said yes to the six rules (P-300, 2026-12-30): `Y2` to `Y6`, `FC4A`, `RW4A`, `RW7`. Applied nowhere; the freeze is not approved.** `Y7` to `Y11` were written after that, because text and programs did not do what the user had read; **changed after a first reading, to be read once more.** `bash ../apply_r4.sh SOURCE TARGET` applies all of them by default. The text of the pre-registration is no longer kept here: `../make_prereg_text.py` makes it (`../PREREG_TEXT_R4_DRAFT.md`), the passages for the user are in `../WORDS_FOR_THE_USER_R4.md`.
 
 | Patch | Changes | Without it |
 |---|---|---|
@@ -13,21 +13,26 @@
 
 The tests of the second judge (`tests/test_verify_g4.py`, `tests/test_g4_judges_agree.py`, `tests/test_g4_round4.py`) stay outside the frozen list in `Y3d`: frozen tests must have everything frozen that they load, and `verify_g1.py`'s own loaders cannot be followed by the scan. They run at the freeze in the process REST.
 
-## Y7 to Y10: what the D-3 author found, and what became of it
+## Y7 to Y11: PASS must be proven
 
-`FACT`: each point was looked up in the programs, and the new tests fail on the old ones (old verdict program: "PASS" for 2, 3 and 4, "INVALID" for 1).
+First version: after the D-3 author had found nine places where text and programs did not do what the user had read. First reading: "must change first" (`../REVIEW_R4.md`, R1 to R11). Second version, 2026-12-30, **unread**. `FACT`: the reader's three attack scripts (`../review_rule6/`) run unchanged on the new state and give the right word everywhere; their cases are now tests of their own.
 
-| # | Found | Now |
-|---|---|---|
-| 1 | a Python error of ours in a re-run read INVALID, final, even with `--failed-by-rule` | NOT PASSED, final (`Y7`). A re-run with another result, or a folder that does not hold together, stays INVALID |
-| 2, 3 | a crash behind the last record, or a second unexplained stop, could read PASS, final; with `--run-stopped abandoned`, too | `verdict.py` reads the start logs and `scored_logs/INTERRUPTIONS.txt` and says NOT PASSED, or INCOMPLETE while a cause is missing. `--run-stopped` is refused if every tour has a record (`Y7`) |
-| 4 | a lost tour that was never repeated read PASS, final | INCOMPLETE until the repeat is there and identical (`Y7`) |
-| 5 | nothing kept anyone from resuming after a crash of ours | the launcher refuses (`Y8`), and the verdict finds it anyway (`Y7`) |
-| 6 | a power cut in the middle of a line ended the run | `Y9`: only what stands behind the last line end is set aside, kept and logged. `run.py` is **not** on the controller list of `tools/post_pilot_check.py`, so round 4 stays the round of record. **Not repaired:** the same in `SELFCHECK_RUNS.txt`, the log of the re-runs |
-| 7 | Python errors that end a start counted as "cause not shown" | they are "inside"; launcher and verdict see them in the log. `MemoryError`, `OSError` and Ctrl-C still need a stated cause |
-| 8 | "always resumed" against six starts | nothing changed. P-129 set five resumes for **G2** ("at most 5 resumes (runner refuses a 7th start; the verdict gives NOT PASSED if still incomplete)"); P-192 names a "start cap" for G4 without a number; P-281 told the user six starts for round 4. **No row sets six for the scored G4 run.** Written openly into text and page |
-| 9 | two causes can fit | "inside" wins, in the text, in the launcher and in the verdict |
-| also | after a crash the verdict stayed PROVISIONAL until 33000 and 33001 had been repeated | final by itself (`Y7`) |
+**The rule of the new `Y7`.** The verdict program starts from "not passed yet". It says PASS only if every start log, every line of `STARTS.txt` and every re-run is known to have ended well or has its cause written down, every lost tour was repeated identically, and the second judge agrees. What is unknown is INCOMPLETE, never PASS and never silently NOT PASSED.
 
-`Y3c` was changed with them: the user read that the test passes only if both judges agree. The draft had allowed repairing a judge after the run; both are frozen, so that would have read INVALID anyway. Now nothing is repaired for that run.
-`Y10`: the line at 120 hours named an exception that the user had not read.
+| Reader's point | Now |
+|---|---|
+| R1, R2, R4: a segfault or an error of our own, called "outside" by whoever wrote the line | the log wins: a signal of our own program (exit 132 to 136, 139, 159) or a Python error that only our code raises is NOT PASSED, final |
+| R3: a start that died before its line in `STARTS.txt` | every log counts by itself; no log, or a log without its last line, needs a cause. `HEAD_at_launch.txt` shows a log that is gone |
+| R5: an old line covers a new start | the line names the log **and the launch time** (`start2.log 2027-01-31T12:00:00Z: outside \| why`). The launcher never uses a number twice and writes number, time and boot id into the log first (`Y8`) |
+| R6, R7: short memory or a full disk read as our fault, by the name of the error | names that can be either (every `MemoryError`, `OSError` and its kinds, a broken worker, Ctrl-C) decide nothing: they need the written cause. After three failed attempts to load a tour the errors of the attempts are looked at |
+| R8: our own crash with a cut ledger line read INVALID | NOT PASSED. An end by our own program comes before INVALID, whose causes stay listed. Without such an end a torn last line keeps INVALID from being final: "resume once" |
+| R9: a missing line end threw a whole line away | the line gets its line end and counts; only a torn piece is cut (`Y9`). A second power cut loses no trace, and the verdict names what was set aside |
+| R10: PASS without the second judge | `verdict.py` starts `tools/verify_g4.py --compare` itself, on the same files and against its own judgements, and writes the checksums of both programs and the record lists into the report. No result: no verdict yet. Another word or one tour judged differently: NOT PASSED |
+| R11: a power cut while a re-run is logged; the leftovers of the 120 hours | `Y11` mends the log before the next attempt; a finished result is never drawn again. An attempt that ends with a Python error leaves it in the log. `compute_cap` is gone as a way to stop (`Y7`), and the exception in the candidate and in the runbook (`Y10`) |
+| R12, six starts | not touched: questions for the user |
+
+**`Y11` also** repairs what the text had wrongly said of `selfcheck.py`: it now pins the threads to 1 and refuses `python -O`, as `run.py` does. The tool is in the frozen list and not on the controller list; it moves no robot.
+**One reading for two programs:** the launcher asks `verdict.py --may-resume`; the rules stand in one place only.
+**What the operator still decides:** the word "outside" or "not shown" for ends whose log proves nothing (exit 137, a broken worker, no last line). A second reader checks the evidence.
+**Could be left out to make it shorter** (`PROPOSAL`, about 60 lines): the mending of the re-run log (`Y11`) could be a refusal with a manual instruction; the list of the errors of three failed attempts could always ask for a cause. Kept, because P-300 says "always resumed".
+**Not changed:** `criteria.py`, `verify_g4.py`, `integrity.py`, `aim_check.py`. All 36 recorded tours: same words, same failures, checksum `aa54ab1a2bda6ad4` with old and new programs.
