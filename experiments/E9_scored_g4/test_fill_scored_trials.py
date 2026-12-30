@@ -75,7 +75,7 @@ def _build(repo, plans, summs, **kw):
 def test_fake_block_rules_mirror_the_registered_rules():
     reg = SL.current_rules()
     assert RULES["seed_range"] == (990000, 990999) and RULES["blocks"] == reg["blocks"]
-    assert RULES["hold_by_seed_parity"] == reg["hold_by_seed_parity"] == {"even": "c1", "odd": "straddle"}
+    assert RULES["hold_by_seed_parity"] == reg["hold_by_seed_parity"] == {"even": "c1", "odd": "c1"}   # P-211 (a)
     assert RULES["n_clean"] == reg["n_clean"] and RULES["n_fault_per_tf"] == reg["n_fault_per_tf"]
     assert RULES["compile_provenance"] == reg["compile_provenance"]
     assert all(F.TEST_SEED_BLOCK[0] <= s <= F.TEST_SEED_BLOCK[1] for s in RULES["rerun_seeds"])
@@ -91,7 +91,7 @@ def test_clean_fill_passes_load_trials_and_the_rules(tmp_path):
     assert len(doc["trials"]) == 30 and doc["skipped_draws"] == [] and rep["d6_fraction"] == 0.0
     for t in doc["trials"]:
         assert list(t) == list(R.TRIAL_FIELDS)
-        assert t["hold"] == ("c1" if t["seed"] % 2 == 0 else "straddle")          # R4 parity (P-187 #12 a)
+        assert t["hold"] == "c1"                                   # R4: c1 for every seed (P-211 (a))
         assert t["draw_seed"] == t["seed"] + 500000 and t["r"] == 0
         assert t["sequence"] == R.scramble_string(t["draw_seed"]) and t["plan"] == f"plans/seq_{t['draw_seed']}.json"
         assert t["fault_op"] == {None: None, "TF1": 6, "TF2": 6, "TF5": 6, "TF3": 9, "TF4": 9}[t["fault"]]
@@ -292,3 +292,13 @@ def test_dry_run_branch_returns_before_any_simulation():
 
 def test_no_mujoco_loaded():
     assert "mujoco" not in sys.modules
+
+
+@pytest.mark.parametrize("d", ["pilot_d10", "pilot_r2", "pilot_r3", "fault_smoke_d3"])
+def test_out_inside_a_pilot_folder_is_refused_before_any_write(d):
+    """scored_c1 readiness (2026-12-22): PROTECTED_DIRS lacked pilot_r3 (round 3, P-212); the check only resolves the
+    path, it writes nothing."""
+    out = F.HERE / d / "sc1_never_written.json"
+    with pytest.raises(F.Stop, match="refusing to write into"):
+        F._guard_out(out, test=False)
+    assert not out.exists()

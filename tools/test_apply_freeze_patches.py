@@ -238,22 +238,26 @@ def test_real_series_files_hashes_and_apply_order_doc_agree():
     series = _real_series()
     names = [n for n, _ in series]
     assert [n[:2] for n in names] == [f"{i:02d}" for i in range(1, len(names) + 1)]
-    numbered = sorted(p.name for p in PATCHES.glob("[0-9][0-9]_*.patch"))
-    assert numbered == names
+    superseded = re.search(r"^SUPERSEDED_REAL='([^']*)'", SCRIPT.read_text(encoding="utf-8"), re.M).group(1).split()
+    numbered = sorted(p.name for p in PATCHES.glob("[0-9][0-9]*_*.patch") if p.name not in superseded)
+    assert numbered == names and not set(superseded) & set(names)
+    assert all((PATCHES / s).is_file() for s in superseded)
     for n, h in series:
         data = (PATCHES / n).read_bytes()
         assert hashlib.sha256(data).hexdigest() == h, n
         assert b"\r" not in data and data.startswith(b"diff --git "), n
     doc = (PATCHES / "APPLY_ORDER.md").read_text(encoding="utf-8")
-    rows = re.findall(r"^\| (\d\d) \| `(\S+\.patch)` \|.*?\| `([0-9a-f]{64})` \|", doc, re.M)
-    assert [(f"{n}", f, h) for n, f, h in rows] == [(n[:2], n, h) for n, h in series]
+    rows = re.findall(r"^\| (\d\d(?:R4?)?) \| `(\S+\.patch)` \|.*?\| `([0-9a-f]{64})` \|", doc, re.M)
+    assert [(f"{n}", f, h) for n, f, h in rows] == [(n.split("_")[0], n, h) for n, h in series]
 
 
-def test_real_E3A_patch_carries_the_key_the_script_compares():
-    e3a = [n for n, _ in _real_series() if "E3A" in n]
-    assert len(e3a) == 1
-    text = (PATCHES / e3a[0]).read_text(encoding="utf-8")
-    assert re.search(r'^\+export G4_SELFCHECK_KEY="\$\{G4_SELFCHECK_KEY:-PR2/s28151\}"', text, re.M)
+def test_real_selfcheck_patch_is_03R_and_writes_no_key():
+    """Round 3: 03R replaces E3A (03, which wrote PR2/s28151 and stays in the folder as superseded)."""
+    sc = [n for n, _ in _real_series() if "E3A" in n or n.startswith("03R_")]
+    assert sc == ["03R_selfcheck_defaults_ledger.patch"]
+    text = (PATCHES / sc[0]).read_text(encoding="utf-8")
+    assert not re.search(r'^\+.*G4_SELFCHECK_KEY:-PR', text, re.M) and "PR2/s28151" not in text
+    assert "selfcheck-key" in text and "+def selfcheck_key(" in text
 
 
 # ---- awaiting review (P-204 (3): reason-mapping part D is applied only after review) -------------------------------
@@ -276,11 +280,105 @@ def test_awaiting_review_name_must_be_in_the_series(env):
     assert r.returncode == 2 and "09_not_listed.patch" in r.stderr and "not in the series" in r.stderr, r.stderr
 
 
-def test_real_part_d_patch_is_listed_as_awaiting_review():
+def test_real_part_d_patch_is_released_by_P206():
+    """P-206 (2026-12-20): the P-204 (3) conditions are met; 09 leaves AWAITING_REVIEW_REAL when the freeze branches merge."""
     txt = SCRIPT.read_text(encoding="utf-8")
-    m = re.search(r"^AWAITING_REVIEW_REAL='([^']*)'", txt, re.M)
-    assert m and m.group(1).split() == ["09_reason_mapping_D.patch"], m
-    assert "09_reason_mapping_D.patch" in [n for n, _ in _real_series()]
+    m = re.search(r"^AWAITING_REVIEW_REAL='([^']*)'.*P-206", txt, re.M)
+    # round 4: the remade files wait for their own reader; 09 itself was released by P-206 and is superseded by 09R4
+    remade = [n for n, _ in _real_series() if "R4_" in n]
+    assert remade == ["04R4_reason_mapping_A_criteria.patch", "05R4_reason_mapping_B_section_order.patch",
+                      "06R4_reason_mapping_C_verify_g4.patch", "09R4_reason_mapping_D.patch"]
+    assert m and m.group(1).split() in ([], remade), m
     doc = (PATCHES / "APPLY_ORDER.md").read_text(encoding="utf-8")
-    row = next(ln for ln in doc.splitlines() if ln.startswith("| 09 |"))
-    assert "AWAITING REVIEW" in row and "P-204 (3)" in row, row
+    row = next(ln for ln in doc.splitlines() if ln.startswith("| 09R4 |"))
+    assert "P-206" in row and "P-204 (3)" in row and "AWAITING REVIEW" not in row, row
+
+
+# ---- round 3 (R3_apply_freeze_patches.patch): PR3 keys, 03R without a key, superseded patches ------------------------
+def _add_patch(env, name, text):
+    (env["pdir"] / name).write_text(text)
+    lines = [ln for ln in env["series"].read_text().splitlines() if ln.strip()]
+    return lines, f"{name} {hashlib.sha256(text.encode()).hexdigest()}"
+
+
+def test_round3_key_form_is_accepted_and_other_labels_refused(env):
+    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")              # the E3A stand-in writes PR2/s28151
+    assert r.returncode == 2 and "differs from the key PR2/s28151" in r.stderr, r.stderr
+    for bad in ("R3/s28163", "PR5/s1", "PR3/x28163", "PR3/s", "PR4/s"):
+        r = run(env, "--check", "--selfcheck-key", bad)
+        assert r.returncode == 2 and "must look like PR4/s28173, PR3/s28163 or PR2/s28151" in r.stderr, (bad, r.stderr)
+
+
+def test_03R_type_patch_takes_any_round3_key_and_old_E3A_can_be_superseded(env):
+    text = _diff(env["repo"], "tools/freeze_tests.sh",
+                 'DERIVED=$("$PY" -B "$GROUPS_PY" selfcheck-key "$G4_SELFCHECK_RESULTS")\n')
+    lines, new = _add_patch(env, "03R_selfcheck_ledger.patch", text)
+    env["series"].write_text("\n".join(new if ln.startswith("03_") else ln for ln in lines) + "\n")
+    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")
+    assert r.returncode == 2 and "03_E3A_selfcheck.patch is in" in r.stderr and "not in the series" in r.stderr
+    env["env"]["AFP_SUPERSEDED"] = "03_E3A_selfcheck.patch"
+    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")
+    assert r.returncode == 0 and "writes no selfcheck key" in r.stdout and "recorded only" in r.stdout, r.stdout + r.stderr
+    assert "check OK   03R_selfcheck_ledger.patch" in r.stdout
+    assert run(env, "--check", "--selfcheck-key", "PR4/s28173").returncode == 0                          # round 4 (P-288)
+    r = run(env, "--selfcheck-key", "PR3/s28170")
+    assert r.returncode == 0 and "selfcheck-key" in (env["repo"] / "tools/freeze_tests.sh").read_text()
+    assert not (env["repo"] / "tools/freeze_tests.sh").read_text().count("PR2/s28151")
+
+
+def test_superseded_patch_may_not_also_be_in_the_series(env):
+    env["env"]["AFP_SUPERSEDED"] = "03_E3A_selfcheck.patch"
+    r = run(env, "--check", *KEY)
+    assert r.returncode == 2 and "superseded but is also in the series" in r.stderr, r.stderr
+
+
+def test_selfcheck_patch_without_key_or_derivation_is_refused(env):
+    text = _diff(env["repo"], "b.txt", "alpha\nBETA\n")
+    lines, new = _add_patch(env, "03R_nothing.patch", text)
+    env["series"].write_text("\n".join(new if ln.startswith("03_") else ln for ln in lines) + "\n")
+    env["env"]["AFP_SUPERSEDED"] = "03_E3A_selfcheck.patch"
+    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")
+    assert r.returncode == 2 and "neither sets G4_SELFCHECK_KEY nor derives it" in r.stderr, r.stderr
+
+
+def test_real_superseded_list_is_the_old_E3A_patch():
+    txt = SCRIPT.read_text(encoding="utf-8")
+    m = re.search(r"^SUPERSEDED_REAL='([^']*)'", txt, re.M)
+    assert m and m.group(1).split() == ["01_appendix_B_recommended_set.patch", "03_E3A_selfcheck_defaults_pr2.patch",
+                                          "04_reason_mapping_A_criteria.patch", "05_reason_mapping_B_section_order.patch",
+                                          "06_reason_mapping_C_verify_g4.patch", "09_reason_mapping_D.patch"]
+
+
+@pytest.mark.parametrize("k, allowed", [("04R4", {"    res = C.aggregate(_entries([rec]))", "    res = _agg(_entries([rec]))"}), ("05R4", set()),
+                                        ("06R4", set()), ("09R4", set())])
+def test_real_round_4_files_change_the_same_lines_as_the_reviewed_ones(k, allowed):
+    """The remade files add and remove the lines of the files they replace, in the same order; only the lines around them are
+    today's. 04R4: one test calls the helper that hands the judge the angles (P-277)."""
+    new = next(n for n, _ in _real_series() if n.startswith(k + "_"))
+    body = lambda f: [ln for ln in (PATCHES / f).read_text(encoding="utf-8").splitlines()  # noqa: E731
+                      if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+    a, b = body(new.replace("R4_", "_", 1)), body(new)
+    assert {x[1:] for x, y in zip(a, b) if x != y} | {y[1:] for x, y in zip(a, b) if x != y} == allowed and len(a) == len(b)
+
+
+# ---- variant B (R3B_apply_freeze_patches_01R.patch): 01R replaces 01; suffixed numbered files are checked too -------
+def test_unlisted_suffixed_numbered_patch_is_refused(env):
+    (env["pdir"] / "05R_extra.patch").write_text("x\n")
+    r = run(env, "--check", *KEY)
+    assert r.returncode == 2 and "05R_extra.patch" in r.stderr and "not in the series" in r.stderr, r.stderr
+
+
+def test_real_01R_differs_from_01_only_in_item_17():
+    """P-211 (e): 01R = 01 with PREREG item 17 reworded (no straddle claim, c1 scope phrase); all else identical."""
+    names = [n for n, _ in _real_series()]
+    assert names[0] == "01R_appendix_B_recommended_set_variant_b.patch" and "01_appendix_B_recommended_set.patch" not in names
+    old = (PATCHES / "01_appendix_B_recommended_set.patch").read_text(encoding="utf-8").splitlines()
+    new = (PATCHES / names[0]).read_text(encoding="utf-8").splitlines()
+    assert len(old) == len(new)
+    changed = [i for i, (a, b) in enumerate(zip(old, new)) if a != b]
+    assert changed[0] == 1 and old[1].startswith("index 192db5a..") and new[1].startswith("index 192db5a..")
+    item = [new[i] for i in changed[1:]]
+    assert len(item) == 3 and item[0].startswith("+17. **Fault paths at the frozen code**"), item
+    text = " ".join(item)
+    assert "straddle" not in text and "(c1 one-layer receives only, narrowed after PR2)" in text
+    assert "straddle" in " ".join(old[i] for i in changed[1:])

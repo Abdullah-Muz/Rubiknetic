@@ -18,8 +18,8 @@ Inputs
   --out FILE         a NEW file; never the registered path experiments/E9_scored_g4/scored_trials.json (a frozen
                      path written in the freeze commit after the user approves the list), never an existing file
 
-Rules applied (FACT, sources): draw seed = seed + 500000 + 1000 r (candidate §3.3 (1), (3)); hold by seed parity,
-even c1 / odd straddle, copied from the skeleton (§3.2; P-187 #12 a; scored_list R4); fault op = the first operation
+Rules applied (FACT, sources): draw seed = seed + 500000 + 1000 r (candidate §3.3 (1), (3)); hold copied from the
+skeleton, c1 for every seed (P-211 (a), amending P-187 #12 a's even c1 / odd straddle; scored_list R4); fault op = the first operation
 of the fault's kind after the first turn (P-183 D7; scored_list.first_eligible_fault_op, R6); a draw is skipped, in
 order r = 0, 1, ..., when the planner gave no plan (`not_plannable`: compile_batch fail kind "graph"), the compile
 failed (`compile_failure`: any other fail kind except "harness"), or a fault trial's plan has no eligible op
@@ -60,7 +60,7 @@ import scored_list as SL  # noqa: E402  (standard library only)
 
 TEST_SEED_BLOCK = (990000, 990999)          # fake block for tests; outside every registered range
 MAX_R = 20                                  # replacement draws per seed this tool will look for
-PROTECTED_DIRS = ("pilot_d10", "pilot_r2", "fault_smoke_d3")
+PROTECTED_DIRS = ("pilot_d10", "pilot_r2", "pilot_r3", "fault_smoke_d3")   # pilot_r3: round 3 (P-212)
 
 
 class Stop(Exception):

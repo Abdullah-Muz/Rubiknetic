@@ -6,11 +6,18 @@
 # postpilot-prep), before the freeze tests. It never commits, never runs a test and never starts a simulation.
 #
 # Usage (repository root; WSL or Git Bash):
-#   bash tools/apply_freeze_patches.sh --check --selfcheck-key PR2/s<N>   checks the whole series in order; changes nothing
-#   bash tools/apply_freeze_patches.sh --selfcheck-key PR2/s<N>           the same check, then git apply --index, in order
-# --selfcheck-key: the P-200 (3) key printed by post_pr2.sh (derive A6 and the freeze STOP). It must equal the key the
-# E3A patch writes (PR2/s28151); another key is a user decision (the E3A patch is then changed and re-reviewed, or E3
-# option B: G4_SELFCHECK_KEY passed by hand), so the script refuses.
+#   bash tools/apply_freeze_patches.sh --check --selfcheck-key PR<k>/s<N>   checks the whole series in order; changes nothing
+#   bash tools/apply_freeze_patches.sh --selfcheck-key PR<k>/s<N>           the same check, then git apply --index, in order
+# --selfcheck-key: the P-200 (3) key of the pilot of record (PR2/s<N> printed by post_pr2.sh, PR3/s<N> by post_pr3.sh).
+# Round 3 (patch R3_apply_freeze_patches.patch, PROPOSAL): the series uses 03R instead of E3A (03); 03R writes no key
+# (the freeze tests derive it from G4_SELFCHECK_RESULTS's LEDGER.txt), so the key is checked for form and recorded only.
+# With an E3A-type patch that writes a key, the key must equal it; another key is a user decision, so the script
+# refuses. Patches named in SUPERSEDED_REAL stay in the folder and are never applied.
+# Variant B (patch R3B_apply_freeze_patches_01R.patch, PROPOSAL): 01R (item 17 reworded for c1-only scored trials,
+# P-211 (e)) replaces 01, which is superseded; every numbered file NN*_*.patch in the folder must be listed.
+# Round 4 (patch R4_apply_freeze_patches.patch, PROPOSAL): the pilot of record is PR4 (P-288), so the key may be PR4/s<N>;
+# 04, 05, 06 and 09 did not apply any more on round 4's code and P-295's rule; 04R4, 05R4, 06R4 and 09R4 carry the same
+# content over (APPLY_ORDER_R4.md) and wait for a second reader (AWAITING_REVIEW_REAL).
 #
 # Refusals (exit 2; nothing changed): unknown argument; key missing, malformed or not the E3A key; a merge missing
 # (g7-repro-guide: tools/verify_g4.py; g4-pr2-report: D36 test_pr2_report.py; the EXTRA_REST commit; g4-freeze-prep:
@@ -28,17 +35,18 @@
 set -u -o pipefail
 
 SERIES_REAL='
-01_appendix_B_recommended_set.patch 82e77234d0faf52a036e203ea4bed2934d60651d166019ab6b646868caa8c725
+01R_appendix_B_recommended_set_variant_b.patch b73e82285000c7067d3ea94da33c460f890c70208513773354b0bdb6cba26347
 02_appendix_C_tests.patch 6dc1b96cfbb8ade17dc18db02c657e3ac76102fb022e8c75ec77e8be3ce3c206
-03_E3A_selfcheck_defaults_pr2.patch 24501a1ca1889378bdb28e992d6818395b1fdb54e68930ea54c650cd68efbe86
-04_reason_mapping_A_criteria.patch 388c7eb3450081a20dd13dc576c44b52e98a73d7e6f5fb241026bf01bf3725c6
-05_reason_mapping_B_section_order.patch 856848aa011224a202acd34d8156a2ec9b5db3118760e8e146537aea6edb5fc0
-06_reason_mapping_C_verify_g4.patch 881dfe520960efd3872a4f8456ce5b855f1c27500cbc2e3fd81ba2e4b3a7810a
+03R_selfcheck_defaults_ledger.patch 7c749b7ca529a0274faa9d62157c83f468a7bf021de7f6b77a38ef6378a2858c
+04R4_reason_mapping_A_criteria.patch 54936f9ef22dd2bd013728f4982fd9a69182c2468f2bb0f63126daecc135ca08
+05R4_reason_mapping_B_section_order.patch 458b949c73c0435c55095875289f0a2ff14b6f164f9b6de0d8b9bd8586743a0d
+06R4_reason_mapping_C_verify_g4.patch 42e185a7a57f703f7451b03f9c5de8ff8a478f4c4b101d28cec94489d2115ea6
 07_SR5_carry_crosscheck.patch 90ca362197885d57b81c0c113f991c3b33afe69fc021b4a5a5fb8f246a90a5f5
 08_F2b_snapshot_live_pr2_test.patch dc408184943e0421dc90c1b98e1f5d3dd9223b485812ac76a226495bd30e2847
-09_reason_mapping_D.patch 7423d6aaa6ab74e7f600a035b5e807a04ce033fd7e8a31cf83bfff39e8fc0e7d
+09R4_reason_mapping_D.patch 393637b97f8e4dd9d038673c7e6b866d1a252c71cadded8c0c73000a991ee5a1
 '
-AWAITING_REVIEW_REAL='09_reason_mapping_D.patch'   # P-204 (3): review before applying
+AWAITING_REVIEW_REAL='04R4_reason_mapping_A_criteria.patch 05R4_reason_mapping_B_section_order.patch 06R4_reason_mapping_C_verify_g4.patch 09R4_reason_mapping_D.patch'   # remade for round 4, not read by a second reader yet; empty this in a commit that names the review. Before: P-206 (2026-12-20): 09 (part D) approved for the freeze series after review (REVIEW_09_PART_D.md, g4-partd-review d5a0e87); released when the freeze branches are merged
+SUPERSEDED_REAL='01_appendix_B_recommended_set.patch 03_E3A_selfcheck_defaults_pr2.patch 04_reason_mapping_A_criteria.patch 05_reason_mapping_B_section_order.patch 06_reason_mapping_C_verify_g4.patch 09_reason_mapping_D.patch'   # round 3: replaced by 01R (APPLY_ORDER_VARIANT_B.md) and 03R (APPLY_ORDER_R3.md); round 4: by 04R4, 05R4, 06R4, 09R4 (APPLY_ORDER_R4.md); kept, never applied
 REAL_REPO_WSL=/mnt/c/dev/Rubiknetic
 REAL_REPO_GB=/c/dev/Rubiknetic
 
@@ -63,20 +71,22 @@ if [ "${AFP_TEST:-0}" = 1 ]; then
   SERIES=$(cat "${AFP_SERIES:?AFP_SERIES is required in test mode}") || die "cannot read $AFP_SERIES"
   PDIR=${AFP_PATCH_DIR:?AFP_PATCH_DIR is required in test mode}
   AWAITING=${AFP_AWAITING:-}
+  SUPERSEDED=${AFP_SUPERSEDED:-}
 else
   REPO=$(cd "$(dirname "$0")/.." && pwd) || die "cannot find the repository root"
   SERIES=$SERIES_REAL
   PDIR=$REPO/experiments/E9_scored_g4/patches
   AWAITING=$AWAITING_REVIEW_REAL
+  SUPERSEDED=$SUPERSEDED_REAL
 fi
 cd "$REPO" || die "cannot cd to $REPO"
 { [ -d .git ] || [ -f .git ]; } && git rev-parse --verify -q HEAD > /dev/null || die "$REPO is not the root of a git work tree with a HEAD"
 G="git --no-optional-locks"
 
 # ---- the key ---------------------------------------------------------------------------------------------------------
-[ -n "$KEY" ] || die "--selfcheck-key PR2/s<N> is required (the P-200 (3) key printed by post_pr2.sh derive A6 / the freeze STOP)"
-case "$KEY" in PR2/s[0-9]*) case "${KEY#PR2/s}" in *[!0-9]*) die "--selfcheck-key must look like PR2/s28151 (got '$KEY')";; esac;;
-  *) die "--selfcheck-key must look like PR2/s28151 (got '$KEY')";; esac
+[ -n "$KEY" ] || die "--selfcheck-key PR<k>/s<N> is required (the P-200 (3) key printed by post_pr2.sh / post_pr3.sh)"
+case "$KEY" in PR[234]/s[0-9]*) case "${KEY#PR?/s}" in *[!0-9]*) die "--selfcheck-key must look like PR4/s28173, PR3/s28163 or PR2/s28151 (got '$KEY')";; esac;;
+  *) die "--selfcheck-key must look like PR4/s28173, PR3/s28163 or PR2/s28151 (got '$KEY')";; esac
 
 # ---- the merges this series is written against --------------------------------------------------------------------
 [ -f tools/verify_g4.py ] || die "tools/verify_g4.py absent: g7-repro-guide is not merged (merge 1); patch 06 changes it"
@@ -87,8 +97,12 @@ grep -q -- "--run-stopped" experiments/E9_scored_g4/verdict.py 2> /dev/null || d
 # ---- the series files ----------------------------------------------------------------------------------------------
 NAMES=$(echo "$SERIES" | awk 'NF {print $1}')
 [ -n "$NAMES" ] || die "the series is empty"
-for f in "$PDIR"/[0-9][0-9]_*.patch; do
+for s in $SUPERSEDED; do
+  echo "$NAMES" | grep -qx "$s" && die "$s is listed as superseded but is also in the series"
+done
+for f in "$PDIR"/[0-9][0-9]*_*.patch; do
   [ -e "$f" ] || continue
+  echo "$SUPERSEDED" | tr ' ' '\n' | grep -qx "$(basename "$f")" && continue   # kept for the record, never applied
   echo "$NAMES" | grep -qx "$(basename "$f")" || die "$(basename "$f") is in $PDIR but not in the series (APPLY_ORDER.md): a patch nobody listed is not applied"
 done
 sha() { if command -v sha256sum > /dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
@@ -101,12 +115,17 @@ for a in $AWAITING; do
   echo "$NAMES" | grep -qx "$a" || die "$a is listed as awaiting review but is not in the series"
 done
 
-E3A=$(echo "$NAMES" | grep E3A | head -n 1)
-[ -n "$E3A" ] || die "no E3A patch in the series"
-E3A_KEY=$(sed -n 's/^+export G4_SELFCHECK_KEY="\${G4_SELFCHECK_KEY:-\(PR2\/s[0-9]*\)}".*/\1/p' "$PDIR/$E3A" | head -n 1)
-[ -n "$E3A_KEY" ] || die "$E3A does not set G4_SELFCHECK_KEY"
-[ "$KEY" = "$E3A_KEY" ] || die "--selfcheck-key $KEY differs from the key $E3A_KEY that $E3A writes (P-200 (3)): a user decision
+E3A=$(echo "$NAMES" | grep -E 'E3A|^03R_' | head -n 1)
+[ -n "$E3A" ] || die "no selfcheck-defaults patch (E3A or 03R) in the series"
+E3A_KEY=$(sed -n 's/^+export G4_SELFCHECK_KEY="\${G4_SELFCHECK_KEY:-\(PR[0-9]\/s[0-9]*\)}".*/\1/p' "$PDIR/$E3A" | head -n 1)
+if [ -n "$E3A_KEY" ]; then
+  [ "$KEY" = "$E3A_KEY" ] || die "--selfcheck-key $KEY differs from the key $E3A_KEY that $E3A writes (P-200 (3)): a user decision
 (change and re-review the E3A patch, or E3 option B: G4_SELFCHECK_KEY passed by hand); nothing applied"
+elif grep -q "selfcheck-key" "$PDIR/$E3A"; then
+  echo "note: $E3A writes no selfcheck key: the freeze tests derive it from G4_SELFCHECK_RESULTS/LEDGER.txt (P-200 (3) rule); --selfcheck-key $KEY recorded only"
+else
+  die "$E3A neither sets G4_SELFCHECK_KEY nor derives it (selfcheck-key)"
+fi
 
 # ---- touched files must equal HEAD (work tree and index) -----------------------------------------------------------
 PATHS=$(while read -r n h; do [ -n "$n" ] && git apply --numstat "$PDIR/$n" | cut -f3-; done <<< "$SERIES" | sort -u)

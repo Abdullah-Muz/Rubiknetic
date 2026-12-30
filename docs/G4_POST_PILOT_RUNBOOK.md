@@ -514,15 +514,16 @@ SEEDS=$(python3 -c "print(','.join(map(str, [*range(533000, 533020), *range(5335
 cd experiments/D28_g4_planner && free -g && . /mnt/c/dev/Rubiknetic/tools/run_logged.sh
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 RC=0; run_logged results/compile_scored_g4.log ~/.venvs/rubiknetic/bin/python -B compile_batch.py \
-    --seeds "$SEEDS" --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568 --workers 3 \
-    --keep results/compiled/scored_g4 --out results/compile_scored_g4_k8x568.json || RC=$?
+    --seeds "$SEEDS" --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers 3 \
+    --keep results/compiled/scored_g4 --out results/compile_scored_g4_k8x568sg10.json || RC=$?
 echo "compile exit $RC" | tee -a results/compile_scored_g4.log
 ```
 
 (Changed 2026-12-19: `run_logged` instead of `2>&1 | tee -a`, Conventions; a `Pool` worker orphaned by a crash would
 otherwise hang the pipe. The allowed-set tag of the D-3 and round-2 compiles is `k8-x568-sg10`
 (`fault_smoke_d3/compile_plans.sh`); `PROPOSAL`: use the same tag here so `check_plans.py`'s default accepts the
-scored plans. **UNVERIFIED** which tag the scored list must carry: decide at step 10.)
+scored plans. **Decided (G7, ⟦FILL: DECISION_LOG row⟧):** `k8-x568-sg10`, the tag of the D-3 and round-2 compiles;
+`check_plans.py`'s default and the filler's one-tag check (R10) accept it.)
 
 - **Then (A):** fill the skeleton (sequence, plan, `fault_op` by D7, `min_free_mem_gb` from step 4; any skipped draw
   with its reason and r + 1 replacement) into `experiments/E9_scored_g4/scored_trials.json`. No filling script exists
@@ -599,18 +600,19 @@ cd /mnt/c/dev/Rubiknetic && free -g && bash tools/freeze_tests.sh --dry-run && b
 (concurrency 1).
 
 ```bash
-cd /mnt/c/dev/Rubiknetic && export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 && free -g
-. tools/run_logged.sh
-LOG=experiments/E9_scored_g4/scored_run_log.txt
-RC=0; run_logged "$LOG" ~/.venvs/rubiknetic/bin/python -u experiments/E9_scored_g4/run.py scored || RC=$?
-echo "run.py exit $RC" | tee -a "$LOG"     # 3 = interrupted: same command resumes (≤ 6 starts)
-[ "$RK_INTERRUPTED" = 1 ] && echo "Ctrl-C: read $LOG before any resume"
+cd /mnt/c/dev/Rubiknetic && free -g
+# G4_FREEZE_COMMIT = the freeze commit named in the step-13 DECISION_LOG row (the launcher refuses any other state)
+G4_FREEZE_COMMIT=<freeze sha> G4_MEM_THRESHOLD_JSON=/tmp/pr2_mem_threshold.json \
+    bash experiments/E9_scored_g4/run_scored.sh            # logs: experiments/E9_scored_g4/scored_logs/start<k>.log
+# exit 3 (interrupted): read the last start<k>.log; a resume is U's decision:
+# G4_FREEZE_COMMIT=<freeze sha> bash experiments/E9_scored_g4/run_scored.sh --resume     (≤ 6 starts)
 ```
 
 (Changed 2026-12-19: `run_logged` instead of `2>&1 | tee -a` + `PIPESTATUS`, Conventions. A scored start that ends
-by `os._exit` or an out-of-memory kill would otherwise leave the terminal hung on `tee`. `PROPOSAL`: a
-`run_scored.sh` launcher modelled on `fault_smoke_d3/run_smoke.sh` (refusals, `start<k>.log`, explicit `--resume`)
-before the freeze; not written.)
+by `os._exit` or an out-of-memory kill would otherwise leave the terminal hung on `tee`. **Decided (⟦FILL:
+DECISION_LOG row⟧):** starts are made by `experiments/E9_scored_g4/run_scored.sh` (refusals, `run_logged`,
+`scored_logs/start<k>.log`, explicit `--resume`) with the operator input `G4_FREEZE_COMMIT`; the bare command
+above it is no longer used.)
 
 - **Success:** `complete:` line; then `verdict.py experiments/E9_scored_g4/results --mode scored` plus the §7.6
   re-runs via `selfcheck.py rerun ... --as-runner-worker` (P-187 N-R3-3 a) for 33000 and 33001.
