@@ -172,6 +172,7 @@ ONLINE_RULES_KNOWN = ("A2/I1", "jam_stop", "R2", "A7d", "A7d_c2c", "A7d_fingers"
                       "carry_loss", "start_guard_rad", "a_empty_mm")
 TF5_MAX_LATENCY_S = 0.2                # HD's 0.2 s; judged from the last-contact time (P-185 (2); §5.5 TF5-latency)
 TF5_CONTACT_N = 0.05                   # last contact: every fingertip force < 0.05 N ...
+TF5_TRACE_STEP_MAX_S = 0.01            # P-295: a whole recording has a row every 0.005 s; at most one may be missing
 TF5_CONTACT_GONE_S = 0.1               # ... for 0.1 s (P-185 (2); analyze_faults CONTACT_N, CONTACT_GONE_S)
 TIME_EPS_S = 1e-9                      # float rounding tolerance of time comparisons (not a margin)
 TRACE_T_COL = 0                        # trace row (D26 handoff.Handoff.step): t, phase, sup, f A1, A2, B1, B2, ...
@@ -1503,13 +1504,17 @@ def tf5_last_contact_t(trace, t_from: float) -> float | None:
     return None
 
 
-def tf5_in_contact_at_end(trace, t_from: float) -> bool:
-    """P-295: the cube still touches a fingertip at the end of the recording, and the decision and the support loss (t_from,
-    the later of the two) lie inside it: the last trace row is at or after t_from and has a fingertip force >= TF5_CONTACT_N (a missing value never
-    counts as contact). Used only when tf5_last_contact_t finds no last contact. Pure Python."""
-    last = trace[len(trace) - 1]
-    return (float(last[TRACE_T_COL]) >= t_from - TIME_EPS_S
-            and any(float(last[c]) >= TF5_CONTACT_N for c in TRACE_TIP_FORCE_COLS))
+def tf5_in_contact_at_end(trace, t_decision: float, t_loss: float) -> bool:
+    """P-295: the cube still touches a fingertip at the end of the recording. True only if the last trace row is at or after
+    the decision and the support loss and has a fingertip force >= TF5_CONTACT_N, and the recording is whole: every time
+    and force is finite, it starts at or before the support loss, and no step is longer than TF5_TRACE_STEP_MAX_S (a hole
+    could hide that the cube left the fingers). Used only when tf5_last_contact_t finds no last contact. Pure Python."""
+    rows = [[float(r[c]) for c in (TRACE_T_COL, *TRACE_TIP_FORCE_COLS)] for r in trace]
+    if not all(math.isfinite(x) for r in rows for x in r) or rows[0][0] > t_loss + TIME_EPS_S:
+        return False
+    if any(not 0 < b[0] - a[0] <= TF5_TRACE_STEP_MAX_S + TIME_EPS_S for a, b in zip(rows, rows[1:])):
+        return False
+    return rows[-1][0] >= max(t_decision, t_loss) - TIME_EPS_S and max(rows[-1][1:]) >= TF5_CONTACT_N
 
 
 def _a7d_decision_at(rec: dict, k) -> dict | None:
@@ -1579,13 +1584,13 @@ def tf5_latency(rec: dict, trace=None) -> dict:
         tl = tf5_last_contact_t(trace, fu)
         out["t_last_contact"] = tl
         if tl is None:
-            out["in_contact_at_end"] = _num(td) and tf5_in_contact_at_end(trace, max(td, fu))
+            out["in_contact_at_end"] = _num(td) and tf5_in_contact_at_end(trace, td, fu)
             if out["in_contact_at_end"]:                    # P-295
                 out["status"] = "PASS"
             else:
                 out["problems"].append(f"no last-contact time after first_unsupported_t (fingertip forces never all < "
-                                       f"{TF5_CONTACT_N} N for {TF5_CONTACT_GONE_S} s), and not P-295 (decision inside the "
-                                       "recording, a fingertip force at its last sample)")
+                                       f"{TF5_CONTACT_N} N for {TF5_CONTACT_GONE_S} s), and not P-295 (whole recording, "
+                                       "decision inside it, a fingertip force at its last sample)")
         elif _num(td):
             lat = td - tl
             out["latency_last_contact_s"] = lat

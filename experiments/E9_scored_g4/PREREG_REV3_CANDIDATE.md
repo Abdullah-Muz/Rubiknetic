@@ -299,7 +299,9 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
    +0.04 and -0.05 s (all within). The first-unsupported latency is reported with every TF5 record. This follows
    `docs/VALIDATION_PLAN.md` L12 (tolerances registered before the final test set is evaluated): the reference was
    chosen on fault development and pilot records only (28134, 28143, 28144); no scored record exists; the 0.2 s limit
-   itself is unchanged. It is still a post-hoc choice on development data and is disclosed as such.
+   itself is unchanged. It is still a post-hoc choice on development data and is disclosed as such. The same holds for
+   its one exception (P-295, §5.5: the cube still touches a finger at the end of the recording), made after D45 trial A11
+   (P-294, unscored).
 9. **Another project's WSL jobs run on the same laptop during the run** (`FACT`, P-185 (3)): the user declined to
    pause them. Load and memory are recorded per record (§7.3).
 10. **Post-hoc analyses of development records after revision 2** (`FACT`): D31 (`04a9baf`, the P-168 R-3 RL ledger)
@@ -945,7 +947,9 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
   item NOT_CHECKABLE, which fails the trial. **One exception (P-295, user, 2026-12-30):** if no last contact exists and
   the last trace sample, at or after the decision, still has a fingertip force of at least 0.05 N on the cube, the stop
   counts as in time, without a latency. **Disclosed: made after a result was seen** (D45 trial A11, unscored, P-294: the
-  robot had stopped, the cube ended against arm B's finger). **Disclosed:** this reference was chosen after seeing 28134/28143/28144
+  robot had stopped, the cube ended against arm B's finger). It needs a whole recording (finite values, begun before the
+  support loss, no more than one row missing in a place). The time from the support loss to the decision has no limit,
+  with or without the exception (D45: up to 2.8 s, the cube lying on a finger); it is reported. **Disclosed:** this reference was chosen after seeing 28134/28143/28144
   (§0.8). `FACT` (`analyze_faults.py` and `criteria.py`, committed in `ff6148d`): both implement it for A7d,
   `criteria.py` with its own copies of 0.05 N, 0.1 s and 0.2 s; on the P-184 records they give -1.745 s (28134),
   +0.04 s (28143) and -0.05 s (28144). Branch (ii) in S1 and in `tf5_latency`: §4.1, §10 item 9. **Under C2c
@@ -1851,7 +1855,8 @@ any round-2 record; §0.12, §0.17):**
    guaranteed.
 8. TF5's latency reference (last contact) was chosen after seeing the TF5 records (§0.8); the first-unsupported
    latency is reported beside it. The exception for a cube that still touches a finger at the end of the recording was
-   made after D45 (P-294, P-295); without it one of five one-layer drops there would have failed.
+   made after D45 (P-294, P-295); without it one of five one-layer and three of
+   five two-layer drops there would have failed.
 9. The run shares the machine with another project's jobs (P-185 (3)); wall time and real-time factor are affected.
 10. During every carry the cube slides about 1-2 mm in arm A's grip (0.77-1.83 mm per carry; 2.71 mm over two
     consecutive carries in one holding segment), along A's approach axis and in the pad plane, in this simulation's

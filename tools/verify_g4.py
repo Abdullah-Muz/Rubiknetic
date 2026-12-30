@@ -125,6 +125,7 @@ RESIDUAL_END_MAX_DEG = 4.0            # §5.4
 N_MOVES = 6                           # §1, §3
 DRAW_OFFSET, DRAW_STEP = 500000, 1000  # §3.3 (1), (3)
 TF5_FORCE_N, TF5_QUIET_S, TF5_LATENCY_S = 0.05, 0.1, 0.2   # §5.5 TF5 latency (P-185 (2))
+TRACE_ROW_S = 0.005                      # P-295: time between two rows of a whole recording
 TRACE_T_COL, TRACE_TIP_COLS = 0, (3, 4, 5, 6)             # record format: trace row t, phase, sup, four tip forces
 MAX_STARTS = 6                        # §7.3 the first start and at most 5 resumes
 TIME_EPS = 1e-9                       # float rounding of time comparisons (not a margin)
@@ -752,14 +753,20 @@ def first_fault_op(ops: list[str], fid: str) -> int | None:
 def tf5_touching_at_end(trace, t_dec: float, t_loss: float) -> bool:
     """P-295 (user, 2026-12-30, after D45 A11): the recording reaches the decision and the support loss, and its last sample
     still has a fingertip force of at least 0.05 N on the cube. Then the decision came before the contact ended; there is no
-    latency to compute. A trace with a row that cannot be read never counts (tf5_last_contact is None for it as well)."""
+    latency to compute. Never for a damaged recording: a row that cannot be read, a value that is not finite, a start after
+    the support loss or a hole of more than one row (the cube may have left the fingers there unseen)."""
+    prev = f_end = None
     try:
-        rows = [[float(r[c]) for c in (TRACE_T_COL, *TRACE_TIP_COLS)] for r in trace]
+        for r in trace:
+            t, f_end = float(r[TRACE_T_COL]), [abs(float(r[c])) for c in TRACE_TIP_COLS]
+            if not math.isfinite(t + sum(f_end)):
+                return False
+            if prev is None and t > t_loss + TIME_EPS or prev is not None and not 0 < t - prev < 2.5 * TRACE_ROW_S:
+                return False
+            prev = t
     except (TypeError, ValueError, IndexError):
         return False
-    if not rows or not all(math.isfinite(x) for r in rows for x in r):
-        return False
-    return rows[-1][0] + TIME_EPS >= max(t_dec, t_loss) and max(rows[-1][1:]) >= TF5_FORCE_N
+    return prev is not None and prev + TIME_EPS >= max(t_dec, t_loss) and max(f_end) >= TF5_FORCE_N
 
 
 def tf5_last_contact(trace, t_from: float) -> float | None:

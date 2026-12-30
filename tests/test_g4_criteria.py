@@ -725,6 +725,16 @@ def _late_then_touching():
     return tr
 
 
+def _damaged(how):
+    """_late_then_touching with its gap hidden: a stop 0.25 s too late must not pass because the recording is damaged."""
+    tr = _late_then_touching()
+    gap = (tr[:, 0] >= 39.90 - 1e-9) & (tr[:, 0] < 40.30 - 1e-9)
+    if how == "nan":
+        tr[gap, 3:7] = np.nan
+        return tr
+    return tr[~gap] if how == "rows" else tr[tr[:, 0] >= 40.30 - 1e-9]
+
+
 def _touching(change=None, **kw):
     tr = tf5_trace(t_last=99.0, **kw)
     if change:
@@ -736,6 +746,11 @@ def _touching(change=None, **kw):
     ("left the fingers, stopped 0.25 s later, touched again", _late_then_touching(), "FAIL"),
     ("last sample just below 0.05 N", _touching(lambda tr: tr.__setitem__((-1, slice(3, 7)), 0.0499)), "NOT_CHECKABLE"),
     ("last force missing", _touching(lambda tr: tr.__setitem__((-1, 4), np.nan)), "NOT_CHECKABLE"),
+    ("left, stopped too late, touched again; the gap is NaN", _damaged("nan"), "NOT_CHECKABLE"),
+    ("the same; the rows of the gap are missing", _damaged("rows"), "NOT_CHECKABLE"),
+    ("the same; the recording starts after the gap", _damaged("start"), "NOT_CHECKABLE"),
+    ("one row missing", np.delete(_touching(), 100, axis=0), "PASS"),
+    ("two rows missing", np.delete(_touching(), [100, 101], axis=0), "NOT_CHECKABLE"),
     ("recording ends before the decision", _touching(t_end=40.10), "NOT_CHECKABLE"),
     ("last sample exactly 0.05 N", _touching(lambda tr: tr.__setitem__((-1, 4), 0.05)), "PASS"),
 ])
@@ -1846,6 +1861,7 @@ CHECKED = {
     "RETRY_MAX_HANDOFF": (AFC["RETRY_MAX_HANDOFF"], "analyze_faults.py (no named executor constant)"),
     "TF5_MAX_LATENCY_S": (AFC["TF5_MAX_LATENCY_S"], "analyze_faults.py (judged from last contact, P-185 (2))"),
     "TF5_CONTACT_N": (AFC["CONTACT_N"], "analyze_faults.py CONTACT_N (TF5 last contact, P-185 (2))"),
+    "TF5_TRACE_STEP_MAX_S": (AFC["TRACE_STEP_MAX_S"], "analyze_faults.py TRACE_STEP_MAX_S (P-295, whole recording)"),
     "TF5_CONTACT_GONE_S": (AFC["CONTACT_GONE_S"], "analyze_faults.py CONTACT_GONE_S (TF5 last contact, P-185 (2))"),
     "TIME_EPS_S": (AFC["TIME_EPS_S"], "analyze_faults.py (float tolerance of time comparisons)"),
     "CONTACT_KEYS": (tuple(AFC["COUNT_KEYS"]), "analyze_faults.py COUNT_KEYS"),

@@ -34,9 +34,9 @@ Per fault record:
                   time (the first trace time after first_unsupported_t from which all four fingertip forces stay
                   below 0.05 N for 0.1 s): within if the decision is no later than last contact + 0.2 s (a decision
                   before last contact is within). A7d t_decision - first_unsupported_t is reported only. No trace,
-                  no first_unsupported_t, no A7d decision or no last-contact time -> NOT_CHECKABLE (never a pass);
-                  P-295 (made after D45 A11 was seen): no last contact, but the cube still touches a fingertip at the end
-                  of the recording, at or after the decision -> within, without a latency.
+                  no first_unsupported_t, no A7d decision or no last-contact time -> NOT_CHECKABLE, with one
+                  exception, P-295 (made after D45 A11 was seen): no last contact, but in a whole recording the cube still
+                  touches a fingertip at the end, at or after the decision -> within, without a latency.
                   The TF5 timing status is not one of S1-S6 (the signals stated before the fault tours ran); it is
                   a separate judged item of the record verdict (P-185 (2)).
 
@@ -65,6 +65,7 @@ PEN_CUBIE_MM = 0.5                       # scored.THRESHOLDS["penetration_mm"] (
 RETRY_MAX_HANDOFF, RETRY_MAX_TOUR = 1, 3  # HD §3, proposal §4 signal 2
 UNKNOWN_RULES = ("jam_stop", "R2", "A7d", "carry_loss")   # carry_loss: D42 P4 carry-loss rule (P-195)
 TF5_MAX_LATENCY_S = 0.2                  # HD §6.4 / proposal §3 TF5; judged from the last-contact time (P-185 (2))
+TRACE_STEP_MAX_S = 0.01                  # P-295: a whole recording has a row every 0.005 s; at most one may be missing
 CONTACT_N, CONTACT_GONE_S = 0.05, 0.1     # TF5 last-contact time (P-185 (2); draft §10 item 10)
 TIME_EPS_S = 1e-9                        # float rounding tolerance of time comparisons (not a margin)
 # TF4 opening start from apB (as asked; closed threshold and grasp-ringing trim as r2_calib.py / analyze_c3.py)
@@ -633,10 +634,16 @@ def last_contact_t(tr, t_from: float) -> float | None:
     return None
 
 
-def in_contact_at_end(tr, t_from: float) -> bool:
-    """P-295: the last trace row is at or after t_from (the later of decision and support loss) and has a fingertip force >= CONTACT_N (NaN is no contact).
-    Asked only when last_contact_t finds no last contact: the decision then came before the contact ended."""
-    return bool(tr[-1, 0] >= t_from - TIME_EPS_S and np.any(tr[-1, 3:7] >= CONTACT_N))
+def in_contact_at_end(tr, t_decision: float, fu) -> bool:
+    """P-295: the last trace row is at or after the decision and the support loss (fu) and has a fingertip force >= CONTACT_N,
+    and the recording is whole: finite, begun at or before the support loss, no step longer than TRACE_STEP_MAX_S. Asked only
+    when last_contact_t finds no last contact: the decision then came before the contact ended."""
+    if isinstance(fu, bool) or not isinstance(fu, (int, float)) or not np.isfinite([fu, t_decision]).all():
+        return False
+    t, f = tr[:, 0], tr[:, 3:7]
+    whole = np.isfinite(t).all() and np.isfinite(f).all() and t[0] <= fu + TIME_EPS_S and bool(
+        np.all((np.diff(t) > 0) & (np.diff(t) <= TRACE_STEP_MAX_S + TIME_EPS_S)))
+    return bool(whole and t[-1] >= max(t_decision, fu) - TIME_EPS_S and f[-1].max() >= CONTACT_N)
 
 
 def timing(rec: dict, S: dict | None, tr=None) -> dict | None:
@@ -716,7 +723,7 @@ def tf5_timing(rec: dict, ctx: dict, tr=None) -> dict:
     if fu is not None and tr is not None and len(tr):
         tl = last_contact_t(tr, float(fu))
         out["t_all_contact_lost"] = tl
-        if tl is None and td is not None and branch is not None and in_contact_at_end(tr, max(td, float(fu))):    # P-295
+        if tl is None and td is not None and branch is not None and in_contact_at_end(tr, td, fu):     # P-295
             out.update(in_contact_at_end=True, within_limit=True, status="PASS")
         elif tl is None:
             out["in_contact_at_end"] = False
@@ -815,7 +822,7 @@ def report(o: dict) -> None:
             print(f"      note: {n}")
     tm = o.get("timing")
     if tm:
-        keys = ("jam_after_turn_phase_start_s", "R2_after_opening_start_s", "status", "latency_last_contact_s",
+        keys = ("jam_after_turn_phase_start_s", "R2_after_opening_start_s", "status", "in_contact_at_end", "latency_last_contact_s",
                 "within_limit", "decision_before_all_contact_lost_s", "latency_first_unsupported_s",
                 "separation_to_decision_s", "error", "note")
         print(f"  timing: {tm['what']}: " + ", ".join(f"{k}={tm[k]}" for k in keys if k in tm))

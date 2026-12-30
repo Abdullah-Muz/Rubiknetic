@@ -54,5 +54,6 @@ scorer, and NOT_CHECKABLE, which is a failure, for A04, A05, A10 and A11.
 
 ## Added 2026-12-30: the user's decision (P-295)
 
-The proposal above was accepted: a stop counts as in time when the cube still touches a finger at the end of the recording. `FACT`: with it A04, A05, A10 and A11 pass this one rule in both judges and in the fault analysis; the other six trials and the
+The proposal above was accepted: a stop counts as in time when the cube still touches a finger at the end of the recording. The second reader found that a damaged recording could have
+hidden a stop that came too late; the rule now asks for a whole recording. `FACT`: with it A04, A05, A10 and A11 pass this one rule in both judges and in the fault analysis; the other six trials and the
 seven committed TF5 records keep their status and their times. The readings of stage 0 stay as they are.
