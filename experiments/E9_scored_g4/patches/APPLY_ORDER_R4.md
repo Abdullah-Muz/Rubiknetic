@@ -23,7 +23,7 @@ bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             te
 | 6 | review branch of the text, before the freeze commit | `RW4A`, `RW7`, `RW8`, then the texts of `r4/FILL_LIST_R4.md` |
 | 7 | after the freeze | D-3 (P-290), then the scored run; each needs its own yes |
 
-**Changed by P-290 (freeze before D-3).** The D64 pages say "A1 to A4 only after D-3, because D-3's start check refuses them". `FACT`: that no longer holds. The new D-3 kit (`480ad729`, unread) compares with the freeze commit itself. With the *old* kit on `main` the freeze state would be refused, so the new kit has to be on `main` before D-3.
+**Changed by P-290 (freeze before D-3).** The D64 pages say "A1 to A4 only after D-3, because D-3's start check refuses them". `FACT`: that no longer holds. The new D-3 kit (`480ad729`, unread) compares with the freeze commit itself. With the *old* kit on `main` the freeze state is refused (tried: ten frozen files outside its list; no file that moves the robot differs), so the new kit has to be on `main` before D-3.
 **Only with the user's yes** (no row exists): `FC4A` with `RW4A` (at the cap of 120 hours report and go on), `RW7` (rules for interruptions). Without it they are left out; the script then has to be tried again.
 
 ## Every patch: how it stood on 2026-12-30, and why
@@ -47,7 +47,7 @@ bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             te
 | *(new)* | with 06R4, round 4's test "both judges as at `219a4479`, word for word" fails, because a stopped tour now names its cause (P-202 (2)) | `S1R4`: verdict, failures, first criterion and its reason are still compared word for word |
 | SC1_02, FC1, FC4A | SC1_02 failed only because 06 was missing | unchanged |
 | B1 | applies | unchanged |
-| B2, B3 | apply, their tests fail: 90 instead of 95 | `B2R4` (87, 90 or 95), `B3R4` (95 and the checksum) |
+| B2, B3 | apply, their tests fail: 90 instead of 95 | `B2R4` (87, 90 or 95; and the copy in which that test judges now gets the aiming numbers, without which both judges stop), `B3R4` (95 and the checksum) |
 | B4 | **conflict**: 87 stands where 82 was | `B4R4`, **needed only if D-3's new kit is not merged**; that kit names no number (checked). The text edit P16 is not needed in either case. The script finds out by itself |
 | B5 | applies, but **breaks** `tools/test_freeze_patch_03r.py`: 03R can then be found neither forwards nor backwards | `B5R4`: the test knows that B5 changes lines beside it |
 | *(new)* | `fill_check.py`, the last check before the commit, looked for PR3 only and knew only an old text of the draft: an uncopied draft would have passed that point | `C1R4` |
@@ -75,14 +75,15 @@ Checksum `071eb5c96d57e334776b7a915082e8054bb7ef0e790ef5222b1a1bc53971de34`. `FA
 **13 of the 95 are not reached by the two scans that the tests make**; each is on the list for another reason: the pre-registration; the scored list and the gap result (written at the freeze); `plan_provenance.py`, the three D64 programs and their test (run as programs of their own); the two aiming number files, the carry signals, the D10 plans and the checksum file of `fresh_run` (data).
 **Not frozen although they belong nearby** (`PROPOSAL`: leave it so): `tests/test_g4_round4.py`, the test of `aim.py` and `aim_check.py` (freezing it would pull in `tools/verify_g4.py` and `verify_g1.py`, which stay outside on purpose; it runs at the freeze in the group REST); the plans and gaps of rounds 3 and 4 that the D64 test reads (P-195 froze such data for D42's tests; here the test compares their checksums).
 
-## Test results on the finished state (`FACT`, 2026-12-30, commit `9e3f5e2a`, no simulation)
+## Test results on the finished state (`FACT`, 2026-12-30, patches as in `r4/SHA256SUMS` `c48431cb...`, no simulation)
 
 | Group | Result |
 |---|---|
 | 1 judges and runner | 1309 passed, 1 failed: `test_the_committed_runner_is_frozen`, as it must while `FROZEN` is `False`. With `True` set in the copy, that whole file passes (62) |
-| 2 freeze tools | 93 passed |
+| 2 freeze tools | 156 passed |
 | 3 reports, D-3 kit, texts | 175 passed, 1 skipped |
 | 4 gap check and fill program, with the robot's shapes | 100 passed |
+| round 4's kit (`pilot_r4/test_kit.py`) | 47 passed |
 | D-3's new kit merged into the finished state | 48 passed |
 | all 36 recorded tours of D10, PR2, PR3, PR4 judged again by both judges, before and after the patches | no verdict, no failure and no first criterion differs; the two judges agree on 36 of 36. Five stopped tours of D10 and PR2 now name a cause instead of OTHER, as decided in P-202 (2) |
 

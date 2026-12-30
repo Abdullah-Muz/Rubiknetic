@@ -1,5 +1,7 @@
 # D64: what may go to `main` now, and what must wait
 
+> **Out of date since 2026-12-30.** Round 4 has passed and the user has put the freeze before D-3 (P-290), so "A1 to A4 only after D-3" no longer holds. What is applied, when and in which version: `experiments/E9_scored_g4/patches/APPLY_ORDER_R4.md`. The draft of the log line for B5 below still stands.
+
 2026-12-27, `main` at `219a4479`. A list for whoever merges; nothing has been merged from here.
 
 ## Now

@@ -1,5 +1,7 @@
 # What has to change if practice round 4 passes
 
+> **Done on 2026-12-30** on branch `g4-freeze-r4`, not read by a second reader: sections 1 to 4. One statement here was wrong: patches 05 and 09 conflict by themselves, not only because of 04 and 06. Section 5 (a turned target out of reach) is still open; the programs stop and ask.
+
 2026-12-27. Written down only; no version for round 4 is made. State of the branch: `g4-round4-kit` at `982e0d4a`. **The measuring programs stay as they are until then** (checksum `b8df50c1...`, P-274). Labels as elsewhere.
 
 `FACT`, tried with `try_order.sh ... g4-round4-kit`: the merge has no conflict. A0 to A4, B1, B2, B3 and B5 can be applied as they are. The frozen list then has **95 paths, checksum `071eb5c96d57e334776b7a915082e8054bb7ef0e790ef5222b1a1bc53971de34`** (the same as the reader found; it changes with every further entry and with the order).
