@@ -1,0 +1,14 @@
+DRAFT for P-278 on round 4's code, applied nowhere; not read by a second reader.
+In place of B4_d3_pin_new.patch, after B1. One line of context only: the D-3 kit is being changed for round 4 at the same time.
+
+diff --git a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+index 48db0482..a513291c 100644
+--- a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
++++ b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+@@ -276,3 +276,5 @@ def test_frozen_check_lists_on_the_repository_sources():
+     frozen = FC.frozen_paths(REPO)
+-    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 87        # ast parse == the imported list
++    assert frozen == list(R.FROZEN_PATHS) and len(frozen) == 95        # ast parse == the imported list (87 + 3: 01R, 02; + 5: D64)
++    assert {"experiments/E9_scored_g4/pilot_r2/check_plans.py", "experiments/E9_scored_g4/pilot_r2/make_trials.py",
++            "tests/test_g4_check_plans.py"} <= set(frozen)            # added by freeze patches 01R and 02
+     ctrl = FC.controller_paths(REPO)
