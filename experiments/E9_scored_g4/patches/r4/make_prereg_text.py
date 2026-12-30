@@ -91,7 +91,7 @@ HARDER = (
 P303 = ("**P-303 (2026-12-30, before any scored plan existed):** the user read the page with these words and said yes to it and to four more points. (1) The words, both lists above included; point 11 of the first list, on which he had not been asked before, was named to him. With them: a window closed by hand twice ends the test as not passed; at most one of the 30 tours may be replaced; neither judge may be repaired during this test; a repeat that is not identical makes the "
         "test invalid; a failed planned-fault tour is not flown again, and if one has no clear result he is asked before the scored test starts. (2) Two limits of the maker are not kept, and every report of a result states both numbers (§5.7). (3) At most six starts, although he had read \"always resumed\". (4) Too much memory counts as a crash only if our program is above 1.5 GB when it is ended. (5) `run.py` and `selfcheck.py` may change after round 4 (`E1R4`, `Y9`, `Y11`), as an "
         "exception to P-210 (2). He was told that today's robot fails tour 887114 (§12 item 19). **Not approved by it:** the scored plans, the freeze, the planned-fault tours, the scored run.")
-BOTH = ("- **Every report of a result states both numbers (P-303 (2)):** arm A's joint 2 goes to 120 degrees instead of the 116 of the maker's data sheet, and arm B's wrist turns at up to 565 degrees per second instead of 180. Beside them stands in how many carries, tours and turns of the 30 scored plans this happens, and how far it goes there (§12 items 22 and 23).")
+BOTH = ("- **Every report of a result states both numbers (P-303 (2)):** arm A's joint 2 goes to 120 degrees instead of the 116 of the maker's data sheet, and arm B's wrist turns at up to 565 degrees per second instead of 180. Beside them stands in how many carries and tours of the 30 scored plans joint 2 goes beyond 116 degrees and how far (§12 item 22), and, once the tours have been flown, in how many turns the wrist turned back faster than 180 degrees per second (§12 item 23).")
 P300_WHERE = {1: "§3.3 (3), (4), (6)", 2: "§5.6, §7.3", 3: "§5.5, §8", 4: "§5.6, §2", 5: "§0.15, §10 item 11", 6: "§6, §7.3, §7.6"}
 Y2 = ("The same holds for a compiled plan in which arm A cannot reach a turned target (P-277) within the robot's own tolerance (0.01 mm, 0.001 degrees), found by the same gap check: the tour would break off there with an error. The next draw of the same seed takes "
       "its place; the reason is `target_out_of_reach`, counted on its own and towards the 5 % (P-300, rule 1; decided before any scored plan existed). Every report says how often it happened, 0 included. This raises the chance to pass: such a tour could not have passed.")
@@ -121,7 +121,7 @@ CHANCE = ("**How likely is it that no turn goes above the limit?** For today's r
           "**not** the chance to pass, which is lower. Since then round 4 had 0 of 27 aimed half turns above the limit; the curve was not fitted again. By simple counting it is now about 1 in 2 (`INFERENCE`: (53/54) to the power of 38.4 = 0.49). A NOT PASSED is the result of G4 and is reported as such (P-188 D-6).")
 SHEET = ("**Joint ranges wider than the maker's data sheet.** The model lets joint 2 of each arm go to 120 degrees and joint 4 to -11. Both values are the maker's own (robot description, developer manual); its data sheet for this revision (1305) ends at **116 and -6** (`docs/research/PHASE_2_ROBOT_MODEL_FINDINGS.md`, sources RM-05 and RM-07; the sheet itself was not opened again for this text). "
          "**In PR4 2 of 47 carries, in 2 of 10 tours (draws 528179 and 528180), go to 120.0 degrees at arm A's joint 2, 4 degrees beyond the sheet;** in all four rounds 19 of 179 carries in 12 of 36 tours. Joint 4 stays inside it in every plan of the four rounds. A robot with the narrower range could not fly these plans as they are. The narrower ranges had been approved (P-17, for arms of revision 1305+, which P-96 (3) set; P-97 (4) with `G2_STEP2_GRIPPER_FINGERTIP_PROPOSAL.md` section 4, R2-15) and were never "
-         "switched on; what follows from that was open since P-223 and is decided now (P-303 (2)): go on, and say so in every report of a result (§5.7). \"Feasible\" in this text means: within the ranges of the model. In the 30 scored plans: ⟦SCORED CARRIES: number of carries and of tours in which arm A's joint 2 goes beyond 116 degrees, largest value; number of turns in which arm B's wrist turns back faster than 180 degrees per second, highest value; from the plans, before the first scored start⟧.")
+         "switched on; what follows from that was open since P-223 and is decided now (P-303 (2)): go on, and say so in every report of a result (§5.7). \"Feasible\" in this text means: within the ranges of the model. In the 30 scored plans: ⟦SCORED CARRIES: number of carries and of tours in which arm A's joint 2 goes beyond 116 degrees, and the largest value; from the plans, before the freeze⟧.")
 LIMITS = [   # docs/G4_LIMITS_FOUND_AFTER_PR3.md and RW9 (branch g7-stranger-test), with the numbers of round 4; the first is item 22 of section 12
     SHEET,
     "**In the simulation the wrist of arm B turns back faster than the real one can.** After each turn arm B's last joint turns back in one second, the hand open but still around the cube, which arm A holds. For a way back of 180, 270 or 360 degrees the commanded peak is 283, 424 or 565 degrees per second; the maker states at most 180, and the project's own limit of the same size (R2-17, kept by P-97 (4)) was not "
@@ -194,7 +194,7 @@ def _mark(s: str) -> str:
 APPROVED = ("03c9b9f2", "35510f47c168341aeaba163fd1962503a7798451ff49f4fb4592438c7a10eae2")     # commit and SHA-256 (LF line ends) of the page he read
 CLOSED = {
     _mark(OUTSIDE): "**Since 2026-12-30 a row does: at most six starts (P-303 (3)).**",
-    settle("D2"): "**The user has approved it as it stands here (P-303 (4)).**",
+    settle("D2"): "**The user has approved this as it stands here (P-303 (4)):** a worker that grows above 1.5 GB and finishes its tour does not end the run; its largest memory stands in the record and is reported.",
     _mark(next(c for a, _, c in CHANGED if a == "P-210 (2)")): "**The user has approved this exception (P-303 (5)).**",
 }
 
@@ -613,7 +613,7 @@ def main(argv=None) -> int:
         raise SystemExit("REFUSED: " + "\n  ".join(bad))
     if a.what == "check":
         same = a.text.is_file() and a.text.read_bytes().replace(b"\r\n", b"\n") == text.encode()
-        print("The text is what the state gives, and the approved page stands in it word for word." if same else f"DIFFERENT: {a.text}")
+        print("The text is what the state gives, and the approved page stands in it word for word, but for the three marks that P-303 closes." if same else f"DIFFERENT: {a.text}")
         return 0 if same else 1
     if not a.again and a.text.exists():
         raise SystemExit("REFUSED: a file is there already (--again writes over it)")

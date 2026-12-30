@@ -1,7 +1,7 @@
 """The text draft of the G4 pre-registration and the page for the user (make_prereg_text.py). Standard library only.
 
   python -B -m pytest -q -p no:cacheprovider experiments/E9_scored_g4/patches/r4/test_prereg_text.py
-In the finished trial state of apply_r4.sh (test_r4.sh, group 3) both files are made again and compared; elsewhere that one test is skipped, because the candidate there is another one.
+In the finished trial state of apply_r4.sh (test_r4.sh, group 3) the text is made again and compared; elsewhere that one test is skipped, because the candidate there is another one.
 """
 import hashlib
 import re
@@ -21,21 +21,41 @@ flat = lambda s: " ".join(s.split())  # noqa: E731
 ROW = next(x for x in (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8").splitlines() if x.startswith("| P-300 |"))
 
 
-def test_everything_the_page_quotes_stands_in_the_text_word_for_word():
-    quotes = ["\n".join(ln[2:] for ln in m[0].splitlines()) for m in re.finditer(r"(?m)(?:^>.*\n?)+", PAGE)]
-    assert len(quotes) >= 18
+def test_the_approved_page_stands_in_the_text_but_for_the_marks_that_he_answered():
+    """P-303: the page is the one that the user read; every passage it quotes, and every row of its table, stands in the text word for word once the three closings are undone."""
+    row = next(x for x in (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8").splitlines() if x.startswith("| P-303 |"))
+    assert M.APPROVED[0] in row and M.APPROVED[1] in row and hashlib.sha256(PAGE.encode()).hexdigest() == M.APPROVED[1]
+    assert M.page_problems(PAGE, TEXT) == []
+    assert len(M.CLOSED) == 3 and all(a.startswith("⟦") and a.endswith("⟧") and "P-303" in b and "⟦" not in b for a, b in M.CLOSED.items())
+    assert M.closed(M.reopened(TEXT)) == TEXT and all(b in TEXT and a not in TEXT for a, b in M.CLOSED.items())
+
+
+def test_any_other_change_is_found():
+    """The proof that the check above allows the closings and nothing else: every quoted passage is spoiled once, by one word."""
+    flat_text = flat(M.reopened(TEXT))
+    quotes = [flat("\n".join(ln[2:] for ln in b.splitlines())) for m in re.finditer(r"(?m)(?:^>.*\n?)+", PAGE) for b in re.split(r"\n>\s*\n", m[0])]
+    assert len(quotes) >= 28
+    quotes += [flat(f"| {a} | {b} | {c} |") for a, b, c in M.CHANGED]                                 # the table of part 4
+    marks = [flat(a) for a in M.CLOSED]
     for q in quotes:
-        for part in re.split(r"\n\s*\n", q):                                   # one block of the page may hold several passages
-            assert flat(part) in flat(TEXT), part[:200]
-    for a, b, c in M.CHANGED:
-        assert f"| {a} | {b} | {c} |" in PAGE and f"| {a} | {b} | {c} |" in TEXT
+        assert q in flat_text, q[:120]
+        words = [w for w in q.split() if len(w) > 3 and not any(w in a for a in marks)]
+        w = words[len(words) // 2]
+        spoiled = flat_text.replace(q, q.replace(w, "CHANGED", 1))                                   # the short phrase stands in two places
+        assert M.page_problems(PAGE, M.closed(spoiled)), q[:120]
+    for a, b in M.CLOSED.items():
+        assert M.page_problems(PAGE, TEXT.replace(b, b.replace("P-303", "P-302"))) and M.page_problems(PAGE, TEXT.replace(b, "")) and M.page_problems(PAGE, TEXT.replace(b, a)), a[:60]
+    assert M.page_problems(PAGE + " ", TEXT) and M.page_problems(PAGE.replace("yes", "Yes", 1), TEXT)
 
 
-def test_the_page_has_every_passage_that_was_promised():
-    """P-282 and the list of FREEZE_READINESS_R4.md, question 1."""
-    for p in (M.SCOPE, M.SHORT, M.PASS, M.AIMING, M.LIKELIER, M.HARDER, M.NOT_TOUCHED, M.TF5, M.WATCH, M.D3, M.RULE5, M.NOBODY, M.Y2, M.Y3A, M.Y3B, M.Y3C, M.Y3D, M.OUTSIDE, M.INSIDE, M.EITHER, M.WRITTEN, M.CUT, M.ONE_MEASURE):
-        bare = flat(re.sub(r"(?m)^\s*>\s?", "", PAGE))
-        assert flat(p) in bare, p[:100]
+def test_what_the_user_answered_stands_in_the_text():
+    t = flat(TEXT)
+    for x in (M.P303, M.BOTH, M.SCOPE, M.SHORT, M.PASS, M.KNOWN, M.CHANCE):
+        assert flat(x) in t, x[:80]
+    assert M.BOTH in TEXT.split("### 5.7 ")[1].split("\n### ")[0].split("\n## ")[0]                    # where the text says what a report must contain
+    assert "the two limits of the maker that are not kept, with both numbers" in TEXT.split("- **Reported:**")[1].split("### 5.7")[0].replace("\n  ", " ")
+    assert all(x in M.BOTH for x in ("120", "116", "565", "180")) and all(f"{n}. {x}" in TEXT for n, x in enumerate(M.LIMITS, 22))
+    assert "no program checks" not in TEXT
 
 
 def test_the_users_words_are_those_of_the_log():
@@ -46,23 +66,10 @@ def test_the_users_words_are_those_of_the_log():
     assert f'"{M.PASS}"' in words                                              # the pass sentence, approved word for word
 
 
-def test_the_first_part_of_the_page_says_what_speaks_against_a_pass():
-    top = PAGE.split("## 1. ")[0]
-    assert len(top.split()) < 880
-    for x in ("fails one tour that we know", "887114", "2.12 degrees", "P-285", "1 of 54", "about 2 in 3", "about 38", "16 half turns", "The failed tour is counted both times", "the chance to pass is lower", "One bad tour means", "116", "565", "same stored measurements", "8 of 10", "about 1 in 2", "No tour with a planned fault has been flown", "misses some drops", "you were not asked", "no practice round was flown with them"):
-        assert x in top, x
-    part3 = PAGE.split("## 3. ")[1].split("## 4. ")[0]
-    for x in ("REVIEW_RCA_G4_2026-12-27.md", "about 1 in 4 then", "1 in 54", "`RCA_G4.md`, section 9", "about 3 in 4"):
-        assert x in part3, x
-    assert "while the recorder is not running" in PAGE and "no program checks" not in TEXT + PAGE
-    assert re.findall(r"(?m)^\| (\d) \|", top) == ["1", "2", "3", "4", "5"]
-    assert M.KNOWN in TEXT and M.CHANCE in TEXT and all(f"{n}. {x}" in TEXT for n, x in enumerate(M.LIMITS, 22))
-
-
 def test_only_the_named_places_are_open():
     names = sorted({re.split(r"[: ]", x)[0] for _, x in M.open_places(TEXT)})
-    assert names == ["AFTER", "CLAIM", "COMMIT", "DATE", "FREEZE", "GAPS", "JOINT", "NOT", "PROVENANCE", "REGRESSION", "REVIEWS", "SCORED", "SEED", "SKIPPED", "STATUS", "STORED", "TO", "WRIST", "ZERO"], names
-    assert {"AFTER ROUND 4", "JOINT RANGES AND WRIST SPEED", "WRIST SPEED", "JOINT RANGES"} <= {x.split(":")[0] for _, x in M.open_places(TEXT)}           # questions 2 and 5
+    assert names == ["COMMIT", "DATE", "FREEZE", "GAPS", "PROVENANCE", "REGRESSION", "REVIEWS", "SCORED", "SEED", "SKIPPED", "STATUS", "STORED", "ZERO"], names
+    assert {x.split(":")[0] for _, x in M.open_places(TEXT) if x.startswith("SCORED")} == {"SCORED CARRIES", "SCORED LIST", "SCORED PLANS"}
     assert "FILL" not in names and "PILOT:" not in TEXT and "Appendix Z" not in TEXT and "Appendix Y" not in TEXT
     for old in ("round 2 of at most 2", "even seed c1", "one c1, one straddle", "10 c1 / 10 straddle", "before the freeze, one record of each fault kind", "unless a reason written down"):
         assert old not in flat(TEXT), old
@@ -70,15 +77,14 @@ def test_only_the_named_places_are_open():
         assert new in TEXT
 
 
-def test_the_state_gives_exactly_these_files():
+def test_the_state_gives_exactly_this_text():
     cand = (REPO / M.CANDIDATE).read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(cand).hexdigest() != M.CANDIDATE_SHA:
         pytest.skip("not the finished trial state: the candidate here is another one")
     log = subprocess.run(["git", "-c", "safe.directory=*", "-C", str(REPO), "log", "--format=%s", "-40"], capture_output=True, text=True, encoding="utf-8").stdout
     if "trial: step 6" not in log:
         pytest.skip("not a trial state of apply_r4.sh: here make_prereg_text.py needs --commits-to")
-    text, page = M.make(REPO)
-    assert text == TEXT and page == PAGE
+    assert M.make(REPO) == TEXT
 
 
 def test_a_changed_candidate_or_passage_is_refused(tmp_path):

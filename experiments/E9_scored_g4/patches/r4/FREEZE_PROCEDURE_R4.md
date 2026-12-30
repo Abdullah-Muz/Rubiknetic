@@ -1,13 +1,13 @@
 # The freeze of G4 after round 4, step by step
 
-2026-12-30, fourth version. **PROPOSAL. Not approved; nothing of it has been done.** It takes the place of sections 1, 2.0, 2.3 and 5 of `../FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), which still puts D-3 before the freeze and does not know the gap result. What is applied: `../APPLY_ORDER_R4.md`. Texts and numbers: `FILL_LIST_R4.md`. "U" = only the user can say yes. Everything runs in the foreground, one job at a time, **from step 4 on in one and the same folder** (the scene's checksum contains the folder's path, see `../../../D64_scored_plan_checks/results/dev28_gaps_2026-12-30.md`; step 10 would refuse a result of step 6 from another folder).
+2026-12-30, fifth version. **PROPOSAL. The scored plans, the freeze, D-3 and the scored run are not approved (P-303).** Step 1 is done; steps 2 and 3 are prepared as real commits on the branch `g4-freeze-steps23`, not on `main`. For steps 4 to 7: `RUN_CARD_PLANS_R4.md`, with every command. It takes the place of sections 1, 2.0, 2.3 and 5 of `../FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), which still puts D-3 before the freeze and does not know the gap result. What is applied: `../APPLY_ORDER_R4.md`. Texts and numbers: `FILL_LIST_R4.md`. "U" = only the user can say yes. Everything runs in the foreground, one job at a time, **from step 4 on in one and the same folder** (the scene's checksum contains the folder's path, see `../../../D64_scored_plan_checks/results/dev28_gaps_2026-12-30.md`; step 10 would refuse a result of step 6 from another folder).
 
 | # | Step | Must be true before going on |
 |---|---|---|
-| 1 | The user's answers. The six rules: yes (P-300). **Open: the words** (`WORDS_FOR_THE_USER_R4.md`), with the points there that he has not been told yet. `Y7` to `Y11`, the text and the page have been read (`REVIEW_R4.md`, `REVIEW_TEXT_R4.md`) | both have their log row; `apply_r4.sh` fits with its default |
+| 1 | The user's answers: the six rules (P-300), the words and four more points (P-303). `Y7` to `Y11`, the text and the page have been read (`REVIEW_R4.md`, `REVIEW_TEXT_R4.md`) | done |
 | 2 | On `main`: the merges and the tool patches (steps 1 and 2 of the order). Then **a commit of its own that empties the list of patches waiting for review and names the review** (command 1). Log row with the checksum of the gap programs; both measurements it needs are done (28 development plans, round 4's ten) | `gap_check.py pin` gives the checksum of the row; `apply_freeze_patches.sh --check --selfcheck-key PR4/s28173` says `check OK` and names nothing as `AWAITING` |
 | 3 | `A1R4` to `A4` and `Y2`, one commit; the row's number goes into `GAP_PROGRAMS` | its tests pass |
-| 4 | **U** The 30 plans, first draws (runbook step 10, tag `k8-x568-sg10`). `INFERENCE`: 30 x 751 s, 6 hours with one process. **Then commit plans and compile summary at once** (command 2), so that no way back can delete them. No program asks for it here: `plan_table.py write --before-list` (step 5) also takes plans that are not committed; only with a trial list does it refuse them | the compiler's files do not change any more from here on |
+| 4 | **U** The 30 plans, first draws (runbook step 10, tag `k8-x568-sg10`). `INFERENCE`: 30 x 751 s, 6 hours with one process. Made in six pieces of five with `--note`, so that a break costs at most one piece (`RUN_CARD_PLANS_R4.md`; `compile_batch.py` writes its summary only at the end, and without `--note` the fill program refuses every plan). **Then commit plans and compile summaries at once** (command 2), so that no way back can delete them. No program asks for it here: `plan_table.py write --before-list` (step 5) also takes plans that are not committed; only with a trial list does it refuse them | the compiler's files do not change any more from here on |
 | 5 | The first plan list, over every compiled plan: `plan_table.py write --before-list c1 --out experiments/D64_scored_plan_checks/results/scored_g4_first_list.json`. Step 10 needs exactly this file (`--gap-table`) | |
 | 6 | `gap_check.py measure --table <first list> --out experiments/D64_scored_plan_checks/results/scored_g4_gaps.json` | exit 0. It refuses to write over an old result |
 | 7 | `fill_scored_trials.py`. Exit 3: compile the named draws, commit them as in 4, rename the old list and gap result (`..._1`), **then 5 and 6 again for all plans**. Exit 4: **U**, gaps below 5 mm. "ASK THE USER": **U**. Exit 0: its output becomes `scored_trials.json`. **Commit first list, gap result and scored list** (command 3) | the three files are in a commit of their own, before any edit of the freeze |
@@ -20,7 +20,7 @@
 | 14 | Log row with the freeze commit, with the reports of the seed search and of `plan_provenance.py`; push | |
 | 15 | **U** D-3 (P-290), from a clone of its own. Its result changes no rule; **if one tour fails, the scored run does not start** (P-300, rule 5) | the recorder runs (`tools/scored_run_recorder.py`, in a second window, started by hand) |
 | 16 | **U** The scored run: a question of its own. **First the recorder**, in a second window, by hand; it stays on until the last re-run. The launcher refuses every start and resume while it does not run (`Y8`), also after a power cut, which ends it too; before a re-run nothing asks for it. Without its file a kill for lack of memory is "not shown"; the second one ends the run. Before every resume and every further re-run one line in `scored_logs/INTERRUPTIONS.txt` (§7.3; the launcher prints how it begins) | the recorder's file grows |
-| 17 | The re-runs (`selfcheck.py rerun ... --as-runner-worker`): every lost tour, then 33000 and 33001. **Commit records and logs**, because the second judge refuses files that are not committed. Then `verdict.py`: it asks the second judge itself | INCOMPLETE names what is still open |
+| 17 | The re-runs (`selfcheck.py rerun ... --as-runner-worker`): every lost tour, then 33000 and 33001. **Commit records and logs**, because the second judge refuses files that are not committed. Then `verdict.py`: it asks the second judge itself. **Every report of the result states both numbers** of the two limits of the maker that are not kept: 120 instead of 116 degrees, 565 instead of 180 degrees per second (P-303 (2); no program writes them) | INCOMPLETE names what is still open |
 
 ## Commands
 
@@ -33,7 +33,7 @@ sed -i "s/^AWAITING_REVIEW_REAL='[^']*'/AWAITING_REVIEW_REAL=''/" tools/apply_fr
 git add tools/apply_freeze_patches.sh && git commit -m "04R4, 05R4, 06R4 and 09R4 released: read, see experiments/E9_scored_g4/patches/r4/REVIEW_R4.md (a model's reading)"
 
 # 2 (step 4). If the commit failed: commit again, NEVER git reset (the plans are staged and would be deleted)
-git add $D28/compiled/scored_g4 $D28/compile_scored_g4_k8x568sg10.json && git commit -m "G4: the 30 scored plans, first draws"
+git add $D28/compiled/scored_g4 $D28/compile_scored_g4_k8x568sg10_*.json && git commit -m "G4: the 30 scored plans, first draws"
 
 # 3 (step 7). The same holds
 git add $D64R/scored_g4_first_list.json $D64R/scored_g4_first_list.md $D64R/scored_g4_gaps.json $E9/scored_trials.json && git commit -m "G4: scored list and gaps of its plans (before the freeze)"
@@ -57,7 +57,7 @@ EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE
 # 5 (step 8), on the review branch, WSL; the draft is a frozen path, the page goes beside the patches
 python -B experiments/E9_scored_g4/patches/r4/make_prereg_text.py make --again --state . --commits-to <main before step 3> --text "$DRAFT" --words experiments/E9_scored_g4/patches/r4/WORDS_FOR_THE_USER_R4.md
 ```
-`PREREG_TEXT_R4_DRAFT.md` is what it gives today; `test_prereg_text.py` (group 3 of `test_r4.sh`) makes it again and compares.
+The page is only read and compared: it is the record of what the user approved (P-303). `PREREG_TEXT_R4_DRAFT.md` is what it gives today; `test_prereg_text.py` (group 3 of `test_r4.sh`) makes it again and compares.
 
 ## If it breaks off
 
