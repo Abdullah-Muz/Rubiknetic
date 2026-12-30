@@ -125,6 +125,7 @@ RESIDUAL_END_MAX_DEG = 4.0            # §5.4
 N_MOVES = 6                           # §1, §3
 DRAW_OFFSET, DRAW_STEP = 500000, 1000  # §3.3 (1), (3)
 TF5_FORCE_N, TF5_QUIET_S, TF5_LATENCY_S = 0.05, 0.1, 0.2   # §5.5 TF5 latency (P-185 (2))
+TRACE_ROW_S = 0.005                      # P-295: time between two rows of a whole recording
 TRACE_T_COL, TRACE_TIP_COLS = 0, (3, 4, 5, 6)             # record format: trace row t, phase, sup, four tip forces
 MAX_STARTS = 6                        # §7.3 the first start and at most 5 resumes
 TIME_EPS = 1e-9                       # float rounding of time comparisons (not a margin)
@@ -749,6 +750,25 @@ def first_fault_op(ops: list[str], fid: str) -> int | None:
     return next((i for i, o in enumerate(ops) if i > t and op_kind(o) == FAULT_OP_KIND[fid]), None)
 
 
+def tf5_touching_at_end(trace, t_dec: float, t_loss: float) -> bool:
+    """P-295 (user, 2026-12-30, after D45 A11): the recording reaches the decision and the support loss, and its last sample
+    still has a fingertip force of at least 0.05 N on the cube. Then the decision came before the contact ended; there is no
+    latency to compute. Never for a damaged recording: a row that cannot be read, a value that is not finite, a start after
+    the support loss or a hole of more than one row (the cube may have left the fingers there unseen)."""
+    prev = f_end = None
+    try:
+        for r in trace:
+            t, f_end = float(r[TRACE_T_COL]), [abs(float(r[c])) for c in TRACE_TIP_COLS]
+            if not math.isfinite(t + sum(f_end)):
+                return False
+            if prev is None and t > t_loss + TIME_EPS or prev is not None and not 0 < t - prev < 2.5 * TRACE_ROW_S:
+                return False
+            prev = t
+    except (TypeError, ValueError, IndexError):
+        return False
+    return prev is not None and prev + TIME_EPS >= max(t_dec, t_loss) and max(f_end) >= TF5_FORCE_N
+
+
 def tf5_last_contact(trace, t_from: float) -> float | None:
     """§5.5: the first trace time >= t_from from which all four fingertip forces stay below 0.05 N for 0.1 s."""
     try:
@@ -914,9 +934,14 @@ def check_fault(rec: dict, trial: dict | None, fid: str, trace_loader, F: Fails,
         trace = trace_loader() if trace_loader else None
         lc = tf5_last_contact(trace, fu) if (trace is not None and _num(fu)) else None
         lat = (t_dec - lc) if (t_dec is not None and lc is not None) else None
+        touching = (lc is None and trace is not None and _num(fu) and t_dec is not None
+                    and tf5_touching_at_end(trace, t_dec, fu))                                                     # P-295
         info["tf5_latency"] = {"rule": rule, "t_decision": t_dec, "last_contact": lc, "latency_s": lat,
+                               "touching_at_end": touching,
                                "from_first_unsupported_s": (t_dec - fu) if (t_dec is not None and _num(fu)) else None}
-        if lat is None:
+        if touching:
+            pass
+        elif lat is None:
             F.add("5.5 TF5-latency", f"NOT_CHECKABLE (trace {'present' if trace is not None else 'missing'}, "
                                      f"decision {t_dec}, first_unsupported_t {fu}, last contact {lc})")
         elif lat > TF5_LATENCY_S + TIME_EPS:

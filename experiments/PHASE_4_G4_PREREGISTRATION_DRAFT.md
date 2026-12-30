@@ -318,7 +318,8 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
 - **TF5 latency, judged (P-185 (2)):** the stopping A7d decision must come no later than last contact + 0.2 s (HD).
   Last contact = the first trace time after `first_unsupported_t` from which all four fingertip forces stay below
   0.05 N for 0.1 s. A decision before last contact passes. A missing trace, decision, `first_unsupported_t` or
-  last-contact time makes the item NOT_CHECKABLE, which fails the trial. **Disclosed:** this reference was chosen after
+  last-contact time makes the item NOT_CHECKABLE, which fails the trial (one exception since P-295: see the current text,
+  `E9_scored_g4/PREREG_REV3_CANDIDATE.md` §5.5). **Disclosed:** this reference was chosen after
   seeing 28134/28143/28144 (§0.8). `FACT` (`analyze_faults.py` and `criteria.py`, committed in `ff6148d`): both
   implement it, `criteria.py` with its own copies of 0.05 N, 0.1 s and 0.2 s; on the P-184 records
   they give -1.745 s (28134), +0.04 s (28143) and -0.05 s (28144).

@@ -271,6 +271,48 @@ def test_tf5_latency_on_committed_record(g4):
                 a["t_decision"] += 0.3
     assert "5.5 TF5-latency" in g4.judge_record(r2, None, "smoke", lambda: tr)["ids"]
     assert "5.5 TF5-latency" in g4.judge_record(r, None, "smoke", lambda: None)["ids"]   # no trace: NOT_CHECKABLE
+    # P-295: the cube still touches a fingertip at the end of the recording. Both judges, the same answer for every variant.
+    import importlib.util
+    import sys
+    e9 = str(FAULTS.parents[1] / "E9_scored_g4")
+    if e9 not in sys.path:
+        sys.path.insert(0, e9)
+    spec = importlib.util.spec_from_file_location("_criteria_p295", Path(e9) / "criteria.py")
+    crit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(crit)
+    fu, t_dec = r["first_unsupported_t"], lat["t_decision"]
+    touch = [list(x) for x in tr]
+    for x in touch:
+        if x[0] >= lat["last_contact"] - 1e-6:
+            x[3:7] = [0.0, 0.0, 0.0, 0.9]
+
+    def end(row_change, rows=touch):
+        out = [list(x) for x in rows]
+        out[-1][3:7] = row_change
+        return out
+    late = [list(x) for x in tr]                                         # gone 0.25 s before the stop, touching again to the end
+    for x in late:
+        if x[0] >= fu - 0.4:
+            x[3:7] = [0.0] * 4 if t_dec - 0.25 <= x[0] < t_dec + 0.2 else [0.0, 0.0, 0.0, 0.9]
+    hole = [x for x in late if x[3:7] != [0.0] * 4 or x[0] < fu - 0.4]
+    nan = [x[:3] + [float("nan")] * 4 + x[7:] if x[0] >= fu - 0.4 and x[3:7] == [0.0] * 4 else x for x in late]
+    r_late = {**r, "first_unsupported_t": t_dec - 0.3}
+    for name, rows in (("left and touched again", late), ("hole", hole), ("nan", nan), ("late start", [x for x in late if x[0] >= t_dec + 0.2])):
+        v = g4.judge_record(r_late, None, "smoke", lambda rows=rows: rows)
+        assert "5.5 TF5-latency" in v["ids"] and v["info"]["tf5_latency"]["touching_at_end"] is False, name
+        assert crit.tf5_latency(r_late, rows)["status"] != "PASS", name
+    after_end = {**r, "first_unsupported_t": tr[-1][0] + 1.0}
+    assert "5.5 TF5-latency" in g4.judge_record(after_end, None, "smoke", lambda: touch)["ids"]
+    variants = {"touching": (touch, True), "exactly 0.05 N": (end([0.0, 0.0, 0.0, 0.05]), True), "one row missing": (touch[:-9] + touch[-8:], True), "two rows missing": (touch[:-9] + touch[-7:], False), "just below": (end([0.0, 0.0, 0.0, 0.0499]), False), "missing": (end([float("nan")] * 4), False),
+                "ends before the decision": ([x for x in touch if x[0] < t_dec - 0.02], False), "as recorded": (tr, True)}
+    for name, (rows, ok) in variants.items():
+        v = g4.judge_record(r, None, "smoke", lambda rows=rows: rows)
+        assert ("5.5 TF5-latency" not in v["ids"]) is ok, name
+        assert v["info"]["tf5_latency"]["touching_at_end"] is (name in ("touching", "exactly 0.05 N", "one row missing")), name
+        assert (crit.tf5_latency(r, rows)["status"] == "PASS") is ok, name
+    bad = [list(x) for x in touch]
+    bad[len(bad) // 2][4] = "x"                                          # a row that cannot be read never helps
+    assert fu is not None and "5.5 TF5-latency" in g4.judge_record(r, None, "smoke", lambda: bad)["ids"]
 
 
 # ---- run level on a synthetic folder -------------------------------------------------------------------------------

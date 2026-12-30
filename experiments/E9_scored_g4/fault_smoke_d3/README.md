@@ -196,7 +196,8 @@ anyway.
   - Expected: SAFE_STOP, UNKNOWN, no retry, by either (i) A7d (C2c window or the watch) or (ii), if (i) has not fired,
     "A2/I1 failed (A separated)" (P-187 #10 a).
   - The latency is judged: decision no later than last contact + 0.2 s (P-185 (2); the rule is updated to the C2c
-    re-check decisions, P-198).
+    re-check decisions, P-198). If the cube still touches a finger at the end of a whole recording, the stop counts as in
+    time (P-295).
   - Under C2c, a first window with mean < 0.11 N that is flat stops at once. A first window that is reversed or rising
     is re-checked 0.15 s later, and each re-check adds latency. A drop reaching the 0.2 s limit only through re-checks
     would fail the latency criterion. No recorded drop did this (P-198 "known limits").
