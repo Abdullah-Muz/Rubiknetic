@@ -35,3 +35,19 @@ What I expect, said beforehand: H1, from reading the scene code (`two_arm.py`, s
 
 - The repair, if there is one, is new code beside the old. d5 as counted (`585c3edc`) and all results of R1, R5 and R6 stay as they are. A checker with changed edges is **not** d5; whether it needs a new counted test is said in the result.
 - These pictures are spent and no picture of a scored test. A factor for the brightness of the wall, if one is needed, is taken from R1 only and then used on R5 and R6 unchanged.
+
+## 5. Addendum, 2026-12-30, after the first tables had been seen and before the two tests below were run
+
+**First reading** (`results_step25_edges.json`), factor of the wall where it is seen / where it is hidden, pictures as the fit saw them: R1 0.78 / -0.02, R5 0.81 / -0.06, R6 0.82 / -0.08, 0.77 / -0.06, 0.85 / -0.12. Size at the true cameras without walls -0.19, -0.19, -0.20, -0.18, -0.19 %; with walls -0.07, -0.06, -0.05, -0.05, -0.05 %.
+
+**The rule of section 3 is not fully met:** (a) and (b) hold in all five sets. (c) fails: without sensor noise the native finder gives 1.03 to 1.11 / -0.42 to -0.54, and the finder of step 17 gives 0.53 / 0.20 (R1); the seen side always has the larger factor, but the hidden side is not free. (d) holds in four sets and just fails in R1 (0.34
+instead of a third). So H1 is **not yet the cause by my own rule**, although it fits better than all others. H2: a size within the face of -0.02 to +0.01 % leaves nothing to it. H4, H6: the effect is on inner edges and at the true cameras.
+
+**What may be left:** something that depends on how flat a face is seen, the same on both sides (each finder has its own share of it). It is even in w; a wall is not. That is a thought made after the numbers, so it is tested, not used:
+
+1. **Brightness of the wall without a free factor.** The lights of the scene are known on the simulator's side (`two_arm.add_environment`: two directional lights 0.55 each along (0, +-0.45, -1), headlight 0.45 and ambient 0.35 along the view). For every edge the brightness of wall and top follow from their normals; r = wall / top. **Predicted:** d on r * max(w, 0) has the factor
+   1.0 +- 0.25 in the pictures as the fit saw them, in all five sets; and edges with r above and below its middle differ as r does.
+2. **Pictures drawn with and without walls.** A ray caster of my own draws the cube of R5's 80 poses for R5's true cameras twice: stickers flat as the old one, and stickers as boxes 0.2 mm thick; everything else equal (lights as above, exposure, sensor model, no robot). Both go through the unchanged fit and d5. **Predicted by H1:** flat 0.00 +- 0.05 %, boxes -0.24 +- 0.06 %.
+   If boxes stay near 0, H1 is wrong.
+
+**New rule:** H1 is called the cause if both predictions hold. If only one does, it stays open.
