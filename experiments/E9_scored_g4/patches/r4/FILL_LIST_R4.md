@@ -1,6 +1,6 @@
 # What the pre-registration still needs, with round 4 as the round of record
 
-2026-12-30. **PROPOSAL: a list for whoever writes the text on the review branch. Nothing is filled in anywhere.** Line numbers: `PREREG_REV3_CANDIDATE.md` in the finished trial state (`apply_r4.sh` on `main` `59699025`), before anything is filled in. Revised after the second reader's points 4 to 6. Short forms: **R** = `experiments/D36_pilot_report/results/pr4_pilot_final.json`, **G** = `experiments/E9_scored_g4/pilot_r4/`. `FACT` unless marked.
+2026-12-30. **PROPOSAL: a list for whoever writes the text on the review branch. Nothing is filled in anywhere.** Line numbers: `PREREG_REV3_CANDIDATE.md` in the finished trial state (`apply_r4.sh` on `main` `59699025`), before anything is filled in. Revised after the second reader's points 4 to 6 and his closing check. Short forms: **R** = `experiments/D36_pilot_report/results/pr4_pilot_final.json`, **G** = `experiments/E9_scored_g4/pilot_r4/`. `FACT` unless marked.
 
 ## 1. Filled by the program: 11 of 11
 
@@ -93,12 +93,17 @@ The candidate names neither PR3's result nor PR4 nor aiming. The edits P1 to P13
 | §12 item 7 (2036): "thinnest judged margins ... core rotation 1.389 deg" | wrong since round 3: **1.776 deg of 2.0** (PR4, s28181, turn t18, L2), next 1.708 (s28173, t14); round 3 had 1.751 and D10 1.817 (P-227). It is the thinnest margin of all |
 | §12 item 10 (2048), §5.3 (954): "0.77-1.83 mm per carry; 2.71 mm over two" | round 4: up to **1.847 mm** per carry, **3.119 mm** over one holding stretch (R, `e_carry_slip.summary`) |
 | wherever gaps are named | the gaps are those of the places the robot is sent to; what the arms miss them by (round 4: up to 0.95 mm at aimed turns, 1.7 mm at others, along x) is not in them |
+| §3.4 (705): the scored list is "written at the freeze" | it is committed with its plans and gaps shortly **before** the freeze commit, and not changed by it (`FREEZE_PROCEDURE_R4.md`, steps 4 and 7) |
 
-**D-3 (§0.15, l. 406; §10 item 11, l. 1908; §12 item 17, l. 2085; §2's file watcher).** The text puts D-3 before the freeze and has two places for its result; after P-290 they cannot be filled. `PROPOSAL`, to be shown to the user:
+**D-3 (§0.15, l. 406; §9.1, D-3 a, l. 1610 to 1612 (on `main` 1465 to 1468); §10 item 11, l. 1908; §12 item 14, l. 2065 (on `main` 1883); §12 item 17, l. 2085; §2's file watcher, l. 553).** The text puts D-3 before the freeze and has two places for its result; after P-290 they cannot be filled. `PROPOSAL`, to be shown to the user:
 
 > §0.15 and §10 item 11: "The five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5; all c1) are flown **after** the freeze and before the scored run, at the frozen code (P-290, which changes the order of P-188 D-3). They had not been flown when this text was frozen. Their result stands in the decision log and in the G4 report, whatever it is. It changes no rule, no limit and no criterion of this text."
 >
 > §12 item 17: "Until then no fault tour has been flown with today's robot. The planned-fault tours fly one tour per fault, after the freeze; five of five would still fit a failure rate of up to 45 % per tour."
+>
+> §9.1, D-3 a (it says "at the code to be frozen" and "after the D10 pilot, before the freeze"): "D-3 a (P-188, order changed by P-290): the five fault-kind tours, seeds 28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5, plans compiled with the final allowed set, then `verdict.py --mode smoke`; **after the freeze commit, at the frozen code, before the scored run**, outside the P-187 #18 cap (§0.15, §2, §10 item 11, §12 item 14)."
+>
+> §12 item 14 (it names "the pre-freeze fault smoke run" as a place where the wait for memory is tested): "... and, if it waits, in the pilot of record; the fault tours fly after the freeze (P-290) and prove nothing for this text."
 >
 > §2: "The test that watches which files a real worker opens was to ride on these tours; it was not built. The test without a worker stays."
 
