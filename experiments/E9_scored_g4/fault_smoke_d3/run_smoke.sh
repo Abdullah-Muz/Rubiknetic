@@ -1,15 +1,17 @@
 #!/bin/bash
 # P-188 D-3: the five planned-fault tours 28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5. UNSCORED. Only after the freeze (P-290) and only with a row in which the user allows them (approval.py).
 #   bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --approval P-NNN              starts, or goes on after a break: always the same command; finished tours are never flown again
+#   bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --approval P-NNN --gaps P-MMM  the same, if the user has accepted named gaps in a row of its own (ready.py prints its first sentence); then in every start
 #   bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --approval P-NNN --check      every check, nothing is started or written
 #   bash experiments/E9_scored_g4/fault_smoke_d3/run_smoke.sh --approval P-NNN --end "why"  given up although another start would be allowed; then after_tours.sh
 # In a window of its own (RUN_CARD.md), from the clone of its own. One call is one start; which further start is allowed says pilot_r4/starts.py by its fixed rule (6 starts; not after two breaks in the same tour that did not clearly come from outside).
 # No record is opened here. The body is one { ...; exit; } group: bash reads it whole before running it.
 {
 . "$(dirname "$0")/common.sh"
-usage() { echo "usage: $0 --approval P-NNN [--check | --end \"why\"]" >&2; exit 2; }
+usage() { echo "usage: $0 --approval P-NNN [--gaps P-MMM] [--check | --end \"why\"]" >&2; exit 2; }
 [ $# -ge 2 ] && [ "$1" = --approval ] || usage
-ROW=$2; shift 2
+ROW=$2; shift 2; GO=
+if [ "${1:-}" = --gaps ]; then [ $# -ge 2 ] || usage; GO=$2; shift 2; fi
 case "${1:-}" in "") [ $# = 0 ] || usage;; --check) [ $# = 1 ] || usage;; --end) [ $# = 2 ] && [ -n "$2" ] || { echo "REFUSED: --end needs the reason" >&2; exit 2; };; *) usage;; esac
 right_place; approved "$ROW"; alone
 T=$D/trials.json; L=$D/logs; R=$D/run/results; S=$R4/starts.py
@@ -21,7 +23,7 @@ if [ "${1:-}" = --end ]; then
   echo "INCOMPLETE: given up by hand, $(date -u +%Y-%m-%dT%H:%M:%SZ): $2" | tee "$L/PILOT_INCOMPLETE"; exit 4
 fi
 pushed; model_there; disk_there
-$P -B "$D/ready.py" || die "list, plans, gaps or switches are not in order"
+$P -B "$D/ready.py" --start "$ROW" ${GO:+--go-on "$GO"} || die "list, plans, gaps or switches are not in order"
 committed "$T" "$D/plan_check.json" "$D/gaps.json" "$D/D3_READINGS_BEFORE_RUN.md" $($P -B "$D/ready.py" plans)
 ARGS="smoke --trials $T --smoke-dir $D/run"
 $P -B -u experiments/E9_scored_g4/run.py $ARGS --dry-run || die "the runner refuses the list"
@@ -45,7 +47,7 @@ while ! awk -v a="$(free_gb)" -v n="$NEED_GB" 'BEGIN {exit !(a >= n)}'; do
   fi
   echo "waiting: $(free_gb) GB free, $NEED_GB GB needed"; sleep "${PR4_MEM_POLL_S:-60}"
 done
-[ -s "$L/HEAD_at_launch.txt" ] || { echo "launch_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "head $($G rev-parse HEAD)"; echo "kill_resume 0"; echo "label D3F"; echo "approval $ROW"; echo "freeze $FREEZE"; } > "$L/HEAD_at_launch.txt"
+[ -s "$L/HEAD_at_launch.txt" ] || { echo "launch_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "head $($G rev-parse HEAD)"; echo "kill_resume 0"; echo "label D3F"; echo "approval $ROW"; echo "gaps ${GO:-in order}"; echo "freeze $FREEZE"; } > "$L/HEAD_at_launch.txt"
 
 # ---- one start -----------------------------------------------------------------------------------------------------
 $P -B "$S" watch "$L/watch$k.json" "$(ps -o pgid= -p $$ | tr -d " ")" "${PR4_WATCH_EVERY_S:-5}" & W=$!

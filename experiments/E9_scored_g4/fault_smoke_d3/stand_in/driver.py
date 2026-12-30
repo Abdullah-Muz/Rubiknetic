@@ -58,7 +58,7 @@ class Exec:
         else:
             rec["fault"] = {"id": trial["fault"], "op": trial["fault_op"], "op_kind": F.KIND[trial["fault"]]}
         if what == "twist":
-            next(iter(rec["turn_logs"].values()))["move"]["core_rot_deg"] = 2.1
+            F.twist(rec)
         rec.update(seed=trial["seed"], plan=trial["plan"])
         return rec, arrays
 

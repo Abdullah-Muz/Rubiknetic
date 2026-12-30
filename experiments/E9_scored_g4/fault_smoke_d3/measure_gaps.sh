@@ -15,7 +15,9 @@ $P -B "$D/gaps_aimed.py" tools "$W/tools" || exit 2
 [ -f "$W/plans.json" ] || $P -B "$W/tools/plan_table.py" write --code "$REPO" --plans "$PLANS" --trials "$D/trials.json" --out "$W/plans.json" || exit 2
 [ -f "$W/paths.json" ] || $P -B "$W/tools/gap_check.py" measure --code "$REPO" --table "$W/plans.json" --work "$W/parts" --grip-depths trial --out "$W/paths.json" || exit 2
 [ -f "$W/aimed.json" ] || $P -B "$D/gaps_aimed.py" measure --tools "$W/tools" --out "$W/aimed.json" || exit 2
-$P -B "$D/gaps_aimed.py" together --aimed "$W/aimed.json" --paths "$W/paths.json" --out "$D/gaps.json"; RC=$?
-gzip -c "$W/paths.json" > "$D/gaps_paths.json.gz"; cp "$W/aimed.json" "$D/gaps_aimed.json"
+rm -f "$W/gaps.json"                                          # from here on seconds; closed in between, the same command does it again: gaps.json is laid down last
+$P -B "$D/gaps_aimed.py" together --aimed "$W/aimed.json" --paths "$W/paths.json" --out "$W/gaps.json"; RC=$?
+[ -s "$W/gaps.json" ] || exit 2
+gzip -c "$W/paths.json" > "$D/gaps_paths.json.gz" && cp "$W/aimed.json" "$D/gaps_aimed.json" && cp "$W/gaps.json" "$D/gaps.json.part" && mv "$D/gaps.json.part" "$D/gaps.json" || exit 2
 echo "Next: git add $D/gaps.json $D/gaps_aimed.json $D/gaps_paths.json.gz; commit; push"
 exit $RC; }

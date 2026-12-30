@@ -17,12 +17,26 @@ Every step runs in **its own window**, never inside a Claude session. Press the 
 
 `P-NNN` is the number of the row. **All together about 6 hours, 5 to 10 beside other work** (section "Hours" of the README).
 
-## The row
+## The rows
 
-The programs refuse every other row; on 2026-12-30 there is none that fits. It must begin with `**D-3 may be started`, name the freeze as `` freeze commit `<hash>` ``, not rest on a standing approval, and end with exactly `APPROVED by the user YYYY-MM-DD`:
+**Two rows can let D-3 fly, and the programs know them by one fixed first sentence, letter by letter.** On 2026-12-30 there is neither.
+
+1. **The start** (always). It allows plans, gaps and tours, all five, at one freeze commit (all 40 digits):
 ```
-| P-NNN | **D-3 may be started:** the five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5), plans and gaps included. Question: "..."; the user answered "...". freeze commit `<hash>` ... NOT covered: the scored run | APPROVED by the user YYYY-MM-DD |
+| P-NNN | **D-3 may be started:** all five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5), with their plans and gaps, at freeze commit `<40 digits>`. Question, YYYY-MM-DD: "..." Answer: "..." ... | APPROVED by the user YYYY-MM-DD |
 ```
+2. **The gaps** (only after `STOP, THE USER DECIDES`, and only if he accepts them). `run_smoke.sh --approval P-NNN --check` prints the first sentence with the right checksums and the number. The row stands after the first one. Then every start is called with `--approval P-NNN --gaps P-MMM`:
+```
+| P-MMM | **D-3 may go on with its gaps as measured:** gap file `<64 digits>`, plans `<64 digits>`, N named. Question, YYYY-MM-DD: "..." Answer: "..." ... | APPROVED by the user YYYY-MM-DD |
+```
+
+What such a row must not hold after its first sentence, wherever it stands, **the question and the answer included** (the programs refuse it):
+- **these words:** only, not yet, nobody, no one, unless, until, except, if, but, provided, condition, conditional, withdraw, withdrawn, revoked, postponed, instead, standing approval, P-214. In the answer also: no, not, after, when, one, first. It must begin with "Yes" or "Approved". An answer with a condition is no plain yes: ask again. Never change what the user has said;
+- **a second hash in backticks** (7 to 64 digits). Name other commits without backticks or in another row;
+- a date that does not exist, lies in the future, or a question younger than the decision.
+
+**What ends its force:** any later row that decides something and names it or D-3 (every status other than RECORDED or DONE; the row about the gaps does not count), and any later RECORDED row that names it or D-3 and holds withdr..., revok..., amend..., supersed..., replac..., cancel..., postpon..., "no longer", "not in force", "taken back" or void. Then a new row of the start is needed. So write the start **after** all other decisions about D-3, and in later notes say "no other plan was taken" instead of "no plan was replaced".
+A row can still lie (`INFERENCE`): no program sees whether the user was really asked.
 
 ## Git between the steps (PowerShell, Windows git, never while a program runs in the clone)
 
@@ -51,8 +65,8 @@ The last two lines must show nothing, and twice the same number.
 | Seen | Then |
 |---|---|
 | A plan cannot be made, fails the gate, or has no operation for its fault | back to the user; no other draw is taken |
-| `STOP, THE USER DECIDES` in step 3 | something touches, was not measured, cannot be reached or is closer than 5 mm. The user decides; no plan is exchanged |
-| `REFUSED: ... changed since the freeze` or `... since round 4 has flown` | the clone does not hold the frozen code. Do not repair it there; back to the coordinator |
+| `STOP, THE USER DECIDES` in step 3 | something touches, was not measured, cannot be reached or is closer than 5 mm. Commit and push the gap files all the same, then the user decides; no plan is exchanged. If he accepts: the second row (above) comes to `main`, and in the clone `git fetch origin main`, `git merge --no-edit FETCH_HEAD`, `git push origin g4-d3-run`; the programs then check again that nothing else has changed |
+| `REFUSED: ... changed since the freeze`, `... since round 4 has flown`, or `... round 4 flew with ...` | the clone does not hold the frozen code, or Python, MuJoCo, NumPy or SciPy is another version. Do not repair it there; back to the coordinator |
 | any other `REFUSED: ...` | the line says why; nothing was started |
 
 ## While the tours run
@@ -62,8 +76,10 @@ The last two lines must show nothing, and twice the same number.
 - It needs 4 GB of free memory to start and waits up to 6 hours for it; 2 GB before each tour; 10 GB of disk.
 - **To give up** although another start is allowed: the same line with `--end "the reason"`.
 - `safe_stop=` in a line of TF2 to TF5 is **what should happen**; in the line of TF1 it means that the tour has failed. The run goes on either way. **Nobody opens a record before the end.**
+- `measure_gaps.sh` may be closed at any time, too: the same command goes on.
 - Ctrl-C stops it cleanly. Closing the window also only costs the tour that was flying.
-- The end is `All five tours have ended` or `INCOMPLETE`. Then step 6.
+- The end is `All five tours have ended` or `INCOMPLETE`. Then step 6. If a tour has broken off from inside, its reading says so and names the causes: that is a finding, not a gap in the list.
+- **Nothing is committed in the clone between the first start and step 6:** step 6 refuses another commit, because the judges and the page of readings must be those of the start.
 
 ## Dry run (no simulation)
 

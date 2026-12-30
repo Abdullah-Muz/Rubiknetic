@@ -2,17 +2,23 @@
 
   python -B frozen_check.py --freeze COMMIT [--head HEAD]        exit 0 in order, 1 refused, 2 error
 
-Two comparisons (P-290: freeze, then D-3; P-210 (2), P-287, P-288: round 4 is the round of record):
+Four comparisons (P-290: freeze, then D-3; P-210 (2), P-287, P-288: round 4 is the round of record):
   1. freeze commit -> HEAD: no path of run.py FROZEN_PATHS differs, FROZEN is True at both, the freeze commit is an ancestor of HEAD, the two lists are the same;
-  2. round 4's launch commit -> HEAD: no path that moves the robot differs (tools/post_pilot_check.py CONTROLLER_PATHS).
-Until 2026-12-30 one comparison with a list of allowed differences stood here (option B, P-201 (1)), because D-3 was to run beside a freeze still being made. Since the freeze comes first, nothing may differ from it, and no list has to be kept.
+  2. round 4's launch commit -> HEAD: no path that moves the robot differs (tools/post_pilot_check.py CONTROLLER_PATHS);
+  3. freeze commit -> HEAD: nor does what judges or reports without being a frozen path (JUDGING);
+  4. round 4's manifest -> this computer: the same versions of Python, MuJoCo, NumPy and SciPy (run.py compares them only between two starts of one run).
+STRICTER THAN DECIDED: P-201 (1) fixed this check to option B, the controller paths only (number 2 here), and P-290 did not change that. Option A was left out then because it would have refused the scoring fixes still to be merged; compared with the freeze commit that reason
+is gone. Whether numbers 1, 3 and 4 stay is question 7 of D3_READINGS_BEFORE_RUN.md. They can only refuse more, never let more through.
 Not checked: whether the freeze itself changed the judges rightly (that is the freeze's own review); it is printed how many frozen paths differ from round 4.
 """
 from __future__ import annotations
 
 import argparse
 import ast
+import importlib.metadata
 import importlib.util
+import json
+import platform
 import subprocess
 import sys
 from pathlib import Path
@@ -21,6 +27,16 @@ REPO = Path(__file__).resolve().parents[3]
 RUN_PY = "experiments/E9_scored_g4/run.py"
 CONTROLLERS = "tools/post_pilot_check.py"
 PR4_LAUNCH = "15f7ade005b271921b171b90ddaba53b8ac4451c"                      # pilot_r4/logs/HEAD_at_launch.txt (a test compares them)
+
+JUDGING = ("tools/verify_g4.py", "tools/verify_g1.py", "tools/g4_criteria_dump.py", "tools/post_pr3_lib.py", ":(glob)experiments/D36_pilot_report/*.py")      # verify_g1.py: read guard and git helpers of the other two
+FLOWN_WITH = REPO / "experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json"
+
+
+def versions(manifest: Path = FLOWN_WITH, here: dict | None = None) -> list:
+    """Differences between round 4's versions and those of the Python that runs this (the one that flies)."""
+    then = json.loads(manifest.read_bytes())["environment"]
+    here = {"python": platform.python_version(), **{m: importlib.metadata.version(m) for m in ("mujoco", "numpy", "scipy")}} if here is None else here
+    return [f"{k} is {v} here, round 4 flew with {then.get(k)}" for k, v in here.items() if then.get(k) != v]
 
 
 def constant(source: str, name: str):
@@ -62,6 +78,7 @@ def problems(repo: Path, freeze: str, head: str, base: str = PR4_LAUNCH) -> tupl
             bad.append(f"{what} {c[:12]} is not in the history of {head}")
     changed = lambda c, ps: [x for x in git(repo, "diff", "--name-only", c, head, "--", *ps).splitlines() if x]  # noqa: E731
     bad += [f"frozen path changed since the freeze: {x}" for x in changed(freeze, paths)]
+    bad += [f"a judge or report changed since the freeze: {x}" for x in changed(freeze, JUDGING)]
     bad += [f"changed since round 4 has flown (P-210 (2): the round would no longer stand for this robot): {x}" for x in changed(base, controllers)]
     bad += [f"moves the robot, but is not a frozen path: {c}" for c in controllers if not under(c, paths)]
     since = changed(base, paths)
@@ -77,6 +94,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         bad, told = problems(a.repo, a.freeze, a.head, a.base)
+        bad += versions()
     except Exception as e:  # noqa: BLE001 -- whatever cannot be read is never "in order"
         print(f"frozen_check: ERROR: {type(e).__name__}: {e}", file=sys.stderr)
         return 2

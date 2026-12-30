@@ -188,6 +188,15 @@ def of_pr4(tid: str) -> tuple[dict, dict]:
     return rec, arrays
 
 
+def twist(rec: dict, deg: float = 2.1) -> dict:
+    """The first turn twisted by ``deg``, as seq_tour.py writes a turn above the limit: the turn's own ok_ words, and an entry in missed_detections (as in PR2's s28151, s28153, s28157)."""
+    tag, log = next(iter(rec["turn_logs"].items()))
+    log["move"].update(core_rot_deg=deg, ok_core_rot=False, ok_all=False)
+    i = kinds(rec["ops"]).index("turn")
+    rec["missed_detections"].insert(0, {"k": number(rec["ops"], i), "op": i, "turn": tag, "ok_oracle": True, "failed": ["ok_core_rot", "ok_all"]})
+    return rec
+
+
 def relabel(rec: dict, plan: dict) -> dict:
     """The record as if it had flown ``plan``: the same operations with other turns (a made-up plan is a PR4 plan with the moves of the draw)."""
     import sys

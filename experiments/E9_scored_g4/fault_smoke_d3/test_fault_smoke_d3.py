@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import datetime
 import json
 import os
 import re
@@ -297,31 +298,69 @@ import reading as RD  # noqa: E402
 import ready as RY  # noqa: E402
 
 LOG = (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8")
-GOOD = "| P-9999 | **D-3 may be started:** the five planned-fault tours. Question: \"...\"; the user answered \"Yes\". freeze commit `0123abcdef` | APPROVED by the user 2027-01-02 |"
+HASH = "0123456789abcdef0123456789abcdef01234567"
+TODAY = datetime.date.today()
+GOOD = f'| P-9999 | **D-3 may be started:** all five planned-fault tours ({A.TOURS}), with their plans and gaps, at freeze commit `{HASH}`. Question, {TODAY}: "May I start them?" Answer: "Yes". NOT covered: the scored run | APPROVED by the user {TODAY} |'
 
 
 def test_every_row_that_exists_is_refused():
-    rows = sorted(set(re.findall(r"^\|\s*(P-\d+)\s*\|", LOG, re.M)))
-    assert len(rows) > 250 and {"P-188", "P-201", "P-290", "P-293", "P-296"} <= set(rows)
-    assert not re.search(r"\*\*D-3 may be started", LOG), "a row allows D-3 now: this test has done its work and is to be changed with that row"
-    for r in rows:
+    names = [x[0] for x in A.rows(LOG)]
+    assert len(names) > 250 and {"P-188", "P-201", "P-290", "P-293", "P-296"} <= set(names)
+    assert not re.search(r"\*\*D-3 may (be started|go on)", LOG), "a row allows D-3 now: this test has done its work and is to be changed with that row"
+    for r in names:
         with pytest.raises(ValueError):
             A.freeze_commit(LOG, r)
 
 
+def refused(log, row="P-9999"):
+    with pytest.raises(ValueError) as e:
+        A.freeze_commit(log, row, TODAY)
+    return str(e.value)
+
+
 def test_only_a_plain_yes_of_the_user_counts():
-    assert A.freeze_commit(GOOD, "P-9999") == "0123abcdef"
-    for old, new in (("**D-3 may be started", "**D-3 is prepared; NOT covered: that D-3 may be started"), ("**D-3 may be started", "**D-3 may not be started"), ("APPROVED by the user 2027-01-02", "RECORDED 2027-01-02"),
-                     ("APPROVED by the user 2027-01-02", "APPROVED by the user 2027-01-02 (order and preparation only)"), ("APPROVED by the user 2027-01-02", "**APPROVED (USER STANDING APPROVAL, P-214)**"), ("answered \"Yes\"", "gave a standing approval"),
-                     ("freeze commit `0123abcdef`", ""), ("freeze commit `0123abcdef`", "freeze commit `0123abcdef`, no, freeze commit `9999abcdef`")):
+    assert A.freeze_commit(LOG + "\n" + GOOD, "P-9999", TODAY) == HASH
+    user = f"APPROVED by the user {TODAY}"
+    assert A.freeze_commit(GOOD.replace(user, f"**APPROVED (USER DECISION {TODAY})**"), "P-9999", TODAY) == HASH
+    start = "**D-3 may be started:** all five"
+    cases = [
+        ("**D-3 may be started:**", "**D-3 may be started only after the scored run:**"), ("**D-3 may be started:**", "**D-3 may be started? The user was asked. No, not yet:**"), ("**D-3 may be started:**", "**D-3 may be started by nobody yet:**"), ("**D-3 may be started:**", "**D-3 may not be started:**"),
+        (start, "**D-3 is prepared; NOT covered: that D-3 may be started:** all five"), ("28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5", "28135 TF1"), (start, "**D-3 may be started:** one of the five"),
+        ("NOT covered: the scored run", "Only 28135 for now"), ("NOT covered: the scored run", "NOT covered: the scored run. 28143 not yet"), ("NOT covered: the scored run", "It holds unless the laptop is needed"),
+        ('Answer: "Yes"', 'Answer: "No"'), ('Answer: "Yes"', 'Answer: "Yes, but wait"'), ('Answer: "Yes"', 'Answer: "Yes, after the weekend"'), ('Answer: "Yes"', 'Answer: "Which tours?"'), ('Answer: "Yes"', 'Answer: "Yes", then: Answer: "No"'), ('Answer: "Yes"', "He said yes"), ('Answer: "Yes"', 'Answer: "Yes" by his standing approval'),
+        (user, f"RECORDED {TODAY}"), (user, user + " (order and preparation only)"), (user, "**APPROVED (USER STANDING APPROVAL, P-214)**"), (user, "APPROVED by the user 2027-99-99"), (user, f"APPROVED by the user {TODAY + datetime.timedelta(1)}"), (user, f"APPROVED by the user {TODAY - datetime.timedelta(1)}"),
+        (f"`{HASH}`", "`0123abcdef`"), ("the scored run", f"the scored run, not `{HASH[::-1]}`"), (f", at freeze commit `{HASH}`", "")]
+    for old, new in cases:
         assert old in GOOD
-        with pytest.raises(ValueError):
-            A.freeze_commit(GOOD.replace(old, new), "P-9999")
+        refused(GOOD.replace(old, new))
     for name in ("P-999", "9999", "", None, "P-9999|"):
+        refused(GOOD, name)
+    refused(GOOD + "\n" + GOOD)
+
+
+def test_a_later_row_can_take_the_yes_back():
+    for later in ("| P-10000 | **P-9999 is withdrawn** | RECORDED 2026-12-31 |", "| P-10000 | **The planned faults (D-3) wait for the spring** | APPROVED by the user 2026-12-31 |", "| P-10000 | **P-9999 changes:** two tours | APPROVED (USER DECISION 2026-12-31) |",
+                  "| P-10000 | **D-3 is postponed.** | RECORDED 2026-12-31 |", GOOD.replace("P-9999", "P-10000")):
+        assert "P-10000, later than P-9999" in refused(GOOD + "\n" + later), later
+        assert A.freeze_commit(later + "\n" + GOOD, "P-9999", TODAY) == HASH                      # an earlier one does not
+    for later in ("| P-10000 | **D-3, first start** (approval P-9999): five plans made, gaps in order | RECORDED 2026-12-31 (FACT) |", "| P-10000 | **Something else** | APPROVED by the user 2026-12-31 |"):
+        assert A.freeze_commit(GOOD + "\n" + later, "P-9999", TODAY) == HASH
+
+
+def gap_row(g="a" * 64, p="b" * 64, n=2, name="P-10000"):
+    return f'| {name} | **D-3 may go on with its gaps as measured:** gap file `{g}`, plans `{p}`, {n} named. Question, {TODAY}: "Two paths come closer than 5 mm. May the tours fly all the same?" Answer: "Yes" | APPROVED by the user {TODAY} |'
+
+
+def test_the_row_about_the_gaps_speaks_of_one_measurement():
+    log = GOOD + "\n" + gap_row()
+    A.gaps_accepted(log, "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
+    assert A.freeze_commit(log, "P-9999", TODAY) == HASH
+    for args in (("P-10000", "P-9999", "c" * 64, "b" * 64, 2), ("P-10000", "P-9999", "a" * 64, "c" * 64, 2), ("P-10000", "P-9999", "a" * 64, "b" * 64, 3), ("P-9999", "P-9999", "a" * 64, "b" * 64, 2), ("P-10000", "P-1", "a" * 64, "b" * 64, 2), ("P-10000", "", "a" * 64, "b" * 64, 2)):
         with pytest.raises(ValueError):
-            A.freeze_commit(GOOD, name)
-    with pytest.raises(ValueError):
-        A.freeze_commit(GOOD + "\n" + GOOD, "P-9999")
+            A.gaps_accepted(log, *args, TODAY)
+    for bad in (gap_row() + "\n" + GOOD, log + "\n| P-10001 | **P-10000 is withdrawn** | RECORDED 2026-12-31 |", log.replace('fly all the same?" Answer: "Yes"', 'fly all the same?" Answer: "No"')):
+        with pytest.raises(ValueError):
+            A.gaps_accepted(bad, "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
 
 
 # ---- the frozen code, and round 4's robot in it --------------------------------------------------------------------------
@@ -361,6 +400,9 @@ def test_frozen_check_in_a_small_repository(tmp_path, capsys):
     put(robot, "x = 1\n")
     put(judge, "x = 1\n")
     put(FC.CONTROLLERS, f"CONTROLLER_PATHS = ('{robot}',)\n")
+    tools = ("tools/verify_g4.py", "tools/g4_criteria_dump.py", "tools/verify_g1.py", "tools/post_pr3_lib.py", "experiments/D36_pilot_report/report.py")
+    for x in tools:
+        put(x, "x = 1\n")
     flown = put(FC.RUN_PY, run(False))
     say = lambda freeze: (FC.main(["--freeze", freeze, "--base", flown, "--repo", str(repo)]), capsys.readouterr())  # noqa: E731
     code, x = say(flown)
@@ -370,9 +412,10 @@ def test_frozen_check_in_a_small_repository(tmp_path, capsys):
     code, x = say(freeze)
     assert code == 0 and "2 other frozen paths differ from round 4" in x.out                     # the freeze's own changes are told, not refused
     put("docs/log.md", "row\n")
+    put("experiments/D36_pilot_report/results/pr9.json", "{}\n")                                     # a new report is no other judge
     assert say(freeze)[0] == 0
     good = _git(repo, "rev-parse", "HEAD")
-    for rel, text, want in ((judge, "x = 3\n", "changed since the freeze"), (robot, "x = 2\n", "changed since round 4 has flown"), (FC.RUN_PY, run(True, ", 'docs/log.md'"), "not the one of the freeze"), (FC.RUN_PY, run(False), "FROZEN is not True")):
+    for rel, text, want in (*((x, "x = 2\n", f"a judge or report changed since the freeze: {x}") for x in tools), (judge, "x = 3\n", "changed since the freeze"), (robot, "x = 2\n", "changed since round 4 has flown"), (FC.RUN_PY, run(True, ", 'docs/log.md'"), "not the one of the freeze"), (FC.RUN_PY, run(False), "FROZEN is not True")):
         put(rel, text)
         code, x = say(freeze)
         assert code == 1 and want in x.err, x.err
@@ -382,6 +425,17 @@ def test_frozen_check_in_a_small_repository(tmp_path, capsys):
     code, x = say(moved)
     assert code == 1 and "changed since round 4 has flown" in x.err                              # a freeze that changes the robot does not help
     assert say("0" * 40)[0] == 2
+
+
+def test_the_versions_are_those_of_round_4(monkeypatch):
+    then = json.loads(FC.FLOWN_WITH.read_bytes())["environment"]
+    here = {k: then[k] for k in ("python", "mujoco", "numpy", "scipy")}
+    assert FC.versions(here=here) == []
+    for k in here:
+        assert FC.versions(here={**here, k: "0.0"}) == [f"{k} is 0.0 here, round 4 flew with {then[k]}"]
+    monkeypatch.setattr(FC, "problems", lambda *a: ([], "in order"))
+    monkeypatch.setattr(FC, "versions", lambda: ["numpy is 0.0 here"])
+    assert FC.main(["--freeze", "x"]) == 1                                                          # the command asks for them
 
 
 # ---- gaps -------------------------------------------------------------------------------------------------------------------
@@ -462,6 +516,15 @@ def test_both_judges_and_the_fault_analysis_read_todays_fault_records(fid, how):
             assert x["timing"]["latency_last_contact_s"] == pytest.approx(0.055, abs=1e-6)
 
 
+def test_the_made_up_twist_has_the_form_of_the_recorded_ones():
+    real = json.loads((REPO / "experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json").read_bytes())
+    rec = F.twist(made("TF2")[0])
+    (a,), (b,) = real["missed_detections"], rec["missed_detections"]
+    assert set(a) == set(b) and (a["ok_oracle"], a["failed"]) == (b["ok_oracle"], b["failed"]) and real["ops"][a["op"]].startswith("turn:") and rec["ops"][b["op"]].startswith("turn:")
+    m, n = real["turn_logs"][a["turn"]]["move"], rec["turn_logs"][b["turn"]]["move"]
+    assert {k for k, v in m.items() if k.startswith("ok_") and not v} == {k for k, v in n.items() if k.startswith("ok_") and not v} == set(a["failed"])
+
+
 def turn_of(rec):
     return list(rec["turn_logs"].values())[-1]
 
@@ -472,35 +535,60 @@ def test_failures_that_the_page_tells_apart():
     x = say(rec, tr, t)
     assert (x["tour"], x["reaction"], x["failing"]) == ("FAILED", "NOT AS EXPECTED", ["5.5 S1"])
     rec, tr, t = made("TF2")
-    next(iter(rec["turn_logs"].values()))["move"]["core_rot_deg"] = 2.1                              # a turn before the fault: the tour fails, the reaction is as expected
+    F.twist(rec)                                                                                     # a turn before the fault, as the robot writes it: the tour fails, the reaction is as expected
     x = say(rec, tr, t)
-    assert (x["tour"], x["reaction"], x["failing"], x["largest_twist_deg"]) == ("FAILED", "AS EXPECTED", ["5.2 core-rot"], 2.1)
+    assert (x["tour"], x["reaction"], x["failing"], x["largest_twist_deg"]) == ("FAILED", "AS EXPECTED", ["5.2 core-rot", "5.5 S1"], 2.1)
+    rec["missed_detections"].append({"k": 1, "op": t["fault_op"], "failed": ["ok_support"]})          # missed at the fault itself: the reaction
+    assert say(rec, tr, t)["reaction"] != "AS EXPECTED"
     rec, tr, t = made("TF3")
     rec.update(safe_stop={"k": 1, "op": 0, "reason": "A2/I1 failed", "state": "KNOWN", "t": 1.0}, ops_completed=0)     # stopped before the fault
     x = say(rec, tr, t)
     assert (x["tour"], x["reaction"]) == ("FAILED", "SAYS NOTHING") and "before the fault" in x["why"]
     x = RD.one(t, {"harness_exception": "x"}, {"pass": False, "failures": ["[5.1 harness] x"]}, False)
     assert (x["tour"], x["reaction"]) == ("FAILED", "SAYS NOTHING")
-    assert RD.one(t, None, None, None)["tour"] == "SAYS NOTHING"
+    assert RD.one(t, None, None, None)["tour"] == RD.one(t, None, None, None, None, ["outside: window"])["tour"] == "SAYS NOTHING"
+    for c in (["inside", "inside"], ["outside: memory", "not known"]):
+        x = RD.one(t, None, None, None, None, c)
+        assert x["tour"] == "BROKE OFF" and ", ".join(c) in x["why"]
+    for first, second in ((None, True), ({"pass": True, "failures": []}, None), ({"pass": True, "failures": []}, "NO LINE")):
+        assert RD.one(t, {"ops_completed": 9}, first, second)["tour"] == "NOT JUDGED"
+    x = RD.one(t, {"ops_completed": 9}, {"pass": False, "failures": ["[5.2 core-rot] x"]}, False, ["5.5 S1"])
+    assert x["reaction"] == "THE JUDGES DISAGREE"                                                     # the second judge is asked about the reaction, too
     rec, tr, t = made("TF1")
     assert say(rec, tr, t, second=False)["tour"] == "THE JUDGES DISAGREE"
 
 
 def test_all_five_together():
-    ts = [{"tid": f"s{s}", "fault": f, "fault_op": 1} for s, f in M.FAULT_BY_SEED.items()]
+    ts = [{"tid": f"s{s}", "seed": s, "hold": "c1", "fault": f, "fault_op": 1} for s, f in M.FAULT_BY_SEED.items()]
     recs = {t["tid"]: {"ops_completed": 1} for t in ts}
     dump = {t["tid"]: {"pass": True, "failures": []} for t in ts}
     J = lambda **k: {"status": "x", "per_tour": {t["tid"]: {"verify_g4": k.get(t["tid"], True)} for t in ts}}  # noqa: E731
-    assert RD.reading(ts, recs, dump, J())["whole"] == "ALL FIVE PASSED"
-    assert RD.reading(ts, {k: v for k, v in recs.items() if k != "s28143"}, dump, J())["whole"] == "INCOMPLETE"
+    whole = lambda *a, **k: RD.reading(ts, *a, **k)["whole"]  # noqa: E731
+    without = {k: v for k, v in recs.items() if k != "s28143"}
     bad = {**dump, "s28139": {"pass": False, "failures": ["[5.5 S1] x"]}}
-    assert RD.reading(ts, recs, bad, J(s28139=False))["whole"] == "NOT ALL PASSED"
-    assert RD.reading(ts, {k: v for k, v in recs.items() if k != "s28143"}, bad, J(s28139=False))["whole"] == "NOT ALL PASSED"
-    assert RD.reading(ts, recs, bad, J())["whole"] == "THE USER DECIDES"
-    assert RD.reading(ts[:4], recs, dump, J())["whole"] == "THE USER DECIDES"
-    assert RD.reading(ts, recs, dump, {**J(), "why": ["verify_g4.py run level: INVALID: s28135: ledger SHA-256 differs"]})["whole"] == "THE USER DECIDES"
-    error = {**J(s28139=False), "why": ["verify_g4.py run level: INVALID: s28139: trace array missing"]}
-    assert RD.reading(ts, {**recs, "s28139": {"harness_exception": "x"}}, bad, error)["whole"] == "NOT ALL PASSED"
+    assert whole(recs, dump, J()) == "ALL FIVE PASSED"
+    assert whole(without, dump, J()) == "INCOMPLETE" and whole(without, dump, J(), breaks={"s28143": ["inside", "inside"]}) == "BROKEN OFF FROM INSIDE"
+    assert whole(recs, bad, J(s28139=False)) == whole(without, bad, J(s28139=False), breaks={"s28143": ["inside"]}) == "NOT ALL PASSED"
+    assert whole(recs, bad, J()) == "THE USER DECIDES" and RD.reading(ts[:4], recs, dump, J())["whole"] == "THE USER DECIDES"
+    x = RD.reading(ts, recs, bad, J(s28139=False, s28135=False))                                     # one tour failed, the judges differ on another: failed, and the other is named
+    assert x["whole"] == "NOT ALL PASSED" and x["also"] == {"THE JUDGES DISAGREE": ["s28135"]}
+    x = RD.reading(ts, recs, {}, {"status": "NOT_COMPARED", "per_tour": {}})                         # the first judge broke off
+    assert x["whole"] == "THE USER DECIDES" and len(x["also"]["NOT JUDGED"]) == 5
+
+
+def test_only_the_broken_record_itself_is_excused():
+    ts = [{"tid": f"s{s}", "seed": s, "hold": "c1", "fault": f, "fault_op": 1} for s, f in M.FAULT_BY_SEED.items()]
+    recs = {**{t["tid"]: {"ops_completed": 1} for t in ts}, "s28139": {"harness_exception": "x", "array_files": {}}}
+    dump = {t["tid"]: {"pass": t["tid"] != "s28139", "failures": [] if t["tid"] != "s28139" else ["[5.1 harness] x"]} for t in ts}
+    J = {"status": "DISAGREE", "per_tour": {t["tid"]: {"verify_g4": t["tid"] != "s28139"} for t in ts}}
+    own = sorted(RD.of_the_broken_record(ts[2], recs["s28139"]))
+    whole = lambda invalid, r=recs: RD.reading(ts, r, dump, J, invalid)["whole"]  # noqa: E731
+    assert len(own) == 9 and whole(own) == "NOT ALL PASSED"
+    for x in ("s28139: record SHA-256 differs from the ledger", "s28137: trace array SHA-256 differs from the ledger", "s28137: trace array missing", "artifact SHA-256 differs from the manifest: x s28139: y", "start 2: prev_starts_sha256 broken (STARTS hash chain)", "s28139: record trial_id 'x' != manifest/ledger 's28139'"):
+        assert whole([*own, x]) == "THE USER DECIDES", x
+    assert whole(own, {**recs, "s28139": {**recs["s28139"], "array_files": {"trace": {}}}}) == "THE USER DECIDES"             # arrays were there and are gone
+    void = {**recs, "s28139": {"void": True, "array_files": {}}}
+    assert whole([x for x in own if "array missing" in x], void) == "NOT ALL PASSED" and whole(own, void) == "THE USER DECIDES"
 
 
 def test_known_differences_between_the_judges():
@@ -517,10 +605,20 @@ def test_known_differences_between_the_judges():
     turn_of(rec)["move"].update(observed_move=turn_of(rec)["move"]["move"], turn_error_deg=2.5)
     a, b, _ = judges(rec, tr, t)
     assert a["pass"] and not b["pass"]
-    rec, tr, t = made("TF1")                                                                         # 3: both fail the tour, but name different criteria
-    next(iter(rec["turn_logs"].values()))["move"]["core_rot_deg"] = 2.1
-    a, b, diff = judges(rec, tr, t)
-    assert not a["pass"] and not b["pass"] and "5.5 S6" in diff[0]
+    for fid in BASE:                                                                                 # 3: a bad turn before any fault: both fail the tour, criteria.py names "5.5 S1", too
+        rec, tr, t = made(fid)
+        a, b, diff = judges(F.twist(rec), tr, t)
+        assert not a["pass"] and not b["pass"] and len(diff) == 1 and "5.5 S1" in diff[0].split("only criteria.py")[1], (fid, diff)
+    rec, tr, t = made("TF1")                                                                         # 1 reaches clean tours, too
+    base = F.of_pr4(BASE["TF1"])[0]
+    clean = json.loads(json.dumps({**base, **{k: rec[k] for k in ("experiment", "scored", "draw_seed", "replacement_r")}}, default=float))
+    assert judges(clean, tr, {**t, "fault": None, "fault_op": None})[0]["pass"]
+    for log in (clean["A7d_log"], clean["handoff_logs"]["1"]["A7d"]):
+        for q in ("t_sep", "windows", "win_t0", "present_rule", "mean_N", "slope_N_s", "t_decision"):
+            log[0].pop(q, None)
+        log[0]["result"] = None
+    a, b, _ = judges(clean, tr, {**t, "fault": None, "fault_op": None})
+    assert a["pass"] and not b["pass"]
 
 
 # ---- list, plans, gaps, switches -------------------------------------------------------------------------------------------
@@ -544,23 +642,29 @@ def test_ready(tmp_path):
     shutil.copy(REPO / "experiments/D28_g4_planner/seq_tour.py", robot)
     assert "trials.json is missing" in RY.problems(d, tmp_path)[0]
     lay_out(d, tmp_path)
-    assert RY.problems(d, tmp_path) == []
+    assert RY.problems(d, tmp_path) == [] and "no gap has to be accepted" in RY.problems(d, tmp_path, "P-9999", "P-10000")[0]
+    (tmp_path / "docs").mkdir()
 
-    def but(name, f):
+    def but(name, f, row=None):
         old = (d / name).read_text()
         x = json.loads(old)
         f(x)
         (d / name).write_text(json.dumps(x))
-        bad = RY.problems(d, tmp_path)
+        g, p = RY.checksums(d, tmp_path)
+        (tmp_path / "docs/DECISION_LOG.md").write_text(GOOD + "\n" + (row or gap_row)(g, p), encoding="utf-8")
+        bad = RY.problems(d, tmp_path), RY.problems(d, tmp_path, "P-9999", "P-10000", TODAY)
         (d / name).write_text(old)
         return bad
     aimed = lambda x: next(p for p in x["plans"].values() if p["with_the_angle"])  # noqa: E731
-    assert but("trials.json", lambda x: x["trials"][0].update(fault_op=x["trials"][0]["fault_op"] + 5))
-    assert but("trials.json", lambda x: x["trials"].pop())
-    assert but("plan_check.json", lambda x: x["per_seed"]["28139"].update(gates_failed=["G1"]))
-    assert "the user decides" in but("gaps.json", lambda x: aimed(x).update(to_ask_about=["step 1: touches"]))[0]
-    assert "the user decides" in but("gaps.json", lambda x: aimed(x)["with_the_angle"].update({next(iter(aimed(x)["with_the_angle"])): 4.9}))[0]
-    assert but("gaps.json", lambda x: aimed(x).update(plan_sha256="x")) and but("gaps.json", lambda x: aimed(x).update(with_the_angle={}))
+    named = lambda x: aimed(x).update(to_ask_about=["step 1: touches", "step 2, transit: free, 4.0 mm"])  # noqa: E731
+    for name, f in (("trials.json", lambda x: x["trials"][0].update(fault_op=x["trials"][0]["fault_op"] + 5)), ("plan_check.json", lambda x: x["per_seed"]["28139"].update(gates_failed=["G1"])), ("gaps.json", lambda x: aimed(x).update(plan_sha256="x")), ("gaps.json", lambda x: aimed(x).update(with_the_angle={})),
+                    ("gaps.json", lambda x: (named(x), aimed(x)["with_the_angle"].update({next(iter(aimed(x)["with_the_angle"])): 4.9}))), ("gaps.json", lambda x: (named(x), aimed(x).update(paths_after_an_aimed_receive=0)))):
+        a, b = but(name, f)
+        assert a and b, name                                                                        # these no row can accept
+    a, b = but("gaps.json", named)
+    assert "the user decides" in a[-1] and "**D-3 may go on with its gaps as measured:** gap file `" in a[-1] and "2 named." in a[-1] and a[0].endswith("step 1: touches")
+    assert b == []                                                                                   # the way on
+    assert but("gaps.json", named, lambda g, p: gap_row(g, p, 1))[1] and but("gaps.json", named, lambda g, p: gap_row("c" * 64, p))[1] and but("gaps.json", named, lambda g, p: gap_row(g, "c" * 64))[1]
     robot.write_text(re.sub(r"(?m)^AIM = True", "AIM = False", robot.read_text(encoding="utf-8")), encoding="utf-8")
     assert "AIM is not True" in RY.problems(d, tmp_path)[0]
 
@@ -596,7 +700,7 @@ def clone(tmp_path_factory):
     run.write_text(re.sub(r"(?m)^FROZEN = \w+", "FROZEN = True", run.read_text(encoding="utf-8")), encoding="utf-8")
     freeze = save(d, "a made-up freeze")
     log = d / "docs/DECISION_LOG.md"
-    log.write_text(log.read_text(encoding="utf-8") + "\n" + GOOD.replace("0123abcdef", freeze) + "\n", encoding="utf-8")
+    log.write_text(log.read_text(encoding="utf-8") + "\n" + GOOD.replace(HASH, freeze) + "\n", encoding="utf-8")
     for x in ("trials.json", "plan_check.json", "gaps.json", "logs", "run"):                       # once the real tours are flown, their files are committed: out of this copy
         shutil.rmtree(d / K / x) if (d / K / x).is_dir() else (d / K / x).unlink(missing_ok=True)
     lay_out(d / K, d)
@@ -666,7 +770,67 @@ def test_whole_way_refusals(clone):
         code, text = go(d)
         assert code == 2 and want in text, text
         back()
+    log = d / "docs/DECISION_LOG.md"
+    log.write_text(log.read_text(encoding="utf-8") + "| P-10000 | **P-9999 is withdrawn** | RECORDED 2026-12-31 |\n", encoding="utf-8")
+    save(d)
+    assert "P-10000, later than P-9999" in go(d)[1]
+    back()
     assert not (d / K / "run").exists()
+
+
+def measured(d, touch: bool):
+    """Made-up results of the two measuring programs for the five plans, in measure_gaps.sh's work folder."""
+    import hashlib as h
+    w = d / K / "gaps_work"
+    shutil.rmtree(w, ignore_errors=True)
+    w.mkdir()
+    ts = json.loads((d / K / "trials.json").read_bytes())["trials"]
+    row = lambda **k: {"used_by_trial": True, "word": "free", "op": 1, "path": "transit", "below_5_mm": [], "nearest": {"mm": 9.0}, **k}  # noqa: E731
+    later = [row(posture=p, path=x) for p in ("back", "still turned") for x in ("arm A turns back with the cube", "turn")]
+    P = {f: h.sha256(subprocess.run(["git", "-c", "safe.directory=*", "-C", str(REPO), "show", f"{G.LAUNCH}:{G.D64}/{f}"], capture_output=True).stdout).hexdigest() for f in G.PROGRAMS}
+    aimed, paths = {"plans": {}}, {"body": {"inputs": {"programs": P}, "plans": {}}}
+    for t in ts:
+        s, n = M.AIMS.sha(d / t["plan"]), str(t["draw_seed"])
+        aimed["plans"][n] = {"plan_sha256": s, "receives": {k: {"with the angle": {"reached": True, "least_mm": 12.0}, "after": {"reached": True, "rows": later}} for k in ANGLES(json.loads((d / t["plan"]).read_bytes()))}}
+        paths["body"]["plans"][n] = {"draw": t["draw_seed"], "plan_sha256": s, "paths": [row(word="touches") if touch and t["fault"] == "TF2" else row()]}
+    for n, x in (("plans", {}), ("aimed", aimed), ("paths", paths)):
+        (w / f"{n}.json").write_text(json.dumps(x))
+
+
+@way
+def test_whole_way_gaps_a_closed_window_and_the_users_yes(clone):
+    d, good = clone, _git(clone, "rev-parse", "HEAD")
+    fresh(d, {})
+    try:
+        (d / K / "gaps.json").unlink()
+        save(d)
+        measured(d, touch=False)
+        (d / K / "gaps_paths.json.gz").mkdir()                                                      # broken off between the results: nothing may look finished
+        code, text = go(d, "measure_gaps.sh")
+        assert code == 2 and not (d / K / "gaps.json").exists(), text
+        (d / K / "gaps_paths.json.gz").rmdir()
+        code, text = go(d, "measure_gaps.sh")
+        assert code == 0 and "ALL GAPS IN ORDER" in text and all((d / K / f).is_file() for f in ("gaps.json", "gaps_aimed.json", "gaps_paths.json.gz")), text
+        (d / K / "gaps.json").unlink()
+        measured(d, touch=True)
+        code, text = go(d, "measure_gaps.sh")
+        assert code == 1 and "STOP, THE USER DECIDES" in text, text
+        shutil.rmtree(d / K / "gaps_work")
+        save(d)
+        code, text = go(d, "run_smoke.sh", "--check")
+        words = re.search(r"\*\*D-3 may go on with its gaps as measured:\*\* gap file `(\w+)`, plans `(\w+)`, (\d+) named\.", text)
+        assert code == 2 and words, text
+        log = d / "docs/DECISION_LOG.md"
+        log.write_text(log.read_text(encoding="utf-8") + gap_row(*words.groups()) + "\n", encoding="utf-8")
+        save(d)
+        assert go(d, "run_smoke.sh", "--check")[0] == 2                                             # the row has to be named
+        code, text = go(d, "run_smoke.sh", "--gaps", "P-10000", "--check")
+        assert code == 0 and "P-10000 accepts the named gaps" in text and "nothing started" in text, text
+        assert go(d, "run_smoke.sh", "--gaps", "P-9999", "--check")[0] == 2
+    finally:
+        _git(d, "reset", "-q", "--hard", good)
+        _git(d, "clean", "-q", "-f", "-d", K)
+        _git(d, "update-ref", "refs/remotes/origin/g4-d3-run", good)
 
 
 @way
@@ -692,6 +856,19 @@ def test_whole_way_with_breaks_to_five_passes(clone):
     assert set(errors) <= {"e_carry_slip"}, errors
     x = json.loads((out / "d3_fault_smoke_reading.json").read_bytes())["per_tour"]
     assert x["s28143"]["times"]["in_contact_at_end"] is True and all("not worked out" not in str(v["times"]) for v in x.values())
+    assert x["s28139"]["breaks"] == ["inside"]
+    # the first judge breaks off: the comparison goes on, the reading does not
+    w, e = d.parent, env(d)
+    (w / "empty.json").write_text("")
+    c = subprocess.run([e["PR4_P"], "-B", "tools/post_pr3_lib.py", "rejudge-compare", str(out / "d3_fault_smoke_rejudge.txt"), "0", str(w / "empty.json"), "1", str(out / "d3_fault_smoke.json"), str(w / "rejudge.json")], cwd=d, env=e, capture_output=True, text=True)
+    assert c.returncode == 0 and json.loads((w / "rejudge.json").read_bytes())["status"] == "NOT_COMPARED"
+    c = subprocess.run([e["PR4_P"], "-B", f"{K}/reading.py", f"{K}/run/results", f"{K}/trials.json", str(w / "rejudge.json"), str(w / "empty.json"), f"{K}/logs/starts.jsonl", str(w / "reading.json")], cwd=d, env=e, capture_output=True, text=True)
+    assert c.returncode == 5 and "THE USER DECIDES" in c.stdout and "NOT JUDGED: s28135, s28137, s28139, s28141, s28143" in c.stdout, c.stdout + c.stderr
+    # another commit than at the start: other judges
+    good = _git(d, "rev-parse", "HEAD")
+    _git(d, "commit", "-q", "--allow-empty", "-m", "later")
+    assert "another commit than at the first start" in go(d, "after_tours.sh", "third", row=None)[1]
+    _git(d, "reset", "-q", "--soft", good)
 
 
 @way
@@ -718,9 +895,11 @@ def test_whole_way_the_same_tour_twice_from_inside_and_given_up(clone):
     code, text = go(d)
     assert code == 4 and "tour s28139 broke off twice" in text, text
     code, text = go(d, "after_tours.sh", "incomplete", row=None)
-    assert code == 4 and "READING: INCOMPLETE" in text and "s28139 TF3: tour SAYS NOTHING" in text, text
-    fresh(d, {"1:28137": "vanished"})
+    assert code == 6 and "READING: BROKEN OFF FROM INSIDE" in text and "s28139 TF3: tour BROKE OFF" in text and "inside, inside" in text and "s28143 TF5: tour SAYS NOTHING" in text, text
+    fresh(d, {"1:28137": "killed"})
     assert go(d)[0] == 3 and go(d, "run_smoke.sh", "--end", "no time left")[0] == 4 and go(d)[0] == 2
+    code, text = go(d, "after_tours.sh", "given_up", row=None)
+    assert code == 4 and "READING: INCOMPLETE" in text and "outside: memory" in text, text
 
 
 @way
@@ -733,4 +912,4 @@ def test_whole_way_no_memory_at_first(clone):
     assert code == 3 and "4 GB needed" in text, text
     assert go(d)[0] == 0
     h = (d / K / "logs/HEAD_at_launch.txt").read_text()
-    assert h.count("head ") == 1 and f"approval {ROW}" in h
+    assert h.count("head ") == 1 and f"approval {ROW}" in h and "gaps in order" in h

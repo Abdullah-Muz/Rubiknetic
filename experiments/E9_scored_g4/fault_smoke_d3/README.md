@@ -9,9 +9,9 @@
 | File | What |
 |---|---|
 | `RUN_CARD.md` | how it is started, step by step; the row that is needed |
-| `D3_READINGS_BEFORE_RUN.md` | how each result is read and what it means; six open questions for the user |
-| `approval.py` | refuses every row that is not the user's plain yes to D-3 (a test tries every row of the log) |
-| `frozen_check.py` | nothing frozen differs from the freeze commit; nothing that moves the robot differs from round 4's launch commit |
+| `D3_READINGS_BEFORE_RUN.md` | how each result is read and what it means; seven open questions for the user |
+| `approval.py` | the two rows that can let D-3 fly: a fixed first sentence, the user's plain yes, not taken back by a later row (a test tries every row of the log) |
+| `frozen_check.py` | nothing frozen, no judge and no report program differs from the freeze commit; nothing that moves the robot differs from round 4's launch commit; Python, MuJoCo, NumPy and SciPy are round 4's. **Stricter than decided** (P-201 (1): the robot's paths only): question 7 of the readings page |
 | `make_clone.sh`, `compile_plans.sh`, `measure_gaps.sh`, `run_smoke.sh`, `after_tours.sh`, `common.sh` | the steps. What is not named in `common.sh` is `pilot_r4/common.sh` |
 | `make_trials.py`, `ready.py`, `gaps_aimed.py`, `reading.py` | list; readiness; gaps by round 4's programs; reading |
 | `stand_in/` | made-up fault records for the tests; `tf5_drops.*` are cut from D45's A07 and A11 |
@@ -20,10 +20,10 @@
 
 | Before | Now |
 |---|---|
-| base: round 2's launch commit; eight frozen files were allowed to differ | the freeze commit named in the row, nothing may differ; and round 4's launch commit `15f7ade0` for the robot |
+| option B (P-201 (1)): base round 2's launch commit; eight frozen files were allowed to differ | option B with round 4's launch commit `15f7ade0`, and beyond it: nothing may differ from the freeze commit named in the row |
 | ran in `main`, after "PILOT_DONE" of round 2 | in a clone of its own; `main` is refused |
 | no approval asked for | plans, gaps and tours each need the row |
-| no gap check | round 4's: all paths, with the turned hand, 5 mm |
+| no gap check | round 4's: all paths, with the turned hand, 5 mm; a row of the user can accept exactly what was measured |
 | `--resume` by hand | the same command; causes and limits by `pilot_r4/starts.py` |
 | switches not looked at | `AIM` and `A7D_FINGERS` must be on in the source; both judges demand them in every record |
 
@@ -56,6 +56,7 @@ The old estimate was 5 to 8 hours. `plan_summary.json` gives the hours for the r
 ## Not proved
 
 - `measure_gaps.sh`, `make_clone.sh` and the real `compile_plans.sh` have not run; their programs are round 4's, which have. Tried on real shapes (`FACT`, 2026-12-30): `gaps_aimed.py measure` on round 4's plan 528174 gives exactly the committed values of round 4 (17 s), and `plan_table.py` accepts a list with planned faults.
+- Two more things no program sees: whether the user was really asked, and whether a repair of the judges on another branch has made section 5 of the readings page wrong (its tests then fail).
 - The made-up records show that everything can be **read**. How today's robot reacts to a fault is what the tours are for.
 - In the faulted turn of TF3 arm B goes 11 mm deeper than planned; no gap was measured for that.
 
@@ -69,8 +70,8 @@ The old estimate was 5 to 8 hours. `plan_summary.json` gives the hours for the r
 | the same, step `freeze` | base and self-check record `PR3/s28163`, patches 01, 03R, `R3_apply_freeze_patches.patch` | round of record is PR4 (P-289): launch commit `15f7ade0`, lowest tour `PR4/s28173`, results `pilot_r4/run/results`. Belongs to the branch `g4-freeze-r4` |
 | `tools/post_pr3_lib.py` | `LABEL = "PR3"`; `rejudge-compare` has no label and is used here and in round 4 unchanged | stays; its name is misleading, no more |
 | `docs/G4_POST_PILOT_RUNBOOK.md`, step 9 and the table before it | D-3 before the freeze, folder `smoke_d3`, `--resume`, 3 workers, 5 to 8 hours, "a finding before the freeze" | point to `RUN_CARD.md`; replace the last sentence by the answer to question 1 of the readings page |
-| `PREREG_REV3_CANDIDATE.md` §0.15, §10 item 11 | "before the freeze"; two places to fill with D-3's result; "the same run carries the audit-hook worker" | questions 4 and 5 of the readings page; **must be settled before the freeze commit** |
-| `experiments/D64_scored_plan_checks/patch_drafts/B4_d3_pin_new.patch` | sets the number of frozen paths in this kit's test | **not needed any more, leave it out:** the test names no number. It would not apply either. So would the text edit P16 |
+| `PREREG_REV3_CANDIDATE.md` §0.15, §10 item 11; lines 521 (§2), 1470 (§9.1) and 1883 (§12 item 14) | "before the freeze", "pre-freeze"; two places to fill with D-3's result (§0.15, §10 item 11); "the same run carries the audit-hook worker" | questions 4 and 5 of the readings page; **must be settled before the freeze commit** |
+| `experiments/D64_scored_plan_checks/patch_drafts/B4_d3_pin_new.patch` | sets the number of frozen paths in this kit's test | **not needed any more, leave it out:** the test names no number. The same holds for the text edit P16. The new order on `g4-freeze-r4` (`apply_r4.sh`) finds that out by itself |
 | the same folder, `README.md` (order, step 3) and `NEXT_STEPS.md` | "A1 to A4 only after the D-3 tours, because D-3's start check refuses them" | no longer true: the freeze comes first, and whatever it contains is the base of the check |
 | `experiments/D67_g4_round4/DESIGN_ROUND4.md` section 6 | "its early release (28143) also shows way 4 at a real drop" | it does not: way 4 waits only while arm B's fingers stand at a cube's width, and there arm B is open |
 | `experiments/D28_g4_planner/analyze_faults.py`, command line | looks for `signals_<tag>.npz` and `trace_<tag>.npz`; the runner writes `<tid>.signals.npz`: called on a runner record it finds no times, and TF5 becomes "not checkable" | no change needed (frozen file): `reading.py` hands the arrays over |

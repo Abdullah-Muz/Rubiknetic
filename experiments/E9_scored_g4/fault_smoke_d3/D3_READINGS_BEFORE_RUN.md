@@ -10,16 +10,31 @@ A tour can fail for a reason that has nothing to do with its fault. So each gets
 |---|---|
 | **PASSED** | both judges (`criteria.py`, `verify_g4.py`) pass it |
 | **FAILED** | both fail it. In the scored test this tour would have cost the gate |
-| **THE JUDGES DISAGREE** | one passes it, the other fails it: the user decides (known cases: section 5) |
-| **SAYS NOTHING** | no finished record (broken off, or never flown) |
+| **THE JUDGES DISAGREE** | one passes it, the other fails it (known cases: section 5) |
+| **NOT JUDGED** | a record is there, but a judge gave no word, for example because it broke off |
+| **BROKE OFF** | no finished record, and at least one break was not clearly from outside ("inside" or "not known", `pilot_r4/starts.py`). The causes are named |
+| **SAYS NOTHING** | no finished record otherwise: never begun, or every break came from outside |
 
 | Reaction to the fault | When |
 |---|---|
-| **AS EXPECTED** | none of S1 to S5 and, for TF5, not the 0.2 s rule is among the reasons |
-| **NOT AS EXPECTED** | one of them is |
+| **AS EXPECTED** | neither judge names S1 to S5 or, for TF5, the 0.2 s rule |
+| **NOT AS EXPECTED** | both name one of them |
+| **THE JUDGES DISAGREE** | only one of them does |
 | **SAYS NOTHING** | the robot stopped before it reached the fault, the program broke off with an error, the start was void, or there is no record |
 
-All five together: `ALL FIVE PASSED`; `NOT ALL PASSED` as soon as one has failed, whatever else is missing; `INCOMPLETE` if none failed but one is missing; `THE USER DECIDES` if the judges disagree anywhere, or if the second judge calls the files of the run INVALID for another reason than a program error (section 5, case 4).
+**One exception, and why:** a turn or carry above a limit is always written down as a "missed detection" (`seq_tour.py`; `FACT`: PR2 s28151, s28153, s28157), and `criteria.py` then fails S1 as well, because S1 asks for no missed detection in the whole tour. If that is the only thing S1 objects to, and it did not happen at the faulted operation, it counts for the tour and not for the reaction.
+
+**All five together: the first line that fits.** What else is the case is named beside it (`also`).
+
+| | |
+|---|---|
+| `THE USER DECIDES` | the second judge finds that the files of the run do not hold together (its whole list is read, not its printout, which stops after 30). Not counted are exactly the sentences that a program error or a void start brings about in its own record (section 5, case 4) |
+| `NOT ALL PASSED` | a tour has FAILED, whatever else is missing or disputed |
+| `THE USER DECIDES` | the judges disagree on a tour or a reaction, or a record is not judged |
+| `BROKEN OFF FROM INSIDE` | none of the above, but a tour BROKE OFF |
+| `INCOMPLETE` | none of the above, but a tour is missing |
+| `ALL FIVE PASSED` | |
+
 A finished tour is never flown again. The simulation gives the same numbers every time (`FACT`: D41, P-266), so a second try would prove nothing.
 
 ## 2. The five tours
@@ -49,29 +64,33 @@ In all five: every turn before the fault must stay within 2.0 degrees of twist, 
 | A reaction NOT AS EXPECTED | cause first. If the robot's program has to change: no rule to do that inside the freeze exists, and round 4 would no longer stand for the robot (P-210 (2)) | **open, question 1** |
 | Tour FAILED, reaction AS EXPECTED or SAYS NOTHING (a twist, a handoff, an error before the fault) | the same question as in a clean tour: PR4 had none in ten tours, which allows up to 26 % per tour (one-sided 95 %) | **open, question 1** |
 | Both judges read something wrongly, or they disagree | scoring may change without a new round (P-210 (2)), but the freeze would have to be made again | not before that is settled |
-| INCOMPLETE | nothing | the missing fault has not been tried on this code; the user decides |
+| BROKEN OFF FROM INSIDE | **not nothing:** the program itself may break at this point. The cause is looked for first, in the log of the start and the kernel's lines. If the robot's program has to change: as in the second line | not before the cause is known; a break costs a start there too, and only six are allowed |
+| INCOMPLETE (only breaks from outside, or given up) | nothing | the missing fault has not been tried on this code; the user decides |
 
 Expected (`INFERENCE`): D-3 flies about 10 turns, 6 of them in TF1. At 1 of 54 aimed half turns above the limit (step 3: 1 of 27, PR4: 0 of 27) a failure by twist somewhere in the five tours has a chance of roughly 5 to 10 %. That is a chance per tour like in PR4 and no sign of a broken fault reaction.
 
 ## 4. Questions for the user (nothing here is decided)
 
 1. **What happens if one of these tours fails after the freeze?** No row says it; P-188 D-3 and the runbook still speak of a failure *before* the freeze. `PROPOSAL`: the scored run does not start; no tour is flown again; the cause is worked out from the records; then the user chooses between repairing (with a new freeze, and a new practice round if the robot's program changes), going on with the known weakness named, and ending G4 here. The result is reported in every case.
-2. **Does the 5 mm rule hold for these five plans?** P-278 speaks of scored plans, P-281 of round 4. `PROPOSAL`: as in round 4: if something touches, was not measured, cannot be reached or is below 5 mm, the work stops and the user decides; no plan is exchanged. A gap behind the operation at which the robot is to stop is named and marked, because it is flown only if the stop fails.
+2. **Does the 5 mm rule hold for these five plans?** P-278 speaks of scored plans, P-281 of round 4. `PROPOSAL`: as in round 4: if something touches, was not measured, cannot be reached or is below 5 mm, the work stops and the user decides; no plan is exchanged. A gap behind the operation at which the robot is to stop is named and marked, because it is flown only if the stop fails. **If he accepts named gaps,** that is a row of its own which names exactly this measurement and these plans (run card, "The rows").
 3. **Do round 4's rules for restarts hold?** `PROPOSAL`: yes (six starts; not after two breaks in the same tour that did not clearly come from outside), without the seven days, because nothing is counted here.
-4. **The text of the pre-registration** still says that D-3 runs before the freeze and has places to fill in with its result (`PREREG_REV3_CANDIDATE.md` §0.15, §10 item 11). With P-290 they cannot be filled at the freeze. `PROPOSAL`: before the freeze both places say "flown after the freeze; the result stands in the decision log and in the report; it changes no rule".
+4. **The text of the pre-registration** still says that D-3 runs before the freeze (`PREREG_REV3_CANDIDATE.md` §0.15, §2 line 521, §9.1 line 1470, §10 item 11, §12 item 14) and has two places to fill in with its result (§0.15, §10 item 11). With P-290 they cannot be filled at the freeze. `PROPOSAL`: before the freeze all five places say "after the freeze", and the two say "flown after the freeze; the result stands in the decision log and in the report; it changes no rule".
 5. **The file watcher** that was to ride on these tours (which files a real worker opens; addendum R3-59) was never built. `PROPOSAL`: leave it out and say so; the test without a worker stays.
-6. **The judges' differences 1, 2 and 4 of section 5:** `PROPOSAL`: settle them before the freeze, with a second reader, because afterwards they are frozen in. Case 4 matters most: in the scored test one program error would leave NOT PASSED against INVALID. `PROPOSAL` for the words: NOT PASSED.
+6. **The judges' differences of section 5:** `PROPOSAL`: settle them before the freeze, with a second reader, because afterwards they are frozen in (repairs are being made on another branch). Where a word is open (case 4), `PROPOSAL`: NOT PASSED.
+7. **How strict may the check of the code be?** Decided is option B: only the paths that move the robot are compared, with round 4's launch (P-201 (1), P-210 (2)); P-290 has left that as it is. The kit checks more: no frozen path, no judge and no report program may differ from the freeze, and Python, MuJoCo, NumPy and SciPy must be round 4's versions. `PROPOSAL`: keep the stricter check. Option A was refused then because it would have stopped D-3 after the scoring fixes were merged; compared with the freeze itself, that cannot happen. It can only refuse more. If the user prefers option B alone, three lines of `frozen_check.py` go.
 
 ## 5. Where the two judges are known to differ
 
-`FACT`, found on 2026-12-30 with made-up records (`test_known_differences_between_the_judges`); no judge was changed.
+`FACT`, found on 2026-12-30 with made-up records (`test_known_differences_between_the_judges`, `test_whole_way_tours_fail`) and by the second reader. As on `main` `c1bdcc58`; no judge was changed here. **They are being repaired on another branch: this section and the tests that name it must then be changed too.**
 
-| | Case | `criteria.py` | `verify_g4.py` | How likely (`INFERENCE`) |
+| | Case | `criteria.py`, `verdict.py` | `verify_g4.py` | How likely (`INFERENCE`) |
 |---|---|---|---|---|
-| 1 | TF5: the check never saw arm A's fingers part, then the watch stops | passes | fails, "8 thresholds" | very unlikely: seen in 83 of 83 releases of PR4 and in all five early releases of D45 |
+| 1 | the check never saw arm A's fingers part, and the cube was not lost, or the watch stopped the robot. **Clean tours too** | passes | fails, "8 thresholds" and, in a clean tour, "5.3 A7d-drop" | very unlikely: seen in 83 of 83 releases of PR4 and in all five early releases of D45 |
 | 2 | TF3 or TF4: the turn arrives at the asked-for state, but more than 2 degrees off | passes: the turn has failed | fails S1: the asked-for move was observed | unlikely: the recorded faulted turns ended with no recognisable move |
-| 3 | TF1 with a bad turn **before** the fault | fails, "5.2" | fails, "5.2" and "5.5 S6" | as likely as a twist in TF1. Both fail it; only the comparison says DISAGREE, and `reading.py` reads FAILED |
-| 4 | **a program error inside any tour, clean ones too** | the tour fails; the run is NOT PASSED | the tour fails, **and the whole run is INVALID**: such a record names no fault, plan or arrays | never in the 36 recorded tours of the four rounds, but possible. `verdict.py` also counts it as a clean tour (block G4-1), whatever it was |
+| 3 | a turn above a limit in **any** of the five fault tours, not only TF1 | fails, "5.2" and **"5.5 S1"** (missed detection, section 1) | fails, "5.2" (TF1 also "5.5 S6") without S1 | as likely as a twist. Both fail the tour; only the comparison says DISAGREE. `reading.py` reads FAILED |
+| 4 | **a program error inside any tour, clean ones too** | fails the tour. In these tours the run is NOT PASSED, and the error is counted under clean tours (G4-1). **In the scored run** `verdict.py` says INVALID for an error in a fault tour, NOT PASSED for one in a clean tour | fails the tour, and **the whole run is INVALID** | never in the 36 recorded tours of the four rounds, but possible |
+| 5 | a void start | NOT PASSED | INVALID: no arrays | as 4 |
+| 6 | still incomplete after the sixth start | NOT PASSED | INCOMPLETE | as 4 |
 
 ## 6. What the tours do not show
 
