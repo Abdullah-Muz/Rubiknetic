@@ -95,6 +95,19 @@ def main() -> None:
                 print(f"      {q}: {v}")
     # how much of this is the prior and the cut into groups; and what 20 more tours like those of round 4 would change, if none fails
     n, k = add([r for s in ("AIM3", "PR4") for r in flown[s]]), {q: FAILED.get(("AIM3", q), 0) for q in KINDS}
+    rng, draws = np.random.default_rng(20261230), 200000
+    draw = lambda f, of, m, pr: (1 - rng.beta(pr + f, pr + of - f, draws)) ** m  # noqa: E731
+    out["what still fits: mean and 95 % range"] = {}
+    print("\naimed tours: mean, and the range that still fits (95 %), for each way of counting")
+    for s, m in need.items():
+        got = {}
+        for name, pr in (("uniform", 1.0), ("Jeffreys", 0.5)):
+            five = np.prod([draw(k[q], n[q], m[q], pr) for q in KINDS], 0)
+            two = draw(sum(k[q] for q in KINDS[2:]), sum(n[q] for q in KINDS[2:]), sum(m[q] for q in KINDS[2:]), pr) * draw(0, sum(n[q] for q in KINDS[:2]), sum(m[q] for q in KINDS[:2]), pr)
+            for way, v in (("five kinds", five), ("two groups", two)):
+                got[f"{way}, {name} prior"] = [round(float(v.mean()), 2), round(float(np.quantile(v, 0.025)), 2), round(float(np.quantile(v, 0.975)), 2)]
+        out["what still fits: mean and 95 % range"][s] = got
+        print(f"  {s}: {got}")
     more = add(flown["PR4"])
     out["the same records, cut otherwise (uniform and Jeffreys prior)"], out["after 20 more tours like round 4's without a failure"] = {}, {}
     print("\naimed tours, cut otherwise; and after 20 more tours like round 4's without a failure (uniform and Jeffreys prior)")

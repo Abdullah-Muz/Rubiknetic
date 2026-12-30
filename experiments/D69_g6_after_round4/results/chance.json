@@ -347,6 +347,74 @@
    }
   }
  },
+ "what still fits: mean and 95 % range": {
+  "short solve (ten made-up plans of ten turns, mean)": {
+   "five kinds, uniform prior": [
+    0.64,
+    0.39,
+    0.85
+   ],
+   "two groups, uniform prior": [
+    0.78,
+    0.54,
+    0.95
+   ],
+   "five kinds, Jeffreys prior": [
+    0.77,
+    0.52,
+    0.94
+   ],
+   "two groups, Jeffreys prior": [
+    0.85,
+    0.62,
+    0.98
+   ]
+  },
+  "long solve 880021 (19 turns)": {
+   "five kinds, uniform prior": [
+    0.38,
+    0.11,
+    0.69
+   ],
+   "two groups, uniform prior": [
+    0.63,
+    0.3,
+    0.9
+   ],
+   "five kinds, Jeffreys prior": [
+    0.54,
+    0.2,
+    0.86
+   ],
+   "two groups, Jeffreys prior": [
+    0.74,
+    0.4,
+    0.96
+   ]
+  },
+  "long solve 880020 (20 turns)": {
+   "five kinds, uniform prior": [
+    0.32,
+    0.07,
+    0.65
+   ],
+   "two groups, uniform prior": [
+    0.62,
+    0.28,
+    0.9
+   ],
+   "five kinds, Jeffreys prior": [
+    0.48,
+    0.14,
+    0.83
+   ],
+   "two groups, Jeffreys prior": [
+    0.73,
+    0.38,
+    0.96
+   ]
+  }
+ },
  "the same records, cut otherwise (uniform and Jeffreys prior)": {
   "short solve (ten made-up plans of ten turns, mean)": {
    "all turns one group, all handling one group": [

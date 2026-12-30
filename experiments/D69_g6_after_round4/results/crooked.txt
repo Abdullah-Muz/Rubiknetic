@@ -13,7 +13,6 @@ rounds 3 and 4
   long plans, crooked2 by pairs: {'0 to 1': [2, 0.32], '2 to 3': [4, 0.69], '4 to 5': [4, 1.03], '6 to 7': [4, 1.1], '8 to 12': [10, 0.88], '13 to 20': [16, 0.94], '21 to 31': [20, 1.13]}
   long plans, twist2 of half turns after 13 and more pairs: [0.96, [0.74, 1.25]]
   draws: 400
-  one long flight of 880021: {'line through the records (deg2 per pair)': 0.11, 'expected at the last ten pairs': {'levels off': 1.08, 'keeps growing': 2.91}, '5 to 95 % of single flights': {'levels off': [0.55, 1.85], 'keeps growing': [1.48, 5.01]}, 'one flight says, if it levels off': {'levels off': 0.89, 'not decided': 0.09, 'keeps growing': 0.02}, 'one flight says, if it keeps growing': {'levels off': 0.07, 'not decided': 0.21, 'keeps growing': 0.72}}
   post hoc, by side and carry:
     +y, no carry, early: {'half turns': 3, 'twist2': 0.41, 'crooked2 before': 0.51, 'of it across the approach': 0.48, 'twist2 that the crookedness explains': 0.25, 'mean place (across the pads, normal, approach)': [-0.04, -0.51, -0.03], 'hand faces': ['+y+z', '+y-z']}
     +y, no carry, late: {'half turns': 6, 'twist2': 1.57, 'crooked2 before': 0.95, 'of it across the approach': 0.57, 'twist2 that the crookedness explains': 0.83, 'mean place (across the pads, normal, approach)': [-0.29, -0.21, 0.18], 'hand faces': ['+y+z']}
@@ -36,7 +35,6 @@ all one-layer tours on main (D10, rounds 2, 3, 4)
   long plans, crooked2 by pairs: {'0 to 1': [2, 0.33], '2 to 3': [4, 0.71], '4 to 5': [4, 0.93], '6 to 7': [4, 1.12], '8 to 12': [10, 0.87], '13 to 20': [16, 0.94], '21 to 31': [20, 1.08]}
   long plans, twist2 of half turns after 13 and more pairs: [0.95, [0.77, 1.17]]
   draws: 400
-  one long flight of 880021: {'line through the records (deg2 per pair)': 0.11, 'expected at the last ten pairs': {'levels off': 1.04, 'keeps growing': 2.9}, '5 to 95 % of single flights': {'levels off': [0.54, 1.78], 'keeps growing': [1.52, 4.98]}, 'one flight says, if it levels off': {'levels off': 0.91, 'not decided': 0.07, 'keeps growing': 0.01}, 'one flight says, if it keeps growing': {'levels off': 0.07, 'not decided': 0.23, 'keeps growing': 0.71}}
   post hoc, by side and carry:
     +y, no carry, early: {'half turns': 7, 'twist2': 0.85, 'crooked2 before': 0.74, 'of it across the approach': 0.7, 'twist2 that the crookedness explains': 0.43, 'mean place (across the pads, normal, approach)': [0.0, -0.57, 0.11], 'hand faces': ['+y+z', '+y-z']}
     +y, no carry, late: {'half turns': 6, 'twist2': 1.57, 'crooked2 before': 0.95, 'of it across the approach': 0.57, 'twist2 that the crookedness explains': 0.85, 'mean place (across the pads, normal, approach)': [-0.29, -0.21, 0.18], 'hand faces': ['+y+z']}
@@ -44,3 +42,14 @@ all one-layer tours on main (D10, rounds 2, 3, 4)
     +y, after a carry, late: {'half turns': 6, 'twist2': 0.38, 'crooked2 before': 1.4, 'of it across the approach': 0.25, 'twist2 that the crookedness explains': 0.39, 'mean place (across the pads, normal, approach)': [0.17, -0.21, -1.01], 'hand faces': ['+y+z', '+y-z']}
     other sides, early: {'half turns': 24, 'twist2': 0.84, 'crooked2 before': 0.42, 'of it across the approach': 0.28, 'twist2 that the crookedness explains': 0.62, 'mean place (across the pads, normal, approach)': [-0.11, -0.07, 0.01], 'hand faces': ['+x+y', '+x-y', '-y+z']}
     other sides, late: {'half turns': 11, 'twist2': 1.08, 'crooked2 before': 0.92, 'of it across the approach': 0.6, 'twist2 that the crookedness explains': 0.74, 'mean place (across the pads, normal, approach)': [-0.28, -0.21, -0.02], 'hand faces': ['+x-y', '-y+z']}
+
+robot by robot
+  round 3, without aiming
+    does the bookkeeping fit its own records?: {'tours': 10, 'records at pairs 1; 2-3; 4-5; 6-7; 8 and more': [0.31, 0.35, 0.57, 0.87, 1.59], 'bookkeeping': [0.5, 0.69, 0.91, 0.85, 1.0], 'made-up sets at least as steep': 0.003, 'the same from the 4th pair on': 0.003}
+    one long flight of 880021: {'line through the records (deg2 per pair)': 0.16, 'expected at the last ten pairs': {'bookkeeping': 1.12, 'line': 3.85}, 'one flight says, if the bookkeeping is right': {'STAYS LOW': 0.78, 'LOW, BUT STILL RISING': 0.07, 'IN BETWEEN': 0.11, 'HIGH': 0.04}, 'one flight says, if it grows along the line': {'STAYS LOW': 0.03, 'LOW, BUT STILL RISING': 0.0, 'IN BETWEEN': 0.11, 'HIGH': 0.86}, 'says HIGH after an early end although the bookkeeping is right': {'5 pairs': 0.0, '10 pairs': 0.0, '15 pairs': 0.0, '24 pairs': 0.01}}
+  round 4, with aiming
+    does the bookkeeping fit its own records?: {'tours': 10, 'records at pairs 1; 2-3; 4-5; 6-7; 8 and more': [0.31, 0.54, 0.8, 0.73, 0.84], 'bookkeeping': [0.46, 0.94, 1.1, 0.92, 1.03], 'made-up sets at least as steep': 0.284, 'the same from the 4th pair on': 0.357}
+    one long flight of 880021: {'line through the records (deg2 per pair)': 0.06, 'expected at the last ten pairs': {'bookkeeping': 1.2, 'line': 1.93}, 'one flight says, if the bookkeeping is right': {'STAYS LOW': 0.72, 'LOW, BUT STILL RISING': 0.12, 'IN BETWEEN': 0.13, 'HIGH': 0.03}, 'one flight says, if it grows along the line': {'STAYS LOW': 0.3, 'LOW, BUT STILL RISING': 0.05, 'IN BETWEEN': 0.36, 'HIGH': 0.29}, 'says HIGH after an early end although the bookkeeping is right': {'5 pairs': 0.0, '10 pairs': 0.0, '15 pairs': 0.01, '24 pairs': 0.02}}
+  rounds 3 and 4 together
+    does the bookkeeping fit its own records?: {'tours': 20, 'records at pairs 1; 2-3; 4-5; 6-7; 8 and more': [0.31, 0.45, 0.68, 0.8, 1.2], 'bookkeeping': [0.48, 0.83, 1.01, 0.87, 0.97], 'made-up sets at least as steep': 0.006, 'the same from the 4th pair on': 0.009}
+    one long flight of 880021: {'line through the records (deg2 per pair)': 0.11, 'expected at the last ten pairs': {'bookkeeping': 1.08, 'line': 2.91}, 'one flight says, if the bookkeeping is right': {'STAYS LOW': 0.81, 'LOW, BUT STILL RISING': 0.08, 'IN BETWEEN': 0.09, 'HIGH': 0.02}, 'one flight says, if it grows along the line': {'STAYS LOW': 0.07, 'LOW, BUT STILL RISING': 0.01, 'IN BETWEEN': 0.2, 'HIGH': 0.72}, 'says HIGH after an early end although the bookkeeping is right': {'5 pairs': 0.0, '10 pairs': 0.0, '15 pairs': 0.01, '24 pairs': 0.02}}

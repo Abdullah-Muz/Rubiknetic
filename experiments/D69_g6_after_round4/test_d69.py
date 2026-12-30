@@ -131,21 +131,54 @@ def test_the_bookkeeping_finds_numbers_that_were_put_in():
     assert len(turns) == 6 and pairs[-1][0] == max(f[4] for f in K.kinds(ops[0]) if f)
 
 
-def test_the_word_of_a_long_flight_is_fixed():
+def test_every_possible_long_flight_gets_a_word_fixed_beforehand():
     import crooked as K
-    say = lambda v: K.word_of_flight(v)["word"]  # noqa: E731
-    assert say([0.3] * 19 + [1.6] * 10) == "LEVELS OFF" and say([0.3] * 19 + [2.2] * 10) == "KEEPS GROWING" and say([5.0] * 19 + [1.9] * 10) == "NOT DECIDED"
-    assert say([9.0] * 24) == "NOT DECIDED" == say([1.0] * 28 + [float("nan")]) and say([1.0] * 25) == "LEVELS OFF"
+    robot, outside, ours = K.ENDS[1:]
+    cases = [([0.9] * 29, K.ENDS[0], K.LOW), ([1.0] * 19 + [1.55] * 10, K.ENDS[0], K.RISING), ([1.0] * 19 + [1.9] * 10, K.ENDS[0], K.BETWEEN), ([1.0] * 19 + [6.0] * 10, K.ENDS[0], K.HIGH),
+             ([6.0] * 24, robot, K.HIGH), ([6.0] * 5, robot, K.HIGH), ([6.0] * 24, ours, K.HIGH), ([1.0] * 24, robot, K.EARLY), ([1.0] * 24, outside, K.EARLY), ([], robot, K.EARLY), ([6.0], robot, K.EARLY),
+             ([1.0] * 29, robot, K.EARLY), ([1.0] * 28 + [None], K.ENDS[0], K.MISSING), ([6.0] * 28 + [None], K.ENDS[0], K.HIGH), ([None] * 29, K.ENDS[0], K.MISSING), ([1.0] * 20, K.ENDS[0], K.EARLY)]
+    for values, end, word in cases:
+        r = K.word_of_flight(values, end=end)
+        assert r["word"] == word and r["end"] == end and r["pairs flown"] == len(values), (values, end, r)
+    assert K.word_of_flight([1.0] * 3 + [float("nan")] + [1.0] * 25)["pairs without a value"] == [4]
+    with pytest.raises(ValueError):
+        K.word_of_flight([1.0] * 29, end="something else")
     page = (HERE / "LONG_FLIGHT_PROTOCOL_DRAFT.md").read_text(encoding="utf-8")
-    assert all(f"{v} deg²" in page for v in K.LIMITS) and f"at least {K.NEEDED} handoff pairs" in page and f"last {K.LAST} handoff pairs" in page
+    assert all(f"{v} deg²" in page for v in (*K.LIMITS, K.RISE)) and f"last {K.LAST} handoff pairs" in page and all(f"**{w}**" in page for w in (K.LOW, K.RISING, K.BETWEEN, K.HIGH, K.EARLY, K.MISSING)) and all(e in page for e in K.ENDS)
+
+
+def test_the_values_of_a_flight_are_read_and_a_gap_is_named():
+    """``steps`` stops silently at the first missing receive (second reading, section 4, point 6)."""
+    import crooked as K
+    rec = load(PR4 / "s28173.json")
+    full = K.values_of(rec, PLAN["ops"])
+    pairs = [z for z in K.steps(rec, PLAN["ops"]) if z["f"][0] == "pair"]
+    assert len(full) == len(pairs) == sum(o["op"] == "a_receive" for o in PLAN["ops"]) and np.allclose(full, [z["c1"] @ z["c1"] for z in pairs])
+    gap = next(n for n in list(rec["phase_end_core_pose"]) if n.startswith("R6_"))
+    del rec["phase_end_core_pose"][gap]
+    got = K.values_of(rec, PLAN["ops"])
+    assert got[0] is None and got[1:] == full[1:] and K.word_of_flight(got, planned=len(got))["pairs without a value"] == [1]
+    rec["ops_completed"] = 4                                                  # broken off: only what was flown
+    assert len(K.values_of(rec, PLAN["ops"])) == 1 or len(K.values_of(rec, PLAN["ops"])) == sum(o["op"] == "a_receive" for o in PLAN["ops"][:4])
+
+
+def test_the_bookkeeping_and_its_own_records_robot_by_robot():
+    r = {k: v["does the bookkeeping fit its own records?"] for k, v in RESULT["crooked"]["robot by robot"].items()}
+    assert r["rounds 3 and 4 together"]["made-up sets at least as steep"] < 0.02 and r["round 3, without aiming"]["made-up sets at least as steep"] < 0.02 and r["round 4, with aiming"]["made-up sets at least as steep"] > 0.15
+    assert r["round 3, without aiming"]["records at pairs 1; 2-3; 4-5; 6-7; 8 and more"][-1] == 1.59 and r["round 4, with aiming"]["records at pairs 1; 2-3; 4-5; 6-7; 8 and more"][-1] == 0.84
+
+
+def test_the_range_that_still_fits_is_wider_than_that_of_the_means():
+    r = RESULT["chance"]["what still fits: mean and 95 % range"]["long solve 880020 (20 turns)"]
+    assert [min(v[i] for v in r.values()) for i in (0, 1)] == [0.32, 0.07] and [max(v[i] for v in r.values()) for i in (0, 2)] == [0.73, 0.96]
 
 
 def test_the_picture_that_the_page_tells():
     r = RESULT["crooked"]["rounds 3 and 4"]
     assert r["crooked2 after the first pair"] == [20, 0.31] and r["crooked2 after the pairs, records"]["8 to 12"] == [25, 1.2] and r["the same by the bookkeeping"]["8 to 12"][1] < 1.0          # its weakness: too low at the end
     assert 0.9 < r["largest share that a pair keeps in any direction"][0] <= 1.0
-    one = r["one long flight of 880021"]
-    assert one["one flight says, if it levels off"]["levels off"] > 0.85 and one["one flight says, if it keeps growing"]["keeps growing"] > 0.65
+    one = RESULT["crooked"]["robot by robot"]["round 4, with aiming"]["one long flight of 880021"]
+    assert one["one flight says, if it grows along the line"]["HIGH"] < 0.5                                    # for the robot that will fly, a slow growth is easily missed
 
 
 # ---- the chances ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -214,6 +247,16 @@ def test_a_loss_after_the_carry_and_before_the_next_grip_is_seen(name):
     r = solve(**{name: phase(unsupported_steps=5000)})
     a = S.after_solve(r)
     assert words(r) == [S.CLEAN, S.UNNOTICED] and not a["go_on"] and name in a["why"][0]
+
+
+@pytest.mark.parametrize("change", [{"cube_stand": 1}, {"robot_table": 2}, {"pen_cubie": 0.6}])
+def test_touching_something_after_the_carry_is_seen_too(change):
+    """Second reading, section 1: a contact with the stand in the phase right after a carry still said "go on"."""
+    r = solve(Z_9=phase(**change))
+    assert words(r) == [S.CLEAN, S.TOUCHED] and not S.after_solve(r)["go_on"]
+    r = solve()
+    del r["phases"]["H1_9"]["arm_arm"]
+    assert words(r) == [S.CLEAN, S.UNCLEAR]
 
 
 def test_a_loss_anywhere_else_ends_the_run_too():

@@ -143,13 +143,12 @@ def carried_on(T: dict, ops: list, aim: bool = True) -> list:
     return turns, pairs
 
 
-LAST, LIMITS = 10, (1.6, 2.2)                                                # of LONG_FLIGHT_PROTOCOL_DRAFT.md: the last ten pairs; at most / at least this mean square (deg2)
+LAST, LIMITS, RISE = 10, (1.6, 2.2), 0.5                                      # of LONG_FLIGHT_PROTOCOL_DRAFT.md: the last ten pairs; at most / at least this mean square (deg2); a rise against the ten pairs before that is called one
 
 
-def one_flight(T: dict, ops: list, n: int = 4000, seed: int = 20261230) -> np.ndarray:
-    """What ONE flight would show if the bookkeeping were right: mean of the crookedness squared after its last ten handoff pairs, for n made-up flights (chance normally spread)."""
-    rng = np.random.default_rng(seed)
-    m, asked, k, seen = np.zeros((n, 3)), AM.angles(ops)[0], 0, []
+def made_up(T: dict, ops: list, n: int, rng, aim: bool = True, start=None) -> np.ndarray:
+    """n made-up flights of a plan by the bookkeeping, chance normally spread: crookedness squared after every pair, shape (pairs, n)."""
+    m, asked, k, seen = np.zeros((n, 3)) if start is None else np.tile(start, (n, 1)), AM.angles(ops)[0] if aim else {}, 0, []
     more = lambda V: rng.multivariate_normal(np.zeros(3), V, n)  # noqa: E731
     for o, f in zip(ops, kinds(ops)):
         k += o["op"].endswith("receive")
@@ -164,32 +163,82 @@ def one_flight(T: dict, ops: list, n: int = 4000, seed: int = 20261230) -> np.nd
         else:
             slope, push, chance = T["turn"][name]
             m = m + m @ slope.T + push + more(chance)
-    return np.mean(seen[-LAST:], 0)
+    return np.array(seen)
 
 
-NEEDED = 25                                                               # with fewer handoff pairs the two answers cannot be told apart
+def plan_ops(key: tuple) -> list:
+    folder = {"D10": "d10", "PR2": "r2", "PR3": "r3", "PR4": "r4"}[key[0]]
+    return json.loads((D28 / f"results/compiled/pilot_{folder}/seq_{500000 + int(key[1][1:])}.json").read_text(encoding="utf-8"))["ops"]
 
 
-def word_of_flight(values: list) -> dict:
-    """The reading of ONE long flight, fixed beforehand (LONG_FLIGHT_PROTOCOL_DRAFT.md): ``values`` = crookedness squared (deg2) after every handoff pair, in order."""
-    v = np.asarray(values, float)
-    if len(v) < NEEDED or not np.isfinite(v).all():
-        return {"word": "NOT DECIDED", "pairs": len(v), "why": f"fewer than {NEEDED} pairs, or a value is missing"}
-    m = float(np.mean(v[-LAST:]))
-    return {"word": "LEVELS OFF" if m <= LIMITS[0] else "KEEPS GROWING" if m >= LIMITS[1] else "NOT DECIDED", "pairs": len(v), "mean of the last ten (deg2)": round(m, 2)}
+def fits_itself(X: dict, n: int = 3000, seed: int = 20261230) -> dict:
+    """Can the bookkeeping make the records it was fitted on? It makes up the same tours n times; how often do they grow as steeply as the records? (Asked by the second reading, REVIEW_2_2026-12-30.md, section 2.)"""
+    rng = np.random.default_rng(seed)
+    T = fit([z for t in X.values() for z in t])
+    seen = np.array([(z["f"][4], z["c1"] @ z["c1"]) for t in X.values() for z in t if z["f"][0] == "pair"])
+    p, V = [], []
+    for k, t in X.items():
+        far = made_up(T, plan_ops(k), n, rng, k[0] == "PR4", t[0]["c0"])[:sum(z["f"][0] == "pair" for z in t)]
+        p, V = [*p, *range(1, len(far) + 1)], [*V, *far]
+    p, V = np.array(p), np.array(V)
+    slope = lambda P, W, lo: ((P[P >= lo] - P[P >= lo].mean()) @ W[P >= lo]) / np.sum((P[P >= lo] - P[P >= lo].mean()) ** 2)  # noqa: E731
+    groups = ((1, 1), (2, 3), (4, 5), (6, 7), (8, 12))
+    r = lambda v: round(float(v), 2)  # noqa: E731
+    return {"tours": len(X), "records at pairs 1; 2-3; 4-5; 6-7; 8 and more": [r(seen[(seen[:, 0] >= a) & (seen[:, 0] <= b), 1].mean()) for a, b in groups], "bookkeeping": [r(V[(p >= a) & (p <= b)].mean()) for a, b in groups],
+            "made-up sets at least as steep": round(float(np.mean(slope(p, V, 0) >= slope(seen[:, 0], seen[:, 1], 0))), 3), "the same from the 4th pair on": round(float(np.mean(slope(p, V, 4) >= slope(seen[:, 0], seen[:, 1], 4))), 3)}
 
 
-def tell_apart(X: dict, ops: list) -> dict:
-    """How surely can one long flight tell "levels off" from "keeps growing"? Growing: the straight line through the records of today's tours, carried on (ASSUMPTION: the same relative spread)."""
+LOW, RISING, BETWEEN, HIGH, EARLY, MISSING = "STAYS LOW", "LOW, BUT STILL RISING", "IN BETWEEN", "HIGH", "ENDED EARLY", "VALUES MISSING"
+ENDS = ("flown to the end", "stopped by the robot", "ended from outside", "ended by an error of ours")
+
+
+def word_of_flight(values: list, planned: int = 29, end: str = ENDS[0]) -> dict:
+    """The reading of ONE long flight, fixed beforehand (LONG_FLIGHT_PROTOCOL_DRAFT.md, section 3). ``values``: crookedness squared (deg2) after every handoff pair that was flown, None where the record has none. Every possible flight gets a word, and a
+    high value is never hidden behind an early end or a missing value."""
+    if end not in ENDS:
+        raise ValueError(end)
+    lost = [i + 1 for i, v in enumerate(values) if v is None or not np.isfinite(v)]
+    have = [float(v) for v in values if v is not None and np.isfinite(v)]
+    mean = float(np.mean(have[-LAST:])) if len(have) >= 3 else None
+    rise = float(np.mean(have[-LAST:]) - np.mean(have[-2 * LAST:-LAST])) if len(have) >= 2 * LAST - 1 else None
+    if mean is not None and mean >= LIMITS[1]:
+        word = HIGH
+    elif end != ENDS[0] or len(values) < planned:
+        word = EARLY
+    elif lost:
+        word = MISSING
+    else:
+        word = BETWEEN if mean > LIMITS[0] else RISING if rise is None or rise > RISE else LOW
+    return {"word": word, "end": end, "pairs flown": len(values), "of": planned, "pairs without a value": lost, "mean of the last ten (deg2)": None if mean is None else round(mean, 2), "rise against the ten before": None if rise is None else round(rise, 2)}
+
+
+def values_of(rec: dict, ops: list) -> list:
+    """Crookedness squared (deg2) after every receive of arm A that was flown, None where the record has no place of the cube. Unlike ``steps`` it does not stop at the first gap."""
+    P, out, k, done = rec["phase_end_core_pose"], [], 0, rec.get("ops_completed", 0)
+    for i, o in enumerate(ops):
+        k += o["op"].endswith("receive")
+        if o["op"] == "a_receive" and i < done:
+            at = (P.get(f"R6_{k}") or {}).get("A") or {}
+            out.append(None if at.get("R") is None else float(crooked(at["R"]) @ crooked(at["R"])))
+    return out
+
+
+def tell_apart(X: dict, ops: list, n: int = 4000, seed: int = 20261230) -> dict:
+    """How surely can one long flight tell "low" from "keeps growing"? Growing: the straight line through the records of these tours, carried on (ASSUMPTION: the same relative spread)."""
     S = [z for t in X.values() for z in t if z["f"][0] == "pair"]
     b, a = np.polyfit([z["f"][4] for z in S], [z["c1"] @ z["c1"] for z in S], 1)
-    pairs = max(f[4] for f in kinds(ops) if f)
-    level, line = one_flight(fit([z for t in X.values() for z in t]), ops), float(np.mean([a + b * n for n in range(pairs - LAST + 1, pairs + 1)]))
-    grow = level * line / level.mean()
+    V = made_up(fit([z for t in X.values() for z in t]), ops, n, np.random.default_rng(seed))
+    line = a + b * np.arange(1, len(V) + 1)
+    grow = V * (line / V.mean(1))[:, None]
     r = lambda v: round(float(v), 2)  # noqa: E731
-    share = lambda v: {"levels off": r(np.mean(v <= LIMITS[0])), "not decided": r(np.mean((v > LIMITS[0]) & (v < LIMITS[1]))), "keeps growing": r(np.mean(v >= LIMITS[1]))}  # noqa: E731
-    return {"line through the records (deg2 per pair)": r(b), "expected at the last ten pairs": {"levels off": r(level.mean()), "keeps growing": r(line)}, "5 to 95 % of single flights": {"levels off": [r(v) for v in np.quantile(level, [0.05, 0.95])], "keeps growing": [r(v) for v in np.quantile(grow, [0.05, 0.95])]},
-            "one flight says, if it levels off": share(level), "one flight says, if it keeps growing": share(grow)}
+
+    def said(W):
+        words = [word_of_flight(list(W[:, i]), len(W))["word"] for i in range(W.shape[1])]
+        return {w: r(np.mean([v == w for v in words])) for w in (LOW, RISING, BETWEEN, HIGH)}
+    level = V[-LAST:].mean(0)
+    early = {f"{q} pairs": r(np.mean(V[max(0, q - LAST):q].mean(0) >= LIMITS[1])) for q in (5, 10, 15, 24)}
+    return {"line through the records (deg2 per pair)": r(b), "expected at the last ten pairs": {"bookkeeping": r(level.mean()), "line": r(line[-LAST:].mean())}, "one flight says, if the bookkeeping is right": said(V), "one flight says, if it grows along the line": said(grow),
+            "says HIGH after an early end although the bookkeeping is right": early}
 
 
 def by_pairs(rows: list) -> dict:
@@ -203,7 +252,7 @@ def tells(X: dict, long: dict) -> dict:
     after = [(z["f"][4], float(z["c1"] @ z["c1"])) for z in S if z["f"][0] == "pair"]
     halves = [(z["f"][4], z["twist"] ** 2) for z in S if z["f"][1].startswith("half")]
     T = fit(S)
-    ops = {k: json.loads((D28 / f"results/compiled/pilot_{ {'D10': 'd10', 'PR2': 'r2', 'PR3': 'r3', 'PR4': 'r4'}[k[0]] }/seq_{500000 + int(k[1][1:])}.json").read_text(encoding="utf-8"))["ops"] for k in X}
+    ops = {k: plan_ops(k) for k in X}
     same = [carried_on(T, ops[k], k[0] == "PR4") for k in X]
     far = {n: carried_on(T, o) for n, o in long.items()}
     G = [x for n in far for x in far[n][1] if x[0] >= 13]
@@ -254,10 +303,18 @@ def main() -> None:
     out = {}
     for name, sets in (("rounds 3 and 4", ("PR3", "PR4")), ("all one-layer tours on main (D10, rounds 2, 3, 4)", ("D10", "PR2", "PR3", "PR4"))):
         X = records(sets)
-        out[name] = {**tells(X, long), "one long flight of 880021": tell_apart(X, long[880021]), "post hoc, by side and carry": side_and_carry(X)}
+        out[name] = {**tells(X, long), "post hoc, by side and carry": side_and_carry(X)}
         print(f"\n{name}")
         for k, v in out[name].items():
             print(f"  {k}:" + (f" {v}" if not isinstance(v, dict) or "post" not in k else "".join(f"\n    {q}: {w}" for q, w in v.items())))
+    out["robot by robot"] = {}
+    print("\nrobot by robot")
+    for name, sets in (("round 3, without aiming", ("PR3",)), ("round 4, with aiming", ("PR4",)), ("rounds 3 and 4 together", ("PR3", "PR4"))):
+        X = records(sets)
+        out["robot by robot"][name] = {"does the bookkeeping fit its own records?": fits_itself(X), "one long flight of 880021": tell_apart(X, long[880021])}
+        print(f"  {name}")
+        for k, v in out["robot by robot"][name].items():
+            print(f"    {k}: {v}")
     if a.out:
         a.out.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
 

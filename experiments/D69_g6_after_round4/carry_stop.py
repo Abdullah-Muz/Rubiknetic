@@ -73,10 +73,11 @@ def carries(rec: dict) -> list:
             continue
         g, later = (groups.pop(0), then.pop(0)) if groups else ([], [])
         entries = [P[n] for n in g if isinstance(P[n], dict)]
-        if len(entries) < 2 or any(not isinstance(P[n], dict) or not isinstance(P[n].get("unsupported_steps"), (int, float)) for n in later) or any(not isinstance(e.get(k), (int, float)) for e in entries for k in ("unsupported_steps", "pen_cubie", *CONTACTS)):
+        entries, own = [*entries, *(P[n] for n in later if isinstance(P[n], dict))], len(entries)                     # until arm B has closed its fingers: for losing the cube and for touching something
+        if own < 2 or len(entries) != own + len(later) or any(not isinstance(e.get(k), (int, float)) for e in entries for k in ("unsupported_steps", "pen_cubie", *CONTACTS)):
             out.append({"op": i, "word": UNCLEAR, "why": "a phase or one of its counts is missing"})
             continue
-        lost, gone = sum(e["unsupported_steps"] for e in entries), [n for n in later if P[n]["unsupported_steps"]]
+        lost, gone = sum(e["unsupported_steps"] for e in entries[:own]), [n for n in later if P[n]["unsupported_steps"]]
         touched = sorted({k for e in entries for k in CONTACTS if e[k]} | ({"pieces pressed into each other"} if any(e["pen_cubie"] > PEN_MM for e in entries) else set()))
         if ended_here and reason == CARRY_STOP:
             out.append({"op": i, "word": LATE if lost else IN_TIME, "why": f"{lost} steps without support" if lost else "the robot's own rule"})
