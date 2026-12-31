@@ -348,7 +348,7 @@ def colour_block(rec: dict, trial: dict | None = None) -> dict | None:
 
 
 # ---------------------------------------------------------------------------------------------------- per solve
-def evaluate_solve(rec, trial: dict | None = None) -> dict:
+def evaluate_solve(rec, trial: dict | None = None, *, flown_as: str = "G6") -> dict:  # flown_as: see with_angles below
     if not isinstance(rec, dict):
         return {"pass": False, "failures": [_f("5.6 parse", "record is not a JSON object")], "ops": [],
                 "exposures": exposure_counts([]), "reason_g4_table": "OTHER", "reason_first_failed_op": None}
@@ -363,7 +363,7 @@ def evaluate_solve(rec, trial: dict | None = None) -> dict:
         failures = [_f("5.1 harness", f"fault injection {rec.get('fault')} in a G6 solve record")]
     else:
         failures = []
-    failures += C.integrity(rec) + C.thresholds_in_force(rec) + hidden_reset(rec)
+    failures += C.integrity(rec) + C.thresholds_in_force(rec, getattr(trial, "aim_angles", None), flown_as) + hidden_reset(rec)
     void = rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted"))
     if not void:
         failures += C.all_turns(rec, clean=True) + C.handoff_criteria(rec, clean=True) + g6_tour(rec, trial)
@@ -596,3 +596,30 @@ def start_failure(rec: dict) -> dict:
     why = rec["start_failed"]
     return {"tid": rec.get("trial_id"), "pass": False, "failures": [_f(START_FAILURE_ID, f"the start failed: {why}")], "colour": None, "reason_g4_table": "OTHER",
             "first_failed_op": None, "reason_first_failed_op": None, "ops": [], "unattributed_phases": [], "exposures": exposure_counts([])}
+
+
+# ---- the aiming angles (P-277): what arm A's hand had to be turned by, worked out again from the plan file ----------------------------------
+class JudgedTrial(dict):
+    """A solve of the trial list plus ``aim_angles``. An attribute, not an entry: no list and no record can bring its own angles along.
+
+    ``evaluate_solve`` hands the angles to G4's judge. Without them (a plain dict, a plan that is missing, altered or unreadable) the judge
+    says NOT_CHECKABLE, and the solve fails. ``flown_as`` is the round as the judge knows it: G4 exempts D10, PR2 and PR3 by name, because they
+    flew before aiming; a solve of G6 is never exempt, whatever its record calls itself. Only tests on those old records name the old round."""
+    aim_angles: dict | None = None
+
+
+def with_angles(out, manifest: dict, t: dict, rec, plan_root) -> JudgedTrial:
+    """The solve ``t`` with the expected angles of ITS plan: the file of the trial list, or with a camera start the plan of the attempt that
+    wrote the record. The file must still have the registered SHA-256."""
+    import hashlib
+
+    import g6_camera_run as CR
+    j = JudgedTrial(t)
+    try:
+        b, root = CR.bound_trial(Path(out), manifest, t, rec, plan_root)
+        f = Path(root) / b["plan"]
+        if hashlib.sha256(f.read_bytes()).hexdigest() == b["plan_sha256"]:
+            j.aim_angles = RO.aim_check().expected_of_file(f)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass                                             # no angles: NOT_CHECKABLE, a failure
+    return j

@@ -517,7 +517,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
                              "prev_begun_sha256": R4._sha(bp.read_bytes() if bp.exists() else b""), **machine})
 
     def _cap_ok(j, in_flight):
-        stage_r_stop_now(out, doc, reg_path, attempt_id, in_flight, log); proj = comp[0] / 3600.0 + sum(e["wall_h"]["busy"] for e in in_flight) + j["estimate"]["wall_h"]["busy"]
+        stage_r_stop_now(out, doc, reg_path, attempt_id, in_flight, log, base_of(info)); proj = comp[0] / 3600.0 + sum(e["wall_h"]["busy"] for e in in_flight) + j["estimate"]["wall_h"]["busy"]
         if proj > cap_h:
             msg = compute_line(comp[0], comp[1], cap_h, {"tid": j["tid"], "wall_h": j["estimate"]["wall_h"]["busy"]})
             log(f"STOP-AND-REPORT {msg}; in flight {len(in_flight)}: projected {proj:.2f} h > cap. No further trial "
@@ -644,7 +644,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                 never.append(t.get("tid"))
                 per[t.get("tid")] = {"status": "NOT_STARTED", "stage": V.stage_of(t)}
             continue
-        r = {**PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k)), "attempts": att.get(k, 0)}
+        t = V.with_angles(out, manifest, t, recs[k], plan_root); r = {**PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k)), "attempts": att.get(k, 0)}  # noqa: E702,E501
         results.append(r)
         g6r = RSN.g6_reason(recs[k], r)
         per[t["tid"]] = {"pass": r["pass"], "stage": V.stage_of(t), "first_failed_op": r["first_failed_op"],
@@ -1457,7 +1457,7 @@ def stage_r_stop_applies(doc) -> bool:
     return isinstance(doc, dict) and futility_applies(doc) and IN.required(doc) and len(doc["trials"]) > STAGE_R_STOP_AFTER
 
 
-def first_ten_failed(out: Path, doc: dict, reg_path: Path) -> list[str] | None:
+def first_ten_failed(out: Path, doc: dict, reg_path: Path, plan_root: Path = REPO) -> list[str] | None:
     """The first ten registered solves if every one of them has failed, else None. Judged as the verdict judges them: the record with its pose
     log; a solve without a record has failed only if it can never be begun again."""
     import g6_pose_rescore as PR
@@ -1470,16 +1470,18 @@ def first_ten_failed(out: Path, doc: dict, reg_path: Path) -> list[str] | None:
     pose = PR.run_failures(out, doc)
     for t in first:
         k = R4.key_of(t)
-        if recs[k].exists() and PR.with_pose(V.evaluate_solve(json.loads(recs[k].read_text(encoding="utf-8")), t), pose.get(k))["pass"]:
-            return None
+        if recs[k].exists():
+            rec = json.loads(recs[k].read_text(encoding="utf-8"))
+            if PR.with_pose(V.evaluate_solve(rec, V.with_angles(out, doc, t, rec, plan_root)), pose.get(k))["pass"]:
+                return None
     return [str(t["tid"]) for t in first]
 
 
-def stage_r_stop_now(out: Path, doc: dict, reg_path: Path, attempt_id, in_flight: list, log) -> None:
+def stage_r_stop_now(out: Path, doc: dict, reg_path: Path, attempt_id, in_flight: list, log, plan_root: Path = REPO) -> None:
     """Called before a solve is begun, so between two solves and never inside one. The stop goes into the attempt registry first."""
     if in_flight or not stage_r_stop_applies(doc):
         return
-    tids = first_ten_failed(out, doc, reg_path)
+    tids = first_ten_failed(out, doc, reg_path, plan_root)
     if tids is None:
         return
     GI.declare_stop(reg_path, out, attempt_id, STAGE_R_STOP, R4._now())
@@ -1502,7 +1504,7 @@ def stage_r_stop_report(out: Path, reg, attempt_registry, plan_root: Path, integ
         return {**r, "problems": ["stage R stop: stated, but not recorded in the attempt registry; only the runner records it"]}
     if not r["applies"]:
         return {**r, "problems": ["stage R stop: recorded for a list it does not apply to"] if stopped else []}
-    tids = first_ten_failed(out, reg, reg_path)
+    tids = first_ten_failed(out, reg, reg_path, plan_root)
     late = {R4.key_of(t) for t in reg["trials"][STAGE_R_STOP_AFTER:]} & {(x.get("exp"), x.get("tid")) for x in GI.begun_lines(out)}
     if stopped and tids is None:
         r["problems"].append("stage R stop: recorded, but the first ten solves did not all fail")

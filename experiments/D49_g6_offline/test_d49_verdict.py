@@ -19,6 +19,11 @@ D10 = RO.REPO / "experiments" / "E9_scored_g4" / "pilot_d10" / "run" / "results"
 TIDS = ("s28145", "s28146", "s28147", "s28148", "s28149", "s28150")
 
 
+def judge(rec, trial=None):
+    """These records flew in round D10, before aiming; G4 exempts that round by name, and only these tests name it (``flown_as``)."""
+    return V.evaluate_solve(rec, trial, flown_as="D10")
+
+
 @pytest.fixture(scope="module")
 def recs():
     assert "pilot_r2" not in str(D10)
@@ -32,7 +37,7 @@ def adapted(recs):
 
 @pytest.fixture(scope="module")
 def results(adapted):
-    return {t: V.evaluate_solve(r) for t, r in adapted.items()}
+    return {t: judge(r) for t, r in adapted.items()}
 
 
 def test_pass_fail_matches_g4_criteria(recs, results):
@@ -90,7 +95,7 @@ def test_adapted_fixture_shape(adapted, recs):
 def _mut(rec, f):
     r = copy.deepcopy(rec)
     f(r)
-    return V.evaluate_solve(r)
+    return judge(r)
 
 
 def _ids(ev):
@@ -180,16 +185,16 @@ def test_mutation_void_and_fault(adapted):
     assert not ev["pass"]
     ev = _mut(adapted["s28145"], lambda r: r.update(fault={"id": "TF1", "op": 0}))
     assert not ev["pass"] and "5.1 harness" in _ids(ev)
-    assert V.evaluate_solve("not a dict")["pass"] is False
+    assert judge("not a dict")["pass"] is False
 
 
 def test_trial_list_cross_check(adapted):
     a = adapted["s28145"]
     trial = {"scramble": {"cubie": a["g6"]["scramble"]["cubie"]}, "draw_seed": a["g6"]["draw_seed"],
              "solution": a["g6"]["solution"]}
-    assert V.evaluate_solve(a, trial)["pass"]
+    assert judge(a, trial)["pass"]
     trial2 = dict(trial, solution="U")
-    assert "5.4 sequence" in _ids(V.evaluate_solve(a, trial2))
+    assert "5.4 sequence" in _ids(judge(a, trial2))
 
 
 # ------------------------------------------------------------------------------------ review R6, R28 (item 2)
@@ -197,10 +202,10 @@ def test_pass_needs_colour_solved_by_all_three_paths(adapted, monkeypatch):
     """R6: a solve whose recolouring status is not COLOUR_SOLVED (e.g. NOT_CHECKABLE after an exception in one path)
     cannot pass, even if the cubie and geometric checks of g6_tour pass."""
     rec = adapted["s28145"]
-    assert V.evaluate_solve(rec)["pass"] is True
+    assert judge(rec)["pass"] is True
     monkeypatch.setattr(V, "colour_block", lambda r, trial=None: {"status": "NOT_CHECKABLE", "colour_solved": False,
                                                                   "notes": ["facelet path raised"]})
-    r = V.evaluate_solve(rec)
+    r = judge(rec)
     assert r["pass"] is False and any("COLOUR_SOLVED" in f and "R6" in f for f in r["failures"]), r["failures"]
 
 
@@ -214,7 +219,7 @@ def test_verdict_runs_no_solver_ir6(adapted, monkeypatch):
         raise RuntimeError("solver / make_scramble called at verdict time")
     monkeypatch.setattr(V.PIPE, "make_scramble", boom)
     monkeypatch.setattr(S, "solve", boom)
-    r = V.evaluate_solve(adapted["s28145"])
+    r = judge(adapted["s28145"])
     assert r["pass"] is True, r["failures"]
 
 

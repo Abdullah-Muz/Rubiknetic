@@ -255,14 +255,15 @@ def _crashes(lines: list[dict], ids: set) -> dict:
     return {"of_our_own": c.count("internal"), "outside": c.count("external"), "unproven": c.count("unproven")}
 
 
-def earlier_set(s: dict, then: dict) -> dict:
+def earlier_set(s: dict, then: dict, base: Path = HERE.parents[1]) -> dict:
     """The report of a closed set, from the registry and its records (each checked against its logged SHA-256, scored with today's code).
-    ``then``: the line that opened the next set."""
+    ``then``: the line that opened the next set. ``base``: root of the trial lists' plan paths."""
     import g6_verdict as V
     runs = preparation_runs(s["lines"])
     r, ids, solves, unread = result_of(s), {x["attempt_id"] for x in runs}, [], []
     for run in runs:
-        man = {(t.get("exp"), t.get("tid")): t for t in _manifest(run).get("trials") or []}
+        whole = _manifest(run)
+        man = {(t.get("exp"), t.get("tid")): t for t in whole.get("trials") or []}
         for x in s["lines"]:
             if x.get("kind") != "run_record" or x.get("of_attempt") != run["attempt_id"]:
                 continue
@@ -271,7 +272,8 @@ def earlier_set(s: dict, then: dict) -> dict:
                 data = (Path(run["folder"]) / str(k[0]) / f"{k[1]}.json").read_bytes()
                 if _sha(data) != x.get("record_sha256"):
                     raise ValueError("altered")
-                e = V.evaluate_solve(json.loads(data), man.get(k))
+                rec = json.loads(data)
+                e = V.evaluate_solve(rec, V.with_angles(run["folder"], whole, man[k], rec, base))
                 solves.append({"tid": k[1], **dict(zip(SAME, _key(man[k]))), "record": True, "solved": bool(e["pass"]), "ops": sum(y["exposed"] for y in e["exposures"].values()),
                                "failed_ops": sum(y["failed"] for y in e["exposures"].values())})
             except (OSError, ValueError, KeyError, TypeError) as err:
@@ -542,7 +544,7 @@ def _solves(doc: dict, run: dict, reg_path: Path, base: Path, lines: list[dict],
             rec = json.loads(data)
             if ((rec.get("g6") or {}).get("camera") or {}).get("stand_in"):
                 raise Refused(f"{k[1]}: read or planned by a stand-in of G5: a test, never a preparation solve")
-            e = V.evaluate_solve(rec, t)["exposures"]
+            e = V.evaluate_solve(rec, V.with_angles(out, doc, t, rec, base))["exposures"]
             s.update(record_sha256=_sha(data), ops=sum(x["exposed"] for x in e.values()), failed_ops=sum(x["failed"] for x in e.values()),
                      solved=p["pass"] is True, hold=rec.get("hold", t["hold"]))
             ops, failed = ops + s["ops"], failed + s["failed_ops"]
@@ -638,7 +640,7 @@ def evaluate(docs: list[dict], reg_path: Path, base: Path, *, damaged: list | No
                                "LIST --decision P-NNN)")
     ids = {x["attempt_id"] for x in cur["lines"] if "attempt_id" in x and x.get("registered_list_sha256") in {
         a["list_sha256"] for a in fate if a["machine_check"]}}
-    before = [earlier_set(s, ss[i + 1]["opened"]) for i, s in enumerate(ss[:-1])]
+    before = [earlier_set(s, ss[i + 1]["opened"], Path(base)) for i, s in enumerate(ss[:-1])]
     return {"schema": SCHEMA, "earlier_sets": before, "set": cur["set"], "crashes": crashes,
             "crash_statement": f"Crashes in all preparation runs of set {cur['set']}: {crashes['of_our_own']} of our own, {crashes['outside']} from "
                                f"outside, {crashes['unproven']} unproven.",

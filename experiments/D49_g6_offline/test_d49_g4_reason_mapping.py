@@ -73,6 +73,11 @@ def crit(request, monkeypatch):
     return GRM.mapping_of(mod), mod
 
 
+def judge(rec):
+    """The records of round D10 flew before aiming; only tests on them name the old round (``flown_as``)."""
+    return V.evaluate_solve(rec, flown_as="D10")
+
+
 def _adapted():
     assert "pilot_r2" not in str(D10)
     return {t: V.adapt_g4_record(json.loads((D10 / f"{t}.json").read_text(encoding="utf-8"))) for t in TIDS}
@@ -121,18 +126,18 @@ def test_d10_reasons_under_both_mappings(crit):
     mode, C = crit
     ad = _adapted()
     for t in TIDS:
-        e, d, ev = EXPECT["expected"][t], M.g6_reason(ad[t]), V.evaluate_solve(ad[t])
+        e, d, ev = EXPECT["expected"][t], M.g6_reason(ad[t], judge(ad[t])), judge(ad[t])
         assert ev["pass"] is e["pass"] and ev["reason_g4_table"] == GRM.D10_G4_REASON[mode][t], (mode, t)
         assert d["secondary_g4_table"] == GRM.D10_G4_REASON[mode][t], (mode, t)
         if not e["pass"]:
             assert (d["reason"], d["sub_label"], d["op"]) == (e["reason"], e["sub_label"], e["op"]), (mode, t, d)
-    assert M.summary({t: M.g6_reason(ad[t]) for t in TIDS}) == {
+    assert M.summary({t: M.g6_reason(ad[t], judge(ad[t])) for t in TIDS}) == {
         "HANDOFF_FAILURE / a7d_drop": 2, "HANDOFF_FAILURE / carry_drop": 1, "ROBOT_COLLISION / 5.3 contacts": 1}
-    first = {t: V.evaluate_solve(ad[t])["first_failed_op"] for t in TIDS}
+    first = {t: judge(ad[t])["first_failed_op"] for t in TIDS}
     assert first["s28147"] == {"index": 4, "op": "carry", "kind": "carry", "reason": "ROBOT_COLLISION"}
     assert [first[t] and first[t]["index"] for t in TIDS] == [None, None, 4, 10, 14, 7]
-    assert "ROBOT_COLLISION" in M.g6_reason(ad["s28149"])["also"]
-    agg = V.aggregate([V.evaluate_solve(ad[t]) for t in TIDS], n_registered=6)
+    assert "ROBOT_COLLISION" in M.g6_reason(ad["s28149"], judge(ad["s28149"]))["also"]
+    agg = V.aggregate([judge(ad[t]) for t in TIDS], n_registered=6)
     assert (agg["k_success"], agg["n_started"]) == (2, 6)
 
 
@@ -141,7 +146,7 @@ def test_stop_rule_cases_under_both_mappings(crit, stop):
     mode, _C = crit
     r = copy.deepcopy(_adapted()["s28148"])
     r["safe_stop"]["reason"] = stop
-    d = M.g6_reason(r)
+    d = M.g6_reason(r, judge(r))
     want = {"A7d: drop suspected": ("M6a", "HANDOFF_FAILURE"), "A2/I1 failed": ("M6b", "HANDOFF_FAILURE"),
             "A2/I1 failed (A separated)": ("M6b", "HANDOFF_FAILURE"), "A2/I1 failed (A empty)": ("M6b", "HANDOFF_FAILURE"),
             "carry loss suspected": ("M6c", "HANDOFF_FAILURE"),

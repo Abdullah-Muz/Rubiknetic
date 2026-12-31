@@ -22,6 +22,11 @@ EXPECT = json.loads((RO.HERE / "results" / "d10_g6_reason_expectations.json").re
 MODE = GRM.in_use()
 
 
+def judge(rec):
+    """These records flew in round D10, before aiming; G4 exempts that round by name, and only tests on them name it (``flown_as``)."""
+    return V.evaluate_solve(rec, flown_as="D10")
+
+
 @pytest.fixture(scope="module")
 def adapted():
     assert "pilot_r2" not in str(D10)
@@ -30,7 +35,7 @@ def adapted():
 
 @pytest.fixture(scope="module")
 def derived(adapted):
-    return {t: M.g6_reason(r) for t, r in adapted.items()}
+    return {t: M.g6_reason(r, judge(r)) for t, r in adapted.items()}
 
 
 @pytest.mark.parametrize("tid", TIDS)
@@ -75,7 +80,8 @@ def _with_stop(rec, reason):
     ("something new", "M6z", "OTHER", "unknown_stop_reason"),
 ])
 def test_stop_rule_labels(adapted, reason, rule, label, sub):
-    d = M.g6_reason(_with_stop(adapted["s28148"], reason))       # stop at op 10, the first failed op
+    r = _with_stop(adapted["s28148"], reason)
+    d = M.g6_reason(r, judge(r))       # stop at op 10, the first failed op
     assert (d["rule"], d["reason"], d["sub_label"], d["op"]) == (rule, label, sub, 10)
     assert d["secondary_g4_table"] == GRM.STOP_CASE_G4_REASON[MODE][reason], MODE    # per case (A + B + D, review D4)
 
@@ -89,14 +95,14 @@ def test_stop_rule_labels(adapted, reason, rule, label, sub):
 def test_record_level_rules_come_first(adapted, change, rule, label):
     r = copy.deepcopy(adapted["s28148"])
     change(r)
-    d = M.g6_reason(r)
+    d = M.g6_reason(r, judge(r))
     assert (d["rule"], d["reason"]) == (rule, label)
 
 
 def test_tour_level_only_failure_uses_the_g4_table(adapted):
     r = copy.deepcopy(adapted["s28145"])
     r["state_matches_expected"] = False                          # a 5.4 final-state failure attributed to no op
-    d = M.g6_reason(r)
+    d = M.g6_reason(r, judge(r))
     assert (d["rule"], d["reason"], d["sub_label"]) == ("M8", "ILLEGAL_CUBE_STATE", "tour_level")
 
 

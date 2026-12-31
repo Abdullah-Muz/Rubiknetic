@@ -142,7 +142,7 @@ def test_d10_records_with_x_inverse_of_sequence(d10):
 
 
 def test_verdict_hook_on_adapted_d10(d10):
-    res = {t: V.evaluate_solve(V.adapt_g4_record(r)) for t, r in d10.items()}
+    res = {t: V.evaluate_solve(V.adapt_g4_record(r), flown_as="D10") for t, r in d10.items()}
     for t, r in res.items():
         c = r["colour"]
         assert c and c["physical_start_home"] is True and c["status"] in ("COLOUR_SOLVED", "NOT_COLOUR_SOLVED")
@@ -160,7 +160,7 @@ def test_verdict_hook_on_adapted_d10(d10):
     # a cube-state discontinuity at the end (oracle final != observed moves) fails the solve through the hook
     bad = V.adapt_g4_record(d10["s28145"])
     bad["final_observed_state"] = cubie_record(SOLVED.apply_all(parse(bad["moves"] + " U")))
-    out = V.evaluate_solve(bad)
+    out = V.evaluate_solve(bad, flown_as="D10")
     assert not out["pass"] and out["colour"]["status"] == "STATE_DISCONTINUITY"
     assert any("STATE_DISCONTINUITY" in f for f in out["failures"])
 
