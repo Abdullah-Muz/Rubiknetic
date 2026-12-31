@@ -56,6 +56,8 @@ fit() { # path of the patch
   local want; want=$(awk -v f="$1" '$2 == f {print $1}' "$T/$P/r4/SHA256SUMS")
   [ -n "$want" ] && [ "$(sum "$T/$1")" = "$want" ] || { no "$1: checksum $(sum "$T/$1" 2> /dev/null) is not the listed ${want:-(none)}"; return; }
   if g apply --index "$T/$1" 2> "$T/.git/why"; then echo "   ok    $1"; else no "$1: $(grep -v '^warning' "$T/.git/why" | head -1)"; fi; }
+# a patch that g4-freeze-steps23 has taken forward: not applied a second time
+once() { if g apply -R --check "$T/$1" 2> /dev/null; then echo "   already in: $1"; else fit "$1"; fi; }
 unless() { if without "$1"; then echo "   left out: $1"; else fit "$2"; fi; }
 keep() { g commit -q -m "trial: $1"; }
 yes() { case " $YES " in *" $1 "*) fit $P/r4/after_yes/$1_$2.patch;; *) echo "   left out: $1 $2";; esac; }
@@ -88,7 +90,7 @@ if (cd "$T" && bash tools/apply_freeze_patches.sh --selfcheck-key $KEY) > "$T/.g
 fit $P/r4/S1R4_round4_test_reason.patch; fit $P/scored_c1/SC1_02_verify_g4_hold_scope.patch; fit $P/freeze_commit/FC1_test_g4_verdict_frozen_flag.patch; unless FC4A $P/freeze_commit/FC4A_cap_report_and_continue_120.patch
 
 echo "5. freeze commit: frozen list, its tests, the fifth test process"
-fit $D/B1_frozen_paths.patch; fit $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; fit $P/r4/B5R4_freeze_tests_plans_group.patch; fit $P/r4/C1R4_fill_check.patch; fit $P/r4/E1R4_same_environment.patch
+fit $D/B1_frozen_paths.patch; once $P/r4/B2R4_FC2.patch; fit $P/r4/B3R4_FC3.patch; fit $P/r4/B5R4_freeze_tests_plans_group.patch; fit $P/r4/C1R4_fill_check.patch; fit $P/r4/E1R4_same_environment.patch
 yes Y3a program_error_not_passed; yes Y3b parting_never_seen_fails; yes Y3d second_judge_frozen; yes Y6 failed_by_rule
 yes Y7 verdict_rule_6; yes Y8 launcher_rule_6; yes Y9 cut_last_line; yes Y10 no_exception_at_120_hours; yes Y11 reruns_mended; keep "steps 4 and 5"
 

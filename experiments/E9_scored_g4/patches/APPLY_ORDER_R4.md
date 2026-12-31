@@ -19,10 +19,10 @@ python -B experiments/E9_scored_g4/patches/r4/frozen_commits.py --repo STATE  ev
 |---|---|---|
 | 1 | before anything else | merge `g4-freeze-prep` `0f0258a4`, `g4-tour-gif` `e67d2a63`, `g4-postpilot-prep` `3c04385f`, `g4-freeze-r3` `acacdb5f`, this branch. One known conflict: `fault_smoke_d3/README.md`; `main`'s page stands (the script does that). On `main` already: D45, D64, round 4, and since P-297 the second judge's repair (`cc6dd7b2`) and D-3's new kit |
 | 2 | with the merges | `R3`, `R3B`, `P206`, **`R4_apply_freeze_patches`** (tool and index); `SC1_01`, `E4A`, `E7A` |
-| 3 | before the scored plans are compiled | **`A1R4`**, **`A2R4`**, **`A3R4`**, `A4`, `Y2`. Needs first: a log row with the checksum of the gap programs |
+| 3 | before the scored plans are compiled | **`A1R4`**, **`A2R4`**, **`A3R4`**, `A4`, `Y2`. Needs first: a log row with the checksum of the gap programs. On `g4-freeze-steps23` also **`B2R4`**, taken forward from step 5: it repairs a test that the merges bring in |
 | | | then the scored plans, their gaps, the scored list (runbook; needs the user's yes), **each committed at once, before the freeze commit** (`r4/FREEZE_PROCEDURE_R4.md`) |
 | 4 | freeze commit | series S by `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`: `01R`, `02`, `03R`, **`04R4`**, **`05R4`**, **`06R4`**, `07`, `08`, **`09R4`**; then **`S1R4`**, `SC1_02`, `FC1`, `FC4A` |
-| 5 | freeze commit | `B1`, **`B2R4`**, **`B3R4`**, **`B5R4`**, **`C1R4`**, **`E1R4`**; `Y3a`, `Y3b`, `Y3d`, `Y6`, `Y7`, `Y8`, `Y9`, `Y10`, `Y11` |
+| 5 | freeze commit | `B1`, **`B2R4`** (only if step 3 did not take it; the script sees that), **`B3R4`**, **`B5R4`**, **`C1R4`**, **`E1R4`**; `Y3a`, `Y3b`, `Y3d`, `Y6`, `Y7`, `Y8`, `Y9`, `Y10`, `Y11` |
 | 6 | review branch of the text, before the freeze commit | `RW4A`, `RW7`, `RW8`, then `r4/make_prereg_text.py`, which makes the whole text and lists what is still open |
 | 7 | after the freeze | D-3 (P-290), then the scored run; each needs its own yes |
 
