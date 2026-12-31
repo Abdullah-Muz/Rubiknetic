@@ -1,0 +1,28 @@
+{
+ "what": "short start of the compiler in its guarded process: loaded only, no plan, no step (UNSCORED)",
+ "begun": "2026-12-26T07:02:33Z",
+ "mujoco": "4.0.1",
+ "list_sha256": "aab5bfb653d26b311accab3e3be98b398b6992fe58a4f91f6f83d20676ee58ea",
+ "guard_sha256": "3dfdeb5fb2dca381ffde60284eef3669baf570390ea2d8c621952a5d0470c098",
+ "inside_sha256": "5c711c0d79556bc7df6eb87ac6435f2b135b50cdf371ce6155a41785cb509da3",
+ "result": "LOADED, same numbers as outside",
+ "largest_difference": 0.0,
+ "answer": {
+  "loaded": true,
+  "posture_m": {
+   "arm_arm": -0.0015477194705568464,
+   "finger_hull_cube": 2.4868254032223147e-05,
+   "pad_cube_min": 2.5048410760653584e-05,
+   "robot_cube": 0.014024853518105965,
+   "robot_table": 0.06,
+   "self_A": 0.038513499047947125,
+   "self_B": 0.03784577984002076
+  },
+  "stand_m": [
+   0.06
+  ]
+ },
+ "seconds": 6.6,
+ "peak_mb": 528,
+ "exit_code": 0
+}

@@ -1,0 +1,62 @@
+Patched-clone validation, 2026-12-20 (D53 review fixes, branch g6-s1-tools e5fa680 files copied into a WSL-git clone of g6-offline-tools f555815 with patches 0001-0004 applied; pilot_r2/ absent: deleted unread and verified).
+Command: pytest -q -p no:cacheprovider -o addopts='' experiments/D53_g6_s1_tools + D49 test_d49_exec, _rerun, _integrity, _seed_audit, _docs_consistency, _prereg_draft; deselected test_registry_matches_committed_constants (reads pilot_r2/trials.json) and test_spawned_pool_path (spawns processes). One process, OMP_NUM_THREADS=1.
+
+pilot_r2 absent: verified; HEAD f555815fe85071af975a0056d62b9c689c0aabd1
+OK  0001_g6_exec_wire_real_start.patch
+OK  0002_code_files_pin_d53_modules.patch
+OK  0003_g6_rerun_wire_real_start.patch
+OK  0004_seed_registry_g6_dev_block.patch
+OK  all four together
+ .../D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md   |  6 +++---
+ experiments/D49_g6_offline/g6_exec.py                       |  6 +++++-
+ experiments/D49_g6_offline/g6_integrity.py                  |  4 ++--
+ experiments/D49_g6_offline/g6_rerun.py                      | 13 +++++++++++--
+ experiments/D49_g6_offline/seed_audit.py                    |  2 ++
+ experiments/D49_g6_offline/test_d49_seed_audit.py           |  6 ++++--
+ 6 files changed, 27 insertions(+), 10 deletions(-)
+avail_gb=10
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+..................F.s.........                                           [100%]
+=================================== FAILURES ===================================
+_______________________ test_backticked_file_names_exist _______________________
+
+    def test_backticked_file_names_exist():
+        pat = re.compile(r"`([A-Za-z0-9_./<>*-]+\.(?:py|sh|md|json|jsonl|txt))`")
+        import os
+        names: set[str] = set()
+        for top, depth in ((REPO / "experiments", 3), (REPO / "src", 4), (REPO / "docs", 1), (REPO, 0)):
+            base_n = len(top.parts)
+            for root, dirs, files in os.walk(top):
+                # never list the pilot's run folders (pilot_r2/run, pilot_r2/logs), large result trees or git data
+                dirs[:] = [x for x in dirs if x not in ("pilot_r2", "run", "logs", ".git", "compiled", "__pycache__")]
+                if len(Path(root).parts) - base_n >= depth:
+                    dirs[:] = []
+                names.update(files)
+        bad = []
+        for d in DOCS:
+            if not d.is_file():
+                continue
+            for i, line in enumerate(d.read_text(encoding="utf-8").splitlines(), 1):
+                for m in pat.finditer(line):
+                    f = m.group(1)
+                    base = f.split("/")[-1]
+                    if any(c in f for c in "<>*") or "xx" in base or re.search(r"\d+-\d+\.json$", base):
+                        continue                                       # a pattern, not a file
+                    if base in RUNTIME_NAMES or base in OTHER_BRANCH_FILES or (REPO / f).exists() or base in names \
+                            or any((e / f).is_file() for e in (REPO / "experiments").iterdir() if e.is_dir()):
+                        continue
+                    bad.append(f"{d.name}:{i} {f}")
+>       assert not bad, "\n".join(bad)
+E       AssertionError: PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:166 pilot_r2/check_plans.py
+E       assert not ['PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:166 pilot_r2/check_plans.py']
+
+experiments/D49_g6_offline/test_d49_docs_consistency.py:433: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/D49_g6_offline/test_d49_docs_consistency.py::test_backticked_file_names_exist
+SKIPPED [1] experiments/D49_g6_offline/test_d49_docs_consistency.py:479: only meaningful when the whole D49 directory is collected
+1 failed, 244 passed, 1 skipped, 2 deselected in 177.68s (0:02:57)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:02.16
+	Maximum resident set size (kbytes): 135588
+pilot_r2 absent after the run: verified

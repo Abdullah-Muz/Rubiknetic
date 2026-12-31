@@ -1,0 +1,2913 @@
+{
+ "block": {
+  "seed_lo": 52000,
+  "seed_hi": 52099,
+  "offset": 700000,
+  "step": 1000,
+  "rmax": 5
+ },
+ "draw_ranges": [
+  [
+   752000,
+   752099
+  ],
+  [
+   753000,
+   753099
+  ],
+  [
+   754000,
+   754099
+  ],
+  [
+   755000,
+   755099
+  ],
+  [
+   756000,
+   756099
+  ],
+  [
+   757000,
+   757099
+  ]
+ ],
+ "registry": [],
+ "files_scanned": 10082,
+ "tree_hits": [],
+ "name_hits_other_roots": [],
+ "branches": {
+  "branches": [
+   "g3-d25-magnet",
+   "g3-pilot2",
+   "g3-prefetch-k",
+   "g4-a7d-c2c",
+   "g4-carry-fixes",
+   "g4-d45-inject",
+   "g4-freeze-prep",
+   "g4-launcher-fix",
+   "g4-lowmem-wait",
+   "g4-p187-criteria",
+   "g4-p187-list",
+   "g4-p188-criteria",
+   "g4-p188-gate",
+   "g4-p188-runner",
+   "g4-partd-review",
+   "g4-plan-provenance",
+   "g4-pr2-rca",
+   "g4-pr2-report",
+   "g4-rca-review",
+   "g4-review1-runner",
+   "g4-review1-verdict",
+   "g4-tour-gif",
+   "g4-verdict-notes",
+   "g5-perception-kickoff",
+   "g5-s2-harness",
+   "g5-s3-motion",
+   "g6-groundwork",
+   "g6-offline-tools",
+   "g6-s1-tools",
+   "g6-scaling-bench",
+   "g7-release-prep",
+   "g7-repro-guide",
+   "main",
+   "p185-seqtour",
+   "paper-draft3",
+   "paper-numcheck",
+   "privacy-username-redaction",
+   "origin/paper-numcheck"
+  ],
+  "unique_blobs": 6471,
+  "hits": [],
+  "name_hits": [],
+  "missing_required": [],
+  "self_hits": [
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:37",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| 19-27 | \u00a727 sixteenth session: the user's decisions P-204 (4) applied (G-29 scored lists only; one declared R10 re-attempt for pre-listed procedural causes; G"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:393",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Proposed G6 block (`PROPOSAL`; withdrawn 2026-12-19, it contains the G5 development seeds 34700-34739: \u00a719.6, now 52000-52999):** trial seeds **34000-34999*"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:702",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **New proposal (`PROPOSAL`, brief G-7 open):** trial seeds **52000-52999**, draw = s + 700000 + 1000 r (r \u2264 5) \u2192"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:703",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:703",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:703",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:873",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "52000-52999, the medium fixes, pinned-file list instead of stale draft-time hashes, the synthetic dry verdict as"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 52002,
+    "which": "seed",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 752002,
+    "which": "draw",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/STATUS.md:74",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 17 tests in `test_d49_seed_audit.py`; inventory found no unregistered use; SEED-1: "
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/STATUS.md:110",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`): Part 1 = the S1 compile below, Part 2 = three stage-S solves from dev seeds 5"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/STATUS.md:110",
+    "also": 0,
+    "value": 52002,
+    "which": "seed",
+    "text": "Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`): Part 1 = the S1 compile below, Part 2 = three stage-S solves from dev seeds 5"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_rescore.py:87",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "for seed in list(range(500000, 500040)) + [528145, 752000, 757999]:"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/REAL_EXECUTOR_INTEGRATION.md:113",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| PFD-1 | **Seed admission.** G6 seeds (proposed block 52000-52999, G-7) are outside `SEEDS_OK`. Without a change they need `scored_seeds` plus the G4 marker `E"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:219",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **First preparation runs** \u27e6G-7 \u00a73.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:219",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "- **First preparation runs** \u27e6G-7 \u00a73.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:266",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| D development | \u27e6G-7: 52000-52099\u27e7 | S2 partial solve (\u27e6G-13: `seq_tour.py` command line\u27e7), S3a / S3b first solves | no |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:266",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "| D development | \u27e6G-7: 52000-52099\u27e7 | S2 partial solve (\u27e6G-13: `seq_tour.py` command line\u27e7), S3a / S3b first solves | no |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:498",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | seed block, draw rule, first-run seeds | PH-4, PH-5, PH-24 | 52000-52999, +700000 + 1000 r; (iii) | \u2014 |"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:219",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **First preparation runs** \u27e6G-7 \u00a73.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:219",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "- **First preparation runs** \u27e6G-7 \u00a73.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:264",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| D development | \u27e6G-7: 52000-52099\u27e7 | S2 partial solve (\u27e6G-13: `seq_tour.py` command line\u27e7), S3a / S3b first solves | no |"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:264",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "| D development | \u27e6G-7: 52000-52099\u27e7 | S2 partial solve (\u27e6G-13: `seq_tour.py` command line\u27e7), S3a / S3b first solves | no |"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:482",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | seed block, draw rule, first-run seeds | PH-4, PH-5, PH-24 | 52000-52999, +700000 + 1000 r; (iii) | \u2014 |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:37",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| 19-27 | \u00a727 sixteenth session: the user's decisions P-204 (4) applied (G-29 scored lists only; one declared R10 re-attempt for pre-listed procedural causes; G"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:393",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Proposed G6 block (`PROPOSAL`; withdrawn 2026-12-19, it contains the G5 development seeds 34700-34739: \u00a719.6, now 52000-52999):** trial seeds **34000-34999*"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:702",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **New proposal (`PROPOSAL`, brief G-7 open):** trial seeds **52000-52999**, draw = s + 700000 + 1000 r (r \u2264 5) \u2192"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:703",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:703",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:703",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:873",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "52000-52999, the medium fixes, pinned-file list instead of stale draft-time hashes, the synthetic dry verdict as"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 52002,
+    "which": "seed",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/README.md:1015",
+    "also": 0,
+    "value": 752002,
+    "which": "draw",
+    "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_FOR_THE_USER.md:85",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block for G6 | trial seeds 52000-52999 (draws 752000-757999); 34000-34999 is out (G5 used part of it) |"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_FOR_THE_USER.md:85",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "| G-7 | Seed block for G6 | trial seeds 52000-52999 (draws 752000-757999); 34000-34999 is out (G5 used part of it) |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:200",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Proposed block** (outline \u00a78.3): trial seeds **52000-52999**, draw = s + 700000 + 1000 r (r \u2264 5) \u2192"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "draws 752000-757999 (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51). Sub-blocks"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "draws 752000-757999 (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51). Sub-blocks"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "draws 752000-757999 (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51). Sub-blocks"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:209",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "52000-52099 through `runner_seeds` proposed; (ii) re-use spent dev seeds 28100-28150 with new G6 plans; (i)"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:209",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "52000-52099 through `runner_seeds` proposed; (ii) re-use spent dev seeds 28100-28150 with new G6 plans; (i)"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:252",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "| D (development) | 52000-52099 (\u27e6PH-5\u27e7 for runs before sign-off) | S2 partial solve (first ~12 ops of a stage-R plan via the `seq_tour.py` command line, brief "
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:252",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "| D (development) | 52000-52099 (\u27e6PH-5\u27e7 for runs before sign-off) | S2 partial solve (first ~12 ops of a stage-R plan via the `seq_tour.py` command line, brief "
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:438",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "| PH-4 | seed block and draw offset | G-7 | 52000-52999, +700000 + 1000 r |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_FOR_THE_USER.md:93",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block for G6 | trial seeds 52000-52999 (draws 752000-757999); 34000-34999 is out (G5 used part of it) |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_FOR_THE_USER.md:93",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "| G-7 | Seed block for G6 | trial seeds 52000-52999 (draws 752000-757999); 34000-34999 is out (G5 used part of it) |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:4",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"method\": \"seed_audit.py check --seeds 52000-52999 --offset 700000 --rmax 5 (Windows git): every file of the worktree (g6-offline-tools), text < 3 MB by whole-n"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:6",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"verdict\": \"no seed or draw use of 52000-52999 / 752000-757999\","
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:6",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"verdict\": \"no seed or draw use of 52000-52999 / 752000-757999\","
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:15",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"seed_lo\": 52000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:23",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "752000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:27",
+    "also": 1,
+    "value": 753000,
+    "which": "draw",
+    "text": "753000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:31",
+    "also": 1,
+    "value": 754000,
+    "which": "draw",
+    "text": "754000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:35",
+    "also": 1,
+    "value": 755000,
+    "which": "draw",
+    "text": "755000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:39",
+    "also": 1,
+    "value": 756000,
+    "which": "draw",
+    "text": "756000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:43",
+    "also": 1,
+    "value": 757000,
+    "which": "draw",
+    "text": "757000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:148",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"value\": 52000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:150",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:157",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:165",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"value\": 52000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:167",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:173",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:189",
+    "also": 1,
+    "value": 753005,
+    "which": "draw",
+    "text": "\"value\": 753005,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:191",
+    "also": 1,
+    "value": 753005,
+    "which": "draw",
+    "text": "\"text\": \"r = _two_branch_repo(tmp_path, remote_only_text=\\\"draw seed 753005 used\\\\n\\\")\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:195",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"value\": 52000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:197",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \\\"git\\\")\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:203",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \\\"git\\\")\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:209",
+    "also": 1,
+    "value": 753005,
+    "which": "draw",
+    "text": "\"text\": \"assert {h[\\\"value\\\"] for h in res[\\\"hits\\\"]} >= {52700, 753005}\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:213",
+    "also": 1,
+    "value": 753005,
+    "which": "draw",
+    "text": "\"value\": 753005,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:215",
+    "also": 1,
+    "value": 753005,
+    "which": "draw",
+    "text": "\"text\": \"assert {h[\\\"value\\\"] for h in res[\\\"hits\\\"]} >= {52700, 753005}\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:219",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"value\": 52000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:221",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:221",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:221",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:227",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:227",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:227",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:231",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"value\": 752000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:233",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:233",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:233",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:239",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:239",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:239",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:243",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"value\": 52000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:245",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:245",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:245",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:251",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:251",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:251",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:267",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"value\": 52000,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:269",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:275",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "\"text\": \"assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []\""
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:40",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block and draw rule for G6 (+ dev seeds for the first runs) | \u00a72 G-7 | every G6 run, even S2, needs seeds; the first candidate 34000-34999 collided"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:58",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | **Seed block and draw rule for G6**, and which seeds the first preparation runs use | Q-8, Q-16, README finding 4, this audit (\u00a73) | blocks: see \u00a73; dra"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:104",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Recommendation (`PROPOSAL`):** register trial seeds **52000-52999**, draw = seed + 700000 + 1000 r (r \u2264 5; draws"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:108",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000)."
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:120",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| (iii) wait for G4 sign-off, then **52000-52099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:120",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "| (iii) wait for G4 sign-off, then **52000-52099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:332",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Proposed G6 block: trial seeds 52000-52999, draw = seed + 700000 + 1000 r (r \u2264 5) \u2192 draws 752000-757999** (SEED-1, 2026-12-19: moved from 34000-34999, which"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:332",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "- **Proposed G6 block: trial seeds 52000-52999, draw = seed + 700000 + 1000 r (r \u2264 5) \u2192 draws 752000-757999** (SEED-1, 2026-12-19: moved from 34000-34999, which"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:341",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Sub-blocks (one 1000-block, so no draw image of one sub-block equals a draw of another):** 52000-52099 G6"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:341",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "- **Sub-blocks (one 1000-block, so no draw image of one sub-block equals a draw of another):** 52000-52099 G6"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:351",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "and use 52000-52099 through `runner_seeds`."
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:351",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "and use 52000-52099 through `runner_seeds`."
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 52000-52999, draw = s + 700000 + 1000 r (r \u2264 5), sub-blocks 52000-52099 dev / 52100-52199 pilot"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 52000-52999, draw = s + 700000 + 1000 r (r \u2264 5), sub-blocks 52000-52099 dev / 52100-52199 pilot"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 52000-52999, draw = s + 700000 + 1000 r (r \u2264 5), sub-blocks 52000-52099 dev / 52100-52199 pilot"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:394",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `\"runner_seeds\"` (G4 scored-seed path and marker reus"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:394",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `\"runner_seeds\"` (G4 scored-seed path and marker reus"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:40",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | Seed block and draw rule for G6 (+ dev seeds for the first runs) | \u00a72 G-7 | every G6 run, even S2, needs seeds; the first candidate 34000-34999 collided"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:58",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| G-7 | **Seed block and draw rule for G6**, and which seeds the first preparation runs use | Q-8, Q-16, README finding 4, this audit (\u00a73) | blocks: see \u00a73; dra"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:104",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "- **Recommendation (`PROPOSAL`):** register trial seeds **52000-52999**, draw = seed + 700000 + 1000 r (r \u2264 5; draws"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+    "also": 0,
+    "value": 752000,
+    "which": "draw",
+    "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:108",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000)."
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:120",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| (iii) wait for G4 sign-off, then **52000-52099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:120",
+    "also": 0,
+    "value": 52099,
+    "which": "seed",
+    "text": "| (iii) wait for G4 sign-off, then **52000-52099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_seed_audit.py:296",
+    "also": 1,
+    "value": 753005,
+    "which": "draw",
+    "text": "r = _two_branch_repo(tmp_path, remote_only_text=\"draw seed 753005 used\\n\")"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_seed_audit.py:297",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \"git\")"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_seed_audit.py:299",
+    "also": 1,
+    "value": 753005,
+    "which": "draw",
+    "text": "assert {h[\"value\"] for h in res[\"hits\"]} >= {52700, 753005}"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/test_d49_seed_audit.py:320",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/REAL_EXECUTOR_INTEGRATION.md:113",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| PFD-1 | **Seed admission.** G6 seeds (proposed block 52000-52999, G-7) are outside `SEEDS_OK`. Without a change they need `scored_seeds` plus the G4 marker `E"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+    "also": 1,
+    "value": 52002,
+    "which": "seed",
+    "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+    "also": 1,
+    "value": 752002,
+    "which": "draw",
+    "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:24",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "seed inside `SEEDS_OK`, so it cannot use 52000-52099 without option (iv); decide under G-7 / G-13 whether S2"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:24",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "seed inside `SEEDS_OK`, so it cannot use 52000-52099 without option (iv); decide under G-7 / G-13 whether S2"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:35",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "| T-5 | 52000-52099 not registered | `seed_audit.REGISTRY` has no G6 block | G-7 row; `seed_audit.py check` re-run and committed |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:35",
+    "also": 1,
+    "value": 52099,
+    "which": "seed",
+    "text": "| T-5 | 52000-52099 not registered | `seed_audit.REGISTRY` has no G6 block | G-7 row; `seed_audit.py check` re-run and committed |"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+    "also": 1,
+    "value": 52000,
+    "which": "seed",
+    "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+    "also": 1,
+    "value": 752000,
+    "which": "draw",
+    "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+    "also": 1,
+    "value": 52001,
+    "which": "seed",
+    "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+   },
+   {
+    "where": "g6-offline-tools:experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+    "also": 1,
+    "value": 52002,
+    "which": "seed",
+    "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/STATUS.md:66",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "| Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 17 tests in `test_d49_seed_audit.py`; inventory found no unregistered use; SEED-1: "
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/STATUS.md:102",
+    "also": 0,
+    "value": 52000,
+    "which": "seed",
+    "text": "Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`): Part 1 = the S1 compile below, Part 2 = three stage-S solves from dev seeds 5"
+   },
+   {
+    "where": "g6-s1-tools:experiments/D49_g6_offline/STATUS.md:102",
+    "also": 0,
+    "value": 52002,
+    "which": "seed",
+    "text": "Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`): Part 1 = the S1 compile below, Part 2 = three stage-S solves from dev seeds 5"
+   }
+  ]
+ },
+ "inventory_overlap": [],
+ "self_hits": [
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+   "value": 52000,
+   "which": "seed",
+   "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+   "value": 52000,
+   "which": "seed",
+   "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46",
+   "value": 52099,
+   "which": "seed",
+   "text": "| G-7 | Seed block + first-run seeds | block 52000-52999, draw = seed + 700000 + 1000 r; first runs (i)-(iv) | block as stated; first runs (iii) 52000-52099 via"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:40",
+   "value": 52000,
+   "which": "seed",
+   "text": "| G-7 | Seed block and draw rule for G6 (+ dev seeds for the first runs) | \u00a72 G-7 | every G6 run, even S2, needs seeds; the first candidate 34000-34999 collided"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:58",
+   "value": 52000,
+   "which": "seed",
+   "text": "| G-7 | **Seed block and draw rule for G6**, and which seeds the first preparation runs use | Q-8, Q-16, README finding 4, this audit (\u00a73) | blocks: see \u00a73; dra"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:104",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **Recommendation (`PROPOSAL`):** register trial seeds **52000-52999**, draw = seed + 700000 + 1000 r (r \u2264 5; draws"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+   "value": 752000,
+   "which": "draw",
+   "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+   "value": 52000,
+   "which": "seed",
+   "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105",
+   "value": 52099,
+   "which": "seed",
+   "text": "752000-757999), split inside the one block: **52000-52099 development** (S2/S3 preparation once allowed), **52100-52199 multi-solve"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:108",
+   "value": 52000,
+   "which": "seed",
+   "text": "it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000)."
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:120",
+   "value": 52000,
+   "which": "seed",
+   "text": "| (iii) wait for G4 sign-off, then **52000-52099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:120",
+   "value": 52099,
+   "which": "seed",
+   "text": "| (iii) wait for G4 sign-off, then **52000-52099** via `runner_seeds` | delays S2 until sign-off; keeps all G6 runs inside the G6 block | C6 acceptance at sign-"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_FOR_THE_USER.md:85",
+   "value": 52000,
+   "which": "seed",
+   "text": "| G-7 | Seed block for G6 | trial seeds 52000-52999 (draws 752000-757999); 34000-34999 is out (G5 used part of it) |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_FOR_THE_USER.md:85",
+   "value": 752000,
+   "which": "draw",
+   "text": "| G-7 | Seed block for G6 | trial seeds 52000-52999 (draws 752000-757999); 34000-34999 is out (G5 used part of it) |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:332",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **Proposed G6 block: trial seeds 52000-52999, draw = seed + 700000 + 1000 r (r \u2264 5) \u2192 draws 752000-757999** (SEED-1, 2026-12-19: moved from 34000-34999, which"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:332",
+   "value": 752000,
+   "which": "draw",
+   "text": "- **Proposed G6 block: trial seeds 52000-52999, draw = seed + 700000 + 1000 r (r \u2264 5) \u2192 draws 752000-757999** (SEED-1, 2026-12-19: moved from 34000-34999, which"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:341",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **Sub-blocks (one 1000-block, so no draw image of one sub-block equals a draw of another):** 52000-52099 G6"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:341",
+   "value": 52099,
+   "which": "seed",
+   "text": "- **Sub-blocks (one 1000-block, so no draw image of one sub-block equals a draw of another):** 52000-52099 G6"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:351",
+   "value": 52000,
+   "which": "seed",
+   "text": "and use 52000-52099 through `runner_seeds`."
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:351",
+   "value": 52099,
+   "which": "seed",
+   "text": "and use 52000-52099 through `runner_seeds`."
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386",
+   "value": 52000,
+   "which": "seed",
+   "text": "| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 52000-52999, draw = s + 700000 + 1000 r (r \u2264 5), sub-blocks 52000-52099 dev / 52100-52199 pilot"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386",
+   "value": 52000,
+   "which": "seed",
+   "text": "| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 52000-52999, draw = s + 700000 + 1000 r (r \u2264 5), sub-blocks 52000-52099 dev / 52100-52199 pilot"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386",
+   "value": 52099,
+   "which": "seed",
+   "text": "| Q-8 | G-7 | Seed block and draw rule (finding 4) | trial seeds 52000-52999, draw = s + 700000 + 1000 r (r \u2264 5), sub-blocks 52000-52099 dev / 52100-52199 pilot"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:394",
+   "value": 52000,
+   "which": "seed",
+   "text": "| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `\"runner_seeds\"` (G4 scored-seed path and marker reus"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:394",
+   "value": 52099,
+   "which": "seed",
+   "text": "| Q-16 | G-7, G-9 | Seed-guard path for G6 runs (C6; `g6_exec.py` `seed_guard`) | registered block: accept `\"runner_seeds\"` (G4 scored-seed path and marker reus"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:200",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **Proposed block** (outline \u00a78.3): trial seeds **52000-52999**, draw = s + 700000 + 1000 r (r \u2264 5) \u2192"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201",
+   "value": 752000,
+   "which": "draw",
+   "text": "draws 752000-757999 (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51). Sub-blocks"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201",
+   "value": 52000,
+   "which": "seed",
+   "text": "draws 752000-757999 (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51). Sub-blocks"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201",
+   "value": 52099,
+   "which": "seed",
+   "text": "draws 752000-757999 (SEED-1, 2026-12-19: moved from 34000-34999, which contains the G5 development block 34700-34739, g5-perception-kickoff a0fad51). Sub-blocks"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:209",
+   "value": 52000,
+   "which": "seed",
+   "text": "52000-52099 through `runner_seeds` proposed; (ii) re-use spent dev seeds 28100-28150 with new G6 plans; (i)"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:209",
+   "value": 52099,
+   "which": "seed",
+   "text": "52000-52099 through `runner_seeds` proposed; (ii) re-use spent dev seeds 28100-28150 with new G6 plans; (i)"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:252",
+   "value": 52000,
+   "which": "seed",
+   "text": "| D (development) | 52000-52099 (\u27e6PH-5\u27e7 for runs before sign-off) | S2 partial solve (first ~12 ops of a stage-R plan via the `seq_tour.py` command line, brief "
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:252",
+   "value": 52099,
+   "which": "seed",
+   "text": "| D (development) | 52000-52099 (\u27e6PH-5\u27e7 for runs before sign-off) | S2 partial solve (first ~12 ops of a stage-R plan via the `seq_tour.py` command line, brief "
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:438",
+   "value": 52000,
+   "which": "seed",
+   "text": "| PH-4 | seed block and draw offset | G-7 | 52000-52999, +700000 + 1000 r |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38",
+   "value": 52000,
+   "which": "seed",
+   "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38",
+   "value": 752000,
+   "which": "draw",
+   "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+   "value": 752000,
+   "which": "draw",
+   "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211",
+   "value": 52099,
+   "which": "seed",
+   "text": "- **Block:** trial seeds \u27e6G-7: 52000-52999\u27e7, draws 752000-757999 (r \u2264 5). Sub-blocks \u27e6G-7: 52000-52099 development,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:219",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **First preparation runs** \u27e6G-7 \u00a73.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:219",
+   "value": 52099,
+   "which": "seed",
+   "text": "- **First preparation runs** \u27e6G-7 \u00a73.2: (iii) wait for sign-off, 52000-52099 via `runner_seeds`; else (ii) spent dev"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:264",
+   "value": 52000,
+   "which": "seed",
+   "text": "| D development | \u27e6G-7: 52000-52099\u27e7 | S2 partial solve (\u27e6G-13: `seq_tour.py` command line\u27e7), S3a / S3b first solves | no |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:264",
+   "value": 52099,
+   "which": "seed",
+   "text": "| D development | \u27e6G-7: 52000-52099\u27e7 | S2 partial solve (\u27e6G-13: `seq_tour.py` command line\u27e7), S3a / S3b first solves | no |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:482",
+   "value": 52000,
+   "which": "seed",
+   "text": "| G-7 | seed block, draw rule, first-run seeds | PH-4, PH-5, PH-24 | 52000-52999, +700000 + 1000 r; (iii) | \u2014 |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:37",
+   "value": 52000,
+   "which": "seed",
+   "text": "| 19-27 | \u00a727 sixteenth session: the user's decisions P-204 (4) applied (G-29 scored lists only; one declared R10 re-attempt for pre-listed procedural causes; G"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:393",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **Proposed G6 block (`PROPOSAL`; withdrawn 2026-12-19, it contains the G5 development seeds 34700-34739: \u00a719.6, now 52000-52999):** trial seeds **34000-34999*"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:702",
+   "value": 52000,
+   "which": "seed",
+   "text": "- **New proposal (`PROPOSAL`, brief G-7 open):** trial seeds **52000-52999**, draw = s + 700000 + 1000 r (r \u2264 5) \u2192"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:703",
+   "value": 752000,
+   "which": "draw",
+   "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:703",
+   "value": 52000,
+   "which": "seed",
+   "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:703",
+   "value": 52099,
+   "which": "seed",
+   "text": "draws **752000-757999**; sub-blocks 52000-52099 development, 52100-52199 multi-solve pilot, 52200-52999 registered."
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:873",
+   "value": 52000,
+   "which": "seed",
+   "text": "52000-52999, the medium fixes, pinned-file list instead of stale draft-time hashes, the synthetic dry verdict as"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:1015",
+   "value": 52000,
+   "which": "seed",
+   "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:1015",
+   "value": 52002,
+   "which": "seed",
+   "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:1015",
+   "value": 752000,
+   "which": "draw",
+   "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:1015",
+   "value": 752002,
+   "which": "draw",
+   "text": "only); Part 2 = N = 3 stage-S solves from dev seeds 52000-52002 (draws 752000-752002, not planned yet: their scrambles"
+  },
+  {
+   "where": "experiments/D49_g6_offline/REAL_EXECUTOR_INTEGRATION.md:113",
+   "value": 52000,
+   "which": "seed",
+   "text": "| PFD-1 | **Seed admission.** G6 seeds (proposed block 52000-52999, G-7) are outside `SEEDS_OK`. Without a change they need `scored_seeds` plus the G4 marker `E"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+   "value": 52000,
+   "which": "seed",
+   "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+   "value": 52002,
+   "which": "seed",
+   "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+   "value": 752000,
+   "which": "draw",
+   "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:19",
+   "value": 752002,
+   "which": "draw",
+   "text": "52000-52002 of the proposed block (draws 752000-752002, G-7 option (iii): `runner_seeds` after sign-off), stage S,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:24",
+   "value": 52000,
+   "which": "seed",
+   "text": "seed inside `SEEDS_OK`, so it cannot use 52000-52099 without option (iv); decide under G-7 / G-13 whether S2"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:24",
+   "value": 52099,
+   "which": "seed",
+   "text": "seed inside `SEEDS_OK`, so it cannot use 52000-52099 without option (iv); decide under G-7 / G-13 whether S2"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:35",
+   "value": 52000,
+   "which": "seed",
+   "text": "| T-5 | 52000-52099 not registered | `seed_audit.REGISTRY` has no G6 block | G-7 row; `seed_audit.py check` re-run and committed |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:35",
+   "value": 52099,
+   "which": "seed",
+   "text": "| T-5 | 52000-52099 not registered | `seed_audit.REGISTRY` has no G6 block | G-7 row; `seed_audit.py check` re-run and committed |"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+   "value": 52000,
+   "which": "seed",
+   "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+   "value": 752000,
+   "which": "draw",
+   "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+   "value": 52001,
+   "which": "seed",
+   "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:48",
+   "value": 52002,
+   "which": "seed",
+   "text": "| 2.1 specs | `python -B experiments/D49_g6_offline/g6_pipeline.py spec --seed 52000 --kind random_moves --length 10 --offset 700000 --target 10 --out OUT_P2/sp"
+  },
+  {
+   "where": "experiments/D49_g6_offline/STATUS.md:66",
+   "value": 52000,
+   "which": "seed",
+   "text": "| Seed / draw registry and audit | `seed_audit.py`, `results/seed_audit_*` | 17 tests in `test_d49_seed_audit.py`; inventory found no unregistered use; SEED-1: "
+  },
+  {
+   "where": "experiments/D49_g6_offline/STATUS.md:102",
+   "value": 52000,
+   "which": "seed",
+   "text": "Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`): Part 1 = the S1 compile below, Part 2 = three stage-S solves from dev seeds 5"
+  },
+  {
+   "where": "experiments/D49_g6_offline/STATUS.md:102",
+   "value": 52002,
+   "which": "seed",
+   "text": "Proposed first real G6 activity: `S1_PILOT_PLAN.md` (twelfth session; `PROPOSAL`): Part 1 = the S1 compile below, Part 2 = three stage-S solves from dev seeds 5"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_rescore.py:87",
+   "value": 752000,
+   "which": "draw",
+   "text": "for seed in list(range(500000, 500040)) + [528145, 752000, 757999]:"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:296",
+   "value": 753005,
+   "which": "draw",
+   "text": "r = _two_branch_repo(tmp_path, remote_only_text=\"draw seed 753005 used\\n\")"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:297",
+   "value": 52000,
+   "which": "seed",
+   "text": "res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \"git\")"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:299",
+   "value": 753005,
+   "which": "draw",
+   "text": "assert {h[\"value\"] for h in res[\"hits\"]} >= {52700, 753005}"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+   "value": 52000,
+   "which": "seed",
+   "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+   "value": 752000,
+   "which": "draw",
+   "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317",
+   "value": 52000,
+   "which": "seed",
+   "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:320",
+   "value": 52000,
+   "which": "seed",
+   "text": "assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:4",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"method\": \"seed_audit.py check --seeds 52000-52999 --offset 700000 --rmax 5 (Windows git): every file of the worktree (g6-offline-tools), text < 3 MB by whole-n"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:6",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"verdict\": \"no seed or draw use of 52000-52999 / 752000-757999\","
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:6",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"verdict\": \"no seed or draw use of 52000-52999 / 752000-757999\","
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:15",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"seed_lo\": 52000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:23",
+   "value": 752000,
+   "which": "draw",
+   "text": "752000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:27",
+   "value": 753000,
+   "which": "draw",
+   "text": "753000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:31",
+   "value": 754000,
+   "which": "draw",
+   "text": "754000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:35",
+   "value": 755000,
+   "which": "draw",
+   "text": "755000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:39",
+   "value": 756000,
+   "which": "draw",
+   "text": "756000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:43",
+   "value": 757000,
+   "which": "draw",
+   "text": "757000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:148",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"value\": 52000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:150",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:157",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:165",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"value\": 52000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:167",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:173",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"it. Alternatives with the same properties: any block in 51000-77999 (e.g. 52000-52999 with offset 700000).\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:189",
+   "value": 753005,
+   "which": "draw",
+   "text": "\"value\": 753005,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:191",
+   "value": 753005,
+   "which": "draw",
+   "text": "\"text\": \"r = _two_branch_repo(tmp_path, remote_only_text=\\\"draw seed 753005 used\\\\n\\\")\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:195",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"value\": 52000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:197",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \\\"git\\\")\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:203",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"res = SA.branch_scan(r, SA.Block(52000, 52999, 700000, 1000, 5), \\\"git\\\")\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:209",
+   "value": 753005,
+   "which": "draw",
+   "text": "\"text\": \"assert {h[\\\"value\\\"] for h in res[\\\"hits\\\"]} >= {52700, 753005}\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:213",
+   "value": 753005,
+   "which": "draw",
+   "text": "\"value\": 753005,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:215",
+   "value": 753005,
+   "which": "draw",
+   "text": "\"text\": \"assert {h[\\\"value\\\"] for h in res[\\\"hits\\\"]} >= {52700, 753005}\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:219",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"value\": 52000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:221",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:221",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:221",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:227",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:227",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:227",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:231",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"value\": 752000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:233",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:233",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:233",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:239",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:239",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:239",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:243",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"value\": 52000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:245",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:245",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:245",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:251",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:251",
+   "value": 752000,
+   "which": "draw",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:251",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert {\\\"seeds\\\": [52000, 52999], \\\"draws\\\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:267",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"value\": 52000,"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:269",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:275",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"text\": \"assert SA.free_blocks(inv, (52000, 52999), 1000, 700000) == []\""
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISIONS_SHEET.md:46"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:40"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:58"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:97"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:97"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:104"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:105"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:108"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:108"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_DECISION_BRIEF_DRAFT.md:120"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_FOR_THE_USER.md:85"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_FOR_THE_USER.md:85"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:324"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:325"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:332"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:332"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:341"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:351"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:386"
+  },
+  {
+   "where": "experiments/D49_g6_offline/G6_PREREG_OUTLINE_DRAFT.md:394"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:200"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:201"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:209"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v0.md:438"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:38"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:211"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:219"
+  },
+  {
+   "where": "experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:482"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:37"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:393"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:702"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:703"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:703"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:704"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:1015"
+  },
+  {
+   "where": "experiments/D49_g6_offline/README.md:1015"
+  },
+  {
+   "where": "experiments/D49_g6_offline/REAL_EXECUTOR_INTEGRATION.md:113"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:19"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:19"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:24"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:35"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:48"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:48"
+  },
+  {
+   "where": "experiments/D49_g6_offline/S1_PILOT_PLAN.md:48"
+  },
+  {
+   "where": "experiments/D49_g6_offline/STATUS.md:66"
+  },
+  {
+   "where": "experiments/D49_g6_offline/STATUS.md:102"
+  },
+  {
+   "where": "experiments/D49_g6_offline/seed_audit.py:35"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_rescore.py:87"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:296"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:297"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+  },
+  {
+   "where": "experiments/D49_g6_offline/test_d49_seed_audit.py:317"
+  },
+  {
+   "where": "experiments/D49_g6_offline/results/seed_audit_checks_2026-12-19_seed1.json:15"
+  }
+ ],
+ "branches_scanned": true,
+ "clean": true,
+ "d53_own_hits": [
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:20",
+   "value": 52000,
+   "which": "seed",
+   "text": "| T-4 | no trial-list builder for dev seeds from compiled plans | `s1_trial_list.py`: trial fields, plan / spec / summary hashes, the \u00a74 Part-2 config, the runn"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:20",
+   "value": 52099,
+   "which": "seed",
+   "text": "| T-4 | no trial-list builder for dev seeds from compiled plans | `s1_trial_list.py`: trial fields, plan / spec / summary hashes, the \u00a74 Part-2 config, the runn"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21",
+   "value": 52000,
+   "which": "seed",
+   "text": "| T-5 | 52000-52099 not registered | patch 0004 (7 registry rows: the seed sub-block, status **reserved**, and its six draw-image ranges 752000-752099 ... 75700"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21",
+   "value": 52099,
+   "which": "seed",
+   "text": "| T-5 | 52000-52099 not registered | patch 0004 (7 registry rows: the seed sub-block, status **reserved**, and its six draw-image ranges 752000-752099 ... 75700"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21",
+   "value": 752000,
+   "which": "draw",
+   "text": "| T-5 | 52000-52099 not registered | patch 0004 (7 registry rows: the seed sub-block, status **reserved**, and its six draw-image ranges 752000-752099 ... 75700"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21",
+   "value": 752099,
+   "which": "draw",
+   "text": "| T-5 | 52000-52099 not registered | patch 0004 (7 registry rows: the seed sub-block, status **reserved**, and its six draw-image ranges 752000-752099 ... 75700"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21",
+   "value": 757000,
+   "which": "draw",
+   "text": "| T-5 | 52000-52099 not registered | patch 0004 (7 registry rows: the seed sub-block, status **reserved**, and its six draw-image ranges 752000-752099 ... 75700"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21",
+   "value": 757099,
+   "which": "draw",
+   "text": "| T-5 | 52000-52099 not registered | patch 0004 (7 registry rows: the seed sub-block, status **reserved**, and its six draw-image ranges 752000-752099 ... 75700"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:75",
+   "value": 752000,
+   "which": "draw",
+   "text": "python -B experiments/D53_g6_s1_tools/s1p2_preflight.py make --specs OUT_P2/specs/spec_752000.json,... --out OUT_P2/pins.json"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:79",
+   "value": 752000,
+   "which": "draw",
+   "text": "python -B experiments/D53_g6_s1_tools/s1_trial_list.py --base OUT_P2 --specs specs/spec_752000.json,... \\"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:4",
+   "value": 52000,
+   "which": "seed",
+   "text": "2026-12-19): trial seeds 52000-52099, draw = seed + 700000 + 1000 r (r <= 5), stage S = ``random_moves`` with L_s = 10"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:4",
+   "value": 52099,
+   "which": "seed",
+   "text": "2026-12-19): trial seeds 52000-52099, draw = seed + 700000 + 1000 r (r <= 5), stage S = ``random_moves`` with L_s = 10"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:5",
+   "value": 52000,
+   "which": "seed",
+   "text": "(the S0 / S1 stage-S rule). The S1 pilot Part 2 would use 52000-52002 (``S1_PILOT_PLAN.md`` \u00a71)."
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:5",
+   "value": 52002,
+   "which": "seed",
+   "text": "(the S0 / S1 stage-S rule). The S1 pilot Part 2 would use 52000-52002 (``S1_PILOT_PLAN.md`` \u00a71)."
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:21",
+   "value": 52000,
+   "which": "seed",
+   "text": "DEV_SUB_BLOCK = (52000, 52099)          # G-7 (iii) first-run seeds (PROPOSAL)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:21",
+   "value": 52099,
+   "which": "seed",
+   "text": "DEV_SUB_BLOCK = (52000, 52099)          # G-7 (iii) first-run seeds (PROPOSAL)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:24",
+   "value": 52000,
+   "which": "seed",
+   "text": "S1P2_SEEDS = (52000, 52001, 52002)      # S1_PILOT_PLAN.md \u00a71 Part 2"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:24",
+   "value": 52001,
+   "which": "seed",
+   "text": "S1P2_SEEDS = (52000, 52001, 52002)      # S1_PILOT_PLAN.md \u00a71 Part 2"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:24",
+   "value": 52002,
+   "which": "seed",
+   "text": "S1P2_SEEDS = (52000, 52001, 52002)      # S1_PILOT_PLAN.md \u00a71 Part 2"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1_trial_list.py:13",
+   "value": 52000,
+   "which": "seed",
+   "text": "* (``seed_check=\"dev_block\"``, the CLI default) the trial seed lies in the development sub-block 52000-52099 AND a"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1_trial_list.py:13",
+   "value": 52099,
+   "which": "seed",
+   "text": "* (``seed_check=\"dev_block\"``, the CLI default) the trial seed lies in the development sub-block 52000-52099 AND a"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1_trial_list.py:24",
+   "value": 752000,
+   "which": "draw",
+   "text": "python -B experiments/D53_g6_s1_tools/s1_trial_list.py --base OUT_P2 --specs specs/spec_752000.json,... \\"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_compile.sh:5",
+   "value": 52000,
+   "which": "seed",
+   "text": "# (52000-52002) do not exist yet (their scrambles stay unseen until the G-7 row; S1_PILOT_PLAN.md \u00a73 step 2.1). The"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_compile.sh:5",
+   "value": 52002,
+   "which": "seed",
+   "text": "# (52000-52002) do not exist yet (their scrambles stay unseen until the G-7 row; S1_PILOT_PLAN.md \u00a73 step 2.1). The"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_compile.sh:21",
+   "value": 52000,
+   "which": "seed",
+   "text": "#   R7 s1p2_preflight.py check: every pinned spec present with its SHA-256, a planned D49 spec, seeds in 52000-52099,"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_compile.sh:21",
+   "value": 52099,
+   "which": "seed",
+   "text": "#   R7 s1p2_preflight.py check: every pinned spec present with its SHA-256, a planned D49 spec, seeds in 52000-52099,"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:4",
+   "value": 52000,
+   "which": "seed",
+   "text": "specs (seeds 52000-52002, draws 752000-752002). Those specs do not exist yet and must not be built before the G-7 row"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:4",
+   "value": 52002,
+   "which": "seed",
+   "text": "specs (seeds 52000-52002, draws 752000-752002). Those specs do not exist yet and must not be built before the G-7 row"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:4",
+   "value": 752000,
+   "which": "draw",
+   "text": "specs (seeds 52000-52002, draws 752000-752002). Those specs do not exist yet and must not be built before the G-7 row"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:4",
+   "value": 752002,
+   "which": "draw",
+   "text": "specs (seeds 52000-52002, draws 752000-752002). Those specs do not exist yet and must not be built before the G-7 row"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:15",
+   "value": 52000,
+   "which": "seed",
+   "text": "and the trial seed inside the development sub-block 52000-52099 (G-7 (iii)). ``--test-any-block`` (honoured by the"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:15",
+   "value": 52099,
+   "which": "seed",
+   "text": "and the trial seed inside the development sub-block 52000-52099 (G-7 (iii)). ``--test-any-block`` (honoured by the"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:1",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"\"\"D53 T-5: the seed-audit check for the G6 development sub-block 52000-52099 (UNSCORED; DRAFT; read-only)."
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:1",
+   "value": 52099,
+   "which": "seed",
+   "text": "\"\"\"D53 T-5: the seed-audit check for the G6 development sub-block 52000-52099 (UNSCORED; DRAFT; read-only)."
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:5",
+   "value": 52000,
+   "which": "seed",
+   "text": "seeds 52000-52099                          the development sub-block (G-7 (iii); S1 Part 2 = 52000-52002)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:5",
+   "value": 52099,
+   "which": "seed",
+   "text": "seeds 52000-52099                          the development sub-block (G-7 (iii); S1 Part 2 = 52000-52002)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:5",
+   "value": 52000,
+   "which": "seed",
+   "text": "seeds 52000-52099                          the development sub-block (G-7 (iii); S1 Part 2 = 52000-52002)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:5",
+   "value": 52002,
+   "which": "seed",
+   "text": "seeds 52000-52099                          the development sub-block (G-7 (iii); S1 Part 2 = 52000-52002)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:6",
+   "value": 752000,
+   "which": "draw",
+   "text": "draws 752000-752099 + 1000 r, r = 0..5     its draw images (draw = seed + 700000 + 1000 r)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:6",
+   "value": 752099,
+   "which": "draw",
+   "text": "draws 752000-752099 + 1000 r, r = 0..5     its draw images (draw = seed + 700000 + 1000 r)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:21",
+   "value": 52000,
+   "which": "seed",
+   "text": "After applying patch 0004 the D49 command ``seed_audit.py check --seeds 52000-52099 --offset 700000 --rmax 5`` reports"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:21",
+   "value": 52099,
+   "which": "seed",
+   "text": "After applying patch 0004 the D49 command ``seed_audit.py check --seeds 52000-52099 --offset 700000 --rmax 5`` reports"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:40",
+   "value": 52000,
+   "which": "seed",
+   "text": "SA.Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (G-7 option (iii): first G6 preparation runs \""
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:40",
+   "value": 52099,
+   "which": "seed",
+   "text": "SA.Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (G-7 option (iii): first G6 preparation runs \""
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:41",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"via runner_seeds after G4 sign-off; S1 pilot Part 2 = 52000-52002); reserved until the G-7 decision row\","
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:41",
+   "value": 52002,
+   "which": "seed",
+   "text": "\"via runner_seeds after G4 sign-off; S1 pilot Part 2 = 52000-52002); reserved until the G-7 decision row\","
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:43",
+   "value": 752000,
+   "which": "draw",
+   "text": "*(SA.Entry(752000 + 1000 * r, 752099 + 1000 * r, \"draw\", \"reserved\", f\"r = {r} images of the G6 development \""
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:43",
+   "value": 752099,
+   "which": "draw",
+   "text": "*(SA.Entry(752000 + 1000 * r, 752099 + 1000 * r, \"draw\", \"reserved\", f\"r = {r} images of the G6 development \""
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:44",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen \""
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:44",
+   "value": 52099,
+   "which": "seed",
+   "text": "\"sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen \""
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:109",
+   "value": 52000,
+   "which": "seed",
+   "text": "ap = argparse.ArgumentParser(description=\"D53 T-5 seed-audit check of 52000-52099 (read-only)\")"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:109",
+   "value": 52099,
+   "which": "seed",
+   "text": "ap = argparse.ArgumentParser(description=\"D53 T-5 seed-audit check of 52000-52099 (read-only)\")"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:1",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"\"\"D53 T-5: the proposed registry rows for 52000-52099 (patch 0004) and the check wrapper, on synthetic trees only"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:1",
+   "value": 52099,
+   "which": "seed",
+   "text": "\"\"\"D53 T-5: the proposed registry rows for 52000-52099 (patch 0004) and the check wrapper, on synthetic trees only"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:44",
+   "value": 52001,
+   "which": "seed",
+   "text": "res = {\"registry\": [], \"tree_hits\": [{\"where\": \"experiments/D53_g6_s1_tools/x.py:3\", \"value\": 52001}],"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:46",
+   "value": 52000,
+   "which": "seed",
+   "text": "\"branches\": {\"hits\": [{\"where\": \"g6-s1-tools:experiments/D53_g6_s1_tools/README.md:9\", \"value\": 52000}],"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:50",
+   "value": 52005,
+   "which": "seed",
+   "text": "res[\"tree_hits\"].append({\"where\": \"experiments/OTHER/y.py:1\", \"value\": 52005})"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:59",
+   "value": 52001,
+   "which": "seed",
+   "text": "(root / \"experiments/D53_g6_s1_tools/a.md\").write_text(\"trial seed 52001 of the block\\n\")"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:61",
+   "value": 52002,
+   "which": "seed",
+   "text": "(root / \"experiments/E9_scored_g4/pilot_r2/trials.json\").write_text('{\"seed\": 52002}\\n')"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:63",
+   "value": 753007,
+   "which": "draw",
+   "text": "(root / \"experiments/X/b.md\").write_text(\"the draw seed 753007 here\\n\")"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:69",
+   "value": 753007,
+   "which": "draw",
+   "text": "assert [h[\"value\"] for h in res[\"tree_hits\"]] == [753007]"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_s1p2_compile.py:193",
+   "value": 52000,
+   "which": "seed",
+   "text": "def _synthetic_dev_spec(path, seed=52000, r=0, **over):"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_s1p2_compile.py:204",
+   "value": 52000,
+   "which": "seed",
+   "text": "a = _synthetic_dev_spec(tmp_path / \"a.json\", 52000)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_s1p2_compile.py:205",
+   "value": 52001,
+   "which": "seed",
+   "text": "b = _synthetic_dev_spec(tmp_path / \"b.json\", 52001, r=1)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_s1p2_compile.py:215",
+   "value": 752001,
+   "which": "draw",
+   "text": "for name, over in ((\"c\", {\"trial_seed\": 52100}), (\"d\", {\"draw_seed\": 752001}), (\"e\", {\"status\": \"COMPILED\"}),"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:132",
+   "value": 52000,
+   "which": "seed",
+   "text": "assert TL.registry_problems([52000, 52002]) == [] or all(\"apply patch 0004\" in p"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:132",
+   "value": 52002,
+   "which": "seed",
+   "text": "assert TL.registry_problems([52000, 52002]) == [] or all(\"apply patch 0004\" in p"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:133",
+   "value": 52000,
+   "which": "seed",
+   "text": "for p in TL.registry_problems([52000, 52002]))"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:133",
+   "value": 52002,
+   "which": "seed",
+   "text": "for p in TL.registry_problems([52000, 52002]))"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:135",
+   "value": 52000,
+   "which": "seed",
+   "text": "rows = tuple(SA.REGISTRY) + (SA.Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (test)\", \"t\"),)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:135",
+   "value": 52099,
+   "which": "seed",
+   "text": "rows = tuple(SA.REGISTRY) + (SA.Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (test)\", \"t\"),)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:137",
+   "value": 52000,
+   "which": "seed",
+   "text": "assert TL.registry_problems([52000, 52099]) == []"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:137",
+   "value": 52099,
+   "which": "seed",
+   "text": "assert TL.registry_problems([52000, 52099]) == []"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0002_code_files_pin_d53_modules.patch:22",
+   "value": 52000,
+   "which": "seed",
+   "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0002_code_files_pin_d53_modules.patch:22",
+   "value": 752000,
+   "which": "draw",
+   "text": "| 9 | **Seed block** 52000-52999 (draws 752000-757999) stated as the only candidate; 34000-34999 withdrawn (SEED-1) | \u00a73.4 | README \u00a719.6 (line 689); brief \u00a73.1"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:9",
+   "value": 52000,
+   "which": "seed",
+   "text": "+    Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (G-7 option (iii): first G6 preparation runs via runner_seeds after G4 sign-off; S1 pilot"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:9",
+   "value": 52099,
+   "which": "seed",
+   "text": "+    Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (G-7 option (iii): first G6 preparation runs via runner_seeds after G4 sign-off; S1 pilot"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:9",
+   "value": 52000,
+   "which": "seed",
+   "text": "+    Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (G-7 option (iii): first G6 preparation runs via runner_seeds after G4 sign-off; S1 pilot"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:9",
+   "value": 52002,
+   "which": "seed",
+   "text": "+    Entry(52000, 52099, \"seed\", \"reserved\", \"G6 development sub-block (G-7 option (iii): first G6 preparation runs via runner_seeds after G4 sign-off; S1 pilot"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:17",
+   "value": 752000,
+   "which": "draw",
+   "text": "+    *(Entry(752000 + 1000 * r, 752099 + 1000 * r, \"draw\", \"reserved\", f\"r = {r} images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:17",
+   "value": 752099,
+   "which": "draw",
+   "text": "+    *(Entry(752000 + 1000 * r, 752099 + 1000 * r, \"draw\", \"reserved\", f\"r = {r} images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:17",
+   "value": 52000,
+   "which": "seed",
+   "text": "+    *(Entry(752000 + 1000 * r, 752099 + 1000 * r, \"draw\", \"reserved\", f\"r = {r} images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:17",
+   "value": 52099,
+   "which": "seed",
+   "text": "+    *(Entry(752000 + 1000 * r, 752099 + 1000 * r, \"draw\", \"reserved\", f\"r = {r} images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:37",
+   "value": 52000,
+   "which": "seed",
+   "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:37",
+   "value": 752000,
+   "which": "draw",
+   "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/patches/0004_seed_registry_g6_dev_block.patch:37",
+   "value": 52000,
+   "which": "seed",
+   "text": "assert {\"seeds\": [52000, 52999], \"draws\": [752000, 757999]} in SA.free_blocks(inv, (52000, 52999), 1000, 700000)"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:20"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/README.md:21"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:4"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:21"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:21"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:24"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:24"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/d53_common.py:24"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1_trial_list.py:13"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_compile.sh:5"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_compile.sh:21"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:4"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:4"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/s1p2_preflight.py:15"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:1"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:5"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:5"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:6"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:21"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:40"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:40"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:41"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:43"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:43"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:44"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/t5_registry_check.py:109"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:59"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:61"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_registry.py:63"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_s1p2_compile.py:193"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_s1p2_compile.py:215"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:135"
+  },
+  {
+   "where": "experiments/D53_g6_s1_tools/test_d53_trial_list.py:135"
+  }
+ ],
+ "seconds": 1227.8,
+ "after_registration": {
+  "registry_hits": [
+   {
+    "lo": 52000,
+    "hi": 52099,
+    "space": "seed",
+    "status": "reserved",
+    "use": "G6 development sub-block (G-7 option (iii): first G6 preparation runs via runner_seeds after G4 sign-off; S1 pilot Part 2 = 52000-52002); reserved until the G-7 decision row",
+    "source": "G6_DECISIONS_SHEET.md G-7; S1_PILOT_PLAN.md \u00a71; D53 T-5",
+    "hit_by": "block seeds"
+   },
+   {
+    "lo": 752000,
+    "hi": 752099,
+    "space": "draw",
+    "status": "reserved",
+    "use": "r = 0 images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen until the G-7 row)",
+    "source": "G6_DECISIONS_SHEET.md G-7; D53 T-5",
+    "hit_by": "block draws"
+   },
+   {
+    "lo": 753000,
+    "hi": 753099,
+    "space": "draw",
+    "status": "reserved",
+    "use": "r = 1 images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen until the G-7 row)",
+    "source": "G6_DECISIONS_SHEET.md G-7; D53 T-5",
+    "hit_by": "block draws"
+   },
+   {
+    "lo": 754000,
+    "hi": 754099,
+    "space": "draw",
+    "status": "reserved",
+    "use": "r = 2 images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen until the G-7 row)",
+    "source": "G6_DECISIONS_SHEET.md G-7; D53 T-5",
+    "hit_by": "block draws"
+   },
+   {
+    "lo": 755000,
+    "hi": 755099,
+    "space": "draw",
+    "status": "reserved",
+    "use": "r = 3 images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen until the G-7 row)",
+    "source": "G6_DECISIONS_SHEET.md G-7; D53 T-5",
+    "hit_by": "block draws"
+   },
+   {
+    "lo": 756000,
+    "hi": 756099,
+    "space": "draw",
+    "status": "reserved",
+    "use": "r = 4 images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen until the G-7 row)",
+    "source": "G6_DECISIONS_SHEET.md G-7; D53 T-5",
+    "hit_by": "block draws"
+   },
+   {
+    "lo": 757000,
+    "hi": 757099,
+    "space": "draw",
+    "status": "reserved",
+    "use": "r = 5 images of the G6 development sub-block 52000-52099 (draw = seed + 700000 + 1000 r, random_scramble(10, draw); scrambles unseen until the G-7 row)",
+    "source": "G6_DECISIONS_SHEET.md G-7; D53 T-5",
+    "hit_by": "block draws"
+   }
+  ],
+  "only_proposed_rows": true,
+  "rows_applied_in_this_checkout": false
+ },
+ "deviations": [
+  "excluded entirely: ('experiments/E9_scored_g4/pilot_r2',) (PR2 running; not read by this lane)",
+  "own hits (not counted): experiments/D53_g6_s1_tools/"
+ ]
+}

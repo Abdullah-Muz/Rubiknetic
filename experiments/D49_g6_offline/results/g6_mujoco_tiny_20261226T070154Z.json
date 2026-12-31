@@ -1,0 +1,32 @@
+{
+ "what": "tiny made-up model, real MuJoCo outside and inside the guard; no robot, compiler, planner, private file or step (UNSCORED)",
+ "begun": "2026-12-26T07:01:54Z",
+ "mujoco": "4.0.1",
+ "guard_sha256": "3dfdeb5fb2dca381ffde60284eef3669baf570390ea2d8c621952a5d0470c098",
+ "inside_sha256": "5c711c0d79556bc7df6eb87ac6435f2b135b50cdf371ce6155a41785cb509da3",
+ "model_sha256": {
+  "tiny/generated/tiny.xml": "9e685f6e4c3e7b1645d5b0fe92834bc03a0e628a2ed2fab1adf2f6e9b95ade84",
+  "tiny/shapes/ell.stl": "21430b2d3de07beee770fd29df51acd4d74f0d8ab82da4f00cb0b41193e0f9f9",
+  "tiny/shapes/egg.obj": "5927d76333d4cccecf53fbda6900bc27ad8c0100336d87c2ae88946c1243184b"
+ },
+ "outside": {
+  "seconds": 0.5,
+  "peak_mb": 61
+ },
+ "inside": {
+  "seconds": 1.6,
+  "peak_mb": 122,
+  "differs": {},
+  "pairs_that_met": [
+   "box and box",
+   "box and cylinder",
+   "box and mesh",
+   "cylinder and mesh",
+   "mesh and mesh",
+   "mesh and plane"
+  ],
+  "same_before_and_after_ready": true
+ },
+ "result": "SAME",
+ "exit_code": 0
+}

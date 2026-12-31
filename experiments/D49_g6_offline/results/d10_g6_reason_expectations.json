@@ -1,0 +1,22 @@
+{
+ "label": "D49 item 2: expected G6 failure reasons for the six committed D10 records seen as G6 solves (fixture rule inverse_of_g4_draw). Written and committed BEFORE the mapping code (g6_reasons.py) exists or runs. UNSCORED; PROPOSAL rule table (brief G-6, draft v0 section 5.3).",
+ "written": "2026-12-19, eighth session",
+ "basis": "FACT: record fields read by hand from experiments/E9_scored_g4/pilot_d10/run/results/D10/*.json (safe_stop, phases[*].unsupported_steps and contact keys, A7d_log); first failed op index as already asserted in the committed test_d49_verdict.py::test_failure_attribution_and_reasons (per-op attribution g6_verdict.op_failures). The expected reason is the rule table of the mapping applied by hand; the G4-table reason is the secondary reason (unchanged).",
+ "rules_applied_by_hand": {
+  "M5": "first failed op is a carry whose carry phase (C1_park / C2_carry / C3_unpark, #n) has unsupported_steps > 0 -> HANDOFF_FAILURE / carry_drop",
+  "M6": "first failed op is the SAFE_STOP op -> reason of the stop rule: 'A7d: drop suspected' -> HANDOFF_FAILURE / a7d_drop; 'A2/I1 failed...' -> HANDOFF_FAILURE / a2i1_failed; 'carry loss suspected' -> HANDOFF_FAILURE / carry_drop; 'carry/transit start discontinuity' -> HANDOFF_FAILURE / start_guard; 'jam_stop' -> EXCESS_FORCE / jam_stop; 'R2' -> HANDOFF_FAILURE / r2",
+  "M7": "otherwise: the G4 table applied to the first failed op's own failures; sub-label = that op's first failing criterion id"
+ },
+ "expected": {
+  "s28145": {"pass": true, "reason": null},
+  "s28146": {"pass": true, "reason": null},
+  "s28147": {"pass": false, "rule": "M7", "op": 4, "op_kind": "carry", "reason": "ROBOT_COLLISION", "sub_label": "5.3 contacts", "secondary_g4_table": "OTHER",
+             "why": "phases['C2_carry#2'].robot_stand = 1 (carry op 4, before the A7d SAFE_STOP at op 22); no carry phase unsupported"},
+  "s28148": {"pass": false, "rule": "M6", "op": 10, "op_kind": "b_receive", "reason": "HANDOFF_FAILURE", "sub_label": "a7d_drop", "secondary_g4_table": "OTHER",
+             "why": "safe_stop = {op 10, reason 'A7d: drop suspected', state UNKNOWN}; no earlier failed op"},
+  "s28149": {"pass": false, "rule": "M5", "op": 14, "op_kind": "carry", "reason": "HANDOFF_FAILURE", "sub_label": "carry_drop", "secondary_g4_table": "OTHER",
+             "why": "phases['C2_carry#3'].unsupported_steps = 13445 (min_support 0) and arm_arm contact in carry op 14, before the SAFE_STOP 'A2/I1 failed' (KNOWN) at op 15; the stop is a consequence of the cube lost in the carry (D40 RCA: 2 pi wrap)"},
+  "s28150": {"pass": false, "rule": "M6", "op": 7, "op_kind": "b_receive", "reason": "HANDOFF_FAILURE", "sub_label": "a7d_drop", "secondary_g4_table": "OTHER",
+             "why": "safe_stop = {op 7, reason 'A7d: drop suspected', state UNKNOWN}; no earlier failed op"}
+ }
+}

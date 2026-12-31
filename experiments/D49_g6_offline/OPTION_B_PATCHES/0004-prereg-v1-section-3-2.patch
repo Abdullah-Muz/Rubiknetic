@@ -1,0 +1,24 @@
+diff --git a/experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md b/experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md
+index 6d3bf642..1b6853db 100644
+--- a/experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md
++++ b/experiments/D49_g6_offline/PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md
+@@ -185,8 +185,8 @@ yet** (to add at the freeze, `PROPOSAL`): `g6_compile.py`, `s1_compile.sh`, `run
+ 
+ ### 3.2 Start state and holds
+ 
+-Start = G4 home assembly, recoloured to X (§3.5). Hold = seed parity (even c1, odd straddle;
+-`g6_integrity.py:121`), a scored-mode integrity cause (review R7). Roles as G4 (v0:168-169).
++Start = G4 home assembly, recoloured to X (§3.5). Hold = one declared hold for every solve, c1 (gripper B's 14 mm receive depth; `DECLARED_HOLD = "c1"`, `g6_integrity.py:121`), following the user's G4 scope decision for option B (⟦P-NNN⟧); any other hold is a scored-mode integrity cause and a smoke-mode warning (review R7).
++The earlier rule (seed parity: even c1, odd straddle, as G4 P-187 #12 a) is withdrawn with it. Planning is unchanged: the planner has no hold dimension and the c1-only edge set equals the current one (`C1_ONLY_PLANNING_STUDY.md`). Roles as G4 (v0:168-169).
+ 
+ ### 3.3 Solving, planning, compiling
+ 
+@@ -313,7 +313,7 @@ new `CUBE_DROPPED` label would be a VALIDATION_PLAN change (⟦G-6⟧).
+   (§7.1); a stored `pass` key (`STORED_PASS_RULE`, `g6_integrity.py:118`); a broken skipped-draw rule; a broken
+   BEGUN log; any H3 finding from positive audit evidence (hidden reset, edit audit, model audit); any `PATHS_DISAGREE`
+   (cubie / facelet paths disagree, ⟦G-26 DECIDED (P-202): c⟧), and a geometric `STATE_DISCONTINUITY` that the
+-  cube_logic replay of the observed moves does not see (a code fault; strict option, review F4); scored mode: hold parity, workers ≠ 1
++  cube_logic replay of the observed moves does not see (a code fault; strict option, review F4); scored mode: a hold other than the declared hold (c1), workers ≠ 1
+   (`g6_integrity.py:102`); an undeclared run folder, a broken attempt registry, a repeat attempt over the same
+   registered list, an attempt registry whose heads file or the folder's STARTS line 1 anchor no longer matches it (a dropped or edited line; review F2), a stage-R run whose G-29 admission does not re-check (review F3), or (scored) a registered list whose SHA-256 is not pinned (⟦G-30 DECIDED (P-202): a⟧, review IR-2);
+   a genuine R10 mismatch (⟦G-24 (iii) DECIDED (P-202): INVALID⟧, §7.6). An INVALID run reports no rate.

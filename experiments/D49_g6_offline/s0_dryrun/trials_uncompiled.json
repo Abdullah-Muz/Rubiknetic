@@ -1,0 +1,757 @@
+{
+ "mode": "smoke",
+ "label": "UNSCORED DRAFT (D49 S0): offline planning only; nothing compiled or simulated; draws never to be reused",
+ "config": {
+  "min_free_mem_gb": 4.0,
+  "min_free_disk_gb": 5.0,
+  "void_policy": "fail",
+  "failure_reason_map": {
+   "harness_exception": "OTHER",
+   "void_start": "OTHER"
+  },
+  "seed_ranges": [
+   [
+    38000,
+    38009
+   ]
+  ],
+  "workers": 1,
+  "compute_cap_h": 60.0,
+  "per_solve_wall_cap_h": 12.0,
+  "seed_guard": "runner_seeds",
+  "retry_max_tour": 3
+ },
+ "skipped_draws": [],
+ "trials": [
+  {
+   "exp": "S0dry",
+   "tid": "s0_38000",
+   "seed": 38000,
+   "hold": "c1",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938000,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      4,
+      2,
+      3,
+      1,
+      7,
+      5,
+      0,
+      6
+     ],
+     "co": [
+      0,
+      1,
+      2,
+      0,
+      2,
+      1,
+      1,
+      2
+     ],
+     "ep": [
+      6,
+      7,
+      4,
+      10,
+      2,
+      11,
+      1,
+      9,
+      8,
+      3,
+      5,
+      0
+     ],
+     "eo": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "moves": "L' B' R2 D' B' F2 D' U2 R B'"
+   },
+   "solution": "B R' U2 D F2 B D R2 B L",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938000.json",
+   "plan_spec_sha256": "53c514c5527ac96878e0bf2cc5f7788c9c0b43ec284bcfcbca5981505c8af10e",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38001",
+   "seed": 38001,
+   "hold": "straddle",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938001,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      6,
+      5,
+      1,
+      3,
+      7,
+      2,
+      4,
+      0
+     ],
+     "co": [
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      0,
+      0
+     ],
+     "ep": [
+      5,
+      7,
+      8,
+      9,
+      2,
+      10,
+      11,
+      0,
+      4,
+      1,
+      3,
+      6
+     ],
+     "eo": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "moves": "B D B R L' B' R' F' U R2"
+   },
+   "solution": "R2 U' F R B R' L B' D' B'",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938001.json",
+   "plan_spec_sha256": "308c3a5d15597b1452cb8192ecf8ccbad2a190b40ec1216f939a0e8663e3c196",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38002",
+   "seed": 38002,
+   "hold": "c1",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938002,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      2,
+      4,
+      1,
+      6,
+      7,
+      3,
+      5,
+      0
+     ],
+     "co": [
+      0,
+      2,
+      1,
+      2,
+      0,
+      2,
+      0,
+      2
+     ],
+     "ep": [
+      6,
+      1,
+      2,
+      0,
+      10,
+      8,
+      5,
+      3,
+      11,
+      9,
+      7,
+      4
+     ],
+     "eo": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+     ]
+    },
+    "moves": "F' L U L2 R2 F B' D R U'"
+   },
+   "solution": "U R' D' F' B R2 L2 U' L' F",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938002.json",
+   "plan_spec_sha256": "800934d59b8fb280932323b92465f3fe7167a11761627e68e589a3f458bf754c",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38003",
+   "seed": 38003,
+   "hold": "straddle",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938003,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      6,
+      2,
+      4,
+      5,
+      1,
+      0,
+      7,
+      3
+     ],
+     "co": [
+      0,
+      2,
+      2,
+      1,
+      2,
+      2,
+      1,
+      2
+     ],
+     "ep": [
+      1,
+      9,
+      8,
+      4,
+      2,
+      7,
+      11,
+      5,
+      10,
+      0,
+      3,
+      6
+     ],
+     "eo": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+     ]
+    },
+    "moves": "R U2 B' D U L' D R U' R2"
+   },
+   "solution": "R2 U R' D' L U' D' B U2 R'",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938003.json",
+   "plan_spec_sha256": "188119dfb1bd78e95d7a07e7060e4845d2c3a8d1fb905c1e83e8fa028fcf6cb1",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38004",
+   "seed": 38004,
+   "hold": "c1",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938004,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      6,
+      5,
+      3,
+      7,
+      2,
+      4,
+      1,
+      0
+     ],
+     "co": [
+      1,
+      0,
+      0,
+      1,
+      2,
+      2,
+      0,
+      0
+     ],
+     "ep": [
+      11,
+      3,
+      1,
+      10,
+      6,
+      0,
+      4,
+      5,
+      9,
+      8,
+      7,
+      2
+     ],
+     "eo": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "moves": "F2 R2 L' D L2 F2 L' R2 U2 D2"
+   },
+   "solution": "U2 D2 R2 L F2 L2 D' R2 L F2",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938004.json",
+   "plan_spec_sha256": "7cb6bcded77a0280976dc2997cb7621d93429a846aabe5109aa0b4d3da7dbc19",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38005",
+   "seed": 38005,
+   "hold": "straddle",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938005,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      5,
+      6,
+      4,
+      0,
+      7,
+      3,
+      1,
+      2
+     ],
+     "co": [
+      2,
+      1,
+      2,
+      0,
+      1,
+      0,
+      2,
+      1
+     ],
+     "ep": [
+      3,
+      0,
+      11,
+      6,
+      8,
+      5,
+      1,
+      9,
+      2,
+      10,
+      4,
+      7
+     ],
+     "eo": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "moves": "B2 F2 D' R2 D2 L B D2 B2 F2"
+   },
+   "solution": "F2 B2 D2 B' L' D2 R2 D F2 B2",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938005.json",
+   "plan_spec_sha256": "32b9bc84102252b74014ca3192f2f8f57e1d44eef328a4291be0a5847478183e",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38006",
+   "seed": 38006,
+   "hold": "c1",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938006,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      2,
+      1,
+      0,
+      3,
+      4,
+      7,
+      5,
+      6
+     ],
+     "co": [
+      1,
+      0,
+      2,
+      0,
+      2,
+      0,
+      2,
+      2
+     ],
+     "ep": [
+      9,
+      10,
+      11,
+      3,
+      5,
+      7,
+      4,
+      0,
+      8,
+      6,
+      1,
+      2
+     ],
+     "eo": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "moves": "L' D2 U R2 U2 R B R B U'"
+   },
+   "solution": "U B' R' B' R' U2 R2 U' D2 L",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938006.json",
+   "plan_spec_sha256": "3bb2287c6e3511816db4454d206516f508b08636815502056d1a99fadabdf3db",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38007",
+   "seed": 38007,
+   "hold": "straddle",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938007,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      3,
+      6,
+      7,
+      2,
+      4,
+      0,
+      5,
+      1
+     ],
+     "co": [
+      0,
+      2,
+      0,
+      0,
+      2,
+      1,
+      1,
+      0
+     ],
+     "ep": [
+      11,
+      8,
+      5,
+      7,
+      2,
+      4,
+      1,
+      0,
+      9,
+      3,
+      6,
+      10
+     ],
+     "eo": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "moves": "L F L U' F2 B' D' B' L R2"
+   },
+   "solution": "R2 L' B D F2 B U L' F' L'",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938007.json",
+   "plan_spec_sha256": "aa0a6862f107a2824afa7701195245d6a5187166d2aea40e586dace39126f01f",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38008",
+   "seed": 38008,
+   "hold": "c1",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938008,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      1,
+      0,
+      7,
+      5,
+      6,
+      3,
+      4,
+      2
+     ],
+     "co": [
+      2,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0,
+      1
+     ],
+     "ep": [
+      3,
+      5,
+      11,
+      6,
+      8,
+      1,
+      2,
+      7,
+      10,
+      4,
+      9,
+      0
+     ],
+     "eo": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+     ]
+    },
+    "moves": "F R L' U R L' F' U R' F'"
+   },
+   "solution": "F R U' F R' L U' R' L F'",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938008.json",
+   "plan_spec_sha256": "9fba08374c05a916c688dc4b102826fca346edf600adbeb4558f90337dfd0341",
+   "plan": null,
+   "plan_sha256": null
+  },
+  {
+   "exp": "S0dry",
+   "tid": "s0_38009",
+   "seed": 38009,
+   "hold": "straddle",
+   "scored": false,
+   "draw_rule": {
+    "kind": "random_moves",
+    "offset": 900000,
+    "length": 10,
+    "step": 1000
+   },
+   "draw_seed": 938009,
+   "r": 0,
+   "scramble": {
+    "cubie": {
+     "cp": [
+      6,
+      3,
+      7,
+      4,
+      1,
+      0,
+      5,
+      2
+     ],
+     "co": [
+      2,
+      1,
+      2,
+      0,
+      1,
+      1,
+      2,
+      0
+     ],
+     "ep": [
+      10,
+      2,
+      6,
+      5,
+      1,
+      8,
+      4,
+      3,
+      11,
+      9,
+      7,
+      0
+     ],
+     "eo": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "moves": "U L F2 D2 R' D' R' U2 L D"
+   },
+   "solution": "D' L' U2 R D R D2 F2 L' U'",
+   "plan_spec": "experiments/D49_g6_offline/s0_dryrun/specs/spec_938009.json",
+   "plan_spec_sha256": "f45cb3abbb70908b722d4a98b0917c2c3a32f8e6dd41cebcb86515c40972db86",
+   "plan": null,
+   "plan_sha256": null
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "note": "made-up readings; DEVELOPMENT; UNSCORED",
+ "readings": [
+  {
+   "turns": 1,
+   "seed": 886001,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"UUUUUURRRDRRDRRDRRFFFFFFFFFLLLDDDDDDLLULLULLUBBBBBBBBB\",\"camera_observed_state\":{\"co\":[1,2,0,0,2,1,0,0],\"cp\":[4,0,2,3,5,1,6,7],\"eo\":[0,1,0,0,0,1,0,0,1,1,0,0],\"ep\":[0,8,2,3,4,9,6,7,5,1,10,11]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"UUUUUURRRDRRDRRDRRFFFFFFFFFLLLDDDDDDLLULLULLUBBBBBBBBB\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"UUUUUURRRDRRDRRDRRFFFFFFFFFLLLDDDDDDLLULLULLUBBBBBBBBB\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 1,
+   "reply_outside_sha256": "9d0d822d0612d91ae371cc1fe82b9cf4736cb97ab63c24bfbb992332139537d2"
+  },
+  {
+   "turns": 4,
+   "seed": 886004,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"UUUUUUURRBLLRRRDDFBDDFFFFFLDDBDDBLLDRRRULLULLFFFBBBRBB\",\"camera_observed_state\":{\"co\":[2,0,0,0,2,0,2,0],\"cp\":[7,3,0,1,6,5,2,4],\"eo\":[0,1,0,0,1,0,0,1,0,0,1,0],\"ep\":[2,4,0,1,7,5,6,10,8,9,3,11]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"UUUUUUURRBLLRRRDDFBDDFFFFFLDDBDDBLLDRRRULLULLFFFBBBRBB\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"UUUUUUURRBLLRRRDDFBDDFFFFFLDDBDDBLLDRRRULLULLFFFBBBRBB\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 4,
+   "reply_outside_sha256": "184419e53741dfc6b24a0462b704a59fbc2c9b0dd41fafa6b325510f119f97c0"
+  },
+  {
+   "turns": 8,
+   "seed": 886008,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"FBRFUBRURULDDRBFRBFFBDFBDRLFFDLDULDLLLULLRBDRBRUUBUUFD\",\"camera_observed_state\":{\"co\":[1,2,2,2,0,2,1,2],\"cp\":[3,0,1,7,5,4,6,2],\"eo\":[0,0,0,0,0,0,1,0,1,0,0,0],\"ep\":[10,1,9,11,0,8,6,5,7,4,2,3]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"FBRFUBRURULDDRBFRBFFBDFBDRLFFDLDULDLLLULLRBDRBRUUBUUFD\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"FBRFUBRURULDDRBFRBFFBDFBDRLFFDLDULDLLLULLRBDRBRUUBUUFD\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 8,
+   "reply_outside_sha256": "5bbeae1ff14f985a5671d5d93eceb03bb66d03edf9c0d8749d8fdfc89e82a75a"
+  },
+  {
+   "turns": 11,
+   "seed": 886011,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"FDBBUUBFBDFURRRFLLULRFFBBLDLURUDDFDDULLBLRUBDRRRUBDFFL\",\"camera_observed_state\":{\"co\":[1,1,1,2,1,1,2,0],\"cp\":[7,2,0,3,4,6,1,5],\"eo\":[0,0,0,0,0,0,0,0,0,0,0,0],\"ep\":[1,9,10,4,6,2,3,5,11,8,7,0]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"FDBBUUBFBDFURRRFLLULRFFBBLDLURUDDFDDULLBLRUBDRRRUBDFFL\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"FDBBUUBFBDFURRRFLLULRFFBBLDLURUDDFDDULLBLRUBDRRRUBDFFL\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 20,
+   "reply_outside_sha256": "bfcc812c39a4b7b5c60aded011b5da8d5cb886d6f4518e3d55a0b9f951a73ed1"
+  },
+  {
+   "turns": 14,
+   "seed": 886014,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"RLRUURUDLFDDFRRLUUFBDBFRBFBRUDUDBRFBDRLFLLULUBDFBBDLLF\",\"camera_observed_state\":{\"co\":[2,0,1,2,0,1,2,1],\"cp\":[5,1,4,7,6,3,0,2],\"eo\":[1,0,0,1,1,0,0,0,1,0,0,0],\"ep\":[4,7,0,6,3,1,2,9,8,10,5,11]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"RLRUURUDLFDDFRRLUUFBDBFRBFBRUDUDBRFBDRLFLLULUBDFBBDLLF\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"RLRUURUDLFDDFRRLUUFBDBFRBFBRUDUDBRFBDRLFLLULUBDFBBDLLF\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 20,
+   "reply_outside_sha256": "9ac726c42c79b7f5eb803fa58f765481e9ac251601a31a2dd3caa69a03daae2b"
+  },
+  {
+   "turns": 20,
+   "seed": 886000,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"DULLUDUULUBDRRBDFBRLFLFFLFRBLFUDUDDUBBFFLDBBUFRLRBDRRR\",\"camera_observed_state\":{\"co\":[1,0,0,2,2,1,0,0],\"cp\":[1,0,6,5,4,2,7,3],\"eo\":[0,0,1,0,0,1,0,0,0,1,0,1],\"ep\":[7,2,10,0,1,9,3,4,8,6,5,11]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"DULLUDUULUBDRRBDFBRLFLFFLFRBLFUDUDDUBBFFLDBBUFRLRBDRRR\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"DULLUDUULUBDRRBDFBRLFLFFLFRBLFUDUDDUBBFFLDBBUFRLRBDRRR\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 20,
+   "reply_outside_sha256": "4f98371456a8c2d62c37457f7a256897eb87f46bc8fd727cf2b8757a4af6a665"
+  },
+  {
+   "turns": 2,
+   "seed": 886042,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"UDDUUDUUDRRLRRLRRLFFBFFBFFBDDUDDUDUURLLRLLRLLBBFBBFBBF\",\"camera_observed_state\":{\"co\":[0,0,0,0,0,0,0,0],\"cp\":[7,1,0,6,3,5,4,2],\"eo\":[0,0,0,0,0,0,0,0,0,0,0,0],\"ep\":[4,1,2,7,0,5,6,3,11,9,8,10]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"UDDUUDUUDRRLRRLRRLFFBFFBFFBDDUDDUDUURLLRLLRLLBBFBBFBBF\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"UDDUUDUUDRRLRRLRRLFFBFFBFFBDDUDDUDUURLLRLLRLLBBFBBFBBF\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 2,
+   "reply_outside_sha256": "fe02830b819e892f3e25e5f88227926124303b6b722fcb67a8e7848dbe1b29a9"
+  },
+  {
+   "turns": 6,
+   "seed": 886046,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"LRLLUUBFRDBDRRRBBFRLFDFFBRRLDDLDDUURUBUULFBDDFBFUBFULL\",\"camera_observed_state\":{\"co\":[1,2,1,2,0,1,0,2],\"cp\":[4,3,1,5,7,6,2,0],\"eo\":[0,0,1,1,0,0,1,0,0,0,1,0],\"ep\":[3,9,10,11,7,4,6,2,8,5,1,0]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"LRLLUUBFRDBDRRRBBFRLFDFFBRRLDDLDDUURUBUULFBDDFBFUBFULL\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"LRLLUUBFRDBDRRRBBFRLFDFFBRRLDDLDDUURUBUULFBDDFBFUBFULL\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 6,
+   "reply_outside_sha256": "118dd217bef2b7659761976c7e049d3d7de004c381eb7a67b68e4843207e5762"
+  },
+  {
+   "turns": 9,
+   "seed": 886049,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"BFRUULBDRDBBRRUFDLDFFFFUUURLLUBDRDDFLBRBLRFRBULDFBDULL\",\"camera_observed_state\":{\"co\":[1,1,2,1,0,2,0,2],\"cp\":[4,7,6,3,0,2,5,1],\"eo\":[1,0,0,0,1,1,0,0,0,0,0,1],\"ep\":[10,5,3,9,4,2,11,6,0,8,7,1]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"BFRUULBDRDBBRRUFDLDFFFFUUURLLUBDRDDFLBRBLRFRBULDFBDULL\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"BFRUULBDRDBBRRUFDLDFFFFUUURLLUBDRDDFLBRBLRFRBULDFBDULL\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 9,
+   "reply_outside_sha256": "ba8ed789b5d2e64eabb853b4dde67ea444a4ff73cd56a4aa053ff417fe2a09cf"
+  },
+  {
+   "turns": 13,
+   "seed": 886053,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"URDLURLLDLDRLRBRUFUUFBFFBBBLUUFDFRBRLDFRLLDDDFUBRBFUDB\",\"camera_observed_state\":{\"co\":[0,1,0,0,0,1,2,2],\"cp\":[5,1,2,4,3,6,7,0],\"eo\":[1,1,1,1,1,0,1,1,0,0,0,1],\"ep\":[4,2,6,0,1,3,5,7,9,10,8,11]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"URDLURLLDLDRLRBRUFUUFBFFBBBLUUFDFRBRLDFRLLDDDFUBRBFUDB\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"URDLURLLDLDRLRBRUFUUFBFFBBBLUUFDFRBRLDFRLLDDDFUBRBFUDB\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 20,
+   "reply_outside_sha256": "1975f6725faad7242a4dce75c49c3ccd5e6f06c2c92302d3d6b398f9a63afbba"
+  },
+  {
+   "turns": 17,
+   "seed": 886057,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"DRLUURLUFRFUFRFDDBFLDRFUFUBLRRLDBUDUBBDBLBFDUBDLLBLRFR\",\"camera_observed_state\":{\"co\":[2,2,0,2,2,1,0,0],\"cp\":[4,5,6,2,7,1,0,3],\"eo\":[1,0,0,1,1,1,1,0,0,1,1,1],\"ep\":[8,2,3,4,7,0,6,5,1,11,10,9]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"DRLUURLUFRFUFRFDDBFLDRFUFUBLRRLDBUDUBBDBLBFDUBDLLBLRFR\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"DRLUURLUFRFUFRFDDBFLDRFUFUBLRRLDBUDUBBDBLBFDUBDLLBLRFR\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 20,
+   "reply_outside_sha256": "b833a70325747456b946b90d9c45d2301641b1c76db60a3a8f175d238d37864f"
+  },
+  {
+   "turns": 19,
+   "seed": 886059,
+   "record": "{\"fields\":{\"camera_facelets_g6\":\"RBBFUDRFFUBDLRUURLDDRFFBLURULBDDFBRDBLFLLULRFLUDRBDFBU\",\"camera_observed_state\":{\"co\":[1,1,2,2,2,0,1,0],\"cp\":[0,4,7,6,3,1,2,5],\"eo\":[0,1,0,1,0,1,0,1,0,1,0,1],\"ep\":[7,5,9,3,8,2,4,11,10,1,6,0]},\"camera_reason\":\"all_facelets_read_legal\",\"camera_source\":\"estimate\",\"camera_status\":\"KNOWN\",\"schema\":\"d47-g5-to-g6-v1\"},\"pictures\":[\"abababababababababababababababababababababababababababababababab\"],\"raw\":{\"fused\":null,\"grasp\":\"COAX-p97:n-x:y+y\",\"id\":\"r001\",\"schema\":\"d59-g5-logged-reading-v3\",\"view1\":{\"cameras\":{\"low_az30_el15\":null,\"rig_az240_el-60\":null,\"rig_az270_el15\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\"},\"rig_az60_el-30\":{\"samples\":27,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}},\"confident\":\"RBBFUDRFFUBDLRUURLDDRFFBLURULBDDFBRDBLFLLULRFLUDRBDFBU\",\"facelet_samples\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],\"label\":\"KNOWN\",\"reason\":\"all_facelets_read_legal\",\"source\":\"estimate\",\"state\":\"RBBFUDRFFUBDLRUURLDDRFFBLURULBDDFBRDBLFLLULRFLUDRBDFBU\"},\"view2\":null},\"schema\":\"g6-start-reading-v1\"}\n",
+   "action": "PLAN",
+   "solution_turns": 19,
+   "reply_outside_sha256": "5f9babe503a81fe55a7516aae64a2e0db26f40e9d58bfc5fd813dbdeccd8a708"
+  }
+ ]
+}

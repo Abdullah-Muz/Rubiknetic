@@ -1,0 +1,24 @@
+diff --git a/experiments/D49_g6_offline/g6_exec.py b/experiments/D49_g6_offline/g6_exec.py
+index a066675..1b3cc9c 100644
+--- a/experiments/D49_g6_offline/g6_exec.py
++++ b/experiments/D49_g6_offline/g6_exec.py
+@@ -836,6 +836,7 @@ def main(argv=None) -> int:
+         s.add_argument("--workers", type=int)
+         s.add_argument("--stop-after", type=int)
+         s.add_argument("--stop-point", choices=R4.STOP_POINTS, default="after_ledger")
++        s.add_argument("--approval", help="P-NNN: the DECISION_LOG row approving a real start (D53 T-1)")
+     v = sub.add_parser("verdict")
+     v.add_argument("--out", type=Path, required=True)
+     v.add_argument("--trials", type=Path, help="the registered trials file (without it the run is INVALID)")
+@@ -863,7 +864,10 @@ def main(argv=None) -> int:
+             raise Refusal("refusing a real start: REAL_EXECUTION_ENABLED = False (C6 seed guard and C7 retry budget "
+                           "need G4 sign-off, S1 full-solve compile has not run, and a G6 preparation run needs the "
+                           "user's approval; README §11)")
+-        raise Refusal("real execution path not wired in D49")  # pragma: no cover
++        # D53 T-1 / T-2 (patch 0001): approval row, G4 freeze pin (G-33 a), real adapter, then execute
++        sys.path.insert(0, str(REPO / "experiments" / "D53_g6_s1_tools"))
++        import real_start as D53RS  # noqa: E402
++        return D53RS.main_real_start(a, doc, info)  # pragma: no cover  (tested with a fake seq_tour only)
+     except Refusal as e:
+         print(f"REFUSED: {e}", file=sys.stderr, flush=True)
+         return EXIT_REFUSED

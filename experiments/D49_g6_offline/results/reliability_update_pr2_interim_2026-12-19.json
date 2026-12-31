@@ -1,0 +1,4662 @@
+{
+ "meta": {
+  "unscored": true,
+  "interim": "PR2 = 6 finished tours of 10 (s28151-s28156), seen early (P-203)",
+  "simulation": "none",
+  "mix": {
+   "t0": 1.0,
+   "a_to_b": 29.45,
+   "b_to_a": 29.45,
+   "carry": 18.5,
+   "turn": 20.0
+  },
+  "n_full": 98.4,
+  "ops_per_move": 4.87,
+  "lengths": {
+   "6-move scramble": 30.22,
+   "10-move scramble (stage S, L_s = 10)": 49.7,
+   "full solve (about 20 moves)": 98.4
+  },
+  "conf": 0.95,
+  "inputs_sha256": {
+   "s28145.json": "e4e3ea7eeb84cacf9398a533028a4aa31700bca32d7b41f5b45cec4c4ac7ee4c",
+   "s28146.json": "2f63e7a642147d80c5a89312e3c42bf78cf4581f6f488a9699c25b9ea3b9bfa7",
+   "s28147.json": "5e5ad72db722ff1515c559b77c9aece9df60cd4a5408861f5df4a88f5f0722b2",
+   "s28148.json": "44b66fbe755664b8dde79a66420bc0eaa9603612b3502ea3fd2c26c8d25d2df8",
+   "s28149.json": "f38781650cdc48db00060f5d9ec0998e5affeef83efec815f6b42988b170d443",
+   "s28150.json": "1019e4babe3cd2f041a6247f45598f2e3875d2950bf295bff9410971e05b5f38",
+   "s28151.json": "b082b6907efb577e41369891e4393e55af193eccdf59cb7ebe7e96275d076f31",
+   "s28152.json": "3773cc13160f787acb3be3ea0d6533ffbd90624796ab2e96da81000d7247bd29",
+   "s28153.json": "2ab4640877f4e59192ff5aa152fdb3367f18dc0297f7aa049021e4b3c1429e79",
+   "s28154.json": "1d7ac362f3752679221170f8a4757e8145fa17f6f0c0aaf71575f09fcdf82b71",
+   "s28155.json": "590b6623bf2be59a6b8cd55f04054fa36ce3b0b524e5e36b4a28bd2720ae4612",
+   "s28156.json": "577f7ee34d79b2d03e34922e513e36796ae24e7fe399ca4be157594328deeb66"
+  },
+  "inputs_unchanged_after_read": true
+ },
+ "tours": {
+  "D10": {
+   "s28145": {
+    "hold": "c1",
+    "moves": "L R2 F2 L2 U2 D",
+    "planned_ops": 23,
+    "ops_completed": 22,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "turn:F2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:L2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "turn:D",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28146": {
+    "hold": "straddle",
+    "moves": "F' B R B2 R2 F2",
+    "planned_ops": 31,
+    "ops_completed": 30,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "turn:F'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:R",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 27,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 28,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 29,
+      "op": "turn:F2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28147": {
+    "hold": "c1",
+    "moves": "R2 L B2 F R B'",
+    "planned_ops": 26,
+    "ops_completed": 22,
+    "safe_stop": {
+     "k": 13,
+     "op": 22,
+     "reason": "A7d: drop suspected",
+     "t": 471.88499999229737,
+     "state": "UNKNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 1,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "carry",
+      "kind": "carry",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.3 contacts] phase C2_carry#2: robot_stand = 1"
+      ],
+      "reason": "ROBOT_COLLISION"
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "turn:R",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 A7d-drop] handoff 13: A7d drop decision",
+       "[5.4 safe-stop] op 22: A7d: drop suspected (state UNKNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28148": {
+    "hold": "straddle",
+    "moves": "L B L2 F2 U' F",
+    "planned_ops": 28,
+    "ops_completed": 10,
+    "safe_stop": {
+     "k": 7,
+     "op": 10,
+     "reason": "A7d: drop suspected",
+     "t": 225.28099999812875,
+     "state": "UNKNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 1,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "turn:L",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 A7d-drop] handoff 7: A7d drop decision",
+       "[5.4 safe-stop] op 10: A7d: drop suspected (state UNKNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28149": {
+    "hold": "c1",
+    "moves": "U2 R' F B2 R B",
+    "planned_ops": 23,
+    "ops_completed": 15,
+    "safe_stop": {
+     "k": 9,
+     "op": 15,
+     "reason": "A2/I1 failed",
+     "t": 304.2379999962617,
+     "state": "KNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.3 support] phase C2_carry#3: unsupported_steps = 13445",
+       "[5.3 contacts] phase C2_carry#3: arm_arm = 1"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     },
+     {
+      "index": 15,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 support] phase Z_9: unsupported_steps = 4800",
+       "[5.3 support] phase P1_9: unsupported_steps = 2600",
+       "[5.3 support] phase H1_9: unsupported_steps = 4000",
+       "[5.3 support] phase H2_9: unsupported_steps = 3817",
+       "[5.3 support] phase BACK_9: unsupported_steps = 5817",
+       "[5.3 support] phase H1_9#2: unsupported_steps = 4000",
+       "[5.3 support] phase H2_9#2: unsupported_steps = 3817",
+       "[5.3 support] phase BACK_9#2: unsupported_steps = 5817",
+       "[5.3 support] phase SAFE_STOP: unsupported_steps = 2000",
+       "[5.3 retries] handoff 9: retry not followed by a passing attempt",
+       "[5.4 safe-stop] op 15: A2/I1 failed (state KNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28150": {
+    "hold": "straddle",
+    "moves": "B L2 D' F2 U' L'",
+    "planned_ops": 25,
+    "ops_completed": 7,
+    "safe_stop": {
+     "k": 5,
+     "op": 7,
+     "reason": "A7d: drop suspected",
+     "t": 148.13249999995307,
+     "state": "UNKNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 1,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 A7d-drop] handoff 5: A7d drop decision",
+       "[5.4 safe-stop] op 7: A7d: drop suspected (state UNKNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   }
+  },
+  "PR2": {
+   "s28151": {
+    "hold": "straddle",
+    "moves": "D2 F' R' F' D2 B2",
+    "planned_ops": 33,
+    "ops_completed": 32,
+    "safe_stop": null,
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "turn:F'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "turn:F'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 27,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.2 drift] t18 D2: 1.391 deg > 1.0",
+       "[5.2 core-rot] t18 D2: 2.195 deg > 2.0"
+      ],
+      "reason": "WRONG_LAYER_TURN"
+     },
+     {
+      "index": 28,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 29,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 30,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 31,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28152": {
+    "hold": "c1",
+    "moves": "U B2 U R' B R",
+    "planned_ops": 27,
+    "ops_completed": 26,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "turn:B",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "turn:R",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28153": {
+    "hold": "straddle",
+    "moves": "R' U2 R' F' L2 R'",
+    "planned_ops": 31,
+    "ops_completed": 11,
+    "safe_stop": {
+     "k": 7,
+     "op": 11,
+     "reason": "A2/I1 failed",
+     "t": 214.23199999839002,
+     "state": "KNOWN"
+    },
+    "g4_pass": false,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": true,
+      "tour_ending": false,
+      "failures": [
+       "[5.2 core-rot] t2 R': 2.155 deg > 2.0"
+      ],
+      "reason": "CONTACT_SLIP"
+     },
+     {
+      "index": 4,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": true,
+      "tour_ending": true,
+      "failures": [
+       "[5.3 retries] handoff 7: retry not followed by a passing attempt",
+       "[5.4 safe-stop] op 11: A2/I1 failed (state KNOWN)"
+      ],
+      "reason": "HANDOFF_FAILURE"
+     }
+    ]
+   },
+   "s28154": {
+    "hold": "c1",
+    "moves": "R2 L2 U D F D2",
+    "planned_ops": 28,
+    "ops_completed": 27,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "turn:L2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "turn:D",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "turn:F",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 25,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 26,
+      "op": "turn:D2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28155": {
+    "hold": "straddle",
+    "moves": "U' B2 D U2 R2 D'",
+    "planned_ops": 23,
+    "ops_completed": 22,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "turn:B2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "turn:D",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "turn:R2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "turn:D'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   },
+   "s28156": {
+    "hold": "c1",
+    "moves": "U' R' F2 U R' U2",
+    "planned_ops": 26,
+    "ops_completed": 25,
+    "safe_stop": null,
+    "g4_pass": true,
+    "state_matches_expected": true,
+    "a7d_drop_decisions": 0,
+    "unattributed_phases": [],
+    "ops": [
+     {
+      "index": -1,
+      "op": "t0",
+      "kind": "t0",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 0,
+      "op": "turn:U'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 1,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 2,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 3,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 4,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 5,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 6,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 7,
+      "op": "turn:F2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 8,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 9,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 10,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 11,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 12,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 13,
+      "op": "turn:U",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 14,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 15,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 16,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 17,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 18,
+      "op": "turn:R'",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 19,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 20,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 21,
+      "op": "carry",
+      "kind": "carry",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 22,
+      "op": "b_receive",
+      "kind": "a_to_b",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 23,
+      "op": "a_receive",
+      "kind": "b_to_a",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     },
+     {
+      "index": 24,
+      "op": "turn:U2",
+      "kind": "turn",
+      "failed": false,
+      "tour_ending": false,
+      "failures": [],
+      "reason": null
+     }
+    ]
+   }
+  }
+ },
+ "tallies": {
+  "D10": {
+   "t0": {
+    "n": 6,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 34,
+    "k_any": 4,
+    "k_end": 4,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 30,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 22,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 24,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 116,
+    "k_any": 6,
+    "k_end": 4,
+    "k_limit": 2
+   }
+  },
+  "PR2": {
+   "t0": {
+    "n": 6,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 42,
+    "k_any": 1,
+    "k_end": 1,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 41,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 29,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 32,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "all": {
+    "n": 150,
+    "k_any": 3,
+    "k_end": 1,
+    "k_limit": 2
+   }
+  },
+  "pooled": {
+   "t0": {
+    "n": 12,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 76,
+    "k_any": 5,
+    "k_end": 5,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 71,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 51,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 56,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "all": {
+    "n": 266,
+    "k_any": 9,
+    "k_end": 5,
+    "k_limit": 4
+   }
+  },
+  "D10_c1": {
+   "t0": {
+    "n": 3,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 19,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 17,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 10,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 15,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 64,
+    "k_any": 4,
+    "k_end": 2,
+    "k_limit": 2
+   }
+  },
+  "D10_straddle": {
+   "t0": {
+    "n": 3,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 15,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 13,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 12,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 9,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 52,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   }
+  },
+  "PR2_c1": {
+   "t0": {
+    "n": 3,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 22,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 22,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 16,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 18,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 81,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   }
+  },
+  "PR2_straddle": {
+   "t0": {
+    "n": 3,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 20,
+    "k_any": 1,
+    "k_end": 1,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 19,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 13,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 14,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "all": {
+    "n": 69,
+    "k_any": 3,
+    "k_end": 1,
+    "k_limit": 2
+   }
+  },
+  "pooled_c1": {
+   "t0": {
+    "n": 6,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 41,
+    "k_any": 2,
+    "k_end": 2,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 39,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 26,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "turn": {
+    "n": 33,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "all": {
+    "n": 145,
+    "k_any": 4,
+    "k_end": 2,
+    "k_limit": 2
+   }
+  },
+  "pooled_straddle": {
+   "t0": {
+    "n": 6,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "a_to_b": {
+    "n": 35,
+    "k_any": 3,
+    "k_end": 3,
+    "k_limit": 0
+   },
+   "b_to_a": {
+    "n": 32,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "carry": {
+    "n": 25,
+    "k_any": 0,
+    "k_end": 0,
+    "k_limit": 0
+   },
+   "turn": {
+    "n": 23,
+    "k_any": 2,
+    "k_end": 0,
+    "k_limit": 2
+   },
+   "all": {
+    "n": 121,
+    "k_any": 5,
+    "k_end": 3,
+    "k_limit": 2
+   }
+  }
+ },
+ "estimates": {
+  "D10": {
+   "any": {
+    "k": 6,
+    "n": 116,
+    "p": 0.05172413793103448,
+    "cp95": [
+     0.01921581370621808,
+     0.1091847719666255
+    ],
+    "cp95_upper_one_sided": 0.09953204461264444,
+    "jeffreys95": [
+     0.021874841470001224,
+     0.10349083098710876
+    ]
+   },
+   "end_only": {
+    "k": 4,
+    "n": 116,
+    "p": 0.034482758620689655,
+    "cp95": [
+     0.009473865093176157,
+     0.08593831005795627
+    ],
+    "cp95_upper_one_sided": 0.07716943865883791,
+    "jeffreys95": [
+     0.01174923404860058,
+     0.07989233671547194
+    ]
+   }
+  },
+  "PR2": {
+   "any": {
+    "k": 3,
+    "n": 150,
+    "p": 0.02,
+    "cp95": [
+     0.004143625281220548,
+     0.05733422228820578
+    ],
+    "cp95_upper_one_sided": 0.050877067978523934,
+    "jeffreys95": [
+     0.005664272648679448,
+     0.05240452980713092
+    ]
+   },
+   "end_only": {
+    "k": 1,
+    "n": 150,
+    "p": 0.006666666666666667,
+    "cp95": [
+     0.00016877114310994768,
+     0.03658316774058025
+    ],
+    "cp95_upper_one_sided": 0.03123381692094287,
+    "jeffreys95": [
+     0.0007202607061729607,
+     0.03073146120331807
+    ]
+   }
+  },
+  "pooled": {
+   "any": {
+    "k": 9,
+    "n": 266,
+    "p": 0.03383458646616541,
+    "cp95": [
+     0.0155858710411404,
+     0.0632547586070393
+    ],
+    "cp95_upper_one_sided": 0.05829854984490568,
+    "jeffreys95": [
+     0.016870785489481205,
+     0.060834813725012975
+    ]
+   },
+   "end_only": {
+    "k": 5,
+    "n": 266,
+    "p": 0.018796992481203006,
+    "cp95": [
+     0.006130811181819167,
+     0.04331832976239166
+    ],
+    "cp95_upper_one_sided": 0.03911424880931289,
+    "jeffreys95": [
+     0.007207708885241724,
+     0.040704915763813174
+    ]
+   }
+  },
+  "D10_c1": {
+   "any": {
+    "k": 4,
+    "n": 64,
+    "p": 0.0625,
+    "cp95": [
+     0.01729002738105528,
+     0.15236347342269677
+    ],
+    "cp95_upper_one_sided": 0.13733988081254386,
+    "jeffreys95": [
+     0.021461816044510102,
+     0.1417670427327127
+    ]
+   },
+   "end_only": {
+    "k": 2,
+    "n": 64,
+    "p": 0.03125,
+    "cp95": [
+     0.0038071813818723707,
+     0.10837052222451712
+    ],
+    "cp95_upper_one_sided": 0.09512171935033918,
+    "jeffreys95": [
+     0.006549701379759647,
+     0.09648125451702486
+    ]
+   }
+  },
+  "D10_straddle": {
+   "any": {
+    "k": 2,
+    "n": 52,
+    "p": 0.038461538461538464,
+    "cp95": [
+     0.004692289009270861,
+     0.13212840727680256
+    ],
+    "cp95_upper_one_sided": 0.11616746318033641,
+    "jeffreys95": [
+     0.008077338859074681,
+     0.11770136325762359
+    ]
+   },
+   "end_only": {
+    "k": 2,
+    "n": 52,
+    "p": 0.038461538461538464,
+    "cp95": [
+     0.004692289009270861,
+     0.13212840727680256
+    ],
+    "cp95_upper_one_sided": 0.11616746318033641,
+    "jeffreys95": [
+     0.008077338859074681,
+     0.11770136325762359
+    ]
+   }
+  },
+  "PR2_c1": {
+   "any": {
+    "k": 0,
+    "n": 81,
+    "p": 0.0,
+    "cp95": [
+     0.0,
+     0.04452026245632174
+    ],
+    "cp95_upper_one_sided": 0.03630878209190426,
+    "jeffreys95": [
+     0.0,
+     0.030442823973580477
+    ]
+   },
+   "end_only": {
+    "k": 0,
+    "n": 81,
+    "p": 0.0,
+    "cp95": [
+     0.0,
+     0.04452026245632174
+    ],
+    "cp95_upper_one_sided": 0.03630878209190426,
+    "jeffreys95": [
+     0.0,
+     0.030442823973580477
+    ]
+   }
+  },
+  "PR2_straddle": {
+   "any": {
+    "k": 3,
+    "n": 69,
+    "p": 0.043478260869565216,
+    "cp95": [
+     0.009057607358815037,
+     0.12184714936562367
+    ],
+    "cp95_upper_one_sided": 0.10855291465738341,
+    "jeffreys95": [
+     0.012395408495125281,
+     0.11148960784992486
+    ]
+   },
+   "end_only": {
+    "k": 1,
+    "n": 69,
+    "p": 0.014492753623188406,
+    "cp95": [
+     0.00036685744474083417,
+     0.0781235357401634
+    ],
+    "cp95_upper_one_sided": 0.066914328895333,
+    "jeffreys95": [
+     0.001568207353407074,
+     0.06573068803789849
+    ]
+   }
+  },
+  "pooled_c1": {
+   "any": {
+    "k": 4,
+    "n": 145,
+    "p": 0.027586206896551724,
+    "cp95": [
+     0.007566391078432725,
+     0.06912379800229997
+    ],
+    "cp95_upper_one_sided": 0.062012381343646,
+    "jeffreys95": [
+     0.009381617610322208,
+     0.06424742434770445
+    ]
+   },
+   "end_only": {
+    "k": 2,
+    "n": 145,
+    "p": 0.013793103448275862,
+    "cp95": [
+     0.001674795585644035,
+     0.04893579490394076
+    ],
+    "cp95_upper_one_sided": 0.04278054490656316,
+    "jeffreys95": [
+     0.0028770367009729827,
+     0.04350661035752754
+    ]
+   }
+  },
+  "pooled_straddle": {
+   "any": {
+    "k": 5,
+    "n": 121,
+    "p": 0.04132231404958678,
+    "cp95": [
+     0.013551310034428549,
+     0.0937990704658611
+    ],
+    "cp95_upper_one_sided": 0.08491713481680987,
+    "jeffreys95": [
+     0.015939701604439797,
+     0.08818337529634569
+    ]
+   },
+   "end_only": {
+    "k": 3,
+    "n": 121,
+    "p": 0.024793388429752067,
+    "cp95": [
+     0.005142470822601079,
+     0.07074783937263225
+    ],
+    "cp95_upper_one_sided": 0.06283076529423477,
+    "jeffreys95": [
+     0.007031259391171543,
+     0.06467874052697127
+    ]
+   }
+  }
+ },
+ "sensitivity": {
+  "D10_s28149_once": {
+   "k": 5,
+   "n": 116,
+   "p": 0.04310344827586207,
+   "cp95": [
+    0.014141556646640753,
+    0.09772483067518212
+   ],
+   "cp95_upper_one_sided": 0.08848944368717473,
+   "jeffreys95": [
+    0.01663465422387176,
+    0.09187773147612908
+   ]
+  },
+  "pooled_s28149_once": {
+   "k": 8,
+   "n": 266,
+   "p": 0.03007518796992481,
+   "cp95": [
+    0.013071959571157872,
+    0.058397787022798686
+   ],
+   "cp95_upper_one_sided": 0.053610083807150634,
+   "jeffreys95": [
+    0.014319072429757768,
+    0.05594224972848515
+   ]
+  },
+  "first_failure_D10": {
+   "k": 4,
+   "n": 97,
+   "p": 0.041237113402061855,
+   "cp95": [
+    0.011348272568834144,
+    0.10222746629841008
+   ],
+   "cp95_upper_one_sided": 0.09188095948885848,
+   "jeffreys95": [
+    0.014076816044533926,
+    0.09505503760273136
+   ]
+  },
+  "first_failure_PR2": {
+   "k": 2,
+   "n": 138,
+   "p": 0.014492753623188406,
+   "cp95": [
+    0.0017599840211347207,
+    0.05137107603619019
+   ],
+   "cp95_upper_one_sided": 0.044916777969811784,
+   "jeffreys95": [
+    0.0030235524801369216,
+    0.04567422180734067
+   ]
+  },
+  "first_failure_pooled": {
+   "k": 6,
+   "n": 235,
+   "p": 0.02553191489361702,
+   "cp95": [
+    0.00942614156705902,
+    0.05474102679439546
+   ],
+   "cp95_upper_one_sided": 0.04976838040105186,
+   "jeffreys95": [
+    0.010725625426827376,
+    0.051863315448244955
+   ]
+  }
+ },
+ "tour_level": {
+  "D10": {
+   "pass": 2,
+   "n": 6,
+   "cp95": [
+    0.04327186829274169,
+    0.7772219044964879
+   ],
+   "mean_planned_ops": 26.0
+  },
+  "PR2": {
+   "pass": 4,
+   "n": 6,
+   "cp95": [
+    0.22277809550351216,
+    0.9567281317072583
+   ],
+   "mean_planned_ops": 28.0
+  }
+ },
+ "heterogeneity": {
+  "D10_vs_PR2_any_one_sided_fisher": 0.14103000401124427,
+  "PR2_straddle_vs_c1_one_sided_fisher": 0.09503718483584256,
+  "D10_c1_vs_straddle_one_sided_fisher": 0.4428266109647123
+ },
+ "clean_run_rule_80pct": [
+  {
+   "failures_allowed": 0,
+   "solves": 14
+  },
+  {
+   "failures_allowed": 1,
+   "solves": 22
+  },
+  {
+   "failures_allowed": 2,
+   "solves": 30
+  }
+ ],
+ "projections": {
+  "PR2:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.5430652420637704,
+    "S_cp95": [
+     0.1679155547791128,
+     0.8820729576150496
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.09962205727804085,
+    "improvement_needed_x": 2.718582625756993,
+    "improvement_needed_x_cp95": [
+     0.5632393848586809,
+     7.793391028700279
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.36638354626198005,
+    "S_cp95": [
+     0.053159357163963444,
+     0.8135352482760234
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.03047550129247556,
+    "improvement_needed_x": 4.464539080032178,
+    "improvement_needed_x_cp95": [
+     0.924968850050923,
+     12.79854380144733
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.136976431603576,
+    "S_cp95": [
+     0.00299779340769684,
+     0.6645934263105243
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.005000864887497181,
+    "improvement_needed_x": 8.829438571213364,
+    "improvement_needed_x_cp95": [
+     1.8292942441331765,
+     25.311449686100254
+    ]
+   }
+  },
+  "PR2:end_only": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.8169795443776164,
+    "S_cp95": [
+     0.32423957697464345,
+     0.9949122920703295
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.6696476247315922,
+    "improvement_needed_x": 0.9061942085856644,
+    "improvement_needed_x_cp95": [
+     0.02294091486939254,
+     4.972718210734759
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.7171697535572977,
+    "S_cp95": [
+     0.15687986984501678,
+     0.9916464526980889
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.49006472997554773,
+    "improvement_needed_x": 1.4881796933440594,
+    "improvement_needed_x_cp95": [
+     0.03767426819980324,
+     8.16634910245965
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.5177843510913777,
+    "S_cp95": [
+     0.02554584136221767,
+     0.9835286784080395
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.2883420231754975,
+    "improvement_needed_x": 2.943146190404455,
+    "improvement_needed_x_cp95": [
+     0.07450772203413714,
+     16.150441615292387
+    ]
+   }
+  },
+  "pooled:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.35339136062314086,
+    "S_cp95": [
+     0.1388038769127283,
+     0.6220628633714531
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.00018641169970479154,
+    "improvement_needed_x": 4.599105945829499,
+    "improvement_needed_x_cp95": [
+     2.118573910986667,
+     8.598164387277484
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.18074191899008155,
+    "S_cp95": [
+     0.0388676542217318,
+     0.4580770841965027
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 4.145905731722799e-06,
+    "improvement_needed_x": 7.552791676746165,
+    "improvement_needed_x_cp95": [
+     3.479186517975656,
+     14.120167089956436
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.03381164428224816,
+    "S_cp95": [
+     0.0016127058648877362,
+     0.2131568502454308
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 1.490998446929126e-08,
+    "improvement_needed_x": 14.937020139270727,
+    "improvement_needed_x_cp95": [
+     6.8807245468301215,
+     27.925200272889168
+    ]
+   }
+  },
+  "pooled:end_only": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.5635767558492709,
+    "S_cp95": [
+     0.2622964616211998,
+     0.8304036399943644
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.04819725979220335,
+    "improvement_needed_x": 2.5550588587941663,
+    "improvement_needed_x_cp95": [
+     0.8333558380345143,
+     5.888222933442501
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.38941786745705637,
+    "S_cp95": [
+     0.11069867380012365,
+     0.7366523674114254
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.007369505878461746,
+    "improvement_needed_x": 4.195995375970091,
+    "improvement_needed_x_cp95": [
+     1.3685623056764966,
+     9.669818805295929
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.15455137655792034,
+    "S_cp95": [
+     0.012809063623078135,
+     0.5460041588150406
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.00039055449794189734,
+    "improvement_needed_x": 8.298344521817071,
+    "improvement_needed_x_cp95": [
+     2.706581036079017,
+     19.123826582230038
+    ]
+   }
+  },
+  "D10:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.20089378950829737,
+    "S_cp95": [
+     0.03037961412190971,
+     0.5563521954152574
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.0002358057712542605,
+    "improvement_needed_x": 7.03081713557843,
+    "improvement_needed_x_cp95": [
+     2.611988864075378,
+     14.841391203285363
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.07139279549898575,
+    "S_cp95": [
+     0.0031948121963178175,
+     0.38124197174485536
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 1.5736427807389042e-05,
+    "improvement_needed_x": 11.546221758703908,
+    "improvement_needed_x_cp95": [
+     4.289487562301429,
+     24.372984069470068
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.005374945680932364,
+    "S_cp95": [
+     1.1457847428444134e-05,
+     0.14819309186574575
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 3.2381282311089166e-07,
+    "improvement_needed_x": 22.834754925551803,
+    "improvement_needed_x_cp95": [
+     8.483242335746617,
+     48.20201184956294
+    ]
+   }
+  },
+  "D10:end_only": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.346296586495191,
+    "S_cp95": [
+     0.06617284824296586,
+     0.7500127933978543
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.010931712854845399,
+    "improvement_needed_x": 4.687211423718954,
+    "improvement_needed_x_cp95": [
+     1.2877742520537179,
+     11.681519830523868
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.17481297433685244,
+    "S_cp95": [
+     0.011494304784958406,
+     0.6230704574258521
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.0019355548829895763,
+    "improvement_needed_x": 7.6974811724692715,
+    "improvement_needed_x_cp95": [
+     2.114822047371882,
+     19.183747186283405
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.031650989424943356,
+    "S_cp95": [
+     0.00014454061902309325,
+     0.3919298857807311
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.00015398140916833558,
+    "improvement_needed_x": 15.223169950367868,
+    "improvement_needed_x_cp95": [
+     4.182445493608073,
+     37.939351478530625
+    ]
+   }
+  },
+  "PR2_c1:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 1.0,
+    "S_cp95": [
+     0.252518484138763,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     6.051600600394882
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 1.0,
+    "S_cp95": [
+     0.10399384479146867,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     9.938122579476888
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 1.0,
+    "S_cp95": [
+     0.011318628045754554,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     19.65444612661947
+    ]
+   }
+  },
+  "PR2_c1:end_only": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 1.0,
+    "S_cp95": [
+     0.252518484138763,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     6.051600600394882
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 1.0,
+    "S_cp95": [
+     0.10399384479146867,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     9.938122579476888
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 1.0,
+    "S_cp95": [
+     0.011318628045754554,
+     1.0
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 1.0,
+    "improvement_needed_x": 0.0,
+    "improvement_needed_x_cp95": [
+     0.0,
+     19.65444612661947
+    ]
+   }
+  },
+  "PR2_straddle:any": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.26097458160447873,
+    "S_cp95": [
+     0.019710102793228775,
+     0.7595963849727467
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.014545041729592034,
+    "improvement_needed_x": 5.909962229906506,
+    "improvement_needed_x_cp95": [
+     1.2311926998301623,
+     16.562577163170086
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.1097826694528103,
+    "S_cp95": [
+     0.0015683202079932578,
+     0.6362178895333201
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.0037782689956180615,
+    "improvement_needed_x": 9.705519739200385,
+    "improvement_needed_x_cp95": [
+     2.0219021012508382,
+     27.199568006667242
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.012600063353647961,
+    "S_cp95": [
+     2.8009113368170287e-06,
+     0.40847299093076356
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.0005445238868304614,
+    "improvement_needed_x": 19.19443167655079,
+    "improvement_needed_x_cp95": [
+     3.9986793888413747,
+     53.79209602006168
+    ]
+   }
+  },
+  "PR2_straddle:end_only": {
+   "6-move scramble": {
+    "ops": 30.22,
+    "S": 0.6432796604994273,
+    "S_cp95": [
+     0.08558739816162679,
+     0.9889727843918529
+    ],
+    "p_needed_for_80pct": 0.007356774743762284,
+    "p_value_if_S_80pct": 0.3992004211848468,
+    "improvement_needed_x": 1.9699874099688355,
+    "improvement_needed_x_cp95": [
+     0.049866613770101896,
+     10.619264346295685
+    ]
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "ops": 49.7,
+    "S": 0.4840532627910547,
+    "S_cp95": [
+     0.01754827999341553,
+     0.9819291123557098
+    ],
+    "p_needed_for_80pct": 0.004479745756835407,
+    "p_value_if_S_80pct": 0.26640405244389165,
+    "improvement_needed_x": 3.235173246400129,
+    "improvement_needed_x_cp95": [
+     0.08189246994230996,
+     17.439278919112503
+    ]
+   },
+   "full solve (about 20 moves)": {
+    "ops": 98.4,
+    "S": 0.23775326064835212,
+    "S_cp95": [
+     0.00033403839089714776,
+     0.9645386298687797
+    ],
+    "p_needed_for_80pct": 0.0022651496851913144,
+    "p_value_if_S_80pct": 0.1448450618071343,
+    "improvement_needed_x": 6.398143892183597,
+    "improvement_needed_x_cp95": [
+     0.1619572636365748,
+     34.489347989188225
+    ]
+   }
+  }
+ },
+ "rule_chances": {
+  "PR2:any": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 0.00019405645969305306,
+     "22 solves, <= 1 failures": 2.864302861458451e-05,
+     "30 solves, <= 2 failures": 3.7116636848526136e-06
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.1726088698253571,
+     "22 solves, <= 1 failures": 0.24930608908725582,
+     "30 solves, <= 2 failures": 0.29639230264744915
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.4166840402468762e-11,
+     "22 solves, <= 1 failures": 9.850655092545415e-16,
+     "30 solves, <= 2 failures": 6.129325777262087e-20
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 7.854227323751598e-07,
+     "22 solves, <= 1 failures": 9.957991869415549e-09,
+     "30 solves, <= 2 failures": 1.1211215150029965e-10
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.05562489993887324,
+     "22 solves, <= 1 failures": 0.06449031772864648,
+     "30 solves, <= 2 failures": 0.06292614420877059
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.4391832228086873e-18,
+     "22 solves, <= 1 failures": 3.6056254476068444e-26,
+     "30 solves, <= 2 failures": 8.10880187541439e-34
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 8.185437070081193e-13,
+     "22 solves, <= 1 failures": 1.4162178898587557e-17,
+     "30 solves, <= 2 failures": 2.194679715745482e-22
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.003279325885884965,
+     "22 solves, <= 1 failures": 0.0015105113268767414,
+     "30 solves, <= 2 failures": 0.0006029260645780203
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 4.733951489306929e-36,
+     "22 solves, <= 1 failures": 2.2595078654293477e-52,
+     "30 solves, <= 2 failures": 9.692128423294986e-69
+    }
+   }
+  },
+  "PR2:end_only": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 0.059014204675669556,
+     "22 solves, <= 1 failures": 0.06943650077144434,
+     "30 solves, <= 2 failures": 0.06869281878608173
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.9310803304791235,
+     "22 solves, <= 1 failures": 0.9944118847609891,
+     "30 solves, <= 2 failures": 0.9995175931537568
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.419463853464496e-07,
+     "22 solves, <= 1 failures": 8.12403864725921e-10,
+     "30 solves, <= 2 failures": 4.136988349146538e-12
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 0.009521546886277,
+     "22 solves, <= 1 failures": 0.006447411486645955,
+     "30 solves, <= 2 failures": 0.003752990167380256
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.8891930864277683,
+     "22 solves, <= 1 failures": 0.9855731245618284,
+     "30 solves, <= 2 failures": 0.9980008222263091
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 5.469417613404049e-12,
+     "22 solves, <= 1 failures": 2.3926626849632666e-16,
+     "30 solves, <= 2 failures": 9.36962220843476e-21
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 9.956000039101336e-05,
+     "22 solves, <= 1 failures": 1.1053174441191353e-05,
+     "30 solves, <= 2 failures": 1.0795370390558114e-06
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.7925348903450911,
+     "22 solves, <= 1 failures": 0.9495977000304763,
+     "30 solves, <= 2 failures": 0.9869809555600079
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 5.0406083295566233e-23,
+     "22 solves, <= 1 failures": 7.681140820773236e-33,
+     "30 solves, <= 2 failures": 1.0513883386737284e-42
+    }
+   }
+  },
+  "pooled:any": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 4.7378683959656126e-07,
+     "22 solves, <= 1 failures": 4.754399970167518e-09,
+     "30 solves, <= 2 failures": 4.239297566060107e-11
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.0012992114860823827,
+     "22 solves, <= 1 failures": 0.00041850049692573725,
+     "30 solves, <= 2 failures": 0.00011743721456259086
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 9.854222207034348e-13,
+     "22 solves, <= 1 failures": 1.8669315259368175e-17,
+     "30 solves, <= 2 failures": 3.167849470902228e-22
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 3.9703102597746524e-11,
+     "22 solves, <= 1 failures": 4.554214782079366e-15,
+     "30 solves, <= 2 failures": 4.672889135320466e-19
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.7911828721487675e-05,
+     "22 solves, <= 1 failures": 9.385208166052267e-07,
+     "30 solves, <= 2 failures": 4.3443470255297926e-08
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.7957117584901285e-20,
+     "22 solves, <= 1 failures": 5.097513469892217e-29,
+     "30 solves, <= 2 failures": 1.2993915974852944e-37
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 2.5522785950436295e-21,
+     "22 solves, <= 1 failures": 2.7451549957317154e-30,
+     "30 solves, <= 2 failures": 2.6516555729362798e-39
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 3.9975151513940373e-10,
+     "22 solves, <= 1 failures": 1.4005903817794573e-13,
+     "30 solves, <= 2 failures": 4.384870217617073e-17
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 8.049563204281787e-40,
+     "22 solves, <= 1 failures": 5.016630156133557e-58,
+     "30 solves, <= 2 failures": 2.809832023789282e-76
+    }
+   }
+  },
+  "pooled:end_only": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 0.00032609415826199083,
+     "22 solves, <= 1 failures": 5.98573011503694e-05,
+     "30 solves, <= 2 failures": 9.628717753233245e-06
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.07413946004466652,
+     "22 solves, <= 1 failures": 0.09208397334235174,
+     "30 solves, <= 2 failures": 0.09578723927672786
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 7.296154939084038e-09,
+     "22 solves, <= 1 failures": 1.0277996245447662e-11,
+     "30 solves, <= 2 failures": 1.2914727107911345e-14
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.8442603868560159e-06,
+     "22 solves, <= 1 failures": 3.4618744102560667e-08,
+     "30 solves, <= 2 failures": 5.76374769465343e-10
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.013857224232153688,
+     "22 solves, <= 1 failures": 0.01065240129954,
+     "30 solves, <= 2 failures": 0.007014709983137288
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 4.1494816773217174e-14,
+     "22 solves, <= 1 failures": 1.6630785210159518e-19,
+     "30 solves, <= 2 failures": 5.97451362458708e-25
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 4.436293657456368e-12,
+     "22 solves, <= 1 failures": 1.7524034211580909e-16,
+     "30 solves, <= 2 failures": 6.196953215258379e-21
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.000209287509153679,
+     "22 solves, <= 1 failures": 3.189368328506854e-05,
+     "30 solves, <= 2 failures": 4.265955813895013e-06
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 3.2006881310787864e-27,
+     "22 solves, <= 1 failures": 3.9350018784049817e-39,
+     "30 solves, <= 2 failures": 4.3467725437507875e-51
+    }
+   }
+  },
+  "D10:any": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 1.743938456421812e-10,
+     "22 solves, <= 1 failures": 4.095043710501025e-14,
+     "30 solves, <= 2 failures": 8.595829218657216e-18
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.0002722057445158992,
+     "22 solves, <= 1 failures": 4.633217472088702e-05,
+     "30 solves, <= 2 failures": 6.915556580566423e-06
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 5.703632629852504e-22,
+     "22 solves, <= 1 failures": 2.909844622002903e-31,
+     "30 solves, <= 2 failures": 1.3333194268186684e-40
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 8.936375906881535e-17,
+     "22 solves, <= 1 failures": 1.7318565661003444e-23,
+     "30 solves, <= 2 failures": 3.0114711444366678e-30
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.3702818271816647e-06,
+     "22 solves, <= 1 failures": 2.244678724872382e-08,
+     "30 solves, <= 2 failures": 3.262774665637204e-10
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.1540766967526038e-35,
+     "22 solves, <= 1 failures": 8.599005828309914e-52,
+     "30 solves, <= 2 failures": 5.758046595109927e-68
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.679720857423473e-32,
+     "22 solves, <= 1 failures": 4.764797117227257e-47,
+     "30 solves, <= 2 failures": 1.2146303601320623e-61
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 2.4637204481635574e-12,
+     "22 solves, <= 1 failures": 7.304186491567932e-17,
+     "30 solves, <= 2 failures": 1.938938614257531e-21
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 6.721132993369791e-70,
+     "22 solves, <= 1 failures": 3.8333781619921563e-103,
+     "30 solves, <= 2 failures": 1.9650093715504807e-136
+    }
+   }
+  },
+  "D10:end_only": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 3.5667687190429213e-07,
+     "22 solves, <= 1 failures": 3.137252446807232e-09,
+     "30 solves, <= 2 failures": 2.4527569095334505e-11
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.017822203591193058,
+     "22 solves, <= 1 failures": 0.014869742544759425,
+     "30 solves, <= 2 failures": 0.010599993985091464
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 3.086864698338139e-17,
+     "22 solves, <= 1 failures": 3.534778327141286e-24,
+     "30 solves, <= 2 failures": 3.632282940777895e-31
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 2.4890365260128112e-11,
+     "22 solves, <= 1 failures": 2.2760613236615104e-15,
+     "30 solves, <= 2 failures": 1.8620867921353096e-19
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.0013289854873211964,
+     "22 solves, <= 1 failures": 0.00043194361179501,
+     "30 solves, <= 2 failures": 0.00012228626502596224
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 7.026805343522091e-28,
+     "22 solves, <= 1 failures": 4.052921797014983e-40,
+     "30 solves, <= 2 failures": 2.1004469763862485e-52
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.0125630410941266e-21,
+     "22 solves, <= 1 failures": 6.874362915394825e-31,
+     "30 solves, <= 2 failures": 4.191564599388631e-40
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 2.0179822096321446e-06,
+     "22 solves, <= 1 failures": 3.947237877580278e-08,
+     "30 solves, <= 2 failures": 6.847254427322278e-10
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.73723569686967e-54,
+     "22 solves, <= 1 failures": 5.036755552542256e-80,
+     "30 solves, <= 2 failures": 1.312458321176141e-105
+    }
+   }
+  },
+  "PR2_c1:any": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 4.286515815947452e-09,
+     "22 solves, <= 1 failures": 4.6859537916972295e-12,
+     "30 solves, <= 2 failures": 4.571014821125707e-15
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.7302421570047566e-14,
+     "22 solves, <= 1 failures": 4.510027192809191e-20,
+     "30 solves, <= 2 failures": 1.0539033631866238e-25
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 5.663866866477528e-28,
+     "22 solves, <= 1 failures": 2.9334218549185942e-40,
+     "30 solves, <= 2 failures": 1.3651202766207846e-52
+    }
+   }
+  },
+  "PR2_c1:end_only": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 4.286515815947452e-09,
+     "22 solves, <= 1 failures": 4.6859537916972295e-12,
+     "30 solves, <= 2 failures": 4.571014821125707e-15
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.7302421570047566e-14,
+     "22 solves, <= 1 failures": 4.510027192809191e-20,
+     "30 solves, <= 2 failures": 1.0539033631866238e-25
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 1.0,
+     "22 solves, <= 1 failures": 1.0,
+     "30 solves, <= 2 failures": 1.0
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 5.663866866477528e-28,
+     "22 solves, <= 1 failures": 2.9334218549185942e-40,
+     "30 solves, <= 2 failures": 1.3651202766207846e-52
+    }
+   }
+  },
+  "PR2_straddle:any": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 6.797902634330881e-09,
+     "22 solves, <= 1 failures": 9.258917116458211e-12,
+     "30 solves, <= 2 failures": 1.1249403459192984e-14
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.021289254259013204,
+     "22 solves, <= 1 failures": 0.018788262914895656,
+     "30 solves, <= 2 failures": 0.01413886581375351
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.3355017129351794e-24,
+     "22 solves, <= 1 failures": 3.331506110053272e-35,
+     "30 solves, <= 2 failures": 7.466024471919847e-46
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 3.6937969218498893e-14,
+     "22 solves, <= 1 failures": 1.3981568413368226e-19,
+     "30 solves, <= 2 failures": 4.743735315463227e-25
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.0017802552431834112,
+     "22 solves, <= 1 failures": 0.0006489454845611376,
+     "30 solves, <= 2 failures": 0.00020573533776616489
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 5.44610911067151e-40,
+     "22 solves, <= 1 failures": 2.7919108569510125e-58,
+     "30 solves, <= 2 failures": 1.2863101157987e-76
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 2.542249688750997e-27,
+     "22 solves, <= 1 failures": 2.786088544936649e-39,
+     "30 solves, <= 2 failures": 2.7434310625792454e-51
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 3.599870146508818e-06,
+     "22 solves, <= 1 failures": 9.167473463391875e-08,
+     "30 solves, <= 2 failures": 2.0685760205162326e-09
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.8289046308549785e-78,
+     "22 solves, <= 1 failures": 5.441368135078663e-116,
+     "30 solves, <= 2 failures": 1.45502021497554e-153
+    }
+   }
+  },
+  "PR2_straddle:end_only": {
+   "6-move scramble": {
+    "point": {
+     "14 solves, <= 0 failures": 0.002077770034655276,
+     "22 solves, <= 1 failures": 0.0008041953565791112,
+     "30 solves, <= 2 failures": 0.00027047424594888353
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.8562109256994641,
+     "22 solves, <= 1 failures": 0.9757325387599292,
+     "30 solves, <= 2 failures": 0.9956422779014686
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 1.1317162130544515e-15,
+     "22 solves, <= 1 failures": 7.691569368060659e-22,
+     "30 solves, <= 2 failures": 4.68869314659975e-28
+    }
+   },
+   "10-move scramble (stage S, L_s = 10)": {
+    "point": {
+     "14 solves, <= 0 failures": 3.877074319093696e-05,
+     "22 solves, <= 1 failures": 2.8570648761427337e-06,
+     "30 solves, <= 2 failures": 1.8567783032327983e-07
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.7746792212223335,
+     "22 solves, <= 1 failures": 0.9405913695738313,
+     "30 solves, <= 2 failures": 0.9833497586389667
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 2.6259337986431195e-25,
+     "22 solves, <= 1 failures": 2.910797658142193e-36,
+     "30 solves, <= 2 failures": 2.8987730112571164e-47
+    }
+   },
+   "full solve (about 20 moves)": {
+    "point": {
+     "14 solves, <= 0 failures": 1.8440417287762037e-09,
+     "22 solves, <= 1 failures": 1.3467545884674177e-12,
+     "30 solves, <= 2 failures": 8.781325337877163e-16
+    },
+    "cp95_low_p": {
+     "14 solves, <= 0 failures": 0.6032186524452475,
+     "22 solves, <= 1 failures": 0.8173914855655442,
+     "30 solves, <= 2 failures": 0.9109433761300769
+    },
+    "cp95_high_p": {
+     "14 solves, <= 0 failures": 2.153522241841804e-49,
+     "22 solves, <= 1 failures": 2.1979014938811924e-72,
+     "30 solves, <= 2 failures": 2.0160801692543174e-95
+    }
+   }
+  }
+ },
+ "futility": {
+  "PR2:any": {
+   "S_stage_S": 0.36638354626198005,
+   "S_stage_R": 0.136976431603576,
+   "stage_S": {
+    "3": {
+     "expected_passes": 1.0991506387859402,
+     "P_at_least_one": 0.7456221224213517
+    },
+    "10": {
+     "expected_passes": 3.6638354626198004,
+     "P_at_least_one": 0.9895704765535412
+    },
+    "20": {
+     "expected_passes": 7.327670925239601,
+     "P_at_least_one": 0.9998912250406797
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 4.10929294810728,
+     "P_at_least_one": 0.9879585251745119
+    }
+   }
+  },
+  "PR2:end_only": {
+   "S_stage_S": 0.7171697535572977,
+   "S_stage_R": 0.5177843510913777,
+   "stage_S": {
+    "3": {
+     "expected_passes": 2.1515092606718933,
+     "P_at_least_one": 0.9773755747178295
+    },
+    "10": {
+     "expected_passes": 7.171697535572977,
+     "P_at_least_one": 0.999996724643933
+    },
+    "20": {
+     "expected_passes": 14.343395071145954,
+     "P_at_least_one": 0.999999999989272
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 15.533530532741329,
+     "P_at_least_one": 0.9999999996857762
+    }
+   }
+  },
+  "pooled:any": {
+   "S_stage_S": 0.18074191899008155,
+   "S_stage_R": 0.03381164428224816,
+   "stage_S": {
+    "3": {
+     "expected_passes": 0.5422257569702447,
+     "P_at_least_one": 0.45012724530345904
+    },
+    "10": {
+     "expected_passes": 1.8074191899008154,
+     "P_at_least_one": 0.8637905188059536
+    },
+    "20": {
+     "expected_passes": 3.614838379801631,
+     "P_at_least_one": 0.9814469772328487
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 1.0143493284674447,
+     "P_at_least_one": 0.6436686978413517
+    }
+   }
+  },
+  "pooled:end_only": {
+   "S_stage_S": 0.38941786745705637,
+   "S_stage_R": 0.15455137655792034,
+   "stage_S": {
+    "3": {
+     "expected_passes": 1.1682536023711692,
+     "P_at_least_one": 0.7723685450977553
+    },
+    "10": {
+     "expected_passes": 3.8941786745705635,
+     "P_at_least_one": 0.9927982023636156
+    },
+    "20": {
+     "expected_passes": 7.788357349141127,
+     "P_at_least_one": 0.9999481341108045
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 4.63654129673761,
+     "P_at_least_one": 0.9935044393727238
+    }
+   }
+  },
+  "D10:any": {
+   "S_stage_S": 0.07139279549898575,
+   "S_stage_R": 0.005374945680932364,
+   "stage_S": {
+    "3": {
+     "expected_passes": 0.21417838649695725,
+     "P_at_least_one": 0.1992514769198208
+    },
+    "10": {
+     "expected_passes": 0.7139279549898575,
+     "P_at_least_one": 0.5232173010827889
+    },
+    "20": {
+     "expected_passes": 1.427855909979715,
+     "P_at_least_one": 0.77267825801322
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 0.16124837042797094,
+     "P_at_least_one": 0.14928940119417466
+    }
+   }
+  },
+  "D10:end_only": {
+   "S_stage_S": 0.17481297433685244,
+   "S_stage_R": 0.031650989424943356,
+   "stage_S": {
+    "3": {
+     "expected_passes": 0.5244389230105573,
+     "P_at_least_one": 0.43810240539548706
+    },
+    "10": {
+     "expected_passes": 1.7481297433685246,
+     "P_at_least_one": 0.853605786814853
+    },
+    "20": {
+     "expected_passes": 3.496259486737049,
+     "P_at_least_one": 0.9785687343459017
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 0.9495296827483006,
+     "P_at_least_one": 0.6189715585553488
+    }
+   }
+  },
+  "PR2_c1:any": {
+   "S_stage_S": 1.0,
+   "S_stage_R": 1.0,
+   "stage_S": {
+    "3": {
+     "expected_passes": 3.0,
+     "P_at_least_one": 1.0
+    },
+    "10": {
+     "expected_passes": 10.0,
+     "P_at_least_one": 1.0
+    },
+    "20": {
+     "expected_passes": 20.0,
+     "P_at_least_one": 1.0
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 30.0,
+     "P_at_least_one": 1.0
+    }
+   }
+  },
+  "PR2_c1:end_only": {
+   "S_stage_S": 1.0,
+   "S_stage_R": 1.0,
+   "stage_S": {
+    "3": {
+     "expected_passes": 3.0,
+     "P_at_least_one": 1.0
+    },
+    "10": {
+     "expected_passes": 10.0,
+     "P_at_least_one": 1.0
+    },
+    "20": {
+     "expected_passes": 20.0,
+     "P_at_least_one": 1.0
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 30.0,
+     "P_at_least_one": 1.0
+    }
+   }
+  },
+  "PR2_straddle:any": {
+   "S_stage_S": 0.1097826694528103,
+   "S_stage_R": 0.012600063353647961,
+   "stage_S": {
+    "3": {
+     "expected_passes": 0.3293480083584309,
+     "P_at_least_one": 0.29451443129949495
+    },
+    "10": {
+     "expected_passes": 1.097826694528103,
+     "P_at_least_one": 0.6874205319575972
+    },
+    "20": {
+     "expected_passes": 2.195653389056206,
+     "P_at_least_one": 0.9022940761583285
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 0.37800190060943883,
+     "P_at_least_one": 0.316414486590584
+    }
+   }
+  },
+  "PR2_straddle:end_only": {
+   "S_stage_S": 0.4840532627910547,
+   "S_stage_R": 0.23775326064835212,
+   "stage_S": {
+    "3": {
+     "expected_passes": 1.452159788373164,
+     "P_at_least_one": 0.8626544442216766
+    },
+    "10": {
+     "expected_passes": 4.840532627910547,
+     "P_at_least_one": 0.9986632545834154
+    },
+    "20": {
+     "expected_passes": 9.681065255821094,
+     "P_at_least_one": 0.9999982131116912
+    }
+   },
+   "stage_R": {
+    "30": {
+     "expected_passes": 7.132597819450563,
+     "P_at_least_one": 0.9997096864823399
+    }
+   }
+  }
+ },
+ "per_skill_mc": {
+  "PR2": {
+   "S_point": 0.13527530013478364,
+   "S_median": 0.04102521283309703,
+   "S_jeffreys_mc95": [
+    0.0009888802199168863,
+    0.317489395310812
+   ],
+   "draws": 200000,
+   "seed": 20261219
+  },
+  "pooled": {
+   "S_point": 0.0310664734208597,
+   "S_median": 0.015872170340977588,
+   "S_jeffreys_mc95": [
+    0.0008097187818873973,
+    0.11662586775156103
+   ],
+   "draws": 200000,
+   "seed": 20261219
+  },
+  "D10": {
+   "S_point": 0.004299343740684402,
+   "S_median": 0.0009363400869516088,
+   "S_jeffreys_mc95": [
+    2.249205657608501e-06,
+    0.04200022467975569
+   ],
+   "draws": 200000,
+   "seed": 20261219
+  }
+ }
+}

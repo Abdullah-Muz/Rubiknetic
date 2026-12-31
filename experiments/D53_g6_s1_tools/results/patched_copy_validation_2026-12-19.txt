@@ -1,0 +1,74 @@
+D53 patched-copy validation, 2026-12-19 (WSL, one process).
+Copy: git worktree of 40916b4 in the session scratchpad; experiments/E9_scored_g4/pilot_r2/ deleted unread from the copy;
+the D53 folder and src/rubiknetic/g6/{g4_freeze,seq_tour_adapter}.py copied in; patches 0001-0004 applied with git apply.
+Runner script:
+  | #!/bin/bash
+  | set -e
+  | V=/mnt/c/Users/abdul/AppData/Local/Temp/claude/s/680424942973/scratchpad/d53/validate
+  | cd "$V"
+  | test "$(pwd)" = "$V"
+  | test -f experiments/D53_g6_s1_tools/real_start.py
+  | test ! -e experiments/E9_scored_g4/pilot_r2
+  | free -g | sed -n 2p
+  | grep -c "D53RS" experiments/D49_g6_offline/g6_exec.py
+  | set +e
+  | PYTHONPATH="$V/src" OMP_NUM_THREADS=1 timeout 3000 /usr/bin/time -f "MAXRSS_KB %M WALL %e" \
+  |   /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -q -p no:cacheprovider -o addopts="" -rs \
+  |   experiments/D53_g6_s1_tools \
+  |   experiments/D49_g6_offline/test_d49_exec.py experiments/D49_g6_offline/test_d49_rerun.py \
+  |   experiments/D49_g6_offline/test_d49_integrity.py experiments/D49_g6_offline/test_d49_seed_audit.py \
+  |   experiments/D49_g6_offline/test_d49_docs_consistency.py \
+  |   --deselect experiments/D49_g6_offline/test_d49_seed_audit.py::test_registry_matches_committed_constants \
+  |   --deselect experiments/D49_g6_offline/test_d49_exec.py::test_spawned_pool_path
+  | echo "PYTEST_EXIT $?"
+Output:
+  > Mem:              14           8           0           0           5           5
+  > 2
+  > ........................................................................ [ 33%]
+  > ........................................................................ [ 66%]
+  > ....................................................................F.s. [ 99%]
+  > ..                                                                       [100%]
+  > =================================== FAILURES ===================================
+  > _______________________ test_backticked_file_names_exist _______________________
+  > 
+  >     def test_backticked_file_names_exist():
+  >         pat = re.compile(r"`([A-Za-z0-9_./<>*-]+\.(?:py|sh|md|json|jsonl|txt))`")
+  >         import os
+  >         names: set[str] = set()
+  >         for top, depth in ((REPO / "experiments", 3), (REPO / "src", 4), (REPO / "docs", 1), (REPO, 0)):
+  >             base_n = len(top.parts)
+  >             for root, dirs, files in os.walk(top):
+  >                 # never list the pilot's run folders (pilot_r2/run, pilot_r2/logs), large result trees or git data
+  >                 dirs[:] = [x for x in dirs if x not in ("pilot_r2", "run", "logs", ".git", "compiled", "__pycache__")]
+  >                 if len(Path(root).parts) - base_n >= depth:
+  >                     dirs[:] = []
+  >                 names.update(files)
+  >         bad = []
+  >         for d in DOCS:
+  >             if not d.is_file():
+  >                 continue
+  >             for i, line in enumerate(d.read_text(encoding="utf-8").splitlines(), 1):
+  >                 for m in pat.finditer(line):
+  >                     f = m.group(1)
+  >                     base = f.split("/")[-1]
+  >                     if any(c in f for c in "<>*") or "xx" in base or re.search(r"\d+-\d+\.json$", base):
+  >                         continue                                       # a pattern, not a file
+  >                     if base in RUNTIME_NAMES or base in OTHER_BRANCH_FILES or (REPO / f).exists() or base in names \
+  >                             or any((e / f).is_file() for e in (REPO / "experiments").iterdir() if e.is_dir()):
+  >                         continue
+  >                     bad.append(f"{d.name}:{i} {f}")
+  > >       assert not bad, "\n".join(bad)
+  > E       AssertionError: PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:166 pilot_r2/check_plans.py
+  > E       assert not ['PHASE_6_G6_PREREGISTRATION_DRAFT_v1.md:166 pilot_r2/check_plans.py']
+  > 
+  > experiments/D49_g6_offline/test_d49_docs_consistency.py:433: AssertionError
+  > =========================== short test summary info ============================
+  > SKIPPED [1] experiments/D49_g6_offline/test_d49_docs_consistency.py:479: only meaningful when the whole D49 directory is collected
+  > 1 failed, 216 passed, 1 skipped, 2 deselected in 201.38s (0:03:21)
+  > Command exited with non-zero status 1
+  > MAXRSS_KB 132588 WALL 208.81
+  > PYTEST_EXIT 1
+Reading: the one failure (test_backticked_file_names_exist: draft v1 line 166 names pilot_r2/check_plans.py) comes from deleting
+pilot_r2 in the copy, not from a patch (the test checks only that the named file exists). The patched-CLI test (0001) and the
+patched-registry test (0004) ran instead of skipping. Deselected: test_registry_matches_committed_constants (reads pilot_r2/trials.json)
+and test_spawned_pool_path (spawns worker processes; one-process rule).

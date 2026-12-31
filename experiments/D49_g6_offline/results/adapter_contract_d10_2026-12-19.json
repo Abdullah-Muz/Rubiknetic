@@ -1,0 +1,663 @@
+{
+ "by_status": {
+  "derivable": [
+   "A7d_log",
+   "B_start_posture_minus_plan_rad",
+   "audit_violations",
+   "cinA_t0_minus_plan_nominal_mm",
+   "fault",
+   "final_observed_state",
+   "first_unsupported_t",
+   "fuse",
+   "handoff_logs",
+   "handoffs_completed",
+   "hold",
+   "magnets",
+   "missed_detections",
+   "model_audit",
+   "moves",
+   "numerical_failures",
+   "online_decisions",
+   "online_rules",
+   "ops",
+   "ops_completed",
+   "phase_end_core_pose",
+   "phases",
+   "plan",
+   "plan_meta",
+   "recentre",
+   "residual_end_max_deg",
+   "retries",
+   "rezero",
+   "safe_stop",
+   "seed",
+   "signals_thresholds",
+   "sim_time_s",
+   "stages",
+   "state_label",
+   "state_matches_expected",
+   "state_unchanged",
+   "state_valid_after",
+   "stop_after",
+   "stop_mode",
+   "t0",
+   "t0_observed_state",
+   "t0_solved",
+   "turn_logs",
+   "unsupported_steps_total",
+   "void"
+  ],
+  "derivable_from_executor_record": [
+   "g6.execution_order",
+   "g6.over_per_solve_wall_cap",
+   "g6.retry_budget"
+  ],
+  "legacy_read_only": [
+   "aborted",
+   "harness_error"
+  ],
+  "missing": [
+   "carry_logs"
+  ],
+  "only_on_exception": [
+   "fail_reasons",
+   "harness_exception"
+  ],
+  "runner_supplied_from_config": [
+   "g6.estimate",
+   "g6.per_solve_wall_cap_h",
+   "g6.seed_guard"
+  ],
+  "runner_supplied_from_plan_spec": [
+   "g6.draw_rule",
+   "g6.draw_seed",
+   "g6.label",
+   "g6.plan",
+   "g6.plan_sha256",
+   "g6.plan_spec",
+   "g6.plan_spec_sha256",
+   "g6.r",
+   "g6.recolouring",
+   "g6.schema",
+   "g6.scramble",
+   "g6.solution",
+   "g6.solver",
+   "g6.trial_seed"
+  ],
+  "runner_writes": [
+   "array_files",
+   "draw_seed",
+   "experiment",
+   "failure_reason",
+   "free_mem_gb_start",
+   "load_retries",
+   "loadavg_start",
+   "manifest_commit",
+   "peak_rss_mb",
+   "plan_sha256",
+   "replacement_r",
+   "runner",
+   "scored",
+   "smoke",
+   "spec",
+   "start_head",
+   "start_k",
+   "trial_id",
+   "wall_s"
+  ],
+  "runner_writes (absent in the committed records)": [
+   "mem_wait"
+  ]
+ },
+ "fields": {
+  "A7d_log": {
+   "needed_by": "criteria 5.3 A7d-drop / 8 thresholds, hidden-reset (t_sep monotonic)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "B_start_posture_minus_plan_rad": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "aborted": {
+   "needed_by": "criteria 5.1 harness (no writer in the scored path)",
+   "present_in": 0,
+   "source": "legacy",
+   "status": "legacy_read_only"
+  },
+  "array_files": {
+   "needed_by": "integrity array_problems, R10 array comparison",
+   "present_in": 6,
+   "source": "files",
+   "status": "runner_writes"
+  },
+  "audit_violations": {
+   "needed_by": "criteria 5.1 edit-audit, H3",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "carry_logs": {
+   "needed_by": "criteria 8 thresholds D42 rules (scored records must carry it, P-197)",
+   "present_in": 0,
+   "reason": "D10 ran at e3fa63b, before the D42 executor (P-193..P-195) added carry_logs; criteria judge such smoke records as before D42 (criteria.d42_online_failures); a SCORED record without it fails (P-197 (1)). The current seq_tour writes it (seq_tour.py 1113-1149).",
+   "source": "executor",
+   "status": "missing"
+  },
+  "cinA_t0_minus_plan_nominal_mm": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "draw_seed": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "experiment": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "fail_reasons": {
+   "needed_by": "",
+   "present_in": 0,
+   "source": "exception",
+   "status": "only_on_exception"
+  },
+  "failure_reason": {
+   "needed_by": "integrity record_problems (present)",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "fault": {
+   "needed_by": "integrity binding (must be None), 5.1 harness",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "final_observed_state": {
+   "needed_by": "5.4 final-state, recolouring, H3",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "first_unsupported_t": {
+   "needed_by": "criteria 5.3 support",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "free_mem_gb_start": {
+   "needed_by": "integrity record_problems (present)",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "fuse": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "g6.draw_rule": {
+   "needed_by": "binding, 5.4 scramble, stage key",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.draw_seed": {
+   "needed_by": "binding, 5.4 scramble",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.estimate": {
+   "needed_by": "",
+   "present_in": 0,
+   "source": "g6_runner",
+   "status": "runner_supplied_from_config"
+  },
+  "g6.execution_order": {
+   "needed_by": "every order-dependent check (review IR-11)",
+   "present_in": 0,
+   "source": "g6_derived",
+   "status": "derivable_from_executor_record"
+  },
+  "g6.label": {
+   "needed_by": "",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.over_per_solve_wall_cap": {
+   "needed_by": "runner log; R10 host field",
+   "present_in": 0,
+   "source": "g6_derived",
+   "status": "derivable_from_executor_record"
+  },
+  "g6.per_solve_wall_cap_h": {
+   "needed_by": "",
+   "present_in": 0,
+   "source": "g6_runner",
+   "status": "runner_supplied_from_config"
+  },
+  "g6.plan": {
+   "needed_by": "binding",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.plan_sha256": {
+   "needed_by": "binding",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.plan_spec": {
+   "needed_by": "binding",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.plan_spec_sha256": {
+   "needed_by": "binding",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.r": {
+   "needed_by": "binding, draw rule",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.recolouring": {
+   "needed_by": "5.4 scramble / final-state",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.retry_budget": {
+   "needed_by": "C7 check (config vs record)",
+   "present_in": 0,
+   "source": "g6_derived",
+   "status": "derivable_from_executor_record"
+  },
+  "g6.schema": {
+   "needed_by": "",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.scramble": {
+   "needed_by": "binding (every field, RS-1), 5.4 scramble, recolouring",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.seed_guard": {
+   "needed_by": "",
+   "present_in": 0,
+   "source": "g6_runner",
+   "status": "runner_supplied_from_config"
+  },
+  "g6.solution": {
+   "needed_by": "binding, 5.4 sequence",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.solver": {
+   "needed_by": "",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "g6.trial_seed": {
+   "needed_by": "binding, draw rule recomputation",
+   "present_in": 0,
+   "source": "g6_spec",
+   "status": "runner_supplied_from_plan_spec"
+  },
+  "handoff_logs": {
+   "needed_by": "criteria 5.3 retries / A7d (ordered: g6.execution_order)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "handoffs_completed": {
+   "needed_by": "5.4 ops-completed, 5.3 A7d",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "harness_error": {
+   "needed_by": "criteria 5.1 harness (seq_tour main() only)",
+   "present_in": 0,
+   "source": "legacy",
+   "status": "legacy_read_only"
+  },
+  "harness_exception": {
+   "needed_by": "both scorers 5.1 harness, binding exemption",
+   "present_in": 0,
+   "source": "exception",
+   "status": "only_on_exception"
+  },
+  "hold": {
+   "needed_by": "integrity binding (R3), hold parity (R7)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "load_retries": {
+   "needed_by": "integrity record_problems (present)",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "loadavg_start": {
+   "needed_by": "integrity record_problems (present)",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "magnets": {
+   "needed_by": "criteria 5.1 magnets, hidden-reset (sim_steps)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "manifest_commit": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "mem_wait": {
+   "needed_by": "integrity record_problems (scored: present)",
+   "present_in": 0,
+   "reason": "D10 records were written at e3fa63b without mem_wait (integrity.record_problems accepts that in smoke mode only); g6_exec.run_job always writes it.",
+   "source": "runner",
+   "status": "runner_writes (absent in the committed records)"
+  },
+  "missed_detections": {
+   "needed_by": "5.4 missed-detections",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "model_audit": {
+   "needed_by": "criteria 5.1 model-audit, H3",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "moves": {
+   "needed_by": "g6_tour 5.4 sequence (= meta.moves = the G6 solution, g6_compile)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "numerical_failures": {
+   "needed_by": "criteria 5.1 numerical",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "online_decisions": {
+   "needed_by": "criteria 8 thresholds, 5.3 A7d",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "online_rules": {
+   "needed_by": "criteria 8 thresholds; g6 retry_budget.record",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "ops": {
+   "needed_by": "integrity binding (= hashed plan ops), per-op attribution, both scorers",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "ops_completed": {
+   "needed_by": "5.4 ops-completed, per-op exposure",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "peak_rss_mb": {
+   "needed_by": "integrity record_problems (present)",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "phase_end_core_pose": {
+   "needed_by": "5.3 handoff-pose (D8), hidden-reset (ordered: g6.execution_order)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "phases": {
+   "needed_by": "5.3 support / contacts, hidden-reset, per-op attribution (ordered: g6.execution_order)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "plan": {
+   "needed_by": "integrity binding (plan path)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "plan_meta": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "plan_sha256": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "recentre": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "replacement_r": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "residual_end_max_deg": {
+   "needed_by": "5.4 residual-end",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "retries": {
+   "needed_by": "criteria 5.3 retries",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "rezero": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "runner": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "safe_stop": {
+   "needed_by": "5.4 safe-stop, per-op attribution, G6 reasons",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "scored": {
+   "needed_by": "integrity record_problems, criteria D42 rule",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "seed": {
+   "needed_by": "integrity binding (R3), verdict trial binding",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "signals_thresholds": {
+   "needed_by": "criteria 8 thresholds",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "sim_time_s": {
+   "needed_by": "criteria 5.1 magnets (steps = sim_time / dt)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "smoke": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "spec": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "stages": {
+   "needed_by": "hidden-reset (times monotonic)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "start_head": {
+   "needed_by": "integrity record_problems",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "start_k": {
+   "needed_by": "integrity record_problems, BEGUN binding",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "state_label": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "state_matches_expected": {
+   "needed_by": "5.4 final-state",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "state_unchanged": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "state_valid_after": {
+   "needed_by": "5.4 final-state",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "stop_after": {
+   "needed_by": "criteria 5.1 ops-recorded (whole plan)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "stop_mode": {
+   "needed_by": "",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "t0": {
+   "needed_by": "criteria 5.1 pre-t0 / start-contacts (both scorers)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "t0_observed_state": {
+   "needed_by": "criteria 5.1 t0-solved, recolouring",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "t0_solved": {
+   "needed_by": "criteria 5.1 t0-solved, recolouring (start home)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "trial_id": {
+   "needed_by": "integrity record_problems, verdict tid",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  },
+  "turn_logs": {
+   "needed_by": "5.2 per turn, state chain, recolouring, H3 (ordered: g6.execution_order)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "unsupported_steps_total": {
+   "needed_by": "criteria 5.3 support",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "void": {
+   "needed_by": "both scorers (void start)",
+   "present_in": 6,
+   "source": "executor",
+   "status": "derivable"
+  },
+  "wall_s": {
+   "needed_by": "compute cap, per-solve wall-cap flag",
+   "present_in": 6,
+   "source": "runner",
+   "status": "runner_writes"
+  }
+ },
+ "g6_records": {},
+ "label": "UNSCORED D49 adapter field contract over committed records (no simulation)",
+ "n_records": 6,
+ "needed_but_not_derivable_from_executor": [
+  "carry_logs"
+ ],
+ "unclassified_fields": []
+}

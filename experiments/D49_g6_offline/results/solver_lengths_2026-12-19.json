@@ -1,0 +1,5230 @@
+{
+ "meta": {
+  "label": "UNSCORED; D49; symbolic only; no MuJoCo",
+  "argv": [
+   "--stage",
+   "short:8:880100:100",
+   "--stage",
+   "short:10:880200:100",
+   "--stage",
+   "short:12:880300:50",
+   "--stage",
+   "uniform:880400:40",
+   "--minimise-short",
+   "--out",
+   "experiments/D49_g6_offline/results/solver_lengths_2026-12-19.json"
+  ],
+  "started_utc": "2026-12-19T03:29:02Z",
+  "host": "DESKTOP-JJPVPUV",
+  "python": "3.12.3",
+  "omp_num_threads": "1",
+  "load_avg_start": [
+   5.302734375,
+   6.30712890625,
+   5.25830078125
+  ],
+  "runtime_s": 4076.4,
+  "load_avg_end": [
+   8.03515625,
+   7.8837890625,
+   7.51953125
+  ],
+  "peak_rss_mb": 104.7
+ },
+ "stages": [
+  {
+   "stage": "short:8:880100:100",
+   "policy": {
+    "name": "short_L8",
+    "target_length": 8,
+    "max_length": 30,
+    "ladder": [
+     {
+      "max_phase1_depth": 12,
+      "timeout_s": 120.0
+     },
+     {
+      "max_phase1_depth": 12,
+      "timeout_s": 600.0
+     }
+    ],
+    "minimise": true,
+    "minimise_timeout_s": 60.0,
+    "notes": "target = scramble length; phase-1 bound >= L_s guarantees a hit absent a time-out (INFERENCE, guarantee_note); max length 30 so that a timed-out attempt still returns its best solution; second attempt with 5x the time"
+   },
+   "summary": {
+    "n": 100,
+    "length_hist": {
+     "8": 100
+    },
+    "length_mean": 8.0,
+    "length_min": 8,
+    "length_max": 8,
+    "statuses": {
+     "TARGET_MET": 100
+    },
+    "attempts_hist": {
+     "1": 100
+    },
+    "time_s": {
+     "mean": 0.236,
+     "p50": 0.0073,
+     "p95": 1.3819,
+     "max": 8.0534
+    },
+    "not_reproducible": 0,
+    "proven_minimal": 100
+   },
+   "length_hist_at_policy_target_before_minimise": {
+    "8": 100
+   },
+   "rows": [
+    {
+     "draw": 880100,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.3819,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880101,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0073,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880102,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0049,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880103,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.8235,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880104,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2615,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880105,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0043,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880106,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0032,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880107,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2117,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880108,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0229,
+     "verified_both_models": true,
+     "target20_length": 11
+    },
+    {
+     "draw": 880109,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0029,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880110,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0017,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880111,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0037,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880112,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0063,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880113,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0028,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880114,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0041,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880115,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4468,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880116,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0247,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880117,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0154,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880118,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0018,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880119,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0079,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880120,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0047,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880121,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.076,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880122,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0043,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880123,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0109,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880124,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0051,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880125,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0154,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880126,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.005,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880127,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0942,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880128,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0032,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880129,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0471,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880130,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1608,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880131,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1564,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880132,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0062,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880133,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0146,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880134,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0041,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880135,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0044,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880136,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0122,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880137,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0035,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880138,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0023,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880139,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0057,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880140,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0061,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880141,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0045,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880142,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0037,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880143,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0022,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880144,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1193,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880145,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2946,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880146,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0022,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880147,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0018,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880148,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0018,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880149,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0588,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880150,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0404,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880151,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0212,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880152,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0032,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880153,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.5651,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880154,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3324,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880155,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0187,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880156,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0078,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880157,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0046,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880158,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0047,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880159,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.003,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880160,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0797,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880161,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0562,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880162,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0058,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880163,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.003,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880164,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.004,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880165,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0493,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880166,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3031,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880167,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0235,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880168,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0057,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880169,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0053,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880170,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0283,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880171,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0055,
+     "verified_both_models": true,
+     "target20_length": 11
+    },
+    {
+     "draw": 880172,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0111,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880173,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0191,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880174,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0131,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880175,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1064,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880176,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0026,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880177,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0106,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880178,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.7508,
+     "verified_both_models": true,
+     "target20_length": 9
+    },
+    {
+     "draw": 880179,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0263,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880180,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0316,
+     "verified_both_models": true,
+     "target20_length": 11
+    },
+    {
+     "draw": 880181,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0024,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880182,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.0876,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880183,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 8.0534,
+     "verified_both_models": true,
+     "target20_length": 8
+    },
+    {
+     "draw": 880184,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0322,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880185,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.5827,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880186,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0053,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880187,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0059,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880188,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0037,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880189,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0354,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880190,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0042,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880191,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0027,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880192,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.006,
+     "verified_both_models": true,
+     "target20_length": 11
+    },
+    {
+     "draw": 880193,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.041,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880194,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0045,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880195,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0119,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880196,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0038,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880197,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0028,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880198,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.842,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880199,
+     "status": "TARGET_MET",
+     "length": 8,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      8
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0071,
+     "verified_both_models": true,
+     "target20_length": 11
+    }
+   ],
+   "comparison_fixed_target20_length_hist": {
+    "8": 21,
+    "9": 1,
+    "11": 5,
+    "12": 3,
+    "13": 13,
+    "14": 7,
+    "15": 19,
+    "16": 6,
+    "17": 6,
+    "18": 5,
+    "19": 6,
+    "20": 8
+   }
+  },
+  {
+   "stage": "short:10:880200:100",
+   "policy": {
+    "name": "short_L10",
+    "target_length": 10,
+    "max_length": 30,
+    "ladder": [
+     {
+      "max_phase1_depth": 12,
+      "timeout_s": 120.0
+     },
+     {
+      "max_phase1_depth": 12,
+      "timeout_s": 600.0
+     }
+    ],
+    "minimise": true,
+    "minimise_timeout_s": 60.0,
+    "notes": "target = scramble length; phase-1 bound >= L_s guarantees a hit absent a time-out (INFERENCE, guarantee_note); max length 30 so that a timed-out attempt still returns its best solution; second attempt with 5x the time"
+   },
+   "summary": {
+    "n": 100,
+    "length_hist": {
+     "10": 100
+    },
+    "length_mean": 10.0,
+    "length_min": 10,
+    "length_max": 10,
+    "statuses": {
+     "TARGET_MET": 100
+    },
+    "attempts_hist": {
+     "1": 100
+    },
+    "time_s": {
+     "mean": 1.01,
+     "p50": 0.1884,
+     "p95": 1.5453,
+     "max": 65.2062
+    },
+    "not_reproducible": 1,
+    "proven_minimal": 99
+   },
+   "length_hist_at_policy_target_before_minimise": {
+    "10": 100
+   },
+   "rows": [
+    {
+     "draw": 880200,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1112,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880201,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1938,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880202,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4242,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880203,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0369,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880204,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.7015,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880205,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.1664,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880206,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0526,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880207,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.0921,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880208,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1106,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880209,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.047,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880210,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4595,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880211,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2416,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880212,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0111,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880213,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4845,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880214,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0969,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880215,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3801,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880216,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0265,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880217,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4028,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880218,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.5453,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880219,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1506,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880220,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1618,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880221,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3289,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880222,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.0363,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880223,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2147,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880224,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1657,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880225,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.291,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880226,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.8929,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880227,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0581,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880228,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3804,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880229,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0556,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880230,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.7138,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880231,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0213,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880232,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0224,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880233,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2009,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880234,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0221,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880235,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0479,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880236,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0161,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880237,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1208,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880238,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.0909,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880239,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0119,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880240,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1231,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880241,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0304,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880242,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2845,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880243,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0821,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880244,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0315,
+     "verified_both_models": true,
+     "target20_length": 14
+    },
+    {
+     "draw": 880245,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4279,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880246,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.8516,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880247,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1628,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880248,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2775,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880249,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1203,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880250,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0975,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880251,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1233,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880252,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1062,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880253,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2954,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880254,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.4455,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880255,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0433,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880256,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0793,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880257,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0547,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880258,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3643,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880259,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0602,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880260,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.5078,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880261,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.5346,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880262,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0289,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880263,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0577,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880264,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.5848,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880265,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0778,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880266,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0172,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880267,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3799,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880268,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.719,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880269,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1008,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880270,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1707,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880271,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": false,
+     "reproducible": false,
+     "elapsed_s": 65.2062,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880272,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.0678,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880273,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4155,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880274,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0214,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880275,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1884,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880276,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.7404,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880277,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2298,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880278,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0416,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880279,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2274,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880280,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0173,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880281,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.5885,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880282,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.5958,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880283,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0155,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880284,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0444,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880285,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1127,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880286,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.5548,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880287,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1659,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880288,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.065,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880289,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0761,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880290,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.3762,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880291,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2527,
+     "verified_both_models": true,
+     "target20_length": 10
+    },
+    {
+     "draw": 880292,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.2125,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880293,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4169,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880294,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4334,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880295,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.1311,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880296,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.8718,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880297,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.0703,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880298,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.4086,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880299,
+     "status": "TARGET_MET",
+     "length": 10,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      10
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 0.6489,
+     "verified_both_models": true,
+     "target20_length": 19
+    }
+   ],
+   "comparison_fixed_target20_length_hist": {
+    "10": 19,
+    "13": 2,
+    "14": 1,
+    "15": 10,
+    "16": 4,
+    "17": 13,
+    "18": 13,
+    "19": 12,
+    "20": 26
+   }
+  },
+  {
+   "stage": "short:12:880300:50",
+   "policy": {
+    "name": "short_L12",
+    "target_length": 12,
+    "max_length": 30,
+    "ladder": [
+     {
+      "max_phase1_depth": 12,
+      "timeout_s": 120.0
+     },
+     {
+      "max_phase1_depth": 12,
+      "timeout_s": 600.0
+     }
+    ],
+    "minimise": true,
+    "minimise_timeout_s": 60.0,
+    "notes": "target = scramble length; phase-1 bound >= L_s guarantees a hit absent a time-out (INFERENCE, guarantee_note); max length 30 so that a timed-out attempt still returns its best solution; second attempt with 5x the time"
+   },
+   "summary": {
+    "n": 50,
+    "length_hist": {
+     "11": 1,
+     "12": 48,
+     "14": 1
+    },
+    "length_mean": 12.02,
+    "length_min": 11,
+    "length_max": 14,
+    "statuses": {
+     "TARGET_MET": 49,
+     "TARGET_MISSED": 1
+    },
+    "attempts_hist": {
+     "1": 49,
+     "2": 1
+    },
+    "time_s": {
+     "mean": 28.325,
+     "p50": 6.5083,
+     "p95": 60.0025,
+     "max": 720.0503
+    },
+    "not_reproducible": 2,
+    "proven_minimal": 48
+   },
+   "length_hist_at_policy_target_before_minimise": {
+    "11": 1,
+    "12": 48,
+    "14": 1
+   },
+   "rows": [
+    {
+     "draw": 880300,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 29.9771,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880301,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 4.3226,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880302,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.5764,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880303,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 7.0816,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880304,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.3814,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880305,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 26.2431,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880306,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.8864,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880307,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 15.8913,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880308,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 8.3314,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880309,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.4312,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880310,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 24.5758,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880311,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.5396,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880312,
+     "status": "TARGET_MISSED",
+     "length": 14,
+     "n_attempts": 2,
+     "attempt_lengths": [
+      14,
+      14
+     ],
+     "attempt_timed_out": [
+      true,
+      true
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 720.0503,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880313,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 13.3187,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880314,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 4.4768,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880315,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 13.8517,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880316,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.0658,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880317,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 10.3476,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880318,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 4.0576,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880319,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.1199,
+     "verified_both_models": true,
+     "target20_length": 16
+    },
+    {
+     "draw": 880320,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 4.6399,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880321,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 19.8981,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880322,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.0665,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880323,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 14.49,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880324,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.6198,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880325,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.6447,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880326,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 4.985,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880327,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.9603,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880328,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 19.6546,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880329,
+     "status": "TARGET_MET",
+     "length": 11,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      11
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": false,
+     "reproducible": false,
+     "elapsed_s": 60.0025,
+     "verified_both_models": true,
+     "target20_length": 13
+    },
+    {
+     "draw": 880330,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 6.5083,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880331,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 41.9233,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880332,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.1519,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880333,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 34.829,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880334,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 21.5289,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880335,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.8311,
+     "verified_both_models": true,
+     "target20_length": 15
+    },
+    {
+     "draw": 880336,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 74.9991,
+     "verified_both_models": true,
+     "target20_length": 17
+    },
+    {
+     "draw": 880337,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.4131,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880338,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.8115,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880339,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 38.7581,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880340,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 26.9932,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880341,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.7914,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880342,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.7528,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880343,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 18.9847,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880344,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 29.4383,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880345,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 44.5691,
+     "verified_both_models": true,
+     "target20_length": 20
+    },
+    {
+     "draw": 880346,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 2.5919,
+     "verified_both_models": true,
+     "target20_length": 19
+    },
+    {
+     "draw": 880347,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 1.0142,
+     "verified_both_models": true,
+     "target20_length": 12
+    },
+    {
+     "draw": 880348,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 3.9594,
+     "verified_both_models": true,
+     "target20_length": 18
+    },
+    {
+     "draw": 880349,
+     "status": "TARGET_MET",
+     "length": 12,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      12
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": true,
+     "reproducible": true,
+     "elapsed_s": 20.9289,
+     "verified_both_models": true,
+     "target20_length": 20
+    }
+   ],
+   "comparison_fixed_target20_length_hist": {
+    "12": 6,
+    "13": 2,
+    "15": 4,
+    "16": 3,
+    "17": 2,
+    "18": 6,
+    "19": 8,
+    "20": 19
+   }
+  },
+  {
+   "stage": "uniform:880400:40",
+   "policy": {
+    "name": "random_state_t20",
+    "target_length": 20,
+    "max_length": 30,
+    "ladder": [
+     {
+      "max_phase1_depth": 12,
+      "timeout_s": 30.0
+     },
+     {
+      "max_phase1_depth": 13,
+      "timeout_s": 60.0
+     },
+     {
+      "max_phase1_depth": 14,
+      "timeout_s": 120.0
+     }
+    ],
+    "minimise": false,
+    "minimise_timeout_s": 60.0,
+    "notes": "target 20 (G6 draft \u00a75.3); retry ladder raises the phase-1 bound and time bound"
+   },
+   "summary": {
+    "n": 40,
+    "length_hist": {
+     "17": 1,
+     "18": 1,
+     "19": 5,
+     "20": 30,
+     "21": 3
+    },
+    "length_mean": 19.825,
+    "length_min": 17,
+    "length_max": 21,
+    "statuses": {
+     "TARGET_MET": 37,
+     "TARGET_MISSED": 3
+    },
+    "attempts_hist": {
+     "1": 25,
+     "2": 5,
+     "3": 10
+    },
+    "time_s": {
+     "mean": 55.797,
+     "p50": 11.0611,
+     "p95": 196.0833,
+     "max": 201.3607
+    },
+    "not_reproducible": 13,
+    "proven_minimal": 0
+   },
+   "length_hist_at_policy_target_before_minimise": {
+    "17": 1,
+    "18": 1,
+    "19": 5,
+    "20": 30,
+    "21": 3
+   },
+   "rows": [
+    {
+     "draw": 880400,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 2.3639,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880401,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      21,
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      false,
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 164.7997,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880402,
+     "status": "TARGET_MISSED",
+     "length": 21,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      22,
+      21,
+      21
+     ],
+     "attempt_timed_out": [
+      false,
+      true,
+      true
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 193.9195,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880403,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.0066,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880404,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.1964,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880405,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 2,
+     "attempt_lengths": [
+      22,
+      20
+     ],
+     "attempt_timed_out": [
+      false,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 43.9735,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880406,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.2503,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880407,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      21,
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      false,
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 187.6314,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880408,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 11.0611,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880409,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.3924,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880410,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.5112,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880411,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 2,
+     "attempt_lengths": [
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      false,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 72.4225,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880412,
+     "status": "TARGET_MET",
+     "length": 19,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      19
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.1236,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880413,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.8876,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880414,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.9425,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880415,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 14.5984,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880416,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 23.3532,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880417,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      21,
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      false,
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 164.2333,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880418,
+     "status": "TARGET_MISSED",
+     "length": 21,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      21,
+      21,
+      21
+     ],
+     "attempt_timed_out": [
+      false,
+      true,
+      true
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 196.0833,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880419,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.5081,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880420,
+     "status": "TARGET_MET",
+     "length": 18,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      18
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 2.1095,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880421,
+     "status": "TARGET_MISSED",
+     "length": 21,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      22,
+      21,
+      21
+     ],
+     "attempt_timed_out": [
+      false,
+      true,
+      true
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 201.3607,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880422,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      22,
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      false,
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 162.2205,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880423,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 7.5671,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880424,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      21,
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      true,
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 177.164,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880425,
+     "status": "TARGET_MET",
+     "length": 19,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      19
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.8024,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880426,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 2,
+     "attempt_lengths": [
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 56.6779,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880427,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.1776,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880428,
+     "status": "TARGET_MET",
+     "length": 19,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      21,
+      21,
+      19
+     ],
+     "attempt_timed_out": [
+      true,
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 170.4608,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880429,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 13.287,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880430,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 2,
+     "attempt_lengths": [
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 65.6532,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880431,
+     "status": "TARGET_MET",
+     "length": 17,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      17
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 2.8536,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880432,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 2,
+     "attempt_lengths": [
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 87.1299,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880433,
+     "status": "TARGET_MET",
+     "length": 19,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      19
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 1.1021,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880434,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 3,
+     "attempt_lengths": [
+      21,
+      21,
+      20
+     ],
+     "attempt_timed_out": [
+      true,
+      true,
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": false,
+     "elapsed_s": 176.6816,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880435,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.0482,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880436,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 23.6537,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880437,
+     "status": "TARGET_MET",
+     "length": 19,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      19
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.3856,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880438,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 0.2813,
+     "verified_both_models": true
+    },
+    {
+     "draw": 880439,
+     "status": "TARGET_MET",
+     "length": 20,
+     "n_attempts": 1,
+     "attempt_lengths": [
+      20
+     ],
+     "attempt_timed_out": [
+      false
+     ],
+     "proven_minimal": null,
+     "reproducible": true,
+     "elapsed_s": 4.0058,
+     "verified_both_models": true
+    }
+   ]
+  }
+ ]
+}

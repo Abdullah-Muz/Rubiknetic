@@ -1,0 +1,315 @@
+D49 S1 pilot fake-mode dry run (UNSCORED; no MuJoCo)
+commit 01a0a98 (uncommitted changes, if any, not shown)
+
+### STEP 1: S1 launcher, no --confirm-compile (refusal R1)
+$ bash <worktree>/experiments/D49_g6_offline/s1_compile.sh $OUT/s1_r1
+exit 2
+s1_compile REFUSED: prepared only: S1 compiles after PR2 has ended, on a user-approved occasion, with no tour running (README §16); pass --confirm-compile
+
+### STEP 2: S1 launcher, unknown approval (refusal R2)
+$ bash <worktree>/experiments/D49_g6_offline/s1_compile.sh --approval P-999 --confirm-compile $OUT/s1_r2
+exit 2
+s1_compile REFUSED: approval P-999 is not a row of docs/DECISION_LOG.md (checkout or main)
+
+### STEP 3: S1 launcher, FAKE checkout + fake compile command (happy path)
+$ env S1_COMPILE_CMD=/home/fwdev/.venvs/rubiknetic/bin/python $OUT/fake/fake_compile.py S1_REPO=$OUT/fake/repo S1_PROC=$OUT/fake/proc S1_PILOT_DONE=$OUT/fake/PILOT_DONE bash <worktree>/experiments/D49_g6_offline/s1_compile.sh --approval P-901 --confirm-compile $OUT/s1_fake_out
+exit 0
+COMPILED_OK 10 / 10 (FAKE compile command; nothing compiled)
+S1_COMPILE end_utc=2026-12-19T19:38:32Z exit=0
+
+### STEP 4: compile driver --dry-run on the 10 S0 specs (planner only)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_compile.py --dry-run --specs experiments/D49_g6_offline/s0_dryrun/specs/spec_938000.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938001.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938002.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938003.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938004.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938005.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938006.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938007.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938008.json,experiments/D49_g6_offline/s0_dryrun/specs/spec_938009.json --keep $OUT/keep_unused --out $OUT/compile_dry.json --workers 3
+exit 0
+    25.8
+   ],
+   [
+    19.8,
+    26.3
+   ],
+   [
+    18.1,
+    24.2
+   ]
+  ],
+  "cpu_h_total": [
+   3.23,
+   4.29
+  ],
+  "workers": 3,
+  "wall_h": [
+   1.26,
+   1.68
+  ],
+  "rss_gb": 1.98,
+  "label": "INFERENCE: D48 linear model; full-length plans never compiled (S1)"
+ },
+ "problems": []
+}
+
+### STEP 5: plan-spec re-verification (one S0 spec)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_pipeline.py verify experiments/D49_g6_offline/s0_dryrun/specs/spec_938000.json
+exit 0
+OK
+
+### STEP 6: runner skeleton dry run (uncompiled list)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_runner.py dry-run --trials experiments/D49_g6_offline/s0_dryrun/trials_uncompiled.json
+exit 0
+   "plan": "not compiled (a real run would refuse this trial)",
+   "estimate": {
+    "ops": 46,
+    "sim_s": 894.1,
+    "wall_h": {
+     "quiet": 2.97,
+     "busy": 4.36
+    },
+    "peak_rss_mib": {
+     "d44": 754,
+     "d48_high": 960
+    },
+    "disk_mb": 42.0
+   }
+  }
+ ],
+ "totals": {
+  "wall_h": {
+   "quiet": 31.7,
+   "busy": 46.5
+  },
+  "max_peak_rss_mib": 1034,
+  "label": "INFERENCE: D48 budget model; untested at solve length"
+ }
+}
+
+### STEP 7: G6 runner --dry-run (uncompiled list)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_exec.py smoke --trials experiments/D49_g6_offline/s0_dryrun/trials_uncompiled.json --out $OUT/run_dry --dry-run
+exit 2
+REFUSED: G6 trials file problems:
+  trials file: compile_summaries must be a list of {path, sha256} (empty if none)
+  s0_38000: its draw 938000 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38001: its draw 938001 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38002: its draw 938002 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38003: its draw 938003 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38004: its draw 938004 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38005: its draw 938005 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38006: its draw 938006 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38007: its draw 938007 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38008: its draw 938008 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38009: its draw 938009 did not compile cleanly in exactly one registered compile summary (0 found)
+  s0_38000: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38001: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38002: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38003: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38004: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38005: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38006: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38007: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38008: not compiled (plan null): the runner refuses an uncompiled trial
+  s0_38009: not compiled (plan null): the runner refuses an uncompiled trial
+
+### STEP 9: R10 subset selection (outcome-blind)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_rerun.py select --trials experiments/D49_g6_offline/s0_dryrun/trials_uncompiled.json
+exit 0
+{
+ "rule": "sha256_rank_per_stage",
+ "seed": "g6-r10-subset-v1",
+ "k_per_stage": 1,
+ "stage_key": "draw_rule.kind",
+ "stages": {
+  "random_moves": [
+   "s0_38001"
+  ]
+ },
+ "tids": [
+  "s0_38001"
+ ],
+ "keys": [
+  [
+   "S0dry",
+   "s0_38001"
+  ]
+ ],
+ "ranking": {
+  "s0_38001": "0153b569e8ea570fc14cc1b98ed7557f99f19a96aa02f0accc299f733fe00dac"
+ }
+}
+
+### STEP 10: FAKE-executor end-to-end (D10 replay: runner, verdict, re-scorer, combined)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/d10_dry_verdict.py --work $OUT/d10
+exit 0
+    "rule": "M6a",
+    "reason": "HANDOFF_FAILURE",
+    "sub_label": "a7d_drop",
+    "op": 7,
+    "also": []
+   },
+   "reason_g4_table": "OTHER",
+   "failure_ids_primary": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "failure_ids_rescore": [
+    "5.1 ops-recorded",
+    "5.3 A7d-drop",
+    "5.4 final-state",
+    "5.4 ops-completed",
+    "5.4 safe-stop"
+   ],
+   "colour_solved": false
+  }
+ }
+}
+
+### STEP 11a: verdict CLI on the synthetic folder
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_exec.py verdict --out $OUT/d10/run --trials $OUT/d10/trials.json --base $OUT/d10/plans
+exit 4
+  "counted_without_record": [],
+  "run_ended": false,
+  "run_end_reason": null,
+  "rules": {
+   "no_record": "count_as_failure",
+   "never_started_at_end": "count_as_failure"
+  },
+  "skipped": [],
+  "status": "INVALID",
+  "denominator_problems": [],
+  "stage_key": "draw_rule.kind",
+  "failed_tids": [
+   "g6f_28147",
+   "g6f_28148",
+   "g6f_28149",
+   "g6f_28150"
+  ],
+  "note": "run-level integrity failure: no solve-level rate, interval or per-op rate is reported"
+ },
+ "reasons_g6": {
+  "HANDOFF_FAILURE / a7d_drop": 2,
+  "HANDOFF_FAILURE / carry_drop": 1,
+  "ROBOT_COLLISION / 5.3 contacts": 1
+ }
+}
+
+### STEP 11b: combined verdict CLI on the synthetic folder
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_combined.py --out $OUT/d10/run --trials $OUT/d10/trials.json --base $OUT/d10/plans
+exit 4
+{
+ "label": "UNSCORED combined G6 verdict (D49 DRAFT): primary + independent re-score (G-22) + R10 re-run",
+ "combined_status": "INVALID",
+ "comparison": {
+  "combined_status": "INVALID",
+  "agree": false,
+  "disagreements": [],
+  "notes": [
+   "primary run-level status INVALID; the re-scorer found no run-level cause (its checks are a subset): the run stays INVALID"
+  ],
+  "compared": [
+   "status"
+  ],
+  "primary_status": "INVALID",
+  "rescore_status": "REPORTED"
+ },
+ "rerun_status": null,
+ "unresolved": [
+  "R10: the reproducibility re-run (draft \u00a77.6; g6_rerun.py, subset rule G-24 open) is not part of this verdict; g6_combined.combined_verdict(..., rerun_out=DIR) clears this item only on REPRODUCED",
+  "G6_FROZEN = False: no G6 pre-registration is frozen; this is not a registered G6 verdict"
+ ],
+ "final": false
+}
+
+### STEP 12: G6 runner --dry-run on the synthetic list (compiled FIXTURE plans)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_exec.py smoke --trials $OUT/d10/trials.json --base $OUT/d10/plans --out $OUT/run_dry_d10 --dry-run
+exit 0
+ "warnings": [
+  "g6f_28145: hold c1 != straddle (seed parity, R7)",
+  "g6f_28145: draw 528145 in used range 528100-528150 (draw used: G4 dev draws (seed + 500000); D10 528145-528150 (P-183; pilot_r2 README))",
+  "g6f_28146: hold straddle != c1 (seed parity, R7)",
+  "g6f_28146: draw 528146 in used range 528100-528150 (draw used: G4 dev draws (seed + 500000); D10 528145-528150 (P-183; pilot_r2 README))",
+  "g6f_28147: hold c1 != straddle (seed parity, R7)",
+  "g6f_28147: draw 528147 in used range 528100-528150 (draw used: G4 dev draws (seed + 500000); D10 528145-528150 (P-183; pilot_r2 README))",
+  "g6f_28148: hold straddle != c1 (seed parity, R7)",
+  "g6f_28148: draw 528148 in used range 528100-528150 (draw used: G4 dev draws (seed + 500000); D10 528145-528150 (P-183; pilot_r2 README))",
+  "g6f_28149: hold c1 != straddle (seed parity, R7)",
+  "g6f_28149: draw 528149 in used range 528100-528150 (draw used: G4 dev draws (seed + 500000); D10 528145-528150 (P-183; pilot_r2 README))",
+  "g6f_28150: hold straddle != c1 (seed parity, R7)",
+  "g6f_28150: draw 528150 in used range 528100-528150 (draw used: G4 dev draws (seed + 500000); D10 528145-528150 (P-183; pilot_r2 README))"
+ ],
+ "seed_guard": {
+  "mode": "dev",
+  "entry": "seq_tour.scored_tour -> seq_tour.run(seed, hold, plan_path) (stop_after default)",
+  "scored_seeds": null,
+  "marker": null,
+  "status": "PROPOSAL (C6): needs G4 sign-off before real use"
+ },
+ "retry_max_tour": 3,
+ "compute_cap_h": 100.0,
+ "real_execution_enabled": false
+}
+
+### STEP 13: R10 subset selection on the synthetic list
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_rerun.py select --trials $OUT/d10/trials.json
+exit 0
+{
+ "rule": "sha256_rank_per_stage",
+ "seed": "g6-r10-subset-v1",
+ "k_per_stage": 1,
+ "stage_key": "draw_rule.kind",
+ "stages": {
+  "inverse_of_g4_draw": [
+   "g6f_28150"
+  ]
+ },
+ "tids": [
+  "g6f_28150"
+ ],
+ "keys": [
+  [
+   "SYNTHETIC_D10",
+   "g6f_28150"
+  ]
+ ],
+ "ranking": {
+  "g6f_28150": "2c447505034c2eee51b40a64c067f30d3d81fc03525ee8aeec16ac4571a0ac2d"
+ }
+}
+
+### STEP 8: G6 runner real start on the synthetic list (refused today)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_exec.py smoke --trials $OUT/d10/trials.json --base $OUT/d10/plans --out $OUT/run_real
+exit 2
+REFUSED: refusing a real start: REAL_EXECUTION_ENABLED = False (C6 seed guard and C7 retry budget need G4 sign-off, S1 full-solve compile has not run, and a G6 preparation run needs the user's approval; README §11)
+
+### STEP 14: R10 re-run start (refused today)
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_rerun.py run --out $OUT/d10/run --rerun-out $OUT/r10 --trials $OUT/d10/trials.json --base $OUT/d10/plans
+exit 2
+REFUSED: REAL_EXECUTION_ENABLED = False (a real re-run needs the same approvals as a G6 start)
+
+### STEP 15: R10 compare before any re-run
+$ /home/fwdev/.venvs/rubiknetic/bin/python -B <worktree>/experiments/D49_g6_offline/g6_rerun.py compare --out $OUT/d10/run --rerun-out $OUT/r10 --trials $OUT/d10/trials.json --base $OUT/d10/plans
+exit 4
+  ],
+  "keys": [
+   [
+    "SYNTHETIC_D10",
+    "g6f_28150"
+   ]
+  ],
+  "ranking": {
+   "g6f_28150": "2c447505034c2eee51b40a64c067f30d3d81fc03525ee8aeec16ac4571a0ac2d"
+  }
+ },
+ "rerun_integrity": "INVALID",
+ "mismatches": [
+  "re-run folder integrity INVALID: no manifest"
+ ],
+ "trials": {
+  "g6f_28150": {
+   "original": true,
+   "rerun": false,
+   "fields_compared": 0,
+   "arrays_compared": 0,
+   "diffs": []
+  }
+ }
+}
+
