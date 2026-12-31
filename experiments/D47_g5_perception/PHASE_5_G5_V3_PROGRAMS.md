@@ -11,7 +11,7 @@ v3 is a draft and not in force. Read, not run, unless it says so. No simulation,
 | 1 | Pausing tour (`pausing_source.py`, `pause.py`) | D63 | with aiming it would have **stopped at the start** (section 2). **Repaired on branch `g5-pausing-aim`,** switched off, not read by anybody else. The proof tour is missing | the user's yes for the proof tour | done; then 2 to 2.3 of the machine |
 | 2 | List, runner, judge, second judge for standing pictures | `g5-s2-harness`, D52 | built for draft v0: other lines (H2 0.50, now 0.80), sizes (100 + 30, now 315 + 105), no second view, no sensor noise, no S1 file, one postures stand-in, no rows for refused setups, no turned or slip cells, no H10 or H11. Never ran on a real picture | Q2 for the 60 setups, Q6 for the slip cells; the rest no | 3 to 5 |
 | 3 | Calibration of many setups (`step24_plan.py`, `step24_gate.py`, `step24_run.py`) | here | seeds 34736 to 34738 only; movement at most 1.5 degrees; words of R6; the drawing takes run "R2" of the old render plan. Needed: S1 itself (seeds 55970 on), the trial at 2 to 3 degrees, 60 setups | Q1, Q3; none may be pointed at S8a's range before | 2 to 2.5 |
-| 4 | Render plan of step 18 (`step18_render_plan.py`) | here | names the whole block 34722 to 34739 as fresh; ten of the 18 seeds are used. Slip pairs (R4) have no carry. Its guard waits for a row about PR3 | Q6 for the pairs | 1 |
+| 4 | Render plan of step 18 (`step18_render_plan.py`) | here | names the whole block 34722 to 34739 as fresh; twelve of the 18 seeds are used. **Repaired beside it:** `dev_seeds.py` names used and free ones and refuses a used one. Left: slip pairs (R4) have no carry | Q6 for the pairs | 0.75 |
 | 5 | Turned and near-solved states (W-16) | missing | nothing draws them | no | 1.5 to 2 |
 | 6 | Slip test `slip.py` | here | (a) text asked for the commanded hand: **repaired today, section 3**; (b) knows no usual slide, so it flags the larger ones; the table is in D59 | Q5 for (b) | 0.5 |
 | 7 | Table of usual slides (`expected_slide.py`) and its blind test | `g5-d59-rev7` | refuses every robot program but round 3's, on purpose. The choice "new table or same table" had to be written before PR4's records were opened, and was not | **yes:** Q5, and how the blind test is saved | 0.5 to 1 |
@@ -43,5 +43,6 @@ Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old v
 | `slip.py` asks for the pose of the hand from the joint angles, not the commanded one. Only the text changed, no line of code | `src/rubiknetic/perception/slip.py` |
 | Tests: an aiming hand is no slip if its pose comes from the joint angles; the planned hand at one check point makes 1 degree that is none; the usual slide of a carry is not known to this module | `tests/test_perception_step18_slip.py` |
 | Tests for v3: v2.1 unchanged, settings and hypotheses equal to v2.1, seeds, every open rule listed and either asked or marked, the numbers taken from result files | `tests/test_g5_prereg_docs.py` |
+| Used and free development seeds in one place, with a test against the result files and v3 | `dev_seeds.py`, `tests/test_perception_dev_seeds.py` |
 
-Not repaired: rows 2 to 5 (more than the time left, or they wait for answers).
+Not repaired: rows 2, 3, 5 and the rest of row 4 (more than the time left, or they wait for answers).
