@@ -58,7 +58,7 @@ Programs, results and 46 tests lie beside this page. "Half turn" = a face by 180
 
 **Is every receive before a half turn covered? Yes, in the plans we have** (`FACT`, `coverage.py`, with the robot's own rule):
 
-| Plans | Half turns | Aimed | Steps the table does not know |
+| Plans | Half turns | Aimed | Steps the table does not know, since the last handoff pair |
 |---|---|---|---|
 | round 4, ten plans | 27 | 27 | none |
 | rounds 2 to 4, 32 plans | 74 | 73 | none |
@@ -70,7 +70,7 @@ The long plans are not compiled. Their steps were rebuilt from the planner's; on
 
 **Where the rule is silent:**
 - **A half turn right after a carry, or as the first step, is not aimed.** 9 of 392, always `U2` in the list above. The record says so ("no receive of arm A directly before it").
-- **A handoff pair or a carry that is not in the table counts as zero, without a word** (tested). The table knows four pairs and two kinds of carry. No other one occurs in the one-layer plans, but another grip or another list of allowed edges would bring some.
+- **A handoff pair or a carry that is not in the table counts as zero, without a word** (tested). The table knows four pairs and two kinds of carry. **Corrected 2026-12-31: this page said that no other one occurs in the one-layer plans. That is wrong for carries.** The count above forgets a carry at the next handoff pair, but the rule keeps part of it. In 8 of round 4's 10 plans a carry is not in the table, and in 7 of them an angle depends on it (tried with 0.1 degrees instead of zero); of all 207 plans 195 and 167 (`FACT`, `unknown_steps.py`). The robot and both scorers use the same zero, so no result changes. **These carries do add something, but little of it reaches the angles** (at most 0.16 degrees in round 4's plans): [UNKNOWN_CARRIES_2026-12-31.md](UNKNOWN_CARRIES_2026-12-31.md). The two long plans were not counted.
 - **A turn on a side without a number ends the program with an error,** before anything moves. The three sides in use have numbers.
 - **Quarter turns are never aimed,** and neither is the crookedness about arm A's approach axis.
 

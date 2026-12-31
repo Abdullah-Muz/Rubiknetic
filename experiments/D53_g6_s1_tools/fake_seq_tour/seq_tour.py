@@ -10,7 +10,7 @@ Seed guard, as ``seq_tour.scored_tour`` / ``run`` (copies; a D53 test checks the
 static parse): the seed must be in ``SEEDS_OK``, or in ``scored_seeds`` when the worker marker ``RUNNER_ENV`` is set.
 
 Behaviour switches (tests only), read from the JSON file named by the environment variable ``D53_FAKE_SEQ_TOUR``
-(absent = plain replay): {"outcome": {seed: "replay" | "harness_error" | "load_error" | "unbound" | "bad_arrays" | "memory_error_once" |
+(absent = plain replay): {"outcome": {seed: "replay" | "harness_error" | "load_error" | "unbound" | "bad_arrays" | "void" | "memory_error_once" |
 "not_tuple"}, "calls": path of a JSONL call log, "state_dir": folder for once-markers, "robot": "PR3" or "D10" = the
 record as that older robot would have written it (``d53_testutil.older_robot``: the adapter refuses it, review D53-M2);
 absent = today's robot}.
@@ -92,6 +92,10 @@ def scored_tour(seed, hold, plan_path, fault=None, fault_op=None, scored_seeds=N
     if cfg.get("robot"):
         import d53_testutil as U                      # the D53 test folder (on sys.path under pytest)
         rec = U.older_robot(rec, cfg["robot"])
+    if outcome == "void":                             # as the frozen run returns after a void start: no step, no logs of the tour
+        rec = {k: v for k, v in rec.items() if k not in ("carry_logs", "turn_places", "phases", "phase_end_core_pose", "turn_logs", "handoff_logs", "stages", "A7d_log", "online_decisions",
+                                                         "missed_detections", "state_matches_expected", "handoffs_completed", "state_label")}
+        rec.update(void=True, ops_completed=0, safe_stop=None)
     if outcome == "unbound":
         rec["seed"] = seed + 1
     arrays = {"trace": {"tr": np.zeros((4, 3))}, "signals": {"t": np.arange(4.0)}}

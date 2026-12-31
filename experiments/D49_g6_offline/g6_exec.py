@@ -644,12 +644,12 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
                 never.append(t.get("tid"))
                 per[t.get("tid")] = {"status": "NOT_STARTED", "stage": V.stage_of(t)}
             continue
-        t = V.with_angles(out, manifest, t, recs[k], plan_root); r = {**PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k)), "attempts": att.get(k, 0)}  # noqa: E702,E501
+        t = readable(V.with_angles(out, manifest, t, recs[k], plan_root)); r = {**PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k)), "attempts": att.get(k, 0)}  # noqa: E702,E501
         results.append(r)
         g6r = RSN.g6_reason(recs[k], r)
         per[t["tid"]] = {"pass": r["pass"], "stage": V.stage_of(t), "first_failed_op": r["first_failed_op"],
                          "reason_first_failed_op": r["reason_first_failed_op"], "reason_g4_table": r["reason_g4_table"],
-                         "n_failures": len(r["failures"]), "attempts": att.get(k, 0),
+                         "n_failures": len(r["failures"]), "attempts": att.get(k, 0), "aim_steps_not_in_table": list(t.unknown_steps),
                          # for the independent re-scorer's field-by-field comparison (g6_rescore.compare, G-22)
                          "failure_ids": sorted({f.split("]", 1)[0].lstrip("[") for f in r["failures"]}),
                          "colour_solved": bool((r.get("colour") or {}).get("colour_solved")),
@@ -668,7 +668,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
          "run_attempts": res.get("run_attempts"),          # review IR-2: every declared attempt over the list, stated
          "state_discontinuities": GI.discontinuity_report(recs),   # IR-4; G-28 (c), P-202: solve FAIL + review flag
          "g6_gate_statement": RCL.REPORT_WORDING["gate_status"],   # G-31, P-202: does not meet G6 as written
-         "camera_starts": CR.report(reg, recs, out), "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
+         "aim_steps_not_in_table": V.unknown_steps_report(per), "camera_starts": CR.report(reg, recs, out), "h1": h1_report(per), "interruptions": verdict_rule.report(recs),                            # review IR-12: each passing solve with its attempts
          "integrity_status": res["status"],
          "integrity_problems": res["problems"] if res["status"] != "INCOMPLETE" else [],
          "integrity_reproduced": res["reproduced"], "starts_tree_notes": res["starts_tree_notes"],
@@ -685,7 +685,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         text = (v["crashes"]["statement"] + f"\n\n# G6 verdict (UNSCORED D49): **{agg['status']}** (integrity {res['status'] or 'OK'})\n\n"
                 + f"Run attempts: {(res.get('run_attempts') or {}).get('statement')}\n\n"
                 + f"Cube-state discontinuities: {v['state_discontinuities']['statement'] or 'none'}\n\n"
-                + f"G6 gate: {v['g6_gate_statement']}\n\n"
+                + f"G6 gate: {v['g6_gate_statement']}\n\nAiming, steps not in the table: {v['aim_steps_not_in_table']['statement'] or 'none'}\n\n"
                 + "\n".join(f"- {p}" for p in res["problems"] if isinstance(p, str)))
         v["kept"] = [str(p) for p in GI.I.keep_verdict_run(out, text, v)]
     return v
@@ -1431,6 +1431,17 @@ class StageRStopped(CapReached):
     """The first ten solves of stage R all failed: no further solve is begun."""
 
 
+class PlanUnreadable(Refusal):
+    """A plan file is there but cannot be read now, so the angles of its solve cannot be checked. Nothing is decided; ask again."""
+
+
+def readable(j):
+    """The solve ``j`` (``g6_verdict.with_angles``), or a refusal if its plan file could not be read just now."""
+    if j.unreadable:
+        raise PlanUnreadable(f"{j.get('tid')}: its plan file cannot be read now ({j.unreadable}); nothing is decided, ask again")
+    return j
+
+
 def registered_list_problems(doc) -> list[str]:
     """Asked at the freeze, i.e. of every scored list at its start and again by the verdict: one stage, and all 30 long solves in one list. Smaller
     lists of stage R would never stop, and in a mixed list the first ten could be short solves (review F6)."""
@@ -1472,8 +1483,12 @@ def first_ten_failed(out: Path, doc: dict, reg_path: Path, plan_root: Path = REP
         k = R4.key_of(t)
         if recs[k].exists():
             rec = json.loads(recs[k].read_text(encoding="utf-8"))
-            if PR.with_pose(V.evaluate_solve(rec, V.with_angles(out, doc, t, rec, plan_root)), pose.get(k))["pass"]:
+            j = V.with_angles(out, doc, t, rec, plan_root)
+            e = PR.with_pose(V.evaluate_solve(rec, j), pose.get(k))
+            if e["pass"]:
                 return None
+            if j.unreadable and V.only_angles_missing(e):     # it may have passed: nothing is decided now (second reading, finding 3)
+                readable(j)
     return [str(t["tid"]) for t in first]
 
 
@@ -1481,7 +1496,11 @@ def stage_r_stop_now(out: Path, doc: dict, reg_path: Path, attempt_id, in_flight
     """Called before a solve is begun, so between two solves and never inside one. The stop goes into the attempt registry first."""
     if in_flight or not stage_r_stop_applies(doc):
         return
-    tids = first_ten_failed(out, doc, reg_path, plan_root)
+    try:
+        tids = first_ten_failed(out, doc, reg_path, plan_root)
+    except PlanUnreadable as e:                       # the stop would be for good: nothing is written, no solve is begun, the next start asks again
+        log(f"STAGE R: not decided whether its first solves all failed: {e}")
+        raise Interrupted(f"stage R stop not decided: {e}") from e
     if tids is None:
         return
     GI.declare_stop(reg_path, out, attempt_id, STAGE_R_STOP, R4._now())

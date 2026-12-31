@@ -606,23 +606,65 @@ class JudgedTrial(dict):
     says NOT_CHECKABLE, and the solve fails. ``flown_as`` is the round as the judge knows it: G4 exempts D10, PR2 and PR3 by name, because they
     flew before aiming; a solve of G6 is never exempt, whatever its record calls itself. Only tests on those old records name the old round."""
     aim_angles: dict | None = None
+    unknown_steps: tuple | list = ()     # steps of the plan that the table of the aiming does not know (named in the verdict, decides nothing)
+    unreadable: str | None = None        # why the plan file could not be read just now (locked, input/output error); not: missing or altered
+
+
+class _Noting(dict):
+    """A table of the fixed numbers that writes down what was looked up in it and is not there (``aim_check.expected`` takes zero then)."""
+
+    def __init__(self, table: dict, kind: str, unknown: list):
+        super().__init__(table)
+        self.kind, self.unknown = kind, unknown
+
+    def get(self, key, default=None):
+        if key not in self and f"{self.kind} {key}" not in self.unknown:
+            self.unknown.append(f"{self.kind} {key}")
+        return super().get(key, default)
+
+
+def unknown_steps_report(per: dict) -> dict:
+    """The solves whose plan has a handoff pair or a carry that the table of the aiming does not know. Robot and both scorers count such a step
+    as zero, so their angles agree and rest on a number nobody chose. Named only: whether it fails a solve is an OPEN question to the user."""
+    found = {tid: x["aim_steps_not_in_table"] for tid, x in per.items() if x.get("aim_steps_not_in_table")}
+    return {"solves": found, "statement": (f"{len(found)} solve(s) with steps that the table of the aiming angles does not know, counted there as zero: {found}. "
+                                           "This changes no verdict; whether it should is an open question to the user") if found else None}
 
 
 def with_angles(out, manifest: dict, t: dict, rec, plan_root) -> JudgedTrial:
     """The solve ``t`` with the expected angles of ITS plan: the file of the trial list, or with a camera start the plan of the attempt that
-    wrote the record. The file must still have the registered SHA-256."""
+    wrote the record. The file must still have the registered SHA-256. Missing, altered or without usable content: no angles, a failure.
+    There, but not readable now: ``unreadable``; the callers then decide nothing (second reading, finding 3)."""
     import hashlib
+    import json
 
     import g6_camera_run as CR
     j = JudgedTrial(t)
     try:
         b, root = CR.bound_trial(Path(out), manifest, t, rec, plan_root)
-        f = Path(root) / b["plan"]
-        if hashlib.sha256(f.read_bytes()).hexdigest() == b["plan_sha256"]:
-            j.aim_angles = RO.aim_check().expected_of_file(f)
-    except (OSError, ValueError, KeyError, TypeError):
-        pass                                             # no angles: NOT_CHECKABLE, a failure
+        if CR.CS.is_camera(manifest) and not b["plan"]:                    # the start file gave no plan: missing, or not readable now?
+            (CR.attempt_folder(Path(out), (t["exp"], t["tid"]), int(rec["g6"]["camera"]["attempt"])) / "START.json").read_bytes()
+        data = (Path(root) / b["plan"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() == b["plan_sha256"]:
+            numbers, unknown = RO.aim_check().fixed_numbers(), []
+            for table, kind in (("added_by_a_pair", "handoff pair"), ("added_by_a_carry", "carry")):
+                numbers[table] = _Noting(numbers[table], kind, unknown)
+            j.aim_angles, j.unknown_steps = RO.aim_check().expected(json.loads(data), numbers), unknown
+    except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
+        pass                                             # missing: no angles, NOT_CHECKABLE, a failure
+    except OSError as e:
+        j.unreadable = f"{type(e).__name__}: {e}"
+    except (ValueError, KeyError, TypeError):
+        pass
     return j
+
+
+ANGLES_ONLY = ("[8 aim] NOT_CHECKABLE", "[8 thresholds] NOT_CHECKABLE: the angles were not compared")
+
+
+def only_angles_missing(ev: dict) -> bool:
+    """The solve fails for nothing but the angles that could not be worked out."""
+    return bool(ev["failures"]) and all(x.startswith(ANGLES_ONLY) for x in ev["failures"])
 
 
 def aim_failures(rec: dict, trial, flown_as: str) -> list[str]:
