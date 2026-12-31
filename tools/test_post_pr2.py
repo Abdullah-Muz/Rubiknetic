@@ -766,7 +766,8 @@ def test_rejudge_with_the_real_tools_on_the_d10_records(env):
     merge1(env)
     repo = env["repo"]
     for t in G7_TOOLS + ("experiments/E9_scored_g4/criteria.py", "experiments/E9_scored_g4/run.py",
-                         "src/rubiknetic/__init__.py"):
+                         "experiments/E9_scored_g4/aim_check.py", "experiments/D28_g4_planner/aim_numbers.json",      # both judges
+                         "experiments/D28_g4_planner/aim_numbers.sha256", "src/rubiknetic/__init__.py"):          # read them (P-277)
         (repo / t).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / t, repo / t)
     shutil.copytree(ROOT / "src/rubiknetic/cube_logic", repo / "src/rubiknetic/cube_logic",
@@ -784,5 +785,11 @@ def test_rejudge_with_the_real_tools_on_the_d10_records(env):
     rej = json.loads((repo / REJ).read_text())
     assert rej["status"] == "AGREE" and rej["n_tours"] == 6 and rej["verify_g4_exit"] == 0, rej
     assert [t for t, v in sorted(rej["per_tour"].items()) if v["verify_g4"]] == ["s28145", "s28146"]
-    assert any("frozen_paths (52)" in x and "(82)" in x for x in rej["report_only"]), rej["report_only"]
+    # run.py's own count, read as text (87 before freeze series S since round 4, 90 after it: 01R and 02 add three paths; 95 with the D64 gap check)
+    import ast
+    n_frozen = next(len(n.value.elts) for n in ast.parse((ROOT / "experiments/E9_scored_g4/run.py").read_text(
+        encoding="utf-8")).body if isinstance(n, ast.Assign) and any(getattr(x, "id", None) == "FROZEN_PATHS"
+                                                                       for x in n.targets))
+    assert n_frozen in (87, 90, 95), n_frozen
+    assert any("frozen_paths (52)" in x and f"({n_frozen})" in x for x in rej["report_only"]), rej["report_only"]
     assert any("35 absent" in x or "absent here" in x for x in rej["report_only"]), rej["report_only"]
