@@ -48,3 +48,19 @@
 
 Hypotheses H1 to H11 with all their numbers, the limit for the place (0.7 mm), the numbers for slip (1.5 mm and 3°; but see V3-10 for what they are measured from), the four unseen groups except the possible move of V3-9, the sizes of all lists, seeds of S2 to S8b, stop rules of S2, S8a and S8b, the settings table (§8), the rules on what the running system may read (§7).
 **Not looked at again:** whether these numbers still make sense. v3 takes them over as they stand.
+
+## 4. The blind test of the table of usual slides: what was opened (`FACT`, as far as the author of this page knows, 2026-12-31)
+
+D59's page `BLIND_TEST_SLIDE.md` (branch `g5-d59-rev7`, written 2026-12-24) counts the first ten tours of G4's next regular run after it. That run is round 4, PR4, 2026-12-28 to 12-29. Its rule: if the robot program has changed, "new table" or "same table with the version added" is chosen and written down with its reason **before any record of the new run is opened.** The program had changed (aiming, patient drop check).
+
+**No such written choice is known.** Searched on 2026-12-31: the decision log on `main` (no row names the slide, the table or the blind test), and the commits of all branches since 2026-12-24 16:30 that add the name `blind_slide_test` or `BLIND_TEST_SLIDE` (only the pages of plan v3).
+
+| When (local) | Who | What was opened of PR4 | Slides of the cube in a carry seen? |
+|---|---|---|---|
+| 2026-12-29, 04:09 and before | G4's own programs and the main session | all ten records: both judges and the report of D36 (`a731b61d`, P-287) | unknown. The report `D36_pilot_report/results/pr4_pilot_final.md` contains words like slide or carry slip (found by a search for words that names files only; not opened for this page) |
+| 2026-12-30, 08:43 and after | the author of D69 (G6) | records of round 4; it has a program and a result file on carries (`carry_stop.py`, `results/carries.txt`, names only, not opened) | unknown |
+| 2026-12-30, about 06:57 | the author of this page | the directions of the cube in both hands at the end of each phase, all ten records, for the tilt (`S8A_PREPARATION.md` A2, `09a52729`); the first 500 characters of the field `stages` of s28173 were printed too | no slide was worked out or looked for. The same field holds the places from which it could be worked out |
+| 2026-12-31, 10:59 to 11:12 | the author of this page | start values (`t0`) of all ten; for the choice of a proof tour: number and kinds of operations, angles of aiming, time, retries, end | no |
+
+Others may have read the records; this list does not claim to be complete. The records themselves are public on `main` since 2026-12-29.
+**What follows for the blind test is not decided here** (O-6, question 5).
