@@ -82,3 +82,38 @@ One real record of an **old** round (PR3) through `carries_of`, with the count c
 ## 5. Not checked
 
 Nothing was run, the new tests included. I did not check that they pass. The fields were compared in the text of the programs, not in a scored record, because none exists. `expected_slide.problems` for the versions of the coming freeze was not worked through. G4's freeze patches (`Y9`, `Y11`, `E1R4`) were not read for changes of the record's fields; `run.py` changes with them, so section 2 should be looked at once more after the freeze. Way 1 or way 2 is not judged here again.
+
+---
+
+# Last look, same day, at `fabf0c1d`
+
+By reading only; nothing of PR4 opened. Line numbers are those of `blind_slide_test.py` at `fabf0c1d`.
+
+## 6. May its hash go into the log row as it stands?
+
+**No, for one plain reason: the file has to change once more anyway.** Line 32 holds the hash of the **old table file**. That table does not list today's `seq_tour.py` (`65a46f0d` on `main`), so the tool would answer NOT A BLIND TEST on G4's scored run (line 207). Way 1 makes a new table, way 2 adds a version: in both the table's hash changes, then line 32, then the hash of the tool. A row written today would name a tool that can never give a result.
+The order: choice, table, line 32, tests, **then** the hashes into the row. The two small points of section 7 fit into the same change. The other programs of the table that I compared (compiler, handoff, arms, trials, layout, signals) are the listed ones.
+
+**With that change: yes.** F1 to F8 are repaired. I found no way to a PASS with other, fewer, missing or changed tours, and no FAIL that disappears without the word ERROR or REFUSED.
+
+## 7. What is left
+
+| | Line | Weight | What |
+|---|---|---|---|
+| L1 | 32 | **must** | see section 6 |
+| L2 | 163 | low, do it now | Five kinds of error are caught. Any other one in tour 8 ends in ERROR (line 226), and what was seen in tours 1 to 7 is not printed, a FAIL included. The programs that are read raise no other kind on purpose, so this is unlikely, and by BL the table is then not used if the tool is changed. `except Exception` costs one word |
+| L3 | 187-192 | low, do it now | The repair of F4 looks only at known kinds. If the **direction** of the cube is no number, the kind comes out as an unknown one, and up to 5 % unknown kinds may pass: 2 of 47 carries. Put every carry with a value that is no number beside the line, whatever its kind |
+| L4 | 205 | low | The result names run, manifest and table, but not the tool. Whoever runs it has to write down the commit and compare the hashes of the row by hand. That the row lies in the history of the run's commit is not checked either: one `git merge-base --is-ancestor`, by hand, named in the report |
+
+## 8. The new parts
+
+- **Exit codes** (227-229): right. 1 means nothing any more; wrong arguments give 2.
+- **Carries of a stopped tour** (126-131): right. A stop at operation n asks for every carry before n and allows the one at n. The case in which the stopped carry hides a missing earlier one does no harm: with the state UNKNOWN it is a FAIL, and with KNOWN the arm had not moved, so there is no pose that could be counted. A record without `op` in its stop is "not usable".
+- **REFUSED in the second ten** (144-147): right. The second ten are opened only without a FAIL and without an unusable tour, so nothing worse than "too few carries" can stand in `seen_before`, and it is printed.
+- **The order** (145, 156, 165): all evidence before the first pose; a lost cube is asked first and stays a FAIL also when the tour is not usable.
+- **Ledger** (196-198): fits what `run.py` writes. A last line cut by a power failure would give ERROR; G4's patch `Y9` cuts such a line off, so the scored run should not have one.
+- **Tests:** they now cover F1 to F6 and F7, one real excerpt of round 3 through the real reader (6 of 6 carries, one taken away, one shifted by 0.6 mm), and the robot and program versions. Not covered: L2 and L3.
+
+## 9. Not checked
+
+Nothing was run. The excerpt of round 3 was not compared with the full record. The other programs that belong in the row (`carry_slide_study.py`, `expected_slide.py`, `slip_in_records.py`, `loop_monitor.py`, the schedule, `slip.py`) are pinned by nobody yet; the tool does not check them itself. The fields of `run.py` have to be looked at once more after G4's freeze, as BL now says.
