@@ -255,3 +255,29 @@ def test_the_verdict_and_the_go_rule_refuse_instead_of_counting_a_failure(tmp_pa
         X.readable(j)
     assert "readable(V.with_angles(" in inspect.getsource(X.run_verdict) and "X.readable(V.with_angles(" in inspect.getsource(GO._solves)
     assert "if j.unreadable" in inspect.getsource(GO.earlier_set)
+
+
+# ---- steps that the table does not know (second reading, finding 4) ----------------------------------------------------------------------
+def test_a_step_the_table_does_not_know_is_named_and_the_angles_stay_the_judges(monkeypatch):
+    """FACT: eight of the ten plans of round 4 hold a carry that the table does not know (it counts as zero). Then one handoff pair is taken out as well."""
+    names = {tid: V.with_angles(RO.REPO, {}, solve(tid)[1], solve(tid)[0], RO.REPO).unknown_steps for tid in TIDS}
+    assert names["s28173"] == ["carry +y+z > -z-y"] and names["s28176"] == names["s28177"] == [] and sum(map(bool, names.values())) == 8
+    A, (rec, t) = RO.aim_check(), solve("s28176")
+    N = A.fixed_numbers()
+    plan = json.loads((RO.REPO / t["plan"]).read_bytes())
+    noted: list = []
+    A.expected(plan, {**N, "added_by_a_pair": V._Noting({}, "handoff pair", noted)})
+    pair = noted[0].removeprefix("handoff pair ")
+    less = {**N, "added_by_a_pair": {k: v for k, v in N["added_by_a_pair"].items() if k != pair}}
+    monkeypatch.setattr(A, "fixed_numbers", lambda: copy.deepcopy(less))
+    j = V.with_angles(RO.REPO, {}, t, rec, RO.REPO)
+    assert j.unknown_steps == [f"handoff pair {pair}"] and j.aim_angles == A.expected(plan, less)
+    r = V.unknown_steps_report({"a": {"aim_steps_not_in_table": j.unknown_steps}, "b": {"aim_steps_not_in_table": []}, "c": {"status": "NOT_STARTED"}})
+    assert set(r["solves"]) == {"a"} and "open question to the user" in r["statement"] and V.unknown_steps_report({})["statement"] is None
+
+
+def test_an_unknown_step_does_not_change_the_result_of_a_solve():
+    rec, t = solve(TIDS[0])
+    j = V.with_angles(RO.REPO, {}, t, rec, RO.REPO)
+    j.unknown_steps = ["carry +x+y > -z+y"]
+    assert V.evaluate_solve(rec, j)["pass"] is True
