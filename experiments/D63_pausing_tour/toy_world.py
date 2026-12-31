@@ -272,6 +272,9 @@ def compiled(steps: list) -> dict:
     return {**p, "steps": [{**s, "edge": list(s["edge"])} for s in steps], "meta": {"moves": " ".join(o["move"] for o in p["ops"] if o["op"] == "turn")}}
 
 
+GRASPS = ("p97:n+z:y-y", "p97:n-x:y+y")                      # made up, only so that every operation names its grasps as compile.py does (aim.py reads them)
+
+
 def plan(kinds: str, home: bool = False) -> dict:
     """``kinds``: letters: t turn on +x, y turn on +y, b arm B receives, a arm A receives, c carry. Arm A's joints follow each other as compile.py demands (P1)."""
     faces, ops, q = iter("RUFLDBRUFLDB" * 3), [], QA0.copy()
@@ -282,9 +285,9 @@ def plan(kinds: str, home: bool = False) -> dict:
             m = next(faces) + ("", "2", "'")[n % 3]
             wps = [QB_PRE + s * np.array([0.1, 0.05, 0, 0, 0, 0, 0.1]) for s in np.linspace(0, 1, 7)]
             ch = {"q_grasp": q.tolist()} if k == "t" else {"waypoints": [w.tolist() for w in wps], "p_grasp": (C + [0.0, 0.001, 0]).tolist(), "R_grasp": np.eye(3).tolist()}
-            ops.append({"op": "turn", "move": m, "side": "+x" if k == "t" else "+y", "nomA": nom, "plan": {"chosen": ch}})
+            ops.append({"op": "turn", "move": m, "side": "+x" if k == "t" else "+y", "A_gid": f"COAX-{GRASPS[0]}", "nomA": nom, "plan": {"chosen": ch}})
         elif k == "b":
-            ops.append({"op": "b_receive", "pad_axis": "yz"[n % 2], "nomA": nom, "plan": {"ok": True}})
+            ops.append({"op": "b_receive", "A_gid": f"COAX-{GRASPS[0]}", "B_gid": f"COAX-{GRASPS[1]}", "pad_axis": "yz"[n % 2], "nomA": nom, "plan": {"ok": True}})
         else:
             new = q + np.array([0.01, 0.0, -0.01, 0.3, 0.2, -0.1, 0.1]) * (1 if n % 2 else -1)
             if home and not set(kinds[n + 1:]) & set("ac"):
@@ -293,10 +296,10 @@ def plan(kinds: str, home: bool = False) -> dict:
                 away = q + [0, 0, -0.040 / SCALE, 0, 0, 0, 0]              # arm A has drawn back along its approach axis (handoff.py RETREAT)
                 ch = {"waypoints": [(away + s * (new - away)).tolist() for s in np.linspace(0, 1, 4)], "q_app": new.tolist(), "q_grasp": new.tolist(), "p_grasp": fk(new).tolist(), "R_grasp": np.eye(3).tolist()}
                 nom = {"kind": "pose", "p": ch["p_grasp"], "R": ch["R_grasp"]}
-                ops.append({"op": "a_receive", "nomA": nom, "plan": {"qA_start": q.tolist(), "qA_retreat": away.tolist(), "chosen": ch}})
+                ops.append({"op": "a_receive", "A_gid": f"COAX-{GRASPS[0]}", "B_gid": f"COAX-{GRASPS[1]}", "nomA": nom, "plan": {"qA_start": q.tolist(), "qA_retreat": away.tolist(), "chosen": ch}})
             else:
                 ch = {"waypoints": [(q + s * (new - q)).tolist() for s in np.linspace(0, 1, 37)], "q_end": new.tolist()}
                 nom = {"kind": "fk", "q": new.tolist()}
-                ops.append({"op": "carry", "nomA": nom, "plan": {"chosen": ch}})
+                ops.append({"op": "carry", "A_gid": f"COAX-{GRASPS[0]}", "nomA": nom, "plan": {"Qc": np.eye(3).tolist(), "chosen": ch}})
             q = new
     return {"meta": {"moves": " ".join(o["move"] for o in ops if o["op"] == "turn")}, "ops": ops, "fail": None}

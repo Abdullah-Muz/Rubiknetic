@@ -1,6 +1,6 @@
-"""D63: the pausing tour as an openly named version of G4's ``seq_tour.py`` (PROPOSAL; UNSCORED; SWITCHED OFF; 2026-12-24). No MuJoCo; never run with a simulator.
+"""D63: the pausing tour as an openly named version of G4's ``seq_tour.py`` (PROPOSAL; UNSCORED; SWITCHED OFF; 2026-12-24, fitted to the robot that aims on 2026-12-31). No MuJoCo; never run with a simulator.
 
-G4's file is not touched. This module takes its text (pinned by git blob, the file of round 3, 49cac47f), makes the replacements in ``EDITS``, each of
+G4's file is not touched. This module takes its text (pinned by git blob, the file of round 4 on main, 40235ea2), makes the replacements in ``EDITS``, each of
 which must fit exactly once, and gives the text of a module of its own name, ``seq_tour_pausing``. ``undo`` gives G4's text back, byte for byte: nothing else differs.
 
 What the replacements do. Without an operation "pause" in the plan, none has an effect on the tour itself:
@@ -10,6 +10,10 @@ What the replacements do. Without an operation "pause" in the plan, none has an 
   4. the check of arm B's start posture becomes a function, because the sideways turns that need it may only be known after the pause
   5. the carry asks for the next operation when it needs to know it, after the cube has been turned and before arm B comes down again: a pause may lie exactly there
   6. the loop: a "pause" is replaced by the operations that come out of it, at its place in the list; without a plan that fits the tour ends in SAFE_STOP, state KNOWN, with the pause's own reason
+
+  7. (ninth replacement, three places, ``NINTH``) aiming. G4's file works out arm A's angles once, at the start, from the whole plan. Here a pause is no operation for that rule, and when a pause
+     has given operations the angles are worked out again: from the operations really flown and the new rest. The rule itself is G4's aim.py, unchanged. A receive that is flown already cannot
+     be given another angle any more: if the whole plan asks for one (a half turn that comes out of a pause directly after a receive of arm A), the plan does not fit, and the tour ends in SAFE_STOP.
 
 ``load(handoff)`` makes the module. With the real ``handoff`` it refuses: ``ENABLED`` is False and stays so until this has been reviewed and G4's freeze is over.
 """
@@ -23,11 +27,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 SOURCE = REPO / "experiments/D28_g4_planner/seq_tour.py"
-BLOB = "6d77ad2e290c20c1a75303e508ee0dccc396949a"            # the file at 49cac47f
+BLOB = "65a46f0de300a808c234cc0b5b2da4ee4021c70e"            # the file at 40235ea2 (main, robot of round 4)
+BESIDE = {"aim.py": "ed1ee1da91a7a589ec484332713d2d1bc861e517", "aim_numbers.json": "d2049418cca3e50d74845cf2c7d4ecdf6bc71f59", "turn_log.py": "f2a80702348075634ef44cf3dce5e5a462bbc43d"}  # what it loads from its own folder
 NAME = "seq_tour_pausing"
 ENABLED = False                                             # PROPOSAL, not reviewed, never run with a simulator
 
-EDITS = (
+EIGHT = (                                                    # unchanged since round 3's file
     ("FAULT, FAULT_OP = None, None\n",
      "FAULT, FAULT_OP = None, None\nPAUSE = None                                         # D63: gives the rest of the plan at an operation \"pause\"; None: none is accepted\n"
      "PROGRAM = None                                       # D63: name and hashes of this version, set by pausing_source.load\n"),
@@ -100,6 +105,33 @@ EDITS = (
 """),
 )
 
+NINTH = (                                                    # aiming (P-277): applied after the eight; the second and third place lie in the text of the fifth
+    ("""    if AIM:
+        aim, rec["aim"] = AM.angles(ops)
+""", """    def angles_of(ops):                              # D63: G4's own rule, for the operations that are known; a pause is none
+        return AM.angles([o for o in ops if o["op"] != "pause"])
+
+    if AIM:
+        aim, rec["aim"] = angles_of(ops)
+"""),
+    ("""            check_B_start(whole)
+""", """            check_B_start(whole)
+            if AIM:                                  # D63: a receive that is flown already keeps its angle; the whole plan must not want another one
+                new, _ = angles_of(whole)
+                for n in range(1, 1 + sum(o["op"] in ("a_receive", "b_receive") for o in whole[:i])):
+                    assert new.get(n) == aim.get(n), (f"receive {n} was flown with the angle {aim.get(n)}, the plan that came out of the pause needs {new.get(n)}: "
+                                                      "a half turn directly after a receive of arm A must be known before the receive")
+"""),
+    ("""        return bool(got)
+""", """        if got and AIM:                              # D63: the operations really flown and the new rest
+            new, rec["aim"] = angles_of(ops)
+            aim.clear()
+            aim.update(new)
+        return bool(got)
+"""),
+)
+EDITS = EIGHT + NINTH
+
 
 def blob(raw: bytes) -> str:
     raw = raw.replace(b"\r\n", b"\n")
@@ -109,7 +141,7 @@ def blob(raw: bytes) -> str:
 def original(path: Path = SOURCE) -> str:
     raw = Path(path).read_bytes().replace(b"\r\n", b"\n")
     if blob(raw) != BLOB:
-        raise RuntimeError(f"{path} is not G4's file of round 3 ({BLOB[:8]}); the pausing version must be looked at again")
+        raise RuntimeError(f"{path} is not G4's file of round 4 ({BLOB[:8]}); the pausing version must be looked at again")
     return raw.decode("utf-8")
 
 
@@ -131,7 +163,7 @@ def undo(text: str) -> str:
 
 def program(text: str) -> dict:
     """What the record says about the program: its own name, and G4's hash beside its own."""
-    return {"name": NAME, "sha256": hashlib.sha256(text.encode()).hexdigest(), "made_from": {"file": SOURCE.relative_to(REPO).as_posix(), "git_blob": BLOB}, "edits": len(EDITS),
+    return {"name": NAME, "sha256": hashlib.sha256(text.encode()).hexdigest(), "made_from": {"file": SOURCE.relative_to(REPO).as_posix(), "git_blob": BLOB}, "edits": len(EDITS), "beside_git_blobs": BESIDE,
             "pause_py_sha256": hashlib.sha256((HERE / "pause.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest(), "note": "G5's / G6's version of the tour with pauses; not G4's file"}
 
 
@@ -141,13 +173,20 @@ def load(handoff, pause=None, *, text: str | None = None, name: str = NAME) -> t
         raise RuntimeError("the pausing tour is switched off: not reviewed, never run with a simulator")
     mod = types.ModuleType(name)
     mod.__file__ = str(HERE / f"{NAME}.py")                  # its own name (no such file is written); seq_tour.py uses it only to find D26 beside its own folder, which is the same from here
+    beside = {n: blob((SOURCE.parent / n).read_bytes()) for n in BESIDE}
+    if beside != BESIDE:
+        raise RuntimeError(f"not round 4's: {[n for n in BESIDE if beside[n] != BESIDE[n]]}; the pausing version must be looked at again")
     before = sys.modules.get("handoff"), list(sys.path)
     sys.modules["handoff"] = handoff
+    sys.path.insert(0, str(SOURCE.parent))                   # aim.py and turn_log.py lie beside G4's file, not beside this one
     try:
         text = pausing(original()) if text is None else text
         exec(compile(text, f"<{name}>", "exec"), mod.__dict__)
         if "PROGRAM" in mod.__dict__:
             mod.PROGRAM = program(text)
+        for n in ("aim", "turn_log"):
+            if Path(sys.modules[n].__file__).resolve() != SOURCE.parent / f"{n}.py":
+                raise RuntimeError(f"{n} came from {sys.modules[n].__file__}")
     finally:
         sys.path[:] = before[1]
         if before[0] is None:

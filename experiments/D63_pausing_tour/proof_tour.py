@@ -1,11 +1,12 @@
-"""D63: the one real proof tour (RUN_CARD_PROOF_TOUR.md): a stored G4 tour again, with a pause before EVERY operation, compared bit for bit (PROPOSAL; UNSCORED; NEVER RUN; 2026-12-24).
+"""D63: the one real proof tour (RUN_CARD_PROOF_TOUR.md): a stored G4 tour again, with a pause before EVERY operation but one kind, compared bit for bit (PROPOSAL; UNSCORED; NEVER RUN; 2026-12-24,
+fitted to the robot that aims on 2026-12-31). The one kind: a half turn directly after a receive of arm A. That receive is aimed for the half turn, so both come out of the same pause.
 
-  python -B proof_tour.py --record S28163.json --plan SEQ.json                                                looks at files, machine and other runs. No MuJoCo, no tour (default)
+  python -B proof_tour.py --record S28176.json --plan SEQ.json                                                looks at files, machine and other runs. No MuJoCo, no tour (default)
   python -B proof_tour.py --record ... --plan ... --approval P-NNN --out NEW_DIR --start-test                 two to three minutes; ends by itself
   python -B proof_tour.py --record ... --plan ... --approval P-NNN --out NEW_DIR --after START_DIR --go       the tour, about 2.3 hours
 
-The last two are refused as long as ``pausing_source.ENABLED`` is False, without the user's row in the main tree's decision log, without the files of round 3 that are not in git, with other libraries
-than in round 3, with less than 5000 MB available, and while another run of THIS project is active; other projects are named and ignored. A lock keeps a second start away, from any checkout.
+The last two are refused as long as ``pausing_source.ENABLED`` is False, without the user's row in the main tree's decision log, without the files of round 4 that are not in git, with other libraries
+than in round 4, with less than 5000 MB available, and while another run of THIS project is active; other projects are named and ignored. A lock keeps a second start away, from any checkout.
 
 At each pause the operation that stands in the stored plan is given back. Nothing else is done there, so this shows that the program with pauses is the program without them; that the real work of a pause
 (pictures, reader, compiler, in their own processes) touches nothing either is a second tour.
@@ -124,7 +125,7 @@ def available_mb() -> int:
 
 
 def environment() -> dict:
-    """As the manifest of round 3 writes it, without loading MuJoCo."""
+    """As the manifest of a round writes it, without loading MuJoCo."""
     from importlib.metadata import PackageNotFoundError
     from importlib.metadata import version as installed
 
@@ -154,11 +155,11 @@ def files_problems(record: Path) -> list[str]:
             missing.append(f)
         elif hashlib.sha256(p.read_bytes()).hexdigest() != sha:
             other.append(f)
-    out = [f"{len(x)} of {len(want)} files of the model and the magnets {what}: {', '.join(x[:3])}{' ...' if len(x) > 3 else ''}" for what, x in (("are missing", missing), ("are not those of round 3", other)) if x]
+    out = [f"{len(x)} of {len(want)} files of the model and the magnets {what}: {', '.join(x[:3])}{' ...' if len(x) > 3 else ''}" for what, x in (("are missing", missing), ("are not those of that round", other)) if x]
     if not any(f.startswith("third_party_cad/") for f in want) or not any("/tables/" in f for f in want):
         out.append("the manifest does not name the robot model or the magnets' table")
     now = environment()
-    return out + [f"{k} is {now.get(k)!r}, in round 3 it was {m['environment'].get(k)!r}" for k in m["environment_compared"] if now.get(k) != m["environment"].get(k)]
+    return out + [f"{k} is {now.get(k)!r}, in that round it was {m['environment'].get(k)!r}" for k in m["environment_compared"] if now.get(k) != m["environment"].get(k)]
 
 
 def machine_problems() -> list[str]:
@@ -201,7 +202,7 @@ def state_of(arm, h) -> dict:
 
 
 class ProofPause(P.Pause):
-    """Gives the stored operations one by one, each followed by the next pause. Bare operations and a pause while arm B holds the cube are accepted HERE ONLY; each pause says so in the record."""
+    """Gives the stored operations one by one, each followed by the next pause; an aimed receive together with its half turn. Bare operations and a pause while arm B holds the cube are accepted HERE ONLY; each pause says so in the record."""
 
     def __init__(self, ops: list, state_of, globals_of, seconds: float = 60, out: Path | None = None):
         super().__init__(self._next, state_of, globals_of, seconds=seconds, toy_plans=True)
@@ -216,15 +217,17 @@ class ProofPause(P.Pause):
     def _next(self, _moment) -> list:
         if not self.left:
             return []                                        # the last pause: nothing follows
-        op = self.left.pop(0)
-        return [op, {**P.pause_op(np.zeros(7)), "nomA": op["nomA"]}]
+        ops = [self.left.pop(0)]
+        if ops[0]["op"] == "a_receive" and self.left and self.left[0]["op"] == "turn" and self.left[0]["move"].endswith("2"):
+            ops.append(self.left.pop(0))
+        return [*ops, {**P.pause_op(np.zeros(7)), "nomA": ops[-1]["nomA"]}]
 
     def resume(self, ops, i, rec, arm, h, check=lambda whole, fault: None, kinds=None):
         self._loose, self.rec, self.h = True, rec, h         # kept for the case that the tour ends early
         got = super().resume(ops, i, rec, arm, h, check, kinds)
         e = self.log[-1]
         e["proof"] = True
-        e.pop("plan", None)                                  # one operation of the stored plan; its hash stays
+        e.pop("plan", None)                                  # one operation or two of the stored plan; its hash stays
         self.rows.append(int(np.asarray(h.trace).shape[0]))
         if self.out is not None:
             with open(self.out / "progress.jsonl", "a", encoding="utf-8") as f:
@@ -276,6 +279,11 @@ def stored(record: Path, plan: Path) -> tuple[dict, dict, dict]:
     if any(problems.values()):
         raise ValueError("; ".join(k for k, v in problems.items() if v))
     return rec, arrays, p
+
+
+def together(ops: list) -> int:
+    """How many half turns come together with the receive before them."""
+    return sum(a["op"] == "a_receive" and b["op"] == "turn" and b["move"].endswith("2") for a, b in zip(ops, ops[1:]))
 
 
 def tour(rec: dict, plan: dict, out: Path, kind=ProofPause) -> tuple[dict, dict, ProofPause]:
@@ -341,7 +349,7 @@ def main() -> int:
         print("REFUSED:", e)
         return 2
     kinds = [o["op"] for o in plan["ops"]]
-    print(json.dumps({"tour": rec["trial_id"], "hours_then": round(rec["wall_s"] / 3600, 2), "operations": len(kinds), "pauses": len(kinds) + 1, "kinds": {k: kinds.count(k) for k in sorted(set(kinds))},
+    print(json.dumps({"tour": rec["trial_id"], "hours_then": round(rec["wall_s"] / 3600, 2), "operations": len(kinds), "pauses": len(kinds) + 1 - together(plan["ops"]), "kinds": {k: kinds.count(k) for k in sorted(set(kinds))},
                       "sideways_turns": sum(o["op"] == "turn" and o["side"] != "+x" for o in plan["ops"]), "enabled": S.ENABLED, "version": version()}))
     if not (a.go or a.start_test):
         p = files_problems(a.record) + machine_problems() + ([] if S.ENABLED else ["switched off (pausing_source.ENABLED)"])

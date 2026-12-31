@@ -76,7 +76,7 @@ def test_a_whole_tour_with_hidden_part_reading_and_plan(tmp_path, seed):
     assert e["outcome"] == P.PLAN and e["op"] == at and e["holder"] == "A" and e["sim_time_before"] == e["sim_time_after"] and e["steps_before"] == e["steps_after"] and e["wall_s"] >= 0
     assert e["plan"] == json.loads(json.dumps(second)) and e["plan_sha256"] == hashlib.sha256(json.dumps(second, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     assert e["reading"].encode() == reading and e["reading_sha256"] == second["reading_sha256"] and e["solver"]["solution"] == solution
-    assert rec["program"]["name"] == "seq_tour_pausing" and rec["program"]["made_from"]["git_blob"].startswith("6d77ad2e") and len(rec["program"]["sha256"]) == 64
+    assert rec["program"]["name"] == "seq_tour_pausing" and rec["program"]["made_from"]["git_blob"].startswith("65a46f0d") and len(rec["program"]["sha256"]) == 64
     assert set(asked[0]) == {"ticket", "seconds"}
     json.dumps({k: v for k, v in rec.items() if not k.startswith("_")}, default=float)                 # a runner can write it
 

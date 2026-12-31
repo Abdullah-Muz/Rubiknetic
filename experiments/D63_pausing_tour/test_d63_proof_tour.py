@@ -38,7 +38,7 @@ def filled(**k) -> str:
 
 
 # ---- the row ------------------------------------------------------------------------------------------------------------------------------------------
-def ask(monkeypatch, tmp_path, *rows, number="P-901", trial="s28163"):
+def ask(monkeypatch, tmp_path, *rows, number="P-901", trial="s28176"):
     f = tmp_path / "LOG.md"
     f.write_text("| ID | Decision | Status |\n| P-900 | something else | open |\n" + "\n".join(rows) + "\n", encoding="utf-8")
     monkeypatch.setattr(PT, "DECISIONS", f)
@@ -56,7 +56,7 @@ def test_the_filled_row_of_the_card_is_accepted_and_the_open_one_is_not(monkeypa
 @pytest.mark.parametrize("change, says", [
     (lambda r: r.replace("**APPROVED", "**NOT APPROVED"), "status"), (lambda r: r.replace("APPROVED (USER DECISION 2027-01-02)", "APPROVED (USER STANDING APPROVAL, P-214)"), "status"),
     (lambda r: r.replace("(USER DECISION 2027-01-02)", "(USER DECISION 2027-1-2)"), "status"), (lambda r: r.replace("2027-01-02)**", "٢٠٢٧-01-02)**"), "status"),
-    (lambda r: r.replace("yes, let it run", "not approved yet"), "not approved"), (lambda r: r + " later withdrawn", "status"), (lambda r: r.replace("s28163", "s28164"), "s28163"),
+    (lambda r: r.replace("yes, let it run", "not approved yet"), "not approved"), (lambda r: r + " later withdrawn", "status"), (lambda r: r.replace("s28176", "s28164"), "s28176"),
     (lambda r: r.replace("proof tour of the pausing version", "straight-cube test"), "does not name"), (lambda r: r.replace(PT.version(), "0" * 12), "version"),
     (lambda r: r + "\n" + r, "exactly one row"), (lambda r: "", "exactly one row"), (lambda r: " " + r, "exactly one row"), (lambda r: r.replace("P-901", "P-9011"), "exactly one row")])
 def test_wrong_rows_are_refused(monkeypatch, tmp_path, change, says):
@@ -67,7 +67,7 @@ def test_a_missing_number_or_log_is_refused(monkeypatch, tmp_path):
     for n in (None, "", "901", "P-901 ", "P-9.1"):
         assert "is missing" in ask(monkeypatch, tmp_path, filled(), number=n)[0]
     monkeypatch.setattr(PT, "DECISIONS", tmp_path / "nowhere.md")
-    assert "FileNotFoundError" in PT.approved("P-901", "s28163")[0]
+    assert "FileNotFoundError" in PT.approved("P-901", "s28176")[0]
     assert "Rubiknetic/docs/DECISION_LOG.md" in (HERE / "proof_tour.py").read_text(encoding="utf-8")
 
 
@@ -137,7 +137,7 @@ def test_files_and_libraries_are_compared_with_the_round(monkeypatch, tmp_path):
     m["environment"] = {**env, "mujoco": "3.0"}
     write()
     p = " ".join(PT.files_problems(rec))
-    assert "1 of 2 files of the model and the magnets are missing: experiments/D8_alignment/results/tables/t.npz" in p and "are not those of round 3: third_party_cad" in p and "mujoco is" in p and "it was '3.0'" in p
+    assert "1 of 2 files of the model and the magnets are missing: experiments/D8_alignment/results/tables/t.npz" in p and "are not those of that round: third_party_cad" in p and "mujoco is" in p and "it was '3.0'" in p
     m["artifacts"] = {}
     write()
     assert any("does not name the robot model" in x for x in PT.files_problems(rec))
@@ -149,7 +149,7 @@ def test_the_card_names_the_files_and_the_words_agreed():
     want = "135 to 170, up to 85 more for replaced tours; on a slow machine up to about 290 in all"
     assert want in CARD and f"version `{PT.version()}`" in CARD
     assert len(re.findall(r"^\| [1-6] \| ", CARD, re.M)) == 6                    # the six possible instant stops
-    manifest = Path("/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/run/results/MANIFEST.json")
+    manifest = S.REPO / "experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json"      # round 4's, in this checkout
     if manifest.is_file():                                                      # read only
         raw = manifest.read_bytes()
         assert hashlib.sha256(raw).hexdigest() in CARD
@@ -166,7 +166,7 @@ class Toy:
             np.savez(tmp / f"{n}.npz", **a)
         self.sha = lambda f: hashlib.sha256((tmp / f).read_bytes()).hexdigest()
         (tmp / "seq.json").write_text(json.dumps(W.plan(KINDS)))
-        self.rec = {**json.loads(json.dumps(old, default=float)), "trial_id": "s28163", "wall_s": 1.0, "plan_sha256": self.sha("seq.json"),
+        self.rec = {**json.loads(json.dumps(old, default=float)), "trial_id": "s28176", "wall_s": 1.0, "plan_sha256": self.sha("seq.json"),
                     "array_files": {n: {"file": f"{n}.npz", "sha256": self.sha(f"{n}.npz")} for n in arrays}}
         (tmp / "rec.json").write_text(json.dumps(self.rec))
         (tmp / "LOG.md").write_text(filled() + "\n", encoding="utf-8")

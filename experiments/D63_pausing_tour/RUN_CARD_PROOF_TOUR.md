@@ -1,18 +1,18 @@
 # Run card: the one real proof tour of the pausing version
 
-2026-12-24. DEVELOPMENT; UNSCORED. **Not to be run without the user's yes, given as a row in the decision log. It has never run, and it is switched off** (`pausing_source.ENABLED = False`).
+2026-12-24, **changed on 2026-12-31 for the robot that aims** (`AIMING_2026-12-31.md`): another stored tour, another version. A yes given for the old card does not hold for this one. DEVELOPMENT; UNSCORED. **Not to be run without the user's yes, given as a row in the decision log. It has never run, and it is switched off** (`pausing_source.ENABLED = False`).
 
 ## Question
 
-Is a G4 tour with a pause before every operation the same tour, bit for bit, as the stored one without a pause?
+Is a G4 tour with a pause before every operation (but one kind, below) the same tour, bit for bit, as the stored one without a pause?
 
 ## Which tour
 
-`s28163` of round 3 (c1; 2.16 hours then). `FACT`: finished, no fault, no retry; 28 operations, among them 6 carries (4 before a receive by arm B, 2 before a turn), 2 sideways turns; it does not begin with a carry. So all kinds of transition occur. 29 pauses: one before each operation, one after the last.
+`s28176` of round 4 (c1; 1.79 hours then). `FACT`: finished, no fault, no retry; 26 operations, among them 4 carries (3 before a receive by arm B, 1 before a turn), 4 sideways turns, 2 aimed receives; it does not begin with a carry. So all kinds of transition occur. 25 pauses: one before each operation, one after the last, **but none between an aimed receive and its half turn:** arm A's hand is turned for that half turn, so it must be known before the receive. A real tour refuses a plan that breaks this.
 
 ## The question for the user (exact words)
 
-> **May the proof tour of the pausing tour run on your laptop?** It is one simulated tour of about 2.3 hours, after a start test of two to three minutes. It repeats a tour of round 3 that is already stored, this time with a pause before every operation, and compares the two bit for bit. That shows whether our tour program with pauses is really the same program as without them. G5 and G6 need that program.
+> **May the proof tour of the pausing tour run on your laptop?** It is one simulated tour of about 2 hours, after a start test of two to three minutes. It repeats a tour of round 4 that is already stored, this time with 25 pauses, and compares the two bit for bit. That shows whether our tour program with pauses is really the same program as without them. G5 and G6 need that program.
 >
 > It counts for nothing: it is no result, and it changes no file of G4. It may run before G4 is frozen, and beside your other project (that needs an exception, because the rule says that none of our long runs starts beside it). None of our other simulations runs meanwhile. If you choose way II for G4 later, it has to be repeated on the changed tour.
 >
@@ -20,7 +20,7 @@ Is a G4 tour with a pause before every operation the same tour, bit for bit, as 
 
 **The row for the decision log.** Only the user's yes fills it. Words in `<...>` are open; the program refuses the row while one is left, and it reads the row in the main tree only.
 
-`| P-NNN | **The proof tour of the pausing version may run (DEVELOPMENT; UNSCORED)** (user, <yyyy-mm-dd>: "<user's words>") `experiments/D63_pausing_tour/proof_tour.py`, version `fa1a17429490`: first the start test of two to three minutes, repeated if something has to be corrected, then once the stored tour s28163 of round 3 with a pause before every operation, as fixed in `RUN_CARD_PROOF_TOUR.md`. No result that counts, no file of G4 changed. It may run before G4's freeze and beside the user's other project: exception to P-201 (3) for this run only. No other MuJoCo job of this project runs meanwhile. | **APPROVED (USER DECISION <yyyy-mm-dd>)** |`
+`| P-NNN | **The proof tour of the pausing version may run (DEVELOPMENT; UNSCORED)** (user, <yyyy-mm-dd>: "<user's words>") `experiments/D63_pausing_tour/proof_tour.py`, version `d44807aa8e54`: first the start test of two to three minutes, repeated if something has to be corrected, then once the stored tour s28176 of round 4 with 25 pauses, as fixed in `RUN_CARD_PROOF_TOUR.md`. No result that counts, no file of G4 changed. It may run before G4's freeze and beside the user's other project: exception to P-201 (3) for this run only. No other MuJoCo job of this project runs meanwhile. | **APPROVED (USER DECISION <yyyy-mm-dd>)** |`
 
 The version is the hash of the tour's text. If G4's file or one of the edits changes, the row no longer fits and a new yes is needed.
 
@@ -28,7 +28,7 @@ The version is the hash of the tour's text. If G4's file or one of the edits cha
 
 1. The user's yes: the row above, in the main tree's decision log.
 2. The repairs after the second look (`REVIEW_2026-12-24.md`) read once by somebody else, then `ENABLED = True` in a commit of its own.
-3. **The files that git does not hold, in the checkout that is used.** The program compares all 41 with round 3's list (`experiments/E9_scored_g4/pilot_r3/run/results/MANIFEST.json`, SHA-256 `88f24f7b03673a783ab7623919bf155bf4fd679d300cc7dc1f8bbb7f0be2aae4`) and refuses if one is missing or different:
+3. **The files that git does not hold, in the checkout that is used.** The program compares all 41 with round 4's list (`experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json`, SHA-256 `1c2813fa509df5f044e4c0cff6290b9e21b62071b2fb4b6c264ce70f4bc6f0d3`) and refuses if one is missing or different:
 
 | File | SHA-256 |
 |---|---|
@@ -41,13 +41,13 @@ The version is the hash of the tour's text. If G4's file or one of the edits cha
    `FACT`: this worktree does not have the first four rows today. They are copied once from the main tree (203 MB; ignored by git; the robot files are private and never go into the repository):
 
 ```
-cd /mnt/c/dev/Rubiknetic_wt_pausing_tour
+cd /mnt/c/dev/Rubiknetic_wt_pausing_aim
 cp -r /mnt/c/dev/Rubiknetic/third_party_cad .
 mkdir -p experiments/D8_alignment/results/tables
 cp /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables/*.npz experiments/D8_alignment/results/tables/
 ```
 
-4. G4's `seq_tour.py` is blob `6d77ad2e`; MuJoCo, numpy, scipy, Python, processor and the three thread settings are those of round 3. Both are checked.
+4. G4's `seq_tour.py` is blob `65a46f0d`, and `aim.py`, its numbers and `turn_log.py` are those of round 4; MuJoCo, numpy, scipy, Python, processor and the three thread settings too. All are checked.
 5. **The machine:** at least 5000 MB available, no other run of this project (MuJoCo loaded, or one of our launchers). The user's other projects are named and ignored. A lock keeps a second start away, from any checkout. All checked at the start, not later.
 
 ## Commands
@@ -55,10 +55,10 @@ cp /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables/*.npz experimen
 In the Linux part. **First look; nothing is started:**
 
 ```
-cd /mnt/c/dev/Rubiknetic_wt_pausing_tour
+cd /mnt/c/dev/Rubiknetic_wt_pausing_aim
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-R=/mnt/c/dev/Rubiknetic/experiments
-RUN="nice -n 10 /home/fwdev/.venvs/rubiknetic/bin/python -B -u experiments/D63_pausing_tour/proof_tour.py --record $R/E9_scored_g4/pilot_r3/run/results/PR3/s28163.json --plan $R/D28_g4_planner/results/compiled/pilot_r3/seq_528163.json"
+R=/mnt/c/dev/Rubiknetic_wt_pausing_aim/experiments
+RUN="nice -n 10 /home/fwdev/.venvs/rubiknetic/bin/python -B -u experiments/D63_pausing_tour/proof_tour.py --record $R/E9_scored_g4/pilot_r4/run/results/PR4/s28176.json --plan $R/D28_g4_planner/results/compiled/pilot_r4/seq_528176.json"
 $RUN
 ```
 
@@ -81,7 +81,7 @@ The stored files are only read. `--out` must be a new folder each time.
 | | Time | Memory |
 |---|---|---|
 | start test | 8.4 simulated seconds: 2 to 3 minutes. It ends by itself; after 10 minutes the program ends it | below 1 GB |
-| the tour | 2.2 to 2.3 hours (1.9 to 2.8 at the speeds of round 3), of it about 3 minutes for the looks before and after each pause | up to about 1.3 GB |
+| the tour | about 1.8 to 2.4 hours (1.79 in round 4; other work on the laptop makes it slower), of it about 3 minutes for the looks before and after each pause | up to about 1.3 GB |
 
 **If it ends early** (disturbed, an error, Ctrl-C, a normal kill): what had happened so far is written into the folder first (`broken.json`, the record, trace and signals so far), and the exit code is 3. After a hard kill or a crash of the machine only `progress.jsonl` is left, one line for each pause. **It cannot be continued: the tour then begins again from its start,** in a new folder.
 
@@ -121,7 +121,7 @@ Not covered: what only appears later, for example contacts while arm B holds the
 |---|---|---|
 | **identical, finished** | the program with pauses is the program without them, at every kind of transition. The words "the G4 controller with a pause" are covered for this version (hash in the record) | next: the same tour with the real work in the pauses |
 | only fields of the record differ, trace and signals are equal | the motion is the same, the book-keeping is not | name each field and its cause; not passed until then |
-| trace or signals differ from a certain row on | the pause changes the tour, **or** this machine no longer repeats the old tour | repeat G4's own version of the same tour once (2.2 h). Equal to the stored one: the fault is in D63. Not equal: machine or libraries have changed, and D63 is not judged |
+| trace or signals differ from a certain row on | the pause changes the tour, **or** this machine no longer repeats the old tour | repeat G4's own version of the same tour once (about 2 h). Equal to the stored one: the fault is in D63. Not equal: machine or libraries have changed, and D63 is not judged |
 | `NotStill` (exit 3) | something moved while the tour stood still; the message names it | a fault of the program; nothing is proven |
 | safe stop "the plan does not fit the tour" | the check on entry refuses a plan that G4 carried out | the tolerances (0.2 rad, 5 mm, 5 degrees) are wrong for real data; correct them openly, run again |
 | another error (exit 3) | see `broken.json`; the start test should have found those of the first minutes | correct, start test again, run again |

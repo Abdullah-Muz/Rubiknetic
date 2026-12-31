@@ -1,5 +1,5 @@
 """D63: a tour that pauses and then gets the plan it would have had anyway is the same tour, bit for bit (stand-ins, no MuJoCo). The text that runs here is G4's own seq_tour.py, handoff.py and
-signals.py of round 3 on a toy (toy_world.py); the pausing version is that text with the edits of pausing_source.py. It shows that the LOGIC of the tour does not notice a pause. It shows nothing
+signals.py of round 4 (the robot that aims) on a toy (toy_world.py); the pausing version is that text with the edits of pausing_source.py. It shows that the LOGIC of the tour does not notice a pause. It shows nothing
 about MuJoCo; that needs the one real tour of DESIGN.md section 3."""
 from __future__ import annotations
 
@@ -75,10 +75,10 @@ def split(kinds, at):
 
 # ---- the text ---------------------------------------------------------------------------------------------------------------------------------
 def test_the_version_is_g4s_text_with_the_named_edits_only():
-    assert S.undo(PAUSING) == G4 and PAUSING != G4 and len(S.EDITS) == 8
+    assert S.undo(PAUSING) == G4 and PAUSING != G4 and (len(S.EIGHT), len(S.NINTH)) == (8, 3) and S.EDITS == S.EIGHT + S.NINTH
     old, new = G4.splitlines(), PAUSING.splitlines()
     gone = [x for x in old if x not in set(new)]
-    assert (len(gone), len(new) - len(old)) == (5, 36), (len(gone), len(new) - len(old))
+    assert (len(gone), len(new) - len(old)) == (6, 48), (len(gone), len(new) - len(old))
     for line in new:
         assert "import" not in line or line in old                      # nothing new is imported
 
@@ -96,6 +96,11 @@ def test_it_is_switched_off():
     assert S.ENABLED is False
     with pytest.raises(RuntimeError, match="switched off"):
         S.load(type(sys)("handoff"))
+
+
+def aimed_pairs(ops) -> list:
+    """Places between a receive of arm A and the half turn directly after it: there today's robot needs the turn before the receive (aim.py)."""
+    return [i for i in range(1, len(ops)) if ops[i - 1]["op"] == "a_receive" and ops[i]["op"] == "turn" and ops[i]["move"].endswith("2")]
 
 
 # ---- the main test -------------------------------------------------------------------------------------------------------------------------------
@@ -117,6 +122,9 @@ def test_a_pause_at_any_place_gives_the_same_tour(tmp_path, kinds, at):
         return json.loads(json.dumps(rest))
     got = tour(tmp_path, first, PAUSING, pauser(ask))
     ref = reference(tmp_path, kinds)
+    if at in aimed_pairs(W.plan(kinds)["ops"]):                         # the receive was flown without its angle: never silently
+        assert "the tour's own check: receive" in got[0]["safe_stop"]["reason"] and got[0]["ops_completed"] == at and got[0]["safe_stop"]["state"] == "KNOWN"
+        return
     if kinds[at] == "c" and at == 0:                                    # two audit numbers use the first operation's nominal pose, which for a carry is its END (compile.py line 636)
         d = ST.differences(ref[0], ref[1], got[0], got[1])
         assert set(d) <= {"record cinA_t0_minus_plan_nominal_mm", "record stages"} and ref[2].tobytes() == got[2].tobytes()
@@ -127,12 +135,14 @@ def test_a_pause_at_any_place_gives_the_same_tour(tmp_path, kinds, at):
 
 @pytest.mark.parametrize("kinds", PLANS)
 def test_a_pause_before_every_operation_gives_the_same_tour(tmp_path, kinds):
-    """One real tour of this kind proves all places at once."""
+    """One real tour of this kind proves all places at once, but for those between an aimed receive and its half turn, where no pause is possible."""
     ops, n = W.plan(kinds)["ops"], [0]
+    pairs = aimed_pairs(ops)                                            # a receive that is aimed comes together with its half turn
 
     def ask(moment):
-        i, n[0] = n[0], n[0] + 1
-        return [ops[i], P.pause_op(W.QA0)] if i + 1 < len(ops) else [ops[i], P.pause_op(W.QA0)] if i + 1 == len(ops) else []
+        i = n[0]
+        n[0] += 2 if i + 1 in pairs else 1
+        return [*ops[i:n[0]], P.pause_op(W.QA0)] if i < len(ops) else []
     got = tour(tmp_path, {**W.plan(kinds), "ops": [P.pause_op(W.QA0)]}, PAUSING, pauser(ask))
     ref = reference(tmp_path, kinds)
     assert n[0] == len(kinds) + 1 and ref[2].tobytes() == got[2].tobytes()                               # the last pause: pictures only, nothing follows
