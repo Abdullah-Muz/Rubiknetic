@@ -159,6 +159,23 @@ def test_records_without_d42_fields_fail_and_with_them_pass_the_adapter(tmp_path
     assert STA.d42_field_problems({"carry_logs": {}, "online_rules": {"carry_loss": 1}})
 
 
+def test_a_record_of_the_robot_before_aiming_fails_in_the_adapter(tmp_path, fake_cfg):
+    """P-277: the robot of round 3 wrote every D42 field; without the new ones its records become failing harness records."""
+    fake_cfg(robot="PR3")
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, {"s28145": DEV["s28145"], "s28146": DEV["s28146"]}, 500000)
+    assert _run(tmp_path / "old", d, doc, ex()) == 2
+    old = _records(tmp_path / "old")
+    assert len(old) == 2 and all("not one of the robot since round 4" in r.get("harness_exception", "") for r in old.values())
+    good = U.todays_record()
+    assert STA.round4_field_problems(good) == [] and STA.d42_field_problems(good) == []
+    for change in (lambda r: r.pop("aim"), lambda r: r["aim"].pop("not_aimed"), lambda r: r.pop("turn_places"), lambda r: r["online_rules"].update(A7d_fingers=1),
+                   lambda r: r["online_rules"].pop("aim"), lambda r: r.update(online_rules=None)):
+        r = U.todays_record()
+        change(r)
+        assert STA.round4_field_problems(r)
+
+
 def test_adapter_refuses_g4_reserved_seeds_before_seq_tour(fake_cfg):
     """G6 uses none of 28151-28199 (G4 round-3 proposal rev 2 on P-208): the adapter raises before scored_tour is
     called (the fake seq_tour's SEEDS_OK would admit them), whatever guard_seeds holds."""

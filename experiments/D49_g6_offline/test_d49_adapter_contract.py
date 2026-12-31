@@ -31,9 +31,8 @@ def _sha(p):
 
 @pytest.fixture(scope="module")
 def mapped(tmp_path_factory):
-    assert "pilot_r2" not in str(F.D10_RECORDS)
-    before = {t: _sha(F.D10_RECORDS / f"{t}.json") for t in F.D10_TIDS}
-    d10 = {t: json.loads((F.D10_RECORDS / f"{t}.json").read_text(encoding="utf-8")) for t in F.D10_TIDS}
+    before = {t: _sha(F.R4_RECORDS / f"{F.TOUR_OF[t]}.json") for t in F.D10_TIDS}
+    d10 = {t: F.fixture_record(t) for t in F.D10_TIDS}                         # tours of today's robot under the old names
     d = tmp_path_factory.mktemp("ac6")
     doc, src = F.d10_fixture_trials(d, SIX, 500000)
     doc2, info = X.load_g6_trials(doc, base=d)
@@ -45,26 +44,38 @@ def mapped(tmp_path_factory):
     g6 = {t["tid"]: (src[t["tid"]], json.loads((out / t["exp"] / f"{t['tid']}.json").read_text(encoding="utf-8")))
           for t in doc["trials"]}
     rep = AC.contract_report(d10, g6)
-    assert {t: _sha(F.D10_RECORDS / f"{t}.json") for t in F.D10_TIDS} == before      # read-only
+    assert {t: _sha(F.R4_RECORDS / f"{F.TOUR_OF[t]}.json") for t in F.D10_TIDS} == before      # read-only
     return d10, g6, rep
 
 
-def test_every_d10_field_is_classified(mapped):
+def plan_of(r):
+    t = V.JudgedTrial(draw_seed=r["g6"]["draw_seed"])
+    t.aim_angles = RO.aim_check().expected_of_file(F.R4_PLANS / f"seq_{r['plan_meta']['seed']}.json")
+    return t
+
+
+def test_every_field_is_classified(mapped):
     _d10, _g6, rep = mapped
     assert rep["unclassified_fields"] == [] and rep["n_records"] == 6
 
 
-def test_derivable_and_missing_fields_from_d10(mapped):
-    """FACT over the six D10 records: every executor field the G6 checks read is present except carry_logs (D10
-    predates the D42 executor); mem_wait is the only runner field absent (written at e3fa63b without it)."""
-    _d10, _g6, rep = mapped
-    ex = [f for f, _ in AC.EXECUTOR_FIELDS]
-    assert rep["by_status"]["derivable"] == sorted(f for f in ex if f != "carry_logs")
-    assert rep["by_status"]["missing"] == ["carry_logs"] and "partial" not in rep["by_status"]
-    assert rep["needed_but_not_derivable_from_executor"] == ["carry_logs"]
+def test_the_old_records_of_d10_lack_what_came_later():
+    """FACT over the six D10 records: every executor field the G6 checks read is present except carry_logs (before D42), aim and turn_places
+    (before round 4); mem_wait is the only runner field absent (written at e3fa63b without it)."""
+    rep = AC.contract_report({t: json.loads((F.D10_RECORDS / f"{t}.json").read_text(encoding="utf-8")) for t in F.D10_TIDS})
+    later = ["aim", "carry_logs", "turn_places"]
+    assert rep["unclassified_fields"] == [] and rep["by_status"]["derivable"] == sorted(f for f, _ in AC.EXECUTOR_FIELDS if f not in later)
+    assert rep["by_status"]["missing"] == rep["needed_but_not_derivable_from_executor"] == later and "partial" not in rep["by_status"]
     assert rep["fields"]["carry_logs"]["reason"].startswith("D10 ran at e3fa63b")
     assert rep["by_status"]["runner_writes (absent in the committed records)"] == ["mem_wait"]
-    assert len(rep["by_status"]["runner_writes"]) == len(AC.RUNNER_FIELDS) + len(AC.FILES_FIELDS) - 1
+
+
+def test_every_field_is_derivable_from_todays_robot(mapped):
+    _d10, _g6, rep = mapped
+    assert rep["by_status"]["derivable"] == sorted(f for f, _ in AC.EXECUTOR_FIELDS)
+    assert "missing" not in rep["by_status"] and "partial" not in rep["by_status"] and rep["needed_but_not_derivable_from_executor"] == []
+    assert not any("reason" in row for row in rep["fields"].values())
+    assert len(rep["by_status"]["runner_writes"]) == len(AC.RUNNER_FIELDS) + len(AC.FILES_FIELDS)
     assert rep["by_status"]["legacy_read_only"] == ["aborted", "harness_error"]
     assert all(rep["fields"][f]["present_in"] == 0 for f in AC.NOT_IN_EXECUTOR_RECORDS)
     assert rep["by_status"]["derivable_from_executor_record"] == [
@@ -73,15 +84,15 @@ def test_derivable_and_missing_fields_from_d10(mapped):
 
 
 def test_adapter_mapping_writes_every_g6_field_and_keeps_executor_values(mapped):
-    """run_job (the adapter boundary) applied to each D10 executor part: every G6 record field the contract lists is
+    """run_job (the adapter boundary) applied to each executor part: every G6 record field the contract lists is
     present, and no executor value is changed (seed / hold / plan are the fixture trial's, set by the fake)."""
     d10, g6, rep = mapped
     for tid, row in rep["g6_records"].items():
         assert row == {"missing_in_g6_record": [], "executor_values_changed": []}, tid
     for tid, (src, r) in g6.items():
-        assert r["g6"]["execution_order"] == RORD.execution_order(d10[src]), tid   # D10 order = executor order
+        assert r["g6"]["execution_order"] == RORD.execution_order(d10[src]), tid   # the record's order = executor order
         assert r["g6"]["retry_budget"] == {"config": 3, "record": d10[src]["online_rules"]["retry_max_tour"]}
-        assert "carry_logs" not in r                                               # not invented by the adapter
+        assert all(r[f] == d10[src][f] for f in ("carry_logs", "aim", "turn_places"))
 
 
 def test_contract_lists_every_field_the_scorers_read(mapped, monkeypatch):
@@ -120,7 +131,7 @@ def test_contract_lists_every_field_the_scorers_read(mapped, monkeypatch):
         *real(rec)))
     for t in F.D10_TIDS:
         r = wrap(V.adapt_g4_record(d10[t]))
-        V.evaluate_solve(r)
+        V.evaluate_solve(r, plan_of(r))
         RS.score_record(r)
     known = set(AC.all_fields()) | {AC.CAMERA_FIELD}
     assert seen - known == set(), sorted(seen - known)
@@ -163,8 +174,8 @@ def test_executor_field_table_matches_seq_tour_source():
 
 
 def test_committed_report_is_the_regenerated_one(mapped):
-    """results/adapter_contract_d10_2026-12-19.json = g6_adapter_contract.py's CLI output (contract_report over the
-    six D10 records, without the G6 records)."""
+    """results/adapter_contract_r4_2026-12-31.json = g6_adapter_contract.py's CLI output (contract_report over the six fixture tours, without
+    the G6 records). The report of 2026-12-19 over the records of D10 stays as it was made; the table has grown since."""
     d10, _g6, _rep = mapped
-    committed = json.loads((RO.HERE / "results" / "adapter_contract_d10_2026-12-19.json").read_text(encoding="utf-8"))
+    committed = json.loads((RO.HERE / "results" / "adapter_contract_r4_2026-12-31.json").read_text(encoding="utf-8"))
     assert committed == json.loads(json.dumps(AC.contract_report(d10)))

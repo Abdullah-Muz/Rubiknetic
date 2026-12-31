@@ -25,6 +25,20 @@ def test_d10_record_fails_on_the_missing_d42_fields():
     assert "carry_logs" in joined and "online_rules[carry_loss]" in joined and "d42_record is false" in joined
 
 
+def test_a_record_of_an_older_robot_is_noticed():
+    """The robot of round 3 wrote the D42 fields, but no aiming and not the more patient drop check (P-277)."""
+    rep = CC.check_record(U.older_robot(U.todays_record(), "PR3"))
+    c5 = [x for x in rep["problems"] if x.startswith("C5")]
+    assert not rep["ok"] and not [x for x in rep["problems"] if x.startswith("C2")]
+    for x in ("aim missing", "turn_places missing", "A7d_fingers", "registered SHA-256", "half turns ask for", "executed turn(s)"):
+        assert any(x in y for y in c5), x
+    for change, text in ((lambda r: r["online_rules"].update(A7d_fingers=1), "A7d_fingers"), (lambda r: r["online_rules"].update(aim="0" * 64), "registered SHA-256"),
+                         (lambda r: r["aim"]["angles_deg"].popitem(), "half turns ask for"), (lambda r: r["turn_places"].popitem(), "executed turn(s)")):
+        r = U.todays_record()
+        change(r)
+        assert [text in x for x in CC.check_record(r)["problems"]] == [True], text
+
+
 def test_each_d42_defect_is_reported():
     base = U.todays_record()
     r = copy.deepcopy(base)

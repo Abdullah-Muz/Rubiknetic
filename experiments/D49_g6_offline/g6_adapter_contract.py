@@ -47,7 +47,8 @@ EXECUTOR_FIELDS = (
     ("ops", "integrity binding (= hashed plan ops), per-op attribution, both scorers"),
     ("stop_mode", ""),
     ("fault", "integrity binding (must be None), 5.1 harness"),
-    ("online_rules", "criteria 8 thresholds; g6 retry_budget.record"),
+    ("online_rules", "criteria 8 thresholds; g6 retry_budget.record; the adapter (since round 4: A7d_fingers, aim)"),
+    ("aim", "criteria 8 thresholds, 8 aim (both scorers); the adapter (since round 4, P-277)"),
     ("model_audit", "criteria 5.1 model-audit, H3"),
     ("t0_solved", "criteria 5.1 t0-solved, recolouring (start home)"),
     ("t0_observed_state", "criteria 5.1 t0-solved, recolouring"),
@@ -66,6 +67,7 @@ EXECUTOR_FIELDS = (
     ("phases", "5.3 support / contacts, hidden-reset, per-op attribution (ordered: g6.execution_order)"),
     ("phase_end_core_pose", "5.3 handoff-pose (D8), hidden-reset (ordered: g6.execution_order)"),
     ("turn_logs", "5.2 per turn, state chain, recolouring, H3 (ordered: g6.execution_order)"),
+    ("turn_places", "the adapter (present since round 4, P-277; audit, no criterion reads it)"),
     ("state_matches_expected", "5.4 final-state"),
     ("online_decisions", "criteria 8 thresholds, 5.3 A7d"),
     ("first_unsupported_t", "criteria 5.3 support"),
@@ -116,7 +118,9 @@ SOURCE_OF = {**{f: "executor" for f, _ in EXECUTOR_FIELDS}, **{f: "runner" for f
 KNOWN_ABSENT_IN_D10 = {
     "carry_logs": "D10 ran at e3fa63b, before the D42 executor (P-193..P-195) added carry_logs; criteria judge such "
                   "smoke records as before D42 (criteria.d42_online_failures); a SCORED record without it fails "
-                  "(P-197 (1)). The current seq_tour writes it (seq_tour.py 1113-1149).",
+                  "(P-197 (1)). The current seq_tour writes it.",
+    "aim": "D10 flew before arm A aimed (P-277, round 4); criteria exempts that round by name, G6 never does.",
+    "turn_places": "D10 flew before round 4 (P-277).",
     "mem_wait": "D10 records were written at e3fa63b without mem_wait (integrity.record_problems accepts that in smoke "
                 "mode only); g6_exec.run_job always writes it.",
 }
@@ -149,13 +153,13 @@ def contract_report(d10: dict, g6: dict | None = None) -> dict:
         p = present(f)
         status = "derivable" if len(p) == len(d10) else ("missing" if not p else "partial")
         rows[f] = {"source": "executor", "needed_by": need, "status": status, "present_in": len(p)}
-        if f in KNOWN_ABSENT_IN_D10:
+        if f in KNOWN_ABSENT_IN_D10 and status != "derivable":
             rows[f]["reason"] = KNOWN_ABSENT_IN_D10[f]
     for f, need in RUNNER_FIELDS + FILES_FIELDS:
         p = present(f)
         rows[f] = {"source": SOURCE_OF[f], "needed_by": need, "present_in": len(p),
                    "status": "runner_writes" + ("" if len(p) == len(d10) else " (absent in the committed records)")}
-        if f in KNOWN_ABSENT_IN_D10:
+        if f in KNOWN_ABSENT_IN_D10 and len(p) != len(d10):
             rows[f]["reason"] = KNOWN_ABSENT_IN_D10[f]
     for f, need in EXCEPTION_FIELDS + LEGACY_FIELDS:
         rows[f] = {"source": SOURCE_OF[f], "needed_by": need, "present_in": len(present(f)),
@@ -189,10 +193,10 @@ def contract_report(d10: dict, g6: dict | None = None) -> dict:
 
 
 def main(argv=None) -> int:
-    """Writes the report over the six committed D10 records (read-only) to stdout."""
+    """Writes the report over the six fixture tours (made from committed records of round 4) to stdout."""
     sys.path.insert(0, str(HERE))
     import g6_fake_executor as F
-    d10 = {t: json.loads((F.D10_RECORDS / f"{t}.json").read_text(encoding="utf-8")) for t in F.D10_TIDS}
+    d10 = {t: F.fixture_record(t) for t in F.D10_TIDS}
     print(json.dumps(contract_report(d10), indent=1, sort_keys=True))
     return 0
 

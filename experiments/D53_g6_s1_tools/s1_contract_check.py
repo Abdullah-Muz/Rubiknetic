@@ -36,7 +36,7 @@ import d49_readonly as RO  # noqa: E402
 import g6_adapter_contract as AC  # noqa: E402
 import g6_exec as GX  # noqa: E402
 
-from rubiknetic.g6 import record_order as RORD  # noqa: E402
+from rubiknetic.g6 import record_order as RORD, seq_tour_adapter as STA  # noqa: E401,E402
 
 LABEL = "UNSCORED D53 adapter contract check on one current-executor record (no simulation)"
 
@@ -109,6 +109,21 @@ def d42_problems(rec: dict, crit) -> tuple[list[str], list[str]]:
     return probs, info
 
 
+def round4_problems(rec: dict, crit) -> list[str]:
+    """C5: what the robot since round 4 writes (P-277). The angles themselves need the plan; the two scorers judge them."""
+    probs = [f"C5 {x}" for x in STA.round4_field_problems(rec)]
+    orl, aim, places = (rec.get(k) if isinstance(rec.get(k), dict) else {} for k in ("online_rules", "aim", "turn_places"))
+    if orl.get("aim") != crit.AIM_NUMBERS_SHA256:
+        probs.append(f"C5 online_rules[aim] = {orl.get('aim')!r} is not the registered SHA-256 of the fixed numbers")
+    want = crit.aim_places(rec.get("ops") or [])
+    if tuple(set(aim.get(k) or {}) for k in STA.AIM_FIELDS) != want:
+        probs.append(f"C5 aim: angles at {sorted(aim.get('angles_deg') or {})}, none at {sorted(aim.get('not_aimed') or {})}; the plan's half turns ask for {[sorted(x) for x in want]}")
+    miss = [t for t in rec.get("turn_logs") or {} if f"TURN_{t}" not in places]
+    if miss:
+        probs.append(f"C5 turn_places has no entry for the executed turn(s) {miss}")
+    return probs
+
+
 def mapping_report(rec: dict, tid: str = "rec") -> tuple[list[str], dict]:
     """C4: run_job on the executor part; contract_report with the mapped G6 record."""
     ex = executor_part(rec)
@@ -159,7 +174,7 @@ def check_record(rec: dict, tid: str = "rec") -> dict:
         probs.append(f"C1 executor fields absent: {missing_any}")
     p2, info = d42_problems(rec, crit)
     p4, mapped = mapping_report(rec, tid)
-    probs += p2 + p4
+    probs += p2 + round4_problems(rec, crit) + p4
     return {"label": LABEL, "ok": not probs, "problems": probs, "information": info,
             "by_status": rep["by_status"], "mapped": mapped, "n_fields": len(rec)}
 

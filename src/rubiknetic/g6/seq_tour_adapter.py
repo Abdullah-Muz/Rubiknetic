@@ -25,8 +25,10 @@ Differences (``FACT``, each tested):
     ``online_rules`` with every ``D42_ONLINE_RULE_KEYS`` key). G6 records are smoke, and the frozen
     ``criteria.d42_online_failures`` judges a smoke record without them "as before D42" (P-197 protects scored records
     only), so a G6 record without them (a wrong executor or a lost field) would count as a pass. Here it is a
-    ValueError, i.e. a failing harness record. ``pre_d42_fixture=True`` (TESTS ONLY: the D10 replay fixture, written
-    before D42) turns this off; ``real_start`` refuses an executor with it set;
+    ValueError, i.e. a failing harness record. The same holds for what the robot since round 4 writes (P-277):
+    ``aim``, ``turn_places`` and the ``online_rules`` keys ``aim`` and ``A7d_fingers``, so that a record of an older robot
+    is noticed here and not only by the judge. ``pre_d42_fixture=True`` (TESTS ONLY: records of older robots)
+    turns both off; ``real_start`` refuses an executor with it set;
   * a trial seed in ``G4_RESERVED_SEEDS`` (28151-28199: G4 PR2, round 3, G4 reserve; G6 uses none of them, G4
     round-3 proposal rev 2 on P-208) is a ValueError before ``scored_tour`` is called (a load error, never a
     record), although ``seq_tour.SEEDS_OK`` admits it; ``g6_exec.g6_config_problems`` already refuses such a list.
@@ -51,6 +53,7 @@ G4_RESERVED_SEEDS = (28151, 28199)                   # = g6_exec.G4_RESERVED_SEE
 FROZEN_DIR_REL = "experiments/D28_g4_planner"
 MODULE = "seq_tour"
 D42_ONLINE_RULE_KEYS = ("carry_loss", "start_guard_rad", "a_empty_mm")   # criteria.D42_ONLINE_RULES keys (D53 test)
+AIM_FIELDS = ("angles_deg", "not_aimed")             # what the robot since round 4 writes under "aim" (P-277)
 
 
 class InterfaceError(RuntimeError):
@@ -97,9 +100,24 @@ def d42_field_problems(rec: dict) -> list[str]:
     return probs
 
 
+def round4_field_problems(rec: dict) -> list[str]:
+    """What the robot since round 4 always writes (P-277): the aiming, the more patient drop check, the places of the turns. Presence and
+    form only; G4's judge and the second scorer judge the values."""
+    probs, orl, aim = [], rec.get("online_rules"), rec.get("aim")
+    if not isinstance(aim, dict) or set(aim) != set(AIM_FIELDS) or not all(isinstance(v, dict) for v in aim.values()):
+        probs.append(f"aim missing or without {list(AIM_FIELDS)}")
+    if not isinstance(rec.get("turn_places"), dict):
+        probs.append("turn_places missing or not a dict")
+    if not isinstance(orl, dict) or orl.get("A7d_fingers") is not True:
+        probs.append("online_rules[A7d_fingers] is not true")
+    if not isinstance(orl, dict) or not isinstance(orl.get("aim"), str):
+        probs.append("online_rules[aim] does not name the fixed numbers")
+    return probs
+
+
 class SeqTourG6Executor:
     """The real adapter (UNTESTED against MuJoCo). ``seq_tour_dir``: the folder holding ``seq_tour.py``.
-    ``pre_d42_fixture``: TESTS ONLY (records without the D42 fields are accepted; see the module docstring).
+    ``pre_d42_fixture``: TESTS ONLY (records of older robots are accepted; see the module docstring).
     ``pose_log``: store every piece pose at each oracle reading in the ``trace`` arrays (keys ``cubepose_*``)."""
 
     def __init__(self, seq_tour_dir, runner_env: str = RUNNER_ENV_COPY, seeds_ok=SEEDS_OK_COPY,
@@ -174,6 +192,9 @@ class SeqTourG6Executor:
             if d42:
                 raise ValueError(f"the tour record lacks the D42 fields ({'; '.join(d42)}): a G6 record is never "
                                  "judged as a pre-D42 record (review D53-M2)")
+            r4 = round4_field_problems(rec)
+            if r4:
+                raise ValueError(f"the tour record is not one of the robot since round 4 ({'; '.join(r4)}): G6 runs with today's robot only (P-277)")
         if log is not None and not rec.get("void"):
             poses, trace = log.arrays(), arrays.get("trace")
             if not isinstance(trace, dict) or set(poses) & set(trace):
