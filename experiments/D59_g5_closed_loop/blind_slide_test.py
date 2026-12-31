@@ -30,7 +30,7 @@ import numpy as np  # noqa: E402
 import expected_slide as X  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
-DECIDES = (RESULTS / "slide_table_renewed.json", None)                    # the renewed table and its SHA-256 (line ends as in git): this one decides (P-308, way 1). None: not made yet, every test is refused
+DECIDES = (RESULTS / "slide_table_renewed.json", "f5ffb4ffcc63829acbddd8a3f1c500c8050ae9e9027f729d5bb06518c3adde0e")          # the renewed table and its SHA-256 (line ends as in git): this one decides (P-308, way 1)
 BESIDE = (RESULTS / "slide_table_2026-12-24.json", "5edc63992afc0afdbd5fb47173f38439c469331835ee106c4f06d948ec92e236")          # the numbers of 2026-12-24 with today's tour program named: tested on the same tours, reported, decides nothing
 TOURS, CARRIES = 10, 40
 MOST_MM, MOST_DEG, MOST_UNKNOWN = 0.5, 0.5, 0.05

@@ -56,3 +56,21 @@ After REFUSED or ERROR nothing is judged. If the cause is the tool and it is cha
 
 Tests: `test_blind_slide_tours.py`. Records made up, but for an excerpt of one round 3 record and its plan (`fixtures/`; that tour made the table).
 Not checked by the tool: after G4's freeze the fields that `run.py` writes have to be looked at once more, because freeze patches change that file.
+
+## The renewed table (P-308, 2026-12-31; way 1). Where this differs from the text above, this counts
+
+`FACT` unless marked. UNSCORED. Made by `round4_trial.py`, committed (`c993dbfc`) before its first run and before any slide of round 4 was opened; row P-308 was pushed before that. Whole result: `results/round4_trial.json`.
+
+| File | Role | SHA-256 of the file | SHA-256 of the numbers |
+|---|---|---|---|
+| `results/slide_table_renewed.json` | from D10, PR2, PR3 and PR4 (36 tours); **decides** | `f5ffb4ffcc63829acbddd8a3f1c500c8050ae9e9027f729d5bb06518c3adde0e` | `ad7b8db3df612917cfb0be5991c8f77e8eb8d089039b10050101bfb6016bf91e` |
+| `results/slide_table_2026-12-24.json` | the old numbers, with today's tour program named; tested on the same tours, reported, **decides nothing** | `5edc63992afc0afdbd5fb47173f38439c469331835ee106c4f06d948ec92e236` | `1a6bfb3022701fe9a078af5fd51de6fcbc4b1c9710671716362c67531e3cc9d2` |
+
+`results/expected_slide.json` stays as it is until the test is passed; then the renewed table takes its place with exactly these numbers.
+
+- **Old numbers against round 4:** 47 of 47 carries in 10 of 10 tours, all of known kinds; at most 0.23 mm and 0.18 degrees beside the table (lines 0.5 and 0.5). This is a trial, not the blind test: round 4 had been opened before.
+- **Made-up slide of 0.6 mm** in one tour, along each axis of the gripper: FAIL all three times, in the right carry.
+- **Joined (B5):** yes. The renewed numbers differ from the old ones by at most 0.010 mm and 0.015 degrees. So the renewed table makes passing hardly easier; the choice between the two tables matters little (`INFERENCE`).
+- The old table came out again from its records number by number.
+- **Found by the trial and repaired (tool, before any scored tour):** the plans were not found when the run's commit has the suffix that `run.py` writes for a practice round. Also repaired before the trial: L2 (any error in one tour keeps what was seen in the others) and L3 (a carry without a number is beside the line, whatever its kind).
+- After the freeze: `run.py`'s fields have to be looked at once more, and the tour program must still be the one that both tables name (`65a46f0d`).
