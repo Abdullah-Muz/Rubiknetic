@@ -247,7 +247,29 @@ def _first_turn(rec):
     return rec["turn_logs"][next(iter(rec["turn_logs"]))]["move"]
 
 
+def _lose_the_cube(rec):
+    """The cube falls in the first carry: nobody holds it any more, and it is not seen by the program."""
+    p = next(k for k in rec["phases"] if k.startswith("C2_carry"))
+    rec["phases"][p]["unsupported_steps"] = rec["unsupported_steps_total"] = 400
+    rec["first_unsupported_t"] = rec["phase_end_core_pose"][p]["t"] - 0.2
+
+
+def _three_grips(rec):
+    """Handoff 3 needs three grips: two retries where one is allowed. The record is complete and says so everywhere."""
+    names = ["H1_3", "H1_3#2", "H1_3#3"]
+    for n in names[1:]:
+        rec["phases"][n] = dict(rec["phases"]["H1_3"])
+    order = rec["g6"]["execution_order"]["phases"]
+    order[order.index("H1_3"):order.index("H1_3") + 1] = names
+    h = rec["handoff_logs"]["3"]
+    bad = {**h["attempts"][0], "A2_ok": False}
+    h["attempts"] = [{**bad, "attempt": 1}, {**bad, "attempt": 2}, {**h["attempts"][0], "attempt": 3}]
+    rec["retries"] = 2
+
+
 @pytest.mark.parametrize("name, fn, ids", [
+    ("cube lost in a carry", _lose_the_cube, {"5.3 support"}),
+    ("a retry too many", _three_grips, {"5.3 retries"}),
     ("turn error", lambda r: _first_turn(r).update(turn_error_deg=2.5), {"5.2 turn-error"}),
     ("not colour-solved", lambda r: r.update(final_observed_state=cubie_record(SOLVED)), {"5.4 final-state"}),
     ("stand contact", lambda r: r["phases"]["H0"].update(robot_stand=1), {"5.3 contacts"}),
@@ -267,6 +289,9 @@ def test_record_corruptions_both_fail_and_agree(six_copy, name, fn, ids):
         return
     assert c["agree"] and c["combined_status"] == "REPORTED", (name, c["disagreements"])
     assert ids <= set(v["rescore"]["trials"][tid]["failure_ids"]), name
+    assert ids <= set(v["primary"]["trials"][tid]["failure_ids"]), name
+    if name == "cube lost in a carry":                                 # since the tours of round 4 the only solve with this reason that both scorers meet
+        assert v["primary"]["reasons_g6"]["HANDOFF_FAILURE / carry_drop"] == 1
     assert v["primary"]["aggregate"]["k_success"] == 1
     # G-28 option (c) (P-202): a cube-state discontinuity ("not colour-solved" sets the final state to home, which the
     # observed moves do not give) fails the solve and flags the run in BOTH scorers; the run is scored
