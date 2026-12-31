@@ -2,12 +2,16 @@
 
   PYTHONPATH=src python -B blind_slide_test.py --records RUN/results/NAME --repo REPOSITORY
 
-RUN: G4's next regular run (its MANIFEST.json lies beside NAME). REPOSITORY: any checkout that knows the commit of that run; nothing is taken from its working files. Robot, versions and commit come from
-the run's own manifest, the programs from git at that commit (review V6). Prints JSON; the table is not changed. Ends with 0: PASS, 1: FAIL, 2: INCOMPLETE, REFUSED or not a blind test.
+RUN: G4's scored run and no other (MODE, BLOCK, SEEDS below; its MANIFEST.json and LEDGER.txt lie beside NAME). REPOSITORY: any checkout that knows the commit of that run; nothing is taken from its working files.
+Robot, versions and commit come from the run's own manifest, programs and plans from git at that commit (review V6). Prints JSON; the table is not changed.
+Ends with 0: PASS, 3: FAIL, 2: everything else (INCOMPLETE, REFUSED, NOT A BLIND TEST, ERROR). 1 is what Python itself gives for a crash and means nothing here.
 
-**The tours are fixed by their numbers** (repaired on 2026-12-31): they come from the run's manifest, not from the files that happen to lie there. A named tour without a usable record (missing, void start, crash
-of the tour program, another commit) is named under "not_usable"; no other tour takes its place, and the test is INCOMPLETE, unless what can be read already gives FAIL. The next ten are opened only if the first
-ten are all usable and hold too few carries. The plan is read from git at the run's commit; if its checksum is not that of the record and of the manifest, nothing is judged: REFUSED.
+Order of the look (repaired on 2026-12-31, twice; reading 3e966970):
+  1. is it the run that was named? Otherwise NOT A BLIND TEST, before any record is opened
+  2. for all ten tours: record against the run's ledger, plan against record and manifest (checksum, operations, meta data). If something does not belong together: REFUSED, before the first carry is read
+  3. the carries. A named tour without a usable record (missing, void start, crash, a carry that the plan has and the record has not) is named under "not_usable"; no other tour takes its place, and the test is
+     INCOMPLETE, unless what can be read already gives FAIL
+  4. the next ten only if the first ten are all usable and hold too few carries; then 2 and 3 for them, and a REFUSED says what had been seen before it
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ import expected_slide as X  # noqa: E402
 FROZEN = "25680295def27c9896b2bedf6b389b54240277bee7d96eb7f284adb61af2b577"                                       # SHA-256 of results/expected_slide.json (line ends as in git)
 TOURS, CARRIES = 10, 40
 MOST_MM, MOST_DEG, MOST_UNKNOWN = 0.5, 0.5, 0.05
+MODE, BLOCK, SEEDS = "scored", "G4-1", tuple(range(33000, 33020))        # G4's clean block. G4's seed search lists such numbers in .py and .md files for reading by hand; in a JSON file they would make it fail
 
 
 def settings_of_run(manifest: dict, repo: Path) -> dict:
@@ -58,9 +63,17 @@ class Refused(Exception):
     """The evidence does not belong together; nothing is judged."""
 
 
-def named_tours(manifest: dict, block: str) -> list[dict]:
-    """The trials of this block of the run with hold c1 and no planned fault, in the order of their numbers."""
-    return sorted((x for x in manifest["trials"] if x["exp"] == block and x["hold"] == "c1" and x["fault"] is None), key=lambda x: x["seed"])
+def another_run(manifest: dict, block: str) -> list[str]:
+    """Why this is not the run that was named; [] if it is."""
+    seeds = sorted(x["seed"] for x in manifest["trials"] if x["exp"] == BLOCK)
+    out = [f"the run is {manifest.get('mode')!r}, not {MODE!r}"] if manifest.get("mode") != MODE else []
+    out += [f"the folder is {block}, not {BLOCK}"] if block != BLOCK else []
+    out += [f"block {BLOCK} does not hold the tours {SEEDS[0]} to {SEEDS[-1]}"] if seeds != list(SEEDS) else []
+    return out + [f"{x['tid']}: hold {x['hold']}, fault {x['fault']}" for x in manifest["trials"] if x["exp"] == BLOCK and (x["hold"] != "c1" or x["fault"] is not None or x["tid"] != f"s{x['seed']}")]
+
+
+def named_tours(manifest: dict) -> list[dict]:
+    return sorted((x for x in manifest["trials"] if x["exp"] == BLOCK), key=lambda x: x["seed"])
 
 
 def not_usable(rec, raw: bytes, trial: dict, table: dict, manifest: dict) -> list[str]:
@@ -72,19 +85,37 @@ def not_usable(rec, raw: bytes, trial: dict, table: dict, manifest: dict) -> lis
     if rec.get("void") or rec.get("void_start"):
         return ["void start: the tour never began"]
     out = [f"trial_id {rec.get('trial_id')}"] if rec.get("trial_id") != trial["tid"] else []
-    out += [f"no field {k}" for k in ("hold", "ops", "plan_sha256") if k not in rec]
+    out += [f"no field {k}" for k in ("hold", "ops", "plan_meta", "plan_sha256") if k not in rec]
     out += [] if isinstance(rec.get("phase_end_core_pose"), dict) and rec["phase_end_core_pose"] else ["no poses at the ends of the phases (phase_end_core_pose)"]
     return out + [x for x in not_counted(rec, raw, table, manifest) if not (x == "hold None" and "hold" not in rec)]
 
 
-def plan_of(rec: dict, trial: dict, read) -> dict:
-    """The plan of the tour; ``read(path)`` gives its bytes at the run's commit."""
-    raw = read(trial["plan"])
-    sha = hashlib.sha256(raw).hexdigest()
-    other = [n for n, x in (("record", rec["plan_sha256"]), ("manifest", trial["plan_sha256"])) if x != sha]
-    if other:
-        raise Refused(f"{trial['tid']}: the plan {trial['plan']} has the checksum {sha[:12]}, not that of the {' and the '.join(other)}")
-    return json.loads(raw)
+def evidence(folder: Path, part: list[dict], read, ledger: dict) -> list[tuple]:
+    """[(trial, bytes of the record or None, record or None, plan)] of these tours. What does not belong together raises Refused; no pose is looked at here."""
+    out, wrong = [], []
+    for trial in part:
+        tid, plan_raw = trial["tid"], read(trial["plan"])
+        sha = hashlib.sha256(plan_raw).hexdigest()
+        if sha != trial["plan_sha256"]:
+            wrong.append(f"{tid}: the plan {trial['plan']} has the checksum {sha[:12]}, not that of the manifest")
+            continue
+        plan, raw, rec = json.loads(plan_raw), None, None
+        try:
+            raw = (folder / f"{tid}.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != ledger.get(tid):
+                wrong.append(f"{tid}: the record is not the one in the run's ledger")
+            rec = json.loads(raw)
+        except FileNotFoundError:
+            pass
+        except ValueError:
+            rec = None
+        if isinstance(rec, dict):
+            want = {"plan_sha256": sha, "plan_meta": plan["meta"], "ops": [o["op"] + (":" + o["move"] if o["op"] == "turn" else "") for o in plan["ops"]]}         # ops as seq_tour.py writes them
+            wrong += [f"{tid}: {k} of the record is not that of the plan" for k, x in want.items() if k in rec and rec[k] != x]
+        out.append((trial, raw, rec, plan))
+    if wrong:
+        raise Refused("; ".join(wrong))
+    return out
 
 
 def carries_of(rec: dict, plan: dict) -> list[dict]:
@@ -92,45 +123,54 @@ def carries_of(rec: dict, plan: dict) -> list[dict]:
     return C.slides({rec["trial_id"]: C.looks(rec, plan)})
 
 
-def look(folder: Path, manifest: dict, table: dict, rows_of: X.Table, read) -> dict:
-    """The one look at the run: the first ten named tours; the next ten only if all of these are usable and hold too few carries; no third time."""
-    named = named_tours(manifest, folder.name)
-    known = [x["tid"] for x in named[:TOURS] if x["tid"] in table["records_sha256"]]
-    if known:
-        return {"result": "NOT A BLIND TEST", "why": [f"these tours made the table: {known}"]}
-    rows, bad, looked, out = [], {}, [], {}
+def missing_carries(rec: dict, found: int) -> str | None:
+    """Every carry of the plan must have been found; of a tour that stopped, every one before the stop."""
+    s = rec.get("safe_stop")
+    planned = rec["ops"].count("carry")
+    want = planned if not s else rec["ops"][:s["op"]].count("carry")
+    return None if (found == planned if not s else want <= found <= planned) else f"{found} carries found, {want} expected"
+
+
+def look(folder: Path, manifest: dict, table: dict, rows_of: X.Table, read, ledger: dict) -> dict:
+    """The one look at the run."""
+    why = another_run(manifest, folder.name)
+    named = named_tours(manifest)
+    known = [x["tid"] for x in named if x["tid"] in table["records_sha256"]]
+    why += [f"these tours made the table: {known}"] if known else []
+    if why:
+        return {"result": "NOT A BLIND TEST", "why": why}
+    rows, bad, looked, count, out = [], {}, [], {}, {}
     for part in (named[:TOURS], named[TOURS:2 * TOURS]):
-        for trial in part:
-            looked.append(trial["tid"])
-            try:
-                raw = (folder / f"{trial['tid']}.json").read_bytes()
-                rec = json.loads(raw)
-            except FileNotFoundError:
-                bad[trial["tid"]] = ["no record"]
-                continue
-            except ValueError:
-                bad[trial["tid"]] = ["the record cannot be read"]
+        try:
+            there = evidence(folder, part, read, ledger)
+        except Refused as e:
+            return {"result": "REFUSED", "why": [str(e)], "seen_before": {**out, "named": looked, "found_and_planned": count} if looked else None}
+        for trial, raw, rec, plan in there:
+            tid = trial["tid"]
+            looked.append(tid)
+            if raw is None or rec is None:
+                bad[tid] = ["no record" if raw is None else "the record cannot be read"]
                 continue
             why = not_usable(rec, raw, trial, table, manifest)
-            if why:
-                bad[trial["tid"]] = why
-                continue
-            plan = plan_of(rec, trial, read)
-            try:
-                got = carries_of(rec, plan)
-            except (KeyError, IndexError, TypeError, ValueError) as e:         # never a reason to leave the tour out
-                bad[trial["tid"]] = [f"the carries cannot be read: {type(e).__name__}: {e}"]
-                continue
-            stop = stopped_carry(rec)
+            own = isinstance(rec, dict) and rec.get("trial_id") == tid and rec.get("manifest_commit") == manifest["commit"]
+            stop, got = stopped_carry(rec) if own else None, []                # asked first: a lost cube counts even if no pose can be read
+            if not why:
+                try:
+                    got = carries_of(rec, plan)
+                    gap = missing_carries(rec, len(got))
+                    why = [gap] if gap else []
+                    count[tid] = [len(got), rec["ops"].count("carry")]
+                except (KeyError, IndexError, TypeError, ValueError, AttributeError) as e:         # never a reason to leave the tour out
+                    why = [f"the carries cannot be read: {type(e).__name__}: {e}"]
             rows += got + ([stop] if stop and not any(r["lost"] for r in got) else [])
+            if why:
+                bad[tid] = why
         out = judge(rows, len(looked) - len(bad), rows_of)
-        if len(looked) < TOURS:
-            bad["the run"] = [f"names only {len(looked)} clean c1 tours in {folder.name}, {TOURS} are needed"]
         if bad and out["result"] != "FAIL":
             out["result"] = "INCOMPLETE"
-        if bad or out["result"] == "FAIL" or len(rows) >= CARRIES or len(named) < 2 * TOURS:
+        if bad or out["result"] == "FAIL" or len(rows) >= CARRIES:
             break
-    return {**out, "named": looked, "not_usable": bad}
+    return {**out, "named": looked, "not_usable": bad, "found_and_planned": count}
 
 
 def stopped_carry(rec: dict) -> dict | None:
@@ -148,9 +188,32 @@ def judge(rows: list[dict], tours: int, table: X.Table) -> dict:
     off = [(float(np.linalg.norm(r["mm"] - table.rows[r["kind"]][0])), float(np.linalg.norm(r["deg"] - table.rows[r["kind"]][1])), r["tour"], r["phase"]) for r in known]
     unknown = 1 - len(known) / len(whole) if whole else 1.0
     out = {"tours": tours, "carries": len(rows), "cube_lost_in": lost, "unknown_share": round(unknown, 3), "most_mm": round(max((x[0] for x in off), default=0.0), 2), "most_deg": round(max((x[1] for x in off), default=0.0), 2),
-           "beside_the_line": [(t, p, round(a, 2), round(b, 2)) for a, b, t, p in off if a > MOST_MM or b > MOST_DEG]}
+           "beside_the_line": [(t, p, round(a, 2), round(b, 2)) for a, b, t, p in off if not (a <= MOST_MM and b <= MOST_DEG)]}                    # a value that is no number is beside the line
     out["result"] = "FAIL" if lost or out["beside_the_line"] else "INCOMPLETE" if tours < TOURS or len(rows) < CARRIES else "FAIL" if unknown > MOST_UNKNOWN else "PASS"
     return out
+
+
+def ledger_of(results: Path) -> dict:
+    """{tour: SHA-256 of its record}, as run.py wrote it (the last line of a tour counts)."""
+    return {x["tid"]: x["sha256"] for x in map(json.loads, filter(str.strip, (results / "LEDGER.txt").read_text(encoding="utf-8").splitlines())) if x["exp"] == BLOCK}
+
+
+def test_of(records: Path, repo: Path) -> dict:
+    raw = X.TABLE.read_bytes().replace(b"\r\n", b"\n")
+    man_raw = (records.parent / "MANIFEST.json").read_bytes()
+    t, man = json.loads(raw), json.loads(man_raw)
+    which = {"run_commit": man["commit"], "manifest_sha256": hashlib.sha256(man_raw).hexdigest(), "table_sha256": hashlib.sha256(raw).hexdigest()}
+    why = another_run(man, records.name) + ([] if which["table_sha256"] == FROZEN else ["this is not the table that was frozen for the test"])
+    why = why or X.problems(t, settings_of_run(man, repo))
+    if why:
+        return {"result": "NOT A BLIND TEST", "why": why, **which}
+
+    def read(path: str) -> bytes:
+        got = subprocess.run(["git", "--no-replace-objects", "-C", str(repo), "show", f"{man['commit']}:{path}"], capture_output=True)
+        if got.returncode:
+            raise Refused(f"the plan {path} is not in git at the run's commit {man['commit'][:12]}")
+        return got.stdout
+    return {**look(records, man, t, X.Table.load(), read, ledger_of(records.parent)), **which}
 
 
 def main() -> int:
@@ -158,25 +221,12 @@ def main() -> int:
     ap.add_argument("--records", type=Path, required=True)
     ap.add_argument("--repo", type=Path, required=True)
     a = ap.parse_args()
-    raw = X.TABLE.read_bytes().replace(b"\r\n", b"\n")
-    t, man = json.loads(raw), json.loads((a.records.parent / "MANIFEST.json").read_bytes())
-    why = ([] if hashlib.sha256(raw).hexdigest() == FROZEN else ["this is not the table that was frozen for the test"]) + X.problems(t, settings_of_run(man, a.repo))
-    if why:
-        print(json.dumps({"result": "NOT A BLIND TEST", "why": why}, indent=1))
-        return 2
-    commit = man["commit"].split("+")[0]
-
-    def read(path: str) -> bytes:
-        got = subprocess.run(["git", "--no-replace-objects", "-C", str(a.repo), "show", f"{commit}:{path}"], capture_output=True)
-        if got.returncode:
-            raise Refused(f"the plan {path} is not in git at the run's commit {commit[:12]}")
-        return got.stdout
     try:
-        out = look(a.records.resolve(), man, t, X.Table.load(), read)
-    except Refused as e:
-        out = {"result": "REFUSED", "why": [str(e)]}
+        out = test_of(a.records.resolve(), a.repo)
+    except Exception as e:  # noqa: BLE001  (an error of the tool must never look like a result)
+        out = {"result": "ERROR", "why": [f"{type(e).__name__}: {e}"]}
     print(json.dumps(out, indent=1))
-    return {"PASS": 0, "FAIL": 1}.get(out["result"], 2)
+    return {"PASS": 0, "FAIL": 3}.get(out["result"], 2)
 
 
 if __name__ == "__main__":

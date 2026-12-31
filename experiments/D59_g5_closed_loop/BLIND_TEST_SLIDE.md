@@ -38,13 +38,21 @@ A lost cube: none.
 
 ## Repair of the tool, 2026-12-31 (before any run on a new round; no line and no table changed)
 
-Three gaps, found by reading what G4's `run.py` writes. No record of round 4 was opened for it, and the tool has not been run on that round: which table is tested, and on what, waits for the user (`BLIND_TEST_SLIDE_CHOICE_DRAFT.md`, branch `g5-perception-kickoff`).
+Two rounds on one day: three gaps found by reading what G4's `run.py` writes (`ee1634e5`), then F1 to F8 of a second reader (`REVIEW_BLIND_TOOL_2026-12-31.md`, `3e966970`, branch `g5-v3-review`). No record of round 4 was opened for it, and the tool has not been run on that round:
+which table is tested, and on what, waits for the user (`BLIND_TEST_SLIDE_CHOICE_DRAFT.md`, branch `g5-perception-kickoff`). **Where this section and the text above differ, this section counts.**
 
 | Before | Now |
 |---|---|
-| a void start has no poses: the tool ended with an error | named, INCOMPLETE |
-| a record without `hold` (crash of the tour program), or of another commit, was left out and **the next number took its place** | the ten tours come from the run's manifest by their numbers; one without a usable record is named, no other takes its place, INCOMPLETE. What is already seen to fail stays FAIL |
-| the plan was read from the path in the record, its checksum was not compared | read from git at the run's commit; if the checksum is not that of the record and of the manifest: REFUSED, nothing is judged |
+| "G4's next regular run"; any run with ten clean c1 tours would do | only G4's scored run: mode `scored`, block G4-1, tours 33000 to 33019, all c1 without a planned fault. Compared with the manifest before any record is opened, otherwise NOT A BLIND TEST. The result names the run's commit and the hashes of manifest and table |
+| a record without `hold` (crash), or of another commit, was left out and **the next number took its place**; a void start ended the tool with an error | the ten tours are fixed by their numbers. One without a usable record is named, no other takes its place, INCOMPLETE. What is already seen to fail stays FAIL |
+| the plan was read from the path in the record, nothing was compared | plan from git at the run's commit; its checksum against manifest and record, its operations and meta data against what the tour itself wrote down; every record against the run's `LEDGER.txt`. Anything that does not belong together: REFUSED, **before the first carry is read** |
+| a carry without poses in the record disappeared silently | carries found and planned are printed for each tour. In a tour that ran to its end they must be equal; in one that stopped, every carry before the stop must be there. Otherwise the tour is not usable |
+| a cube lost in a tour whose poses cannot be read was not counted | the robot's own stop in the carry is asked first: FAIL |
+| a value that is no number counted as "at its place" | beside the line |
+| an error of the program ended with code 1, which meant FAIL | 0 PASS, 3 FAIL, 2 everything else; an error is named ERROR |
 
-The next ten tours are opened only if the first ten are all usable and hold fewer than 40 carries. "Tours that do not count" are now only those that the manifest itself names otherwise (another block, another hold, a planned fault); a named tour that made the table makes the whole test NOT A BLIND TEST.
-Tests: `test_blind_slide_tours.py`, made-up records only.
+**What follows from INCOMPLETE** (`PROPOSAL`, as in the page with the choice): because of too few carries in ten usable tours, the next ten are opened, once. Because of a missing or unusable tour: **the table is not used, and there is no second test on this run.**
+After REFUSED or ERROR nothing is judged. If the cause is the tool and it is changed after the first scored tour has flown, the test is not blind any more and the table is not used.
+
+Tests: `test_blind_slide_tours.py`. Records made up, but for an excerpt of one round 3 record and its plan (`fixtures/`; that tour made the table).
+Not checked by the tool: after G4's freeze the fields that `run.py` writes have to be looked at once more, because freeze patches change that file.
