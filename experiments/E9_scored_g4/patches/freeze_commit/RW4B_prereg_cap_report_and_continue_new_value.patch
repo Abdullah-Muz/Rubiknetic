@@ -1,0 +1,36 @@
+diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+index 17ff6ac8..8cff5a5e 100644
+--- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
++++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+@@ -1084,20 +1084,25 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
+   whose WSL jobs keep running (P-185 (3)); G2 pilot 4 had ENOMEM retries with other WSL jobs (G2 §6); the fault pilot
+   was stopped once by Claude Code's memory-pressure reaper (D28 README);
+ - P-168 R-5 caps classical G4 pilots and RCA at about 5 compute days. **Cap for the D10 pilot plus the scored run
+-  (decided, P-187 #18 a): about 5 machine-days including resumes**, a stop-and-report trigger, not a target.
++  (P-187 #18 a, amended by ⟦FILL: cap row⟧ before the freeze): ⟦CAP_H⟧ h of wall time including resumes**, a
++  machine-time trigger, not a target and never a result: when it is exceeded the user is told the hours only, and the
++  run continues (below).
+   `INFERENCE` (brief §1, updated for G-1 c): about 99 h modelled (D10 about 16.6 h; clean block about 62 h with rank 8
+   excluded, about 58 h with it kept; faults about 14 h; re-runs about 6 h). The P-188 D-3 fault smoke tours (about 5-8
+   h, §0.15), the scored compile, the freeze selfcheck and the D-5 slow tests are outside the cap (open-decisions brief
+   §4). `FACT`: D10 used 8.95 h wall. **Decided (O-5 A, ⟦FILL: DECISION_LOG row⟧, as P-187 #18 a reads):** only the
+   D10 pilot and the scored run count against the cap; the pre-freeze pilot of record (round 2), the D41 replays, the
+   D46 checks, the P-194 regression, the D-3 smoke tours and the D45 injection tests (if approved) are reported with
+-  their wall time but not counted. `run.py` `COMPUTE_CAP_H` = 120.0, `D10_COMPUTE_H` = 8.95 (⟦FILL: freeze
++  their wall time but not counted. `run.py` `COMPUTE_CAP_H` = ⟦CAP_H⟧, `D10_COMPUTE_H` = 8.95 (⟦FILL: freeze
+   commit⟧), `compute_line`: a scored start logs "compute used" = `D10_COMPUTE_H` plus the summed `wall_s` of the
+   run's records over all starts (tours lost to an interruption and time between tours are not counted, so a lower
+-  bound) against 120 h, at the start and after each record; above the cap the line reads STOP-AND-REPORT and the
+-  operator stops the run; the runner does not stop itself. With the result, the report also gives the elapsed time
+-  from the first STARTS line to the last record (reported only). Budget left for the scored run: about 111 h of
+-  record wall time against about 82 h modelled (`INFERENCE`).
++  bound) against ⟦CAP_H⟧ h, at the start and after each record; above the cap the line reads REPORT-AND-CONTINUE: the
++  operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours (and the §7.6
++  re-runs) unless a reason written down before the scored launch applies; the runner does not stop itself. Only a
++  real stop is stated to the verdict: `--run-stopped abandoned`, or `--run-stopped compute_cap` when such a written
++  reason applies (F2). With the result, the report also gives the elapsed time
++  from the first STARTS line to the last record (reported only). Budget left for the scored run: the cap minus D10's
++  8.95 h of record wall time, against about 82 h modelled (`INFERENCE`).
+ 
+ **Zero-failure design:** PASS requires 0 failures in N_clean tours. With 0/N the one-sided 95 % upper bound on the
+ per-tour failure rate is 1 − 0.05^(1/N) (rule of three: 3/N). Per-turn and per-handoff bounds would assume

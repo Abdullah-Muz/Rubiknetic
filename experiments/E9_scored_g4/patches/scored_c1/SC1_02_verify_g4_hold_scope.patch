@@ -1,0 +1,76 @@
+diff --git a/tests/test_verify_g4.py b/tests/test_verify_g4.py
+index 212b35f5..93ed5066 100644
+--- a/tests/test_verify_g4.py
++++ b/tests/test_verify_g4.py
+@@ -700,3 +700,18 @@ def test_part_d_g6_stop_rule_cases_on_d10_s28148(g4):
+         j = g4.judge_record(rec, _trial("s28148"), "smoke")
+         got[stop] = (j["pass"], j["first"], j["reason"])
+     assert got == {stop: (False, "5.1 ops-recorded", want) for stop, want in cases}, got
++
++
++def test_p211_hold_scope_is_checked_independently_in_scored_runs(g4):
++    """scored_c1 readiness (2026-12-22): a scored manifest with a straddle trial was re-judged PASS (run level OK)
++    because the hold scope was left to scored_list.py; P-211 (a) makes c1 the scope of every scored trial."""
++    c1 = {"exp": "G4-1", "tid": "s33000", "hold": "c1"}
++    st = {"exp": "G4-1", "tid": "s33001", "hold": "straddle"}
++    assert g4.SCOPE_HOLDS == ("c1",)
++    assert g4.hold_scope_problems([c1, dict(c1, tid="s33002")], "scored") == []
++    [msg] = g4.hold_scope_problems([c1, st], "scored")
++    assert "P-211 (a)" in msg and "G4-1/s33001 hold 'straddle'" in msg and "s33000" not in msg
++    assert g4.hold_scope_problems([c1, st], "smoke") == []                  # smoke runs (PR2 had straddle): no rule
++    assert len(g4.hold_scope_problems([dict(st, tid=f"s{i}") for i in range(12)], "scored")[0].split(", ")) == 10
++    src = (REPO / "tools" / "verify_g4.py").read_text(encoding="utf-8")
++    assert "inv += hold_scope_problems(man.get(\"trials\") or [], man.get(\"mode\"))" in src
+diff --git a/tools/verify_g4.py b/tools/verify_g4.py
+index 4aadae65..4056a022 100644
+--- a/tools/verify_g4.py
++++ b/tools/verify_g4.py
+@@ -64,7 +64,8 @@ is accepted, noted, and its reason checked by this tool's Appendix A rows (VERIF
+ Not re-implemented (stated in the output): the P4 carry-loss rule's per-sample decisions (no record field holds the
+ samples), the I1 witness decision (no threshold field), the reported-only carry displacement and RCA trigger (§5.3,
+ never pass/fail), Clopper-Pearson is computed but per-turn / per-handoff maxima are not, the registered-list rules of
+-§3.4 (scored_list.py's job), the §7.6 bitwise re-run, the artifact hashes of git-ignored files that are absent, and the
++§3.4 (scored_list.py's job; only the P-211 (a) hold scope, c1 for every scored trial, is checked here: an INVALID
++cause), the §7.6 bitwise re-run, the artifact hashes of git-ignored files that are absent, and the
+ R2 / jam_stop decisions against their recorded raw values (§8; criteria.py checks them).
+ 
+ Exit codes: 0 every run-level check passes and the re-judge agrees with every comparison given; 1 an INVALID cause, a
+@@ -143,6 +144,19 @@ STOP_LABELS = {                       # §5.5 S5 and §8 / P-195 registered labe
+     "carry/transit start discontinuity": "KNOWN", "carry loss suspected": "UNKNOWN"}
+ FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}  # §4
+ FAULT_BLOCK = {None: "G4-1", "TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5": "G4-6"}    # §4
++SCOPE_HOLDS = ("c1",)                 # P-211 (a): every scored trial uses hold c1 (this tool's own copy)
++
++
++def hold_scope_problems(trials: list, mode) -> list[str]:
++    """P-211 (a) scope, checked independently of scored_list.py: in a scored run every manifest trial's hold is in
++    SCOPE_HOLDS (the record's hold is bound to the manifest's by the record-metadata check). Smoke runs: no rule."""
++    if mode != "scored":
++        return []
++    bad = [f"{t.get('exp')}/{t.get('tid')} hold {t.get('hold')!r}" for t in trials if t.get("hold") not in SCOPE_HOLDS]
++    if not bad:
++        return []
++    return [f"scored trial(s) outside the P-211 (a) hold scope {SCOPE_HOLDS}: " + ", ".join(bad[:10])
++            + (f" (+{len(bad) - 10} more)" if len(bad) > 10 else "")]
+ 
+ # Criterion ids in section order (§5.1 ... §5.5, §8), within a section in the order the criteria appear in §5.x.
+ CRITERIA_ORDER = (
+@@ -1236,6 +1250,7 @@ def check_run(repo: Path, out: Path, trials_file: Path, require_artifacts: bool)
+     keys = [(t.get("exp"), t.get("tid")) for t in man.get("trials") or []]
+     if len(set(keys)) != len(keys):
+         inv.append("duplicate trial keys in the manifest")
++    inv += hold_scope_problems(man.get("trials") or [], man.get("mode"))
+     base_commit = str(man.get("commit", "")).split("+")[0]
+     # artifacts and plans
+     arts = man.get("artifacts") or {}
+@@ -1733,8 +1748,8 @@ def main(argv=None) -> int:
+     if n_dis:
+         failures.append(f"{n_dis} disagreement(s) with criteria.py's output")
+     print("not re-implemented: P4 carry-loss per-sample decisions, I1 witness decision, carry displacement / RCA "
+-          "trigger (report only), per-turn / per-handoff maxima, §3.4 list rules, §7.6 bitwise re-run, R2 / jam_stop "
+-          "decisions against their raw values (§8)")
++          "trigger (report only), per-turn / per-handoff maxima, §3.4 list rules (except the P-211 (a) c1 hold "
++          "scope), §7.6 bitwise re-run, R2 / jam_stop decisions against their raw values (§8)")
+     # frozen paths and git
+     git_missing = False
+     if run_py_fp is not None and man.get("frozen_paths") != run_py_fp:

@@ -1,0 +1,25 @@
+diff --git a/experiments/D36_pilot_report/test_pr2_report.py b/experiments/D36_pilot_report/test_pr2_report.py
+index f88d952a..cf868f77 100644
+--- a/experiments/D36_pilot_report/test_pr2_report.py
++++ b/experiments/D36_pilot_report/test_pr2_report.py
+@@ -461,15 +461,18 @@ def test_fill_helper_refuses_output_in_pilot_r2(tmp_path):
+ 
+ def test_live_pr2_partial_read_only():
+     """The PR2 pilot folder of this working tree, if it exists (the main tree while or after the pilot runs): the
+-    report runs on whatever is there and creates nothing in it."""
++    report runs on whatever is there and changes nothing in it (every file under pilot_r2/ compared before and after,
++    size, mtime and SHA-256). Files already there when the test starts are allowed, e.g. the kept verdict.py re-judge's
++    verdict_runs/ at the freeze (freeze rehearsal 2026-12-19, finding F2)."""
+     res = RP.PILOT_R2 / "run" / "results"
+     if not (res / "MANIFEST.json").exists():
+         pytest.skip("no PR2 manifest in this working tree")
++    before = snapshot(RP.PILOT_R2)
+     rep = RP.build_report(res, name="_t_live_pr2", ledger=False, carry_slip=False)
+     assert rep["pilot"]["label"] == "PR2" and rep["status"]["n_trials"] == 10
+     assert rep["status"]["run_state"]["state"] in ("INCOMPLETE", "COMPLETE")
+     assert "error" not in rep["h_round2"]
+-    assert not (RP.PILOT_R2 / "run" / "verdict_runs").exists() and not list(RP.PILOT_R2.rglob("__pycache__"))
++    assert snapshot(RP.PILOT_R2) == before and not list(RP.PILOT_R2.rglob("__pycache__"))
+ 
+ 
+ def test_no_mujoco_imported():

@@ -1,0 +1,17 @@
+diff --git a/tools/test_post_pr2.py b/tools/test_post_pr2.py
+index fbe54fba..b8daaf8f 100644
+--- a/tools/test_post_pr2.py
++++ b/tools/test_post_pr2.py
+@@ -784,5 +784,11 @@ def test_rejudge_with_the_real_tools_on_the_d10_records(env):
+     rej = json.loads((repo / REJ).read_text())
+     assert rej["status"] == "AGREE" and rej["n_tours"] == 6 and rej["verify_g4_exit"] == 0, rej
+     assert [t for t, v in sorted(rej["per_tour"].items()) if v["verify_g4"]] == ["s28145", "s28146"]
+-    assert any("frozen_paths (52)" in x and "(82)" in x for x in rej["report_only"]), rej["report_only"]
++    # run.py's own count, read as text (82 before freeze series S, 85 after it: 01R and 02 add three paths)
++    import ast
++    n_frozen = next(len(n.value.elts) for n in ast.parse((ROOT / "experiments/E9_scored_g4/run.py").read_text(
++        encoding="utf-8")).body if isinstance(n, ast.Assign) and any(getattr(x, "id", None) == "FROZEN_PATHS"
++                                                                       for x in n.targets))
++    assert n_frozen in (82, 85), n_frozen
++    assert any("frozen_paths (52)" in x and f"({n_frozen})" in x for x in rej["report_only"]), rej["report_only"]
+     assert any("35 absent" in x or "absent here" in x for x in rej["report_only"]), rej["report_only"]

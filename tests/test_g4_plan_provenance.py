@@ -32,11 +32,16 @@ BEHAVIOUR: dict = {}
 CALLS: list = []
 
 
+I3 = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+# per operation what the reckoning of the aiming angles reads (aim_check.py, P-277); nothing here is aimed
+READ = {"turn": {"move": "U", "side": "+x"}, "b_receive": {"A_gid": "g:n-x:y+y"}, "a_receive": {"A_gid": "g:n+y:y+z"}, "carry": {}}
+
+
 def plan_bytes(draw_seed: int, kinds, fail=None, x: float = 0.25) -> bytes:
     out = {"meta": {"moves": f"U{draw_seed % 7}", "allowed": ARGS["allowed_tag"], "seed": draw_seed,
                     "note": ARGS["note"]},
            "plan_cost": [len(kinds), 1], "steps": [], "unrun_edges": [],
-           "ops": [{"op": k, "plan": {"x": x}} for k in kinds], "fail": fail,
+           "ops": [{"op": k, "plan": {"x": x, "chosen": {"R_grasp": I3}, "Qc": I3}, **READ[k]} for k in kinds], "fail": fail,
            "search": {"expansions": 3, "dead_ends": 0}, "carry_stand_gate_mm": ARGS["carry_stand_gate_mm"]}
     return json.dumps(out, default=float).encode()
 
@@ -225,21 +230,171 @@ def test_only_and_workers(lst):
     assert two["ok"] and strip(one) == strip(two) and two["workers"] == 2
 
 
+# ---- path_touches and the gap result (P-278) ----------------------------------------------------------------------------
+PROGRAMS = {"gap_check.py": "59275bdcec68accd0812a3507b4bf3ffd1381b8d35ca8d28850496639124a935",
+            "gap_measure.py": "ace167e27877ab0b38344f874e6c5b0cc93fdd71b46d393db7173560272734c4",
+            "plan_table.py": "b8865d1993e7b5e5b79ea5d2059cc571474040e6597deb2ac09907082c97353f"}
+
+
+def _with_touching(doc, sha=None):
+    """The clean trial's draw r = 0 touches instead of being unplannable."""
+    doc = copy.deepcopy(doc)
+    BEHAVIOUR[533000] = ("ok", CLEAN_KINDS)
+    doc["skipped_draws"][0].update(reason="path_touches", evidence={
+        "result": "path_touches", "plan_sha256": sha or _sha(plan_bytes(533000, CLEAN_KINDS)), "gap_result_sha256": "e" * 64})
+    return doc
+
+
+def _gaps(root, doc, near=(), go_on_row=None):
+    """The gap result of the list's plans at its registered place, named by the list, and the log rows it needs."""
+    row = {"path": "transit", "op": 1, "grip_depth": "c1", "word": "free", "start_jump_rad": 0.0,
+           "below_5_mm": [{"gap": "arm_arm", "mm": m} for m in near]}
+    (root / "reach.py").write_text("x = 1")
+
+    def rows(rel):                                                                   # complete, and nothing in these plans is aimed
+        need = SL.must_have(json.loads((root / rel).read_bytes())["ops"], set())
+        return [row] + [{**row, "path": w, "op": i, "below_5_mm": []} for i, w, _ in sorted(need, key=str)]
+    body = {"kind": "G4 gap check, version 2", "commit": "c1", "inputs": {"programs": PROGRAMS, "aim_numbers_sha256": SL._aim_check().REGISTERED, "scene_sha256": "s", "planner_files": {"reach.py": _sha(b"x = 1")}},
+            "settings": {"jump_named_from_rad": 0.2, "shown_below_mm": 5.0, "aim": True, "grip_depths": "both", "planner_view": True},
+            "plans": {t["plan"]: {"draw": t["draw_seed"], "plan_sha256": _sha((root / t["plan"]).read_bytes()), "aimed_receives": {}, "paths": rows(t["plan"])}
+                      for t in doc["trials"]}}
+    f = root / SL.GAP_RESULT_FILE
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"sha256": _sha(SL._canonical(body)), "body": body}))
+    doc["gap_check"] = {"result_sha256": _sha(f.read_bytes()), "programs_sha256": SL.GAP_PROGRAMS["sha256"],
+                        "below_5_mm": SL.gaps_below(body, doc["trials"]), "go_on_row": go_on_row}
+    (root / "docs").mkdir(exist_ok=True)
+    (root / "docs" / "DECISION_LOG.md").write_text(f"| {SL.GAP_PROGRAMS['row']} | {SL.GAP_PROGRAMS['sha256']} | RECORDED |\n")
+    return body
+
+
+class Program:
+    """In place of gap_check.py: confirm finds nothing, measure writes `new` (the first body with another commit)."""
+
+    def __init__(self, body, confirm=(0, "in order"), rc=0, change=None):
+        self.new, self.confirm, self.rc, self.calls = json.loads(json.dumps({**body, "commit": "c2"})), confirm, rc, []
+        if change:
+            change(self.new)
+
+    def __call__(self, *a):
+        self.calls.append(a)
+        if a[0] == "confirm":
+            return self.confirm
+        if self.rc == 0:
+            Path(a[a.index("--out") + 1]).write_text(json.dumps({"sha256": "", "body": self.new}))
+        return self.rc, "28 plans" if self.rc == 0 else "REFUSED: planner files differ from the commit"
+
+
+def test_a_touching_draw_must_compile_again_to_the_same_file(lst):
+    root, doc = lst
+    d = _with_touching(doc)
+    rep = _run(root, d)
+    assert rep["ok"], rep["problems"]
+    e = next(e for e in rep["results"] if e["key"] == "skipped/33000/r0")
+    assert (e["expected"], e["got"], e["problems"]) == ("path_touches", "ok", [])
+    assert _has(_run(root, _with_touching(doc, sha="0" * 64))["problems"], "recompiled plan SHA-256")
+    BEHAVIOUR[533000] = ("graph",)
+    assert _has(_run(root, d)["problems"], "recompile gives 'not_plannable', the list records 'path_touches'")
+    BEHAVIOUR[533000] = ("fail", CLEAN_KINDS, FAIL)
+    assert _has(_run(root, d)["problems"], "recompile gives 'compile_failure', the list records 'path_touches'")
+
+
+def test_a_draw_out_of_reach_must_compile_again_to_the_same_file(lst):
+    root, doc = lst
+    d = _with_touching(doc)
+    d["skipped_draws"][0]["reason"] = d["skipped_draws"][0]["evidence"]["result"] = "target_out_of_reach"            # Y2
+    assert _run(root, d)["ok"]
+    BEHAVIOUR[533000] = ("graph",)
+    assert _has(_run(root, d)["problems"], "the list records 'target_out_of_reach'")
+
+
+def test_no_other_reason_and_no_trial_profits_from_it(lst):
+    """Only a draw listed as path_touches may compile "ok"; a trial with that word as its result is a mismatch."""
+    root, doc = lst
+    BEHAVIOUR[533504] = ("ok", CLEAN_KINDS)
+    assert _has(_run(root, doc)["problems"], "recompile gives 'ok', the list records 'compile_failure'")
+    t = {"key": "x", "kind": "trial", "draw_seed": 1, "fault": None, "expect": {"result": "path_touches", "plan": "plans/none", "sequence": "U"}}
+    assert _has(PP.compare(t, fake_compile(534000, ARGS), root)["problems"], "the list records 'path_touches'")
+
+
+def test_the_gap_result_is_confirmed_and_measured_again(lst):
+    root, doc = lst
+    body = _gaps(root, doc)
+    p = Program(body)
+    rep = PP.gap_check(doc, root / "l.json", root, root / "t.json", root / "docs", p)
+    assert rep["problems"] == [] and rep["sha256"] == doc["gap_check"]["result_sha256"]
+    assert p.calls[0][:1] == ("confirm",) and p.calls[0][-2:] == ("--pin", SL.GAP_PROGRAMS["sha256"])
+    assert p.calls[1][0] == "measure" and p.calls[1][-3:] == ("--grip-depths", "both", "--planner-view")
+    assert "--no-aim" not in p.calls[1]                                              # measured again at the turned targets (P-277)
+    look = lambda **k: PP.gap_check(doc, root / "l.json", root, root / "t.json", root / "docs", Program(body, **k))["problems"]  # noqa: E731
+    assert _has(look(confirm=(1, "NOT IN ORDER: trial x touches")), "trial x touches")
+    assert _has(look(rc=2), "were not measured again")
+
+
+@pytest.mark.parametrize("change, text", [
+    (lambda b: b["plans"]["plans/seq_534000.json"]["paths"][0].update(word="touches"), "differs in ['plans'], plans ['plans/seq_534000.json']"),
+    (lambda b: b["inputs"].update(scene_sha256="other"), "differs in ['inputs']"),
+    (lambda b: b["inputs"]["planner_files"].update({"reach.py": "2"}), "differs in ['inputs']"),
+    (lambda b: b["plans"].pop("plans/seq_534000.json"), "differs in ['plans']")])
+def test_an_edited_result_or_another_planner_or_scene_is_found_by_measuring_again(lst, change, text):
+    """The first result is sound in itself (its checksums were made again after the edit)."""
+    root, doc = lst
+    body = _gaps(root, doc)
+    assert _has(PP.gap_check(doc, root / "l.json", root, root / "t.json", root / "docs", Program(body, change=change))["problems"], text)
+
+
+def test_the_log_rows_the_list_relies_on_are_read(lst):
+    root, doc = lst
+    body = _gaps(root, doc, near=(3.0,), go_on_row="P-900")
+    look = lambda: PP.gap_check(doc, root / "l.json", root, root / "t.json", root / "docs", Program(body))["problems"]  # noqa: E731
+    assert look() == ["DECISION_LOG has 0 rows P-900, not one"]
+    log = root / "docs" / "DECISION_LOG.md"
+    ok = log.read_text() + (f'| P-900 | Question, 2026-12-31: "Go on or stop?" Answer: "Go on" Gap result {doc["gap_check"]["result_sha256"]}. '
+                            "Gaps below 5 mm: 2, smallest 3 mm. DECISION: GO ON WITH ALL 30 | **APPROVED (USER DECISION 2026-12-31)** |\n")
+    log.write_text(ok)
+    assert look() == []
+    log.write_text(ok.replace("**APPROVED (USER DECISION 2026-12-31)**", "RECORDED"))
+    assert _has(look(), "the status of row P-900")
+    log.write_text(ok.replace("DECISION: GO ON WITH ALL 30", "DECISION: STOP THE FREEZE"))
+    assert look() == ["row P-900: the user has stopped the freeze for this gap result"]
+    log.write_text(ok.replace(SL.GAP_PROGRAMS["sha256"], "x"))
+    assert _has(look(), f"row {SL.GAP_PROGRAMS['row']} does not hold")
+
+
+def test_without_a_usable_gap_result_nothing_is_measured(lst):
+    root, doc = lst
+    body = _gaps(root, doc)
+    (root / SL.GAP_RESULT_FILE).unlink()
+    p = Program(body)
+    assert _has(PP.gap_check(doc, root / "l.json", root, root / "t.json", root / "docs", p)["problems"], "unreadable") and p.calls == []
+
+
 def test_main_writes_the_report_and_exit_codes(lst, monkeypatch, tmp_path):
     root, doc = lst
+    prog = [Program(_gaps(root, doc))]
+    monkeypatch.setattr(PP, "gap_program_real", lambda *a: prog[0](*a))
+    G = ["--gap-table", str(root / "t.json")]
     monkeypatch.setattr(PP, "recompile_real", fake_compile)
     monkeypatch.setattr(PP, "git_real", git_ok)
     f = root / "scored_trials.json"
     f.write_text(json.dumps(doc))
     out = root / "rep" / "provenance.json"
-    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out)]) == 0
+    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out), *G]) == 0
     rep = json.loads(out.read_text())
+    assert rep["gaps"]["problems"] == [] and rep["gaps"]["confirm"] == "in order"
+    good, prog[0] = prog[0], Program(prog[0].new, confirm=(1, "NOT IN ORDER"))
+    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out), *G]) == 1
+    assert not json.loads(out.read_text())["ok"]
+    prog[0] = good
+    with pytest.raises(SystemExit):
+        PP.main([str(f), "--plan-root", str(root)])                                  # the plan list is not optional
+    assert PP.main([str(f), "--plan-root", str(root), *G, "--gap-work", str(root / "docs")]) == 2       # not empty
     assert rep["ok"] and rep["list"]["sha256"] == _sha(f.read_bytes()) and rep["n_match"] == 5
     BEHAVIOUR[533000] = ("ok", CLEAN_KINDS)
-    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out)]) == 1
-    assert PP.main([str(f), "--plan-root", str(root), "--only", "nope"]) == 2
-    assert PP.main([str(root / "missing.json")]) == 2
-    assert PP.main([str(f), "--workers", "0"]) == 2
+    assert PP.main([str(f), "--plan-root", str(root), "--out", str(out), *G]) == 1
+    assert PP.main([str(f), "--plan-root", str(root), "--only", "nope", *G]) == 2
+    assert PP.main([str(root / "missing.json"), *G]) == 2
+    assert PP.main([str(f), "--workers", "0", *G]) == 2
 
 
 def test_classify_and_first_diff():

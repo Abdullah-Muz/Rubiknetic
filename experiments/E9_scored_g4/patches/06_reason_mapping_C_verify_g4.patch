@@ -1,0 +1,176 @@
+diff --git a/tests/test_verify_g4.py b/tests/test_verify_g4.py
+index 8bc9cc1..05fc8c7 100644
+--- a/tests/test_verify_g4.py
++++ b/tests/test_verify_g4.py
+@@ -178,7 +178,8 @@ def test_committed_d10_records_judged(g4):
+     assert j["pass"], j["failures"]
+     assert len([h for h in j["info"]["handoff_pose"] if h["status"] == "PASS"]) == 14
+     j = g4.judge_record(_rec("s28147"), _trial("s28147"), "smoke")
+-    assert not j["pass"] and j["first"] == "5.1 ops-recorded" and j["reason"] == "OTHER"
++    assert not j["pass"] and j["first"] == "5.1 ops-recorded" and j["reason_first"] == "OTHER"
++    assert j["reason"] == "ROBOT_COLLISION" and j["reason_criterion"] == "5.3 contacts"     # P-202 (2) rule
+     assert "5.3 contacts" in j["ids"] and any("C2_carry#2: robot_stand = 1" in m for _, m in j["failures"])
+ 
+ 
+@@ -384,7 +385,7 @@ def test_synthetic_run_passes_then_tampering(g4, tmp_path, capsys):
+ def test_changed_state_is_found_and_disagrees_with_criteria(g4, tmp_path, capsys):
+     repo, out, tf = _build_run(tmp_path)
+     claims = {"s28145": {"pass": True, "failures": [], "first_failing": None, "reason": None},
+-              "s28147": {"pass": False, "first_failing": "5.1 ops-recorded", "reason": "OTHER",
++              "s28147": {"pass": False, "first_failing": "5.1 ops-recorded", "reason": "ROBOT_COLLISION",
+                          "failures": ["[5.1 ops-recorded] x", "[5.3 contacts] x", "[5.3 A7d-drop] x",
+                                       "[5.4 ops-completed] x", "[5.4 safe-stop] x", "[5.4 final-state] x"]}}
+     cf = tmp_path / "crit.json"
+@@ -474,5 +475,34 @@ def test_real_d10_rejudge(g4, capsys):
+         assert f"  {tid} " in o and next(x for x in o.splitlines() if x.startswith(f"  {tid} ")).count("PASS") == 1
+     for tid in ("s28147", "s28148", "s28149", "s28150"):
+         assert "first 5.1 ops-recorded -> OTHER" in next(x for x in o.splitlines() if x.startswith(f"  {tid} "))
++    want = {"s28147": "5.3 contacts -> ROBOT_COLLISION", "s28148": "5.3 A7d-drop -> HANDOFF_FAILURE",
++            "s28149": "5.3 support -> HANDOFF_FAILURE", "s28150": "5.3 A7d-drop -> HANDOFF_FAILURE"}
++    for tid, w in want.items():                                  # P-202 (2): stopped clean tours name their cause
++        assert f"reason (stopped clean tour, P-202 (2)) {w}" in next(x for x in o.splitlines()
++                                                                    if x.startswith(f"  {tid} "))
+     assert "kill-and-resume evidence: 2 starts; orphans moved to _interrupted/ and logged: 1; reconciled ledger " \
+            "lines: 1" in o
++
++
++def test_stopped_clean_tour_reason_p202(g4):
++    """Appendix A as amended by P-202 (2) (docs/G4_REASON_MAPPING_PROPOSAL.md), the same rule as criteria.reason_detail."""
++    ss = {"op": 7, "reason": "A7d: drop suspected"}
++    F = g4.Fails()
++    for c, m in (("5.1 ops-recorded", f"SAFE_STOP {ss} in a clean tour (no fault rule allows it)"),
++                 ("5.3 A7d-drop", "x"), ("5.4 ops-completed", "x"), ("5.4 safe-stop", "x"), ("5.4 final-state", "x")):
++        F.add(c, m)
++    assert g4.stopped_tour_reason("clean", F, {"safe_stop": ss})[:2] == ("5.3 A7d-drop", "HANDOFF_FAILURE")
++    assert g4.stopped_tour_reason("TF1", F, {"safe_stop": ss}) is None                # fault tours unchanged
++    assert g4.stopped_tour_reason("clean", F, {"safe_stop": None}) is None
++    F.add("5.1 ops-recorded", "op 3 (turn t1) completed but its turn log is missing")   # not the stop's own: stays
++    assert g4.stopped_tour_reason("clean", F, {"safe_stop": ss})[:2] == ("5.1 ops-recorded", "OTHER")
++    for stop, want in (("jam_stop+R2", "EXCESS_FORCE"), ("R2", "HANDOFF_FAILURE"), ("carry loss suspected",
++                       "HANDOFF_FAILURE"), ("carry/transit start discontinuity", "HANDOFF_FAILURE"),
++                       ("A2/I1 failed (A empty)", "HANDOFF_FAILURE")):
++        G = g4.Fails()
++        G.add("5.1 ops-recorded", "SAFE_STOP {...} in a clean tour (no fault rule allows it)")
++        G.add("5.4 safe-stop", "x")
++        assert g4.stopped_tour_reason("clean", G, {"safe_stop": {"reason": stop}})[1:2] == (want,), stop
++    G = g4.Fails()
++    G.add("5.4 safe-stop", "x")
++    assert g4.stopped_tour_reason("clean", G, {"safe_stop": {"reason": "new rule"}}) is None   # unregistered: as before
+diff --git a/tools/verify_g4.py b/tools/verify_g4.py
+index 0b336ad..ad02966 100644
+--- a/tools/verify_g4.py
++++ b/tools/verify_g4.py
+@@ -167,6 +167,16 @@ REASON_ROWS = (
+     (r"5\.3 (support|retries|A7d-drop|handoff-pose)|5\.4 (ops-completed|safe-stop)", "HANDOFF_FAILURE"),
+     (r"5\.4 sequence|5\.5 .*|8 .*", "OTHER"),
+ )
++# Appendix A as amended by P-202 (2) (docs/G4_REASON_MAPPING_PROPOSAL.md): a clean tour that ended in an online
++# SAFE_STOP with a recorded reason skips, for the reason only, its SAFE_STOP "5.1 ops-recorded" failure and 5.4
++# ops-completed / safe-stop / final-state; the first remaining id gives the reason by REASON_ROWS; if none remains, the
++# stop rule (first '+'-component) by STOP_REASON_ROWS; an unregistered stop rule falls back to the first failing id.
++STOP_CONSEQUENCE_IDS = ("5.4 ops-completed", "5.4 safe-stop", "5.4 final-state")
++STOP_REASON_ROWS = (
++    (r"A7d: drop suspected", "HANDOFF_FAILURE"), (r"A2/I1 failed.*", "HANDOFF_FAILURE"),
++    (r"carry loss suspected", "HANDOFF_FAILURE"), (r"carry/transit start discontinuity", "HANDOFF_FAILURE"),
++    (r"jam_stop", "EXCESS_FORCE"), (r"R2", "HANDOFF_FAILURE"),
++)
+ 
+ _CL = None
+ 
+@@ -1062,6 +1072,24 @@ def failure_reason(ids: list[str]) -> tuple[str | None, str | None]:
+     return first, "UNMAPPED"
+ 
+ 
++def stopped_tour_reason(kind, F, rec) -> tuple[str | None, str | None, str] | None:
++    """(criterion id used or None, reason, how) for a clean tour that ended in an online SAFE_STOP (P-202 (2)); None if
++    the rule does not apply."""
++    ss = rec.get("safe_stop") if isinstance(rec, dict) else None
++    if kind != "clean" or not F or not isinstance(ss, dict) or not isinstance(ss.get("reason"), str):
++        return None
++    rest = sorted({c for c, msg in F if c not in STOP_CONSEQUENCE_IDS
++                   and not (c == "5.1 ops-recorded" and str(msg).startswith("SAFE_STOP "))}, key=lambda c: _RANK[c])
++    if rest:
++        first, reason = failure_reason(rest)
++        return first, reason, "first failing criterion after the stop's consequences"
++    head = ss["reason"].split("+")[0]
++    for rx, reason in STOP_REASON_ROWS:
++        if re.fullmatch(rx, head):
++            return None, reason, f"stop rule {head!r}"
++    return None
++
++
+ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_loader=None) -> dict:
+     """Independent per-record judgement: {'kind', 'pass', 'failures': [(id, detail)], 'ids', 'first', 'reason',
+     'info'}."""
+@@ -1069,7 +1097,7 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
+     info: dict = {}
+     if not isinstance(rec, dict):
+         F.add("5.1 harness", "record is not a JSON object")
+-        return _result(None, F, info)
++        return _result(None, F, info)          # no record: the P-202 (2) rule does not apply
+     f = rec.get("fault")
+     fid = f.get("id") if isinstance(f, dict) else (None if f is None else str(f))
+     kind = "clean" if f is None else (fid or "unknown-fault")
+@@ -1077,7 +1105,7 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
+     check_integrity(rec, F)
+     check_thresholds(rec, mode, F)
+     if rec.get("void") is not False or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
+-        return _result(kind, F, info)
++        return _result(kind, F, info, rec)
+     check_ops_recorded(rec, kind, fault_op, F)
+     if kind == "clean":
+         check_turns(rec, F)
+@@ -1094,13 +1122,16 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
+         check_fault(rec, trial, kind, trace_loader, F, info)
+     info["handoff_pose"] = [{x: h[x] for x in ("k", "receiver", "mm", "deg", "status")}
+                             for h in handoff_poses(rec)]
+-    return _result(kind, F, info)
++    return _result(kind, F, info, rec)
+ 
+ 
+-def _result(kind, F: Fails, info: dict) -> dict:
++def _result(kind, F: Fails, info: dict, rec=None) -> dict:
+     ids = sorted({c for c, _ in F}, key=lambda c: _RANK[c])
+-    first, reason = failure_reason(ids)
++    first, reason_first = failure_reason(ids)
++    st = stopped_tour_reason(kind, F, rec)
++    reason, how = (st[1], st[2]) if st else (reason_first, "first failing criterion")
+     return {"kind": kind, "pass": not F, "failures": list(F), "ids": ids, "first": first, "reason": reason,
++            "reason_first": reason_first, "reason_how": how, "reason_criterion": st[0] if st else first,
+             "info": info}
+ 
+ 
+@@ -1421,8 +1452,9 @@ def compare(mine: dict[str, dict], theirs: dict[str, dict], detailed: bool) -> l
+         else:
+             if a["pass"] != b.get("pass"):
+                 d.append(f"pass: mine {a['pass']}, criteria.py {b.get('pass')}")
+-            if a["reason"] != b.get("reason"):
+-                d.append(f"reason: mine {a['reason']}, criteria.py {b.get('reason')}")
++            mr = a["reason_first"] if b.get("reason_rule") == "first failing criterion" else a["reason"]
++            if mr != b.get("reason"):
++                d.append(f"reason: mine {mr}, criteria.py {b.get('reason')}")
+             if detailed:
+                 if a["first"] != b.get("first_failing"):
+                     d.append(f"first failing: mine {a['first']}, criteria.py {b.get('first_failing')}")
+@@ -1439,7 +1471,8 @@ def load_compare(path: Path) -> tuple[dict, bool]:
+     D42 re-judge (index 0 = criteria.py at the base commit)."""
+     obj = json.loads(path.read_text(encoding="utf-8"))
+     if isinstance(obj, dict) and isinstance(obj.get("records"), dict):
+-        return ({tid: {"pass": (v.get("pass") or [None])[0], "reason": (v.get("reason") or [None])[0]}
++        return ({tid: {"pass": (v.get("pass") or [None])[0], "reason": (v.get("reason") or [None])[0],
++                       "reason_rule": "first failing criterion"}        # made before P-202 (2): compared as such
+                  for tid, v in obj["records"].items()}, False)
+     return obj, True
+ 
+@@ -1569,7 +1602,10 @@ def main(argv=None) -> int:
+         poses = [h for h in j["info"].get("handoff_pose", []) if h["status"] != "NOT_CHECKABLE"]
+         pmax = (max(h["mm"] for h in poses), max(h["deg"] for h in poses)) if poses else None
+         print(f"  {tid} {t.get('hold'):8s} {j['kind']:5s} {'PASS' if j['pass'] else 'FAIL'}"
+-              + ("" if j["pass"] else f"; first {j['first']} -> {j['reason']}; ids {', '.join(j['ids'])}")
++              + ("" if j["pass"] else f"; first {j['first']} -> {j['reason_first']}; ids {', '.join(j['ids'])}")
++              + ("" if j["pass"] or j["reason_how"] == "first failing criterion" else
++                 f"; reason (stopped clean tour, P-202 (2)) {j['reason_criterion'] or '-'} -> {j['reason']}"
++                 f" ({j['reason_how']})")
+               + (f"; handoff pose max {pmax[0]:.3f} mm / {pmax[1]:.3f} deg over {len(poses)}" if pmax else ""))
+         for c, msg in (j["failures"] if a.full else j["failures"][:4]):
+             print(f"      [{c}] {msg[:200]}")

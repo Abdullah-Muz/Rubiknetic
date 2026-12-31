@@ -1,5 +1,5 @@
-"""Freeze-time plan provenance check of the registered scored G4 list (G4 review 1 NR2; UNSCORED tool; PROPOSAL until
-the user records the freeze step in docs/DECISION_LOG.md).
+"""Freeze-time plan provenance check of the registered scored G4 list (G4 review 1 NR2; UNSCORED tool; the freeze step
+is decided, P-192 NR2 a, and this file and its tests are in run.py FROZEN_PATHS).
 
 For every scored trial and every skipped draw of the list it recompiles the draw with the frozen compiler, exactly as
 compile_batch does per sequence (compile_batch._init(k, exclude_ranks) then compile_batch._one_inner((0, length,
@@ -12,6 +12,15 @@ provenance records (scored_list.py R10), and compares:
     allowed set), compile_failure (the compile's fail dict equal to the evidence's, and the failed plan file's SHA-256
     equal to it), no_eligible_fault_op (compiles, no operation of the seed's fault kind after the first turn, op kinds
     and plan SHA-256 equal to the evidence's).
+  * a draw skipped with path_touches (P-278) or target_out_of_reach (user decision, Y2): the compiler accepts it, so the recompile must plan and compile and give the
+    plan file whose SHA-256 the evidence names.
+Before the recompile it checks the gap result (P-278), which it takes from its registered place (scored_list.
+GAP_RESULT_FILE; the programs' checksum from scored_list.GAP_PROGRAMS; neither is an option):
+  * rule R11 of the list, and gap_check.py confirm as a program of its own, both ways;
+  * the DECISION_LOG rows the list relies on: the programs' checksum, and with a gap below 5 mm the user's decision;
+  * it measures every plan again with gap_check.py measure (a program of its own, about 20 minutes for 30 plans, with the
+    plan list of the first measurement, --gap-table) and compares everything but the commit: gaps, words, planner files,
+    scene, programs and settings. An edited result, or one of another planner or scene, differs.
 It also checks that the compiler code the recompile loaded (every repository source file in sys.modules after the
 compile, plus coverage_coax_L6.json) is unchanged from the recorded compiler_commit to HEAD and clean in the work tree.
 
@@ -29,6 +38,7 @@ and about 0.62 GB (D39: 1079 s / 617 MB for 528146); --workers N runs N compiles
 Usage (WSL, repo root, OMP_NUM_THREADS=1):
   python experiments/E9_scored_g4/plan_provenance.py [LIST] [--plan-root DIR] [--workers N] [--only KEY ...]
                                                      [--out REPORT.json]
+                                                     --gap-table TABLE.json [--gap-work DIR]
   KEY is a trial key "<exp>/<tid>" or a skipped-draw key "skipped/<seed>/r<r>". The report (JSON) goes to --out, or
   to stdout without it.
 Exit codes: 0 every check matches, 1 any mismatch or problem, 2 unusable input (unreadable list, unknown --only key).
@@ -55,6 +65,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 from experiments.E9_scored_g4 import scored_list as SL  # noqa: E402  (standard library only; no executor import)
 
+GAP_CHECK = REPO / "experiments" / "D64_scored_plan_checks" / "gap_check.py"      # P-239, P-278; run as a program
 COMPILER_DATA = ("experiments/D28_g4_planner/results/coverage_coax_L6.json",)   # read by compile_batch.greedy_edges
 RESULTS = ("ok", "not_plannable", "compile_failure", "no_eligible_fault_op", "harness_exception", "refused")
 
@@ -221,7 +232,8 @@ def compare(task: dict, out: dict, plan_root: Path) -> dict:
         ent["harness"] = out["harness"]
     if "refused" in out:
         ent["refused"] = out["refused"]
-    if got != want:
+    touching = task["kind"] == "skipped" and want in SL.GAP_REASONS      # the compiler accepts such a plan
+    if got != ("ok" if touching else want):
         pr.append(f"{task['key']}: recompile gives {got!r}, the list records {want!r}")
     if task["kind"] == "trial":
         rel = str(task["expect"]["plan"])
@@ -255,7 +267,7 @@ def compare(task: dict, out: dict, plan_root: Path) -> dict:
         ent["op_kinds"] = op_kinds(data)
         if op_kinds(data) != ev.get("op_kinds"):
             pr.append(f"{task['key']}: recompiled op kinds differ from the evidence's")
-    if got == want and want in ("compile_failure", "no_eligible_fault_op"):
+    if got == want and want in ("compile_failure", "no_eligible_fault_op") or touching and got == "ok":
         ent["plan_sha256"] = _sha(data) if data is not None else None
         if ent["plan_sha256"] != ev.get("plan_sha256"):
             pr.append(f"{task['key']}: recompiled plan SHA-256 {ent['plan_sha256']} != the evidence's "
@@ -292,6 +304,54 @@ def code_check(commit, files: list[str], git=git_real) -> dict:
     if rc != 0 or out:
         res["problems"].append(f"compiler files are not clean in the work tree: {out}")
     return res
+
+
+# ---- the gap result (P-278) ----------------------------------------------------------------------------------------------
+def gap_program_real(*args: str) -> tuple[int, str]:
+    """gap_check.py in a process of its own (confirm loads no MuJoCo; measure does, without a simulation step)."""
+    p = subprocess.run([sys.executable, "-B", str(GAP_CHECK), *args], capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def gap_check(doc: dict, list_path: Path, root: Path, table: Path, work: Path, program=None, rules: dict | None = None) -> dict:
+    """What the gap result says about the finished list, and whether a new measurement gives it again."""
+    program = gap_program_real if program is None else program
+    reg = (SL.current_rules() if rules is None else rules)["gap_check"]
+    body, sha, why = SL.read_gap_result(root, reg)
+    rep = {"result": reg["file"], "sha256": sha, "programs_sha256": reg["programs_sha256"], "programs_row": SL.GAP_PROGRAMS["row"],
+           "list": doc.get("gap_check"), "problems": SL.gap_problems(doc, root, reg)}
+    if why:
+        rep["problems"] = sorted({*rep["problems"], why})
+        return rep
+    pr = rep["problems"]
+    pr += SL.log_row_problems(root, SL.GAP_PROGRAMS["row"], (reg["programs_sha256"],))
+    named = doc.get("gap_check") if isinstance(doc.get("gap_check"), dict) else {}
+    if named.get("go_on_row") is not None:
+        near = named.get("below_5_mm")
+        what, why = SL.user_decision(root, named["go_on_row"], sha, near) if isinstance(near, list) and near else (None, ["no gaps listed"])
+        pr += why or ([] if what == "go on" else [f"row {named['go_on_row']}: the user has stopped the freeze for this gap result"])
+    first = Path(root) / reg["file"]
+    rc, rep["confirm"] = program("confirm", "--code", str(root), "--result", str(first), "--list", str(list_path), "--pin",
+                                 reg["programs_sha256"])
+    if rc != 0:
+        pr.append(f"gap_check.py confirm exit {rc}: {rep['confirm']}")
+    again = Path(work) / "again.json"
+    s = body["settings"]
+    rc, rep["measured_again"] = program("measure", "--code", str(root), "--table", str(table), "--work", str(Path(work) / "parts"),
+                                        "--out", str(again), "--grip-depths", str(s.get("grip_depths")),
+                                        *(["--planner-view"] if s.get("planner_view") else []))
+    try:
+        new = json.loads(again.read_bytes())["body"] if rc == 0 else None
+    except (OSError, ValueError, KeyError, TypeError):
+        new = None
+    if new is None:
+        pr.append(f"gap_check.py measure exit {rc}: the plans were not measured again: {rep['measured_again'][-500:]}")
+        return rep
+    diff = sorted(k for k in {*new, *body} if k != "commit" and _canon(new.get(k)) != _canon(body.get(k)))
+    if diff:
+        plans = sorted(p for p in {*new.get("plans", {}), *body["plans"]} if _canon(new.get("plans", {}).get(p)) != _canon(body["plans"].get(p)))
+        pr.append(f"measured again, the gap result differs in {diff}" + (f", plans {plans[:5]}" if plans else ""))
+    return rep
 
 
 # ---- the run -------------------------------------------------------------------------------------------------------------
@@ -357,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--only", nargs="+", default=None, metavar="KEY")
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--gap-table", type=Path, required=True, help="the plan list of the gap measurement (--before-list)")
+    ap.add_argument("--gap-work", type=Path, default=None, help="empty folder for the new measurement (default: temporary)")
     a = ap.parse_args(argv)
     try:
         doc = json.loads(Path(a.list).read_text(encoding="utf-8"))
@@ -364,7 +426,15 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("not a JSON object")
         if a.workers < 1:
             raise ValueError(f"--workers {a.workers} < 1")
+        with tempfile.TemporaryDirectory(prefix="g4_gaps_again_") as td:
+            work = a.gap_work or Path(td)
+            if a.gap_work is not None and (not work.is_dir() or any(work.iterdir())):
+                raise ValueError(f"--gap-work {work} is not an empty folder")
+            gaps = gap_check(doc, a.list, a.plan_root, a.gap_table, work)
         rep = run(doc, a.plan_root, a.workers, a.only)
+        rep["gaps"] = gaps
+        rep["problems"] += gaps["problems"]
+        rep["ok"] = not rep["problems"]
     except (OSError, ValueError, KeyError) as e:
         print(f"plan_provenance: unusable input: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
