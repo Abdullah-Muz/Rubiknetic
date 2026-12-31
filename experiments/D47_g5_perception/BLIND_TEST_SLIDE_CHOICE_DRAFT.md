@@ -1,6 +1,8 @@
 # How the table of the usual slide gets its blind test: two ways (DRAFT, 2026-12-31)
 
-**Nobody has chosen.** `PROPOSAL`; DEVELOPMENT; UNSCORED. **This has a date: it must be chosen, written down and pushed before the first scored tour of G4 flies** (after the freeze and the planned-fault tours). After that no unseen tours are left, unless new ones are flown for G5 alone.
+**The user has chosen way 1 (2026-12-31, about 12:42 local).** Asked: "May I renew the slide table with the ten round 4 practice tours, freeze it before the scored G4 test, and later check it on the first ten scored tours?" Answer: "yes". The user was told before: the renewed table makes passing easier, the old one is tested on the same tours and reported but decides nothing, and a table that fails is not used. Written here before the assistant opened any slide of PR4 for this. The row for the decision log (section 7) follows on `main` once the 30 scored plans are finished, because nobody edits that folder until then. Where this page still says that nothing is chosen or asked, this paragraph holds.
+
+`PROPOSAL`; DEVELOPMENT; UNSCORED. **This has a date: it must be chosen, written down and pushed before the first scored tour of G4 flies** (after the freeze and the planned-fault tours). After that no unseen tours are left, unless new ones are flown for G5 alone.
 Second version, after the reader's second look (`REVIEW_V3_2026-12-31.md` sections 12 and 13, `21727063`): his seven points are section 3 B.
 Short names: **BL** = `BLIND_TEST_SLIDE.md`, **SL** = `SLIP_ACROSS_CARRIES.md`, both D59 on `g5-d59-rev7`. For this page no slide was opened: the counts below come from the stored **plans** only.
 
