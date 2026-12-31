@@ -2,23 +2,24 @@
 
 Nothing here steps a simulation, imports MuJoCo or runs a controller. It has the P-185 interface of the frozen
 ``experiments/D28_g4_planner/seq_tour.py`` (``reset_phase``, ``simulation_started``, ``scored_tour``, ``RUNNER_ENV``,
-``RETRY_MAX_TOUR``, ``SEEDS_OK``, ``TR.MagnetSystem.uninstall``, ``TA.H.M4.table_path``) and REPLAYS a committed D10
-record (``experiments/E9_scored_g4/pilot_d10/run/results/D10``, read in place; no pilot_r2 file is read): the record
-whose ``plan_meta.seed`` equals the handed plan's ``meta.seed`` (the D49 fixture plans keep the D10 draw there).
+``RETRY_MAX_TOUR``, ``SEEDS_OK``, ``TR.MagnetSystem.uninstall``, ``TA.H.M4.table_path``) and REPLAYS a fixture tour of
+D49 (``g6_fake_executor.fixture_record``: made from records of round 4, today's robot): the one whose
+``plan_meta.seed`` equals the handed plan's ``meta.seed``.
 
 Seed guard, as ``seq_tour.scored_tour`` / ``run`` (copies; a D53 test checks them against the frozen source by a
 static parse): the seed must be in ``SEEDS_OK``, or in ``scored_seeds`` when the worker marker ``RUNNER_ENV`` is set.
 
 Behaviour switches (tests only), read from the JSON file named by the environment variable ``D53_FAKE_SEQ_TOUR``
 (absent = plain replay): {"outcome": {seed: "replay" | "harness_error" | "load_error" | "unbound" | "bad_arrays" | "memory_error_once" |
-"not_tuple"}, "calls": path of a JSONL call log, "state_dir": folder for once-markers, "d42": true = add SYNTHETIC D42
-fields (``d53_testutil.add_d42_fields``, non-strict) to the replayed record, as the pinned D42 executor writes them; absent
-= the D10 record as written (no D42 fields: the adapter refuses it unless ``pre_d42_fixture``, review D53-M2)}.
+"not_tuple"}, "calls": path of a JSONL call log, "state_dir": folder for once-markers, "robot": "PR3" or "D10" = the
+record as that older robot would have written it (``d53_testutil.older_robot``: the adapter refuses it, review D53-M2);
+absent = today's robot}.
 """
 from __future__ import annotations
 
 import json
 import os
+import sys
 import types
 from pathlib import Path
 
@@ -26,7 +27,6 @@ RUNNER_ENV = "E9_SCORED_G4_RESULTS"
 SEEDS_OK = ((29875, 29899), (28100, 28199))
 RETRY_MAX_TOUR = 3
 REPO = Path(__file__).resolve().parents[3]
-D10_RECORDS = REPO / "experiments" / "E9_scored_g4" / "pilot_d10" / "run" / "results" / "D10"
 RUNNER_FIELDS = ("experiment", "trial_id", "spec", "scored", "smoke", "manifest_commit", "start_head", "start_k",
                  "draw_seed", "replacement_r", "plan_sha256", "runner", "loadavg_start", "free_mem_gb_start",
                  "peak_rss_mb", "load_retries", "wall_s", "mem_wait", "array_files", "failure_reason")
@@ -83,13 +83,15 @@ def scored_tour(seed, hold, plan_path, fault=None, fault_op=None, scored_seeds=N
             marker.write_text("1", encoding="utf-8")
             raise MemoryError("fake seq_tour: out of memory during the tour (once)")
     draw = plan["meta"]["seed"]
-    src = next(json.loads(p.read_text(encoding="utf-8")) for p in sorted(D10_RECORDS.glob("s*.json"))
-               if json.loads(p.read_text(encoding="utf-8"))["plan_meta"]["seed"] == draw)
+    if str(REPO / "experiments" / "D49_g6_offline") not in sys.path:
+        sys.path.insert(0, str(REPO / "experiments" / "D49_g6_offline"))
+    import g6_fake_executor as F
+    src = next(r for r in map(F.fixture_record, F.D10_TIDS) if r["plan_meta"]["seed"] == draw)
     rec = {k: v for k, v in src.items() if k not in RUNNER_FIELDS}
     rec.update({"seed": seed, "hold": hold, "plan": str(plan_path)})
-    if cfg.get("d42"):
+    if cfg.get("robot"):
         import d53_testutil as U                      # the D53 test folder (on sys.path under pytest)
-        rec = U.add_d42_fields(rec, strict=False)
+        rec = U.older_robot(rec, cfg["robot"])
     if outcome == "unbound":
         rec["seed"] = seed + 1
     arrays = {"trace": {"tr": np.zeros((4, 3))}, "signals": {"t": np.arange(4.0)}}

@@ -1,15 +1,13 @@
-"""D53 TEST SUPPORT (not a test module): throwaway git repositories, a synthetic D42 record, static parses.
+"""D53 TEST SUPPORT (not a test module): throwaway git repositories, records of today's and of older robots, static parses.
 
 No MuJoCo; no simulation. Throwaway repositories are created with the git of the test process (WSL git) in pytest's
-temporary folder, never in a checkout. The synthetic record is a committed D10 record (read-only) with the D42 fields
-added by hand; it is labelled SYNTHETIC and never written to the repository.
+temporary folder, never in a checkout. A record of today's robot is a committed record of round 4 (read-only); one of
+an older robot is the same record without the fields that came later. Neither is written to the repository.
 """
 from __future__ import annotations
 
 import ast
-import copy
 import json
-import math
 import subprocess
 from pathlib import Path
 
@@ -94,34 +92,20 @@ def function_params(path: Path, name: str) -> list[str]:
     raise KeyError(name)
 
 
-def synthetic_d42_record(tid: str = "s28145") -> dict:
-    """SYNTHETIC: a committed D10 record (complete plan) with the D42 fields a current-executor record carries:
-    carry_logs per executed carry op (start guard ok, its C1 / C2 phases, rule not fired), the carry rule in each C2
-    phase, a start guard in each A receive's handoff log, and the registered D42 online_rules values."""
-    rec = copy.deepcopy(json.loads((D10_RECORDS / f"{tid}.json").read_text(encoding="utf-8")))
-    return add_d42_fields(rec, strict=True)
+def todays_record(tid: str = "s28145") -> dict:
+    """A tour of today's robot (round 4): the fixture tour of that name (D49 ``g6_fake_executor``, THE NAMES)."""
+    import g6_fake_executor as F
+    return F.fixture_record(tid)
 
 
-def add_d42_fields(rec: dict, strict: bool = True) -> dict:
-    """SYNTHETIC: add the D42 fields of synthetic_d42_record to ``rec`` in place (and return it). ``strict``: the
-    executed carries must match their C1 / C2 phases (else AssertionError); otherwise the carries that match get
-    entries and the rest stay without (the fake seq_tour's ``d42`` switch on replayed D10 records)."""
-    import d49_readonly as RO
-    crit = RO.criteria()
-    guard = {"shift_rad": [0.0, 2 * math.pi * 0], "shifted": False, "start_dev_rad": 0.01, "joint": "A7", "ok": True}
-    kinds = crit.op_kinds(rec)
-    c1 = [k for k in rec["phases"] if k.split("#")[0] == crit.CARRY_PHASES[0]]
-    c2 = [k for k in rec["phases"] if k.split("#")[0] == crit.CARRY_PHASES[1]]
-    carry_ops = [i for i, k in enumerate(kinds) if k == "carry"]
-    if strict:
-        assert len(carry_ops) == len(c1) == len(c2)
-    rec["carry_logs"] = {}
-    for i, a, b in zip(carry_ops, c1, c2):
-        rec["carry_logs"][str(i)] = {"start_guard": dict(guard), "phases": [a, b], "fired": None}
-        rec["phases"][b]["carry_rule"] = {"fired": None, "dF_max_N": 1.0, "track_max_mm": 1.0}
-    hn = crit.handoff_numbers(rec)
-    for i, k in enumerate(kinds):
-        if k == "a_receive" and (strict or str(hn[i]) in (rec.get("handoff_logs") or {})):
-            rec["handoff_logs"][str(hn[i])]["start_guard"] = dict(guard)
-    rec["online_rules"].update({k: copy.deepcopy(v) for k, v in crit.D42_ONLINE_RULES.items()})
-    return rec
+# what an older robot did not write, by round: (record fields, online_rules)
+LATER_FIELDS = {"PR3": (("aim", "turn_places"), ("A7d_fingers", "aim")),
+                "D10": (("aim", "turn_places", "carry_logs"), ("A7d_fingers", "aim", "carry_loss", "start_guard_rad", "a_empty_mm"))}
+
+
+def older_robot(rec: dict, round_: str) -> dict:
+    """MADE UP: ``rec`` as the robot of round "PR3" (before aiming) or "D10" (before D42 as well) would have written it."""
+    fields, rules = LATER_FIELDS[round_]
+    r = {k: v for k, v in rec.items() if k not in fields}
+    r["online_rules"] = {k: v for k, v in rec["online_rules"].items() if k not in rules}
+    return r

@@ -1,6 +1,6 @@
 """STAND-INS for the parts that G5 has not delivered. TESTS ONLY; no camera, no reader, no planner, no simulation. Nothing here is evidence.
 
-``StandInSide`` replaces reader, planner and compiler, ``StandInCameraExecutor`` the tour that can pause (it replays a committed D10 record). Both carry
+``StandInSide`` replaces reader, planner and compiler, ``StandInCameraExecutor`` the tour that can pause (it replays a tour of round 4). Both carry
 ``STAND_IN = True``: a registered run refuses them (``g6_camera_run.start_problems``), a real start refuses them in every mode
 (``real_start.camera_gate``), every start file and record names them, and a verdict over such a record is never final. No pinned file imports this one.
 
@@ -75,7 +75,7 @@ class StandInSide:
 
 
 class StandInCameraExecutor(F.FakeExecutor):
-    """The replayed tour starts with a pause: pictures of the painted cube, a reading, a plan. Then the D10 record with that plan's operations is replayed."""
+    """The replayed tour starts with a pause: pictures of the painted cube, a reading, a plan. Then the recorded tour with that plan's operations is replayed."""
     STAND_IN = True
 
     def __init__(self, source_of: dict, side: StandInSide, *, pose: bool = False, break_at: str | None = None, noise: str = "", **kw):
@@ -96,7 +96,7 @@ class StandInCameraExecutor(F.FakeExecutor):
         plan = json.loads(path.read_text(encoding="utf-8"))
         rec, arrays = None, None
         for src in F.D10_TIDS:                           # the recorded tour with exactly these operations
-            old = json.loads((F.Path(self.records_dir) / f"{src}.json").read_text(encoding="utf-8"))
+            old = self.record_of(src)
             if old.get("ops") == F.plan_op_strings(plan):
                 self.source_of[view["tid"]] = src
                 rec, arrays = super().run_tour({**view, "plan_path": str(path)}, guard_seeds)

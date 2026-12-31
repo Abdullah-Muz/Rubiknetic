@@ -182,6 +182,10 @@ def apply_to_copy(criteria_src: Path, workdir: Path, parts: tuple = ("A", "B")) 
     if af.is_file():
         (workdir / "experiments" / "D28_g4_planner").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(af, workdir / "experiments" / "D28_g4_planner" / "analyze_faults.py")
+    numbers = Path(criteria_src).resolve().parents[2] / "experiments" / "D28_g4_planner" / "aim_numbers.sha256"
+    if numbers.is_file():                                 # since P-277 criteria.py reads the registered SHA-256 when it is loaded
+        (workdir / "experiments" / "D28_g4_planner").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(numbers, workdir / "experiments" / "D28_g4_planner" / "aim_numbers.sha256")
     env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(workdir.resolve().parent))
     for name, _sha in PATCHES:
         if name.split("_")[-1].split(".")[0] not in parts:

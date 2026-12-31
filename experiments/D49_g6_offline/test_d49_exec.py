@@ -80,12 +80,12 @@ def test_copies_match_frozen_source():
 
 def test_fixture_trials_validate_with_replan(dev_fixture):
     d, doc, _ = dev_fixture
-    planner = P.Planner(**{**P.ALLOWED_D10, "exclude_ranks": tuple(P.ALLOWED_D10["exclude_ranks"])})
+    planner = P.Planner()                                        # the round-2 set, as the plans of round 4
     doc2, info = X.load_g6_trials(doc, base=d, planner=planner, replan=True)
     assert set(info["blocks"]) == {t["tid"] for t in doc["trials"]}
     assert all(e["ops"] > 0 for e in info["estimates"].values())
-    w = info["warnings"]                                       # smoke warns: D10 draws are in a known-used range,
-    assert len(w) == 9 and sum("declared hold, R7" in x for x in w) == 3   # and the 3 D10 straddle holds (c1 declared)
+    w = info["warnings"]                                       # smoke warns: the draws of round 4 are in a known-used range;
+    assert len(w) == 6 and not any("declared hold, R7" in x for x in w)        # all six tours were held as declared (c1)
 
 
 # --------------------------------------------------------------------------------- end to end with kill + resume
@@ -128,10 +128,10 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
     assert v["integrity_problems"] == [], v["integrity_problems"]
     pf = {t: v["trials"][t]["pass"] for t in tids}
     assert [t for t in tids if pf[t]] == tids[:2]                 # s28145, s28146 replayed: colour-solved
-    assert v["trials"][tids[2]]["first_failed_op"] == {"index": 4, "op": "carry", "kind": "carry",
+    assert v["trials"][tids[2]]["first_failed_op"] == {"index": 2, "op": "carry", "kind": "carry",
                                                        "reason": "ROBOT_COLLISION"}
     assert v["trials"][tids[3]]["reason_g4_table"] == "OTHER"     # harness exception (P-187 #8 a)
-    assert v["trials"][tids[4]]["first_failed_op"]["index"] == 14  # s28149 replayed after the interruption
+    assert v["trials"][tids[4]]["first_failed_op"]["index"] == 13  # s28149 replayed after the interruption
     assert v["trials"][tids[4]]["attempts"] == 2 and v["trials"][tids[0]]["attempts"] == 1
     agg = v["aggregate"]
     assert (agg["k_success"], agg["n_started"], agg["status"]) == (2, 6, "REPORTED")

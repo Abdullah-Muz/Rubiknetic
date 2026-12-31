@@ -1,5 +1,5 @@
 """D53 T-1: the real adapter ``rubiknetic.g6.seq_tour_adapter.SeqTourG6Executor`` and the real start path
-``real_start`` driven by a FAKE ``seq_tour`` module (replays committed D10 records; no MuJoCo, no simulation). The
+``real_start`` driven by a FAKE ``seq_tour`` module (replays tours of round 4; no MuJoCo, no simulation). The
 frozen ``experiments/D28_g4_planner/seq_tour.py`` is only parsed as text, never imported. No pilot_r2 file is read."""
 from __future__ import annotations
 
@@ -46,9 +46,9 @@ def _clean_seq_tour():
 def fake_cfg(tmp_path, monkeypatch):
     p = tmp_path / "fake_seq_tour.json"
 
-    def set_(outcome=None, d42=False):
+    def set_(outcome=None, robot=None):
         p.write_text(json.dumps({"outcome": outcome or {}, "calls": str(tmp_path / "calls.jsonl"),
-                                 "state_dir": str(tmp_path), "d42": d42}))
+                                 "state_dir": str(tmp_path), "robot": robot}))
         monkeypatch.setenv("D53_FAKE_SEQ_TOUR", str(p))
         return tmp_path / "calls.jsonl"
     return set_
@@ -126,7 +126,7 @@ def test_d42_keys_match_the_frozen_criteria():
 
 
 def test_dev_seed_run_equals_the_fake_executor_run(tmp_path, fake_cfg):
-    """With the TESTS-ONLY pre_d42_fixture switch (the D10 replay records predate D42), the adapter run equals D49's
+    """With the TESTS-ONLY pre_d42_fixture switch (it changes nothing for a record of today's robot), the adapter run equals D49's
     FakeExecutor run record for record."""
     calls = fake_cfg()
     d = tmp_path / "fx"
@@ -144,15 +144,15 @@ def test_dev_seed_run_equals_the_fake_executor_run(tmp_path, fake_cfg):
 
 
 def test_records_without_d42_fields_fail_and_with_them_pass_the_adapter(tmp_path, fake_cfg):
-    """D53-M2: the default adapter turns every D10 replay record (no D42 fields) into a failing harness record; with
-    the fake's SYNTHETIC D42 fields the records pass the adapter (their values are judged by the criteria)."""
-    fake_cfg()
+    """D53-M2: the default adapter turns every record of a robot before D42 into a failing harness record; the records of
+    today's robot pass the adapter (their values are judged by the criteria)."""
+    fake_cfg(robot="D10")
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
     assert _run(tmp_path / "bare", d, doc, ex()) == 6
     bare = _records(tmp_path / "bare")
     assert all("lacks the D42 fields" in r.get("harness_exception", "") for r in bare.values())
-    fake_cfg(d42=True)
+    fake_cfg()
     assert _run(tmp_path / "d42", d, doc, ex(), attempt_registry=tmp_path / "reg2.jsonl") == 6
     good = _records(tmp_path / "d42")
     assert all(not r.get("harness_exception") and isinstance(r.get("carry_logs"), dict) for r in good.values())
@@ -207,7 +207,7 @@ def test_load_error_interrupts_without_a_record(tmp_path, fake_cfg):
 def started(tmp_path, fake_cfg):
     if shutil.which("git") is None:
         pytest.skip("git not on PATH")
-    fake_cfg(d42=True)
+    fake_cfg()
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
     sha = GI.registered_list_sha256(doc)
@@ -261,7 +261,7 @@ def test_real_start_interrupt_and_resume(tmp_path, started, fake_cfg):
     """An out-of-memory error in the tour (once) interrupts the start (exit 3, no record); the same command resumes.
     (--stop-after is not used here: like G4's, it ends the process at the stop point by design.)"""
     s = started
-    fake_cfg({str(DEV["s28147"]): "memory_error_once"}, d42=True)
+    fake_cfg({str(DEV["s28147"]): "memory_error_once"})
     doc, info = X.load_g6_trials(s["doc"], base=s["d"])
     out = tmp_path / "run"
     assert RS.main_real_start(_args(out), doc, info, log=lambda m: None, execute_kw=s["ekw"],

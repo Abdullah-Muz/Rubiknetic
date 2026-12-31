@@ -1,5 +1,5 @@
 """Review IR-11: the record-format change (g6.execution_order) in the writer, both scorers and the R10 comparison.
-FAKE executor only (replays committed D10 records read-only; no simulation). Does not read any pilot_r2 file.
+FAKE executor only (replays tours of round 4 read-only; no simulation). Does not read any pilot_r2 file.
 UNSCORED."""
 from __future__ import annotations
 
@@ -29,13 +29,13 @@ TWO = {"s28145": 28145, "s28147": 28147}
 KW = {"code": CODE, "git": lambda *a: ""}
 
 
-def _d10(tid="s28145"):
-    return json.loads((F.D10_RECORDS / f"{tid}.json").read_text(encoding="utf-8"))
+def _tour(tid="s28145"):
+    return F.fixture_record(tid)
 
 
 @pytest.fixture(scope="module")
 def adapted():
-    return V.adapt_g4_record(_d10())
+    return V.adapt_g4_record(_tour())
 
 
 def _sorted_copy(rec):
@@ -44,12 +44,12 @@ def _sorted_copy(rec):
 
 # ------------------------------------------------------------------------------------------------- unit: the format
 def test_writer_lists_every_ordered_field_in_object_order():
-    rec = _d10()
+    rec = _tour()
     eo = RORD.execution_order(rec)
     assert eo["schema"] == RORD.ORDER_SCHEMA and set(eo) == {"schema", *RORD.ORDERED_FIELDS}
     for f in RORD.ORDERED_FIELDS:
         assert eo[f] == list(rec[f])
-    assert eo["turn_logs"] == ["t2", "t4", "t6", "t10", "t12", "t14"]          # FACT (D10 s28145): not sorted order
+    assert eo["turn_logs"] == ["t2", "t8", "t10", "t12", "t14", "t16"]         # FACT (round 4, s28173): not sorted order
     assert sorted(eo["handoff_logs"]) != eo["handoff_logs"]                      # "10" sorts before "2"
 
 
@@ -59,7 +59,7 @@ def test_old_format_and_bad_lists_are_rejected_with_reasons(adapted):
     del old["g6"]["execution_order"]
     (p,) = RORD.order_problems(old)
     assert "g6.execution_order missing" in p and "IR-11" in p and "d49-g6-record-block-v1" in p
-    assert RORD.order_problems(_d10())                                           # a G4 record: rejected
+    assert RORD.order_problems(_tour())                                           # a G4 record: rejected
     # no ordered object (e.g. a harness-exception record): nothing to order, no block needed
     assert RORD.order_problems({"harness_exception": "x"}) == []
     cases = {
@@ -99,7 +99,9 @@ def test_key_sorted_record_scores_the_same_in_both_scorers(adapted):
     """The primary verdict, per-op attribution, H3 and the re-scorer give the same result on the record and on a
     key-sorted copy (what IR-11's probe asked); a G4 criterion that reads order (turn_entries) is fed the view."""
     canon = _sorted_copy(adapted)
-    a, b = V.evaluate_solve(adapted), V.evaluate_solve(canon)
+    t = V.JudgedTrial(draw_seed=adapted["g6"]["draw_seed"], scramble=adapted["g6"]["scramble"], solution=adapted["g6"]["solution"])
+    t.aim_angles = RO.aim_check().expected_of_file(F.R4_PLANS / f"seq_{adapted['plan_meta']['seed']}.json")
+    a, b = V.evaluate_solve(adapted, t), V.evaluate_solve(canon, t)
     assert a["pass"] is b["pass"] is True
     assert a["ops"] == b["ops"] and a["exposures"] == b["exposures"]
     assert GI.h3_problems(("e", "t"), canon) == [] and GI.state_discontinuities(canon) == []

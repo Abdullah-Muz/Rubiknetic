@@ -1,12 +1,12 @@
-"""D49 item 3: D10 end-to-end DRY verdict on a SYNTHETIC G6 run folder (UNSCORED; NOT A G6 RESULT).
+"""D49 item 3: end-to-end DRY verdict on a SYNTHETIC G6 run folder (UNSCORED; NOT A G6 RESULT).
 
 What it does (no simulation, compile or rendering; FAKE executor only):
-  1. builds a G6 trials file from the six committed D10 records (``g6_fake_executor.d10_fixture_trials``: each D10
-     six-move plan seen as a G6 solve of its inverse scramble X, draw rule ``inverse_of_g4_draw`` = a FIXTURE kind,
-     trial seeds 28145-28150 = the D10 dev seeds, offset 500000; the cube is physically home and recoloured to X),
-     with the experiment name ``SYNTHETIC_D10`` so every record path and manifest entry says SYNTHETIC;
+  1. builds a G6 trials file from the six fixture tours (``g6_fake_executor.d10_fixture_trials``: made from records of
+     round 4, two as recorded and four cut off by hand; each six-move plan seen as a G6 solve of its inverse scramble X,
+     draw rule ``inverse_of_g4_draw`` = a FIXTURE kind; the cube is physically home and recoloured to X),
+     with the experiment name ``SYNTHETIC_R4`` so every record path and manifest entry says SYNTHETIC;
   2. runs the G6 runner's real bookkeeping path (``g6_exec.execute``: manifest, STARTS, BEGUN, ledger, records)
-     with ``FakeExecutor`` replaying the D10 records; commit / head ids are the literal ``SYNTHETIC-D10-DRY``;
+     with ``FakeExecutor`` replaying these tours; commit / head ids are the literal ``SYNTHETIC-R4-DRY``;
   3. runs the whole verdict stack on the folder: primary verdict (``g6_exec.run_verdict`` = ``g6_integrity`` +
      ``g6_verdict``), independent re-score (``g6_rescore``), field-by-field comparison (``g6_combined``) and the G6
      failure-reason mapping (``g6_reasons``);
@@ -15,6 +15,9 @@ What it does (no simulation, compile or rendering; FAKE executor only):
 
 Stubs (disclosed in the report): the frozen-path git check is stubbed clean (the synthetic commit id is not a git
 commit); code hashes are the real SHA-256 of the D49 files at build time; there are no artifacts (fake executor).
+
+Until 2026-12-31 the six tours were those of round D10 (hence the file's name; reports results/d10_dry_verdict_*.json).
+Today's judge asks for the aiming that round D10 did not have, so those tours can no longer be judged as solves of G6.
 
 Usage (WSL, worktree root, PYTHONPATH=src):
   python experiments/D49_g6_offline/d10_dry_verdict.py --work SCRATCH_DIR [--report results/FILE.json]
@@ -34,12 +37,12 @@ import g6_exec as X  # noqa: E402
 import g6_fake_executor as F  # noqa: E402
 import g6_integrity as GI  # noqa: E402
 
-EXP = "SYNTHETIC_D10"
-COMMIT = "SYNTHETIC-D10-DRY"
+EXP = "SYNTHETIC_R4"
+COMMIT = "SYNTHETIC-R4-DRY"
 SEEDS = {t: int(t[1:]) for t in F.D10_TIDS}
 ENV = {"mujoco": "fake (SYNTHETIC)", "numpy": "fake", "scipy": "fake", "python": "fake", "cpu": "fake",
        "threads": {}}
-LABEL = ("SYNTHETIC D10 DRY VERDICT (D49, UNSCORED): six committed D10 G4 tours replayed by a FAKE executor as "
+LABEL = ("SYNTHETIC DRY VERDICT (D49, UNSCORED): six tours made from records of G4's round 4 (four cut off by hand) replayed by a FAKE executor as "
          "recoloured G6 'solves' of their inverse scrambles; NOT a G6 run, NOT a G6 result, no simulation")
 
 
@@ -71,7 +74,7 @@ def dry_verdict(work: Path) -> dict:
         "synthetic": {"experiment": EXP, "manifest_commit": man.get("commit"), "mode": man.get("mode"),
                       "draw_rule": doc["trials"][0]["draw_rule"], "trial_seeds": sorted(SEEDS.values()),
                       "stubs": ["frozen-path git check stubbed clean (synthetic commit id)",
-                                "fake executor replays committed D10 records; no artifacts"]},
+                                "fake executor replays tours made from committed records of round 4; no artifacts"]},
         "combined_status": c["combined_status"], "scorers_agree": c["agree"], "disagreements": c["disagreements"],
         "fields_compared": len(c["compared"]), "comparison_notes": c["notes"],
         "primary": {"integrity_status": p["integrity_status"], "integrity_problems": p["integrity_problems"],
@@ -85,7 +88,7 @@ def dry_verdict(work: Path) -> dict:
         "rescore": {"status": q["status"], "problems": q["problems"], "k_in_scope": q.get("k_in_scope"),
                     "N": q.get("n"), "interval_in_scope": q.get("interval_in_scope"),
                     "colour_solved": q.get("colour_solved")},
-        "per_trial": {tid: {"d10_source": "s" + tid.split("_")[1], "pass": t.get("pass"),
+        "per_trial": {tid: {"fixture": "s" + tid.split("_")[1], "pass": t.get("pass"),
                             "reason_g6": t.get("reason_g6"), "reason_g4_table": t.get("reason_g4_table"),
                             "failure_ids_primary": t.get("failure_ids"),
                             "failure_ids_rescore": q["trials"][tid].get("failure_ids"),
@@ -95,7 +98,7 @@ def dry_verdict(work: Path) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="D49 synthetic D10 dry verdict (UNSCORED)")
+    ap = argparse.ArgumentParser(description="D49 synthetic dry verdict (UNSCORED)")
     ap.add_argument("--work", type=Path, required=True, help="scratch directory for the synthetic folder (wiped)")
     ap.add_argument("--report", type=Path, help="write the small JSON report here")
     a = ap.parse_args(argv)

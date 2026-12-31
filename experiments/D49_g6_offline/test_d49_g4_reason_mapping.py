@@ -171,21 +171,22 @@ def test_g6_ids_keep_list_order_under_part_b(crit):
 
 
 def test_dry_verdict_under_the_mapping(mapped, monkeypatch, tmp_path):
-    """The synthetic D10 dry verdict (test_d49_dry_verdict) with the mapped criteria: only reasons_g4_table and the
+    """The synthetic dry verdict (test_d49_dry_verdict) with the mapped criteria: only reasons_g4_table and the
     per-trial reason_g4_table differ from the committed (PRE) report, by the explicit expected values."""
     import d10_dry_verdict as DV
+    from test_d49_dry_verdict import G4_REASON, REPORT
     for m in (V, M, GI):
         monkeypatch.setattr(m, "C", mapped[0])
     rep = DV.dry_verdict(tmp_path / "w")
-    committed = json.loads((RO.HERE / "results" / "d10_dry_verdict_2026-12-23.json").read_text(encoding="utf-8"))
+    committed = json.loads(REPORT.read_text(encoding="utf-8"))
     assert rep["combined_status"] == "REPORTED" and rep["scorers_agree"] and not rep["disagreements"]
     assert rep["fields_compared"] == committed["fields_compared"]
-    assert rep["primary"]["reasons_g4_table"] == GRM.D10_G4_REASON_COUNTS[GRM.MAPPED]
+    assert rep["primary"]["reasons_g4_table"] == {"ROBOT_COLLISION": 1, "HANDOFF_FAILURE": 3}
     for k in ("k", "N", "status", "solve_success", "failed_tids", "reasons_g6", "colour_solved"):
         assert committed["primary"][k] == rep["primary"][k], k
     want = json.loads(json.dumps(committed["per_trial"]))
     for row in want.values():
-        row["reason_g4_table"] = GRM.D10_G4_REASON[GRM.MAPPED][row["d10_source"]]
+        row["reason_g4_table"] = G4_REASON[GRM.MAPPED].get(row["fixture"])
     assert want == rep["per_trial"]
 
 

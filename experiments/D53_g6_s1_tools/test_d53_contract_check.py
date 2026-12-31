@@ -1,5 +1,4 @@
-"""D53 T-6: the contract check on a SYNTHETIC current-executor record (a committed D10 record plus hand-made D42
-fields: carry_logs etc.). No MuJoCo; the committed records are read, never written; no pilot_r2 file is read."""
+"""D53 T-6: the contract check on a record of today's robot (round 4) and on older ones. No MuJoCo; the committed records are read, never written; no pilot_r2 file is read."""
 from __future__ import annotations
 
 import copy
@@ -9,8 +8,8 @@ import d53_testutil as U
 import s1_contract_check as CC
 
 
-def test_synthetic_d42_record_passes_every_check():
-    rec = U.synthetic_d42_record()
+def test_todays_record_passes_every_check():
+    rec = U.todays_record()
     rep = CC.check_record(rec, "s28145")
     assert rep["ok"], rep["problems"]
     assert "carry_logs" in rep["by_status"]["derivable"]
@@ -27,10 +26,10 @@ def test_d10_record_fails_on_the_missing_d42_fields():
 
 
 def test_each_d42_defect_is_reported():
-    base = U.synthetic_d42_record()
+    base = U.todays_record()
     r = copy.deepcopy(base)
-    del r["carry_logs"]["6"]
-    assert any("no entry for executed carry op(s) ['6']" in p for p in CC.check_record(r)["problems"])
+    del r["carry_logs"]["5"]
+    assert any("no entry for executed carry op(s) ['5']" in p for p in CC.check_record(r)["problems"])
     r = copy.deepcopy(base)
     r["online_rules"]["start_guard_rad"] = 0.5
     assert any("online_rules[start_guard_rad]" in p for p in CC.check_record(r)["problems"])
@@ -38,7 +37,7 @@ def test_each_d42_defect_is_reported():
     r["online_rules"]["retry_max_tour"] = 10
     assert any("retry_max_tour" in p for p in CC.check_record(r)["problems"])
     r = copy.deepcopy(base)
-    del r["carry_logs"]["12"]["start_guard"]
+    del r["carry_logs"]["14"]["start_guard"]
     assert any(p.startswith("C3") and "NOT_CHECKABLE" in p for p in CC.check_record(r)["problems"])
     r = copy.deepcopy(base)
     r["new_executor_field"] = 1
@@ -49,7 +48,7 @@ def test_each_d42_defect_is_reported():
 
 
 def test_a_g4_runner_record_and_an_executor_only_record_both_check():
-    rec = U.synthetic_d42_record()
+    rec = U.todays_record()
     ex = CC.executor_part(rec)
     assert "trial_id" in rec and "trial_id" not in ex
     assert CC.check_record(ex)["ok"]
@@ -57,7 +56,7 @@ def test_a_g4_runner_record_and_an_executor_only_record_both_check():
 
 def test_cli(tmp_path, capsys):
     p = tmp_path / "rec.json"
-    p.write_text(json.dumps(U.synthetic_d42_record()))
+    p.write_text(json.dumps(U.todays_record()))
     out = tmp_path / "rep.json"
     assert CC.main(["--record", str(p), "--json", str(out)]) == 0
     rep = json.loads(out.read_text())
