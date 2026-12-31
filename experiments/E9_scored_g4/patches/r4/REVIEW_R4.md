@@ -9,6 +9,7 @@
 | final read | `e8182cae` | **"may be merged as preparation"**, after four small points |
 | `Y7` to `Y10` | `3ef29b93` | **"must change first"**, R1 to R11 below |
 | `Y7` to `Y11` | `0a09f9af` | **"must change first"**, S1 to S3 below, exact lines given; R1 to R11 closed |
+| steps 2 and 3, run card, closed places | `c017fcf7`, `b499486e` | `g4-freeze-steps23` **"may be merged"**; `g4-freeze-text2-r4` **"must change first"**, block 2 of the run card (P1 to P3, the block is given) |
 
 ## First reading: found, and what became of it
 
@@ -158,6 +159,94 @@ No. The job, the seeds, the comparison and the list of fields left out of it are
 **Not checked:** a real run and a real repeat; the recorder; a real power cut; the frozen-path and freeze-test groups; the text and the page.
 
 **Must change first: S1 (`Y11`), S2 (`Y7`), S3 (`Y8`). With the lines of the diff taken over as they are, `Y7` to `Y11` may be merged as preparation without a further reading.**
+
+## Reading before the 30 plans: `g4-freeze-steps23`, the run card, the closed places
+
+2026-12-31, a model's reading. States: `g4-freeze-steps23` `c017fcf7` (with `B2R4`), `g4-freeze-text2-r4` `b499486e`, main `fde20b54`. No planner, no simulation. The card's own commands were run in a throwaway repository with the real `compile_batch.py`, `fill_scored_trials.py`, `scored_list.py` and the real check behind `gap_check.py confirm`; planner, compiler, plan list and the measuring itself were stand-ins.
+
+### A. `g4-freeze-steps23`: may be merged
+
+- **Nothing unexpected comes in.** 88 files up to `f7d91315`, then one test (`B2R4`). `run.py` and `criteria.py`: the same program without comments and docstrings (compared as syntax trees). `verdict.py`: `--run-stopped` changes only "final" of a NOT PASSED with tours missing, never the word, and only in a scored run; two sentences more in the report. `scored_list.py`: 2.0 GB (P-193) is only the value that the fill program must be given; the rest is `R11` and the two new reasons.
+- **The 36 recorded tours:** same verdicts and failures with the programs of main and of the branch, in both judges (checksum `fa0061ab9b668a86`).
+- **Frozen lists:** no file of the controller list, none of the lists I could read as text (`E8_scored_g2/run.py`, `D12`). G1 and G3 keep theirs in another form; that is left to the freeze-test groups, not run here.
+- **Nothing starts by mistake:** `FROZEN` is False, there is no `scored_trials.json`, `run.py scored` and its dry run refuse (tried). `post_pr2.sh` starts no simulation. `scored_ledger_beacon.sh` pushes to GitHub, but only started by hand with four paths.
+- **Public repository:** no private data, no personal path, "the other project" without its name, no foreign file that needs a licence, no model named as author.
+- Tests of verdict, scored list, provenance, fill program, seed search, launcher, memory value: 276 pass.
+- *Nice to have:* `docs/G4_POST_PILOT_RUNBOOK.md` step 10 still has its own compile command: three processes, one piece, and **no `--note`**. Whoever takes it loses the hours, because the fill program refuses every such plan. One line above it: "Superseded: `experiments/E9_scored_g4/patches/r4/RUN_CARD_PLANS_R4.md`."
+
+### B. `RUN_CARD_PLANS_R4.md`: must change first, block 2 only
+
+| # | Input | Result | Repair |
+|---|---|---|---|
+| **P1** | the kernel ends the one worker for lack of memory (tried: killed in plan 3) | `compile_batch.py` **waits for ever**, without a word: `Pool` starts a new worker, but the lost plan never comes back. The night is lost | a limit of 3 hours per piece and one repeat; before each piece wait for 4 GB of free memory, as round 4's card did. The card has no memory check now |
+| **P2** | Ctrl-C in piece 2, the block pasted as a whole (tried in a real terminal) | the loop ends, but `ALL` is still 1: the next line **commits the unfinished set** as "the scored plans, first draws" (9 files), possibly with half a plan. Nothing is lost for good, the next pass makes them again, but the message is false, and the card says Ctrl-C is safe | `ALL=0` at the start, 1 only after piece 6 |
+| **P3** | an error of our own in one plan (tried: `MemoryError`) | the piece counts as done and is committed; it shows only in block 4. The table then says "remove that piece's summary, block 2 again", but blocks 3 and 4 would refuse: the old list, the old result and the old work folder are still there | seen at once: such a piece is not done, the same block makes it again |
+
+The block below takes the place of block 2. Tried with the same stand-ins: killed worker, 30 plans without a hand; Ctrl-C, no commit; own error, "STOPPED in piece 1", the same block again finishes.
+
+```bash
+# 2. (step 4) the plans, in six pieces of five; the same block goes on after any break
+free4() { until awk '/^MemAvailable:/ {exit !($2 >= 4194304)}' /proc/meminfo; do echo "$(date +%T) waiting for 4 GB of free memory"; sleep 60; done; }
+whole() { $P -B -c "import json, sys; sys.exit(any((r['fail'] or {}).get('kind') == 'harness' for r in json.load(open(sys.argv[1]))['records']))" $1 2> /dev/null; }        # there, readable, no error of our own
+compile() { local out=$D28/results/compile_scored_g4_k8x568sg10_$1.json
+  whole $out && { echo "piece $1 is done"; return 0; }; free4
+  (cd $D28 && timeout --foreground 3h $P -B compile_batch.py --seeds $2 --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers 1 --keep results/compiled/scored_g4 --note "$NOTE" --out results/compile_scored_g4_k8x568sg10_$1.json) 2>&1 | tee -a $KEEP/compile.log; local rc=${PIPESTATUS[0]}
+  [ $rc = 0 ] && ! whole $out && { echo "piece $1: an error of our own, see above"; rc=1; }; return $rc; }
+ALL=0; for x in 1:533000,533001,533002,533003,533004 2:533005,533006,533007,533008,533009 3:533010,533011,533012,533013,533014 4:533015,533016,533017,533018,533019 5:533500,533501,533502,533503,533504 6:533505,533506,533507,533508,533509; do
+  compile ${x%%:*} ${x#*:}; rc=$?; [ $rc = 124 ] && { echo "piece ${x%%:*}: no end within 3 hours (a killed worker hangs for ever); once more"; compile ${x%%:*} ${x#*:}; rc=$?; }
+  [ $rc = 0 ] || { echo "STOPPED in piece ${x%%:*}"; break; }; [ ${x%%:*} = 6 ] && ALL=1; done; ls $PLANS | wc -l
+[ $ALL = 1 ] && git add $PLANS $D28/results/compile_scored_g4_k8x568sg10_*.json && git commit -m "G4: the scored plans, first draws" && git log -1 --stat | tail -3        # at once; if it fails: commit again, NEVER git reset
+```
+
+**Nice to have on the card:**
+
+- Row 3: also `git add` the renamed `..._1` files (they stay untracked now). They show why the draw was replaced.
+- Row 4: after `fill --decision-row P-NNN` come the last lines of block 4 (from `scored_list.py` on), not the whole block: its `fill` without the row ends with 4 again.
+- In a new window `compile` and `fill` do not exist yet: "block 0, block 2 (all pieces are done), then ..." for the replaced draws.
+- `cp -n` keeps an older `scored_trials.json` without stopping. Behind it: `&& cmp $KEEP/scored_trials.json $E9/scored_trials.json`.
+- The first `git status` in WSL took 5 minutes and more here (the index is written by Windows). One word, so that nobody breaks it off.
+- One sentence: until step 7 is done nobody merges, switches or edits in this folder. A later piece would load the changed program; step 10 would find it, but only after the hours.
+
+**Answers to the questions**
+
+- *Lost or doubled?* Nothing for good. Between pieces, inside a piece, between plans and commit, during the gaps (every plan is written whole), during the fill program (writes nothing before it is done): the same block again finishes. A torn summary does not count as done. After a failed `fill` nothing is committed (tried for exits 1, 2, 3, 4).
+- *Chosen by its result?* No. The draws come from the seeds, the fill program takes them in order, a second replacement is refused (tried: exit 2), and a plan made again is the same plan. All output stays in `compile.log`; it lies outside the repository and should be kept.
+- *Accepted later?* Same tag, `--note`, ranks, length and one compiler commit in every piece: accepted by the fill program and rule `R10`. Step 10 compiles with the note of the list and measures with the list of the last pass, whose name the card keeps. Not run: step 10 itself.
+- *Stops for the user?* Yes: gaps below 5 mm (exit 4), more than one replaced tour (2), after his stop (5). One replaced tour goes on without a question, as P-300 rule 1 and P-303 say.
+- *Time:* 30 x 751 s are 6.3 hours; 751 s holds the start of the program, which now happens six times, so about 6.5 to 7 hours alone. Beside heavy work plan for up to twice that: in round 3, with three processes, single plans took up to 1,650 s. Step 10 takes the same again.
+- *Memory:* 0.7 GB for one process. Beside another heavy job only the 4 GB wait and P1 keep the night.
+
+### C. The text: may be merged; one check must exist before the freeze
+
+- **The closed places say what P-303 says, no more:** six starts, 1.5 GB when it is ended, the exception to P-210 (2), both numbers in every report, the words approved, the four things not approved. The page is the one that he read (checksum as in P-303).
+- **`page_problems()`** finds every changed word **inside** an approved passage and every change of a closing. It does **not** find what is put before or behind one (tried: "No longer valid:" before the pass sentence; "One failed tour is allowed." behind rule 5; a second pass sentence with other numbers; "Seven if needed." behind the six starts). As long as the text comes only from `make`, that is no way in, because the test compares the whole text.
+- **C1, before the freeze (step 12), not before this merge:** after `make` the open places are filled in **by hand**, and nothing looks at the text again; `check` can then only say DIFFERENT. So a slip in an approved passage would be frozen. A third word, `final`, closes both holes: the finished text must be what `make` gives, with something else only in the places of the marks. Tried: it finds all of the above and a changed "2.0 degrees".
+
+```python
+def only_filled(made: str, final: str) -> list[str]:
+    """[] if `final` is `made` with every open place filled in and nothing changed outside them."""
+    parts = re.split(r"\u27e6.*?\u27e7", made, flags=re.S)
+    if not final.startswith(parts[0]):
+        return ["changed before the first open place"]
+    i = len(parts[0])
+    for n, p in enumerate(parts[1:], 1):
+        j = final.find(p, i) if n < len(parts) - 1 else (len(final) - len(p) if final.endswith(p) else -1)
+        if j < i:
+            return [f"changed behind open place {n}: {' '.join(p.split())[:80]!r}"]
+        i = j + len(p)
+    return [] if "\u27e6" not in final else ["an open place is left"]
+# main(): choices=["make", "check", "final"]; after page_problems():
+    if a.what == "final":
+        bad = only_filled(text, a.text.read_bytes().replace(b"\r\n", b"\n").decode("utf-8"))
+        print("\n".join(bad) or "The finished text is what the state gives, with the open places filled in.")
+        return 1 if bad else 0
+```
+
+and in step 12 of the procedure: "`make_prereg_text.py final ...` exit 0".
+
+**Not checked:** a real plan or gap, step 10, the frozen-path and freeze-test groups, a real power cut, the words of the text beyond the places closed by P-303.
+
+**`g4-freeze-steps23`: may be merged. `g4-freeze-text2-r4`: must change first, block 2 of the card (P1 to P3, block given); with it as it stands, may be merged without a further reading. C1 before the freeze.**
 
 ## The four remade patches
 
