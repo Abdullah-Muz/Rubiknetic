@@ -100,6 +100,47 @@ def test_a_camera_list_runs_without_compiled_plans_and_both_scorers_agree(cam):
     assert man["start_source"] == "camera" and not any(t["plan"] for t in man["trials"])
 
 
+def _angle_failures(cam, tid):
+    """What each scorer says about the angles of this solve: (failures of the first, answer of the second)."""
+    import g6_rescore as RS
+    import g6_verdict as V
+    man, rec = json.loads((cam.out / "MANIFEST.json").read_text()), json.loads((cam.out / "G6fake" / f"{tid}.json").read_text())
+    t = next(x for x in man["trials"] if x["tid"] == tid)
+    return [x for x in V.evaluate_solve(rec, V.with_angles(cam.out, man, t, rec, cam.d))["failures"] if x.startswith("[8 aim]")], RS.aim_problem(cam.out, man, t, rec, cam.d)
+
+
+def test_a_camera_plan_altered_afterwards_is_no_basis_for_the_angles(cam):
+    """The plan of a camera solve is made during the run. Altered later, by one space or in one angle's source, it gives no angles, and nothing is REPORTED."""
+    tid = cam.one()
+    assert cam.run() == 1 and _angle_failures(cam, tid) == ([], None)
+    f = cam.start(tid) / "plan.json"
+    good = f.read_bytes()
+    plan = json.loads(good)
+    next(o for o in plan["ops"] if o["op"] == "a_receive")["plan"]["chosen"]["R_grasp"][0][0] += 1.0
+    f.chmod(0o644)
+    for bad in (good + b" ", json.dumps(plan).encode(), None):
+        f.unlink() if bad is None else f.write_bytes(bad)
+        first, second = _angle_failures(cam, tid)
+        assert first and second and "NOT_CHECKABLE" in first[0] and "NOT_CHECKABLE" in second, bad and bad[-20:]
+        v = cam.verdict()
+        assert v["combined_status"] == "INVALID" and "solve_success" not in v["primary"]["aggregate"]
+    f.write_bytes(good)
+    assert _angle_failures(cam, tid) == ([], None)
+
+
+def test_a_record_that_names_another_attempt_gets_no_angles_from_it(cam):
+    """The record says which attempt it belongs to; an attempt that never was has no plan."""
+    tid = cam.one()
+    assert cam.run() == 1
+    p = cam.out / "G6fake" / f"{tid}.json"
+    rec = json.loads(p.read_text())
+    rec["g6"]["camera"]["attempt"] = 2
+    p.chmod(0o644)
+    p.write_text(json.dumps(rec))
+    first, second = _angle_failures(cam, tid)
+    assert first and second and cam.verdict()["combined_status"] == "INVALID"
+
+
 def test_two_views_make_one_reading(cam):
     tid, cam.side.views_needed = cam.one(), 2
     assert cam.run() == 1 and {f.name for f in cam.start(tid).glob("request_*")} == {"request_1.json", "request_2.json"}
