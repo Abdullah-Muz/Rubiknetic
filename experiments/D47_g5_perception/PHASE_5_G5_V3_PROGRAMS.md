@@ -32,7 +32,7 @@ Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old v
 - **But a new pin alone would be wrong.** Today's tour works out all angles **once, at the start, from the whole plan** (`aim, rec["aim"] = AM.angles(ops)`):
   1. `aim.angles` does not know the operation "pause": tried on the ten plans of round 4 with a pause after the third turn, it ends every time with `KeyError: 'move'`.
   2. If a pause were only skipped, the operations that come later would get **no angle.** In the ten plans 15 of 27 aimed receives lie after the third turn.
-- `PROPOSAL`: a ninth replacement that works out the angles again when a pause has given operations, over the whole list without the pauses. The angles of the operations already flown must come out the same; that is a test without a simulator. `aim.py` itself needs no change.
+- `PROPOSAL`: a ninth replacement that works out the angles again when a pause has given operations, over the whole list without the pauses. The angles of the operations already flown must come out the same: they do, for the plan cut after each of the 60 turns of the ten plans (tried today). `aim.py` itself needs no change.
 - **G6 waits for the same tour** and has the same gap.
 
 ## 3. Repaired today, because nothing had to be decided

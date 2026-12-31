@@ -326,7 +326,7 @@ def test_v3_hypotheses_and_their_numbers_are_those_of_v21():
 def test_v3_every_open_rule_is_listed_and_asked_or_marked():
     v3, ask = _text(V3), _text(ASK3)
     listed = {int(o): q for o, q in re.findall(r"^\| O-(\d+) \|.*\| ([^|]*) \|$", v3, flags=re.M)}
-    assert list(listed) == list(range(1, 10))
+    assert list(listed) == list(range(1, 11))
     body = v3.split("### 9.2 Open rules", 1)[0]
     used = {int(o) for m in re.findall(r"⟦OPEN ([^⟧]*)⟧", body) for o in re.findall(r"O-(\d+)", m)}
     assert used == set(listed)
@@ -342,7 +342,7 @@ def test_v3_every_open_rule_is_listed_and_asked_or_marked():
 def test_v3_change_table_is_complete():
     text = _text(CHG3)
     ids = [int(n) for n in re.findall(r"^\| V3-(\d+) \|", text, flags=re.M)]
-    assert sorted(ids) == list(range(1, len(ids) + 1)) and len(ids) == 25
+    assert sorted(ids) == list(range(1, len(ids) + 1)) and len(ids) == 26
     first = text.split("## 1. ", 1)[1].split("## 2. ", 1)[0]
     for row in re.findall(r"^\| V3-\d+ \|.*$", first, flags=re.M):
         cells = [c.strip() for c in row.strip("| ").split(" | ")]

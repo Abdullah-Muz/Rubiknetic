@@ -54,7 +54,8 @@ Written 2026-12-31 on `g5-perception-kickoff` from `09a52729`. UNSCORED. No pict
 10. Simulated joint angles are exact, so the occlusion mask is placed without kinematic error. Rendering is
     deterministic, so re-rendering a static scene is not new evidence. G4 `ASSUMPTION`s carry over.
 11. **Lines chosen after results were seen:** H2 (after 25/78 and 63/66), the alias limit (after 3/528), and the split of
-    lighting conditions. The pose limits were derived from grasp numbers, but after item 9 was known. New in v3: everything in §2.2, after R1, R5 and R6; `PHASE_5_G5_V3_CHANGES.md` says it for each change.
+    lighting conditions. The pose limits were derived from grasp numbers, but after item 9 was known. New in v3: §2.2, after
+    R1, R5 and R6; the usual slide of §2.4, after the records of 26 pilot tours; the cap, after measured times. `PHASE_5_G5_V3_CHANGES.md` says it for each change.
 12. **Calibration from pictures, unscored development** (`FACT`). Always to be told together:
     - **R1: NOT PASSED** (P-237). The checker of that time (d3) refused a calibration that was good by the labels.
     - **d5 is the third development after that result was seen,** and it would accept R1 (P-252, P-273). On made-up setups without
@@ -319,6 +320,8 @@ before the G4 sign-off. Unscored stages need not wait for it; each needs the use
 - **Main cells (S2 and S8a):** clean, light_shade, pose_jitter, bright: 105 each, development ranges, new draws. The first
   three form the non-bright cell (315). `FACT`: the cube's tilt in arm A's hand after a receive in PR4 was 0.72° median and 1.30° at most when
   aimed, 0.71° and 1.40° when not (27 and 56 receives, S8a page A2). The range 0.5-2° of pose_jitter covers this and is not changed.
+  **The place is another matter** (`FACT`, D59): after one carry the cube lies 0.7-1.8 mm beside where the joint angles put it, after two up to 3.3 mm. That is up to and just beyond the edge of the unseen pose
+  group (1.5-3 mm), and every second view comes after a carry. Whether the main cells should contain it is not decided here ⟦OPEN O-10⟧.
 - **Near-solved cell (S6):** 60 states `random_scramble(3, s)`, 15 per main condition.
 - **Bump cell (S2):** 40 states, one camera moved 1-3° with its calibration file unchanged.
 
@@ -394,7 +397,7 @@ before the G4 sign-off. Unscored stages need not wait for it; each needs the use
   reviewer (all 12,379 blobs in history). Repeated at the freeze.
 - **55970-55979** (`PROPOSAL`): taken from the reserve; the check above is repeated for them before v3 is in force.
 - **Development block 34722-34739, state of 2026-12-31:** used for pictures or lists of poses: 34722, 34726 (R1), 34727 (trial picture), 34728-34731 (lists
-  of the dropped R1b), 34732 (R5), 34736-34738 (R6), 34739 (rehearsal). 34733-34735 were named as spare lists of R5 and not needed: free for the trial of Q3.
+  of the dropped R1b), 34732 (R5), 34736-34738 (R6), 34739 (rehearsal). 34733-34735 were named as spare lists of R5 and not needed: free for the trial of Q3. 34723-34725 were planned for an old run and never used: free.
   W-3 and W-5 named the whole block in v2.1; they take what is free, or used seeds with other random streams, and say so.
 - **Used, never scored:** 29800-29809, 34700-34739. **Excluded:** 28151-28199 (round 4 of G4 lies inside: 28173-28182), except the one tour
   recorded for S3 ⟦OPEN O-4, Q4⟧; 33000-33999; 34000-34999 outside the development block; 52000-52999.
@@ -696,6 +699,7 @@ Exposure: clip level 250, clip share 0.01, target peak 0.80, minimum factor 0.25
 | O-7 | points found while building D59: (a) start of the plan after a second view, (b) an OK never clears a flag, (c) sign of the white-balance error, (d) wrong name, (e) KNOWN while a layer is 10° off, (f) lines for CF6 to CF8, (g) two more numbers, check and shot, in the noise stream of a tour's frames | §2.3, §3.3, §3.5, §4.2 | not among the questions. D59's README says that the main session decided a to d under P-214; no row was found in the log. e, f and g are proposals. To be settled before S7, c before S8a |
 | O-8 | cap of S8a | §6.3 | after S2 |
 | O-9 | harder slip test: S1 line for carries, slip pairs across carries, two conditions for "completed" | §2.4 | **Q6** |
+| O-10 | should the main cells of S2 and S8a hold the cube as far off as it lies after a carry (now ±1.5 mm)? | §3.2 | not among the six; to be settled before S2's list is made. The belief could also take the usual slide into account, if Q5 is answered with yes |
 
 **v3 itself** needs one more yes at the end, when the answers are worked in and somebody else has read it.
 
