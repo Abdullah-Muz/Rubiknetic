@@ -6,6 +6,11 @@ Labels: `FACT` (measured or in a file), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`, *
 
 # Part A. State of 2026-12-30
 
+> **Corrected on 2026-12-31, while draft v3 of the plan was written. Where the text below says otherwise, this counts:**
+> 1. **"Tilt before a turn" (A2, and point 2 of A3) was a mistake of this page.** The ±1 degree of plan 3.4 is G2's start draw: how far each **layer** is off square (`experiments/E8_scored_g2/trials.py` on `main`, `MISALIGN_DEG`), not the tilt of the cube in the hand. The 16 of 60 turns are right as numbers, but they break no rule, and nothing has to be settled.
+> 2. **Rows 6a and 8 of A3 name as missing what exists as a draft** on the branch `g5-d59-rev7`: the belief from the first reading, the rule for a pending slip warning, monitors that always stop or never stop (`loop_monitor.py`), white balance error and dark corners (`DESIGN_W9_SENSOR.md`). All tried on made-up data only.
+> 3. A5's question is still a draft; draft v3 and its questions stand in `PHASE_5_G5_PREREGISTRATION_DRAFT_v3.md` and `PHASE_5_G5_V3_QUESTIONS.md`.
+
 ## A1. What is new since 2026-12-25
 
 - `FACT` **R6** (P-273): three slightly moved camera setups accepted and good, by one program that runs alone. No rate follows. Read by a second reader: agreed (P-275).

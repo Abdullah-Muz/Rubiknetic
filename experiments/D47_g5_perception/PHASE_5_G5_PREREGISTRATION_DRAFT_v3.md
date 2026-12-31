@@ -5,7 +5,7 @@ Written 2026-12-31 on `g5-perception-kickoff` from `09a52729`. UNSCORED. No pict
 
 - v2.1 and all older drafts are kept unchanged. v3 replaces v2.1 only when it is in force. The history of the changes up to v2.1 stands in v2.1.
 - **What changed, old words beside new words, and whether it makes passing easier:** `PHASE_5_G5_V3_CHANGES.md`.
-- **Questions for the user:** `PHASE_5_G5_V3_QUESTIONS.md` (Q1 to Q6). **Programs and tests that do not fit v3:** `PHASE_5_G5_V3_PROGRAMS.md`.
+- **Questions for the user:** `PHASE_5_G5_V3_QUESTIONS.md` (Q1 to Q5). **Programs and tests that do not fit v3:** `PHASE_5_G5_V3_PROGRAMS.md`.
 - **⟦OPEN On, Qm⟧** = a rule that is not decided; question m asks for it. **⟦OPEN On⟧** without a question = stays open, §9.2 says until when. The words beside such a mark are the `PROPOSAL` that the question recommends, not a decision.
 - **G4 today** (`FACT`, `docs/DECISION_LOG.md` on `main`): not passed. Its fourth pilot PR4 met its lines 10 of 10, unscored (P-287, P-288). Its robot program, with **aiming**, is on `main` (P-289). The freeze is prepared, not done (P-298, P-304); making the 30 scored plans is approved (P-306); planned-fault tours and the scored run are not.
 - **Decisions on this plan** (`FACT`): the rows "G5-1" to "G5-18" of `G5_RECOMMENDATIONS_2026-12-22_v2_1.md` were to be recorded under P-214. No such row stands in `docs/` on `main` (searched at `40235ea2`). So every design rule here is a `PROPOSAL`, except the 1 mm line that the user dropped (P-247).
@@ -54,8 +54,7 @@ Written 2026-12-31 on `g5-perception-kickoff` from `09a52729`. UNSCORED. No pict
 10. Simulated joint angles are exact, so the occlusion mask is placed without kinematic error. Rendering is
     deterministic, so re-rendering a static scene is not new evidence. G4 `ASSUMPTION`s carry over.
 11. **Lines chosen after results were seen:** H2 (after 25/78 and 63/66), the alias limit (after 3/528), and the split of
-    lighting conditions. The pose limits were derived from grasp numbers, but after item 9 was known. New in v3: everything in §2.2, after R1, R5 and R6;
-    the tilt rule of §3.4, after PR4. `PHASE_5_G5_V3_CHANGES.md` says it for each change.
+    lighting conditions. The pose limits were derived from grasp numbers, but after item 9 was known. New in v3: everything in §2.2, after R1, R5 and R6; `PHASE_5_G5_V3_CHANGES.md` says it for each change.
 12. **Calibration from pictures, unscored development** (`FACT`). Always to be told together:
     - **R1: NOT PASSED** (P-237). The checker of that time (d3) refused a calibration that was good by the labels.
     - **d5 is the third development after that result was seen,** and it would accept R1 (P-252, P-273). On made-up setups without
@@ -254,7 +253,7 @@ One S8b tour (six face turns, as a G4 tour):
 - **Slip measure:** the change of the camera's cube pose **relative to the gripper that holds it**, between two check points
   inside one grasp. The pose of the gripper comes **from the joint angles**, at every check point. With the planned pose at one check point and
   the real one at another, aiming alone would look like a change of up to 1° (`INFERENCE`; flag at 3°, allowed 2°). A new grasp starts a new reference.
-- **Slip across a carry ⟦OPEN O-6, Q6⟧.** v2.1 said that calibration errors largely cancel. That holds only while the hand keeps its direction.
+- **Slip across a carry ⟦OPEN O-6, Q5⟧.** v2.1 said that calibration errors largely cancel. That holds only while the hand keeps its direction.
   When it turns by 120° or 180°, an error E at the cube looks like a movement of 1.73 E or 2 E: with the allowed 0.35 mm up to 0.70 mm (D59
   `SLIP_ACROSS_CARRIES.md`; 37 carries in eight compiled plans; nothing simulated). `PROPOSAL`:
   1. S1 gets one more line, needed for H10 only: a target that does not move in the hand seems to move by at most 0.20 mm and 0.25° between the
@@ -349,11 +348,11 @@ before the G4 sign-off. Unscored stages need not wait for it; each needs the use
 
 - **12 clean + 24 fault tours** (CF1-CF8, three each). Each third of the clean tours, and each repeat of a fault, uses one
   held-out setting: scene appearance, camera placement (calibrated by S1), or sensor.
-- **Pose:** the cube is held in grasps and orientations of tours not used in development. **At the start of the tour** the offset stays within
-  ±1 mm and ±1°. Larger pose offsets are tested on purpose in S8a, not in S8b.
-- **Tilt during the tour ⟦OPEN O-8, Q5⟧:** v2.1 gave ±1° "because G2 and G4 are verified only there". `FACT`: in PR4 the cube was tilted by more than
-  1° in the hand before 16 of 60 turns (largest 1.46°; 7 aimed, 9 not; S8a page A2), and all 60 turns were good (P-287). `PROPOSAL`:
-  no limit during the tour; the largest tilt before each turn is reported, and the claim names it.
+- **Pose:** the cube is held in grasps and orientations of tours not used in development. **The start is drawn as in G2 and G4:** the cube stands up to ±1 mm per
+  axis beside its place, and each layer is up to ±1° off square (`experiments/E8_scored_g2/trials.py`, `start_draw`). Larger pose offsets are tested on purpose in S8a, not in S8b.
+- **Tilt of the cube in the hand** (`FACT`): the ±1° above is about the layers of the cube, **not** about how straight the cube sits in the hand. A limit for that before a
+  turn was not found in G4's criteria; they limit the change in one turn or handoff (1 mm, 2°, `experiments/E9_scored_g4/criteria.py`). In PR4 the cube was tilted by more than 1° before 16 of 60 turns
+  (largest 1.46°; 7 aimed, 9 not; S8a page A2), and all 60 turns were good (P-287). S8b reports the largest tilt before each turn. No rule changes.
 - A fault tour whose fault was never injected is replaced once from a reserve list. The injection flag decides this, never
   the detection result. **If a fault then has fewer than three injected tours, S8b is INCOMPLETE.** Every stop before the
   injection is reported as a false stop. Clean tours are never replaced.
@@ -527,7 +526,7 @@ The groups could really fail: nothing is known about the reading rate there.
 | Up to 24 replacement tours (v2.1: 53-70) | 64-85 | the same |
 | S7, S8b and all replacements at the slowest speed seen in round 3 | about 290 | the same |
 
-- **Cap of S8a with its calibrations ⟦OPEN O-9⟧: no number before S2.** The 16 h of v2.1 no longer covers the estimate. After S2: upper end with S2's
+- **Cap of S8a with its calibrations ⟦OPEN O-8⟧: no number before S2.** The 16 h of v2.1 no longer covers the estimate. After S2: upper end with S2's
   measured times, a quarter more for a slower laptop, one hour for lost steps. Then the user is asked. A run that reaches the cap is INCOMPLETE and cannot pass (§5.3).
 - Caps kept from v2.1: S2 12 h; S1-S5 together 48 h.
 - S7 and S8b: a fresh estimate goes to the user before S7 starts. The coordinator's answer (a) was given for smaller numbers.
@@ -663,7 +662,7 @@ Exposure: clip level 250, clip share 0.01, target peak 0.80, minimum factor 0.25
 | PH-13 | recorded c1 postures of today's robot ⟦OPEN O-4, Q4⟧; the data wait | G5-8, to be reworded |
 | PH-14 | §3.3 groups ⟦OPEN O-3, O-5⟧ | G5-14, to be reworded |
 | PH-15 | 1 : 1 : 1 : 1, bright its own cell | G5-4 |
-| PH-16 | 12 h; S8a after S2 ⟦OPEN O-9⟧; 48 h | G5-13, to be reworded |
+| PH-16 | 12 h; S8a after S2 ⟦OPEN O-8⟧; 48 h | G5-13, to be reworded |
 | PH-17 | robot signals and camera images | G5-11 |
 | PH-18 | tier 1, stop only | G5-10 |
 | PH-19 | M1-M6, exception off | G5-10 |
@@ -681,10 +680,9 @@ Exposure: clip level 250, clip share 0.01, target peak 0.80, minimum factor 0.25
 | O-3 | strict rules for the 60 moved setups | §3.3, §5.3 | **Q2** |
 | O-4 | source of arm B's postures; which tour is recorded | §3.1, §3.2, §3.5 | **Q4** |
 | O-5 | trial at 2-3° before S8a, S8a's range then 3-5 | §3.3 | **Q3** |
-| O-6 | slip across a carry | §2.4 | **Q6** |
-| O-7 | points found while building D59: (a) start of the plan after a second view, (b) an OK never clears a flag, (c) sign of the white-balance error, (d) wrong name, (e) KNOWN while a layer is 10° off, (f) lines for CF6 to CF8 | §2.3, §3.3, §4.2 | not among the six. D59's README says that the main session decided a to d under P-214; no row was found in the log. e and f are proposals. To be settled before S7, c before S8a |
-| O-8 | tilt before a turn during a tour | §3.4 | **Q5** |
-| O-9 | cap of S8a | §6.3 | after S2 |
+| O-6 | slip across a carry | §2.4 | **Q5** |
+| O-7 | points found while building D59: (a) start of the plan after a second view, (b) an OK never clears a flag, (c) sign of the white-balance error, (d) wrong name, (e) KNOWN while a layer is 10° off, (f) lines for CF6 to CF8 | §2.3, §3.3, §4.2 | not among the questions. D59's README says that the main session decided a to d under P-214; no row was found in the log. e and f are proposals. To be settled before S7, c before S8a |
+| O-8 | cap of S8a | §6.3 | after S2 |
 
 **v3 itself** needs one more yes at the end, when the answers are worked in and somebody else has read it.
 
@@ -719,9 +717,9 @@ State of 2026-12-31. "Draft" = code with tests on made-up data, on a branch of i
 
 **Order:**
 
-1. **Before S2:** the answers to Q1 to Q6, v3 in force, S1, W-1, W-3, W-4 (does anything slip?), W-5, W-8, W-16.
+1. **Before S2:** the answers to Q1 to Q5, v3 in force, S1, W-1, W-3, W-4 (does anything slip?), W-5, W-8, W-16.
 2. **Then** S2, S4, S5 and the offline part of S6 (W-7, W-11); S3 after W-10.
-3. **Before S8a:** G4 signed off, W-7 (for H11), W-9, W-10, W-18, W-19, the cap (O-9).
+3. **Before S8a:** G4 signed off, W-7 (for H11), W-9, W-10, W-18, W-19, the cap (O-8).
 4. **After the G4 sign-off:** W-14, W-6, W-15, W-13, W-17, one development tour, a fresh hour estimate for the user, then S7. S8a
    may run in the same calendar period, one MuJoCo job at a time.
 
