@@ -72,7 +72,16 @@ EXTERNAL = {
     "render_step9.py:69": "g5-perception-kickoff a0fad51 (seed audit, seventh session)",
 }
 # deliberately historical citations (they describe what an older text cited; the target has moved since)
-HISTORICAL = {"stage_solve.py:90-96", "stage_solve.py:104-106"}
+HISTORICAL = {
+    "stage_solve.py:90-96", "stage_solve.py:104-106",
+    # drafts v1 and v2 are closed; they cite G4's files as they were before round 4 (commit 679dfc3c), and the decision log of their branch
+    "DECISION_LOG.md@branch:267",
+    "DECISION_LOG.md@branch:290-292",
+    "DECISION_LOG.md@branch:292",
+    "criteria.py:116",
+    "seq_tour.py:121",
+    "seq_tour.py:90",
+}
 
 # --------------------------------------------------------------------------------------------------- anchors
 # key = canonical target:line[-line]; value = text that must appear on the cited line(s) (identifier tokens are
@@ -141,22 +150,22 @@ ANCHORS: dict[str, str] = {
     "DECISION_LOG.md@branch:267": "P-188", "DECISION_LOG.md@branch:290-292": "G6 Full solve",
     "DECISION_LOG.md@branch:292": "G6 Full solve",
     # frozen G4 files (read-only)
-    "seq_tour.py:90": "SEEDS_OK", "seq_tour.py:90-92": "RUNNER_ENV", "seq_tour.py:121": "RETRY_MAX_TOUR",
-    "seq_tour.py:127": "START_STOP", "seq_tour.py:133": "CARRY_STOP", "seq_tour.py:279": "SEEDS_OK",
-    "seq_tour.py:293-314": "rec = {", "seq_tour.py:307": "retry_max_tour", "seq_tour.py:486-503": "def run_phase",
-    "seq_tour.py:643": "A2/I1 failed", "seq_tour.py:651": "A2/I1 failed", "seq_tour.py:654": "A7d: drop suspected",
-    "seq_tour.py:1030": "CARRY_STOP", "seq_tour.py:1111-1216": "_trace", "seq_tour.py:1113-1149": "carry_logs",
-    "seq_tour.py:1135-1137": "R2", "seq_tour.py:1137": "safe_stop", "seq_tour.py:1151": "safe_stop",
-    "seq_tour.py:1172-1205": "turn_logs", "seq_tour.py:1215": "h.trace", "seq_tour.py:1231-1240": "def split_arrays",
-    "seq_tour.py:1251-1269": "def scored_tour", "seq_tour.py:1259-1264": "SCORED_SEEDS",
-    "seq_tour.py:1268": "run(seed, hold, plan_path)",
-    "criteria.py:116": "RETRY_MAX_TOUR", "criteria.py:189": "CARRY_PHASES", "criteria.py:235": "FAILURE_REASON_TABLE",
-    "criteria.py:235-256": "FAILURE_REASON_TABLE", "criteria.py:236": "SIM_NUMERICAL_ERROR",
-    "criteria.py:250": "HANDOFF_FAILURE", "criteria.py:400": "harness_exception", "criteria.py:463": "void",
-    "criteria.py:493": "def _ops_recorded", "criteria.py:549": "retry_max_tour", "criteria.py:743-770": "carry_logs",
-    "criteria.py:978": "unsupported_steps", "criteria.py:1802": "def failure_reason",
-    "run.py:202": "MAX_STARTS", "run.py:446-504": "class SeqTourExecutor", "run.py:532-589": "def run_job",
-    "run.py:541": "harness_exception", "run.py:684-710": "def write_trial_files",
+    "seq_tour.py:93": "SEEDS_OK", "seq_tour.py:93-95": "RUNNER_ENV", "seq_tour.py:126": "RETRY_MAX_TOUR",
+    "seq_tour.py:132": "START_STOP", "seq_tour.py:138": "CARRY_STOP", "seq_tour.py:284": "SEEDS_OK",
+    "seq_tour.py:298-325": "rec = {", "seq_tour.py:312": "retry_max_tour", "seq_tour.py:504-521": "def run_phase",
+    "seq_tour.py:661": "A2/I1 failed", "seq_tour.py:669": "A2/I1 failed", "seq_tour.py:672": "A7d: drop suspected",
+    "seq_tour.py:1050": "CARRY_STOP", "seq_tour.py:1131-1237": "_trace", "seq_tour.py:1133-1169": "carry_logs",
+    "seq_tour.py:1155-1157": "R2", "seq_tour.py:1157": "safe_stop", "seq_tour.py:1171": "safe_stop",
+    "seq_tour.py:1192-1226": "turn_logs", "seq_tour.py:1236": "h.trace", "seq_tour.py:1252-1261": "def split_arrays",
+    "seq_tour.py:1272-1290": "def scored_tour", "seq_tour.py:1280-1285": "SCORED_SEEDS",
+    "seq_tour.py:1289": "run(seed, hold, plan_path)",
+    "criteria.py:117": "RETRY_MAX_TOUR", "criteria.py:203": "CARRY_PHASES", "criteria.py:249": "FAILURE_REASON_TABLE",
+    "criteria.py:249-270": "FAILURE_REASON_TABLE", "criteria.py:250": "SIM_NUMERICAL_ERROR",
+    "criteria.py:264": "HANDOFF_FAILURE", "criteria.py:414": "harness_exception", "criteria.py:477": "void",
+    "criteria.py:507": "def _ops_recorded", "criteria.py:566": "retry_max_tour", "criteria.py:854-881": "carry_logs",
+    "criteria.py:1089": "unsupported_steps", "criteria.py:1946": "def failure_reason",
+    "run.py:208": "MAX_STARTS", "run.py:452-510": "class SeqTourExecutor", "run.py:538-595": "def run_job",
+    "run.py:547": "harness_exception", "run.py:690-716": "def write_trial_files",
     "compile.py:650": "MAX_EXPANSIONS", "compile.py:653-660": "def plan_for",
     "compile_batch.py:62-65": "random_scramble(L, seed)", "solver.py:357": "def solve",
 }

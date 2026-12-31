@@ -105,16 +105,16 @@ STOP_CASE_G4_REASON = {
 }
 
 # ---- criteria.py line citations (g6_reasons.RULES, README / brief / draft ANCHORS) under each mapping ---------------
-# Parts A + B insert 38 lines after base line 258 (A: 20, B: 18) and B grows first_failing_criterion by 3 lines, so a
+# Parts A + B insert 38 lines after base line 272 (A: 20, B: 18) and B grows first_failing_criterion by 3 lines, so a
 # cited line below CRITERIA_UNCHANGED_BELOW keeps its number and every cited line above it must be listed here (checked
 # against the patched copy, token by token, in test_d49_g4_reason_mapping.py). Any OTHER edit of criteria.py at the G4
 # freeze moves lines again: the citation tests then fail and the citations are re-pinned (intended).
-CRITERIA_UNCHANGED_BELOW = 259
-CRITERIA_LINE_AFTER_P202_2 = {400: 438, 463: 501, 493: 531, 549: 587, 743: 781, 770: 808, 978: 1016, 1802: 1843}
-# Part D inserts its lines after _sub_label (line 1872 of the A + B file, offset -6 from the patch's base), below every
-# cited line (the highest is 1843), so a citation has the same line under A + B + D as under A + B (checked on the
+CRITERIA_UNCHANGED_BELOW = 273
+CRITERIA_LINE_AFTER_P202_2 = {414: 452, 477: 515, 507: 545, 566: 604, 854: 892, 881: 919, 1089: 1127, 1946: 1987}
+# Part D inserts its lines after _sub_label (line 2018 of the A + B file), below every
+# cited line (the highest is 1987), so a citation has the same line under A + B + D as under A + B (checked on the
 # patched copy in test_d49_g4_reason_mapping.py).
-CRITERIA_PART_D_INSERTED_AFTER = 1872
+CRITERIA_PART_D_INSERTED_AFTER = 2018
 
 
 class MappingUnknown(RuntimeError):

@@ -109,8 +109,8 @@ $P -B -m rubiknetic.g6.ledger build ARCHIVE --out ARRAY_LEDGER.json ; ... verify
    sets without rank exclusions (P-184 (1) excludes 5, 6); `compile_batch.py:62-65` compiles only
    `random_scramble(L, seed)` draws. S1 (D48 D-8) needs a new thin driver (`compile_spec`, unrun).
 3. **G4 failure-reason table loses information for stopped tours.** Every online SAFE_STOP in a clean tour maps to
-   `OTHER` because its first failing id is `5.1 ops-recorded` (`criteria.py:235-256`, `:493`); a carry loss maps to
-   `HANDOFF_FAILURE` (`criteria.py:250`, "5.3 support"). D49 reports the per-op reason beside the G4-table reason.
+   `OTHER` because its first failing id is `5.1 ops-recorded` (`criteria.py:249-270`, `:507`); a carry loss maps to
+   `HANDOFF_FAILURE` (`criteria.py:264`, "5.3 support"). D49 reports the per-op reason beside the G4-table reason.
 4. **The G6 draft's used-draw list is incomplete:** D30 used 610000-610039 and 620000-620039
    (`D30_g6_edge_value/README.md:73-74`), not in `PHASE_6_G6_PLAN_DRAFT.md:266-273`. `g6_pipeline.KNOWN_USED_DRAW_RANGES`
    lists what D49 found (not a complete search).
@@ -152,11 +152,11 @@ re-runs the same draws.
 
 ## 8. Frozen-file changes that will be needed later (list only; nothing changed)
 
-- **C6 seed guard:** `seq_tour.py:90` `SEEDS_OK` and the assert at `seq_tour.py:279` admit only 29875-29899,
+- **C6 seed guard:** `seq_tour.py:93` `SEEDS_OK` and the assert at `seq_tour.py:284` admit only 29875-29899,
   28100-28199 and runner-passed scored seeds; G6 seeds need either the scored-seed path or a guard change (after G4
   sign-off).
-- **C7 retry budget:** `seq_tour.py:121` `RETRY_MAX_TOUR = 3` (recorded in `online_rules`, `seq_tour.py:307`) and its
-  copy in `criteria.py:116`, checked by `thresholds_in_force` (`criteria.py:549`) and `_retries`. A G6 budget change
+- **C7 retry budget:** `seq_tour.py:126` `RETRY_MAX_TOUR = 3` (recorded in `online_rules`, `seq_tour.py:312`) and its
+  copy in `criteria.py:117`, checked by `thresholds_in_force` (`criteria.py:566`) and `_retries`. A G6 budget change
   therefore also needs either a criteria change or a G6-own thresholds check (the D49 verdict currently inherits
   G4's 3).
 - **Compile driver:** a G6 compile entry point (finding 2) — new file, not a frozen edit, but S1 must run it.
@@ -775,15 +775,15 @@ file:line, checked by a test that the cited line still holds the named token):
 | Rule | Condition (record field) | G6 primary reason / sub-label | Source (read-only) |
 |---|---|---|---|
 | M0 | no record (BEGUN.txt / registered) | OTHER / no_record, not_started | `g6_verdict.NO_RECORD_REASON` |
-| M1 | `harness_exception` / `harness_error` / `aborted` | OTHER / harness | `run.py:541`, `criteria.py:400` |
+| M1 | `harness_exception` / `harness_error` / `aborted` | OTHER / harness | `run.py:547`, `criteria.py:414` |
 | M2 | `fault` not None | OTHER / fault_in_g6_record | `g6_verdict.evaluate_solve` |
-| M3 | `void` | OTHER / void_start | `criteria.py:463` |
-| M4 | `numerical_failures` non-empty | SIM_NUMERICAL_ERROR / numerical | `criteria.py:236` |
-| M5 | first failed op is a carry with `phases[C1_park/C2_carry/C3_unpark(#n)].unsupported_steps` > 0 | HANDOFF_FAILURE / carry_drop | `criteria.py:189`, `:978`; `seq_tour.py:1030` |
-| M6a-f | first failed op = `safe_stop.op`; `safe_stop.reason` (first `+` part): "A7d: drop suspected" / "A2/I1 failed…" / "carry loss suspected" / "carry/transit start discontinuity" / "jam_stop" / "R2" | HANDOFF_FAILURE / a7d_drop, a2i1_failed, carry_drop, start_guard; EXCESS_FORCE / jam_stop; HANDOFF_FAILURE / r2 | `seq_tour.py:654`, `:651`, `:643`, `:133`, `:127`, `:1135-1137`, `:1151` |
-| M6z | same, any other reason | OTHER / unknown_stop_reason | `seq_tour.py:1137` |
-| M7 | otherwise, a failed op exists | G4 table on that op's failures / its first failing id | `criteria.py:235`, `g6_verdict.op_failures` |
-| M8 | tour-level failure only | the solve's G4-table reason / tour_level | `criteria.py:1802` |
+| M3 | `void` | OTHER / void_start | `criteria.py:477` |
+| M4 | `numerical_failures` non-empty | SIM_NUMERICAL_ERROR / numerical | `criteria.py:250` |
+| M5 | first failed op is a carry with `phases[C1_park/C2_carry/C3_unpark(#n)].unsupported_steps` > 0 | HANDOFF_FAILURE / carry_drop | `criteria.py:203`, `:1089`; `seq_tour.py:1050` |
+| M6a-f | first failed op = `safe_stop.op`; `safe_stop.reason` (first `+` part): "A7d: drop suspected" / "A2/I1 failed…" / "carry loss suspected" / "carry/transit start discontinuity" / "jam_stop" / "R2" | HANDOFF_FAILURE / a7d_drop, a2i1_failed, carry_drop, start_guard; EXCESS_FORCE / jam_stop; HANDOFF_FAILURE / r2 | `seq_tour.py:672`, `:669`, `:661`, `:138`, `:132`, `:1155-1157`, `:1171` |
+| M6z | same, any other reason | OTHER / unknown_stop_reason | `seq_tour.py:1157` |
+| M7 | otherwise, a failed op exists | G4 table on that op's failures / its first failing id | `criteria.py:249`, `g6_verdict.op_failures` |
+| M8 | tour-level failure only | the solve's G4-table reason / tour_level | `criteria.py:1946` |
 
 The G4-table reason stays the secondary reason, unchanged. `run_verdict` now reports `reason_g6` per trial and
 `reasons_g6` counts. **D10 expected vs derived** (expectations committed first, `4cb22ed`,

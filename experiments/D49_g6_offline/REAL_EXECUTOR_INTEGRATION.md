@@ -16,19 +16,19 @@ Code behind this document: `g6_adapter_contract.py` (the field table and `contra
 
 | Step | G4 (`run.py`, main) | Lines |
 |---|---|---|
-| Adapter | `SeqTourExecutor`: imports `seq_tour` from `experiments/D28_g4_planner` in the worker only. It checks that the P-185 interface (`reset_phase`, `simulation_started`, `scored_tour`, `RUNNER_ENV`) exists and that `seq_tour.RUNNER_ENV == run.RUNNER_ENV` | run.py 446-504 |
-| Entry point | `seq_tour.scored_tour(seed, hold, plan_path, fault, fault_op, scored_seeds)`. It runs `run(seed, hold, plan_path)` with the default `stop_after` (the whole plan) and returns `(record, arrays)` without writing any file | seq_tour.py 1251-1269 |
-| Seed guard | `run` asserts `seed` is in `SEEDS_OK = ((29875, 29899), (28100, 28199))` or in `SCORED_SEEDS`. `scored_seeds` widens the guard only when `RUNNER_ENV = "E9_SCORED_G4_RESULTS"` is set in the worker's environment | seq_tour.py 90-92, 279, 1259-1264 |
-| Retry budget | `RETRY_MAX_TOUR = 3` (module constant; recorded in `online_rules.retry_max_tour`) | seq_tour.py 121, 307 |
-| Record | One dict built by `run` (fields: §3). `split_arrays` pops `_trace` / `_signals` into `{"trace": {"tr", "phases"}, "signals": {...}}` | seq_tour.py 293-314, 1111-1216, 1231-1240 |
-| Worker | `run_job`: up to `LOAD_ATTEMPTS = 3` tries for load errors (before the first control step). After that step, MemoryError and OSError are interruptions and any other exception becomes `exception_record`. The record goes through a JSON round trip, then `metadata()` and the host fields are added | run.py 532-589 |
-| Files | Parent only: arrays, then the record (`array_files` with SHA-256), then one LEDGER line. Each file is written as a temporary file, fsynced, then `os.link`ed | run.py 684-710 |
+| Adapter | `SeqTourExecutor`: imports `seq_tour` from `experiments/D28_g4_planner` in the worker only. It checks that the P-185 interface (`reset_phase`, `simulation_started`, `scored_tour`, `RUNNER_ENV`) exists and that `seq_tour.RUNNER_ENV == run.RUNNER_ENV` | run.py 452-510 |
+| Entry point | `seq_tour.scored_tour(seed, hold, plan_path, fault, fault_op, scored_seeds)`. It runs `run(seed, hold, plan_path)` with the default `stop_after` (the whole plan) and returns `(record, arrays)` without writing any file | seq_tour.py 1272-1290 |
+| Seed guard | `run` asserts `seed` is in `SEEDS_OK = ((29875, 29899), (28100, 28199))` or in `SCORED_SEEDS`. `scored_seeds` widens the guard only when `RUNNER_ENV = "E9_SCORED_G4_RESULTS"` is set in the worker's environment | seq_tour.py 93-95, 284, 1280-1285 |
+| Retry budget | `RETRY_MAX_TOUR = 3` (module constant; recorded in `online_rules.retry_max_tour`) | seq_tour.py 126, 312 |
+| Record | One dict built by `run` (fields: §3). `split_arrays` pops `_trace` / `_signals` into `{"trace": {"tr", "phases"}, "signals": {...}}` | seq_tour.py 298-325, 1131-1237, 1252-1261 |
+| Worker | `run_job`: up to `LOAD_ATTEMPTS = 3` tries for load errors (before the first control step). After that step, MemoryError and OSError are interruptions and any other exception becomes `exception_record`. The record goes through a JSON round trip, then `metadata()` and the host fields are added | run.py 538-595 |
+| Files | Parent only: arrays, then the record (`array_files` with SHA-256), then one LEDGER line. Each file is written as a temporary file, fsynced, then `os.link`ed | run.py 690-716 |
 
-Order inside the record (`FACT`, seq_tour.py 486-503, 1172-1205): `phases[name]` is set when a phase ends, and
+Order inside the record (`FACT`, seq_tour.py 504-521, 1192-1226): `phases[name]` is set when a phase ends, and
 `poses` / `pose_t` (which become `phase_end_core_pose`) are set in the same call. `logs[k]` (`handoff_logs`) and
 `turns[tag]` (`turn_logs`) are filled as the operations run. Each object's insertion order is therefore its execution
 order, which is what `criteria.turn_entries` assumes. `carry_logs` is keyed by op index (`str(i_op)`), so its order can
-be recovered from its keys, and the criteria read it by key (criteria.py 743-770).
+be recovered from its keys, and the criteria read it by key (criteria.py 854-881).
 
 ## 2. The adapter boundary for G6 (`PROPOSAL`; code exists, never run for real)
 
@@ -78,7 +78,7 @@ consumer reads (both scorers on the six adapted records) and checks that every f
 
 | Source | Fields | From the D10 records |
 |---|---|---|
-| executor (`seq_tour.run`) | 46 | **45 derivable** (present in all six). **Missing: `carry_logs`** (D10 ran at `e3fa63b`, before the D42 executor added it, P-193..P-195; the current seq_tour writes it, seq_tour.py 1113-1149) |
+| executor (`seq_tour.run`) | 46 | **45 derivable** (present in all six). **Missing: `carry_logs`** (D10 ran at `e3fa63b`, before the D42 executor added it, P-193..P-195; the current seq_tour writes it, seq_tour.py 1133-1169) |
 | runner (G4 names) | 19 | 18 present. **`mem_wait` absent** (written at `e3fa63b` without it; `g6_exec.run_job` always writes it) |
 | files | `array_files` | present |
 | exception | `harness_exception`, `fail_reasons` | only on an exception record (none in D10) |
@@ -114,12 +114,12 @@ behaviour today in brackets):
 | PFD-1 | **Seed admission.** G6 seeds (proposed block 52000-52999, G-7) are outside `SEEDS_OK`. Without a change they need `scored_seeds` plus the G4 marker `E9_SCORED_G4_RESULTS`, which reuses G4's scored-seed path for non-G4 seeds [code: `seed_guard = "dev"` only; `runner_seeds` exists, unused] | yes, unless G4 sign-off accepts the reinterpretation (option a of G-9) | **G-9** (C6) |
 | PFD-2 | **Retry budget.** `RETRY_MAX_TOUR = 3` per tour. A 50-100-op solve has about 30-65 handoffs (D10: 14 in 22 ops); D48 / brief D-10 suggested about 10 [code: `config.retry_max_tour` must equal 3] | only if G6 wants a budget other than 3 | **G-9** (C7) |
 | PFD-3 | **Per-solve wall cap.** `scored_tour` has no time limit or stop hook, so the G6 cap is only flagged after the tour (`over_per_solve_wall_cap`). A runner-side watchdog that kills the worker would turn a long tour into an interruption with no record, a NO_RECORD failure under G-27 [code: flag only] | only for an in-tour limit (a new `seq_tour` parameter); a runner watchdog needs no G4 change but interacts with G-27 | **G-32** (new) |
-| PFD-4 | **Partial solve (S2).** `scored_tour` cannot pass `stop_after` (seq_tour.py 1268: `run(seed, hold, plan_path)`). S2 must use the command line with a dev seed [code: S2 not in the runner] | only if S2 must go through the runner | **G-13** |
+| PFD-4 | **Partial solve (S2).** `scored_tour` cannot pass `stop_after` (seq_tour.py 1289: `run(seed, hold, plan_path)`). S2 must use the command line with a dev seed [code: S2 not in the runner] | only if S2 must go through the runner | **G-13** |
 | PFD-5 | **In-tour checkpoint.** None. An interrupted solve re-runs from t0 (D48 D-6 a, C9 design) | yes (C9 touches a G4-frozen control path) | **G-16** |
 | PFD-6 | **Pin of the G4 freeze for G6 runs** (§2 rule 4) | no (G6-side check) | **G-33** (new) |
 
 `INFERENCE` (not a field gap): the executor keeps the whole trace in memory until the tour ends (`h.trace`, then
-`np.array(h.trace)` at seq_tour.py 1215). Peak RSS at solve length is therefore untested (D48's model extrapolates
+`np.array(h.trace)` at seq_tour.py 1236). Peak RSS at solve length is therefore untested (D48's model extrapolates
 from six-move tours). The memory gate in `execute` is the only guard.
 
 ## 5. What the contract test does and does not show

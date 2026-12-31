@@ -349,7 +349,7 @@ Written 2026-12-22 (twenty-second D49 session) on branch `g6-offline-tools` (wor
   re-use, G-7 option (ii) for S2 only, named in the S2 run-approval row) and one Part-2 development plan; no
   frozen-file edit.
 - **Rationale:** the G6 runner cannot stop early, and the command line needs a seed inside `SEEDS_OK`
-  (`seq_tour.py:90`; `S1_PILOT_PLAN.md:24`, `README.md:290`): 52000-52099 is outside it and 28151-28199 is G4's
+  (`seq_tour.py:93`; `S1_PILOT_PLAN.md:24`, `README.md:290`): 52000-52099 is outside it and 28151-28199 is G4's
   (P-212 (1)), so a spent dev seed is the only no-edit route. About 12/49 of a solve (under 1.3 h busy, from
   `README.md:457`) checks plan, adapter and record before 13-19 h of Part 2.
 - **Draft change (v2.1):** §3.4 and §4 block D state the S2 seed rule (V2.1-6).
@@ -496,7 +496,7 @@ Written 2026-12-22 (twenty-second D49 session) on branch `g6-offline-tools` (wor
 
 - **Question:** how many starts may a G6 run use?
 - **Options:** 6 as G4; other.
-- **Recommendation:** **6, as G4** (`run.py:202`; `g6_integrity.py:101`).
+- **Recommendation:** **6, as G4** (`run.py:208`; `g6_integrity.py:101`).
 - **Rationale:** the G4 precedent; after the last start never-started trials count as failures (G-27), so the cap
   cannot hide failures.
 - **Draft change (v2.1):** §7.3 relabelled (V2.1-1).
@@ -565,7 +565,7 @@ Written 2026-12-22 (twenty-second D49 session) on branch `g6-offline-tools` (wor
   part waits for S3).
 - **Rationale:** with no measured full-solve wall time, a kill threshold would be a guess that could turn a slow but
   correct solve into a failure; the flag (`g6_exec.py:342`) records the event, and the S1 plan stops and re-budgets
-  after a flagged solve (S-5). `seq_tour.scored_tour` has no time limit (`seq_tour.py:1251-1269`).
+  after a flagged solve (S-5). `seq_tour.scored_tour` has no time limit (`seq_tour.py:1272-1290`).
 - **Draft change (v2.1):** §6.3 relabelled (V2.1-1).
 - **Decision-log row:**
 
@@ -588,7 +588,7 @@ Written 2026-12-22 (twenty-second D49 session) on branch `g6-offline-tools` (wor
 | # | Why it waits |
 |---|---|
 | U-5 | Needs PR3's result: if PR3 fails or ends INCOMPLETE the scope returns to the user (P-210 (2)); G6 then has no executor of record and nothing to propose before that decision |
-| G-9 (C6, C7) | Changes or acceptances concerning G4-frozen files (`seq_tour.py:90` SEEDS_OK, the retry budget) can be made only at or after the G4 sign-off; C7's value needs S2 / S3 retry counts |
+| G-9 (C6, C7) | Changes or acceptances concerning G4-frozen files (`seq_tour.py:93` SEEDS_OK, the retry budget) can be made only at or after the G4 sign-off; C7's value needs S2 / S3 retry counts |
 | G-33 | The G4 freeze commit to pin does not exist yet (P-212 (6)) |
 | G-11 (memory gate) | Needs PR3 peak RSS (G4 re-derives its own, P-212 (5)) and block P's measured solve RSS |
 | G-11 (block cap, watchdog) | Needs S3 wall times, which need the G4 sign-off |
