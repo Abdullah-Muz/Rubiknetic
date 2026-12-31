@@ -176,6 +176,21 @@ def test_a_record_of_the_robot_before_aiming_fails_in_the_adapter(tmp_path, fake
         assert STA.round4_field_problems(r)
 
 
+def test_a_void_start_is_a_failed_solve_for_being_void_not_a_crash_of_ours(tmp_path, fake_cfg):
+    """Second reading, finding 6: the frozen run returns after a void start, before carry_logs and turn_places exist."""
+    fake_cfg({str(DEV["s28145"]): "void"})
+    d = tmp_path / "fx"
+    doc, _ = F.d10_fixture_trials(d, {k: DEV[k] for k in ("s28145", "s28146")}, 500000)
+    assert _run(tmp_path / "out", d, doc, ex()) == 2
+    tid = f"g6f_{DEV['s28145']}"
+    rec = next(r for r in _records(tmp_path / "out").values() if r.get("trial_id") == tid)
+    assert rec["void"] is True and not rec.get("harness_exception") and "carry_logs" not in rec
+    v = X.run_verdict(tmp_path / "out", trials=doc, plan_root=d, code=CODE, git=lambda *a: "")
+    t = v["trials"][tid]
+    assert t["pass"] is False and (t["reason_g6"]["rule"], t["reason_g6"]["sub_label"]) == ("M3", "void_start") and v["crashes"]["of_our_own"] == 0
+    assert v["aggregate"]["k_success"] == 1 and v["integrity_status"] is None, v["integrity_problems"]
+
+
 def test_adapter_refuses_g4_reserved_seeds_before_seq_tour(fake_cfg):
     """G6 uses none of 28151-28199 (G4 round-3 proposal rev 2 on P-208): the adapter raises before scored_tour is
     called (the fake seq_tour's SEEDS_OK would admit them), whatever guard_seeds holds."""

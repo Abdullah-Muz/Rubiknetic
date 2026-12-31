@@ -28,7 +28,8 @@ Differences (``FACT``, each tested):
     ValueError, i.e. a failing harness record. The same holds for what the robot since round 4 writes (P-277):
     ``aim``, ``turn_places`` and the ``online_rules`` keys ``aim`` and ``A7d_fingers``, so that a record of an older robot
     is noticed here and not only by the judge. ``pre_d42_fixture=True`` (TESTS ONLY: records of older robots)
-    turns both off; ``real_start`` refuses an executor with it set;
+    turns both off; ``real_start`` refuses an executor with it set. A void start (``void`` true) is let through:
+    the frozen executor returns before it writes these fields, and both scorers fail such a solve for being void;
   * a trial seed in ``G4_RESERVED_SEEDS`` (28151-28199: G4 PR2, round 3, G4 reserve; G6 uses none of them, G4
     round-3 proposal rev 2 on P-208) is a ValueError before ``scored_tour`` is called (a load error, never a
     record), although ``seq_tour.SEEDS_OK`` admits it; ``g6_exec.g6_config_problems`` already refuses such a list.
@@ -187,7 +188,7 @@ class SeqTourG6Executor:
             bad.append("fault")
         if bad:
             raise ValueError(f"the tour record is not bound to the call: {bad} differ")
-        if not self.pre_d42_fixture:
+        if not self.pre_d42_fixture and rec.get("void") is not True:      # a void start ends before these fields exist: a failed solve by both scorers ("5.1 pre-t0")
             d42 = d42_field_problems(rec)
             if d42:
                 raise ValueError(f"the tour record lacks the D42 fields ({'; '.join(d42)}): a G6 record is never "
