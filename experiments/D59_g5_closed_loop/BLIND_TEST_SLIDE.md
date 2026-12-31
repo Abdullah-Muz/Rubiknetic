@@ -35,3 +35,16 @@ A lost cube: none.
 **PASS:** the table may be used, if row 1 is answered with yes. **FAIL:** it is not used, and the numbers go to the user with row 1; nothing is adjusted and tested again on the same tours.
 
 **What it does not show:** that the slide does no harm, and that cameras see it. For the second, slip pairs across a carry with real pictures are needed (S5).
+
+## Repair of the tool, 2026-12-31 (before any run on a new round; no line and no table changed)
+
+Three gaps, found by reading what G4's `run.py` writes. No record of round 4 was opened for it, and the tool has not been run on that round: which table is tested, and on what, waits for the user (`BLIND_TEST_SLIDE_CHOICE_DRAFT.md`, branch `g5-perception-kickoff`).
+
+| Before | Now |
+|---|---|
+| a void start has no poses: the tool ended with an error | named, INCOMPLETE |
+| a record without `hold` (crash of the tour program), or of another commit, was left out and **the next number took its place** | the ten tours come from the run's manifest by their numbers; one without a usable record is named, no other takes its place, INCOMPLETE. What is already seen to fail stays FAIL |
+| the plan was read from the path in the record, its checksum was not compared | read from git at the run's commit; if the checksum is not that of the record and of the manifest: REFUSED, nothing is judged |
+
+The next ten tours are opened only if the first ten are all usable and hold fewer than 40 carries. "Tours that do not count" are now only those that the manifest itself names otherwise (another block, another hold, a planned fault); a named tour that made the table makes the whole test NOT A BLIND TEST.
+Tests: `test_blind_slide_tours.py`, made-up records only.

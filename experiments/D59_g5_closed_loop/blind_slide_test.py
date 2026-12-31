@@ -3,7 +3,11 @@
   PYTHONPATH=src python -B blind_slide_test.py --records RUN/results/NAME --repo REPOSITORY
 
 RUN: G4's next regular run (its MANIFEST.json lies beside NAME). REPOSITORY: any checkout that knows the commit of that run; nothing is taken from its working files. Robot, versions and commit come from
-the run's own manifest, the programs from git at that commit (review V6). Prints JSON; the table is not changed. Ends with 0: PASS, 1: FAIL, 2: INCOMPLETE or not a blind test.
+the run's own manifest, the programs from git at that commit (review V6). Prints JSON; the table is not changed. Ends with 0: PASS, 1: FAIL, 2: INCOMPLETE, REFUSED or not a blind test.
+
+**The tours are fixed by their numbers** (repaired on 2026-12-31): they come from the run's manifest, not from the files that happen to lie there. A named tour without a usable record (missing, void start, crash
+of the tour program, another commit) is named under "not_usable"; no other tour takes its place, and the test is INCOMPLETE, unless what can be read already gives FAIL. The next ten are opened only if the first
+ten are all usable and hold too few carries. The plan is read from git at the run's commit; if its checksum is not that of the record and of the manifest, nothing is judged: REFUSED.
 """
 from __future__ import annotations
 
@@ -50,6 +54,85 @@ def not_counted(rec: dict, raw: bytes, table: dict, manifest: dict) -> list[str]
     return out + (["it made the table"] if rec.get("trial_id") in table["records_sha256"] or hashlib.sha256(raw).hexdigest() in table["records_sha256"].values() else [])
 
 
+class Refused(Exception):
+    """The evidence does not belong together; nothing is judged."""
+
+
+def named_tours(manifest: dict, block: str) -> list[dict]:
+    """The trials of this block of the run with hold c1 and no planned fault, in the order of their numbers."""
+    return sorted((x for x in manifest["trials"] if x["exp"] == block and x["hold"] == "c1" and x["fault"] is None), key=lambda x: x["seed"])
+
+
+def not_usable(rec, raw: bytes, trial: dict, table: dict, manifest: dict) -> list[str]:
+    """Why the record of a named tour cannot be counted; [] if it can. A tour that the robot stopped is usable up to its stop."""
+    if not isinstance(rec, dict):
+        return ["the record is no record"]
+    if "harness_exception" in rec:
+        return ["the tour program ended with an error (harness_exception)"]
+    if rec.get("void") or rec.get("void_start"):
+        return ["void start: the tour never began"]
+    out = [f"trial_id {rec.get('trial_id')}"] if rec.get("trial_id") != trial["tid"] else []
+    out += [f"no field {k}" for k in ("hold", "ops", "plan_sha256") if k not in rec]
+    out += [] if isinstance(rec.get("phase_end_core_pose"), dict) and rec["phase_end_core_pose"] else ["no poses at the ends of the phases (phase_end_core_pose)"]
+    return out + [x for x in not_counted(rec, raw, table, manifest) if not (x == "hold None" and "hold" not in rec)]
+
+
+def plan_of(rec: dict, trial: dict, read) -> dict:
+    """The plan of the tour; ``read(path)`` gives its bytes at the run's commit."""
+    raw = read(trial["plan"])
+    sha = hashlib.sha256(raw).hexdigest()
+    other = [n for n, x in (("record", rec["plan_sha256"]), ("manifest", trial["plan_sha256"])) if x != sha]
+    if other:
+        raise Refused(f"{trial['tid']}: the plan {trial['plan']} has the checksum {sha[:12]}, not that of the {' and the '.join(other)}")
+    return json.loads(raw)
+
+
+def carries_of(rec: dict, plan: dict) -> list[dict]:
+    import carry_slide_study as C
+    return C.slides({rec["trial_id"]: C.looks(rec, plan)})
+
+
+def look(folder: Path, manifest: dict, table: dict, rows_of: X.Table, read) -> dict:
+    """The one look at the run: the first ten named tours; the next ten only if all of these are usable and hold too few carries; no third time."""
+    named = named_tours(manifest, folder.name)
+    known = [x["tid"] for x in named[:TOURS] if x["tid"] in table["records_sha256"]]
+    if known:
+        return {"result": "NOT A BLIND TEST", "why": [f"these tours made the table: {known}"]}
+    rows, bad, looked, out = [], {}, [], {}
+    for part in (named[:TOURS], named[TOURS:2 * TOURS]):
+        for trial in part:
+            looked.append(trial["tid"])
+            try:
+                raw = (folder / f"{trial['tid']}.json").read_bytes()
+                rec = json.loads(raw)
+            except FileNotFoundError:
+                bad[trial["tid"]] = ["no record"]
+                continue
+            except ValueError:
+                bad[trial["tid"]] = ["the record cannot be read"]
+                continue
+            why = not_usable(rec, raw, trial, table, manifest)
+            if why:
+                bad[trial["tid"]] = why
+                continue
+            plan = plan_of(rec, trial, read)
+            try:
+                got = carries_of(rec, plan)
+            except (KeyError, IndexError, TypeError, ValueError) as e:         # never a reason to leave the tour out
+                bad[trial["tid"]] = [f"the carries cannot be read: {type(e).__name__}: {e}"]
+                continue
+            stop = stopped_carry(rec)
+            rows += got + ([stop] if stop and not any(r["lost"] for r in got) else [])
+        out = judge(rows, len(looked) - len(bad), rows_of)
+        if len(looked) < TOURS:
+            bad["the run"] = [f"names only {len(looked)} clean c1 tours in {folder.name}, {TOURS} are needed"]
+        if bad and out["result"] != "FAIL":
+            out["result"] = "INCOMPLETE"
+        if bad or out["result"] == "FAIL" or len(rows) >= CARRIES or len(named) < 2 * TOURS:
+            break
+    return {**out, "named": looked, "not_usable": bad}
+
+
 def stopped_carry(rec: dict) -> dict | None:
     """A carry that the robot's own loss rule stopped: it may have no end in the record, so it is counted here."""
     s, ops = rec.get("safe_stop") or {}, rec.get("ops") or []
@@ -71,7 +154,6 @@ def judge(rows: list[dict], tours: int, table: X.Table) -> dict:
 
 
 def main() -> int:
-    import carry_slide_study as C
     ap = argparse.ArgumentParser()
     ap.add_argument("--records", type=Path, required=True)
     ap.add_argument("--repo", type=Path, required=True)
@@ -82,21 +164,17 @@ def main() -> int:
     if why:
         print(json.dumps({"result": "NOT A BLIND TEST", "why": why}, indent=1))
         return 2
-    rows, tours, left = [], 0, {}
-    for f in sorted(a.records.glob("s*.json")):
-        if tours and tours % TOURS == 0 and (len(rows) >= CARRIES or tours >= 2 * TOURS):       # the first ten; the next ten only if there were too few carries; no third time
-            break
-        b = f.read_bytes()
-        rec = json.loads(b)
-        no = not_counted(rec, b, t, man)
-        if no:
-            left[f.stem] = no
-            continue
-        tours += 1
-        got = C.slides({rec["trial_id"]: C.looks(rec, json.loads(Path(rec["plan"]).read_bytes()))})
-        stop = stopped_carry(rec)
-        rows += got + ([stop] if stop and not any(r["lost"] for r in got) else [])
-    out = {**judge(rows, tours, X.Table.load()), "not_counted": left}
+    commit = man["commit"].split("+")[0]
+
+    def read(path: str) -> bytes:
+        got = subprocess.run(["git", "--no-replace-objects", "-C", str(a.repo), "show", f"{commit}:{path}"], capture_output=True)
+        if got.returncode:
+            raise Refused(f"the plan {path} is not in git at the run's commit {commit[:12]}")
+        return got.stdout
+    try:
+        out = look(a.records.resolve(), man, t, X.Table.load(), read)
+    except Refused as e:
+        out = {"result": "REFUSED", "why": [str(e)]}
     print(json.dumps(out, indent=1))
     return {"PASS": 0, "FAIL": 1}.get(out["result"], 2)
 
