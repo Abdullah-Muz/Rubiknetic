@@ -1,0 +1,46 @@
+# G5 plan v3: programs and tests that do not fit it (2026-12-31)
+
+v3 is a draft and not in force. Read, not run, unless it says so. No simulation, no picture. Labels as in the plan.
+
+**Hours** are the assistant's own working time with tests, without machine time of long runs and without the second reader: `INFERENCE` from the times of our commits (d5 with its counted test: two hours; the program for R6 with two readings: one and a quarter; D59's first version of W-11: under two). The "20 to 26 days" in `S8A_PREPARATION.md` were a guess without such a basis and are probably far too long; what takes long is the machine, the second reader and the user's answers.
+
+## 1. Does not fit
+
+| # | Program or test | Where | What does not fit | Decision needed first? | Hours |
+|---|---|---|---|---|---|
+| 1 | Pausing tour (`pausing_source.py`, `pause.py`) | branch `g5-pausing-tour`, D63 | see section 2: with aiming it would **stop at the start**, and turns after the pause would get no angle. Its pin names the file of round 3. Its run card for the proof tour names a round 3 tour | no for the repair; G4's freeze for its use | 1 to 1.5 |
+| 2 | List, runner, judge, second judge for standing pictures | `g5-s2-harness`, D52 | built for draft v0: other lines (H2 0.50, now 0.80), sizes (100 + 30, now 315 + 105), no second view, no sensor noise, no S1 file, one postures stand-in, no rows for refused setups, no turned or slip cells, no H10 or H11. Never ran on a real picture | Q2 for the 60 setups, Q6 for the slip cells; the rest no | 3 to 5 |
+| 3 | Calibration of many setups (`step24_plan.py`, `step24_gate.py`, `step24_run.py`) | here | seeds 34736 to 34738 only; movement at most 1.5 degrees; words of R6; the drawing takes run "R2" of the old render plan. Needed: S1 itself (seeds 55970 on), the trial at 2 to 3 degrees, 60 setups | Q1, Q3; none may be pointed at S8a's range before | 2 to 2.5 |
+| 4 | Render plan of step 18 (`step18_render_plan.py`) | here | names the whole block 34722 to 34739 as fresh; ten of the 18 seeds are used. Slip pairs (R4) have no carry. Its guard waits for a row about PR3 | Q6 for the pairs | 1 |
+| 5 | Turned and near-solved states (W-16) | missing | nothing draws them | no | 1.5 to 2 |
+| 6 | Slip test `slip.py` | here | (a) text asked for the commanded hand: **repaired today, section 3**; (b) knows no usual slide, so it flags the larger ones; the table is in D59 | Q5 for (b) | 0.5 |
+| 7 | Table of usual slides (`expected_slide.py`) and its blind test | `g5-d59-rev7` | refuses every robot program but round 3's, on purpose. The choice "new table or same table" had to be written before PR4's records were opened, and was not | **yes:** Q5, and how the blind test is saved | 0.5 to 1 |
+| 8 | Closed loop: list, runner, judges (D59) | `g5-d59-rev7` | written for v2.1; code list of the registered form not filled; switch for "completed" is off; does not report the tilt before a turn; words of the claim | Q5, Q6 for the switch; the rest no | 1 to 2 |
+| 9 | Monitor D54 itself | `g5-s3-motion` | start belief from the declared start, exception on, no slip rule. D59 wraps it without changing it | no: use D59's | 0 |
+| 10 | Recorder for the tour of W-10 | D54 `recorded.py`, G4 side | planned for s28158 of round 2. For today's robot it must store joint angles at every check point | Q4 | 1, then 3 of the machine |
+| 11 | Pose program `edge_pose.fit_pose` | here | fits v3; never judged on displaced cubes; needs pictures | user's yes for pictures | 1 to 2 |
+| 12 | White balance and dark corners | `g5-d59-rev7` | fits v3, stands on another branch; sign rule is O-7c | O-7c | 0.25 |
+| 13 | `test_g5_prereg_docs.py` | here | did not know v3, and did not hold v2.1 fixed: **repaired today** | no | done |
+| 14 | Rows G5-8, G5-13, G5-14 and those on S1 and slip in `G5_RECOMMENDATIONS_2026-12-22_v2_1.md` | here | describe v2.1. None of the 18 rows was ever entered in the log | all answers | 0.5 |
+| | **Sum** | | | | **about 13 to 19** |
+
+Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old versions of this one. Bringing them together is in no row above: 1 to 2 hours, and it touches no frozen file as far as read.
+
+## 2. The pausing tour and aiming (`FACT`, checked today with the texts and stored plans, no simulation)
+
+- All eight replacements of `pausing_source.py` still fit exactly once in today's `seq_tour.py` on `main` (blob `65a46f0d`), and taking them back gives the same file. The program refuses anyway, because its pin names round 3's file (`6d77ad2e`). That is right.
+- **But a new pin alone would be wrong.** Today's tour works out all angles **once, at the start, from the whole plan** (`aim, rec["aim"] = AM.angles(ops)`):
+  1. `aim.angles` does not know the operation "pause": tried on the ten plans of round 4 with a pause after the third turn, it ends every time with `KeyError: 'move'`.
+  2. If a pause were only skipped, the operations that come later would get **no angle.** In the ten plans 15 of 27 aimed receives lie after the third turn.
+- `PROPOSAL`: a ninth replacement that works out the angles again when a pause has given operations, over the whole list without the pauses. The angles of the operations already flown must come out the same; that is a test without a simulator. `aim.py` itself needs no change.
+- **G6 waits for the same tour** and has the same gap.
+
+## 3. Repaired today, because nothing had to be decided
+
+| What | Where |
+|---|---|
+| `slip.py` asks for the pose of the hand from the joint angles, not the commanded one. Only the text changed, no line of code | `src/rubiknetic/perception/slip.py` |
+| Tests: an aiming hand is no slip if its pose comes from the joint angles; the planned hand at one check point makes 1 degree that is none; the usual slide of a carry is not known to this module | `tests/test_perception_step18_slip.py` |
+| Tests for v3: v2.1 unchanged, settings and hypotheses equal to v2.1, seeds, every open rule listed and either asked or marked, the numbers taken from result files | `tests/test_g5_prereg_docs.py` |
+
+Not repaired: row 1 (another branch), rows 2 to 5 (more than the time left, or they wait for answers).
