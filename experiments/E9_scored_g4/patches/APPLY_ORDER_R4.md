@@ -1,6 +1,6 @@
 # G4 freeze after practice round 4: order of all patches
 
-2026-12-30, fourth version, branch `g4-freeze-text-r4`, tried on `main` `48e2fe0d` (P-300). **PROPOSAL. Not approved, applied nowhere. Read three times by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` and `e8182cae` "may be merged as preparation". None of those patches has changed since. **`Y7` to `Y11` were read twice; the last repairs were taken over exactly as the reader gave them (`r4/review_rule6/second_reading_repairs.diff`), so by his word they may be merged as preparation without a further reading.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
+2026-12-30, fifth version, branch `g4-freeze-text2-r4`, tried on `main` `fde20b54` (P-303) and on `g4-freeze-steps23`, which holds steps 1 to 3 as real commits. **PROPOSAL. Not approved, applied nowhere. Read three times by a second reader, a model (`r4/REVIEW_R4.md`): `4a48b8a5` and `e8182cae` "may be merged as preparation". None of those patches has changed since. **`Y7` to `Y11` were read twice; the last repairs were taken over exactly as the reader gave them (`r4/review_rule6/second_reading_repairs.diff`), so by his word they may be merged as preparation without a further reading.** It takes the place of `APPLY_ORDER_R3.md`, `APPLY_ORDER_VARIANT_B.md` and `experiments/D64_scored_plan_checks/patch_drafts/README.md` as the list of what is applied and when; those keep their reasons and stay as they are. The text edits by hand are in `FREEZE_COMMIT_EDITS.md` (branch `g4-freeze-r3`), read with `r4/FILL_LIST_R4.md`. The steps one by one, and what to undo: `r4/FREEZE_PROCEDURE_R4.md`.
 
 ## Prove it
 
@@ -11,7 +11,7 @@ bash experiments/E9_scored_g4/patches/r4/test_r4.sh STATE 1|2|3|4             te
 bash experiments/E9_scored_g4/patches/r4/groups_r4.sh STATE LOGS G1|...|sum   the six processes of the freeze tests, every gate on, no simulation step: what would simulate is counted by itself
 python -B experiments/E9_scored_g4/patches/r4/frozen_commits.py --repo STATE  every commit since round 2 that touches a frozen path, with a judgement; exit 1 if one has none
 ```
-`r4/SHA256SUMS` holds the checksum of every patch; the script refuses any other file. It applies every patch of `r4/after_yes/` by default, since the user has said yes to the six rules (P-300); `YES=""` applies none, `NO="FC4A RW4A RW7"` leaves these out (tried: without the cap, without the interruption rules, without both, each with none and with all of `YES`: every step fits). Two **stand-ins** exist in the target only: a made-up log row `P-9001` for the new checksum of the gap programs, and the release of the four remade series patches from "awaiting review" (on `main` a commit of its own that names `r4/REVIEW_R4.md`; `r4/FREEZE_PROCEDURE_R4.md`, command 1).
+`r4/SHA256SUMS` holds the checksum of every patch; the script refuses any other file. It applies every patch of `r4/after_yes/` by default, since the user has said yes to the six rules (P-300); `YES=""` applies none, `NO="FC4A RW4A RW7"` leaves these out (tried: without the cap, without the interruption rules, without both, each with none and with all of `YES`: every step fits). On a start that holds steps 1 to 3 already the script leaves them out and nothing is made up. Otherwise two **stand-ins** exist in the target only: a made-up log row `P-9001` for the new checksum of the gap programs, and the release of the four remade series patches from "awaiting review" (on `main` a commit of its own that names `r4/REVIEW_R4.md`; `r4/FREEZE_PROCEDURE_R4.md`, command 1).
 
 ## Order
 
@@ -19,10 +19,10 @@ python -B experiments/E9_scored_g4/patches/r4/frozen_commits.py --repo STATE  ev
 |---|---|---|
 | 1 | before anything else | merge `g4-freeze-prep` `0f0258a4`, `g4-tour-gif` `e67d2a63`, `g4-postpilot-prep` `3c04385f`, `g4-freeze-r3` `acacdb5f`, this branch. One known conflict: `fault_smoke_d3/README.md`; `main`'s page stands (the script does that). On `main` already: D45, D64, round 4, and since P-297 the second judge's repair (`cc6dd7b2`) and D-3's new kit |
 | 2 | with the merges | `R3`, `R3B`, `P206`, **`R4_apply_freeze_patches`** (tool and index); `SC1_01`, `E4A`, `E7A` |
-| 3 | before the scored plans are compiled | **`A1R4`**, **`A2R4`**, **`A3R4`**, `A4`, `Y2`. Needs first: a log row with the checksum of the gap programs |
+| 3 | before the scored plans are compiled | **`A1R4`**, **`A2R4`**, **`A3R4`**, `A4`, `Y2`. Needs first: a log row with the checksum of the gap programs. On `g4-freeze-steps23` also **`B2R4`**, taken forward from step 5: it repairs a test that the merges bring in |
 | | | then the scored plans, their gaps, the scored list (runbook; needs the user's yes), **each committed at once, before the freeze commit** (`r4/FREEZE_PROCEDURE_R4.md`) |
 | 4 | freeze commit | series S by `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`: `01R`, `02`, `03R`, **`04R4`**, **`05R4`**, **`06R4`**, `07`, `08`, **`09R4`**; then **`S1R4`**, `SC1_02`, `FC1`, `FC4A` |
-| 5 | freeze commit | `B1`, **`B2R4`**, **`B3R4`**, **`B5R4`**, **`C1R4`**, **`E1R4`**; `Y3a`, `Y3b`, `Y3d`, `Y6`, `Y7`, `Y8`, `Y9`, `Y10`, `Y11` |
+| 5 | freeze commit | `B1`, **`B2R4`** (only if step 3 did not take it; the script sees that), **`B3R4`**, **`B5R4`**, **`C1R4`**, **`E1R4`**; `Y3a`, `Y3b`, `Y3d`, `Y6`, `Y7`, `Y8`, `Y9`, `Y10`, `Y11` |
 | 6 | review branch of the text, before the freeze commit | `RW4A`, `RW7`, `RW8`, then `r4/make_prereg_text.py`, which makes the whole text and lists what is still open |
 | 7 | after the freeze | D-3 (P-290), then the scored run; each needs its own yes |
 
@@ -99,7 +99,8 @@ Two differences from the real run: REST ran in four pieces (files 1-2, 3, 4-34, 
 
 | Also | Result |
 |---|---|
-| **with every patch, `Y7` to `Y11` included, `main` `c4e6cc49`, and the text draft in the frozen place** (`test_r4.sh` 1 to 4) | 1,486 passed; 221; 222 and the same 1 skipped; 104. The new tests of `Y7` to `Y11` fail on the old programs. The second judge was started for real on the records of rounds 3 and 4: PASS, no difference, and one judgement turned round on purpose is found |
+| **with every patch, on `g4-freeze-steps23`, and the text draft with P-303 in the frozen place** (`test_r4.sh` 1 to 4) | 1,486 passed; 221; 222 and the same 1 skipped; 104. The finished tree differs from the old way (`main` with the stand-ins) in three lines: the made-up row, the number of the real one, and the comment beside the released patches |
+| **`g4-freeze-steps23` as it would stand on `main`** (steps 1 to 3, no simulation) | judges, runner, freeze and D45 tests: 1,693 passed, 2 skipped; D64: all passed; launchers, kits, reports, seed search, fill program: passed, each kit in a process of its own; tools, with `B2R4` taken forward (`c017fcf7`): 432 passed, 1 skipped. Without it one test of `tools/test_post_pr2.py` was red: the file comes with `g4-postpilot-prep` and does not know the aiming numbers of round 4 |
 | what the patches change without `r4/after_yes/` (`test_r4.sh` 1 to 4) | 1,364 passed; 156; **213 and 1 skipped** (a check that only an unfrozen tree needs), the six `test_whole_way*` of D-3's kit included; 104. An earlier version of this page said 182 and 1: that was D-3's old kit; the new one's six failed on frozen code until its made-up freeze commit was allowed to be empty |
 | with a no to questions 5 and 6 (`NO="FC4A RW4A RW7"`): judges, runner, `fill_check.py` | 1,364 passed; 48 and the same 1 skipped |
 | with every waiting patch (`YES`): judges, runner; D-3's kit whole | 1,370 passed; 59 passed |
