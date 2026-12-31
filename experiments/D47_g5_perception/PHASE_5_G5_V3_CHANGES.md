@@ -1,0 +1,48 @@
+# G5 plan: what changed from draft v2.1 to draft v3 (2026-12-31)
+
+**v3 is a DRAFT and NOT IN FORCE. A line in this table is no approval.** Left: `PHASE_5_G5_PREREGISTRATION_DRAFT_v2_1.md` (unchanged). Right: `PHASE_5_G5_PREREGISTRATION_DRAFT_v3.md`.
+
+- **Pass easier or harder?** Compared with v2.1 as written. "Same" = the chance of a pass does not change, or only the description does.
+- **After a result?** "Yes" = the change was thought of after a result was seen that it touches. **No stage of G5 has run,** so no registered result was seen; the results meant here are our own development tests (R1, R5, R6) and the tours of G4.
+- **Decided?** Only V3-2 is decided by the user, for the 1 mm line. All others are `PROPOSAL`. Qn = question n in `PHASE_5_G5_V3_QUESTIONS.md`.
+
+## 1. Changes that touch a pass
+
+| # | Old words (v2.1) | New words (v3) | Reason | Pass easier or harder? | After a result? | Decided? |
+|---|---|---|---|---|---|---|
+| V3-1 | §2.2: "at 20 poses in the shared view" | 80 poses and the first 8 once more, 352 pictures; the list is checked beforehand, every camera must be expected to find 0.18 of the edges | 20 poses were too few for the checker; the poses shown again find late movements that nothing else finds (17 of 97 bad made-up setups, `STEP22_D5_RESULTS.md`) | **easier:** four times the pictures, and unsuited lists are left out. The poses shown again make it harder | **yes, after R1** | Q1 |
+| V3-2 | §2.2: "translation ≤ 1 mm" | reported, decides nothing | the robot uses the place of the cube, not the place of the camera; a camera can be 1.8 mm off with the cube right to about 0.1 mm (made-up setups) | **easier.** 13 of 69 accepted made-up setups break this line (`results_step22_count.json`) | **yes.** The wish came after R1 had failed on this line | **user, P-247** |
+| V3-3 | §2.2: "rotation across the optical axis ≤ 0.25°, roll ≤ 0.5°, … principal point ≤ 2 px, focal length ≤ 0.5 %" | reported, decides nothing | the same reason. **P-247 names only the 1 mm line;** R5 and R6 already treated all five alike | **easier,** little: 1 of 69 broke one of these four without the 1 mm line | **yes, after R1.** In R5 and R6 all five were met | Q1 |
+| V3-4 | §2.2: "may displace any point of the cube by at most 0.35 mm" | the same limit, at 29 places within 120 mm of the middle; no answer outside | says where it is measured | same | yes (R1), but the limit is unchanged | Q1 |
+| V3-5 | no rule: which checker says "calibrated", and what a refusal means | checker d5 with its fixed limits; a refusal = S1 not passed; one registered run; no second run without the user | the old checker d3 refused a good calibration in R1 | **easier** than with d3, which accepted none of the 320 made-up setups. **Harder** than v2.1's text, which allowed repeats | **yes.** d5 is the third development after R1 and would accept R1 | Q1 |
+| V3-6 | §3.3: "60 rigs, each calibrated by S1"; nothing about refusals | refused = "not identified", no second try, no exchange | v2.1 left it open; fixed before the run it cannot be used to pick good cases | **harder** | after R5 and before R6; R6 had no refusal | Q2 |
+| V3-7 | nothing | at least 54 of 60 setups accepted | otherwise 37 accepted and 23 refused could pass | **harder:** 0.97 if d5 refuses 5 % of good setups, 0.61 at 10 % | the same | Q2 |
+| V3-8 | nothing | one accepted setup that is wrong by the labels: G5 not passed | gate item 1 has no fallback | **harder** | the same | Q2 |
+| V3-9 | §3.3: cameras "moved 2-5°" and "2-5 %" | the same; **if Q3 is answered yes:** 3-5° and 3-5 %, after a trial at 2-3 | R6 tried at most 1.5; without a trial the first attempt is the only one | **both:** the trial can show a fault before the one run (easier); the small movements drop out (harder) | after R6, which was good | Q3 |
+| V3-10 | §2.4: "Constant belief and calibration errors largely cancel" | they do not cancel when the hand turns by 120 or 180°; one more line for S1, a third of the slip pairs across a carry with lines of their own, UNKNOWN where it was not shown | found on paper by the reader of D59 (`SLIP_ACROSS_CARRIES.md`): 41 of 141 comparisons lie across a carry | **harder** | no picture or tour result; after made-up tests of step 18 | Q6 |
+| V3-11 | §3.4: "The start offset stays within ±1 mm and ±1°" | holds for the start of the tour; during the tour no limit, the tilt before each turn is reported | 16 of 60 turns in PR4 began with more than 1° (largest 1.46); read strictly, no tour of today's robot could keep it | **easier** than the strict reading; **same** if ±1° always meant only the start | **yes, after PR4** | Q5 |
+| V3-12 | §6.3: "S8a with its calibrations 16 h" | no number before S2; then worked out by a rule fixed now | 60 setups need 8.5 h instead of 1.3-1.6; sum 14.7-17.5, on a slow day up to 22.4 | **easier:** a run that reaches the cap is not finished and cannot pass | **yes,** after the times of R5 and R6 | open, asked after S2 |
+| V3-13 | §3.2: "Arm-B postures from recorded c1 tours", S3 with "s28158" | a recorded tour of today's robot | s28158 is a tour of round 2 with the old robot | same (unknown, nothing measured) | no | Q4 |
+| V3-14 | §4.2, §3.3: left out | points found while building D59 (O-7 a to f): sign of the white-balance error, a wrong name is not "recognised", KNOWN while a layer is 10° off is wrong, lines for CF6 to CF8, start of the plan after a second view, an OK never clears a flag | gaps in the text | **harder:** d, e, f and "OK never clears". **Unknown:** a and c | no | open (§9.2) |
+
+**In one sentence:** the changes to S1 (V3-1 to V3-5) and the cap make a pass easier and came after results; the rules for the 60 setups and for slip make it harder and came before anything of the kind was tried on pictures.
+
+## 2. Changes of words, state and hours
+
+| # | Old | New | Reason | Pass easier or harder; after a result? |
+|---|---|---|---|---|
+| V3-15 | "the G4 controller" | "the G4 robot program with aiming, in a version that can pause", and the sentence that no camera measured the angle | P-289, P-282, D63. The claim becomes narrower and more exact | same; not after a G5 result |
+| V3-16 | slip measured against the gripper, `slip.py` with the commanded pose | the pose of the hand always from the joint angles | with aiming the planned hand is up to 1° wrong; this would look like slip | **easier** than the wrong use, same as the right one; no real tour was seen |
+| V3-17 | "calibrated from images"; gate item 1 without a sentence | "from pictures of the cube in arm A's hand with arms … exact"; "knows where the cube is" | P-247; `STEP22_D5_RESULTS.md` section 4 | same; after R1 (words of the dropped line) |
+| V3-18 | §0: "Never tested: … image-based calibration" | R1 not passed, R5, R6, and the cube 0.23 to 0.26 % too small | P-237, P-249, P-273, `STEP25_SIZE_RESULT.md` | same; reports results |
+| V3-19 | S7 and S8b 115-151 h, replacements 53-70 | 134-169 h, replacements 64-85, about 290 at the slowest | D63 `DESIGN.md` section 8 | same (no cap on them; the user is asked again); after tours of G4 |
+| V3-20 | "after PR3", "PR3 is running" | G4's state on 2026-12-31; each run needs the user's yes | P-287 to P-306 | same |
+| V3-21 | seeds 55970-55999 free; 34722-34739 "never rendered" | 55970-55979 for S1; list of the development seeds used so far | R1, R5, R6 and rehearsals | same |
+| V3-22 | 17 work items, most "not started" | 19, with what exists as a draft and on which branch | W-18 (trial), W-19 (60 setups) are new | same |
+| V3-23 | "counted as approved under P-214 once recorded" | not one of the rows G5-1 to G5-18 stands in `main`'s log | searched on 2026-12-31 at `40235ea2` | same |
+| V3-24 | §2.2: "plus the arm's plus the arm's joint angles"; two old change logs at the top | corrected; the logs stay in v2.1 | typing error; length | same |
+
+## 3. Not changed
+
+Hypotheses H1 to H11 with all their numbers, the limits for place and slip (0.7 mm; 1.5 mm and 3°), the four unseen groups except the possible move of V3-9, the sizes of all lists, seeds of S2 to S8b, stop rules of S2, S8a and S8b, the settings table (§8), the rules on what the running system may read (§7).
+**Not looked at again:** whether these numbers still make sense. v3 takes them over as they stand.
