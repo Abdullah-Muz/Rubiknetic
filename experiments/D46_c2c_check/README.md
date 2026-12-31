@@ -11,3 +11,14 @@ seeds only: 29899 is the regression seed, 28148 is D10 pilot data, development u
 Interpretation (INFERENCE): the executor's C2c is integrated correctly, leaves releases that resolve in the first
 window bit-identical, and resolves the D10 false-alarm case as designed. It says nothing about real drops in the
 E_z geometry (D45 injection tests, deferred by P-198).
+
+## Raw files that are not committed in this folder (added 2026-12-26)
+
+The time traces of both runs stay on the record host. The two of `regress/` are in the repository all the same: the run repeated its reference byte for byte, so they equal the files of the same names in `experiments/D28_g4_planner/seq_dev/p185/regress/`. The two of `s28148/` are nowhere in the repository. The results above are in the committed `tour_*.json`, `cmp*.txt` and `run.log`.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `regress/signals_29899_c1.npz` | 2,780,426 | `3b3be3ea1f1f06740259cc4550639b05ef2d213a57d2b65f897e9722b9887c65` |
+| `regress/trace_29899_c1.npz` | 5,957,245 | `723aa711cd37f96fb244c9c90dba89d4bcae7ffd27596da78853f7ae8e4d9444` |
+| `s28148/signals_28148_straddle.npz` | 4,041,803 | `92b520a9552ce5d449d0cba88663d901a1849f80d20533bda19f17dd6a962a14` |
+| `s28148/trace_28148_straddle.npz` | 8,626,799 | `6e5ebb180502eeb25016a5ef5605e0d56f112b9597335af8ab8286cf381ddd05` |

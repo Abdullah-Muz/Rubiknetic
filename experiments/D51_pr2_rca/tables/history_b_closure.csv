@@ -1,0 +1,305 @@
+src,seed,hold,fault,path,aperture_end_mm,margin_hi_mm
+experiments/D26_handoff_pilot/dev_runs4/handoff_29889_st_cl.json,29889,straddle,,/online_decisions[0],55.60371876766064,0.5762812323393618
+experiments/D26_handoff_pilot/dev_runs4/handoff_29890_st_cl.json,29890,straddle,,/online_decisions[0],55.68811695722249,0.49188304277750916
+experiments/D26_handoff_pilot/dev_runs4/handoff_29891_ext.json,29891,c1,,/online_decisions[0],55.138885272543845,1.0411147274561543
+experiments/D26_handoff_pilot/dev_runs4/handoff_29892_ext.json,29892,c1,,/online_decisions[0],55.2117241538296,0.9682758461703997
+experiments/D26_handoff_pilot/dev_runs4/handoff_29893_ext_st.json,29893,straddle,,/online_decisions[0],55.68531550518476,0.4946844948152389
+experiments/D26_handoff_pilot/dev_runs4/handoff_29894_dp6.json,29894,c1,,/online_decisions[0],55.15435749334691,1.0256425066530923
+experiments/D26_handoff_pilot/dev_runs4/handoff_29895_dm4.json,29895,c1,,/online_decisions[0],55.215409623510396,0.9645903764896033
+experiments/D26_handoff_pilot/dev_runs5/handoff_29896_st_null.json,29896,straddle,,/online_decisions[0],55.771859909452814,0.40814009054718525
+experiments/D26_handoff_pilot/dev_runs5/handoff_29897_st_null.json,29897,straddle,,/online_decisions[0],55.762205664720746,0.4177943352792539
+experiments/D26_handoff_pilot/dev_runs5/handoff_29898_c1_null.json,29898,c1,,/online_decisions[0],55.1776650875082,1.002334912491797
+experiments/D26_handoff_pilot/dev_runs6/handoff_29878_nextc1.json,29878,c1,,/online_decisions[0],55.177172251980735,1.0028277480192642
+experiments/D26_handoff_pilot/dev_runs6/handoff_29881_nextc1.json,29881,c1,,/online_decisions[0],55.18953720423505,0.9904627957649481
+experiments/D26_handoff_pilot/dev_runs6/handoff_29899_nextc1.json,29899,c1,,/online_decisions[0],55.16939223351398,1.010607766486018
+experiments/D26_handoff_pilot/pilot_next/handoff_28100_N1.json,28100,c1,,/online_decisions[0],55.187820461847245,0.9921795381527545
+experiments/D26_handoff_pilot/pilot_next/handoff_28101_N1.json,28101,c1,,/online_decisions[0],55.263769350635556,0.9162306493644437
+experiments/D26_handoff_pilot/pilot_next/handoff_28102_N1.json,28102,c1,,/online_decisions[0],55.16351860924999,1.016481390750009
+experiments/D26_handoff_pilot/pilot_next/handoff_28103_N1.json,28103,c1,,/online_decisions[0],55.1636181943295,1.0163818056704983
+experiments/D26_handoff_pilot/pilot_next/handoff_28104_N1.json,28104,c1,,/online_decisions[0],55.20260672936222,0.9773932706377764
+experiments/D26_handoff_pilot/pilot_next/handoff_28105_N1.json,28105,c1,,/online_decisions[0],55.251168662999845,0.9288313370001546
+experiments/D26_handoff_pilot/pilot_next/handoff_28106_N1.json,28106,c1,,/online_decisions[0],55.20622052723752,0.9737794727624802
+experiments/D26_handoff_pilot/pilot_next/handoff_28107_N1.json,28107,c1,,/online_decisions[0],55.1888016389505,0.9911983610494985
+experiments/D26_handoff_pilot/pilot_next/handoff_28108_N1.json,28108,c1,,/online_decisions[0],55.19809745332695,0.981902546673048
+experiments/D26_handoff_pilot/pilot_next/handoff_28109_N1.json,28109,c1,,/online_decisions[0],55.15755184205514,1.0224481579448579
+experiments/D26_handoff_pilot/pilot_next/handoff_28110_N2.json,28110,straddle,,/online_decisions[0],55.743270564358234,0.4367294356417659
+experiments/D26_handoff_pilot/pilot_next/handoff_28111_N2.json,28111,straddle,,/online_decisions[0],55.74528505265752,0.43471494734247784
+experiments/D26_handoff_pilot/pilot_next/handoff_28112_N2.json,28112,straddle,,/online_decisions[0],55.58995260609623,0.5900473939037667
+experiments/D26_handoff_pilot/pilot_next/handoff_28113_N2.json,28113,straddle,,/online_decisions[0],55.82227293815499,0.35772706184501146
+experiments/D26_handoff_pilot/pilot_next/handoff_28114_N2.json,28114,straddle,,/online_decisions[0],55.63154463548162,0.5484553645183823
+experiments/D26_handoff_pilot/pilot_next/handoff_28115_N2.json,28115,straddle,,/online_decisions[0],55.68557494837234,0.49442505162765826
+experiments/D26_handoff_pilot/pilot_next/handoff_28116_N2.json,28116,straddle,,/online_decisions[0],55.69841908286183,0.4815809171381673
+experiments/D26_handoff_pilot/pilot_next/handoff_28117_N2.json,28117,straddle,,/online_decisions[0],55.75517797084795,0.4248220291520468
+experiments/D26_handoff_pilot/pilot_next/handoff_28118_N2.json,28118,straddle,,/online_decisions[0],55.78004307668442,0.3999569233155782
+experiments/D26_handoff_pilot/pilot_next/handoff_28119_N2.json,28119,straddle,,/online_decisions[0],55.614352536246,0.5656474637539972
+experiments/D26_handoff_pilot/pilot_runs/handoff_29810_A1.json,29810,c1,,/online_decisions[0],55.22139004380723,0.9586099561927668
+experiments/D26_handoff_pilot/pilot_runs/handoff_29811_A1.json,29811,c1,,/online_decisions[0],55.220751657796725,0.9592483422032743
+experiments/D26_handoff_pilot/pilot_runs/handoff_29812_A1.json,29812,c1,,/online_decisions[0],55.25582242261632,0.9241775773836807
+experiments/D26_handoff_pilot/pilot_runs/handoff_29813_A1.json,29813,c1,,/online_decisions[0],55.16090185735943,1.0190981426405727
+experiments/D26_handoff_pilot/pilot_runs/handoff_29814_A1.json,29814,c1,,/online_decisions[0],55.21095490858313,0.9690450914168665
+experiments/D26_handoff_pilot/pilot_runs/handoff_29815_A1.json,29815,c1,,/online_decisions[0],55.24120756389016,0.9387924361098428
+experiments/D26_handoff_pilot/pilot_runs/handoff_29816_A1.json,29816,c1,,/online_decisions[0],55.19937525387678,0.9806247461232189
+experiments/D26_handoff_pilot/pilot_runs/handoff_29817_A1.json,29817,c1,,/online_decisions[0],55.21465189724978,0.9653481027502195
+experiments/D26_handoff_pilot/pilot_runs/handoff_29818_A1.json,29818,c1,,/online_decisions[0],55.22032004152443,0.9596799584755686
+experiments/D26_handoff_pilot/pilot_runs/handoff_29819_A1.json,29819,c1,,/online_decisions[0],55.1992039969531,0.9807960030468976
+experiments/D26_handoff_pilot/pilot_runs/handoff_29820_A1.json,29820,c1,,/online_decisions[0],55.1398944866284,1.0401055133716
+experiments/D26_handoff_pilot/pilot_runs/handoff_29821_A1.json,29821,c1,,/online_decisions[0],55.16902423582704,1.0109757641729615
+experiments/D26_handoff_pilot/pilot_runs/handoff_29822_A1.json,29822,c1,,/online_decisions[0],55.22976002768216,0.9502399723178385
+experiments/D26_handoff_pilot/pilot_runs/handoff_29823_A1.json,29823,c1,,/online_decisions[0],55.14795893073027,1.0320410692697308
+experiments/D26_handoff_pilot/pilot_runs/handoff_29824_A1.json,29824,c1,,/online_decisions[0],55.23136376060987,0.9486362393901331
+experiments/D26_handoff_pilot/pilot_runs/handoff_29825_A2.json,29825,c1,,/online_decisions[0],55.23166413881842,0.9483358611815831
+experiments/D26_handoff_pilot/pilot_runs/handoff_29826_A2.json,29826,c1,,/online_decisions[0],55.211210583541344,0.9687894164586552
+experiments/D26_handoff_pilot/pilot_runs/handoff_29827_A2.json,29827,c1,,/online_decisions[0],55.18872180655555,0.991278193444451
+experiments/D26_handoff_pilot/pilot_runs/handoff_29828_A2.json,29828,c1,,/online_decisions[0],55.14963110837413,1.0303688916258693
+experiments/D26_handoff_pilot/pilot_runs/handoff_29829_A2.json,29829,c1,,/online_decisions[0],55.16189676591472,1.018103234085281
+experiments/D26_handoff_pilot/pilot_runs/handoff_29830_A2.json,29830,c1,,/online_decisions[0],55.15684772335767,1.0231522766423282
+experiments/D26_handoff_pilot/pilot_runs/handoff_29831_A2.json,29831,c1,,/online_decisions[0],55.17119876336628,1.0088012366337225
+experiments/D26_handoff_pilot/pilot_runs/handoff_29832_A2.json,29832,c1,,/online_decisions[0],55.166705399176564,1.0132946008234356
+experiments/D26_handoff_pilot/pilot_runs/handoff_29833_A2.json,29833,c1,,/online_decisions[0],55.13586723960995,1.044132760390049
+experiments/D26_handoff_pilot/pilot_runs/handoff_29834_A2.json,29834,c1,,/online_decisions[0],55.19212545947574,0.9878745405242597
+experiments/D26_handoff_pilot/pilot_runs/handoff_29835_A3.json,29835,c1,,/online_decisions[0],55.176462308259026,1.0035376917409735
+experiments/D26_handoff_pilot/pilot_runs/handoff_29836_A3.json,29836,c1,,/online_decisions[0],55.187195640010216,0.9928043599897833
+experiments/D26_handoff_pilot/pilot_runs/handoff_29837_A3.json,29837,c1,,/online_decisions[0],55.17108489587134,1.0089151041286613
+experiments/D26_handoff_pilot/pilot_runs/handoff_29838_A3.json,29838,c1,,/online_decisions[0],55.167199835668285,1.0128001643317148
+experiments/D26_handoff_pilot/pilot_runs/handoff_29839_A3.json,29839,c1,,/online_decisions[0],55.12251469444895,1.0574853055510474
+experiments/D26_handoff_pilot/pilot_runs/handoff_29840_B1.json,29840,straddle,,/online_decisions[0],55.63757477241131,0.5424252275886872
+experiments/D26_handoff_pilot/pilot_runs/handoff_29841_B1.json,29841,straddle,,/online_decisions[0],55.65296294368403,0.5270370563159688
+experiments/D26_handoff_pilot/pilot_runs/handoff_29842_B1.json,29842,straddle,,/online_decisions[0],55.60911901424615,0.5708809857538526
+experiments/D26_handoff_pilot/pilot_runs/handoff_29843_B1.json,29843,straddle,,/online_decisions[0],55.66391660138919,0.5160833986108102
+experiments/D26_handoff_pilot/pilot_runs/handoff_29844_B1.json,29844,straddle,,/online_decisions[0],55.68443964955762,0.495560350442382
+experiments/D26_handoff_pilot/pilot_runs/handoff_29845_B1.json,29845,straddle,,/online_decisions[0],55.70404351173994,0.47595648826006
+experiments/D26_handoff_pilot/pilot_runs/handoff_29846_B1.json,29846,straddle,,/online_decisions[0],55.634021574634566,0.5459784253654334
+experiments/D26_handoff_pilot/pilot_runs/handoff_29847_B1.json,29847,straddle,,/online_decisions[0],55.75362126238578,0.42637873761422185
+experiments/D26_handoff_pilot/pilot_runs/handoff_29848_B1.json,29848,straddle,,/online_decisions[0],55.60268917576794,0.5773108242320575
+experiments/D26_handoff_pilot/pilot_runs/handoff_29849_B1.json,29849,straddle,,/online_decisions[0],55.64167651238358,0.5383234876164167
+experiments/D26_handoff_pilot/pilot_runs/handoff_29850_B1.json,29850,straddle,,/online_decisions[0],55.720791281715464,0.45920871828453613
+experiments/D26_handoff_pilot/pilot_runs/handoff_29851_B1.json,29851,straddle,,/online_decisions[0],55.615139547903844,0.5648604520961555
+experiments/D26_handoff_pilot/pilot_runs/handoff_29852_B1.json,29852,straddle,,/online_decisions[0],55.77409864137462,0.40590135862537835
+experiments/D26_handoff_pilot/pilot_runs/handoff_29853_B1.json,29853,straddle,,/online_decisions[0],55.75994393317353,0.42005606682646857
+experiments/D26_handoff_pilot/pilot_runs/handoff_29854_B1.json,29854,straddle,,/online_decisions[0],55.61457681923483,0.5654231807651726
+experiments/D26_handoff_pilot/pilot_runs/handoff_29855_B2.json,29855,straddle,,/online_decisions[0],55.657765476835735,0.5222345231642649
+experiments/D26_handoff_pilot/pilot_runs/handoff_29856_B2.json,29856,straddle,,/online_decisions[0],55.79152508722683,0.3884749127731695
+experiments/D26_handoff_pilot/pilot_runs/handoff_29857_B2.json,29857,straddle,,/online_decisions[0],55.622235913143186,0.5577640868568139
+experiments/D26_handoff_pilot/pilot_runs/handoff_29858_B2.json,29858,straddle,,/online_decisions[0],55.56471180638178,0.6152881936182197
+experiments/D26_handoff_pilot/pilot_runs/handoff_29859_B2.json,29859,straddle,,/online_decisions[0],55.704430719257445,0.47556928074255467
+experiments/D26_handoff_pilot/pilot_runs/handoff_29860_B2.json,29860,straddle,,/online_decisions[0],55.75613571528074,0.42386428471925797
+experiments/D26_handoff_pilot/pilot_runs/handoff_29861_B2.json,29861,straddle,,/online_decisions[0],55.62027272951866,0.5597272704813392
+experiments/D26_handoff_pilot/pilot_runs/handoff_29862_B2.json,29862,straddle,,/online_decisions[0],55.607083753315486,0.5729162466845139
+experiments/D26_handoff_pilot/pilot_runs/handoff_29863_B2.json,29863,straddle,,/online_decisions[0],55.71505171428436,0.46494828571564284
+experiments/D26_handoff_pilot/pilot_runs/handoff_29864_B2.json,29864,straddle,,/online_decisions[0],55.66655453215331,0.5134454678466867
+experiments/D26_handoff_pilot/pilot_runs/handoff_29865_F1_F1.json,29865,c1,F1,/online_decisions[0],69.99095691200057,-13.81095691200057
+experiments/D26_handoff_pilot/pilot_runs/handoff_29865_F1_F1.json,29865,c1,F1,/online_decisions[1],70.01991796642139,-13.839917966421389
+experiments/D26_handoff_pilot/pilot_runs/handoff_29866_F1_F1.json,29866,c1,F1,/online_decisions[0],69.9909569120006,-13.810956912000599
+experiments/D26_handoff_pilot/pilot_runs/handoff_29866_F1_F1.json,29866,c1,F1,/online_decisions[1],70.01991796642137,-13.839917966421375
+experiments/D26_handoff_pilot/pilot_runs/handoff_29867_F2_F2.json,29867,c1,F2,/online_decisions[0],55.08911656300636,1.0908834369936429
+experiments/D26_handoff_pilot/pilot_runs/handoff_29868_F2_F2.json,29868,c1,F2,/online_decisions[0],55.03225556801033,1.147744431989672
+experiments/D26_handoff_pilot/pilot_runs/handoff_29869_F3_F3.json,29869,c1,F3,/online_decisions[0],55.75951444475166,0.42048555524834086
+experiments/D26_handoff_pilot/pilot_runs/handoff_29870_F3_F3.json,29870,c1,F3,/online_decisions[0],55.82160606303256,0.35839393696743826
+experiments/D26_handoff_pilot/pilot_runs/handoff_29871_F4_F4.json,29871,c1,F4,/online_decisions[0],55.36177117955945,0.8182288204405523
+experiments/D26_handoff_pilot/pilot_runs/handoff_29872_F4_F4.json,29872,c1,F4,/online_decisions[0],55.225572432569585,0.9544275674304146
+experiments/D26_handoff_pilot/pilot_runs/handoff_29873_F5_F5.json,29873,c1,F5,/signals/stats/A2_H2,53.29630037605234,2.883699623947656
+experiments/D26_handoff_pilot/pilot_runs/handoff_29874_F5_F5.json,29874,c1,F5,/signals/stats/A2_H2,53.17723531020834,3.002764689791661
+experiments/D26_handoff_pilot/pilot_tour/tour_28120_T1.json,28120,c1,,/online_decisions[0],55.23717149326394,0.9428285067360562
+experiments/D26_handoff_pilot/pilot_tour/tour_28120_T1.json,28120,c1,,/online_decisions[2],55.26381418312729,0.9161858168727122
+experiments/D26_handoff_pilot/pilot_tour/tour_28120_T1.json,28120,c1,,/online_decisions[4],55.28648582782377,0.8935141721762321
+experiments/D26_handoff_pilot/pilot_tour/tour_28120_T1.json,28120,c1,,/online_decisions[6],55.13745099066235,1.0425490093376482
+experiments/D26_handoff_pilot/pilot_tour/tour_28120_T1.json,28120,c1,,/online_decisions[8],55.214828243521126,0.965171756478874
+experiments/D26_handoff_pilot/pilot_tour/tour_28121_T1.json,28121,c1,,/online_decisions[0],55.21796674948487,0.9620332505151268
+experiments/D26_handoff_pilot/pilot_tour/tour_28121_T1.json,28121,c1,,/online_decisions[2],55.29861233420357,0.8813876657964315
+experiments/D26_handoff_pilot/pilot_tour/tour_28121_T1.json,28121,c1,,/online_decisions[4],55.276533542956415,0.9034664570435851
+experiments/D26_handoff_pilot/pilot_tour/tour_28121_T1.json,28121,c1,,/online_decisions[6],55.137178438067735,1.0428215619322643
+experiments/D26_handoff_pilot/pilot_tour/tour_28121_T1.json,28121,c1,,/online_decisions[8],55.21359263046244,0.9664073695375563
+experiments/D26_handoff_pilot/pilot_tour/tour_28122_T2.json,28122,straddle,,/online_decisions[0],55.68050263814192,0.4994973618580829
+experiments/D26_handoff_pilot/pilot_tour/tour_28122_T2.json,28122,straddle,,/online_decisions[2],55.92731200898625,0.25268799101375095
+experiments/D26_handoff_pilot/pilot_tour/tour_28122_T2.json,28122,straddle,,/online_decisions[4],55.68087449905791,0.4991255009420925
+experiments/D26_handoff_pilot/pilot_tour/tour_28122_T2.json,28122,straddle,,/online_decisions[6],55.393566416895894,0.786433583104106
+experiments/D26_handoff_pilot/pilot_tour/tour_28122_T2.json,28122,straddle,,/online_decisions[8],55.52779533995304,0.6522046600469622
+experiments/D26_handoff_pilot/pilot_tour/tour_28123_T2.json,28123,straddle,,/online_decisions[0],55.81118647777928,0.3688135222207194
+experiments/D26_handoff_pilot/pilot_tour/tour_28123_T2.json,28123,straddle,,/online_decisions[2],55.93015001743679,0.24984998256321234
+experiments/D26_handoff_pilot/pilot_tour/tour_28123_T2.json,28123,straddle,,/online_decisions[4],55.56773780039018,0.6122621996098232
+experiments/D26_handoff_pilot/pilot_tour/tour_28123_T2.json,28123,straddle,,/online_decisions[6],55.39099807638083,0.7890019236191677
+experiments/D26_handoff_pilot/pilot_tour/tour_28123_T2.json,28123,straddle,,/online_decisions[8],55.54541406570324,0.6345859342967586
+experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json,29889,straddle,,/online_decisions[0],55.62483881553085,0.5551611844691493
+experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json,29889,straddle,,/online_decisions[2],55.95334708825672,0.22665291174327962
+experiments/D26_handoff_pilot/tour_dev/tour_29889_st.json,29889,straddle,,/online_decisions[4],55.585479978724166,0.5945200212758337
+experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json,29899,c1,,/online_decisions[0],55.18530092471143,0.9946990752885725
+experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json,29899,c1,,/online_decisions[2],55.272972554924735,0.9070274450752649
+experiments/D26_handoff_pilot/tour_dev/tour_29899_c1.json,29899,c1,,/online_decisions[4],55.35302475712493,0.8269752428750721
+experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json,29878,c1,,/online_decisions[0],55.20063176063945,0.9793682393605465
+experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json,29878,c1,,/online_decisions[2],55.27277568498567,0.9072243150143322
+experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json,29878,c1,,/online_decisions[4],55.29267646624977,0.8873235337502265
+experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json,29878,c1,,/online_decisions[6],55.06239181178689,1.1176081882131115
+experiments/D26_handoff_pilot/tour_dev2/tour_29878_c1.json,29878,c1,,/online_decisions[8],56.72525751753543,-0.5452575175354326
+experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json,29889,straddle,,/online_decisions[2],55.94463008924504,0.2353699107549616
+experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json,29889,straddle,,/online_decisions[4],55.543051009054565,0.6369489909454344
+experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json,29889,straddle,,/online_decisions[6],55.408556996427684,0.7714430035723154
+experiments/D26_handoff_pilot/tour_dev2/tour_29889_straddle.json,29889,straddle,,/online_decisions[8],63.21814913222666,-7.038149132226657
+experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json,29890,straddle,,/online_decisions[0],55.71392602119377,0.4660739788062287
+experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json,29890,straddle,,/online_decisions[2],55.899829661575836,0.2801703384241634
+experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json,29890,straddle,,/online_decisions[4],55.532789677443354,0.6472103225566457
+experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json,29890,straddle,,/online_decisions[6],55.38573779869185,0.7942622013081504
+experiments/D26_handoff_pilot/tour_dev2/tour_29890_straddle.json,29890,straddle,,/online_decisions[8],64.12630722096485,-7.946307220964847
+experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json,29899,c1,,/online_decisions[2],55.261985714705645,0.9180142852943547
+experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json,29899,c1,,/online_decisions[4],55.299876610944224,0.8801233890557754
+experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json,29899,c1,,/online_decisions[6],55.0395460627099,1.140453937290097
+experiments/D26_handoff_pilot/tour_dev2/tour_29899_c1.json,29899,c1,,/online_decisions[8],56.68678340920884,-0.5067834092088432
+experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json,29889,straddle,,/online_decisions[0],55.62382431271716,0.5561756872828383
+experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json,29889,straddle,,/online_decisions[2],55.95372181042149,0.2262781895785082
+experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json,29889,straddle,,/online_decisions[4],55.63708046865422,0.5429195313457811
+experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json,29889,straddle,,/online_decisions[6],55.3904969707213,0.7895030292786984
+experiments/D26_handoff_pilot/tour_dev3/tour_29889_straddle.json,29889,straddle,,/online_decisions[8],55.55447063449917,0.6255293655008316
+experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json,29899,c1,,/online_decisions[0],55.19193145948654,0.9880685405134599
+experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json,29899,c1,,/online_decisions[2],55.26478996981159,0.9152100301884118
+experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json,29899,c1,,/online_decisions[4],55.27422265697194,0.9057773430280562
+experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json,29899,c1,,/online_decisions[6],55.14417390494597,1.035826095054027
+experiments/D26_handoff_pilot/tour_dev3/tour_29899_c1.json,29899,c1,,/online_decisions[8],55.192724072109684,0.987275927890316
+experiments/D26_handoff_pilot/tour_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[0],55.64000865490411,0.539991345095892
+experiments/D26_handoff_pilot/tour_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[2],55.753715990851,0.42628400914900055
+experiments/D26_handoff_pilot/tour_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[4],45.12567645372572,11.054323546274283
+experiments/D26_handoff_pilot/tour_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[0],55.249302008324634,0.9306979916753662
+experiments/D26_handoff_pilot/tour_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[2],55.66988236107906,0.5101176389209385
+experiments/D26_handoff_pilot/tour_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[4],30.464504908259915,25.715495091740085
+experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json,29889,straddle,,/online_decisions[2],55.89088100456325,0.2891189954367519
+experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json,29889,straddle,,/online_decisions[4],55.59832078189368,0.5816792181063164
+experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json,29889,straddle,,/online_decisions[6],55.38523697435799,0.7947630256420126
+experiments/D26_handoff_pilot/tour_dev5/tour_29889_straddle.json,29889,straddle,,/online_decisions[8],55.53079677638539,0.649203223614613
+experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json,29899,c1,,/online_decisions[2],55.26382156414159,0.9161784358584129
+experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json,29899,c1,,/online_decisions[4],55.277453467627254,0.902546532372746
+experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json,29899,c1,,/online_decisions[6],55.103061999336965,1.0769380006630342
+experiments/D26_handoff_pilot/tour_dev5/tour_29899_c1.json,29899,c1,,/online_decisions[8],55.1257722635748,1.0542277364251973
+experiments/D26_handoff_pilot/tour_dev6/tour_29878_c1.json,29878,c1,,/online_decisions[0],55.180807878889965,0.9991921211100347
+experiments/D26_handoff_pilot/tour_dev6/tour_29878_c1.json,29878,c1,,/online_decisions[2],55.241970155117926,0.9380298448820739
+experiments/D26_handoff_pilot/tour_dev6/tour_29878_c1.json,29878,c1,,/online_decisions[4],55.20712027001864,0.9728797299813579
+experiments/D26_handoff_pilot/tour_dev6/tour_29878_c1.json,29878,c1,,/online_decisions[6],55.075815833858876,1.104184166141124
+experiments/D26_handoff_pilot/tour_dev6/tour_29878_c1.json,29878,c1,,/online_decisions[8],55.147525348332394,1.0324746516676058
+experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json,29889,straddle,,/online_decisions[0],55.58247214775426,0.5975278522457401
+experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json,29889,straddle,,/online_decisions[2],55.83088100329941,0.34911899670058943
+experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json,29889,straddle,,/online_decisions[4],55.59451477447322,0.5854852255267815
+experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json,29889,straddle,,/online_decisions[6],55.40409429009455,0.7759057099054516
+experiments/D26_handoff_pilot/tour_dev6/tour_29889_straddle.json,29889,straddle,,/online_decisions[8],55.50299364056613,0.677006359433868
+experiments/D26_handoff_pilot/tour_dev6/tour_29890_straddle.json,29890,straddle,,/online_decisions[0],55.67207287352237,0.5079271264776324
+experiments/D26_handoff_pilot/tour_dev6/tour_29890_straddle.json,29890,straddle,,/online_decisions[2],55.813387330339054,0.3666126696609453
+experiments/D26_handoff_pilot/tour_dev6/tour_29890_straddle.json,29890,straddle,,/online_decisions[4],55.59552885988674,0.5844711401132585
+experiments/D26_handoff_pilot/tour_dev6/tour_29890_straddle.json,29890,straddle,,/online_decisions[6],55.411707257010406,0.768292742989594
+experiments/D26_handoff_pilot/tour_dev6/tour_29890_straddle.json,29890,straddle,,/online_decisions[8],55.50939142252532,0.6706085774746811
+experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json,29899,c1,,/online_decisions[0],55.18997484158048,0.9900251584195203
+experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json,29899,c1,,/online_decisions[2],55.26049628377771,0.9195037162222874
+experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json,29899,c1,,/online_decisions[4],55.35754958589112,0.8224504141088786
+experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json,29899,c1,,/online_decisions[6],55.110479611545856,1.0695203884541442
+experiments/D26_handoff_pilot/tour_dev6/tour_29899_c1.json,29899,c1,,/online_decisions[8],55.15607174346094,1.0239282565390582
+experiments/D26_handoff_pilot/turn_dev1/tour_29878_c1.json,29878,c1,,/online_decisions[6],55.2673485781975,0.9126514218025008
+experiments/D26_handoff_pilot/turn_dev1/tour_29878_c1.json,29878,c1,,/online_decisions[8],55.263332477006486,0.9166675229935137
+experiments/D26_handoff_pilot/turn_dev1/tour_29899_c1.json,29899,c1,,/online_decisions[6],55.24988649526546,0.9301135047345426
+experiments/D26_handoff_pilot/turn_dev1/tour_29899_c1.json,29899,c1,,/online_decisions[8],55.232448555954534,0.947551444045466
+experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json,29889,straddle,,/online_decisions[6],55.60735061496564,0.5726493850343601
+experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json,29889,straddle,,/online_decisions[8],55.59593430268815,0.5840656973118499
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[0],55.70390780552255,0.4760921944774523
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[2],56.12625294746766,0.053747052532337136
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[4],55.62658989545848,0.5534101045415198
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[6],55.52626364665609,0.6537363533439091
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/online_decisions[8],55.79910018653862,0.380899813461383
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[0],55.22154339922571,0.9584566007742907
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[2],55.119776239182585,1.060223760817415
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[4],55.18372112505482,0.9962788749451832
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[6],55.06043490985039,1.1195650901496066
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/online_decisions[8],55.107059136629296,1.0729408633707038
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/online_decisions[0],55.241368371532516,0.9386316284674834
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/online_decisions[2],55.11471578624182,1.0652842137581828
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/online_decisions[4],55.19579248487811,0.9842075151218879
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/online_decisions[6],55.13752370692677,1.0424762930732285
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/online_decisions[8],55.12672470264103,1.0532752973589723
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/online_decisions[0],55.81899977524251,0.3610002247574897
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/online_decisions[2],56.062701590994685,0.11729840900531485
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/online_decisions[4],55.661731292297915,0.5182687077020844
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/online_decisions[6],55.55651823862327,0.6234817613767305
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/online_decisions[8],55.755259009151246,0.42474099084875405
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/online_decisions[0],55.25192165315518,0.9280783468448206
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/online_decisions[2],55.15395067885885,1.0260493211411514
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/online_decisions[4],55.15452264190233,1.0254773580976675
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/online_decisions[6],55.08457036677382,1.095429633226182
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/online_decisions[8],55.09207031533582,1.0879296846641822
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/online_decisions[0],55.76832844758916,0.4116715524108372
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/online_decisions[2],56.02680192963808,0.1531980703619169
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/online_decisions[4],55.66555096474261,0.5144490352573925
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/online_decisions[6],55.54704593151456,0.6329540684854393
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/online_decisions[8],55.82265013375734,0.3573498662426573
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/online_decisions[0],55.32574482285574,0.8542551771442604
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/online_decisions[2],55.10385755455579,1.0761424454442121
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/online_decisions[4],55.158765525577394,1.0212344744226058
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/online_decisions[6],55.13404812145761,1.0459518785423896
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/online_decisions[8],55.16826985811241,1.0117301418875897
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/online_decisions[0],55.744854538394435,0.4351454616055648
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/online_decisions[2],55.700350452553906,0.479649547446094
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/online_decisions[4],55.59869520746122,0.5813047925387806
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/online_decisions[6],55.90853379815537,0.2714662018446319
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/online_decisions[8],55.59923587587686,0.5807641241231423
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json,28135,c1,"{'id': 'TF1', 'op': 1, 'op_kind': 'b_receive'}",/online_decisions[0],70.03321698812151,-13.85321698812151
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json,28135,c1,"{'id': 'TF1', 'op': 1, 'op_kind': 'b_receive'}",/online_decisions[1],55.19172766105133,0.9882723389486685
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json,28135,c1,"{'id': 'TF1', 'op': 1, 'op_kind': 'b_receive'}",/online_decisions[3],55.17856385277362,1.0014361472263786
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json,28136,straddle,"{'id': 'TF1', 'op': 4, 'op_kind': 'b_receive'}",/online_decisions[0],55.61831773580924,0.5616822641907575
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json,28136,straddle,"{'id': 'TF1', 'op': 4, 'op_kind': 'b_receive'}",/online_decisions[2],69.94869795040172,-13.768697950401723
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json,28136,straddle,"{'id': 'TF1', 'op': 4, 'op_kind': 'b_receive'}",/online_decisions[3],55.88123518004198,0.2987648199580164
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json,28136,straddle,"{'id': 'TF1', 'op': 4, 'op_kind': 'b_receive'}",/online_decisions[5],55.839616657108465,0.3403833428915348
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json,28137,c1,"{'id': 'TF2', 'op': 6, 'op_kind': 'b_receive'}",/online_decisions[0],55.31972902645138,0.8602709735486229
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json,28137,c1,"{'id': 'TF2', 'op': 6, 'op_kind': 'b_receive'}",/online_decisions[2],55.274944450487936,0.9050555495120634
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json,28137,c1,"{'id': 'TF2', 'op': 6, 'op_kind': 'b_receive'}",/online_decisions[4],69.90485035722067,-13.724850357220667
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json,28137,c1,"{'id': 'TF2', 'op': 6, 'op_kind': 'b_receive'}",/online_decisions[5],69.93448499367943,-13.754484993679434
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json,28138,straddle,"{'id': 'TF2', 'op': 7, 'op_kind': 'b_receive'}",/online_decisions[0],55.740669317445935,0.4393306825540648
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json,28138,straddle,"{'id': 'TF2', 'op': 7, 'op_kind': 'b_receive'}",/online_decisions[2],55.53263795077488,0.6473620492251229
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json,28138,straddle,"{'id': 'TF2', 'op': 7, 'op_kind': 'b_receive'}",/online_decisions[4],69.9630601495515,-13.783060149551495
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json,28138,straddle,"{'id': 'TF2', 'op': 7, 'op_kind': 'b_receive'}",/online_decisions[5],69.99075495552843,-13.81075495552843
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28139_c1_TF3.json,28139,c1,"{'id': 'TF3', 'op': 3, 'op_kind': 'turn'}",/online_decisions[0],55.19882881378181,0.9811711862181909
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json,28140,straddle,"{'id': 'TF3', 'op': 9, 'op_kind': 'turn'}",/online_decisions[0],55.618502180071886,0.561497819928114
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json,28140,straddle,"{'id': 'TF3', 'op': 9, 'op_kind': 'turn'}",/online_decisions[2],55.818542231819116,0.36145776818088393
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json,28140,straddle,"{'id': 'TF3', 'op': 9, 'op_kind': 'turn'}",/online_decisions[4],55.48712738362845,0.6928726163715524
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28141_c1_TF4.json,28141,c1,"{'id': 'TF4', 'op': 6, 'op_kind': 'turn'}",/online_decisions[0],55.1407305154877,1.0392694845123032
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28141_c1_TF4.json,28141,c1,"{'id': 'TF4', 'op': 6, 'op_kind': 'turn'}",/online_decisions[2],55.09301258270668,1.0869874172933223
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28142_straddle_TF4.json,28142,straddle,"{'id': 'TF4', 'op': 9, 'op_kind': 'turn'}",/online_decisions[0],55.64161610486872,0.5383838951312825
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28142_straddle_TF4.json,28142,straddle,"{'id': 'TF4', 'op': 9, 'op_kind': 'turn'}",/online_decisions[2],55.7296137968274,0.4503862031725987
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28142_straddle_TF4.json,28142,straddle,"{'id': 'TF4', 'op': 9, 'op_kind': 'turn'}",/online_decisions[4],55.91706235536246,0.2629376446375389
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28143_c1_TF5.json,28143,c1,"{'id': 'TF5', 'op': 5, 'op_kind': 'b_receive'}",/online_decisions[0],55.19790871997006,0.9820912800299411
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28143_c1_TF5.json,28143,c1,"{'id': 'TF5', 'op': 5, 'op_kind': 'b_receive'}",/online_decisions[2],4.370085240605572,51.80991475939443
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28143_c1_TF5.json,28143,c1,"{'id': 'TF5', 'op': 5, 'op_kind': 'b_receive'}",/online_decisions[3],4.369581663403558,51.81041833659644
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28144_straddle_TF5.json,28144,straddle,"{'id': 'TF5', 'op': 5, 'op_kind': 'b_receive'}",/online_decisions[0],55.854616509661255,0.32538349033874425
+experiments/D28_g4_planner/seq_dev/faults/tour_28130_c1_TF1.json,28130,c1,"{'id': 'TF1', 'op': 2, 'op_kind': 'b_receive'}",/online_decisions[0],69.92019648935077,-13.740196489350772
+experiments/D28_g4_planner/seq_dev/faults/tour_28130_c1_TF1.json,28130,c1,"{'id': 'TF1', 'op': 2, 'op_kind': 'b_receive'}",/online_decisions[1],55.407363286917594,0.7726367130824059
+experiments/D28_g4_planner/seq_dev/faults/tour_28130_c1_TF1.json,28130,c1,"{'id': 'TF1', 'op': 2, 'op_kind': 'b_receive'}",/online_decisions[3],55.073720380215335,1.1062796197846652
+experiments/D28_g4_planner/seq_dev/faults/tour_28131_c1_TF2.json,28131,c1,"{'id': 'TF2', 'op': 2, 'op_kind': 'b_receive'}",/online_decisions[0],69.92020072003982,-13.740200720039816
+experiments/D28_g4_planner/seq_dev/faults/tour_28131_c1_TF2.json,28131,c1,"{'id': 'TF2', 'op': 2, 'op_kind': 'b_receive'}",/online_decisions[1],69.9478988069844,-13.767898806984398
+experiments/D28_g4_planner/seq_dev/faults/tour_28132_c1_TF3.json,28132,c1,"{'id': 'TF3', 'op': 4, 'op_kind': 'turn'}",/online_decisions[0],55.370962298827436,0.8090377011725636
+experiments/D28_g4_planner/seq_dev/faults/tour_28133_c1_TF4.json,28133,c1,"{'id': 'TF4', 'op': 4, 'op_kind': 'turn'}",/online_decisions[0],55.36614744867317,0.813852551326832
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/online_decisions[0],55.19983199134844,0.9801680086515603
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/online_decisions[2],55.09687680299723,1.0831231970027702
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/online_decisions[4],55.10284759874439,1.07715240125561
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/online_decisions[6],55.119404820821146,1.0605951791788542
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/online_decisions[8],55.14106645679418,1.0389335432058218
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/online_decisions[10],55.04850729161346,1.1314927083865385
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/online_decisions[12],55.07273406378012,1.107265936219882
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[0],55.8859270609985,0.2940729390015022
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[2],55.85767723112254,0.3223227688774628
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[4],55.74442726742882,0.4355727325711811
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[6],55.577479678943334,0.6025203210566659
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[8],55.7073222715863,0.47267772841370004
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[10],55.57124468896369,0.6087553110363118
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[12],55.463452589078784,0.7165474109212155
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/online_decisions[14],55.40835812278943,0.7716418772105698
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/online_decisions[0],55.21620772211378,0.9637922778862205
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/online_decisions[2],55.0090140464932,1.1709859535068006
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/online_decisions[4],55.23251113513169,0.947488864868312
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/online_decisions[6],55.066250957188586,1.1137490428114134
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/online_decisions[8],55.1705543157652,1.009445684234798
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/online_decisions[10],55.053017356240325,1.1269826437596748
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/online_decisions[12],55.154341026523625,1.025658973476375
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json,28148,straddle,,/online_decisions[0],55.62294092214358,0.5570590778564224
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json,28148,straddle,,/online_decisions[2],56.103257455722535,0.07674254427746519
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json,28148,straddle,,/online_decisions[4],55.68822187500919,0.49177812499080886
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json,28148,straddle,,/online_decisions[6],55.68109582741077,0.4989041725892278
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/online_decisions[0],55.339951811019134,0.840048188980866
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/online_decisions[2],55.14160165514541,1.038398344854592
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/online_decisions[4],55.14290569522465,1.0370943047753514
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/online_decisions[6],55.159032928198314,1.0209670718016852
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/online_decisions[8],4.370847919463943,51.80915208053606
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/online_decisions[9],4.370538288781576,51.809461711218425
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json,28150,straddle,,/online_decisions[0],55.6053662113835,0.5746337886165023
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json,28150,straddle,,/online_decisions[2],55.65734603518587,0.5226539648141326
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json,28150,straddle,,/online_decisions[4],55.581209316054206,0.5987906839457935

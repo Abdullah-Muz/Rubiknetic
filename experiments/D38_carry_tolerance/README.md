@@ -56,6 +56,10 @@ loosening only the end-grasp atol removes the failure, and whether it changes an
   atol.
 
 ### Regression over all committed compiled carries
+
+**Correction, 2026-12-24:** this page calls the compiled plans "committed". That was wrong when it was written. Of the 264 plans only 9 were in the repository then; 255 were git-ignored.
+All of them are committed since 2026-12-24 (`31e0c94c`, `19031bcd`, branch `g7-repro-guide`). The results did not change. See `docs/REPRODUCE.md` §7.3.
+
 - 264 plan files → **1,133 carry ops → 47 distinct exact inputs.** The 47 inputs cover 5 edges.
 - **1e-6 recomputation vs the records: 1,133/1,133 ops match (ok/fail, fail string, Qc).** For the 1,097 ops recorded
   as passing, the number of branches matches (1,097/1,097), and the recorded path equals `alts[branch]` with

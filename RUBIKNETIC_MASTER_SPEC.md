@@ -2,7 +2,7 @@
 
 **Version:** 1.0 (planning baseline)  
 **Date:** 2026-11-12  
-**Status:** Architecture decisions approved; research and physics feasibility **not yet validated**  
+**Status:** Architecture decisions approved; physics feasibility validated in simulation at gate G1 (P-95) and two-arm contact turning at G2 (P-144); later gates in progress (see `docs/DECISION_LOG.md`; status line updated under P-216)  
 **Scope authority:** This document; approved changes are recorded in `docs/DECISION_LOG.md`.
 
 ## 1. Mission and engineering thesis

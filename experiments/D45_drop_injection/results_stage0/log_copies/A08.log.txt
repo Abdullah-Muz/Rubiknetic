@@ -1,0 +1,8 @@
+D45 trial A08 (AD: A/D: TF5 at an E_z b_receive (A's ramped release after H1, before B closes))
+  executor seq_tour seed 28101 hold straddle --plan /mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/batch/seq_178025.json fault TF5 fault_op 4 stop_after 3 constants {} hook None
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+D45 A08: label partial_load (rests), prefix None, stop-and-report none, wall 1414 s -> /mnt/c/dev/Rubiknetic/experiments/D45_drop_injection/runs/A08
+A08 exit 0

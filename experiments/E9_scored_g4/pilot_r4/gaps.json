@@ -1,0 +1,163 @@
+{
+ "rule": "touching, not measured, not reached or below 5 mm: the work stops, the user decides; no plan is replaced",
+ "to_ask_about": [],
+ "plans": {
+  "528173": {
+   "plan_sha256": "f4036a75343b1dda33c199eaaa39bd5a40a8b059c66e14a27ad18a286a47dc0d",
+   "with_the_angle": {
+    "2": 12.16,
+    "10": 12.09,
+    "14": 12.08
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 2, step 2, B's way to the turn: 14.46 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 57,
+   "to_ask_about": []
+  },
+  "528174": {
+   "plan_sha256": "5cfdb440b34c04b9b48e4b130e9d5b2a12b1461ffd2a3669a9a561e807226948",
+   "with_the_angle": {
+    "10": 12.12
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 10, step 17, B's way to the turn: 14.564 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 19,
+   "to_ask_about": []
+  },
+  "528175": {
+   "plan_sha256": "eb63e58a39f16d48e4e071c5fd96f7859094741ff1bd88b0626d27c976f83e46",
+   "with_the_angle": {
+    "4": 13.84,
+    "18": 12.12
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 28,
+   "to_ask_about": []
+  },
+  "528176": {
+   "plan_sha256": "9aa011551ac278851ded176ea023fc9332e5eb7641a1bc7c1d7b4f9e57f5ff00",
+   "with_the_angle": {
+    "2": 12.16,
+    "14": 13.62
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 2, step 2, B's way to the turn: 14.46 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 34,
+   "to_ask_about": []
+  },
+  "528177": {
+   "plan_sha256": "be02f4db75e66e2755987db6723dcb744d46bf0e084d3079b553f85c311323a5",
+   "with_the_angle": {
+    "2": 12.16,
+    "6": 12.08,
+    "10": 12.13
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 2, step 2, B's way to the turn: 14.46 mm",
+     "after receive 10, step 15, B's way to the turn: 14.58 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 57,
+   "to_ask_about": []
+  },
+  "528178": {
+   "plan_sha256": "21c67940930249632fc26a990ff8cca36e3c401c92079483ece2bd33ed03794a",
+   "with_the_angle": {
+    "4": 12.14,
+    "8": 12.04,
+    "10": 12.14,
+    "14": 13.63,
+    "16": 12.06
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 4, step 6, B's way to the turn: 14.439 mm",
+     "after receive 10, step 16, B's way to the turn: 14.54 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 85,
+   "to_ask_about": []
+  },
+  "528179": {
+   "plan_sha256": "5f8fd3eb6dc339ba2efe255a6a82250b53c2b0bc6959aa2075ed2ad666b745b9",
+   "with_the_angle": {
+    "8": 12.05,
+    "14": 12.14
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 14, step 22, B's way to the turn: 14.439 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 38,
+   "to_ask_about": []
+  },
+  "528180": {
+   "plan_sha256": "5cc81c690ec3d29e2f5d527fce2974836ef7580e8ec62744a5295086be0b0e6d",
+   "with_the_angle": {
+    "8": 12.18,
+    "12": 13.55,
+    "16": 12.15,
+    "18": 12.12
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 8, step 11, B's way to the turn: 14.478 mm",
+     "after receive 16, step 24, B's way to the turn: 14.442 mm",
+     "after receive 18, step 27, B's way to the turn: 14.498 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 66,
+   "to_ask_about": []
+  },
+  "528181": {
+   "plan_sha256": "f732d75922c09039c514ea087ae152e0e3d87790718493771fb83663366187b1",
+   "with_the_angle": {
+    "2": 13.91,
+    "12": 12.08,
+    "18": 12.09
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 47,
+   "to_ask_about": []
+  },
+  "528182": {
+   "plan_sha256": "ecf889e23d25caa9350ade51108fd3f1ae2fba9a6e4bd2b8b83a340c1f40f2ca",
+   "with_the_angle": {
+    "10": 12.14,
+    "16": 12.09
+   },
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "after receive 10, step 16, B's way to the turn: 14.558 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "paths_after_an_aimed_receive": 32,
+   "to_ask_about": []
+  }
+ }
+}

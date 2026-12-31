@@ -1,0 +1,48 @@
+{
+ "tours": 26,
+ "carries": 132,
+ "carries_with_joint_2_above_116": 17,
+ "tours_with_such_a_carry": 10,
+ "largest_joint_2_deg": 120.0,
+ "joints_outside_the_range": {
+  "joint 2, in carry": 17,
+  "joint 2, in b_receive": 17,
+  "joint 2, in a_receive": 17
+ },
+ "half_turns": {
+  "D10": 11,
+  "PR2": 20,
+  "PR3": 20
+ },
+ "turns": {
+  "D10": 24,
+  "PR2": 56,
+  "PR3": 60
+ },
+ "per_round": {
+  "D10": {
+   "tours": 6,
+   "carries": 28,
+   "carries_above": 2,
+   "tours_above": 2
+  },
+  "PR2": {
+   "tours": 10,
+   "carries": 53,
+   "carries_above": 6,
+   "tours_above": 3
+  },
+  "PR3": {
+   "tours": 10,
+   "carries": 51,
+   "carries_above": 9,
+   "tours_above": 5
+  }
+ },
+ "peak_speed_way_back_deg_per_s": {
+  "90": 141.4,
+  "180": 282.7,
+  "270": 424.1,
+  "360": 565.5
+ }
+}

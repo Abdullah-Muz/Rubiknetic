@@ -1,0 +1,104 @@
+{
+ "seed": 50676,
+ "arm": "cage",
+ "mode": "start",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006
+ },
+ "spec": {
+  "seed": 50676,
+  "mis_bound_deg": 5.020047229710152,
+  "overrides": {
+   "misalign_override": {
+    "U": 2.8595759712850324,
+    "D": 4.011800917942527,
+    "F": 4.013947625460976,
+    "B": -4.94360243770725,
+    "L": 3.744361013974051,
+    "R": 3.3721882531258762
+   }
+  },
+  "moves": "U U U'"
+ },
+ "void": true,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.1909752406704962,
+  "pad_split_N": {
+   "pad22_D": 11.615,
+   "pad22_E": 9.213,
+   "pad28_D": 7.941,
+   "pad28_E": 12.885
+  },
+  "split_frac": 0.5881802716430584,
+  "t0_offset_world_mm": [
+   -0.6338,
+   0.4719,
+   -0.0634
+  ],
+  "t0_offset_axial_mm": -0.6337800948389427,
+  "t0_offset_norm_mm": 0.7927043608401559,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8837568912105317,
+   "stand_load_after_grasp_N": 1.1755825478815594,
+   "settle_on_stand_mm": 1.9530860249834636,
+   "settle_rot_deg": 2.559509611170818,
+   "grasp_shift_mm": 1.8374099361895602,
+   "grasp_rot_deg": 2.4044848668911656,
+   "stand_drop_shift_mm": 0.1400784855218448,
+   "stand_drop_rot_deg": 0.017999413172000028,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 0.792704360840156
+  },
+  "start_contacts": {
+   "pen_cubie": 0.509729033145665,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [
+   "start: cubie penetration 0.510 mm"
+  ],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.30235870149097915,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.00443,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.6384408466369949
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00379,
+     2e-05
+    ]
+   ]
+  ]
+ },
+ "wall_s": 97.34811351699864
+}

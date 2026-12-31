@@ -1,0 +1,111 @@
+{
+ "seed": 50315,
+ "cand": "cage",
+ "shift": 0.006,
+ "qcage": 0.3,
+ "tag": "t0_cagerc_50315",
+ "spec": {
+  "seed": 50315,
+  "mis_bound_deg": 3.940239258992432,
+  "overrides": {
+   "misalign_override": {
+    "U": -2.609328593918905,
+    "D": 0.62090993716689,
+    "F": -1.3546169410243487,
+    "B": 2.880077955981071,
+    "L": -2.2334895525979843,
+    "R": -1.4165264323380855
+   }
+  },
+  "moves": "U' U' U2"
+ },
+ "t0only": true,
+ "model_edit": {},
+ "wall_s": 101.09260203596205,
+ "delta0_deg": 0.21316311822044634,
+ "delta0_t0_deg": 0.21316311822044634,
+ "delta0_vec_core_deg": [
+  0.081,
+  -0.197,
+  -0.0
+ ],
+ "pad_split_N": {
+  "pad22_D": 11.01,
+  "pad22_E": 8.99,
+  "pad28_D": 7.25,
+  "pad28_E": 12.75
+ },
+ "core_offset_world_mm": [
+  -0.979,
+  -0.018,
+  0.102
+ ],
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8833307522678371,
+  "stand_load_after_grasp_N": 1.1281173526307915,
+  "settle_on_stand_mm": 0.6173193876574404,
+  "settle_rot_deg": 0.1487731220327802,
+  "grasp_shift_mm": 1.4405528344078904,
+  "grasp_rot_deg": 0.3238578672783248,
+  "stand_drop_shift_mm": 1.359328001817414,
+  "stand_drop_rot_deg": 0.09991917676295466,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 0.9841285856854883
+ },
+ "start_contacts": {
+  "pen_cubie": 0.09319722960773459,
+  "robot_cube_nonpad": 0,
+  "arm_arm": 0,
+  "robot_table": 0,
+  "robot_stand": 0,
+  "robot_block": 0,
+  "cube_stand": 0
+ },
+ "events": [
+  [
+   "cage",
+   2.6000000000000356,
+   0.30235870149097904,
+   0.0
+  ],
+  [
+   "shiftA",
+   3.1000000000002026,
+   0.006,
+   [
+    -5e-05,
+    0.00449,
+    -2e-05
+   ]
+  ],
+  [
+   "pushed",
+   3.3000000000002694,
+   0.5472252247811079
+  ],
+  [
+   "shiftA",
+   3.8000000000004364,
+   -1.0,
+   [
+    6e-05,
+    -0.00388,
+    2e-05
+   ]
+  ],
+  [
+   "recentred",
+   6.199999999999283,
+   [
+    0.78,
+    0.47
+   ]
+  ]
+ ],
+ "pass": null,
+ "fail_reasons": null,
+ "per_move": [],
+ "trial": {}
+}

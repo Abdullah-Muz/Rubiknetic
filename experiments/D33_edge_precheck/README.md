@@ -73,6 +73,9 @@ A's gripper deviates up to 1.99 mm from its planned path during the carry (p95 โ
 
 ## Limits
 
+**Correction, 2026-12-24:** this page calls the compiled plans "committed". That was wrong when it was written. Of the 109 plans used here only 9 were in the repository then; the 100 of `batch` were git-ignored.
+All of them are committed since 2026-12-24 (`31e0c94c`, `19031bcd`, branch `g7-repro-guide`). The results did not change. See `docs/REPRODUCE.md` ยง7.3.
+
 Static geometry only: no dynamics, contact or controller tracking; hull vs mesh distances differ by up to 5.6 mm
 (edge 6); start postures limited to those in committed compiled plans; the stand box comes from `two_arm.build`
 dimensions; the downstream check covers one step.

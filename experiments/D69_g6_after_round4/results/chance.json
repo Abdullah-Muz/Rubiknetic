@@ -1,0 +1,506 @@
+{
+ "operations of a solve": {
+  "short solve (ten made-up plans of ten turns, mean)": {
+   "handoff": 29.0,
+   "carry": 9.0,
+   "quarter turn": 7.0,
+   "early half turn": 1.0,
+   "late half turn": 2.0
+  },
+  "long solve 880021 (19 turns)": {
+   "handoff": 58.0,
+   "carry": 18.0,
+   "quarter turn": 11.0,
+   "early half turn": 1.0,
+   "late half turn": 7.0
+  },
+  "long solve 880020 (20 turns)": {
+   "handoff": 62.0,
+   "carry": 22.0,
+   "quarter turn": 9.0,
+   "early half turn": 2.0,
+   "late half turn": 9.0
+  }
+ },
+ "records": {
+  "round 4 alone (today's robot, ten tours)": {
+   "handoff": {
+    "failed": 0,
+    "of": 166,
+    "rate at most (one-sided 95 %)": 0.0179,
+    "95 % range": [
+     0.0,
+     0.022
+    ]
+   },
+   "carry": {
+    "failed": 0,
+    "of": 47,
+    "rate at most (one-sided 95 %)": 0.0618,
+    "95 % range": [
+     0.0,
+     0.0755
+    ]
+   },
+   "quarter turn": {
+    "failed": 0,
+    "of": 33,
+    "rate at most (one-sided 95 %)": 0.0868,
+    "95 % range": [
+     0.0,
+     0.1058
+    ]
+   },
+   "early half turn": {
+    "failed": 0,
+    "of": 15,
+    "rate at most (one-sided 95 %)": 0.181,
+    "95 % range": [
+     0.0,
+     0.218
+    ]
+   },
+   "late half turn": {
+    "failed": 0,
+    "of": 12,
+    "rate at most (one-sided 95 %)": 0.2209,
+    "95 % range": [
+     0.0,
+     0.2646
+    ]
+   },
+   "one turn of any kind": {
+    "failed": 0,
+    "of": 60,
+    "rate at most (one-sided 95 %)": 0.0487
+   },
+   "any operation": {
+    "failed": 0,
+    "of": 273,
+    "rate at most (one-sided 95 %)": 0.01091
+   }
+  },
+  "aimed tours: step 3 and round 4 (20)": {
+   "handoff": {
+    "failed": 0,
+    "of": 338,
+    "rate at most (one-sided 95 %)": 0.0088,
+    "95 % range": [
+     0.0,
+     0.0109
+    ]
+   },
+   "carry": {
+    "failed": 0,
+    "of": 91,
+    "rate at most (one-sided 95 %)": 0.0324,
+    "95 % range": [
+     0.0,
+     0.0397
+    ]
+   },
+   "quarter turn": {
+    "failed": 0,
+    "of": 66,
+    "rate at most (one-sided 95 %)": 0.0444,
+    "95 % range": [
+     0.0,
+     0.0544
+    ]
+   },
+   "early half turn": {
+    "failed": 0,
+    "of": 27,
+    "rate at most (one-sided 95 %)": 0.105,
+    "95 % range": [
+     0.0,
+     0.1277
+    ]
+   },
+   "late half turn": {
+    "failed": 1,
+    "of": 27,
+    "rate at most (one-sided 95 %)": 0.164,
+    "95 % range": [
+     0.0009,
+     0.1897
+    ]
+   },
+   "one turn of any kind": {
+    "failed": 1,
+    "of": 120,
+    "rate at most (one-sided 95 %)": 0.0389
+   },
+   "any operation": {
+    "failed": 1,
+    "of": 549,
+    "rate at most (one-sided 95 %)": 0.00861
+   }
+  },
+  "all one-layer tours since round 2 (35)": {
+   "handoff": {
+    "failed": 0,
+    "of": 582,
+    "rate at most (one-sided 95 %)": 0.0051,
+    "95 % range": [
+     0.0,
+     0.0063
+    ]
+   },
+   "carry": {
+    "failed": 0,
+    "of": 168,
+    "rate at most (one-sided 95 %)": 0.0177,
+    "95 % range": [
+     0.0,
+     0.0217
+    ]
+   },
+   "quarter turn": {
+    "failed": 0,
+    "of": 127,
+    "rate at most (one-sided 95 %)": 0.0233,
+    "95 % range": [
+     0.0,
+     0.0286
+    ]
+   },
+   "early half turn": {
+    "failed": 0,
+    "of": 46,
+    "rate at most (one-sided 95 %)": 0.063,
+    "95 % range": [
+     0.0,
+     0.0771
+    ]
+   },
+   "late half turn": {
+    "failed": 1,
+    "of": 37,
+    "rate at most (one-sided 95 %)": 0.1219,
+    "95 % range": [
+     0.0007,
+     0.1416
+    ]
+   },
+   "one turn of any kind": {
+    "failed": 1,
+    "of": 210,
+    "rate at most (one-sided 95 %)": 0.0224
+   },
+   "any operation": {
+    "failed": 1,
+    "of": 960,
+    "rate at most (one-sided 95 %)": 0.00493
+   }
+  }
+ },
+ "chance": {
+  "round 4 alone (today's robot, ten tours)": {
+   "short solve (ten made-up plans of ten turns, mean)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.591,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.851,
+     0.922
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.485,
+     0.69
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     1.0,
+     1.0,
+     0.541
+    ]
+   },
+   "long solve 880021 (19 turns)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.353,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.743,
+     0.861
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.25,
+     0.491
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     1.0,
+     1.0,
+     0.116
+    ]
+   },
+   "long solve 880020 (20 turns)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.319,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.725,
+     0.851
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.208,
+     0.446
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     1.0,
+     1.0,
+     0.063
+    ]
+   }
+  },
+  "aimed tours: step 3 and round 4 (20)": {
+   "short solve (ten made-up plans of ten turns, mean)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.66,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.846,
+     0.882
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.637,
+     0.768
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     0.927,
+     0.998,
+     0.657
+    ]
+   },
+   "long solve 880021 (19 turns)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.44,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.727,
+     0.787
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.376,
+     0.542
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     0.768,
+     0.994,
+     0.229
+    ]
+   },
+   "long solve 880020 (20 turns)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.407,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.707,
+     0.771
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.319,
+     0.484
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     0.712,
+     0.992,
+     0.151
+    ]
+   }
+  },
+  "all one-layer tours since round 2 (35)": {
+   "short solve (ten made-up plans of ten turns, mean)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.789,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.907,
+     0.929
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.757,
+     0.846
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     0.947,
+     0.999,
+     0.737
+    ]
+   },
+   "long solve 880021 (19 turns)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.625,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.828,
+     0.868
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.526,
+     0.662
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     0.825,
+     0.995,
+     0.343
+    ]
+   },
+   "long solve 880020 (20 turns)": {
+    "passes with at least, one rate for all (one-sided 95 %)": 0.598,
+    "mean, one rate for all: uniform and Jeffreys prior": [
+     0.814,
+     0.857
+    ],
+    "mean, by kind of operation: uniform and Jeffreys prior": [
+     0.466,
+     0.609
+    ],
+    "the late half turns alone: at the seen rate, and at its 95 % ends": [
+     0.781,
+     0.994,
+     0.253
+    ]
+   }
+  }
+ },
+ "what still fits: mean and 95 % range": {
+  "short solve (ten made-up plans of ten turns, mean)": {
+   "five kinds, uniform prior": [
+    0.64,
+    0.39,
+    0.85
+   ],
+   "two groups, uniform prior": [
+    0.78,
+    0.54,
+    0.95
+   ],
+   "five kinds, Jeffreys prior": [
+    0.77,
+    0.52,
+    0.94
+   ],
+   "two groups, Jeffreys prior": [
+    0.85,
+    0.62,
+    0.98
+   ]
+  },
+  "long solve 880021 (19 turns)": {
+   "five kinds, uniform prior": [
+    0.38,
+    0.11,
+    0.69
+   ],
+   "two groups, uniform prior": [
+    0.63,
+    0.3,
+    0.9
+   ],
+   "five kinds, Jeffreys prior": [
+    0.54,
+    0.2,
+    0.86
+   ],
+   "two groups, Jeffreys prior": [
+    0.74,
+    0.4,
+    0.96
+   ]
+  },
+  "long solve 880020 (20 turns)": {
+   "five kinds, uniform prior": [
+    0.32,
+    0.07,
+    0.65
+   ],
+   "two groups, uniform prior": [
+    0.62,
+    0.28,
+    0.9
+   ],
+   "five kinds, Jeffreys prior": [
+    0.48,
+    0.14,
+    0.83
+   ],
+   "two groups, Jeffreys prior": [
+    0.73,
+    0.38,
+    0.96
+   ]
+  }
+ },
+ "the same records, cut otherwise (uniform and Jeffreys prior)": {
+  "short solve (ten made-up plans of ten turns, mean)": {
+   "all turns one group, all handling one group": [
+    0.783,
+    0.85
+   ],
+   "the four kinds that never failed, alone": [
+    0.734,
+    0.855
+   ]
+  },
+  "long solve 880021 (19 turns)": {
+   "all turns one group, all handling one group": [
+    0.634,
+    0.739
+   ],
+   "the four kinds that never failed, alone": [
+    0.592,
+    0.768
+   ]
+  },
+  "long solve 880020 (20 turns)": {
+   "all turns one group, all handling one group": [
+    0.615,
+    0.725
+   ],
+   "the four kinds that never failed, alone": [
+    0.561,
+    0.747
+   ]
+  }
+ },
+ "after 20 more tours like round 4's without a failure": {
+  "short solve (ten made-up plans of ten turns, mean)": {
+   "mean, by kind of operation": [
+    0.791,
+    0.872
+   ],
+   "late half turns alone, at least (one-sided 95 %)": 0.829
+  },
+  "long solve 880021 (19 turns)": {
+   "mean, by kind of operation": [
+    0.591,
+    0.719
+   ],
+   "late half turns alone, at least (one-sided 95 %)": 0.518
+  },
+  "long solve 880020 (20 turns)": {
+   "mean, by kind of operation": [
+    0.537,
+    0.673
+   ],
+   "late half turns alone, at least (one-sided 95 %)": 0.429
+  }
+ },
+ "late aimed half turns, twist in degrees": [
+  0.11,
+  0.14,
+  0.25,
+  0.26,
+  0.26,
+  0.37,
+  0.37,
+  0.43,
+  0.45,
+  0.47,
+  0.5,
+  0.61,
+  0.67,
+  0.67,
+  0.74,
+  0.75,
+  0.79,
+  0.81,
+  0.84,
+  0.93,
+  1.02,
+  1.17,
+  1.18,
+  1.6,
+  1.71,
+  1.78,
+  2.12
+ ],
+ "chance of more than 2 degrees by a curve through the mean square (2 and 3 directions)": [
+  0.0101,
+  0.0032
+ ]
+}

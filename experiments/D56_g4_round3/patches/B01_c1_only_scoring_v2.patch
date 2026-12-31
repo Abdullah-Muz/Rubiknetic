@@ -1,0 +1,420 @@
+diff --git a/experiments/E9_scored_g4/criteria.py b/experiments/E9_scored_g4/criteria.py
+index d5af9150..8ac92e58 100644
+--- a/experiments/E9_scored_g4/criteria.py
++++ b/experiments/E9_scored_g4/criteria.py
+@@ -133,7 +133,8 @@ HOLDS = ("c1", "straddle")
+ 
+ # ---- §5.6 / §6 verdict ----------------------------------------------------------------------------------------------
+ N_CLEAN = 20                           # P-183 D2
+-N_CLEAN_PER_HOLD = 10
++SCORED_HOLDS = ("c1",)                 # P-NEW-B (round-3 variant B): one-layer receives only; amends P-183 D9
++N_CLEAN_PER_HOLD = 20                  # P-183 D2 as amended by P-NEW-B: N_CLEAN / len(SCORED_HOLDS)
+ CP_CONFIDENCE = 0.95                   # one-sided Clopper-Pearson upper bound (G2's form)
+ MAX_STARTS = 6                         # §7.3: at most 5 resumes (6 starts)
+ EXCLUSION_STOP_FRACTION = 0.05         # P-183 D6: stop before freeze above 5 % excluded + compile failures
+@@ -1772,6 +1773,17 @@ def cp_upper(k: int, n: int, conf: float = CP_CONFIDENCE) -> float:
+     return (lo + hi) / 2
+ 
+ 
++def hold_counts(holds) -> dict:
++    """Report only (P-NEW-B; round-3 review m1): the count of each hold in SCORED_HOLDS, then of every other hold value
++    seen (under its own key, sorted), so a record whose hold is not a scored hold is shown, never dropped or folded into
++    a scored hold. Never part of pass/fail (the scored-list rules R3/R4 refuse such a list before the run)."""
++    holds = list(holds)
++    out = {h: holds.count(h) for h in SCORED_HOLDS}
++    for h in sorted({h for h in holds if h not in SCORED_HOLDS}, key=str):
++        out[str(h)] = holds.count(h)
++    return out
++
++
+ def record_block(rec) -> str | None:
+     """The block the record's own `fault` belongs to (clean -> G4-1)."""
+     if not isinstance(rec, dict):
+@@ -1923,7 +1935,8 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None,
+     clean = [r for r in results.values() if r["block"] == "G4-1" and r["scored"]]
+     k_fail = sum(not r["pass"] for r in clean)
+     res["clean"] = {"n": len(clean), "failures": k_fail,
+-                    "per_hold": {h: sum(r["info"].get("hold") == h for r in clean) for h in HOLDS},
++                    "per_hold": hold_counts(r["info"].get("hold") for r in clean),
++                    "unscored_hold_n": sum(r["info"].get("hold") not in SCORED_HOLDS for r in clean),
+                     "registered_n": N_CLEAN, "registered_per_hold": N_CLEAN_PER_HOLD,
+                     "failure_rate_upper95": cp_upper(k_fail, len(clean)) if clean else None}
+     res["fault_blocks_note"] = (f"sizes TBD (N_FAULT_PER_TF); floor n >= {N_FAULT_MIN} per fault" if
+diff --git a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+index 02fc14f2..14bd5d3c 100644
+--- a/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
++++ b/experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+@@ -60,8 +60,9 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
+ def test_seeds_and_faults_are_p188_d3():
+     assert M.FAULT_BY_SEED == {28135: "TF1", 28137: "TF2", 28139: "TF3", 28141: "TF4", 28143: "TF5"}
+     assert M.HOLD == "c1"
+-    # the scored parity rule (R4: even c1, odd straddle) would give these odd seeds straddle: D-3 uses c1 on purpose
+-    assert {SL.HOLD_BY_SEED_PARITY["odd" if s % 2 else "even"] for s in M.FAULT_BY_SEED} == {"straddle"}
++    # P-NEW-B (round-3 variant B): the scored parity rule R4 maps every seed to c1, so D-3's c1 now matches the scored
++    # fault blocks (under P-187 #12 a it gave these odd seeds straddle, and D-3 used c1 on purpose)
++    assert {SL.HOLD_BY_SEED_PARITY["odd" if s % 2 else "even"] for s in M.FAULT_BY_SEED} == {M.HOLD} == {"c1"}
+ 
+ 
+ def test_guards_pass_on_the_repository_sources():
+diff --git a/experiments/E9_scored_g4/pilot_r3/make_trials.py b/experiments/E9_scored_g4/pilot_r3/make_trials.py
+new file mode 100644
+index 00000000..f6c4b620
+--- /dev/null
++++ b/experiments/E9_scored_g4/pilot_r3/make_trials.py
+@@ -0,0 +1,91 @@
++"""Writes the trial list of a round-3 G4 pre-freeze pilot under variant B (c1 holds only; PROPOSAL, P-NEW-B; UNSCORED,
++smoke mode of run.py). Exists only if the user approves variant B and the round-3 rows.
++
++Same format and construction as `pilot_r2/make_trials.py` (imported, not copied): one clean tour per seed, r 0, draw
++seed = seed + 500000, plan = <plans>/seq_<draw>.json, config as round 2. Differences:
++- every trial's hold is "c1" (B's one-layer receive depth, handoff.HOLDS["c1"] = 14 mm); there is no hold rule option;
++- the PR2 seeds 28151-28162 (run or compiled in round 2, P-196 / P-207) are refused as used, with every seed
++  pilot_r2 already refuses (USED_SEEDS); seeds must lie in seq_tour.SEEDS_OK (no controller-path guard change);
++- (v2, round-3 review m2) seeds must lie in the approved R3 block R3_SEEDS = 28163-28172 (P-208 (2)); 28173-28199
++  (G4 reserve) and every other number are refused, and a list that is not the whole block is refused unless
++  --partial is given (an uncommitted draft only; the pilot's list is the whole block, P-NEW-P);
++- the experiment label defaults to "R3"; the output is never written inside pilot_d10/ or pilot_r2/.
++
++Usage (WSL, repo root):
++  python -B experiments/E9_scored_g4/pilot_r3/make_trials.py --seeds 28163-28172 \
++      --plans experiments/D28_g4_planner/results/compiled/pilot_r3 --out experiments/E9_scored_g4/pilot_r3/trials.json
++"""
++from __future__ import annotations
++
++import argparse
++import importlib.util
++import json
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++_spec = importlib.util.spec_from_file_location("pilot_r2_make_trials", HERE.parent / "pilot_r2" / "make_trials.py")
++MT = importlib.util.module_from_spec(_spec)
++_spec.loader.exec_module(MT)
++R = MT.R
++
++HOLD = "c1"
++PR2_SEEDS = frozenset(range(28151, 28163))                    # P-196 compile range; 28151-28160 run (P-207)
++USED_SEEDS = MT.USED_SEEDS | PR2_SEEDS
++R3_SEEDS = tuple(range(28163, 28173))                         # P-208 (2): R3 = 10 tours on 28163-28172 (P-NEW-S)
++PILOT_R2 = (HERE.parent / "pilot_r2").resolve()
++
++
++def build(seeds: list[int], plans: Path, exp: str = "R3", replace: dict | None = None) -> dict:
++    doc = MT.build(seeds, plans, exp, "index", replace)       # the hold rule is overwritten below
++    for t in doc["trials"]:
++        t["hold"] = HOLD
++    return doc
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--seeds", required=True)
++    ap.add_argument("--plans", required=True, type=Path)
++    ap.add_argument("--exp", default="R3")
++    ap.add_argument("--out", required=True, type=Path)
++    ap.add_argument("--force", action="store_true")
++    ap.add_argument("--replace", default=None, help="as pilot_r2/make_trials.py --replace")
++    ap.add_argument("--partial", action="store_true",
++                    help="allow a subset of R3_SEEDS (uncommitted draft only; the pilot list is the whole block)")
++    a = ap.parse_args(argv)
++    seeds = MT.parse_seeds(a.seeds)
++    ok = MT.seeds_ok()
++    bad = [s for s in seeds if not any(lo <= s <= hi for lo, hi in ok)]
++    if bad:
++        raise SystemExit(f"refusing: seeds outside seq_tour.SEEDS_OK {ok}: {bad}")
++    used = [s for s in seeds if s in USED_SEEDS]
++    if used:
++        raise SystemExit(f"refusing: already-used seeds {used} (P-193 (b); PR2 28151-28162)")
++    outside = [s for s in seeds if s not in R3_SEEDS]
++    if outside:
++        raise SystemExit(f"refusing: seeds outside the approved R3 block {R3_SEEDS[0]}-{R3_SEEDS[-1]} (P-208 (2)): "
++                         f"{outside}")
++    if seeds != list(R3_SEEDS) and not a.partial:
++        raise SystemExit(f"refusing: {len(seeds)} of the {len(R3_SEEDS)} R3 seeds; the pilot list is the whole block "
++                         f"(use --partial for an uncommitted draft)")
++    plans = a.plans if a.plans.is_absolute() else (Path.cwd() / a.plans)
++    out = (a.out if a.out.is_absolute() else Path.cwd() / a.out).resolve()
++    if out.is_relative_to(MT.PILOT_D10) or out.is_relative_to(PILOT_R2):
++        raise SystemExit(f"refusing: {out} is inside pilot_d10/ or pilot_r2/")
++    if out.exists() and not a.force:
++        raise SystemExit(f"refusing: {out} exists (use --force for an uncommitted draft)")
++    doc = build(seeds, plans, a.exp, MT.parse_replace(a.replace))
++    R.load_trials(doc)
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
++    print("ok", out, [(t["tid"], t["hold"], t["sequence"]) for t in doc["trials"]])
++    return 0
++
++
++if __name__ == "__main__":
++    try:
++        sys.exit(main())
++    except R.Refusal as e:
++        print(f"REFUSED: {e}", file=sys.stderr)
++        sys.exit(2)
+diff --git a/experiments/E9_scored_g4/scored_list.py b/experiments/E9_scored_g4/scored_list.py
+index 4e63f548..72e06a24 100644
+--- a/experiments/E9_scored_g4/scored_list.py
++++ b/experiments/E9_scored_g4/scored_list.py
+@@ -84,17 +84,20 @@ HOLDS = ("c1", "straddle")
+ DRAW_OFFSET, DRAW_STEP = 500000, 1000                # §3.3 (1), (3)
+ 
+ # ---- decided ----------------------------------------------------------------------------------------------------------
++SCORED_HOLDS = ("c1",)                               # R3/R4: round-3 variant B (P-NEW-B): scored trials use one-layer
++                                                     # (c1) receives only; amends P-183 D9 ("both holds, balanced").
++                                                     # HOLDS above stays the executor's vocabulary (handoff.HOLDS copy)
+ SCORED_SEED_RANGE = (33000, 33999)                   # R1: P-183 D3
+-N_CLEAN = 20                                         # R2: P-183 D2 (10 c1 / 10 straddle, R3)
++N_CLEAN = 20                                         # R2: P-183 D2 as amended by P-NEW-B (20 c1)
+ N_FAULT_MIN = 2                                      # draft §4 sizing rule floor (n_TFk >= 2): a registered n below it
+                                                      # is reported as a problem, not corrected
+ EXCLUSION_STOP_FRACTION = 0.05                       # R8: P-183 D6
+ 
+ # ---- decided by P-187 (2026-12-11/12). None would mean undecided (never guessed; see UNDECIDED) -----------------------
+-N_FAULT_PER_TF = 2             # R2: fault tours per fault, one per hold (P-187 #11 a; b: 3 and c: 4 not chosen).
+-                               # criteria.N_FAULT_PER_TF is the verdict's copy of the same value (a test checks they agree)
+-HOLD_BY_SEED_PARITY = {"even": "c1", "odd": "straddle"}     # R4: P-187 #12 a (b: swapped, not chosen)
+-SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 33500-33509 as TF1 c1, TF1 straddle, ...
++N_FAULT_PER_TF = 2             # R2: fault tours per fault (P-187 #11 a; b: 3 and c: 4 not chosen); both c1 under
++                               # P-NEW-B. criteria.N_FAULT_PER_TF is the verdict's copy (a test checks they agree)
++HOLD_BY_SEED_PARITY = {"even": "c1", "odd": "c1"}           # R4: P-NEW-B (was P-187 #12 a: even c1, odd straddle)
++SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 33500-33509 as TF1, TF1, TF2, ... (all c1)
+     "G4-1": [33000, 33019],
+     "G4-2": [33500, 33501],    # TF1
+     "G4-3": [33502, 33503],    # TF2
+@@ -102,7 +105,7 @@ SEED_SUB_BLOCKS = {            # R5: P-187 #12 a: clean 33000-33019; faults 3350
+     "G4-5": [33506, 33507],    # TF4
+     "G4-6": [33508, 33509],    # TF5
+ }
+-RERUN_SEEDS = [33000, 33001]   # R9: the §7.6 re-run trials, 33000 (c1) and 33001 (straddle) (P-187 #12 a)
++RERUN_SEEDS = [33000, 33001]   # R9: the §7.6 re-run trials (P-187 #12 a); both c1 under P-NEW-B
+ D6_COUNT_SOURCE = "manifest"   # R7/R8: the verdict derives the D6 counts from the manifest's skipped_draws; the
+                                # command-line counts are a cross-check only (P-187 N-R3-8 a; Rev3 R3-12)
+ SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "excluded", "compile_failure", "separate"
+@@ -182,8 +185,9 @@ def rule_value_problems(r: dict) -> list[str]:
+         probs.append(f"rule R2: n_fault_per_tf {n!r} is not an integer >= {N_FAULT_MIN} (draft §4 sizing rule)")
+     par = r.get("hold_by_seed_parity")
+     if par is not None and (not isinstance(par, dict) or set(par) != {"even", "odd"}
+-                            or sorted(par.values()) != sorted(HOLDS)):
+-        probs.append(f"rule R4: hold_by_seed_parity {par!r} must map 'even' and 'odd' to the two holds {HOLDS}")
++                            or set(par.values()) != set(SCORED_HOLDS)):
++        probs.append(f"rule R4: hold_by_seed_parity {par!r} must map 'even' and 'odd' onto the scored holds "
++                     f"{SCORED_HOLDS} (P-NEW-B)")
+     sub = r.get("seed_sub_blocks")
+     lo, hi = r["seed_range"]
+     if sub is not None:
+@@ -300,9 +304,10 @@ def list_problems(doc: dict, plan_root: Path = REPO, rules: dict | None = None)
+     # R3 hold balance; R4 parity; R5 sub-blocks
+     par, sub = r.get("hold_by_seed_parity"), r.get("seed_sub_blocks")
+     for b, ts in sorted(by.items(), key=lambda kv: str(kv[0])):
+-        n = {h: sum(t.get("hold") == h for t in ts) for h in HOLDS}
+-        if n[HOLDS[0]] != n[HOLDS[1]] or sum(n.values()) != len(ts):
+-            probs.append(f"R3: {b} holds {n} of {len(ts)}: each hold must get half of the block (draft §3.2, P-183 D9)")
++        n = {h: sum(t.get("hold") == h for t in ts) for h in SCORED_HOLDS}
++        if len(set(n.values())) > 1 or sum(n.values()) != len(ts):
++            probs.append(f"R3: {b} holds {n} of {len(ts)}: every trial must use a scored hold {SCORED_HOLDS}, "
++                         f"split equally (P-NEW-B, amending P-183 D9)")
+         for t in ts:
+             tag, s = f"{b}/{t.get('tid')}", t.get("seed")
+             if isinstance(par, dict) and _int(s) and t.get("hold") != par.get("even" if s % 2 == 0 else "odd"):
+diff --git a/tests/test_g4_criteria.py b/tests/test_g4_criteria.py
+index 2e9d4682..3fb96503 100644
+--- a/tests/test_g4_criteria.py
++++ b/tests/test_g4_criteria.py
+@@ -1619,6 +1619,15 @@ def test_cp_upper():
+         assert C.cp_upper(k, n) == pytest.approx(float(beta.ppf(0.95, k + 1, n - k)), abs=1e-9)
+ 
+ 
++def test_hold_counts_lists_scored_holds_then_any_other_hold():
++    """P-NEW-B, round-3 review m1 (report only): per_hold iterates SCORED_HOLDS; any other hold is shown, never hidden."""
++    assert C.SCORED_HOLDS == ("c1",) and set(C.SCORED_HOLDS) <= set(C.HOLDS)
++    assert C.hold_counts(["c1"] * 20) == {"c1": 20}                       # a V-B verdict: no "straddle": 0 entry
++    assert C.hold_counts([]) == {"c1": 0}
++    got = C.hold_counts(["c1", "straddle", None, "c1"])
++    assert got == {"c1": 2, "None": 1, "straddle": 1} and list(got)[0] == "c1"
++
++
+ def test_unresolved_lists_every_tbd():
+     assert set(C.TBD) == {"N_FAULT_PER_TF", "TF5_EXPECTED_RESTATED", "FAULT_PREFAULT_TURNS_JUDGED",
+                           "STORED_PASS_RULE", "FAILURE_REASON_TABLE"}
+@@ -1753,7 +1762,8 @@ DOCUMENTED_ONLY = {
+     "DRAW_OFFSET": "draft §3.3",
+     "DRAW_REPLACEMENT_STEP": "draft §3.3",
+     "N_CLEAN": "P-183 D2",
+-    "N_CLEAN_PER_HOLD": "P-183 D2",
++    "N_CLEAN_PER_HOLD": "P-183 D2 as amended by P-NEW-B",
++    "SCORED_HOLDS": "P-NEW-B (round-3 variant B, amending P-183 D9)",
+     "CP_CONFIDENCE": "draft §5.6 (G2's form)",
+     "MAX_STARTS": "draft §7.3 (runner)",
+     "EXCLUSION_STOP_FRACTION": "P-183 D6",
+diff --git a/tests/test_g4_pilot_r3_trials.py b/tests/test_g4_pilot_r3_trials.py
+new file mode 100644
+index 00000000..b861a0e4
+--- /dev/null
++++ b/tests/test_g4_pilot_r3_trials.py
+@@ -0,0 +1,51 @@
++"""Tests for experiments/E9_scored_g4/pilot_r3/make_trials.py (round-3 variant B list builder; PROPOSAL P-NEW-B)."""
++from __future__ import annotations
++
++import importlib.util
++from pathlib import Path
++
++import pytest
++
++REPO = Path(__file__).resolve().parents[1]
++_spec = importlib.util.spec_from_file_location("pilot_r3_make_trials",
++                                               REPO / "experiments/E9_scored_g4/pilot_r3/make_trials.py")
++M3 = importlib.util.module_from_spec(_spec)
++_spec.loader.exec_module(M3)
++PR2_PLANS = REPO / "experiments/D28_g4_planner/results/compiled/pilot_r2"
++
++
++@pytest.mark.skipif(not (PR2_PLANS / "seq_528151.json").exists(), reason="PR2 plans not in this checkout")
++def test_every_trial_is_c1_and_the_list_loads():
++    doc = M3.build([28151, 28152, 28153], PR2_PLANS)          # PR2 plans used only as fixtures (build(), not main())
++    assert [t["hold"] for t in doc["trials"]] == ["c1"] * 3
++    assert [t["exp"] for t in doc["trials"]] == ["R3"] * 3
++    M3.R.load_trials(doc)
++
++
++def test_pr2_and_older_seeds_are_refused(tmp_path):
++    for s in ("28151", "28162", "28150"):
++        with pytest.raises(SystemExit, match="already-used"):
++            M3.main(["--seeds", s, "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json")])
++
++
++def test_seeds_outside_the_guard_and_outputs_in_old_pilots_are_refused(tmp_path):
++    with pytest.raises(SystemExit, match="SEEDS_OK"):
++        M3.main(["--seeds", "33000", "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json")])
++    with pytest.raises(SystemExit, match="inside pilot_d10/ or pilot_r2/"):
++        M3.main(["--seeds", "28163-28172", "--plans", str(PR2_PLANS),
++                 "--out", str(REPO / "experiments/E9_scored_g4/pilot_r2/t.json")])
++
++
++def test_only_the_p208_r3_block_is_accepted(tmp_path):
++    """v2 (round-3 review m2): R3 = 28163-28172 (P-208 (2)); the G4 reserve 28173-28199 is refused."""
++    assert M3.R3_SEEDS == tuple(range(28163, 28173))
++    for s in ("28173", "28186", "28187", "28199", "28172-28173"):
++        with pytest.raises(SystemExit, match="outside the approved R3 block 28163-28172"):
++            M3.main(["--seeds", s, "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json"), "--partial"])
++
++
++def test_a_partial_list_needs_the_partial_flag(tmp_path):
++    with pytest.raises(SystemExit, match="1 of the 10 R3 seeds"):
++        M3.main(["--seeds", "28163", "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json")])
++    with pytest.raises(SystemExit, match="9 of the 10 R3 seeds"):
++        M3.main(["--seeds", "28163-28171", "--plans", str(PR2_PLANS), "--out", str(tmp_path / "t.json")])
+diff --git a/tests/test_g4_scored_list.py b/tests/test_g4_scored_list.py
+index e9d6169e..1f628e0b 100644
+--- a/tests/test_g4_scored_list.py
++++ b/tests/test_g4_scored_list.py
+@@ -50,7 +50,7 @@ def _plan(root: Path, name: str, kinds=KINDS, draw_seed=None) -> str:
+ 
+ def _trial(root, exp, seed, fault=None, r=0):
+     ds = seed + 500000 + 1000 * r
+-    return {"exp": exp, "tid": f"tour_{seed}", "seed": seed, "hold": "c1" if seed % 2 == 0 else "straddle",
++    return {"exp": exp, "tid": f"tour_{seed}", "seed": seed, "hold": "c1",
+             "sequence": "U", "plan": _plan(root, f"seq_{seed}_{r}", draw_seed=ds), "fault": fault,
+             "fault_op": FIRST[fault] if fault else None, "scored": True, "draw_seed": ds, "r": r}
+ 
+@@ -91,8 +91,9 @@ def test_valid_list_passes_with_every_rule_decided(lst):
+ def test_registered_rules_are_the_p187_decisions():
+     """P-187: #11 a, #12 a, #13 a, N-R3-8 a. Every rule R1-R9 is decidable: nothing is undecided."""
+     assert SL.N_FAULT_PER_TF == C.N_FAULT_PER_TF == 2                                          # #11 a
+-    assert SL.HOLD_BY_SEED_PARITY == {"even": "c1", "odd": "straddle"}                         # #12 a
+-    assert set(SL.HOLD_BY_SEED_PARITY.values()) == set(SL.HOLDS) == set(R.HOLDS)               # hold spelling
++    assert SL.HOLD_BY_SEED_PARITY == {"even": "c1", "odd": "c1"}                               # P-NEW-B (was #12 a)
++    assert set(SL.HOLD_BY_SEED_PARITY.values()) == set(SL.SCORED_HOLDS) == set(C.SCORED_HOLDS) == {"c1"}
++    assert set(SL.SCORED_HOLDS) <= set(SL.HOLDS) == set(R.HOLDS)                               # hold spelling
+     assert SL.SEED_SUB_BLOCKS == {"G4-1": [33000, 33019], "G4-2": [33500, 33501], "G4-3": [33502, 33503],
+                                   "G4-4": [33504, 33505], "G4-5": [33506, 33507], "G4-6": [33508, 33509]}
+     assert SL.RERUN_SEEDS == [33000, 33001]
+@@ -125,7 +126,7 @@ def test_undecided_parameters_are_named():
+ 
+ def test_decided_values_and_copies():
+     assert SL.SCORED_SEED_RANGE == C.SCORED_SEED_RANGE == (33000, 33999)          # P-183 D3
+-    assert SL.N_CLEAN == C.N_CLEAN == 2 * C.N_CLEAN_PER_HOLD == 20                 # P-183 D2
++    assert SL.N_CLEAN == C.N_CLEAN == len(C.SCORED_HOLDS) * C.N_CLEAN_PER_HOLD == 20   # P-183 D2, P-NEW-B
+     assert SL.EXCLUSION_STOP_FRACTION == C.EXCLUSION_STOP_FRACTION == 0.05         # P-183 D6
+     assert SL.N_FAULT_MIN == C.N_FAULT_MIN and SL.N_FAULT_PER_TF == C.N_FAULT_PER_TF
+     assert SL.FAULT_OP_KIND == C.FAULT_OP_KIND == R.FAULT_OP_KIND and SL.HOLDS == C.HOLDS == R.HOLDS
+@@ -167,16 +168,18 @@ def test_r2_block_sizes_and_conditions(lst):
+     assert _has(_probs(root, doc, n_fault_per_tf=1), "rule R2: n_fault_per_tf 1")   # below the §4 floor
+ 
+ 
+-def test_r3_hold_balance_and_r4_parity(lst):
++def test_r3_scored_holds_and_r4_parity(lst):
++    """P-NEW-B: every scored trial is c1; a straddle trial breaks R3 (not a scored hold) and R4 (parity maps to c1)."""
+     root, doc = lst
+     d = copy.deepcopy(doc)
+-    d["trials"][1]["hold"] = "c1"                                     # 11 c1 / 9 straddle; seed 33001 is odd
++    d["trials"][1]["hold"] = "straddle"                               # 19 c1 + 1 straddle
+     probs = _probs(root, d)
+-    assert _has(probs, "R3: G4-1 holds {'c1': 11, 'straddle': 9}") and _has(probs, "R4 G4-1/tour_33001")
++    assert _has(probs, "R3: G4-1 holds {'c1': 19} of 20") and _has(probs, "R4 G4-1/tour_33001")
+     assert _has(_probs(root, d, hold_by_seed_parity=None), "R3: G4-1")
+     assert not _has(_probs(root, d, hold_by_seed_parity=None), "R4")
+-    probs = _probs(root, doc, hold_by_seed_parity={"even": "straddle", "odd": "c1"})
+-    assert sum(p.startswith("R4 ") for p in probs) == 30 and not _has(probs, "R3")
++    assert _has(_probs(root, doc, hold_by_seed_parity={"even": "c1", "odd": "straddle"}),
++                "rule R4: hold_by_seed_parity")                       # the old P-187 #12 a rule is refused
++    assert _probs(root, doc) == []
+ 
+ 
+ def test_r5_seed_sub_blocks(lst):
+@@ -284,9 +287,9 @@ def test_runner_accepts_a_list_meeting_the_registered_rules(lst):
+     root, doc = lst
+     assert R.scored_list_problems(doc, root) == []
+     d = copy.deepcopy(doc)
+-    d["trials"][20]["seed"], d["trials"][21]["seed"] = 33501, 33500   # TF1 straddle before TF1 c1: holds swap
++    d["trials"][21]["hold"] = "straddle"                              # P-NEW-B: a straddle fault trial
+     probs = R.scored_list_problems(d, root)
+-    assert _has(probs, "R4 G4-2/tour_33500") and _has(probs, "R4 G4-2/tour_33501")
++    assert _has(probs, "R4 G4-2/tour_33501") and _has(probs, "R3: G4-2")
+ 
+ 
+ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
+@@ -308,8 +311,8 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
+ 
+ 
+ # ---- the expected list skeleton (input of the compile step) -----------------------------------------------------------
+-EXPECTED_TABLE = ([(33000 + i, "G4-1", None, "c1" if i % 2 == 0 else "straddle") for i in range(20)]
+-                  + [(33500 + 2 * k + j, f"G4-{k + 2}", f"TF{k + 1}", ("c1", "straddle")[j])
++EXPECTED_TABLE = ([(33000 + i, "G4-1", None, "c1") for i in range(20)]                   # P-NEW-B: all c1
++                  + [(33500 + 2 * k + j, f"G4-{k + 2}", f"TF{k + 1}", "c1")
+                      for k in range(5) for j in range(2)])
+ 
+ 
+diff --git a/tests/test_g4_verdict.py b/tests/test_g4_verdict.py
+index 77f1654c..45d72e27 100644
+--- a/tests/test_g4_verdict.py
++++ b/tests/test_g4_verdict.py
+@@ -47,7 +47,7 @@ CFG = {"min_free_mem_gb": 1.0, "min_free_disk_gb": 1.0, "void_policy": "fail",
+ # scored_list rules for the synthetic lists below (seeds 1..n, G4-1 only unless a test adds blocks); every parameter
+ # decided. _rules(x=None) leaves x undecided.
+ TEST_RULES = {"seed_range": (1, 99), "blocks": {"G4-1": None}, "n_clean": 2, "n_fault_per_tf": 2,
+-              "hold_by_seed_parity": {"odd": "c1", "even": "straddle"}, "seed_sub_blocks": {"G4-1": [1, 99]},
++              "hold_by_seed_parity": {"odd": "c1", "even": "c1"}, "seed_sub_blocks": {"G4-1": [1, 99]},   # P-NEW-B
+               "rerun_seeds": [1], "d6_count_source": "manifest",
+               "skipped_draw_reasons": {"not_plannable": "excluded", "compile_failure": "compile_failure"},
+               "stop_fraction": 0.05}
+@@ -109,7 +109,7 @@ def _doc(root: Path, n=4, mode="smoke", exps=None, faults=None):
+         seq = R.scramble_string(ds)
+         plan = root / "plans" / f"seq_{ds}.json"
+         plan.parent.mkdir(exist_ok=True)
+-        hold = ("c1", "straddle")[i % 2]
++        hold = "c1" if mode == "scored" else ("c1", "straddle")[i % 2]     # P-NEW-B: scored trials are c1 only
+         ops = _plan_ops(H.clean_record(s, hold)["ops"])
+         plan.write_text(json.dumps({"meta": {"moves": seq, "seed": ds}, "ops": ops, "fail": None}))
+         f, fo = faults[i] if faults else (None, None)
+@@ -173,7 +173,8 @@ def test_scored_pass_judges_manifest_blocks_and_is_not_final_while_draft(tmp_pat
+     root, raw, out = _run(tmp_path, n=2, mode="scored")
+     res = V.verdict(out, **_kw(root, raw, mode="scored"))
+     assert res["status"] == "PASS", res.get("problems") or res.get("failed")
+-    assert res["blocks"] == {"G4-1": {"n": 2, "pass": 2}} and res["clean"]["per_hold"] == {"c1": 1, "straddle": 1}
++    assert res["blocks"] == {"G4-1": {"n": 2, "pass": 2}} and res["clean"]["per_hold"] == {"c1": 2}   # P-NEW-B
++    assert res["clean"]["unscored_hold_n"] == 0
+     assert res["runner_frozen"] is False and res["final"] is False and "FROZEN" in res["final_note"]
+     assert res["plans"]["draws"] == 2 and res["plans"]["skipped_draws_listed"] == 0
+ 

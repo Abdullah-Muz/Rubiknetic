@@ -1,0 +1,3 @@
+out/**/audit.npz
+out/**/*.npz
+__pycache__/

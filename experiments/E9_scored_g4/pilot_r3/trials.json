@@ -1,0 +1,152 @@
+{
+ "mode": "smoke",
+ "config": {
+  "min_free_mem_gb": 2.0,
+  "min_free_disk_gb": 5.0,
+  "void_policy": "fail",
+  "failure_reason_map": {
+   "harness_exception": "OTHER",
+   "void_start": "OTHER"
+  },
+  "seed_ranges": [
+   [
+    28163,
+    28172
+   ]
+  ],
+  "workers": 1
+ },
+ "skipped_draws": [],
+ "trials": [
+  {
+   "exp": "PR3",
+   "tid": "s28163",
+   "seed": 28163,
+   "hold": "c1",
+   "sequence": "R' D2 L2 D' U' F2",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528163.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528163,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28164",
+   "seed": 28164,
+   "hold": "c1",
+   "sequence": "F2 U L2 D' R D'",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528164.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528164,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28165",
+   "seed": 28165,
+   "hold": "c1",
+   "sequence": "B F U D R L2",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528165.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528165,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28166",
+   "seed": 28166,
+   "hold": "c1",
+   "sequence": "B2 L B' U2 B D2",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528166.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528166,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28167",
+   "seed": 28167,
+   "hold": "c1",
+   "sequence": "R2 B F' U F U2",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528167.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528167,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28168",
+   "seed": 28168,
+   "hold": "c1",
+   "sequence": "U2 D' L R U' B'",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528168.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528168,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28169",
+   "seed": 28169,
+   "hold": "c1",
+   "sequence": "L2 D2 U' F' D2 R2",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528169.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528169,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28170",
+   "seed": 28170,
+   "hold": "c1",
+   "sequence": "R L' B U F' U'",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528170.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528170,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28171",
+   "seed": 28171,
+   "hold": "c1",
+   "sequence": "F2 L U' R2 L2 U",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528171.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528171,
+   "r": 0
+  },
+  {
+   "exp": "PR3",
+   "tid": "s28172",
+   "seed": 28172,
+   "hold": "c1",
+   "sequence": "U B' F U' B2 L",
+   "plan": "experiments/D28_g4_planner/results/compiled/pilot_r3/seq_528172.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": false,
+   "draw_seed": 528172,
+   "r": 0
+  }
+ ]
+}

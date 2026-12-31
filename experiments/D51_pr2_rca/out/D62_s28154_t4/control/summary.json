@@ -1,0 +1,766 @@
+{
+ "check": "D62_s28154_t4",
+ "role": "control",
+ "trial": {
+  "exp": "PR2",
+  "tid": "s28154",
+  "seed": 28154,
+  "hold": "c1",
+  "sequence": "R2 L2 U D F D2",
+  "plan": "experiments/D28_g4_planner/results/compiled/pilot_r2/seq_528154.json",
+  "fault": null,
+  "fault_op": null,
+  "scored": false,
+  "draw_seed": 528154,
+  "r": 0,
+  "plan_sha256": "a339c0519cf31f08ee0d5b095c5275013ae3d660a849b809a1a33c7eccc45b10"
+ },
+ "fork_phase": "TA_t4",
+ "stop_phase_end": "TURN_t4",
+ "fork_t": 124.45900000041225,
+ "stop": "end of phase TURN_t4: next phase 'TR_t4' at t=132.7675",
+ "exception": null,
+ "DIAGNOSTIC_STATE_EDIT": false,
+ "edit": null,
+ "disclosure": null,
+ "sim_time_end_s": 132.7675000003164,
+ "wall_s": 2295.2035347540514,
+ "mem_available_gb_start": 13.202690124511719,
+ "peak_rss_mb": 668.51953125,
+ "hooks": {
+  "Handoff.__init__": "/mnt/c/dev/Rubiknetic_wt_pr2_code/experiments/D26_handoff_pilot/handoff.py",
+  "TwoArm.ctrl_step": "/mnt/c/dev/Rubiknetic_wt_pr2_code/experiments/D18_two_arm_m7/two_arm.py"
+ },
+ "prefix_bit_identity": {
+  "precision": "bitwise (float64 bit patterns)",
+  "trace_rows_replayed": 23512,
+  "trace_rows_recorded": 115075,
+  "phase_names_match": true,
+  "trace_last_t": 124.45550000041223,
+  "trace_identical": true,
+  "signal_keys_compared": 260,
+  "signal_values_compared": 258635,
+  "signals_identical": true,
+  "first_mismatch": null
+ },
+ "children_exit": {
+  "c5_sq": 0,
+  "half": 0,
+  "minus_half": 0,
+  "mirror": 0
+ },
+ "moves_after_fork": [
+  {
+   "t_end": 132.7675000003164,
+   "move": {
+    "move": "R2",
+    "obs": {
+     "type": "Observation",
+     "valid": true,
+     "cube": {
+      "type": "GeometricCube",
+      "positions": [
+       [
+        -1,
+        -1,
+        -1
+       ],
+       [
+        -1,
+        -1,
+        0
+       ],
+       [
+        -1,
+        -1,
+        1
+       ],
+       [
+        -1,
+        0,
+        -1
+       ],
+       [
+        -1,
+        0,
+        0
+       ],
+       [
+        -1,
+        0,
+        1
+       ],
+       [
+        -1,
+        1,
+        -1
+       ],
+       [
+        -1,
+        1,
+        0
+       ],
+       [
+        -1,
+        1,
+        1
+       ],
+       [
+        0,
+        -1,
+        -1
+       ],
+       [
+        0,
+        -1,
+        0
+       ],
+       [
+        0,
+        -1,
+        1
+       ],
+       [
+        0,
+        0,
+        -1
+       ],
+       [
+        0,
+        0,
+        1
+       ],
+       [
+        0,
+        1,
+        -1
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        1
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        1,
+        -1
+       ],
+       [
+        1,
+        0,
+        1
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        -1
+       ],
+       [
+        1,
+        -1,
+        1
+       ],
+       [
+        1,
+        -1,
+        0
+       ],
+       [
+        1,
+        -1,
+        -1
+       ]
+      ],
+      "rotations": [
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         0,
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ],
+       [
+        [
+         1,
+         0,
+         0
+        ],
+        [
+         0,
+         -1,
+         0
+        ],
+        [
+         0,
+         0,
+         -1
+        ]
+       ]
+      ]
+     },
+     "state": {
+      "type": "CubieCube",
+      "cp": [
+       7,
+       1,
+       2,
+       4,
+       3,
+       5,
+       6,
+       0
+      ],
+      "co": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "ep": [
+       4,
+       1,
+       2,
+       3,
+       0,
+       5,
+       6,
+       7,
+       11,
+       9,
+       10,
+       8
+      ],
+      "eo": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "max_position_error": 0.03197411723339521,
+     "max_angle_error_deg": 1.1107778597733815,
+     "problems": []
+    },
+    "turn_error_deg": 0.03985009499488257,
+    "grasp_err_mm": 0.756616745526108,
+    "axis_sign_measured": -1.0,
+    "roll_sign_used": -1.0,
+    "rollback_rot_deg": 0.01367032869082147,
+    "rollback_state_unchanged": true,
+    "drive_impulse_Nms": 0.1933993646523133,
+    "robot_stand_max": 0,
+    "robot_block_max": 0,
+    "cube_stand_max": 0,
+    "j7_lag_max_deg": 0.06903833010334151,
+    "jam_stop": null,
+    "j7_budget_used_Nm": 2.239862656557651,
+    "ft_tau_z_max_Nm": 0.21269306885782754,
+    "nontarget_drift_deg": 0.31684553187034686,
+    "pen_cubie_mm": 0.1165692973235205,
+    "pen_pad_mm": 1.0853370238408353,
+    "max_roll_torque_Nm": 11.004481018120085,
+    "max_tool_torque_on_layer_Nm": 0.2840300843591699,
+    "t_tip_force_s": 127.81350000042826,
+    "t_layer_motion_rel_core_s": 127.83450000042836,
+    "ok_causal": true,
+    "robot_cube_nonpad_max": 0,
+    "arm_arm_max": 0,
+    "robot_table_max": 0,
+    "saturated_steps": 0,
+    "armB_track_err_mm": 0.9283258844942875,
+    "core_slip_mm": 0.23232049688960255,
+    "core_rot_deg": 1.4812119927633285
+   }
+  }
+ ],
+ "modules": {
+  "identical_to_pilot_commit": 40,
+  "identical_after_crlf_to_lf": [],
+  "differs": [],
+  "not_in_pilot_commit": []
+ },
+ "audited_sim_violations": [],
+ "numerical_failures": [],
+ "provenance": {
+  "artifacts_checked": 51,
+  "artifacts_differ": [],
+  "plan_in_manifest": true,
+  "env_pilot": {
+   "mujoco": "4.0.1",
+   "numpy": "2.5.4",
+   "scipy": "1.18.1",
+   "python": "3.12.3"
+  },
+  "env_now": {
+   "mujoco": "4.0.1",
+   "numpy": "2.5.4",
+   "scipy": "1.18.1",
+   "python": "3.12.3"
+  },
+  "env_differs": [],
+  "manifest_commit": "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke"
+ },
+ "bit_identity": {
+  "precision": "bitwise (float64 bit patterns)",
+  "trace_rows_replayed": 25174,
+  "trace_rows_recorded": 115075,
+  "phase_names_match": true,
+  "trace_last_t": 132.76550000031645,
+  "trace_identical": true,
+  "signal_keys_compared": 274,
+  "signal_values_compared": 276917,
+  "signals_identical": true,
+  "first_mismatch": null
+ },
+ "rows": 16617
+}

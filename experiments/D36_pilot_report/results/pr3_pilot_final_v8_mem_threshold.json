@@ -1,0 +1,11 @@
+{
+ "rule": "P-186 (2) on max(PR2, PR3) peak RSS (P-212 (5); same controller code)",
+ "peak_rss_mb": {
+  "PR3": 750.95703125,
+  "PR2": 726.5859375,
+  "used": 750.95703125
+ },
+ "min_free_mem_gb": 2.0,
+ "pr3_only_gb": 2.0,
+ "change_from_2_0": false
+}

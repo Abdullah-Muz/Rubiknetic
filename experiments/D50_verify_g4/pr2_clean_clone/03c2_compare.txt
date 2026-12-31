@@ -1,0 +1,33 @@
+top-level keys committed 20, reproduced 20; same set: True
+[EQUAL] meta
+[EQUAL] status
+[EQUAL] decisions
+[EQUAL] pilot
+[DIFF]  a_verdict_criteria: 7 difference(s)
+          a_verdict_criteria.verdict.failed: only in committed
+          a_verdict_criteria.verdict.failure_reasons: only in committed
+          a_verdict_criteria.verdict.failure_reasons_note: only in committed
+          a_verdict_criteria.verdict.integrity.problems: list length 0 vs 35
+          a_verdict_criteria.verdict.integrity.status: type NoneType vs str
+          a_verdict_criteria.verdict.problems: list length 0 vs 35
+          a_verdict_criteria.verdict.status: 'NOT PASSED' vs 'INVALID'
+[DIFF]  b_kill_resume: 1 difference(s)
+          b_kill_resume.logs.pilot_done_mtime_utc: '2026-12-20T06:18:48+00:00' vs '2026-12-20T19:45:52+00:00'
+[EQUAL] c_resources
+[EQUAL] d_stand_contact
+[DIFF]  e_carry_slip: 10 difference(s)
+          e_carry_slip.carries: only in committed
+          e_carry_slip.criteria_carry_report: only in committed
+          e_carry_slip.d32_reference: only in committed
+          e_carry_slip.error: only in reproduced
+          e_carry_slip.errors: only in committed
+          e_carry_slip.holding_segments_with_carries: only in committed
+          e_carry_slip.note: only in committed
+          e_carry_slip.rca_trigger: only in committed
+          e_carry_slip.rca_trigger_mm (D32 PROPOSAL, not approved): only in committed
+          e_carry_slip.summary: only in committed
+[DIFF]  f_d31_ledger: 1 difference(s)
+          f_d31_ledger.stdout_tail: '                          all recorded edges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    D26_dev               ' vs 'dges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    D26_dev                                  all recorded edges   '
+[EQUAL] g_labels_turns_oracle
+[EQUAL] h_round2
+8 of 12 top-level entries equal after normalisation

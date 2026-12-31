@@ -1,6 +1,6 @@
 # Phase 2 — xArm7, Grippers & Classical Manipulation
 
-**Status:** NOT STARTED  
+**Status:** G2 PASSED for M7 (2026-11-28, user sign-off, P-144; 128/128 scored trials), with the limitations of `experiments/E8_scored_g2/G2_REPORT.md` §6  
 **Gate:** G2 in `../docs/VALIDATION_PLAN.md`  
 **Prerequisites:** G1 physics gate passed; gripper mechanism approved from Phase 0 research.
 

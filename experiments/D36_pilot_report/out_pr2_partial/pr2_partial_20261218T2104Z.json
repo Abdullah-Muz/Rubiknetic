@@ -1,0 +1,1231 @@
+{
+ "meta": {
+  "tool": "experiments/D36_pilot_report/report.py",
+  "unscored": true,
+  "generated_utc": "2026-12-18T21:00:08+00:00",
+  "source": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results",
+  "kind": "runner",
+  "logs": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/logs",
+  "trials_file": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/trials.json",
+  "notes": [],
+  "run_code_commit": "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke",
+  "runtime_s": 21.46,
+  "peak_rss_mb": 76.36328125
+ },
+ "status": {
+  "n_trials": 10,
+  "n_records": 0,
+  "n_ledgered": 0,
+  "trials_without_record": [
+   "PR2/s28151",
+   "PR2/s28152",
+   "PR2/s28153",
+   "PR2/s28154",
+   "PR2/s28155",
+   "PR2/s28156",
+   "PR2/s28157",
+   "PR2/s28158",
+   "PR2/s28159",
+   "PR2/s28160"
+  ],
+  "run_state": {
+   "state": "INCOMPLETE",
+   "why": "0 of 10 records, 0 ledgered; PILOT_DONE absent; the pilot may still be running: numbers below are partial",
+   "pilot_done": false
+  },
+  "pilot_closure": {
+   "closed": false,
+   "why": "run state INCOMPLETE; the pilot may still be running",
+   "decided_by": "P-188 O-2",
+   "rule": "the PR2 pilot counts as closed only when this report's status.run_state is COMPLETE (10 records, each with a ledger line); logs/PILOT_DONE alone does not mean 10/10; if INCOMPLETE the user chooses a manual resume or abandonment"
+  }
+ },
+ "decisions": {
+  "d8_handoff_pose": {
+   "label": "JUDGED",
+   "decided_by": "P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191",
+   "rule": "per-handoff pose change <= 1 mm / 2 deg, judged in clean tours on every completed handoff; in TF1 on the non-faulted handoffs and on the faulted handoff after its successful retry (N-R3-1 b); in TF2-TF5 on the completed handoffs before the fault op (D-2 a, P-191)",
+   "consequence": "NOT_CHECKABLE means a mechanical fix and a pilot rerun; FAIL goes back to the user (P-186 (4), stated for D10; INFERENCE for the pilot of record, candidate \u00a79.2)",
+   "pilot_code": "the PR2 pilot ran at 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke; whether its criteria.py judges D8 is shown in judge_handoff_pose_in_loaded_criteria (the loaded criteria.py)"
+  },
+  "carry_rca_trigger": {
+   "label": "pre-registered RCA trigger",
+   "decided_by": "P-187 N-R3-2 A",
+   "trigger_mm": 0.1,
+   "rule": "post-carry static drift > 0.10 mm, reported per carry; a trip requires a trace RCA reported with the result before any G4 claim; the verdict is unchanged (carry displacement is reported only)"
+  },
+  "rank8_carry": {
+   "label": "excluded; pilot contacts are disclosure only",
+   "decided_by": "P-188 G-1 c",
+   "rule": "the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decided before any D10 record exists, whatever the pilot shows; the PR2 plans were compiled with the gate, and its rank-8 stand contacts are reported and disclosed, not a decision input"
+  },
+  "pilot_closure": {
+   "label": "closed only at run state COMPLETE",
+   "decided_by": "P-188 O-2",
+   "rule": "the PR2 pilot counts as closed only when this report's status.run_state is COMPLETE (10 records, each with a ledger line); logs/PILOT_DONE alone does not mean 10/10; if INCOMPLETE the user chooses a manual resume or abandonment"
+  },
+  "min_free_mem_gb": {
+   "label": "scored value = c_resources.memory_rule_candidates_gb.a",
+   "decided_by": "P-186 (2); P-188 MEM a",
+   "rule": "max(2.0, 1.5 P) rounded up to 0.5 GB, P = the pilot's largest per-tour peak RSS in GB (c_resources.peak_rss_mb_max / 1024), taken mechanically from this report; the value is recorded after the pilot; candidates b (1.5 P) and c (4.0 GB) of brief tier-1 #2 are superseded"
+  },
+  "min_free_disk_gb": {
+   "label": "scored value 5.0 GB",
+   "decided_by": "P-189",
+   "value_gb": 5.0
+  }
+ },
+ "pilot": {
+  "label": "PR2",
+  "labels": [
+   "PR2"
+  ],
+  "source": "manifest",
+  "n_trials": 10,
+  "seeds": [
+   28151,
+   28152,
+   28153,
+   28154,
+   28155,
+   28156,
+   28157,
+   28158,
+   28159,
+   28160
+  ],
+  "holds": [
+   "straddle",
+   "c1",
+   "straddle",
+   "c1",
+   "straddle",
+   "c1",
+   "straddle",
+   "c1",
+   "straddle",
+   "c1"
+  ],
+  "mode": "smoke",
+  "run_code_commit": "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke",
+  "created": "2026-12-18T20:33:25+00:00",
+  "min_free_mem_gb": 2.0,
+  "min_free_disk_gb": 5.0,
+  "is_d10": false
+ },
+ "a_verdict_criteria": {
+  "judge_handoff_pose": true,
+  "unresolved_tbd": [],
+  "d8_decision": {
+   "label": "JUDGED",
+   "decided_by": "P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191",
+   "rule": "per-handoff pose change <= 1 mm / 2 deg, judged in clean tours on every completed handoff; in TF1 on the non-faulted handoffs and on the faulted handoff after its successful retry (N-R3-1 b); in TF2-TF5 on the completed handoffs before the fault op (D-2 a, P-191)",
+   "consequence": "NOT_CHECKABLE means a mechanical fix and a pilot rerun; FAIL goes back to the user (P-186 (4), stated for D10; INFERENCE for the pilot of record, candidate \u00a79.2)",
+   "pilot_code": "the PR2 pilot ran at 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke; whether its criteria.py judges D8 is shown in judge_handoff_pose_in_loaded_criteria (the loaded criteria.py)",
+   "run_code_commit": "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke",
+   "judge_handoff_pose_in_loaded_criteria": true,
+   "verdict_includes_d8": true,
+   "how_to_read": "the loaded criteria.py judges D8 (JUDGE_HANDOFF_POSE = True): the verdict below includes it; d8_judged_summary is the same reading"
+  },
+  "verdict": {
+   "gate": "G4",
+   "mode": "smoke",
+   "results": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results",
+   "integrity": {
+    "status": "INCOMPLETE",
+    "problems": [
+     "10 trials without a record: ['PR2/s28151', 'PR2/s28152', 'PR2/s28153', 'PR2/s28154', 'PR2/s28155', 'PR2/s28156', 'PR2/s28157', 'PR2/s28158', 'PR2/s28159', 'PR2/s28160']"
+    ]
+   },
+   "runner_frozen": false,
+   "starts_tree_notes": [],
+   "n_starts": 1,
+   "manifest_sha256": "25eba31415bdb4cd7d535a0e3f5b8a6cdcb731d074042887da6b858d1ad3919c",
+   "unresolved": [],
+   "status": "INCOMPLETE",
+   "problems": [
+    "10 trials without a record: ['PR2/s28151', 'PR2/s28152', 'PR2/s28153', 'PR2/s28154', 'PR2/s28155', 'PR2/s28156', 'PR2/s28157', 'PR2/s28158', 'PR2/s28159', 'PR2/s28160']"
+   ],
+   "failed": {},
+   "final": false,
+   "failure_reasons": {},
+   "failure_reasons_note": "report only (P-187 #8 a, FRP Q2): the first failing criterion id in section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8, mapped by FAILURE_REASON_TABLE; never part of pass/fail",
+   "records": {},
+   "blocks": {},
+   "clean": {
+    "n": 0,
+    "failures": 0,
+    "per_hold": {
+     "c1": 0,
+     "straddle": 0
+    },
+    "registered_n": 20,
+    "registered_per_hold": 10,
+    "failure_rate_upper95": null
+   },
+   "fault_blocks_note": "registered n = 2 per fault",
+   "per_turn_max (G4-1)": {
+    "n_turns": 0,
+    "turn_error_deg": null,
+    "nontarget_drift_deg": null,
+    "pen_cubie_mm": null,
+    "pen_pad_mm": null,
+    "core_slip_mm": null,
+    "core_rot_deg": null,
+    "rollback_rot_deg": null,
+    "ft_tau_z_max_Nm": null,
+    "max_tool_torque_on_layer_Nm": null,
+    "grasp_err_mm": null,
+    "armB_track_err_mm": null,
+    "j7_lag_max_deg": null
+   },
+   "per_handoff (G4-1)": {
+    "n_handoffs": 0,
+    "retries_max": null,
+    "retries_total": 0,
+    "A7d_mean_N_min": null,
+    "pose_change": {
+     "judged": true,
+     "n": 0,
+     "statuses": {
+      "PASS": 0,
+      "FAIL": 0,
+      "NOT_CHECKABLE": 0
+     },
+     "max_translation_mm": null,
+     "max_rotation_deg": null
+    }
+   },
+   "carries (reported, N-R3-2 A)": {
+    "reported_only": true,
+    "rule": "P-187 N-R3-2 A: carry displacement reported only; a post-carry static drift > 0.1 mm (end of the carry to B's first fingertip contact) requires a trace RCA reported with the result before any G4 claim; the verdict does not change",
+    "rca_trigger_mm": 0.1,
+    "n_records": 0,
+    "n_carries": 0,
+    "max_d31_mm": null,
+    "max_end_mm": null,
+    "max_rotation_deg": null,
+    "max_post_carry_static_drift_mm": null,
+    "max_segment_net_mm": null,
+    "max_segment_max_mm": null,
+    "rca_required": [],
+    "not_computable": [],
+    "per_record": {}
+   },
+   "plans": {
+    "excluded": 0,
+    "compile_failures": 0,
+    "draws": 10,
+    "fraction": 0.0,
+    "above_stop_fraction": false,
+    "skipped_draws_listed": 0,
+    "draws_note": "draws = trials + skipped draws listed (\u00a73.3 (3))",
+    "counts_source": "manifest",
+    "separate": {},
+    "d6_total": 0,
+    "fraction_basis": "d6_total = excluded + compile failures + separate"
+   },
+   "throughput (G4-7, reported)": {
+    "n": 0,
+    "rtf_median": null,
+    "wall_s": []
+   },
+   "selfcheck": {
+    "folder": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/selfcheck_runs",
+    "attempts": [],
+    "aborted": [],
+    "nonidentical": [],
+    "folder_problems": [],
+    "cross_check": [],
+    "registered": null
+   },
+   "unresolved_inputs": [
+    "\u00a77.6 reproducibility re-run: cleared when the registered list names its re-run trials (selfcheck_rerun; scored_list R9, brief #12) and the registered folder RESULTS_DIR/../selfcheck_runs holds an identical full-mode selfcheck result for this manifest for every one of them; also cleared when a result there is not identical or the folder does not reconcile (the run is then INVALID, P-188 X-2 b)",
+    "\u00a73.3 (3) / P-183 D6: cleared when the D6 counts are derived from the manifest's skipped_draws by the registered vocabulary (scored_list D6_COUNT_SOURCE 'manifest', P-187 N-R3-8 a) and, when --excluded / --compile-failures are given (a cross-check only), they equal the derived counts",
+    "scored list rules (scored_list.py, pre-review B4): cleared when no rule parameter is undecided"
+   ],
+   "final_note": "smoke run: not a G4 verdict (unscored)"
+  },
+  "verdict_note": "verdict.verdict() (integrity run twice, then criteria.aggregate); nothing kept under verdict_runs/ (run_and_keep not called). Smoke mode: never a G4 verdict. UNSCORED smoke verdict of a run made at 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke (pilot PR2; judged here by the loaded verdict and criteria code; the pilot records are re-judged at the freeze commit, P-187 N-R3-6 a).",
+  "per_trial": [
+   {
+    "id": "PR2/s28151",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28151.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28152",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28152.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28153",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28153.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28154",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28154.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28155",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28155.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28156",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28156.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28157",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28157.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28158",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28158.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28159",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28159.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   },
+   {
+    "id": "PR2/s28160",
+    "record": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results/PR2/s28160.json",
+    "present": false,
+    "ledgered": false,
+    "record_error": null
+   }
+  ],
+  "d8_summary_reported_only": {
+   "n_handoffs": 0,
+   "statuses": {
+    "PASS": 0,
+    "FAIL": 0,
+    "NOT_CHECKABLE": 0
+   },
+   "max_translation_mm": null,
+   "max_rotation_deg": null,
+   "limits": {
+    "translation_mm": 1.0,
+    "rotation_deg": 2.0
+   },
+   "key_name_note": "key name predates P-186 (4): D8 is JUDGED; the gate is d8_judged_summary"
+  },
+  "d8_judged_summary": {
+   "label": "JUDGED (P-186 (4); P-187 N-R3-1 b; P-188 D-2 a; P-191)",
+   "gate": "NO_RECORDS",
+   "n_records": 0,
+   "n_handoffs_judged": 0,
+   "n_handoffs_not_completed": 0,
+   "per_record_gate": {},
+   "consequence": "NOT_CHECKABLE means a mechanical fix and a pilot rerun; FAIL goes back to the user (P-186 (4), stated for D10; INFERENCE for the pilot of record, candidate \u00a79.2)",
+   "limits": {
+    "translation_mm": 1.0,
+    "rotation_deg": 2.0
+   },
+   "partial": true
+  }
+ },
+ "a_verdict_criteria_runtime_s": 2.57,
+ "b_kill_resume": {
+  "applicable": true,
+  "n_starts": 1,
+  "logs": {
+   "logs_dir": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/logs",
+   "files": [
+    {
+     "file": "start1.log",
+     "start_lines": [
+      {
+       "k": 1,
+       "commit": "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke",
+       "todo": 10,
+       "of": 10,
+       "orphans_moved": 0,
+       "reconciled": 0,
+       "workers_stopped": 0
+      }
+     ],
+     "records": [],
+     "exit": null,
+     "interrupted": [],
+     "refused": [],
+     "complete": [],
+     "tracebacks": 0,
+     "warnings": 1,
+     "n_lines": 5,
+     "memwait_polls": [],
+     "memwait_deferred": [],
+     "memwait_unparsed": [],
+     "low_memory_interrupts": []
+    }
+   ],
+   "pilot_done": false,
+   "pilot_done_mtime_utc": null
+  },
+  "starts": [
+   {
+    "k": 1,
+    "time": "2026-12-18T20:33:25+00:00",
+    "head": "2276c247782d8b2cc96298f9b75b7ba79af4352c",
+    "n_present": 0,
+    "present": [],
+    "orphans": [],
+    "reconciled": [],
+    "stopped_workers": [],
+    "free_mem_gb": 10.713172912597656,
+    "loadavg": [
+     1.53759765625,
+     2.685546875,
+     4.42724609375
+    ],
+    "frozen_porcelain": [],
+    "frozen_dirty_paths": [],
+    "frozen_tree": "clean"
+   }
+  ],
+  "starts_tree_notes": [],
+  "ledger": [],
+  "interrupted_trials": [],
+  "orphans_moved_total": 0,
+  "workers_stopped_total": 0,
+  "interrupted_dir": [],
+  "records_without_ledger_line": [],
+  "runner_checks_now": {
+   "ledger_problems": [],
+   "ledger_hash_problems": [],
+   "foreign_files": [],
+   "orphan_arrays": [],
+   "plan_resume_if_resumed_now": {
+    "orphans": [],
+    "reconciled": [],
+    "problems": []
+   }
+  },
+  "frozen_paths": {
+   "manifest_commit": "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke",
+   "n_frozen_paths": 82,
+   "runner_resume_check": "no resume yet",
+   "refusals_in_logs": [],
+   "head_now": "b6b5e0665700113fd7b9720ab2f6402c55e99f89",
+   "diff_by_head": {
+    "2276c247782d8b2cc96298f9b75b7ba79af4352c": [],
+    "b6b5e0665700113fd7b9720ab2f6402c55e99f89": []
+   },
+   "integrity_code_problems_now": []
+  }
+ },
+ "b_kill_resume_runtime_s": 2.66,
+ "c_resources": {
+  "per_trial": [
+   {
+    "id": "PR2/s28151",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 12570.0
+   },
+   {
+    "id": "PR2/s28152",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 10320.0
+   },
+   {
+    "id": "PR2/s28153",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 11820.0
+   },
+   {
+    "id": "PR2/s28154",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 10695.0
+   },
+   {
+    "id": "PR2/s28155",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 8820.0
+   },
+   {
+    "id": "PR2/s28156",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 9945.0
+   },
+   {
+    "id": "PR2/s28157",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 10320.0
+   },
+   {
+    "id": "PR2/s28158",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 11820.0
+   },
+   {
+    "id": "PR2/s28159",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 10695.0
+   },
+   {
+    "id": "PR2/s28160",
+    "present": false,
+    "wall_model_s (brief, all planned ops)": 11070.0
+   }
+  ],
+  "peak_rss_mb_max": null,
+  "peak_rss_mb_all": [],
+  "wall_s_total": null,
+  "wall_h_total": null,
+  "sim_time_s_total": null,
+  "memory_rule_candidates_gb": {
+   "P_gb": null,
+   "a": null,
+   "b": null,
+   "c": 4.0
+  },
+  "provisional_min_free_mem_gb": 2.0,
+  "run_config_min_free_disk_gb": 5.0,
+  "notes": [
+   "peak_rss_mb is the worker's ru_maxrss (run.py run_job, one tour per spawned worker); the parent runner's RSS is not recorded",
+   "wall_s is the runner's measurement around the tour call (run_job); sim_time_s is P-185 (1)'s field",
+   "mem_wait: the parent's low-memory wait before the tour (runner branch g4-lowmem-wait); 'absent' = the record has no such field (older runner), 'none' = field present, no wait"
+  ],
+  "scored_thresholds": {
+   "min_free_mem_gb": {
+    "value_gb": null,
+    "source_key": "c_resources.memory_rule_candidates_gb.a",
+    "P_gb": null,
+    "P_source_key": "c_resources.peak_rss_mb_max",
+    "label": "scored value = c_resources.memory_rule_candidates_gb.a",
+    "decided_by": "P-186 (2); P-188 MEM a",
+    "rule": "max(2.0, 1.5 P) rounded up to 0.5 GB, P = the pilot's largest per-tour peak RSS in GB (c_resources.peak_rss_mb_max / 1024), taken mechanically from this report; the value is recorded after the pilot; candidates b (1.5 P) and c (4.0 GB) of brief tier-1 #2 are superseded",
+    "n_records_with_peak_rss": 0,
+    "n_trials": 10,
+    "status": "run state INCOMPLETE: P from 0 of 10 records, not the value to record",
+    "superseded_candidates_gb": {
+     "b": null,
+     "c": 4.0
+    },
+    "recorded_value_gb (P-193)": 2.0,
+    "round2_note": "P-193 recorded 2.0 GB from the D10 peak (six-move tours); whether this pilot's peak re-derives it is open (candidate \u00a79.2): value_gb is the P-186 (2) rule applied to this pilot's records, not a decision"
+   },
+   "min_free_disk_gb": {
+    "value_gb": 5.0,
+    "label": "scored value 5.0 GB",
+    "decided_by": "P-189",
+    "note": "shown for reference; a start-time refusal threshold, not a criterion"
+   }
+  },
+  "mem_waits": {
+   "available": false,
+   "note": "no wait data (runner before g4-lowmem-wait); no record yet either",
+   "n_records": 0
+  }
+ },
+ "c_resources_runtime_s": 0.2,
+ "d_stand_contact": {
+  "carries": [],
+  "by_edge": {},
+  "stand_contact_outside_carries": [],
+  "highlight": {
+   "edge": "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z",
+   "why": "rank-8 carry, excluded from G4 by P-188 G-1 c (10 mm carry-only stand gate); the PR2 plans were compiled with the gate, so none is expected; any occurrence and its contacts are DISCLOSURE ONLY, not a decision input",
+   "role": "disclosure only (P-188 G-1 c); not a decision input",
+   "decision": {
+    "label": "excluded; pilot contacts are disclosure only",
+    "decided_by": "P-188 G-1 c",
+    "rule": "the rank-8 carry (A COAX-p97:n-x:y+y -> n+y:y+z) is excluded from G4 by a 10 mm carry-only, no-hull stand-clearance gate in Compiler.carry (D35 7528df2), decided before any D10 record exists, whatever the pilot shows; the PR2 plans were compiled with the gate, and its rank-8 stand contacts are reported and disclosed, not a decision input"
+   },
+   "planned_uses_D33": {},
+   "planned_uses_note": "counted from the PR2 trial plans (key name kept for the fill helper)",
+   "occurrences": [],
+   "n_executed": 0,
+   "n_robot_stand_contact": 0,
+   "n_records_joined": 0,
+   "d33_static": {
+    "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+    "robot_stand_A_hull_min_mm": -4.4477589559972355,
+    "cube_stand_min_mm": 11.116671331848488,
+    "distinct_paths": 11
+   },
+   "d33_prior_sim": {
+    "n": 11,
+    "n_robot_stand_contact": 0
+   }
+  },
+  "d33_reference": {
+   "source": "experiments/D33_edge_precheck/results/precheck.json",
+   "static_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "robot_stand_A_no_hull_min_mm": 0.8653901710362899,
+     "robot_stand_A_hull_min_mm": -4.4477589559972355,
+     "cube_stand_min_mm": 11.116671331848488,
+     "distinct_paths": 11
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 35.183343998560645,
+     "robot_stand_A_hull_min_mm": 35.183343998560645,
+     "cube_stand_min_mm": 11.194297547534758,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "robot_stand_A_no_hull_min_mm": 1.2028073077869628,
+     "robot_stand_A_hull_min_mm": -4.448797857465575,
+     "cube_stand_min_mm": 11.116661674487078,
+     "distinct_paths": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 53.407084111796316,
+     "robot_stand_A_hull_min_mm": 53.407084111796316,
+     "cube_stand_min_mm": 10.044850743721252,
+     "distinct_paths": 10
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "robot_stand_A_no_hull_min_mm": 31.809657015458832,
+     "robot_stand_A_hull_min_mm": 31.809657015458832,
+     "cube_stand_min_mm": 9.709409006209896,
+     "distinct_paths": 3
+    }
+   },
+   "prior_sim_carries_by_edge": {
+    "A COAX-p97:n-x:y+y COAX-p97:n+y:y+z": {
+     "n": 11,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n-x:y+y": {
+     "n": 18,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n+y:y+z COAX-p97:n-x:y+y": {
+     "n": 8,
+     "n_robot_stand_contact": 6
+    },
+    "A COAX-p97:n-x:y+y COAX-p97:n+z:y-y": {
+     "n": 5,
+     "n_robot_stand_contact": 0
+    },
+    "A COAX-p97:n-y:y+z COAX-p97:n+z:y-y": {
+     "n": 7,
+     "n_robot_stand_contact": 0
+    }
+   }
+  }
+ },
+ "d_stand_contact_runtime_s": 0.21,
+ "e_carry_slip": {
+  "carries": [],
+  "errors": [],
+  "holding_segments_with_carries": [],
+  "rca_trigger_mm (D32 PROPOSAL, not approved)": 0.1,
+  "rca_trigger": {
+   "label": "pre-registered RCA trigger",
+   "decided_by": "P-187 N-R3-2 A",
+   "trigger_mm": 0.1,
+   "rule": "post-carry static drift > 0.10 mm, reported per carry; a trip requires a trace RCA reported with the result before any G4 claim; the verdict is unchanged (carry displacement is reported only)",
+   "key_name_note": "the key 'rca_trigger_mm (D32 PROPOSAL, not approved)' keeps its pre-P-187 name for compatibility; its value is this trigger"
+  },
+  "summary": {
+   "n_carries": 0,
+   "d31_max_mm": null,
+   "end_max_mm": null,
+   "static_after_carry_max_mm": null,
+   "n_static_over_trigger": 0,
+   "n_rca_required": 0,
+   "rca_required_carries": [],
+   "n_static_not_computed": 0,
+   "segment_max_mm": null
+  },
+  "criteria_carry_report": {
+   "rca_trigger_mm": 0.1,
+   "carries": [],
+   "n_rca_required": 0,
+   "max_abs_diff_vs_d32_static_mm": null,
+   "n_compared_with_d32": 0
+  },
+  "d32_reference": {
+   "source": "experiments/D32_carry_slip/results/carry_slip_2026-12-10.json",
+   "limit_inputs": {
+    "rate_allowed_max_d31_mm": 1.8262311540569987,
+    "rate_all_max_d31_mm": 1.8262311540569987,
+    "all_complete_prefault_max_d31_mm": 1.8486565931958647,
+    "all_complete_prefault_n": 68,
+    "rate_allowed_max_segment_mm": 2.707071083384114,
+    "per_axis_max_abs_end_mm": {
+     "x": 1.3496773072036021,
+     "y": 0.18817926198435278,
+     "z": 1.2809165529934887
+    }
+   },
+   "static_after_carry_nonfault_mm": {
+    "n": 40,
+    "min": 0.0011255813773123798,
+    "median": 0.012289818381617334,
+    "max": 0.0432402554357774
+   }
+  },
+  "note": "static_after_carry = |p_A| change from the end of the carry to the sample before B's fingertip first exceeds 0.5 N or the next carry starts (D32 'after.before_B_touch_or_next_carry'); TF5 records' carry before the fault is not comparable (D32 excludes fault records)"
+ },
+ "e_carry_slip_runtime_s": 0.12,
+ "f_d31_ledger": {
+  "output": "experiments/D36_pilot_report/out_pr2_partial/pr2_partial_20261218T2104Z_d31_ledger.json",
+  "runtime_s": 14.890986061000149,
+  "runners": [
+   {
+    "source": "PR2_pilot",
+    "folder": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results",
+    "ledger_lines": 0,
+    "skipped": [],
+    "records": 0
+   }
+  ],
+  "warnings": [],
+  "rows_with_source": [],
+  "sequence_rows_with_source": [],
+  "n_rows_all_sources": 42,
+  "stdout_tail": "    D26_dev                                  all recorded edges           n=  84 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.044] R3in=False\nhandoff   all    D28_dev                                  all recorded edges           n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nhandoff   all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n= 284 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.013] R3in=False\nhandoff   all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n= 284 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.013] R3in=False\nreorient  all    D26_pilot                                all recorded edges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    D26_dev                                  all recorded edges           n=   6 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.390] R3in=False\nreorient  all    D28_dev                                  all recorded edges           n=   9 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.299] R3in=False\nreorient  all    D28_dev                                  allowed set (edges 5, 6 excl n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\nreorient  all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\nreorient  all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\ncarry     all    D26_pilot                                all recorded edges           n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\ncarry     all    D26_dev                                  all recorded edges           n=   6 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.390] R3in=False\ncarry     all    D28_dev                                  all recorded edges           n=   9 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.299] R3in=False\ncarry     all    D28_dev                                  allowed set (edges 5, 6 excl n=   8 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.324] R3in=False\ncarry     all    POOLED_UNSCORED(D26_pilot+D26_dev+D28_de POOLED, labelled: unscored p n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\ncarry     all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  23 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.143] R3in=False\nhold      all    G2_scored                                all recorded edges           n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nhold      all    POOLED_ALL(G2_scored+D26_pilot+D26_dev+D POOLED, labelled: G2 scored  n=  20 k=  0 in= 0 und= 0 rate=0.000 W95=[0.000,0.161] R3in=False\nsequence  G2_scored    n=100 k=0\nsequence  D26_pilot    n=8 k=0\nsequence  D26_dev      n=8 k=0\nsequence  D28_dev      n=2 k=0\nwrote /mnt/c/dev/Rubiknetic_wt_g4_pr2_report/experiments/D36_pilot_report/out_pr2_partial/pr2_partial_20261218T2104Z_d31_ledger.json\n"
+ },
+ "f_d31_ledger_runtime_s": 15.02,
+ "g_labels_turns_oracle": {
+  "per_trial": [],
+  "summary": {
+   "n_records": 0,
+   "n_safe_stop": 0,
+   "n_fault_records": 0,
+   "n_harness_exception": 0,
+   "n_void": 0,
+   "turns": 0,
+   "turns_state_match": 0
+  }
+ },
+ "g_labels_turns_oracle_runtime_s": 0.0,
+ "h_round2": {
+  "label": "UNSCORED; per-tour facts from the records; per-op attribution and bounds are report definitions (INFERENCE)",
+  "partial": true,
+  "pilot": {
+   "label": "PR2",
+   "labels": [
+    "PR2"
+   ],
+   "source": "manifest",
+   "n_trials": 10,
+   "seeds": [
+    28151,
+    28152,
+    28153,
+    28154,
+    28155,
+    28156,
+    28157,
+    28158,
+    28159,
+    28160
+   ],
+   "holds": [
+    "straddle",
+    "c1",
+    "straddle",
+    "c1",
+    "straddle",
+    "c1",
+    "straddle",
+    "c1",
+    "straddle",
+    "c1"
+   ],
+   "mode": "smoke",
+   "run_code_commit": "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke",
+   "created": "2026-12-18T20:33:25+00:00",
+   "min_free_mem_gb": 2.0,
+   "min_free_disk_gb": 5.0,
+   "is_d10": false
+  },
+  "counting": {
+   "rule": {
+    "decided_by": "P-199 (1)",
+    "core_seeds": [
+     28151,
+     28160
+    ],
+    "topup_seeds": [
+     28161,
+     28162
+    ],
+    "rule": "every round-2 tour that runs counts for the pilot's pass/fail and its PILOT values, including 28161/28162 if the P-196 E_z top-up adds them (the top-up is decided from plan content only, before any tour runs); the 10-seed core (28151-28160) figures are reported alongside"
+   },
+   "trial_seeds": [
+    28151,
+    28152,
+    28153,
+    28154,
+    28155,
+    28156,
+    28157,
+    28158,
+    28159,
+    28160
+   ],
+   "topup_seeds_in_trials": [],
+   "core_equals_all": true,
+   "all": {
+    "n_tours": 0,
+    "n_pass": 0,
+    "n_fail": 0,
+    "tour_failure_cp95": [
+     null,
+     null
+    ],
+    "n_complete_all_ops": 0,
+    "n_safe_stop": 0,
+    "stop_reasons": {},
+    "n_harness_exception": 0,
+    "handoffs_planned": 0,
+    "handoffs_completed": 0,
+    "per_op": {
+     "b_receive": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "a_receive": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "turn": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "carry": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "handoff": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "all": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    "e_z": {
+     "planned": 0,
+     "executed": 0
+    },
+    "c2c": {
+     "releases": 0,
+     "decided": 0,
+     "recheck": 0,
+     "drop": 0,
+     "failsafe": 0,
+     "latency_s_max": null,
+     "e_z_recheck": 0,
+     "other_recheck": 0,
+     "watch": 0,
+     "records_with_window_log": 0
+    },
+    "carry": {
+     "records_with_carry_logs": 0,
+     "carries_executed": 0,
+     "start_guard_shifts": 0,
+     "start_guard_stops": 0,
+     "carry_rule_fires": 0,
+     "a_empty_stops": 0,
+     "slowed_segments": 0
+    },
+    "missed_detections": 0,
+    "peak_rss_mb_max": null,
+    "tours_over_2_0_gb_rule": [],
+    "wall_h_total": null
+   },
+   "core": {
+    "n_tours": 0,
+    "n_pass": 0,
+    "n_fail": 0,
+    "tour_failure_cp95": [
+     null,
+     null
+    ],
+    "n_complete_all_ops": 0,
+    "n_safe_stop": 0,
+    "stop_reasons": {},
+    "n_harness_exception": 0,
+    "handoffs_planned": 0,
+    "handoffs_completed": 0,
+    "per_op": {
+     "b_receive": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "a_receive": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "turn": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "carry": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "handoff": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     },
+     "all": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    "e_z": {
+     "planned": 0,
+     "executed": 0
+    },
+    "c2c": {
+     "releases": 0,
+     "decided": 0,
+     "recheck": 0,
+     "drop": 0,
+     "failsafe": 0,
+     "latency_s_max": null,
+     "e_z_recheck": 0,
+     "other_recheck": 0,
+     "watch": 0,
+     "records_with_window_log": 0
+    },
+    "carry": {
+     "records_with_carry_logs": 0,
+     "carries_executed": 0,
+     "start_guard_shifts": 0,
+     "start_guard_stops": 0,
+     "carry_rule_fires": 0,
+     "a_empty_stops": 0,
+     "slowed_segments": 0
+    },
+    "missed_detections": 0,
+    "peak_rss_mb_max": null,
+    "tours_over_2_0_gb_rule": [],
+    "wall_h_total": null
+   }
+  },
+  "e_z_planned_all_trials": {
+   "total": 21,
+   "per_trial": {
+    "PR2/s28151": 3,
+    "PR2/s28152": 0,
+    "PR2/s28153": 2,
+    "PR2/s28154": 1,
+    "PR2/s28155": 1,
+    "PR2/s28156": 0,
+    "PR2/s28157": 4,
+    "PR2/s28158": 2,
+    "PR2/s28159": 5,
+    "PR2/s28160": 3
+   },
+   "note": "static plan count (check_plans.py rule: b_receive whose A grasp is n+z)"
+  },
+  "tours": [],
+  "kill_resume_check": {
+   "expected": true,
+   "checks": [
+    {
+     "check": "start 1 stopped by --stop-after 1 (exit 3)",
+     "state": "PENDING",
+     "detail": "start1.log has no 'start1 exit N' line yet"
+    },
+    {
+     "check": "start 1 wrote exactly one record",
+     "state": "PENDING",
+     "detail": "records with start_k 1 so far: 0"
+    },
+    {
+     "check": "start 2 reconciled the interrupted record",
+     "state": "PENDING",
+     "detail": "no start 2 in STARTS.txt yet"
+    },
+    {
+     "check": "one scripted resume only (no start k >= 3)",
+     "state": "PASS",
+     "detail": "starts [1]"
+    },
+    {
+     "check": "start 2 ended with exit 0",
+     "state": "PENDING",
+     "detail": "start2.log has no 'start2 exit N' line yet"
+    }
+   ],
+   "overall": "PENDING",
+   "decided_by": "P-196 (kill-and-resume repeated)"
+  },
+  "kill_resume_launch_log": {
+   "file": "/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/logs/HEAD_at_launch.txt",
+   "kill_resume": true,
+   "logs_seen": [
+    "start1.log"
+   ]
+  },
+  "comparison_d10": {
+   "available": true,
+   "rows": [
+    {
+     "item": "tours (records)",
+     "D10": 6,
+     "PR2": 0
+    },
+    {
+     "item": "tours passed (criteria; D10 as recorded)",
+     "D10": 2,
+     "PR2": 0
+    },
+    {
+     "item": "tours completing every planned op",
+     "D10": 2,
+     "PR2": 0
+    },
+    {
+     "item": "SAFE_STOP tours",
+     "D10": 4,
+     "PR2": 0
+    },
+    {
+     "item": "handoffs completed / planned",
+     "D10": "60 / 86",
+     "PR2": "0 / 0"
+    },
+    {
+     "item": "per-op failure b_receive (k/n, exact 95 % CP)",
+     "D10": {
+      "attempted": 34,
+      "failed": 4,
+      "rate": 0.11764705882352941,
+      "cp95": [
+       0.03300168033647133,
+       0.2745034871423554
+      ]
+     },
+     "PR2": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "item": "per-op failure a_receive (k/n, exact 95 % CP)",
+     "D10": {
+      "attempted": 30,
+      "failed": 0,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.11570330822202776
+      ]
+     },
+     "PR2": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "item": "per-op failure handoff (k/n, exact 95 % CP)",
+     "D10": {
+      "attempted": 64,
+      "failed": 4,
+      "rate": 0.0625,
+      "cp95": [
+       0.017290027381060884,
+       0.1523634734226969
+      ]
+     },
+     "PR2": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "item": "per-op failure turn (k/n, exact 95 % CP)",
+     "D10": {
+      "attempted": 24,
+      "failed": 0,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.1424735977225256
+      ]
+     },
+     "PR2": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "item": "per-op failure carry (k/n, exact 95 % CP)",
+     "D10": {
+      "attempted": 22,
+      "failed": 0,
+      "rate": 0.0,
+      "cp95": [
+       0.0,
+       0.15437251281557457
+      ]
+     },
+     "PR2": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "item": "per-op failure all (k/n, exact 95 % CP)",
+     "D10": {
+      "attempted": 110,
+      "failed": 4,
+      "rate": 0.03636363636363636,
+      "cp95": [
+       0.009995204344103493,
+       0.09049204996520083
+      ]
+     },
+     "PR2": {
+      "attempted": 0,
+      "failed": 0,
+      "rate": null,
+      "cp95": [
+       null,
+       null
+      ]
+     }
+    },
+    {
+     "item": "E_z releases executed / planned",
+     "D10": "8 / 11",
+     "PR2": "0 / 0"
+    },
+    {
+     "item": "stop reasons",
+     "D10": {
+      "A7d: drop suspected": 3,
+      "A2/I1 failed": 1
+     },
+     "PR2": {}
+    },
+    {
+     "item": "peak RSS max MB",
+     "D10": 1138.05078125,
+     "PR2": null
+    },
+    {
+     "item": "wall total h",
+     "D10": 8.946192869232501,
+     "PR2": null
+    }
+   ],
+   "d10_source": "experiments/E9_scored_g4/pilot_d10/run/results",
+   "d10_verdict": "NOT PASSED",
+   "note": "per-op failure = the op a tour stopped at (SAFE_STOP op index), divided by the ops attempted (completed + the stopping op); a report definition (INFERENCE), not a pre-registered metric. D10's carry loss (s28149 carry 3) stopped at the next handoff ('A2/I1 failed', no carry rule then), so it is attributed to that b_receive. Ops within a tour are correlated, so the bounds are optimistic."
+  },
+  "fill_c2c_d42_fires": "over 0 records: A7d releases 0 (0 decided; E_z 0); re-checked (windows > 1) 0; drops 0 (fail-safe 0); max time from separation to decision n/a; P2 start-guard shifts 0, stops 0; P4 carry-rule fires 0; \"A empty\" stops 0; carry audits in missed_detections 0"
+ },
+ "h_round2_runtime_s": 0.62
+}

@@ -1,52 +1,26 @@
 #!/bin/bash
-# P-188 D-3 fault smoke tours: compile the five plans (draws 528135, 528137, 528139, 528141, 528143 = seed + 500000,
-# r = 0) with the merged compiler (P1 continuity 0.2 rad, P-195; 10 mm carry stand gate, P-188 G-1 c; allowed set
-# k8 minus ranks 5,6,8). UNSCORED. DRAFT: run only after README.md "Before the compile" is complete.
-# Static kinematics only (MuJoCo model loads and IK), no simulation; but it IS a MuJoCo job: never alongside another.
-# Run in the FOREGROUND of the user's own WSL terminal (no setsid/nohup, not from a Claude Code background shell):
-#   bash experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh
-# Refuses: another MuJoCo job running (the round-2 compile, a pilot, a tour, a replay, a provenance recompile); a
-# dirty compiler path (experiments/D28_g4_planner/*.py, D22/D26 planner modules, src/); an existing plan folder or
-# summary (plans are never overwritten); less than 4 GB available (D39: ~0.66 GB per compile process, 3 workers).
-cd /mnt/c/dev/Rubiknetic || exit 2
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-P=/home/fwdev/.venvs/rubiknetic/bin/python
-D=experiments/E9_scored_g4/fault_smoke_d3
+# D-3: the five plans (draws 528135, 528137, 528139, 528141, 528143) with the compiler and settings of rounds 3 and 4, the plan gate, the list of the tours. UNSCORED; no simulation step. Only with the user's row.
+#   bash experiments/E9_scored_g4/fault_smoke_d3/compile_plans.sh --approval P-NNN       in the clone (RUN_CARD.md, step 2); about 1 hour with one process
+# A plan that cannot be made, fails the gate or has no operation for its fault goes back to the user: D-3 has no rule for another draw. Nothing is written over.
+{
+. "$(dirname "$0")/common.sh"
+[ $# = 2 ] && [ "$1" = --approval ] || { echo "usage: $0 --approval P-NNN" >&2; exit 2; }
+right_place; approved "$2"; pushed; model_there; alone; disk_there
 C=experiments/D28_g4_planner
-KEEP=results/compiled/smoke_d3                 # relative to $C (compile_batch's cwd)
-OUT=results/compile_smoke_d3_k8x568.json
-LOG=results/compile_smoke_d3.log
-WORKERS=${D3_COMPILE_WORKERS:-3}
-G="git --no-optional-locks"
-NOTE="G4 P-188 D-3 fault smoke plans; allowed = run + greedy ranks 1-4,7; 10 mm carry stand gate (P-188 G-1 c); P1 continuity 0.2 rad (P-195)"
-
-die() { echo "REFUSED: $*" >&2; exit 2; }
-
-OTHERS=$(ps -eo pid,args | grep -E 'seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_batch\.py|plan_provenance\.py|selfcheck\.py|run_pilot\.sh|run_smoke\.sh|D45_drop_injection' | grep -v grep)
-[ -z "$OTHERS" ] || die "another MuJoCo job is running (one job at a time; the round-2 compile must finish first):
-$OTHERS"
-[ -e "$C/$KEEP" ] && die "$C/$KEEP exists: plans are never overwritten (move it aside only with the user's decision)"
-[ -e "$C/$OUT" ] && die "$C/$OUT exists"
-[ -e "$D/compiler_commit.txt" ] && die "$D/compiler_commit.txt exists (an earlier compile attempt; review it first)"
-DIRTY=$($G status --porcelain --untracked-files=no -- experiments/D28_g4_planner experiments/D22_face_reach experiments/D26_handoff_pilot experiments/D33_edge_precheck src)
-[ -z "$DIRTY" ] || die "uncommitted changes in compiler paths (the compiler commit must describe the code):
-$DIRTY"
-AVAIL=$(free -g | awk '/^Mem:/ {print $7}')
-free -g
-[ "${AVAIL:-0}" -ge 4 ] || die "only ${AVAIL} GB available (< 4 GB for $WORKERS compile workers)"
-
-HEAD=$($G rev-parse HEAD)
-echo "$HEAD" > "$D/compiler_commit.txt"
-{ echo "compile_start_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "compiler_commit $HEAD"; echo "workers $WORKERS"; } | tee -a "$C/$LOG"
+OUT=results/compile_smoke_d3_k8x568.json; LOG=results/compile_smoke_d3.log
+for f in "$PLANS" "$C/$OUT" "$D/compiler_commit.txt" "$D/trials.json" "$D/plan_check.json" "$D/plan_summary.json" "$D/compile_provenance.json"; do [ ! -e "$f" ] || die "$f exists; nothing is written over"; done
+awk -v a="$(free_gb)" 'BEGIN {exit !(a >= 2)}' || die "only $(free_gb) GB free, 2 GB needed"
+. tools/run_logged.sh || die "tools/run_logged.sh cannot be read"
+$G rev-parse HEAD > "$D/compiler_commit.txt"
 cd "$C" || exit 2
-$P -B compile_batch.py --seeds 528135,528137,528139,528141,528143 \
-    --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers "$WORKERS" \
-    --keep "$KEEP" --out "$OUT" --note "$NOTE" 2>&1 | tee -a "$LOG"
-RC=${PIPESTATUS[0]}
+RC=0; run_logged "$LOG" $P -B compile_batch.py --seeds 528135,528137,528139,528141,528143 \
+    --k 8 --exclude-ranks 5,6,8 --allowed-tag k8-x568-sg10 --workers 1 --keep results/compiled/smoke_d3 --out "$OUT" \
+    --note "G4 P-188 D-3 fault smoke plans, c1; settings of rounds 3 and 4: run + greedy ranks 1-4,7; 10 mm carry stand gate; continuity 0.2 rad" || RC=$?
 echo "compile exit $RC" | tee -a "$LOG"
-cd /mnt/c/dev/Rubiknetic || exit 2
-[ "$RC" = 0 ] || exit "$RC"
-# static gate (JSON only, seconds): binding, tag, gate, excluded ranks, 2*pi wrap, A-chain continuity <= 0.2 rad
-$P -B experiments/E9_scored_g4/pilot_r2/check_plans.py --seeds 28135,28137,28139,28141,28143 \
-    --plans "$C/$KEEP" --out "$D/plan_check.json"
-echo "check_plans exit $?"
+cd "$REPO" || exit 2
+[ "$RC" = 0 ] || { echo "Not all plans were made: back to the user. An interrupted run: remove $PLANS, $C/$OUT and $D/compiler_commit.txt, then the same command." >&2; exit "$RC"; }
+$P -B experiments/E9_scored_g4/pilot_r2/check_plans.py --seeds "$SEEDS" --plans "$PLANS" --out "$D/plan_check.json" || die "a plan fails the plan gate: back to the user"
+$P -B "$D/make_trials.py" || die "the list was not written: back to the user"
+echo; echo "Next: commit and push, then measure_gaps.sh (RUN_CARD.md, step 3):"
+echo "  git add $PLANS $C/$OUT $D/compiler_commit.txt $D/plan_check.json $D/trials.json $D/compile_provenance.json $D/plan_summary.json && git add -f $C/$LOG"
+exit 0; }

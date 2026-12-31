@@ -1,6 +1,6 @@
 # Phase 3 — Residual Reinforcement Learning for Contact-Rich Turns
 
-**Status:** NOT STARTED  
+**Status:** G3 CLOSED as a neutral comparison (P-166, 2026-12-02); not a checklist pass  
 **Gate:** G3 in `../docs/VALIDATION_PLAN.md`  
 **Prerequisites:** Mechanically valid cube and reproducible classical-control baseline (G1/G2).
 

@@ -1,0 +1,278 @@
+WAITS FOR THE USER'S YES. Applied nowhere; not read by a second reader. Question and text for the pre-registration: TEXTS.md in this folder.
+Y2, after A4, before the scored plans are filled in: a turned target out of reach is replaced by the next draw and counts towards the 5 %.
+
+diff --git a/experiments/E9_scored_g4/fill_scored_trials.py b/experiments/E9_scored_g4/fill_scored_trials.py
+index bf3d041e..030dd8a1 100644
+--- a/experiments/E9_scored_g4/fill_scored_trials.py
++++ b/experiments/E9_scored_g4/fill_scored_trials.py
+@@ -282,13 +282,11 @@ def touch(draw: int, rel: str, repo: Path, hold: str, body: dict, sha: str) -> d
+     a, b = SL.gap_state(body, rel, hold), GC.state_at(p, hold, body["settings"]["jump_named_from_rad"])
+     if (a == "touches") != (b == GC.TOUCH) or (a == "free") != (b == "free of contact") or (a == "out of reach") != (b == GC.OUT):
+         raise Stop(f"draw {draw}: scored_list says {a!r}, gap_check says {b!r}")
+-    if a == "out of reach":
+-        raise Stop(f"draw {draw}: arm A cannot reach a turned target of {rel} (P-277). That is neither a contact nor an unmeasured "
+-                   "path; no rule says what happens then. ASK THE USER; the draw is not replaced")
+     if a == "not measured":
+         raise Stop(f"draw {draw}: a path of {rel} was not measured at hold {hold}: the freeze waits, a draw is not replaced "
+                    "for this")
+-    return {"result": "path_touches", "plan_sha256": plan_sha, "gap_result_sha256": sha} if a == "touches" else None
++    reason = next((r for r, state in SL.GAP_REASONS.items() if state == a), None)              # touches, or out of reach (Y2)
++    return {"result": reason, "plan_sha256": plan_sha, "gap_result_sha256": sha} if reason else None
+ 
+ 
+ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit: str, min_free_mem_gb,
+@@ -333,7 +331,7 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
+             rel = plan_rel(plans, repo, d)
+             res, ev, plan = outcome(d, rec, rel, repo, fault, args)
+             if res == "ok" and (hit := touch(d, rel, repo, t["hold"], gaps, gap_sha)) is not None:
+-                res, ev = "path_touches", hit
++                res, ev = hit["result"], hit
+             if res != "ok":
+                 skipped.append({"seed": s, "r": r, "reason": res, "draw_seed": d, "compile": copy.deepcopy(prov_entry),
+                                 "evidence": ev})
+@@ -387,7 +385,7 @@ def build(seed_list: dict, plans: Path, summaries: list[dict], compiler_commit:
+               "d6": counts, "d6_fraction": round(counts["d6_total"] / n_draws, 4) if counts else None,
+               "stop_fraction": rules["stop_fraction"], "compile_args": args, "compiler_commit": compiler_commit,
+               "gap_check": copy.deepcopy(doc["gap_check"]),
+-              "path_touches": [s["draw_seed"] for s in skipped if s["reason"] == "path_touches"],
++              **{x: [s["draw_seed"] for s in skipped if s["reason"] == x] for x in SL.GAP_REASONS},
+               "per_trial": per_trial}
+     return doc, report
+ 
+diff --git a/experiments/E9_scored_g4/plan_provenance.py b/experiments/E9_scored_g4/plan_provenance.py
+index c825e3c7..1a8adb2b 100644
+--- a/experiments/E9_scored_g4/plan_provenance.py
++++ b/experiments/E9_scored_g4/plan_provenance.py
+@@ -12,7 +12,7 @@ provenance records (scored_list.py R10), and compares:
+     allowed set), compile_failure (the compile's fail dict equal to the evidence's, and the failed plan file's SHA-256
+     equal to it), no_eligible_fault_op (compiles, no operation of the seed's fault kind after the first turn, op kinds
+     and plan SHA-256 equal to the evidence's).
+-  * a draw skipped with path_touches (P-278): the compiler accepts it, so the recompile must plan and compile and give the
++  * a draw skipped with path_touches (P-278) or target_out_of_reach (user decision, Y2): the compiler accepts it, so the recompile must plan and compile and give the
+     plan file whose SHA-256 the evidence names.
+ Before the recompile it checks the gap result (P-278), which it takes from its registered place (scored_list.
+ GAP_RESULT_FILE; the programs' checksum from scored_list.GAP_PROGRAMS; neither is an option):
+@@ -232,7 +232,7 @@ def compare(task: dict, out: dict, plan_root: Path) -> dict:
+         ent["harness"] = out["harness"]
+     if "refused" in out:
+         ent["refused"] = out["refused"]
+-    touching = task["kind"] == "skipped" and want == "path_touches"      # the compiler accepts such a plan
++    touching = task["kind"] == "skipped" and want in SL.GAP_REASONS      # the compiler accepts such a plan
+     if got != ("ok" if touching else want):
+         pr.append(f"{task['key']}: recompile gives {got!r}, the list records {want!r}")
+     if task["kind"] == "trial":
+diff --git a/experiments/E9_scored_g4/scored_list.py b/experiments/E9_scored_g4/scored_list.py
+index c9ee6660..31207306 100644
+--- a/experiments/E9_scored_g4/scored_list.py
++++ b/experiments/E9_scored_g4/scored_list.py
+@@ -37,6 +37,9 @@ Rules (R-ids are this module's; sources cited):
+                     path_touches (P-278): the planner accepted the plan, but the gap check (experiments/
+                     D64_scored_plan_checks/gap_check.py, P-239) finds a path that touches at the trial's hold: a planner
+                     fault, category "separate" (counted toward the 5 % total under its own name)
++                    target_out_of_reach (user decision, Y2): the planner accepted the plan, but arm A cannot reach a turned
++                    target (P-277) within the robot's own tolerance, and no path touches: handled and counted like
++                    path_touches, under its own name
+   R8 D6 stop rule   D6-counted skipped draws / all draws <= 5 % (P-183 D6; draft §3.3 (4)); computed only when the
+                     counts come from the manifest (R7)                                                  as R7
+   R9 §7.6 re-run    the list registers its re-run trials as "selfcheck_rerun": ["<exp>/<tid>", ...] (pre-review R6,
+@@ -67,7 +70,7 @@ Rules (R-ids are this module's; sources cited):
+                     works out from the plan; no path is missing that the plan's operations must have (must_have); no value is
+                     NaN or infinite; the planner files named in it are the ones here (the scene and the robot's shapes need
+                     MuJoCo: plan_provenance.py measures again, and exit 0 of it is a condition of the freeze commit); no turned
+-                    target is out of reach (what happens with such a plan is not decided: the list is refused); the gaps below 5 mm at the trial's hold
++                    target of a plan in use is out of reach; every target_out_of_reach draw is; the gaps below 5 mm at the trial's hold
+                     are the ones listed, and if there is one, the user's decision to go on with all plans is named
+                     (go_on_row). What the named rows say is checked by the fill and provenance tools
+                     (log_row_problems, user_decision): the log is not a frozen path                           decided
+@@ -141,6 +144,7 @@ SKIPPED_DRAW_REASONS = {       # R7: {reason: D6 category}; a category is "exclu
+     "no_eligible_fault_op": "excluded",    # P-187 #13 a (counted toward D6's 5 %); P-188 X-1 a: in the "excluded"
+                                            # count; the reason stays listed with each skipped draw
+     "path_touches": "separate",            # P-278: a compiled plan with a touching path
++    "target_out_of_reach": "separate",     # user decision (Y2): arm A cannot reach a turned target (P-277) of a compiled plan
+ }
+ 
+ UNDECIDED = {                  # rule parameter -> the decision it waits for
+@@ -168,6 +172,7 @@ EVIDENCE_FIELDS = {            # per skip reason: the fields of the skipped draw
+     "compile_failure": ("result", "fail", "plan_sha256"),         # compile's fail dict; SHA-256 of the failed plan file
+     "no_eligible_fault_op": ("result", "fault", "op_kinds", "plan_sha256"),   # the compiled plan's op kinds and hash
+     "path_touches": ("result", "plan_sha256", "gap_result_sha256"),   # the compiled plan and the gap result (file bytes)
++    "target_out_of_reach": ("result", "plan_sha256", "gap_result_sha256"),   # as above
+ }
+ # ---- R11 gap check (P-278) --------------------------------------------------------------------------------------------
+ GAP_RESULT_FILE = "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json"
+@@ -180,6 +185,7 @@ PATHS_OF = {"carry": ("B goes up before the carry", "carry", "B comes down after
+             "turn": ("turn", "B's open hand rolls back after the turn")}       # what a complete result has for every operation (must_have)
+ AIM_TOL_DEG = 1.5e-4           # both reckonings round the angle to 4 decimals
+ GAP_NEAR_MM = 5.0              # below it, without contact: the user decides about all plans (P-278); never a single plan
++GAP_REASONS = {"path_touches": "touches", "target_out_of_reach": "out of reach"}    # skip reason -> what gap_state must say
+ GAP_CHECK_FIELDS = ("result_sha256", "programs_sha256", "below_5_mm", "go_on_row")
+ DECISIONS = {"DECISION: GO ON WITH ALL 30": "go on", "DECISION: STOP THE FREEZE": "stop"}    # the last words of the text of
+                                # the user's DECISION_LOG row, outside every quotation (user_decision)
+@@ -721,13 +727,13 @@ def gap_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
+             probs += [f"R11 {k}: plan {rel}: {x}" for x in aim_problems(body, rel, t.get("hold"), data)]
+     hold = {t.get("seed"): t.get("hold") for t in trials}
+     for s in doc.get("skipped_draws") or []:
+-        if not (isinstance(s, dict) and s.get("reason") == "path_touches" and _int(s.get("seed")) and _int(s.get("r"))):
++        if not (isinstance(s, dict) and s.get("reason") in GAP_REASONS and _int(s.get("seed")) and _int(s.get("r"))):
+             continue
+         d = s["seed"] + DRAW_OFFSET + DRAW_STEP * s["r"]
+         rel = next((p for p, v in body["plans"].items() if v.get("draw") == d), None)
+         ev = s.get("evidence") if isinstance(s.get("evidence"), dict) else {}
+-        if rel is None or gap_state(body, rel, hold.get(s["seed"])) != "touches":
+-            probs.append(f"R11 draw {d}: listed as path_touches, but the gap result does not say so")
++        if rel is None or gap_state(body, rel, hold.get(s["seed"])) != GAP_REASONS[s["reason"]]:
++            probs.append(f"R11 draw {d}: listed as {s['reason']}, but the gap result does not say so")
+         elif ev.get("plan_sha256") != body["plans"][rel].get("plan_sha256") or ev.get("gap_result_sha256") != sha:
+             probs.append(f"R11 draw {d}: its evidence names another plan file or gap result")
+     try:
+diff --git a/experiments/E9_scored_g4/test_fill_scored_trials.py b/experiments/E9_scored_g4/test_fill_scored_trials.py
+index 0d988a12..d9cb3389 100644
+--- a/experiments/E9_scored_g4/test_fill_scored_trials.py
++++ b/experiments/E9_scored_g4/test_fill_scored_trials.py
+@@ -148,7 +148,7 @@ def test_a_touching_plan_is_replaced_by_the_next_draw(tmp_path, seed, rows):
+                              "gap_result_sha256": sha}
+     t = next(t for t in doc["trials"] if t["seed"] == seed)
+     assert (t["r"], t["draw_seed"]) == (1, d + 1000) and SL.list_problems(doc, repo, RULES) == []
+-    assert rep["d6"]["separate"] == {"path_touches": 1} and rep["d6"]["excluded"] == 0 and rep["path_touches"] == [d]
++    assert rep["d6"]["separate"] == {"path_touches": 1, "target_out_of_reach": 0} and rep["d6"]["excluded"] == 0 and rep["path_touches"] == [d]
+     assert doc["gap_check"] == {"result_sha256": sha, "programs_sha256": SL.GAP_PROGRAMS["sha256"], "below_5_mm": [], "go_on_row": None}
+ 
+ 
+@@ -193,13 +193,19 @@ def test_both_programs_ask_for_the_same_paths():
+         assert aimed and SL.must_have(ops, aimed) == F.GC.must_have(ops, aimed) and SL.must_have(ops, set()) == F.GC.must_have(ops, set())
+ 
+ 
+-def test_a_turned_target_out_of_reach_stops_and_replaces_nothing(tmp_path):
+-    """P-278 does not name this case and no decision exists: neither the next draw nor silence (P-277)."""
+-    d = _skeleton()["trials"][4]["draw_seed"]
+-    repo, plans, summ = _setup(tmp_path, extra_draws=[d + 1000])
++def test_a_plan_with_a_turned_target_out_of_reach_is_replaced_by_the_next_draw(tmp_path):
++    """User decision (Y2): like a touching plan, under its own name, and towards the same 5 %."""
++    a, b = (_skeleton()["trials"][i]["draw_seed"] for i in (4, 5))
++    repo, plans, summ = _setup(tmp_path, extra_draws=[a + 1000, b + 1000])
+     for rows in ([_row(F.GC.OUT, None)], [_row(), _row(F.GC.OUT, None), _row("not measured")]):
+-        with pytest.raises(F.Stop, match="cannot reach a turned target .* ASK THE USER; the draw is not replaced"):
+-            _build(repo, plans, [summ], rows={d: rows})
++        doc, rep = _build(repo, plans, [summ], rows={a: rows})
++        [s] = doc["skipped_draws"]
++        assert (s["reason"], s["draw_seed"], s["evidence"]["result"]) == ("target_out_of_reach", a, "target_out_of_reach")
++        assert rep["d6"]["separate"] == {"path_touches": 0, "target_out_of_reach": 1} and rep["target_out_of_reach"] == [a] and rep["path_touches"] == []
++    doc, _ = _build(repo, plans, [summ], rows={a: [_row(F.GC.OUT, None), _row("touches")]})                    # a contact is the stronger word
++    assert doc["skipped_draws"][0]["reason"] == "path_touches"
++    with pytest.raises(R.Refusal, match="R8: already 2 of at least 32"):
++        _build(repo, plans, [summ], rows={a: [_row(F.GC.OUT, None)], b: [_row("touches")]})
+ 
+ 
+ def test_a_result_without_the_turned_targets_is_refused(tmp_path):
+diff --git a/experiments/E9_scored_g4/verdict.py b/experiments/E9_scored_g4/verdict.py
+index e06e3dc1..2b3e8101 100644
+--- a/experiments/E9_scored_g4/verdict.py
++++ b/experiments/E9_scored_g4/verdict.py
+@@ -483,6 +483,10 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+                 f"{counts['separate']['path_touches']} draw(s) replaced because a path of the compiled plan touches (gap check, "
+                 "P-278). The planner had accepted each of these plans: a fault of the planner, to be stated beside G4 item 2 "
+                 "(only feasible, collision-checked actions)")
++        if "target_out_of_reach" in counts["separate"]:         # user decision (Y2): said in every report, 0 included
++            res["plans"]["target_out_of_reach_note"] = (
++                f"{counts['separate']['target_out_of_reach']} draw(s) replaced because arm A cannot reach a turned target (P-277) of the "
++                "compiled plan; the planner checks the planned pose only")
+         if n_draws:
+             fr = counts["d6_total"] / n_draws
+             res["plans"].update(fraction=fr, above_stop_fraction=fr > C.EXCLUSION_STOP_FRACTION,
+diff --git a/tests/test_g4_plan_provenance.py b/tests/test_g4_plan_provenance.py
+index 8d0ad331..ed6fe5e6 100644
+--- a/tests/test_g4_plan_provenance.py
++++ b/tests/test_g4_plan_provenance.py
+@@ -299,6 +299,15 @@ def test_a_touching_draw_must_compile_again_to_the_same_file(lst):
+     assert _has(_run(root, d)["problems"], "recompile gives 'compile_failure', the list records 'path_touches'")
+ 
+ 
++def test_a_draw_out_of_reach_must_compile_again_to_the_same_file(lst):
++    root, doc = lst
++    d = _with_touching(doc)
++    d["skipped_draws"][0]["reason"] = d["skipped_draws"][0]["evidence"]["result"] = "target_out_of_reach"            # Y2
++    assert _run(root, d)["ok"]
++    BEHAVIOUR[533000] = ("graph",)
++    assert _has(_run(root, d)["problems"], "the list records 'target_out_of_reach'")
++
++
+ def test_no_other_reason_and_no_trial_profits_from_it(lst):
+     """Only a draw listed as path_touches may compile "ok"; a trial with that word as its result is a mismatch."""
+     root, doc = lst
+diff --git a/tests/test_g4_scored_list.py b/tests/test_g4_scored_list.py
+index 58844340..1b978ea0 100644
+--- a/tests/test_g4_scored_list.py
++++ b/tests/test_g4_scored_list.py
+@@ -161,7 +161,8 @@ def test_registered_rules_are_the_p187_decisions():
+     assert SL.D6_COUNT_SOURCE == "manifest"                                                    # N-R3-8 a
+     assert SL.SKIPPED_DRAW_REASONS == {"not_plannable": "excluded", "compile_failure": "compile_failure",
+                                        "no_eligible_fault_op": "excluded",     # #13 a counted; P-188 X-1 a
+-                                       "path_touches": "separate"}             # P-278
++                                       "path_touches": "separate",             # P-278
++                                       "target_out_of_reach": "separate"}      # Y2
+     assert SL.undecided() == [] and SL.rule_value_problems(RULES) == []
+     # the sub-blocks hold exactly each block's size; fault sub-blocks follow the §4 order TF1..TF5
+     for b, f in SL.SCORED_EXP_FAULT.items():
+@@ -301,9 +302,9 @@ def test_r8_d6_stop_rule(lst):
+     d["skipped_draws"][1]["reason"] = "no_eligible_fault_op"                            # #13 a: counted too
+     assert _has(_probs(root, d), "R8: 2 of 32 draws")
+     assert SL.d6_counts(d["skipped_draws"], RULES) == {"excluded": 2, "compile_failures": 0,
+-                                                       "separate": {"path_touches": 0}, "d6_total": 2,
++                                                       "separate": {"path_touches": 0, "target_out_of_reach": 0}, "d6_total": 2,
+                                                        "not_counted": 0, "unknown_reasons": []}
+-    assert _has(_probs(root, d), "R8: 2 of 32 draws counted toward D6 (2 excluded, 0 compile failures, 0 path_touches; 6.")
++    assert _has(_probs(root, d), "R8: 2 of 32 draws counted toward D6 (2 excluded, 0 compile failures, 0 path_touches, 0 target_out_of_reach; 6.")
+     d["trials"][1]["r"] = 0
+     d["skipped_draws"] = d["skipped_draws"][:1]
+     assert _probs(root, d, compile_provenance=None) == []                                # 1 / 31 = 3.2 %
+@@ -369,7 +370,7 @@ def test_no_eligible_fault_op_draw_is_a_counted_skip(lst):
+     _gaps(root, d)
+     assert _probs(root, d) == []
+     assert SL.d6_counts(d["skipped_draws"]) == {"excluded": 1, "compile_failures": 0,
+-                                                "separate": {"path_touches": 0}, "d6_total": 1,
++                                                "separate": {"path_touches": 0, "target_out_of_reach": 0}, "d6_total": 1,
+                                                 "not_counted": 0, "unknown_reasons": []}
+ 
+ 
+@@ -455,7 +456,7 @@ def test_verdict_d6_counts_from_the_manifest_cli_cross_check_only():
+         return p.get("plan_counts"), c
+     p, c = pend()                                                     # no flags: derived from the manifest
+     assert p is None and (c["excluded"], c["compile_failures"], c["source"]) == (2, 1, "manifest")
+-    assert c["separate"] == {"path_touches": 0} and c["d6_total"] == 3                 # P-188 X-1 a: no_eligible_fault_op is excluded
++    assert c["separate"] == {"path_touches": 0, "target_out_of_reach": 0} and c["d6_total"] == 3                 # P-188 X-1 a: no_eligible_fault_op is excluded
+     assert c["cross_check"] is None
+     p, c = pend(2, 1)                                                 # flags agree
+     assert p is None and c["cross_check"] is True and "note" not in c
+@@ -498,7 +499,7 @@ def _touching(sha="d" * 64, gap="e" * 64, seed=33004, **over):
+ 
+ def test_r7_r8_path_touches_is_counted_on_its_own():
+     c = SL.d6_counts([_touching()], RULES)
+-    assert c["separate"] == {"path_touches": 1} and c["excluded"] == c["compile_failures"] == 0 and c["d6_total"] == 1
++    assert c["separate"] == {"path_touches": 1, "target_out_of_reach": 0} and c["excluded"] == c["compile_failures"] == 0 and c["d6_total"] == 1
+ 
+ 
+ def test_r10_evidence_of_a_touching_path():
+@@ -649,6 +650,23 @@ def test_r11_replaced_draws_must_touch_in_the_result(lst):
+     assert _has(_probs(root, doc), "R11 draw 533004: listed as path_touches")     # not in the result at all
+ 
+ 
++def test_r11_a_draw_out_of_reach_is_replaced_like_a_touching_one(lst):
++    """User decision (Y2). The reason must be the one the gap result gives: a touching plan is not "out of reach" and the other way round."""
++    root, doc = lst
++    rel = _plan(root, "seq_33004_0", draw_seed=533004)
++    doc["trials"][4] = _trial(root, "G4-1", 33004, r=1)
++    _plan(root, "seq_33004_0", draw_seed=533004)
++    sha = SL._sha256((root / rel).read_bytes())
++    for word, reason, good in (("out of reach", "target_out_of_reach", True), ("touches", "target_out_of_reach", False), ("out of reach", "path_touches", False), ("not measured", "target_out_of_reach", False)):
++        _gaps(root, doc, rows={rel: [_gap_row(word, None)]}, draws=[(rel, 533004)])
++        s = {**_touching(sha, doc["gap_check"]["result_sha256"]), "reason": reason}
++        s["evidence"]["result"] = reason
++        doc["skipped_draws"] = [s]
++        assert (_probs(root, doc) == []) is good and (good or _has(_probs(root, doc), f"R11 draw 533004: listed as {reason}")), (word, reason)
++    c = SL.d6_counts([{**_touching(), "reason": "target_out_of_reach"}], RULES)
++    assert c["separate"] == {"path_touches": 0, "target_out_of_reach": 1} and c["d6_total"] == 1
++
++
+ def test_r11_gaps_below_5_mm_need_the_users_row(lst):
+     root, doc = lst
+     t = doc["trials"][3]

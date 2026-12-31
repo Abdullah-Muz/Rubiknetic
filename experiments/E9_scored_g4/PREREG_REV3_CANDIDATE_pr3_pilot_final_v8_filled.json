@@ -1,0 +1,66 @@
+{
+ "report": "experiments/D36_pilot_report/results/pr3_pilot_final_v8.json",
+ "run_state": "COMPLETE",
+ "draft": false,
+ "filled": [
+  {
+   "key": "run_summary",
+   "line": 187,
+   "value": "run state COMPLETE (10 of 10 records, 10 ledgered); 10 of 10 tours completed every planned operation; `verdict.py --mode smoke` status PASS (smoke: never a G4 verdict); 10 of 10 records pass `criteria.evaluate_record`; failures by criterion id: none"
+  },
+  {
+   "key": "run_summary",
+   "line": 265,
+   "value": "run state COMPLETE (10 of 10 records, 10 ledgered); 10 of 10 tours completed every planned operation; `verdict.py --mode smoke` status PASS (smoke: never a G4 verdict); 10 of 10 records pass `criteria.evaluate_record`; failures by criterion id: none"
+  },
+  {
+   "key": "starts",
+   "line": 267,
+   "value": "start k=1 at `49cac47`, 2026-12-22T17:16:17+00:00; start k=2 at `49cac47`, 2026-12-22T19:39:27+00:00; start k=3 at `49cac47`, 2026-12-23T01:52:42+00:00"
+  },
+  {
+   "key": "rank8_stand",
+   "line": 373,
+   "value": "0 rank-8 carries planned or executed in the 10 tours joined to their plans (plans compiled with the G-1 c gate); stand contact outside carries: 0 phase(s)"
+  },
+  {
+   "key": "d8",
+   "line": 860,
+   "value": "164 handoffs: PASS 164 / FAIL 0 / NOT_CHECKABLE 0; max 0.183 mm / 0.69° (limits 1.0 mm / 2.0°; D36 section a, JUDGED gate PASS over 164 judged handoffs, 0 not completed and not judged; run at `49cac47+smoke`)"
+  },
+  {
+   "key": "carry",
+   "line": 897,
+   "value": "51 carries; per-carry displacement (D31 metric) 0.989-1.842 mm, end max 1.842 mm; holding-segment maximum 3.328 mm; post-carry static drift max 0.035 mm against the 0.10 mm trigger: 0 trip(s)"
+  },
+  {
+   "key": "wall",
+   "line": 1009,
+   "value": "10 tours, measured wall 103-214 min per tour (23.4 h in all); D28 model 166-216 min per plan (30.2 h for the 10 plans); measured / model 0.62-1.09"
+  },
+  {
+   "key": "frozen_checks",
+   "line": 1188,
+   "value": "manifest commit `49cac47+smoke`, 82 frozen paths; independent git diff over them from the manifest commit: `49cac47` (start head): empty; runner resume check: passed at starts [2, 3]; `integrity.code_problems`: none; refusals in logs: 0"
+  },
+  {
+   "key": "online_fires",
+   "line": 1364,
+   "value": "over 10 clean tours: A2/I1 retries 0 (in 0 tours); R2 fires 0 and `jam_stop` 0 over 60 turns; SAFE_STOP 0; A7d drop stops 0 (SAFE_STOP reasons naming A7d; D36 section g)"
+  },
+  {
+   "key": "kill_resume",
+   "line": 1695,
+   "value": "run state COMPLETE (10 of 10 records, all ledgered; PILOT_DONE present); 3 start(s): k=1 `49cac47` (present 0), k=2 `49cac47` (present 1), k=3 `49cac47` (present 2); interrupted trial PR3/s28163: reconciled at start 2, ledger SHA equals reconciled SHA True, in the resume's present list True, re-run on resume False, orphans 1 (SHA equals record: [True]); orphans moved 1, workers stopped 0, records without a ledger line 0; runner checks now: all empty"
+  },
+  {
+   "key": "d31_rows",
+   "line": 1864,
+   "value": "t0/all (all recorded edges): 0/10, Wilson 95 % [0.000, 0.278]; t0/all (POOLED, labelled: unscored pilots and development; not a pre-registered estimate): 0/78, Wilson 95 % [0.000, 0.047]; t0/all (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/198, Wilson 95 % [0.000, 0.019]; turn/all (all recorded edges): 0/60, Wilson 95 % [0.000, 0.060]; turn/all (allowed set (edges 5, 6 excluded: P-183 D1, P-184)): 0/60, Wilson 95 % [0.000, 0.060]; turn/all (POOLED, labelled: unscored pilots and development; not a pre-registered estimate): 0/111, Wilson 95 % [0.000, 0.033]; turn/all (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/471, Wilson 95 % [0.000, 0.008]; handoff/A->B (all recorded edges): 0/82, Wilson 95 % [0.000, 0.045]; handoff/A->B (POOLED, labelled: unscored pilots and development; not a pre-registered estimate): 0/224, Wilson 95 % [0.000, 0.017]; handoff/A->B (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/224, Wilson 95 % [0.000, 0.017]; handoff/B->A (all recorded edges): 0/82, Wilson 95 % [0.000, 0.045]; handoff/B->A (POOLED, labelled: unscored pilots and development; not a pre-registered estimate): 0/224, Wilson 95 % [0.000, 0.017]; handoff/B->A (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/224, Wilson 95 % [0.000, 0.017]; handoff/all (all recorded edges): 0/164, Wilson 95 % [0.000, 0.023]; handoff/all (POOLED, labelled: unscored pilots and development; not a pre-registered estimate): 0/448, Wilson 95 % [0.000, 0.009]; handoff/all (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/448, Wilson 95 % [0.000, 0.009]; reorient/all (all recorded edges): 0/51, Wilson 95 % [0.000, 0.070]; reorient/all (allowed set (edges 5, 6 excluded: P-183 D1, P-184)): 0/51, Wilson 95 % [0.000, 0.070]; reorient/all (POOLED, labelled: unscored pilots and development; not a pre-registered estimate): 0/74, Wilson 95 % [0.000, 0.049]; reorient/all (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/74, Wilson 95 % [0.000, 0.049]; carry/all (all recorded edges): 0/51, Wilson 95 % [0.000, 0.070]; carry/all (allowed set (edges 5, 6 excluded: P-183 D1, P-184)): 0/51, Wilson 95 % [0.000, 0.070]; carry/all (POOLED, labelled: unscored pilots and development; not a pre-registered estimate): 0/74, Wilson 95 % [0.000, 0.049]; carry/all (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/74, Wilson 95 % [0.000, 0.049]; hold/all (POOLED, labelled: G2 scored + unscored + development; not a pre-registered estimate): 0/20, Wilson 95 % [0.000, 0.161]; sequence rows: 1"
+  }
+ ],
+ "unfilled": [],
+ "suggested_fill": {
+  "c2c_d42_fires": "over 10 records: A7d releases 82 (82 decided; E_z 33); re-checked (windows > 1) 4: PR3/s28166 k5 (E_z) ok after 2 windows, 0.30 s; PR3/s28166 k13 (other) ok after 2 windows, 0.30 s; PR3/s28169 k17 (E_z) ok after 2 windows, 0.30 s; PR3/s28172 k15 (E_z) ok after 2 windows, 0.30 s; drops 0 (fail-safe 0); max time from separation to decision 0.30 s; P2 start-guard shifts 0, stops 0; P4 carry-rule fires 0; \"A empty\" stops 0; carry audits in missed_detections 0"
+ }
+}

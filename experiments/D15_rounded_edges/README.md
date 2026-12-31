@@ -278,7 +278,7 @@ The NoSlip 0 reference (outside the band) also passed both.
 **Run.**
 - 2026-11-25, 15:11–16:49, one start, 6 workers.
 - **Deviation, approved by the user before any computation:** another project's job ran in WSL ("can we go ahead
-  even with polypanda running?"), against §1's "WSL free of other jobs". It affects wall time only. It is logged at
+  even with [another project] running?"), against §1's "WSL free of other jobs". It affects wall time only. It is logged at
   the head of `results/r4/r4_run_log.txt`.
 - **Gate:** the first trial of all 10 sub-experiments, at rehearsal seeds, reproduces R1/R2's committed L0 R25 records
   with **0 differences each**.

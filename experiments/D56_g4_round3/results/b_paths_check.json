@@ -1,0 +1,141 @@
+{
+ "paths": {
+  "rows": [
+   {
+    "path": "experiments/E9_scored_g4/criteria.py",
+    "exists_now": true,
+    "g4_frozen_pending": true,
+    "controller_path": false
+   },
+   {
+    "path": "experiments/E9_scored_g4/pilot_r3/make_trials.py",
+    "exists_now": false,
+    "g4_frozen_pending": false,
+    "controller_path": false
+   },
+   {
+    "path": "experiments/E9_scored_g4/scored_list.py",
+    "exists_now": true,
+    "g4_frozen_pending": true,
+    "controller_path": false
+   },
+   {
+    "path": "tests/test_g4_criteria.py",
+    "exists_now": true,
+    "g4_frozen_pending": true,
+    "controller_path": false
+   },
+   {
+    "path": "tests/test_g4_pilot_r3_trials.py",
+    "exists_now": false,
+    "g4_frozen_pending": false,
+    "controller_path": false
+   },
+   {
+    "path": "tests/test_g4_scored_list.py",
+    "exists_now": true,
+    "g4_frozen_pending": true,
+    "controller_path": false
+   }
+  ],
+  "n_frozen": 4,
+  "n_controller": 0,
+  "ok": true
+ },
+ "planner": {
+  "ok": true,
+  "experiments/D28_g4_planner/planner.py": [],
+  "experiments/D22_face_reach/graph.py": [],
+  "experiments/D28_g4_planner/compile_batch.py": [],
+  "compile.py_DEPTHS_uses": 10,
+  "compile.py_single_depth_uses": [
+   [
+    425,
+    "\"B_away_reached_m\": self.b_away(TT.DEPTHS[\"c1\"])[1], \"stand_gate_mm\": self.stand_gate_mm,"
+   ],
+   [
+    481,
+    "p_hold = g[\"p\"] + (TU.INSERTION_U - TT.DEPTHS[\"c1\"]) * np.array([1.0, 0, 0])"
+   ]
+  ],
+  "note": "single-depth uses are B's parking pose (b_away for the record), the +x turn line and its pre-grasp at the one-layer turn depth: hold-independent by design (turns use the C1 depth under either hold)"
+ },
+ "executor": {
+  "ok": true,
+  "lines": [
+   287,
+   293,
+   883,
+   1268
+  ],
+  "kinds": {
+   "HO.HOLDS[hold]": 2,
+   "record field": 1,
+   "passed to run()": 1
+  }
+ },
+ "plans": {
+  "ok": true,
+  "dev": {
+   "n_plans": 2,
+   "n_compiled_ok": 2,
+   "ops_per_tour_mean": 20.5,
+   "ops_per_tour_min_max": [
+    19,
+    22
+   ],
+   "plans_with_problems": {},
+   "carries_before_stand_gate": 9,
+   "per_plan_ops": {
+    "seq_178000": 22,
+    "seq_178046": 19
+   }
+  },
+  "D10": {
+   "n_plans": 6,
+   "n_compiled_ok": 6,
+   "ops_per_tour_mean": 25.0,
+   "ops_per_tour_min_max": [
+    22,
+    30
+   ],
+   "plans_with_problems": {},
+   "carries_before_stand_gate": 28,
+   "per_plan_ops": {
+    "seq_528145": 22,
+    "seq_528146": 30,
+    "seq_528147": 25,
+    "seq_528148": 27,
+    "seq_528149": 22,
+    "seq_528150": 24
+   }
+  },
+  "PR2": {
+   "n_plans": 12,
+   "n_compiled_ok": 12,
+   "ops_per_tour_mean": 27.333,
+   "ops_per_tour_min_max": [
+    22,
+    32
+   ],
+   "plans_with_problems": {},
+   "carries_before_stand_gate": 0,
+   "per_plan_ops": {
+    "seq_528151": 32,
+    "seq_528152": 26,
+    "seq_528153": 30,
+    "seq_528154": 27,
+    "seq_528155": 22,
+    "seq_528156": 25,
+    "seq_528157": 26,
+    "seq_528158": 30,
+    "seq_528159": 27,
+    "seq_528160": 28,
+    "seq_528161": 25,
+    "seq_528162": 30
+   }
+  }
+ },
+ "all_ok": true,
+ "reading": "variant B changes scoring/runner-side files and a new trial builder only; no controller path; the planner and compiler need no change; every committed compiled plan is valid for c1 as is, so ops per tour under B equal ops per tour today"
+}

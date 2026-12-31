@@ -1,0 +1,101 @@
+WAITS FOR THE USER'S YES. Applied nowhere; not read by a second reader. Question and text for the pre-registration: TEXTS.md in this folder.
+Y6, after C1R4: verdict.py can be told an event for which RW7 says not passed; until then the text says NOT PASSED while the tool may print PASS.
+
+diff --git a/experiments/E9_scored_g4/verdict.py b/experiments/E9_scored_g4/verdict.py
+index 9104c606..981be75c 100644
+--- a/experiments/E9_scored_g4/verdict.py
++++ b/experiments/E9_scored_g4/verdict.py
+@@ -422,13 +422,17 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+             plan_root: Path = REPO, check_artifacts: bool = True, check_code: bool = True,
+             frozen_paths: list | None = None, git=I._git, repo: Path = REPO, excluded: int | None = None,
+             compile_failures: int | None = None, selfchecks: list[Path] | None = None,
+-            list_rules: dict | None = None, run_stopped: str | None = None) -> dict:
++            list_rules: dict | None = None, run_stopped: str | None = None, failed_by_rule: str | None = None) -> dict:
+     """`registered`: the registered list document (dict) or, for tests, its trial list; `list_rules`: scored_list
+     rules (default: the registered ones, scored_list.current_rules()); `run_stopped`: the operator's statement that the
+     run has stopped and why (RUN_STOP_REASONS; P-192 NR1 a), recorded in the verdict; it makes a NOT PASSED reached
+     with records missing final, and (F2, ⟦FILL: DECISION_LOG row⟧) turns a scored INCOMPLETE with no failed record
+-    into NOT PASSED (final once nothing else is pending), the missing records reported."""
++    into NOT PASSED (final once nothing else is pending), the missing records reported. `failed_by_rule`: an event outside the records for
++    which the pre-registration says "G4 is not passed" (§7.3 rule 4: a re-run ended by a crash of our own code; user decision,
++    Y6), stated by the operator in words; it turns a PASS or INCOMPLETE into NOT PASSED and can improve nothing."""
+     out = Path(out)
++    if failed_by_rule is not None and len(failed_by_rule.strip()) < 20:
++        raise ValueError("failed_by_rule: say in words what happened and which rule applies")
+     if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
+         raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
+     rules = SL.current_rules() if list_rules is None else list_rules
+@@ -493,7 +497,7 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+     res["selfcheck"] = {"folder": runs["folder"], "attempts": sc_ok, "aborted": runs["aborted"],
+                         "nonidentical": runs["nonidentical"], "folder_problems": runs["folder_problems"],
+                         "cross_check": sc_notes, "registered": SL.rerun_keys(reg_doc)}
+-    res["run_stopped"] = run_stopped
++    res["run_stopped"], res["failed_by_rule"] = run_stopped, failed_by_rule
+     if res.get("failed_while_incomplete") and res["status"] == "NOT PASSED":     # P-192 NR1 a: final after a stop
+         stopped = "start_cap" if len(starts) >= C.MAX_STARTS else run_stopped
+         res["failed_while_incomplete"]["run_stopped"] = stopped
+@@ -506,6 +510,9 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+         res["status"] = "NOT PASSED"
+         res["stopped_incomplete"] = {"run_stopped": run_stopped, "n_starts": len(starts),
+                                      "note": "F2: stopped before every trial had a record; NOT PASSED, missing listed"}
++    if failed_by_rule is not None and res["status"] in ("PASS", "INCOMPLETE"):
++        res["status_by_the_records"], res["status"] = res["status"], "NOT PASSED"
++        pending.pop("selfcheck", None)                           # the missing re-run is what the rule is about
+     res["unresolved_inputs"] = list(pending.values())
+     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
+                         and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))
+@@ -535,6 +542,9 @@ def report(res: dict) -> str:
+         if "run_stopped" in fwi:                     # P-192 NR1 a: final only once the run has stopped
+             lines += [f"Run stopped: {fwi['run_stopped'] or 'not stated (the verdict stays PROVISIONAL until the start '
+                                                             'cap is used or --run-stopped is given)'}."]
++    if res.get("failed_by_rule"):
++        lines += ["", f"**NOT PASSED BY A RULE OF THE PRE-REGISTRATION (§7.3), whatever the records say (by the records alone: "
++                      f"{res.get('status_by_the_records', res['status'])}):** {res['failed_by_rule']}"]
+     if res.get("problems"):
+         lines += ["", "Problems:"] + [f"- {p}" for p in res["problems"] if isinstance(p, str)]
+     sc = res.get("selfcheck")
+@@ -617,13 +627,16 @@ def main(argv: list[str] | None = None) -> int:
+     ap.add_argument("--run-stopped", choices=("compute_cap", "abandoned"),
+                     help="the scored run has stopped (P-192 NR1 a): lets a NOT PASSED with missing records be final; "
+                          "the start cap is read from STARTS.txt")
++    ap.add_argument("--failed-by-rule", metavar="TEXT",
++                    help="an event outside the records for which §7.3 says G4 is not passed (a re-run ended by a crash of our "
++                         "own code): what happened and which rule; can only make the verdict worse")
+     a = ap.parse_args(argv)
+     trials = a.trials or (SCORED_TRIALS_FILE if a.mode == "scored" else None)
+     if trials is None:
+         ap.error("--mode smoke needs --trials (the smoke trial list)")
+     res, text, md, js = run_and_keep(a.results, mode=a.mode, trials_file=trials, plan_root=a.plan_root,
+                                      excluded=a.excluded, compile_failures=a.compile_failures,
+-                                     selfchecks=a.selfcheck, run_stopped=a.run_stopped)
++                                     selfchecks=a.selfcheck, run_stopped=a.run_stopped, failed_by_rule=a.failed_by_rule)
+     print(text)
+     print(f"\nkept: {md}\n      {js}")
+     return EXIT.get(res["status"], 4)
+diff --git a/tests/test_g4_verdict.py b/tests/test_g4_verdict.py
+index 152a2156..3d5515fd 100644
+--- a/tests/test_g4_verdict.py
++++ b/tests/test_g4_verdict.py
+@@ -901,3 +901,22 @@ def test_runner_frozen_flag_reads_the_runner_source(tmp_path, text, want):
+ def test_the_committed_runner_is_frozen():
+     """From the freeze commit on, run.py's committed FROZEN is True (the tests above that need False set it themselves)."""
+     assert V.runner_frozen_flag() is True
++
++
++# ---- an event outside the records for which the text says "not passed" (§7.3 rule 4; user decision, Y6) ---------------------
++def test_a_stated_rule_can_only_make_the_verdict_worse(tmp_path, monkeypatch):
++    root, raw, out = _run(tmp_path, n=2, mode="scored")
++    kw = _kw(root, raw, mode="scored", list_rules=_rules())
++    real, status = C.aggregate, {}
++    monkeypatch.setattr(C, "aggregate", lambda *a, **k: {**real(*a, **k), "status": status["now"]})
++    why = "the re-run of s33004 ended with a segfault of our own worker: §7.3 rule 4, inside"
++    for now, then in (("PASS", "NOT PASSED"), ("INCOMPLETE", "NOT PASSED"), ("NOT PASSED", "NOT PASSED"), ("INVALID", "INVALID")):
++        status["now"] = now
++        assert V.verdict(out, **kw)["status"] == now and V.verdict(out, **kw)["failed_by_rule"] is None
++        res = V.verdict(out, **kw, failed_by_rule=why)
++        assert res["status"] == then and res["failed_by_rule"] == why and why in V.report(res)
++        assert (f"by the records alone: {now}" in V.report(res)) or now == then
++        assert now not in ("PASS", "INCOMPLETE") or V.UNRESOLVED_INPUTS["selfcheck"] not in res["unresolved_inputs"]
++    for empty in ("", "   ", "crash"):
++        with pytest.raises(ValueError, match="say in words"):
++            V.verdict(out, **kw, failed_by_rule=empty)

@@ -1,0 +1,73 @@
+UNSCORED. D45 cannot measure how often a clean tour is stopped by mistake.
+
+No drop was left unstopped or stopped too late, under either set of labels.
+
+| trial | class | hold | approved label | counts as | with the height rule | counts as | rested on B's finger | first stop | after last contact, s | B held (evidence of C) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A03 | AD | c1 | partial_load | IN TIME | partial_load (rests then falls) | IN TIME | True | watch | -1.020 | False |
+| A04 | AD | straddle | partial_load | TIME UNKNOWN | partial_load (rests) | TIME UNKNOWN | True | check | - | False |
+| A05 | AD | straddle | dropped | TIME UNKNOWN | dropped (clear fall) | TIME UNKNOWN | True | check | - | False |
+| A06 | AD | c1 | dropped | IN TIME | dropped (clear fall) | IN TIME | False | watch | 0.175 | False |
+| A07 | AD | c1 | partial_load | IN TIME | partial_load (rests then falls) | IN TIME | True | watch | 0.055 | False |
+| A08 | AD | straddle | partial_load | IN TIME | partial_load (rests) | IN TIME | True | watch | 0.075 | False |
+| A09 | AD | c1 | partial_load | IN TIME | partial_load (rests then falls) | IN TIME | True | watch | 0.010 | False |
+| A10 | AD | straddle | partial_load | TIME UNKNOWN | partial_load (rests) | TIME UNKNOWN | True | watch | - | False |
+| A11 | AD | c1 | partial_load | TIME UNKNOWN | partial_load (rests then falls) | TIME UNKNOWN | True | watch | - | False |
+| A12 | AD | straddle | partial_load | IN TIME | partial_load (rests then falls) | IN TIME | True | watch | 0.010 | False |
+| C0-8-1 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-8-2 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-10-1 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-10-2 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-11-1 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-11-2 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-12-1 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-12-2 | C0 | c1 | held | HELD, PASSED | held (None) | HELD, PASSED | None | none | - | True |
+| C0-13-1 | C0 | c1 | no_release | NO RELEASE OR UNCLEAR | no_release (None) | NO RELEASE OR UNCLEAR | None | none | - | None |
+| C0-13-2 | C0 | c1 | no_release | NO RELEASE OR UNCLEAR | no_release (None) | NO RELEASE OR UNCLEAR | None | none | - | None |
+
+Decision of each option: d = stop, ok = passed; time after the last contact in s; chance that new sensor noise makes it pass / makes the stop late
+
+| trial | (a) present rule, S = 2.5 | (b) S = 2.0 | (b) S = 1.5 | (b) S = 1.0 | (c1) judge from 58.5 mm aperture | (d) one more window before a stop | (e) re-check while B's aperture is in band |
+|---|---|---|---|---|---|---|---|
+| A03 | ok -; watch -1.020 [1.0e+00 / 0.000] | ok -; watch -1.020 [1.0e+00 / 0.000] | ok -; watch -1.020 [1.0e+00 / 0.000] | ok -; watch -1.020 [1.0e+00 / 0.000] | ok -; watch -1.020 [1.0e+00 / 0.000] | ok -; watch -1.020 [1.0e+00 / 0.000] | ok -; watch -1.020 [1.0e+00 / 0.000] |
+| A04 | d - [8.7e-07 / -] | d - [1.9e-06 / -] | d - [1.9e-04 / -] | d - [8.9e-03 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | d - [8.7e-07 / -] |
+| A05 | d - [8.7e-07 / -] | d - [1.9e-06 / -] | d - [1.9e-04 / -] | d - [8.9e-03 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | d - [8.7e-07 / -] |
+| A06 | ok -; watch 0.175 [1.0e+00 / 0.000] | ok -; watch 0.175 [1.0e+00 / 0.000] | ok -; watch 0.175 [1.0e+00 / 0.000] | ok -; watch 0.175 [1.0e+00 / 0.000] | d 0.755 [4.3e-07 / 1.000] | ok -; watch 0.175 [1.0e+00 / 0.000] | ok -; watch 0.175 [1.0e+00 / 0.000] |
+| A07 | ok -; watch 0.055 [1.0e+00 / 0.000] | ok -; watch 0.055 [1.0e+00 / 0.000] | ok -; watch 0.055 [1.0e+00 / 0.000] | ok -; watch 0.055 [1.0e+00 / 0.000] | ok -; watch 0.055 [1.0e+00 / 0.000] | ok -; watch 0.055 [1.0e+00 / 0.000] | ok -; watch 0.055 [1.0e+00 / 0.000] |
+| A08 | ok -; watch 0.075 [1.0e+00 / 0.000] | ok -; watch 0.075 [1.0e+00 / 0.000] | ok -; watch 0.075 [1.0e+00 / 0.000] | ok -; watch 0.075 [1.0e+00 / 0.000] | ok - [1.0e+00 / 0.000] | ok -; watch 0.075 [1.0e+00 / 0.000] | ok -; watch 0.075 [1.0e+00 / 0.000] |
+| A09 | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] |
+| A10 | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] |
+| A11 | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] | ok -; watch - [1.0e+00 / -] |
+| A12 | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] | ok -; watch 0.010 [1.0e+00 / 0.000] |
+| C0-8-1 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-8-2 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-10-1 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-10-2 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-11-1 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-11-2 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-12-1 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-12-2 | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] | ok - [1.0e+00 / -] |
+| C0-13-1 | - | - | - | - | - | - | - |
+| C0-13-2 | - | - | - | - | - | - | - |
+
+WHAT COUNTS: the readings with the height rule, by decision-log row P-292. The approved labels stand beside them.
+
+| Reading | approved labels (beside) | with the height rule (these count) |
+|---|---|---|
+| present_rule_AD | SAYS NOTHING (time unknown) | SAYS NOTHING (time unknown) |
+| choice_B_AD b | SAYS NOTHING | SAYS NOTHING |
+| choice_B_AD c1 | SAYS NOTHING | SAYS NOTHING |
+| choice_B_AD d | SAYS NOTHING | SAYS NOTHING |
+| choice_B_AD e | SAYS NOTHING | SAYS NOTHING |
+| present_rule_C0 | SAYS NOTHING (fewer than 5 drops) | SAYS NOTHING (fewer than 5 drops) |
+| choice_B_C0 b | SAYS NOTHING | SAYS NOTHING |
+| choice_B_C0 c1 | SAYS NOTHING | SAYS NOTHING |
+| choice_B_C0 d | SAYS NOTHING | SAYS NOTHING |
+| choice_B_C0 e | SAYS NOTHING | SAYS NOTHING |
+| needs_the_watch | NEEDS THE WATCH | NEEDS THE WATCH |
+| choice_C | SAYS NOTHING | SAYS NOTHING |
+
+D45 may block a form of B. It never selects one, and no value of S is chosen on these trials (P-201 (2)).
+Two-layer trials, beside, not counted: {"A04": "TIME UNKNOWN", "A05": "TIME UNKNOWN", "A08": "IN TIME", "A10": "TIME UNKNOWN", "A12": "IN TIME"}
+
+first comparison run identical: True | series ended: True | trials without a folder: none

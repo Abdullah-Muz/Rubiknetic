@@ -1,0 +1,74 @@
+{
+ "status": "AGREE",
+ "why": [],
+ "n_tours": 10,
+ "missing_records": [],
+ "per_tour": {
+  "s28163": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28164": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28165": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28166": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28167": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28168": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28169": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28170": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28171": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  },
+  "s28172": {
+   "verify_g4": true,
+   "criteria_py": true,
+   "d36_report": true
+  }
+ },
+ "verify_g4_exit": 0,
+ "criteria_dump_exit": 0,
+ "comparison_line": "comparison with /tmp/tmp.cR04JpbQtm/dump.json (criteria.py, separate process): 10 of 10 tours agree (pass, reason, first failing criterion, criterion-id set)",
+ "final_line": "G4 re-judge: OK (status PASS (smoke run: never a G4 verdict, rev3 \u00a75.6))",
+ "report_only": [
+  "mode: smoke (manifest commit 49cac47f43b0bf17423104613ed25dc45f607c4a+smoke); 10 registered trials, 10 records, 3 start(s)",
+  "kill-and-resume evidence: 3 starts; orphans moved to _interrupted/ and logged: 1; reconciled ledger lines: 1",
+  "artifacts: 51 of 51 hashed and compared; 0 absent here (not hashed)",
+  "note: s28163: written by start 1, ledgered by start 2 (reconciled at a resume)",
+  "re-judged status: PASS (smoke run: never a G4 verdict, rev3 \u00a75.6); passes 10/10",
+  "not re-implemented: P4 carry-loss per-sample decisions, I1 witness decision, carry displacement / RCA trigger (report only), per-turn / per-handoff maxima, \u00a73.4 list rules, \u00a77.6 bitwise re-run, R2 / jam_stop decisions against their raw values (\u00a78)",
+  "git checks (inputs committed; frozen paths since the manifest commit): SKIPPED (--skip-git-check)",
+  "no-write check of /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r3/run/results: OK, nothing changed"
+ ],
+ "rule": "AGREE iff verify_g4.py exits 0 (run level OK, every tour agrees with criteria.py on pass, reason, first failing criterion and criterion-id set) and criteria.py's pass equals the D36 report's per-trial pass_ for every tour with a record (report rows with present false are listed in missing_records and compared by nobody); anything else stops the walk (never resolved here)",
+ "note": "records only, no simulation; --skip-git-check (PR3 records uncommitted until the commit STOP)"
+}

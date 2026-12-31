@@ -5,6 +5,10 @@ memory-pressure reaper killed it while the session was idle. Validation (step 2)
 been run. No results below are final.**
 
 ## Files
+
+**Correction, 2026-12-24:** this page calls the compiled plans "committed". That was wrong when it was written. Of the 267 plans only 12 were in the repository then (9 of D28, 3 of D34); 255 were git-ignored.
+All of them are committed since 2026-12-24 (`31e0c94c`, `19031bcd`, branch `g7-repro-guide`). The results did not change. See `docs/REPRODUCE.md` §7.3.
+
 | File | Role |
 |---|---|
 | `common.py` | Read-only imports: D28 `compile.Compiler`, D33 `precheck` (walk, distinct), D30 `fastplan`. It also holds the history loader (all 267 committed compiled plans: D28 batch / batch_greedy / batch_dfs_nowrap_partial / dev / pilot_d10 / d22_tour, plus D34), the IK-branch classes (BRANCH_TOL 0.2 rad on raw joints, as `compile._branches`) and the carry end-grasp gate. |

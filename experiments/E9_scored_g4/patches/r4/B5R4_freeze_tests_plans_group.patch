@@ -1,0 +1,271 @@
+DRAFT for P-278 on round 4's code, applied nowhere; revised after the second reader (2026-12-30), the revision unread.
+In place of B5_freeze_tests_plans_group.patch, after B1. Six test processes: PLANS, and OFFLINE for the three files that prove they load no MuJoCo; D36's test of a branch that is gone asks this tree instead; the test of patch 03R knows the lines beside it.
+
+diff --git a/experiments/D36_pilot_report/test_report.py b/experiments/D36_pilot_report/test_report.py
+index 05e0848c..94d964be 100644
+--- a/experiments/D36_pilot_report/test_report.py
++++ b/experiments/D36_pilot_report/test_report.py
+@@ -660,26 +660,23 @@ def test_rca_trigger_labelled_p187(cli_regress, cli_fault):
+         assert "pre-registered RCA trigger > 0.1 mm (P-187 N-R3-2 A" in RP.render_md(rep)
+ 
+ 
+-def _branch_module(path: str, name: str):
+-    """A module of branch g4-prereview-fixes (git show; executed as a separate module; nothing checked out)."""
+-    try:
+-        src = RP._git_ro("show", f"g4-prereview-fixes:{path}")
+-    except Exception:  # noqa: BLE001
+-        return None
++def _own_module(path: str, name: str):
++    """A module of this tree, executed as a separate module."""
+     m = types.ModuleType(name)
+     m.__file__ = str(REPO / path)
+     sys.modules[name] = m
+-    exec(compile(src, str(REPO / path), "exec"), m.__dict__)
++    exec(compile((REPO / path).read_text(encoding="utf-8"), str(REPO / path), "exec"), m.__dict__)
+     return m
+ 
+ 
+ @NEEDS_XML
+-def test_criteria_carry_report_of_the_branch_agrees_with_d32(cli_regress):
+-    """Forward compatibility: with the branch's criteria.carry_report (P-187 N-R3-2 A), section e's extra table is
+-    filled, and its post-carry static drift equals D32's static_after_carry for the same carries."""
+-    Cb = _branch_module("experiments/E9_scored_g4/criteria.py", "d36_criteria_branch")
+-    if Cb is None or not hasattr(Cb, "carry_report"):
+-        pytest.skip("branch g4-prereview-fixes criteria.carry_report not available")
++def test_criteria_carry_report_agrees_with_d32(cli_regress):
++    """With criteria.carry_report (P-187 N-R3-2 A) section e's extra table is filled, and its post-carry static drift equals
++    D32's static_after_carry for the same carries. Written for branch g4-prereview-fixes, which held that function first; its
++    commit 8cf86da has been in main for a long time and the branch is gone, so the test was skipped everywhere. Now it asks the
++    criteria of this tree, the ones the judge uses."""
++    Cb = _own_module("experiments/E9_scored_g4/criteria.py", "d36_criteria_own")
++    assert callable(getattr(Cb, "carry_report", None))
+     ctx = RP.discover(P185 / "regress")
+     rows = cli_regress["e_carry_slip"]["carries"]
+     cc = RP.criteria_carry_report(RP.records(ctx), Cb, rows)
+diff --git a/tests/test_freeze_groups.py b/tests/test_freeze_groups.py
+index 9d7d2d6c..c9773781 100644
+--- a/tests/test_freeze_groups.py
++++ b/tests/test_freeze_groups.py
+@@ -4,6 +4,7 @@ from __future__ import annotations
+ 
+ import importlib.util
+ import json
++import re
+ import subprocess
+ import sys
+ from pathlib import Path
+@@ -16,21 +17,28 @@ FG = importlib.util.module_from_spec(_spec)
+ _spec.loader.exec_module(FG)
+ 
+ 
+-def test_four_groups_partition_the_test_files():
++def test_six_groups_partition_the_test_files():
+     gr = FG.groups()
+-    assert list(gr) == ["G1", "G2", "G3", "REST"]
++    assert list(gr) == ["G1", "G2", "G3", "REST", "PLANS", "OFFLINE"]
+     assert gr["G1"] == ["tests/test_scored_m7.py"] and gr["G2"] == ["tests/test_scored_g2.py"]
+     assert gr["G3"] and all(Path(f).name.startswith("test_g3_") for f in gr["G3"])
+     assert {"tests/test_g3_env.py", "tests/test_g3_residual.py", "tests/test_g3_train.py"} <= set(gr["G3"])
+     assert not any(Path(f).name.startswith("test_g3_") for f in gr["REST"])
+     assert "tests/test_freeze_groups.py" in gr["REST"] and "tests/test_g4_selfcheck.py" in gr["REST"]
+     assert FG.partition_problems(gr) == []
+-    assert sorted(f for fs in gr.values() for f in fs) == sorted(FG.test_files() + list(FG.EXTRA_REST))
+-    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_report.py",                   # P-190
+-                             "experiments/D36_pilot_report/test_pr2_report.py",               # P-200 (4)
+-                             "experiments/D36_pilot_report/test_pr2_progress.py",
++    assert sorted(f for fs in gr.values() for f in fs) == sorted(FG.test_files() + list(FG.EXTRA_REST) + list(FG.PLANS_FILES)
++                                                               + [f for f in FG.OFFLINE_FILES if not f.startswith("tests/")])
++    assert gr["OFFLINE"] == list(FG.OFFLINE_FILES) == ["experiments/D36_pilot_report/test_report.py",          # P-190
++                                                       "experiments/D36_pilot_report/test_pr2_report.py",      # P-200 (4)
++                                                       "tests/test_d45_inject.py"]
++    own = {f for f in sum(gr.values(), []) if re.search(r'^    assert "mujoco" not in sys\.modules', (REPO / f).read_text(encoding="utf-8"), re.M)}
++    assert own == set(FG.OFFLINE_FILES)                              # every file that asks its own process is where it can hold (others ask a child process)
++    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_pr2_progress.py",             # P-200 (4)
+                              "experiments/E9_scored_g4/test_fill_rev3_pilot.py")
+     assert gr["REST"][-len(FG.EXTRA_REST):] == list(FG.EXTRA_REST)
++    assert gr["PLANS"] == ["experiments/D64_scored_plan_checks/test_d64_plan_checks.py",                # P-278
++                           "experiments/E9_scored_g4/test_fill_scored_trials.py"]
++    assert not set(FG.PLANS_FILES) & set(FG.outside_testpaths())
+     assert not set(FG.EXTRA_REST) & set(FG.outside_testpaths()) and FG.outside_testpaths()  # the rest are listed only
+ 
+ 
+@@ -74,7 +82,7 @@ def test_script_sets_exactly_the_gates():
+     sh = (REPO / "tools" / "freeze_tests.sh").read_text(encoding="utf-8")
+     exported = next(x for x in sh.splitlines() if x.startswith("export G2_REQUIRE_SCENE"))
+     assert sorted(exported.split()[1:]) == sorted(f"{k}={v}" for k, v in FG.GATE_ENV.items())
+-    assert 'GROUP_NAMES="G1 G2 G3 REST"' in sh and " ".join(FG.GROUPS) == "G1 G2 G3 REST"
++    assert 'GROUP_NAMES="G1 G2 G3 REST PLANS OFFLINE"' in sh and " ".join(FG.GROUPS) == "G1 G2 G3 REST PLANS OFFLINE"
+     assert "--no-optional-locks" in sh and "-p no:cacheprovider" in sh
+ 
+ 
+diff --git a/tools/freeze_groups.py b/tools/freeze_groups.py
+index 4c60b3ca..d624fca6 100644
+--- a/tools/freeze_groups.py
++++ b/tools/freeze_groups.py
+@@ -1,6 +1,6 @@
+ """Freeze test procedure, grouping and checks (P-187 #16 a, P-188 D-5 a and T-split; draft rev3 R3-36 / addendum R3-51).
+ 
+-"All tests, 0 skipped" at the G4 freeze commit is run as FOUR pytest processes (module-cache order effects between
++"All tests, 0 skipped" at the G4 freeze commit is run as SIX pytest processes (module-cache order effects between
+ frozen G1/G2 files, FREEZE_READINESS_PROPOSAL.md addendum 2026-12-10; the G3 RL tests need the `rl` group):
+   G1    tests/test_scored_m7.py (the frozen G1 runner's tests; test_counts included, unlike CI)
+   G2    tests/test_scored_g2.py (listed in the G2 runner's FROZEN_PATHS, experiments/E8_scored_g2/run.py)
+@@ -8,6 +8,11 @@ frozen G1/G2 files, FREEZE_READINESS_PROPOSAL.md addendum 2026-12-10; the G3 RL
+   REST  every other tests/test_*.py (pytest testpaths = ["tests"]) plus EXTRA_REST: the D36 pilot-report tests (P-190)
+         and the PR2 report, PR2 progress and fill_rev3 tests (P-200 (4)); the other experiments/**/test_*.py files are
+         listed, not run (P-190)
++  PLANS the tests of the plan checks behind the scored list (P-278): D64 gap check and fill_scored_trials.py. A process of
++        their own, because D64 loads the planner's modules under their short names and drops loaded rubiknetic modules
++  OFFLINE  the test files that also prove that nothing in them loads MuJoCo (D36 reports, D45 injection). That can only be
++        true, and only be seen, in a process in which no other test file has loaded it: in REST two of these proofs
++        failed and one was skipped, so "0 failed, 0 skipped" could never be reached there (found 2026-12-30)
+ Every environment gate is enabled in every process (GATE_ENV; P-188 D-5 a: no test is skipped by design). Any skipped,
+ failed or errored test, or a non-zero pytest exit, fails the freeze.
+ 
+@@ -38,10 +43,12 @@ TESTS = "tests"
+ G1_FILES = ("tests/test_scored_m7.py",)
+ G2_FILES = ("tests/test_scored_g2.py",)
+ G3_GLOB = "test_g3_*.py"
+-GROUPS = ("G1", "G2", "G3", "REST")
+-EXTRA_REST = ("experiments/D36_pilot_report/test_report.py",   # P-190: outside testpaths, run in REST
+-              "experiments/D36_pilot_report/test_pr2_report.py",   # P-200 (4): PR2-aware D36 report
+-              "experiments/D36_pilot_report/test_pr2_progress.py",
++GROUPS = ("G1", "G2", "G3", "REST", "PLANS", "OFFLINE")
++OFFLINE_FILES = ("experiments/D36_pilot_report/test_report.py",          # P-190: outside testpaths
++                 "experiments/D36_pilot_report/test_pr2_report.py",      # P-200 (4): PR2-aware D36 report
++                 "tests/test_d45_inject.py")
++PLANS_FILES = ("experiments/D64_scored_plan_checks/test_d64_plan_checks.py", "experiments/E9_scored_g4/test_fill_scored_trials.py")
++EXTRA_REST = ("experiments/D36_pilot_report/test_pr2_progress.py",      # P-200 (4): outside testpaths, run in REST
+               "experiments/E9_scored_g4/test_fill_rev3_pilot.py")
+ 
+ # Every environment variable a test reads to decide whether to run (skipif / pytest.skip), set to enable it.
+@@ -91,18 +98,19 @@ def extra_rest(repo: Path = REPO) -> list[str]:
+ 
+ 
+ def groups(repo: Path = REPO) -> dict[str, list[str]]:
+-    """The four processes. Every tests/test_*.py file and every EXTRA_REST file is in exactly one group
++    """The six processes. Every tests/test_*.py, EXTRA_REST, PLANS_FILES and OFFLINE_FILES file is in exactly one group
+     (partition_problems checks it)."""
+     files = test_files(repo)
+     g3 = sorted(f for f in files if Path(f).match(G3_GLOB))
+-    fixed = set(G1_FILES) | set(G2_FILES) | set(g3)
++    fixed = set(G1_FILES) | set(G2_FILES) | set(g3) | set(OFFLINE_FILES)
+     return {"G1": list(G1_FILES), "G2": list(G2_FILES), "G3": g3,
+-            "REST": [f for f in files if f not in fixed] + extra_rest(repo)}
++            "REST": [f for f in files if f not in fixed] + extra_rest(repo),
++            **({"PLANS": list(PLANS_FILES), "OFFLINE": list(OFFLINE_FILES)} if (repo / "experiments").is_dir() else {})}
+ 
+ 
+ def partition_problems(gr: dict[str, list[str]], repo: Path = REPO) -> list[str]:
+     probs = []
+-    allf = test_files(repo) + extra_rest(repo)
++    allf = test_files(repo) + extra_rest(repo) + ([*PLANS_FILES, *(f for f in OFFLINE_FILES if not f.startswith(TESTS + "/"))] if (repo / "experiments").is_dir() else [])
+     seen: dict[str, str] = {}
+     for g, fs in gr.items():
+         if not fs:
+@@ -136,10 +144,10 @@ def unknown_env(found: dict[str, list[str]]) -> dict[str, list[str]]:
+ 
+ 
+ def outside_testpaths(repo: Path = REPO) -> list[str]:
+-    """Test files pytest's testpaths do not collect and EXTRA_REST does not add (not part of "all tests", P-190;
++    """Test files pytest's testpaths do not collect and EXTRA_REST, PLANS_FILES and OFFLINE_FILES do not add (not part of "all tests", P-190;
+     listed for the reader)."""
+     return sorted(f for f in (p.relative_to(repo).as_posix() for p in (repo / "experiments").glob("**/test_*.py"))
+-                  if f not in EXTRA_REST)
++                  if f not in EXTRA_REST + PLANS_FILES + OFFLINE_FILES)
+ 
+ 
+ def selfcheck_key(results: Path) -> str | None:
+diff --git a/tools/freeze_tests.sh b/tools/freeze_tests.sh
+index e6f38fb8..9cb05cbc 100755
+--- a/tools/freeze_tests.sh
++++ b/tools/freeze_tests.sh
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env bash
+-# Freeze test procedure: "all tests, 0 skipped" as four pytest processes (P-187 #16 a; P-188 D-5 a and T-split; draft
++# Freeze test procedure: "all tests, 0 skipped" as six pytest processes (P-187 #16 a, P-278; P-188 D-5 a and T-split; draft
+ # rev3 R3-36 with addendum R3-51). Run in WSL from the repository root at the freeze commit:
+ #
+ #   bash tools/freeze_tests.sh [--log-dir DIR]     full run (about 3 h or more: real-simulation tests included)
+@@ -8,7 +8,7 @@
+ #                                                  exit 1 if a collection fails or a precondition is [MISSING]
+ #
+ # Groups (tools/freeze_groups.py): G1 tests/test_scored_m7.py; G2 tests/test_scored_g2.py; G3 every tests/test_g3_*.py
+-# (needs the `rl` group); REST every other tests/test_*.py. Every process gets every environment gate
++# (needs the `rl` group); REST every other tests/test_*.py; PLANS the D64 gap check's and the fill tool's tests; OFFLINE the files that prove they load no MuJoCo. Every process gets every environment gate
+ # (G2_REQUIRE_SCENE, G3_SLOW, RUBIKNETIC_SLOW, RUBIKNETIC_VERIFY_G2, G4_SELFCHECK_REAL_SIM = 1). Selfcheck record (patch
+ # 03R): G4_SELFCHECK_RESULTS, the pilot of record's results folder, is required for a full run (no default; a dry run
+ # without it reports the selfcheck precondition MISSING); G4_SELFCHECK_KEY, when unset, is derived from its LEDGER.txt
+@@ -41,7 +41,7 @@ export OMP_NUM_THREADS=1
+ export PYTHONPATH="$REPO/src${PYTHONPATH:+:$PYTHONPATH}"
+ export G2_REQUIRE_SCENE=1 G3_SLOW=1 RUBIKNETIC_SLOW=1 RUBIKNETIC_VERIFY_G2=1 G4_SELFCHECK_REAL_SIM=1
+ GATES="G2_REQUIRE_SCENE=1 G3_SLOW=1 RUBIKNETIC_SLOW=1 RUBIKNETIC_VERIFY_G2=1 G4_SELFCHECK_REAL_SIM=1"
+-GROUP_NAMES="G1 G2 G3 REST"
++GROUP_NAMES="G1 G2 G3 REST PLANS OFFLINE"
+ 
+ [ -x "$PY" ] || { echo "python not found: $PY (set RUBIKNETIC_PY)" >&2; exit 2; }
+ if [ -n "${G4_SELFCHECK_RESULTS:-}" ]; then          # patch 03R: the selfcheck record from the pilot of record's ledger
+diff --git a/tools/test_freeze_patch_03r.py b/tools/test_freeze_patch_03r.py
+index 4be74dfe..5ec559f9 100644
+--- a/tools/test_freeze_patch_03r.py
++++ b/tools/test_freeze_patch_03r.py
+@@ -110,6 +110,21 @@ def tool_repo(root: Path, dest: Path) -> Path:
+     return dest
+ 
+ 
++def carries_03r(work: Path, patch: Path) -> bool:
++    """Every line that 03R adds is there and no line that only it removes: patches after it (B5) may have changed its surroundings."""
++    text, there = None, True
++    added, removed = set(), []
++    for ln in patch.read_text(encoding="utf-8").splitlines():
++        if ln.startswith("+++ b/"):
++            text = (work / ln[6:]).read_text(encoding="utf-8").splitlines()
++        elif text is not None and ln.startswith("+"):
++            added.add(ln[1:])
++            there &= ln[1:] in text
++        elif text is not None and ln.startswith("-") and not ln.startswith("---"):
++            removed.append((ln[1:], text))
++    return bool(added) and there and not any(x in t for x, t in removed if x not in added)
++
++
+ def state_03r(root: Path, work: Path) -> tuple[str, str]:
+     """('apply' | 'applied' | 'fail' | 'skip', reason) for root's 03R against the tool copies in `work`."""
+     patch = root / PATCHES_REL / P03R.name
+@@ -119,6 +134,8 @@ def state_03r(root: Path, work: Path) -> tuple[str, str]:
+     rev = _git(work, "apply", "--check", "--reverse", str(patch), check=False)
+     if rev.returncode == 0:
+         return "applied", "03R is already applied in this tree's freeze tools (applies in reverse)"
++    if carries_03r(work, patch):
++        return "applied", "03R is in this tree's freeze tools, and they were changed further after it (B5: the fifth process)"
+     listed = indices_listing_03r(root)
+     if listed:
+         return "fail", ("03R applies neither forward nor in reverse to this tree's freeze tools, but "
+@@ -179,6 +196,14 @@ def test_state_applied_when_the_patch_reverses(tmp_path):
+     assert state_03r(*_synthetic(tmp_path, applied=True, series_real=True))[0] == "applied"
+ 
+ 
++def test_state_applied_when_the_surroundings_changed_after_it(tmp_path):
++    root, work = _synthetic(tmp_path, applied=True, series_real=True)
++    (work / "tools" / "freeze_groups.py").write_text("a = 11\nb = 20\nc = 3\n")
++    assert state_03r(root, work)[0] == "applied"
++    (work / "tools" / "freeze_groups.py").write_text("a = 11\nb = 2\nb = 20\nc = 3\n")                  # the old line is still there too
++    assert state_03r(root, work)[0] == "fail"
++
++
+ def test_state_fail_when_an_apply_order_table_lists_03r_and_the_tools_drifted(tmp_path):
+     state, why = state_03r(*_synthetic(tmp_path, drift=True, apply_order_row=True))
+     assert state == "fail" and "APPLY_ORDER_R3.md" in why and "tools/freeze_groups.py" in why
+diff --git a/tools/test_freeze_tests_dry_run.py b/tools/test_freeze_tests_dry_run.py
+index be9cb92c..6740ca90 100644
+--- a/tools/test_freeze_tests_dry_run.py
++++ b/tools/test_freeze_tests_dry_run.py
+@@ -24,7 +24,8 @@ STANDIN = """import json, sys
+ cmd = sys.argv[1]
+ if cmd == "list":
+     print(json.dumps({"groups": {"G1": ["tests/test_scored_m7.py"], "G2": ["tests/test_scored_g2.py"],
+-                                 "G3": ["tests/test_g3_a.py"], "REST": ["tests/test_x.py"]},
++                                 "G3": ["tests/test_g3_a.py"], "REST": ["tests/test_x.py"], "PLANS": ["tests/test_y.py"],
++                                 "OFFLINE": ["tests/test_z.py"]},
+                       "env_reads": [], "unknown_env": {}, "partition_problems": [], "outside_testpaths": [],
+                       "preconditions": json.load(open(__file__.replace("freeze_groups.py", "pre.json")))}))
+ elif cmd == "collect":

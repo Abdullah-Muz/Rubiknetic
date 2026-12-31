@@ -1,0 +1,227 @@
+Round-3 change to the freeze-patch tooling (PROPOSAL; P-208 (2); independent review of the round-3 proposal M4 (a)).
+tools/apply_freeze_patches.sh: accepts a PR3/s<N> selfcheck key (as well as PR2/s<N>), uses 03R instead of 03 (E3A)
+in SERIES_REAL, keeps 03 in the folder as SUPERSEDED_REAL (never applied), and for a selfcheck patch that writes no
+key (03R) checks the key's form and records it; tools/test_apply_freeze_patches.py: the real-series checks follow and
+five new tests (PR3 key form, 03R-type patch, superseded handling); patches/APPLY_ORDER.md: row 03 -> 03R.
+Base: g4-postpilot-prep 3c04385 (after merge 2). Apply after merge 2, before apply_freeze_patches.sh runs:
+  git apply --check experiments/E9_scored_g4/patches/R3_apply_freeze_patches.patch && git apply --index <same>
+Validated 2026-12-20 in a throwaway clone (main 8a6273c + merge-plan 9.6 merges): tools/test_apply_freeze_patches.py
+22 passed (17 before). None of the files is in any FROZEN_PATHS. git apply ignores this header.
+
+diff --git a/experiments/E9_scored_g4/patches/APPLY_ORDER.md b/experiments/E9_scored_g4/patches/APPLY_ORDER.md
+index d91ba626..9f6e0b48 100644
+--- a/experiments/E9_scored_g4/patches/APPLY_ORDER.md
++++ b/experiments/E9_scored_g4/patches/APPLY_ORDER.md
+@@ -32,11 +32,13 @@ with the other freeze edits (revision 3 fill, `FROZEN = True`, scored list), whi
+ 
+ ## Series
+ 
++**Round 3 (R3_apply_freeze_patches.patch):** row 03 is replaced by 03R; the old 03 row's file `03_E3A_selfcheck_defaults_pr2.patch` (SHA-256 `24501a1c…`) stays in the folder as superseded. Patch 01 must also be regenerated for variant B before the freeze (independent review M4 (b)); its row changes then.
++
+ | # | File | Source and approval | Files touched | Tests to run after it | SHA-256 |
+ |---|---|---|---|---|---|
+ | 01 | `01_appendix_B_recommended_set.patch` | `G4_FREEZE_EDITS_PROPOSAL.md` Appendix B (`REC_freeze_prep_recommended_set`, base `g4-freeze-prep` `0f0258a`); byte-identical to the document's block; P-202 (2) | PREREG_REV3_CANDIDATE.md, pilot_r2/check_plans.py, run.py, scored_list.py, verdict.py, new seed_search_ack.json | with 02 (alone, `test_g4_verdict.py` has the one predicted R33A failure) | `82e77234d0faf52a036e203ea4bed2934d60651d166019ab6b646868caa8c725` |
+ | 02 | `02_appendix_C_tests.patch` | Appendix C (`REC_tests_appendix_C`, base 0f0258a + B); byte-identical; P-202 (2) | check_plans.py, run.py (`FROZEN_PATHS`), new tests/test_g4_check_plans.py, tests/test_g4_verdict.py | `tests/test_g4_verdict.py tests/test_g4_scored_list.py`, `tests/test_g4_check_plans.py`, `tests/test_scored_g4_runner.py` | `6dc1b96cfbb8ade17dc18db02c657e3ac76102fb022e8c75ec77e8be3ce3c206` |
+-| 03 | `03_E3A_selfcheck_defaults_pr2.patch` | Appendix A `E3A_selfcheck_defaults_pr2` (base 0f0258a); byte-identical; P-202 (2). Carries two `⟦FILL: confirm⟧` comments; the script compares the key | tools/freeze_groups.py, tools/freeze_tests.sh (not frozen) | `tools/freeze_groups.py list` (exit 0), `tests/test_freeze_groups.py`, `bash -n tools/freeze_tests.sh` | `24501a1ca1889378bdb28e992d6818395b1fdb54e68930ea54c650cd68efbe86` |
++| 03R | `03R_selfcheck_defaults_ledger.patch` | round 3 (P-208 (2); APPLY_ORDER_R3.md, PROPOSAL, **to be reviewed**): replaces 03 (E3A, superseded, kept in this folder, never applied: `SUPERSEDED_REAL`); writes no selfcheck key, the freeze tests derive it from `G4_SELFCHECK_RESULTS`/LEDGER.txt (P-200 (3) rule) | tools/freeze_groups.py, tools/freeze_tests.sh (not frozen) | `tools/freeze_groups.py list` (exit 0), `tests/test_freeze_groups.py`, `tools/test_freeze_tests_dry_run.py`, `tools/test_freeze_patch_03r.py`, `bash -n tools/freeze_tests.sh` | `7c749b7ca529a0274faa9d62157c83f468a7bf021de7f6b77a38ef6378a2858c` |
+ | 04 | `04_reason_mapping_A_criteria.patch` | `G4_REASON_MAPPING_PROPOSAL.md` Appendix A `reason_mapping_A` (RM-1); byte-identical; P-202 (2) | PREREG, criteria.py, tests/test_g4_criteria.py | with 05-06 | `388c7eb3450081a20dd13dc576c44b52e98a73d7e6f5fb241026bf01bf3725c6` |
+ | 05 | `05_reason_mapping_B_section_order.patch` | `reason_mapping_B` (RM-2: within a section, `first_failing_criterion` follows the §5.x text order); byte-identical; see note 2 | PREREG, criteria.py, tests/test_g4_criteria.py | with 06 | `856848aa011224a202acd34d8156a2ec9b5db3118760e8e146537aea6edb5fc0` |
+ | 06 | `06_reason_mapping_C_verify_g4.patch` | `reason_mapping_C_verify_g4` (RM-3, required with 04); byte-identical; P-202 (2) | tools/verify_g4.py, tests/test_verify_g4.py (not frozen) | `tests/test_g4_criteria.py`, `tests/test_verify_g4.py tests/test_verify_g3.py`, D36 `test_report.py`; then `tools/g4_criteria_dump.py` + `tools/verify_g4.py --compare` on D10 (6 of 6 agree expected) | `881dfe520960efd3872a4f8456ce5b855f1c27500cbc2e3fd81ba2e4b3a7810a` |
+diff --git a/tools/apply_freeze_patches.sh b/tools/apply_freeze_patches.sh
+index 8262fd6d..f7d33b50 100755
+--- a/tools/apply_freeze_patches.sh
++++ b/tools/apply_freeze_patches.sh
+@@ -6,11 +6,13 @@
+ # postpilot-prep), before the freeze tests. It never commits, never runs a test and never starts a simulation.
+ #
+ # Usage (repository root; WSL or Git Bash):
+-#   bash tools/apply_freeze_patches.sh --check --selfcheck-key PR2/s<N>   checks the whole series in order; changes nothing
+-#   bash tools/apply_freeze_patches.sh --selfcheck-key PR2/s<N>           the same check, then git apply --index, in order
+-# --selfcheck-key: the P-200 (3) key printed by post_pr2.sh (derive A6 and the freeze STOP). It must equal the key the
+-# E3A patch writes (PR2/s28151); another key is a user decision (the E3A patch is then changed and re-reviewed, or E3
+-# option B: G4_SELFCHECK_KEY passed by hand), so the script refuses.
++#   bash tools/apply_freeze_patches.sh --check --selfcheck-key PR<k>/s<N>   checks the whole series in order; changes nothing
++#   bash tools/apply_freeze_patches.sh --selfcheck-key PR<k>/s<N>           the same check, then git apply --index, in order
++# --selfcheck-key: the P-200 (3) key of the pilot of record (PR2/s<N> printed by post_pr2.sh, PR3/s<N> by post_pr3.sh).
++# Round 3 (patch R3_apply_freeze_patches.patch, PROPOSAL): the series uses 03R instead of E3A (03); 03R writes no key
++# (the freeze tests derive it from G4_SELFCHECK_RESULTS's LEDGER.txt), so the key is checked for form and recorded only.
++# With an E3A-type patch that writes a key, the key must equal it; another key is a user decision, so the script
++# refuses. Patches named in SUPERSEDED_REAL stay in the folder and are never applied.
+ #
+ # Refusals (exit 2; nothing changed): unknown argument; key missing, malformed or not the E3A key; a merge missing
+ # (g7-repro-guide: tools/verify_g4.py; g4-pr2-report: D36 test_pr2_report.py; the EXTRA_REST commit; g4-freeze-prep:
+@@ -30,7 +32,7 @@ set -u -o pipefail
+ SERIES_REAL='
+ 01_appendix_B_recommended_set.patch 82e77234d0faf52a036e203ea4bed2934d60651d166019ab6b646868caa8c725
+ 02_appendix_C_tests.patch 6dc1b96cfbb8ade17dc18db02c657e3ac76102fb022e8c75ec77e8be3ce3c206
+-03_E3A_selfcheck_defaults_pr2.patch 24501a1ca1889378bdb28e992d6818395b1fdb54e68930ea54c650cd68efbe86
++03R_selfcheck_defaults_ledger.patch 7c749b7ca529a0274faa9d62157c83f468a7bf021de7f6b77a38ef6378a2858c
+ 04_reason_mapping_A_criteria.patch 388c7eb3450081a20dd13dc576c44b52e98a73d7e6f5fb241026bf01bf3725c6
+ 05_reason_mapping_B_section_order.patch 856848aa011224a202acd34d8156a2ec9b5db3118760e8e146537aea6edb5fc0
+ 06_reason_mapping_C_verify_g4.patch 881dfe520960efd3872a4f8456ce5b855f1c27500cbc2e3fd81ba2e4b3a7810a
+@@ -39,6 +41,7 @@ SERIES_REAL='
+ 09_reason_mapping_D.patch 7423d6aaa6ab74e7f600a035b5e807a04ce033fd7e8a31cf83bfff39e8fc0e7d
+ '
+ AWAITING_REVIEW_REAL='09_reason_mapping_D.patch'   # P-204 (3): review before applying
++SUPERSEDED_REAL='03_E3A_selfcheck_defaults_pr2.patch'   # round 3: replaced by 03R (APPLY_ORDER_R3.md); kept, never applied
+ REAL_REPO_WSL=/mnt/c/dev/Rubiknetic
+ REAL_REPO_GB=/c/dev/Rubiknetic
+ 
+@@ -63,20 +66,22 @@ if [ "${AFP_TEST:-0}" = 1 ]; then
+   SERIES=$(cat "${AFP_SERIES:?AFP_SERIES is required in test mode}") || die "cannot read $AFP_SERIES"
+   PDIR=${AFP_PATCH_DIR:?AFP_PATCH_DIR is required in test mode}
+   AWAITING=${AFP_AWAITING:-}
++  SUPERSEDED=${AFP_SUPERSEDED:-}
+ else
+   REPO=$(cd "$(dirname "$0")/.." && pwd) || die "cannot find the repository root"
+   SERIES=$SERIES_REAL
+   PDIR=$REPO/experiments/E9_scored_g4/patches
+   AWAITING=$AWAITING_REVIEW_REAL
++  SUPERSEDED=$SUPERSEDED_REAL
+ fi
+ cd "$REPO" || die "cannot cd to $REPO"
+ { [ -d .git ] || [ -f .git ]; } && git rev-parse --verify -q HEAD > /dev/null || die "$REPO is not the root of a git work tree with a HEAD"
+ G="git --no-optional-locks"
+ 
+ # ---- the key ---------------------------------------------------------------------------------------------------------
+-[ -n "$KEY" ] || die "--selfcheck-key PR2/s<N> is required (the P-200 (3) key printed by post_pr2.sh derive A6 / the freeze STOP)"
+-case "$KEY" in PR2/s[0-9]*) case "${KEY#PR2/s}" in *[!0-9]*) die "--selfcheck-key must look like PR2/s28151 (got '$KEY')";; esac;;
+-  *) die "--selfcheck-key must look like PR2/s28151 (got '$KEY')";; esac
++[ -n "$KEY" ] || die "--selfcheck-key PR<k>/s<N> is required (the P-200 (3) key printed by post_pr2.sh / post_pr3.sh)"
++case "$KEY" in PR[23]/s[0-9]*) case "${KEY#PR?/s}" in *[!0-9]*) die "--selfcheck-key must look like PR3/s28163 or PR2/s28151 (got '$KEY')";; esac;;
++  *) die "--selfcheck-key must look like PR3/s28163 or PR2/s28151 (got '$KEY')";; esac
+ 
+ # ---- the merges this series is written against --------------------------------------------------------------------
+ [ -f tools/verify_g4.py ] || die "tools/verify_g4.py absent: g7-repro-guide is not merged (merge 1); patch 06 changes it"
+@@ -87,8 +92,12 @@ grep -q -- "--run-stopped" experiments/E9_scored_g4/verdict.py 2> /dev/null || d
+ # ---- the series files ----------------------------------------------------------------------------------------------
+ NAMES=$(echo "$SERIES" | awk 'NF {print $1}')
+ [ -n "$NAMES" ] || die "the series is empty"
++for s in $SUPERSEDED; do
++  echo "$NAMES" | grep -qx "$s" && die "$s is listed as superseded but is also in the series"
++done
+ for f in "$PDIR"/[0-9][0-9]_*.patch; do
+   [ -e "$f" ] || continue
++  echo "$SUPERSEDED" | tr ' ' '\n' | grep -qx "$(basename "$f")" && continue   # kept for the record, never applied
+   echo "$NAMES" | grep -qx "$(basename "$f")" || die "$(basename "$f") is in $PDIR but not in the series (APPLY_ORDER.md): a patch nobody listed is not applied"
+ done
+ sha() { if command -v sha256sum > /dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+@@ -101,12 +110,17 @@ for a in $AWAITING; do
+   echo "$NAMES" | grep -qx "$a" || die "$a is listed as awaiting review but is not in the series"
+ done
+ 
+-E3A=$(echo "$NAMES" | grep E3A | head -n 1)
+-[ -n "$E3A" ] || die "no E3A patch in the series"
+-E3A_KEY=$(sed -n 's/^+export G4_SELFCHECK_KEY="\${G4_SELFCHECK_KEY:-\(PR2\/s[0-9]*\)}".*/\1/p' "$PDIR/$E3A" | head -n 1)
+-[ -n "$E3A_KEY" ] || die "$E3A does not set G4_SELFCHECK_KEY"
+-[ "$KEY" = "$E3A_KEY" ] || die "--selfcheck-key $KEY differs from the key $E3A_KEY that $E3A writes (P-200 (3)): a user decision
++E3A=$(echo "$NAMES" | grep -E 'E3A|^03R_' | head -n 1)
++[ -n "$E3A" ] || die "no selfcheck-defaults patch (E3A or 03R) in the series"
++E3A_KEY=$(sed -n 's/^+export G4_SELFCHECK_KEY="\${G4_SELFCHECK_KEY:-\(PR[0-9]\/s[0-9]*\)}".*/\1/p' "$PDIR/$E3A" | head -n 1)
++if [ -n "$E3A_KEY" ]; then
++  [ "$KEY" = "$E3A_KEY" ] || die "--selfcheck-key $KEY differs from the key $E3A_KEY that $E3A writes (P-200 (3)): a user decision
+ (change and re-review the E3A patch, or E3 option B: G4_SELFCHECK_KEY passed by hand); nothing applied"
++elif grep -q "selfcheck-key" "$PDIR/$E3A"; then
++  echo "note: $E3A writes no selfcheck key: the freeze tests derive it from G4_SELFCHECK_RESULTS/LEDGER.txt (P-200 (3) rule); --selfcheck-key $KEY recorded only"
++else
++  die "$E3A neither sets G4_SELFCHECK_KEY nor derives it (selfcheck-key)"
++fi
+ 
+ # ---- touched files must equal HEAD (work tree and index) -----------------------------------------------------------
+ PATHS=$(while read -r n h; do [ -n "$n" ] && git apply --numstat "$PDIR/$n" | cut -f3-; done <<< "$SERIES" | sort -u)
+diff --git a/tools/test_apply_freeze_patches.py b/tools/test_apply_freeze_patches.py
+index a72920ec..c05441c2 100644
+--- a/tools/test_apply_freeze_patches.py
++++ b/tools/test_apply_freeze_patches.py
+@@ -238,22 +238,26 @@ def test_real_series_files_hashes_and_apply_order_doc_agree():
+     series = _real_series()
+     names = [n for n, _ in series]
+     assert [n[:2] for n in names] == [f"{i:02d}" for i in range(1, len(names) + 1)]
+-    numbered = sorted(p.name for p in PATCHES.glob("[0-9][0-9]_*.patch"))
+-    assert numbered == names
++    superseded = re.search(r"^SUPERSEDED_REAL='([^']*)'", SCRIPT.read_text(encoding="utf-8"), re.M).group(1).split()
++    numbered = sorted(p.name for p in PATCHES.glob("[0-9][0-9]*_*.patch") if p.name not in superseded)
++    assert numbered == names and not set(superseded) & set(names)
++    assert all((PATCHES / s).is_file() for s in superseded)
+     for n, h in series:
+         data = (PATCHES / n).read_bytes()
+         assert hashlib.sha256(data).hexdigest() == h, n
+         assert b"\r" not in data and data.startswith(b"diff --git "), n
+     doc = (PATCHES / "APPLY_ORDER.md").read_text(encoding="utf-8")
+-    rows = re.findall(r"^\| (\d\d) \| `(\S+\.patch)` \|.*?\| `([0-9a-f]{64})` \|", doc, re.M)
+-    assert [(f"{n}", f, h) for n, f, h in rows] == [(n[:2], n, h) for n, h in series]
++    rows = re.findall(r"^\| (\d\dR?) \| `(\S+\.patch)` \|.*?\| `([0-9a-f]{64})` \|", doc, re.M)
++    assert [(f"{n}", f, h) for n, f, h in rows] == [(n.split("_")[0], n, h) for n, h in series]
+ 
+ 
+-def test_real_E3A_patch_carries_the_key_the_script_compares():
+-    e3a = [n for n, _ in _real_series() if "E3A" in n]
+-    assert len(e3a) == 1
+-    text = (PATCHES / e3a[0]).read_text(encoding="utf-8")
+-    assert re.search(r'^\+export G4_SELFCHECK_KEY="\$\{G4_SELFCHECK_KEY:-PR2/s28151\}"', text, re.M)
++def test_real_selfcheck_patch_is_03R_and_writes_no_key():
++    """Round 3: 03R replaces E3A (03, which wrote PR2/s28151 and stays in the folder as superseded)."""
++    sc = [n for n, _ in _real_series() if "E3A" in n or n.startswith("03R_")]
++    assert sc == ["03R_selfcheck_defaults_ledger.patch"]
++    text = (PATCHES / sc[0]).read_text(encoding="utf-8")
++    assert not re.search(r'^\+.*G4_SELFCHECK_KEY:-PR', text, re.M) and "PR2/s28151" not in text
++    assert "selfcheck-key" in text and "+def selfcheck_key(" in text
+ 
+ 
+ # ---- awaiting review (P-204 (3): reason-mapping part D is applied only after review) -------------------------------
+@@ -284,3 +288,55 @@ def test_real_part_d_patch_is_listed_as_awaiting_review():
+     doc = (PATCHES / "APPLY_ORDER.md").read_text(encoding="utf-8")
+     row = next(ln for ln in doc.splitlines() if ln.startswith("| 09 |"))
+     assert "AWAITING REVIEW" in row and "P-204 (3)" in row, row
++
++
++# ---- round 3 (R3_apply_freeze_patches.patch): PR3 keys, 03R without a key, superseded patches ------------------------
++def _add_patch(env, name, text):
++    (env["pdir"] / name).write_text(text)
++    lines = [ln for ln in env["series"].read_text().splitlines() if ln.strip()]
++    return lines, f"{name} {hashlib.sha256(text.encode()).hexdigest()}"
++
++
++def test_round3_key_form_is_accepted_and_other_labels_refused(env):
++    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")              # the E3A stand-in writes PR2/s28151
++    assert r.returncode == 2 and "differs from the key PR2/s28151" in r.stderr, r.stderr
++    for bad in ("R3/s28163", "PR4/s1", "PR3/x28163", "PR3/s"):
++        r = run(env, "--check", "--selfcheck-key", bad)
++        assert r.returncode == 2 and "must look like PR3/s28163 or PR2/s28151" in r.stderr, (bad, r.stderr)
++
++
++def test_03R_type_patch_takes_any_round3_key_and_old_E3A_can_be_superseded(env):
++    text = _diff(env["repo"], "tools/freeze_tests.sh",
++                 'DERIVED=$("$PY" -B "$GROUPS_PY" selfcheck-key "$G4_SELFCHECK_RESULTS")\n')
++    lines, new = _add_patch(env, "03R_selfcheck_ledger.patch", text)
++    env["series"].write_text("\n".join(new if ln.startswith("03_") else ln for ln in lines) + "\n")
++    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")
++    assert r.returncode == 2 and "03_E3A_selfcheck.patch is in" in r.stderr and "not in the series" in r.stderr
++    env["env"]["AFP_SUPERSEDED"] = "03_E3A_selfcheck.patch"
++    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")
++    assert r.returncode == 0 and "writes no selfcheck key" in r.stdout and "recorded only" in r.stdout, r.stdout + r.stderr
++    assert "check OK   03R_selfcheck_ledger.patch" in r.stdout
++    r = run(env, "--selfcheck-key", "PR3/s28170")
++    assert r.returncode == 0 and "selfcheck-key" in (env["repo"] / "tools/freeze_tests.sh").read_text()
++    assert not (env["repo"] / "tools/freeze_tests.sh").read_text().count("PR2/s28151")
++
++
++def test_superseded_patch_may_not_also_be_in_the_series(env):
++    env["env"]["AFP_SUPERSEDED"] = "03_E3A_selfcheck.patch"
++    r = run(env, "--check", *KEY)
++    assert r.returncode == 2 and "superseded but is also in the series" in r.stderr, r.stderr
++
++
++def test_selfcheck_patch_without_key_or_derivation_is_refused(env):
++    text = _diff(env["repo"], "b.txt", "alpha\nBETA\n")
++    lines, new = _add_patch(env, "03R_nothing.patch", text)
++    env["series"].write_text("\n".join(new if ln.startswith("03_") else ln for ln in lines) + "\n")
++    env["env"]["AFP_SUPERSEDED"] = "03_E3A_selfcheck.patch"
++    r = run(env, "--check", "--selfcheck-key", "PR3/s28163")
++    assert r.returncode == 2 and "neither sets G4_SELFCHECK_KEY nor derives it" in r.stderr, r.stderr
++
++
++def test_real_superseded_list_is_the_old_E3A_patch():
++    txt = SCRIPT.read_text(encoding="utf-8")
++    m = re.search(r"^SUPERSEDED_REAL='([^']*)'", txt, re.M)
++    assert m and m.group(1).split() == ["03_E3A_selfcheck_defaults_pr2.patch"]

@@ -79,3 +79,9 @@ experiments/M6_core_magnets/tables/
 experiments/ER8_derated_core_rehearsal/tables/
 experiments/E6_scored_m6/tables/
 experiments/ER9_anchored_core_layouts/tables/
+
+# Release package with the robot model and magnet table (tools/build_artifact_bundle.py): a download, never committed
+rubiknetic-artifacts-*
+BUNDLE_MANIFEST.json
+BUNDLE_NOTICE.txt
+*artifact_plan*.json

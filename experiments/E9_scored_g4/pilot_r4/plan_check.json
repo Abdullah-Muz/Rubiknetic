@@ -1,0 +1,203 @@
+{
+ "note": "round-2 pilot plan gate (runbook N8); static; UNSCORED",
+ "plans": "/mnt/c/dev/Rubiknetic_pr4_run/experiments/D28_g4_planner/results/compiled/pilot_r4",
+ "allowed_tag": "k8-x568-sg10",
+ "gate_mm": 10.0,
+ "excluded_ranks": [
+  5,
+  6,
+  8
+ ],
+ "tol_rad": 0.2,
+ "qA0": [
+  -2.3219995936469733,
+  -0.012247031744805436,
+  2.3250030982663814,
+  0.3126366142832329,
+  3.1447798656630073,
+  1.2665193751433776,
+  0.00797082326863915
+ ],
+ "n_plans": 10,
+ "n_failing": 0,
+ "totals": {
+  "handoffs": 166,
+  "a_to_b": 83,
+  "e_z_a_to_b": 20,
+  "carries": 47,
+  "turns": 60,
+  "wall_model_h": 30.03
+ },
+ "per_seed": {
+  "28173": {
+   "gates_failed": [],
+   "moves": "L2 B F2 U R2 B",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 25,
+   "handoffs": 16,
+   "a_to_b": 8,
+   "e_z_a_to_b": 2,
+   "e_z_ops": [
+    6,
+    15
+   ],
+   "carries": 3,
+   "turns": 6,
+   "wall_model_h": 2.76
+  },
+  "28174": {
+   "gates_failed": [],
+   "moves": "U' B' U B2 L R",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 28,
+   "handoffs": 16,
+   "a_to_b": 8,
+   "e_z_a_to_b": 2,
+   "e_z_ops": [
+    19,
+    25
+   ],
+   "carries": 6,
+   "turns": 6,
+   "wall_model_h": 3.08
+  },
+  "28175": {
+   "gates_failed": [],
+   "moves": "D2 F U B U B2",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 30,
+   "handoffs": 18,
+   "a_to_b": 9,
+   "e_z_a_to_b": 2,
+   "e_z_ops": [
+    3,
+    10
+   ],
+   "carries": 6,
+   "turns": 6,
+   "wall_model_h": 3.28
+  },
+  "28176": {
+   "gates_failed": [],
+   "moves": "L2 F D U F2 L'",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 26,
+   "handoffs": 16,
+   "a_to_b": 8,
+   "e_z_a_to_b": 1,
+   "e_z_ops": [
+    19
+   ],
+   "carries": 4,
+   "turns": 6,
+   "wall_model_h": 2.87
+  },
+  "28177": {
+   "gates_failed": [],
+   "moves": "L2 B2 R2 F' B L'",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 27,
+   "handoffs": 16,
+   "a_to_b": 8,
+   "e_z_a_to_b": 1,
+   "e_z_ops": [
+    24
+   ],
+   "carries": 5,
+   "turns": 6,
+   "wall_model_h": 2.97
+  },
+  "28178": {
+   "gates_failed": [],
+   "moves": "F' R2 D2 B2 U2 R2",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 26,
+   "handoffs": 16,
+   "a_to_b": 8,
+   "e_z_a_to_b": 2,
+   "e_z_ops": [
+    1,
+    20
+   ],
+   "carries": 4,
+   "turns": 6,
+   "wall_model_h": 2.87
+  },
+  "28179": {
+   "gates_failed": [],
+   "moves": "D' L2 B L U2 D'",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 27,
+   "handoffs": 16,
+   "a_to_b": 8,
+   "e_z_a_to_b": 3,
+   "e_z_ops": [
+    3,
+    13,
+    17
+   ],
+   "carries": 5,
+   "turns": 6,
+   "wall_model_h": 2.97
+  },
+  "28180": {
+   "gates_failed": [],
+   "moves": "D' R2 L B2 U2 D2",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 28,
+   "handoffs": 18,
+   "a_to_b": 9,
+   "e_z_a_to_b": 3,
+   "e_z_ops": [
+    3,
+    16,
+    20
+   ],
+   "carries": 4,
+   "turns": 6,
+   "wall_model_h": 3.08
+  },
+  "28181": {
+   "gates_failed": [],
+   "moves": "F2 D' R U2 R' L2",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 30,
+   "handoffs": 18,
+   "a_to_b": 9,
+   "e_z_a_to_b": 3,
+   "e_z_ops": [
+    1,
+    12,
+    22
+   ],
+   "carries": 6,
+   "turns": 6,
+   "wall_model_h": 3.28
+  },
+  "28182": {
+   "gates_failed": [],
+   "moves": "L R' U R2 B' F2",
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "n_ops": 26,
+   "handoffs": 16,
+   "a_to_b": 8,
+   "e_z_a_to_b": 1,
+   "e_z_ops": [
+    18
+   ],
+   "carries": 4,
+   "turns": 6,
+   "wall_model_h": 2.87
+  }
+ }
+}

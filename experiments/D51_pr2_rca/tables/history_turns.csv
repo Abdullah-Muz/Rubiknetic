@@ -1,0 +1,102 @@
+src,seed,hold,fault,path,move,core_rot_deg,drift_deg,ok_all
+experiments/D26_handoff_pilot/turn_dev1/tour_29878_c1.json,29878,c1,,/turn_logs/6/move,D,0.41799980169094225,0.10296293945991566,True
+experiments/D26_handoff_pilot/turn_dev1/tour_29889_straddle.json,29889,straddle,,/turn_logs/6/move,D,1.3234877065462425,1.5717508357948657,False
+experiments/D26_handoff_pilot/turn_dev1/tour_29890_straddle.json,29890,straddle,,/turn_logs/6/move,D,1.5668849736177548,1.7338501078044624,False
+experiments/D26_handoff_pilot/turn_dev1/tour_29899_c1.json,29899,c1,,/turn_logs/6/move,D,0.3994138468798296,0.10599428230277438,True
+experiments/D26_handoff_pilot/turn_dev3/tour_29889_straddle.json,29889,straddle,,/turn_logs/6/move,D,0.8207200792317435,0.26029854307173883,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/turn_logs/0/move,U,0.31547327986556295,0.09571742132656118,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/turn_logs/2/move,L,1.114761834922305,0.4811360326105893,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/turn_logs/4/move,R,0.5914137699988078,0.3022778391919225,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/turn_logs/6/move,D,0.35204055274976964,0.08447444169728657,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/turn_logs/8/move,B,0.7689606760726273,0.19954009835995445,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29889_straddle.json,29889,straddle,,/turn_logs/10/move,F,0.5535928153880297,0.29283152330643497,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/turn_logs/0/move,U,0.21264787531809554,0.1215482888311039,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/turn_logs/2/move,L,0.7959132079866237,0.20697378247727913,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/turn_logs/4/move,R,0.8587141217336787,0.39595066277000546,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/turn_logs/6/move,D,0.14648780240936876,0.10366837496838875,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/turn_logs/8/move,B,0.6581624749552967,0.19418642668769545,True
+experiments/D26_handoff_pilot/turn_dev4/tour_29899_c1.json,29899,c1,,/turn_logs/10/move,F,0.3673457805925277,0.14375765174977803,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/turn_logs/0/move,U,0.10429088829215315,0.08954776486603255,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/turn_logs/2/move,L,0.6286655773576793,0.3376731922813147,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/turn_logs/4/move,R,0.7700516372078939,0.28916125440813856,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/turn_logs/6/move,D,0.14602434492661023,0.07605518084187722,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/turn_logs/8/move,B,0.656484404641022,0.29403604779453324,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28124_c1.json,28124,c1,,/turn_logs/10/move,F,0.31171583899976874,0.21065096669746303,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/turn_logs/0/move,U,0.19521511662133864,0.11930791056644552,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/turn_logs/2/move,L,0.556673823834253,0.4567226975252825,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/turn_logs/4/move,R,0.6695292928348824,0.34992421752593633,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/turn_logs/6/move,D,0.3212970714022598,0.16479181872378415,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/turn_logs/8/move,B,0.3009535405846357,0.5027889667700387,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28125_straddle.json,28125,straddle,,/turn_logs/10/move,F,0.43915067449672174,0.4563698207860732,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/turn_logs/0/move,U,0.22640293060452943,0.1307449964599484,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/turn_logs/2/move,L,0.5622580450203204,0.19640609160610328,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/turn_logs/4/move,R,0.6801264029625876,0.22316465933062024,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/turn_logs/6/move,D,0.13903297641171697,0.0986606069837819,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/turn_logs/8/move,B,0.8270327028035968,0.12007848601942406,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28126_c1.json,28126,c1,,/turn_logs/10/move,F,0.3679356243875878,0.19040252485657622,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/turn_logs/0/move,U,0.3333729269432066,0.13671565540110941,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/turn_logs/2/move,L,0.636382395216579,0.37321731900332905,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/turn_logs/4/move,R,0.5685099928081303,0.36366110575977634,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/turn_logs/6/move,D,0.5813367891287701,0.14019356471449726,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/turn_logs/8/move,B,0.7163970361728349,0.24518302827662,True
+experiments/D26_handoff_pilot/turn_pilot/tour_28127_straddle.json,28127,straddle,,/turn_logs/10/move,F,0.5714774462404174,0.4741012380852922,True
+experiments/D26_handoff_pilot/turn_smoke/tour_29899_smokeL.json,29899,c1,,/turn_logs/2/move,L,0.5826897589504038,0.6702165285494844,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/turn_logs/t0/move,U',0.16667197203450534,0.10282915278311462,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/turn_logs/t2/move,D,0.2876476861098765,0.16637607421204162,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/turn_logs/t4/move,R2,0.33352722553653175,0.1537097244185077,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/turn_logs/t6/move,B',0.35736527687468855,0.1193792252771774,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/turn_logs/t8/move,R2,0.8464015712356826,0.11840718156409623,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28128_c1.json,28128,c1,,/turn_logs/t10/move,B2,1.3892292141679132,0.1436990361888602,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/turn_logs/t0/move,U,0.2867591382613528,0.148923786538548,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/turn_logs/t2/move,R',1.972988528517141,0.473301104047556,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/turn_logs/t4/move,B',1.9751168826713084,0.5260060425813035,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/turn_logs/t6/move,D2,1.1516982388829375,0.3095658748340345,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/turn_logs/t8/move,U,0.3750937406322496,0.5082912433525361,True
+experiments/D28_g4_planner/seq_dev/c3/tour_28129_straddle.json,28129,straddle,,/turn_logs/t10/move,F,0.2570747586812334,0.12518413394771066,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json,28135,c1,"{'id': 'TF1', 'op': 1, 'op_kind': 'b_receive'}",/turn_logs/t0/move,U2,0.2746144781770906,0.12113666825740727,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28135_c1_TF1.json,28135,c1,"{'id': 'TF1', 'op': 1, 'op_kind': 'b_receive'}",/turn_logs/t2/move,R,0.8502562443831,0.21908420022407973,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28136_straddle_TF1.json,28136,straddle,"{'id': 'TF1', 'op': 4, 'op_kind': 'b_receive'}",/turn_logs/t2/move,L2,1.713232249504189,0.3344029578065654,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28137_c1_TF2.json,28137,c1,"{'id': 'TF2', 'op': 6, 'op_kind': 'b_receive'}",/turn_logs/t4/move,D',0.6876005005778832,0.11159014286018944,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28138_straddle_TF2.json,28138,straddle,"{'id': 'TF2', 'op': 7, 'op_kind': 'b_receive'}",/turn_logs/t4/move,B2,0.3904086801392205,0.18206660281901324,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28139_c1_TF3.json,28139,c1,"{'id': 'TF3', 'op': 3, 'op_kind': 'turn'}",/turn_logs/t0/move,U',0.17124375889833915,0.17154898499516846,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28139_c1_TF3.json,28139,c1,"{'id': 'TF3', 'op': 3, 'op_kind': 'turn'}",/turn_logs/t2/move,L2,0.09715500662446004,0.2369319191831307,False
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json,28140,straddle,"{'id': 'TF3', 'op': 9, 'op_kind': 'turn'}",/turn_logs/t2/move,R,0.8765722940496531,0.47228832997703896,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28140_straddle_TF3.json,28140,straddle,"{'id': 'TF3', 'op': 9, 'op_kind': 'turn'}",/turn_logs/t6/move,U2,0.8488686586880255,0.6709848841163881,False
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28141_c1_TF4.json,28141,c1,"{'id': 'TF4', 'op': 6, 'op_kind': 'turn'}",/turn_logs/t2/move,R2,0.5060847594415224,0.2161714131509568,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28141_c1_TF4.json,28141,c1,"{'id': 'TF4', 'op': 6, 'op_kind': 'turn'}",/turn_logs/t4/move,F',0.15324625680217793,0.08057550664219229,False
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28142_straddle_TF4.json,28142,straddle,"{'id': 'TF4', 'op': 9, 'op_kind': 'turn'}",/turn_logs/t4/move,B2,0.8308187076839691,0.43742526425368167,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28142_straddle_TF4.json,28142,straddle,"{'id': 'TF4', 'op': 9, 'op_kind': 'turn'}",/turn_logs/t6/move,D,0.12772187857887166,0.26760705359697284,False
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28143_c1_TF5.json,28143,c1,"{'id': 'TF5', 'op': 5, 'op_kind': 'b_receive'}",/turn_logs/t2/move,L2,1.368867880737207,0.8001802558206267,True
+experiments/D28_g4_planner/seq_dev/faultpilot/tour_28144_straddle_TF5.json,28144,straddle,"{'id': 'TF5', 'op': 5, 'op_kind': 'b_receive'}",/turn_logs/t2/move,D2,0.8738708908885496,0.3120236032441616,True
+experiments/D28_g4_planner/seq_dev/faults/tour_28130_c1_TF1.json,28130,c1,"{'id': 'TF1', 'op': 2, 'op_kind': 'b_receive'}",/turn_logs/t0/move,U',0.2163883467322311,0.10762255623196898,True
+experiments/D28_g4_planner/seq_dev/faults/tour_28130_c1_TF1.json,28130,c1,"{'id': 'TF1', 'op': 2, 'op_kind': 'b_receive'}",/turn_logs/t2/move,D,0.6117052538147798,0.1990151974218875,True
+experiments/D28_g4_planner/seq_dev/faults/tour_28131_c1_TF2.json,28131,c1,"{'id': 'TF2', 'op': 2, 'op_kind': 'b_receive'}",/turn_logs/t0/move,U',0.28650769904643525,0.19106048060347633,True
+experiments/D28_g4_planner/seq_dev/faults/tour_28132_c1_TF3.json,28132,c1,"{'id': 'TF3', 'op': 4, 'op_kind': 'turn'}",/turn_logs/t0/move,U',0.12822499985676303,0.15499711658320828,True
+experiments/D28_g4_planner/seq_dev/faults/tour_28132_c1_TF3.json,28132,c1,"{'id': 'TF3', 'op': 4, 'op_kind': 'turn'}",/turn_logs/t2/move,D,0.8990132006882473,0.6149966757562411,False
+experiments/D28_g4_planner/seq_dev/faults/tour_28133_c1_TF4.json,28133,c1,"{'id': 'TF4', 'op': 4, 'op_kind': 'turn'}",/turn_logs/t0/move,U',0.2023596658294523,0.15543311532935108,True
+experiments/D28_g4_planner/seq_dev/faults/tour_28133_c1_TF4.json,28133,c1,"{'id': 'TF4', 'op': 4, 'op_kind': 'turn'}",/turn_logs/t2/move,D,0.3460979029294129,0.17847582638043133,False
+experiments/D28_g4_planner/seq_dev/faults/tour_28134_c1_TF5.json,28134,c1,"{'id': 'TF5', 'op': 2, 'op_kind': 'b_receive'}",/turn_logs/t0/move,U',0.27879415289308335,0.09794845467257376,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/turn_logs/t2/move,L,0.43917235701830154,0.4558574883426529,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/turn_logs/t4/move,R2,0.5886360042192309,0.2499391243281576,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/turn_logs/t6/move,F2,0.3242548581286151,0.10699321601271236,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/turn_logs/t10/move,L2,1.2711194996228918,0.17664516482690956,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/turn_logs/t12/move,U2,1.8167239483236444,0.6419306040380168,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28145.json,28145,c1,,/turn_logs/t14/move,D,1.0397434722622678,0.37431909922568707,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/turn_logs/t2/move,F',0.2558054219938295,0.07311234189745211,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/turn_logs/t4/move,B,0.33523942940382,0.35518411070683487,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/turn_logs/t8/move,R,0.42696617234114975,0.6459734910517119,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/turn_logs/t10/move,B2,0.874266405877243,0.2472651023297604,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/turn_logs/t12/move,R2,1.2986820120167917,0.14069621815089883,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28146.json,28146,straddle,,/turn_logs/t16/move,F2,1.5190386145007615,0.29844627201535356,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/turn_logs/t2/move,R2,0.8287214827950193,0.43893568685967443,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/turn_logs/t4/move,L,0.03935068328018293,0.21156548638505654,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/turn_logs/t8/move,B2,1.4240127867787549,0.3574507566457549,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/turn_logs/t10/move,F,0.2822110094855878,0.17498892945947742,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28147.json,28147,c1,,/turn_logs/t12/move,R,0.344485453086159,0.17956190439282638,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json,28148,straddle,,/turn_logs/t2/move,L,0.8266682002424662,0.47576992444693184,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28148.json,28148,straddle,,/turn_logs/t6/move,B,0.8787398968316229,0.2536337337241063,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/turn_logs/t0/move,U2,0.13826635361324785,0.11285406310203118,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/turn_logs/t2/move,R',1.0211563171784084,0.24597128319120115,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/turn_logs/t4/move,F,1.0693048325376302,0.17014963181358253,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28149.json,28149,c1,,/turn_logs/t6/move,B2,1.2400453674073093,0.2802810342896305,True
+/mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_d10/run/results/D10/s28150.json,28150,straddle,,/turn_logs/t4/move,B,0.12636139134076393,0.31342589276950894,True

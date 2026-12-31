@@ -4,7 +4,8 @@
 #
 #   bash tools/freeze_tests.sh [--log-dir DIR]     full run (about 3 h or more: real-simulation tests included)
 #   bash tools/freeze_tests.sh --dry-run           (or --list) groups, environment, preconditions and collected counts;
-#                                                  runs no test: collection only, with MuJoCo model building blocked
+#                                                  runs no test: collection only, with MuJoCo model building blocked;
+#                                                  exit 1 if a collection fails or a precondition is [MISSING]
 #
 # Groups (tools/freeze_groups.py): G1 tests/test_scored_m7.py; G2 tests/test_scored_g2.py; G3 every tests/test_g3_*.py
 # (needs the `rl` group); REST every other tests/test_*.py. Every process gets every environment gate
@@ -94,6 +95,9 @@ if [ $DRY = 1 ]; then
       say "collect $g: no result (see $LOG_DIR/collect_$g.txt)"; RC=1
     fi
   done
+  # a missing precondition makes tests skip or fail in the full run, so the dry run fails on it (freeze rehearsal W9)
+  MISSING=$("$PY" -B -c 'import json,sys; print("; ".join(k for k, v in json.load(open(sys.argv[1]))["preconditions"].items() if not v))' "$LOG_DIR/groups.json")
+  if [ -n "$MISSING" ]; then say "DRY RUN: FAIL (PRECONDITION MISSING: $MISSING)"; RC=1; fi
   say "DRY RUN done (no test executed); log: $LOG"
   exit $RC
 fi

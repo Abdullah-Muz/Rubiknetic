@@ -1,0 +1,82 @@
+               total        used        free      shared  buff/cache   available
+Mem:              14           4           4           0           6          10
+Swap:              4           0           3
+== syntax check of patched copies
+ast ok
+== T1 dry run, real PR2 manifest (git main), source = main working tree (read only)
+manifest: git main:experiments/E9_scored_g4/pilot_r2/run/results/MANIFEST.json (sha256 25eba31415bdb4cd..., run commit 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke)
+tracked at main (53c4b7b43790): 16 of 51 artifacts (not bundled); untracked: 35; OK: 35 (8,730,218 bytes)
+  ALLOW        g2_meshes    7 files,  3,769,038 bytes, status ['OK']
+  ALLOW        generated    2 files,     16,259 bytes, status ['OK']
+  ALLOW        menagerie    9 files,  2,068,556 bytes, status ['OK']
+  ALLOW        tables       1 files,     39,192 bytes, status ['OK']
+  ALLOW        xarm_ros2   16 files,  2,837,173 bytes, status ['OK']
+  licence      LICENSE (11358 bytes) OK
+  licence      NOTICE (1218 bytes) OK
+  licence      third_party_cad/robot/g2_meshes/LICENSE (1538 bytes) OK
+  licence      third_party_cad/robot/generated/LICENSE (1522 bytes) OK
+  licence      third_party_cad/robot/src/xarm_ros2/LICENSE (1538 bytes) OK
+  licence      third_party_cad/robot/src/menagerie/ufactory_xarm7/LICENSE (1522 bytes) OK
+    OK              39,192 c2ff0fcc4443419c experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz
+    OK           2,506,534 498cc0960eec6ba2 third_party_cad/robot/g2_meshes/base_link_g2.stl
+    OK             242,684 0dcdb9546d41e5ad third_party_cad/robot/g2_meshes/left_finger_g2.stl
+    OK             366,284 ce9fdbb2256eb218 third_party_cad/robot/g2_meshes/left_inner_knuckle_g2.stl
+    OK              22,284 5b075219e3bb72d4 third_party_cad/robot/g2_meshes/left_outer_knuckle_g2.stl
+    OK             242,684 530ca99d2c01c512 third_party_cad/robot/g2_meshes/right_finger_g2.stl
+    OK             366,284 4b5b5b0b3cb04bc7 third_party_cad/robot/g2_meshes/right_inner_knuckle_g2.stl
+    OK              22,284 37665db1aeacfbd9 third_party_cad/robot/g2_meshes/right_outer_knuckle_g2.stl
+    OK              15,610 a7a031b4811c7c01 third_party_cad/robot/generated/xarm7_g2_1305+.xml
+    OK                 649 2c55021f99e7f32b third_party_cad/robot/generated/xarm7_g2_1305+_gripper_calibration.json
+    OK              13,084 e06112781cdd615b third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/end_tool.stl
+    OK             184,184 34b541122df84d2e third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link1.stl
+    OK             225,584 61e641cd47c169ec third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link2.stl
+    OK             237,084 9e2798e7946dd700 third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link3.stl
+    OK             243,684 c757fee95f873191 third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link4.stl
+    OK             229,084 715ad5787c5dab57 third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link5.stl
+    OK             399,384 85b320aa42049782 third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link6.stl
+    OK             231,684 97115d848fbf802c third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link7.stl
+    OK             304,784 cf52275a913a0977 third_party_cad/robot/src/menagerie/ufactory_xarm7/assets/link_base.stl
+    OK             148,213 aa269f7379ea559f third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link1.obj
+    OK              89,590 50fab87b0c4c054d third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link2.obj
+    OK              87,687 31ad8e2cf2dac727 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link3.obj
+    OK             108,958 f68f76b787a1d367 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link4.obj
+    OK              74,058 033f5b027de7d1ee third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link5.obj
+    OK             137,606 b0c995fec942f639 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link6.obj
+    OK              66,328 6af85f65f81897ac third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link7.obj
+    OK             124,061 a3c5a181d32b5291 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/collision/link_base.obj
+    OK             270,984 8b6621cd3371670b third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link1.stl
+    OK             210,584 4eb7dd3c4444940a third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link2.stl
+    OK             118,984 890b340654579243 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link3.stl
+    OK             244,184 d56738276a5d3484 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link4.stl
+    OK             239,884 8ca41d66bcf38d6f third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link5.stl
+    OK             563,584 e0681550ce667f13 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link6.stl
+    OK             202,384 7604bde7881dc09c third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link7.stl
+    OK             150,084 80c82de2d3429765 third_party_cad/robot/src/xarm_ros2/xarm_description/meshes/xarm7_1305/visual/link_base.stl
+plan written: <SCRATCH>/g7bundle_test/t1_plan.json
+DRY RUN: nothing copied. With --write --out DIR the bundle would hold 35 artifacts, 6 licence files, BUNDLE_NOTICE.txt and BUNDLE_MANIFEST.json.
+wall 2.07 s, maxrss 21748 KB
+exit 0
+== T2 dry run with a manifest that lists a denied STEP-derived file and an unclassified file
+manifest: <SCRATCH>/g7bundle_test/fake_manifest.json (sha256 fa31f25f8dc2c798..., run commit test)
+tracked at main (53c4b7b43790): 0 of 4 artifacts (not bundled); untracked: 4; OK: 1 (39,192 bytes)
+  ALLOW        tables       1 files,     39,192 bytes, status ['OK']
+  DENY         None         2 files,          0 bytes, status ['-']
+  UNCLASSIFIED None         1 files,          0 bytes, status ['-']
+  licence      LICENSE (11358 bytes) OK
+  licence      NOTICE (1218 bytes) OK
+    OK              39,192 c2ff0fcc4443419c experiments/D8_alignment/results/tables/tilt_4x2_1.19T_s1_r8_h1.5_q16x48.npz
+    DENY                 0 - third_party_cad/Assembled_Rubiks_Cube.glb
+    UNCLASSIFIED         0 - third_party_cad/other/thing.stl
+    DENY                 0 - third_party_cad/robot/g2_step_derived/step_measurements.json
+REFUSED: 3 problem(s):
+  - DENY: third_party_cad/Assembled_Rubiks_Cube.glb
+  - UNCLASSIFIED: third_party_cad/other/thing.stl
+  - DENY: third_party_cad/robot/g2_step_derived/step_measurements.json
+exit 2
+== T3 --write into a git working tree is refused before any work
+REFUSED: refusing /mnt/c/dev/Rubiknetic_wt_g7_repro/should_not_exist: inside a git working tree (bundles stay outside every repository)
+exit 1
+no folder created
+== T4 --write without --out
+REFUSED: --write needs --out
+exit 1

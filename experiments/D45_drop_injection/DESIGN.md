@@ -62,6 +62,12 @@ Rerun (WSL): `bash /mnt/c/dev/Rubiknetic/experiments/D45_drop_injection/run.sh l
 6. Controller code at HEAD equals the pilot commit e3fa63b: `git diff --stat e3fa63b HEAD` over src, third_party_cad
    and the controller paths is empty. Prefixes of D10 seed/plan pairs can therefore be checked bit for bit against the
    D10 records, as D41 does.
+   - **Note 2026-12-19 (`FACT`; see `STAGE0_READINESS.md`):** this no longer holds on `main`. The merges `30c7a7c`
+     (carry and memory fixes, P-194/P-195) and `6b520cf` (C2c, P-198) changed `seq_tour.py` (+289/-27 lines) and
+     `handoff.py` (preallocated trace) since `e3fa63b`. The bitwise prefix checks are still expected to pass
+     (`INFERENCE`). P-194's 29899 regression was bit-identical on the carry fixes (`04365de`). D46 found the 29899
+     regression bit-identical with C2c (`3d5f039`). P2 slows none of the 910 compiled carries (P-195). The
+     `--prefix-check A05` run is the test of this inference.
 7. **Validity of scoring V0 and C2c from one run** (code reading, `seq_tour.py` `release_checked`): the A7d decision
    is acted on only after `run_phase(H4_k)` returns. H4 lasts about 3.9 s (0.1 s ramp, 3 s span, open, 0.3 s). So B
    does not move during [t_sep, t_sep + 0.6 s].

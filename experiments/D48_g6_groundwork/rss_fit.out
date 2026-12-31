@@ -1,0 +1,5 @@
+pid 625881: 55 samples, etimes 1186-2810 s, VmRSS 559.5-608.6 MiB, VmHWM end 608.6 MiB
+slope 0.0275 MiB per wall s (end-to-end 0.0303)
+  at RTF 0.055: 0.501 MiB per simulated s (pre-F1/F2 1.161; D44 post-fix estimate 0.27)
+  at RTF 0.07: 0.393 MiB per simulated s (pre-F1/F2 1.161; D44 post-fix estimate 0.27)
+  at RTF 0.085: 0.324 MiB per simulated s (pre-F1/F2 1.161; D44 post-fix estimate 0.27)

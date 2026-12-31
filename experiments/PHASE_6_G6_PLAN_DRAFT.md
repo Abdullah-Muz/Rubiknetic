@@ -1,5 +1,7 @@
 # Phase 6 (G6) Plan DRAFT: integrated full-cube solves
 
+> **Status note (2026-12-22, docs-status-sync):** decisions for the G6 pre-registration draft (v2.1, branch `g6-offline-tools`, not in force) were adopted in P-205 and P-215, including G6 seed block 52000-52999 with offset 700000 (G-7), c1 holds for every solve (U-2) and L_s = 10 (S1-1). Open questions in §11 that those rows answer are settled there. Kept as written.
+
 **Status: DRAFT PROPOSAL — NOT APPROVED, NOT IN FORCE.** Nothing in this file is decided, scored, frozen or validated.
 - Written 2026-12-10 against `main` at `02d101b` (working tree; the G4 pre-registration is draft revision 2, not in
   force). Gate: `docs/VALIDATION_PLAN.md` §G6 (lines 94-102); phase plan `phases/PHASE_6_FULL_CUBE_SOLVING.md`

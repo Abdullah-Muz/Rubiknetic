@@ -1,0 +1,273 @@
+{
+ "status": "UNSCORED development tooling (D45 inject.py); PROPOSAL, not approved to run",
+ "spec": {
+  "id": "A06",
+  "class": "AD",
+  "what": "A/D: TF5 at an E_z b_receive (A's ramped release after H1, before B closes)",
+  "executor": "seq_tour",
+  "stage": 0,
+  "seed": 29899,
+  "hold": "c1",
+  "fault": "TF5",
+  "fault_op": 8,
+  "plan": "results/compiled/d22_tour.json",
+  "k": 5,
+  "stop_after": 5,
+  "module_constants": {},
+  "hook": null,
+  "status": "UNSCORED development tooling (D45 inject.py); PROPOSAL, not approved to run",
+  "op": 8,
+  "phases": {
+   "window_start": "H1_5",
+   "release": "H4_5",
+   "h3": "H3_5(#\\d+)?",
+   "handoff_end": "H6_5",
+   "p1": "P1_5"
+  }
+ },
+ "plan": {
+  "plan_path": "/mnt/c/dev/Rubiknetic/experiments/D28_g4_planner/results/compiled/d22_tour.json",
+  "plan_sha256": "024881cdfd526d4caf88bbc7d2785b1fb8def7834032de76740ecf2e8f709f98"
+ },
+ "hooks": {
+  "Handoff.__init__": "/mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/handoff.py",
+  "TwoArm.ctrl_step": "/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py"
+ },
+ "ctrl_step_overrides": [
+  "rca_run.RCAArm.ctrl_step"
+ ],
+ "wall_s": 2222.040519195958,
+ "peak_rss_mb": 593.01171875,
+ "ctrl_steps_hooked": 376132,
+ "audited_sim_steps": 376132,
+ "every_sim_step_hooked": true,
+ "audit_window": {
+  "t0": 179.8349999992034,
+  "t1": null,
+  "rows": 1647,
+  "audit_hook_wall_s": 0.8270098803332075
+ },
+ "hook_write": null,
+ "columns": {
+  "t": [
+   0,
+   1
+  ],
+  "mon_k": [
+   1,
+   2
+  ],
+  "phase_idx": [
+   2,
+   3
+  ],
+  "qgA": [
+   3,
+   4
+  ],
+  "ctrl_gA": [
+   4,
+   5
+  ],
+  "actf_gA": [
+   5,
+   6
+  ],
+  "apA_mm": [
+   6,
+   7
+  ],
+  "qgB": [
+   7,
+   8
+  ],
+  "ctrl_gB": [
+   8,
+   9
+  ],
+  "actf_gB": [
+   9,
+   10
+  ],
+  "apB_mm": [
+   10,
+   11
+  ],
+  "tip_fn": [
+   11,
+   15
+  ],
+  "tip_ft_world": [
+   15,
+   27
+  ],
+  "core_world": [
+   27,
+   30
+  ],
+  "core_p_A": [
+   30,
+   33
+  ],
+  "core_R_A": [
+   33,
+   42
+  ],
+  "core_p_B": [
+   42,
+   45
+  ],
+  "core_R_B": [
+   45,
+   54
+  ],
+  "forcerange_gB": [
+   54,
+   56
+  ]
+ },
+ "phase_names": [
+  "H1_5",
+  "H4_5",
+  "BACK_5",
+  "SAFE_STOP"
+ ],
+ "git_head": "fc8bbf3252920367adfe8e102cf1cb5174e378fa",
+ "frozen_porcelain": [],
+ "robot_switches": {
+  "AIM": false,
+  "A7D_FINGERS": false
+ },
+ "score": {
+  "label": {
+   "t_start": 181.8354999991561,
+   "t_end": 188.06549999900878,
+   "label": "dropped",
+   "sub_label": "clear fall",
+   "t_Alc": 183.8104999991094,
+   "first_unsupported_t": 183.66549999911282,
+   "t_loss": 183.81549999910928,
+   "t_fall": null,
+   "A_contact_in_window": true,
+   "support_count_min": 0,
+   "core_drop_mm_max": 28.676934696825306,
+   "core_drop_mm_end": 28.601643269483223,
+   "B_tips_end_N": [
+    0.0,
+    0.0
+   ],
+   "n_post_samples": 851,
+   "unsupported_samples_after_Alc": 851,
+   "t_ref": 183.81549999910928,
+   "B_shift_mm_max": 42.86257310017669,
+   "B_rot_deg_max": 21.245629690869286,
+   "fall_mm": 5.379999682125048
+  },
+  "detectors": {
+   "V0_offline": {
+    "fired": false,
+    "t_decision": 183.88049999910774,
+    "outcome": "FN"
+   },
+   "C2c_offline": {
+    "fired": false,
+    "t_decision": 183.88049999910774,
+    "outcome": "FN"
+   },
+   "C2c_online": {
+    "fired": false,
+    "t_decision": 183.88049999910774,
+    "outcome": "FN"
+   },
+   "watch_online": {
+    "fired": true,
+    "t_decision": 184.0304999991042,
+    "outcome": "TP",
+    "latency_s": 0.2199999999947977,
+    "latency_vs_first_unsupported_s": 0.3649999999913689,
+    "latency_vs_t_loss_s": 0.21499999999491592,
+    "within_HD_0p2s": false
+   }
+  },
+  "a7d_offline": {
+   "sep_mm": 57.0,
+   "t_sep": 183.7304999991113,
+   "V0": {
+    "decision": "ok",
+    "t_decision": 183.88049999910774,
+    "mean_N": 0.35567164649638366,
+    "slope_N_s": -8.795049739076067
+   },
+   "C2c": {
+    "decision": "ok",
+    "t_decision": 183.88049999910774,
+    "mean_N": 0.35567164649638366,
+    "slope_N_s": -8.795049739076067,
+    "failsafe": false,
+    "n_windows": 1
+   },
+   "windows": [
+    {
+     "t0": 183.7304999991113,
+     "t1": 183.88049999910774,
+     "n": 30,
+     "mean_N": 0.35567164649638366,
+     "slope_N_s": -8.795049739076067,
+     "decision": "ok"
+    }
+   ]
+  },
+  "online": {
+   "C2c_online": {
+    "result": "ok",
+    "t_decision": 183.88049999910774,
+    "t_sep": 183.7304999991113,
+    "mean_N": 0.35567164649638366,
+    "slope_N_s": -8.795049739076067,
+    "failsafe": null,
+    "min_mean_N": null
+   },
+   "watch_online": {
+    "result": "drop",
+    "t_decision": 184.0304999991042,
+    "t_sep": null,
+    "mean_N": -0.04018556061438705,
+    "slope_N_s": null,
+    "failsafe": null,
+    "min_mean_N": -0.04018556061438705
+   }
+  },
+  "online_offline_C2c_agree": true
+ },
+ "record_keys": {
+  "safe_stop": {
+   "k": 5,
+   "op": 8,
+   "reason": "A7d: drop suspected",
+   "t": 187.0659999990324,
+   "state": "UNKNOWN"
+  },
+  "handoffs_completed": 4,
+  "handoff_completed": null,
+  "first_unsupported_t": 183.64749999911325,
+  "fault": {
+   "id": "TF5",
+   "op": 8,
+   "op_kind": "b_receive"
+  },
+  "fault_info": null,
+  "harness_error": null,
+  "audit_violations": []
+ },
+ "prefix_bitwise": {
+  "precision": "bitwise (float64 bit patterns)",
+  "cut_phase": "H4_5",
+  "first_mismatch": null,
+  "trace_rows_compared": 34987,
+  "trace_identical": true,
+  "signal_keys_compared": 372,
+  "signals_identical": true,
+  "identical": true
+ },
+ "stop_and_report": []
+}

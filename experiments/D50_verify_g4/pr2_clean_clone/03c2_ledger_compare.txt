@@ -1,0 +1,10 @@
+top-level keys committed 8, reproduced 8; same set: True
+[EQUAL] meta
+[EQUAL] rows
+[EQUAL] sequence_rows
+[EQUAL] excluded_listing
+[EQUAL] integrity_excluded
+[EQUAL] duplicates
+[EQUAL] claims_check
+[EQUAL] sample_size
+8 of 8 top-level entries equal after normalisation

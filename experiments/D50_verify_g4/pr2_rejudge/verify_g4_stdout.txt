@@ -1,0 +1,40 @@
+repository: /mnt/c/dev/Rubiknetic
+results: /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results
+G4 re-judge: records only, independent code (no import from experiments/E9_scored_g4 or the executor); no simulation
+mode: smoke (manifest commit 2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke); 10 registered trials, 10 records, 2 start(s)
+kill-and-resume evidence: 2 starts; orphans moved to _interrupted/ and logged: 1; reconciled ledger lines: 1
+artifacts: 51 of 51 hashed and compared; 0 absent here (not hashed)
+  note: start 2 ran at HEAD da155abd6e92, not the manifest commit 2276c247782d
+  note: s28151: written by start 1, ledgered by start 2 (reconciled at a resume)
+run-level checks (§5.6, §7.1, §7.3): OK
+per tour (independent re-judge; first failing criterion -> Appendix A reason):
+  s28151 straddle clean FAIL; first 5.2 drift -> WRONG_LAYER_TURN; ids 5.2 drift, 5.2 core-rot, 5.4 missed-detections; handoff pose max 0.343 mm / 0.314 deg over 20
+      [5.2 drift] turn t18 (D2): drift 1.3910911078499097 deg
+      [5.2 core-rot] turn t18 (D2): core rotation 2.19486797434187 deg
+      [5.4 missed-detections] missed_detections = [{'k': 18, 'op': 27, 'turn': 't18', 'ok_oracle': True, 'failed': ['ok_drift', 'ok_core_rot', 'ok_all']}]
+  s28152 c1       clean PASS; handoff pose max 0.070 mm / 0.481 deg over 14
+  s28153 straddle clean FAIL; first 5.1 ops-recorded -> OTHER; ids 5.1 ops-recorded, 5.2 core-rot, 5.3 retries, 5.4 ops-completed, 5.4 safe-stop, 5.4 missed-detections, 5.4 final-state; handoff pose max 0.326 mm / 0.211 deg over 6
+      [5.1 ops-recorded] SAFE_STOP {'k': 7, 'op': 11, 'reason': 'A2/I1 failed', 't': 214.23199999839002, 'state': 'KNOWN'} in a clean tour (no fault rule allows it)
+      [5.2 core-rot] turn t2 (R'): core rotation 2.1552071387046334 deg
+      [5.3 retries] handoff 7: retry not followed by a passing attempt
+      [5.4 ops-completed] 11 of 30 planned operations
+      ... 5 more (--full)
+  s28154 c1       clean PASS; handoff pose max 0.279 mm / 0.596 deg over 16
+  s28155 straddle clean PASS; handoff pose max 0.320 mm / 0.503 deg over 12
+  s28156 c1       clean PASS; handoff pose max 0.072 mm / 0.566 deg over 14
+  s28157 straddle clean FAIL; first 5.2 core-rot -> CONTACT_SLIP; ids 5.2 core-rot, 5.4 missed-detections; handoff pose max 0.286 mm / 0.194 deg over 14
+      [5.2 core-rot] turn t8 (L2): core rotation 2.262743250849294 deg
+      [5.4 missed-detections] missed_detections = [{'k': 8, 'op': 15, 'turn': 't8', 'ok_oracle': True, 'failed': ['ok_core_rot', 'ok_all']}]
+  s28158 c1       clean PASS; handoff pose max 0.121 mm / 0.592 deg over 18
+  s28159 straddle clean PASS; handoff pose max 0.264 mm / 0.236 deg over 16
+  s28160 c1       clean PASS; handoff pose max 0.080 mm / 0.452 deg over 18
+blocks: PR2 7/10 pass (10 registered)
+re-judged status: NOT PASSED (smoke run: never a G4 verdict, rev3 §5.6); passes 7/10
+criteria.py within-section order (read as text): list (before RM-2 / patch 05: a first failing criterion that differs from this tool's only by the within-section order is accepted and noted; its reason is checked by this tool's Appendix A rows)
+comparison with pr2_criteria_dump.json (criteria.py, separate process): 10 of 10 tours agree (pass, reason, first failing criterion, criterion-id set)
+not re-implemented: P4 carry-loss per-sample decisions, I1 witness decision, carry displacement / RCA trigger (report only), per-turn / per-handoff maxima, §3.4 list rules, §7.6 bitwise re-run, R2 / jam_stop decisions against their raw values (§8)
+git checks (inputs committed; frozen paths since the manifest commit): SKIPPED (--skip-git-check)
+no-write check of /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r2/run/results: OK, nothing changed
+wall 6.5 s; peak RSS 54 MB
+G4 re-judge: OK (status NOT PASSED (smoke run: never a G4 verdict, rev3 §5.6))
+exit 0

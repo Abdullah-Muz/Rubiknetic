@@ -1,6 +1,6 @@
 # Phase 1 — Dynamic Cube Physics & Logical Correctness
 
-**Status:** NOT STARTED  
+**Status:** G1 PASSED for mechanism M7 (2026-11-26, user sign-off, P-95), with the limitations of `experiments/E7_scored_m7/G1_REPORT_M7.md` §3  
 **Gate:** G1 in `../docs/VALIDATION_PLAN.md`  
 **Prerequisite:** G0 approved mechanical representation, documented known simplifications and test protocol.
 

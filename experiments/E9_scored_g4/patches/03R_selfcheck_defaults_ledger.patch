@@ -1,0 +1,128 @@
+diff --git a/tools/freeze_groups.py b/tools/freeze_groups.py
+index 6c5c4a1a..97d59b7d 100644
+--- a/tools/freeze_groups.py
++++ b/tools/freeze_groups.py
+@@ -54,14 +54,17 @@ GATE_ENV = {
+ }
+ # Environment variables tests read that are not gates (inputs or synthetic names); scan hits outside both sets fail.
+ NON_GATE_ENV = {
+-    "G4_SELFCHECK_RESULTS": "input: results folder of the record the real selfcheck re-runs (default: the D10 pilot)",
+-    "G4_SELFCHECK_KEY": "input: the record key (default D10/s28145)",
++    "G4_SELFCHECK_RESULTS": "input: results folder of the pilot of record whose record the real selfcheck re-runs "
++                            "(required by freeze_tests.sh; patch 03R: no default)",
++    "G4_SELFCHECK_KEY": "input: the record key (unset: derived from <results>/LEDGER.txt, selfcheck_key())",
+     "G3_RUN_DIR": "input: optional scratch folder of test_g3_residual",
+     "X": "synthetic name inside a generated script (test_scored_g4_runner static-closure test)",
+ }
+ ENV_READ = re.compile(r"""os\.(?:environ(?:\.get)?\s*[\(\[]\s*|getenv\s*\(\s*)["']([A-Za-z_][A-Za-z0-9_]*)["']""")
+ 
+-SELFCHECK_DEFAULT_RESULTS = "experiments/E9_scored_g4/pilot_d10/run/results"   # test_g4_selfcheck.py default
++# Patch 03R (round 3; replaces E3A, which wrote the PR2 key): no default selfcheck record. The pilot of record's
++# results folder is passed in G4_SELFCHECK_RESULTS; the key is derived from its LEDGER.txt by the P-200 (3) rule
++# (the lowest-seed trial with a ledger line), so no pilot label or seed is written here.
+ PRECONDITIONS = {           # git-ignored or optional inputs without which a test skips or fails (checked by `list`)
+     "robot model (G2 scene tests; G2_REQUIRE_SCENE)": "third_party_cad/robot/generated/xarm7_g2_1305+.xml",
+     "magnet near-field tables (test_scored_m7::test_counts, test_scored_m5)":
+@@ -131,14 +134,34 @@ def outside_testpaths(repo: Path = REPO) -> list[str]:
+                   if f not in EXTRA_REST)
+ 
+ 
++def selfcheck_key(results: Path) -> str | None:
++    """P-200 (3) rule (carried to round 3, PROPOSAL): the key "<exp>/<tid>" of the lowest-seed trial with a line in
++    <results>/LEDGER.txt; None when the ledger is missing or empty."""
++    led = Path(results) / "LEDGER.txt"
++    if not led.is_file():
++        return None
++    keys = {f"{x['exp']}/{x['tid']}" for x in (json.loads(ln) for ln in led.read_text(encoding="utf-8").splitlines()
++                                                 if ln.strip())}
++
++    def seed(k: str) -> int:
++        d = re.sub(r"\D", "", k.split("/")[-1])
++        return int(d) if d else 10 ** 9
++    return min(keys, key=lambda k: (seed(k), k)) if keys else None
++
++
+ def preconditions(repo: Path = REPO, env: dict | None = None) -> dict[str, bool]:
+     env = os.environ if env is None else env
+     out = {label: (repo / rel).exists() for label, rel in PRECONDITIONS.items()}
+     for m in RL_MODULES:
+         out[f"rl group module {m} (G3 group)"] = importlib.util.find_spec(m) is not None
+-    res = Path(env.get("G4_SELFCHECK_RESULTS") or repo / SELFCHECK_DEFAULT_RESULTS)
+-    key = env.get("G4_SELFCHECK_KEY", "D10/s28145")
+-    out[f"selfcheck record {res}/{key}.json (G4_SELFCHECK_REAL_SIM)"] = (res / f"{key}.json").is_file()
++    if not env.get("G4_SELFCHECK_RESULTS"):
++        out["selfcheck record (G4_SELFCHECK_REAL_SIM): G4_SELFCHECK_RESULTS not set (the pilot of record's results "
++            "folder; patch 03R)"] = False
++    else:
++        res = Path(env["G4_SELFCHECK_RESULTS"])
++        res = res if res.is_absolute() else repo / res
++        key = env.get("G4_SELFCHECK_KEY") or selfcheck_key(res) or "NONE(no ledger line)"
++        out[f"selfcheck record {res}/{key}.json (G4_SELFCHECK_REAL_SIM)"] = (res / f"{key}.json").is_file()
+     return out
+ 
+ 
+@@ -222,7 +245,16 @@ def main(argv: list[str] | None = None) -> int:
+     c.add_argument("group", choices=GROUPS)
+     s = sub.add_parser("summarize")
+     s.add_argument("xml", nargs="+", type=Path)
++    k = sub.add_parser("selfcheck-key")
++    k.add_argument("results", type=Path)
+     a = ap.parse_args(argv)
++    if a.cmd == "selfcheck-key":
++        key = selfcheck_key(a.results if a.results.is_absolute() else REPO / a.results)
++        if key is None:
++            print(f"no ledger line in {a.results}/LEDGER.txt", file=sys.stderr)
++            return 1
++        print(key)
++        return 0
+     if a.cmd == "list":
+         lst = listing()
+         print(json.dumps(lst, indent=1))
+diff --git a/tools/freeze_tests.sh b/tools/freeze_tests.sh
+index 24328a40..e6f38fb8 100755
+--- a/tools/freeze_tests.sh
++++ b/tools/freeze_tests.sh
+@@ -9,8 +9,11 @@
+ #
+ # Groups (tools/freeze_groups.py): G1 tests/test_scored_m7.py; G2 tests/test_scored_g2.py; G3 every tests/test_g3_*.py
+ # (needs the `rl` group); REST every other tests/test_*.py. Every process gets every environment gate
+-# (G2_REQUIRE_SCENE, G3_SLOW, RUBIKNETIC_SLOW, RUBIKNETIC_VERIFY_G2, G4_SELFCHECK_REAL_SIM = 1); G4_SELFCHECK_RESULTS and
+-# G4_SELFCHECK_KEY pass through when set (default: the D10 pilot record D10/s28145). The run FAILS if any process has a
++# (G2_REQUIRE_SCENE, G3_SLOW, RUBIKNETIC_SLOW, RUBIKNETIC_VERIFY_G2, G4_SELFCHECK_REAL_SIM = 1). Selfcheck record (patch
++# 03R): G4_SELFCHECK_RESULTS, the pilot of record's results folder, is required for a full run (no default; a dry run
++# without it reports the selfcheck precondition MISSING); G4_SELFCHECK_KEY, when unset, is derived from its LEDGER.txt
++# by the P-200 (3) rule (`freeze_groups.py selfcheck-key`) and exported; when set it must equal the derived key. The
++# run FAILS if any process has a
+ # failed, errored or skipped test, collects nothing, or exits non-zero. Each process's output, JUnit XML, the commit and
+ # `git status --porcelain` are written to the log folder (default outside the repository: tests scan the tree).
+ #
+@@ -41,6 +44,20 @@ GATES="G2_REQUIRE_SCENE=1 G3_SLOW=1 RUBIKNETIC_SLOW=1 RUBIKNETIC_VERIFY_G2=1 G4_
+ GROUP_NAMES="G1 G2 G3 REST"
+ 
+ [ -x "$PY" ] || { echo "python not found: $PY (set RUBIKNETIC_PY)" >&2; exit 2; }
++if [ -n "${G4_SELFCHECK_RESULTS:-}" ]; then          # patch 03R: the selfcheck record from the pilot of record's ledger
++  DERIVED=$("$PY" -B "$GROUPS_PY" selfcheck-key "$G4_SELFCHECK_RESULTS") && [ -n "$DERIVED" ] \
++    || { echo "no selfcheck key derivable from $G4_SELFCHECK_RESULTS/LEDGER.txt (P-200 (3) rule)" >&2; exit 2; }
++  if [ -z "${G4_SELFCHECK_KEY:-}" ]; then
++    G4_SELFCHECK_KEY=$DERIVED
++  elif [ "$G4_SELFCHECK_KEY" != "$DERIVED" ]; then
++    echo "G4_SELFCHECK_KEY=$G4_SELFCHECK_KEY differs from the P-200 (3) key $DERIVED of $G4_SELFCHECK_RESULTS (a user decision)" >&2
++    exit 2
++  fi
++  export G4_SELFCHECK_RESULTS G4_SELFCHECK_KEY
++elif [ $DRY = 0 ]; then
++  echo "G4_SELFCHECK_RESULTS is not set: pass the pilot of record's results folder (patch 03R; e.g. G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r3/run/results)" >&2
++  exit 2
++fi
+ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+ [ -n "$LOG_DIR" ] || LOG_DIR="$HOME/rubiknetic_freeze_logs/$STAMP$([ $DRY = 1 ] && echo _dryrun)"
+ mkdir -p "$LOG_DIR" || exit 2
+@@ -59,7 +76,7 @@ else
+ fi
+ say "python: $PY ($("$PY" -c 'import sys; print(sys.version.split()[0])'))"
+ say "environment gates (every process): $GATES"
+-say "G4_SELFCHECK_RESULTS=${G4_SELFCHECK_RESULTS:-<default: D10 pilot results>} G4_SELFCHECK_KEY=${G4_SELFCHECK_KEY:-<default D10/s28145>}"
++say "G4_SELFCHECK_RESULTS=${G4_SELFCHECK_RESULTS:-<not set>} G4_SELFCHECK_KEY=${G4_SELFCHECK_KEY:-<not set>} (patch 03R: key from the ledger, P-200 (3))"
+ say "free memory: $(awk '/MemAvailable/ {printf "%.1f GB", $2/1048576}' /proc/meminfo 2>/dev/null)"
+ 
+ "$PY" -B "$GROUPS_PY" list > "$LOG_DIR/groups.json"

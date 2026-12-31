@@ -1,0 +1,224 @@
+{
+ "status": "UNSCORED development tooling (D45 inject.py); PROPOSAL, not approved to run",
+ "spec": {
+  "id": "C0-10-1",
+  "class": "C0",
+  "what": "B axial grasp target short by s, A from -x, k = 1 (D26 F2, F2_SHORT_M = s, RETURN = False)",
+  "executor": "handoff",
+  "stage": 0,
+  "seed": 29822,
+  "hold": "c1",
+  "fault": "F2",
+  "fault_op": null,
+  "plan": null,
+  "k": 1,
+  "stop_after": null,
+  "module_constants": {
+   "RETURN": false,
+   "F2_SHORT_M": 0.01
+  },
+  "hook": null,
+  "status": "UNSCORED development tooling (D45 inject.py); PROPOSAL, not approved to run",
+  "phases": {
+   "window_start": "H1",
+   "release": "H4",
+   "h3": "H3",
+   "handoff_end": null,
+   "p1": null
+  }
+ },
+ "plan": {},
+ "hooks": {
+  "Handoff.__init__": "/mnt/c/dev/Rubiknetic/experiments/D26_handoff_pilot/handoff.py",
+  "TwoArm.ctrl_step": "/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py"
+ },
+ "ctrl_step_overrides": [
+  "rca_run.RCAArm.ctrl_step"
+ ],
+ "wall_s": 413.52475670701824,
+ "peak_rss_mb": 508.1484375,
+ "ctrl_steps_hooked": 46480,
+ "audited_sim_steps": 46480,
+ "every_sim_step_hooked": true,
+ "audit_window": {
+  "t0": 7.399999999998618,
+  "t1": null,
+  "rows": 3168,
+  "audit_hook_wall_s": 3.2517092649359256
+ },
+ "hook_write": null,
+ "columns": {
+  "t": [
+   0,
+   1
+  ],
+  "mon_k": [
+   1,
+   2
+  ],
+  "phase_idx": [
+   2,
+   3
+  ],
+  "qgA": [
+   3,
+   4
+  ],
+  "ctrl_gA": [
+   4,
+   5
+  ],
+  "actf_gA": [
+   5,
+   6
+  ],
+  "apA_mm": [
+   6,
+   7
+  ],
+  "qgB": [
+   7,
+   8
+  ],
+  "ctrl_gB": [
+   8,
+   9
+  ],
+  "actf_gB": [
+   9,
+   10
+  ],
+  "apB_mm": [
+   10,
+   11
+  ],
+  "tip_fn": [
+   11,
+   15
+  ],
+  "tip_ft_world": [
+   15,
+   27
+  ],
+  "core_world": [
+   27,
+   30
+  ],
+  "core_p_A": [
+   30,
+   33
+  ],
+  "core_R_A": [
+   33,
+   42
+  ],
+  "core_p_B": [
+   42,
+   45
+  ],
+  "core_R_B": [
+   45,
+   54
+  ],
+  "forcerange_gB": [
+   54,
+   56
+  ]
+ },
+ "phase_names": [
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "HOLD"
+ ],
+ "git_head": "fc8bbf3252920367adfe8e102cf1cb5174e378fa",
+ "frozen_porcelain": [],
+ "robot_switches": null,
+ "score": {
+  "label": {
+   "t_start": 12.010500000003187,
+   "t_end": 23.235499999991198,
+   "label": "held",
+   "sub_label": null,
+   "t_Alc": 14.120500000005766,
+   "first_unsupported_t": null,
+   "t_loss": null,
+   "t_fall": null,
+   "A_contact_in_window": true,
+   "support_count_min": 1,
+   "core_drop_mm_max": 0.0001736393728801744,
+   "core_drop_mm_end": -0.1572166410737097,
+   "B_tips_end_N": [
+    19.937919775437926,
+    19.750412971815116
+   ],
+   "n_post_samples": 1823,
+   "unsupported_samples_after_Alc": 0,
+   "t_ref": 12.005500000003181,
+   "B_shift_mm_max": 0.048588132149036775,
+   "B_rot_deg_max": 0.06649291028455014
+  },
+  "detectors": {
+   "V0_offline": {
+    "fired": false,
+    "t_decision": 14.035500000005662,
+    "outcome": "TN"
+   },
+   "C2c_offline": {
+    "fired": false,
+    "t_decision": 14.035500000005662,
+    "outcome": "TN"
+   }
+  },
+  "a7d_offline": {
+   "sep_mm": 57.0,
+   "t_sep": 13.885500000005479,
+   "V0": {
+    "decision": "ok",
+    "t_decision": 14.035500000005662,
+    "mean_N": 0.9877503977664851,
+    "slope_N_s": 0.5112937805006637
+   },
+   "C2c": {
+    "decision": "ok",
+    "t_decision": 14.035500000005662,
+    "mean_N": 0.9877503977664851,
+    "slope_N_s": 0.5112937805006637,
+    "failsafe": false,
+    "n_windows": 1
+   },
+   "windows": [
+    {
+     "t0": 13.885500000005479,
+     "t1": 14.035500000005662,
+     "n": 30,
+     "mean_N": 0.9877503977664851,
+     "slope_N_s": 0.5112937805006637,
+     "decision": "ok"
+    }
+   ]
+  },
+  "online": {}
+ },
+ "record_keys": {
+  "safe_stop": null,
+  "handoffs_completed": null,
+  "handoff_completed": true,
+  "first_unsupported_t": null,
+  "fault": "F2",
+  "fault_info": {
+   "axis_world": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "harness_error": null,
+  "audit_violations": []
+ },
+ "prefix_bitwise": null,
+ "stop_and_report": []
+}

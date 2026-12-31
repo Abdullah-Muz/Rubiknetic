@@ -1,0 +1,136 @@
+{
+ "label": "UNSCORED; mechanical check of predictions T5-T7 stated before tours 7-10 were read (README section 7, c770783; code committed before the new tables were opened; readings PRESTATED_READINGS.md)",
+ "checker": "experiments/D51_pr2_rca/check_predictions_t5_t7.py",
+ "checker_sha256": "4027d1573d6f9017e33a620fe88149f2b5441d4908072d5d5aee8c0c84e23501",
+ "tables_dir": "experiments/D51_pr2_rca_t10",
+ "new_trials": [
+  "s28157",
+  "s28158",
+  "s28159",
+  "s28160"
+ ],
+ "new_trials_with_rows": [
+  "s28157",
+  "s28158",
+  "s28159",
+  "s28160"
+ ],
+ "new_trials_without_rows": [],
+ "n_new_turns": 24,
+ "unscored_new_turns": [],
+ "n_unscored_new_turns": 0,
+ "unscored_new_turns_present": false,
+ "T5a": {
+  "n_y_half": 2,
+  "n_quarter": 9,
+  "min_diff_deg": 0.3,
+  "min_n": 3,
+  "outcome": "UNDECIDABLE",
+  "why": "fewer than 3 turns in a group"
+ },
+ "T5b": {
+  "n_plus_x_prime": 6,
+  "min_corr": 0.5,
+  "min_n": 4,
+  "corr_core_abs_y0": 0.8650031811436918,
+  "outcome": "HELD"
+ },
+ "T5c": {
+  "n_y_half": 2,
+  "max_corr": 0.3,
+  "min_n": 5,
+  "per_side_descriptive": {
+   "+y": {
+    "n": 1,
+    "corr_core_r0": null
+   },
+   "-y": {
+    "n": 1,
+    "corr_core_r0": null
+   }
+  },
+  "outcome": "UNDECIDABLE",
+  "why": "fewer than 5 new \u00b1y half turns"
+ },
+ "T6": {
+  "n": 24,
+  "slope_range": [
+   0.5,
+   0.95
+  ],
+  "sd_ratio_max_excl": 1.0,
+  "min_n": 8,
+  "slope": 0.7885970928587714,
+  "sd_ratio": 0.8210665556031075,
+  "outcome": "HELD"
+ },
+ "T7": {
+  "large_deg": 1.5,
+  "reseat_rule": {
+   "ratio_max": 0.5,
+   "cos_min": 0.8
+  },
+  "perp_min_deg": 1.0,
+  "scope": "scorable turns (new turns with a turn_pose.csv row)",
+  "n_unscored_new_turns": 0,
+  "n_unscored_gt_large_or_unknown": 0,
+  "unscored_new_turns_present": false,
+  "turns": [
+   {
+    "trial": "s28157",
+    "tag": "t8",
+    "side": "+x",
+    "q": 2,
+    "core_rot_deg": 2.2627,
+    "ratio_r1_r0": 1.1706979311506542,
+    "cos_axis_back": 0.967718445830879,
+    "perp_deg": 0.5702767592103499,
+    "pure_reseat": false,
+    "y_half": false,
+    "perp_ok": null
+   },
+   {
+    "trial": "s28157",
+    "tag": "t14",
+    "side": "-y",
+    "q": 2,
+    "core_rot_deg": 1.7366,
+    "ratio_r1_r0": 0.8080877850222142,
+    "cos_axis_back": 0.7936240012642245,
+    "perp_deg": 1.056562260677208,
+    "pure_reseat": false,
+    "y_half": true,
+    "perp_ok": true
+   },
+   {
+    "trial": "s28159",
+    "tag": "t16",
+    "side": "+x",
+    "q": 2,
+    "core_rot_deg": 1.5986,
+    "ratio_r1_r0": 1.1699976034310253,
+    "cos_axis_back": 0.9819241562222254,
+    "perp_deg": 0.30257470166609046,
+    "pure_reseat": false,
+    "y_half": false,
+    "perp_ok": null
+   },
+   {
+    "trial": "s28160",
+    "tag": "t8",
+    "side": "+x",
+    "q": 2,
+    "core_rot_deg": 1.5632,
+    "ratio_r1_r0": 1.3233593273378312,
+    "cos_axis_back": 0.9708571411270095,
+    "perp_deg": 0.3746348680557041,
+    "pure_reseat": false,
+    "y_half": false,
+    "perp_ok": null
+   }
+  ],
+  "part1_no_pure_reseat": true,
+  "part2_y_half_perp": true,
+  "outcome": "HELD"
+ }
+}

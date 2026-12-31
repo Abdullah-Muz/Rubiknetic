@@ -1,0 +1,128 @@
+{
+ "seed": 50301,
+ "cand": "cage",
+ "shift": 0.006,
+ "qcage": 0.3,
+ "tag": "t0_cage2_0.0045_50301",
+ "spec": {
+  "seed": 50301,
+  "mis_bound_deg": 3.7637613467424202,
+  "overrides": {
+   "misalign_override": {
+    "U": -2.8333875084740727,
+    "D": -0.8304916430857334,
+    "F": -1.3826952950237117,
+    "B": -3.496835478089403,
+    "L": 3.370987810633612,
+    "R": 0.896069827950913
+   }
+  },
+  "moves": "U' U2 U2"
+ },
+ "t0only": true,
+ "model_edit": {},
+ "wall_s": 124.87469069502549,
+ "delta0_deg": 0.14816433035386856,
+ "delta0_t0_deg": 0.14816433035386856,
+ "delta0_vec_core_deg": [
+  0.148,
+  -0.013,
+  -0.0
+ ],
+ "pad_split_N": {
+  "pad22_D": 9.43,
+  "pad22_E": 11.01,
+  "pad28_D": 9.41,
+  "pad28_E": 10.99
+ },
+ "core_offset_world_mm": [
+  1.808,
+  -0.537,
+  0.477
+ ],
+ "start": {
+  "stand": true,
+  "stickers": false,
+  "stand_load_N": 0.8837340347481336,
+  "stand_load_after_grasp_N": 0.95390530888401,
+  "settle_on_stand_mm": 0.31809248949804014,
+  "settle_rot_deg": 0.8847761875639129,
+  "grasp_shift_mm": 1.9041405999118823,
+  "grasp_rot_deg": 0.8600404722960209,
+  "stand_drop_shift_mm": 0.1727607579754562,
+  "stand_drop_rot_deg": 0.014159889837971406,
+  "stand_contact_after_drop_N": 0.0,
+  "core_offset_from_nominal_mm": 1.9455804772439795
+ },
+ "start_contacts": {
+  "pen_cubie": 0.14194459135948695,
+  "robot_cube_nonpad": 0,
+  "arm_arm": 0,
+  "robot_table": 0,
+  "robot_stand": 0,
+  "robot_block": 0,
+  "cube_stand": 0
+ },
+ "events": [
+  [
+   "cage",
+   2.6000000000000356,
+   0.30235870149097904,
+   0.0
+  ],
+  [
+   "shiftA",
+   3.1000000000002026,
+   0.006,
+   [
+    -5e-05,
+    0.00447,
+    -2e-05
+   ]
+  ],
+  [
+   "pushed",
+   3.3000000000002694,
+   0.5643191157940258
+  ],
+  [
+   "shiftA",
+   3.8000000000004364,
+   -1.0,
+   [
+    6e-05,
+    -0.00384,
+    2e-05
+   ]
+  ],
+  [
+   "shiftA",
+   4.400000000000281,
+   -0.0045,
+   [
+    -1e-05,
+    -0.00363,
+    1e-05
+   ]
+  ],
+  [
+   "pushed_back",
+   4.60000000000017,
+   0.5230515024504576
+  ],
+  [
+   "shiftA",
+   4.9999999999999485,
+   -1.0,
+   [
+    2e-05,
+    0.0024,
+    -1e-05
+   ]
+  ]
+ ],
+ "pass": null,
+ "fail_reasons": null,
+ "per_move": [],
+ "trial": {}
+}

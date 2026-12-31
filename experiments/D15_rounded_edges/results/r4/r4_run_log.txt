@@ -1,4 +1,4 @@
-2026-11-25 15:10:08 NOTE (before any R4 computation): the user approved starting with another project's job running in WSL ('can we go ahead even with polypanda running?', 2026-11-25), a change to PROTOCOL_R4 section 1 (WSL free of other jobs); affects wall time only; disclosed in the write-up
+2026-11-25 15:10:08 NOTE (before any R4 computation): the user approved starting with another project's job running in WSL ('can we go ahead even with [another project] running?', 2026-11-25), a change to PROTOCOL_R4 section 1 (WSL free of other jobs); affects wall time only; disclosed in the write-up
 2026-11-25 15:11:46 R4 start: commit b6df25cf5bf01e74b54fc187908a7f37cd88c883, 0 / 214 present, 6 workers, free 12.0 GB
 2026-11-25 15:12:02 [1] GATE U_s16100 PASS peak 0.102 N.m; wall 15 s
 2026-11-25 15:12:02 [2] GATE snap_+1_s16551 PASS peak 0.000 N.m; wall 15 s

@@ -1,0 +1,83 @@
+DRAFT for P-278 on round 4's code, applied nowhere; revised after the second reader (2026-12-30), the revision unread.
+run.py (frozen): the first scored start is refused if a version of MuJoCo, numpy, scipy or Python, or one of the 41 shape and table files, is not round 4's. It can only refuse. No decision asked; the user is told.
+
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index f7a5a1f9..f8673cf7 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -106,6 +106,11 @@ SCORED_TRIALS_FILE = HERE / "scored_trials.json"     # the registered scored lis
+ MANIFEST, STARTS, LEDGER, INTERRUPTED = "MANIFEST.json", "STARTS.txt", "LEDGER.txt", "_interrupted"
+ ARRAY_NAMES = ("trace", "signals")                   # §7.1: the trace and signal .npz files of each record
+ ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu", "threads")
++# The scored run is flown with what the pilot of record (PR4, P-288) was flown with: its manifest's versions, and one checksum
++# over its files that git does not see (robot model, gripper calibration, meshes, magnet table, V3 check records; no plans).
++# A resume is compared with the run's own manifest; without this the FIRST scored start accepted any version and any shape.
++PILOT_ENVIRONMENT = {"mujoco": "4.0.1", "numpy": "2.5.4", "scipy": "1.18.1", "python": "3.12.3"}
++PILOT_SHAPES = {"number": 41, "sha256": "e6b290b7f9c7d95f00fcbac1c44bbc4183ccb22b909c1944dec65d1dbdc8e1e2"}
+ THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")   # §7.3 (R3-64): pinned to THREAD_PIN
+ THREAD_PIN = "1"
+ CHAIN_KEYS = ("manifest_sha256", "prev_starts_sha256")   # §7.3 (R3-69): the STARTS hash chain of each STARTS line
+@@ -753,6 +758,16 @@ def artifacts(executor=SeqTourExecutor, plan_hashes: dict | None = None) -> dict
+     return out
+ 
+ 
++def pilot_differences(env: dict, arts: dict, plans) -> list[str]:
++    """What differs from the pilot of record: versions, and the files that git does not see (names and SHA-256s together)."""
++    probs = [f"{k} {env.get(k)!r}, the pilot of record had {v!r}" for k, v in PILOT_ENVIRONMENT.items() if env.get(k) != v]
++    own = sorted([k, h] for k, h in arts.items() if k not in plans)
++    if len(own) != PILOT_SHAPES["number"] or _sha(json.dumps(own, separators=(",", ":")).encode()) != PILOT_SHAPES["sha256"]:
++        probs.append(f"robot model, meshes, magnet table or check records ({len(own)} files) are not the "
++                     f"{PILOT_SHAPES['number']} files of the pilot of record; its manifest names them one by one")
++    return probs
++
++
+ def manifest_body(doc: dict, commit: str, env: dict, arts: dict | None = None) -> dict:
+     return {"gate": "G4", "mode": doc["mode"], "commit": commit, "environment": env,
+             "environment_compared": list(ENV_COMPARED), "frozen_paths": FROZEN_PATHS, "artifacts": arts or {},
+@@ -1372,6 +1387,10 @@ def _main(a) -> None:
+         arts = artifacts(plan_hashes=doc["plan_hashes"])
+     except Exception as e:  # noqa: BLE001  (e.g. the seq_tour patch not applied, a model file unreadable)
+         raise Refusal(f"refusing: artifact SHA-256s cannot be computed: {type(e).__name__}: {e}") from e
++    if not smoke:
++        probs = pilot_differences(env, arts, set(doc["plan_hashes"]))
++        if probs:
++            raise Refusal("refusing scored start: not what the pilot of record was flown with:\n  " + "\n  ".join(probs))
+     t0 = time.perf_counter()
+     try:
+         n = execute(out, doc, commit, env, head, arts=arts, stop_after=a.stop_after,
+diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
+index 7bdbfd13..71e8e650 100644
+--- a/tests/test_scored_g4_runner.py
++++ b/tests/test_scored_g4_runner.py
+@@ -1047,11 +1047,31 @@ def test_frozen_scored_main_refuses_nonempty_results(tmp_path, monkeypatch):
+     assert e.value.code == 2 and "undecided:" not in str(e.value)    # P-187: every rule parameter decided
+     assert any("R1 G4-1/tour_s1: seed 1 outside the scored block 33000-33999" in x for x in str(e.value).split("\n"))
+     monkeypatch.setattr(R, "scored_list_problems", lambda doc, plan_root=None: [])
++    with pytest.raises(SystemExit, match="not what the pilot of record was flown with"):
++        R.main(["scored"])
++    monkeypatch.setattr(R, "pilot_differences", lambda *a: [])
+     with pytest.raises(SystemExit, match="not empty") as e:
+         R.main(["scored"])
+     assert e.value.code == 2 and [p.name for p in out.iterdir()] == ["leftover.json"]
+ 
+ 
++def test_scored_start_is_flown_with_what_the_pilot_of_record_was_flown_with():
++    """PR4's committed manifest gives the registered values; any other version, shape, table or number of files is named."""
++    man = json.loads((E9 / "pilot_r4/run/results/MANIFEST.json").read_text(encoding="utf-8"))
++    env, arts, plans = man["environment"], man["artifacts"], {t["plan"] for t in man["trials"]}
++    assert len(plans) == 10 and len(arts) == 51 and R.pilot_differences(env, arts, plans) == []
++    for k in R.PILOT_ENVIRONMENT:
++        (p,) = R.pilot_differences({**env, k: "9.9"}, arts, plans)
++        assert p.startswith(f"{k} '9.9'")
++        assert R.pilot_differences({x: v for x, v in env.items() if x != k}, arts, plans)
++    shape = next(k for k in arts if k.startswith("third_party_cad/"))
++    table = next(k for k in arts if "/tables/" in k)
++    for other in ({**arts, shape: "0" * 64}, {**arts, table: "0" * 64}, {k: v for k, v in arts.items() if k != shape}, {**arts, "more.stl": "0" * 64}):
++        assert any("not the 41 files" in p for p in R.pilot_differences(env, other, plans))
++    src = (E9 / "run.py").read_text(encoding="utf-8").split("def _main(a) -> None:", 1)[1]
++    assert src.index("pilot_differences(env, arts") < src.index("n = execute(out, doc")                       # before the manifest is written
++
++
+ def test_scored_start_needs_the_registered_list(tmp_path, monkeypatch):
+     monkeypatch.setattr(R, "FROZEN", True)
+     monkeypatch.setattr(R, "SCORED_TRIALS_FILE", tmp_path / "scored_trials.json")

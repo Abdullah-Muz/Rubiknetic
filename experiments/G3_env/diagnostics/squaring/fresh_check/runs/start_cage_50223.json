@@ -1,0 +1,102 @@
+{
+ "seed": 50223,
+ "arm": "cage",
+ "mode": "start",
+ "arm_params": {
+  "cand": "cage",
+  "qcage": 0.3,
+  "shift": 0.006
+ },
+ "spec": {
+  "seed": 50223,
+  "mis_bound_deg": 4.724678451787023,
+  "overrides": {
+   "misalign_override": {
+    "U": -2.1641833552969887,
+    "D": 3.614600922768817,
+    "F": -0.09593721406666145,
+    "B": -1.7055797556894516,
+    "L": -4.091442909681799,
+    "R": -0.3177719627808546
+   }
+  },
+  "moves": "U2 U' U2"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.4444498056737896,
+  "pad_split_N": {
+   "pad22_D": 7.726,
+   "pad22_E": 12.455,
+   "pad28_D": 10.632,
+   "pad28_E": 9.561
+  },
+  "split_frac": 0.5718418753012912,
+  "t0_offset_world_mm": [
+   1.8451,
+   0.6225,
+   -0.5651
+  ],
+  "t0_offset_axial_mm": 1.8450780961465352,
+  "t0_offset_norm_mm": 2.02760942146416,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8831195904861933,
+   "stand_load_after_grasp_N": 0.7564493199933429,
+   "settle_on_stand_mm": 1.184154123720175,
+   "settle_rot_deg": 1.3182642879485553,
+   "grasp_shift_mm": 2.005009117521,
+   "grasp_rot_deg": 1.6288673190062342,
+   "stand_drop_shift_mm": 0.20981230643036997,
+   "stand_drop_rot_deg": 0.016630706016909524,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 2.02760942146416
+  },
+  "start_contacts": {
+   "pen_cubie": 0.13603556426476313,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "cage",
+    2.6000000000000356,
+    0.3023601626607892,
+    0.0
+   ],
+   [
+    "shiftA",
+    3.1000000000002026,
+    0.006,
+    [
+     -5e-05,
+     0.00449,
+     -2e-05
+    ]
+   ],
+   [
+    "pushed",
+    3.3000000000002694,
+    0.5371033551952928
+   ],
+   [
+    "shiftA",
+    3.8000000000004364,
+    -1.0,
+    [
+     6e-05,
+     -0.00384,
+     2e-05
+    ]
+   ]
+  ]
+ },
+ "wall_s": 87.20501564000733
+}

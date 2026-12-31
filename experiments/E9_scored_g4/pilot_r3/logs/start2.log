@@ -1,0 +1,12 @@
+start 2: commit 49cac47f43b0bf17423104613ed25dc45f607c4a+smoke; 9 of 10 trials to run; orphans moved 1; ledger lines reconciled 1; workers stopped 0
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD PR3/s28164 void=False safe_stop=None exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+INTERRUPTED after 17170 s: BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.. Resume with the same command.
+start2 exit 3

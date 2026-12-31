@@ -1,0 +1,75 @@
+{
+ "seed": 50679,
+ "arm": "base",
+ "mode": "start",
+ "arm_params": {
+  "cand": "base"
+ },
+ "spec": {
+  "seed": 50679,
+  "mis_bound_deg": 5.209799909640491,
+  "overrides": {
+   "misalign_override": {
+    "U": 3.089214584089193,
+    "D": 3.7189626647227225,
+    "F": -0.1166380921040604,
+    "B": 1.6448798104372937,
+    "L": -3.18073243728882,
+    "R": -4.217068318650465
+   }
+  },
+  "moves": "U' U' U"
+ },
+ "void": false,
+ "harness_error": null,
+ "t0": {
+  "delta0_t0_deg": 0.4677354954086302,
+  "pad_split_N": {
+   "pad22_D": 7.271,
+   "pad22_E": 12.823,
+   "pad28_D": 11.575,
+   "pad28_E": 8.527
+  },
+  "split_frac": 0.6069820218270319,
+  "t0_offset_world_mm": [
+   -0.1125,
+   0.0852,
+   0.0863
+  ],
+  "t0_offset_axial_mm": -0.1124886365879707,
+  "t0_offset_norm_mm": 0.16542324018161075,
+  "start": {
+   "stand": true,
+   "stickers": false,
+   "stand_load_N": 0.8837612614294317,
+   "stand_load_after_grasp_N": 1.2735135636452388,
+   "settle_on_stand_mm": 0.7974262704146967,
+   "settle_rot_deg": 0.5759648970941202,
+   "grasp_shift_mm": 0.6968655147818165,
+   "grasp_rot_deg": 0.2433470680054062,
+   "stand_drop_shift_mm": 0.10733726570279446,
+   "stand_drop_rot_deg": 0.04157472805748195,
+   "stand_contact_after_drop_N": 0.0,
+   "core_offset_from_nominal_mm": 0.16542324018161075
+  },
+  "start_contacts": {
+   "pen_cubie": 0.17210709380741315,
+   "robot_cube_nonpad": 0,
+   "arm_arm": 0,
+   "robot_table": 0,
+   "robot_stand": 0,
+   "robot_block": 0,
+   "cube_stand": 0
+  },
+  "void_reasons": [],
+  "events": [
+   [
+    "first_contact",
+    0.9019999999999561,
+    0.3306462935665332,
+    0.34680099999999997
+   ]
+  ]
+ },
+ "wall_s": 61.914616506999664
+}

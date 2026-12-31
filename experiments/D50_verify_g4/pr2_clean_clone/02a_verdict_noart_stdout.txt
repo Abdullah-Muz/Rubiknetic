@@ -1,0 +1,60 @@
+# G4 verdict (smoke): **NOT PASSED (PROVISIONAL)**
+
+- results: <SCRATCH>/g7_clean/experiments/E9_scored_g4/pilot_r2/run/results
+- manifest SHA-256: 25eba31415bdb4cd7d535a0e3f5b8a6cdcb731d074042887da6b858d1ad3919c
+- run.py FROZEN: False; final: False (smoke run: not a G4 verdict (unscored))
+- integrity: holds (criteria decide); starts: 2
+
+§7.6 re-runs (registered folder <SCRATCH>/g7_clean/experiments/E9_scored_g4/pilot_r2/run/selfcheck_runs; every attempt for this manifest is read):
+- no result for this manifest
+
+Frozen-path git status per start (P-188 D-4 a; reported only, never changes the status):
+- clean at every logged start (2 starts)
+
+Unresolved (TBD in criteria.py; never guessed):
+- none
+
+Unresolved inputs (this driver):
+- §7.6 reproducibility re-run: cleared when the registered list names its re-run trials (selfcheck_rerun; scored_list R9, brief #12) and the registered folder RESULTS_DIR/../selfcheck_runs holds an identical full-mode selfcheck result for this manifest for every one of them; also cleared when a result there is not identical or the folder does not reconcile (the run is then INVALID, P-188 X-2 b)
+- §3.3 (3) / P-183 D6: cleared when the D6 counts are derived from the manifest's skipped_draws by the registered vocabulary (scored_list D6_COUNT_SOURCE 'manifest', P-187 N-R3-8 a) and, when --excluded / --compile-failures are given (a cross-check only), they equal the derived counts
+- scored list rules (scored_list.py, pre-review B4): cleared when no rule parameter is undecided
+
+- G4-1 clean tours judged: 10 (registered 20), failures 3, per hold {'c1': 5, 'straddle': 5}, one-sided 95 % Clopper-Pearson upper bound 0.6066
+- blocks: {"G4-1": {"n": 10, "pass": 7}}
+- fault blocks: registered n = 2 per fault
+- plans: {"above_stop_fraction": false, "compile_failures": 0, "counts_source": "manifest", "d6_total": 0, "draws": 10, "draws_note": "draws = trials + skipped draws listed (\u00a73.3 (3))", "excluded": 0, "fraction": 0.0, "fraction_basis": "d6_total = excluded + compile failures + separate", "separate": {}, "skipped_draws_listed": 0}
+- throughput (G4-7, reported): {"n": 10, "rtf_median": 0.06257286966708113}
+
+| per-turn maximum (G4-1) | value |
+|---|---|
+| n_turns | 56 |
+| turn_error_deg | 0.3543 |
+| nontarget_drift_deg | 1.391 |
+| pen_cubie_mm | 0.179 |
+| pen_pad_mm | 1.937 |
+| core_slip_mm | 0.3654 |
+| core_rot_deg | 2.263 |
+| rollback_rot_deg | 0.06399 |
+| ft_tau_z_max_Nm | 0.6042 |
+| max_tool_torque_on_layer_Nm | 0.6148 |
+| grasp_err_mm | 1.539 |
+| armB_track_err_mm | 2.601 |
+| j7_lag_max_deg | 0.07151 |
+
+- per handoff (G4-1): {"A7d_mean_N_min": 0.11713600501594686, "n_handoffs": 149, "pose_change": {"judged": true, "max_rotation_deg": 0.5964564119693535, "max_translation_mm": 0.34293469475572397, "n": 148, "statuses": {"FAIL": 0, "NOT_CHECKABLE": 0, "PASS": 148}}, "retries_max": 1, "retries_total": 1}
+
+Carries (reported only; P-187 N-R3-2 A; the verdict status does not depend on them):
+- 50 carries in 10 clean/TF1 records; max D31 1.83 mm, max end 1.83 mm, max rotation 0.8193 deg, max segment net 3.287 mm, max post-carry static drift 0.05289 mm (RCA trigger > 0.1 mm)
+- RCA trigger: not tripped by any computed carry
+
+Failed judged trials:
+- PR2/s28151: [5.2 drift] t18 D2: 1.391 deg > 1.0; [5.2 core-rot] t18 D2: 2.195 deg > 2.0; [5.4 missed-detections] missed_detections = [{'k': 18, 'op': 27, 'turn': 't18', 'ok_oracle': True, 'failed': ['ok_drift', 'ok_core_rot', 'ok_all']}]
+- PR2/s28153: [5.1 ops-recorded] SAFE_STOP {'k': 7, 'op': 11, 'reason': 'A2/I1 failed', 't': 214.23199999839002, 'state': 'KNOWN'} is not a stop the fault rules allow (fault None); [5.2 core-rot] t2 R': 2.155 deg > 2.0; [5.3 retries] handoff 7: retry in a clean tour not followed by a passing attempt; [5.4 ops-completed] 11 of 30 planned operations; [5.4 ops-completed] handoffs_completed 6 of 18 planned; [5.4 safe-stop] safe_stop = {'k': 7, 'op': 11, 'reason': 'A2/I1 failed', 't': 214.23199999839002, 'state': 'KNOWN'}; [5.4 missed-detections] missed_detections = [{'k': 2, 'op': 3, 'turn': 't2', 'ok_oracle': True, 'failed': ['ok_core_rot', 'ok_all']}]; [5.4 final-state] observed moves ["R'", 'U2'] do not form a 6-move sequence; [5.4 final-state] final_observed_state != symbolic application of "R' U2 R' F' L2 R'" to the solved state
+- PR2/s28157: [5.2 core-rot] t8 L2: 2.263 deg > 2.0; [5.4 missed-detections] missed_detections = [{'k': 8, 'op': 15, 'turn': 't8', 'ok_oracle': True, 'failed': ['ok_core_rot', 'ok_all']}]
+
+Failure reasons (report only; first failing criterion, FRP Q2 table):
+- PR2/s28151: WRONG_LAYER_TURN (first failing: 5.2 drift)
+- PR2/s28153: OTHER (first failing: 5.1 ops-recorded)
+- PR2/s28157: CONTACT_SLIP (first failing: 5.2 core-rot)
+
+JSON {"check_artifacts": false, "failure_reasons_present": true, "final": false, "integrity": {"problems": [], "status": null}, "n_pass": 7, "n_tours": 10, "status": "NOT PASSED", "tours": {"PR2/s28151": {"criteria": ["5.2 core-rot", "5.2 drift", "5.4 missed-detections"], "first_failing": "5.2 drift", "kind": "clean", "n_failures": 3, "pass": false, "reason": "WRONG_LAYER_TURN"}, "PR2/s28152": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28153": {"criteria": ["5.1 ops-recorded", "5.2 core-rot", "5.3 retries", "5.4 final-state", "5.4 missed-detections", "5.4 ops-completed", "5.4 safe-stop"], "first_failing": "5.1 ops-recorded", "kind": "clean", "n_failures": 9, "pass": false, "reason": "OTHER"}, "PR2/s28154": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28155": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28156": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28157": {"criteria": ["5.2 core-rot", "5.4 missed-detections"], "first_failing": "5.2 core-rot", "kind": "clean", "n_failures": 2, "pass": false, "reason": "CONTACT_SLIP"}, "PR2/s28158": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28159": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}, "PR2/s28160": {"criteria": null, "first_failing": null, "kind": "clean", "n_failures": 0, "pass": true, "reason": null}}, "verdict_module": "<SCRATCH>/g7_clean/experiments/E9_scored_g4/verdict.py"}

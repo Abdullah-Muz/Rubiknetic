@@ -1,0 +1,16 @@
+start 2026-12-20T19:49:05Z
+clone HEAD 8a6273cb6ffa1e7a57c469758f57de6a5c426aa2
+tools: e9e990ec0d8a7b327f461126d7425747a6e3191d4c9902b715da67871f645b13  verify_g1.py;415e3120c5c694945fb825772550bb138527eeb5f2386ce61736ea356eb3bbaf  verify_g4.py;3bbec096072e325d7fa60cdfb2449eb060d9640b29e3e1a1170be759e0fd4502  g4_criteria_dump.py;a59d55414683db611675ecca26dd7e00d8543838bd386f13630908a8bb15141b  pr2_verdict_ro.py;
+free before (a1): 9 GB available
+(a1) pr2_verdict_ro.py (artifact check ON, the verdict code's default) exit 0
+free before (a1n): 9 GB available
+(a1n) pr2_verdict_ro.py --no-artifacts (check_artifacts=False) exit 0
+free before (a2): 9 GB available
+(a2) g4_criteria_dump.py exit 0
+(a2) dump byte-identical to the committed re-judge dump (g7-repro-guide 6a0f764 pr2_rejudge/pr2_criteria_dump.json)
+free before (b1): 9 GB available
+(b1) verify_g4.py (git check ON, default artifacts) exit 0
+free before (b2): 9 GB available
+(b2) verify_g4.py --require-artifacts exit 2
+clone status after: 0 entries
+end 2026-12-20T19:50:07Z

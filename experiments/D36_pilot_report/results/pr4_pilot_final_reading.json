@@ -1,0 +1,76 @@
+{
+ "rule": "P-212 (2), read for PR4: complete, 10 of 10 tours pass, planned stop and restart PASS, pose check PASS, both judges agree; no exception",
+ "fields": {
+  "1_run_state": "COMPLETE",
+  "2_smoke_verdict_status": "PASS",
+  "3_per_trial_pass": [
+   [
+    "PR4/s28173",
+    true
+   ],
+   [
+    "PR4/s28174",
+    true
+   ],
+   [
+    "PR4/s28175",
+    true
+   ],
+   [
+    "PR4/s28176",
+    true
+   ],
+   [
+    "PR4/s28177",
+    true
+   ],
+   [
+    "PR4/s28178",
+    true
+   ],
+   [
+    "PR4/s28179",
+    true
+   ],
+   [
+    "PR4/s28180",
+    true
+   ],
+   [
+    "PR4/s28181",
+    true
+   ],
+   [
+    "PR4/s28182",
+    true
+   ]
+  ],
+  "4_counting_all": {
+   "n_tours": 10,
+   "n_pass": 10,
+   "n_fail": 0,
+   "n_not_evaluated": 0
+  },
+  "5_kill_resume_check": "PASS",
+  "6_d8_gate": "PASS",
+  "7_n_rca_required": 0,
+  "9_peak_rss_mb_max": 708.703125,
+  "10_section_errors": [],
+  "11_registered_trials": {
+   "n": 10,
+   "labels": [
+    "PR4"
+   ],
+   "holds": [
+    "c1"
+   ]
+  }
+ },
+ "mechanical_outcome": "PASS",
+ "undecidable_why": [],
+ "failing_trials": [],
+ "findings_unknown": [],
+ "independent_rejudge": "AGREE",
+ "status": "mechanical reading for the user's confirmation; not a decision",
+ "judges_disagree_on": {}
+}

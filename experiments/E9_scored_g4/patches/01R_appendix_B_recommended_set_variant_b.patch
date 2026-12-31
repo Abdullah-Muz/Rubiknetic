@@ -1,0 +1,390 @@
+diff --git a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+index 192db5a..ebbb232 100644
+--- a/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
++++ b/experiments/E9_scored_g4/PREREG_REV3_CANDIDATE.md
+@@ -343,12 +343,13 @@ file is unchanged from `e3f58f0` to the pilot commit `e3fa63b`):
+     recorded after the first D10 record that changes this text, each with its P-number and the pilot result it
+     followed (addendum §4 step C), or "none"; and likewise every entry recorded after the first record of the
+     pre-freeze pilot of record⟧.
+-    **`PROPOSAL` (self-review 2026-12-18 F1; not decided):** the two lists above are keyed on DECISION_LOG entries, so a
+-    commit that changes scoring, verdict, runner or list code without its own entry (for example `c5edce0` on branch
+-    `g4-freeze-prep`, which changed when an NR1 NOT PASSED is final) would not appear. Proposed addition at
+-    application: every commit from the pilot of record's launch commit (`2276c24`) to the freeze commit that touches a
+-    `FROZEN_PATHS` file, from `git log --format="%h %cI %s" 2276c24..FREEZE -- <FROZEN_PATHS>`, each with the
+-    DECISION_LOG row or discrepancy item it implements and whether it can raise P(PASS).
++    **Decided (self-review 2026-12-18 F1, ⟦FILL: DECISION_LOG row⟧):** because the two lists above are keyed on
++    DECISION_LOG entries, a commit that changes scoring, verdict, runner or list code without its own entry (for
++    example `c5edce0` on branch `g4-freeze-prep`, which changed when an NR1 NOT PASSED is final) would not appear; so
++    this text also lists every commit from the pilot of record's launch commit (`2276c24`) to the freeze commit that
++    touches a `FROZEN_PATHS` file, from `git log --format="%h %cI %s" 2276c24..FREEZE -- <FROZEN_PATHS>`, each with
++    the DECISION_LOG row or discrepancy item it implements and whether it can raise P(PASS): ⟦FILL: post_pilot_commits
++    — written at application by this rule⟧.
+     `FACT` (already known, to be carried into that list): P-192 (NR1 a, NR2 a; scored runs only; the user approved
+     before either the user or the assistant had seen a pilot result, but the assistant had read the tail of
+     `start2.log`, showing safe stops, before writing the row; P-192's own timing note) and **P-193**, recorded after the D10 results and the D40 RCA
+@@ -619,21 +620,27 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by
+    The start offset and misalignment come from `TR.start_draw(s_i)` as in the development tours.
+ 2. **All scored plans are planned and compiled before the freeze** (static kinematics only; no simulation of a scored
+    plan before the scored run). Each compiled plan becomes a hashed artifact in the manifest with its seed, sequence,
+-   cost, chosen branches and minimum clearances. `FACT`: not yet done for the scored list (§10 item 4). In scored mode
+-   `load_trials` checks every hashed plan: each op's recorded clearance (`chosen.clear_m`, per class) against
+-   `compile.py`'s 15 mm transit / 10 mm carry thresholds (§2), and each op's edge (`plan.from`/`plan.to`) against the
+-   allowed set of §3.1; one check id per claim. `FACT` (printed from `seq_528146.json`, addendum R3-65): carry and
+-   receive ops in the pilot plans carry `chosen.clear_m`, `per_class` / `per_class_min`, `from` and `to`; `b_receive`
+-   ops have `plan.chosen` = None. Code: not written at PF `27a0f2d` (`run.py` `load_trials`; review 1 NB2 item 7;
+-   §10 item 3); `FACT` (grep of `experiments/E9_scored_g4/*.py` at `aea37cc`: no `clear_m` reader) still not written
+-   on `main`. **Continuity (P1, P-195):** each scored plan comes from the P1 compiler, for which a continuity
++   cost, chosen branches and minimum clearances. `FACT`: not yet done for the scored list (§10 item 4). **Plan checks
++   at the freeze step (⟦FILL: DECISION_LOG row⟧; with the continuity gate below):** `pilot_r2/check_plans.py` (a
++   frozen path) runs on every hashed scored plan and every compiled skipped draw, after the compile and again at the
++   freeze; gate G3 refuses a step on an excluded edge of §3.1 (greedy ranks 5, 6, 8) and gate G6 re-applies the
++   compiler's acceptance rules to the recorded values (carry `chosen.clear_m` >= 10 mm, A receive and turn transit
++   `chosen.score_m` >= 15 mm, B receive line check `ok`); its JSON report goes in the freeze log and any failure stops
++   the freeze. `run.py load_trials` does not repeat these checks at a start. `FACT` (committed plans, read
++   2026-12-19): the earlier wording ("each op's `chosen.clear_m` against 15 mm transit / 10 mm carry") did not match
++   the compiler, whose transit rule is on `score_m`; `chosen.clear_m` is 10.9-14.7 mm at A receives and turns in
++   every D10 and PR2 plan, so that check would have refused all 18 committed plans; G6 passes the 12 PR2 plans.
++   **Continuity (P1, P-195):** each scored plan comes from the P1 compiler, for which a continuity
+    violation is a compile failure (§2); such a draw is a counted `compile_failure` skip (§3.3 (3), (6); `INFERENCE`
+    from P-195's "a violation is a compile failure" and P-183 D6). No scored-list rule, `run.py` check or
+    `plan_provenance.py` step re-checks continuity on the hashed plans, and R10's compile arguments do not record the
+-   tolerance (a compiler constant, covered by the compiler commit and the unchanged-compiler-files check); the
+-   independent JSON gate `pilot_r2/check_plans.py` (G4 no 2π wrap at an A receive, G5 A-chain continuity <= 0.2 rad)
+-   is used for the pilot of record only (P-196). Whether scored plans get the same independent gate is open (§9.2;
+-   DISCREPANCIES D-9). **Plan provenance at the freeze (decided, P-192 NR2 a; code on `main`, merged in
++   tolerance (a compiler constant, covered by the compiler commit and the unchanged-compiler-files check).
++   **Independent gate at the freeze step (decided, O-4 A, ⟦FILL: DECISION_LOG row⟧; DISCREPANCIES D-9):** the JSON
++   gate `pilot_r2/check_plans.py` (G1-G5: plan binding, allowed tag and stand gate, excluded edges, no 2π wrap at an A
++   receive, A-chain continuity <= 0.2 rad; written from the D40/D42 definitions, not by importing the compiler), used
++   for the pilot of record (P-196), runs with its defaults on every hashed scored plan and every compiled skipped draw
++   after the compile and again at the freeze; its JSON report goes in the freeze log and any failing plan stops the
++   freeze and goes to the user. `check_plans.py` and the `make_trials.py` it imports are frozen paths. **Plan provenance at the freeze (decided, P-192 NR2 a; code on `main`, merged in
+    `6b520cf`):** every scored draw and every skipped draw of the list is recompiled at the freeze commit
+    with the frozen compiler, as `compile_batch` compiles one sequence, by
+    `experiments/E9_scored_g4/plan_provenance.py`; each hashed plan must be byte-identical to the recompiled one
+@@ -657,6 +664,10 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by
+ 4. **Stop rule (P-183 D6):** if more than **5 %** of the draws needed for the scored list are excluded or fail to
+    compile, the pre-registration does not freeze; the result is reported to the user. `INFERENCE`: the planner-only
+    result above (0/1000 excluded) predicts few or none; compile failures are not yet known for the allowed set.
++   **What this means for 30 trials (`FACT`, `scored_list.py` R8):** the fraction is D6-counted skips (excluded +
++   compile failures + `no_eligible_fault_op`) over draws = trials + skipped draws; one skip gives 1/31 = 3.2 % (the
++   list can freeze), two give 2/32 = 6.25 % (it cannot). So the rule admits **at most one** skipped draw in the whole
++   list; stated before any scored draw is compiled (⟦FILL: DECISION_LOG row confirming the reading⟧).
+ 5. Compile cost (`FACT`, D28 README 3b): median 799 s per plan on 11 workers.
+ 6. **Skipped-draw reasons (registered, P-187 N-R3-8 a):** `not_plannable` (excluded), `compile_failure`
+    (`PLANNER_FAILURE`), `no_eligible_fault_op` (P-187 #13 a; counted in D6's "excluded" count, its reason still listed
+@@ -672,10 +683,22 @@ Replanning after a failure is not part of G4 (P-181 Q3): item 5 is addressed by
+ ### 3.4 Seeds (block decided by P-183 D3; sub-blocks decided by P-187 #12 a)
+ - **Scored block: 33000-33999** (sequence draws 533000-533999, +1000·r for replacements), decided by P-183 D3 after
+   the unused-seed search below is **repeated and recorded** at the freeze (not yet done).
++  **Repeat at the freeze (⟦FILL: DECISION_LOG row⟧):** `E9_scored_g4/seed_search.py` over 33000-33999 (draw offset
++  500000, step 1000, `--rmax` ⟦FILL⟧), all branches, with `--ack E9_scored_g4/seed_search_ack.json` and `--own` for
++  the list's own artifacts; JSON record in the freeze log. Acknowledged in advance (before the search is run): the
++  two built-in uses named below (`coverage_x56_533000.json`, `tests/test_g4_criteria.py`) and the planner-only D35
++  cost file `D35_stand_gate/results/gate_cost.json` (draws 533000-533999, cited in §3.1; not a simulation start).
++  Any other STRONG hit fails the search and goes to the user; REVIEW hits are read by hand and listed in the record.
+ - **Sub-blocks (decided, P-187 #12 a):** clean tours 33000-33019 in trial order, even seed c1, odd seed straddle;
+   fault tours 33500-33509 in the order TF1 c1, TF1 straddle, TF2 c1, ..., TF5 straddle (so G4-2 33500-33501, G4-3
+   33502-33503, G4-4 33504-33505, G4-5 33506-33507, G4-6 33508-33509); replacements only by §3.3's draw rule (the seed
+   stays, the draw changes). §7.6 re-run trials: 33000 (c1) and 33001 (straddle).
++- **Registered seed list (⟦FILL: DECISION_LOG row⟧):** the input of the list writer is the JSON that
++  `scored_list.py --skeleton` prints at the list's compile commit: every seed, block, hold, fault and re-run key comes
++  from the frozen constants of `scored_list.py` (R1-R9), so it is not stored as a separate file; the filler
++  (`fill_scored_trials.py --seed-list`) refuses a seed list whose fixed fields differ from `scored_list.skeleton()` and
++  fills only `sequence`, `plan`, `fault_op` (and `r` / `draw_seed` for a skipped draw) from the compile. The skeleton
++  printed for the list is kept in the freeze log with its SHA-256.
+ - **Registered list:** `E9_scored_g4/scored_trials.json` is a frozen path, written at the freeze. Its rules are
+   `E9_scored_g4/scored_list.py` (frozen; rules R1-R9 at PF `27a0f2d`: written in `8cf86da`, parameters set by P-187
+   in `b5f5058`, X-1 a in `d5db8b0`; R10 decided by P-192 NR2 a, on `main` since `6b520cf`): R1 every seed in 33000-33999 (P-183 D3); R2 the six blocks G4-1..G4-6,
+@@ -842,9 +865,10 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
+   D10 pilot records (written without them) are judged as before. A record that carries any D42 field must carry all
+   three settings, a `carry_logs` entry with its start guard (and, if the guard let it move, its carry-rule entry) for
+   every executed carry and a start guard for every executed A receive (P-195 registration; `FACT`,
+-  `criteria.d42_record`, `d42_online_failures`). `FACT` (code, not in the P-197 or P-198 rows; DISCREPANCIES D-2): a
+-  scored record without `online_rules["A7d_c2c"]` also fails NOT_CHECKABLE under "8 thresholds", and every A7d release
+-  of a C2c record must carry its `windows` (`criteria.thresholds_in_force`, `_a7d_c2c_failures`).
++  `criteria.d42_record`, `d42_online_failures`). **Decided (O-3 A, ⟦FILL: DECISION_LOG row⟧; P-197 (1)'s rule
++  extended):** a scored record without `online_rules["A7d_c2c"]` = [2.5, 0.6] fails NOT_CHECKABLE under "8
++  thresholds", and every A7d release of a C2c record must carry its `windows` (`FACT`, code since P-198:
++  `criteria.thresholds_in_force`, `_a7d_c2c_failures`).
+   `FACT` (D42 `d10_rejudge.json`): the six D10 records give the same verdict, failures and reasons with and without the
+   D42 registration (no D10 record is a D42 record).
+ 
+@@ -1014,8 +1038,13 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
+   (PASS is then unreachable); since `c5edce0` (branch `g4-freeze-prep`; DISCREPANCIES D-4) `verdict.py` keeps that
+   NOT PASSED non-final (pending input `run_stopped`, so PROVISIONAL) until the run has stopped: the start cap is used
+   (read from `STARTS.txt`) or the operator states the stop with `--run-stopped compute_cap|abandoned`, recorded in
+-  the verdict. The flag never changes a status and never makes an INCOMPLETE run final. The verdict of record is the
+-  one run after the run has stopped. (Before NR1, at PF `27a0f2d`, INCOMPLETE took precedence over a failing record, so such a run was not
++  the verdict. **Decided (F2, ⟦FILL: DECISION_LOG row⟧):** a scored run that stops (compute cap or abandonment,
++  stated with `--run-stopped`) with trials lacking a record and **no** failed record is **NOT PASSED**, final once
++  every other pending input is resolved; the missing records are reported, and no pass rate is reported for it
++  (`verdict.py` `stopped_incomplete`, ⟦FILL: commit⟧). The verdict of record is the
++  **first** verdict run after the run has stopped with no pending input (decided, F3, ⟦FILL: DECISION_LOG row⟧);
++  the report lists every file in `verdict_runs/` with its status, inputs and flags, and two runs after the stop with
++  the same inputs and different statuses are reported and make the result INVALID pending review. (Before NR1, at PF `27a0f2d`, INCOMPLETE took precedence over a failing record, so such a run was not
+   final until six starts were used; review 1 NR1.)
+ - **PASS**: every scored trial passes (zero tolerance).
+ - **NOT PASSED**: otherwise.
+@@ -1058,16 +1087,16 @@ them with its own copy of the limits. **A trial passes only if all apply.** Zero
+   `INFERENCE` (brief §1, updated for G-1 c): about 99 h modelled (D10 about 16.6 h; clean block about 62 h with rank 8
+   excluded, about 58 h with it kept; faults about 14 h; re-runs about 6 h). The P-188 D-3 fault smoke tours (about 5-8
+   h, §0.15), the scored compile, the freeze selfcheck and the D-5 slow tests are outside the cap (open-decisions brief
+-  §4). `FACT`: D10 used 8.95 h wall. **Not decided:** whether the pre-freeze pilot of record (round 2, P-193 (e);
+-  about 20-35 h, above), the D41 replays, the D46 checks, the P-194 regression and the D45 injection tests (if
+-  approved; D45 `DESIGN.md` estimates 130 trials, about 42 h on a quiet host, `INFERENCE`) count against this cap
+-  (§9.2). `FACT` (`run.py` `COMPUTE_CAP_H` = 120.0, `D10_COMPUTE_H` = None, `compute_line`; `b5f5058`): a scored start
+-  logs "compute used" = `D10_COMPUTE_H` (None counts as 0, and the line says so) plus the summed `wall_s` of the run's
+-  records over all starts (tours lost to an interruption and time between tours are not counted, so a lower bound)
+-  against 120 h, at the start and after each record; above the cap the line reads STOP-AND-REPORT and the operator
+-  stops the run; the runner does not stop itself. The pilot of record is not in the sum. `D10_COMPUTE_H` is to be set
+-  at the freeze (8.95 h by `d10_pilot_final.md` section c, `FACT`); how the other runs above are counted is open
+-  (§9.2 O-5).
++  §4). `FACT`: D10 used 8.95 h wall. **Decided (O-5 A, ⟦FILL: DECISION_LOG row⟧, as P-187 #18 a reads):** only the
++  D10 pilot and the scored run count against the cap; the pre-freeze pilot of record (round 2), the D41 replays, the
++  D46 checks, the P-194 regression, the D-3 smoke tours and the D45 injection tests (if approved) are reported with
++  their wall time but not counted. `run.py` `COMPUTE_CAP_H` = 120.0, `D10_COMPUTE_H` = 8.95 (⟦FILL: freeze
++  commit⟧), `compute_line`: a scored start logs "compute used" = `D10_COMPUTE_H` plus the summed `wall_s` of the
++  run's records over all starts (tours lost to an interruption and time between tours are not counted, so a lower
++  bound) against 120 h, at the start and after each record; above the cap the line reads STOP-AND-REPORT and the
++  operator stops the run; the runner does not stop itself. With the result, the report also gives the elapsed time
++  from the first STARTS line to the last record (reported only). Budget left for the scored run: about 111 h of
++  record wall time against about 82 h modelled (`INFERENCE`).
+ 
+ **Zero-failure design:** PASS requires 0 failures in N_clean tours. With 0/N the one-sided 95 % upper bound on the
+ per-tour failure rate is 1 − 0.05^(1/N) (rule of three: 3/N). Per-turn and per-handoff bounds would assume
+@@ -1165,7 +1194,12 @@ implements only this policy (`void_policy: "fail"`). `FACT`: no void start in D2
+ - Before a resume, leftover workers are stopped; in-flight temporary files of manifest trials move to `_interrupted/`;
+   records without a ledger line are reconciled; every start logs the records present.
+ - Each STARTS line carries the SHA-256 of `MANIFEST.json` and of the previous STARTS content. `STARTS.txt`,
+-  `LEDGER.txt` and `MANIFEST.json` are committed after the run, as G2's results were. `FACT`: the two SHA-256 fields
++  `LEDGER.txt` and `MANIFEST.json` are committed after the run, as G2's results were. **Launch and logs
++  (⟦FILL: DECISION_LOG row⟧):** every start is made by `E9_scored_g4/run_scored.sh` with
++  `G4_FREEZE_COMMIT` = the freeze commit named in the freeze row (the launcher refuses a start whose frozen paths
++  differ from it); each start's output goes to `E9_scored_g4/scored_logs/start<k>.log` (last line `start<k> exit N`),
++  with `HEAD_at_launch.txt` and `RUN_DONE`; the folder is committed with the records and is part of the reported
++  run. `FACT`: the two SHA-256 fields
+   were not in PF `27a0f2d` (`run.py` start logging, `integrity.starts_problems`; review 1 NB2 item 6); they are on
+   `main` (`run.py`/`integrity.py` `CHAIN_KEYS` = `manifest_sha256`, `prev_starts_sha256`; merged `6b520cf`).
+ - **Shared machine (P-185 (3); replaces "no other WSL jobs"):** the other project's WSL jobs keep running.
+@@ -1336,11 +1370,10 @@ Every run is kept as `verdict_runs/VERDICT_<UTC %Y%m%dT%H%M%S.%fZ>.md/.json` in
+   F1/F2/P1/P2/P4 (`04365de`, P-194) and after C2c (`3d5f039`, D46).
+ 
+ ### 7.7 No hidden reset (evidence)
+-- edit audit and model audit per record (§5.1); magnet step counting (§5.1); a test checks that the scored worker's
+-  `arm.sim` is `AuditedSim` with `violations` and `numerical_failures` (`FACT`: both are read with `getattr(…, [])`,
+-  `seq_tour.py:128, 164`, so a missing audit would silently read as "none"; the test is not in PF `27a0f2d`, review 1
+-  NB2 item 8; `FACT`: no `AuditedSim` test of the scored worker found in `tests/` on `main` `aea37cc` by grep; still
+-  open);
++- edit audit and model audit per record (§5.1); magnet step counting (§5.1). **Disclosed (waived,
++  ⟦FILL: DECISION_LOG row⟧; review 1 NB2 item 8):** no test checks that the scored worker's `arm.sim` is
++  `AuditedSim` with `violations` and `numerical_failures`; both are read with `getattr(…, [])` (`seq_tour.py:128,
++  164`), so a missing audit would read as "none";
+ - `indep_check.py` re-run at the frozen code (`FACT`: d.ctrl hash identical on 193,262 steps and 7 online decisions
+   equal, with every audit reader corrupted, at `2b07614`, at the P-184 code (`ec99c3d`) and at the merged P-185 code,
+   whose clean ctrl hashes equal the P-184 clean run (`460cec1`)); under the zero-diff rule (§10 item 5, P-187 #14 a)
+@@ -1607,11 +1640,8 @@ any round-2 record; §0.12, §0.17):**
+     takes the C2c re-check. `FACT` (read-only scan of the committed records): the watch armed in no clean tour record
+     (D10: 33 A7d releases, 0 watch entries; D46: 7, 0), only in the two TF5 28143 reruns (P-184). A change would be
+     a controller change and would void the round-2 pilot (P-199 (2)).
+-  - **The release-end fail-safe and the scored `A7d_c2c` requirement** (DISCREPANCIES D-1, D-2; O-2, O-3): code
+-    behaviour not named in P-198; confirm, or record in a DECISION_LOG row.
+-  - **Independent continuity gate for scored plans** (DISCREPANCIES D-9; O-4): whether `pilot_r2/check_plans.py`'s
+-    wrap and continuity checks (or an equivalent) are applied to the scored list before the freeze, beside the
+-    compiler's own P1 check (a scoring-side check, allowed under P-199 (2)).
++  - **The release-end fail-safe** (DISCREPANCIES D-1; O-2): code behaviour not named in P-198; confirm, or record in
++    a DECISION_LOG row. (The scored `A7d_c2c` requirement, D-2 / O-3, is decided: §5.1.)
+   - **Compute and wall-time cap** (O-5): whether the pilot of record, the D41 replays, the D46 checks, the P-194
+     regression and the D45 injection tests count against the P-187 #18 a cap, and how the scored run's wall time is
+     accounted (§6).
+@@ -1683,8 +1713,9 @@ any round-2 record; §0.12, §0.17):**
+    (`f693bb7`, `eeef734`: NR2, decided by P-192); runner side (NB2 items 2-6: `FROZEN_PATHS` and coverage roots, the
+    opened-files test `tests/test_g4_opened_files.py`, `mem_wait` in scored mode, thread pins, the `-O` refusal, the
+    STARTS hash chain).
+-   **Open** (review 1 NB1, NB2): scored-mode plan checks, clearances and allowed edges (§3.3 (2); `FACT`: not found on
+-   `main`); the `AuditedSim` test (§7.7; `FACT`: not found on `main`); the
++   **Moved to the freeze step** (review 1 NB1, NB2 item 7; ⟦FILL: DECISION_LOG row⟧): plan checks of clearances and
++   excluded edges, `check_plans.py` G3 and G6 (§3.3 (2)). **Waived** (NB2 item 8): the `AuditedSim` test, disclosed
++   in §7.7. **Open:** the
+    final frozen-path list at the freeze review; tests per §7.8 (D-5 a); review of everything merged since PF
+    `27a0f2d`.
+    **Done on branch `g4-freeze-prep` (`c5edce0`, not merged; scoring/report code and docstrings only, allowed under
+@@ -1969,6 +2000,9 @@ any round-2 record; §0.12, §0.17):**
+     rule, a drop on any 0.15 s window mean below 0.11 N with no re-check (`seq_tour.py:367-376`; P-198 does not change it;
+     open, §9.2 O-1); `FACT` (committed records, read-only scan 2026-12-18): it armed in no clean record (D10: 33 A7d
+     releases, D46: 7) and only in the two TF5 28143 reruns of P-184.
++17. **Fault paths at the frozen code** (P-188 D-3 a; O-8 (2) a, ⟦FILL: DECISION_LOG row⟧; P-210 (3), P-211 (a)): the
++    pre-freeze D-3 fault smoke ran one tour per fault, on B's c1 hold, at the code to be frozen before the scored
++    run; every scored fault tour also uses c1 (c1 one-layer receives only, narrowed after PR2).
+ 
+ ## Appendix A. Failure-reason table (P-187 #8 a; order P-188 F-order a; FRP Q2; report only)
+ The runner records `OTHER` for a harness exception or a void start (with the traceback or `void_reasons`). For every
+diff --git a/experiments/E9_scored_g4/pilot_r2/check_plans.py b/experiments/E9_scored_g4/pilot_r2/check_plans.py
+index 7c85c4f..a31b17a 100644
+--- a/experiments/E9_scored_g4/pilot_r2/check_plans.py
++++ b/experiments/E9_scored_g4/pilot_r2/check_plans.py
+@@ -12,6 +12,10 @@ the gate does not run the code it checks). Per seed (draw = seed + 500000, plan
+      qA_start and a carry's first waypoint must equal A's posture; an A receive's last transit waypoint must equal its
+      q_app; after an A receive A is at q_grasp unwound to q_app (whole turns on J1/J3/J5/J7), after a carry at its last
+      waypoint
++  G6 recorded clearances meet the compiler's acceptance rules (scored-list §3.3 (2); readiness gap G2 option C):
++     every carry's chosen clear_m >= 10 mm (D26 tour_plan.CARRY_MIN_CLEAR), every A receive's and turn's chosen
++     transit score_m >= 15 mm (D26 transit.MIN_CLEAR; score_m, not clear_m, is the transit criterion), every B
++     receive's line check ok (constants copied, not imported)
+ Also reported (not gates): handoffs, A->B handoffs (b_receive), E_z A->B handoffs (b_receive whose A grasp is n+z, i.e.
+ A approaching from above; checked against D40's recorded A approach axis on all 34 D10 A->B rows), carries, turns,
+ the D28 wall model (375 s per handoff or reorient + 470 s per turn; select_dev.py).
+@@ -43,6 +47,27 @@ COVERAGE = REPO / "experiments" / "D28_g4_planner" / "results" / "coverage_coax_
+ D10_PLANS = REPO / "experiments" / "D28_g4_planner" / "results" / "compiled" / "pilot_d10"
+ WRAP_JOINTS = (0, 2, 4, 6)
+ WALL_HANDOFF_S, WALL_TURN_S = 375, 470
++CARRY_MIN_CLEAR_M, TRANSIT_MIN_CLEAR_M = 0.010, 0.015   # G6: copies of tour_plan.CARRY_MIN_CLEAR, transit.MIN_CLEAR
++
++
++def clearance_problems(ops) -> list:
++    """G6: ops whose recorded chosen values fail the compiler's acceptance rules (op index, kind, value)."""
++    bad = []
++    for i, o in enumerate(ops):
++        pl = o.get("plan") or {}
++        c = pl.get("chosen")
++        if o["op"] == "carry":
++            v = (c or {}).get("clear_m")
++            if not isinstance(v, (int, float)) or v < CARRY_MIN_CLEAR_M:
++                bad.append({"op": i, "kind": "carry", "clear_m": v})
++        elif o["op"] in ("a_receive", "turn") and isinstance(c, dict) and "score_m" in c:
++            if not isinstance(c["score_m"], (int, float)) or c["score_m"] < TRANSIT_MIN_CLEAR_M:
++                bad.append({"op": i, "kind": o["op"], "score_m": c["score_m"]})
++        elif o["op"] == "a_receive":
++            bad.append({"op": i, "kind": "a_receive", "score_m": None})
++        elif o["op"] == "b_receive" and pl.get("ok") is not True:
++            bad.append({"op": i, "kind": "b_receive", "ok": pl.get("ok")})
++    return bad
+ 
+ 
+ def _edge_key(e) -> tuple:
+@@ -123,7 +148,10 @@ def check_plan(p: dict, draw: int, qA0, a, excl: dict) -> dict:
+         fails.append(f"G4 wrap mismatch at A receives: {mism}")
+     if viol:
+         fails.append(f"G5 continuity violations: {viol}")
+-    ho = [o for o in ops if o["op"] in ("b_receive", "a_receive")]
++    clr = clearance_problems(ops)
++    if clr:
++        fails.append(f"G6 recorded clearances below the compiler's rules: {clr}")
++    ho =[o for o in ops if o["op"] in ("b_receive", "a_receive")]
+     ab = [o for o in ops if o["op"] == "b_receive"]
+     ez = [i for i, o in enumerate(ops) if o["op"] == "b_receive" and ":n+z:" in o.get("A_gid", "")]
+     n_turn = sum(o["op"] == "turn" for o in ops)
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index 31f9ef8..2d82d80 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -131,6 +131,8 @@ FROZEN_PATHS = [
+     "experiments/D28_g4_planner/compile.py",             # the compiler of the scored plans (§2, R3-58; the G-1 c stand
+     "experiments/D28_g4_planner/planner.py",             # gate and the module it calls are added with its code, NB1)
+     "experiments/E9_scored_g4/plan_provenance.py",       # freeze-time recompile of every scored / skipped draw (P-192 NR2 a)
++    "experiments/E9_scored_g4/pilot_r2/check_plans.py",  # independent plan gate at the freeze step (O-4 A, D-9)
++    "experiments/E9_scored_g4/pilot_r2/make_trials.py",  # imported by check_plans.py (parse_seeds, parse_replace)
+     "tests/test_g4_plan_provenance.py",                  # its tests (P-192)
+     "experiments/D28_g4_planner/compile_batch.py",       # batch driver of the scored compile (allowed set, k / exclude-ranks)
+     "experiments/D33_edge_precheck/precheck.py",         # stand_sweep / StandScene, called by the G-1 c carry stand gate
+@@ -220,8 +222,9 @@ RUNNER_FAILURE_REASON = "OTHER"                      # P-187 #8 a: the reason th
+ SCORED_WORKERS = 1                                   # P-187 #15 a (P-183 D11): scored tours run one at a time
+ COMPUTE_CAP_H = 120.0                                # P-187 #18 a: about 5 machine-days for the D10 pilot plus scored G4
+                                                      # incl. resumes; a stop-and-report trigger, not a target
+-D10_COMPUTE_H = None                                 # the D10 pilot's compute (h; its records' wall_s summed), counted
+-                                                     # toward COMPUTE_CAP_H; set at the freeze (None: counted as 0, said)
++D10_COMPUTE_H = 8.95                                 # the D10 pilot's compute (h; its records' wall_s summed), counted
++                                                     # toward COMPUTE_CAP_H (D36 d10_pilot_final.md section c; O-5 A,
++                                                     # ⟦FILL: DECISION_LOG row⟧: no other G4 run is counted)
+ STOP_POINTS = ("after_array_tmp", "after_array_link", "after_tmp", "after_link", "after_ledger")
+ 
+ 
+diff --git a/experiments/E9_scored_g4/scored_list.py b/experiments/E9_scored_g4/scored_list.py
+index 6bf9603..ca6aff5 100644
+--- a/experiments/E9_scored_g4/scored_list.py
++++ b/experiments/E9_scored_g4/scored_list.py
+@@ -60,9 +60,9 @@ P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for a
+ the decided config values, R10's registered provenance). The fields the compile step (critical path step 7) fills in
+ are None: each trial's sequence, plan and fault_op (and r / draw_seed change only for a skipped draw), each provenance
+ entry's compiler_commit, args allowed_tag and note. The config carries the decided values: min_free_mem_gb 2.0
+-(P-193: the P-186 (2) rule applied to the D10 pilot's peak RSS, read mechanically as P-188 MEM a; whether the round-2
+-pilot of record re-derives it is still open, P-199, and a different value would be set here) and min_free_disk_gb 5.0
+-(P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
++(P-200 (2): max(2.0, 1.5 P) rounded up to 0.5 GB, P = the round-2 pilot of record's peak RSS, read mechanically by
++pr2_mem_threshold.py; P-193 gave 2.0 from the D10 pilot; a value above 2.0 is set here only with its DECISION_LOG
++row) and min_free_disk_gb 5.0 (P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
+ 
+ Usage (WSL, repo root): python experiments/E9_scored_g4/scored_list.py [FILE] [--plan-root DIR]
+                         python experiments/E9_scored_g4/scored_list.py --skeleton     (prints the skeleton as JSON)
+@@ -508,8 +508,8 @@ def provenance_problems(doc: dict, plan_root: Path, reg: dict) -> list[str]:
+ 
+ # ---- the expected list (input of the compile step; no plan is compiled here) -----------------------------------------
+ SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
+-    "min_free_mem_gb": 2.0,    # P-193 (P-186 (2) rule on the D10 peak RSS 1138 MB; P-188 MEM a); re-derivation from
+-                               # the round-2 pilot of record is open (P-199): change here only by a DECISION_LOG row
++    "min_free_mem_gb": 2.0,    # P-200 (2): the rule on the round-2 pilot of record's peak RSS (pr2_mem_threshold.py;
++                               # P-193 gave 2.0 on D10); a higher value only with its DECISION_LOG row
+     "min_free_disk_gb": 5.0,   # P-189 (FRP recommendation; about 1.1 GB needed for 30 tours + 2 re-runs)
+     "void_policy": "fail",     # P-183 D5
+     "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"},   # P-187 #8 a
+diff --git a/experiments/E9_scored_g4/seed_search_ack.json b/experiments/E9_scored_g4/seed_search_ack.json
+new file mode 100644
+index 0000000..fe53489
+--- /dev/null
++++ b/experiments/E9_scored_g4/seed_search_ack.json
+@@ -0,0 +1,5 @@
++[
++ {"path": "experiments/D35_stand_gate/results/gate_cost.json",
++  "note": "planner-only draws 533000-533999 (D35 §4 (a) gate cost, rank 8 excluded vs kept); not a simulation start",
++  "source": "PREREG_REV3_CANDIDATE.md §3.1 'Eligible set'; acknowledged before the freeze search by FILL: DECISION_LOG row"}
++]
+diff --git a/experiments/E9_scored_g4/verdict.py b/experiments/E9_scored_g4/verdict.py
+index d579aac..1992ccb 100644
+--- a/experiments/E9_scored_g4/verdict.py
++++ b/experiments/E9_scored_g4/verdict.py
+@@ -16,7 +16,8 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
+      missing (review 1 NR1) is shown first in the report; its status follows criteria.FAILED_WHILE_INCOMPLETE_RULE
+      (None: undecided, INCOMPLETE and listed as unresolved; "not_passed", P-192 NR1 a: NOT PASSED, final only once
+      the run has stopped: MAX_STARTS starts used, or --run-stopped compute_cap|abandoned; until then the pending
+-     input "run_stopped" keeps it PROVISIONAL).
++     input "run_stopped" keeps it PROVISIONAL). F2 (⟦FILL: DECISION_LOG row⟧): a scored INCOMPLETE with no failed
++     record becomes NOT PASSED when --run-stopped compute_cap|abandoned is given (stopped_incomplete).
+   4. §5.6 / §7.6 (addendum R3-60, review 1 NB3): EVERY selfcheck.py rerun attempt in the registered folder
+      RESULTS_DIR/../selfcheck_runs (selfcheck_dir; fixed by the results folder, not chosen by the operator) is read
+      for this manifest. A non-identical result, or a folder that does not reconcile with its hash-chained log
+@@ -100,7 +101,8 @@ UNRESOLVED_INPUTS = {
+ # a judged scored record fails while a trial lacks a record (PASS is no longer reachable); whether the run has stopped is
+ # not in the results folder unless the start cap is used up. So that NOT PASSED stays non-final (input "run_stopped")
+ # until MAX_STARTS starts are used or the operator states the stop with --run-stopped (DISCREPANCIES D-4 of the rev3
+-# candidate). The status itself never changes here; only "final" waits.
++# candidate). Here only "final" waits for that case; F2 (⟦FILL: DECISION_LOG row⟧) changes the status of a scored
++# INCOMPLETE with no failed record to NOT PASSED once --run-stopped is given.
+ RUN_STOP_REASONS = ("compute_cap", "abandoned")   # stated by the operator; the start cap is read from STARTS.txt
+ RUN_STOPPED_INPUT = ("run_stopped: P-192 NR1 a: NOT PASSED with judged scored record(s) failing while trial(s) lack a "
+                      "record is final only once the run has stopped (start cap, compute cap or abandonment); cleared "
+@@ -420,8 +422,9 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+             list_rules: dict | None = None, run_stopped: str | None = None) -> dict:
+     """`registered`: the registered list document (dict) or, for tests, its trial list; `list_rules`: scored_list
+     rules (default: the registered ones, scored_list.current_rules()); `run_stopped`: the operator's statement that the
+-    run has stopped and why (RUN_STOP_REASONS; P-192 NR1 a), recorded in the verdict; it changes only whether a NOT
+-    PASSED reached with records missing can be final, never the status."""
++    run has stopped and why (RUN_STOP_REASONS; P-192 NR1 a), recorded in the verdict; it makes a NOT PASSED reached
++    with records missing final, and (F2, ⟦FILL: DECISION_LOG row⟧) turns a scored INCOMPLETE with no failed record
++    into NOT PASSED (final once nothing else is pending), the missing records reported."""
+     out = Path(out)
+     if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
+         raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
+@@ -488,6 +491,13 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
+         res["failed_while_incomplete"]["run_stopped"] = stopped
+         if stopped is None:
+             pending["run_stopped"] = RUN_STOPPED_INPUT
++    elif mode == "scored" and res["status"] == "INCOMPLETE" and run_stopped is not None:
++        # F2 (self-review 2026-12-18; ⟦FILL: DECISION_LOG row⟧): a scored run stated stopped (compute cap or
++        # abandonment) with trials lacking a record and no failed record is NOT PASSED, final once nothing else is
++        # pending; it is never reported with a pass rate. The missing trials stay listed in "problems".
++        res["status"] = "NOT PASSED"
++        res["stopped_incomplete"] = {"run_stopped": run_stopped, "n_starts": len(starts),
++                                     "note": "F2: stopped before every trial had a record; NOT PASSED, missing listed"}
+     res["unresolved_inputs"] = list(pending.values())
+     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
+                         and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))

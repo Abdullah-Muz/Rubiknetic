@@ -1,5 +1,7 @@
 # G4: every decision still open after P-187, one brief (2026-12-12)
 
+> **Status note (2026-12-22, docs-status-sync):** the items here were settled or overtaken by P-188 and later rows. PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. Kept as written.
+
 **Status: `PROPOSAL`, not a decision.** Written 2026-12-12 (about 06:20 UTC) against `main` `379904c` (P-187), and
 updated for `4fbb1cf` (the revision-3 candidate `E9_scored_g4/PREREG_REV3_CANDIDATE.md`, "Cand.", with its Appendix Z
 contradictions at lines 1255-1310). The D10 pilot runs from this working tree. Static reading only: no simulation, compile, test or git write. This file is

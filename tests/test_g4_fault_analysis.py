@@ -364,7 +364,8 @@ def test_tf5_missing_trace_is_not_checkable():
 
 
 def test_tf5_no_last_contact_or_no_first_unsupported_is_not_checkable():
-    tr = tf5_trace(99.0)                                                       # contact never lost in the trace
+    tr = tf5_trace(99.0)                                                       # contact never lost in the trace ...
+    tr[-1, 3:7] = 0.0                                                          # ... but none at its last sample (else P-295)
     tm = AF.timing(tf5_record(), None, tr)
     assert tm["status"] == "NOT_CHECKABLE" and tm["t_all_contact_lost"] is None and "no last-contact" in tm["error"]
     r = tf5_record()
@@ -501,3 +502,54 @@ def test_last_contact_needs_a_sustained_gap():
     tr[(t > 0.2) & (t < 0.25), 5] = 0.0                                 # 0.05 s gap: not "gone"
     tr[t >= 0.6, 5] = 0.0
     assert AF.last_contact_t(tr, 0.0) == pytest.approx(0.6, abs=0.006)
+
+
+def _touch_trace(t_last=99.0, t_end=41.5):
+    t = np.arange(39.9, t_end, 0.005)
+    tr = np.zeros((len(t), 13))
+    tr[:, 0] = t
+    tr[t < t_last, 4] = 0.9
+    return tr
+
+
+def test_tf5_p295_touching_at_the_end_of_the_recording_is_in_time():
+    tm = AF.timing(tf5_record(), None, _touch_trace())
+    assert tm["status"] == "PASS" and tm["in_contact_at_end"] is True and tm["within_limit"] is True
+    assert tm["latency_last_contact_s"] is None and tm["t_all_contact_lost"] is None and "error" not in tm
+    r = tf5_record()
+    r["safe_stop"] = {**r["safe_stop"], "reason": "carry loss suspected"}
+    lost = _touch_trace()
+    lost[-1, 3:7] = np.nan
+    for rec, tr in ((tf5_record(), _touch_trace(t_last=41.45)), (tf5_record(), _touch_trace(t_end=39.95)), (tf5_record(), lost),
+                    (r, _touch_trace())):
+        tm = AF.timing(rec, None, tr)
+        assert tm["status"] == "NOT_CHECKABLE" and not tm["in_contact_at_end"] and "no last-contact time" in tm["error"]
+
+
+def test_tf5_p295_is_no_wider_than_its_words():
+    rec = tf5_record()
+    t_dec, fu = rec["A7d_log"][0]["t_decision"], rec["first_unsupported_t"]
+    left = _touch_trace(t_last=t_dec - 0.25)                             # left the fingers, stopped 0.25 s later, touched again
+    left = left if left[0, 0] < t_dec - 0.3 else np.vstack([np.column_stack([np.arange(t_dec - 1.0, left[0, 0] - 0.001, 0.005),
+                                                                            np.zeros((len(np.arange(t_dec - 1.0, left[0, 0] - 0.001, 0.005)), 12))]), left])
+    left[left[:, 0] < t_dec - 0.25, 4] = 0.9
+    left[left[:, 0] >= t_dec + 0.15, 6] = 0.9
+    gap = (left[:, 3:7].max(axis=1) == 0)
+    early = {**rec, "first_unsupported_t": t_dec - 0.35}
+    assert AF.timing(early, None, left)["status"] == "FAIL" and AF.timing(early, None, left)["in_contact_at_end"] is None
+    nan = left.copy()
+    nan[gap, 3:7] = np.nan
+    for tr in (nan, left[~gap], left[np.flatnonzero(gap)[-1] + 1:]):
+        assert AF.timing(early, None, tr)["status"] == "NOT_CHECKABLE"
+    whole = _touch_trace()
+    for odd in (float("nan"), True, 99.0):                               # support loss: no number, or after the end
+        assert AF.timing({**rec, "first_unsupported_t": odd}, None, whole)["status"] == "NOT_CHECKABLE", odd
+    assert fu < whole[-1, 0] and AF.timing(rec, None, whole)["status"] == "PASS"
+    short = whole[whole[:, 0] < t_dec - 0.02]                            # ends after the support loss, before the decision
+    assert short[-1, 0] > t_dec - 0.1 and AF.timing({**rec, "first_unsupported_t": t_dec - 0.1}, None, short)["status"] == "NOT_CHECKABLE"
+    assert AF.timing(rec, None, np.delete(whole, 50, axis=0))["status"] == "PASS"
+    assert AF.timing(rec, None, np.delete(whole, [50, 51], axis=0))["status"] == "NOT_CHECKABLE"
+    whole[-1, 4] = 0.05
+    assert AF.timing(rec, None, whole)["status"] == "PASS"
+    whole[-1, 4] = 0.0499
+    assert AF.timing(rec, None, whole)["status"] == "NOT_CHECKABLE"

@@ -3,7 +3,7 @@
 Run 2026-12-01/02 under `FROZEN.md` (commit `ecd6d88`). All 168 jobs finished, with no harness errors and no audit
 violations. `sha256sum -c sha256_frozen.txt` passes for all 20 files after the run. The analysis is
 `stress_analyze.py`, unchanged; its outputs are `cells.csv`, `episodes.csv` and `map.json`. The per-episode JSON in
-`runs/` is not tracked, the same as for P-162.
+`runs/` was not tracked when this was written, the same as for P-162; the records are committed since 2026-12-24 (`e4db7f8f`).
 
 ## Verdict (mechanical, FROZEN.md §4)
 

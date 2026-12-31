@@ -335,3 +335,46 @@ def test_fill_text_is_pure():
     before = copy.deepcopy(rep)
     F.fill_text(CAND, rep)
     assert rep == before
+
+
+# ---- round-2 (PR2) reports: D36 with section h (branch g4-pr2-report) ------------------------------------------------
+def test_refuses_output_in_pilot_r2_folder(files):
+    tmp, cand = files
+    with pytest.raises(F.Refusal):
+        F.check_out_path(F.PILOT_R2_DIR / "x.md", cand)
+
+
+def test_d8_names_the_run_commit_and_judged_gate_when_present():
+    rep = report()
+    assert F.fill_d8(rep).endswith("reported only at `e3fa63b`)")          # D10-style report: text unchanged
+    rep["meta"]["run_code_commit"] = "2276c247782d8b2cc96298f9b75b7ba79af4352c+smoke"
+    rep["a_verdict_criteria"]["d8_judged_summary"] = {"gate": "PASS", "n_handoffs_judged": 30,
+                                                      "n_handoffs_not_completed": 0}
+    v = F.fill_d8(rep)
+    assert "e3fa63b" not in v and v.endswith("JUDGED gate PASS over 30 judged handoffs, 0 not completed and not "
+                                             "judged; run at `2276c24+smoke`)")
+
+
+def test_rank8_zero_when_no_rank8_carry_is_planned():
+    rep = report()
+    rep["d_stand_contact"]["highlight"] = {"planned_uses_D33": {}, "occurrences": [], "n_executed": 0,
+                                           "n_robot_stand_contact": 0, "n_records_joined": 10}
+    assert F.fill_rank8_stand(rep) == ("0 rank-8 carries planned or executed in the 10 tours joined to their plans "
+                                       "(plans compiled with the G-1 c gate); stand contact outside carries: 0 phase(s)")
+    rep["d_stand_contact"]["highlight"]["n_records_joined"] = 0
+    with pytest.raises(F.Unfillable):
+        F.fill_rank8_stand(rep)
+
+
+def test_run_summary_adds_p199_counting_and_suggested_fill():
+    rep = report()
+    assert "P-199" not in F.fill_run_summary(rep)                          # no section h: unchanged
+    rep["h_round2"] = {"counting": {"rule": {"decided_by": "P-199 (1)", "core_seeds": [28151, 28160]},
+                                    "all": {"n_tours": 11, "n_pass": 9}, "core": {"n_tours": 10, "n_pass": 8},
+                                    "topup_seeds_in_trials": [28161]},
+                       "fill_c2c_d42_fires": "over 11 records: ..."}
+    v = F.fill_run_summary(rep)
+    assert v.endswith("; P-199 (1): all 11 tours that ran count (9 pass); core 28151-28160: 10 tours, 8 pass; "
+                      "top-up seeds run: 28161")
+    assert F.suggested_fills(rep) == {"c2c_d42_fires": "over 11 records: ..."}
+    assert F.suggested_fills(report()) == {}

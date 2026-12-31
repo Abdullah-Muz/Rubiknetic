@@ -10,7 +10,8 @@ Refusals (exit 2, nothing written):
 - the report's run state is not `COMPLETE` (P-188 O-2: the pilot counts as closed only when the D36 report's
   `status.run_state` is `COMPLETE`), unless `--draft` is given; a draft fills what it can and is stamped DRAFT, with
   every filled value prefixed `[DRAFT]`;
-- the output path exists, is the candidate itself, or lies inside `experiments/E9_scored_g4/pilot_d10/`.
+- the output path exists, is the candidate itself, or lies inside `experiments/E9_scored_g4/pilot_d10/` or
+  `experiments/E9_scored_g4/pilot_r2/` (candidate §11 item 35).
 
 D36 writes `status.run_state` as an object `{state, why[, pilot_done]}`; a plain string is accepted as well.
 
@@ -36,6 +37,13 @@ Key -> D36 report fields (the mapping is the table `FIELDS` below; `fill_<key>` 
                      workers_stopped_total, records_without_ledger_line, runner_checks_now)
   d31_rows           f_d31_ledger.rows_with_source, sequence_rows_with_source, warnings
 
+Round-2 (PR2) reports (D36 with section h, branch g4-pr2-report): `run_summary` adds the P-199 (1) counting (all tours
+that ran, and the 10-seed core alongside) from h_round2.counting; `d8` names the run's commit (meta.run_code_commit) and
+the JUDGED gate (a_verdict_criteria.d8_judged_summary) instead of D10's fixed `e3fa63b`; `rank8_stand` gives "0 ..."
+when no rank-8 carry is planned in the joined plans (the gated round-2 plans). The hand-filled `FILL: c2c_d42_fires`
+marker is never touched; D36's suggested text for it (h_round2.fill_c2c_d42_fires) is printed and written to
+--list-json as `suggested_fill`.
+
 `field_presence` and `post_pilot_changes` were PILOT keys this helper never filled (no D36 report field gives them).
 Since G4 review 1 (NR5) they are `FILL` markers in the candidate, written by hand from the read-only procedure or the
 rule each marker states, so they are no longer keys here; a PILOT marker with either key is listed as unknown.
@@ -57,6 +65,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 CANDIDATE = HERE / "PREREG_REV3_CANDIDATE.md"
 PILOT_DIR = HERE / "pilot_d10"
+PILOT_R2_DIR = HERE / "pilot_r2"
+PILOT_DIRS = (PILOT_DIR, PILOT_R2_DIR)
 
 MARKER = re.compile(r"⟦PILOT:(?P<key>[A-Za-z0-9_]*)\s*(?:—(?P<what>[^⟧]*))?⟧")
 ANY_PILOT = re.compile(r"⟦PILOT[^⟧]*⟧")
@@ -163,10 +173,25 @@ def fill_run_summary(rep: dict) -> str:
     rows = [r for r in c.get("per_trial") or [] if r.get("present")]
     complete = sum(_num(r.get("n_ops")) and r.get("ops_completed") == r.get("n_ops") for r in rows)
     fails = ", ".join(f"[{k}] x{n}" for k, n in sorted(ids.items())) or "none"
-    return (f"run state {state} ({st.get('n_records')} of {st.get('n_trials')} records, {st.get('n_ledgered')} "
-            f"ledgered); {complete} of {st.get('n_trials')} tours completed every planned operation; "
-            f"`verdict.py --mode smoke` status {v.get('status')} (smoke: never a G4 verdict); {n_pass} of "
-            f"{len(present)} records pass `criteria.evaluate_record`; failures by criterion id: {fails}")
+    out = (f"run state {state} ({st.get('n_records')} of {st.get('n_trials')} records, {st.get('n_ledgered')} "
+           f"ledgered); {complete} of {st.get('n_trials')} tours completed every planned operation; "
+           f"`verdict.py --mode smoke` status {v.get('status')} (smoke: never a G4 verdict); {n_pass} of "
+           f"{len(present)} records pass `criteria.evaluate_record`; failures by criterion id: {fails}")
+    return out + _counting_clause(rep)
+
+
+def _counting_clause(rep: dict) -> str:
+    """P-199 (1) for a round-2 report (D36 section h): all tours that ran count; the core figures alongside."""
+    h = rep.get("h_round2")
+    cnt = h.get("counting") if isinstance(h, dict) else None
+    if not isinstance(cnt, dict) or not isinstance(cnt.get("rule"), dict):
+        return ""
+    a, c, rule = cnt.get("all") or {}, cnt.get("core") or {}, cnt["rule"]
+    lo, hi = (rule.get("core_seeds") or [None, None])[:2]
+    out = (f"; {rule.get('decided_by')}: all {a.get('n_tours')} tours that ran count ({a.get('n_pass')} pass); core "
+           f"{lo}-{hi}: {c.get('n_tours')} tours, {c.get('n_pass')} pass")
+    top = cnt.get("topup_seeds_in_trials") or []
+    return out + (f"; top-up seeds run: {', '.join(map(str, top))}" if top else "; no top-up seed in the trial list")
 
 
 def fill_starts(rep: dict) -> str:
@@ -184,6 +209,15 @@ def fill_rank8_stand(rep: dict) -> str:
     occ = h.get("occurrences") or []
     planned = sum(v for v in (h.get("planned_uses_D33") or {}).values() if isinstance(v, int))
     if not occ:
+        joined = h.get("n_records_joined")
+        if not planned and isinstance(joined, int) and joined > 0:       # gated plans: no rank-8 carry at all
+            out = (f"0 rank-8 carries planned or executed in the {joined} tours joined to their plans (plans compiled "
+                   f"with the G-1 c gate)")
+            other = d.get("stand_contact_outside_carries") or []
+            out += f"; stand contact outside carries: {len(other)} phase(s)"
+            if other:
+                out += " (" + ", ".join(f"{o.get('id')} {o.get('phase')}" for o in other) + ")"
+            return out
         raise Unfillable("d_stand_contact.highlight.occurrences is empty (no record joined to a plan)")
     per = "; ".join(f"{o.get('id')} op {o.get('op_index')}: "
                     f"{'robot_stand ' + str(o.get('robot_stand_total')) if o.get('executed') else 'not executed'}"
@@ -208,10 +242,15 @@ def fill_d8(rep: dict) -> str:
         raise Unfillable("a_verdict_criteria.d8_summary_reported_only has no handoff")
     st = s.get("statuses") or {}
     lim = s.get("limits") or {}
-    return (f"{s['n_handoffs']} handoffs: PASS {st.get('PASS', 0)} / FAIL {st.get('FAIL', 0)} / NOT_CHECKABLE "
+    head = (f"{s['n_handoffs']} handoffs: PASS {st.get('PASS', 0)} / FAIL {st.get('FAIL', 0)} / NOT_CHECKABLE "
             f"{st.get('NOT_CHECKABLE', 0)}; max {_f(s.get('max_translation_mm'))} mm / {_f(s.get('max_rotation_deg'), 2)}° "
-            f"(limits {lim.get('translation_mm')} mm / {lim.get('rotation_deg')}°; D36 section a, reported only at "
-            f"`e3fa63b`)")
+            f"(limits {lim.get('translation_mm')} mm / {lim.get('rotation_deg')}°; D36 section a, ")
+    js = a.get("d8_judged_summary")
+    code = (rep.get("meta") or {}).get("run_code_commit")
+    if isinstance(js, dict) and js.get("gate") and code:                # a D36 report with the decision labels
+        return head + (f"JUDGED gate {js['gate']} over {js.get('n_handoffs_judged')} judged handoffs, "
+                       f"{js.get('n_handoffs_not_completed')} not completed and not judged; run at `{_short(code)}`)")
+    return head + "reported only at `e3fa63b`)"
 
 
 def fill_carry(rep: dict) -> str:
@@ -448,8 +487,9 @@ def check_out_path(out: Path, candidate: Path) -> None:
     o = out.resolve()
     if o == candidate.resolve():
         raise Refusal(f"refusing: the output {out} is the candidate itself")
-    if o.is_relative_to(PILOT_DIR.resolve()):
-        raise Refusal(f"refusing: the output {out} is inside {PILOT_DIR}")
+    for d in PILOT_DIRS:
+        if o.is_relative_to(d.resolve()):
+            raise Refusal(f"refusing: the output {out} is inside {d}")
     if o.exists():
         raise Refusal(f"refusing: {out} exists (outputs are never overwritten)")
 
@@ -480,17 +520,29 @@ def main(argv=None) -> int:
         return 2
     with open(out, "x", encoding="utf-8", newline="\n") as fh:
         fh.write(new)
+    sugg = suggested_fills(rep)
     if a.list_json:
         with open(a.list_json, "x", encoding="utf-8", newline="\n") as fh:
             json.dump({"report": a.report, "run_state": state, "draft": a.draft, "filled": filled,
-                       "unfilled": unfilled}, fh, indent=1, ensure_ascii=False)
+                       "unfilled": unfilled, "suggested_fill": sugg}, fh, indent=1, ensure_ascii=False)
     print(f"wrote {out} ({'DRAFT, ' if a.draft else ''}run state {state}); filled {len(filled)}, unfilled "
           f"{len(unfilled)} PILOT marker(s)")
     for x in filled:
         print(f"  FILLED   line {x['line']:>5} {x['key']}: {x['value']}")
     for x in unfilled:
         print(f"  UNFILLED line {x['line']:>5} {x['key']}: {x['reason']}")
+    for k, v in sugg.items():
+        print(f"  SUGGESTED (hand-filled FILL marker, not written) {k}: {v}")
     return 0
+
+
+def suggested_fills(rep: dict) -> dict:
+    """Texts D36 offers for hand-filled FILL markers (printed and listed only; the candidate's FILL markers are never
+    touched): c2c_d42_fires from section h (round-2 reports)."""
+    h = rep.get("h_round2")
+    if isinstance(h, dict) and isinstance(h.get("fill_c2c_d42_fires"), str):
+        return {"c2c_d42_fires": h["fill_c2c_d42_fires"]}
+    return {}
 
 
 if __name__ == "__main__":
