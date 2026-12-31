@@ -1,6 +1,6 @@
 # Is G4 ready to be frozen? (after practice round 4)
 
-2026-12-30, seventh version, branch `g4-freeze-text2-r4`, tried on `g4-freeze-steps23` (`main` `fde20b54` with steps 2 and 3). **Prepared only. The freeze is not approved, nothing is applied to any branch.** A second reader (a model, not a person) read it three times: `312ca64a` "must change first", `4a48b8a5` "may be merged as preparation; the gap programs may be pinned as they are" (`patches/r4/REVIEW_R4.md`). `e8182cae` "may be merged as preparation" after four small points. These are worked in since; those last changes nobody has read.
+2026-12-30, seventh version, branch `g4-freeze-text2-r4`, tried on `main` `20b190c6` (P-304, with steps 2 and 3). **Prepared only. The freeze is not approved, nothing is applied to any branch.** A second reader (a model, not a person) read it three times: `312ca64a` "must change first", `4a48b8a5` "may be merged as preparation; the gap programs may be pinned as they are" (`patches/r4/REVIEW_R4.md`). `e8182cae` "may be merged as preparation" after four small points. These are worked in since; those last changes nobody has read.
 Details: `patches/APPLY_ORDER_R4.md` (patches, frozen list, tests), `patches/r4/FREEZE_PROCEDURE_R4.md` (steps, what to undo), `patches/r4/FILL_LIST_R4.md` (numbers and texts), `patches/r4/after_yes/TEXTS.md` (what waits for an answer).
 
 ## In short
@@ -41,11 +41,11 @@ Yes to all six rules, word for word in the log and in the draft: next draw if ar
 
 ## The next question to the user
 
-**May the 30 scored plans be made?** Only plans, their gaps and the list; no tour flies. About 7 hours in one window (`patches/r4/RUN_CARD_PLANS_R4.md`). *Recommended:* yes, after `g4-freeze-steps23` is on `main` (read by a second reader: "may be merged"; the card's block 2 is his). *Strongest objection:* from then on the tours are known; if the rules change after that, the text must say so. If a gap is below 5 mm he is asked again: all 30, or stop.
+**May the 30 scored plans be made?** Only plans, their gaps and the list; no tour flies. About 7 hours in one window (`patches/r4/RUN_CARD_PLANS_R4.md`). *Recommended:* yes; steps 2 and 3 are on `main` since P-304 (the second reader's word: "may be merged"; the card's block 2 is his). *Strongest objection:* from then on the tours are known; if the rules change after that, the text must say so. If a gap is below 5 mm he is asked again: all 30, or stop.
 After that, each by itself: the freeze, the planned-fault tours, the scored run.
 
 To be told, no question: the freeze tests run as six processes instead of four; the start of the scored run is checked against round 4's versions and shapes.
 
 ## Order of work
 
-`g4-freeze-steps23` to `main`; the question above; then the steps of `patches/r4/FREEZE_PROCEDURE_R4.md`; then D-3; then, as a question of its own, the scored run.
+The question above; then the steps of `patches/r4/FREEZE_PROCEDURE_R4.md`; then D-3; then, as a question of its own, the scored run.
