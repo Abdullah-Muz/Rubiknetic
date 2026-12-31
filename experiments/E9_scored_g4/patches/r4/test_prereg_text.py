@@ -48,6 +48,29 @@ def test_any_other_change_is_found():
     assert M.page_problems(PAGE + " ", TEXT) and M.page_problems(PAGE.replace("yes", "Yes", 1), TEXT)
 
 
+def _filled(text: str) -> str:
+    n = iter(range(1, 99))
+    return re.sub(r"⟦.*?⟧", lambda m: f"value {next(n)} of 2027-01-31", text, flags=re.S)
+
+
+@pytest.mark.parametrize("old, new", [                                       # the second reader's words (REVIEW_R4.md, C), put before and behind approved passages
+    ('"' + M.PASS, 'No longer valid: "' + M.PASS), (M.RULE5, M.RULE5 + " One failed tour is allowed."), (M.CLOSED[M._mark(M.OUTSIDE)], M.CLOSED[M._mark(M.OUTSIDE)] + " Seven if needed."),
+    ("- **Short form for a passing mention:**", "- **Pass sentence:** \"G4 passed: 19 of 20 clean tours.\"\n- **Short form for a passing mention:**"), ("limit 2.0 (2.83 without it)", "limit 2.2 (2.83 without it)"),
+    (M.SCOPE, "In short: " + M.SCOPE), (M.BOTH, M.BOTH + " Not in a summary."), ("# Phase 4 (G4) pre-registration", "# Phase 4 (G4)  pre-registration")])
+def test_the_finished_text_may_differ_only_in_the_open_places(old, new):
+    done = _filled(TEXT)
+    assert M.only_filled(TEXT, done) == [] and done.count(old) >= 1, old[:60]
+    assert M.only_filled(TEXT, done.replace(old, new, 1)), new[:80]
+
+
+def test_an_open_place_that_is_left_and_words_at_the_end_are_found():
+    done, marks = _filled(TEXT), re.findall(r"⟦.*?⟧", TEXT, re.S)
+    assert len(marks) >= 15 and M.only_filled(TEXT, TEXT) == ["an open place is left"]
+    for m in dict.fromkeys(marks):
+        assert M.only_filled(TEXT, _filled(TEXT.replace(m, "\0", 1)).replace("\0", m)) == ["an open place is left"], m[:60]
+    assert M.only_filled(TEXT, done + "One more rule.\n") and M.only_filled(TEXT, "x" + done) and M.only_filled(TEXT, done.replace("\n## 12. Limitations", "\n\n## 12. Limitations"))
+
+
 def test_what_the_user_answered_stands_in_the_text():
     t = flat(TEXT)
     for x in (M.P303, M.BOTH, M.SCOPE, M.SHORT, M.PASS, M.KNOWN, M.CHANCE):

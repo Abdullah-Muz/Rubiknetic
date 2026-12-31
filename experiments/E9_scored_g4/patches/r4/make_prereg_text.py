@@ -2,6 +2,7 @@
 
   python -B make_prereg_text.py make  --state STATE --text DRAFT.md --words WORDS.md      writes the text (never over an existing one, unless --again); WORDS.md is only read
   python -B make_prereg_text.py check --state STATE --text DRAFT.md --words WORDS.md      exit 0: the text is exactly what STATE gives
+  python -B make_prereg_text.py final --state STATE --text DRAFT.md --words WORDS.md      exit 0: the text is what STATE gives with every open place filled in, and nothing else was changed (step 12 of the procedure)
 STATE: what apply_r4.sh makes with the default YES (on main with steps 2 and 3 of the procedure), or the first commit of the review branch (RB) plus RW4A, RW7, RW8 and Y10_candidate_120_hours. Standard library only; git for the commit table.
 
 Three steps: (1) PILOT places by fill_rev3_pilot.py from round 4's report; (2) the exchanges of EDITS below: each names the first and the last words of the old passage, which must stand in the candidate exactly once (line breaks do not count);
@@ -598,9 +599,23 @@ def open_places(text: str) -> list[tuple[int, str]]:
     return [(text.count("\n", 0, m.start()) + 1, " ".join(m[1].split())) for m in re.finditer(r"⟦(.*?)⟧", text, re.S)]
 
 
+def only_filled(made: str, final: str) -> list[str]:
+    """[] if `final` is `made` with every open place filled in and nothing changed outside them."""
+    parts = re.split(r"\u27e6.*?\u27e7", made, flags=re.S)
+    if not final.startswith(parts[0]):
+        return ["changed before the first open place"]
+    i = len(parts[0])
+    for n, p in enumerate(parts[1:], 1):
+        j = final.find(p, i) if n < len(parts) - 1 else (len(final) - len(p) if final.endswith(p) else -1)
+        if j < i:
+            return [f"changed behind open place {n}: {' '.join(p.split())[:80]!r}"]
+        i = j + len(p)
+    return [] if "\u27e6" not in final else ["an open place is left"]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["make", "check"])
+    ap.add_argument("what", choices=["make", "check", "final"])
     ap.add_argument("--state", type=Path, required=True)
     ap.add_argument("--text", type=Path, required=True)
     ap.add_argument("--words", type=Path, required=True, help="the page that the user approved; only read and compared")
@@ -611,6 +626,10 @@ def main(argv=None) -> int:
     bad = page_problems(a.words.read_bytes().replace(b"\r\n", b"\n").decode("utf-8"), text)
     if bad:
         raise SystemExit("REFUSED: " + "\n  ".join(bad))
+    if a.what == "final":
+        bad = only_filled(text, a.text.read_bytes().replace(b"\r\n", b"\n").decode("utf-8"))
+        print("\n".join(bad) or "The finished text is what the state gives, with the open places filled in.")
+        return 1 if bad else 0
     if a.what == "check":
         same = a.text.is_file() and a.text.read_bytes().replace(b"\r\n", b"\n") == text.encode()
         print("The text is what the state gives, and the approved page stands in it word for word, but for the three marks that P-303 closes." if same else f"DIFFERENT: {a.text}")

@@ -15,7 +15,7 @@
 | 9 | On `main`, nothing committed yet: check A (command 4); the same patches as in `RB`, series S with `tools/apply_freeze_patches.sh --selfcheck-key PR4/s28173`; check B, which takes the text from the branch; then the fills in the code, `FROZEN = True`, the seed search (`seed_search.py` with `--own` for the plans, the compile summary, first list, gap result and scored list; **`--out` to a file outside the repository**, otherwise check C stops on it; it is committed with the log row of step 14), `git add` for each file by name | A and B say OK |
 | 10 | **`plan_provenance.py --gap-table <first list> --out REPORT.json`: exit 0 is a condition of the freeze commit.** It compiles every plan again and measures every gap again, in today's scene with today's shapes; no other program compares those. About as long as steps 4 and 6 together. `REPORT.json` lies outside the repository until step 14 | `ok: true` |
 | 11 | `fill_check.py --provenance REPORT.json`: exit 0. It refuses a report that is not in order, not complete or made for another list | |
-| 12 | Check C (command 4). **U** The freeze commit | C says OK |
+| 12 | **`make_prereg_text.py final`** (command 6): the finished text is what the program makes, with something else only in the places of the marks, and no mark is left. Check C (command 4). **U** The freeze commit | exit 0; C says OK |
 | 13 | **U, simulation, about 2 hours:** `indep_check.py` and the bitwise regression at the freeze commit. The text asks for both, because the robot's program has changed since they last ran (P-187 #14 a; §10 item 5), and the old runbook has them, this page did not until now. `freeze_tests.sh` with `G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r4/run/results`: six processes, 0 failed, 0 skipped | PASS |
 | 14 | Log row with the freeze commit, with the reports of the seed search and of `plan_provenance.py`; push | |
 | 15 | **U** D-3 (P-290), from a clone of its own. Its result changes no rule; **if one tour fails, the scored run does not start** (P-300, rule 5) | the recorder runs (`tools/scored_run_recorder.py`, in a second window, started by hand) |
@@ -56,6 +56,10 @@ EXTRA=$(git diff --cached --name-only -- . $(printf ' :(exclude)%s' $RBP $FREEZE
 ```bash
 # 5 (step 8), on the review branch, WSL; the draft is a frozen path, the page goes beside the patches
 python -B experiments/E9_scored_g4/patches/r4/make_prereg_text.py make --again --state . --commits-to <main before step 3> --text "$DRAFT" --words experiments/E9_scored_g4/patches/r4/WORDS_FOR_THE_USER_R4.md
+```
+```bash
+# 6 (step 12), WSL, after every place is filled in: exit 0, or it names where something else was changed
+python -B experiments/E9_scored_g4/patches/r4/make_prereg_text.py final --state . --commits-to <the same commit as in 5> --text "$DRAFT" --words experiments/E9_scored_g4/patches/r4/WORDS_FOR_THE_USER_R4.md
 ```
 The page is only read and compared: it is the record of what the user approved (P-303). `PREREG_TEXT_R4_DRAFT.md` is what it gives today; `test_prereg_text.py` (group 3 of `test_r4.sh`) makes it again and compares.
 

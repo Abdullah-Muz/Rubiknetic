@@ -498,6 +498,8 @@ echo "start1 exit $RC" | tee -a "$LOG"     # 0 complete, 2 refused, 3 interrupte
 
 ## 10. Compile the scored list
 
+**Superseded by `experiments/E9_scored_g4/patches/r4/RUN_CARD_PLANS_R4.md`** (2026-12-31). Do not use the command below: it has no `--note`, and the fill program refuses every plan made without it.
+
 **Who:** A prepares; **U runs** the compile. **Duration:** ~2.3 h on 3 workers (`INFERENCE`, FRP 10.4) plus up to
 +0.21 h modelled per draw from the gate (P-188 G-1 cost; that is tour time, not compile time). **Authorised by:**
 sheet step 7; addendum §4 F; P-187 #11 a-#13 a, N-R3-8 a; P-188 G-1 c, G-4 a (compiler `atol` 1e-6), X-1 a; P-189.
