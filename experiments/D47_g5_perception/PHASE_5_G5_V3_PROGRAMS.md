@@ -8,7 +8,7 @@ v3 is a draft and not in force. Read, not run, unless it says so. No simulation,
 
 | # | Program or test | Where | What does not fit | Decision needed first? | Hours |
 |---|---|---|---|---|---|
-| 1 | Pausing tour (`pausing_source.py`, `pause.py`) | branch `g5-pausing-tour`, D63 | see section 2: with aiming it would **stop at the start**, and turns after the pause would get no angle. Its pin names the file of round 3. Its run card for the proof tour names a round 3 tour | no for the repair; G4's freeze for its use | 1 to 1.5 |
+| 1 | Pausing tour (`pausing_source.py`, `pause.py`) | D63 | with aiming it would have **stopped at the start** (section 2). **Repaired on branch `g5-pausing-aim`,** switched off, not read by anybody else. The proof tour is missing | the user's yes for the proof tour | done; then 2 to 2.3 of the machine |
 | 2 | List, runner, judge, second judge for standing pictures | `g5-s2-harness`, D52 | built for draft v0: other lines (H2 0.50, now 0.80), sizes (100 + 30, now 315 + 105), no second view, no sensor noise, no S1 file, one postures stand-in, no rows for refused setups, no turned or slip cells, no H10 or H11. Never ran on a real picture | Q2 for the 60 setups, Q6 for the slip cells; the rest no | 3 to 5 |
 | 3 | Calibration of many setups (`step24_plan.py`, `step24_gate.py`, `step24_run.py`) | here | seeds 34736 to 34738 only; movement at most 1.5 degrees; words of R6; the drawing takes run "R2" of the old render plan. Needed: S1 itself (seeds 55970 on), the trial at 2 to 3 degrees, 60 setups | Q1, Q3; none may be pointed at S8a's range before | 2 to 2.5 |
 | 4 | Render plan of step 18 (`step18_render_plan.py`) | here | names the whole block 34722 to 34739 as fresh; ten of the 18 seeds are used. Slip pairs (R4) have no carry. Its guard waits for a row about PR3 | Q6 for the pairs | 1 |
@@ -22,7 +22,7 @@ v3 is a draft and not in force. Read, not run, unless it says so. No simulation,
 | 12 | White balance and dark corners | `g5-d59-rev7` | fits v3, stands on another branch; sign rule is O-7c | O-7c | 0.25 |
 | 13 | `test_g5_prereg_docs.py` | here | did not know v3, and did not hold v2.1 fixed: **repaired today** | no | done |
 | 14 | Rows G5-8, G5-13, G5-14 and those on S1 and slip in `G5_RECOMMENDATIONS_2026-12-22_v2_1.md` | here | describe v2.1. None of the 18 rows was ever entered in the log | all answers | 0.5 |
-| | **Sum** | | | | **about 13 to 19** |
+| | **Sum of what is left** | | | | **about 12 to 17** |
 
 Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old versions of this one. Bringing them together is in no row above: 1 to 2 hours, and it touches no frozen file as far as read.
 
@@ -33,7 +33,8 @@ Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old v
   1. `aim.angles` does not know the operation "pause": tried on the ten plans of round 4 with a pause after the third turn, it ends every time with `KeyError: 'move'`.
   2. If a pause were only skipped, the operations that come later would get **no angle.** In the ten plans 15 of 27 aimed receives lie after the third turn.
 - `PROPOSAL`: a ninth replacement that works out the angles again when a pause has given operations, over the whole list without the pauses. The angles of the operations already flown must come out the same: they do, for the plan cut after each of the 60 turns of the ten plans (tried today). `aim.py` itself needs no change.
-- **G6 waits for the same tour** and has the same gap.
+- **G6 waits for the same tour** and had the same gap.
+- **Done later on 2026-12-31** on `g5-pausing-aim`: as proposed, and a receive that is already flown stops the tour if the new rest wants another angle for it. What changed and what is not proven: `experiments/D63_pausing_tour/AIMING_2026-12-31.md` there.
 
 ## 3. Repaired today, because nothing had to be decided
 
@@ -43,4 +44,4 @@ Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old v
 | Tests: an aiming hand is no slip if its pose comes from the joint angles; the planned hand at one check point makes 1 degree that is none; the usual slide of a carry is not known to this module | `tests/test_perception_step18_slip.py` |
 | Tests for v3: v2.1 unchanged, settings and hypotheses equal to v2.1, seeds, every open rule listed and either asked or marked, the numbers taken from result files | `tests/test_g5_prereg_docs.py` |
 
-Not repaired: row 1 (another branch), rows 2 to 5 (more than the time left, or they wait for answers).
+Not repaired: rows 2 to 5 (more than the time left, or they wait for answers).

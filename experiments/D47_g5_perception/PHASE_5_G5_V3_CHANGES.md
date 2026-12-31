@@ -37,7 +37,7 @@
 | V3-16 | slip measured against the gripper, `slip.py` with the commanded pose | the pose of the hand always from the joint angles | with aiming the planned hand is up to 1° wrong; this would look like slip | **easier** than the wrong use, same as the right one; no real tour was seen |
 | V3-17 | "calibrated from images"; gate item 1 without a sentence | "from pictures of the cube in arm A's hand with arms … exact"; "knows where the cube is" | P-247; `STEP22_D5_RESULTS.md` section 4 | same; after R1 (words of the dropped line) |
 | V3-18 | §0: "Never tested: … image-based calibration" | R1 not passed, R5, R6, and the cube 0.23 to 0.26 % too small | P-237, P-249, P-273, `STEP25_SIZE_RESULT.md` | same; reports results |
-| V3-19 | S7 and S8b 115-151 h, replacements 53-70 | 134-169 h, replacements 64-85, about 290 at the slowest | D63 `DESIGN.md` section 8 | same (no cap on them; the user is asked again); after tours of G4 |
+| V3-19 | S7 and S8b 115-151 h, replacements 53-70 | 107-143 h by round 4's times, 134-169 by round 3's; replacements 51-85; about 290 at the slowest | D63 `DESIGN.md` section 8 and `s8b_hours_round4_2026-12-31.json` | same (no cap on them; the user is asked again); after tours of G4 |
 | V3-20 | "after PR3", "PR3 is running" | G4's state on 2026-12-31; each run needs the user's yes | P-287 to P-306 | same |
 | V3-21 | seeds 55970-55999 free; 34722-34739 "never rendered" | 55970-55979 for S1; list of the development seeds used so far | R1, R5, R6 and rehearsals | same |
 | V3-22 | 17 work items, most "not started" | 20, with what exists as a draft and on which branch | W-18 (trial), W-19 (60 setups), W-20 (blind test of the slide) are new | same |
@@ -60,7 +60,7 @@ D59's page `BLIND_TEST_SLIDE.md` (branch `g5-d59-rev7`, written 2026-12-24) coun
 | 2026-12-29, 04:09 and before | G4's own programs and the main session | all ten records: both judges and the report of D36 (`a731b61d`, P-287) | unknown. The report `D36_pilot_report/results/pr4_pilot_final.md` contains words like slide or carry slip (found by a search for words that names files only; not opened for this page) |
 | 2026-12-30, 08:43 and after | the author of D69 (G6) | records of round 4; it has a program and a result file on carries (`carry_stop.py`, `results/carries.txt`, names only, not opened) | unknown |
 | 2026-12-30, about 06:57 | the author of this page | the directions of the cube in both hands at the end of each phase, all ten records, for the tilt (`S8A_PREPARATION.md` A2, `09a52729`); the first 500 characters of the field `stages` of s28173 were printed too | no slide was worked out or looked for. The same field holds the places from which it could be worked out |
-| 2026-12-31, 10:59 to 11:12 | the author of this page | start values (`t0`) of all ten; for the choice of a proof tour: number and kinds of operations, angles of aiming, time, retries, end | no |
+| 2026-12-31, 10:57 to 11:12 | the author of this page | start values (`t0`) of all ten; for the choice of a proof tour: number and kinds of operations, angles of aiming, time, retries, end | no |
 
 Others may have read the records; this list does not claim to be complete. The records themselves are public on `main` since 2026-12-29.
 **What follows for the blind test is not decided here** (O-6, question 5).

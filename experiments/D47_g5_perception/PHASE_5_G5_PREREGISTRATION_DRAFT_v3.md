@@ -11,7 +11,7 @@ Written 2026-12-31 on `g5-perception-kickoff` from `09a52729`. UNSCORED. No pict
 - **Decisions on this plan** (`FACT`): the rows "G5-1" to "G5-18" of `G5_RECOMMENDATIONS_2026-12-22_v2_1.md` were to be recorded under P-214. No such row stands in `docs/` on `main` (searched at `40235ea2`). So every design rule here is a `PROPOSAL`, except the 1 mm line that the user dropped (P-247).
 - Used as in v2.1, answers of the coordinator, not of the user, of 2026-12-22: (a) machine-hours accepted in principle, with a fresh estimate before S7; (b) if slip detection fails, G5 stays open and the claim is not narrowed; (c) gate item 4 needs a planner that uses the camera reading.
 - Labels: `FACT`, `DEV` (unscored D47 development measurement, never a validated result), `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. ⟦WAIT: …⟧ = cannot be filled today. ⟦FREEZE: …⟧ = filled at the freeze commit. **W-n** = needed work, §10.
-- Short names: **README** = D47 `README.md`; **D52** = `g5-s2-harness` (`dcdc86ee`); **D54** = `g5-s3-motion` (`89799a98`); **D59** = `g5-d59-rev7` (`dedadccf`); **D63** = `g5-pausing-tour` (`7b003dba`); **d5** = the checker `step22_d5.py` with the settings of commit `585c3edc`; **S8a page** = `S8A_PREPARATION.md`; **PR4** = round 4 of G4, tours 28173 to 28182.
+- Short names: **README** = D47 `README.md`; **D52** = `g5-s2-harness` (`dcdc86ee`); **D54** = `g5-s3-motion` (`89799a98`); **D59** = `g5-d59-rev7` (`dedadccf`); **D63** = `g5-pausing-aim` (made from `g5-pausing-tour`, `7b003dba`, and today's `main`); **d5** = the checker `step22_d5.py` with the settings of commit `585c3edc`; **S8a page** = `S8A_PREPARATION.md`; **PR4** = round 4 of G4, tours 28173 to 28182.
 
 ## 0. Disclosure (read first)
 
@@ -535,11 +535,11 @@ The groups could really fail: nothing is known about the reading rate there.
 | 60 moved setups: 21,120 pictures, verdicts, scores (v2.1: 4,800 pictures, 1.3-1.6) | **8.5** | R6, 25.5 minutes for three |
 | S8a, 660 states with turned, slip and held-out pose frames | 6.2-9.0 | v2.1, never measured; **S2 measures it** |
 | **S8a with its calibrations** | **14.7-17.5**, on a slow day 18.9-22.4 | S8a page A4 |
-| S7, 12 tours (v2.1: 26-35) | 33-42 | D63 `DESIGN.md` section 8, from tours of round 3 |
-| S8b, 36 tours (v2.1: 79-104) | 100-127 | the same |
-| **S7 and S8b together**, compiling and pictures included (v2.1: 115-151) | **134-169** | the same; now with the way back to the start grasp, which v2.1 did not count |
-| Up to 24 replacement tours (v2.1: 53-70) | 64-85 | the same |
-| S7, S8b and all replacements at the slowest speed seen in round 3 | about 290 | the same |
+| S7, 12 tours (v2.1: 26-35) | 27-36; earlier estimate 33-42 | D63 `s8b_hours_round4_2026-12-31.json`, times of round 4's ten tours; earlier: `DESIGN.md` section 8, round 3 |
+| S8b, 36 tours (v2.1: 79-104) | 80-107; 100-127 | the same |
+| **S7 and S8b together**, compiling and pictures included (v2.1: 115-151) | **107-143**; 134-169 | the same; both with the way back to the start grasp, which v2.1 did not count |
+| Up to 24 replacement tours (v2.1: 53-70) | 51-71; 64-85 | the same |
+| S7, S8b and all replacements at the slowest speed seen, in round 3 | about 290 | `DESIGN.md` section 8 |
 
 - **Cap of S8a with its calibrations ⟦OPEN O-8⟧: no number before S2.** The 16 h of v2.1 no longer covers the estimate. After S2: upper end with S2's
   measured times, a quarter more for a slower laptop, one hour for lost steps. Then the user is asked. A run that reaches the cap is INCOMPLETE and cannot pass (§5.3).
@@ -717,7 +717,7 @@ State of 2026-12-31. "Draft" = code with tests on made-up data, on a branch of i
 | W-3 | Pose estimator without the bias; slip test on pairs, across carries too ⟦OPEN O-6, O-9⟧ | `edge_pose.fit_pose` and `slip.py` exist; the slip test was judged on made-up numbers only; then about 40 pairs (320 renders, 5-7 min) | the user's yes for renders | gate item 2 met for colour only; item 5 not met |
 | W-4 | CF4 injection that slips ≥ 2 mm or ≥ 4° without a drop | nothing exists, way unknown; a few short development turns | the user's yes | gate item 5 not met |
 | W-5 | Post-turn test, layer test and metered view 2 at nominal | not done; 22 battery states, ≤ 176 renders, minutes; plus estimates | the user's yes | S2 does not start |
-| W-6 | Executor: hidden part in a separate compartment, a pause for reading, a second plan in the same run, camera hook | draft in D63, eight replacements in the text of `seq_tour.py` of round 3; **to be made again for today's robot**; one development tour (2.2-2.9 h) | G4 sign-off | gate item 4 not met |
+| W-6 | Executor: hidden part in a separate compartment, a pause for reading, a second plan in the same run, camera hook | draft in D63, nine replacements in the text of today's `seq_tour.py`, aiming included; tested without a simulator, switched off, not read by anybody else; one development tour (2.2-2.9 h) | G4 sign-off | gate item 4 not met |
 | W-7 | D54: belief from the first reading, exception off, slip rule with the handoff ban, dummy monitors | draft in D59 (`loop_monitor.py`) | none | H5 fails |
 | W-8 | D52: final settings, sensor model, two-view unit, cells, lines and streams | D52 was built for draft v0 and never ran on real pictures; to be brought to v3, then a first real run | run: the user's yes | S2 cannot be scored |
 | W-9 | White-balance error and vignetting in the sensor model; source check of the values | draft in D59 (`DESIGN_W9_SENSOR.md`); for the offset of 5 DN no source was found | O-7c | no held-out sensor group; S8a cannot be built |
@@ -725,8 +725,8 @@ State of 2026-12-31. "Draft" = code with tests on made-up data, on a branch of i
 | W-11 | Offline planning test: runner and near-solved cell | draft in D59; 60 states, 0.4-0.6 h | the user's yes for renders | H9 rests on tours only; S6 fails |
 | W-12 | Closed-loop trial list, runner, verdict and re-scorer for S7 and S8b | draft in D59, for v2.1 | none for code | S7 and S8b cannot be scored |
 | W-13 | Injections CF1, CF2, CF3, CF5, CF6 and CF7 in executor and renderer | not done (`seq_tour.py` has TF1-TF5 only); a few development turns | G4 sign-off for the executor part | fault block cannot run |
-| W-14 | A plan that ends at the start grasp | draft in D63, without a change to a frozen file (100 of 100 made-up parts); for the old robot | G4 sign-off | no hidden part; gate item 4 not met |
-| W-15 | Proof that the changed executor behaves as in G4: identical `d.ctrl` with the pause | run card in D63: one tour of about 2.2 h, for the old robot | W-6, W-14 | the claim may not name the G4 robot program |
+| W-14 | A plan that ends at the start grasp | draft in D63, without a change to a frozen file (100 of 100 made-up parts). New limit from aiming: a second plan may not begin with a half turn if the first part ends with a receive of arm A (`AIMING_2026-12-31.md`) | G4 sign-off | no hidden part; gate item 4 not met |
+| W-15 | Proof that the changed executor behaves as in G4: identical `d.ctrl` with the pause | **still missing:** the proof tour of D63, about 2 to 2.3 h, needs the user's yes | W-6, W-14 | the claim may not name the G4 robot program |
 | W-16 | Render tools for turned, slipped and near-solved states | partly: `step18_render_plan.py` lists displaced states and slip pairs (R3, R4), never run; turned and near-solved states missing | none for code | S4, S5, S6 and S8a cannot be built |
 | W-17 | Live versions of the static, poison and wrong-declared-start tests | not done; one tour prefix | W-6 | H5 shown for recorded tours only |
 | W-18 | Trial with three setups at 2-3° ⟦OPEN O-5⟧ | the program of R6 with new lists; 0.5 h | Q3 | calibration at S8a's places happens for the first time in the one run of S8a |
@@ -754,12 +754,12 @@ State of 2026-12-31. "Draft" = code with tests on made-up data, on a branch of i
 7. **S8b does not extend the cube pose** beyond G4's verified start range. H11 covers larger offsets on 60 static scenes only.
 8. **The pose limits come from one fingertip pilot** (P-106, 18 runs) and one recorded grasp-error range.
 9. **The simulated target, kinematics and noise model are ideal** in ways that help calibration and reading.
-10. **S7 and S8b are expensive:** 134-169 machine-hours, plus up to 64-85 for replacement tours, on a slow machine about 290 in all.
+10. **S7 and S8b are expensive:** 107-169 machine-hours, plus up to 51-85 for replacement tours, on a slow machine about 290 in all.
 11. Verdict and re-scorer share one author; labels come from the simulator that made the images.
 12. **The checker was developed after a failed test** and has since accepted four calibrations from pictures. How often it refuses good setups on
     pictures is not known (three of three allows 63 %).
 13. **Cameras moved by 2 to 5° were never calibrated.** Without the trial of Q3 the first time is the one run of S8a.
-14. **The new hours come from tours of round 3,** not from the robot with aiming.
+14. **The hours depend on the laptop:** one simulated second took 12.9 s on average in round 4 and 15.9 s in round 3 (11.9 to 20.3 for single tours).
 15. **The cube slides in every carry and nobody knows why.** Calling this normal rests on tours that ended well, not on a test of what 3 to 4 mm do.
 
 ## 12. Limitations to state with any result
