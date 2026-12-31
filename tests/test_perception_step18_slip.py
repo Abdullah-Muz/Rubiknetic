@@ -119,3 +119,40 @@ def test_module_reads_no_simulator_value():
     mods = {a.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Import) for a in n.names}
     mods |= {n.module for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ImportFrom)}
     assert mods == {"numpy", "dataclasses", "__future__"} and "open(" not in src
+
+
+def aimed(images, deg=1.0, extra=0.0, planned=False):
+    """Check point of an aiming hand: hand and cube turned together by ``deg`` about the cube's centre; ``extra``: a true turn of the
+    cube in the hand. ``planned``: the caller gives the planned hand instead of the real one (the mistake)."""
+    centre = G0[0] @ Q0[1] + G0[1]
+    A = exp_so3(np.radians(deg) * G0[0][:, 0])
+    g = (A @ G0[0], A @ (G0[1] - centre) + centre)
+    q = exp_so3([np.radians(extra), 0, 0]) @ Q0[0]
+    return CheckPoint(0, G0 if planned else g, (g[0] @ q, centre), images)
+
+
+def test_an_aiming_hand_is_no_slip_if_its_pose_comes_from_the_joint_angles():
+    m = SlipMonitor()
+    m.update(aimed("a"))
+    d = m.update(aimed("b"))
+    assert d.verdict == OK and d.moved_mm < 1e-9 and d.turned_deg < 1e-5
+    assert abs(m.update(aimed("c", extra=2.0)).turned_deg - 2.0) < 1e-6
+
+
+def test_the_planned_hand_at_one_check_point_looks_like_a_turn_of_the_cube():
+    """Why the plan is the wrong source: 1 deg that is none, and an allowed turn (2 deg) stands at the limit (3 deg)."""
+    m = SlipMonitor()
+    m.update(aimed("a"))
+    assert abs(m.update(aimed("b", planned=True)).turned_deg - 1.0) < 1e-6
+    m = SlipMonitor()
+    m.update(aimed("a"))
+    assert abs(m.update(aimed("b", extra=2.0, planned=True)).turned_deg - 3.0) < 1e-6
+
+
+def test_the_usual_slide_of_a_carry_is_not_known_here():
+    """Plan draft v3, section 2.4: every carry moves the cube by 0.7 to 1.8 mm. This module flags the larger ones; the table of usual
+    slides is a part of D59 and waits for the user's answer (Q5)."""
+    m = SlipMonitor()
+    m.update(cp("a"))
+    assert m.update(cp("b", 1.24)).verdict == OK
+    assert m.update(cp("c", 1.84)).flagged

@@ -4,7 +4,9 @@ Checks: draft v0 is unchanged; draft v1 carries its banner, a numbered change lo
 settings table equals the committed step-14 and step-15b configurations; the development figures quoted in v1 equal the
 committed step-14 rows; the seed sub-blocks are disjoint and inside the block; every recommendation has one log row;
 the `file.md:line` citations of v1 and the recommendations still point at the text they cite. Draft v2 (2026-12-22):
-v1 and the reviewed rows are unchanged; settings, seeds, row format, exact-binomial figures and review coverage of v2."""
+v1 and the reviewed rows are unchanged; settings, seeds, row format, exact-binomial figures and review coverage of v2. Draft v3 (2026-12-31):
+v2.1 is unchanged; banner, settings, seeds, work items, every open rule listed and either asked or marked as open; the numbers it
+quotes from result files."""
 from __future__ import annotations
 
 import hashlib
@@ -280,6 +282,96 @@ def test_response2_covers_every_finding():
 
 def test_v21_line_citations():
     text = _text(V21)
+    alias = {"README": "README.md", "S3 note": "S3_DYNAMIC_READING_DESIGN.md"}
+    names = "|".join(re.escape(n) for n in sorted([*ANCHORS, *alias], key=len, reverse=True))
+    cites = re.findall(rf"(?<![\w/])({names}):(\d+)", text)
+    assert len(cites) >= 7
+    for name, line in cites:
+        f = alias.get(name, name)
+        assert ANCHORS[f][int(line)] in _text(HERE / f).splitlines()[int(line) - 1], (f, line)
+
+
+# ------------------------------------------------------------------------------------------- draft v3 (2026-12-31)
+V3 = HERE / "PHASE_5_G5_PREREGISTRATION_DRAFT_v3.md"
+CHG3, ASK3 = HERE / "PHASE_5_G5_V3_CHANGES.md", HERE / "PHASE_5_G5_V3_QUESTIONS.md"
+V21_SHA256_LF = "1ed8a0fb95aaa300d584d79feaf704b027f844931f9475da44fb434228da8663"      # v2.1 as last committed on 2026-12-22
+REC21_SHA256_LF = "2027b8574c11437963a8ab9272ea9ada771a68045d46a7b5ef4e386df3b5e9ca"
+
+
+def test_v21_is_kept_unchanged():
+    for path, sha in ((V21, V21_SHA256_LF), (REC21, REC21_SHA256_LF)):
+        assert hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == sha
+
+
+def test_v3_banner_settings_seeds_and_work_items():
+    v21, v3 = _text(V21), _text(V3)
+    assert "DRAFT v3 — NOT IN FORCE" in v3.splitlines()[2]
+    settings = [re.findall(r"^\| \w+ \| .+? \|$", x.split("\n## 8. Settings", 1)[1].split("\n## 9.", 1)[0], flags=re.M) for x in (v21, v3)]
+    assert settings[0] == settings[1] and len(settings[1]) > 50
+    sec = v3.split("### 3.5 Seeds", 1)[1].split("### 3.6", 1)[0]
+    rows = re.findall(r"^\s*\| (\d{5})-(\d{5}) \|[^|]*\| (?:(\d+) \+ (\d+)|none) \|", sec, flags=re.M)
+    assert rows[0][0] == "54000" and rows[-1][1] == "55999"
+    assert all(int(b[0]) == int(a[1]) + 1 for a, b in zip(rows, rows[1:]))
+    assert all(int(n) + int(r) <= int(b) - int(a) + 1 for a, b, n, r in rows if n)
+    work = [int(n) for n in re.findall(r"^\| W-(\d+) \|", v3, flags=re.M)]
+    assert work == list(range(1, 21))
+    assert {int(n) for n in re.findall(r"W-(\d+)", v3)} == set(work)
+
+
+def test_v3_hypotheses_and_their_numbers_are_those_of_v21():
+    pick = lambda x: re.findall(r"^\| H\d+x? .*\|$", _text(x), flags=re.M)  # noqa: E731
+    assert pick(V3) == pick(V21) and len(pick(V3)) == 12          # ten hypotheses, two rows of section 6.2
+
+
+def test_v3_every_open_rule_is_listed_and_asked_or_marked():
+    v3, ask = _text(V3), _text(ASK3)
+    listed = {int(o): q for o, q in re.findall(r"^\| O-(\d+) \|.*\| ([^|]*) \|$", v3, flags=re.M)}
+    assert list(listed) == list(range(1, 10))
+    body = v3.split("### 9.2 Open rules", 1)[0]
+    used = {int(o) for m in re.findall(r"⟦OPEN ([^⟧]*)⟧", body) for o in re.findall(r"O-(\d+)", m)}
+    assert used == set(listed)
+    for m in re.findall(r"⟦OPEN ([^⟧]*)⟧", v3):                            # a mark that names a question names the right one
+        for o, q in re.findall(r"^O-(\d+), (Q\d)", m):
+            assert f"**{q}**" == listed[int(o)], m
+    asked = sorted(q for v in listed.values() for q in re.findall(r"\*\*Q(\d)\*\*", v))
+    quoted = re.findall(r"^> \*\*(\d)\. ", ask, flags=re.M)
+    assert asked == quoted == [str(i) for i in range(1, 7)]
+    assert ask.count("> - **I recommend") == 6 and ask.count("> - **Strongest objection:**") == 6
+
+
+def test_v3_change_table_is_complete():
+    text = _text(CHG3)
+    ids = [int(n) for n in re.findall(r"^\| V3-(\d+) \|", text, flags=re.M)]
+    assert sorted(ids) == list(range(1, len(ids) + 1)) and len(ids) == 25
+    first = text.split("## 1. ", 1)[1].split("## 2. ", 1)[0]
+    for row in re.findall(r"^\| V3-\d+ \|.*$", first, flags=re.M):
+        cells = [c.strip() for c in row.strip("| ").split(" | ")]
+        assert len(cells) == 7 and re.search("easier|harder|same|both", cells[4]), row
+        assert re.search(r"yes|no\b|after|look", cells[5]), row
+
+
+def test_v3_numbers_equal_the_result_files():
+    v3 = _text(V3)
+    acc = [r["truth"] for r in _rows("results_step22_count.json") if r["d5"] == "CALIBRATED"]
+    broken = [x for x in acc if not x["plan_camera_lines_met"]]
+    place = [x for x in broken if max(x["camera_position_mm"]) > 1.0]
+    assert (len(acc), len(broken), len(place)) == (69, 14, 13)
+    assert "Of 69\n  made-up setups that d5 accepted, 14 break at least one of the five: 13 the 1 mm line, 1 only another one" in v3
+    r5 = json.loads(_text(HERE / "results_step23_r5_score.json"))
+    r6 = json.loads(_text(HERE / "results_step24_r6.json"))["rigs"]
+    assert f"{r5['values']['cube_120_mm']:.3f}" == "0.042" and "at most 0.042 mm off" in v3
+    assert [f"{r['values']['cube_120_mm']:.3f}" for r in r6] == ["0.032", "0.043", "0.038"] and "0.032, 0.043 and 0.038 mm" in v3
+    assert r5["lines"] == {"cube_120_mm": .35, "sticker_mean_shift_px": 3.0, "sticker_residual_px": .5, "silhouette_p99_px": 2.0}
+    src = _text(HERE / "step22_d5.py")
+    for field, value in (("quarter_px", "0.20"), ("repeat_px", "0.55"), ("cube_mm", "0.15"), ("size_pct", "0.5")):
+        assert re.search(rf"^    {field}: float = {re.escape(value)}\b", src, flags=re.M), field
+        assert f"above {value}" in v3
+    assert f"{_tail(60, 54, .95):.2f} {_tail(60, 54, .90):.2f}" == "0.97 0.61" and "0.97 if d5 refuses 5 %" in v3
+    assert f"{_tail(40, 38, .95):.2f}" == "0.68"
+
+
+def test_v3_line_citations():
+    text = _text(V3)
     alias = {"README": "README.md", "S3 note": "S3_DYNAMIC_READING_DESIGN.md"}
     names = "|".join(re.escape(n) for n in sorted([*ANCHORS, *alias], key=len, reverse=True))
     cites = re.findall(rf"(?<![\w/])({names}):(\d+)", text)
