@@ -1,6 +1,6 @@
 # Run card: the 30 scored plans, their gaps, the scored list (steps 4 to 7 of `FREEZE_PROCEDURE_R4.md`)
 
-2026-12-31, second version. **Not started and not approved** (P-303 names the scored plans as not approved). It computes plans; no tour flies, nothing is frozen. Tried only with stand-ins for the planner; read by a second reader (`REVIEW_R4.md`, "Reading before the 30 plans"), block 2 is his.
+2026-12-31, second version. **Not started and not approved** (P-303 names the scored plans as not approved). It computes plans; no tour flies, nothing is frozen. Tried from block 0 to block 4 with made-up plans, plan list and gaps, the other programs real: Ctrl-C, an error of our own, a killed worker, a power cut, a plan that touches, a gap below 5 mm. No real plan or gap was made with it. Read by a second reader (`REVIEW_R4.md`, "Reading before the 30 plans"), block 2 is his.
 
 **Before:** the user's yes, with its row in the log; steps 2 and 3 on `main`; no other computing job of this project. **Where:** one visible WSL window (Ubuntu-24.04) in `/mnt/c/dev/Rubiknetic`, on `main`, up to and including step 10 always this same folder. **Until step 7 is done nobody merges, switches or edits in this folder:** a later piece would load the changed program. **How long:** step 4 about 6.5 to 7 hours alone, beside heavy work up to twice that (`INFERENCE`: 751 s per plan in round 4, one process, about 0.7 GB), steps 5 and 6 about 20 minutes (9 to 13 s per plan and grip), step 7 seconds. Set the computer to never sleep while plugged in.
 

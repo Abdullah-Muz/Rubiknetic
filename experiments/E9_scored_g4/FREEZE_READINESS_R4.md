@@ -17,6 +17,7 @@ Details: `patches/APPLY_ORDER_R4.md` (patches, frozen list, tests), `patches/r4/
 - **The freeze tests can now reach "0 failed, 0 skipped".** Before, they could not, on `main` either: three files prove that they load no MuJoCo, which cannot hold beside files that load it. They get a process of their own; the skipped test of a branch that no longer exists now asks today's program. Two tests would have failed only after the freeze, because the scored list then exists; every trial now runs with stand-ins for it.
 - **No verdict of the 36 recorded tours changes**, and both judges agree on all of them, also with every waiting patch applied. **No file that moves the robot changes.**
 - **The way back** if the freeze breaks off was tried with git: plans, list and gaps get commits of their own first. The version before would have deleted the 30 plans.
+- **The finished text can be checked before the freeze:** `make_prereg_text.py final` finds every change outside the open places (step 12 of the procedure).
 - **D-3's kit** measures its gaps with the programs that will be frozen, and its tests run on frozen code, too.
 - The first scored start is refused if MuJoCo, numpy, scipy, Python or one of the 41 shape and table files is not round 4's.
 
@@ -40,7 +41,7 @@ Yes to all six rules, word for word in the log and in the draft: next draw if ar
 
 ## The next question to the user
 
-**May the 30 scored plans be made?** Only plans, their gaps and the list; no tour flies. About 7 hours in one window (`patches/r4/RUN_CARD_PLANS_R4.md`). *Recommended:* yes, after `g4-freeze-steps23` is on `main`. *Strongest objection:* from then on the tours are known; if the rules change after that, the text must say so. If a gap is below 5 mm he is asked again: all 30, or stop.
+**May the 30 scored plans be made?** Only plans, their gaps and the list; no tour flies. About 7 hours in one window (`patches/r4/RUN_CARD_PLANS_R4.md`). *Recommended:* yes, after `g4-freeze-steps23` is on `main` (read by a second reader: "may be merged"; the card's block 2 is his). *Strongest objection:* from then on the tours are known; if the rules change after that, the text must say so. If a gap is below 5 mm he is asked again: all 30, or stop.
 After that, each by itself: the freeze, the planned-fault tours, the scored run.
 
 To be told, no question: the freeze tests run as six processes instead of four; the start of the scored run is checked against round 4's versions and shapes.
