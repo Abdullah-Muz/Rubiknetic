@@ -314,7 +314,7 @@ def test_v3_banner_settings_seeds_and_work_items():
     assert all(int(b[0]) == int(a[1]) + 1 for a, b in zip(rows, rows[1:]))
     assert all(int(n) + int(r) <= int(b) - int(a) + 1 for a, b, n, r in rows if n)
     work = [int(n) for n in re.findall(r"^\| W-(\d+) \|", v3, flags=re.M)]
-    assert work == list(range(1, 21))
+    assert work == list(range(1, 22))
     assert {int(n) for n in re.findall(r"W-(\d+)", v3)} == set(work)
 
 
@@ -332,17 +332,19 @@ def test_v3_every_open_rule_is_listed_and_asked_or_marked():
     assert used == set(listed)
     for m in re.findall(r"⟦OPEN ([^⟧]*)⟧", v3):                            # a mark that names a question names the right one
         for o, q in re.findall(r"^O-(\d+), (Q\d)", m):
-            assert f"**{q}**" == listed[int(o)], m
+            assert listed[int(o)].startswith(f"**{q}**"), m
     asked = sorted(q for v in listed.values() for q in re.findall(r"\*\*Q(\d)\*\*", v))
     quoted = re.findall(r"^> \*\*(\d)\. ", ask, flags=re.M)
     assert asked == quoted == [str(i) for i in range(1, 7)]
     assert ask.count("> - **I recommend") == 6 and ask.count("> - **Strongest objection:**") == 6
+    for part in re.split(r"^> \*\*\d\. ", ask, flags=re.M)[1:]:           # every question says whether a yes makes passing easier or harder
+        assert re.search(r"makes passing (much )?(easier|harder)|A yes does both", part), part[:80]
 
 
 def test_v3_change_table_is_complete():
     text = _text(CHG3)
     ids = [int(n) for n in re.findall(r"^\| V3-(\d+) \|", text, flags=re.M)]
-    assert sorted(ids) == list(range(1, len(ids) + 1)) and len(ids) == 26
+    assert sorted(ids) == list(range(1, len(ids) + 1)) and len(ids) == 30
     first = text.split("## 1. ", 1)[1].split("## 2. ", 1)[0]
     for row in re.findall(r"^\| V3-\d+ \|.*$", first, flags=re.M):
         cells = [c.strip() for c in row.strip("| ").split(" | ")]
@@ -379,3 +381,14 @@ def test_v3_line_citations():
     for name, line in cites:
         f = alias.get(name, name)
         assert ANCHORS[f][int(line)] in _text(HERE / f).splitlines()[int(line) - 1], (f, line)
+
+
+def test_v3_the_plan_the_changes_and_the_questions_say_the_same_about_a_failed_s1_and_the_table_of_slides():
+    v3, chg, ask = _text(V3), _text(CHG3), _text(ASK3)
+    choice = _text(HERE / "BLIND_TEST_SLIDE_CHOICE_DRAFT.md")
+    assert "**That holds until the user has answered.**" in v3 and "the old plan says that the camera part has failed" in ask
+    assert "**easier,** twice" in chg and "which allowed repeats" not in chg
+    assert "simulator's true cube poses" in v3 and "simulation's true positions, not from cameras" in ask and "narrower" in ask
+    for text in (v3, chg, ask):
+        assert "BLIND_TEST_SLIDE_CHOICE_DRAFT.md" in text
+    assert "Nobody has chosen" in choice and "before the first scored tour of G4 flies" in choice

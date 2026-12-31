@@ -14,7 +14,7 @@ v3 is a draft and not in force. Read, not run, unless it says so. No simulation,
 | 4 | Render plan of step 18 (`step18_render_plan.py`) | here | names the whole block 34722 to 34739 as fresh; twelve of the 18 seeds are used. **Repaired beside it:** `dev_seeds.py` names used and free ones and refuses a used one. Left: slip pairs (R4) have no carry | Q6 for the pairs | 0.75 |
 | 5 | Turned and near-solved states (W-16) | missing | nothing draws them | no | 1.5 to 2 |
 | 6 | Slip test `slip.py` | here | (a) text asked for the commanded hand: **repaired today, section 3**; (b) knows no usual slide, so it flags the larger ones; the table is in D59 | Q5 for (b) | 0.5 |
-| 7 | Table of usual slides (`expected_slide.py`) and its blind test | `g5-d59-rev7` | refuses every robot program but round 3's, on purpose. The choice "new table or same table" had to be written before PR4's records were opened, and was not | **yes:** Q5, and how the blind test is saved | 0.5 to 1 |
+| 7 | Table of usual slides (`expected_slide.py`) and its blind test | `g5-d59-rev7` | refuses every robot program but round 3's, on purpose. The choice "new table or same table" had to be written before PR4's records were opened, and was not | **yes:** Q5, and the choice in `BLIND_TEST_SLIDE_CHOICE_DRAFT.md`, before G4's first scored tour | 0.5 to 2 |
 | 8 | Closed loop: list, runner, judges (D59) | `g5-d59-rev7` | written for v2.1; code list of the registered form not filled; switch for "completed" is off; does not report the tilt before a turn; words of the claim | Q5, Q6 for the switch; the rest no | 1 to 2 |
 | 9 | Monitor D54 itself | `g5-s3-motion` | start belief from the declared start, exception on, no slip rule. D59 wraps it without changing it | no: use D59's | 0 |
 | 10 | Recorder for the tour of W-10 | D54 `recorded.py`, G4 side | planned for s28158 of round 2. For today's robot it must store joint angles at every check point | Q4 | 1, then 3 of the machine |
@@ -22,7 +22,8 @@ v3 is a draft and not in force. Read, not run, unless it says so. No simulation,
 | 12 | White balance and dark corners | `g5-d59-rev7` | fits v3, stands on another branch; sign rule is O-7c | O-7c | 0.25 |
 | 13 | `test_g5_prereg_docs.py` | here | did not know v3, and did not hold v2.1 fixed: **repaired today** | no | done |
 | 14 | Rows G5-8, G5-13, G5-14 and those on S1 and slip in `G5_RECOMMENDATIONS_2026-12-22_v2_1.md` | here | describe v2.1. None of the 18 rows was ever entered in the log | all answers | 0.5 |
-| | **Sum of what is left** | | | | **about 12 to 17** |
+| 15 | Measurement for carries (W-21): hand poses of each kind of carry, pairs of pictures, the two lines | missing | v3 §2.4, 0.20 mm and 0.25 degrees | Q6; the user's yes for pictures | 1 to 1.5 |
+| | **Sum of what is left** | | | | **about 13 to 19** |
 
 Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old versions of this one. Bringing them together is in no row above: 1 to 2 hours, and it touches no frozen file as far as read.
 
@@ -46,3 +47,15 @@ Four branches (D52, D54, D59, D63) carry parts of G5 and were started from old v
 | Used and free development seeds in one place, with a test against the result files and v3 | `dev_seeds.py`, `tests/test_perception_dev_seeds.py` |
 
 Not repaired: rows 2, 3, 5 and the rest of row 4 (more than the time left, or they wait for answers).
+
+## 4. Tests that still have to run (2026-12-31; the laptop was on battery)
+
+In WSL, one at a time, MuJoCo blocked. `PY=/home/fwdev/.venvs/rubiknetic/bin/python`; `BLOCK="import sys; sys.modules['mujoco'] = None; import pytest; sys.exit(pytest.main(sys.argv[1:]))"`.
+
+| What | Command | Time |
+|---|---|---|
+| the pausing tour, one whole run of all 69 | `cd /mnt/c/dev/Rubiknetic_wt_pausing_aim; OMP_NUM_THREADS=1 PYTHONPATH=src nice -n 19 $PY -B -c "$BLOCK" -p no:cacheprovider experiments/D63_pausing_tour/test_d63_pausing.py` | 7 to 20 minutes |
+| the aiming tests in their last form, all 45 | the same with `test_d63_aim.py` | 3 to 6 minutes |
+| the compiler cut out, made-up arm | the same with `test_d63_compile_ends.py` | not known |
+| **with G4's planner, so only after a yes:** the strict form of the pause with planned parts | the same with `test_d63_fit.py`, then `test_review_d63_2.py`, then `test_d63_return_home.py` | not known, minutes each |
+| slip test and isolation after today's text change (ran and passed at `37d64b1b`) | `cd /mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff; OMP_NUM_THREADS=1 PYTHONPATH=src nice -n 19 $PY -B -c "$BLOCK" -p no:cacheprovider tests/test_perception_step18_slip.py tests/test_perception_no_leaks.py` | below 1 minute |
