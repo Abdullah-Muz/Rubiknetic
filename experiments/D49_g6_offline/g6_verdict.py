@@ -606,23 +606,40 @@ class JudgedTrial(dict):
     says NOT_CHECKABLE, and the solve fails. ``flown_as`` is the round as the judge knows it: G4 exempts D10, PR2 and PR3 by name, because they
     flew before aiming; a solve of G6 is never exempt, whatever its record calls itself. Only tests on those old records name the old round."""
     aim_angles: dict | None = None
+    unreadable: str | None = None        # why the plan file could not be read just now (locked, input/output error); not: missing or altered
 
 
 def with_angles(out, manifest: dict, t: dict, rec, plan_root) -> JudgedTrial:
     """The solve ``t`` with the expected angles of ITS plan: the file of the trial list, or with a camera start the plan of the attempt that
-    wrote the record. The file must still have the registered SHA-256."""
+    wrote the record. The file must still have the registered SHA-256. Missing, altered or without usable content: no angles, a failure.
+    There, but not readable now: ``unreadable``; the callers then decide nothing (second reading, finding 3)."""
     import hashlib
+    import json
 
     import g6_camera_run as CR
     j = JudgedTrial(t)
     try:
         b, root = CR.bound_trial(Path(out), manifest, t, rec, plan_root)
-        f = Path(root) / b["plan"]
-        if hashlib.sha256(f.read_bytes()).hexdigest() == b["plan_sha256"]:
-            j.aim_angles = RO.aim_check().expected_of_file(f)
-    except (OSError, ValueError, KeyError, TypeError):
-        pass                                             # no angles: NOT_CHECKABLE, a failure
+        if CR.CS.is_camera(manifest) and not b["plan"]:                    # the start file gave no plan: missing, or not readable now?
+            (CR.attempt_folder(Path(out), (t["exp"], t["tid"]), int(rec["g6"]["camera"]["attempt"])) / "START.json").read_bytes()
+        data = (Path(root) / b["plan"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() == b["plan_sha256"]:
+            j.aim_angles = RO.aim_check().expected(json.loads(data))
+    except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
+        pass                                             # missing: no angles, NOT_CHECKABLE, a failure
+    except OSError as e:
+        j.unreadable = f"{type(e).__name__}: {e}"
+    except (ValueError, KeyError, TypeError):
+        pass
     return j
+
+
+ANGLES_ONLY = ("[8 aim] NOT_CHECKABLE", "[8 thresholds] NOT_CHECKABLE: the angles were not compared")
+
+
+def only_angles_missing(ev: dict) -> bool:
+    """The solve fails for nothing but the angles that could not be worked out."""
+    return bool(ev["failures"]) and all(x.startswith(ANGLES_ONLY) for x in ev["failures"])
 
 
 def aim_failures(rec: dict, trial, flown_as: str) -> list[str]:

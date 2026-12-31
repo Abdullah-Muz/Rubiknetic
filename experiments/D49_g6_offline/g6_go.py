@@ -273,7 +273,10 @@ def earlier_set(s: dict, then: dict, base: Path = HERE.parents[1]) -> dict:
                 if _sha(data) != x.get("record_sha256"):
                     raise ValueError("altered")
                 rec = json.loads(data)
-                e = V.evaluate_solve(rec, V.with_angles(run["folder"], whole, man[k], rec, base))
+                j = V.with_angles(run["folder"], whole, man[k], rec, base)
+                if j.unreadable:
+                    raise OSError(j.unreadable)       # not counted as failed: listed as not readable
+                e = V.evaluate_solve(rec, j)
                 solves.append({"tid": k[1], **dict(zip(SAME, _key(man[k]))), "record": True, "solved": bool(e["pass"]), "ops": sum(y["exposed"] for y in e["exposures"].values()),
                                "failed_ops": sum(y["failed"] for y in e["exposures"].values())})
             except (OSError, ValueError, KeyError, TypeError) as err:
@@ -544,7 +547,10 @@ def _solves(doc: dict, run: dict, reg_path: Path, base: Path, lines: list[dict],
             rec = json.loads(data)
             if ((rec.get("g6") or {}).get("camera") or {}).get("stand_in"):
                 raise Refused(f"{k[1]}: read or planned by a stand-in of G5: a test, never a preparation solve")
-            e = V.evaluate_solve(rec, V.with_angles(out, doc, t, rec, base))["exposures"]
+            try:
+                e = V.evaluate_solve(rec, X.readable(V.with_angles(out, doc, t, rec, base)))["exposures"]
+            except X.Refusal as err:
+                raise Refused(f"{out.name}: {err}") from err
             s.update(record_sha256=_sha(data), ops=sum(x["exposed"] for x in e.values()), failed_ops=sum(x["failed"] for x in e.values()),
                      solved=p["pass"] is True, hold=rec.get("hold", t["hold"]))
             ops, failed = ops + s["ops"], failed + s["failed_ops"]

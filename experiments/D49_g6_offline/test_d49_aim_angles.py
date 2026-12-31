@@ -176,3 +176,82 @@ def test_both_scorers_say_the_same_about_the_angles(tmp_path):
         second = RS.aim_problem(tmp_path, {}, trial, r, root)
         assert (bool(first), second is not None) == (bad, bad), (i, first, second)
     assert RS.aim_problem(tmp_path, {}, t, rec, None).startswith("NOT_CHECKABLE")                    # no root: nothing compared, never good
+
+
+# ---- a plan file that cannot be read just now (second reading, finding 3) ----------------------------------------------------------------
+@pytest.fixture
+def locked(monkeypatch):
+    """Plan files whose reading fails, as with a file that another program holds. A set of names."""
+    names, real = set(), RO.Path.read_bytes
+
+    def read(self):
+        if self.name in names and self.exists():
+            raise PermissionError(13, "locked", str(self))
+        return real(self)
+    monkeypatch.setattr(RO.Path, "read_bytes", read)
+    return names
+
+
+def test_a_plan_that_cannot_be_read_now_is_neither_missing_nor_altered(tmp_path, locked):
+    rec, t = solve(TIDS[0])
+    good = V.with_angles(RO.REPO, {}, t, rec, RO.REPO)
+    assert good.unreadable is None and good.aim_angles
+    locked.add(RO.Path(t["plan"]).name)
+    j = V.with_angles(RO.REPO, {}, t, rec, RO.REPO)
+    assert j.aim_angles is None and "PermissionError" in j.unreadable
+    e = V.evaluate_solve(rec, j)
+    assert not e["pass"] and V.only_angles_missing(e)
+    worse = copy.deepcopy(rec)
+    worse["residual_end_max_deg"] = 9.0
+    assert not V.only_angles_missing(V.evaluate_solve(worse, j))
+    missing = V.with_angles(tmp_path, {}, t, rec, tmp_path)
+    altered = V.with_angles(RO.REPO, {}, {**solve(TIDS[1])[1], "plan_sha256": "0" * 64}, rec, RO.REPO)
+    assert missing.unreadable is None and altered.unreadable is None and missing.aim_angles is None and altered.aim_angles is None
+
+
+def test_stage_r_is_not_stopped_for_good_by_a_plan_that_cannot_be_read_now(tmp_path, monkeypatch, locked):
+    """Nine of ten failed, the tenth passed, and its plan is locked for a moment: no stop is written, no solve begun, no verdict given."""
+    import g6_exec as X
+    import g6_pose_rescore as PR
+    trials, last = [], TIDS[9]
+    (tmp_path / "G6").mkdir()
+    for tid in TIDS:
+        rec, t = solve(tid)
+        if tid != last:
+            rec["residual_end_max_deg"] = 9.0
+        (tmp_path / "G6" / f"{tid}.json").write_text(json.dumps(rec), encoding="utf-8")
+        trials.append(t)
+    doc, written = {"mode": "scored", "trials": trials}, []
+    monkeypatch.setattr(PR, "run_failures", lambda out, d: {})
+    monkeypatch.setattr(X, "startable", lambda ts, *a: list(ts))
+    monkeypatch.setattr(X, "stage_r_stop_applies", lambda d: True)
+    monkeypatch.setattr(X.GI, "declare_stop", lambda *a: written.append(a))
+    ask = lambda: X.stage_r_stop_now(tmp_path, doc, tmp_path / "reg", "a", [], lambda s: None, RO.REPO)  # noqa: E731
+    ask()                                                                                       # readable: the tenth passed, no stop
+    locked.add(RO.Path(trials[9]["plan"]).name)
+    with pytest.raises(X.Interrupted, match="not decided"):
+        ask()
+    with pytest.raises(X.Refusal, match="nothing is decided"):
+        X.first_ten_failed(tmp_path, doc, tmp_path / "reg", RO.REPO)
+    assert written == []
+    locked.clear()
+    locked.add(RO.Path(trials[0]["plan"]).name)                                                  # a solve that failed anyway needs no plan to be failed
+    ask()
+    trials[9]["plan_sha256"] = "0" * 64                                                          # altered stays failed: now all ten are
+    with pytest.raises(X.StageRStopped):
+        ask()
+    assert len(written) == 1
+
+
+def test_the_verdict_and_the_go_rule_refuse_instead_of_counting_a_failure(tmp_path):
+    import inspect
+
+    import g6_exec as X
+    import g6_go as GO
+    j = V.JudgedTrial(tid="x")
+    assert X.readable(j) is j
+    j.unreadable = "PermissionError"
+    with pytest.raises(X.Refusal, match="ask again"):
+        X.readable(j)
+    assert "readable(V.with_angles(" in inspect.getsource(X.run_verdict) and "X.readable(V.with_angles(" in inspect.getsource(GO._solves)
+    assert "if j.unreadable" in inspect.getsource(GO.earlier_set)
