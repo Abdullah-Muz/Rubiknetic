@@ -369,7 +369,7 @@ def test_both_scorers_apply_the_same_failure_id():
     assert RS._with_pose(s, None) is s
     src = {f: (HERE / f).read_text(encoding="utf-8") for f in ("g6_exec.py", "g6_combined.py", "g6_rescore.py")}
     assert "PR.with_pose(V.evaluate_solve(recs[k], t), pose.get(k))" in src["g6_exec.py"]
-    assert "RS.rescore(out, reg, run_stopped=run_stopped, pose=pose, registry=preg)" in src["g6_combined.py"]
+    assert "RS.rescore(out, reg, run_stopped=run_stopped, pose=pose, registry=preg, plan_root=root)" in src["g6_combined.py"]
     assert "_with_pose(score_record(recs[k], byk[k]), (pose or {}).get(k))" in src["g6_rescore.py"]
 
 

@@ -78,7 +78,7 @@ def combined_verdict(out, trials, plan_root=None, run_stopped=None, primary=None
     if primary is None:
         primary = X.run_verdict(out, reg, root, run_stopped=run_stopped, **primary_kw)
     pose = PR.run_failures(out, reg)                 # N2 (draft v3.1): not solved without a complete, agreeing pose log
-    rs = RS.rescore(out, reg, run_stopped=run_stopped, pose=pose, registry=preg)
+    rs = RS.rescore(out, reg, run_stopped=run_stopped, pose=pose, registry=preg, plan_root=root)
     cmp = RS.compare(primary, rs)
     status = "INVALID" if registry_problems else cmp["combined_status"]
     differs = sorted("/".join(k) for k, x in pose.items() if x.startswith("pose log DIFFERS"))

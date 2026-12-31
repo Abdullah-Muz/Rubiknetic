@@ -38,7 +38,7 @@ def test_a_tour_of_todays_robot_passes_with_the_angles_of_its_plan_and_never_wit
     assert r["pass"], r["failures"]
     for trial in (None, t, {**t, "aim_angles": rec["aim"]["angles_deg"]}):       # nobody can bring the angles along in a list
         r = V.evaluate_solve(rec, trial)
-        assert not r["pass"] and len(r["failures"]) == 1 and NOT_COMPARED in r["failures"][0], r["failures"]
+        assert not r["pass"] and [x.split("]")[0] for x in r["failures"]] == ["[8 thresholds", "[8 aim"] and NOT_COMPARED in r["failures"][0], r["failures"]
 
 
 def test_a_plan_that_is_missing_altered_or_unreadable_gives_no_angles(tmp_path):
@@ -94,3 +94,85 @@ def test_the_verdict_and_the_stop_of_stage_r_hand_the_angles_over():
     import g6_go as GO
     for f in (X.run_verdict, X.first_ten_failed, GO._solves, GO.earlier_set):
         assert "with_angles(" in inspect.getsource(f), f.__name__
+
+
+# ---- the second reckoning (g6_rescore) ------------------------------------------------------------------------------------------------
+def test_three_reckonings_give_the_same_angles_on_every_stored_plan():
+    """G4's judge, the robot's own program and the second scorer were written separately; on every compiled plan of the repository (rounds and
+    batches) the first and the last agree to all four decimals."""
+    import g6_rescore as RS
+    N = json.loads(RS.AIM_NUMBERS.read_bytes())["fixed_numbers"]
+    seen = angles = 0
+    for f in sorted((RO.REPO / PLANS).parent.glob("*/seq_*.json")):
+        plan = json.loads(f.read_text(encoding="utf-8"))
+        if plan.get("fail") is not None or not plan.get("ops"):
+            continue
+        want = RO.aim_check().expected(plan)
+        assert RS.aim_from_plan(plan, N) == want, f.name
+        seen, angles = seen + 1, angles + len(want)
+    assert seen >= 40 and angles >= 40, (seen, angles)
+    for tid in TIDS:                                                              # and what the robot itself used in round 4
+        rec, t = solve(tid)
+        assert RS.aim_from_plan(json.loads((RO.REPO / t["plan"]).read_bytes()), N) == rec["aim"]["angles_deg"]
+
+
+def test_the_second_reckoning_follows_every_fixed_number():
+    """Change any fixed number that a plan uses: both reckonings must move together."""
+    import g6_rescore as RS
+    N = json.loads(RS.AIM_NUMBERS.read_bytes())["fixed_numbers"]
+    plans = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((RO.REPO / PLANS).glob("seq_*.json"))]
+    first, moved = [RO.aim_check().expected(p) for p in plans], 0
+
+    def leaves(x, path=()):
+        if isinstance(x, (dict, list)):
+            for k, v in (x.items() if isinstance(x, dict) else enumerate(x)):
+                yield from leaves(v, (*path, k))
+        elif isinstance(x, float):
+            yield path
+    for path in leaves({k: v for k, v in N.items() if k not in ("start_direction_of_the_hand", "learnt_from")}):
+        M = copy.deepcopy(N)
+        box = M
+        for k in path[:-1]:
+            box = box[k]
+        box[path[-1]] += 0.05
+        a, b = [RO.aim_check().expected(p, M) for p in plans], [RS.aim_from_plan(p, M) for p in plans]
+        assert a == b, path
+        moved += a != first
+    assert moved >= 20
+    general = copy.deepcopy(N)                                                    # slopes as tables by side, as the file may hold them
+    for q in ("half_turn", "quarter_turn"):
+        general[q]["slope"] = {s: [[-1.1, 0.2, 0.1], [0.05, -0.9, 0.0], [0.1, 0.3, -0.7]] for s in ("+x", "+y", "-y")}
+        general[q]["push"]["+x'"] = [0.0, -0.2, 0.3]
+    assert [RO.aim_check().expected(p, general) for p in plans] == [RS.aim_from_plan(p, general) for p in plans]
+
+
+def test_the_second_scorer_holds_the_registered_number_and_imports_nothing_of_the_first():
+    import ast
+
+    import g6_rescore as RS
+    assert RS.AIM_NUMBERS_SHA256 == RO.criteria().AIM_NUMBERS_SHA256 == RO.aim_check().REGISTERED and "8 aim" in RS.RESCORE_SCOPE
+    assert RS.AIM_MAX_DEG == RO.criteria().AIM_LIMIT_DEG
+    tree = ast.parse((RO.HERE / "g6_rescore.py").read_text(encoding="utf-8"))
+    names = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+    assert not {x for x in names if "aim" in x or "criteria" in x}
+
+
+def test_both_scorers_say_the_same_about_the_angles(tmp_path):
+    import g6_rescore as RS
+    rec, t = solve(TIDS[0])
+    _, other = solve(TIDS[1])
+    k = next(iter(rec["aim"]["angles_deg"]))
+
+    def change(f):
+        r = copy.deepcopy(rec)
+        f(r)
+        return r
+    cases = [(rec, t, RO.REPO, False), (rec, {**t, **{q: other[q] for q in ("plan", "plan_sha256")}}, RO.REPO, True), (rec, t, tmp_path, True), (rec, {**t, "plan_sha256": "0" * 64}, RO.REPO, True),
+             (change(lambda r: r["aim"]["angles_deg"][k].__setitem__(1, 0.5)), t, RO.REPO, True), (change(lambda r: r["aim"]["angles_deg"].pop(k)), t, RO.REPO, True),
+             (change(lambda r: r.pop("aim")), t, RO.REPO, True), (change(lambda r: r["online_rules"].pop("aim")), t, RO.REPO, True),
+             (change(lambda r: r["online_rules"].update(aim="0" * 64)), t, RO.REPO, True), (change(lambda r: r.update(void=True)), t, RO.REPO, False)]
+    for i, (r, trial, root, bad) in enumerate(cases):
+        first = [x for x in judge(r, trial, root)["failures"] if x.startswith("[8 aim]")]
+        second = RS.aim_problem(tmp_path, {}, trial, r, root)
+        assert (bool(first), second is not None) == (bad, bad), (i, first, second)
+    assert RS.aim_problem(tmp_path, {}, t, rec, None).startswith("NOT_CHECKABLE")                    # no root: nothing compared, never good

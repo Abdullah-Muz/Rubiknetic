@@ -363,7 +363,7 @@ def evaluate_solve(rec, trial: dict | None = None, *, flown_as: str = "G6") -> d
         failures = [_f("5.1 harness", f"fault injection {rec.get('fault')} in a G6 solve record")]
     else:
         failures = []
-    failures += C.integrity(rec) + C.thresholds_in_force(rec, getattr(trial, "aim_angles", None), flown_as) + hidden_reset(rec)
+    failures += C.integrity(rec) + C.thresholds_in_force(rec, getattr(trial, "aim_angles", None), flown_as) + aim_failures(rec, trial, flown_as) + hidden_reset(rec)
     void = rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted"))
     if not void:
         failures += C.all_turns(rec, clean=True) + C.handoff_criteria(rec, clean=True) + g6_tour(rec, trial)
@@ -623,3 +623,16 @@ def with_angles(out, manifest: dict, t: dict, rec, plan_root) -> JudgedTrial:
     except (OSError, ValueError, KeyError, TypeError):
         pass                                             # no angles: NOT_CHECKABLE, a failure
     return j
+
+
+def aim_failures(rec: dict, trial, flown_as: str) -> list[str]:
+    """The angles once more under an id of their own, "8 aim". G4's judge files them under "8 thresholds" with all other settings, which the
+    second scorer does not judge; it does judge the angles (``g6_rescore.aim_problem``), so both must say the same about "8 aim"."""
+    if flown_as in C.A7D_FINGERS_BEFORE or rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
+        return []
+    want, a, rules = getattr(trial, "aim_angles", None), rec.get("aim"), rec.get("online_rules")
+    if want is None:
+        return [_f("8 aim", "NOT_CHECKABLE: no usable plan file of this solve, the angles were not compared")]
+    if not isinstance(rules, dict) or rules.get("aim") != C.AIM_NUMBERS_SHA256:
+        return [_f("8 aim", "the record does not name the registered numbers of the aiming")]
+    return [] if isinstance(a, dict) and a.get("angles_deg") == want else [_f("8 aim", "the recorded angles are not those of the plan")]

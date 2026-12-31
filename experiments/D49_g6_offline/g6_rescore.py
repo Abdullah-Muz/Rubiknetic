@@ -30,7 +30,7 @@ What is written independently here (``FACT`` = code below; every part is cross-c
 
 NOT re-scored here (``FACT``; the primary alone judges them; ``compare`` treats a primary failure confined to these
 families as outside the re-scorer's scope, never as agreement on a pass): ``8 thresholds`` (online settings and
-decisions), ``5.1 hidden-reset`` (time monotonicity), ``5.3 handoff-pose`` (pose matrices), per-op attribution and
+decisions; the aiming angles alone are judged here too, "8 aim"), ``5.1 hidden-reset`` (time monotonicity), ``5.3 handoff-pose`` (pose matrices), per-op attribution and
 exposure counts, the recolouring adapter's three-path status beyond colour-solved, the skipped-draw rule
 (``g6_draws``), code / artifact / frozen-path hashes, foreign files, ``_interrupted/``. A run the primary finds
 INVALID stays INVALID whatever this scorer says.
@@ -85,7 +85,7 @@ RESCORE_SCOPE = frozenset({
     "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard", "5.2 state",
     "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop",
     "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 residual-end", "5.4 scramble",
-    "5.4 sequence", "5.4 final-state", "5.4 camera-start", "5.6 parse", "5.1 record-format", "5.1 pose-log"})
+    "5.4 sequence", "5.4 final-state", "5.4 camera-start", "5.6 parse", "5.1 record-format", "5.1 pose-log", "8 aim"})
 OUT_OF_SCOPE = ("8 thresholds", "5.1 hidden-reset", "5.3 handoff-pose")
 # Decision G-28 / G-26 option (c) (P-202, 2026-12-19; copy of g6_integrity.H3_DISCONTINUITY_RULE, a test compares the
 # two): a cube-state discontinuity fails that solve (5.2 state / 5.4 final-state below) and flags the run for review;
@@ -936,8 +936,8 @@ def stage_of(t) -> str:
     return str(x)
 
 
-def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pose: dict | None = None, registry=None) -> dict:  # noqa: E501
-    """Independent re-score of a G6 run folder against the registered trials document (path or dict)."""
+def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pose: dict | None = None, registry=None, plan_root=None) -> dict:  # noqa: E501
+    """Independent re-score of a G6 run folder against the registered trials document (path or dict). Without ``plan_root`` no angle can be checked: "8 aim" fails."""
     out, probs = Path(out), []
     reg = json.loads(Path(trials).read_text(encoding="utf-8")) if isinstance(trials, (str, Path)) else trials
     if _no_evidence(out, reg): return {"label": LABEL, "status": "INVALID", "trials": {}, "problems": [f"records not opened, evidence needed: {_no_evidence(out, reg)}"]}  # noqa: E501,E701
@@ -1069,7 +1069,7 @@ def rescore(out, trials, run_stopped: str | None = None, conf: float = CONF, pos
         tid = k[1]
         if k in recs:
             s = _with_pose(score_record(recs[k], byk[k]), (pose or {}).get(k))
-            per[tid] = {"status": "RECORD", **s}
+            per[tid] = {"status": "RECORD", **_with_aim(s, aim_problem(out, reg, byk[k], recs[k], plan_root))}
         elif k in begun_keys:
             no_rec.append(tid)
             per[tid] = {"status": "NO_RECORD", "pass_in_scope": False}
@@ -1587,3 +1587,85 @@ def _guard_failures(reg: dict, recs: dict) -> dict | None:
                 out[tid] = kind if kind in kinds else "not_known"
                 break
     return out
+
+
+# ---- the aiming angles (P-277), own reckoning ----------------------------------------------------------------------------------------------
+# The rule (experiments/D62_g4_repairs/DESIGN_AIM_V2.md section 5): follow the crookedness that the cube is expected to have in arm A's hand; at the
+# receive directly before a half turn, turn the hand so that the expected twist of that turn would be zero; only across the approach, at most one
+# degree. G4's reckoning (aim_check.py) and the robot's (aim.py) work in the axes of the hand. This one works in the axes of the room, with the
+# crookedness as one vector; the approach is taken out by a projection. Nothing is imported from the other two; a test compares all three.
+AIM_NUMBERS = Path(__file__).resolve().parents[1] / "D28_g4_planner" / "aim_numbers.json"
+AIM_NUMBERS_SHA256 = "d2afdcefbd1aa87b43bf090e04410a6f6919b90ef1567384e8c60773df3ae051"        # own copy of the registered value (a test compares)
+AIM_MAX_DEG = 1.0
+
+
+def _named(v) -> str:
+    """The room axis along which ``v`` points: "+x" ... "-z"."""
+    i = int(np.argmax(np.abs(v)))
+    return ("+" if v[i] > 0 else "-") + "xyz"[i]
+
+
+def aim_from_plan(plan: dict, numbers: dict) -> dict:
+    """{number of the receive: [across the pads, pads' normal, 0.0]} for every receive that is directly followed by a half turn."""
+    hand = np.array(numbers["start_direction_of_the_hand"], float)            # columns: across the pads, pads' normal, approach
+    crooked, at_b, receives, angles, before = np.zeros(3), None, 0, {}, None
+    for op in plan["ops"]:
+        kind = op["op"]
+        if kind in ("a_receive", "b_receive"):
+            receives += 1
+        if kind == "b_receive":
+            at_b = (op["A_gid"].split(":", 1)[1], crooked)
+        elif kind == "a_receive":
+            added = numbers["added_by_a_pair"].get(at_b[0] + " > " + op["A_gid"].split(":", 1)[1], [0.0] * 3)
+            hand = np.rint(np.array(op["plan"]["chosen"]["R_grasp"], float))
+            crooked = np.array(numbers["kept_through_a_pair"]) * at_b[1] + np.array(added)
+        elif kind == "carry":
+            move = np.rint(np.array(op["plan"]["Qc"], float))
+            new = move @ hand
+            added = numbers["added_by_a_carry"].get(" > ".join(_named(h[:, 2]) + _named(h[:, 1]) for h in (hand, new)), [0.0] * 3)
+            crooked, hand = move @ crooked + new @ np.array(added), new
+        elif kind == "turn":
+            half = op["move"][-1] == "2"
+            table = numbers["half_turn" if half else "quarter_turn"]
+            keys = [op["side"] + "'"] * (op["move"][-1] == "'") + [op["side"]]
+
+            def entry(d):
+                return np.array(next(d[k] for k in keys if k in d), float)
+            along = np.outer(hand[:, 2], hand[:, 2])
+            across = np.eye(3) - along
+            slope = entry(table["slope"]) if isinstance(table["slope"], dict) else table["slope"] * np.eye(3)
+            slope, push = across @ slope @ across, across @ entry(table["push"])
+            if half and before == "a_receive":
+                turn = crooked @ across + np.linalg.solve(slope + along, push)                  # -(wanted crookedness - the expected one)
+                turn = turn * min(1.0, AIM_MAX_DEG / max(float(np.linalg.norm(turn)), 1e-12))
+                angles[str(receives)] = [round(float(turn @ hand[:, 0]), 4), round(float(turn @ hand[:, 1]), 4), 0.0]
+            crooked = crooked + slope @ crooked + push
+        before = kind
+    return angles
+
+
+def aim_problem(out: Path, reg: dict, trial: dict, rec, plan_root) -> str | None:
+    """Why the recorded angles of a solve cannot be accepted, or None. The plan is the file of the list, or with a camera start that of the attempt that
+    wrote the record; its bytes must have the SHA-256 that the list (camera: the record, which ``_camera`` ties to the start file) names."""
+    if not isinstance(rec, dict) or order_problems(rec) or _failed_start(rec) or rec.get("void") or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
+        return None                                                          # judged, or not judged at all, by the checks before this one
+    try:
+        g = rec["g6"]
+        if reg.get("start_source") == "camera":
+            f, sha = Path(out).with_name(Path(out).name + "_camera") / f"{trial['exp']}__{trial['tid']}__attempt{int(g['camera']['attempt'])}" / "plan.json", g["plan_sha256"]
+        else:
+            f, sha = Path(plan_root) / trial["plan"], trial["plan_sha256"]
+        data, numbers = f.read_bytes(), AIM_NUMBERS.read_bytes().replace(b"\r\n", b"\n")
+        if _sha(data) != sha or _sha(numbers) != AIM_NUMBERS_SHA256:
+            return "NOT_CHECKABLE: the plan or the fixed numbers are not the registered file"
+        want = aim_from_plan(json.loads(data), json.loads(numbers)["fixed_numbers"])
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, StopIteration, np.linalg.LinAlgError) as e:
+        return f"NOT_CHECKABLE: no usable plan file ({type(e).__name__})"
+    rules, aim = rec.get("online_rules"), rec.get("aim")
+    if not isinstance(rules, dict) or rules.get("aim") != AIM_NUMBERS_SHA256:
+        return "the record does not name the registered numbers of the aiming"
+    return None if isinstance(aim, dict) and aim.get("angles_deg") == want else "the recorded angles are not those of the plan"
+
+
+def _with_aim(s: dict, why: str | None) -> dict:
+    return s if why is None else {**s, "pass_in_scope": False, "failures": [*s["failures"], _F("8 aim", why)], "failure_ids": sorted({*s["failure_ids"], "8 aim"})}

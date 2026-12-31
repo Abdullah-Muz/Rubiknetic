@@ -44,7 +44,7 @@ def start(tmp_path, doc, src, info, name="run"):
 
 def both(tmp_path, doc, out):
     first = GI.integrity(out, registered=doc, plan_root=tmp_path / "plans", code=CODE, git=clean_git)
-    return first[0], first[1], RS.rescore(out, doc)["status"], RS.rescore(out, doc)["problems"]
+    return first[0], first[1], RS.rescore(out, doc, plan_root=tmp_path / "plans")["status"], RS.rescore(out, doc, plan_root=tmp_path / "plans")["problems"]
 
 
 def test_the_values_are_those_of_the_files_and_both_checks_hold_the_same():

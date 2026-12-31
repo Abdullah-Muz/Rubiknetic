@@ -113,7 +113,7 @@ class Case:
         return GC.combined_verdict(self.out, self.doc, self.d, code=CODE, git=lambda *a: "", attempt_registry=self.reg, **kw)
 
     def rescore(self):
-        return RS.rescore(self.out, self.doc, registry=self.reg)
+        return RS.rescore(self.out, self.doc, registry=self.reg, plan_root=self.d)
 
     def evidence(self):
         return sorted(p for p in IN.folder(self.out).glob("*.json"))
