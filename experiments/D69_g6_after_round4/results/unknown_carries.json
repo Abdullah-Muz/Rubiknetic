@@ -1,0 +1,1330 @@
+{
+ "sets": {
+  "D10": 3,
+  "PR2": 5,
+  "PR3": 10
+ },
+ "kinds": [
+  {
+   "kind": "+y+z > +x+y",
+   "in_table": [
+    -0.24,
+    -0.18,
+    0.02
+   ],
+   "cases": 42,
+   "by_round": {
+    "D10": 4,
+    "PR2": 20,
+    "PR3": 18
+   },
+   "tours": 17,
+   "mean": [
+    -0.22,
+    -0.18,
+    0.01
+   ],
+   "spread": [
+    0.05,
+    0.07,
+    0.02
+   ],
+   "error_of_mean": [
+    0.01,
+    0.01,
+    0.0
+   ],
+   "size_across_of_mean": 0.29,
+   "size_across_of_one": 0.29
+  },
+  {
+   "kind": "+y-z > -z+y",
+   "in_table": [
+    -0.71,
+    0.01,
+    -0.09
+   ],
+   "cases": 16,
+   "by_round": {
+    "D10": 3,
+    "PR2": 2,
+    "PR3": 11
+   },
+   "tours": 11,
+   "mean": [
+    -0.7,
+    0.01,
+    -0.09
+   ],
+   "spread": [
+    0.03,
+    0.06,
+    0.02
+   ],
+   "error_of_mean": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "size_across_of_mean": 0.7,
+   "size_across_of_one": 0.7
+  },
+  {
+   "kind": "+x-y > -z+y",
+   "in_table": null,
+   "cases": 10,
+   "by_round": {
+    "D10": 0,
+    "PR2": 1,
+    "PR3": 9
+   },
+   "tours": 6,
+   "mean": [
+    -0.19,
+    0.01,
+    -0.29
+   ],
+   "spread": [
+    0.02,
+    0.08,
+    0.02
+   ],
+   "error_of_mean": [
+    0.01,
+    0.03,
+    0.01
+   ],
+   "size_across_of_mean": 0.19,
+   "size_across_of_one": 0.2
+  },
+  {
+   "kind": "+y+z > -z-y",
+   "in_table": null,
+   "cases": 9,
+   "by_round": {
+    "D10": 0,
+    "PR2": 1,
+    "PR3": 8
+   },
+   "tours": 9,
+   "mean": [
+    0.48,
+    0.13,
+    -0.08
+   ],
+   "spread": [
+    0.02,
+    0.04,
+    0.02
+   ],
+   "error_of_mean": [
+    0.01,
+    0.01,
+    0.01
+   ],
+   "size_across_of_mean": 0.5,
+   "size_across_of_one": 0.5
+  },
+  {
+   "kind": "+x+y > -z-y",
+   "in_table": null,
+   "cases": 7,
+   "by_round": {
+    "D10": 0,
+    "PR2": 2,
+    "PR3": 5
+   },
+   "tours": 6,
+   "mean": [
+    0.01,
+    -0.14,
+    0.05
+   ],
+   "spread": [
+    0.03,
+    0.08,
+    0.02
+   ],
+   "error_of_mean": [
+    0.01,
+    0.03,
+    0.01
+   ],
+   "size_across_of_mean": 0.14,
+   "size_across_of_one": 0.14
+  },
+  {
+   "kind": "+y-z > +x-y",
+   "in_table": null,
+   "cases": 1,
+   "by_round": {
+    "D10": 1,
+    "PR2": 0,
+    "PR3": 0
+   },
+   "tours": 1,
+   "mean": [
+    0.24,
+    0.09,
+    0.04
+   ],
+   "spread": [
+    null,
+    null,
+    null
+   ],
+   "error_of_mean": [
+    null,
+    null,
+    null
+   ],
+   "size_across_of_mean": 0.25,
+   "size_across_of_one": 0.25
+  },
+  {
+   "kind": "+x-y > -y-z",
+   "in_table": null,
+   "cases": 1,
+   "by_round": {
+    "D10": 1,
+    "PR2": 0,
+    "PR3": 0
+   },
+   "tours": 1,
+   "mean": [
+    -0.01,
+    -0.07,
+    0.22
+   ],
+   "spread": [
+    null,
+    null,
+    null
+   ],
+   "error_of_mean": [
+    null,
+    null,
+    null
+   ],
+   "size_across_of_mean": 0.07,
+   "size_across_of_one": 0.07
+  }
+ ],
+ "round_4_plans": {
+  "every kind": {
+   "half_turns": 27,
+   "changed": 17,
+   "largest": 0.16,
+   "median_of_all": 0.0,
+   "mean_of_all": 0.03,
+   "median_of_changed": 0.03,
+   "above_0.3": 0,
+   "at_the_limit_now_and_then": [
+    5,
+    4
+   ],
+   "mean_size_now_and_then": [
+    0.59,
+    0.59
+   ],
+   "rows": [
+    [
+     528173,
+     "10",
+     [
+      -0.1129,
+      0.0865
+     ],
+     [
+      -0.0935,
+      0.0675
+     ],
+     0.03
+    ],
+    [
+     528173,
+     "14",
+     [
+      0.0464,
+      -0.4148
+     ],
+     [
+      0.0456,
+      -0.3884
+     ],
+     0.03
+    ],
+    [
+     528175,
+     "4",
+     [
+      0.3634,
+      -0.1063
+     ],
+     [
+      0.4312,
+      0.0121
+     ],
+     0.14
+    ],
+    [
+     528175,
+     "18",
+     [
+      0.3609,
+      0.0817
+     ],
+     [
+      0.3608,
+      0.0806
+     ],
+     0.0
+    ],
+    [
+     528178,
+     "4",
+     [
+      0.542,
+      -0.8404
+     ],
+     [
+      0.538,
+      -0.843
+     ],
+     0.0
+    ],
+    [
+     528178,
+     "8",
+     [
+      -0.0935,
+      0.0516
+     ],
+     [
+      -0.112,
+      0.0516
+     ],
+     0.02
+    ],
+    [
+     528178,
+     "10",
+     [
+      0.6094,
+      -0.291
+     ],
+     [
+      0.6102,
+      -0.2937
+     ],
+     0.0
+    ],
+    [
+     528179,
+     "8",
+     [
+      0.085,
+      -0.2218
+     ],
+     [
+      0.0654,
+      -0.3086
+     ],
+     0.09
+    ],
+    [
+     528179,
+     "14",
+     [
+      0.5422,
+      -0.8403
+     ],
+     [
+      0.5952,
+      -0.8035
+     ],
+     0.06
+    ],
+    [
+     528180,
+     "8",
+     [
+      0.9079,
+      -0.4191
+     ],
+     [
+      0.9019,
+      -0.3386
+     ],
+     0.08
+    ],
+    [
+     528180,
+     "12",
+     [
+      0.9664,
+      0.257
+     ],
+     [
+      0.9666,
+      0.2564
+     ],
+     0.0
+    ],
+    [
+     528180,
+     "16",
+     [
+      0.6708,
+      -0.7417
+     ],
+     [
+      0.7779,
+      -0.6284
+     ],
+     0.16
+    ],
+    [
+     528180,
+     "18",
+     [
+      0.39,
+      0.6507
+     ],
+     [
+      0.3933,
+      0.6206
+     ],
+     0.03
+    ],
+    [
+     528181,
+     "2",
+     [
+      0.2249,
+      0.4591
+     ],
+     [
+      0.1862,
+      0.334
+     ],
+     0.13
+    ],
+    [
+     528181,
+     "12",
+     [
+      -0.0219,
+      -0.2863
+     ],
+     [
+      -0.0012,
+      -0.2879
+     ],
+     0.02
+    ],
+    [
+     528181,
+     "18",
+     [
+      0.1,
+      0.188
+     ],
+     [
+      0.0999,
+      0.191
+     ],
+     0.0
+    ],
+    [
+     528182,
+     "16",
+     [
+      0.1327,
+      0.0737
+     ],
+     [
+      0.1134,
+      0.0927
+     ],
+     0.03
+    ]
+   ]
+  },
+  "kinds with at least 3 cases": {
+   "half_turns": 27,
+   "changed": 17,
+   "largest": 0.16,
+   "median_of_all": 0.0,
+   "mean_of_all": 0.03,
+   "median_of_changed": 0.03,
+   "above_0.3": 0,
+   "at_the_limit_now_and_then": [
+    5,
+    4
+   ],
+   "mean_size_now_and_then": [
+    0.59,
+    0.59
+   ],
+   "rows": [
+    [
+     528173,
+     "10",
+     [
+      -0.1129,
+      0.0865
+     ],
+     [
+      -0.0935,
+      0.0675
+     ],
+     0.03
+    ],
+    [
+     528173,
+     "14",
+     [
+      0.0464,
+      -0.4148
+     ],
+     [
+      0.0456,
+      -0.3884
+     ],
+     0.03
+    ],
+    [
+     528175,
+     "4",
+     [
+      0.3634,
+      -0.1063
+     ],
+     [
+      0.4312,
+      0.0121
+     ],
+     0.14
+    ],
+    [
+     528175,
+     "18",
+     [
+      0.3609,
+      0.0817
+     ],
+     [
+      0.3608,
+      0.0806
+     ],
+     0.0
+    ],
+    [
+     528178,
+     "4",
+     [
+      0.542,
+      -0.8404
+     ],
+     [
+      0.538,
+      -0.843
+     ],
+     0.0
+    ],
+    [
+     528178,
+     "8",
+     [
+      -0.0935,
+      0.0516
+     ],
+     [
+      -0.112,
+      0.0516
+     ],
+     0.02
+    ],
+    [
+     528178,
+     "10",
+     [
+      0.6094,
+      -0.291
+     ],
+     [
+      0.6102,
+      -0.2937
+     ],
+     0.0
+    ],
+    [
+     528179,
+     "8",
+     [
+      0.085,
+      -0.2218
+     ],
+     [
+      0.0654,
+      -0.3086
+     ],
+     0.09
+    ],
+    [
+     528179,
+     "14",
+     [
+      0.5422,
+      -0.8403
+     ],
+     [
+      0.5952,
+      -0.8035
+     ],
+     0.06
+    ],
+    [
+     528180,
+     "8",
+     [
+      0.9079,
+      -0.4191
+     ],
+     [
+      0.9019,
+      -0.3386
+     ],
+     0.08
+    ],
+    [
+     528180,
+     "12",
+     [
+      0.9664,
+      0.257
+     ],
+     [
+      0.9666,
+      0.2564
+     ],
+     0.0
+    ],
+    [
+     528180,
+     "16",
+     [
+      0.6708,
+      -0.7417
+     ],
+     [
+      0.7779,
+      -0.6284
+     ],
+     0.16
+    ],
+    [
+     528180,
+     "18",
+     [
+      0.39,
+      0.6507
+     ],
+     [
+      0.3933,
+      0.6206
+     ],
+     0.03
+    ],
+    [
+     528181,
+     "2",
+     [
+      0.2249,
+      0.4591
+     ],
+     [
+      0.1862,
+      0.334
+     ],
+     0.13
+    ],
+    [
+     528181,
+     "12",
+     [
+      -0.0219,
+      -0.2863
+     ],
+     [
+      -0.0012,
+      -0.2879
+     ],
+     0.02
+    ],
+    [
+     528181,
+     "18",
+     [
+      0.1,
+      0.188
+     ],
+     [
+      0.0999,
+      0.191
+     ],
+     0.0
+    ],
+    [
+     528182,
+     "16",
+     [
+      0.1327,
+      0.0737
+     ],
+     [
+      0.1134,
+      0.0927
+     ],
+     0.03
+    ]
+   ]
+  },
+  "expected_place_without_the_limit": {
+   "half_turns": 17,
+   "largest_place": 0.21,
+   "largest_twist_left": 0.24,
+   "median_twist_left": 0.03,
+   "some_twist_stays": 2,
+   "goes_too_far": 7,
+   "neither": 8,
+   "mean_along": -0.016,
+   "rows": [
+    {
+     "plan": 528173,
+     "tag": "t10",
+     "move": "F2",
+     "place": [
+      0.02,
+      -0.02
+     ],
+     "size": 0.03,
+     "twist_left": 0.03,
+     "along": -0.03
+    },
+    {
+     "plan": 528173,
+     "tag": "t14",
+     "move": "R2",
+     "place": [
+      0.0,
+      0.03
+     ],
+     "size": 0.03,
+     "twist_left": 0.03,
+     "along": -0.03
+    },
+    {
+     "plan": 528175,
+     "tag": "t4",
+     "move": "D2",
+     "place": [
+      0.07,
+      0.12
+     ],
+     "size": 0.14,
+     "twist_left": 0.16,
+     "along": 0.08
+    },
+    {
+     "plan": 528175,
+     "tag": "t18",
+     "move": "B2",
+     "place": [
+      0.0,
+      0.0
+     ],
+     "size": 0.0,
+     "twist_left": 0.0,
+     "along": -0.0
+    },
+    {
+     "plan": 528178,
+     "tag": "t4",
+     "move": "R2",
+     "place": [
+      0.0,
+      -0.01
+     ],
+     "size": 0.01,
+     "twist_left": 0.02,
+     "along": 0.01
+    },
+    {
+     "plan": 528178,
+     "tag": "t8",
+     "move": "D2",
+     "place": [
+      -0.02,
+      0.0
+     ],
+     "size": 0.02,
+     "twist_left": 0.02,
+     "along": 0.02
+    },
+    {
+     "plan": 528178,
+     "tag": "t10",
+     "move": "B2",
+     "place": [
+      0.0,
+      0.0
+     ],
+     "size": 0.0,
+     "twist_left": 0.0,
+     "along": 0.0
+    },
+    {
+     "plan": 528179,
+     "tag": "t8",
+     "move": "L2",
+     "place": [
+      -0.02,
+      -0.09
+     ],
+     "size": 0.09,
+     "twist_left": 0.1,
+     "along": 0.1
+    },
+    {
+     "plan": 528179,
+     "tag": "t14",
+     "move": "U2",
+     "place": [
+      0.04,
+      0.08
+     ],
+     "size": 0.09,
+     "twist_left": 0.11,
+     "along": -0.05
+    },
+    {
+     "plan": 528180,
+     "tag": "t8",
+     "move": "R2",
+     "place": [
+      -0.02,
+      0.09
+     ],
+     "size": 0.09,
+     "twist_left": 0.1,
+     "along": -0.06
+    },
+    {
+     "plan": 528180,
+     "tag": "t12",
+     "move": "B2",
+     "place": [
+      -0.02,
+      0.0
+     ],
+     "size": 0.02,
+     "twist_left": 0.02,
+     "along": -0.02
+    },
+    {
+     "plan": 528180,
+     "tag": "t16",
+     "move": "U2",
+     "place": [
+      0.04,
+      0.2
+     ],
+     "size": 0.21,
+     "twist_left": 0.24,
+     "along": -0.11
+    },
+    {
+     "plan": 528180,
+     "tag": "t18",
+     "move": "D2",
+     "place": [
+      0.0,
+      -0.03
+     ],
+     "size": 0.03,
+     "twist_left": 0.04,
+     "along": -0.03
+    },
+    {
+     "plan": 528181,
+     "tag": "t2",
+     "move": "F2",
+     "place": [
+      -0.04,
+      -0.13
+     ],
+     "size": 0.13,
+     "twist_left": 0.15,
+     "along": -0.15
+    },
+    {
+     "plan": 528181,
+     "tag": "t12",
+     "move": "U2",
+     "place": [
+      0.02,
+      0.0
+     ],
+     "size": 0.02,
+     "twist_left": 0.02,
+     "along": 0.0
+    },
+    {
+     "plan": 528181,
+     "tag": "t18",
+     "move": "L2",
+     "place": [
+      0.0,
+      0.0
+     ],
+     "size": 0.0,
+     "twist_left": 0.0,
+     "along": 0.0
+    },
+    {
+     "plan": 528182,
+     "tag": "t16",
+     "move": "F2",
+     "place": [
+      -0.02,
+      0.02
+     ],
+     "size": 0.03,
+     "twist_left": 0.03,
+     "along": -0.0
+    }
+   ]
+  },
+  "drawn_within_the_error": {
+   "largest_95": [
+    0.15,
+    0.18
+   ],
+   "mean_95": [
+    0.03,
+    0.03
+   ]
+  }
+ },
+ "PR3 (no part of the table)": {
+  "one pair since an unknown carry": {
+   "half_turns": 6,
+   "tours": 5,
+   "control": {
+    "twist_rms": 0.42,
+    "twist_not_explained_by_the_true_place_rms": 0.43
+   },
+   "zero": {
+    "miss_rms": 0.34,
+    "miss_mean": [
+     -0.08,
+     -0.11
+    ],
+    "twist_left_rms": 0.4,
+    "twist_left_mean": [
+     0.09,
+     0.13
+    ],
+    "along_the_twist_without_aiming": 0.26,
+    "its_error": 0.09
+   },
+   "other rounds": {
+    "miss_rms": 0.32,
+    "miss_mean": [
+     -0.1,
+     -0.06
+    ],
+    "twist_left_rms": 0.37,
+    "twist_left_mean": [
+     0.12,
+     0.07
+    ],
+    "along_the_twist_without_aiming": 0.2,
+    "its_error": 0.11
+   },
+   "other tours": {
+    "miss_rms": 0.31,
+    "miss_mean": [
+     -0.1,
+     -0.04
+    ],
+    "twist_left_rms": 0.37,
+    "twist_left_mean": [
+     0.11,
+     0.05
+    ],
+    "along_the_twist_without_aiming": 0.21,
+    "its_error": 0.1
+   }
+  },
+  "two or more": {
+   "half_turns": 10,
+   "tours": 7,
+   "control": {
+    "twist_rms": 1.08,
+    "twist_not_explained_by_the_true_place_rms": 0.45
+   },
+   "zero": {
+    "miss_rms": 0.45,
+    "miss_mean": [
+     -0.08,
+     -0.16
+    ],
+    "twist_left_rms": 0.53,
+    "twist_left_mean": [
+     0.09,
+     0.19
+    ],
+    "along_the_twist_without_aiming": 0.26,
+    "its_error": 0.13
+   },
+   "other rounds": {
+    "miss_rms": 0.45,
+    "miss_mean": [
+     -0.07,
+     -0.16
+    ],
+    "twist_left_rms": 0.52,
+    "twist_left_mean": [
+     0.08,
+     0.19
+    ],
+    "along_the_twist_without_aiming": 0.27,
+    "its_error": 0.12
+   },
+   "other tours": {
+    "miss_rms": 0.45,
+    "miss_mean": [
+     -0.07,
+     -0.16
+    ],
+    "twist_left_rms": 0.53,
+    "twist_left_mean": [
+     0.08,
+     0.19
+    ],
+    "along_the_twist_without_aiming": 0.27,
+    "its_error": 0.12
+   }
+  },
+  "none before": {
+   "half_turns": 3,
+   "tours": 3,
+   "control": {
+    "twist_rms": 0.79,
+    "twist_not_explained_by_the_true_place_rms": 0.23
+   },
+   "zero": {
+    "miss_rms": 0.26,
+    "miss_mean": [
+     -0.18,
+     0.0
+    ],
+    "twist_left_rms": 0.3,
+    "twist_left_mean": [
+     0.22,
+     0.0
+    ],
+    "along_the_twist_without_aiming": 0.14,
+    "its_error": 0.13
+   },
+   "other rounds": {
+    "miss_rms": 0.26,
+    "miss_mean": [
+     -0.18,
+     0.0
+    ],
+    "twist_left_rms": 0.3,
+    "twist_left_mean": [
+     0.22,
+     0.0
+    ],
+    "along_the_twist_without_aiming": 0.14,
+    "its_error": 0.13
+   },
+   "other tours": {
+    "miss_rms": 0.26,
+    "miss_mean": [
+     -0.18,
+     0.0
+    ],
+    "twist_left_rms": 0.3,
+    "twist_left_mean": [
+     0.22,
+     0.0
+    ],
+    "along_the_twist_without_aiming": 0.14,
+    "its_error": 0.13
+   }
+  },
+  "all": {
+   "half_turns": 19,
+   "tours": 8,
+   "control": {
+    "twist_rms": 0.88,
+    "twist_not_explained_by_the_true_place_rms": 0.42
+   },
+   "zero": {
+    "miss_rms": 0.39,
+    "miss_mean": [
+     -0.1,
+     -0.12
+    ],
+    "twist_left_rms": 0.46,
+    "twist_left_mean": [
+     0.11,
+     0.14
+    ],
+    "along_the_twist_without_aiming": 0.24,
+    "its_error": 0.07
+   },
+   "other rounds": {
+    "miss_rms": 0.38,
+    "miss_mean": [
+     -0.1,
+     -0.11
+    ],
+    "twist_left_rms": 0.45,
+    "twist_left_mean": [
+     0.12,
+     0.12
+    ],
+    "along_the_twist_without_aiming": 0.23,
+    "its_error": 0.07
+   },
+   "other tours": {
+    "miss_rms": 0.38,
+    "miss_mean": [
+     -0.1,
+     -0.1
+    ],
+    "twist_left_rms": 0.45,
+    "twist_left_mean": [
+     0.11,
+     0.12
+    ],
+    "along_the_twist_without_aiming": 0.23,
+    "its_error": 0.07
+   }
+  }
+ },
+ "D10 and PR2 (the table was made from them)": {
+  "one pair since an unknown carry": {
+   "half_turns": 2,
+   "tours": 1,
+   "control": {
+    "twist_rms": 1.16,
+    "twist_not_explained_by_the_true_place_rms": 0.2
+   },
+   "zero": {
+    "miss_rms": 0.51,
+    "miss_mean": [
+     0.3,
+     0.26
+    ],
+    "twist_left_rms": 0.6,
+    "twist_left_mean": [
+     -0.35,
+     -0.31
+    ],
+    "along_the_twist_without_aiming": 0.39,
+    "its_error": 0.05
+   },
+   "other rounds": {
+    "miss_rms": 0.43,
+    "miss_mean": [
+     0.24,
+     0.17
+    ],
+    "twist_left_rms": 0.5,
+    "twist_left_mean": [
+     -0.28,
+     -0.2
+    ],
+    "along_the_twist_without_aiming": 0.27,
+    "its_error": 0.05
+   },
+   "other tours": {
+    "miss_rms": 0.41,
+    "miss_mean": [
+     0.24,
+     0.2
+    ],
+    "twist_left_rms": 0.49,
+    "twist_left_mean": [
+     -0.28,
+     -0.24
+    ],
+    "along_the_twist_without_aiming": 0.3,
+    "its_error": 0.09
+   }
+  },
+  "two or more": {
+   "half_turns": 5,
+   "tours": 3,
+   "control": {
+    "twist_rms": 1.14,
+    "twist_not_explained_by_the_true_place_rms": 0.36
+   },
+   "zero": {
+    "miss_rms": 0.17,
+    "miss_mean": [
+     -0.04,
+     0.02
+    ],
+    "twist_left_rms": 0.2,
+    "twist_left_mean": [
+     0.05,
+     -0.02
+    ],
+    "along_the_twist_without_aiming": 0.04,
+    "its_error": 0.05
+   },
+   "other rounds": {
+    "miss_rms": 0.21,
+    "miss_mean": [
+     -0.04,
+     -0.01
+    ],
+    "twist_left_rms": 0.25,
+    "twist_left_mean": [
+     0.04,
+     0.01
+    ],
+    "along_the_twist_without_aiming": 0.08,
+    "its_error": 0.04
+   },
+   "other tours": {
+    "miss_rms": 0.17,
+    "miss_mean": [
+     -0.03,
+     0.02
+    ],
+    "twist_left_rms": 0.19,
+    "twist_left_mean": [
+     0.04,
+     -0.03
+    ],
+    "along_the_twist_without_aiming": 0.05,
+    "its_error": 0.04
+   }
+  },
+  "none before": {
+   "half_turns": 9,
+   "tours": 5,
+   "control": {
+    "twist_rms": 1.03,
+    "twist_not_explained_by_the_true_place_rms": 0.39
+   },
+   "zero": {
+    "miss_rms": 0.42,
+    "miss_mean": [
+     -0.05,
+     -0.17
+    ],
+    "twist_left_rms": 0.5,
+    "twist_left_mean": [
+     0.05,
+     0.2
+    ],
+    "along_the_twist_without_aiming": 0.26,
+    "its_error": 0.12
+   },
+   "other rounds": {
+    "miss_rms": 0.42,
+    "miss_mean": [
+     -0.05,
+     -0.17
+    ],
+    "twist_left_rms": 0.5,
+    "twist_left_mean": [
+     0.05,
+     0.2
+    ],
+    "along_the_twist_without_aiming": 0.26,
+    "its_error": 0.12
+   },
+   "other tours": {
+    "miss_rms": 0.42,
+    "miss_mean": [
+     -0.05,
+     -0.17
+    ],
+    "twist_left_rms": 0.5,
+    "twist_left_mean": [
+     0.05,
+     0.2
+    ],
+    "along_the_twist_without_aiming": 0.26,
+    "its_error": 0.12
+   }
+  },
+  "all": {
+   "half_turns": 16,
+   "tours": 8,
+   "control": {
+    "twist_rms": 1.08,
+    "twist_not_explained_by_the_true_place_rms": 0.36
+   },
+   "zero": {
+    "miss_rms": 0.38,
+    "miss_mean": [
+     0.0,
+     -0.06
+    ],
+    "twist_left_rms": 0.44,
+    "twist_left_mean": [
+     0.0,
+     0.07
+    ],
+    "along_the_twist_without_aiming": 0.21,
+    "its_error": 0.07
+   },
+   "other rounds": {
+    "miss_rms": 0.37,
+    "miss_mean": [
+     -0.01,
+     -0.08
+    ],
+    "twist_left_rms": 0.44,
+    "twist_left_mean": [
+     0.01,
+     0.09
+    ],
+    "along_the_twist_without_aiming": 0.2,
+    "its_error": 0.07
+   },
+   "other tours": {
+    "miss_rms": 0.36,
+    "miss_mean": [
+     -0.01,
+     -0.06
+    ],
+    "twist_left_rms": 0.43,
+    "twist_left_mean": [
+     0.01,
+     0.07
+    ],
+    "along_the_twist_without_aiming": 0.2,
+    "its_error": 0.07
+   }
+  }
+ },
+ "other_plan": {
+  "plan": "seq_887114.json",
+  "aimed_half_turns": 3,
+  "moved": []
+ }
+}
