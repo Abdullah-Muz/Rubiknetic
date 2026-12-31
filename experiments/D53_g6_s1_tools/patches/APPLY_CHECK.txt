@@ -23,3 +23,8 @@ FAILED  0001_g6_exec_wire_real_start.patch        context moved by bfd7a36 (--at
 FAILED  0003_g6_rerun_wire_real_start.patch       context moved by bfd7a36 (--attempt-registry); the same edits applied by hand
 OK      0004_seed_registry_g6_dev_block.patch     NOT applied (waits for G-7); regenerated on the merged head with block="G6-dev-52000" on its seven rows (bfd7a36 F-1), status still reserved; git apply --check OK, without offset, on the integration commit 4171c3f (regenerated there after the D49 test-file markers moved its context by 4 lines)
 0001 / 0002 / 0003 in this folder are kept as the f555815 versions (history); their edits are now in the D49 files of g6-offline-tools.
+
+2026-12-31, branch g6-robot-update:
+OK      0005_g4_signoff_words_p303.patch          NOT applied. The sign-off row with the scope words of P-303, in the freeze pin, the launcher and the tests that quote the row; git apply --check passes.
+        It waits for two things: (1) G4's own template of the row (experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md, section 2.10) still has the words of P-211; (2) the reviewer's case
+        test_d53_review_since_c171a31d.py takes that row from commit acacdb5f and asks that it is accepted. Until then a row with the new words is refused (closed, nothing starts).
