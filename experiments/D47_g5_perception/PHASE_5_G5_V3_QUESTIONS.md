@@ -1,11 +1,11 @@
-# G5 plan v3: five questions for the user (draft of 2026-12-31, not asked yet, no answer exists)
+# G5 plan v3: six questions for the user (draft of 2026-12-31, not asked yet, no answer exists)
 
-For whoever asks them: v3 is a draft and not in force. These five decide the rules marked Q1 to Q5 in `PHASE_5_G5_PREREGISTRATION_DRAFT_v3.md`. A yes to them starts no run. When the answers are worked in and somebody else has read v3, one last question follows: may v3 come into force? Everything marked OPEN without a question (its §9.2) stays open; the cap of the big test is asked after S2.
+For whoever asks them: v3 is a draft and not in force. These six decide the rules marked Q1 to Q6 in `PHASE_5_G5_PREREGISTRATION_DRAFT_v3.md`. A yes to them starts no run. When the answers are worked in and somebody else has read v3, one last question follows: may v3 come into force? Everything marked OPEN without a question (its §9.2) stays open; the cap of the big test is asked after S2.
 Numbers and sources stand at the end. The text between the lines is what the user reads.
 
 ---
 
-> **What this is about.** The camera part of the project (G5) needs new written rules before its larger tests. Five rules are your choice. **Nothing starts with your answers.** All of it is simulation.
+> **What this is about.** The camera part of the project (G5) needs new written rules before its larger tests. Six rules are your choice. **Nothing starts with your answers.** All of it is simulation.
 >
 > **1. May the first camera test be judged by where the cube is, and run once?**
 > The system finds out where its cameras stand by looking at the cube in the robot's hand: 88 positions, 352 pictures. Our newer check then says "good" or "not sure". It counts as passed if the cube is right to 0.35 mm and the pictures fit. You have already dropped the 1 mm rule for each camera's place. Four smaller rules for each camera (two angles, picture centre, zoom) would also only be reported. If the test is not passed, there is no second try without you.
@@ -27,10 +27,15 @@ Numbers and sources stand at the end. The text between the lines is what the use
 > - **I recommend the recording.** The plan promises positions that were really flown, and one more test (S3) needs a recorded tour anyway. I would ask again before it starts.
 > - **Strongest objection:** one tour shows few arm positions, ten planned ones show many more. The second arm does not aim, so its planned positions should be close to the flown ones. We have not measured how close.
 >
-> **5. May the test "has the cube slipped in the hand?" become harder?**
-> When the hand turns the whole cube, a small camera error can look like slipping, or hide it. Our old rules did not see this. New: the first camera test must also show that this error stays small (0.2 mm), and a third of the slip cases contain such a turn, with their own pass mark: 38 of 40 bad slips found, none of 40 harmless ones reported.
-> - **I recommend yes.** These turns are where the cube is moved most.
-> - **Strongest objection:** it is one more way to fail. If the test finds 95 of 100 bad slips, it still misses this mark in about 3 of 10 cases. And we do not yet know how to make a cube slip on purpose, so nobody has tried any of this on pictures.
+> **5. When the arm turns the whole cube over, the cube always slides 1 to 2 mm in the gripper, each time in the same way. May the camera check treat this usual slide as normal and stop only for what goes beyond it?**
+> There would also be a stop at 4 mm in all, whatever the cause, and we would name the slide in what we claim.
+> - **I recommend yes.** The check as planned would stop about 4 of 10 good tours, and the camera part could hardly pass.
+> - **Strongest objection:** we would call normal what has only gone well so far. Nobody knows why the cube slides, and no test shows that 3 to 4 mm do no harm. The rule was made after we had seen the data.
+>
+> **6. May the slip test become harder in return?**
+> The first camera test must also show that a turning hand does not look like slipping (at most 0.2 mm; about 8 minutes more each time). A third of the slip cases contain such a turn, with their own pass mark: 38 of 40 bad slips found, none of 40 harmless ones reported. A tour with a bad slip that the cameras missed no longer counts as completed.
+> - **I recommend yes.** These turns are where the cube moves most, and the old test left them out.
+> - **Strongest objection:** more ways to fail. If the test finds 95 of 100 bad slips, it still misses the mark in about 3 of 10 cases. And we do not yet know how to make a cube slip on purpose, so nobody has tried any of this on pictures.
 
 ---
 
@@ -42,8 +47,9 @@ Numbers and sources stand at the end. The text between the lines is what the use
 | 2 | S8A_PREPARATION.md A4: chance of at least 54 of 60 accepted 0.61 at 10 % refusals, 0.97 at 5 %; so not reached in 39 of 100 cases. R6: `results_step24_r6.json` |
 | 3 | R6 25.5 minutes for three setups (P-273); S8A_PREPARATION.md A3 |
 | 4 | v2.1 §10 W-10 (3 hours); S8A_PREPARATION.md A2; "ten tours": the compiled plans of round 4 |
-| 5 | D59 `SLIP_ACROSS_CARRIES.md`; at least 38 of 40 at 95 % found: 0.68 (exact binomial), so missed in 32 of 100. In R5 and R6 the cube was right to 0.032 to 0.043 mm, which would look like at most 0.09 mm of slip after a half turn (`INFERENCE`), so the 0.2 mm is probably met |
+| 5 | branch `g5-d59-rev7`, D59 `SLIP_ACROSS_CARRIES.md` sections 5, 9 and 10 (the question there is the model of this one; no row about it stands in the log): 122 carries in the records of 26 pilot tours, 0.69 to 1.84 mm; old check with perfect cameras: 10 of 25 good tours stopped, 41 % of made-up second halves |
+| 6 | the same page, sections 3 and 10; at least 38 of 40 at 95 % found: 0.68 (exact binomial), so missed in 32 of 100. In R5 and R6 the cube was right to 0.032 to 0.043 mm, which would look like at most 0.09 mm of slip after a half turn (`INFERENCE`), so the 0.2 mm is probably met |
 
-**If an answer is no:** Q1 no: S1 needs other lines, for example 160 poses, which was costed at about 16 hours for the 60 setups (`STEP23_R5_PROTOCOL.md`). Q2 no: at least a rule for "not sure" must be written before S8a. Q3 no: S8a stays at 2-5 and is the first attempt. Q4 no: the plan changes to planned positions, S3 stays open. Q5 no: slips during a carry are not claimed; that narrows the claim.
+**If an answer is no:** Q1 no: S1 needs other lines, for example 160 poses, which was costed at about 16 hours for the 60 setups (`STEP23_R5_PROTOCOL.md`). Q2 no: at least a rule for "not sure" must be written before S8a. Q3 no: S8a stays at 2-5 and is the first attempt. Q4 no: the plan changes to planned positions, S3 stays open. Q5 no: slip is compared only between looks at the same pose of the hand, already built; then slip during a carry is not tested and the claim says so. Q6 no: the lines of v2.1 stay, and the report says that slips during a carry had no pass mark of their own.
 
 **A question that fell away.** The S8a page said that the tilt of the cube before a turn breaks a 1 degree rule of the plan (16 of 60 turns in round 4). Checked at the source: the 1 degree is how far each **layer** of the cube is off square at the start (`experiments/E8_scored_g2/trials.py`, `MISALIGN_DEG`), not how straight the cube sits in the hand. No rule is broken, nothing has to be decided; v3 §3.4 says it exactly and reports the tilt.

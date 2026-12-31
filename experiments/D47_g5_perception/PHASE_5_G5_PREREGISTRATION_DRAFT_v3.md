@@ -5,7 +5,7 @@ Written 2026-12-31 on `g5-perception-kickoff` from `09a52729`. UNSCORED. No pict
 
 - v2.1 and all older drafts are kept unchanged. v3 replaces v2.1 only when it is in force. The history of the changes up to v2.1 stands in v2.1.
 - **What changed, old words beside new words, and whether it makes passing easier:** `PHASE_5_G5_V3_CHANGES.md`.
-- **Questions for the user:** `PHASE_5_G5_V3_QUESTIONS.md` (Q1 to Q5). **Programs and tests that do not fit v3:** `PHASE_5_G5_V3_PROGRAMS.md`.
+- **Questions for the user:** `PHASE_5_G5_V3_QUESTIONS.md` (Q1 to Q6). **Programs and tests that do not fit v3:** `PHASE_5_G5_V3_PROGRAMS.md`.
 - **⟦OPEN On, Qm⟧** = a rule that is not decided; question m asks for it. **⟦OPEN On⟧** without a question = stays open, §9.2 says until when. The words beside such a mark are the `PROPOSAL` that the question recommends, not a decision.
 - **G4 today** (`FACT`, `docs/DECISION_LOG.md` on `main`): not passed. Its fourth pilot PR4 met its lines 10 of 10, unscored (P-287, P-288). Its robot program, with **aiming**, is on `main` (P-289). The freeze is prepared, not done (P-298, P-304); making the 30 scored plans is approved (P-306); planned-fault tours and the scored run are not.
 - **Decisions on this plan** (`FACT`): the rows "G5-1" to "G5-18" of `G5_RECOMMENDATIONS_2026-12-22_v2_1.md` were to be recorded under P-214. No such row stands in `docs/` on `main` (searched at `40235ea2`). So every design rule here is a `PROPOSAL`, except the 1 mm line that the user dropped (P-247).
@@ -92,7 +92,7 @@ lighting and pose conditions held out from development?
 > narrowed after PR2). The angle of arm A's aiming, at most 1 degree, comes from fixed numbers taken from the simulation's
 > true cube pose in earlier runs; no camera measured it.
 
-**Always said with it:** the history of the calibration (§0 item 12); how many of the 60 moved camera setups were refused and how many
+**Always said with it:** the history of the calibration (§0 item 12); the usual slide of the cube in every carry (§2.4), if Q5 is answered with yes; how many of the 60 moved camera setups were refused and how many
 accepted ones break the old camera lines; how many faults were named and how many ended as a stop with UNKNOWN; a system that completes only
 70 % of clean tours passes H8 with probability 0.25; the bound holds for the registered mixture, not per condition; bright light is named only with
 ≥ 59 reported bright states; the number of distinct tours behind the arm postures; "recovery/stop behavior" in the gate
@@ -253,14 +253,26 @@ One S8b tour (six face turns, as a G4 tour):
 - **Slip measure:** the change of the camera's cube pose **relative to the gripper that holds it**, between two check points
   inside one grasp. The pose of the gripper comes **from the joint angles**, at every check point. With the planned pose at one check point and
   the real one at another, aiming alone would look like a change of up to 1° (`INFERENCE`; flag at 3°, allowed 2°). A new grasp starts a new reference.
-- **Slip across a carry ⟦OPEN O-6, Q5⟧.** v2.1 said that calibration errors largely cancel. That holds only while the hand keeps its direction.
-  When it turns by 120° or 180°, an error E at the cube looks like a movement of 1.73 E or 2 E: with the allowed 0.35 mm up to 0.70 mm (D59
-  `SLIP_ACROSS_CARRIES.md`; 37 carries in eight compiled plans; nothing simulated). `PROPOSAL`:
-  1. S1 gets one more line, needed for H10 only: a target that does not move in the hand seems to move by at most 0.20 mm and 0.25° between the
-     two hand poses of every kind of carry, as the mean of at least 10 pairs of pictures.
+- **What the plan did not know (`FACT`, D59 `SLIP_ACROSS_CARRIES.md` sections 5 and 9, from the simulator's own poses in 26 pilot tours of D10, PR2 and PR3):** in every one of
+  122 carries (arm A turns the whole cube) the cube slid 0.7 to 1.8 mm in the gripper, 1.24 mm in the middle, always the same way for the same kind of carry. The cause is not
+  known. **The slip test of v2.1 would have stopped 10 of 25 good tours even with perfect cameras;** in made-up second halves of G5 tours 41 %. H8 would then be met with a chance of about 7 % (`INFERENCE`).
+  Also, a calibration error E at the cube does not cancel when the hand turns: at 120° or 180° it looks like a movement of 1.73 E or 2 E.
+- **The usual slide ⟦OPEN O-6, Q5⟧.** `PROPOSAL`, built in D59, never tried on pictures: slip is what lies **beyond the usual slide** of the carries since the reference.
+  1. The usual slide comes from a table for each kind of carry, made from records of pilot tours and frozen with the code. A kind with fewer than 5 carries or a slide of 2 mm or more
+     is not in the table; after such a carry the answer is UNKNOWN until the grasp ends.
+  2. The numbers of the table above stay (allowed 1 mm / 2°, flag 1.5 mm / 3°, harmful 2 mm / 4°) but are measured **from the moved place**. The cube may then sit about 3.3 mm from where it was gripped
+     without a stop, after two carries 4.0 mm; until now 1.5 mm.
+  3. Upper line: more than 4 mm or 4° in all is slip, usual or not. 4 mm is a little more than the most that was seen (3.29 mm plus 0.70 mm of camera error), **no tested limit of harm**.
+  4. The claim names the slide: "slip beyond the slide of 0.7 to 1.8 mm that every carry makes in this model is detected".
+  5. Before S7 the table passes the blind test of D59 (`BLIND_TEST_SLIDE.md`). `FACT`: that page counts G4's next regular run, which was PR4. PR4 flew another version of the robot
+     program (aiming), so the page's own rule asks for a choice, written down **before** a record of PR4 is opened: a new table, or the old one after a second reader has confirmed that the change cannot touch a carry. No such choice was found, and
+     records of PR4 have been opened since for other questions (S8a page A2: the cube's tilt; the slide was not looked at there). **How the blind test is saved is open.**
+- **A harder slip test ⟦OPEN O-9, Q6⟧.** `PROPOSAL` of D59, stricter than v2.1:
+  1. One more line for S1, needed for H10 only: a target that does not move in the hand seems to move by at most 0.20 mm and 0.25° between the two hand poses of every kind of carry, as the mean of at least 10 pairs of pictures. Cost
+     about 400 pictures, 8 minutes for each calibration.
   2. At least a third of the slip pairs lie before and after a carry; of these at least 38 of 40 harmful ones are flagged and 0 of 40 allowed ones.
-  3. If the hand moved by more than 5 mm or 2° since the reference and line 1 was not shown for that pair of poses, the answer is UNKNOWN. A needed slip check without
-     a measurement makes a clean tour "not completed".
+  3. A clean tour is not "completed" (H8) if the simulator's log shows a harmful slip that the check at that moment did not flag, or if a needed slip check could not be measured.
+  4. If the hand moved by more than 5 mm or 2° other than by a carry of the table, the answer is UNKNOWN.
 - **The limits stay as they are if the estimator misses them.** Then H10 fails.
 
 ### 2.5 Colour interface (one rule for G5 and G6)
@@ -376,7 +388,7 @@ before the G4 sign-off. Unscored stages need not wait for it; each needs the use
   | 55980-55999 | unassigned G5 reserve | none |
 
 - **Streams:** `[52, s, 1]` list, `[52, s, 2]` S2 visuals, `[52, s, 3]` S8a visuals, `[52, s, 4]` view 2,
-  `[52, s, 5, camera, view, kind]` frame noise (kind 0 metering, 1 exposed), `[52, s, 6, camera]` fixed pattern (one per
+  `[52, s, 5, camera, view, kind]` frame noise (kind 0 metering, 1 exposed; for the frames of a tour also check and shot ⟦OPEN O-7g⟧), `[52, s, 6, camera]` fixed pattern (one per
   state and camera), `[52, s, 7, k]` turn and slip cells, `[52, s, 8, k]` camera placement and calibration noise.
 - **Check (`FACT`):** no registry overlap and no seed use in any branch, by the author (31 branch heads) and by the
   reviewer (all 12,379 blobs in history). Repeated at the freeze.
@@ -680,9 +692,10 @@ Exposure: clip level 250, clip share 0.01, target peak 0.80, minimum factor 0.25
 | O-3 | strict rules for the 60 moved setups | §3.3, §5.3 | **Q2** |
 | O-4 | source of arm B's postures; which tour is recorded | §3.1, §3.2, §3.5 | **Q4** |
 | O-5 | trial at 2-3° before S8a, S8a's range then 3-5 | §3.3 | **Q3** |
-| O-6 | slip across a carry | §2.4 | **Q5** |
-| O-7 | points found while building D59: (a) start of the plan after a second view, (b) an OK never clears a flag, (c) sign of the white-balance error, (d) wrong name, (e) KNOWN while a layer is 10° off, (f) lines for CF6 to CF8 | §2.3, §3.3, §4.2 | not among the questions. D59's README says that the main session decided a to d under P-214; no row was found in the log. e and f are proposals. To be settled before S7, c before S8a |
+| O-6 | the usual slide of the cube in a carry; upper line 4 mm / 4°; how the blind test is saved | §2.4 | **Q5** |
+| O-7 | points found while building D59: (a) start of the plan after a second view, (b) an OK never clears a flag, (c) sign of the white-balance error, (d) wrong name, (e) KNOWN while a layer is 10° off, (f) lines for CF6 to CF8, (g) two more numbers, check and shot, in the noise stream of a tour's frames | §2.3, §3.3, §3.5, §4.2 | not among the questions. D59's README says that the main session decided a to d under P-214; no row was found in the log. e, f and g are proposals. To be settled before S7, c before S8a |
 | O-8 | cap of S8a | §6.3 | after S2 |
+| O-9 | harder slip test: S1 line for carries, slip pairs across carries, two conditions for "completed" | §2.4 | **Q6** |
 
 **v3 itself** needs one more yes at the end, when the answers are worked in and somebody else has read it.
 
@@ -697,7 +710,7 @@ State of 2026-12-31. "Draft" = code with tests on made-up data, on a branch of i
 |---|---|---|---|---|
 | W-1 | Step-15b final check, then step 16 (alias test) under a pushed protocol | not done; 2.7-3.2 h | the user's yes | alias line fails; S2 does not pass |
 | W-2 | S1 routine | **exists:** steps 18 to 24, checker d5; ran in R5 and R6. Missing: the registered run | v3 in force | gate item 1 not met |
-| W-3 | Pose estimator without the bias; slip test on pairs, across carries too ⟦OPEN O-6⟧ | `edge_pose.fit_pose` and `slip.py` exist; the slip test was judged on made-up numbers only; then about 40 pairs (320 renders, 5-7 min) | the user's yes for renders | gate item 2 met for colour only; item 5 not met |
+| W-3 | Pose estimator without the bias; slip test on pairs, across carries too ⟦OPEN O-6, O-9⟧ | `edge_pose.fit_pose` and `slip.py` exist; the slip test was judged on made-up numbers only; then about 40 pairs (320 renders, 5-7 min) | the user's yes for renders | gate item 2 met for colour only; item 5 not met |
 | W-4 | CF4 injection that slips ≥ 2 mm or ≥ 4° without a drop | nothing exists, way unknown; a few short development turns | the user's yes | gate item 5 not met |
 | W-5 | Post-turn test, layer test and metered view 2 at nominal | not done; 22 battery states, ≤ 176 renders, minutes; plus estimates | the user's yes | S2 does not start |
 | W-6 | Executor: hidden part in a separate compartment, a pause for reading, a second plan in the same run, camera hook | draft in D63, eight replacements in the text of `seq_tour.py` of round 3; **to be made again for today's robot**; one development tour (2.2-2.9 h) | G4 sign-off | gate item 4 not met |
@@ -714,18 +727,19 @@ State of 2026-12-31. "Draft" = code with tests on made-up data, on a branch of i
 | W-17 | Live versions of the static, poison and wrong-declared-start tests | not done; one tour prefix | W-6 | H5 shown for recorded tours only |
 | W-18 | Trial with three setups at 2-3° ⟦OPEN O-5⟧ | the program of R6 with new lists; 0.5 h | Q3 | calibration at S8a's places happens for the first time in the one run of S8a |
 | W-19 | 60 setups for S8a: list, rehearsal, second reader | the program of R6 runs several setups alone; its guard allows development seeds and 1.5° only | O-3, O-5 | no camera group in S8a |
+| W-20 | Blind test of the table of usual slides ⟦OPEN O-6⟧ | tool in D59 (`blind_slide_test.py`), no simulation; first the choice of §2.4 | Q5 | the usual slide may not be used in S7 |
 
 **Order:**
 
-1. **Before S2:** the answers to Q1 to Q5, v3 in force, S1, W-1, W-3, W-4 (does anything slip?), W-5, W-8, W-16.
+1. **Before S2:** the answers to Q1 to Q6, v3 in force, S1, W-1, W-3, W-4 (does anything slip?), W-5, W-8, W-16.
 2. **Then** S2, S4, S5 and the offline part of S6 (W-7, W-11); S3 after W-10.
-3. **Before S8a:** G4 signed off, W-7 (for H11), W-9, W-10, W-18, W-19, the cap (O-8).
+3. **Before S8a:** G4 signed off, W-7 (for H11), W-9, W-10, W-18, W-19, the cap (O-8). W-20 before S7; its choice as soon as Q5 is answered.
 4. **After the G4 sign-off:** W-14, W-6, W-15, W-13, W-17, one development tour, a fresh hour estimate for the user, then S7. S8a
    may run in the same calendar period, one MuJoCo job at a time.
 
 ## 11. Known weaknesses
 
-1. **The design needs much that does not exist or was never run:** 19 work items, among them pose, slip and an executor change. G5
+1. **The design needs much that does not exist or was never run:** 20 work items, among them pose, slip and an executor change. G5
    may stay open on any of them.
 2. **Usefulness evidence is 22 tuned states** and a stand-in second view.
 3. **Nothing is known about the held-out groups.** If the reading rate there is 0.6, all four pass with probability 0.04.
@@ -742,6 +756,7 @@ State of 2026-12-31. "Draft" = code with tests on made-up data, on a branch of i
     pictures is not known (three of three allows 63 %).
 13. **Cameras moved by 2 to 5° were never calibrated.** Without the trial of Q3 the first time is the one run of S8a.
 14. **The new hours come from tours of round 3,** not from the robot with aiming.
+15. **The cube slides in every carry and nobody knows why.** Calling this normal rests on tours that ended well, not on a test of what 3 to 4 mm do.
 
 ## 12. Limitations to state with any result
 
