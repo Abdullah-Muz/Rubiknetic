@@ -212,7 +212,7 @@ def test_of(records: Path, repo: Path, table: tuple) -> dict:
         return {"result": "NOT A BLIND TEST", "why": why, **which}
 
     def read(path: str) -> bytes:
-        got = subprocess.run(["git", "--no-replace-objects", "-C", str(repo), "show", f"{man['commit']}:{path}"], capture_output=True)
+        got = subprocess.run(["git", "--no-replace-objects", "-C", str(repo), "show", f"{man['commit'].split('+')[0]}:{path}"], capture_output=True)
         if got.returncode:
             raise Refused(f"the plan {path} is not in git at the run's commit {man['commit'][:12]}")
         return got.stdout

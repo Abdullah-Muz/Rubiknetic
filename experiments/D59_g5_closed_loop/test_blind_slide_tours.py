@@ -294,6 +294,14 @@ def test_the_command_line(run, tmp_path, monkeypatch, capsys):
     code, word, out = say()
     assert (code, word) == (0, "PASS") and out["named"] == FIRST and out["run_commit"] == run.man["commit"] and out["manifest_sha256"] == sha((tmp_path / "MANIFEST.json").read_bytes()) and out["table_sha256"] == B.DECIDES[1]
     assert out["old_table_decides_nothing"]["result"] == "PASS" and out["old_table_decides_nothing"]["table_sha256"] == B.BESIDE[1]
+    plain = run.man["commit"]                                                        # found by the trial on round 4: a commit with a suffix, as run.py writes it for a practice round
+    run.man["commit"] = plain + "+smoke"
+    for n in B.SEEDS:
+        again(n)
+    assert say()[:2] == (0, "PASS")
+    run.man["commit"] = plain
+    for n in B.SEEDS:
+        again(n)
     monkeypatch.setattr(B, "BESIDE", (tmp_path / "no table", "0"))                   # the old table never changes the result
     code, word, out = say()
     assert (code, word) == (0, "PASS") and out["old_table_decides_nothing"]["result"] == "ERROR"
