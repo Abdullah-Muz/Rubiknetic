@@ -208,4 +208,6 @@ def test_the_rule_of_the_blind_test():
     ok = {"trial_id": "s9", "hold": "c1", "fault": None, "manifest_commit": "abc+smoke"}
     assert B.not_counted(ok, b"", TABLE, man) == [] and all(len(B.not_counted({**ok, **x}, b"", TABLE, man)) == 1 for x in ({"hold": "straddle"}, {"fault": {"id": "TF4"}}, {"manifest_commit": "def"}, {"trial_id": "s28163"}))
     import hashlib
-    assert hashlib.sha256(X.TABLE.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == B.FROZEN
+    for path, want in (B.BESIDE, B.DECIDES):                                          # two tables since 2026-12-31 (P-308); the second is None until it is made
+        assert want is None and not path.exists() or hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == want
+    assert json.loads(B.BESIDE[0].read_text())["kinds"] == json.loads(X.TABLE.read_text())["kinds"]

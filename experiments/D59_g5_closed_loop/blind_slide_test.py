@@ -29,7 +29,9 @@ import numpy as np  # noqa: E402
 
 import expected_slide as X  # noqa: E402
 
-FROZEN = "25680295def27c9896b2bedf6b389b54240277bee7d96eb7f284adb61af2b577"                                       # SHA-256 of results/expected_slide.json (line ends as in git)
+RESULTS = Path(__file__).resolve().parent / "results"
+DECIDES = (RESULTS / "slide_table_renewed.json", None)                    # the renewed table and its SHA-256 (line ends as in git): this one decides (P-308, way 1). None: not made yet, every test is refused
+BESIDE = (RESULTS / "slide_table_2026-12-24.json", "5edc63992afc0afdbd5fb47173f38439c469331835ee106c4f06d948ec92e236")          # the numbers of 2026-12-24 with today's tour program named: tested on the same tours, reported, decides nothing
 TOURS, CARRIES = 10, 40
 MOST_MM, MOST_DEG, MOST_UNKNOWN = 0.5, 0.5, 0.05
 MODE, BLOCK, SEEDS = "scored", "G4-1", tuple(range(33000, 33020))        # G4's clean block. G4's seed search lists such numbers in .py and .md files for reading by hand; in a JSON file they would make it fail
@@ -160,7 +162,7 @@ def look(folder: Path, manifest: dict, table: dict, rows_of: X.Table, read, ledg
                     gap = missing_carries(rec, len(got))
                     why = [gap] if gap else []
                     count[tid] = [len(got), rec["ops"].count("carry")]
-                except (KeyError, IndexError, TypeError, ValueError, AttributeError) as e:         # never a reason to leave the tour out
+                except Exception as e:  # noqa: BLE001  (whatever it is: never a reason to leave the tour out, nor to lose what was seen in the others)
                     why = [f"the carries cannot be read: {type(e).__name__}: {e}"]
             rows += got + ([stop] if stop and not any(r["lost"] for r in got) else [])
             if why:
@@ -187,6 +189,7 @@ def judge(rows: list[dict], tours: int, table: X.Table) -> dict:
     known = [r for r in whole if r["kind"] in table.rows]
     off = [(float(np.linalg.norm(r["mm"] - table.rows[r["kind"]][0])), float(np.linalg.norm(r["deg"] - table.rows[r["kind"]][1])), r["tour"], r["phase"]) for r in known]
     unknown = 1 - len(known) / len(whole) if whole else 1.0
+    off += [(float("nan"), float("nan"), r["tour"], r["phase"]) for r in whole if r["kind"] not in table.rows and not (np.isfinite(r["mm"]).all() and np.isfinite(r["deg"]).all())]          # no number: beside the line, whatever its kind
     out = {"tours": tours, "carries": len(rows), "cube_lost_in": lost, "unknown_share": round(unknown, 3), "most_mm": round(max((x[0] for x in off), default=0.0), 2), "most_deg": round(max((x[1] for x in off), default=0.0), 2),
            "beside_the_line": [(t, p, round(a, 2), round(b, 2)) for a, b, t, p in off if not (a <= MOST_MM and b <= MOST_DEG)]}                    # a value that is no number is beside the line
     out["result"] = "FAIL" if lost or out["beside_the_line"] else "INCOMPLETE" if tours < TOURS or len(rows) < CARRIES else "FAIL" if unknown > MOST_UNKNOWN else "PASS"
@@ -198,12 +201,12 @@ def ledger_of(results: Path) -> dict:
     return {x["tid"]: x["sha256"] for x in map(json.loads, filter(str.strip, (results / "LEDGER.txt").read_text(encoding="utf-8").splitlines())) if x["exp"] == BLOCK}
 
 
-def test_of(records: Path, repo: Path) -> dict:
-    raw = X.TABLE.read_bytes().replace(b"\r\n", b"\n")
+def test_of(records: Path, repo: Path, table: tuple) -> dict:
+    raw = table[0].read_bytes().replace(b"\r\n", b"\n")
     man_raw = (records.parent / "MANIFEST.json").read_bytes()
     t, man = json.loads(raw), json.loads(man_raw)
     which = {"run_commit": man["commit"], "manifest_sha256": hashlib.sha256(man_raw).hexdigest(), "table_sha256": hashlib.sha256(raw).hexdigest()}
-    why = another_run(man, records.name) + ([] if which["table_sha256"] == FROZEN else ["this is not the table that was frozen for the test"])
+    why = another_run(man, records.name) + ([] if which["table_sha256"] == table[1] else ["this is not the table that was frozen for the test"])
     why = why or X.problems(t, settings_of_run(man, repo))
     if why:
         return {"result": "NOT A BLIND TEST", "why": why, **which}
@@ -213,7 +216,7 @@ def test_of(records: Path, repo: Path) -> dict:
         if got.returncode:
             raise Refused(f"the plan {path} is not in git at the run's commit {man['commit'][:12]}")
         return got.stdout
-    return {**look(records, man, t, X.Table.load(), read, ledger_of(records.parent)), **which}
+    return {**look(records, man, t, X.Table(t["kinds"]), read, ledger_of(records.parent)), **which}
 
 
 def main() -> int:
@@ -222,9 +225,13 @@ def main() -> int:
     ap.add_argument("--repo", type=Path, required=True)
     a = ap.parse_args()
     try:
-        out = test_of(a.records.resolve(), a.repo)
+        out = test_of(a.records.resolve(), a.repo, DECIDES)
     except Exception as e:  # noqa: BLE001  (an error of the tool must never look like a result)
         out = {"result": "ERROR", "why": [f"{type(e).__name__}: {e}"]}
+    try:
+        out["old_table_decides_nothing"] = test_of(a.records.resolve(), a.repo, BESIDE)
+    except Exception as e:  # noqa: BLE001
+        out["old_table_decides_nothing"] = {"result": "ERROR", "why": [f"{type(e).__name__}: {e}"]}
     print(json.dumps(out, indent=1))
     return {"PASS": 0, "FAIL": 3}.get(out["result"], 2)
 

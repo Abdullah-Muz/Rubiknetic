@@ -195,6 +195,34 @@ def test_a_carry_that_is_missing_in_a_finished_tour_is_noticed(run):
 
 
 @pytest.mark.parametrize("field", ["mm", "deg"])
+def test_no_number_in_a_carry_of_an_unknown_kind_never_passes(run, monkeypatch, field):
+    """L3: one unknown kind in 50 carries may pass, but not without a number."""
+    def odd(rec, plan, x=0.0):
+        rows = run.carries_of(rec, plan)
+        if rec["trial_id"] == "s33000":
+            rows[0] = {**rows[0], "kind": None, field: np.array([x, 0, 0])}
+        return rows
+    monkeypatch.setattr(B, "carries_of", odd)
+    assert run.look()["result"] == "PASS"
+    monkeypatch.setattr(B, "carries_of", lambda rec, plan: odd(rec, plan, np.nan))
+    out = run.look()
+    assert out["result"] == "FAIL" and out["beside_the_line"][0][:2] == ("s33000", "C2_carry#0")
+
+
+@pytest.mark.parametrize("error", [KeyError, RuntimeError, np.linalg.LinAlgError])
+def test_any_error_in_one_tour_keeps_the_fail_of_another(run, monkeypatch, error):
+    """L2: what was seen in the other tours is not lost."""
+    def broken(rec, plan):
+        if rec["trial_id"] == "s33008":
+            raise error("x")
+        return run.carries_of(rec, plan)
+    monkeypatch.setattr(B, "carries_of", broken)
+    run.beside["s33002"] = 0.6
+    out = run.look()
+    assert out["result"] == "FAIL" and "s33008" in out["not_usable"] and {x[0] for x in out["beside_the_line"]} == {"s33002"}
+
+
+@pytest.mark.parametrize("field", ["mm", "deg"])
 def test_a_value_that_is_no_number_never_passes(run, monkeypatch, field):
     def odd(rec, plan):
         rows = run.carries_of(rec, plan)
@@ -255,6 +283,7 @@ def test_the_command_line(run, tmp_path, monkeypatch, capsys):
         again(n)
     monkeypatch.setattr(B, "settings_of_run", lambda man, repo: {})
     monkeypatch.setattr(sys, "argv", ["x", "--records", str(run.dir), "--repo", str(repo)])
+    monkeypatch.setattr(B, "DECIDES", (X.TABLE, sha(X.TABLE.read_bytes().replace(b"\r\n", b"\n"))))
 
     def say():
         (tmp_path / "MANIFEST.json").write_text(json.dumps(run.man))
@@ -263,7 +292,15 @@ def test_the_command_line(run, tmp_path, monkeypatch, capsys):
         out = json.loads(capsys.readouterr().out)
         return code, out["result"], out
     code, word, out = say()
-    assert (code, word) == (0, "PASS") and out["named"] == FIRST and out["run_commit"] == run.man["commit"] and out["manifest_sha256"] == sha((tmp_path / "MANIFEST.json").read_bytes()) and out["table_sha256"] == B.FROZEN
+    assert (code, word) == (0, "PASS") and out["named"] == FIRST and out["run_commit"] == run.man["commit"] and out["manifest_sha256"] == sha((tmp_path / "MANIFEST.json").read_bytes()) and out["table_sha256"] == B.DECIDES[1]
+    assert out["old_table_decides_nothing"]["result"] == "PASS" and out["old_table_decides_nothing"]["table_sha256"] == B.BESIDE[1]
+    monkeypatch.setattr(B, "BESIDE", (tmp_path / "no table", "0"))                   # the old table never changes the result
+    code, word, out = say()
+    assert (code, word) == (0, "PASS") and out["old_table_decides_nothing"]["result"] == "ERROR"
+    decides = B.DECIDES
+    monkeypatch.setattr(B, "DECIDES", (decides[0], None))                            # not made yet, or not the frozen one
+    assert say()[:2] == (2, "NOT A BLIND TEST")
+    monkeypatch.setattr(B, "DECIDES", decides)
     run.beside["s33001"] = 0.6
     assert say()[:2] == (3, "FAIL")
     run.beside.clear()
