@@ -9,7 +9,7 @@
 - the builder of the registered lists with an independent check; the compile launcher for all other seeds (nothing was compiled)
 - one walk through all commands, from preparation to the last verdict (`README.md`, last section)
 
-**Today's robot (2026-12-31, branch `g6-robot-update`):** both scorers check the aiming angles from each solve's plan, the adapter refuses records of older robots, and the tests replay tours of round 4. Not reviewed yet.
+**Today's robot (2026-12-31, branch `g6-robot-update`):** both scorers check the aiming angles from each solve's plan, the adapter refuses records of older robots, and the tests replay tours of round 4. Not reviewed yet, and part of the tests has not run on it yet.
 
 **Still missing**
 | What | Waits for |

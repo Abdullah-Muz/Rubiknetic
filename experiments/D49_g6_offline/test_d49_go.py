@@ -271,12 +271,12 @@ def test_an_earlier_set_with_records_is_counted_in_the_report(prep):
     a, b, _ = good(prep)
     out = prep.run_list(a)
     x = GO.new_set(prep.reg, "the verdict misread a retry", "now", REPAIR)
-    s = GO.earlier_set(GO.sets(GI.read_registry(prep.reg))[0], x)
+    s = GO.earlier_set(GO.sets(GI.read_registry(prep.reg))[0], x, prep.d)
     assert (s["records"], s["solved"]) == (1, 1) and s["operations"] > 5 and s["records_not_readable"] == []
     f = out / "G6fake" / f"{prep.tids[a]}.json"
     f.chmod(0o644)
     f.write_text(f.read_text() + " ")
-    assert len(GO.earlier_set(GO.sets(GI.read_registry(prep.reg))[0], x)["records_not_readable"]) == 1
+    assert len(GO.earlier_set(GO.sets(GI.read_registry(prep.reg))[0], x, prep.d)["records_not_readable"]) == 1
 
 
 def test_a_run_is_announced_committed_and_pushed_before_it_starts(prep, monkeypatch):
