@@ -1,0 +1,110 @@
+diff --git a/experiments/E9_scored_g4/run.py b/experiments/E9_scored_g4/run.py
+index 6cb88585..deabebbc 100644
+--- a/experiments/E9_scored_g4/run.py
++++ b/experiments/E9_scored_g4/run.py
+@@ -47,10 +47,12 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
+     config's failure_reason_map must say so); every other record's reason is assigned by the verdict;
+   * scored concurrency 1 (P-187 #15 a, P-183 D11): a scored list with config workers != 1, or a scored start asked
+     to use more workers, is refused (exit 2); smoke runs may use more;
+-  * compute cap (P-187 #18 a): a scored start logs the compute used (the D10 pilot's D10_COMPUTE_H plus the summed
+-    wall_s of the run's records over all starts; a lower bound) against COMPUTE_CAP_H = 120 h at the start and after
+-    each record; above the cap the line reads STOP-AND-REPORT: the operator stops the run and reports to the user
+-    (a trigger, not a target; the runner does not stop itself);
++  * compute cap (P-187 #18 a, amended by ⟦FILL: cap row⟧): a scored start logs the compute used (the D10 pilot's
++    D10_COMPUTE_H plus the summed wall_s of the run's records over all starts; a lower bound) against
++    COMPUTE_CAP_H = ⟦CAP_H⟧ h at the start and after each record; above the cap the line reads REPORT-AND-CONTINUE: the
++    operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours unless a reason
++    written down before the scored launch applies (a machine-time trigger, not a target and never a result; the
++    runner does not stop itself);
+   * thread pins (§7.3, addendum R3-64): OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are set to 1 at the
+     start of main(), before any import of numpy and before any worker is spawned (execute() sets them again for its
+     spawned workers); the values are recorded in the manifest's environment ("threads", in ENV_COMPARED: a resume
+@@ -221,8 +223,8 @@ RUNNER_FAILURES = ("harness_exception", "void_start")
+ RUNNER_FAILURE_REASON = "OTHER"                      # P-187 #8 a: the reason the runner records for both (the config
+                                                      # map must give it; the verdict's report-only table is criteria's)
+ SCORED_WORKERS = 1                                   # P-187 #15 a (P-183 D11): scored tours run one at a time
+-COMPUTE_CAP_H = 120.0                                # P-187 #18 a: about 5 machine-days for the D10 pilot plus scored G4
+-                                                     # incl. resumes; a stop-and-report trigger, not a target
++COMPUTE_CAP_H = ⟦CAP_H⟧                                # P-187 #18 a, amended by ⟦FILL: cap row⟧: wall time of the D10
++                                                     # pilot plus scored G4 incl. resumes; report and continue, not a target
+ D10_COMPUTE_H = 8.95                                 # the D10 pilot's compute (h; its records' wall_s summed), counted
+                                                      # toward COMPUTE_CAP_H (D36 d10_pilot_final.md section c; O-5 A,
+                                                      # ⟦FILL: DECISION_LOG row⟧: no other G4 run is counted)
+@@ -1018,17 +1020,20 @@ def records_wall_s(out: Path, manifest: dict) -> tuple[float, int]:
+ 
+ 
+ def compute_line(records_s: float, n_records: int, cap_h: float, d10_h: float | None) -> str:
+-    """P-187 #18 a: one COMPUTE line, or a STOP-AND-REPORT line once the compute used exceeds the cap. The compute used
+-    is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its starts. A tour lost to
+-    an interruption has no record and is not counted (nor is the time between tours): a lower bound. The runner does
+-    not stop itself: the line is the trigger for the operator to stop the run and report to the user."""
++    """P-187 #18 a as amended: one COMPUTE line, or a REPORT-AND-CONTINUE line once the compute used exceeds the cap.
++    The compute used is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its
++    starts. A tour lost to an interruption has no record and is not counted (nor is the time between tours): a lower
++    bound. The runner does not stop itself: the line is the trigger for the operator to tell the user the hours used,
++    never a per-tour result; the run continues to 30 tours unless a reason written down before the scored launch
++    applies."""
+     used = records_s / 3600.0 + (d10_h or 0.0)
+     d10 = "D10 pilot not set (D10_COMPUTE_H; counted as 0)" if d10_h is None else f"D10 pilot {d10_h:.1f} h"
+     msg = (f"compute used {used:.1f} h of the {cap_h:g} h cap: {d10} + {records_s / 3600.0:.1f} h in {n_records} "
+            "records (wall_s; lost tours not counted)")
+     if used > cap_h:
+-        return (f"STOP-AND-REPORT {msg}. The cap is exceeded (P-187 #18 a, a stop-and-report trigger, not a target): "
+-                "stop the run and report to the user before any further start")
++        return (f"REPORT-AND-CONTINUE {msg}. The cap is exceeded (P-187 #18 a as amended, a machine-time trigger, not a "
++                "target): tell the user the hours used, never a per-tour result; the run continues to 30 tours unless a "
++                "reason written down before the scored launch applies")
+     return f"COMPUTE {msg}"
+ 
+ 
+diff --git a/tests/test_scored_g4_runner.py b/tests/test_scored_g4_runner.py
+index 2517f4ce..06976132 100644
+--- a/tests/test_scored_g4_runner.py
++++ b/tests/test_scored_g4_runner.py
+@@ -1447,12 +1447,13 @@ def test_integrity_scored_config_reasons_and_workers(tmp_path):
+ 
+ 
+ def test_compute_line():
+-    assert R.COMPUTE_CAP_H == 120.0                                   # P-187 #18 a: about 5 machine-days
++    assert R.COMPUTE_CAP_H == ⟦CAP_H⟧                                   # P-187 #18 a, amended before the freeze (cap row)
+     line = R.compute_line(3600.0 * 10, 4, 120.0, None)
+     assert line.startswith("COMPUTE compute used 10.0 h of the 120 h cap") and "D10 pilot not set" in line
+     line = R.compute_line(3600.0 * 100, 30, 120.0, 21.0)
+-    assert line.startswith("STOP-AND-REPORT compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
+-    assert "not a target" in line
++    assert line.startswith("REPORT-AND-CONTINUE compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
++    assert "not a target" in line and "never a per-tour result" in line and "continues to 30 tours" in line
++    assert "STOP" not in line and "stop the run" not in line
+     assert R.compute_line(3600.0 * 99, 30, 120.0, 21.0).startswith("COMPUTE ")      # 120.0 h: not above the cap
+ 
+ 
+@@ -1466,7 +1467,7 @@ def test_scored_start_logs_compute_against_the_cap(tmp_path, monkeypatch):
+                          log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True, **kw)
+     with pytest.raises(R.Interrupted):
+         run(stop_after=1, kill=lambda: None)
+-    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
++    comp = [x for x in logs if x.startswith(("COMPUTE", "REPORT-AND-CONTINUE"))]
+     assert len(comp) == 2 and "in 0 records" in comp[0] and "in 1 records" in comp[1]
+     assert all(x.startswith("COMPUTE ") for x in comp)
+     rec_s = json.loads(R.record_path(out, ("G4-1", "tour_s1")).read_text())["wall_s"]
+@@ -1474,9 +1475,9 @@ def test_scored_start_logs_compute_against_the_cap(tmp_path, monkeypatch):
+     logs.clear()
+     monkeypatch.setattr(R, "D10_COMPUTE_H", 119.0)
+     assert run(compute_cap_h=119.0 + 1e-9) == 2                      # resume: the earlier record is counted
+-    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
++    comp = [x for x in logs if x.startswith(("COMPUTE", "REPORT-AND-CONTINUE"))]
+     assert len(comp) == 3 and "D10 pilot 119.0 h" in comp[0] and "in 1 records" in comp[0]
+-    assert comp[-1].startswith("STOP-AND-REPORT") and "in 3 records" in comp[-1]
++    assert comp[-1].startswith("REPORT-AND-CONTINUE") and "in 3 records" in comp[-1]
+ 
+ 
+ def test_smoke_run_logs_no_compute_line(tmp_path):
+@@ -1484,7 +1485,7 @@ def test_smoke_run_logs_no_compute_line(tmp_path):
+     logs = []
+     R.execute(tmp_path / "results", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc),
+               check_git=False, log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
+-    assert not any(x.startswith(("COMPUTE", "STOP-AND-REPORT")) for x in logs)
++    assert not any(x.startswith(("COMPUTE", "REPORT-AND-CONTINUE")) for x in logs)
+ 
+ 
+ # ---- P-188 D-4 a: dirty frozen paths refuse every start; STARTS logs the porcelain --------------------------------------
