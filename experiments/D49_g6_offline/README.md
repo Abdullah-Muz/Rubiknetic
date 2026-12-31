@@ -112,7 +112,7 @@ $P -B -m rubiknetic.g6.ledger build ARCHIVE --out ARRAY_LEDGER.json ; ... verify
    `OTHER` because its first failing id is `5.1 ops-recorded` (`criteria.py:249-270`, `:507`); a carry loss maps to
    `HANDOFF_FAILURE` (`criteria.py:264`, "5.3 support"). D49 reports the per-op reason beside the G4-table reason.
 4. **The G6 draft's used-draw list is incomplete:** D30 used 610000-610039 and 620000-620039
-   (`D30_g6_edge_value/README.md:73-74`), not in `PHASE_6_G6_PLAN_DRAFT.md:266-273`. `g6_pipeline.KNOWN_USED_DRAW_RANGES`
+   (`D30_g6_edge_value/README.md:73-74`), not in `PHASE_6_G6_PLAN_DRAFT.md:268-275`. `g6_pipeline.KNOWN_USED_DRAW_RANGES`
    lists what D49 found (not a complete search).
 5. Confirmed (no contradiction): D48's 6/116, 9.9 % and ≈ 1,930 simulated s are reproduced from records.
 

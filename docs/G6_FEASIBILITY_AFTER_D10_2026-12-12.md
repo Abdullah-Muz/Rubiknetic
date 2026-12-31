@@ -1,5 +1,7 @@
 # G6 feasibility and compute after the D10 pilot, 2026-12-12 (decision brief)
 
+> **Overtaken (2026-12-31).** The numbers below come from the robot of round D10, which no longer exists: since then one-layer grips only, arm A aims, and the drop check is more patient. For today's estimates see `experiments/D69_g6_after_round4/G6_AFTER_ROUND4.md`, section 3. The text below is kept as it was.
+
 **Status: `PROPOSAL`, not in force, not a decision.** Written 2026-12-12 against `main` `e522e44` (the D10 pilot
 records and the D36 final report). No other file was changed. No simulation and no compile were run. The numbers below
 come from committed records and JSON only. The arithmetic is in two scratch scripts outside the repository (§7).

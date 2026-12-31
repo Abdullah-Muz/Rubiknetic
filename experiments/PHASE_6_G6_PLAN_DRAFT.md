@@ -1,5 +1,7 @@
 # Phase 6 (G6) Plan DRAFT: integrated full-cube solves
 
+> **Overtaken (2026-12-31).** The numbers below come from the robot of round D10, which no longer exists: since then one-layer grips only, arm A aims, and the drop check is more patient. For today's estimates see `experiments/D69_g6_after_round4/G6_AFTER_ROUND4.md`, section 3. The text below is kept as it was.
+
 > **Status note (2026-12-22, docs-status-sync):** decisions for the G6 pre-registration draft (v2.1, branch `g6-offline-tools`, not in force) were adopted in P-205 and P-215, including G6 seed block 52000-52999 with offset 700000 (G-7), c1 holds for every solve (U-2) and L_s = 10 (S1-1). Open questions in §11 that those rows answer are settled there. Kept as written.
 
 **Status: DRAFT PROPOSAL — NOT APPROVED, NOT IN FORCE.** Nothing in this file is decided, scored, frozen or validated.

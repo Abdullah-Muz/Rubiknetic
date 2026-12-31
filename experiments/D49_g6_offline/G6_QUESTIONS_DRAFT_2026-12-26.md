@@ -1,6 +1,6 @@
 # G6: two questions to the user, as drafts
 
-2026-12-26, third version, after the reviews `8a0f205d` and `267d8fa6`. **Drafts. Neither was asked, neither has an answer.** One question for each run, so that each gets its own yes. Both wait until the aiming runs are over.
+2026-12-26, third version, after the reviews `8a0f205d` and `267d8fa6`. **Drafts. Neither was asked, neither has an answer.** One question for each run, so that each gets its own yes. Both wait until no run of G4 and no other long computation needs the laptop (the aiming runs are over). Newer wording for the long plans: `experiments/D69_g6_after_round4/G6_AFTER_ROUND4.md`, section 5.
 
 ## Question 1: the two long plans
 
@@ -11,7 +11,7 @@
 > **What happens, in five steps:** plan each of the two cubes, check the distances along each plan, and plan the first cube once more in the ordinary way for comparison.
 >
 > - **Time:** probably 2 to 4.5 hours. The limits I've set add up to 20 hours, or 25 if the laptop often runs short of memory. If a step is cut off and has to begin again, the lost time comes on top. It can be spread over several evenings.
-> - **When:** after the aiming runs, not beside them.
+> - **When:** when no run of G4 is under way, not beside one.
 > - **Your other programs:** they can stay open. It needs 5 GB of free memory to begin, and it takes longer if they keep the laptop busy. It uses less than 1.5 GB and pauses by itself when memory gets short. The laptop must stay plugged in and awake.
 > - **How to stop it:** close its window. The step that is running then starts from the beginning next time, and that uses up one of its three tries. The longest step can take hours. Finished steps are kept.
 > - **If one of the two cubes can't be planned:** I won't take another one instead. Solving whole cubes would then need a change first, and I'd come back to you with a proposal. The part we're testing now (G4) isn't affected.
@@ -26,7 +26,7 @@
 > This one matters less than the two long plans. The first check passed: the program made exactly the same plan as before, even though it now runs closed off from everything else. But that plan was one of the simplest of the ten. These two also use the parts of the program that the first one didn't need, for example trying another way after a dead end. Again it is planning only: nothing moves and nothing counts.
 >
 > - **Time:** 29 to 42 minutes. The limits add up to 2 hours, or 4 if memory often runs short. If a plan is cut off and has to begin again, the lost time comes on top.
-> - **When:** after the aiming runs, not beside them.
+> - **When:** when no run of G4 is under way, not beside one.
 > - **Your other programs:** they can stay open. It needs 5 GB of free memory to begin, uses about 0.5 GB, and takes longer if they keep the laptop busy. The laptop must stay plugged in and awake.
 > - **How to stop it:** close its window. The plan that is running then starts from the beginning next time, and that uses up one of its three tries. A finished plan is kept.
 > - **It stops by itself** at the first difference, and I'd tell you.

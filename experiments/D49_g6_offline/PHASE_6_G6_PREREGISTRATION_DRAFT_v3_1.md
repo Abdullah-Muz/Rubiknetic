@@ -14,7 +14,7 @@ scramble; one folder and one branch). **Revision r7 (2026-12-23):** the six part
 stage S opens stage R), §6.2 (solves that take too long) and §10 (seed 52010). **Revision r10 (2026-12-24), after the last check:** the same sections (what is refused
 at a start, the user's own yes, what the rule for a person cannot do). **Revision r11 (2026-12-24):** §4.2 (one command for plan files), §6.1 and §6.2 (when registered plans are
 compiled; one cap and one mark for each list). **Wording corrected (2026-12-24, no rule changed):** V3-1, V3-14 and V3-17 are recommendations that the user answers; G-32 and G-9 are covered by P-214 and wait for their rows. **Revision r12 (2026-12-24), after the review of the
-camera route:** §3 (practice solves use the cameras) and §4.2 (one solver rule from the reading alone). Both go ahead under the user's standing approval P-214; they are not answers of the user. The plan is otherwise closed.
+camera route:** §3 (practice solves use the cameras) and §4.2 (one solver rule from the reading alone). Both go ahead under the user's standing approval P-214; they are not answers of the user. The plan is otherwise closed. **Brought up to date (2026-12-31, no rule of G6 changed):** G4 has flown a fourth practice round with a changed robot; §0, §2, §3.5 and §7 say so. The eight places where G6's rules differ from G4's since P-300 are questions to the user and are not settled here (`experiments/D69_g6_after_round4/G6_AFTER_ROUND4.md`, section 6).
 
 **How to read it.** Every rule that differs from v2 is stated here; a mechanism that did not change is named with its v2 section. Labels: `FACT`,
 `INFERENCE`, `ASSUMPTION`, `PROPOSAL`. **[TAKEN V3-n]** = decided by the main session under the user's standing approval (P-214), **to be recorded in the
@@ -23,7 +23,7 @@ decision log after PR3, not in force before that.** **[OPEN V3-n]** = still open
 ## 0. The plan in short
 
 1. **Goal.** Two simulated xArm7 arms solve a scrambled cube by contact, first once, then on a fixed list of random scrambles.
-2. **Before anything runs:** PR3 passes, the G4 scored run passes, and G4 is signed off (§2).
+2. **Before anything runs:** the practice rounds of G4 are over (round 4 is the round of record, P-289), G4 is frozen, its planned-fault tours and its scored run pass, and G4 is signed off (§2).
 3. **Then preparation:** a compile test, six short solves, one long solve and two repeats. 1.4 machine-days at quiet speed, 2.6 days at 1.9 times slower.
    A fixed rule then says whether the long registered solves may be prepared (§5.3).
 4. **The registered runs wait for G5.** The scramble is visible to cameras, and the robot plans only from what the cameras read (§3).
@@ -44,6 +44,8 @@ decision log after PR3, not in force before that.** **[OPEN V3-n]** = still open
 | PR3 | the crash of 23 December and its exception are included | §2 |
 
 ## 2. What each PR3 outcome does to this plan
+
+**Overtaken, kept as history (2026-12-31).** PR3 passed 10 of 10 under exception V8 (P-223). After it the robot was changed (arm A aims, and the drop check is more patient) and the user allowed a fourth round (P-277); it passed 10 of 10 and is on `main` (P-287 to P-289). **What comes before G6 now:** the freeze of G4, five planned-fault tours, the scored run (20 clean and 10 planned-fault tours), the sign-off. If a planned-fault tour after the freeze fails, the scored run does not start (P-300, rule 5), and G6 waits. Everything below speaks of the plan before that.
 
 PR3 is the third and last G4 pilot: ten tours, one-layer (c1) receives, ten of ten must pass (P-209 to P-212). `FACT`: on 23 December (UTC) a worker process of PR3
 was killed during tour 3 when another project used up the memory. Before any PR3 record was opened, the user allowed **one** manual resume (ruling V8,
@@ -159,7 +161,7 @@ simulator; the full test needs the real executor. The reading and planning proce
 Without cameras v2 §3.5 stays mandatory, with one correction, now in `recolour.py`: "X is used beforehand to compute the plan; the executor never receives X. It gets the compiled plan and
 simulator-truth state." `FACT` (read): the plan file also holds X as a note on its origin. The executor opens that file but reads only its operations and header. For this route (`PROPOSAL`): "In simulation, two arms solved k of N
 registered random scrambles by contact. The scramble was shown by sticker colours at set-up, not made by the robots. Cameras read the cube at the start and at the end.
-The clock stood still while the plan was computed." Every claim also carries "(c1 one-layer receives only, narrowed after PR2)" (P-211 (b)).
+The clock stood still while the plan was computed." Every claim also carries G4's scope words, since P-303: "(c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3)". This stands beside "planned only from the cameras" and must not be hidden by it: the plan comes from the pictures, the aiming angles do not.
 
 ## 4. System, tasks and data
 
@@ -390,6 +392,8 @@ of **this** project runs beside a solve, tests of our own agents included. Times
 `ASSUMPTION`: a pause does not change the result. No criterion uses wall time.
 
 ## 7. How likely is success? (`INFERENCE`; no claim rests on it)
+
+**Overtaken (2026-12-31):** the table counts tours of a robot that is no longer used, and every operation alike. With the 20 tours of the robot that aims (one late half turn failed, tour 887114): a short solve passes with at least 66 %, a long one of 19 turns with at least 44 %, of 20 turns with at least 41 % (one rate for all, one-sided 95 %); the means are 64 to 77 %, 38 to 54 % and 32 to 48 %. Read section 3 of `experiments/D69_g6_after_round4/G6_AFTER_ROUND4.md` with its limits before quoting any of these.
 
 | Moment | Failure rate at most (one-sided 95 %) | Short solve passes with at least | Long solve passes with at least |
 |---|---|---|---|

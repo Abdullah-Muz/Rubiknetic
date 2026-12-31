@@ -17,7 +17,7 @@
 
 | # | What | Written? | Run | User's word | Time |
 |---|---|---|---|---|---|
-| 7 | G4: aiming, step 3 (running or about to; P-260), then: another practice round or the present robot, claim, freeze, scored run, sign-off | by G4 | yes | **several** | **no honest date;** step 3 alone up to 48 machine hours |
+| 7 | G4: freeze, five planned-fault tours, scored run, sign-off (aiming step 3 and practice round 4 are done: P-271, P-289; the words are fixed: P-303) | by G4 | yes | **several** | **no honest date** |
 | 8 | G4's limits and scope words in every verdict of G6 (open item in `PLANNED`) | place prepared, words missing | no | no | half a day after the sign-off |
 | 9 | If the robot or its joint ranges change for G4: step 3 again, and runs A and B too, because the program files are then others | – | yes | yes | as before |
 

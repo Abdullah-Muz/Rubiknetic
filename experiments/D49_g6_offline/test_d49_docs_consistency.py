@@ -139,7 +139,7 @@ ANCHORS: dict[str, str] = {
     "D48:72": "Per-process cost of one full solve", "D48:78": "**6.4 h** quiet, **9.4 h** busy",
     "D48:79": "1.0-1.5 GB", "D48:80": "about 90 MB", "D48:81": "40-53 CPU-min",
     "D48:258": "is solved in at most L_s moves", "D48:290": "D-4",
-    "PHASE_6_G6_PLAN_DRAFT.md:266-273": "602000-602049",
+    "PHASE_6_G6_PLAN_DRAFT.md:268-275": "602000-602049",
     "D28_g4_planner/README.md:83": "bit for bit", "D28_g4_planner/README.md:186": "bitwise equal",
     "D28_g4_planner/README.md:314-331": "Clean-path regression", "D30_g6_edge_value/README.md:73-74": "610000",
     "D42_carry_fixes/README.md:44-62": "bitwise prefix regression", "D46_c2c_check/README.md:8": "cmp_prefix.py",
