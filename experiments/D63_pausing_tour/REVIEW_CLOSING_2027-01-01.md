@@ -38,6 +38,8 @@ The exit code is the same as without the file (-15), a handler of the runner's o
 
 ### The count, exactly (not approved, not run)
 
+**Before anybody asks the user: section 6 makes the count five times smaller and words the question anew.**
+
 | | |
 |---|---|
 | Rows | the 1000 hidden rows of `second_plans.py`: `random_scramble(3, 886000 + n)`, n = 0 to 999. Development draws; no scored seed |
@@ -66,3 +68,30 @@ RAN, clone of my own, MuJoCo blocked: the six stand-in files at `5fcba29d` 264 p
 ## 5. Not checked
 
 MuJoCo's behaviour when a signal comes inside a callback; the real planner; D59's runner and judge, which do not call these parts yet; the sentences of section 3 of the page that the reading before had already counted.
+
+## 6. Read by somebody else (2027-01-01)
+
+Read: `5fcba29d..50fa92e7` (`keep.py`, `paused_aim_check.py`, `test_closing_d63.py`) and section 3. The reader is an AI assistant who did not write these repairs, but the ones before them (`REVIEW_REPAIRS_2027-01-01.md`). No simulation, no MuJoCo, no planner. New cases: `test_closing2_d63.py`, 20. **Verdict: the order check holds. In `keep.py` two small faults were left and are repaired here; nobody else has read that. The planner count answers the question, but most of it is not needed and its time has no measured source.**
+
+**Order check (`by_operations`), RAN.** No good tour was refused: the ten records of round 4 as they are, and as paused tours with one pause at each of the 283 places less 27 (before the first operation and behind the last one included, also while arm B holds the cube), with 1,329 pairs of pauses (two at one place included) and with a pause at every allowed place at once. The 27 refused places are those between a receive and its half turn; they are refused for the angle alone, and rightly. It is independent of `whereabouts.py`: it uses no name and no number of it, still works with that module's numbers deleted, and alone it refuses every one of several hundred wrong orders that the other one refuses. *Limits:* both know the same rules (start grasp, 180 degrees of roll), written down twice by assistants who knew each other's text. Its limit of 0.2 rad for arm A's joints is the compiler's own, measured from the same number (`qA_start`), so it is not stricter than the compiler.
+
+**SIGTERM, RAN.** Right already: one or two signals while the parts are written (-15, all parts); a signal before the first pause (-15, only `broken.json`, as the page says); a runner with a handler of its own (its exit code, parts saved if its handler raises; with SIG_IGN the tour goes on as before); a closed or broken stderr; forty signals at moments around an error of the tour's own (always both parts). Found:
+
+| | Found | Now |
+|---|---|---|
+| **C8** | **Without any stderr the worker lived on.** Started with `2>&-`, `sys.stderr` is `None` and not a closed file; the error from that took the place of the kill, and the process went on with exit code 0 | the kill comes in any case |
+| **C9** | A second signal shortly after the first, while the tour was still clearing up (`finally`), ended the process at once and **all parts were lost** | noted only, if the first is still on its way out; any other second one and every third one during the tour ends it at once |
+
+*Not tried:* a stderr that somebody holds open and does not read. Once the pipe is full, writing a message waits for ever; only a hard kill helps then. It needs a part that could not be saved as well.
+
+**The planner count, READ.** It would answer both questions. R is the right number: in the start grasp only the upper face can be turned, so only U2 can come directly after such a receive. Three remarks:
+
+1. **942 of the 1,116 plans are not needed.** R and E use only the 58 rows, and the other 942 first parts cannot be refused for this reason. 58 x 3 = **174 plans, at most 232**, give the same R, the same E and the same table. How the first part ends in all 1000 is good to know, but decides nothing.
+2. **E from plan 4 is an upper limit.** Plan 4 asks for arm B's last joint to be back at 0 before U2 is added, but at most 180 degrees after the change of its pads is enough. So "E above 0" from plan 4 does not show that way 1 costs something. In plan 3 the joint has to be looked at in every operation, not only at the end.
+3. **The time is not supported by its source.** 0.07 s per plan is measured, but with G4's own search and without the demand to end at the start. The factor of twenty is a guess, and "about 15 minutes" has no source at all: 1,116 plans are 1.3 minutes at 0.07 s and 26 at 1.4 s. The run of 2026-12-24 (300 plans of this kind, `results/return_home_2026-12-24.json`) did not write its time down. For 174 to 232 plans the same guess gives 4 to 6 minutes (`INFERENCE`). The stop after one hour is what protects the user; it should stay.
+
+**The question to the user, in place of the one in section 3** (`PROPOSAL`, not asked):
+
+> May I let the planner work out at most 232 movement plans on paper for the camera tours, to count how often a tour would have to stop because of a half turn, and whether that can be avoided without extra movements? No simulation and no robot tour. I expect a few minutes on this laptop, but nobody has measured it; after one hour I stop it. Afterwards I show you the numbers and you choose.
+
+**Tests, RAN, in a copy of my own:** the six stand-in files 264, `test_closing_d63.py` 16, the new file 20: **300 passed, none failed.** With `keep.py` as it was, 2 of the 20 fail (C8, C9); the other 18 show what was right already. Not run, as ordered: the three planner files.

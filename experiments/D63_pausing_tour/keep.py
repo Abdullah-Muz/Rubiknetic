@@ -40,9 +40,21 @@ def _npz(**arrays) -> bytes:
 def _say(text: str) -> None:
     """To stderr, if anybody still reads it: whoever sent the signal may have gone, and then this must not become an error of its own."""
     try:
-        print(text, file=sys.stderr, flush=True)
+        if sys.stderr is not None:                           # None: the process was started without one
+            print(text, file=sys.stderr, flush=True)
     except (OSError, ValueError):
         pass
+
+
+def _on_its_way() -> bool:
+    """Called in the handler: is an ``Ended`` being passed on at this moment (somebody clears up in a ``finally`` or has caught it and not let go)?"""
+    e, seen = sys.exc_info()[1], set()
+    while e is not None and id(e) not in seen:
+        if isinstance(e, Ended):
+            return True
+        seen.add(id(e))
+        e = e.__context__
+    return False
 
 
 def write_broken(out: Path, e: BaseException, pause=None, phases=(), failed: dict | None = None, outside: bool = False) -> dict:
@@ -96,19 +108,20 @@ def tour(mod, folder: Path, tid: str, **how):
 
     SIGTERM: only in the main thread and only if nobody else has a handler for it. The parts are saved, then the signal is sent once more with its normal effect. So whoever sent it gets what he wanted, and the
     worker cannot survive it; but nobody gets ``kept``: the folder itself is the trace (REPAIRS_2027-01-01.md, section 4, duty 4). A signal that comes while the parts are written changes nothing in them. A second
-    one while the tour still runs (the first was swallowed somewhere) ends the process at once. A process that this one has forked ends by the signal as if nothing were installed here."""
+    one while the first is still on its way out of the tour is only noted; any other second one (the first was swallowed somewhere) and every third one during the tour ends the process at once. A process that this one has forked ends by the signal as if nothing were installed here."""
     p = getattr(mod, "PAUSE", None)
     if p is not None and (getattr(p, "log", None) or getattr(p, "rec", None) is not None):
         raise RuntimeError("this pause has been used by an earlier tour; every tour needs a new one")
     asked, saving, owner, mine = [], [], os.getpid(), threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) is signal.SIG_DFL
 
     def end(*_a):
-        first = not asked
         asked.append(True)
-        if os.getpid() != owner or not (first or saving):
+        first = len(asked) == 1
+        coming = len(asked) == 2 and _on_its_way()           # two signals shortly after each other: the parts are not given up for the second
+        if os.getpid() != owner or not (first or coming or saving):
             signal.signal(signal.SIGTERM, signal.SIG_DFL)
             os.kill(os.getpid(), signal.SIGTERM)
-        elif not saving:                                     # while the parts are written it is only noted: none of them gets lost by it
+        elif first and not saving:                           # while the parts are written it is only noted: none of them gets lost by it
             raise Ended("ended from outside (SIGTERM)")
     try:
         if mine:
@@ -133,7 +146,7 @@ def tour(mod, folder: Path, tid: str, **how):
             if asked:
                 try:
                     sys.stderr.flush()
-                except (OSError, ValueError):
+                except (OSError, ValueError, AttributeError):  # AttributeError: there is no stderr at all
                     pass
                 signal.signal(signal.SIGTERM, signal.SIG_DFL)
                 os.kill(os.getpid(), signal.SIGTERM)
