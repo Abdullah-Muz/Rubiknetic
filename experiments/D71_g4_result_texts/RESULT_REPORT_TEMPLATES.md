@@ -1,0 +1,243 @@
+# How the result of the scored G4 test will be reported
+
+**Written on 2027-01-01, after the freeze (`caa08d32`, P-312) and before any scored or planned-fault tour had flown.** `PROPOSAL`: the user has not seen or approved these texts; only the two passages marked "approved" are his. Nothing here is a result. The scored run is not approved.
+
+## How to use this page
+
+1. `report_numbers.py` reads the verdict, the printout of the second judge and the records, and names the letter of the report (`TEMPLATE:`). **Nobody chooses the letter.**
+2. Every `{{NAME}}` is filled with what the program prints under that name. The program gives the source beside it; the table at the end repeats it. Three are filled by hand and are marked so.
+3. No sentence is left out, softened or moved. A number that does not exist is given as "not given", with the reason.
+4. Whatever somebody wants to add goes under the heading **"Added after the result was known"**, with the date. The same holds for a correction of this page after today.
+5. If the program refuses with exit 2 or 4, there is no report until the sources are in order. Exit 3 means that the judges differ: letter C.
+6. Nobody writes one of the sentences that section 5.7 of the registration forbids, or a rate for real robots.
+
+| Letter | Outcome | The verdict file says |
+|---|---|---|
+| A | passed | PASS, final |
+| B | not passed, a tour failed | NOT PASSED, final; every tour has a record, both judges agree |
+| C | not passed, the judges disagree | the judges differ on a tour or on the word |
+| D | invalid | INVALID, final |
+| E1 | not passed, ended by the rules for interruptions | NOT PASSED by rule 6 of P-300, whatever the records say |
+| E2 | not passed, stopped with tours missing | NOT PASSED, final; a tour has no record |
+| N | no result yet | anything that is not final |
+| F | no scored run, because the planned-fault practice tours did not all pass | there is none; the reading of D-3 decides |
+
+If two fit, sections 5.6 and 7.3 of the registration decide: E1 before D, D before the others, E2 before C and B. If the judges differ in E1 or E2, the block of C is put in as well.
+
+## The fixed block
+
+It stands in every report at the place marked **[FIXED BLOCK]**, whole and in this order. In F, the places marked (run) say "no scored tour has flown".
+
+> **1. Simulation only.** Everything here happened in a simulation (MuJoCo), on one computer. No real arm, gripper or cube was used, and nothing is said about how often a real robot would succeed.
+>
+> **2. What was not shown, whatever the result:**
+> - that a real robot could measure the angles by which arm A aims. They come from the cube's true place in earlier simulation runs;
+> - that aiming helped in this test: no tour was flown without it for comparison;
+> - how often faults are noticed: two tours for each of five faults are no rate;
+> - sequences longer than six moves, whole solves of the cube, a camera, a new plan after a failure;
+> - the two-layer grip (it failed 3 of 5 tours in practice round 2 and is left out), and three kinds of movement that were left out of all plans (edges 5 and 6, carry 8);
+> - that arm B can hold and arm A turn;
+> - that the measuring is right: both judges read the same stored measurements.
+>
+> All limitations: section 12 of the registration.
+>
+> **3. Two limits of the maker are not kept.** Arm A's joint 2 goes to 120 degrees; the maker's data sheet ends at 116 (his robot description, which the model follows, at 120). In the 30 plans: 6 of 153 carries, in 5 tours. Flown (run): {{J2_FLOWN}}. Arm B's wrist turns back after a turn at up to 565 degrees per second; the data sheet allows 180 degrees per second. This is the commanded peak; the real speed in the simulation is not recorded. Flown (run): {{WRIST_FLOWN}}. A real arm could not fly these tours as they are. The user knew both before the freeze (P-303).
+>
+> **4. The scored sequences were not unknown when the robot was changed.** On 2026-12-24, before aiming was decided, all 30 were planned offline, without simulation, and the turns of the 20 tours without a fault were counted (32 half turns, 88 quarter turns). The count was used in the chances reckoned for the repair and for aiming. Whether aiming would have been added without it cannot be shown. The angles themselves come from other tours, and no rule names a scored tour (registration, section 0, item 12).
+>
+> **5. The drop check.** At an early release of a one-layer cube the drop check alone did not see the drop; the watch that follows it did (D45: the check passed 5 of 5 such drops, the watch stopped all five; aiming was switched off in those trials). Which rule stopped each planned-fault tour here (run): {{STOPS_FAULT}}.
+>
+> **6. Practice round 4 was 10 of 10, and the same robot fails a tour that we know.** Development tour 887114 ended with 2.12 degrees of twist in the cube's core although arm A aimed; the limit is 2.0. Flown again with round 4's program it came out equal (P-271, P-285). Round 1 failed (2 of 6), round 2 failed (7 of 10), round 3 passed (10 of 10) with an exception for one restart, round 4 passed (10 of 10) without one. After each of the first three something was changed.
+>
+> **7. What aiming did in its own test** (ten development tours, P-271): the mean square of the twist was 38 % lower than in copies without the angle. The twist itself was about 21 % smaller. The number is uncertain (3 to 64 % of the mean square), and it is not the true gain: against the robot of rounds 2 and 3 it was about 23 % of the mean square, a twist about 12 % smaller. No half turn was brought from above the limit to below it.
+>
+> **8. What had been expected.** Before the run the chance that no turn goes above 2.0 degrees was put at about 1 in 2 by counting, and at about 2 in 3 and 3 in 4 by two reckonings from before round 4. The chance to pass is lower, because other faults come on top.
+>
+> **9. Replaced, lost, repeated, exceptions.**
+> - Tours replaced before the freeze: none of the 30 (P-307). The run's own list says (run): {{REPLACED}}.
+> - Starts (run): {{STARTS}}. Interruptions (run): {{INTERRUPTIONS}}. Evidence and time lost: {{INTERRUPTION_EVIDENCE}}.
+> - Tours lost in flight (run): {{LOST_TOURS}}.
+> - Tours flown again to compare them bit by bit (run): {{REPEATS}}. Asked for were {{REPEATS_ASKED}} and every lost tour. Repeats that broke off: {{REPEATS_BROKEN_OFF}}.
+> - Every exception used (run): {{EXCEPTIONS}}.
+> - Eleven changes before the freeze made a pass more likely, six of them decided after practice results had been seen (registration, section 0, item 12). One of these is the exception for a cube that still touches a finger (P-295).
+>
+> **10. The planned-fault practice tours** (D-3, unscored, flown after the freeze): {{D3_WORD}}, {{D3_PASSED}} passed. {{D3_TOURS}}. Even five of five would still fit a failure rate of up to 45 % per tour.
+>
+> **11. How it was judged.** Rules: `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md`, frozen in `caa08d32`. Run (run): commit {{RUN_COMMIT}}, list of files {{MANIFEST_SHA}}. Every kept verdict (run): {{VERDICT_FILES}}. The rules were written by those who built the robot, after seeing it fly; the second readers were AI assistants.
+
+## A. Passed
+
+**Title:** G4 passed in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3)
+
+*Title phrase and passage approved (P-303, P-282), word for word:*
+
+> G4 passed in simulation: 20 of 20 clean tours and 10 of 10 fault tours. A clean tour has six random moves. Every grip in a handoff holds one layer only; this was narrowed after the second practice round. The third practice round was called the last, and it passed; after it two things were added, and a fourth round was flown: arm A aims, and the drop check is more patient. Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. A real robot would have to measure these angles itself; that has not been shown.
+
+**What the number of tours allows.** {{CLEAN_GOOD}} tours without a fault were good. That still fits a failure rate of up to {{CLEAN_RATE_UPPER}} per tour (one-sided 95 %). With planned faults {{FAULT_GOOD}} were good ({{FAULT_GOOD_EACH}}). Both judges agree on {{JUDGES_AGREE}} tours.
+
+**How close it was.** Largest twist in a turn: {{TWIST_MAX}}, limit 2.0. Half turns at which arm A aimed: {{AIMED_HALF_TURNS}}. In the clean tours: largest error of a turn {{TURN_ERROR_MAX}} (limit 2), drift of other layers {{DRIFT_MAX}} (limit 1), slip {{SLIP_MAX}} (limit 1), handoffs {{HANDOFF_MAX}} (limits 1 mm, 2 degrees). Early-release tours: {{TF5_TIMES}}.
+
+**[FIXED BLOCK]**
+
+**The run.** {{COMPUTE_HOURS}} hours of computing in the tours; first start {{FIRST_START}}, last record {{LAST_RECORD}}; largest memory {{MEMORY_MAX}}; waits for memory {{WAITED_FOR_MEMORY}}; {{SPEED}}.
+
+**What this does and does not start.** The verdict is not the sign-off. G4 is signed off only by the user's own yes (`SIGNOFF_ROW_R4.md`). Nothing in G6 starts by itself.
+
+## B. Not passed: a tour failed
+
+**Title:** G4 was not passed in simulation: {{CLEAN_GOOD}} clean tours and {{FAULT_GOOD}} planned-fault tours were good; all had to be
+
+> **G4 was not passed.** The rule was written before: one bad tour is enough. {{CLEAN_GOOD}} tours without a fault and {{FAULT_GOOD}} with a planned fault ({{FAULT_GOOD_EACH}}) were good. Both judges agree on {{JUDGES_AGREE}} tours. This is the result of G4. It stays, and no tour is flown again to change it.
+
+**The tours that failed:** {{FAILED_TOURS}}.
+
+This list gives what the judges found first and the class that goes with it. It is not yet the cause. The cause is looked for in the records afterwards and reported separately.
+
+**Nobody writes:** "nearly passed", "passed but for one tour", "only the limit of 2.0 degrees was missed", or a share of good tours without the sentence that all had to be good.
+
+**The same numbers as with a pass.** Failure rate of clean tours that this still fits, upper end: {{CLEAN_RATE_UPPER}} (one-sided 95 %). Largest twist in a turn: {{TWIST_MAX}}; turns above the limit: {{TWIST_ABOVE}}. Half turns at which arm A aimed: {{AIMED_HALF_TURNS}}. In the clean tours: turn error {{TURN_ERROR_MAX}}, drift {{DRIFT_MAX}}, slip {{SLIP_MAX}}, handoffs {{HANDOFF_MAX}}. Stops in clean tours: {{STOPS_CLEAN}}. Early-release tours: {{TF5_TIMES}}.
+
+**[FIXED BLOCK]**
+
+**The run.** {{COMPUTE_HOURS}} hours of computing in the tours; first start {{FIRST_START}}, last record {{LAST_RECORD}}; largest memory {{MEMORY_MAX}}; waits for memory {{WAITED_FOR_MEMORY}}; {{SPEED}}.
+
+**What follows** (section 6, P-188 D-6 a). G4 stays unsigned. Another attempt is the user's choice. It needs a new revision of the rules, a new reading, a new freeze and new seeds; if the robot changes, a new practice round, too. Every attempt is then reported, this one included. The 30 seeds of this run are never used for scoring again.
+
+## C. Not passed: the judges disagree
+
+**Title:** G4 was not passed in simulation: its two judges disagree
+
+> **G4 was not passed.** The rule was written before: the test passes only if both judges say so and agree on every tour. They do not: {{JUDGES_DIFFER}}.
+
+| | First judge (`verdict.py`, `criteria.py`) | Second judge (`tools/verify_g4.py`) |
+|---|---|---|
+| Word, by the records | {{VERDICT_BY_RECORDS}} | {{SECOND_JUDGE}} |
+| Tours that pass | {{FIRST_PASSES}} | {{SECOND_PASSES}} |
+
+**No common number of good tours and no measured value is given, and neither reading is called the right one here.** Neither judge is repaired for this run. Cause of the difference: {{JUDGE_CAUSE}}. If one judge turns out to be wrong, the report gives both readings and the cause, the result stays "not passed", and what follows is a new decision of the user (P-300, rule 4; P-303).
+
+**Nobody writes:** "passed by the first judge", or a count of good tours from one judge alone.
+
+**[FIXED BLOCK]**
+
+**What follows.** As in B.
+
+## D. Invalid
+
+**Title:** The scored G4 test is invalid. It says nothing about whether the robot passes
+
+> **The test is invalid.** That is neither a pass nor a fail. Reason: {{PROBLEMS}}.
+
+If the reason is a repeat that was not identical: the same tour, flown twice with the same program and the same numbers, did not come out the same ({{REPEATS}}). Then the records of this run cannot be relied on, the good ones included.
+
+**What the records said, for completeness, not as a result:** first judge {{CLEAN_GOOD}} clean and {{FAULT_GOOD}} planned-fault tours, second judge {{SECOND_JUDGE}}. Tours that failed: {{FAILED_TOURS}}.
+
+**Nobody writes:** "would have passed", "would have failed", or that only a formality was broken.
+
+**[FIXED BLOCK]**
+
+**What follows.** The cause is found first. A new test would be allowed by the rules. It needs the user's yes and a new freeze, and its report names this one.
+
+## E1. Not passed: ended by the rules for interruptions
+
+**Title:** G4 was not passed in simulation: the run was ended by its rules for interruptions
+
+> **G4 was not passed.** The rule was written before: one crash of our own program, or a second interruption without a shown cause, ends the test as not passed, whatever the tours say, also in a repeat after 30 good tours. That happened: {{ENDED_BY}}.
+
+**What the records said up to then:** {{CLEAN_GOOD}} clean and {{FAULT_GOOD}} planned-fault tours were good. Failed: {{FAILED_TOURS}}. Without a record: {{MISSING_TOURS}}. By the records alone the first judge says {{VERDICT_BY_RECORDS}}, the second {{SECOND_JUDGE}}. This is reported for completeness and does not change the result.
+
+**Nobody writes:** "the robot passed, only the computer failed". The result is "not passed", and the user knew the rule (P-300, rule 6; P-303).
+
+**[FIXED BLOCK]**
+
+**What follows.** The cause of the end is looked into first; then as in B.
+
+## E2. Not passed: stopped with tours missing
+
+**Title:** G4 was not passed in simulation: the run ended with tours missing
+
+> **G4 was not passed.** The rule was written before: a run that stops before every tour has a record is not passed. Why it stopped: {{RUN_STOPPED}}. Without a record: {{MISSING_TOURS}}.
+
+**What was flown:** {{CLEAN_GOOD}} clean and {{FAULT_GOOD}} planned-fault tours were good, counted against the full numbers. Failed: {{FAILED_TOURS}}. **No failure rate is given for a stopped run.**
+
+**Nobody writes:** "all tours that were flown passed" without the number that is missing in the same sentence.
+
+**[FIXED BLOCK]**
+
+**What follows.** As in B.
+
+## N. No result yet
+
+**Title:** The scored G4 test has no result yet
+
+> **There is no result yet.** The verdict program says {{VERDICT}}, and that is not final. Still open: {{STILL_OPEN}}.
+
+Nothing else about the tours is written in such a note: no count, no "so far good". (While the run goes on, the user hears the hours used and the interruptions, never the outcome of a tour: section 6.)
+
+**[FIXED BLOCK]** (its places marked (run) say "not given, no result yet")
+
+## F. No scored run: the planned-fault practice tours did not all pass
+
+**Title:** The scored G4 test has not been started: {{D3_PASSED}} planned-fault practice tours passed
+
+> **The scored test does not start.** The rule was written before: "If a planned-fault practice tour fails after the freeze, the scored test doesn't start. We find the cause, then you choose." {{D3_PASSED}} practice tours passed. {{D3_TOURS}}. **G4 is neither passed nor failed: no scored tour has flown.**
+
+The one line that fits the word of the reading ({{D3_WORD}}; `fault_smoke_d3/D3_READINGS_BEFORE_RUN.md`):
+
+- NOT ALL PASSED: a tour failed. No tour is flown a second time for it.
+- THE USER DECIDES: the judges disagree, a record was not judged, or the files do not hold together ({{D3_ALSO}}; {{D3_FILES}}; judges: {{D3_JUDGES}}). This is not in the words of the rule, and the user is asked before anything starts.
+- NOT CLEARLY FROM OUTSIDE: a tour broke off, and the cause may be our own program ({{D3_ALSO}}). Nothing starts before the cause is known.
+- INCOMPLETE: a tour is missing, and every break came from outside ({{D3_ALSO}}). The user decides.
+
+Cause, as far as it is known: {{D3_CAUSE}}.
+
+**Nobody writes:** "only a practice tour failed", or that the frozen robot is fine otherwise.
+
+**[FIXED BLOCK]**
+
+**What follows.** The cause is found from the records, then the user chooses. If the robot's program has to change, the frozen rules no longer hold for it: a new practice round and a new freeze come first.
+
+## Where each number comes from
+
+"Program" means `report_numbers.py`; it prints the exact field beside each value.
+
+| Placeholder | Filled | Field |
+|---|---|---|
+| `VERDICT`, `VERDICT_BY_RECORDS`, `PROBLEMS`, `STILL_OPEN`, `ENDED_BY`, `RUN_STOPPED` | program | verdict file: `status`, `status_by_the_records`, `problems`, `unresolved_inputs`, `rule6.failed` and `failed_by_rule`, `run_stopped` |
+| `VERDICT_FILES` | program | every `VERDICT_*.json` in `verdict_runs/`; the first final one counts |
+| `SECOND_JUDGE`, `SECOND_PASSES`, `JUDGES_AGREE`, `JUDGES_DIFFER`, `FIRST_PASSES` | program | printout of `tools/verify_g4.py --compare`; verdict file: `second_judge`, `records` |
+| `CLEAN_GOOD`, `FAULT_GOOD`, `FAULT_GOOD_EACH`, `MISSING_TOURS` | program | verdict file: `records.pass`; `MANIFEST.json`: `trials` |
+| `CLEAN_RATE_UPPER` | program | verdict file: `clean.failure_rate_upper95` |
+| `FAILED_TOURS`, `STOPS_CLEAN`, `STOPS_FAULT` | program | verdict file: `failure_reasons`; records: `safe_stop`, `A7d_log` |
+| `TWIST_MAX`, `TWIST_ABOVE`, `AIMED_HALF_TURNS` | program | records: `turn_logs.move.core_rot_deg`, `aim.angles_deg`; the largest value of the clean tours is compared with the verdict file |
+| `TURN_ERROR_MAX`, `DRIFT_MAX`, `SLIP_MAX`, `HANDOFF_MAX`, `SPEED` | program | verdict file: `per_turn_max (G4-1)`, `per_handoff (G4-1)`, `throughput (G4-7)` |
+| `TF5_TIMES` | program | `criteria.tf5_latency` on record and recording |
+| `J2_FLOWN`, `WRIST_FLOWN` | program | plans: paths of the carries, turns, changes of the pads; records: what was flown |
+| `REPLACED` | program | `MANIFEST.json`: `skipped_draws`; verdict file: `plans` |
+| `STARTS`, `INTERRUPTIONS`, `LOST_TOURS` | program | `STARTS.txt`; verdict file: `rule6.events`, `rule6.lost` |
+| `REPEATS`, `REPEATS_ASKED`, `REPEATS_BROKEN_OFF` | program | verdict file: `selfcheck` |
+| `EXCEPTIONS` | program | P-295 from the recordings; an interruption without a shown cause, second tries, pieces set aside from the verdict file; a row that allowed a small gap from the trial list |
+| `COMPUTE_HOURS`, `MEMORY_MAX`, `WAITED_FOR_MEMORY`, `FIRST_START`, `LAST_RECORD` | program | records: `wall_s`, `peak_rss_mb`, `mem_wait`; `STARTS.txt`; file time of the records |
+| `RUN_COMMIT`, `MANIFEST_SHA` | program | `MANIFEST.json` |
+| `D3_WORD`, `D3_PASSED`, `D3_TOURS`, `D3_ALSO`, `D3_FILES`, `D3_JUDGES` | program | the reading written by `fault_smoke_d3/reading.py` |
+
+| Placeholder | Filled | Source |
+|---|---|---|
+| `INTERRUPTION_EVIDENCE` | by hand | `scored_logs/INTERRUPTIONS.txt`, the recorder's file, the start logs. "None" if there was no interruption |
+| `JUDGE_CAUSE` | by hand | what is known on the day of the report; otherwise "not yet known" |
+| `D3_CAUSE` | by hand | the same |
+
+## Statements that do not fit their source word for word
+
+The order for this page (2027-01-01) named statements for every report. Each was compared with its source (`FACT`).
+
+| Statement in the order | Source | What stands here |
+|---|---|---|
+| "the turns of the 30 scored sequences were counted" | §0 item 12, P-312, `7af21f45` | **does not fit exactly:** all 30 were planned; the counts of half and quarter turns are those of the 20 clean tours. Line 4 says so |
+| wrist "up to 565 instead of 180 degrees per second" | §12 item 23 | fits; 565 is the **commanded** peak, worked out from the plan. Added, because no record holds the real speed |
+| joint 2 "120 instead of 116 degrees" | §12 item 22 | fits the data sheet; the maker's robot description says 120. Added |
+| the drop check alone did not see the drop | §0 item 17 (d), P-294 | fits; added that aiming was switched off in those trials |
+| "38 % less twist" is the mean square, the twist about 21 % smaller | §12 item 19, P-275 | fits; added the range and the smaller difference against the robot of rounds 2 and 3, because P-275 says that neither is the true gain |
+| never the pair of 38 and 58 % | P-233, P-242 (1) | fits. That pair was never about less twist: it is the chance of a turn above 2.0 degrees from two fitted curves, and no range |
+| 887114, 2.12 degrees | P-271, P-285 | fits |
+| replaced, lost, repeated, exceptions | §5.6, §7.3 | fits; "replaced" is known already: none of the 30 |

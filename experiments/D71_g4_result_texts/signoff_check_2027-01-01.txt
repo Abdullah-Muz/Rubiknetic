@@ -1,0 +1,17 @@
+check_signoff_row.py, 2027-01-01. Made-up row numbers and date. Folder names shortened.
+
+## G6 with patch 0005 (2bc50e9b + 0005_g4_signoff_words_p303.patch)
+tree: (clone of g6-robot-update)
+the row of 2026-12-24: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
+the row of SIGNOFF_ROW_R4.md: freeze pin (g4_freeze.signoff_problems): ACCEPTS; list builder (d53_common.signed_off): ACCEPTS; launcher (s1_compile.sh signoff_of): ACCEPTS
+the new row, with the record row behind it: freeze pin (g4_freeze.signoff_problems): ACCEPTS; list builder (d53_common.signed_off): ACCEPTS; launcher (s1_compile.sh signoff_of): ACCEPTS
+the new row with one word added: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
+the row for NOT PASSED: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
+
+## G6 as it is (2bc50e9b)
+tree: (clone of g6-robot-update)
+the row of 2026-12-24: freeze pin (g4_freeze.signoff_problems): ACCEPTS; list builder (d53_common.signed_off): ACCEPTS; launcher (s1_compile.sh signoff_of): ACCEPTS
+the row of SIGNOFF_ROW_R4.md: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
+the new row, with the record row behind it: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
+the new row with one word added: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
+the row for NOT PASSED: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
