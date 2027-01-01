@@ -8,6 +8,22 @@
   "most_deg": 0.18,
   "beside_the_line": [],
   "result": "PASS",
+  "apart": {
+   "after_an_aimed_receive": {
+    "carries": 10,
+    "most_mm_deg": [
+     0.16,
+     0.18
+    ]
+   },
+   "others": {
+    "carries": 37,
+    "most_mm_deg": [
+     0.23,
+     0.13
+    ]
+   }
+  },
   "named": [
    "s28173",
    "s28174",

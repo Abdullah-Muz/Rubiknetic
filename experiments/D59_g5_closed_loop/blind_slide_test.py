@@ -133,6 +133,20 @@ def missing_carries(rec: dict, found: int) -> str | None:
     return None if (found == planned if not s else want <= found <= planned) else f"{found} carries found, {want} expected"
 
 
+def aimed(rec: dict) -> list[bool]:
+    """For every carry of the tour, in order: did arm A receive this grasp with its hand turned by an angle? ``aim.py`` counts the receives of both arms from 1."""
+    angles, ops = (rec.get("aim") or {}).get("angles_deg") or {}, rec["ops"]
+    return [any(angles.get(str(sum(x.endswith("_receive") for x in ops[:i]))) or []) for i, o in enumerate(ops) if o == "carry"]
+
+
+def apart(rows: list[dict], table: X.Table) -> dict:
+    """Only a report, decides nothing: how far the carries lie beside the table, those after an aimed receive apart from the others (point B of the choice, P-308)."""
+    def of(want):
+        off = [[float(np.linalg.norm(r[f] - table.rows[r["kind"]][i])) for i, f in enumerate(("mm", "deg"))] for r in rows if r.get("aimed") is want and not r.get("lost") and r["kind"] in table.rows]
+        return {"carries": len(off), "most_mm_deg": [round(max(x), 2) for x in zip(*off)]}
+    return {"after_an_aimed_receive": of(True), "others": of(False)}
+
+
 def look(folder: Path, manifest: dict, table: dict, rows_of: X.Table, read, ledger: dict) -> dict:
     """The one look at the run."""
     why = another_run(manifest, folder.name)
@@ -159,6 +173,7 @@ def look(folder: Path, manifest: dict, table: dict, rows_of: X.Table, read, ledg
             if not why:
                 try:
                     got = carries_of(rec, plan)
+                    got = [{**r, "aimed": a} for r, a in zip(got, aimed(rec))] + got[len(aimed(rec)):]
                     gap = missing_carries(rec, len(got))
                     why = [gap] if gap else []
                     count[tid] = [len(got), rec["ops"].count("carry")]
@@ -167,7 +182,7 @@ def look(folder: Path, manifest: dict, table: dict, rows_of: X.Table, read, ledg
             rows += got + ([stop] if stop and not any(r["lost"] for r in got) else [])
             if why:
                 bad[tid] = why
-        out = judge(rows, len(looked) - len(bad), rows_of)
+        out = {**judge(rows, len(looked) - len(bad), rows_of), "apart": apart(rows, rows_of)}
         if bad and out["result"] != "FAIL":
             out["result"] = "INCOMPLETE"
         if bad or out["result"] == "FAIL" or len(rows) >= CARRIES:
@@ -228,10 +243,11 @@ def main() -> int:
         out = test_of(a.records.resolve(), a.repo, DECIDES)
     except Exception as e:  # noqa: BLE001  (an error of the tool must never look like a result)
         out = {"result": "ERROR", "why": [f"{type(e).__name__}: {e}"]}
-    try:
-        out["old_table_decides_nothing"] = test_of(a.records.resolve(), a.repo, BESIDE)
-    except Exception as e:  # noqa: BLE001
-        out["old_table_decides_nothing"] = {"result": "ERROR", "why": [f"{type(e).__name__}: {e}"]}
+    if out["result"] in ("PASS", "FAIL", "INCOMPLETE"):                            # only then were the carries looked at anyway; otherwise the old table would open them, and a repair afterwards would not be blind (T1)
+        try:
+            out["old_table_decides_nothing"] = test_of(a.records.resolve(), a.repo, BESIDE)
+        except Exception as e:  # noqa: BLE001
+            out["old_table_decides_nothing"] = {"result": "ERROR", "why": [f"{type(e).__name__}: {e}"]}
     print(json.dumps(out, indent=1))
     return {"PASS": 0, "FAIL": 3}.get(out["result"], 2)
 

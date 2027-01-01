@@ -209,6 +209,15 @@ def test_no_number_in_a_carry_of_an_unknown_kind_never_passes(run, monkeypatch, 
     assert out["result"] == "FAIL" and out["beside_the_line"][0][:2] == ("s33000", "C2_carry#0")
 
 
+def test_carries_after_an_aimed_receive_are_reported_apart(run):
+    """T2: receives of both arms are counted from 1, as in aim.py; an angle of zero is none."""
+    ops = ["carry", "b_receive", "a_receive", "turn:R2", "carry", "carry", "b_receive", "a_receive", "carry", "b_receive", "a_receive", "carry"]
+    assert B.aimed({"ops": ops, "aim": {"angles_deg": {"2": [0.5, 0, 0], "4": [0, 0, 0]}}}) == [False, True, True, False, False] and B.aimed({"ops": ops}) == [False] * 5
+    run.beside["s33002"] = 0.3
+    out = run.look()
+    assert out["result"] == "PASS" and out["apart"]["others"] == {"carries": 50, "most_mm_deg": [0.3, 0.0]} and out["apart"]["after_an_aimed_receive"] == {"carries": 0, "most_mm_deg": []}
+
+
 @pytest.mark.parametrize("error", [KeyError, RuntimeError, np.linalg.LinAlgError])
 def test_any_error_in_one_tour_keeps_the_fail_of_another(run, monkeypatch, error):
     """L2: what was seen in the other tours is not lost."""
@@ -307,7 +316,9 @@ def test_the_command_line(run, tmp_path, monkeypatch, capsys):
     assert (code, word) == (0, "PASS") and out["old_table_decides_nothing"]["result"] == "ERROR"
     decides = B.DECIDES
     monkeypatch.setattr(B, "DECIDES", (decides[0], None))                            # not made yet, or not the frozen one
-    assert say()[:2] == (2, "NOT A BLIND TEST")
+    run.opened.clear()
+    code, word, out = say()
+    assert (code, word) == (2, "NOT A BLIND TEST") and "old_table_decides_nothing" not in out and run.opened == []          # T1: the old table opens nothing either
     monkeypatch.setattr(B, "DECIDES", decides)
     run.beside["s33001"] = 0.6
     assert say()[:2] == (3, "FAIL")
