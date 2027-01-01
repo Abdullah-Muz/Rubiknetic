@@ -99,46 +99,4 @@ To be said with TF5 if printed: `NEEDS THE WATCH`. `report.py` says FAIL for kil
 
 # Part B: the scored run of 30 tours
 
-**Conditions, which no program checks:** step 13 passed (row); D-3 `ALL FIVE PASSED`, or the user has decided; its result is a row; the user's yes to **this** run.
-
-## 1. Row (draft; nobody has been asked)
-
-No program reads it. Place: behind P-15, like the others. Numbers: chance from P-311; hours below.
-
-> PROPOSAL for the question: "May I start the scored G4 test in the Rubiknetic project now: 30 tours with the frozen program, on this laptop in two windows that stay open, about 50 to 55 hours of computing? All 30 must pass, the chance is about even at best, and the result counts whatever it is. After the first start nothing can be repaired. An interruption from outside is resumed, at most six starts in all; one crash of our own program, or a second interruption without a shown cause (a window closed by hand counts), ends the test as not passed."
-
-```
-| P-NNN | **The scored G4 run may be started**, at freeze commit `caa08d32bbc847d142f4116644d160e6597dde91`. Conditions met: step 13 (P-<ROW>), D-3 (P-<ROW>: <WORD OF THE READING>). Asked (<DATE>): "<QUESTION AS ASKED>" Answer: "<ANSWER>". Covered: one scored run with its re-runs by §7.3 and §7.6. NOT covered: a second scored run, any change of a rule | APPROVED BY THE USER (<DATE>) |
-```
-
-## 2. Before the start
-
-1. `C:\dev\Rubiknetic` on `main`, pushed, no changed file, no untracked file in a frozen path. **From now until the verdict nobody edits, merges or switches there;** rows are written in another worktree.
-2. Branch `g4-scored-evidence` with a worktree of its own: §7.3 wants the cause of a break committed there before a resume.
-3. D-3's recorder is ended. `C:\dev\g4_scored_evidence\STOP` does not exist. Windows updates paused.
-
-## 3. The steps
-
-| # | What | Line |
-|---|---|---|
-| 1 | recorder, second window; `--max-hours` is 240: after ten days start it again | `wsl -d Ubuntu-24.04 --cd /mnt/c/dev/Rubiknetic -- /home/fwdev/.venvs/rubiknetic/bin/python -B tools/scored_run_recorder.py --out /mnt/c/dev/g4_scored_evidence/recorder.jsonl --results /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/results --stop-when /mnt/c/dev/g4_scored_evidence/STOP` |
-| 2 | **the run**, the user's own window, no wrapper around it | `wsl -d Ubuntu-24.04 --cd /mnt/c/dev/Rubiknetic -- env G4_FREEZE_COMMIT=caa08d32bbc847d142f4116644d160e6597dde91 bash experiments/E9_scored_g4/run_scored.sh` |
-| 3 | after `complete`: every lost tour again, then the two fixed ones; recorder still on | in `/mnt/c/dev/Rubiknetic` (WSL), one after the other: `PYTHONPATH=$PWD/src /home/fwdev/.venvs/rubiknetic/bin/python -B experiments/E9_scored_g4/selfcheck.py rerun experiments/E9_scored_g4/results G4-1/s33000 --as-runner-worker`, then `G4-1/s33001`. Each must say `IDENTICAL` |
-| 4 | `tools/check_lost_tour_reruns.py --results experiments/E9_scored_g4/results --logs experiments/E9_scored_g4/scored_logs` | exit 0 |
-| 5 | **commit first:** `results`, `scored_logs`, `selfcheck_runs`, and `set_aside` if it is there (all in `experiments/E9_scored_g4`) | the second judge refuses files that are not committed |
-| 6 | verdict | `... python -B experiments/E9_scored_g4/verdict.py experiments/E9_scored_g4/results` |
-| 7 | recorder off: make the STOP file | |
-
-**Hours:** 49 h for the 30 tours (`INFERENCE`: the real plans times round 4's seconds per step; 20 clean tours 40.7, faults 8.3), plus 4.5 h for the two re-runs; 50 to 55 h by the frozen text. Beside other work more. Memory 2 GB free before each tour, disk 5 GB.
-
-## 4. If it stops
-
-- **The launcher never goes on by itself.** Look at the last line of `scored_logs/start<k>.log` only, not at records. In order: recorder on again; cause from the recorder's file, `dmesg` and the log; commit it on `g4-scored-evidence`; one line in `scored_logs/INTERRUPTIONS.txt`, whose beginning the launcher prints, for example `start1.log 2027-01-05T12:00:00Z: outside | power cut, new boot id in the recorder's file`; then line 2 with `--resume` at the end.
-- **outside:** power cut, restart, a kill for memory with our program at most 1.5 GB. Always resumed, within six starts.
-- **not shown:** Ctrl-C, closed window, no proof. Once. The second ends the test.
-- **inside:** a crash of our own, or above 1.5 GB when ended. The test is NOT PASSED; no resume.
-- A wait for memory that failed (6 h) loses no tour; resume.
-- `REFUSED` before the first tour uses no start. "recorder is not running": line 1. "tracked changes" or "frozen paths": somebody worked in the folder; find out what, do not reset blindly.
-- A re-run that says `DIFFERS`: the run is INVALID. No second attempt.
-
-**Every report of the result states both numbers** (P-303 (2)): arm A's joint 2 up to 120 degrees instead of 116, arm B's wrist up to 565 degrees per second instead of 180.
+In a page of its own: `SCORED_START_SHEET.md` (conditions, commands, what happens when something breaks off, question and row). It takes the place of the short section that stood here.
