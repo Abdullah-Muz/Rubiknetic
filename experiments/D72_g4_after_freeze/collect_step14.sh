@@ -23,6 +23,7 @@ S=$1; T=$2; WORDS=$3; W=$S/step13; L=$W/step13.log
 [ ! -e "$T" ] || no "$T is there already"
 [ -d "$(dirname "$T")" ] || no "no folder $(dirname "$T")"
 grep -q '[^[:space:]]' "$WORDS" 2>/dev/null || no "the file of private words $WORDS is missing or empty"
+[ "$(tr -d '\000' < "$WORDS" | wc -c)" = "$(wc -c < "$WORDS")" ] || no "the file of private words is not plain text (UTF-16?): none of its words would be found"
 
 # 1. never copied without these three, not even with --failed: the step has ended, at the freeze commit, and the skeleton is the one of the text
 case "$(grep -v '^[[:space:]]*$' "$L" | tail -n 1)" in "STEP 13 END "*) ;; *) no "the last line of step13.log is not STEP 13 END: still running, or broken off" ;; esac
@@ -37,7 +38,7 @@ for j in indep_clean indep_poison indep_compare regress regress_compare "freeze 
   [ "$x" = 0 ] || BAD+=("$j: exit '$(echo $x)' instead of one exit 0")
 done
 n=$(grep -cE '^== .* exit ' "$L"); [ "$n" = 6 ] || BAD+=("$n exit lines instead of 6")
-grep -q REFUSED "$L" && BAD+=("step13.log has a line with REFUSED")
+grep -q '^REFUSED' "$L" && BAD+=("step13.log has a line with REFUSED")
 has() { grep -qE -- "$2" "$1" 2>/dev/null || BAD+=("${1#"$S"/}: $3"); }
 has "$W/indep_compare.log" '^INDEP_COMPARE .*"first_diff_step": null.*"pass": true\}' "independence not passed"
 for m in clean poison; do
@@ -75,11 +76,14 @@ for f in step13/indep/indep_{clean,poison}.npz step13/regress/{trace,signals}_29
 
 # 4. nothing private in the copies, the packed ones included
 PRIVATE=$(mktemp) || no "no temporary file"; trap 'rm -rf "$TMP" "$PRIVATE"' EXIT
-{ grep '[^[:space:]]' "$WORDS" | tr -d '\r'; hostname; echo OneDrive; echo 'C:\Users'; echo /c/Users; } > "$PRIVATE"
+words() { sed $'1s/^\xef\xbb\xbf//; s/^[[:space:]]*//; s/[[:space:]]*$//' "$WORDS" | grep .; hostname | grep .; echo OneDrive; }      # without what an editor of Windows adds: a mark at the beginning, CR, blanks
+words > "$PRIVATE" && [ "$(wc -l < "$PRIVATE")" = "$(words | wc -l)" ] && [ "$(wc -l < "$PRIVATE")" -ge 3 ] || no "the list of private words could not be made"
+HOME_W='([A-Za-z]:|/mnt/[A-Za-z]|/[A-Za-z])[\\/]+(Users|Documents and Settings)[\\/]'      # C:\Users\, C:\\Users\\ as JSON writes it, C:/Users/, /mnt/c/Users/, /c/Users/
 MAIL='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}'
 while IFS= read -r f; do
-  case "$f" in *.gz) t=$(mktemp); gzip -dc "$f" > "$t" ;; *) t=$f ;; esac
-  hit=$( { grep -niF -f "$PRIVATE" "$t"; grep -nE "$MAIL" "$t"; } | head -n 1 | cut -d: -f1)
+  case "$f" in *.gz) t=$(mktemp) && gzip -dc "$f" > "$t" || no "cannot look into ${f#"$TMP"/}" ;; *) t=$f ;; esac
+  hit=$( { grep -aniF -f "$PRIVATE" "$t"; grep -aniE "$HOME_W" "$t"; grep -anE "$MAIL" "$t"; } | head -n 1 | cut -d: -f1)
+  [ "$t" = "$f" ] || [ -n "$hit" ] || hit=$(grep -an 'third_party_cad/' "$t" | grep -v 'third_party_cad/(name left out)' | head -n 1 | cut -d: -f1)
   [ "$t" = "$f" ] || rm -f "$t"
   [ -z "$hit" ] || no "something private in ${f#"$TMP"/}, line $hit"
 done < <(find "$TMP" -type f)

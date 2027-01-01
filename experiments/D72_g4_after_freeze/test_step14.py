@@ -126,6 +126,49 @@ NOT_PASSED = {
 }
 
 
+FORMS = ["C:\\Users\\x", "C:\\\\Users\\\\x", "c:/users/x", "/mnt/c/Users/x", "/c/Users/x", "D:\\Users\\x", "OneDrive"]
+
+
+@pytest.mark.parametrize("form", FORMS)
+@pytest.mark.parametrize("f", ["step13/regress/tour_29899_c1.json", "seed_search.log"])
+def test_every_form_of_a_windows_home_is_found(box, form, f):
+    """C:\\\\Users, as JSON writes it, and C:/Users went through before (REVIEW_STEP14.md)."""
+    tmp, s, script = box
+    (s / f).write_text((s / f).read_text() + f'"{form}"\n', newline="\n")
+    r = collect(tmp, script, s)
+    assert r.returncode == 1 and "something private" in r.stderr and not list((tmp / "out").iterdir())
+
+
+@pytest.mark.parametrize("words, found", [(b"\xef\xbb\xbfSomebody Private\r\n", True), (b"  Somebody Private \r\n\r\n", True), ("Somebody Private\r\n".encode("utf-16"), None)])
+def test_a_list_of_words_from_a_windows_editor_works_or_is_refused(box, words, found):
+    tmp, s, script = box
+    (tmp / "words").write_bytes(words)
+    edit("step13/regress.log", "TOUR_DONE", "somebody private\nTOUR_DONE")(s)
+    r = collect(tmp, script, s)
+    assert r.returncode == 1 and ("something private" if found else "not plain text") in r.stderr
+
+
+def test_a_private_word_behind_a_zero_byte_is_found(box):
+    tmp, s, script = box
+    (s / "step13/regress.log").write_bytes(b"\0\n" + (s / "step13/regress.log").read_bytes() + b"somebody private\n")
+    assert "something private" in collect(tmp, script, s).stderr
+
+
+def test_a_name_of_the_private_folder_without_quotation_marks_is_refused(box):
+    tmp, s, script = box
+    edit("seed_search.log", "REVIEW", "not read: third_party_cad/made_up_part.step\nREVIEW")(s)
+    r = collect(tmp, script, s)
+    assert r.returncode == 1 and "something private in seed_search.log.gz, line 1" in r.stderr
+
+
+def test_the_forms_of_the_real_logs_are_accepted(box):
+    """step13.log as tools/freeze_tests.sh really fills it: its own lines and the last lines of each process stand between; a word REFUSED there is no refusal of the step."""
+    tmp, s, script = box
+    edit(LOG, "== freeze tests exit 0", "freeze tests  20270101T194459Z\n=== group G1: 1 files, start Z\n  | UserWarning: REFUSED is a word\n  | 35 passed in 369.14s (0:06:09)\n=== group G1: pytest exit 0, end Z\n== freeze tests exit 0")(s)
+    r = collect(tmp, script, s)
+    assert r.returncode == 0 and "all three passed" in r.stdout, r.stderr
+
+
 @pytest.mark.parametrize("what", [*ALWAYS, *NOT_PASSED])
 def test_refused_and_nothing_left_behind(box, what):
     tmp, s, script = box
