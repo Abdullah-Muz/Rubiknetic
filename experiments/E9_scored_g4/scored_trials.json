@@ -1,0 +1,904 @@
+{
+ "mode": "scored",
+ "config": {
+  "min_free_mem_gb": 2.0,
+  "min_free_disk_gb": 5.0,
+  "void_policy": "fail",
+  "failure_reason_map": {
+   "harness_exception": "OTHER",
+   "void_start": "OTHER"
+  },
+  "seed_ranges": [
+   [
+    33000,
+    33999
+   ]
+  ],
+  "workers": 1
+ },
+ "skipped_draws": [],
+ "trials": [
+  {
+   "exp": "G4-1",
+   "tid": "s33000",
+   "seed": 33000,
+   "hold": "c1",
+   "sequence": "R' L' U' F B2 R'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533000.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533000,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33001",
+   "seed": 33001,
+   "hold": "c1",
+   "sequence": "D U B' U' R' L",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533001.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533001,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33002",
+   "seed": 33002,
+   "hold": "c1",
+   "sequence": "U2 R' D2 R U R",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533002.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533002,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33003",
+   "seed": 33003,
+   "hold": "c1",
+   "sequence": "U' B2 U2 R' L2 U2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533003.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533003,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33004",
+   "seed": 33004,
+   "hold": "c1",
+   "sequence": "U D L U2 F B'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533004.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533004,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33005",
+   "seed": 33005,
+   "hold": "c1",
+   "sequence": "R' U R' L' U D2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533005.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533005,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33006",
+   "seed": 33006,
+   "hold": "c1",
+   "sequence": "U B' U' R2 F U'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533006.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533006,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33007",
+   "seed": 33007,
+   "hold": "c1",
+   "sequence": "B' R U' D' B2 L2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533007.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533007,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33008",
+   "seed": 33008,
+   "hold": "c1",
+   "sequence": "L2 B F2 L' B2 U",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533008.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533008,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33009",
+   "seed": 33009,
+   "hold": "c1",
+   "sequence": "D L B F D' U2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533009.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533009,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33010",
+   "seed": 33010,
+   "hold": "c1",
+   "sequence": "F' U D' F' D U2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533010.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533010,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33011",
+   "seed": 33011,
+   "hold": "c1",
+   "sequence": "B L R U D' R'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533011.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533011,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33012",
+   "seed": 33012,
+   "hold": "c1",
+   "sequence": "B2 U B' D U' B2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533012.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533012,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33013",
+   "seed": 33013,
+   "hold": "c1",
+   "sequence": "B F' D R' B D",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533013.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533013,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33014",
+   "seed": 33014,
+   "hold": "c1",
+   "sequence": "F2 U' B' L' F R'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533014.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533014,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33015",
+   "seed": 33015,
+   "hold": "c1",
+   "sequence": "B2 F2 L R' D2 F2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533015.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533015,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33016",
+   "seed": 33016,
+   "hold": "c1",
+   "sequence": "D F B2 D' F2 U'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533016.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533016,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33017",
+   "seed": 33017,
+   "hold": "c1",
+   "sequence": "L R' D R' B D2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533017.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533017,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33018",
+   "seed": 33018,
+   "hold": "c1",
+   "sequence": "L2 B L2 U2 R L2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533018.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533018,
+   "r": 0
+  },
+  {
+   "exp": "G4-1",
+   "tid": "s33019",
+   "seed": 33019,
+   "hold": "c1",
+   "sequence": "D' B F' U' D2 R'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533019.json",
+   "fault": null,
+   "fault_op": null,
+   "scored": true,
+   "draw_seed": 533019,
+   "r": 0
+  },
+  {
+   "exp": "G4-2",
+   "tid": "s33500",
+   "seed": 33500,
+   "hold": "c1",
+   "sequence": "D' F2 L R F' D",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533500.json",
+   "fault": "TF1",
+   "fault_op": 6,
+   "scored": true,
+   "draw_seed": 533500,
+   "r": 0
+  },
+  {
+   "exp": "G4-2",
+   "tid": "s33501",
+   "seed": 33501,
+   "hold": "c1",
+   "sequence": "B' R B2 U F' L'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533501.json",
+   "fault": "TF1",
+   "fault_op": 7,
+   "scored": true,
+   "draw_seed": 533501,
+   "r": 0
+  },
+  {
+   "exp": "G4-3",
+   "tid": "s33502",
+   "seed": 33502,
+   "hold": "c1",
+   "sequence": "B2 L2 D2 B' D2 U'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533502.json",
+   "fault": "TF2",
+   "fault_op": 7,
+   "scored": true,
+   "draw_seed": 533502,
+   "r": 0
+  },
+  {
+   "exp": "G4-3",
+   "tid": "s33503",
+   "seed": 33503,
+   "hold": "c1",
+   "sequence": "F R' U B2 F L2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533503.json",
+   "fault": "TF2",
+   "fault_op": 4,
+   "scored": true,
+   "draw_seed": 533503,
+   "r": 0
+  },
+  {
+   "exp": "G4-4",
+   "tid": "s33504",
+   "seed": 33504,
+   "hold": "c1",
+   "sequence": "F' R' L2 F2 U B",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533504.json",
+   "fault": "TF3",
+   "fault_op": 6,
+   "scored": true,
+   "draw_seed": 533504,
+   "r": 0
+  },
+  {
+   "exp": "G4-4",
+   "tid": "s33505",
+   "seed": 33505,
+   "hold": "c1",
+   "sequence": "U2 L F' D' L D'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533505.json",
+   "fault": "TF3",
+   "fault_op": 3,
+   "scored": true,
+   "draw_seed": 533505,
+   "r": 0
+  },
+  {
+   "exp": "G4-5",
+   "tid": "s33506",
+   "seed": 33506,
+   "hold": "c1",
+   "sequence": "B R2 L' B2 F R",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533506.json",
+   "fault": "TF4",
+   "fault_op": 13,
+   "scored": true,
+   "draw_seed": 533506,
+   "r": 0
+  },
+  {
+   "exp": "G4-5",
+   "tid": "s33507",
+   "seed": 33507,
+   "hold": "c1",
+   "sequence": "B L2 F R' D2 F2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533507.json",
+   "fault": "TF4",
+   "fault_op": 9,
+   "scored": true,
+   "draw_seed": 533507,
+   "r": 0
+  },
+  {
+   "exp": "G4-6",
+   "tid": "s33508",
+   "seed": 33508,
+   "hold": "c1",
+   "sequence": "R B U' B2 U2 B2",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533508.json",
+   "fault": "TF5",
+   "fault_op": 4,
+   "scored": true,
+   "draw_seed": 533508,
+   "r": 0
+  },
+  {
+   "exp": "G4-6",
+   "tid": "s33509",
+   "seed": 33509,
+   "hold": "c1",
+   "sequence": "U2 D2 L' B' R' F'",
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533509.json",
+   "fault": "TF5",
+   "fault_op": 1,
+   "scored": true,
+   "draw_seed": 533509,
+   "r": 0
+  }
+ ],
+ "selfcheck_rerun": [
+  "G4-1/s33000",
+  "G4-1/s33001"
+ ],
+ "compile_provenance": {
+  "G4-1/s33000": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33001": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33002": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33003": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33004": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33005": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33006": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33007": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33008": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33009": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33010": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33011": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33012": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33013": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33014": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33015": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33016": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33017": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33018": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-1/s33019": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-2/s33500": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-2/s33501": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-3/s33502": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-3/s33503": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-4/s33504": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-4/s33505": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-5/s33506": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-5/s33507": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-6/s33508": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  },
+  "G4-6/s33509": {
+   "compiler_commit": "40235ea2fe186a7b8134d92d61e3bb4fe5718d43",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate"
+   }
+  }
+ },
+ "gap_check": {
+  "result_sha256": "1b97864a1e1e77e3e561f85ffdf1e611ae827e42f382b78797db8664b915e1fd",
+  "programs_sha256": "ebe5449afab9fa8666f9ffb78af1149e3696cac8f432fd0e1b02efde121ed961",
+  "below_5_mm": [],
+  "go_on_row": null
+ }
+}
