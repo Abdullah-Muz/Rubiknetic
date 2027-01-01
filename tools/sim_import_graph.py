@@ -98,6 +98,9 @@ COMPILER_PATHS = (
     "experiments/D22_face_reach/graph.py", "experiments/D22_face_reach/reach.py",
     "experiments/D26_handoff_pilot/tour_plan.py", "experiments/D26_handoff_pilot/transit.py",
     "experiments/D26_handoff_pilot/turn_plan.py", "experiments/E9_scored_g4/plan_provenance.py",
+    # D64 (P-239): the gap check of the compiled plans, its modules and tests; frozen since the freeze commit
+    "experiments/D64_scored_plan_checks/gap_check.py", "experiments/D64_scored_plan_checks/gap_measure.py",
+    "experiments/D64_scored_plan_checks/plan_table.py", "experiments/D64_scored_plan_checks/test_d64_plan_checks.py",
 )
 # Compiler-role paths that become frozen only when freeze-edit proposal Appendix C is applied (R-30 A: the independent
 # plan gate on compiled plans and the module it imports; rehearsal finding F1). Until then they are not in FROZEN_PATHS,
@@ -112,6 +115,7 @@ SCORING_PATHS = (
     "experiments/E9_scored_g4/handoff_pose.py", "experiments/E9_scored_g4/aim_check.py",
     "experiments/D28_g4_planner/analyze_faults.py",
     "experiments/D32_carry_slip/carry_slip.py", "experiments/D31_rl_qualification/ledger.py",
+    "tools/verify_g4.py", "tools/verify_g1.py",
 )
 
 

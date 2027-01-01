@@ -1,0 +1,5 @@
+[
+ {"path": "experiments/D35_stand_gate/results/gate_cost.json",
+  "note": "planner-only draws 533000-533999 (D35 §4 (a) gate cost, rank 8 excluded vs kept); not a simulation start",
+  "source": "PREREG_REV3_CANDIDATE.md §3.1 'Eligible set'; acknowledged before the freeze search by P-202 (2)"}
+]

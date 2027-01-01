@@ -1,0 +1,391 @@
+{
+ "meta": {
+  "n": 5,
+  "length": 6,
+  "k": 8,
+  "runtime_s": 6548.6,
+  "note": "G4 scored list, c1 only; first draws and replacements; ranks 1-4,7; 10 mm carry stand gate",
+  "seeds": [
+   533000,
+   533001,
+   533002,
+   533003,
+   533004
+  ],
+  "exclude_ranks": [
+   5,
+   6,
+   8
+  ],
+  "allowed_tag": "k8-x568-sg10",
+  "workers": 1
+ },
+ "compiled_ok": 5,
+ "fail_by_kind": {},
+ "records": [
+  {
+   "j": 0,
+   "moves": "R' L' U' F B2 R'",
+   "cost": [
+    20,
+    6
+   ],
+   "n_ops": 32,
+   "fail": null,
+   "unrun_edges": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "turn",
+     "COAX-p97:n+y:y+z",
+     "COAX-c1:n-y:y+x",
+     "3"
+    ],
+    [
+     "turn",
+     "COAX-p97:n-y:y+z",
+     "COAX-c1:n+y:y+x",
+     "2"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "min_pose_clear_m": {
+    "arm_arm": 0.00915,
+    "robot_table": 0.06,
+    "self_A": 0.03641,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "finger_hull_cube": 2e-05,
+    "sweep_any": 0.01469
+   },
+   "search": {
+    "expansions": 33,
+    "dead_ends": 1
+   },
+   "branches": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "s": 1257.2
+  },
+  {
+   "j": 1,
+   "moves": "D U B' U' R' L",
+   "cost": [
+    20,
+    6
+   ],
+   "n_ops": 32,
+   "fail": null,
+   "unrun_edges": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+z:y-y"
+    ],
+    [
+     "turn",
+     "COAX-p97:n+y:y+z",
+     "COAX-c1:n-y:y+x",
+     "3"
+    ]
+   ],
+   "min_pose_clear_m": {
+    "arm_arm": 0.00915,
+    "robot_table": 0.06,
+    "self_A": 0.03658,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "finger_hull_cube": 2e-05,
+    "sweep_any": 0.01469
+   },
+   "search": {
+    "expansions": 33,
+    "dead_ends": 1
+   },
+   "branches": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "s": 1620.6
+  },
+  {
+   "j": 2,
+   "moves": "U2 R' D2 R U R",
+   "cost": [
+    12,
+    5
+   ],
+   "n_ops": 23,
+   "fail": null,
+   "unrun_edges": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+z:y-y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-x:y+y",
+     "COAX-p97:n+z:y-y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ]
+   ],
+   "min_pose_clear_m": {
+    "arm_arm": 0.00915,
+    "robot_table": 0.06,
+    "self_A": 0.02359,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "finger_hull_cube": 2e-05,
+    "sweep_any": 0.01469
+   },
+   "search": {
+    "expansions": 25,
+    "dead_ends": 2
+   },
+   "branches": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "s": 1277.0
+  },
+  {
+   "j": 3,
+   "moves": "U' B2 U2 R' L2 U2",
+   "cost": [
+    14,
+    4
+   ],
+   "n_ops": 24,
+   "fail": null,
+   "unrun_edges": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "turn",
+     "COAX-p97:n-y:y+z",
+     "COAX-c1:n+y:y+x",
+     "2"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "turn",
+     "COAX-p97:n-y:y+z",
+     "COAX-c1:n+y:y+x",
+     "2"
+    ],
+    [
+     "turn",
+     "COAX-p97:n+y:y+z",
+     "COAX-c1:n-y:y+x",
+     "3"
+    ],
+    [
+     "turn",
+     "COAX-p97:n-y:y+z",
+     "COAX-c1:n+y:y+x",
+     "2"
+    ],
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "turn",
+     "COAX-p97:n+y:y+z",
+     "COAX-c1:n-y:y+x",
+     "2"
+    ]
+   ],
+   "min_pose_clear_m": {
+    "arm_arm": 0.00915,
+    "robot_table": 0.06,
+    "self_A": 0.03641,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "finger_hull_cube": 2e-05,
+    "sweep_any": 0.01469
+   },
+   "search": {
+    "expansions": 24,
+    "dead_ends": 0
+   },
+   "branches": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "s": 919.3
+  },
+  {
+   "j": 4,
+   "moves": "U D L U2 F B'",
+   "cost": [
+    18,
+    5
+   ],
+   "n_ops": 29,
+   "fail": null,
+   "unrun_edges": [
+    [
+     "reorient",
+     "A",
+     "COAX-p97:n-y:y+z",
+     "COAX-p97:n-x:y+y"
+    ],
+    [
+     "turn",
+     "COAX-p97:n-y:y+z",
+     "COAX-c1:n+y:y+x",
+     "2"
+    ]
+   ],
+   "min_pose_clear_m": {
+    "arm_arm": 0.00915,
+    "robot_table": 0.06,
+    "self_A": 0.03658,
+    "self_B": 0.01573,
+    "robot_cube": 0.01051,
+    "finger_hull_cube": 2e-05,
+    "sweep_any": 0.01469
+   },
+   "search": {
+    "expansions": 36,
+    "dead_ends": 7
+   },
+   "branches": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "s": 1119.7
+  }
+ ]
+}

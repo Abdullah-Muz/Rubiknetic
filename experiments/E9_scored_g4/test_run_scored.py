@@ -18,6 +18,7 @@ import re
 import signal
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -68,7 +69,7 @@ FAKE_PY = r'''#!/bin/bash
 # fake $P: python snippets (-c) go to the real python; run.py calls are logged and stood in for
 REAL=%(real)s
 case " $* " in
-  *" -c "*) exec "$REAL" "$@" ;;
+  *" -c "*|*"/verdict.py "*) exec "$REAL" "$@" ;;
 esac
 echo "$*" >> "%(calls)s"
 if [[ " $* " == *" --dry-run "* ]]; then
@@ -77,11 +78,12 @@ if [[ " $* " == *" --dry-run "* ]]; then
 fi
 mkdir -p experiments/E9_scored_g4/results
 [ -f experiments/E9_scored_g4/results/MANIFEST.json ] || echo '{}' > experiments/E9_scored_g4/results/MANIFEST.json
-echo '{"start": 1}' >> experiments/E9_scored_g4/results/STARTS.txt
+echo "{\"k\": $(( $(cat experiments/E9_scored_g4/results/STARTS.txt 2> /dev/null | wc -l) + 1 ))}" >> experiments/E9_scored_g4/results/STARTS.txt
+echo "start $(grep -c . experiments/E9_scored_g4/results/STARTS.txt): commit abc; 1 of 1 trials to run"      # as run.py, after its line in STARTS.txt
 exec "$REAL" -u "%(stand_in)s" "${FAKE_MODE:-clean0}"
 '''
 
-FAKE_PS = "#!/bin/bash\necho '  PID  PPID COMMAND'\necho '    1     0 /sbin/init'\n[ -n \"$FAKE_OTHER\" ] && echo \"  4242     1 $FAKE_OTHER\"\nexit 0\n"
+FAKE_PS = "#!/bin/bash\necho '  PID  PPID COMMAND'\necho '    1     0 /sbin/init'\n[ $NO_RECORDER ] || echo '   77     1 python tools/scored_run_recorder.py x'\n[ -n \"$FAKE_OTHER\" ] && echo \"  4242     1 $FAKE_OTHER\"\nexit 0\n"
 
 
 def _git(repo: Path, *a: str) -> str:
@@ -98,6 +100,7 @@ def _w(root: Path, rel: str, text: str) -> Path:
     return p
 
 
+VERDICT = "import sys\nsys.path.insert(0, %r)\nfrom experiments.E9_scored_g4 import verdict\nsys.exit(verdict.main())\n"       # the real one, on the made-up folder
 RUNPY = '''FROZEN = %s                                       # set True only when frozen
 FROZEN_PATHS = [
     "experiments/E9_scored_g4/run.py",
@@ -119,6 +122,7 @@ def _repo(tmp: Path, frozen: bool = True, mem=2.0) -> tuple[Path, str]:
     _w(repo, "plans/seq_1490000.json", "{}")
     _w(repo, "src/rubiknetic/cube_logic/state.py", "s = 0\n")
     _w(repo, "experiments/E9_scored_g4/run_scored.sh", LAUNCHER.read_text(encoding="utf-8"))
+    _w(repo, "experiments/E9_scored_g4/verdict.py", VERDICT % str(REPO))
     _w(repo, "tools/run_logged.sh", _lib().read_text(encoding="utf-8"))
     _w(repo, ".gitignore", "experiments/E9_scored_g4/results/\nexperiments/E9_scored_g4/scored_logs/\n")
     _git(repo, "init", "-q", "-b", "main")
@@ -213,6 +217,9 @@ def test_interruption_is_never_restarted_resume_only_on_request(tmp_path):
     assert "the user decides" in r.stdout and "--resume" in r.stdout and not (repo / LOGS / "RUN_DONE").exists()
     r = _launch(repo, _env(tmp_path, repo, fc))                         # no --resume: refused
     assert r.returncode == 2 and "has a MANIFEST" in r.stderr and len(_starts(tmp_path)) == 1
+    r = _launch(repo, _env(tmp_path, repo, fc), "--resume")             # §7.3: first it must be written down what ended it
+    assert r.returncode == 2 and "does not say what ended it" in r.stderr and len(_starts(tmp_path)) == 1
+    _say(repo, "start1.log: outside | made up")
     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")             # the user's resume
     assert r.returncode == 0, r.stderr
     assert (repo / LOGS / "start2.log").read_text().splitlines()[-1] == "start2 exit 0"
@@ -230,6 +237,7 @@ def test_killed_start_is_named_as_a_signal_and_resumable_on_request(tmp_path):
     assert log[-1] == "start1 exit 137" and any(x.startswith("launcher: ") for x in log)  # the orphan worker reaped
     assert "killed by signal 9 (SIGKILL" in r.stdout and "the user decides" in r.stdout
     assert not (repo / LOGS / "RUN_DONE").exists()
+    _say(repo, "start1.log: outside | made up")
     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
     assert r.returncode == 0, r.stderr
     assert (repo / LOGS / "start2.log").read_text().splitlines()[-1] == "start2 exit 0"
@@ -242,16 +250,111 @@ def test_resume_refusals(tmp_path):
     res = repo / "experiments/E9_scored_g4/results"
     res.mkdir(parents=True)
     (res / "MANIFEST.json").write_text("{}")
-    (res / "STARTS.txt").write_text("{}\n" * 6)
+    (res / "STARTS.txt").write_text("".join(json.dumps({"k": k, "time": f"T{k}"}) + "\n" for k in range(1, 7)))
+    _say(repo, *[f"STARTS {k} T{k}: outside | made up" for k in range(1, 7)])
     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
     assert r.returncode == 2 and "MAX_STARTS = 6 reached" in r.stderr
-    (res / "STARTS.txt").write_text("{}\n")
+    (res / "STARTS.txt").write_text('{"k": 1}\n')
     _w(repo, f"{LOGS}/start1.log", "complete: 30 records\nstart1 exit 0\n")
     r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
     assert r.returncode == 2 and "nothing to resume" in r.stderr
     assert _starts(tmp_path) == []
     r = _launch(repo, _env(tmp_path, repo, fc), "--force")
     assert r.returncode == 2 and "usage" in r.stderr
+
+
+def _say(repo: Path, *lines: str) -> None:
+    """"start2.log: ..." is short for the real form, which carries the launch time."""
+    def full(m):
+        p = repo / LOGS / m[1]
+        t = re.match(r"launch \d+ (\S+)", p.read_text()) if p.is_file() else None
+        return f"{m[1]} {t[1] if t else 'no time'}: "
+    _w(repo, f"{LOGS}/INTERRUPTIONS.txt", "".join(re.sub(r"^(start\d+\.log): ", full, x) + "\n" for x in lines))
+
+
+BUG = "start 1: commit abc\nTraceback (most recent call last):\n  File \"run.py\", line 1\n%s\nstart1 exit 1\n"
+CUT = "start 1: commit abc\nINTERRUPTED after 9 s: %s. Resume with the same command.\nstart1 exit 3\n"
+OUT = "start1.log: outside | made up"
+OWN = "ended by our own program"
+
+
+@pytest.mark.parametrize("log, said, why", [                              # P-300, rule 6; most are the second reader's attacks (attack_launcher.py)
+    (CUT % "BrokenProcessPool: x", [OUT], None), (CUT % "BrokenProcessPool: x", [], "does not say what ended it"), (CUT % "BrokenProcessPool: x", ["start1.log: outside"], "cannot be read"),
+    (CUT % "BrokenProcessPool: x", ["start1.log: inside | segfault"], OWN), (CUT % "BrokenProcessPool: x", [OUT, "start1.log: inside | 1.9 GB of our own"], OWN),
+    (CUT % "BrokenProcessPool: x", [" start1.log no time: inside | segfault", OUT], OWN), (CUT % "BrokenProcessPool: x", ["start1.log: Inside | segfault", OUT], "cannot be read"),
+    ("start 1: commit abc\nstart1 exit 139\n", [OUT], OWN), (CUT % "ImportError: a bug", [OUT], OWN), (BUG % "ValueError: a bug", [OUT], OWN), (BUG % "json.decoder.JSONDecodeError: a bug", [OUT], OWN),
+    (BUG % "ValueError: file said:\nOSError: disk", [OUT], OWN), ("start 1: commit abc\nTraceback (most recent call last):\nValueError: a bug\n", [OUT], OWN),
+    (CUT % "OSError: model load failed 3 times: ['KeyError: x']", [OUT], OWN), (CUT % "OSError: model load failed 3 times: ['OSError: [Errno 28] No space left on device']", [OUT], None),
+    *[(BUG % e, [OUT], None) for e in ("numpy._core._exceptions._ArrayMemoryError: Unable to allocate 2 GiB", "BlockingIOError: [Errno 11] Resource temporarily unavailable", "MemoryError", "OSError: [Errno 28] No space left on device", "KeyboardInterrupt")],
+    ((BUG % "ValueError: a bug that the run survived").replace("exit 1", "exit 137"), [OUT], None), (CUT % "low memory before tour G4-1/s33002: free 1.20 GB", [], None)])
+def test_a_resume_follows_rule_6(tmp_path, log, said, why):
+    repo, fc = _repo(tmp_path)
+    _w(repo, "experiments/E9_scored_g4/results/MANIFEST.json", "{}")
+    _w(repo, "experiments/E9_scored_g4/results/STARTS.txt", '{"k": 1}\n')
+    _w(repo, f"{LOGS}/start1.log", log)
+    _say(repo, *said)
+    r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+    if why is None:
+        assert r.returncode == 0, r.stderr
+    else:
+        assert r.returncode == 2 and why in r.stderr and _starts(tmp_path) == [], r.stderr
+
+
+def test_a_resume_that_crashed_before_its_line_needs_a_cause_too(tmp_path):
+    repo, fc = _repo(tmp_path)
+    assert _launch(repo, _env(tmp_path, repo, fc, FAKE_MODE="exit3")).returncode == 3
+    assert re.match(r"launch 1 \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ boot \S+\nstart 1: commit", (repo / LOGS / "start1.log").read_text())
+    for text, why in (("Fatal Python error: Segmentation fault\nstart2 exit 139\n", OWN), ("start2 exit 137\n", "start2.log (no time) is not known to have ended well"), ("", "start2.log (no time) is not known")):
+        _w(repo, f"{LOGS}/start2.log", text)
+        _say(repo, OUT)
+        r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+        assert r.returncode == 2 and why in r.stderr, r.stderr
+    _say(repo, "start1.log: not shown | a", "start2.log: not shown | b")
+    r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+    assert r.returncode == 2 and "2 interruptions without a shown cause" in r.stderr
+    _say(repo, OUT, "start2.log: not shown | b")
+    assert _launch(repo, _env(tmp_path, repo, fc), "--resume").returncode == 0
+    assert (repo / LOGS / "start3.log").exists() and len(_starts(tmp_path)) == 2
+
+
+def test_one_power_cut_with_only_what_the_programs_print(tmp_path):
+    """The second reader's walk: everything of the launch is gone at once; the operator pastes the printed beginning of the line, nothing else."""
+    repo, fc = _repo(tmp_path)
+    env, logs = _env(tmp_path, repo, fc), repo / LOGS
+    (tmp_path / "stand_in.py").write_text("import time\nprint('stand-in: flying', flush=True)\ntime.sleep(60)\n")
+    p = subprocess.Popen(["bash", str(repo / "experiments/E9_scored_g4/run_scored.sh")], cwd=repo, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(100):
+        time.sleep(0.2)
+        if (logs / "start1.log").exists() and "flying" in (logs / "start1.log").read_text():
+            break
+    for pid in _marked(env["TEST_MARK"]):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    p.wait()
+    env = _env(tmp_path, repo, fc)
+    assert "has a MANIFEST" in _launch(repo, env).stderr
+    r = _launch(repo, env, "--resume")
+    begin = re.search(r"begins '(start1\.log \S+Z: outside \| )'", r.stderr)
+    assert r.returncode == 2 and begin, r.stderr
+    _w(repo, f"{LOGS}/INTERRUPTIONS.txt", begin[1] + "power cut, boot id changed\n")
+    assert _launch(repo, {**env, "NO_RECORDER": "1"}, "--resume").returncode == 2                 # the cut ended the recorder, too
+    r = _launch(repo, env, "--resume")
+    assert r.returncode == 0 and (logs / "RUN_DONE").exists(), r.stderr
+
+
+def test_a_number_is_never_used_twice(tmp_path):
+    repo, fc = _repo(tmp_path)
+    r = _launch(repo, _env(tmp_path, repo, fc, NO_RECORDER=1))
+    assert r.returncode == 2 and "recorder is not running" in r.stderr and _starts(tmp_path) == []
+    _launch(repo, _env(tmp_path, repo, fc, FAKE_MODE="kill9"))
+    (repo / LOGS / "start1.log").unlink()
+    r = _launch(repo, _env(tmp_path, repo, fc), "--resume")
+    assert r.returncode == 2 and "start1.log (no time)" in r.stderr
+    _say(repo, OUT, "STARTS 1 no time: outside | made up, its log is gone")
+    assert _launch(repo, _env(tmp_path, repo, fc), "--resume").returncode == 0
+    assert (repo / LOGS / "start2.log").exists() and not (repo / LOGS / "start1.log").exists()
 
 
 def _commit_change(repo: Path, rel: str, text: str) -> None:

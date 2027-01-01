@@ -65,7 +65,7 @@ def test_the_finished_text_may_differ_only_in_the_open_places(old, new):
 
 def test_an_open_place_that_is_left_and_words_at_the_end_are_found():
     done, marks = _filled(TEXT), re.findall(r"⟦.*?⟧", TEXT, re.S)
-    assert len(marks) >= 15 and M.only_filled(TEXT, TEXT) == ["an open place is left"]
+    assert len(marks) >= 11 and M.only_filled(TEXT, TEXT) == ["an open place is left"]
     for m in dict.fromkeys(marks):
         assert M.only_filled(TEXT, _filled(TEXT.replace(m, "\0", 1)).replace("\0", m)) == ["an open place is left"], m[:60]
     assert M.only_filled(TEXT, done + "One more rule.\n") and M.only_filled(TEXT, "x" + done) and M.only_filled(TEXT, done.replace("\n## 12. Limitations", "\n\n## 12. Limitations"))
@@ -91,8 +91,19 @@ def test_the_users_words_are_those_of_the_log():
 
 def test_only_the_named_places_are_open():
     names = sorted({re.split(r"[: ]", x)[0] for _, x in M.open_places(TEXT)})
-    assert names == ["COMMIT", "DATE", "FREEZE", "GAPS", "PROVENANCE", "REGRESSION", "REVIEWS", "SCORED", "SEED", "SKIPPED", "STATUS", "STORED", "ZERO"], names
-    assert {x.split(":")[0] for _, x in M.open_places(TEXT) if x.startswith("SCORED")} == {"SCORED CARRIES", "SCORED LIST", "SCORED PLANS"}
+    assert names == ["COMMIT", "DATE", "FREEZE", "PROVENANCE", "REGRESSION", "REVIEWS", "SEED", "STATUS", "ZERO"], names
+    for x in (M.GAPS, M.DRAWS, M.PLANS, M.CARRIES, M.KNOWN_NOW, M.COUNTED, M.ZEROS, M.FIRST_STEP):
+        assert flat(x) in flat(TEXT), x[:80]
+
+
+def test_the_checksums_in_the_text_are_those_of_the_files():
+    for f, x in (("experiments/E9_scored_g4/scored_trials.json", TEXT), ("experiments/D64_scored_plan_checks/results/scored_g4_gaps.json", M.GAPS),
+                 ("experiments/D64_scored_plan_checks/results/scored_g4_gaps_1.json", M.GAPS)):
+        assert hashlib.sha256((REPO / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() in x, f
+
+
+def test_the_old_words_are_gone():
+    names = {re.split(r"[: ]", x)[0] for _, x in M.open_places(TEXT)}
     assert "FILL" not in names and "PILOT:" not in TEXT and "Appendix Z" not in TEXT and "Appendix Y" not in TEXT
     for old in ("round 2 of at most 2", "even seed c1", "one c1, one straddle", "10 c1 / 10 straddle", "before the freeze, one record of each fault kind", "unless a reason written down"):
         assert old not in flat(TEXT), old

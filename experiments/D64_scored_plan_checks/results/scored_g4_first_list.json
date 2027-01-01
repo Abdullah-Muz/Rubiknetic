@@ -1,0 +1,3432 @@
+{
+ "before_list": "c1",
+ "kind": "G4 plan list, version 1",
+ "folders": [
+  "experiments/D28_g4_planner/results/compiled/scored_g4"
+ ],
+ "trial_lists": [],
+ "no_trial": [],
+ "repository_commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+ "plans": [
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533000.json",
+   "draw": 533000,
+   "sha256": "994c6fbd3f655c6a27f9c52843f8aaf2fa00eb48353c0905cf6da13ed76ca519",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "R' L' U' F B2 R'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 3,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 9,
+     "turn": "L'",
+     "face": "L",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 12,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 4,
+     "step": 20,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 23,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 31,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     2,
+     6,
+     4,
+     7,
+     1,
+     0,
+     3,
+     5
+    ],
+    "co": [
+     0,
+     1,
+     2,
+     2,
+     1,
+     2,
+     2,
+     2
+    ],
+    "ep": [
+     2,
+     6,
+     3,
+     7,
+     9,
+     0,
+     10,
+     11,
+     1,
+     5,
+     4,
+     8
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "operations": 32,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533001.json",
+   "draw": 533001,
+   "sha256": "345999c04c8bd41c8bf4ccdd79c3bf5250b0565c43d790495aa38d975b29510e",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "D U B' U' R' L",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 11,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 18,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 22,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 28,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 31,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     3,
+     1,
+     4,
+     2,
+     0,
+     7,
+     6,
+     5
+    ],
+    "co": [
+     2,
+     0,
+     1,
+     2,
+     1,
+     0,
+     1,
+     2
+    ],
+    "ep": [
+     2,
+     1,
+     4,
+     3,
+     8,
+     6,
+     9,
+     11,
+     0,
+     10,
+     7,
+     5
+    ],
+    "eo": [
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "operations": 32,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533002.json",
+   "draw": 533002,
+   "sha256": "6133c56a36fbcd8ff19d7fcca270c082e09fc54458bd1efc98c7d1a36a6ea729",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "U2 R' D2 R U R",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 0,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 4,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 8,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 12,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 18,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 22,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     5,
+     6,
+     3,
+     1,
+     7,
+     4,
+     2,
+     0
+    ],
+    "co": [
+     0,
+     2,
+     0,
+     1,
+     1,
+     2,
+     1,
+     2
+    ],
+    "ep": [
+     6,
+     2,
+     3,
+     0,
+     11,
+     7,
+     8,
+     5,
+     4,
+     9,
+     10,
+     1
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "operations": 23,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533003.json",
+   "draw": 533003,
+   "sha256": "49d1f836d3dde6d966e0c7da6cc894f0afdbaca9e93c4e7c65e9c830b57cea18",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "U' B2 U2 R' L2 U2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 0,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 6,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 10,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 16,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 19,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 23,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "-y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     5,
+     3,
+     2,
+     0,
+     7,
+     1,
+     6,
+     4
+    ],
+    "co": [
+     0,
+     1,
+     2,
+     0,
+     1,
+     0,
+     0,
+     2
+    ],
+    "ep": [
+     6,
+     2,
+     10,
+     7,
+     8,
+     5,
+     1,
+     0,
+     3,
+     11,
+     9,
+     4
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "operations": 24,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533004.json",
+   "draw": 533004,
+   "sha256": "0046bdaa7244f7bd6530956e7d09f7b30b2293c733b5c9aee8ff3c0b2dabb5ef",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "U D L U2 F B'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 0,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 6,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 12,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 18,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 5,
+     "step": 22,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 28,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     2,
+     0,
+     6,
+     3,
+     7,
+     5,
+     4,
+     1
+    ],
+    "co": [
+     1,
+     1,
+     2,
+     2,
+     1,
+     1,
+     2,
+     2
+    ],
+    "ep": [
+     10,
+     1,
+     3,
+     7,
+     5,
+     8,
+     9,
+     11,
+     2,
+     6,
+     4,
+     0
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "operations": 29,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533005.json",
+   "draw": 533005,
+   "sha256": "84b7932478e3801601e0018e989cda603195e076e8ddd6c2553617ead4dab0c3",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "R' U R' L' U D2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 3,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 9,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 15,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 4,
+     "step": 19,
+     "turn": "L'",
+     "face": "L",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 22,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 25,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     4,
+     2,
+     5,
+     3,
+     1,
+     0,
+     7,
+     6
+    ],
+    "co": [
+     0,
+     2,
+     1,
+     1,
+     1,
+     0,
+     2,
+     2
+    ],
+    "ep": [
+     2,
+     4,
+     11,
+     9,
+     10,
+     7,
+     0,
+     5,
+     3,
+     6,
+     1,
+     8
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "operations": 26,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533006.json",
+   "draw": 533006,
+   "sha256": "629a83b14a3bc677040ce6b6395e27572d8309ea98ba0e874fa6d6a53b09247f",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "U B' U' R2 F U'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 0,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 7,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 11,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 14,
+     "turn": "R2",
+     "face": "R",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 5,
+     "step": 20,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 24,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     5,
+     1,
+     4,
+     6,
+     2,
+     3,
+     7,
+     0
+    ],
+    "co": [
+     2,
+     2,
+     0,
+     2,
+     0,
+     1,
+     2,
+     0
+    ],
+    "ep": [
+     9,
+     10,
+     3,
+     4,
+     0,
+     2,
+     6,
+     11,
+     1,
+     5,
+     7,
+     8
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ]
+   },
+   "operations": 25,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533007.json",
+   "draw": 533007,
+   "sha256": "e62ef69c41c4f60ae6827987fd06dc6a4774df228a4c0ea5f285ef4dc28a5f26",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B' R U' D' B2 L2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 7,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 2,
+     "step": 13,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 19,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 4,
+     "step": 23,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 26,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 32,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     1,
+     4,
+     3,
+     5,
+     2,
+     7,
+     6,
+     0
+    ],
+    "co": [
+     0,
+     2,
+     2,
+     0,
+     1,
+     2,
+     1,
+     1
+    ],
+    "ep": [
+     1,
+     2,
+     5,
+     6,
+     11,
+     3,
+     10,
+     8,
+     4,
+     0,
+     9,
+     7
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "operations": 33,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533008.json",
+   "draw": 533008,
+   "sha256": "22ef912a6bd1aa96d88e8f854dabd7c393bd486f0606c342d7e44e21c66649cf",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "L2 B F2 L' B2 U",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 2,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 2,
+     "step": 10,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 13,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 18,
+     "turn": "L'",
+     "face": "L",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 22,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 25,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     3,
+     2,
+     0,
+     1,
+     6,
+     5,
+     7,
+     4
+    ],
+    "co": [
+     2,
+     0,
+     1,
+     1,
+     0,
+     1,
+     2,
+     2
+    ],
+    "ep": [
+     9,
+     0,
+     5,
+     8,
+     4,
+     1,
+     3,
+     11,
+     10,
+     2,
+     7,
+     6
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "operations": 26,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533009.json",
+   "draw": 533009,
+   "sha256": "178f68379859ab3e93467823b3fdac35054aadaf76aec468635359e8bbb5f9f8",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "D L B F D' U2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 11,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 15,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 21,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 29,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 32,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     3,
+     4,
+     2,
+     1,
+     6,
+     0,
+     5,
+     7
+    ],
+    "co": [
+     1,
+     2,
+     2,
+     1,
+     2,
+     2,
+     1,
+     1
+    ],
+    "ep": [
+     10,
+     11,
+     0,
+     2,
+     7,
+     5,
+     8,
+     9,
+     1,
+     6,
+     3,
+     4
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "operations": 33,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533010.json",
+   "draw": 533010,
+   "sha256": "c41648c61c586aa3a45bbbc2eccfbb350daba6d76e77a4481331cabe8ab4af7d",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "F' U D' F' D U2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 3,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 7,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 13,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 17,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 25,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 28,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     0,
+     2,
+     7,
+     3,
+     4,
+     1,
+     6,
+     5
+    ],
+    "co": [
+     2,
+     0,
+     1,
+     2,
+     2,
+     1,
+     0,
+     1
+    ],
+    "ep": [
+     8,
+     2,
+     3,
+     5,
+     1,
+     9,
+     6,
+     7,
+     4,
+     0,
+     10,
+     11
+    ],
+    "eo": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "operations": 29,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533011.json",
+   "draw": 533011,
+   "sha256": "44e36d1a14f5029e210b1e68c2cae99086fe5d8aa7b8ae2f29585288dbbf33d3",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B L R U D' R'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 2,
+     "step": 9,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 15,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 23,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 27,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 31,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     2,
+     4,
+     3,
+     5,
+     0,
+     6,
+     1,
+     7
+    ],
+    "co": [
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     0
+    ],
+    "ep": [
+     0,
+     8,
+     1,
+     3,
+     4,
+     7,
+     5,
+     9,
+     11,
+     2,
+     6,
+     10
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "operations": 32,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533012.json",
+   "draw": 533012,
+   "sha256": "50c7fc1265036651e848614f1385f29e0a9aeaee561387917b9825a3520a9a05",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B2 U B' D U' B2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 2,
+     "step": 9,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 17,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 20,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 24,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 30,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     0,
+     3,
+     4,
+     7,
+     5,
+     2,
+     6,
+     1
+    ],
+    "co": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     2,
+     0,
+     2
+    ],
+    "ep": [
+     0,
+     1,
+     11,
+     4,
+     5,
+     6,
+     10,
+     7,
+     8,
+     9,
+     2,
+     3
+    ],
+    "eo": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "operations": 31,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533013.json",
+   "draw": 533013,
+   "sha256": "c3057af6fa46414047d6380c441495d213a8acf1937fd5c3d92c528659c5f1dd",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B F' D R' B D",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 7,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 2,
+     "step": 11,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 17,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 21,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 24,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 28,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     7,
+     0,
+     5,
+     1,
+     2,
+     3,
+     6,
+     4
+    ],
+    "co": [
+     1,
+     2,
+     1,
+     2,
+     2,
+     0,
+     2,
+     2
+    ],
+    "ep": [
+     7,
+     8,
+     2,
+     9,
+     6,
+     10,
+     3,
+     5,
+     0,
+     1,
+     11,
+     4
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ]
+   },
+   "operations": 29,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533014.json",
+   "draw": 533014,
+   "sha256": "e536702d8f6763bf615fe5ddbbd7bbb9e58892b6cb2c8c75c6805e0d5213cbb0",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "F2 U' B' L' F R'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 3,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 7,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 14,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 18,
+     "turn": "L'",
+     "face": "L",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 24,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 28,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     3,
+     7,
+     2,
+     5,
+     0,
+     1,
+     6,
+     4
+    ],
+    "co": [
+     1,
+     0,
+     2,
+     2,
+     0,
+     1,
+     2,
+     1
+    ],
+    "ep": [
+     0,
+     6,
+     8,
+     10,
+     2,
+     9,
+     7,
+     11,
+     5,
+     1,
+     3,
+     4
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "operations": 29,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533015.json",
+   "draw": 533015,
+   "sha256": "9b3b29d6375ba2b9cf185daac9aa07fb6c45a2e356b1f6d69cdd562a51715588",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B2 F2 L R' D2 F2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 7,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 2,
+     "step": 10,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 16,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 4,
+     "step": 20,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 24,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 27,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     1,
+     0,
+     3,
+     2,
+     7,
+     6,
+     5,
+     4
+    ],
+    "co": [
+     2,
+     1,
+     2,
+     1,
+     1,
+     2,
+     1,
+     2
+    ],
+    "ep": [
+     10,
+     3,
+     11,
+     7,
+     8,
+     5,
+     9,
+     1,
+     2,
+     0,
+     6,
+     4
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "operations": 28,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533016.json",
+   "draw": 533016,
+   "sha256": "9bdb3a0665b6baddcda3381afa39db4ab24edf5f9e7f5f96273a18d71617d35b",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "D F B2 D' F2 U'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 11,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 14,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 18,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 24,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 28,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     2,
+     4,
+     7,
+     0,
+     6,
+     1,
+     5,
+     3
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     2,
+     2,
+     1,
+     1,
+     0
+    ],
+    "ep": [
+     5,
+     2,
+     4,
+     0,
+     3,
+     9,
+     8,
+     7,
+     6,
+     1,
+     11,
+     10
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "operations": 29,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533017.json",
+   "draw": 533017,
+   "sha256": "0e525c6dd4aea875ee1c5ea1ed4aa1cc82e5f428f20f530b99a4eac1ec4fae76",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "L R' D R' B D2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 2,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 2,
+     "step": 6,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 10,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 14,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 17,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 21,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "-y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     7,
+     2,
+     0,
+     1,
+     6,
+     4,
+     3,
+     5
+    ],
+    "co": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    "ep": [
+     4,
+     1,
+     10,
+     5,
+     7,
+     6,
+     0,
+     9,
+     11,
+     2,
+     3,
+     8
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "operations": 22,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533018.json",
+   "draw": 533018,
+   "sha256": "9bdb615fb386e40fff56e74d52eaa811ce7c81769721a39afb3d7cc477ed6430",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "L2 B L2 U2 R L2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 2,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 2,
+     "step": 8,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 12,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 15,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 21,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 27,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     4,
+     6,
+     3,
+     2,
+     1,
+     0,
+     7,
+     5
+    ],
+    "co": [
+     2,
+     0,
+     1,
+     1,
+     2,
+     0,
+     2,
+     1
+    ],
+    "ep": [
+     8,
+     11,
+     6,
+     1,
+     7,
+     5,
+     0,
+     9,
+     4,
+     10,
+     3,
+     2
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "operations": 28,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533019.json",
+   "draw": 533019,
+   "sha256": "e8bd3afda0aef7ebb27b2432c4197488b90abfdebbb418f54523c03507ad450b",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "D' B F' U' D2 R'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 8,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 12,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 18,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 21,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 25,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     7,
+     3,
+     6,
+     1,
+     0,
+     5,
+     4,
+     2
+    ],
+    "co": [
+     0,
+     1,
+     2,
+     2,
+     0,
+     1,
+     2,
+     1
+    ],
+    "ep": [
+     6,
+     2,
+     11,
+     0,
+     4,
+     10,
+     7,
+     9,
+     8,
+     1,
+     3,
+     5
+    ],
+    "eo": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ]
+   },
+   "operations": 26,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533500.json",
+   "draw": 533500,
+   "sha256": "d251049e0bb2f2ee2bdcca324d01a4bda76efb92938d73f6cc970408fba58a49",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "D' F2 L R F' D",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 8,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 14,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 4,
+     "step": 17,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 5,
+     "step": 21,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 27,
+     "turn": "D",
+     "face": "D",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     6,
+     1,
+     5,
+     4,
+     2,
+     0,
+     3,
+     7
+    ],
+    "co": [
+     2,
+     1,
+     2,
+     1,
+     2,
+     1,
+     2,
+     1
+    ],
+    "ep": [
+     9,
+     7,
+     10,
+     3,
+     2,
+     8,
+     6,
+     11,
+     1,
+     4,
+     5,
+     0
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "operations": 28,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533501.json",
+   "draw": 533501,
+   "sha256": "945bc15b76d95fd78c2123a9b59eee81c0297be0e6509f30f45a56e1858baa55",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B' R B2 U F' L'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 6,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 12,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 16,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 20,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 5,
+     "step": 24,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 28,
+     "turn": "L'",
+     "face": "L",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     3,
+     4,
+     7,
+     2,
+     5,
+     0,
+     1,
+     6
+    ],
+    "co": [
+     0,
+     1,
+     0,
+     1,
+     2,
+     0,
+     1,
+     1
+    ],
+    "ep": [
+     11,
+     4,
+     8,
+     2,
+     3,
+     9,
+     0,
+     10,
+     5,
+     6,
+     1,
+     7
+    ],
+    "eo": [
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "operations": 29,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533502.json",
+   "draw": 533502,
+   "sha256": "07d044f372b516cc4ba323e741422c2e811d89ed75e68638f9292801cf3fbdf8",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B2 L2 D2 B' D2 U'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 2,
+     "step": 9,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 12,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 19,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 22,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 26,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     3,
+     4,
+     5,
+     0,
+     7,
+     6,
+     1,
+     2
+    ],
+    "co": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     1,
+     0,
+     0
+    ],
+    "ep": [
+     1,
+     6,
+     9,
+     0,
+     4,
+     10,
+     2,
+     3,
+     8,
+     11,
+     5,
+     7
+    ],
+    "eo": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "operations": 27,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533503.json",
+   "draw": 533503,
+   "sha256": "db50f84f1fbd54865d178aaefa12cbd3a6a3785b479d6e533836d2dac7c5f3d6",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "F R' U B2 F L2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 3,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 6,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 12,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 4,
+     "step": 18,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 21,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 25,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     3,
+     2,
+     1,
+     6,
+     7,
+     0,
+     4,
+     5
+    ],
+    "co": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     2
+    ],
+    "ep": [
+     3,
+     5,
+     6,
+     7,
+     1,
+     0,
+     9,
+     2,
+     11,
+     4,
+     8,
+     10
+    ],
+    "eo": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "operations": 26,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533504.json",
+   "draw": 533504,
+   "sha256": "8f126093b2094a591faf04a5b4858b43a6df3a99af0d2f5d16239a98d2ecad83",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "F' R' L2 F2 U B",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 3,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 6,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 9,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 16,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 5,
+     "step": 20,
+     "turn": "U",
+     "face": "U",
+     "direction": "90 degrees clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 26,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     7,
+     2,
+     1,
+     5,
+     6,
+     3,
+     4,
+     0
+    ],
+    "co": [
+     1,
+     0,
+     2,
+     0,
+     0,
+     2,
+     1,
+     0
+    ],
+    "ep": [
+     3,
+     11,
+     9,
+     4,
+     5,
+     8,
+     2,
+     1,
+     10,
+     0,
+     6,
+     7
+    ],
+    "eo": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "operations": 27,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533505.json",
+   "draw": 533505,
+   "sha256": "1fad8f6fa831285752cccb05583a1d5d649851bddfa3677f321d31727ff7a250",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "U2 L F' D' L D'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 0,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 3,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 9,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 4,
+     "step": 15,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 21,
+     "turn": "L",
+     "face": "L",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 6,
+     "step": 27,
+     "turn": "D'",
+     "face": "D",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     4,
+     6,
+     0,
+     1,
+     5,
+     7,
+     2,
+     3
+    ],
+    "co": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     2
+    ],
+    "ep": [
+     2,
+     8,
+     6,
+     1,
+     9,
+     7,
+     4,
+     3,
+     5,
+     10,
+     0,
+     11
+    ],
+    "eo": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ]
+   },
+   "operations": 28,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533506.json",
+   "draw": 533506,
+   "sha256": "e0ede5dfcb71b515998efc9a7708057e6f419e0fe3fc6a987b1c43fecf87c2a5",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B R2 L' B2 F R",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 7,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 2,
+     "step": 13,
+     "turn": "R2",
+     "face": "R",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 3,
+     "step": 17,
+     "turn": "L'",
+     "face": "L",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 23,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 26,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 30,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "-y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     6,
+     2,
+     0,
+     5,
+     1,
+     7,
+     4,
+     3
+    ],
+    "co": [
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "ep": [
+     1,
+     6,
+     9,
+     10,
+     2,
+     7,
+     3,
+     11,
+     0,
+     5,
+     8,
+     4
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "operations": 31,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533507.json",
+   "draw": 533507,
+   "sha256": "564a596cf218efefc5a320335ba8cdefead6c287e324d34b0a18c31e59b4b890",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "B L2 F R' D2 F2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 5,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 2,
+     "step": 9,
+     "turn": "L2",
+     "face": "L",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 15,
+     "turn": "F",
+     "face": "F",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 4,
+     "step": 19,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    },
+    {
+     "n": 5,
+     "step": 25,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 29,
+     "turn": "F2",
+     "face": "F",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     0,
+     1,
+     5,
+     6,
+     3,
+     7,
+     2,
+     4
+    ],
+    "co": [
+     1,
+     0,
+     0,
+     2,
+     0,
+     1,
+     1,
+     1
+    ],
+    "ep": [
+     7,
+     10,
+     6,
+     11,
+     2,
+     3,
+     1,
+     8,
+     5,
+     0,
+     9,
+     4
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "operations": 30,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533508.json",
+   "draw": 533508,
+   "sha256": "2a2eb770c40df69a0dae871fcc734d9976fce0ee29c2114012b6c727e0bcf4ab",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "R B U' B2 U2 B2",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 2,
+     "turn": "R",
+     "face": "R",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 2,
+     "step": 6,
+     "turn": "B",
+     "face": "B",
+     "direction": "90 degrees clockwise",
+     "side": "+y"
+    },
+    {
+     "n": 3,
+     "step": 11,
+     "turn": "U'",
+     "face": "U",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 17,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 5,
+     "step": 21,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+y"
+    },
+    {
+     "n": 6,
+     "step": 28,
+     "turn": "B2",
+     "face": "B",
+     "direction": "180 degrees",
+     "side": "+y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     6,
+     2,
+     3,
+     4,
+     7,
+     5,
+     0,
+     1
+    ],
+    "co": [
+     1,
+     2,
+     1,
+     2,
+     1,
+     0,
+     2,
+     0
+    ],
+    "ep": [
+     0,
+     10,
+     1,
+     8,
+     11,
+     5,
+     6,
+     2,
+     4,
+     9,
+     3,
+     7
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "operations": 29,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  },
+  {
+   "plan": "experiments/D28_g4_planner/results/compiled/scored_g4/seq_533509.json",
+   "draw": 533509,
+   "sha256": "3518928d0208222866a74cdca1ab737447464951a39315e99404f26168321683",
+   "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+   "use": "before the list",
+   "seed": null,
+   "r": null,
+   "turns": "U2 D2 L' B' R' F'",
+   "turns_in_order": [
+    {
+     "n": 1,
+     "step": 0,
+     "turn": "U2",
+     "face": "U",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 2,
+     "step": 6,
+     "turn": "D2",
+     "face": "D",
+     "direction": "180 degrees",
+     "side": "+x"
+    },
+    {
+     "n": 3,
+     "step": 13,
+     "turn": "L'",
+     "face": "L",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 4,
+     "step": 17,
+     "turn": "B'",
+     "face": "B",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 5,
+     "step": 24,
+     "turn": "R'",
+     "face": "R",
+     "direction": "90 degrees counter-clockwise",
+     "side": "+x"
+    },
+    {
+     "n": 6,
+     "step": 27,
+     "turn": "F'",
+     "face": "F",
+     "direction": "90 degrees counter-clockwise",
+     "side": "-y"
+    }
+   ],
+   "state_after": {
+    "cp": [
+     2,
+     3,
+     0,
+     1,
+     4,
+     7,
+     5,
+     6
+    ],
+    "co": [
+     2,
+     2,
+     2,
+     2,
+     1,
+     2,
+     2,
+     2
+    ],
+    "ep": [
+     1,
+     2,
+     9,
+     0,
+     8,
+     4,
+     10,
+     11,
+     7,
+     3,
+     5,
+     6
+    ],
+    "eo": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ]
+   },
+   "operations": 28,
+   "allowed": "k8-x568-sg10",
+   "carry_stand_gate_mm": 10.0,
+   "grip_depth": "c1"
+  }
+ ]
+}

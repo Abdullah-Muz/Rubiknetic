@@ -64,7 +64,8 @@ is accepted, noted, and its reason checked by this tool's Appendix A rows (VERIF
 Not re-implemented (stated in the output): the P4 carry-loss rule's per-sample decisions (no record field holds the
 samples), the I1 witness decision (no threshold field), the reported-only carry displacement and RCA trigger (§5.3,
 never pass/fail), Clopper-Pearson is computed but per-turn / per-handoff maxima are not, the registered-list rules of
-§3.4 (scored_list.py's job), the §7.6 bitwise re-run, the artifact hashes of git-ignored files that are absent, and the
+§3.4 (scored_list.py's job; only the P-211 (a) hold scope, c1 for every scored trial, is checked here: an INVALID
+cause), the §7.6 bitwise re-run, the artifact hashes of git-ignored files that are absent, and the
 R2 / jam_stop decisions against their recorded raw values (§8; criteria.py checks them).
 
 Exit codes: 0 every run-level check passes and the re-judge agrees with every comparison given; 1 an INVALID cause, a
@@ -150,6 +151,19 @@ STOP_LABELS = {                       # §5.5 S5 and §8 / P-195 registered labe
     "carry/transit start discontinuity": "KNOWN", "carry loss suspected": "UNKNOWN"}
 FAULT_OP_KIND = {"TF1": "b_receive", "TF2": "b_receive", "TF3": "turn", "TF4": "turn", "TF5": "b_receive"}  # §4
 FAULT_BLOCK = {None: "G4-1", "TF1": "G4-2", "TF2": "G4-3", "TF3": "G4-4", "TF4": "G4-5", "TF5": "G4-6"}    # §4
+SCOPE_HOLDS = ("c1",)                 # P-211 (a): every scored trial uses hold c1 (this tool's own copy)
+
+
+def hold_scope_problems(trials: list, mode) -> list[str]:
+    """P-211 (a) scope, checked independently of scored_list.py: in a scored run every manifest trial's hold is in
+    SCOPE_HOLDS (the record's hold is bound to the manifest's by the record-metadata check). Smoke runs: no rule."""
+    if mode != "scored":
+        return []
+    bad = [f"{t.get('exp')}/{t.get('tid')} hold {t.get('hold')!r}" for t in trials if t.get("hold") not in SCOPE_HOLDS]
+    if not bad:
+        return []
+    return [f"scored trial(s) outside the P-211 (a) hold scope {SCOPE_HOLDS}: " + ", ".join(bad[:10])
+            + (f" (+{len(bad) - 10} more)" if len(bad) > 10 else "")]
 
 # Criterion ids in section order (§5.1 ... §5.5, §8), within a section in the order the criteria appear in §5.x.
 CRITERIA_ORDER = (
@@ -183,6 +197,19 @@ REASON_ROWS = (
     (r"5\.3 (support|retries|A7d-drop|handoff-pose)|5\.4 (ops-completed|safe-stop)", "HANDOFF_FAILURE"),
     (r"5\.4 sequence|5\.5 .*|8 .*", "OTHER"),
 )
+# Appendix A as amended by P-202 (2) (docs/G4_REASON_MAPPING_PROPOSAL.md): a clean tour that ended in an online
+# SAFE_STOP with a recorded reason skips, for the reason only, its SAFE_STOP "5.1 ops-recorded" failure and 5.4
+# ops-completed / safe-stop / final-state; the first remaining id gives the reason by REASON_ROWS; if none remains, the
+# stop rule (first '+'-component) by STOP_REASON_ROWS; an unregistered stop rule falls back to the first failing id.
+STOP_CONSEQUENCE_IDS = ("5.4 ops-completed", "5.4 safe-stop", "5.4 final-state")
+STOP_REASON_ROWS = (
+    (r"A7d: drop suspected", "HANDOFF_FAILURE"), (r"A2/I1 failed.*", "HANDOFF_FAILURE"),
+    (r"carry loss suspected", "HANDOFF_FAILURE"), (r"carry/transit start discontinuity", "HANDOFF_FAILURE"),
+    (r"jam_stop", "EXCESS_FORCE"), (r"R2", "HANDOFF_FAILURE"),
+)
+# Part D (P-204 (3), RM-5): these stop rules give the reason even when other ids remain, unless the first remaining id is
+# a 5.1 id; an unregistered stop rule always keeps the first failing id's reason (OTHER for the stop's own 5.1 id).
+STOP_RULES_NAMED_FIRST = ("jam_stop",)
 
 _CL = None
 
@@ -1228,6 +1255,24 @@ def failure_reason(ids: list[str]) -> tuple[str | None, str | None]:
     return first, "UNMAPPED"
 
 
+def stopped_tour_reason(kind, F, rec) -> tuple[str | None, str | None, str] | None:
+    """(criterion id used or None, reason, how) for a clean tour that ended in an online SAFE_STOP (P-202 (2)); None if
+    the rule does not apply."""
+    ss = rec.get("safe_stop") if isinstance(rec, dict) else None
+    if kind != "clean" or not F or not isinstance(ss, dict) or not isinstance(ss.get("reason"), str):
+        return None
+    head = ss["reason"].split("+")[0]
+    row = next(((rx, reason) for rx, reason in STOP_REASON_ROWS if re.fullmatch(rx, head)), None)
+    if row is None:                     # unregistered stop rule: the first failing id, even if others fail (part D)
+        return None
+    rest = sorted({c for c, msg in F if c not in STOP_CONSEQUENCE_IDS
+                   and not (c == "5.1 ops-recorded" and str(msg).startswith("SAFE_STOP "))}, key=lambda c: _RANK[c])
+    if rest and not (head in STOP_RULES_NAMED_FIRST and not rest[0].startswith("5.1 ")):
+        first, reason = failure_reason(rest)
+        return first, reason, "first failing criterion after the stop's consequences"
+    return None, row[1], f"stop rule {head!r}"
+
+
 def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_loader=None, aim: dict | None = None) -> dict:
     """Independent per-record judgement: {'kind', 'pass', 'failures': [(id, detail)], 'ids', 'first', 'reason',
     'info'}."""
@@ -1235,7 +1280,7 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
     info: dict = {}
     if not isinstance(rec, dict):
         F.add("5.1 harness", "record is not a JSON object")
-        return _result(None, F, info)
+        return _result(None, F, info)          # no record: the P-202 (2) rule does not apply
     f = rec.get("fault")
     fid = f.get("id") if isinstance(f, dict) else (None if f is None else str(f))
     kind = "clean" if f is None else (fid or "unknown-fault")
@@ -1243,7 +1288,7 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
     check_integrity(rec, F)
     check_thresholds(rec, mode, F, aim, (trial or {}).get("exp"))
     if rec.get("void") is not False or any(rec.get(k) for k in ("harness_exception", "harness_error", "aborted")):
-        return _result(kind, F, info)
+        return _result(kind, F, info, rec)
     check_ops_recorded(rec, kind, fault_op, F)
     if kind == "clean":
         check_turns(rec, F)
@@ -1260,13 +1305,16 @@ def judge_record(rec, trial: dict | None = None, mode: str = "smoke", trace_load
         check_fault(rec, trial, kind, trace_loader, F, info)
     info["handoff_pose"] = [{x: h[x] for x in ("k", "receiver", "mm", "deg", "status")}
                             for h in handoff_poses(rec)]
-    return _result(kind, F, info)
+    return _result(kind, F, info, rec)
 
 
-def _result(kind, F: Fails, info: dict) -> dict:
+def _result(kind, F: Fails, info: dict, rec=None) -> dict:
     ids = sorted({c for c, _ in F}, key=lambda c: _RANK[c])
-    first, reason = failure_reason(ids)
+    first, reason_first = failure_reason(ids)
+    st = stopped_tour_reason(kind, F, rec)
+    reason, how = (st[1], st[2]) if st else (reason_first, "first failing criterion")
     return {"kind": kind, "pass": not F, "failures": list(F), "ids": ids, "first": first, "reason": reason,
+            "reason_first": reason_first, "reason_how": how, "reason_criterion": st[0] if st else first,
             "info": info}
 
 
@@ -1351,6 +1399,7 @@ def check_run(repo: Path, out: Path, trials_file: Path, require_artifacts: bool)
     keys = [(t.get("exp"), t.get("tid")) for t in man.get("trials") or []]
     if len(set(keys)) != len(keys):
         inv.append("duplicate trial keys in the manifest")
+    inv += hold_scope_problems(man.get("trials") or [], man.get("mode"))
     base_commit = str(man.get("commit", "")).split("+")[0]
     # artifacts and plans
     arts = man.get("artifacts") or {}
@@ -1645,8 +1694,9 @@ def compare(mine: dict[str, dict], theirs: dict[str, dict], detailed: bool, orde
         else:
             if a["pass"] != b.get("pass"):
                 d.append(f"pass: mine {a['pass']}, criteria.py {b.get('pass')}")
-            if a["reason"] != b.get("reason"):
-                d.append(f"reason: mine {a['reason']}, criteria.py {b.get('reason')}")
+            mr = a["reason_first"] if b.get("reason_rule") == "first failing criterion" else a["reason"]
+            if mr != b.get("reason"):
+                d.append(f"reason: mine {mr}, criteria.py {b.get('reason')}")
             if detailed:
                 if a["first"] != b.get("first_failing"):
                     d.append(f"first failing: mine {a['first']}, criteria.py {b.get('first_failing')}")
@@ -1663,7 +1713,8 @@ def load_compare(path: Path) -> tuple[dict, bool]:
     D42 re-judge (index 0 = criteria.py at the base commit)."""
     obj = json.loads(path.read_text(encoding="utf-8"))
     if isinstance(obj, dict) and isinstance(obj.get("records"), dict):
-        return ({tid: {"pass": (v.get("pass") or [None])[0], "reason": (v.get("reason") or [None])[0]}
+        return ({tid: {"pass": (v.get("pass") or [None])[0], "reason": (v.get("reason") or [None])[0],
+                       "reason_rule": "first failing criterion"}        # made before P-202 (2): compared as such
                  for tid, v in obj["records"].items()}, False)
     return obj, True
 
@@ -1794,7 +1845,10 @@ def main(argv=None) -> int:
         poses = [h for h in j["info"].get("handoff_pose", []) if h["status"] != "NOT_CHECKABLE"]
         pmax = (max(h["mm"] for h in poses), max(h["deg"] for h in poses)) if poses else None
         print(f"  {tid} {t.get('hold'):8s} {j['kind']:5s} {'PASS' if j['pass'] else 'FAIL'}"
-              + ("" if j["pass"] else f"; first {j['first']} -> {j['reason']}; ids {', '.join(j['ids'])}")
+              + ("" if j["pass"] else f"; first {j['first']} -> {j['reason_first']}; ids {', '.join(j['ids'])}")
+              + ("" if j["pass"] or j["reason_how"] == "first failing criterion" else
+                 f"; reason (stopped clean tour, P-202 (2)) {j['reason_criterion'] or '-'} -> {j['reason']}"
+                 f" ({j['reason_how']})")
               + (f"; handoff pose max {pmax[0]:.3f} mm / {pmax[1]:.3f} deg over {len(poses)}" if pmax else ""))
         for c, msg in (j["failures"] if a.full else j["failures"][:4]):
             print(f"      [{c}] {msg[:200]}")
@@ -1853,8 +1907,8 @@ def main(argv=None) -> int:
     if n_dis:
         failures.append(f"{n_dis} disagreement(s) with criteria.py's output")
     print("not re-implemented: P4 carry-loss per-sample decisions, I1 witness decision, carry displacement / RCA "
-          "trigger (report only), per-turn / per-handoff maxima, §3.4 list rules, §7.6 bitwise re-run, R2 / jam_stop "
-          "decisions against their raw values (§8)")
+          "trigger (report only), per-turn / per-handoff maxima, §3.4 list rules (except the P-211 (a) c1 hold "
+          "scope), §7.6 bitwise re-run, R2 / jam_stop decisions against their raw values (§8)")
     # frozen paths and git
     git_missing = False
     if run_py_fp is not None and man.get("frozen_paths") != run_py_fp:

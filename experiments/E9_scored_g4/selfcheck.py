@@ -20,6 +20,11 @@ rerun     re-executes one manifest trial of a results folder the way run.py's wo
           attempt without a result (a re-run that crashed or was stopped) is reported. A further attempt for a key that
           already has a result for the manifest is refused (exit 2), and so is any attempt while the folder does not
           reconcile. One selfcheck at a time per folder (the log has no lock; a broken chain is detected).
+          A POWER CUT in between (P-300, rule 6: always resumed) is mended before the next attempt (repair_log): a torn last line of the log
+          goes to RESULTS/../set_aside/, a whole one gets its line end; an attempt folder without a start line (empty: no tour had
+          begun) is removed; a whole result file without its line gets the line, so a result is neither lost nor drawn again; a torn result
+          file is set aside, its attempt counts as broken off. Anything else that does not reconcile is refused. An attempt that ends with a
+          Python error leaves an "end" line with that error; verdict.py judges it (rule 6).
           FREE SCRATCH (--scratch DIR; smoke manifests only, e.g. the freeze-time real re-run of a D10 pilot record):
           the old behaviour, never read by verdict.py: the re-run's files and SELFCHECK_<UTC %Y%m%dT%H%M%S.%fZ>_<exp>_
           <tid>.json go into DIR (exclusive create).
@@ -96,6 +101,57 @@ RECORD_VOLATILE = {"wall_s", "loadavg_start", "free_mem_gb_start", "peak_rss_mb"
 
 class Refused(Exception):
     pass
+
+
+# ---- after a power cut ------------------------------------------------------------------------------------------------
+def _aside(d: Path, name: str, data: bytes) -> dict:
+    """Keeps ``data`` in RESULTS/../set_aside/ and returns what the log says of it."""
+    keep = Path(d).parent / "set_aside"
+    keep.mkdir(exist_ok=True)
+    sha = hashlib.sha256(data).hexdigest()
+    p = keep / f"{sha[:12]}__{name}"
+    if not (p.exists() and p.read_bytes() == data):
+        with open(p, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+    return {"file": name, "bytes": len(data), "sha256": sha, "kept": f"set_aside/{p.name}"}
+
+
+def repair_log(d: Path) -> list[dict]:
+    """Mends what V.broken_off() finds (module docstring); returns what the next start line has to say of it."""
+    left, said, p = V.broken_off(d), [], Path(d) / V.SELFCHECK_LOG
+    if "log" in left:
+        b = p.read_bytes()
+        head, tail = V.whole_lines(b)
+        said.append(_aside(d, V.SELFCHECK_LOG, tail) if tail else {"file": V.SELFCHECK_LOG, "line_end_added": True})
+        with open(p, "r+b") as f:
+            f.truncate(min(len(head), len(b)))
+            f.seek(0, 2)
+            f.write(head[len(b):])
+            f.flush()
+            os.fsync(f.fileno())
+    if "dir" in left:
+        left["dir"].rmdir()
+        said.append({"removed_empty": left["dir"].name})
+    if "result" in left:
+        n, start, f = left["result"]
+        data = f.read_bytes()
+        try:
+            s = json.loads(data)
+        except ValueError:
+            s = None
+        if isinstance(s, dict) and s.get("kind") == KIND and (s.get("attempt"), s.get("key"), s.get("manifest_sha256")) == (n, start["key"], start["manifest_sha256"]) and isinstance(s.get("identical"), bool):
+            append_log(d, {"event": "result", "attempt": n, "key": s["key"], "manifest_sha256": s["manifest_sha256"], "file": f.name, "file_sha256": hashlib.sha256(data).hexdigest(),
+                           "identical": s["identical"], "time": _utc(), "reconciled": True, "set_aside": said})
+            return []
+        said.append(_aside(d, f.name, data))
+        f.unlink()
+    return said
+
+
+def _utc() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 # ---- file-name adapter ------------------------------------------------------------------------------------------------
@@ -293,6 +349,7 @@ def execute_job(job: dict, marker: str | None, executor=None, in_process: bool =
     executor = executor or R.SeqTourExecutor
     if in_process:                                   # unit tests only
         return R.run_job(job, executor)
+    R.pin_threads()                                  # as run.py: before the worker is spawned (§7.3, R3-64)
     old = os.environ.get(R.RUNNER_ENV)
     if marker is None:
         os.environ.pop(R.RUNNER_ENV, None)
@@ -376,7 +433,11 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
     reg = scratch is None
     kstr = f"{key[0]}/{key[1]}"
     if reg:
-        d = V.selfcheck_dir(results)
+        d, said = V.selfcheck_dir(results), []
+        if V.broken_off(d):                           # first whether this attempt may start at all: a refusal changes nothing
+            plan_rerun(results, key, d / "next", as_runner_worker, head, git, mem_available)
+            said = repair_log(d)
+            print(f"{V.SELFCHECK_LOG}: mended after a power cut (§7.3)", flush=True)
         bad = V.selfcheck_runs_findings(results, None)["folder_problems"]
         if bad:
             raise Refused(f"the registered selfcheck folder {d} does not reconcile (nothing written): " + "; ".join(bad))
@@ -404,17 +465,22 @@ def rerun(results: Path, key: tuple[str, str], scratch: Path | None = None, *, a
         except FileExistsError as e:
             raise Refused(f"attempt folder {scratch} already exists (unlogged): the folder does not reconcile") from e
         append_log(d, {"event": "start", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"],
-                       "attempt_dir": scratch.name, "head": head,
+                       "attempt_dir": scratch.name, "head": head, **({"set_aside": said} if said else {}),
                        "time": datetime.now(timezone.utc).isoformat(timespec="seconds")})
-    k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
-    comps = _compare_in_memory(arrays, results, key, scratch)
-    old_rec = json.loads(I.rec_path(results, key).read_bytes())
-    rdiff = record_diff(_strip(old_rec), _strip(rec))
+    try:
+        k, rec, arrays = execute_job(plan["job"], plan["marker"], executor, in_process)
+        comps = _compare_in_memory(arrays, results, key, scratch)
+        old_rec = json.loads(I.rec_path(results, key).read_bytes())
+        rdiff = record_diff(_strip(old_rec), _strip(rec))
+    except BaseException as e:
+        if reg:
+            append_log(d, {"event": "end", "attempt": n, "key": kstr, "manifest_sha256": plan["manifest_sha256"], "error": f"{type(e).__name__}: {e}"[:2000], "time": _utc()})
+        raise
     res = {"kind": KIND, "results": str(results), "manifest_sha256": plan["manifest_sha256"],
            "manifest_mode": plan["manifest"].get("mode"), "manifest_commit": plan["manifest"].get("commit"),
            "head": head, "code_problems": plan["code_problems"], "key": kstr,
            "scratch": str(scratch), "registered_folder": str(d) if reg else None, "attempt": n if reg else None,
-           "worker_marker_set": plan["marker"] is not None,
+           "worker_marker_set": plan["marker"] is not None, "threads": R.thread_env(),
            "scored_seeds_passed": plan["job"]["scored_seeds"], "comparison_mode": "full",
            "harness_exception": bool(rec.get("harness_exception")), "comparisons": comps,
            "record_differences (reported)": rdiff[:50], "n_record_differences": len(rdiff),
@@ -469,6 +535,10 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--ref-tag")
     c.add_argument("--mode", choices=MODES, default="full")
     a = ap.parse_args(argv)
+    if (bad := R.optimize_problems()):               # as run.py (§7.3, R3-74): python -O strips seq_tour's guards
+        print("REFUSED: " + "; ".join(bad), file=sys.stderr)
+        return 2
+    R.pin_threads()
     if a.cmd == "compare":
         try:
             out = [{"array": n, **compare_files(_side(a.new, a.new_key, a.new_tag, n),

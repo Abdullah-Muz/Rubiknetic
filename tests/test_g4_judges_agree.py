@@ -77,6 +77,25 @@ def test_program_error_and_void_start_fail_the_tour_not_the_run(tmp_path, mode, 
     assert not j["pass"] and ("5.1 harness" if what == "exception" else "5.1 pre-t0") in j["ids"]
 
 
+@pytest.mark.parametrize("seed", [1, 3])                                # a clean and a fault tour
+def test_a_program_error_leaves_the_run_not_passed_in_both_judges(tmp_path, seed):
+    """Until this patch the verdict called the scored run INVALID if the error hit a fault tour (no fault field to compare with
+    the registered block), and NOT PASSED if it hit a clean one."""
+    root, out, tf = _run(tmp_path, "exception", seed)
+    man = json.loads((out / "MANIFEST.json").read_text())
+    blocks = {t["tid"]: C.FAULT_BLOCK.get(t.get("fault"), "G4-1") for t in man["trials"]}
+    entries = [{"id": t["tid"], "record": json.loads((out / t["exp"] / f"{t['tid']}.json").read_text()), "block": blocks[t["tid"]]} for t in man["trials"]]
+    res = C.aggregate(entries)
+    bad = man["trials"][seed - 1]["tid"]
+    assert res["status"] == "NOT PASSED" and bad in res["failed"] and any("5.1 harness" in f for f in res["failed"][bad])
+    assert res["records"][bad]["block"] == blocks[bad]                                                   # counted where it is registered
+    for change in ({"fault": None}, {"harness_exception": ""}, {"harness_exception": None}):              # nothing else profits from it
+        e2 = copy.deepcopy(entries)
+        rec = next(x for x in e2 if x["id"] == bad)["record"]
+        rec.update(change)
+        assert (C.aggregate(e2)["status"] == "INVALID") is (blocks[bad] != "G4-1"), change
+
+
 def test_what_a_crashed_or_void_record_does_carry_is_still_checked(tmp_path):
     root, out, tf = _run(tmp_path, "exception", 3)
     tid = V4.check_run(root, out, tf, False)["manifest"]["trials"][2]["tid"]
@@ -160,6 +179,27 @@ def test_a_missed_detection_fails_s1_in_both_judges(name):
     rec = copy.deepcopy(rec)
     rec["missed_detections"] = [{"k": 1, "op": 0, "turn": "t0", "ok_oracle": True, "failed": ["ok_core_rot"]}]
     assert _s1(rec) == (True, True)
+
+
+def test_a_release_whose_parting_was_never_seen_fails_in_both_judges():
+    """The check of a release begins when arm A's fingers have parted. If that was never seen it decided nothing: until this patch
+    the verdict let it pass, the second judge did not. Seen in all 83 releases of round 4 and in every release of D45."""
+    import test_g4_round4 as R4
+    rec = json.loads((REPO / "experiments/E9_scored_g4/pilot_r4/run/results/PR4/s28173.json").read_text())
+    man = json.loads((REPO / "experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json").read_text())
+    t = next(x for x in man["trials"] if x["tid"] == "s28173")
+    aim = R4.CHECK.expected_of_file(REPO / t["plan"])
+
+    def both(r):
+        a = C.evaluate_record(r, draw_seed=t["draw_seed"], expected_moves=t["sequence"], aim_angles=aim, exp="PR4")
+        return a["pass"], V4.judge_record(r, t, "smoke", None, V4.aim_of_trial(REPO, t))["pass"]
+    assert both(rec) == (True, True)
+    new = {"k": rec["A7d_log"][2]["k"], "result": None}
+    old, rec["A7d_log"][2] = rec["A7d_log"][2], new
+    for h in rec["handoff_logs"].values():
+        if h.get("A7d"):
+            h["A7d"] = [new if x == old else x for x in h["A7d"]]
+    assert both(rec) == (False, False)
 
 
 @pytest.mark.parametrize("starts, status", [(5, "INCOMPLETE"), (6, "NOT PASSED")])

@@ -82,9 +82,9 @@ P-187 (2026-12-11/12) every rule parameter is decided; the mechanism stays for a
 the decided config values, R10's registered provenance). The fields the compile step (critical path step 7) fills in
 are None: each trial's sequence, plan and fault_op (and r / draw_seed change only for a skipped draw), each provenance
 entry's compiler_commit, args allowed_tag and note. The config carries the decided values: min_free_mem_gb 2.0
-(P-193: the P-186 (2) rule applied to the D10 pilot's peak RSS, read mechanically as P-188 MEM a; whether the round-2
-pilot of record re-derives it is still open, P-199, and a different value would be set here) and min_free_disk_gb 5.0
-(P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
+(P-200 (2): max(2.0, 1.5 P) rounded up to 0.5 GB, P = the round-2 pilot of record's peak RSS, read mechanically by
+pr2_mem_threshold.py; P-193 gave 2.0 from the D10 pilot; a value above 2.0 is set here only with its DECISION_LOG
+row) and min_free_disk_gb 5.0 (P-189). It writes no file and compiles nothing; scored_trials.json is written at the freeze.
 
 Usage (WSL, repo root): python experiments/E9_scored_g4/scored_list.py [FILE] [--plan-root DIR]
                         python experiments/E9_scored_g4/scored_list.py --skeleton     (prints the skeleton as JSON)
@@ -819,8 +819,8 @@ def user_decision(root: Path, row, gap_sha: str, near: list) -> tuple[str | None
 
 # ---- the expected list (input of the compile step; no plan is compiled here) -----------------------------------------
 SKELETON_CONFIG = {            # the scored list's config as decided so far (run.py config_problems checks the list's)
-    "min_free_mem_gb": 2.0,    # P-193 (P-186 (2) rule on the D10 peak RSS 1138 MB; P-188 MEM a); re-derivation from
-                               # the round-2 pilot of record is open (P-199): change here only by a DECISION_LOG row
+    "min_free_mem_gb": 2.0,    # P-200 (2): the rule on the round-2 pilot of record's peak RSS (pr2_mem_threshold.py;
+                               # P-193 gave 2.0 on D10); a higher value only with its DECISION_LOG row
     "min_free_disk_gb": 5.0,   # P-189 (FRP recommendation; about 1.1 GB needed for 30 tours + 2 re-runs)
     "void_policy": "fail",     # P-183 D5
     "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"},   # P-187 #8 a

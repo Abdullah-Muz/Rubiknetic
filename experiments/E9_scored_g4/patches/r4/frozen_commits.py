@@ -25,6 +25,9 @@ KNOWN = {   # commit: (row, can it raise the chance to pass, why). INFERENCE of 
     "9b85bcfd": ("P-277, P-278", "no", "gap check at the turned targets"), "4c1a068f": ("P-277, P-278", "no", "cube and arm B where the robot puts them"), "d1004d94": ("P-278", "no", "infinite values refused"),
     # step 3 of FREEZE_PROCEDURE_R4.md, on main before the first scored plan
     "f7d91315": ("P-278, P-299, P-300, rule 1", "YES", "A1R4 to A4 and Y2: a drawn tour that touches, or has a target out of reach, is replaced by the next draw; flown as it is, it would very likely fail or could not pass"),
+    "099d17db": ("P-306, P-307", "no", "the scored list and the gaps of its plans, as the rules give them: 30 first draws, none replaced"),
+    "b0f283ff": ("P-310", "no", "that gap result set aside (it named three files with Windows line ends) and its list taken back"),
+    "7a1307bc": ("P-310", "no", "all gaps measured again: every value equal; the list made again, only the checksum of the gap result differs"),
     # the second judge, frozen since P-300 (rule 4). A pass needs both judges, so it can only take one away
     "24a4f3b0": ("P-300", "no", "the second judge itself, written apart from the first"), "bb87c1f4": ("P-300", "no", "second judge, after its first review"),
     "2a50f194": ("P-297, P-300, P-303 (1)", "YES", "second judge: a failed turn of TF3 or TF4 that came out as asked but outside the limits is accepted now, as by the first judge; before, the tour failed. Its other changes are stricter: a program error and a void start fail the tour, a missed detection fails S1"),

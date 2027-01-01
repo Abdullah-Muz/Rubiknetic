@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -135,3 +136,28 @@ def test_logs_and_starts_that_cannot_be_paired_are_unusable(tmp_path, capsys):
         run(res, logs)
     assert C.main(["--results", str(res), "--logs", str(logs)]) == 2
     assert "UNUSABLE" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("starts, reruns", [
+    ([([], 0, "")], ()),
+    ([([], 3, "INTERRUPTED after 900 s: BrokenProcessPool"), ([0, 1], 0, "")], ()),
+    ([([], 3, "INTERRUPTED after 900 s: BrokenProcessPool"), ([0, 1], 0, "")], [(2, "result", True)]),
+    ([([], 3, "INTERRUPTED after 21700 s: low memory before tour G4-1/s33002: free 1.20 GB"), ([0, 1], 0, "")], ()),
+    ([([], 137, ""), ([0], 2, ""), ([0], 3, ""), ([0, 1, 2], 0, "")], [(1, "result", True)])])
+def test_the_verdict_finds_the_same_lost_tours(tmp_path, starts, reruns):
+    """verdict.py works them out by itself since P-300 (rule 6); it and this tool must say the same."""
+    sys.path.insert(0, str(HERE.parent))
+    V = importlib.import_module("experiments.E9_scored_g4.verdict")
+    res, logs = build(tmp_path, starts, [0, 1, 2, 3, 4, 5], reruns)
+    k = 0
+    for n, (_, rc, _) in enumerate(starts, 1):
+        if rc != 2:                                                 # the line that run.py prints after its line in STARTS.txt
+            k += 1
+            f = logs / f"start{n}.log"
+            f.write_text(f"start {k}: commit abc\n" + f.read_text())
+    for e, t in ORDER:
+        (res / e).mkdir(exist_ok=True)
+        V.I.rec_path(res, (e, t)).write_text("{}")
+    said = {"attempts": [{"key": "/".join(ORDER[i]), "identical": ident} for i, ev, ident in reruns if ev == "result"], "aborted": [], "own_errors": []}
+    got = V.rule6(res, [json.loads(x) for x in (res / "STARTS.txt").read_text().splitlines()], json.loads((res / "MANIFEST.json").read_bytes()), said)
+    assert [(x["key"], x["repeated"]) for x in got["lost"]] == [(f"{x['exp']}/{x['tid']}", x["status"] == "OK") for x in run(res, logs)[1]]

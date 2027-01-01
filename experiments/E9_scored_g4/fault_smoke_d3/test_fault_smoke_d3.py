@@ -723,17 +723,17 @@ def test_known_differences_between_the_judges():
     for log in (rec["A7d_log"], rec["handoff_logs"][k]["A7d"]):
         unseen(next(x for x in log if str(x["k"]) == k and x.get("mode") != "watch"))
     a, b, _ = judges(rec, tr, t)
-    assert a["pass"] and not b["pass"]
+    assert not a["pass"] and not b["pass"]                                                         # the first judge passed it until Y3b
     rec, tr, t = made("TF1")                                                                         # 1 reaches clean tours, too
     clean, plain = json.loads(json.dumps({**F.of_pr4(BASE["TF1"])[0], **{k: rec[k] for k in ("experiment", "scored", "draw_seed", "replacement_r")}}, default=float)), {**t, "fault": None, "fault_op": None}
     assert judges(clean, tr, plain)[0]["pass"]
     for log in (clean["A7d_log"], clean["handoff_logs"]["1"]["A7d"]):
         unseen(log[0])
     a, b, _ = judges(clean, tr, plain)
-    assert a["pass"] and not b["pass"]
+    assert not a["pass"] and not b["pass"]                                                         # the first judge passed it until Y3b
     error = {"harness_exception": "x", "failure_reason": "OTHER", "scored": True}                     # 2: a program error in a fault tour of the scored run
     entry = lambda block: {"id": "x", "record": error, "block": block, "scored": True}  # noqa: E731
-    assert C.aggregate([entry("G4-4")])["status"] == "INVALID" and C.aggregate([entry("G4-1")])["status"] == "NOT PASSED"
+    assert C.aggregate([entry("G4-4")])["status"] == C.aggregate([entry("G4-1")])["status"] == "NOT PASSED"       # INVALID until Y3a
     assert C.aggregate([{k: v for k, v in entry("").items() if k != "block"}])["status"] == "NOT PASSED"           # D-3 has no blocks
 
 

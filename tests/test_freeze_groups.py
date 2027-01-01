@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -16,21 +17,28 @@ FG = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(FG)
 
 
-def test_four_groups_partition_the_test_files():
+def test_six_groups_partition_the_test_files():
     gr = FG.groups()
-    assert list(gr) == ["G1", "G2", "G3", "REST"]
+    assert list(gr) == ["G1", "G2", "G3", "REST", "PLANS", "OFFLINE"]
     assert gr["G1"] == ["tests/test_scored_m7.py"] and gr["G2"] == ["tests/test_scored_g2.py"]
     assert gr["G3"] and all(Path(f).name.startswith("test_g3_") for f in gr["G3"])
     assert {"tests/test_g3_env.py", "tests/test_g3_residual.py", "tests/test_g3_train.py"} <= set(gr["G3"])
     assert not any(Path(f).name.startswith("test_g3_") for f in gr["REST"])
     assert "tests/test_freeze_groups.py" in gr["REST"] and "tests/test_g4_selfcheck.py" in gr["REST"]
     assert FG.partition_problems(gr) == []
-    assert sorted(f for fs in gr.values() for f in fs) == sorted(FG.test_files() + list(FG.EXTRA_REST))
-    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_report.py",                   # P-190
-                             "experiments/D36_pilot_report/test_pr2_report.py",               # P-200 (4)
-                             "experiments/D36_pilot_report/test_pr2_progress.py",
+    assert sorted(f for fs in gr.values() for f in fs) == sorted(FG.test_files() + list(FG.EXTRA_REST) + list(FG.PLANS_FILES)
+                                                               + [f for f in FG.OFFLINE_FILES if not f.startswith("tests/")])
+    assert gr["OFFLINE"] == list(FG.OFFLINE_FILES) == ["experiments/D36_pilot_report/test_report.py",          # P-190
+                                                       "experiments/D36_pilot_report/test_pr2_report.py",      # P-200 (4)
+                                                       "tests/test_d45_inject.py"]
+    own = {f for f in sum(gr.values(), []) if re.search(r'^    assert "mujoco" not in sys\.modules', (REPO / f).read_text(encoding="utf-8"), re.M)}
+    assert own == set(FG.OFFLINE_FILES)                              # every file that asks its own process is where it can hold (others ask a child process)
+    assert FG.EXTRA_REST == ("experiments/D36_pilot_report/test_pr2_progress.py",             # P-200 (4)
                              "experiments/E9_scored_g4/test_fill_rev3_pilot.py")
     assert gr["REST"][-len(FG.EXTRA_REST):] == list(FG.EXTRA_REST)
+    assert gr["PLANS"] == ["experiments/D64_scored_plan_checks/test_d64_plan_checks.py",                # P-278
+                           "experiments/E9_scored_g4/test_fill_scored_trials.py"]
+    assert not set(FG.PLANS_FILES) & set(FG.outside_testpaths())
     assert not set(FG.EXTRA_REST) & set(FG.outside_testpaths()) and FG.outside_testpaths()  # the rest are listed only
 
 
@@ -74,7 +82,7 @@ def test_script_sets_exactly_the_gates():
     sh = (REPO / "tools" / "freeze_tests.sh").read_text(encoding="utf-8")
     exported = next(x for x in sh.splitlines() if x.startswith("export G2_REQUIRE_SCENE"))
     assert sorted(exported.split()[1:]) == sorted(f"{k}={v}" for k, v in FG.GATE_ENV.items())
-    assert 'GROUP_NAMES="G1 G2 G3 REST"' in sh and " ".join(FG.GROUPS) == "G1 G2 G3 REST"
+    assert 'GROUP_NAMES="G1 G2 G3 REST PLANS OFFLINE"' in sh and " ".join(FG.GROUPS) == "G1 G2 G3 REST PLANS OFFLINE"
     assert "--no-optional-locks" in sh and "-p no:cacheprovider" in sh
 
 
