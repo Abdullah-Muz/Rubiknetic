@@ -95,3 +95,14 @@ Read: `5fcba29d..50fa92e7` (`keep.py`, `paused_aim_check.py`, `test_closing_d63.
 > May I let the planner work out at most 232 movement plans on paper for the camera tours, to count how often a tour would have to stop because of a half turn, and whether that can be avoided without extra movements? No simulation and no robot tour. I expect a few minutes on this laptop, but nobody has measured it; after one hour I stop it. Afterwards I show you the numbers and you choose.
 
 **Tests, RAN, in a copy of my own:** the six stand-in files 264, `test_closing_d63.py` 16, the new file 20: **300 passed, none failed.** With `keep.py` as it was, 2 of the 20 fail (C8, C9); the other 18 show what was right already. Not run, as ordered: the three planner files.
+
+## 7. `keep.py` read once more, for G5's runner (2027-01-01)
+
+Read: the repairs C8 and C9 (`4fcefe7e`), by an AI assistant who wrote nothing of D63. No simulation, no MuJoCo, no planner. C8 (no stderr at all) is right. C9 was right as far as it went, but two places were left where a normal kill cost **every** part (`FACT`, RAN):
+
+| | Found | Now |
+|---|---|---|
+| **C10** | **Two signals within microseconds.** `timeout` sends SIGTERM to its child and then to the child's group, so the child gets it twice. If the second came while the handler was still dealing with the first, it was neither the first nor "on its way" and ended the process at once: **51 of 200** tours lost everything (gaps of 0 to 38 microseconds) | noted only; 0 of 200 lost |
+| C11 | A signal between an error of the tour's own and the first line that saves its parts: the signal's exception left `tour` past the saving | the parts are saved then too |
+
+Tests: `test_integration_d63_keep.py`, 3; all three fail with `keep.py` of `4fcefe7e`. `test_closing_d63.py` and `test_closing2_d63.py` pass as before (36). These two repairs have been read by nobody else yet.

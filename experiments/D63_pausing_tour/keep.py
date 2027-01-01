@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import itertools
 import json
 import os
 import signal
@@ -54,6 +55,15 @@ def _on_its_way() -> bool:
             return True
         seen.add(id(e))
         e = e.__context__
+    return False
+
+
+def _inside(code, frame) -> bool:
+    """Was ``code`` being carried out when the signal came? ``frame``: what Python hands to a signal's handler."""
+    while frame is not None:
+        if frame.f_code is code:
+            return True
+        frame = frame.f_back
     return False
 
 
@@ -108,28 +118,24 @@ def tour(mod, folder: Path, tid: str, **how):
 
     SIGTERM: only in the main thread and only if nobody else has a handler for it. The parts are saved, then the signal is sent once more with its normal effect. So whoever sent it gets what he wanted, and the
     worker cannot survive it; but nobody gets ``kept``: the folder itself is the trace (REPAIRS_2027-01-01.md, section 4, duty 4). A signal that comes while the parts are written changes nothing in them. A second
-    one while the first is still on its way out of the tour is only noted; any other second one (the first was swallowed somewhere) and every third one during the tour ends the process at once. A process that this one has forked ends by the signal as if nothing were installed here."""
+    one while the first is still being dealt with or on its way out of the tour is only noted (``timeout`` sends two within microseconds: to its child and to the child's group); any other second one (the first was swallowed somewhere) and every third one during the tour ends the process at once. A process that this one has forked ends by the signal as if nothing were installed here."""
     p = getattr(mod, "PAUSE", None)
     if p is not None and (getattr(p, "log", None) or getattr(p, "rec", None) is not None):
         raise RuntimeError("this pause has been used by an earlier tour; every tour needs a new one")
-    asked, saving, owner, mine = [], [], os.getpid(), threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) is signal.SIG_DFL
+    asked, saving, number, owner, mine = [], [], itertools.count(1), os.getpid(), threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) is signal.SIG_DFL
 
-    def end(*_a):
-        asked.append(True)
-        first = len(asked) == 1
-        coming = len(asked) == 2 and _on_its_way()           # two signals shortly after each other: the parts are not given up for the second
+    def end(_signal=None, frame=None):
+        n = next(number)                                     # not the length of ``asked``: another signal can come in the middle of this function
+        asked.append(n)
+        first = n == 1
+        coming = n == 2 and (_on_its_way() or _inside(end.__code__, frame))        # two signals shortly after each other: the parts are not given up for the second
         if os.getpid() != owner or not (first or coming or saving):
             signal.signal(signal.SIGTERM, signal.SIG_DFL)
             os.kill(os.getpid(), signal.SIGTERM)
         elif first and not saving:                           # while the parts are written it is only noted: none of them gets lost by it
             raise Ended("ended from outside (SIGTERM)")
-    try:
-        if mine:
-            signal.signal(signal.SIGTERM, end)
-        good = mod.scored_tour(**how)
-        saving.append(True)
-        return good
-    except BaseException as e:
+
+    def save(e):
         saving.append(True)
         kept, failed = {}, {}
         try:
@@ -138,6 +144,19 @@ def tour(mod, folder: Path, tid: str, **how):
         except BaseException as x:  # noqa: BLE001
             failed["everything"] = f"{type(x).__name__}: {x}"[:300]
         e.kept = {**kept, **({"not_saved": failed} if failed else {})}
+    try:
+        try:
+            if mine:
+                signal.signal(signal.SIGTERM, end)
+            good = mod.scored_tour(**how)
+            saving.append(True)
+            return good
+        except BaseException as e:
+            save(e)
+            raise
+    except Ended as e:
+        if not saving:                                       # the signal came after an error of the tour's own and before its parts were begun
+            save(e)
         raise
     finally:
         if mine:
