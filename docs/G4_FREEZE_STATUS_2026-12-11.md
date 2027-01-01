@@ -1,6 +1,6 @@
 # G4 freeze status, 2026-12-11: what stands between now and the scored G4 run
 
-> **Status note (2026-12-22, docs-status-sync):** superseded by later decision-log rows. PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. Kept as written; for the current G4 path see `README.md` and `docs/DECISION_LOG.md`.
+> **Status note (2026-12-22, docs-status-sync):** superseded by later decision-log rows. PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. Kept as written; for the current G4 path see `README.md` and `docs/DECISION_LOG.md`. **Update 2027-01-01:** rounds 3 and 4 passed 10 of 10 (unscored; round 3 only under an exception; P-223, P-287), and G4's rules and robot program are frozen (P-312). The scored run has not been flown; G4 is not passed.
 
 ## Update 2026-12-12 evening
 

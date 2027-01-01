@@ -1,5 +1,7 @@
 # Rubiknetic technical report (G7 skeleton): contact-driven Rubik's cube manipulation by two simulated arms
 
+> **Status note 2027-01-01; the text below is not yet brought up to it.** A fourth pilot, PR4, with aiming and a more patient drop check, passed 10 of 10 new tours without an exception (P-287, unscored); the same robot fails the development tour 887114 (P-271, P-285). G4's rules and robot program are frozen and the pre-registration is in force (P-312). Neither the planned-fault practice tours nor the scored run has flown. **G4 is not scored and not passed.** Where the text says that round 3 is the last round, that aiming is no part of G4 or that no pre-registration is in force, it describes the state after P-275.
+>
 > **Revision 2026-12-27 (rows P-268 to P-275; text only, no simulation).** Changed:
 > - aiming arm A's hand on ten new tours: **LESS TWIST IN NEW TOURS**. **9 of 10 whole tours would have passed G4's own rules.** The size of the gain is uncertain (G between 0.03 and 0.64). The limits that belong to it are in 4.4.12 (P-271, P-272, P-275). The earlier result on recorded turns stays **NOT DECIDED** (P-256);
 > - the drop check, read on the same ten tours: **NOT TESTED** for both possible repairs (P-272; 4.4.12);
@@ -489,7 +491,7 @@ reading only (`:3-9`).
 - It does not yet fold in P-199 or P-200 (0 mentions).
 - It is applied over the draft only after the pilot of record closes with run state COMPLETE (`:47-50`).
 - The decision-log rows say "draft not in force" (`docs/DECISION_LOG.md:278-279`).
-- `FACT`: **no G4 pre-registration is in force**, and no scored G4 run exists.
+- `FACT` (2026-12-27): **no G4 pre-registration is in force**, and no scored G4 run exists. *Since 2027-01-01 it is in force (P-312); there is still no scored run.*
 
 **Second scorer** (`tools/verify_g4.py`, added `24a4f3b`; docstring `:1-70`). A records-only re-judge.
 - It shares no judging code with `criteria.py`, `verdict.py` or `integrity.py` (`:4-11`).

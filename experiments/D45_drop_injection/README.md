@@ -2,7 +2,9 @@
 
 The design is in `DESIGN.md`. This file covers only the development wrapper.
 
-## inject.py (UNSCORED tooling; written, NOT RUN, awaiting approval)
+## inject.py (UNSCORED tooling)
+
+**Update (2027-01-01):** stage 0 was approved (P-293) and has ended (P-294, recorded 2026-12-30; 20 trials, ten drops, ten stops). The text below was written before it; the other stages have not run.
 
 **Status.** `inject.py` implements the wrapper that DESIGN.md §2 calls "Development wrapper (inject.py, PROPOSAL)".
 It also implements the ground truth of §3 and the seed rules of §6. No simulation has been run with it.

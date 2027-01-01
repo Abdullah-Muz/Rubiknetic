@@ -1,7 +1,7 @@
 # Checks of the compiled G4 plans before the freeze: list and real gaps
 
 2026-12-26. DEVELOPMENT; UNSCORED. Static geometry only: no simulation step, no plan compiled or changed. Labels: `FACT`, `INFERENCE`, `ASSUMPTION`, `PROPOSAL`.
-Why: P-239. The planner's own gap values can be too large, so every scored plan is to be measured with the corrected method before the freeze. The scored plans do not exist yet; everything here was tried on the 28 development plans only (D10, PR2, PR3).
+Why: P-239. The planner's own gap values can be too large, so every scored plan is to be measured with the corrected method before the freeze. When this page was written the scored plans did not exist; everything here was tried on the 28 development plans only (D10, PR2, PR3). **Update (2027-01-01):** the 30 scored plans are made and measured, none touches, and they are frozen (P-307, P-310, P-312).
 
 ## 1. In short
 
