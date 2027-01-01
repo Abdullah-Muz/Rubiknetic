@@ -2,14 +2,23 @@
 
 **DEVELOPMENT; UNSCORED; NOT IN FORCE.** 2026-12-22. Work items W-11, W-12, W-7 and W-9 of
 `../D47_g5_perception/PHASE_5_G5_PREREGISTRATION_DRAFT_v2_1.md`. No simulation, render, compile or replay was made.
-**All readings and tours used here are made up. No result in this folder is evidence that G5 works.**
+**All tours used here are made up, and all readings except those of four saved step-2 scenes. No result in this folder is evidence that G5 works.**
 
 | Item | Design note | Files |
 |---|---|---|
 | W-11 offline planning test | `DESIGN_W11_OFFLINE_PLANNING.md` | `reading_log.py`, `planner_adapter.py`, `camera_planner.py`, `plan_worker.py`, `offline_list.py`, `offline_run.py`, `offline_verdict.py` |
-| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `frame_store.py`, `frozen_reader.py`, `reader_settings.json`, `reread.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`; tests only: `fake_loop_executor.py`, `fake_frames.py` |
+| W-12 list, runner, verdict, re-scorer | `DESIGN_W12_CLOSED_LOOP.md` | `loop_trials.py`, `loop_records.py`, `loop_runner.py`, `injection_rule.py`, `record_rules.py`, `frame_store.py`, `frozen_reader.py`, `reader_settings.json`, `witness.py`, `pushed.py`, `registered_form.py`, `registered_form.json`, `rescore_form.py`, `reread.py`, `loop_verdict.py`, `loop_rescore.py`, `loop_combined.py`, `witness.py`; tests only: `fake_loop_executor.py`, `fake_frames.py` |
 | W-7 monitor | `DESIGN_W7_MONITOR.md` | `loop_monitor.py`, `slip_interface.py`; on paper: `SLIP_ACROSS_CARRIES.md`, `carry_counts.py` |
 | W-9 sensor errors | `DESIGN_W9_SENSOR.md` | `../D47_g5_perception/sensor_noise.py` (three new fields, off), `sensor_fixture.py` |
+
+**Revision 6 (2026-12-24)** answers its closing check (S1 to S5): git's settings cannot redirect the witness, failures of the network are bridged and logged, a stop cannot be used to choose
+as far as the frames show it. See `DESIGN_REVISION_6.md`. `tests/test_d59_loop.py` has **not** been run on revisions 4 to 6.
+
+**Revision 5 (2026-12-24)** answers the review of revision 4 (N1 to N8): a registered run is held to a pinned form (not filled yet) and its witness must stand on a remote branch
+during the run; H8 counts by the plan's wording again. See `DESIGN_REVISION_5.md`, also for what stays unprotected. `tests/test_d59_loop.py` has **not** been run on revisions 4 and 5.
+
+**Revision 4 (2026-12-24)** answers the last closure check (E1 to E7): the sensor setting and the calibration of every tour are registered and compared, times and true slip are
+logged, finished records are witnessed. See `DESIGN_REVISION_4.md`, also for the changed format and for the tests. `tests/test_d59_loop.py` has **not** been run on this version.
 
 **Revision 3 (2026-12-23)** answers the independent review and its closure check (`REVIEW_D59_STEP18_INDEPENDENT.md`); see `DESIGN_REVISION_2.md` and
 `DESIGN_REVISION_3.md`. Older design notes describe revision 1 where they differ. Of the 22 + 7 attacks 25 are closed, 4 are open (below).
@@ -60,16 +69,19 @@ Before the freeze the best possible status is `LINES_PASS_NOT_A_RESULT`. The reg
 - The re-scorer checks the turns (they solve the read state, smallest number) and the first grasp, not the whole robot plan. It has the same
   author as the verdict and reads the same record: what the record does not hold, neither can see.
 - **Stricter than the plan's text** (`PROPOSAL`): one incomplete or unsupported record makes the run INVALID, and one broken monitor rule fails the
-  line `monitor`. A clean tour with a needed slip check that could not be measured does not count as completed.
+  line `monitor`. Two further conditions for a completed clean tour are switched off since revision 5 and wait for a change of the plan (`DESIGN_REVISION_6.md`, section 4).
 - **The readings are made again from frames, but the frames of tours do not exist yet.** The closed-loop tests use made-up pictures. The real reader
   ran on 4 saved step-2 scenes only, without the robot mask.
 - **The robot mask matters.** With sensor noise and without the mask, each of the 4 scenes had one confident wrong letter (always white); every
-  state then ended UNKNOWN. Without noise all 4 were read right. That missing mask is the cause is an `INFERENCE`. The verdict needs the robot's geometry for each
+  state then ended UNKNOWN. Without noise all 4 were read right. Saved in `results/noise_reading_without_mask.json`. That the missing mask is the cause was shown by
+  the review (section 5): the same pictures with the mask have no wrong letter. The verdict needs the robot's geometry for each
   joint state, which today comes from MuJoCo kinematics.
-- The reader itself is shared by verdict and re-scorer: it is what the plan freezes. An error in it is not found by reading again, only by H1.
+- The reader itself is shared by verdict and re-scorer: it is what the plan freezes. An error in it is not found by reading again: a wrong letter only by H1, a wrong slip
+  number only by the simulator's own slip in the frame file (revision 4).
 - Which setting table is frozen (step-15b check), the S1 calibration and the pose reader behind the slip numbers are open.
+- Only the drawn pictures of `tests/test_d59_revision4.py` carry sensor noise; the other made-up tours have none.
 - A false AUDIT part (states not from the simulator) looks like a good tour. It must be tested where the executor is built (W-6).
-- The slip measure is wrong after a carry (attacks C4 and C5). This needs a change of the plan.
+- **The cube slides 0.7 to 1.8 mm in every carry of G4's tours.** The usual slide of each kind of carry is part of the slip reference (revision 8). The table belongs to today's model, grip and carry time and is refused for others (revision 9). The limits are then measured from another place: this needs the user's own answer (`SLIP_ACROSS_CARRIES.md`, section 10).
 - The record format of W-12 is a proposal. The executor of W-6 does not exist, and no real executor has written such a record.
 - `LoopMonitor` is not wired into D54's `PhaseEndHook`; `run_loop` shows the order of calls the executor must follow.
 - S8a and H11 (static turn and slip decisions) are not covered here; they belong to D52 (W-8).
@@ -91,11 +103,9 @@ Times are from a loaded machine, one thread. The robot mask is not in them.
 
 | Attack | Why it is open |
 |---|---|
-| C4 (1 case) | A calibration error is the same in both images, so a second image confirms it. The test uses a calibration that fails S1. Only a rule for gripper moves helps |
-| C5 (2 cases) | The slip measure itself is wrong after a carry, also at the plan's own calibration limit. No code in D59 can repair that; see `SLIP_ACROSS_CARRIES.md` |
 | B1 (1 case) | The render guard is a file of D47 step 18, on branch `g5-perception-kickoff` |
 
-**C4 and P1 / C5 stay open until the next version of the plan.** `test_review_attacks_2.py` (closure check): all 7 closed.
+C4 was closed on 2026-12-24. **C5 (2 cases) is open:** it needs a stricter S1 line for carries (`SLIP_ACROSS_CARRIES.md`, section 9). `test_review_attacks_2.py` (closure check): all 7 closed.
 
 ## Test results of revision 3 (2026-12-23; WSL, `nice -n 10`, MuJoCo blocked, made-up data except the last row but one)
 

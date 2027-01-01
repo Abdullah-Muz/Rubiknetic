@@ -1,18 +1,20 @@
-"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23). PROPOSAL for the executor of W-6.
+"""D59 W-12: record of one closed-loop tour (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24). PROPOSAL for the executor of W-6.
 
 The record has two parts that never mix. No field of the runtime part takes free text: every word comes from a closed list.
 
 runtime   what the camera software, monitor, solver and planner had and decided
   inputs      names of the inputs they were given; only ``ALLOWED_INPUTS``
+  calibration SHA-256 of the calibration file that the runtime loaded for this tour; null for made-up tours without one
   readings    one logged reading (``reading_log``) per check point; reading k has the id "r<k>"
   points      one entry per check point, in order:
                 k          0, 1, 2, ...
+                sim_time   the runtime's clock at this check, in seconds of the tour; must be the time of the saved frames
                 kind       start / unchanged (after a handoff or a reorientation) / pre_turn / post_turn / final, or
                            extra (a point used only to settle a slip flag; only directly after the point with the flag)
                 step       index of the plan step the point belongs to; null for start, final and extra
                 expected   54 letters: the start reading with the planned turns so far; null while no state was read
                 evidence   D54's class of this check: CONFIRM / CONTRADICT / SUSPECT / ABSTAIN
-                slip       OK / SLIP / UNKNOWN, null if not asked. ``slip_mm``, ``slip_deg``: the measured change of the cube pose in the
+                slip       OK / SLIP / UNKNOWN, null if not asked. ``whole_mm``, ``whole_deg``: the whole change since the reference, usual slide included. ``slip_mm``, ``slip_deg``: the measured change of the cube pose in the
                            holding gripper since the first check of this grasp; null without a measurement
                 decision   CONTINUE / RECHECK / SAFE_STOP of the CAMERA monitor. After a stop by the robot signals the monitor is
                            evaluated once more, at the next needed point, on the images of the stopped scene (plan section 4.2)
@@ -37,12 +39,13 @@ after each turn, final.
 """
 from __future__ import annotations
 
+import expected_slide as X
 import reading_log as RL
 
-RECORD_SCHEMA = "d59-g5-loop-record-v3"
-RUNTIME = ("inputs", "readings", "points", "plan", "commanded", "robot_stop", "end")
+RECORD_SCHEMA = "d59-g5-loop-record-v5"          # v5: the whole slide beside the slip (review V3)
+RUNTIME = ("inputs", "calibration", "readings", "points", "plan", "commanded", "robot_stop", "end")
 AUDIT = ("hidden", "states", "layer_off_deg", "injection", "final_solved", "g4_clean_ok")
-POINT = ("k", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "decision", "state", "named")
+POINT = ("k", "sim_time", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "whole_mm", "whole_deg", "decision", "state", "named")
 KINDS = ("start", "unchanged", "pre_turn", "post_turn", "final", "extra")
 CONFIRM, CONTRADICT, SUSPECT, ABSTAIN = "CONFIRM", "CONTRADICT", "SUSPECT", "ABSTAIN"
 CONTINUE, RECHECK, SAFE_STOP = "CONTINUE", "RECHECK", "SAFE_STOP"
@@ -55,6 +58,9 @@ ROBOT_STOPS = ("drop", "handoff_failed", "carry_loss", "start_discontinuity", "j
 FAULT_MEASURES = {"CF1": (), "CF2": (), "CF3": (), "CF4": ("slip_mm", "slip_deg"), "CF5": (), "CF6": ("setup_rotation_deg",),
                   "CF7": ("cameras", "way", "moved_deg"), "CF8": ("fall_mm", "arms_holding")}
 FLAG_MM, FLAG_DEG = 1.5, 3.0                      # plan section 2.4
+ALLOWED_MM, ALLOWED_DEG = 1.0, 2.0                # plan section 2.4: an allowed slip
+HARM_MM, HARM_DEG = 2.0, 4.0                      # plan section 2.4: a slip from here on is harmful
+TURN_S = 1.0                                      # FACT, D18 two_arm.move: a quarter turn alone takes 1 s, so the checks before and after a turn lie further apart
 
 
 def required_points(steps: list[dict] | None) -> list[tuple[str, int | None]]:
@@ -68,13 +74,14 @@ def required_points(steps: list[dict] | None) -> list[tuple[str, int | None]]:
 
 
 def grasps(rt: dict) -> list[tuple[int, str]]:
-    """(number of the grasp, holding arm) per check point, from the plan's handoffs."""
+    """(number of the grasp, holding arm) per check point, from the plan's handoffs. Slip is compared inside a grasp. With the fallback (``expected_slide.NEW_REFERENCE_AFTER_CARRY``, off) a carry
+    begins a new number as well."""
     steps = ((rt["plan"] or {}).get("plan") or {}).get("steps") or []
     out, g, arm = [], 0, "A"
     for p in rt["points"]:
         i = p["step"]
-        if p["kind"] == "unchanged" and i is not None and 0 <= i < len(steps) and steps[i]["kind"] == "handoff":
-            g, arm = g + 1, steps[i]["edge"][3]
+        if p["kind"] == "unchanged" and i is not None and 0 <= i < len(steps) and (steps[i]["kind"] == "handoff" or (X.NEW_REFERENCE_AFTER_CARRY and steps[i]["kind"] == "reorient")):
+            g, arm = g + 1, steps[i]["edge"][3] if steps[i]["kind"] == "handoff" else arm
         out.append((g, arm))
     return out
 
@@ -114,19 +121,21 @@ def _plan_ok(p) -> bool:
 def _point_problems(k: int, p) -> list[str]:
     if not isinstance(p, dict) or set(p) != set(POINT) or p["k"] != k or p["kind"] not in KINDS or (p["kind"] == "start") != (k == 0):
         return [f"point {k}: wrong fields, number or kind"]
-    out = []
+    out = [] if _number(p["sim_time"]) and p["sim_time"] >= 0 else [f"point {k}: time"]
     if p["step"] is not None and type(p["step"]) is not int:
         out.append(f"point {k}: step")
     if p["evidence"] not in (CONFIRM, CONTRADICT, SUSPECT, ABSTAIN):
         out.append(f"point {k}: evidence class")
     if p["decision"] not in (CONTINUE, RECHECK, SAFE_STOP) or p["slip"] not in ("OK", "SLIP", "UNKNOWN", None):
         out.append(f"point {k}: decision or slip value")
-    if any(p[x] is not None and not (_number(p[x]) and p[x] >= 0) for x in ("slip_mm", "slip_deg")) or \
-            (p["slip"] in ("OK", "SLIP")) != (p["slip_mm"] is not None and p["slip_deg"] is not None) or \
-            (p["slip"] not in ("OK", "SLIP") and (p["slip_mm"], p["slip_deg"]) != (None, None)):
+    pairs = [(p["slip_mm"], p["slip_deg"]), (p["whole_mm"], p["whole_deg"])]
+    if any(x is not None and not (_number(x) and x >= 0) for q in pairs for x in q) or any((a is None) != (b is None) for a, b in pairs):
         out.append(f"point {k}: slip numbers")
-    elif p["slip_mm"] is not None and (p["slip"] == "SLIP") != (p["slip_mm"] > FLAG_MM or p["slip_deg"] > FLAG_DEG):
-        out.append(f"point {k}: the slip verdict does not fit the measured numbers")
+    else:
+        far = X.over_the_line(None if pairs[1][0] is None else pairs[1])            # over the upper line it is a slip, also without an answer of the table
+        want = "SLIP" if far or (pairs[0][0] is not None and (pairs[0][0] > FLAG_MM or pairs[0][1] > FLAG_DEG)) else "OK" if pairs[0][0] is not None else "UNKNOWN"
+        if p["slip"] != want and not (p["slip"] is None and want == "UNKNOWN"):
+            out.append(f"point {k}: the slip verdict does not fit the measured numbers")
     if p["state"] not in ("KNOWN", "UNKNOWN", None) or (p["decision"] == SAFE_STOP) != (p["state"] is not None):
         out.append(f"point {k}: a stop, and only a stop, has a state label")
     if p["named"] is not None and (p["named"] not in NAMES or p["decision"] != SAFE_STOP):
@@ -146,6 +155,9 @@ def problems(body) -> list[str]:
     out = []
     if not isinstance(r["inputs"], list) or [x for x in r["inputs"] if x not in ALLOWED_INPUTS]:
         out.append("runtime inputs outside the allowed list")
+    c = r["calibration"]
+    if c is not None and not (isinstance(c, str) and len(c) == 64 and not set(c) - set("0123456789abcdef")):
+        out.append("calibration")
     pts, rd = r["points"], r["readings"]
     if not all(isinstance(x, list) for x in (pts, rd, a["states"], a["layer_off_deg"])) or not pts or \
             len({len(pts), len(rd), len(a["states"]), len(a["layer_off_deg"])}) != 1:

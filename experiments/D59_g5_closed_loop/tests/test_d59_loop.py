@@ -435,8 +435,10 @@ def test_a_lost_camera_and_a_tour_that_does_not_finish_is_a_miss(tmp_path, plann
     assert c["status"] == "FAIL" and c["verdict"]["tours"]["S8b-CF7-1"]["class"] == "missed" and not c["differences"]
 
 
-def test_a_needed_slip_check_without_a_measurement_costs_the_tour(tmp_path, planner):
-    """Cameras dead at one check where slip is needed: the record is honest and valid, but the clean tour is not completed."""
+def test_a_needed_slip_check_without_a_measurement_costs_the_tour(tmp_path, planner, monkeypatch):
+    """Cameras dead at one check where slip is needed: the record is honest and valid. With the stricter rule for H8 (off since revision 5) the clean tour
+    is not completed; without it the tour is completed and named beside H8 (``test_d59_revision5.py``)."""
+    monkeypatch.setattr(V, "SLIP_COSTS_COMPLETION", True), monkeypatch.setattr(RS, "SLIP_COSTS_COMPLETION", True)
     class Blink(F.FakeEyes):
         def look(self, tid, k, state, w):
             return super().look(tid, k, state, {**w, "lost": RL.CAMERAS} if tid == "S8b-C05" and k == at else w)
@@ -741,7 +743,7 @@ def test_rescorer_imports_no_other_scoring_module():
             n.module for n in ast.walk(t) if isinstance(n, ast.ImportFrom)}
     src = Path(RS.__file__).read_text(encoding="utf-8")
     ok = {"__future__", "json", "functools", "pathlib", "rubiknetic.cube_logic", "hashlib", "sys", "zlib", "numpy",
-          "frozen_reader", "sensor_noise"}                                        # the reader and the sensor model are what is judged
+          "frozen_reader", "sensor_noise", "rescore_form"}                                        # the reader and the sensor model are what is judged
     assert imports(src) <= ok and "importlib" not in src and "__import__" not in src
     assert not imports(src + "\nimport loop_verdict\n") <= ok
 

@@ -1,0 +1,255 @@
+{
+ "1_old_numbers_against_round_4": {
+  "tours": 10,
+  "carries": 47,
+  "cube_lost_in": [],
+  "unknown_share": 0.0,
+  "most_mm": 0.23,
+  "most_deg": 0.18,
+  "beside_the_line": [],
+  "result": "PASS",
+  "apart": {
+   "after_an_aimed_receive": {
+    "carries": 10,
+    "most_mm_deg": [
+     0.16,
+     0.18
+    ]
+   },
+   "others": {
+    "carries": 37,
+    "most_mm_deg": [
+     0.23,
+     0.13
+    ]
+   }
+  },
+  "named": [
+   "s28173",
+   "s28174",
+   "s28175",
+   "s28176",
+   "s28177",
+   "s28178",
+   "s28179",
+   "s28180",
+   "s28181",
+   "s28182"
+  ],
+  "not_usable": {},
+  "found_and_planned": {
+   "s28173": [
+    3,
+    3
+   ],
+   "s28174": [
+    6,
+    6
+   ],
+   "s28175": [
+    6,
+    6
+   ],
+   "s28176": [
+    4,
+    4
+   ],
+   "s28177": [
+    5,
+    5
+   ],
+   "s28178": [
+    4,
+    4
+   ],
+   "s28179": [
+    5,
+    5
+   ],
+   "s28180": [
+    4,
+    4
+   ],
+   "s28181": [
+    6,
+    6
+   ],
+   "s28182": [
+    4,
+    4
+   ]
+  },
+  "run_commit": "15f7ade005b271921b171b90ddaba53b8ac4451c+smoke",
+  "manifest_sha256": "1c2813fa509df5f044e4c0cff6290b9e21b62071b2fb4b6c264ce70f4bc6f0d3",
+  "table_sha256": "5edc63992afc0afdbd5fb47173f38439c469331835ee106c4f06d948ec92e236"
+ },
+ "2_made_up_slide_of_0.6_mm": {
+  "x": {
+   "result": "FAIL",
+   "beside_the_line": [
+    [
+     "s28176",
+     "C2_carry",
+     0.75,
+     0.07
+    ]
+   ],
+   "most_mm": 0.75,
+   "why": null
+  },
+  "y": {
+   "result": "FAIL",
+   "beside_the_line": [
+    [
+     "s28176",
+     "C2_carry",
+     0.63,
+     0.07
+    ]
+   ],
+   "most_mm": 0.63,
+   "why": null
+  },
+  "z": {
+   "result": "FAIL",
+   "beside_the_line": [
+    [
+     "s28176",
+     "C2_carry",
+     0.63,
+     0.07
+    ]
+   ],
+   "most_mm": 0.63,
+   "why": null
+  }
+ },
+ "3_joining": {
+  "carries": 47,
+  "of_a_known_kind": 47,
+  "mm_median_most": [
+   0.122,
+   0.235
+  ],
+  "deg_median_most": [
+   0.06,
+   0.178
+  ],
+  "farthest": [
+   [
+    "s28181",
+    "C2_carry#4",
+    "+x+y>-z-y"
+   ],
+   [
+    "s28173",
+    "C2_carry#2",
+    "+y-z>-z+y"
+   ]
+  ],
+  "joined": true
+ },
+ "4_old_table_comes_out_again": true,
+ "5_renewed_table": {
+  "other_robot_or_program": [],
+  "file_sha256": "f5ffb4ffcc63829acbddd8a3f1c500c8050ae9e9027f729d5bb06518c3adde0e",
+  "numbers_sha256": "ad7b8db3df612917cfb0be5991c8f77e8eb8d089039b10050101bfb6016bf91e",
+  "carries_and_tours": {
+   "+x+y>-z-y": [
+    14,
+    11
+   ],
+   "+x-y>-y-z": [
+    3,
+    2
+   ],
+   "+x-y>-z+y": [
+    18,
+    11
+   ],
+   "+y+z>+x+y": [
+    84,
+    34
+   ],
+   "+y+z>-z-y": [
+    19,
+    19
+   ],
+   "+y-z>+x-y": [
+    2,
+    2
+   ],
+   "+y-z>-z+y": [
+    29,
+    24
+   ]
+  },
+  "used": [
+   "+x+y>-z-y",
+   "+x-y>-z+y",
+   "+y+z>+x+y",
+   "+y+z>-z-y",
+   "+y-z>-z+y"
+  ],
+  "moved_mm_deg": {
+   "+x+y>-z-y": [
+    0.001,
+    0.001
+   ],
+   "+x-y>-y-z": [
+    0.0,
+    0.0
+   ],
+   "+x-y>-z+y": [
+    0.005,
+    0.006
+   ],
+   "+y+z>+x+y": [
+    0.01,
+    0.005
+   ],
+   "+y+z>-z-y": [
+    0.006,
+    0.004
+   ],
+   "+y-z>+x-y": [
+    0.0,
+    0.0
+   ],
+   "+y-z>-z+y": [
+    0.005,
+    0.015
+   ]
+  },
+  "farthest_from_mean_mm_deg": {
+   "+x+y>-z-y": [
+    0.24,
+    0.12
+   ],
+   "+x-y>-y-z": [
+    0.31,
+    0.13
+   ],
+   "+x-y>-z+y": [
+    0.14,
+    0.17
+   ],
+   "+y+z>+x+y": [
+    0.19,
+    0.18
+   ],
+   "+y+z>-z-y": [
+    0.11,
+    0.25
+   ],
+   "+y-z>+x-y": [
+    0.06,
+    0.1
+   ],
+   "+y-z>-z+y": [
+    0.09,
+    0.21
+   ]
+  }
+ }
+}

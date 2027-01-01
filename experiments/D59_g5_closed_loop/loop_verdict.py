@@ -1,5 +1,5 @@
-"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
-DESIGN_REVISION_2.md and DESIGN_REVISION_3.md.
+"""D59 W-12: primary verdict of S7 and S8b (DEVELOPMENT; UNSCORED; revision 6, 2026-12-24). Lines and status order: DESIGN_W12_CLOSED_LOOP.md
+DESIGN_REVISION_2.md to DESIGN_REVISION_6.md.
 
 ``judge(out, doc, registry, isolation=...)`` reads a run folder of ``loop_runner``. Every record is checked against the list, the
 ledger and the record format; every plan is computed again from the logged reading (``camera_planner``) and compared.
@@ -20,15 +20,21 @@ import loop_records as LR
 import loop_runner as R
 import loop_trials as LT
 import offline_list as OL
+import pushed as P
 import reading_log as RL
+import registered_form as RF
 from injection_rule import CF3_MIN_DEG, finding
 from record_rules import audit, slip_unmeasured
 from reread import reread
+import witness as W
 
 MIN_COMPLETED = 10
 CAMERA_FAULTS = ("CF1", "CF2", "CF3", "CF4", "CF5", "CF6")
 ISOLATION_TESTS = ("static", "poison", "wrong_declared_start", "positive_control", "dummy_monitors")
 SOLVED = OL.facelets_after([])
+#: Two conditions that plan section 2.3 (5) does not name for a completed clean tour: every needed slip check was measured, and no harmful slip stayed without a flag.
+#: OFF: H8 counts by the plan's wording, and the tours are named beside it. Switching it on needs a new version of the plan and a decision row (DESIGN_REVISION_6.md, section 4).
+SLIP_COSTS_COMPLETION = False
 NOTE = "A system that completes 70 % of clean tours passes H8 with probability 0.25."
 
 
@@ -43,6 +49,9 @@ def integrity(out: Path, doc: dict, registry: Path, code: dict | None) -> list[s
         probs.append("the manifest does not hold this list")
     if m.get("code") != (code if code is not None else R.code_sha256()):
         probs.append("the code differs from the code of the run")
+    if m.get("calibrations") != LT.calibrations(doc):
+        probs.append("the manifest names other calibrations than the list")
+    probs += R.calibration_problems(R.calibrations_dir(out), LT.calibrations(doc))
     for n in (IO.STARTS, IO.BEGUN, IO.LEDGER):
         probs += IO.chain_problems(out / n, man.read_bytes())
     probs += IO.cross_link_problems(out) + IO.ledger_problems(out, doc["trials"])
@@ -160,11 +169,42 @@ def tolerated(res: dict, r: dict) -> bool:
     return bool(ok and _finished(r["runtime"], r["audit"]) and not res["wrong_known"])
 
 
+def hidden_slips(rt: dict, truth: list, whole: list | None = None) -> list[int]:
+    """Checks where slip had to be measured, the simulator knows a harmful slip (plan section 2.4) or a cube over the upper line (``whole``, usual slide included), and the camera raised no flag."""
+    whole = whole or [None] * len(truth)
+    return [k for k, (p, need, s, w) in enumerate(zip(rt["points"], LR.slip_needed(rt), truth, whole))
+            if need and s and (s[0] >= LR.HARM_MM or s[1] >= LR.HARM_DEG or LR.X.over_the_line(w)) and p["slip"] != "SLIP"]
+
+
+def clear_abstentions(rt: dict) -> list[int]:
+    """Checks with ABSTAIN although the reading is KNOWN and equals the expected state (review S5): no false pass, but something is wrong with the evidence class."""
+    out = []
+    for p, d in zip(rt["points"], rt["readings"]):
+        v = d["fused"] or d["view1"]
+        if p["evidence"] == LR.ABSTAIN and p["expected"] is not None and v is not None and v["label"] == RL.KNOWN and v["state"] == p["expected"]:
+            out.append(p["k"])
+    return out
+
+
+def slip_error(rt: dict, truth: list) -> list | None:
+    """[mm, degrees]: largest difference between the measured and the true slip."""
+    d = [(abs(p["slip_mm"] - s[0]), abs(p["slip_deg"] - s[1])) for p, s in zip(rt["points"], truth) if s and p["slip_mm"] is not None]
+    return [round(max(x), 3) for x in zip(*d)] if d else None
+
+
+def old_pictures(r: dict, stale: list) -> list[str]:
+    """"check/camera" of every camera that showed an old clean picture although no frozen camera was injected."""
+    i = r["audit"]["injection"] or {"measures": {}, "before_point": 0}
+    ice = set(i["measures"].get("cameras") or []) if i["measures"].get("way") == "frozen" else set()
+    return [f"{k}/{cam}" for k, s in enumerate(stale) for _, cam in sorted(s) if not (cam in ice and k >= i["before_point"])]
+
+
 def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     """What happened in one tour. ``again``: the result of ``reread``."""
     res = {"cell": t["cell"], "fault": t["fault"], "setting": t["setting"], "void": r["void"], "wrong_known": [], "class": "void",
            "injected": None, "named": None, "planning": [], "record": [], "monitor": [], "slip_unmeasured": [],
-           "first_channel": None}
+           "hidden_slip": [], "slip_error": None, "old_pictures": [],
+           "first_channel": None, "completed_but": []}
     if r["void"]:
         return res
     rt, au = r["runtime"], r["audit"]
@@ -176,11 +216,15 @@ def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     record, res["monitor"] = audit(r, again["stale"])
     res["record"] = [*again["problems"], *record]
     res["slip_unmeasured"] = slip_unmeasured(rt)
+    truth = again.get("truth") or []
+    res["hidden_slip"], res["slip_error"], res["old_pictures"] = hidden_slips(rt, truth, again.get("whole")), slip_error(rt, truth), old_pictures(r, again["stale"])
     res["planning"] = planning_problems(rt, planner)
     res["first_channel"] = rt["end"]["channel"]
     if t["cell"] == "clean":
-        done = not (res["record"] or res["monitor"] or res["slip_unmeasured"]) and _finished(rt, au)
-        res["class"] = "completed" if done else "not_completed"
+        done = not (res["record"] or res["monitor"]) and _finished(rt, au)           # either of them ends the run as INVALID or FAIL anyway
+        doubts = [w for w, x in (("slip not measured", res["slip_unmeasured"]), ("harmful slip without a flag", res["hidden_slip"])) if x]
+        res["completed_but"] = doubts if done else []
+        res["class"] = "completed" if done and not (doubts and SLIP_COSTS_COMPLETION) else "not_completed"
         return res
     res["injected"] = finding(t["fault"], r)[0] == "yes"
     if not res["injected"]:
@@ -225,7 +269,11 @@ def summary(doc: dict, results: dict) -> dict:
     out = {"clean": len(clean), "completed": sum(r["class"] == "completed" for r in clean), "void": sorted(i for i, r in results.items() if r["void"]),
            "wrong_known": sorted(f"{i}:{w}" for i, r in results.items() for w in r["wrong_known"]),
            "monitor": sorted(f"{i}: {p}" for i, r in results.items() for p in r["monitor"]),
+           "completed_but": {i: r["completed_but"] for i, r in sorted(results.items()) if r["completed_but"]},
            "slip_not_measurable": {i: r["slip_unmeasured"] for i, r in sorted(results.items()) if r["slip_unmeasured"]},
+           "harmful_slip_not_flagged": {i: r["hidden_slip"] for i, r in sorted(results.items()) if r["hidden_slip"]},
+           "largest_slip_error_mm_deg": {i: r["slip_error"] for i, r in sorted(results.items()) if r["slip_error"] and max(r["slip_error"]) > 0},
+           "old_pictures": {i: r["old_pictures"] for i, r in sorted(results.items()) if r["old_pictures"]},
            "record": sorted(f"{i}: {p}" for i, r in results.items() for p in r["record"]),
            "planning": sorted(f"{i}: {p}" for i, r in results.items() for p in r["planning"]),
            "false_stops_before_injection": sorted(i for i, r in results.items() if r["class"] == "stopped_before_injection"), "faults": {}}
@@ -242,15 +290,75 @@ def summary(doc: dict, results: dict) -> dict:
     return out
 
 
-def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | None = None, planner=None, reader=None) -> dict:
-    """``reader``: see ``frozen_reader``. Without one the frames cannot be read again and the run is INVALID."""
+def reader_for(reader, out: Path, t: dict):
+    """The reader with the calibration of this tour; None if ``reader`` has one fixed calibration although the list names files."""
+    if t["calibration"] is None:
+        return reader
+    make = getattr(reader, "for_calibration", None)
+    return make(R.calibrations_dir(out) / t["calibration"]["file"]) if make else None
+
+
+def on_the_remote(v: dict, form: dict, registry: Path, attempt: str, there: dict, out: Path, isolation) -> tuple[list[str], list[str]]:
+    """(what is not proved, what contradicts): the witness as the remote branch shows it now, compared with the records. The commit is kept in ``v``."""
+    where = form["witness"]
+    try:
+        got = P.Remote(where, P.store_of(registry)).read()
+    except P.RemoteError as e:
+        return [f"the witness branch cannot be read: {e}"], []
+    if got is None:
+        return [f"the remote has no branch {where['branch']}"], []
+    probs, seen = W.compare(got["bytes"], attempt, there, out)
+    v["witness"] = {**seen, "from": "remote", **{k: where[k] for k in ("url", "branch", "file")}, "commit": got["commit"], "commits": len(got["versions"])}
+    lack = P.order(got["versions"], attempt)
+    if seen["missing"] or seen["late"]:
+        lack.append(f"no witness line at the time of the record: {sorted({*seen['missing'], *seen['late']})}")
+    if seen["doubtful"]:
+        lack.append(f"tours that were stopped after they had been seen to the end, or of which nothing is known: {seen['doubtful']}; what they count is not decided")
+    given = IO.sha(Path(isolation).read_bytes()) if isinstance(isolation, (str, Path)) and Path(isolation).is_file() else None
+    if {x["isolation_sha256"] for x in W.of(W.parse(got["bytes"], attempt)[0], "start") if not x["late"]} != {given}:
+        lack.append("the report of the isolation tests is not the one that was named at the start of the run")
+    return lack, probs
+
+
+def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | None = None, planner=None, reader=None, outside=None) -> dict:
+    """``reader``: see ``frozen_reader``; a list that names calibrations needs ``FrozenReaders``. Without a reader the frames cannot be read again
+    and the run is INVALID. Registered data: reader, planner, executor and code must be the pinned ones, and the witness is read from the remote branch
+    that the pinned form names. ``outside`` (another copy of the witness file) and ``code`` are for made-up data only."""
     out = Path(out)
+    registered, form = (doc or {}).get("data") == OL.REGISTERED, {}
     v = {"status": "INVALID", "stage": (doc or {}).get("stage"), "data": (doc or {}).get("data"), "problems": [], "lines": {}, "counts": {},
          "tours": {}, "note": NOTE, "evidence": "none: not registered data" if (doc or {}).get("data") != OL.REGISTERED else "closed loop"}
+    if registered:
+        form, v["problems"] = RF.load(doc)
+        if not v["problems"]:
+            v["problems"] = RF.reader_problems(form, reader) + ([] if planner is None else RF.one("planner", planner, form["planner"], form)) + \
+                RF.code_problems(form, R.code_sha256()) + (["registered data: the code hashes are made here, not given by the caller"] if code is not None else [])
+            m = out / IO.MANIFEST
+            man = json.loads(m.read_bytes()) if m.exists() else {}
+            if man and man.get("executor") != form["executor"]["name"]:
+                v["problems"].append("registered data: the run was not made with the pinned executor")
+            if man:
+                v["problems"] += RF.slide_problems(man.get("robot_model"))
+        if v["problems"]:
+            v["evidence"] = "none: not in the registered form"
+            return v
+        code = form["code"]
     v["problems"] = integrity(out, doc, registry, code)
     if v["problems"]:
         return v
     recs = {t["tid"]: R.load_record(out, t) for t in doc["trials"]}
+    attempt = IO.read_lines(out / IO.STARTS)[0].get("attempt_id")
+    there = {t["tid"]: IO.record_path(out, t) for t in doc["trials"] if recs[t["tid"]] is not None}
+    probs, seen = W.compare(outside or W.path_of(registry), attempt, there, out)
+    v["witness"] = {**seen, "from": "outside" if outside else "beside the registry"}
+    no_proof = []
+    if registered and not probs:
+        no_proof, probs = on_the_remote(v, form, registry, attempt, there, out, isolation)
+        if outside is not None:
+            no_proof.append("a file given by the caller is no witness for registered data")
+    if probs:
+        v["problems"] = probs
+        return v
     planner = planner or CP.PlanFromReading()
     for t in doc["trials"]:
         r = recs[t["tid"]]
@@ -268,7 +376,11 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
     if reader is None:
         v["problems"] = ["no reader given: the readings cannot be made again from the frames (plan section 7.2 (6))"]
         return v
-    again = {i: reread(r, R.frames_path(out, i), reader) for i, r in recs.items() if r is not None and not r["void"]}
+    row = {t["tid"]: t for t in doc["trials"]}
+    if any(t["calibration"] for t in doc["trials"]) and not hasattr(reader, "for_calibration"):
+        v["problems"] = ["the list names calibrations, but the reader has one fixed calibration (FrozenReaders is needed)"]
+        return v
+    again = {i: reread(r, R.frames_path(out, i), reader_for(reader, out, row[i]), row[i]) for i, r in recs.items() if r is not None and not r["void"]}
     v["tours"] = {i: outcome(next(t for t in doc["trials"] if t["tid"] == i), r, planner, again.get(i))
                   for i, r in recs.items() if r is not None}
     extra = sorted({p.stem for p in R.frames_dir(out).glob("*.frames")} - set(v["tours"])) if R.frames_dir(out).is_dir() else []
@@ -280,12 +392,16 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
     c["begun_more_than_once"] = {i: n for i, n in sorted(begun.items()) if n > 1}
     c["suspect_checks"] = {i: k for i, r in recs.items() if r is not None and not r["void"]
                            for k in [[p["k"] for p in r["runtime"]["points"] if p["evidence"] == LR.SUSPECT]] if k}
+    c["abstain_beside_a_clear_reading"] = {i: k for i, r in recs.items() if r is not None and not r["void"] if (k := clear_abstentions(r["runtime"]))}
     if v["problems"]:
         return v
     rest = R.todo({i: r for i, r in recs.items() if r is not None}, doc)
     if rest:
         v["status"] = "INCOMPLETE"
         v["problems"] = [f"{len(rest)} tour(s) still to run, next {rest[0]['tid']}"]
+        return v
+    if no_proof:
+        v["status"], v["problems"] = "INCOMPLETE", no_proof
         return v
     need = LT.SHAPE[doc["stage"]]["repeats"]
     short = [f for f in LT.FAULTS if c["faults"][f]["injected"] < need]

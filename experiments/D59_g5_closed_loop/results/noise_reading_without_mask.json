@@ -1,0 +1,189 @@
+{
+ "note": "stand-ins: 4 saved step-2 scenes, nominal noise, no robot mask; wrong_letters: [facelet, read, true]",
+ "rows": [
+  {
+   "scene": 0,
+   "noise_draw": null,
+   "label": "KNOWN",
+   "state_right": true,
+   "wrong_letters": []
+  },
+  {
+   "scene": 0,
+   "noise_draw": 0,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     30,
+     "U",
+     "L"
+    ]
+   ]
+  },
+  {
+   "scene": 0,
+   "noise_draw": 1,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     30,
+     "U",
+     "L"
+    ]
+   ]
+  },
+  {
+   "scene": 0,
+   "noise_draw": 2,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     30,
+     "U",
+     "L"
+    ]
+   ]
+  },
+  {
+   "scene": 1,
+   "noise_draw": null,
+   "label": "KNOWN",
+   "state_right": true,
+   "wrong_letters": []
+  },
+  {
+   "scene": 1,
+   "noise_draw": 0,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     21,
+     "U",
+     "L"
+    ]
+   ]
+  },
+  {
+   "scene": 1,
+   "noise_draw": 1,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     21,
+     "U",
+     "L"
+    ]
+   ]
+  },
+  {
+   "scene": 1,
+   "noise_draw": 2,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     21,
+     "U",
+     "L"
+    ]
+   ]
+  },
+  {
+   "scene": 2,
+   "noise_draw": null,
+   "label": "KNOWN",
+   "state_right": true,
+   "wrong_letters": []
+  },
+  {
+   "scene": 2,
+   "noise_draw": 0,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     3,
+     "U",
+     "B"
+    ]
+   ]
+  },
+  {
+   "scene": 2,
+   "noise_draw": 1,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     3,
+     "U",
+     "B"
+    ]
+   ]
+  },
+  {
+   "scene": 2,
+   "noise_draw": 2,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     3,
+     "U",
+     "B"
+    ]
+   ]
+  },
+  {
+   "scene": 3,
+   "noise_draw": null,
+   "label": "KNOWN",
+   "state_right": true,
+   "wrong_letters": []
+  },
+  {
+   "scene": 3,
+   "noise_draw": 0,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     34,
+     "U",
+     "D"
+    ]
+   ]
+  },
+  {
+   "scene": 3,
+   "noise_draw": 1,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     34,
+     "U",
+     "D"
+    ]
+   ]
+  },
+  {
+   "scene": 3,
+   "noise_draw": 2,
+   "label": "UNKNOWN",
+   "state_right": null,
+   "wrong_letters": [
+    [
+     34,
+     "U",
+     "D"
+    ]
+   ]
+  }
+ ]
+}

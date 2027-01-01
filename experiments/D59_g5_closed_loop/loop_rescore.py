@@ -1,7 +1,10 @@
-"""D59 W-12: independent re-scorer of an S7 / S8b run folder (DEVELOPMENT; UNSCORED; revision 3, 2026-12-23).
+"""D59 W-12: independent re-scorer of an S7 / S8b run folder (DEVELOPMENT; UNSCORED; revision 5, 2026-12-24).
 
-Written from the plan text. It imports no other module of this folder and none of ``rubiknetic.g5_scoring`` (static test); from the
-project it takes only the cube tables ``cube_logic.CubieCube`` and ``parse``. Its own parts:
+Written from the plan text. It imports none of the other SCORING modules of this folder and none of ``rubiknetic.g5_scoring`` (static test).
+**Shared with the verdict are two things that are judged, not scorers: the frozen reader (``frozen_reader``, which loads ``reading_log``) and the
+sensor model (D47 ``sensor_noise``).** An error in one of them is made by both. Against a wrong letter stands H1, against a wrong slip number the
+simulator's own slip in the frame file. From the rest of the project it takes only the cube tables ``cube_logic.CubieCube`` and ``parse``. Its own
+parts:
 
   cube      facelets <-> cubie tables with this module's own facelet numbering (Kociemba)
   planning  the state used is chosen from the logged reading by its own rule; the turns must solve that state, and their number
@@ -9,11 +12,13 @@ project it takes only the cube tables ``cube_logic.CubieCube`` and ``parse``. It
   record    needed check points, images, evidence behind KNOWN and CONFIRM, rules of the monitor, words that tell the hidden turns
   frames    opens the frames of each tour with its own code, applies the noise again, runs the frozen reader and compares. The reader is the part
             that both scorers share: it is the thing that the plan freezes
+  conditions  sensor setting, noise keys and time of every frame, calibration file, the simulator's slip, against the registered row of the list
+  registered  pinned reader, executor, code and the witness on the remote branch (``rescore_form``, the second file of this scorer)
   audit     injection, catches, completion and wrong readings, from the raw records only
   reserve   which replacement tours had to exist
 
-Not covered here (primary verdict only): hash chains, code hashes, attempt registry, byte-equality of the robot plan. Same author as the
-verdict: independent code, not an independent author.
+Not covered here (primary verdict only): hash chains of the run folder, attempt registry, byte-equality of the robot plan. Verdict and re-scorer come from the
+same authors: independent code, not independent authors.
 """
 from __future__ import annotations
 
@@ -32,6 +37,8 @@ CORNERS = (("URF", 8, 9, 20), ("UFL", 6, 18, 38), ("ULB", 0, 36, 47), ("UBR", 2,
            ("DBL", 33, 53, 42), ("DRB", 35, 17, 51))
 EDGES = (("UR", 5, 10), ("UF", 7, 19), ("UL", 3, 37), ("UB", 1, 46), ("DR", 32, 16), ("DF", 28, 25), ("DL", 30, 43), ("DB", 34, 52),
          ("FR", 23, 12), ("FL", 21, 41), ("BL", 50, 39), ("BR", 48, 14))
+CAMERA_ORDER = ("rig_az60_el-30", "rig_az270_el15", "rig_az240_el-60", "low_az30_el15")
+SLIP_COSTS_COMPLETION = False                     # as in the verdict: off; see DESIGN_REVISION_6.md, section 4
 CLEAN_TOURS, FAULT_REPEATS = {"S7": 4, "S8b": 12}, {"S7": 1, "S8b": 3}
 FAULT_IDS = ["CF1", "CF2", "CF3", "CF4", "CF5", "CF6", "CF7", "CF8"]
 
@@ -202,12 +209,16 @@ def frames_of(path: Path, digest: str) -> list[dict] | None:
             body, at = data[end + 1:stop], stop
             clock = e["sim_time"]
             if e["entry"] == "scene":
-                checks.append({"scene": e["data"]})
+                checks.append({"scene": e["data"], "clock": e["sim_time"], "truth": e.get("truth"), "sensors": [], "shots": [], "clocks": []})
             if e["k"] != len(checks) - 1:
                 return None
+            if e["entry"] in ("none", "frame"):
+                checks[-1]["clocks"].append((e["view"], e["sim_time"]))
             if e["entry"] == "none":
                 checks[-1][(e["view"], e["camera"])] = None
             elif e["entry"] == "frame":
+                checks[-1]["sensors"].append((e["camera"], e["sensor"]))
+                checks[-1]["shots"].append((e["camera"], e["view"], e["kind"]))
                 clean = np.frombuffer(zlib.decompress(body), e["dtype"]).reshape(e["shape"])
                 shown = with_noise(clean, e["sensor"])
                 if picture_hash(shown) != e["seen_sha256"]:
@@ -229,36 +240,122 @@ def with_noise(clean, sensor):
     sys.path[:0] = [] if folder in sys.path else [folder]
     import sensor_noise
     level = sensor_noise.LEVELS[sensor["level"]]
+    named = {a: tuple(sensor[a]) if a == "wb_error" else sensor[a] for a in ("wb_error", "corner_darkening", "dark_offset_dn") if a in sensor}
+    level = type(level)(**{**vars(level), **named})
     fixed = sensor_noise.pattern_maps(level, clean.shape, np.random.default_rng(sensor["pattern_key"]))
     return sensor_noise.apply(clean, level, np.random.default_rng(sensor["frame_key"]), fixed)
 
 
+LINE = (4.0, 4.0)                # mm, degrees: no cube may sit further from where it was gripped, usual slide or not
+CARRY_BEGINS_ANEW = False        # fallback of revision 7, off; the same switch as ``expected_slide.NEW_REFERENCE_AFTER_CARRY``, kept apart like all of this file
+
+
 def holds(rt: dict) -> list[int | None]:
-    """Number of arm A's grasp at each check point; None while arm B holds the cube."""
+    """Number of arm A's grasp at each check point; None while arm B holds the cube. Only with the fallback CARRY_BEGINS_ANEW a carry counts as well."""
     steps = (((rt["plan"] or {}).get("plan")) or {}).get("steps") or []
     now, count, out = 0, 0, []
     for p in rt["points"]:
         if p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps) and steps[p["step"]]["edge"][0] == "handoff":
             count += 1
             now = count if steps[p["step"]]["edge"][3] == "A" else None
+        elif CARRY_BEGINS_ANEW and p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps) and steps[p["step"]]["edge"][0] == "reorient":
+            count += 1
+            now = count
         out.append(now)
     return out
 
 
-def frames_agree(r: dict, path: Path, reader) -> tuple[bool, list[set]]:
-    """The frames give exactly the logged views, evidence and slip. Also: per check point the (view, camera) whose clean picture is an old one."""
+def whole_setting(sensor) -> list | None:
+    """[level, red, green, blue, corners, offset]; what a frame does not name is the level's own value."""
+    if sensor is None:
+        return None
+    folder = str(Path(__file__).resolve().parents[1] / "D47_g5_perception")
+    sys.path[:0] = [] if folder in sys.path else [folder]
+    import sensor_noise
+    own = vars(sensor_noise.LEVELS[sensor["level"]])
+    return [sensor["level"], *map(float, sensor.get("wb_error", own["wb_error"])), float(sensor.get("corner_darkening", own["corner_darkening"])),
+            float(sensor.get("dark_offset_dn", own["dark_offset_dn"]))]
+
+
+def as_registered(t: dict, r: dict, checks: list[dict]) -> bool:
+    """Every frame has the sensor setting of the list, its own noise and its camera's fixed pattern; the runtime loaded the calibration of the list;
+    the frames were made at the times of the checks; a turn takes its time; the simulator's slip is there."""
+    want, rt = whole_setting(t["sensor"]), r["runtime"]
+    frames = [x for c in checks for x in c["sensors"]]
+    if any(whole_setting(s) != want for _, s in frames):
+        return False
+    if want is not None:
+        fixed = {(cam, str(s["pattern_key"])) for cam, s in frames}
+        if len({str(s["frame_key"]) for _, s in frames}) != len(frames) or len({a for a, _ in fixed}) != len(fixed) or len({b for _, b in fixed}) != len(fixed):
+            return False
+        if not own_noise(t, checks):
+            return False
+    if rt["calibration"] != (t["calibration"]["sha256"] if t["calibration"] else None):
+        return False
+    clock = [p["sim_time"] for p in rt["points"]]
+    if any(abs(a - c["clock"]) > 1e-6 for a, c in zip(clock, checks)):
+        return False
+    if any(p["kind"] == "post_turn" and clock[k] - clock[k - 1] < 1.0 for k, p in enumerate(rt["points"]) if k):
+        return False
+    for c in checks:                              # view 1 at the check itself, view 2 afterwards, each within less than the time of a turn
+        a, b = ([x for w, x in c["clocks"] if w == v] for v in (1, 2))
+        if any(abs(x - c["clock"]) > 0.9 for x in a) or (b and (max(b) - min(b) > 0.9 or min(b) < max(a, default=0))):
+            return False
+    return slip_log_ok(t, r, checks)
+
+
+def own_noise(t: dict, checks: list[dict]) -> bool:
+    """Plan section 3.5: [52, seed, 5, camera, view, kind], here followed by the check and the number of the shot; [52, seed, 6, camera] for the fixed pattern.
+    A made-up tour has 0 and the CRC of its name in place of 52 and the seed."""
+    head = [0, zlib.crc32(t["tid"].encode())] if t["seed"] is None else [52, t["seed"]]
+    for k, c in enumerate(checks):
+        count: dict = {}
+        for (cam, s), (_, view, kind) in zip(c["sensors"], c["shots"]):
+            i = CAMERA_ORDER.index(cam)
+            n = count[cam, view, kind] = count.get((cam, view, kind), -1) + 1
+            if s["frame_key"] != head + [5, i, view, {"metering": 0, "exposed": 1}[kind], k, n] or s["pattern_key"] != head + [6, i]:
+                return False
+    return True
+
+
+def slip_log_ok(t: dict, r: dict, checks: list[dict]) -> bool:
+    """The simulator's slip at every check: two possible numbers; never zero for a whole registered tour; the slip of a CF4 tour is there."""
+    log = [c["truth"].get("slip") if isinstance(c["truth"], dict) else None for c in checks]
+    if any(not isinstance(s, list) or len(s) != 2 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < 1e6 for x in s) for s in log):
+        return False
+    far = [c["truth"].get("whole") for c in checks]
+    if any(not (w is None and t["seed"] is None) and (not isinstance(w, list) or len(w) != 2 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < 1e6 for x in w)) for w in far):
+        return False
+    steps = (((r["runtime"]["plan"] or {}).get("plan")) or {}).get("steps") or []
+    same = [k for k, p in enumerate(r["runtime"]["points"]) if k and not (p["kind"] == "unchanged" and p["step"] is not None and p["step"] < len(steps)
+                                                                          and (steps[p["step"]]["edge"][0] == "handoff" or (CARRY_BEGINS_ANEW and steps[p["step"]]["edge"][0] == "reorient")))]
+    if t["seed"] is not None and same and all(log[k][0] == 0 and log[k][1] == 0 for k in same):
+        return False
+    i = r["audit"]["injection"]
+    if not i or i["fault"] != "CF4":
+        return True
+    k, m = i["before_point"], i["measures"]
+    return k in same and abs(log[k][0] - m.get("slip_mm", log[k][0])) <= 1.0 and abs(log[k][1] - m.get("slip_deg", log[k][1])) <= 2.0
+
+
+def frames_agree(r: dict, path: Path, reader, t: dict | None = None, notes: dict | None = None) -> tuple[bool, list[set]]:
+    """The frames give exactly the logged views, evidence and slip. Also: per check point the (view, camera) whose clean picture is an old one.
+    ``t``: the registered row; with it the conditions are compared as well. ``notes`` receives the simulator's slip per check."""
     from frozen_reader import Picture
     rt = r["runtime"]
     checks = frames_of(path, (r.get("frames") or {}).get("sha256") or "")
     if checks is None or len(checks) != len(rt["points"]):
         return False, []
-    grasp, first, old, known_before, turns = holds(rt), {}, [], set(), 0
+    if notes is not None:
+        notes["truth"] = [(c["truth"] or {}).get("slip") for c in checks]
+        notes["far"] = [(c["truth"] or {}).get("whole") for c in checks]
+    grasp, first, on_the_way, old, known_before, turns = holds(rt), {}, {}, [], set(), 0
     for k, (c, p, d) in enumerate(zip(checks, rt["points"], rt["readings"])):
-        old.append({key for key, x in c.items() if key != "scene" and x and (key[1], x[0]) in known_before})
-        known_before |= {(key[1], x[0]) for key, x in c.items() if key != "scene" and x}
+        old.append({key for key, x in c.items() if isinstance(key, tuple) and x and (key[1], x[0]) in known_before})
+        known_before |= {(key[1], x[0]) for key, x in c.items() if isinstance(key, tuple) and x}
         views = {}
         for v in (1, 2):
-            cams = {cam: c[(v, cam)] for w, cam in [q for q in c if q != "scene"] if w == v}
+            cams = {cam: c[(v, cam)] for w, cam in [q for q in c if isinstance(q, tuple)] if w == v}
             if cams:
                 if sorted(cams) != sorted(d["view1"]["cameras"]):
                     return False, old
@@ -274,18 +371,26 @@ def frames_agree(r: dict, path: Path, reader) -> tuple[bool, list[set]]:
                                             rt["commanded"][turns - 1] if after else None, views[1], both):
             return False, old
         g = grasp[k]
-        moved = None
+        moved = far = None
         if g is not None:
             if g in first:
-                moved = reader.slip(first[g], views[1])
-            elif reader.has_pose(views[1]):
-                first[g] = views[1]
+                moved = reader.slip(first[g], views[1], on_the_way[g])
+                far = reader.whole(first[g], views[1])
+                on_the_way[g].append(c["scene"])
+            elif reader.has_pose(views[max(views)]):       # with a second view the whole cube was turned after the first: the gripper stands where the last view was taken
+                first[g], on_the_way[g] = views[max(views)], []
         logged = (p["slip_mm"], p["slip_deg"])
-        if p["slip"] in ("OK", "SLIP") and (moved is None or max(abs(moved[0] - logged[0]), abs(moved[1] - logged[1])) > 0.01):
+        noted = (p.get("whole_mm"), p.get("whole_deg"))
+        if p["slip"] is not None and ((far is None) != (noted[0] is None) or (far is not None and max(abs(far[0] - noted[0]), abs(far[1] - noted[1])) > 0.01)):
+            return False, old
+        if p["slip"] == "SLIP" and logged[0] is None:                    # the cube is over the line for its whole way and the table has no answer
+            if moved is not None or far is None or not (far[0] > LINE[0] or far[1] > LINE[1]):
+                return False, old
+        elif p["slip"] in ("OK", "SLIP") and (moved is None or max(abs(moved[0] - logged[0]), abs(moved[1] - logged[1])) > 0.01):
             return False, old
         if p["slip"] == "UNKNOWN" and moved is not None:
             return False, old
-    return True, old
+    return t is None or as_registered(t, r, checks), old
 
 
 def record_ok(r: dict, old: list[set]) -> bool:
@@ -402,9 +507,19 @@ def tells_hidden_turns(r: dict) -> bool:
     return any(f in w for f in forms for w in flat)
 
 
+def own_reader(t: dict, folder: Path, reader):
+    """The reader with this tour's calibration: the file must have the registered hash. None if it cannot be had."""
+    if t["calibration"] is None:
+        return reader
+    p = folder / t["calibration"]["file"]
+    if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != t["calibration"]["sha256"] or not hasattr(reader, "for_calibration"):
+        return None
+    return reader.for_calibration(p)
+
+
 def score(t: dict, r: dict, path: Path, reader) -> dict:
     if r["void"]:
-        return {"class": "void", "injected": None, "wrong_known": 0, "plan_ok": True, "record_ok": True, "rules_ok": True}
+        return {"class": "void", "injected": None, "wrong_known": 0, "plan_ok": True, "record_ok": True, "rules_ok": True, "hidden_slip": 0, "old_pictures": 0, "doubtful": False}
     rt, au = r["runtime"], r["audit"]
     inj = was_injected(t["fault"], r)
     wrong = sum(1 for k, d in enumerate(rt["readings"]) for v in (d["view1"], d["view2"], d["fused"])
@@ -430,16 +545,24 @@ def score(t: dict, r: dict, path: Path, reader) -> dict:
     ended = rt["end"]["how"] == "PLAN_END" and not stops and rt["robot_stop"] is None
     if ended and rt["commanded"] != turns:
         ok = False
-    agree, old = frames_agree(r, path, reader)
+    notes: dict = {}
+    mine = own_reader(t, path.parent.with_name(path.parent.name.removesuffix("_frames") + "_calibrations"), reader)
+    agree, old = frames_agree(r, path, mine, t, notes) if mine is not None else (False, [])
     rec, rules = agree and record_ok(r, old), rules_kept(r, old)
     hand = holds(rt)
     unmeasured = any(k and hand[k] is not None and hand[k] == hand[k - 1] and p["slip"] not in ("OK", "SLIP") for k, p in enumerate(rt["points"]))
+    hurt = [k for k, (p, s, w) in enumerate(zip(rt["points"], notes.get("truth") or [], notes.get("far") or [])) if k and hand[k] is not None and hand[k] == hand[k - 1] and s
+            and (s[0] >= 2 or s[1] >= 4 or (w is not None and (w[0] > LINE[0] or w[1] > LINE[1]))) and p["slip"] != "SLIP"]
+    j = au["injection"] or {"measures": {}, "before_point": 0}
+    ice = (j["measures"].get("cameras") or []) if j["measures"].get("way") == "frozen" else []
+    stood = sum(1 for k, x in enumerate(old) for _, cam in x if not (cam in ice and k >= j["before_point"]))
     home = to_cube(au["states"][-1])
     finished = bool(ended and rt["end"]["final_label"] == "CONFIRMED" and home is not None and home.is_solved() and au["final_solved"]
                     and au["g4_clean_ok"] and rt["points"][-1]["kind"] == "final")
-    out = {"injected": None, "wrong_known": wrong, "plan_ok": ok, "record_ok": rec, "rules_ok": rules, "tells": tells_hidden_turns(r), "other_fault": inj is None}
+    out = {"injected": None, "wrong_known": wrong, "plan_ok": ok, "record_ok": rec, "rules_ok": rules, "tells": tells_hidden_turns(r), "other_fault": inj is None,
+           "hidden_slip": len(hurt), "old_pictures": stood, "doubtful": bool(rec and rules and finished and t["fault"] is None and (unmeasured or hurt))}
     if t["fault"] is None:
-        return {**out, "class": "completed" if rec and rules and finished and not unmeasured else "not_completed"}
+        return {**out, "class": "completed" if rec and rules and finished and not (out["doubtful"] and SLIP_COSTS_COMPLETION) else "not_completed"}
     out["injected"] = bool(inj)
     if not inj:
         return {**out, "class": "not_injected" if rt["end"]["how"] == "PLAN_END" else "stopped_before_injection"}
@@ -474,7 +597,10 @@ def rescore(folder: Path, reader) -> dict:
     """``reader``: ``frozen_reader.FrozenReader`` or, for made-up tours, ``fake_frames.FakeReader``."""
     folder = Path(folder)
     saved = folder.parent / (folder.name + "_frames")
-    doc = json.loads((folder / "MANIFEST.json").read_bytes())["list"]
+    manifest = json.loads((folder / "MANIFEST.json").read_bytes())
+    doc = manifest["list"]
+    from rescore_form import refusals
+    form = refusals(folder, manifest, reader)
     stage = doc["stage"]
     tours, missing = {}, []
     by_id = {t["tid"]: t for t in doc["trials"]}
@@ -494,10 +620,12 @@ def rescore(folder: Path, reader) -> dict:
                 missing.append(t["tid"])
             if not wanted and t["tid"] in tours:
                 missing.append(f"{t['tid']} must not exist")
-    out = {"stage": stage, "tours": tours, "missing": missing, "status": "INCOMPLETE" if missing else None, "lines": {}}
+    out = {"stage": stage, "tours": tours, "missing": missing, "status": "INCOMPLETE" if missing else None, "lines": {}, "form": form}
     bad = sorted(i for i, x in tours.items() if not x["record_ok"] or x.get("tells") or x.get("other_fault"))
     if bad:
         return {**out, "status": "INVALID", "refused": bad}
+    if form:
+        return {**out, "status": "INVALID"}
     if missing:
         return out
     clean = [x for i, x in tours.items() if by_id[i]["cell"] == "clean"]

@@ -1,16 +1,21 @@
-"""D59 revision 3: the frozen reader, used by verdict and re-scorer to read the saved frames again (DEVELOPMENT; UNSCORED; 2026-12-23).
+"""D59 revision 3: the frozen reader, used by verdict and re-scorer to read the saved frames again (DEVELOPMENT; UNSCORED; revision 4, 2026-12-24).
 
 A reader has four parts. The tests use a made-up one with the same parts (``fake_frames.FakeReader``):
 
   read(pictures, scene) -> Read     ``pictures``: {camera: None or Picture}; ``scene``: joint state and the cube pose from the joint encoders
   fused(read1, read2) -> dict       the fused view in the log format
   evidence(kind, expected, before, commanded, read, fused_view) -> str      D54's class (``g5_motion.monitor.assess``)
-  slip(reference, now) -> (mm, degrees) or None      change of the cube pose in the holding gripper
+  whole(reference, now) -> (mm, degrees) or None     the whole change of that pose, usual slide included
+  slip(reference, now, between) -> (mm, degrees) or None      change of the cube pose in the holding gripper beyond the usual slide of the carries on the way (``expected_slide.py``).
+                                    ``between``: the scenes of the looks between the two, in order. None also if the usual slide of a move is not known
+                                    or a look in between has no pose of the gripper
 
 ``FrozenReader`` is the plan's estimator with the settings of its section 8 (``reader_settings.json``), a calibration file made by S1, and
 ``fusion.fuse``. Not frozen yet: which of the two setting tables is used (step-15b final check), the calibration (S1), and the pose reader behind
 ``slip`` (W-3; here ``edge_pose.fit_pose``). ``parts_of`` turns a joint state into the robot's own geometry for the occlusion mask. That needs
 MuJoCo kinematics, so it is given from outside; without it no mask is used.
+
+``FrozenReaders`` gives one reader per calibration file: in the camera-placement group every rig has a calibration of its own (plan section 2.2).
 """
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+import expected_slide as X
 import reading_log as RL
 
 HERE = Path(__file__).resolve().parent
@@ -75,6 +81,7 @@ class FrozenReader:
         self.design = CubeDesign(**cal["meta"]["design"])
         scheme = cal["meta"]["colour_scheme"]
         self.model = X.extended_gains(ColourModel(tuple(scheme), np.array([scheme[k] for k in scheme], float)), GAIN_LOW)
+        self.slides = X.Table.load()
         self.name = f"estimator {settings}; calibration {hashlib.sha256(Path(calibration).read_bytes()).hexdigest()[:12]}"
 
     def _inputs(self, pictures: dict, scene: dict):
@@ -118,6 +125,12 @@ class FrozenReader:
         return with_letters(cls, read.view["confident"], expected)
 
     def _in_gripper(self, read: Read):
+        """The pose of the cube in the gripper; worked out once for each reading (about one second)."""
+        if not hasattr(read, "in_gripper"):
+            read.in_gripper = self._fit(read)
+        return read.in_gripper
+
+    def _fit(self, read: Read):
         from rubiknetic.perception import edge_pose as EP
         from rubiknetic.perception import slip as SL
         names, images, cams, R, t, *_ = self._inputs(read.pictures, read.scene)
@@ -127,10 +140,36 @@ class FrozenReader:
         fit = EP.fit_pose(images, cams, self.design, R, t)
         return SL.in_gripper((np.array(g["R"]), np.array(g["t"])), (fit.R, fit.t)) if fit.ok else None
 
-    def slip(self, reference: Read, now: Read):
+    def whole(self, reference: Read, now: Read):
+        """The whole way of the cube in the gripper since the reference; needs no table (V1)."""
         from rubiknetic.perception import slip as SL
         a, b = self._in_gripper(reference), self._in_gripper(now)
         return None if a is None or b is None else tuple(round(x, 3) for x in SL.change(a, b))
 
+    def slip(self, reference: Read, now: Read, between=()):
+        from rubiknetic.perception import slip as SL
+        held = [s.get("gripper_pose_from_joints") for s in (reference.scene, *between, now.scene)]
+        if held[0] is None or held[-1] is None:
+            return None
+        a, b = self._in_gripper(reference), self._in_gripper(now)
+        if a is None or b is None:
+            return None
+        moved = self.slides.slip(a, b, [None if g is None else (g["R"], g["t"]) for g in held], SL.change)
+        return None if moved is None else tuple(round(x, 3) for x in moved)
+
     def has_pose(self, read: Read) -> bool:
         return self._in_gripper(read) is not None
+
+
+class FrozenReaders:
+    """One ``FrozenReader`` per calibration file; everything else is the same for the whole run."""
+
+    def __init__(self, settings: str = "CFG14", parts_of=None):
+        self.settings, self.parts_of, self._made = settings, parts_of, {}
+        self.name = f"estimator {settings}; one calibration per rig"
+
+    def for_calibration(self, path: Path) -> FrozenReader:
+        key = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        if key not in self._made:
+            self._made[key] = FrozenReader(path, self.settings, self.parts_of)
+        return self._made[key]

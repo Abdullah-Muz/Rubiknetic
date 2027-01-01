@@ -1,0 +1,9 @@
+{
+ "schema": "d59-g5-registered-form-v1",
+ "note": "NOT PINNED. Filled at the freeze of G5; its SHA-256 then stands in the registered list (field form). While a value is null, no registered run can start and none can be judged.",
+ "witness": null,
+ "reader": null,
+ "planner": null,
+ "executor": null,
+ "code": null
+}

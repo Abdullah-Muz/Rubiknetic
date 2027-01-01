@@ -1,4 +1,4 @@
-"""D59 W-12: FAKE executor for S7 / S8b (tests only; revision 3, 2026-12-23). A cube of letters, no robot, no images, no physics.
+"""D59 W-12: FAKE executor for S7 / S8b (tests only; revision 5, 2026-12-24). A cube of letters, no robot, no images, no physics.
 
 It follows the steps of plan section 2.3: hidden turns, reading, planning (the real W-11 code), a check point after each handoff and
 reorientation, before and after each turn, a final check. ``FakeEyes`` (simulation side) makes pictures, which are
@@ -10,7 +10,9 @@ Faults (CF6 before the first reading, the others at the second planned turn): CF
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
+from pathlib import Path
 
 from rubiknetic.cube_logic import parse
 from rubiknetic.cube_logic.notation import OPPOSITE
@@ -19,8 +21,9 @@ from rubiknetic.perception.hypothesis import predict_after
 import fake_frames as FF
 import loop_records as LR
 import offline_list as OL
+import expected_slide as X
 import reading_log as RL
-from frame_store import NoStore
+from frame_store import NoStore, noise_keys
 from frozen_reader import Picture
 
 SOLVED = OL.facelets_after([])
@@ -46,12 +49,15 @@ class FakeEyes:
     ``wrong_at``: {(tid, k): state} that it will read as another KNOWN state; ``two_views``: tours whose first view is UNKNOWN and whose fused
     reading is KNOWN; ``through_layer``: (tid, k) read as KNOWN although a layer stands half turned."""
 
+    shown = (0.0, 0.0)                    # the slip that the pictures of this check show: the made-up truth
+
     def __init__(self, unknown_at=(), wrong_at=None, two_views=(), through_layer=()):
         self.unknown_at, self.wrong_at = set(unknown_at), dict(wrong_at or {})
         self.two_views, self.through_layer = set(two_views), set(through_layer)
 
     def look(self, tid: str, k: int, state: str, w: dict) -> dict[int, dict]:
         """{view: {camera: made-up picture or None}}"""
+        self.shown = tuple(w["slip"])
         kw = {"slip": w["slip"], "lost": w["lost"], "trouble": "wrong_pose" if w["wrong_pose"] else "layer_off" if w["layer_off"] else None}
         known = lambda n, s, conf=None: FF.pictures((tid, k, n), "KNOWN", "all_facelets_read_legal", s, conf or s, **kw)  # noqa: E731
         half = lambda n, conf, why="too_many_unknown": FF.pictures((tid, k, n), "UNKNOWN", why, None, conf, **kw)  # noqa: E731
@@ -117,7 +123,9 @@ def wrong_turn(fault: str, move: str) -> str:
 class FakeLoopExecutor:
     name = "FAKE loop executor (made-up tours)"
 
-    def __init__(self, planner, eyes: FakeEyes | None = None, monitor=good_monitor, not_injected=(), measures=None, boom=(), change=None):
+    def __init__(self, planner, eyes: FakeEyes | None = None, monitor=good_monitor, not_injected=(), measures=None, boom=(), change=None,
+                 readers=None, reader=None):
+        self.readers, self.reader = readers, reader or READER         # ``readers.for_calibration(path)``: only for lists that name calibrations
         self.planner, self.eyes, self.monitor = planner, eyes or FakeEyes(), monitor
         self.not_injected, self.measures, self.boom, self.change = set(not_injected), measures or {}, set(boom), change
         self.calls: list[str] = []
@@ -137,49 +145,61 @@ class FakeLoopExecutor:
         state = SOLVED
         for m in parse(hidden):                                       # hidden part: the runtime side is off
             state = predict_after(state, str(m))
-        rt = {"inputs": ["camera_images", "s1_calibration", "joint_encoders", "own_plan", "own_readings"], "readings": [], "points": [],
+        rt = {"inputs": ["camera_images", "s1_calibration", "joint_encoders", "own_plan", "own_readings"], "calibration": None, "readings": [], "points": [],
               "plan": None, "commanded": [], "robot_stop": None, "end": None}
         au = {"hidden": hidden.split(), "states": [], "layer_off_deg": [], "injection": None, "final_solved": False, "g4_clean_ok": True}
-        confirmed, reference, grasp = False, {}, (0, "A")
+        confirmed, reference, grasp, true_first, carries = False, {}, (0, "A"), {}, 0
+        reader, file = self.reader, t.get("calibration")
+        if file:                                                      # runtime side: loads the calibration of this tour
+            reader = self.readers.for_calibration(file)
+            rt["calibration"] = hashlib.sha256(Path(file).read_bytes()).hexdigest()
 
         def observe():
             """Simulation side: pictures of the present state, saved before anybody reads them. Runtime side: the reading of these pictures."""
-            time = 10.0 * (len(rt["points"]) + 1)
-            k = store.new_check(time, {"note": "made up"})
+            k, time = len(rt["points"]), 10.0 * (len(rt["points"]) + 1)
+            shown = self.eyes.look(tid, k, state, world)
+            (mm0, deg0), n0 = true_first.setdefault(grasp, (self.eyes.shown, carries))
+            mm1, deg1 = self.eyes.shown
+            scene = {"note": "made up", "carries": carries}
+            store.new_check(time, scene, {"slip": [round(abs(mm1 - mm0 - getattr(reader, "usual_mm", 0.0) * (carries - n0)), 3), round(abs(deg1 - deg0), 3)],
+                                          "whole": [round(abs(mm1 - mm0), 3), round(abs(deg1 - deg0), 3)]})
             reads = {}
-            for v, made in self.eyes.look(tid, k, state, world).items():
+            for v, made in shown.items():
                 pics = {}
                 for cam, im in made.items():
                     if im is None:
                         store.no_frame(v, cam, time)
                         pics[cam] = None
                     else:
-                        im, sha = store.frame(v, cam, "metering", time, im)
+                        noise = None if t.get("sensor") is None else {**t["sensor"], **noise_keys(t, k, v, cam, "metering")}
+                        im, sha = store.frame(v, cam, "metering", time, im, sensor=noise)
                         pics[cam] = Picture(im, sha)
-                reads[v] = READER.read(pics, {"note": "made up"})
+                reads[v] = reader.read(pics, scene)
             two = reads.get(2)
-            fused = READER.fused(reads[1], two) if two else None
-            return RL.make(f"r{k}", reads[1].view, two.view if two else None, fused), reads[1], fused
+            fused = reader.fused(reads[1], two) if two else None
+            return RL.make(f"r{k}", reads[1].view, two.view if two else None, fused), reads[1], fused, two
 
         def check(kind, step, expected, before=None, seen_already=None) -> bool:
             nonlocal confirmed
             k = len(rt["points"])
-            reading, read, fused = seen_already or observe()
+            reading, read, fused, two = seen_already or observe()
             rt["readings"].append(reading)
             au["states"].append(state)
             au["layer_off_deg"].append(world["layer_off"])
-            moved = READER.slip(reference[grasp], read) if grasp in reference and grasp[1] == "A" else None
-            if grasp not in reference and READER.has_pose(read):
-                reference[grasp] = read
+            moved = reader.slip(reference[grasp], read) if grasp in reference and grasp[1] == "A" else None
+            whole = reader.whole(reference[grasp], read) if grasp in reference and grasp[1] == "A" else None
+            if grasp not in reference and reader.has_pose(last := two or read):          # after a second view the gripper stands where that one was taken
+                reference[grasp] = last
             mm, deg = moved or (None, None)
-            slip = "UNKNOWN" if moved is None else "SLIP" if mm > LR.FLAG_MM or deg > LR.FLAG_DEG else "OK"
+            slip = "SLIP" if X.over_the_line(whole) else "UNKNOWN" if moved is None else "SLIP" if mm > LR.FLAG_MM or deg > LR.FLAG_DEG else "OK"
             raw = read.raw or {}
             seen = Seen(reading, raw.get("trouble") == "layer_off", raw.get("trouble") == "wrong_pose", read.raw is None, slip)
-            p = {"k": k, "kind": kind, "step": step, "expected": expected, "slip": slip, "slip_mm": mm, "slip_deg": deg}
+            p = {"k": k, "sim_time": 10.0 * (k + 1), "kind": kind, "step": step, "expected": expected, "slip": slip, "slip_mm": mm, "slip_deg": deg,
+                 **dict(zip(("whole_mm", "whole_deg"), whole or (None, None)))}
             d, label, name = self.monitor(p, seen, before)
             if kind == "start" and expected is None:                  # nothing was read or planned: the tour cannot go on
                 d, label = LR.SAFE_STOP, "UNKNOWN"
-            ev = READER.evidence(kind, expected, before, None, read, fused)
+            ev = reader.evidence(kind, expected, before, None, read, fused)
             confirmed = ev == LR.CONFIRM or (confirmed and kind != "post_turn")
             rt["points"].append({**p, "evidence": ev, "decision": d, "state": label, "named": name})
             return d == LR.SAFE_STOP
@@ -208,8 +228,9 @@ class FakeLoopExecutor:
         turns, n = rt["plan"]["plan"]["turns"], 0
         for si, s in enumerate(rt["plan"]["plan"]["steps"]):
             if s["kind"] != "turn":
-                if s["kind"] == "handoff":
-                    grasp = (grasp[0] + 1, s["edge"][3])
+                carries += s["kind"] == "reorient"
+                if s["kind"] == "handoff" or X.NEW_REFERENCE_AFTER_CARRY:
+                    grasp = (grasp[0] + 1, s["edge"][3] if s["kind"] == "handoff" else grasp[1])
                 if check("unchanged", si, belief):
                     return end("SAFE_STOP", "camera", "UNKNOWN")
                 continue

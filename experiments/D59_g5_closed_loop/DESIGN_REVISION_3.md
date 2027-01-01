@@ -1,5 +1,7 @@
 # D59 revision 3: readings recomputed from the images (design note, written before the code)
 
+> Superseded in parts by `DESIGN_REVISION_4.md` (2026-12-24): conditions per tour, times, true slip, witness.
+
 2026-12-23. DEVELOPMENT; UNSCORED. Answers the closure check in `REVIEW_D59_STEP18_INDEPENDENT.md` (D1-D6) and the 7 expected failures of
 `test_review_attacks_2.py`. No MuJoCo, render or simulation. The plan (v2.1) is not edited.
 

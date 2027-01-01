@@ -4,7 +4,8 @@ Each test states what SHOULD hold. A strict xfail marks an attack that gets thro
 fixed. Findings: REVIEW_D59_STEP18_INDEPENDENT.md.
 Changed on 2026-12-23 by the author of D59 (revision 2): 18 of 22 marks removed after the fixes, and the attacks written in the new record format.
 No attack was made weaker; A2 got a second variant. Revision 3 (same day): the attacks were moved to the format with saved frames; an incomplete
-record now reads INVALID instead of FAIL. C1 is judged on the detector, because the option it used is gone. Still open: B1, C4, C5 (twice).
+record now reads INVALID instead of FAIL. C1 is judged on the detector, because the option it used is gone.
+Revision 8 (2026-12-24): C4 closed, unchanged. C5 stands again in its first form and is open: revision 7 had rewritten it for a rule that is now switched off. Still open: B1, C5 (twice).
 Run: PYTHONPATH=src python -B -m pytest -p no:cacheprovider experiments/D59_g5_closed_loop/test_review_attacks.py
 """
 from __future__ import annotations
@@ -369,7 +370,6 @@ def test_no_turn_is_made_while_a_slip_flag_is_pending(file):
     assert n >= 5
 
 
-@hole("C4: open. The error of the calibration is the same in both images; only a rule for gripper moves helps (SLIP_ACROSS_CARRIES.md)")
 def test_a_gripper_move_without_slip_is_not_confirmed_as_slip():
     """Step-17 calibration C-off, nominal sensor; no slip, no noise. The gripper moves 60 mm once and then stays. The error of the
     calibration is the same in both later images, so 'other images' confirm it."""
@@ -391,7 +391,7 @@ def test_a_gripper_move_without_slip_is_not_confirmed_as_slip():
     assert n == 0, f"{n} of 6 moves named as slip"
 
 
-@hole("C5: open. The measure itself is wrong after a carry; the plan must change (SLIP_ACROSS_CARRIES.md)")
+@hole("C5: open. Needs the S1 line for carries (SLIP_ACROSS_CARRIES.md, section 9): C-off would not pass it, and at 0.35 mm an allowed slip of 1 mm in the worst direction reads 1.7 mm")
 @pytest.mark.parametrize("cal", ["C-off", "limit"])
 def test_a_carry_without_slip_is_no_slip(cal):
     """A carry turns the gripper by 90-180 degrees inside one grasp. A camera error that is constant in the room turns with it in the
