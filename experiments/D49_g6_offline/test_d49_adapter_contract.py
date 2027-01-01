@@ -50,7 +50,7 @@ def mapped(tmp_path_factory):
 
 def plan_of(r):
     t = V.JudgedTrial(draw_seed=r["g6"]["draw_seed"])
-    t.aim_angles = RO.aim_check().expected_of_file(F.R4_PLANS / f"seq_{r['plan_meta']['seed']}.json")
+    t.aim_angles = V.aim_check().expected_of_file(F.R4_PLANS / f"seq_{r['plan_meta']['seed']}.json")
     return t
 
 

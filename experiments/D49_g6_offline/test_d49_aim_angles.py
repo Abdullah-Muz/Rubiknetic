@@ -107,7 +107,7 @@ def test_three_reckonings_give_the_same_angles_on_every_stored_plan():
         plan = json.loads(f.read_text(encoding="utf-8"))
         if plan.get("fail") is not None or not plan.get("ops"):
             continue
-        want = RO.aim_check().expected(plan)
+        want = V.aim_check().expected(plan)
         assert RS.aim_from_plan(plan, N) == want, f.name
         seen, angles = seen + 1, angles + len(want)
     assert seen >= 40 and angles >= 40, (seen, angles)
@@ -121,7 +121,7 @@ def test_the_second_reckoning_follows_every_fixed_number():
     import g6_rescore as RS
     N = json.loads(RS.AIM_NUMBERS.read_bytes())["fixed_numbers"]
     plans = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((RO.REPO / PLANS).glob("seq_*.json"))]
-    first, moved = [RO.aim_check().expected(p) for p in plans], 0
+    first, moved = [V.aim_check().expected(p) for p in plans], 0
 
     def leaves(x, path=()):
         if isinstance(x, (dict, list)):
@@ -135,7 +135,7 @@ def test_the_second_reckoning_follows_every_fixed_number():
         for k in path[:-1]:
             box = box[k]
         box[path[-1]] += 0.05
-        a, b = [RO.aim_check().expected(p, M) for p in plans], [RS.aim_from_plan(p, M) for p in plans]
+        a, b = [V.aim_check().expected(p, M) for p in plans], [RS.aim_from_plan(p, M) for p in plans]
         assert a == b, path
         moved += a != first
     assert moved >= 20
@@ -143,14 +143,14 @@ def test_the_second_reckoning_follows_every_fixed_number():
     for q in ("half_turn", "quarter_turn"):
         general[q]["slope"] = {s: [[-1.1, 0.2, 0.1], [0.05, -0.9, 0.0], [0.1, 0.3, -0.7]] for s in ("+x", "+y", "-y")}
         general[q]["push"]["+x'"] = [0.0, -0.2, 0.3]
-    assert [RO.aim_check().expected(p, general) for p in plans] == [RS.aim_from_plan(p, general) for p in plans]
+    assert [V.aim_check().expected(p, general) for p in plans] == [RS.aim_from_plan(p, general) for p in plans]
 
 
 def test_the_second_scorer_holds_the_registered_number_and_imports_nothing_of_the_first():
     import ast
 
     import g6_rescore as RS
-    assert RS.AIM_NUMBERS_SHA256 == RO.criteria().AIM_NUMBERS_SHA256 == RO.aim_check().REGISTERED and "8 aim" in RS.RESCORE_SCOPE
+    assert RS.AIM_NUMBERS_SHA256 == RO.criteria().AIM_NUMBERS_SHA256 == V.aim_check().REGISTERED and "8 aim" in RS.RESCORE_SCOPE
     assert RS.AIM_MAX_DEG == RO.criteria().AIM_LIMIT_DEG
     tree = ast.parse((RO.HERE / "g6_rescore.py").read_text(encoding="utf-8"))
     names = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
@@ -262,7 +262,7 @@ def test_a_step_the_table_does_not_know_is_named_and_the_angles_stay_the_judges(
     """FACT: eight of the ten plans of round 4 hold a carry that the table does not know (it counts as zero). Then one handoff pair is taken out as well."""
     names = {tid: V.with_angles(RO.REPO, {}, solve(tid)[1], solve(tid)[0], RO.REPO).unknown_steps for tid in TIDS}
     assert names["s28173"] == ["carry +y+z > -z-y"] and names["s28176"] == names["s28177"] == [] and sum(map(bool, names.values())) == 8
-    A, (rec, t) = RO.aim_check(), solve("s28176")
+    A, (rec, t) = V.aim_check(), solve("s28176")
     N = A.fixed_numbers()
     plan = json.loads((RO.REPO / t["plan"]).read_bytes())
     noted: list = []

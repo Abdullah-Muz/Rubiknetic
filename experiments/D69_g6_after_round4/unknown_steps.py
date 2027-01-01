@@ -11,10 +11,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "src"), str(REPO / "experiments" / "D49_g6_offline")]
-import d49_readonly as RO  # noqa: E402
 import g6_verdict as V  # noqa: E402
 
-A = RO.aim_check()
+A = V.aim_check()
 TABLES = {"added_by_a_pair": "handoff pair", "added_by_a_carry": "carry"}
 
 

@@ -23,7 +23,7 @@
   "experiments/D28_g4_planner/planner.py": "72b57f47037e6f5e562dd5b42c26af5957cfb9f1faca0674966847637a7d0900",
   "experiments/D28_g4_planner/results/coverage_coax_L6.json": "65149d0ba7a2594be9cb33ca546addc025dfa440087be6dfc9ebd3e4e7c18bed",
   "experiments/D33_edge_precheck/precheck.py": "8f6c34e317a0ab3b5ebcd93a54a921158bbc76984196100e3ba3a803b2b38255",
-  "experiments/D49_g6_offline/d49_readonly.py": "19c92959d609e1dc681a9665c35b321baedd1e0bf54448413974645b0df9abd6",
+  "experiments/D49_g6_offline/d49_readonly.py": "8616f3362ed1bf771ee96985828a0557c47030e8a3028bd013cdf89825b26ef8",
   "experiments/D49_g6_offline/g6_compile.py": "e393b5ac307797178791aea8fa3cbe0e9f12ff4e7fadec4df74a56c168fc66dd",
   "experiments/D49_g6_offline/g6_compile_inside.py": "aef5febccb0eeb7a367a0fa2853055c07444bdff50a86af1ec670d9b875d8991",
   "experiments/D8_alignment/d8_1b_stage1.py": "67222ed6aba2eb79e345d37abd3bf6a8b2da0b1699e03c4c06a905c0b542a7f6",

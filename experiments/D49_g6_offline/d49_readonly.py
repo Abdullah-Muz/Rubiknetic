@@ -18,7 +18,6 @@ PLANNER_PATH = REPO / "experiments" / "D28_g4_planner" / "planner.py"
 CRITERIA_PATH = REPO / "experiments" / "E9_scored_g4" / "criteria.py"
 RUNNER_PATH = REPO / "experiments" / "E9_scored_g4" / "run.py"
 INTEGRITY_PATH = REPO / "experiments" / "E9_scored_g4" / "integrity.py"
-AIM_CHECK_PATH = REPO / "experiments" / "E9_scored_g4" / "aim_check.py"
 COVERAGE_PATH = REPO / "experiments" / "D28_g4_planner" / "results" / "coverage_coax_L6.json"
 _CACHE: dict[str, object] = {}
 
@@ -58,8 +57,3 @@ def g4_integrity():
     """G4 integrity.py (standard library only; imports neither the executor nor the runner; reads run.py's
     FROZEN_PATHS by parsing its source)."""
     return load_frozen(INTEGRITY_PATH, "d49_ro_g4_integrity")
-
-
-def aim_check():
-    """G4 aim_check.py: the judge's own reckoning of the aiming angles (P-277; standard library and the registered numbers only)."""
-    return load_frozen(AIM_CHECK_PATH, "d49_ro_g4_aim_check")

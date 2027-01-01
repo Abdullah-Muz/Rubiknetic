@@ -599,6 +599,15 @@ def start_failure(rec: dict) -> dict:
 
 
 # ---- the aiming angles (P-277): what arm A's hand had to be turned by, worked out again from the plan file ----------------------------------
+AIM_CHECK_PATH = RO.REPO / "experiments" / "E9_scored_g4" / "aim_check.py"
+
+
+def aim_check():
+    """G4 aim_check.py: the judge's own reckoning of the aiming angles (P-277; standard library and the registered numbers only). Loaded from here and
+    not by ``d49_readonly``: that file is on the list of the compiler's guarded process, and a change of it would make run A count no more."""
+    return RO.load_frozen(AIM_CHECK_PATH, "d49_ro_g4_aim_check")
+
+
 class JudgedTrial(dict):
     """A solve of the trial list plus ``aim_angles``. An attribute, not an entry: no list and no record can bring its own angles along.
 
@@ -646,10 +655,10 @@ def with_angles(out, manifest: dict, t: dict, rec, plan_root) -> JudgedTrial:
             (CR.attempt_folder(Path(out), (t["exp"], t["tid"]), int(rec["g6"]["camera"]["attempt"])) / "START.json").read_bytes()
         data = (Path(root) / b["plan"]).read_bytes()
         if hashlib.sha256(data).hexdigest() == b["plan_sha256"]:
-            numbers, unknown = RO.aim_check().fixed_numbers(), []
+            numbers, unknown = aim_check().fixed_numbers(), []
             for table, kind in (("added_by_a_pair", "handoff pair"), ("added_by_a_carry", "carry")):
                 numbers[table] = _Noting(numbers[table], kind, unknown)
-            j.aim_angles, j.unknown_steps = RO.aim_check().expected(json.loads(data), numbers), unknown
+            j.aim_angles, j.unknown_steps = aim_check().expected(json.loads(data), numbers), unknown
     except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
         pass                                             # missing: no angles, NOT_CHECKABLE, a failure
     except OSError as e:

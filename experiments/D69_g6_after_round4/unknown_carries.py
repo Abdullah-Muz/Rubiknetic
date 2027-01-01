@@ -15,10 +15,10 @@ REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE / "from_g4_repair_design"), str(REPO / "src"), str(REPO / "experiments" / "D49_g6_offline")]
 import aim_data as D  # noqa: E402
 import aim_table as T  # noqa: E402
-import d49_readonly as RO  # noqa: E402
+import g6_verdict as V  # noqa: E402
 import numpy as np  # noqa: E402
 
-A = RO.aim_check()
+A = V.aim_check()
 N0 = A.fixed_numbers()
 TABLE = N0["added_by_a_carry"]
 MIN_CASES = 3                                                    # as in aim_table.learn

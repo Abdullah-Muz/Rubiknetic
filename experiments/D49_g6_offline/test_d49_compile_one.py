@@ -447,6 +447,28 @@ def test_one_try_for_each_plan_and_yes_and_the_others_wait_for_run_A(desk, monke
     assert ask("--approval", "P-999", "--plan", "528165") == 0 and ran == ["processor 5", 528165]
 
 
+RUN_A_START_FILE = "ef0a10296e33fc632339f688739d9d4722e821b9dc6b0afd5f7edbc27cfc74dc"      # g6_compile_one_inside.py in cd592e40, the commit of run A; its result does not name this file
+
+
+def test_run_A_still_counts_because_its_process_would_load_the_same_bytes():
+    """If this fails, something that the guarded compiler loads, or the guard itself, was changed: then run A is to be made again (a question to the user), and not this test to be changed.
+    It happened on 2026-12-31: a function for the judge was added to d49_readonly.py, which is on the list (D69, REVIEW_WHOLE_PATH_2027-01-01.md)."""
+    a = json.loads((ONE.HERE / "results/g6_compile_one_528164_20261226T084949Z.json").read_text(encoding="utf-8"))
+    assert a["result"] == "SAME" and a["commit"].startswith("cd592e40")
+    assert (a["list_sha256"], a["inside_sha256"], a["guard_sha256"]) == (G.sha256(CS.LIST), G.CHILD_SHA256, G.sha256(Path(G.__file__)))
+    d = json.loads(CS.LIST.read_text(encoding="utf-8"))
+    for n, h in {**d["files"], ONE.START_FILE: RUN_A_START_FILE}.items():
+        assert G.sha256(CS.INSTEAD if n == CS.GENERATOR else ONE.REPO / n) == h, n
+    assert ONE.run_a_problems(528163) == []
+
+
+def test_what_only_the_judge_needs_is_not_in_a_file_of_the_compiler():
+    import g6_verdict as V
+    files = json.loads(CS.LIST.read_text(encoding="utf-8"))["files"]
+    assert V.AIM_CHECK_PATH.is_file() and V.AIM_CHECK_PATH.relative_to(ONE.REPO).as_posix() not in files and "experiments/D49_g6_offline/g6_verdict.py" not in files
+    assert [n for n in files if n.endswith(".py") and "aim_check" in (ONE.REPO / n).read_text(encoding="utf-8")] == []
+
+
 def test_the_comparison_by_hand():
     a = {"meta": {"moves": "R", "allowed": "k", "seed": 1}, "ops": [{"x": 1.0, "y": [1, 2.5, None]}], "fail": None}
     assert ONE.compare(a, {**copy.deepcopy(a), "g6": {}, "meta": {"moves": "R", "allowed": "k"}})["same"]

@@ -100,7 +100,7 @@ def test_key_sorted_record_scores_the_same_in_both_scorers(adapted):
     key-sorted copy (what IR-11's probe asked); a G4 criterion that reads order (turn_entries) is fed the view."""
     canon = _sorted_copy(adapted)
     t = V.JudgedTrial(draw_seed=adapted["g6"]["draw_seed"], scramble=adapted["g6"]["scramble"], solution=adapted["g6"]["solution"])
-    t.aim_angles = RO.aim_check().expected_of_file(F.R4_PLANS / f"seq_{adapted['plan_meta']['seed']}.json")
+    t.aim_angles = V.aim_check().expected_of_file(F.R4_PLANS / f"seq_{adapted['plan_meta']['seed']}.json")
     a, b = V.evaluate_solve(adapted, t), V.evaluate_solve(canon, t)
     assert a["pass"] is b["pass"] is True
     assert a["ops"] == b["ops"] and a["exposures"] == b["exposures"]
