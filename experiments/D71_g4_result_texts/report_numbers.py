@@ -53,10 +53,11 @@ UNDISPUTED = {"VERDICT", "VERDICT_FINAL", "VERDICT_BY_RECORDS", "VERDICT_FILES",
 NEEDED_WHEN_DIFFER = ("CLEAN_GOOD", "FAULT_GOOD", "FAILED_TOURS")           # templates D, E1 and E2 name them; if the judges differ they are named as not given
 CARRIES, TURN_MAX, HANDOFFS, SPEED_ = "carries (reported, N-R3-2 A)", "per_turn_max (G4-1)", "per_handoff (G4-1)", "throughput (G4-7, reported)"
 # what verdict.py writes into every scored verdict; if one is missing, it is named and nothing is read as "none"
-FIELDS = ("status", "final", "manifest_sha256", "n_starts", "status_by_the_records", "records", "problems", "unresolved", "unresolved_inputs", "rule6", "selfcheck", "set_aside", "plans", "second_judge", "run_stopped",
+FIELDS = ("status", "final", "integrity", "manifest_sha256", "n_starts", "status_by_the_records", "records", "problems", "unresolved", "unresolved_inputs", "rule6", "selfcheck", "set_aside", "plans", "second_judge", "run_stopped",
           "failed_by_rule", "clean", CARRIES, TURN_MAX, HANDOFFS, SPEED_)
-SUB = {"rule6": ("failed", "events", "lost"), "selfcheck": ("attempts", "aborted", "registered"), CARRIES: ("rca_required", "not_computable")}
+SUB = {"rule6": ("failed", "events", "lost"), "selfcheck": ("attempts", "aborted", "registered", "nonidentical", "folder_problems"), CARRIES: ("rca_required", "not_computable")}
 DECISIONS = REPO / "docs/DECISION_LOG.md"
+ALLOWS = re.compile(r"^\| P-[0-9]+ \| \*\*[^*]*\bscored (?:G4 )?(?:run|test)\b[^*]*\bmay (?:be started|start)\b", re.I)      # the bold words at the beginning of the row, not a "NOT covered: the scored run" further on
 D3_TOURS = {"28135": "TF1", "28137": "TF2", "28139": "TF3", "28141": "TF4", "28143": "TF5"}      # registration, section 0, item 15
 ODD = (KeyError, IndexError, TypeError, AttributeError, ValueError)
 
@@ -187,8 +188,8 @@ def row_of_the_user(number: str) -> str:
     if not re.fullmatch(r"P-[0-9]+", number) or len(rows) != 1:
         raise Refuse(2, f"--d3-row: the decision log does not have exactly one row {number!r}")
     last = rows[0].rstrip().rstrip("|").rsplit("|", 1)[-1]
-    if "APPROVED" not in last or re.search("NOT APPROVED|STANDING", last, re.I) or not re.search("planned-fault|D-3", rows[0]) or "scored run" not in rows[0]:
-        raise Refuse(2, f"--d3-row: {number} is no approval by the user that names the planned-fault tours and the scored run")
+    if "APPROVED" not in last or re.search("NOT APPROVED|STANDING", last, re.I) or not re.search("planned-fault|D-3", rows[0]) or not ALLOWS.search(rows[0]):
+        raise Refuse(2, f"--d3-row: {number} is no approval by the user that names the planned-fault tours and whose bold words say that the scored run may start (many older rows name both only as not approved)")
     return f"{number}: {last.strip(' *')}"
 
 
@@ -204,9 +205,14 @@ def d3_values(p, row=None) -> tuple[list, bool]:
     good = word == "ALL FIVE PASSED"
     per = [f"{t} {x.get('fault')}: tour {x.get('tour')}, reaction {x.get('reaction')}" + "".join(f", {lead}{x[k]}" for k, lead in (("failing", "failing "), ("must_be_said", ""), ("why", "")) if x.get(k))
            for t, x in per_tour.items()]
+    broke = d.get("starts_that_broke_off")                                   # the word of the reading does not count them (D3_READINGS_BEFORE_RUN.md, question 8)
+    if broke is None:
+        each = [f"{t}: {', '.join(x['breaks'])}" for t, x in per_tour.items() if x.get("breaks")]
+        broke = (each + ["a start that broke off with no tour open is not in this reading"]) if all("breaks" in x for x in per_tour.values()) and per_tour else ["not given: the reading does not say it"]
     allowed = "not needed, all five passed" if good else row_of_the_user(row) if row else "no row named, so nothing here allows a scored run"
     return [("D3_WORD", word, "D-3 reading: whole"), ("D3_PASSED", f"{passed} of 5", "D-3 reading: per_tour.tour"),
             ("D3_TOURS", "; ".join(per) or "no tour in the reading", "D-3 reading: per_tour"), ("D3_ALSO", d.get("also") or "nothing", "D-3 reading: also"),
+            ("D3_BREAKS", "; ".join(map(str, broke)) or "none", "D-3 reading: starts_that_broke_off, per_tour.breaks"),
             ("D3_JUDGES", d.get("judges") or "not given in the reading", "D-3 reading: judges"),
             ("D3_FILES", d.get("files_do_not_hold_together") or "no finding", "D-3 reading: files_do_not_hold_together"), ("D3_ROW", allowed, "decision log: the row named with --d3-row")], good
 
@@ -263,17 +269,38 @@ def tf5_times(out: Path, recs: dict, keys: list) -> tuple[str, list]:
 
 def kept(verdict: Path) -> tuple[list, str | None]:
     """Every VERDICT_*.json beside the one given: [(name, word, final, what was stated and is open)], and why the final ones contradict each other, if they do (section 5.6)."""
-    every = []
+    every, whole = [], {}
     for p in sorted(Path(verdict).parent.glob("VERDICT_*.json")):
-        x = load(p, "a kept verdict")
+        x = whole[p.name] = load(p, "a kept verdict")
         said = [f"run stated as {x['run_stopped']}"] * bool(x.get("run_stopped")) + [f"ended by rule: {x['failed_by_rule']}"] * bool(x.get("failed_by_rule"))
         every.append((p.name, x.get("status"), bool(x.get("final")), "; ".join(said + [f"open inputs: {len(x.get('unresolved_inputs') or [])}"])))
     finals = [(n, w, s) for n, w, f, s in every if f]
-    if len({w for _, w, _ in finals}) > 1:
+    stands, why = of_record([(n, whole[n]) for n, _, _ in finals])
+    if finals and stands is None:
         return every, "kept final verdicts with different words, to be reviewed (section 5.6): " + "; ".join(f"{n}: {w} ({s})" for n, w, s in finals)
-    if finals and finals[0][0] != Path(verdict).name:
-        raise Refuse(4, f"the verdict of record is the first final one, {finals[0][0]}, not {Path(verdict).name}")
+    if finals and stands != Path(verdict).name:
+        raise Refuse(4, f"the verdict of record is {why}, {stands}, not {Path(verdict).name}")
+    if len({w for _, w, _ in finals}) > 1:
+        every = [(n, w, f, s + f"; THIS ONE COUNTS: {why}" * (n == stands)) for n, w, f, s in every]
     return every, None
+
+
+def of_record(finals: list) -> tuple[str | None, str]:
+    """(name of the final verdict that counts, why); None: they contradict each other and are to be reviewed. Section 5.6: the first final one; the same inputs with another word: INVALID, to be reviewed.
+    With OTHER inputs the registration names no such case. Then no "not passed" is turned into "says nothing" by a later verdict, and no first PASS or INVALID outlives an end by rule 6 (section 7.3), which comes before both.
+    A repeat that is not identical makes the test invalid (P-303), unless rule 6 has ended it."""
+    if not finals or len({x.get("status") for _, x in finals}) == 1:
+        return (finals[0][0] if finals else None), "the first final one"
+    key = lambda x: json.dumps([x.get("run_stopped"), x.get("failed_by_rule"), x.get("manifest_sha256"), x.get("n_starts"), (x.get("integrity") or {}).get("problems"), (x.get("selfcheck") or {}).get("attempts"),  # noqa: E731
+                                (x.get("rule6") or {}).get("events"), (x.get("second_judge") or {}).get("sha256")], sort_keys=True, default=str)
+    if len({key(x) for _, x in finals}) < len({(key(x), x.get("status")) for _, x in finals}):
+        return None, ""
+    if finals[0][1].get("status") == "NOT PASSED" and not any((x.get("selfcheck") or {}).get("nonidentical") for _, x in finals):
+        return finals[0][0], "the first final one (section 5.6); a later verdict with other inputs does not take back a 'not passed'"
+    by_rule = [n for n, x in finals if x.get("status") == "NOT PASSED" and ((x.get("rule6") or {}).get("failed") or x.get("failed_by_rule"))]
+    if by_rule:
+        return by_rule[0], "the first one that rule 6 of P-300 ends (section 7.3)"
+    return None, ""
 
 
 def not_yet(v: dict, out: Path) -> list:
@@ -285,6 +312,10 @@ def not_yet(v: dict, out: Path) -> list:
     for x in map(str, [*(v.get("unresolved_inputs") or []), *(v.get("unresolved") or [])]):
         if not x.startswith("run_stopped:"):                                 # it is open only if a tour has failed
             todo.append("the second judge has given no result that stands" if x.startswith("P-300, rule 4") else x)
+    if v.get("status") == "INVALID":                                         # no outcome of a tour, and without it nobody would learn why no final word comes
+        sc = v["selfcheck"]
+        bad = [*((v.get("integrity") or {}).get("problems") or []), *(sc.get("folder_problems") or []), *(f"a repeat is not identical: {x['key']}" for x in sc["attempts"] if not x["identical"])]
+        todo.insert(0, "the files of the run do not hold together, so it would be INVALID: " + ("; ".join(map(str, bad)) or "the list of tours breaks a rule"))
     hours = "not given: MANIFEST.json is not there"
     try:
         files = None if man_raw is None else [out / t["exp"] / f"{t['tid']}.json" for t in parsed(man_raw, "MANIFEST.json")["trials"]]
@@ -341,7 +372,8 @@ def cause_analysis(v: dict, given) -> tuple[str, bool]:
     said = f"largest slide after a carry {num(top)} mm in {c.get('n_carries')} carries" if top is not None else "no slide could be worked out"
     said += f"; NOT WORKED OUT for {', '.join(nc)}" if nc else ""
     if not need:
-        return said + "; no known value is above 0.10 mm, so no cause analysis is required", False
+        return said + (f"; no known value is above 0.10 mm, but whether a cause analysis is required is NOT KNOWN for {', '.join(nc)}" if nc else "; no value is above 0.10 mm, so no cause analysis is required" if top is not None
+                       else "; no carry was looked at, so nothing requires a cause analysis"), False
     said += "; CAUSE ANALYSIS REQUIRED for " + ", ".join(f"{x['trial']} carry {x['carry']} ({num(x['post_carry_static_drift_mm'])} mm)" for x in need)
     if given is None:
         return said + "; it is NOT REPORTED YET", True
@@ -593,7 +625,7 @@ def collect(a) -> tuple[str, str, list]:
         if scored and not all_five and not a.d3_row:
             raise Refuse(4, "a scored run exists although the five planned-fault practice tours did not all clearly pass. Name the row with which the user allowed it (--d3-row P-NNN)")
     else:
-        vals += [(n, "not given: no reading of the planned-fault practice tours was named (--d3)", "D-3 reading") for n in ("D3_WORD", "D3_PASSED", "D3_TOURS", "D3_ROW")]
+        vals += [(n, "not given: no reading of the planned-fault practice tours was named (--d3)", "D-3 reading") for n in ("D3_WORD", "D3_PASSED", "D3_TOURS", "D3_BREAKS", "D3_ROW")]
     if differ:
         given = lambda n: n in UNDISPUTED or n.startswith("D3_")  # noqa: E731
         keep = [(n, x if given(n) else "not given: the judges differ, see the block of template C", s) for n, x, s in vals if given(n) or n in NEEDED_WHEN_DIFFER and letter != "C"]

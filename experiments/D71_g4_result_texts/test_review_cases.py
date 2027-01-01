@@ -153,7 +153,7 @@ def test_M3_no_pass_is_claimed_before_the_required_analysis(tmp_path, monkeypatc
     m = good(tmp_path, monkeypatch)
     m.judge()
     m.second()
-    assert "no cause analysis is required" in m.ask(capsys)[2]["CAUSE_ANALYSIS"]
+    assert "whether a cause analysis is required is NOT KNOWN for G4-1/tour_s1" in m.ask(capsys)[2]["CAUSE_ANALYSIS"]      # the made-up recordings hold no carries
     change(m, need)
     code, text, x = m.ask(capsys)
     assert code == 0 and letter(text) == "AW" and "CAUSE ANALYSIS REQUIRED for G4-1/tour_s2 carry 1 (0.200 mm); it is NOT REPORTED YET" in x["CAUSE_ANALYSIS"] and filled(text, x, "AW") == set()
@@ -370,7 +370,7 @@ def test_S9_two_final_words_and_a_crash(tmp_path, monkeypatch, capsys):
     m.judge("VERDICT_1")
     m.second()
     code, text, x = m.ask(capsys)
-    assert code == 0 and letter(text) == "D" and "VERDICT_0.json: PASS" in x["PROBLEMS"] and "VERDICT_1.json: NOT PASSED" in x["PROBLEMS"]
+    assert code == 0 and letter(text) == "E1" and "VERDICT_0.json: PASS, final" in x["VERDICT_FILES"] and "THIS ONE COUNTS: the first one that rule 6" in x["VERDICT_FILES"]      # until the second reading: D (test_second_review.py)
 
 
 def test_S15_a_turn_that_the_robot_stopped_has_no_whole_way_back():
