@@ -303,7 +303,7 @@ class Pause:
         self.rec, self.h = rec, h
         self.holder = holder_after(ops[:i])
         before, t0, ticket = self._all(arm, h), time.monotonic(), uuid.uuid4().hex
-        entry = {"op": i, "holder": self.holder, "ticket": ticket, "sim_time_before": float(arm.d.time), "steps_before": int(h.k),
+        entry = {"n": len(self.log) + 1, "op": i, "holder": self.holder, "ticket": ticket, "sim_time_before": float(arm.d.time), "steps_before": int(h.k),
                  "state_sha256": hashlib.sha256(repr(sorted(before.items())).encode()).hexdigest()}
         self.log.append(entry)
         rec.setdefault("pauses", []).append(entry)

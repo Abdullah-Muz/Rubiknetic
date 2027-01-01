@@ -2,20 +2,28 @@
 
 G4's judge works the angles out from the plan FILE (E9 ``verdict.py``, ``aim_check.expected_of_file``). In a tour that paused this file holds only the first part, so G4's judge would fail a good tour, and D59's
 judges do not look at the angles at all. Here the whole list of operations is put together again from the plan file and the record's ``pauses[].plan``, and G4's second program ``aim_check.expected`` is asked
-about exactly that list. A tour without a pause is the special case without entries: then it is today's check.
+about exactly that list. A tour without a pause is the special case without entries: then angles and places are judged as by G4's ``criteria._aim_failures`` (a test compares them).
+
+Since the second reading (2027-01-01, R1, R5, R7) also: what was flown must be what the list explains (``flown``, for every tour; G4 looks at that in other criteria, so this is stricter and stays so: the list
+is made from the record here), and in a paused tour the entries must be numbered without a gap and their steps must follow on each other (``in_order``, with the pause's own book-keeping ``whereabouts.py``).
 
   problems(record, plan_bytes) -> []           nothing wrong; otherwise one sentence for each thing that is. NOT_CHECKABLE is a failure, never a pass
   expected_of_record(record, plan_bytes)       the angles, or None: the same form as ``aim_check.expected_of_file``, for a judge that wants to hand them to G4's ``criteria`` as ``aim_angles``
 
 What it cannot see: whether the hand really took the angle that stands in the record. G4's check does not see that either. A record of the proof tour is NOT_CHECKABLE here: it leaves the plans out on purpose
-and is compared with the stored tour instead.
+and is compared with the stored tour instead. Nor: a path or a grasp point changed in a pause's plan together with its hash, because that hash stands in the same record. Plan file and hashes have to be compared
+with what was written down elsewhere (registered list, witness line); that is the runner's and G5's judge's part.
 """
 from __future__ import annotations
 
 import hashlib
 import importlib.util
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from whereabouts import Where, operations_differ  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("d63_ro_aim_check", Path(__file__).resolve().parents[1] / "E9_scored_g4" / "aim_check.py")
 AC = importlib.util.module_from_spec(_spec)                  # G4's second program, unchanged
@@ -67,17 +75,56 @@ def whole_list(rec: dict, plan_bytes: bytes) -> tuple[list, list]:
     return ops, before
 
 
-def not_aimed(ops: list) -> set:
-    """Names of the half turns without a receive of arm A directly before them (names as in the record: t, number of the receive, + for each further turn in the same grasp)."""
-    out, k, more = set(), 0, 0
+def turns(ops: list) -> list:
+    """(place, name, move) of every turn; names as in the record: t, number of the receive, + for each further turn in the same grasp."""
+    out, k, more = [], 0, 0
     for i, o in enumerate(ops):
         if o["op"] in RECEIVES:
             k, more = k + 1, 0
         elif o["op"] == "turn":
-            if o["move"].endswith("2") and not (i and ops[i - 1]["op"] == "a_receive"):
-                out.add(f"t{k}" + "+" * more)
+            out.append((i, f"t{k}" + "+" * more, o["move"]))
             more += 1
     return out
+
+
+def not_aimed(ops: list) -> set:
+    """Names of the half turns without a receive of arm A directly before them."""
+    return {name for i, name, move in turns(ops) if move.endswith("2") and not (i and ops[i - 1]["op"] == "a_receive")}
+
+
+def flown(rec: dict, ops: list) -> list[str]:
+    """Does the list explain what the record says was flown? ``ops``: the whole list; a "pause" in it was never reached."""
+    done, logs, stop, known = rec["ops_completed"], rec["turn_logs"], rec["safe_stop"], real(ops)
+    left = [i for i, o in enumerate(ops) if o["op"] == "pause"]
+    have, must = {n: x["face"] for n, x in logs.items()}, {n: m for i, n, m in turns(known) if i < done}
+    out = []
+    if have != must and have != {**must, **{n: m for i, n, m in turns(known) if i == done}}:          # the second: stopped in that turn
+        out.append(f"turns flown: {have}; the first {done} operations of the list have {must}")
+    if stop is None and (left or done != len(known)):
+        out.append(f"the tour ended without a stop after {done} operations; the list has {len(known)}, and {len(left)} pauses without an entry")
+    if stop is not None and left:
+        last = (rec.get("pauses") or [{}])[-1]
+        if stop["op"] > left[0] or (stop["op"] == left[0] and (last.get("op") != left[0] or last.get("outcome") in WENT_ON)):
+            out.append(f"the tour stopped at operation {stop['op']}, and the pause at place {left[0]} has no entry that says so")
+    return out
+
+
+def in_order(rec: dict, plan_bytes: bytes) -> list[str]:
+    """The pauses of a tour: numbered 1, 2, ..., later and later, and the steps of each plan begin where the ones before have left the cube."""
+    pauses, steps, out = rec["pauses"], list(json.loads(plan_bytes).get("steps") or []), []
+    if [e.get("n") for e in pauses] != list(range(1, 1 + len(pauses))):
+        out.append(f"the pauses are numbered {[e.get('n') for e in pauses]}: an entry is missing or in the wrong place")
+    at = [e["steps_before"] for e in pauses]
+    if at != sorted(at):
+        out.append(f"the pauses do not follow each other in time (steps_before {at})")
+    first = real(json.loads(plan_bytes)["ops"])
+    for name, s, o in [("the plan file", steps, first), *((f"pause {n}", e["plan"].get("steps") or [], real(e["plan"]["ops"])) for n, e in enumerate(pauses) if e.get("outcome") in WENT_ON)]:
+        why = operations_differ(s, o)
+        if why:
+            return [*out, f"NOT_CHECKABLE: the steps of {name} are not those of its operations, so the order cannot be looked at ({why})"]
+        steps += s if s is not steps else []
+    why = Where().follow(steps)[1]
+    return [*out, f"the parts of the plan do not follow on each other: {why}"] if why else out
 
 
 def gaps(ops: list) -> tuple[list, list]:
@@ -100,6 +147,7 @@ def gaps(ops: list) -> tuple[list, list]:
 
 
 def expected_of_record(rec: dict, plan_bytes: bytes) -> dict | None:
+    """The angles only. It does not take the place of ``problems``: whether an entry is missing or the order is wrong is looked at there."""
     try:
         return AC.expected({"ops": real(whole_list(rec, plan_bytes)[0])})
     except (NotCheckable, KeyError, TypeError, ValueError, AttributeError, IndexError):
@@ -112,13 +160,16 @@ def _problems(rec: dict, plan_bytes: bytes) -> list[str]:
     if (rec.get("online_rules") or {}).get("aim") != AC.REGISTERED:
         out.append("the record does not name the registered angle table (online_rules, aim)")
     a = rec.get("aim")
-    if not isinstance(a, dict) or not isinstance(a.get("angles_deg"), dict) or not isinstance(a.get("not_aimed"), dict):
-        return [*out, "NOT_CHECKABLE: the record has no angles (aim)"]
+    if not isinstance(a, dict) or set(a) != {"angles_deg", "not_aimed"} or not all(isinstance(v, dict) for v in a.values()):
+        return [*out, "NOT_CHECKABLE: the record has no angles, or not in the agreed form (aim)"]
     have = a["angles_deg"]
     out += [f"receive {k}: the record says {have.get(k, 'no angle')}, the whole list of operations and the angle table give {want.get(k, 'no angle')}"
-            for k in sorted(have.keys() | want.keys(), key=lambda x: (len(x), x)) if have.get(k) != want.get(k)]
+            for k in sorted(have.keys() | want.keys(), key=lambda x: (len(x), x)) if have.get(k, "no angle") != want.get(k, "no angle")]
     if set(a["not_aimed"]) != not_aimed(real(ops)):
         out.append(f"half turns named as not aimed: {sorted(a['not_aimed'])}, in the list: {sorted(not_aimed(real(ops)))}")
+    out += flown(rec, ops)
+    if before or len(real(ops)) != len(ops):
+        out += in_order({**rec, "pauses": rec.get("pauses") or []}, plan_bytes)
     for n, i, known in before:                               # a receive is flown with the angle that was known THEN; the record's angles are worked out again at every pause
         then = AC.expected({"ops": real(known)})
         for k in range(1, 1 + sum(o["op"] in RECEIVES for o in known[:i])):
@@ -130,7 +181,7 @@ def _problems(rec: dict, plan_bytes: bytes) -> list[str]:
             continue
         t, after = e.get("angle_table") or {}, [*known[:i], *e["plan"]["ops"], *known[i + 1:]]
         said = [[x["op"], x["pair"]] for x in t.get("unknown_pairs", [])], [[x["op"], x["carry"]] for x in t.get("unknown_carries", [])]
-        if "unknown_pairs" not in t or "unknown_carries" not in t or said != gaps(after):
+        if "unknown_pairs" not in t or "unknown_carries" not in t or said != gaps(after) or (t.get("pairs"), t.get("carries")) != tuple(sum(o["op"] == k for o in after) for k in ("a_receive", "carry")):
             out.append(f"pause {n}: what the angle table does not know is not written down, or not rightly (angle_table)")
     return out
 
