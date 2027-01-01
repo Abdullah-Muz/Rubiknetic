@@ -1,0 +1,175 @@
+diff --git a/experiments/D49_g6_offline/s1_compile.sh b/experiments/D49_g6_offline/s1_compile.sh
+index 42ba9c2d..6d6162e7 100644
+--- a/experiments/D49_g6_offline/s1_compile.sh
++++ b/experiments/D49_g6_offline/s1_compile.sh
+@@ -123,9 +123,9 @@ YES_RE='\|[[:space:]]*\**APPROVED \(USER DECISION [0-9]{4}-[0-9]{2}-[0-9]{2}\)\*
+ # ---- R3 G4 signed off (committed text only) ------------------------------------------------------------------------------
+ [ ${#GIT[@]} -gt 0 ] || refuse "cannot read the git state of $ROOT, so the G4 sign-off is unknown ($(echo "$GIT_ERR" | tr -d '\r' | head -3 | tr '\n' ' '))"
+ FREEZE_RE='freeze commit [0-9a-f]{40}'
+-# The one agreed text (FREEZE_COMMIT_EDITS.md section 2.10, ad2f1dd7), the same rule as g4_freeze.signoff_problems: the last row that begins like a sign-off
++# The one agreed text (D71 SIGNOFF_ROW_R4.md section 1; words: G4 registration section 5.7, P-303 (1)), the same rule as g4_freeze.signoff_problems: the last row that begins like a sign-off
+ # must be this text, and its number used once. A sign-off is taken back only by changing its own row; later rows give a warning, never a refusal.
+-AGREED='^\| P-[0-9]+ \| \*\*G4 signed off; freeze commit [0-9a-f]{40}\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives only, narrowed after PR2\), with the limitations of the G4 report \| \*\*APPROVED \(USER DECISION [0-9]{4}-[0-9]{2}-[0-9]{2}\)\*\* \|$'
++AGREED='^\| P-[0-9]+ \| \*\*G4 signed off; freeze commit [0-9a-f]{40}\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3\), with the limitations of the G4 report \| \*\*APPROVED \(USER DECISION [0-9]{4}-[0-9]{2}-[0-9]{2}\)\*\* \|$'
+ TAKEN_BACK='supersed|withdr[ae]w|revok|retract|rescind|cancel|annul|overturn|no longer|any ?more|not signed off|void|mistake|error|suspend|replac|reopen|open again'
+ signoff_of() {  # stdin: a decision log; prints the sign-off row that stands
+   local log last n pid
+diff --git a/experiments/D49_g6_offline/s1_pilot_dryrun.sh b/experiments/D49_g6_offline/s1_pilot_dryrun.sh
+index 654f93ff..2a0a4975 100644
+--- a/experiments/D49_g6_offline/s1_pilot_dryrun.sh
++++ b/experiments/D49_g6_offline/s1_pilot_dryrun.sh
+@@ -61,7 +61,7 @@ git -C "$F/repo" init -q -b work && git -C "$F/repo" add -A \
+   && git -C "$F/repo" -c user.name=t -c user.email=t@t commit -q -m "fake checkout"
+ printf 'python\0-u\0train_policy.py\0' > "$F/proc/4242/cmdline"
+ FZ=$(git -C "$F/repo" rev-parse HEAD)
+-printf '| P-903 | **G4 signed off; freeze commit %s.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |\n' "$FZ" >> "$F/repo/docs/DECISION_LOG.md"
++printf '| P-903 | **G4 signed off; freeze commit %s.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |\n' "$FZ" >> "$F/repo/docs/DECISION_LOG.md"
+ git -C "$F/repo" -c user.name=t -c user.email=t commit -q -am "fake sign-off"
+ cat > "$F/fake_compile.py" <<'PYEOF'
+ import json, sys
+diff --git a/experiments/D49_g6_offline/test_d49_s1_compile.py b/experiments/D49_g6_offline/test_d49_s1_compile.py
+index 56ed5677..7b9e137e 100644
+--- a/experiments/D49_g6_offline/test_d49_s1_compile.py
++++ b/experiments/D49_g6_offline/test_d49_s1_compile.py
+@@ -20,7 +20,7 @@ LAUNCHER = HERE / "s1_compile.sh"
+ SPEC_REL = Path("experiments/D49_g6_offline/s0_dryrun/specs")
+ APPROVED = "| P-901 | **G6: S1 compile of the 10 S0 stage-S plans approved (UNSCORED)** (test row) | **APPROVED (USER DECISION 2027-01-01)** |"
+ UNRELATED = "| P-902 | **G4: something else** | ... |"
+-SIGNED = ("| P-903 | **G4 signed off; freeze commit SHA.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of "
++SIGNED = ("| P-903 | **G4 signed off; freeze commit SHA.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the limitations of "
+           "the G4 report | **APPROVED (USER DECISION 2027-01-01)** |")
+ 
+ pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the launcher needs bash and /proc (WSL)")
+diff --git a/experiments/D53_g6_s1_tools/d53_testutil.py b/experiments/D53_g6_s1_tools/d53_testutil.py
+index b8c21b53..d4d7773c 100644
+--- a/experiments/D53_g6_s1_tools/d53_testutil.py
++++ b/experiments/D53_g6_s1_tools/d53_testutil.py
+@@ -64,7 +64,7 @@ def freeze_repo(root: Path, extra_log_rows: str = "") -> dict:
+ 
+ def signoff_row(pid: str, commit: str) -> str:
+     """A G4 sign-off row in the one agreed text (g4_freeze.SIGNOFF_TEXT)."""
+-    return (f"| {pid} | **G4 signed off; freeze commit {commit}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the "
++    return (f"| {pid} | **G4 signed off; freeze commit {commit}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the "
+             "limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |")
+ 
+ 
+diff --git a/experiments/D53_g6_s1_tools/test_d53_freeze_pin.py b/experiments/D53_g6_s1_tools/test_d53_freeze_pin.py
+index 52122ac4..9bf2c65f 100644
+--- a/experiments/D53_g6_s1_tools/test_d53_freeze_pin.py
++++ b/experiments/D53_g6_s1_tools/test_d53_freeze_pin.py
+@@ -189,7 +189,7 @@ def test_the_launcher_and_python_read_odd_characters_alike():
+     import subprocess
+     sh = (C.D49 / "s1_compile.sh").read_text(encoding="utf-8")
+     rule = re.search(r"^AGREED=.*?^signoff_of\(\) \{.*?^\}$", sh, re.M | re.S).group(0)
+-    good = ("| P-900 | **G4 signed off; freeze commit " + "a" * 40 + ".** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), "
++    good = ("| P-900 | **G4 signed off; freeze commit " + "a" * 40 + ".** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), "
+             "with the limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |")
+     seen = []
+     for odd in ("G4 signed off", "G4\tsigned off", "G4 signed off", "G4 signed off", "　G4 signed off", "G4 ſigned off", "G4\x0bsigned off", "G4\x0csigned off", "G٤ signed off"):
+diff --git a/experiments/D53_g6_s1_tools/test_d53_practice_camera_list.py b/experiments/D53_g6_s1_tools/test_d53_practice_camera_list.py
+index cb4920f7..99274eeb 100644
+--- a/experiments/D53_g6_s1_tools/test_d53_practice_camera_list.py
++++ b/experiments/D53_g6_s1_tools/test_d53_practice_camera_list.py
+@@ -24,7 +24,7 @@ import g6_practice_camera_list as PL  # noqa: E402
+ import s1_trial_list as TL  # noqa: E402
+ 
+ SHA = "a" * 40
+-G4 = (f"| P-900 | **G4 signed off; freeze commit {SHA}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 report "
++G4 = (f"| P-900 | **G4 signed off; freeze commit {SHA}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the limitations of the G4 report "
+       "| **APPROVED (USER DECISION 2027-01-01)** |")
+ TEST = {"S1": ((180020, 180021, 180022), PL.SHORT, "S1P2"), "P": ((180030, 180031, 180032), PL.SHORT, "P"), "L": ((180020,), PL.LONG, "L"), "MC": ((180040,), PL.SHORT, "MC")}
+ 
+diff --git a/experiments/D53_g6_s1_tools/test_d53_registered_list.py b/experiments/D53_g6_s1_tools/test_d53_registered_list.py
+index be610b6c..cc273d54 100644
+--- a/experiments/D53_g6_s1_tools/test_d53_registered_list.py
++++ b/experiments/D53_g6_s1_tools/test_d53_registered_list.py
+@@ -33,7 +33,7 @@ SETTINGS = {"retry_max_tour": 3, "seed_guard": "runner_seeds", "pose_log": True,
+             "failure_reason_map": {"harness_exception": "OTHER", "void_start": "OTHER"}, "workers": 1}
+ 
+ 
+-SIGNED = {"G4": f"**G4 signed off; freeze commit {'a' * 40}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 "
++SIGNED = {"G4": f"**G4 signed off; freeze commit {'a' * 40}.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the limitations of the G4 "
+                 "report", "G5": "**G5 SIGNED OFF: PASS** for the simulation, with the limits of the report"}
+ 
+ 
+@@ -367,8 +367,8 @@ def test_the_old_plan_command_refuses_g6_seeds(tmp_path, capsys):
+     assert "one fixed solver setting" in capsys.readouterr().out
+ 
+ 
+-# the one agreed text of the G4 sign-off row: FREEZE_COMMIT_EDITS.md section 2.10 on g4-freeze-r3 (ad2f1dd7); only number, commit and date are filled in
+-G4_ROW = ("| P-NNN | **G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), "
++# the one agreed text of the G4 sign-off row: D71 SIGNOFF_ROW_R4.md section 1 (words: G4 registration section 5.7, P-303 (1)); only number, commit and date are filled in
++G4_ROW = ("| P-NNN | **G4 signed off; freeze commit FULL-40-CHARACTER-COMMIT.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), "
+           "with the limitations of the G4 report | **APPROVED (USER DECISION yyyy-mm-dd)** |")
+ 
+ 
+diff --git a/experiments/D53_g6_s1_tools/test_d53_review_since_c171a31d.py b/experiments/D53_g6_s1_tools/test_d53_review_since_c171a31d.py
+index ee068999..dfac3fa0 100644
+--- a/experiments/D53_g6_s1_tools/test_d53_review_since_c171a31d.py
++++ b/experiments/D53_g6_s1_tools/test_d53_review_since_c171a31d.py
+@@ -43,12 +43,16 @@ def gone(what, raises=AssertionError):
+     return pytest.mark.xfail(strict=True, raises=raises, reason=f"no longer so since the repair of {what}")
+ 
+ 
+-def agreed() -> str:
+-    """The row of FREEZE_COMMIT_EDITS.md section 2.10 as it stands on g4-freeze-r3 (acacdb5f), only number, commit and date filled in."""
+-    raw = subprocess.run(["git", "--no-optional-locks", "-c", "safe.directory=*", "-C", str(C.REPO), "show", "acacdb5f:experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md"],
+-                         capture_output=True).stdout
++# Changed by the author with patch 0005 (v2): the row with the words of P-303 instead of that of 2026-12-24. THE COMMIT MUST BE THE ONE THAT THE USER HAS AGREED TO.
++AGREED_AT = "094010ac571c6619c4f0f476add98f4538a52bb7:experiments/D71_g4_result_texts/SIGNOFF_ROW_R4.md"
++BEFORE_P303 = "acacdb5f:experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md"
++
++
++def agreed(at: str = AGREED_AT) -> str:
++    """The row of section 1 of that page (before P-303: of FREEZE_COMMIT_EDITS.md section 2.10), only number, commit and date filled in."""
++    raw = subprocess.run(["git", "--no-optional-locks", "-c", "safe.directory=*", "-C", str(C.REPO), "show", at], capture_output=True).stdout
+     if not raw:
+-        pytest.skip("acacdb5f is not in this repository, or git cannot read the worktree")
++        pytest.skip(f"{at.split(':')[0]} is not in this repository, or git cannot read the worktree")
+     (row,) = re.findall(rb"^(\| P-NNN \| \*\*G4 signed off;.*\|)$", raw, re.M)
+     return row.decode().replace("P-NNN", "P-900").replace("FULL-40-CHARACTER-COMMIT", SHA).replace("yyyy-mm-dd", "2027-01-01")
+ 
+@@ -73,6 +77,11 @@ def test_the_agreed_row_passes_and_no_single_character_can_be_dropped_or_changed
+     assert len(got) > 600 and [t for t, g in zip(near, got) if any(g)] == []
+ 
+ 
++def test_the_row_of_2026_12_24_is_no_sign_off_any_more():
++    """Added with patch 0005 (v2)."""
++    assert agreed(BEFORE_P303) != agreed() and three([agreed(BEFORE_P303)]) == [(False, False, False)]
++
++
+ def test_F1_a_row_changed_in_the_present_commit_is_taken_back_for_the_launcher_too():
+     row = agreed()
+     void = row.replace("with the limitations", "(void) with the limitations")
+diff --git a/experiments/D53_g6_s1_tools/test_d53_whole_path.py b/experiments/D53_g6_s1_tools/test_d53_whole_path.py
+index 1ca15eb7..d87e3b8d 100644
+--- a/experiments/D53_g6_s1_tools/test_d53_whole_path.py
++++ b/experiments/D53_g6_s1_tools/test_d53_whole_path.py
+@@ -37,7 +37,7 @@ from test_d49_planned_code import six  # noqa: E402,F401
+ 
+ PREP, S_LIST, R_LIST = (28149, 28150), (28145, 28146), (28147, 28148)          # S and R contiguous, as the builder asks; two passes in S, none in R
+ NAMES = {"S": "G6S", "R": "G6R"}
+-ROWS = ("| P-900 | **G4 signed off; freeze commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2), with the limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |\n"
++ROWS = ("| P-900 | **G4 signed off; freeze commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.** G4 SIGNED OFF: PASS in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the limitations of the G4 report | **APPROVED (USER DECISION 2027-01-01)** |\n"
+         "| P-960 | **G6 registered lists: route paper; block B1; stage S 2 solves from seed 28145, names G6S_SEED; stage R 2 solves from seed 28147, names "
+         "G6R_SEED; in the order of the seeds; caps 71 h and 418 h; marks 19 h and 37 h; memory 6 GB; disk 5 GB** | **APPROVED (USER DECISION 2027-01-01)** |\n")
+ 
+diff --git a/src/rubiknetic/g6/g4_freeze.py b/src/rubiknetic/g6/g4_freeze.py
+index e4a66a28..ca565b4a 100644
+--- a/src/rubiknetic/g6/g4_freeze.py
++++ b/src/rubiknetic/g6/g4_freeze.py
+@@ -42,12 +42,12 @@ RUN_REL = "experiments/E9_scored_g4/run.py"
+ DECISION_LOG_REL = "docs/DECISION_LOG.md"
+ ENTRY_FIELDS = ("schema", "commit", "decision", "frozen_paths_sha256")
+ _HEX40 = re.compile(r"[0-9a-f]{40}")
+-# The one agreed text of each sign-off row; only number, commit and date are filled in. G4: FREEZE_COMMIT_EDITS.md section 2.10 (g4-freeze-r3, ad2f1dd7);
++# The one agreed text of each sign-off row; only number, commit and date are filled in. G4: D71 SIGNOFF_ROW_R4.md section 1, words of P-303 (1);
+ # G5: G6_OPEN_CHOICES_LISTS_2026-12-24.md section 4 (PROPOSAL). Nothing is searched for bad words: any other text is no sign-off (review M4).
+ _YES = r"\| \*\*APPROVED \(USER DECISION [0-9]{4}-[0-9]{2}-[0-9]{2}\)\*\* \|"
+ SIGNOFF_TEXT = {
+     "G4": re.compile(r"\| (?P<pid>P-[0-9]+) \| \*\*G4 signed off; freeze commit (?P<commit>[0-9a-f]{40})\.\*\* G4 SIGNED OFF: PASS in simulation \(c1 one-layer receives "
+-                     r"only, narrowed after PR2\), with the limitations of the G4 report " + _YES),
++                     r"only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3\), with the limitations of the G4 report " + _YES),
+     "G5": re.compile(r"\| (?P<pid>P-[0-9]+) \| \*\*G5 SIGNED OFF: PASS\*\* for the simulation, with the limits of the report " + _YES)}
+ SIGNOFF_RULE = ("A sign-off is taken back only by changing its own row: any change makes it differ from the agreed text, and every check then refuses it; a later row "
+                 "that only talks about it does not count.")
