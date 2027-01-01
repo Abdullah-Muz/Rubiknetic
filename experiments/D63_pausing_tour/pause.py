@@ -8,7 +8,7 @@ there is no plan. Meanwhile no step is made. Then, before anything moves:
   2. the plan must fit the state the tour is in: made for this very pause (ticket); made from the reading that comes with it (hash); its turns are the solver's and solve that reading; it begins with
      the holder, grasp, orientation and roll of arm B in which the operations carried out so far have left the cube; its operations are those of its steps; arm A stands where it begins; arm B stands
      in the plan's branch (the tour's own check, given as ``check``)
-  3. plan, hash, reading, solver's record, times and outcome go into the tour's record
+  3. plan, hash, reading, solver's record, times and outcome go into the tour's record; also the pairs and carries that the aiming rule has no number for (``aim_gaps.py``; M1, 2027-01-01)
 
 Everything else that goes wrong ends the tour in SAFE_STOP with a complete record and an outcome from ``OUTCOMES``.
 
@@ -28,6 +28,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+import aim_gaps
 from whereabouts import Where, operations_differ
 
 PLAN, PICTURES_ONLY = "PLAN", "PICTURES_ONLY"
@@ -215,6 +216,7 @@ class Pause:
         self.ask, self.state_of, self.globals_of, self.seconds, self.steps, self.state_from = ask, state_of, globals_of, seconds, list(steps), state_from
         self.fault, self.toy = dict(fault) if fault else None, toy_plans
         self.log, self.refused, self.holder, self._in_a_row, self._first, self._fault_set = [], None, None, 0, None, False
+        self.rec, self.h = None, None                        # the tour's record and wrapper, kept for the case that the tour ends in an error (keep.py)
 
     # ---- pieces -----------------------------------------------------------------------------------------------------------------------------------------
     def _all(self, arm, h) -> dict:
@@ -298,6 +300,7 @@ class Pause:
         ``refused`` says why. ``check(whole list, fault)``: the tour's own checks of a plan; an AssertionError is a plan that does not fit."""
         if self.toy and not (self._loose or getattr(arm, "TOY", False)):
             raise RuntimeError("bare lists of operations are for the toy only")
+        self.rec, self.h = rec, h
         self.holder = holder_after(ops[:i])
         before, t0, ticket = self._all(arm, h), time.monotonic(), uuid.uuid4().hex
         entry = {"op": i, "holder": self.holder, "ticket": ticket, "sim_time_before": float(arm.d.time), "steps_before": int(h.k),
@@ -326,6 +329,7 @@ class Pause:
                 detail = self._misfit(given, plan, ticket, where, arm)
                 if detail is None:
                     whole = [*ops[:i], *plan["ops"], *ops[i + 1:]]
+                    entry["angle_table"] = aim_gaps.note(whole)  # pairs and carries that the aiming rule counts as zero because it has no number for them
                     fault = self._fault(whole, i, kinds or {})
                     check(whole, fault)
             except AssertionError as e:

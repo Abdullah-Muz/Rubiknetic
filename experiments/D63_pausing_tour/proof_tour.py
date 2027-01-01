@@ -40,6 +40,7 @@ sys.path.insert(0, str(HERE))
 import pause as P  # noqa: E402
 import pausing_source as S  # noqa: E402
 import same_tour as ST  # noqa: E402
+from keep import write_broken  # noqa: E402
 
 # mjSTATE_INTEGRATION and the derived arrays that controllers read. ASSUMPTION: written without MuJoCo at hand; a name that does not exist stops the tour at the first pause, before the first operation
 DATA = ("time", "qpos", "qvel", "act", "qacc_warmstart", "ctrl", "qfrc_applied", "xfrc_applied", "eq_active", "mocap_pos", "mocap_quat", "userdata", "plugin_state",
@@ -243,25 +244,6 @@ class StartTestPause(ProofPause):
 
     def _next(self, _moment):
         return [{**P.pause_op(np.zeros(7)), "nomA": self.left[0]["nomA"]}] if len(self.log) == 1 else None
-
-
-def write_broken(out: Path, e: BaseException, pause=None, phases=()) -> None:
-    """What had happened until the tour ended early. Every part by itself: one that cannot be written does not take the others with it."""
-    rec = getattr(e, "record", None) or getattr(pause, "rec", None)
-    h = getattr(pause, "h", None)
-
-    def text(name, x):
-        (out / name).write_text(json.dumps(x, indent=1, default=lambda v: v.tolist() if isinstance(v, np.ndarray) else float(v) if isinstance(v, np.generic) else repr(v)), encoding="utf-8")
-    parts = {"broken.json": lambda: text("broken.json", {"error": f"{type(e).__name__}: {e}", "where": traceback.format_exception(e), "disturbed_during_a_pause": isinstance(e, P.NotStill),
-                                                         "pauses_finished": len(getattr(pause, "rows", [])), "record_kept": rec is not None, "no_result": True}),
-             "record_so_far.json": lambda: rec is not None and text("record_so_far.json", {k: v for k, v in rec.items() if not k.startswith("_")}),
-             "trace_so_far.npz": lambda: h is not None and np.savez_compressed(out / "trace_so_far.npz", tr=np.array(h.trace), phases=np.array(list(phases))),
-             "signals_so_far.npz": lambda: h is not None and np.savez_compressed(out / "signals_so_far.npz", **h.mon.export())}
-    for name, write in parts.items():
-        try:
-            write()
-        except Exception as x:  # noqa: BLE001
-            print(f"{name} could not be written: {type(x).__name__}: {x}", file=sys.stderr)
 
 
 def stored(record: Path, plan: Path) -> tuple[dict, dict, dict]:
