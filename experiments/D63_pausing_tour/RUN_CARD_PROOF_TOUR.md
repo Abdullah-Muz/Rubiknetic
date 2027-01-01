@@ -24,10 +24,12 @@ Is a G4 tour with a pause before every operation (but one kind, below) the same 
 
 The version is the hash of the tour's text. If G4's file or one of the edits changes, the row no longer fits and a new yes is needed.
 
+**Changed on 2027-01-01** (`REPAIRS_2027-01-01.md`): the tour's text and its version are the same, but `pause.py` and `proof_tour.py` are not. Each pause now also names the pairs and carries that the angle table does not know, and the saving after an early end lies in `keep.py`. The version does not show such a change (reviewer's L2), so the row should also name the commit that is used; the program does not demand it.
+
 ## Before it may start
 
 1. The user's yes: the row above, in the main tree's decision log.
-2. The repairs after the second look (`REVIEW_2026-12-24.md`) read once by somebody else, then `ENABLED = True` in a commit of its own.
+2. The repairs after the second look (`REVIEW_2026-12-24.md`) ~~read once by somebody else~~ were part of the second reading of 2026-12-31 (`pause.py`, `pausing_source.py`, `proof_tour.py`); those of 2027-01-01 still have to be, and the three test files that use the planner have to run once (`REPAIRS_2027-01-01.md`, section 5). Then `ENABLED = True` in a commit of its own.
 3. **The files that git does not hold, in the checkout that is used.** The program compares all 41 with round 4's list (`experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json`, SHA-256 `1c2813fa509df5f044e4c0cff6290b9e21b62071b2fb4b6c264ce70f4bc6f0d3`) and refuses if one is missing or different:
 
 | File | SHA-256 |

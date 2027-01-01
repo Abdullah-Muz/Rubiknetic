@@ -20,6 +20,8 @@ All 14 expected failures are ordinary tests now; only their marks were removed. 
 **After the second look (`2089c715`), made by somebody else than the author of D63, not reviewed:** T1 to T3 are repaired in `proof_tour.py` and the run card; `pause.py` and `pausing_source.py` are unchanged. A tour that ends early leaves record, trace and signals so far; lock, memory, other runs, files, libraries and the user's row are checked before a start; a start test comes first.
 The three expected failures are ordinary tests; in the reviewer's set-up one line was added that skips the new questions before a start. New tests: `test_d63_proof_tour.py`. T4 is open (section 7), T5 stands in the run card.
 
+**After the second reading of the version that aims (2027-01-01):** each pause names what the angle table does not know; a judge's check for the angles of a paused tour; a disturbed tour keeps its record; a rule for second plans that begin with a half turn is prepared, off, and the user's to decide. `REPAIRS_2027-01-01.md`; the page on aiming: `AIMING_2026-12-31.md`.
+
 ## 0. In short
 
 1. **The simulation simply is not stepped while the plan is made.** Then nothing can move, and a tour that pauses is the same tour bit for bit, if the pause touches nothing. The danger lies in the work done meanwhile, not in the waiting.
@@ -240,7 +242,7 @@ Packages 4 and 6 could begin before G4's freeze: they touch no G4 file. Package 
 5. The toy test compares G4's text of today. After the freeze it must run again with the frozen file.
 6. D51's, D57's and G4's own tests were not run.
 7. Whether arm A's tolerances on entry fit real data. The proof tour shows it.
-8. A tour that is disturbed ends in an exception with the record attached; G5's and G6's runners must store it. `proof_tour.write_broken` shows how: record, trace and signals so far, each by itself, before the error goes on.
+8. A tour that is disturbed ends in an exception with the record attached; G5's and G6's runners must store it. ~~`proof_tour.write_broken` shows how:~~ since 2027-01-01 `keep.tour` does it, and `REPAIRS_2027-01-01.md` section 4 says what the runner has to do: record, trace and signals so far, each by itself, before the error goes on.
 9. From the second look, not repaired: T4. `DATA` lacks two parts of MuJoCo's integration state (`history`, a plastic state) that are probably empty here.
 
 ## 8. Machine time of S7 and S8b (new)
