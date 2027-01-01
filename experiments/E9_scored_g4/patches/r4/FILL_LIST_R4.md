@@ -37,7 +37,13 @@
 | D45 (476) | 20 trials, 10 drops, all stopped; one-layer early release: the check alone saw 0 of 5, the watch stopped 5 of 5; arm B too short: no drop. **"NEEDS THE WATCH" must be said** | `experiments/D45_drop_injection/RESULT_STAGE0_2026-12-30.md`, commit `dbad8334`, P-294 |
 | recorder commit (1279 and 1319; only with RW7) | `e01518be` (`tools/scored_run_recorder.py`, `tools/check_lost_tour_reruns.py`; with the merge of `g4-freeze-r3`, its merge commit) | `git log -1 -- tools/scored_run_recorder.py` |
 | N-R3-7, four-arm replay (2042) | "had not run at the freeze" | no row and no result found |
-| gap result of the scored plans; draws replaced; scored list | **not there yet** | after the scored compile |
+| gap result of the scored plans | 3,632 paths, 50 turned receives; 0 touch, 0 unmeasured, 0 out of reach, 0 below 5 mm; smallest 9.6 mm (carry, cube to stand, draw 533004); known fingertip 2.2 mm; 23 below the planner's limit (20 ways to the turn, 3 transits); sha256 `2e194078...` | P-307; counted again on 2026-12-31 from `results/scored_g4_gaps.json` |
+| draws replaced | none: 30 needed, 30 first draws, share 0.0 | `scored_trials.json` `skipped_draws`; P-307 |
+| scored list | sha256 `8e7dd0af0bddbb122bdfe1fa06c5cf0c65a5182892a1eea6939051c0bd2ffb0a`, `099d17db` | the file |
+| scored plans | compiler commit `40235ea2`, 2026-12-31, 7.7 hours, 30 draws, `d384f228` | `compile_scored_g4_k8x568sg10_1.json` to `_6.json` (`runtime_s`, sum 27,679) |
+| scored carries | joint 2 beyond 116 degrees in 6 of 153 carries, 5 of 30 tours, largest 120.0; joint 4 of arm A stays inside the sheet | block 5 of `RUN_CARD_PLANS_R4.md`, run again on 2026-12-31: the same |
+| carries that the aiming counts as zero | 41 of 153; 34 of 50 angles by at most 0.14 degrees; at most 0.16 degrees more twist | `experiments/D69_g6_after_round4/SCORED_CARRIES_2026-12-31.md` |
+| stored cube states | P-305 | the log |
 | `--rmax` of the seed search (690); freeze commit; dates | **not there yet** | at the freeze |
 
 ## 3. What was changed after results were seen
@@ -69,9 +75,10 @@ The list at 345 ("every DECISION_LOG entry that changes this text") needs the sa
 | P-290 | D45, freeze, D-3, scored run |
 | P-292, P-293, **P-294** | D45 |
 | **P-295, P-296** | the exception for TF5, made after a result was seen; narrower than its words |
-| still to be written | gap programs' checksum; fifth test process; compute cap; interruptions; stored states (P-214); freeze |
+| P-299, P-300, P-303, P-305 to P-307 | gap programs' checksum; cap, interruptions and the other rules; the words; stored states; the 30 scored plans |
+| still to be written | the two more test processes (six instead of four, `LOG_ROWS_DRAFT_R4.md`); freeze |
 
-**The other open "DECISION_LOG row" places.** 625, 641, 689, 699, 869, 1052, 1095, 1211, 1439, 1787, 2074, `run.py` 242, `verdict.py` four times, `seed_search_ack.json`: `INFERENCE`: all belong to the set of `G4_FREEZE_EDITS_PROPOSAL.md` (E1C, E2A, E6A, E78A, E9A, R29A to R38A), approved by **P-202 (2)**; the freeze row names them one by one. 671 (at most one replaced draw): E10A, P-202 (2), and P-278. 348, 1053 (F1, F3): R32A, R34A, the same. 2085: P-188 with P-210 (3), and today P-290.
+**The other open "DECISION_LOG row" places.** 625, 641, 689, 699, 869, 1052, 1095, 1211, 1439, 1787, 2074, `run.py` (the comment behind the cap), `verdict.py` four times, `seed_search_ack.json`: `INFERENCE`: all belong to the set of `G4_FREEZE_EDITS_PROPOSAL.md` (E1C, E2A, E6A, E78A, E9A, R29A to R38A), approved by **P-202 (2)**; the freeze row names them one by one. 671 (at most one replaced draw): E10A, P-202 (2), and P-278. 348, 1053 (F1, F3): R32A, R34A, the same. 2085: P-188 with P-210 (3), and today P-290. **Two more in `run.py`, "cap row": P-300, rule 6** (not named here before). Command 4b of `FREEZE_PROCEDURE_R4.md` fills all eight.
 
 ## 5. Texts that are wrong today
 
@@ -108,3 +115,18 @@ The candidate names neither PR3's result nor PR4 nor aiming. The edits P1 to P13
 > §2: "The test that watches which files a real worker opens was to ride on these tours; it was not built. The test without a worker stays."
 
 What follows if one of the five fails is not decided (question 4 in `FREEZE_READINESS_R4.md`); the text must not promise anything there.
+
+## 5. The open places that are left, and what can truthfully stand there (2026-12-31, `PROPOSAL`)
+
+Eleven marks, nine different ones. **Four of them ask for something "at the freeze commit", but they must be filled before that commit exists** (`fill_check.py` refuses it otherwise). So the text can only say what was done just before, or that the outcome stands in the log.
+
+| Mark | When | Proposed words |
+|---|---|---|
+| STATUS, FREEZE ROW | with the user's yes (step 12) | "IN FORCE since the freeze commit (P-NNN)"; "P-NNN". The row goes into the freeze commit itself |
+| DATE (three times) | step 12 | the day |
+| COMMIT LIST | step 12 | "Made by `frozen_commits.py` up to `<RB^>`, the last commit before the patches of the freeze; exit 0. What the freeze commit itself brings are the rows at the end." |
+| PROVENANCE | after step 10 | "30 of 30 plans compiled again, byte for byte the same; all gaps measured again, the same; exit 0 on `<day>`" |
+| SEED SEARCH | step 9 | "5; `<day>`; PASS; `<sha256>`" and, if there is one, every hit that was read by hand |
+| ZERO DIFF | step 9 | "On `<day>`, with the patches of the freeze applied: none of the 45 controller paths differs." Command, before the commit: `git diff --cached --name-only 15f7ade0 -- <CONTROLLER_PATHS of tools/post_pilot_check.py>` prints nothing (`FACT`, tried on the trial state) |
+| REGRESSION | **step 13, after the commit** | "Both run at the freeze commit (P-187 #14 a), so their outcome cannot stand here. It stands in the log, and no planned-fault tour and no scored tour starts before both have passed." No program holds a start back for this; whoever starts must look |
+| REVIEWS | step 12 | the last reader of this text and his word |
