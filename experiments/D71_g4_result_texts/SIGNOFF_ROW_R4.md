@@ -65,4 +65,4 @@ With the patch all three also accept the new row when the record row of section 
 1. That test takes the row from `SIGNOFF_ROW_R4.md` at the commit that the user has agreed to, instead of `acacdb5f`, and asks once that the old row is now refused.
 2. The comments in `g4_freeze.py` (line 45), `s1_compile.sh` (line 126) and `test_d53_registered_list.py` (line 370) name `FREEZE_COMMIT_EDITS.md`, section 2.10, `ad2f1dd7` as the source of the words. They should name this page, section 5.7 of the registration and P-303 (1).
 
-Order: (1) the user agrees to this page; (2) a line in `FREEZE_COMMIT_EDITS.md` points here (the file is not frozen, but it belongs to the freeze package, so he is asked); (3) the patch with the two additions is applied on `g6-robot-update`; (4) only then, and only after a pass and his yes, the row is written.
+Order: (1) the user agrees to this page; (2) a line in `FREEZE_COMMIT_EDITS.md` points here (the file is not frozen, but it belongs to the freeze package, so the user is asked); (3) the patch with the two additions is applied on `g6-robot-update`; (4) only then, and only after a pass and the user's yes, the row is written.

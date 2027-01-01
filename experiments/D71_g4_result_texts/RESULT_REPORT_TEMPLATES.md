@@ -1,6 +1,6 @@
 # How the result of the scored G4 test will be reported
 
-**Written on 2027-01-01, after the freeze (`caa08d32`, P-312) and before any scored or planned-fault tour had flown.** `PROPOSAL`: the user has not seen or approved these texts; only the two passages marked "approved" are his. Nothing here is a result. The scored run is not approved.
+**Written on 2027-01-01, after the freeze (`caa08d32`, P-312) and before any scored or planned-fault tour had flown.** `PROPOSAL`: the user has not seen or approved these texts; only the two passages marked "approved" are the user's own. Nothing here is a result. The scored run is not approved.
 
 ## How to use this page
 
@@ -41,7 +41,7 @@ It stands in every report at the place marked **[FIXED BLOCK]**, whole and in th
 >
 > All limitations: section 12 of the registration.
 >
-> **3. Two limits of the maker are not kept.** Arm A's joint 2 goes to 120 degrees; the maker's data sheet ends at 116 (his robot description, which the model follows, at 120). In the 30 plans: 6 of 153 carries, in 5 tours. Flown (run): {{J2_FLOWN}}. Arm B's wrist turns back after a turn at up to 565 degrees per second; the data sheet allows 180 degrees per second. This is the commanded peak; the real speed in the simulation is not recorded. Flown (run): {{WRIST_FLOWN}}. A real arm could not fly these tours as they are. The user knew both before the freeze (P-303).
+> **3. Two limits of the maker are not kept.** Arm A's joint 2 goes to 120 degrees; the maker's data sheet ends at 116 (its robot description, which the model follows, at 120). In the 30 plans: 6 of 153 carries, in 5 tours. Flown (run): {{J2_FLOWN}}. Arm B's wrist turns back after a turn at up to 565 degrees per second; the data sheet allows 180 degrees per second. This is the commanded peak; the real speed in the simulation is not recorded. Flown (run): {{WRIST_FLOWN}}. A real arm could not fly these tours as they are. The user knew both before the freeze (P-303).
 >
 > **4. The scored sequences were not unknown when the robot was changed.** On 2026-12-24, before aiming was decided, all 30 were planned offline, without simulation, and the turns of the 20 tours without a fault were counted (32 half turns, 88 quarter turns). The count was used in the chances reckoned for the repair and for aiming. Whether aiming would have been added without it cannot be shown. The angles themselves come from other tours, and no rule names a scored tour (registration, section 0, item 12).
 >
