@@ -20,4 +20,4 @@ A packed file that cannot be read, or a list of words that could not be made, is
 
 **To remember:** the script finds only names that stand in WORDS. Put in the names of all persons, accounts and other projects. Four names of branches that exist only on the laptop become public (README); that is for the user's ear.
 
-Tests: 44 passed (28 before); 12 of the 16 new ones fail on the old script.
+Tests: 44 passed (24 before); 12 of the 20 new ones fail on the old script, the other 8 were right before.
