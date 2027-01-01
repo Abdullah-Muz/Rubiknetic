@@ -115,3 +115,16 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 - The licence of the meshes in xarm_ros2 (`package.xml` says "TODO"; `ARTIFACT_BUNDLE_README.md` §2.5).
 - Whether the slim archive of `../REPRODUCE.md` §0.5 (RELEASE_READINESS D4 (b)) is also released; it is a separate
   decision and a separate asset.
+
+## 5. The `g7-*` branches (looked through on 2027-01-01)
+
+Compared file by file with the state after the freeze (`git merge-base`, `git cherry`, blob hashes); where a file differs, the one here was changed later, and the differences were not read line by line. **Nothing that is still right was missing but one sentence,** which is now in `../REPRODUCE.md` §7.3 (row D35). No branch may be deleted: pages on them are cited by name.
+
+| Branch, head | State | What is not on `main`, and why |
+|---|---|---|
+| `g7-integration` `b0fa0ac3` | on `main` (P-276) | – |
+| `g7-repro-guide` `529a798d` | on `main` | – |
+| `g7-package-review` `a11eca3e` | on `main` | – |
+| `g7-verify-fixes` `908c511e` | on `main` | – |
+| `g7-techreport-update` `a6e3c234` | its content is on `main` through `g7-integration`; superseded | the number check of 2026-12-26 (`verify_rows_p229_p267_2026-12-26.py` and its output), replaced by `verify_rows_p229_p275_2026-12-27.py` |
+| `g7-stranger-test` `f716ed50` | what still holds is on `main` through `g7-integration`; the rest is superseded | ten working pages and one draft patch with its builder, 2026-12-22 to 24: questions to the user that have been answered since (P-219 to P-312), merge rehearsals of merges that are done, limits that now stand in the pre-registration §12. Kept as history: the log, D45, D62 and the freeze texts cite some of them on this branch |
