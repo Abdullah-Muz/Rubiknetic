@@ -37,40 +37,45 @@ def _npz(**arrays) -> bytes:
     return f.getvalue()
 
 
-def write_broken(out: Path, e: BaseException, pause=None, phases=(), failed: dict | None = None) -> dict:
+def _say(text: str) -> None:
+    """To stderr, if anybody still reads it: whoever sent the signal may have gone, and then this must not become an error of its own."""
+    try:
+        print(text, file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass
+
+
+def write_broken(out: Path, e: BaseException, pause=None, phases=(), failed: dict | None = None, outside: bool = False) -> dict:
     """What had happened until the tour ended early; gives {file: SHA-256}. Every part by itself: one that cannot be written does not take the others with it. Nothing is overwritten.
-    ``failed`` gets {file: reason} for every part that could not be saved whole; what had been written of it is called ``<file>.incomplete``."""
+    ``failed`` gets {file: reason} for every part that could not be saved whole. Every part is written as ``<file>.incomplete`` and gets its name only when it lies whole on the disk, so a hard kill in the
+    middle leaves nothing that looks whole either. ``outside``: a SIGTERM was the cause, whatever the error is called by now."""
     rec = getattr(e, "record", None) or getattr(pause, "rec", None)
     h = getattr(pause, "h", None)
     text = lambda x: json.dumps(x, indent=1, default=_plain).encode()  # noqa: E731
     parts = {"broken.json": lambda: text({"error": f"{type(e).__name__}: {e}", "where": traceback.format_exception(e), "disturbed_during_a_pause": isinstance(e, NotStill),
                                           "pauses_finished": len(getattr(pause, "rows", None) or [x for x in getattr(pause, "log", []) if "outcome" in x and x["outcome"] != "NOT_STILL"]),
-                                          "record_kept": rec is not None, "no_result": True}),
+                                          "record_kept": rec is not None, "ended_from_outside": bool(outside), "no_result": True}),
              "record_so_far.json": lambda: None if rec is None else text({k: v for k, v in rec.items() if not k.startswith("_")}),
              "trace_so_far.npz": lambda: None if h is None else _npz(tr=np.array(h.trace), phases=np.array(list(phases))),
              "signals_so_far.npz": lambda: None if h is None else _npz(**h.mon.export())}
     kept = {}
     failed = {} if failed is None else failed
     for name, make in parts.items():
-        begun = False
         try:
             raw = make()
             if raw is None:
                 continue
-            with open(Path(out) / name, "xb") as f:
-                begun = True
+            if (Path(out) / name).exists():
+                raise FileExistsError(f"{name} is there already")
+            with open(Path(out) / f"{name}.incomplete", "xb") as f:
                 f.write(raw)
                 f.flush()
                 os.fsync(f.fileno())
+            os.replace(Path(out) / f"{name}.incomplete", Path(out) / name)
             kept[name] = hashlib.sha256(raw).hexdigest()
         except BaseException as x:  # noqa: BLE001  (Ctrl-C too: it ends this part only; the tour is over anyway and its first error goes on)
             failed[name] = f"{type(x).__name__}: {x}"[:300]
-            try:
-                if begun:
-                    os.replace(Path(out) / name, Path(out) / f"{name}.incomplete")
-            except OSError as y:
-                failed[name] += f"; and the rest of it still has the name of a whole file ({type(y).__name__})"
-            print(f"{name} could not be written: {type(x).__name__}: {x}", file=sys.stderr)
+            _say(f"{name} could not be written: {failed[name]}")
     return kept
 
 
@@ -90,32 +95,45 @@ def tour(mod, folder: Path, tid: str, **how):
     the error gets ``kept`` = {"folder", "files": {name: SHA-256}} and goes on. What could not be saved stands in ``kept["not_saved"]`` = {name: reason}; the error is never replaced by another one.
 
     SIGTERM: only in the main thread and only if nobody else has a handler for it. The parts are saved, then the signal is sent once more with its normal effect. So whoever sent it gets what he wanted, and the
-    worker cannot survive it; but nobody gets ``kept``: the folder itself is the trace (REPAIRS_2027-01-01.md, section 4, duty 4)."""
+    worker cannot survive it; but nobody gets ``kept``: the folder itself is the trace (REPAIRS_2027-01-01.md, section 4, duty 4). A signal that comes while the parts are written changes nothing in them. A second
+    one while the tour still runs (the first was swallowed somewhere) ends the process at once. A process that this one has forked ends by the signal as if nothing were installed here."""
     p = getattr(mod, "PAUSE", None)
     if p is not None and (getattr(p, "log", None) or getattr(p, "rec", None) is not None):
         raise RuntimeError("this pause has been used by an earlier tour; every tour needs a new one")
-    asked, mine = [], threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) is signal.SIG_DFL
+    asked, saving, owner, mine = [], [], os.getpid(), threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) is signal.SIG_DFL
 
     def end(*_a):
-        if not asked:                                        # a second one while the parts are written changes nothing
-            asked.append(True)
+        first = not asked
+        asked.append(True)
+        if os.getpid() != owner or not (first or saving):
+            signal.signal(signal.SIGTERM, signal.SIG_DFL)
+            os.kill(os.getpid(), signal.SIGTERM)
+        elif not saving:                                     # while the parts are written it is only noted: none of them gets lost by it
             raise Ended("ended from outside (SIGTERM)")
     try:
         if mine:
             signal.signal(signal.SIGTERM, end)
-        return mod.scored_tour(**how)
+        good = mod.scored_tour(**how)
+        saving.append(True)
+        return good
     except BaseException as e:
+        saving.append(True)
         kept, failed = {}, {}
         try:
             d = _new_folder(folder, tid)
-            kept = {"folder": str(d), "files": write_broken(d, e, mod.PAUSE, mod.HO.PHASES, failed)}
+            kept = {"folder": str(d), "files": write_broken(d, e, mod.PAUSE, mod.HO.PHASES, failed, bool(asked))}
         except BaseException as x:  # noqa: BLE001
             failed["everything"] = f"{type(x).__name__}: {x}"[:300]
         e.kept = {**kept, **({"not_saved": failed} if failed else {})}
         raise
     finally:
         if mine:
-            signal.signal(signal.SIGTERM, signal.SIG_DFL)
+            if signal.getsignal(signal.SIGTERM) is end:      # somebody else's, installed meanwhile, stays
+                signal.signal(signal.SIGTERM, signal.SIG_DFL)
             if asked:
-                sys.stderr.flush()
+                try:
+                    sys.stderr.flush()
+                except (OSError, ValueError):
+                    pass
+                signal.signal(signal.SIGTERM, signal.SIG_DFL)
                 os.kill(os.getpid(), signal.SIGTERM)

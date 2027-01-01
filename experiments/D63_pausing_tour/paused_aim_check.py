@@ -5,7 +5,8 @@ judges do not look at the angles at all. Here the whole list of operations is pu
 about exactly that list. A tour without a pause is the special case without entries: then angles and places are judged as by G4's ``criteria._aim_failures`` (a test compares them).
 
 Since the second reading (2027-01-01, R1, R5, R7) also: what was flown must be what the list explains (``flown``, for every tour; G4 looks at that in other criteria, so this is stricter and stays so: the list
-is made from the record here), and in a paused tour the entries must be numbered without a gap and their steps must follow on each other (``in_order``, with the pause's own book-keeping ``whereabouts.py``).
+is made from the record here), and in a paused tour the entries must be numbered without a gap and their steps must follow on each other (``in_order``, with the pause's own book-keeping ``whereabouts.py`` and,
+since the closing reading, a second time with ``by_operations``, which shares nothing with it).
 
   problems(record, plan_bytes) -> []           nothing wrong; otherwise one sentence for each thing that is. NOT_CHECKABLE is a failure, never a pass
   expected_of_record(record, plan_bytes)       the angles, or None: the same form as ``aim_check.expected_of_file``, for a judge that wants to hand them to G4's ``criteria`` as ``aim_angles``
@@ -19,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -102,11 +104,57 @@ def flown(rec: dict, ops: list) -> list[str]:
         out.append(f"turns flown: {have}; the first {done} operations of the list have {must}")
     if stop is None and (left or done != len(known)):
         out.append(f"the tour ended without a stop after {done} operations; the list has {len(known)}, and {len(left)} pauses without an entry")
+    if stop is not None and stop["op"] != done:
+        out.append(f"the tour stopped at operation {stop['op']}, but {done} operations are said to be done")
     if stop is not None and left:
         last = (rec.get("pauses") or [{}])[-1]
         if stop["op"] > left[0] or (stop["op"] == left[0] and (last.get("op") != left[0] or last.get("outcome") in WENT_ON)):
             out.append(f"the tour stopped at operation {stop['op']}, and the pause at place {left[0]} has no entry that says so")
     return out
+
+
+_V = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1), "-z": (0, 0, -1)}
+_CUBE = {"U": "+x", "D": "-x", "R": "+y", "L": "-y", "B": "+z", "F": "-z"}                            # where each face lies at the start
+_START = "COAX-p97:n-x:y+y"                                  # arm A's grasp at the start
+_JOINTS_RAD = 0.2                                            # as G4's plan gate G5 (check_plans.py, P-195) and the pause itself; in the stored plans the difference is 0.000
+
+
+def by_operations(ops: list) -> str | None:
+    """The same question as ``Where.follow``, answered a second time from the COMPILED operations alone: their grasps, the rotation of each carry (``Qc``), side and face of each turn, and arm A's joints, which must
+    begin each way where the way before has ended (two parts with the same words in the wrong order differ only there). It shares neither program nor
+    data (``steps``) with ``whereabouts.py``, which the pause itself uses, so a fault there does not hide itself here. ``ops``: without pauses."""
+    def turned(Q, v):
+        return tuple(int(round(sum(Q[r][c] * v[c] for c in range(3)))) for r in range(3))
+    holder, grasp, lies, pads, roll = "A", _START, {f: _V[s] for f, s in _CUBE.items()}, "y", 0
+    stands = None                                            # arm A's joints, as soon as an operation has said them
+    for i, o in enumerate(ops):
+        if o["op"] in ("carry", "a_receive"):
+            c = o["plan"]["chosen"]
+            begins = o["plan"]["qA_start"] if o["op"] == "a_receive" else c["waypoints"][0]
+            off = 0.0 if stands is None else max(abs(x - y) for x, y in zip(begins, stands, strict=True))
+            if not off <= _JOINTS_RAD:
+                return f"operation {i} ({o['op']}) begins {off:.3f} rad away from where arm A stands"
+            stands = c["waypoints"][-1] if o["op"] == "carry" else [g + 2 * math.pi * round((p - g) / (2 * math.pi)) for p, g in zip(c["q_app"], c["q_grasp"], strict=True)]
+        k, a, b = o["op"], o.get("A_gid"), o.get("B_gid")
+        if (holder, grasp) != (("B", b) if k == "a_receive" else ("A", a) if k in ("turn", "b_receive") else ("A", grasp)):
+            return f"operation {i} ({k}) does not begin with arm {holder} holding the cube in {grasp}"
+        axis = "y" if k == "turn" else b[-1] if k == "b_receive" else pads
+        roll, pads = roll + 90 * (axis != pads), axis
+        if roll > 180:
+            return f"operation {i} ({k}): arm B's last joint would be rolled by {roll} degrees"
+        if k == "turn":
+            if lies[o["move"][0]] != _V[o["side"]]:
+                return f"operation {i}: face {o['move'][0]} does not lie on side {o['side']}"
+            roll = 0
+        elif k == "carry":
+            old, new = ([_V[x[1:]] for x in g.split(":")[1:]] for g in (grasp, a))
+            Q = o["plan"]["Qc"]
+            if [turned(Q, v) for v in old] != new:
+                return f"operation {i}: the carry does not bring the hand from {grasp} to {a}"
+            lies, grasp = {f: turned(Q, v) for f, v in lies.items()}, a
+        else:
+            holder, grasp = ("B", b) if k == "b_receive" else ("A", a)
+    return None
 
 
 def in_order(rec: dict, plan_bytes: bytes) -> list[str]:
@@ -118,13 +166,16 @@ def in_order(rec: dict, plan_bytes: bytes) -> list[str]:
     if at != sorted(at):
         out.append(f"the pauses do not follow each other in time (steps_before {at})")
     first = real(json.loads(plan_bytes)["ops"])
-    for name, s, o in [("the plan file", steps, first), *((f"pause {n}", e["plan"].get("steps") or [], real(e["plan"]["ops"])) for n, e in enumerate(pauses) if e.get("outcome") in WENT_ON)]:
+    parts = [("the plan file", steps, first), *((f"pause {n}", e["plan"].get("steps") or [], real(e["plan"]["ops"])) for n, e in enumerate(pauses) if e.get("outcome") in WENT_ON)]
+    for name, s, o in parts:
         why = operations_differ(s, o)
         if why:
             return [*out, f"NOT_CHECKABLE: the steps of {name} are not those of its operations, so the order cannot be looked at ({why})"]
         steps += s if s is not steps else []
-    why = Where().follow(steps)[1]
-    return [*out, f"the parts of the plan do not follow on each other: {why}"] if why else out
+    for who, why in (("", Where().follow(steps)[1]), (" (from the operations alone)", by_operations([x for _, _, o in parts for x in o]))):
+        if why:
+            out.append(f"the parts of the plan do not follow on each other{who}: {why}")
+    return out
 
 
 def gaps(ops: list) -> tuple[list, list]:
