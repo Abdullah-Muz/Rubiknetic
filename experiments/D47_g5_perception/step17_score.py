@@ -7,7 +7,8 @@ import json
 import sys
 from pathlib import Path
 
-sys.modules["mujoco"] = None
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
 import numpy as np  # noqa: E402
 
 from rubiknetic.perception import edge_pose as EP  # noqa: E402

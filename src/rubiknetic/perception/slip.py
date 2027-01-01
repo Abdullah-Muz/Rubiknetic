@@ -2,8 +2,12 @@
 experiments/D47_g5_perception/STEP18_PROTOCOL.md; rules from PHASE_5_G5_PREREGISTRATION_DRAFT_v2_1.md sections 2.3 and 2.4).
 numpy only; nothing in the package imports this module.
 
-Input per check point: grasp number, cube pose estimated from images (or None), COMMANDED pose of the holding gripper, and an
+Input per check point: grasp number, cube pose estimated from images (or None), pose of the holding gripper, and an
 identity of the images used. No simulator value is an input.
+
+The pose of the gripper is the one worked out from the JOINT ANGLES at that check point, at every check point. Until 2026-12-31 this
+text said "commanded". Since arm A aims (P-289) its hand stands up to 1 deg beside the plan and the cube goes with it, so the planned
+pose at one check point and the real one at another would look like a turn of the cube that is none. The code is unchanged.
 
 Measure: the cube pose in the gripper frame, compared with the first valid check point of the same grasp (the reference).
 Flag: the cube centre moved by more than ``flag_mm`` or the cube turned by more than ``flag_deg``.
@@ -38,7 +42,7 @@ class SlipConfig:
 @dataclass(frozen=True)
 class CheckPoint:
     grasp: int
-    gripper: tuple                       # (R, t) commanded gripper pose in the robot base frame
+    gripper: tuple                       # (R, t) gripper pose from the joint angles, robot base frame
     cube: tuple | None                   # (R, t) from images in the same frame; None: no pose
     images: str                          # identity of the images behind ``cube``
 

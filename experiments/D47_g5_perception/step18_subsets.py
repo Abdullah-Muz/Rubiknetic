@@ -11,7 +11,8 @@ import json
 import sys
 from pathlib import Path
 
-sys.modules["mujoco"] = None
+if __name__ == "__main__":                                               # as a program only: an import must not switch MuJoCo off for others
+    sys.modules["mujoco"] = None
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 POSES = HERE / "out" / "step18_subsets_poses.json"

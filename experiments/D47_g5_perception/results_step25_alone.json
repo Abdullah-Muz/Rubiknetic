@@ -1,0 +1,137 @@
+{
+ "status": "UNSCORED DEVELOPMENT (D47 step 25), one picture at a time, true cameras, spent pictures",
+ "0.0": {
+  "R1": {
+   "pictures": 224,
+   "along_mm_median": 0.583,
+   "along_mm_per_camera": [
+    0.882,
+    0.742,
+    -0.091,
+    1.417
+   ],
+   "along_mm_90_pct": 2.327,
+   "across_mm_median": 0.121,
+   "distance_mm": 595
+  },
+  "R5": {
+   "pictures": 213,
+   "along_mm_median": 0.595,
+   "along_mm_per_camera": [
+    0.934,
+    0.117,
+    0.105,
+    1.449
+   ],
+   "along_mm_90_pct": 2.216,
+   "across_mm_median": 0.106,
+   "distance_mm": 593
+  },
+  "R6-0": {
+   "pictures": 219,
+   "along_mm_median": 0.729,
+   "along_mm_per_camera": [
+    0.876,
+    0.863,
+    0.185,
+    1.428
+   ],
+   "along_mm_90_pct": 1.955,
+   "across_mm_median": 0.094,
+   "distance_mm": 589
+  },
+  "R6-1": {
+   "pictures": 209,
+   "along_mm_median": 0.445,
+   "along_mm_per_camera": [
+    0.977,
+    -0.062,
+    -0.204,
+    1.176
+   ],
+   "along_mm_90_pct": 2.351,
+   "across_mm_median": 0.109,
+   "distance_mm": 596
+  },
+  "R6-2": {
+   "pictures": 233,
+   "along_mm_median": 0.731,
+   "along_mm_per_camera": [
+    1.201,
+    0.668,
+    0.044,
+    1.57
+   ],
+   "along_mm_90_pct": 2.192,
+   "across_mm_median": 0.104,
+   "distance_mm": 593
+  }
+ },
+ "0.78": {
+  "R1": {
+   "pictures": 224,
+   "along_mm_median": 0.133,
+   "along_mm_per_camera": [
+    0.206,
+    0.233,
+    -0.204,
+    0.454
+   ],
+   "along_mm_90_pct": 1.758,
+   "across_mm_median": 0.087,
+   "distance_mm": 595
+  },
+  "R5": {
+   "pictures": 213,
+   "along_mm_median": 0.062,
+   "along_mm_per_camera": [
+    0.135,
+    0.202,
+    -0.192,
+    0.277
+   ],
+   "along_mm_90_pct": 1.454,
+   "across_mm_median": 0.082,
+   "distance_mm": 593
+  },
+  "R6-0": {
+   "pictures": 219,
+   "along_mm_median": 0.092,
+   "along_mm_per_camera": [
+    0.042,
+    0.315,
+    -0.062,
+    0.301
+   ],
+   "along_mm_90_pct": 1.189,
+   "across_mm_median": 0.075,
+   "distance_mm": 589
+  },
+  "R6-1": {
+   "pictures": 209,
+   "along_mm_median": 0.017,
+   "along_mm_per_camera": [
+    0.283,
+    -0.398,
+    -0.244,
+    0.047
+   ],
+   "along_mm_90_pct": 1.773,
+   "across_mm_median": 0.084,
+   "distance_mm": 596
+  },
+  "R6-2": {
+   "pictures": 233,
+   "along_mm_median": 0.083,
+   "along_mm_per_camera": [
+    0.174,
+    0.102,
+    -0.1,
+    0.303
+   ],
+   "along_mm_90_pct": 1.253,
+   "across_mm_median": 0.081,
+   "distance_mm": 593
+  }
+ }
+}

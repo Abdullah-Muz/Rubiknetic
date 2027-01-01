@@ -1,0 +1,16 @@
+2026-12-24T21:09:07Z START trial --approval P-232
+2026-12-24T21:09:27Z END trial exit 1
+2026-12-24T22:18:55Z START trial --approval P-232 P-235
+2026-12-24T22:19:14Z END trial exit 0
+2026-12-24T22:19:28Z START walk --approval P-232 P-235
+2026-12-24T22:21:49Z END walk exit 0
+2026-12-24T22:22:26Z START set-a --approval P-232 P-235 --looked --reader-agreed a164a408
+2026-12-24T22:25:08Z END set-a exit 0
+2026-12-24T22:25:21Z START fit-a --approval P-232 P-235
+2026-12-24T22:26:41Z END fit-a exit 0
+2026-12-24T22:27:16Z START set-b --approval P-232 P-235
+2026-12-24T22:29:46Z END set-b exit 0
+2026-12-24T22:29:54Z START fit-ab --approval P-232 P-235
+2026-12-24T22:32:27Z END fit-ab exit 0
+2026-12-24T22:32:41Z START score --approval P-232 P-235
+2026-12-24T22:34:05Z END score exit 0

@@ -64,9 +64,12 @@ def _box(o, d, lo, hi):
     return np.where((s <= f.min(-1)) & (s > 0), s, np.inf), k
 
 
-def cast(cam: Camera, R, t, Rgc, tgc, light, cover=None, cube: bool = True, ss: int = 3) -> np.ndarray:
+def cast(cam: Camera, R, t, Rgc, tgc, light, cover=None, cube: bool = True, ss: int = 3, size=None,
+         shade: bool = True, fingers: bool = True, gain: float = 1.0) -> np.ndarray:
     """uint8 image. ``R, t``: true cube pose; ``Rgc, tgc``: pose of the occluder frame (the nominal cube place in the gripper);
-    ``cover``: extra covered box in cube coordinates (failure case F1)."""
+    ``cover``: extra covered box in cube coordinates (failure case F1); ``size``: (H, W) of a cut-out whose camera is given; ``gain``:
+    exposure."""
+    H, W = size or (globals()["H"], globals()["W"])
     R, t, Rgc, tgc = (np.asarray(x, float) for x in (R, t, Rgc, tgc))
     img = np.full((H, W, 3), 0.62) + 0.12 * (np.arange(H)[:, None, None] / H)
     c, z = cam.project(t[None])
@@ -91,9 +94,9 @@ def cast(cam: Camera, R, t, Rgc, tgc, light, cover=None, cube: bool = True, ss: 
         j = [x for x in range(3) if x != a]
         m = hit & (k == a) & (np.sign(p[..., a]) == np.sign(nor[i, a]))
         m &= (np.abs(p[..., j] - cen[i, j]) <= DESIGN.sticker_half).all(-1)
-        sub[m] = np.array(COLOURS[f]) * (0.5 + 0.42 * max(0.0, float((R @ nor[i]) @ light)))
+        sub[m] = np.array(COLOURS[f]) * (0.5 + 0.42 * max(0.0, float((R @ nor[i]) @ light)) if shade else 0.9)
     dg, og = dirs @ Rgc, (cam.pos - tgc) @ Rgc
-    for lo, hi in FINGERS:
+    for lo, hi in FINGERS if fingers else ():
         s, kb = _box(og, dg, lo, hi)
         m = s < depth
         sub[m] = (0.30 + 0.05 * kb[m])[:, None]
@@ -102,7 +105,7 @@ def cast(cam: Camera, R, t, Rgc, tgc, light, cover=None, cube: bool = True, ss: 
         s, _ = _box(o, d, *cover)
         sub[s < depth] = 0.45
     img[v0:v1, u0:u1] = sub.reshape(v1 - v0, ss, u1 - u0, ss, 3).mean((1, 3))
-    return np.rint(np.clip(img, 0, 1) * 255).astype(np.uint8)
+    return np.rint(np.clip(gain * img, 0, 1) * 255).astype(np.uint8)
 
 
 def s1_set(seed: int, case: str = "ok", level: str = "nominal", n_pose: int = 20, ss: int = 3) -> dict:

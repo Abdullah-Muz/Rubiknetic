@@ -1,0 +1,12 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_wt_g5_perception_kickoff/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+R6/2/2/0 renders 4
+R6/2/2/1 renders 8
+R6/2/2/2 renders 12
+R6/2/2/3 renders 16
+R6/2/2/4 renders 20
+R6/2/2/5 renders 24
+R6/2/2/6 renders 28
+R6/2/2/7 renders 32

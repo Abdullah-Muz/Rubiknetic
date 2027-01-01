@@ -1,0 +1,75 @@
+{
+ "status": "REHEARSAL (D47 step 23): no render, no reading of R1 or R5",
+ "steps": {
+  "render": {
+   "tests": {
+    "160, 32 and 32 pictures": true,
+    "poses in order": true,
+    "the planned poses are rendered (0.02 mm)": true,
+    "one grasp in all parts": true,
+    "the first poses again: same gripper, same cube": true,
+    "nothing moved: same pictures": true,
+    "only the named camera is moved, by the named way": true,
+    "and only its pictures change": true,
+    "T5 is the state of the trial": true
+   },
+   "seconds": 62,
+   "rss_mb": 530,
+   "commit": "507e9621ff06c153c1564c2671ea6a76d64c04cf"
+  },
+  "verdict": {
+   "tests": {
+    "it ends with a verdict and saves it": true,
+    "every test of d5 gave a number": true,
+    "arms are called not measured": true,
+    "d3 stands beside it": true,
+    "the pictures shown again are compared": true,
+    "no second verdict": true,
+    "the second verdict has the calibration of the first": true
+   },
+   "seconds": 208,
+   "rss_mb": 391,
+   "commit": "507e9621ff06c153c1564c2671ea6a76d64c04cf",
+   "pictures_to_verdict_seconds": 204,
+   "parts_seconds": {
+    "load": 81,
+    "fit": 107,
+    "d5": 12
+   }
+  },
+  "moved": {
+   "tests": {
+    "it ends with a verdict and saves it": true,
+    "every test of d5 gave a number": true,
+    "arms are called not measured": true,
+    "d3 stands beside it": true,
+    "the pictures shown again are compared": true,
+    "no second verdict": true,
+    "the second verdict has the calibration of the first": true
+   },
+   "seconds": 204,
+   "rss_mb": 392,
+   "commit": "507e9621ff06c153c1564c2671ea6a76d64c04cf",
+   "pictures_to_verdict_seconds": 203,
+   "parts_seconds": {
+    "load": 74,
+    "fit": 112,
+    "d5": 14
+   }
+  },
+  "score": {
+   "tests": {
+    "the four lines are measured": true,
+    "an outcome is named": true,
+    "the plan's camera lines stand beside it": true,
+    "R1 is named": true,
+    "the moved camera: a camera that did not move is not called noticed": true,
+    "the folder is deleted": true
+   },
+   "seconds": 99,
+   "rss_mb": 464,
+   "commit": "507e9621ff06c153c1564c2671ea6a76d64c04cf"
+  }
+ },
+ "ok": true
+}
