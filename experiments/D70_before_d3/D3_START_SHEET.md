@@ -16,6 +16,14 @@ The question, word for word (`LOG_ROW_DRAFT.md`):
 
 > May I start the five practice tours with planned faults (D-3) in the Rubiknetic project, with the frozen program, on this laptop in a window of its own? It is about six hours of computing, up to ten beside other work. There is one tour for each of the five faults, so they show that nothing breaks, not how often the robot handles a fault, and they do not count for the final test. First I make the five plans. If in one of them something touches or comes closer than 5 mm, I stop and ask you, and no plan is exchanged. A tour that is interrupted is flown again, a finished one never; after six starts, or two breaks in the same tour that did not clearly come from outside, I stop. If a tour fails, the final test does not start; we find the cause, then you choose, as you have decided already. Before every start a program checks that nothing that flies or judges has changed since the freeze.
 
+**To be said in the same message, beside the question** (`PROPOSAL` of the second reader; the question and the row stay as they are):
+- No planned-fault tour has flown with today's robot. By twist alone one of the five fails with a chance of roughly 5 to 10 % (`INFERENCE`, readings page, section 3); whether the robot handles the faults is not in that number. **Any failure holds the final test back,** and if the robot's program then has to change, a new practice round and a new freeze come first.
+- The five sequences are not new: their seeds were flown before, with other plans.
+- A plan that cannot be made, fails its check or has no place for its fault comes back to the user, too.
+- A break caused by our own program is told, but does not count as a failure if the tour passes afterwards; in the final test one such crash ends the test. Whether it should weigh more here is open (question 8).
+- The yes also settles questions 2, 3 and 7 of the readings page: the 5 mm stop, up to six starts, and a stricter check than decided before.
+- Two windows stay open (tours and recorder); every start needs the internet. Plans, records and logs go to the public repository, branch `g4-d3-run`.
+
 **Plain yes:** yes, ok, okay, approved, go ahead, do it, start it, also two joined ("yes, go ahead"). Anything else, for example "yes you may" or "sure": ask again; never change what he said.
 
 **The row. It goes directly behind the row P-15, as the LAST row of the table; behind P-312 it is refused (READINESS, finding 1).** Letter by letter; replace only `P-NNN`, `<DATE>` (twice: question, decision) and `<ANSWER>`. No bold and no brackets in the last field.
@@ -28,7 +36,7 @@ The question, word for word (`LOG_ROW_DRAFT.md`):
 ```
 python -B experiments/E9_scored_g4/fault_smoke_d3/approval.py start P-NNN --log docs/DECISION_LOG.md
 ```
-It must print the freeze commit, `caa08d32...`; with a gaps row add `--gaps-row P-MMM`. Words that end the approval: D-3, planned fault, fault tours, practice tours, 28135/37/39/41/43, TF1 to TF5, `caa08d3`, the row's own number. A note about D-3 itself begins `**D-3, for information only:**` and has the status `RECORDED`.
+It must print the freeze commit, `caa08d32...`; with a gaps row add `--gaps-row P-MMM`. Words that end the approval: D-3, planned fault, fault tours, practice tours, 28135/37/39/41/43, TF1 to TF5, `caa08d3`, the row's own number. **The gate table below the decisions counts, too:** it stands behind every row. If its line on G4 is brought up to date (it is out of date since December), it must not say "planned-fault", "practice tours", D-3 or `caa08d3`, whether that is done before or after the start row; "practice round 4" and "frozen (P-312)" are harmless. A note about D-3 itself begins `**D-3, for information only:**` and has the status `RECORDED`.
 
 ## 3. The steps
 
@@ -69,7 +77,7 @@ git push origin g4-d3-run
 | `another simulation ... is running` | wait for it; the lines below name it |
 | `changed since the freeze`, `since round 4 has flown`, `round 4 flew with` | not the frozen code or other versions. Do not repair; back to the coordinator |
 | `... exists; nothing is written over` in step 3 | the plans were broken off. In WSL, in the clone: `rm -rf experiments/D28_g4_planner/results/compiled/smoke_d3; rm -f experiments/D28_g4_planner/results/compile_smoke_d3_k8x568.json experiments/E9_scored_g4/fault_smoke_d3/compiler_commit.txt experiments/E9_scored_g4/fault_smoke_d3/plan_check.json`, same line again. **Only if no five finished plans are there and nothing was committed.** The same draw gives the same plan |
-| step 3 ends with `No plan is at fault` (exit 3) | the compiler gave no sign for an hour (its worker was killed), or `AN ERROR OF OUR OWN`. The line says what to remove; same line again; tell the user. Very busy laptop: `... -- env D3_SILENT_S=7200 bash experiments/...` |
+| step 3 ends with `No plan is at fault` (exit 3) | the compiler gave no sign for an hour (its worker was killed), or `AN ERROR OF OUR OWN`. The line says what to remove; same line again; tell the user. Very busy laptop: `... -- env D3_SILENT_S=7200 bash experiments/...` (whole seconds, 3600 or more) |
 | `a plan fails the plan gate`, or a plan cannot be made | the user; no other draw |
 | `STOP, THE USER DECIDES` | commit and push the gaps, then the second question and row (`LOG_ROW_DRAFT.md`, 2), **also behind P-15 and behind the start row**; then `--gaps P-MMM` in every start |
 | `starts.py: ... JSONDecodeError` | a torn last line after a power cut: the lines under "A torn line" in the run card, then the same line again; the report says so |

@@ -1,7 +1,8 @@
 """STAND-IN for compile_batch.py in the dry run: lays down made-up plans and the summary, or behaves as DRY_COMPILE says. No planner.
-  ok       five plans | silent   three plans, then its worker is gone and it waits for ever | own_error   one plan broke off with an error of our own; compile_batch.py still ends with 0 | bad_gate   five plans, one with the wrong gate"""
+  ok       five plans | silent   three plans, then its worker is gone and it waits for ever | deaf   the same, and it does not listen to SIGTERM | own_error   one plan broke off with an error of our own; compile_batch.py still ends with 0 | bad_gate   five plans, one with the wrong gate"""
 import json
 import os
+import signal
 import sys
 import time
 from pathlib import Path
@@ -17,7 +18,9 @@ import run as R  # noqa: E402
 keep.mkdir(parents=True)
 for j, (n, tid) in enumerate(zip(draws, ("s28173", "s28174", "s28175", "s28176", "s28177"), strict=True)):
     moves = R.scramble_string(n)
-    if what == "silent" and j == 3:
+    if what in ("silent", "deaf") and j == 3:
+        if what == "deaf":
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
         print("waiting", flush=True)
         time.sleep(90)                                                             # the real one waits for ever
     if what == "own_error" and j == 2:

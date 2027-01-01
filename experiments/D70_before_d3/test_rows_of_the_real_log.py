@@ -61,6 +61,26 @@ def test_what_other_work_may_not_write_while_d3_is_open():
     assert word(above, [STEP13, "| P-9003 | **G5:** table read. Not approved: the scored run. | RECORDED |"], p15, [start("P-9002")], below) == FREEZE
 
 
+def test_the_row_of_the_start_sheet_is_the_draft_with_the_freeze_commit():
+    sheet = (REPO / "experiments/D70_before_d3/D3_START_SHEET.md").read_text(encoding="utf-8")
+    (row,) = [x for x in sheet.splitlines() if x.startswith("| P-NNN | **D-3 may be started")]
+    (asked,) = [x[2:] for x in sheet.splitlines() if x.startswith("> May I start the five practice tours")]
+    assert row == A.draft("P-NNN").replace("<FREEZE>", FREEZE) and f'Question, <DATE>: "{asked}" Answer:' in row
+
+
+def test_the_gate_table_stands_behind_every_row_and_can_end_the_approval():
+    above, p15, below = log_of_the_freeze()
+    at = next(i for i, x in enumerate(below) if x.startswith("| G4 "))
+
+    def says(text):
+        return word(above, [STEP13], p15, [start("P-9002")], [*below[:at], f"| G4 Bimanual autonomy | **IN PROGRESS, NOT PASSED.** {text} |", *below[at + 1:]])
+    for bad in ("Frozen in `caa08d32`.", "Neither the planned-fault practice tours nor the scored run has flown.", "D-3 comes next."):
+        assert "later than P-9002" in says(bad), bad
+    assert says("Rules and robot program frozen (P-312); practice round 4 passed 10 of 10 (P-287); the scored run has not flown.") == FREEZE
+    for page in ("experiments/E9_scored_g4/fault_smoke_d3/RUN_CARD.md", "experiments/D70_before_d3/D3_START_SHEET.md"):
+        assert "The gate table below the decisions counts, too" in (REPO / page).read_text(encoding="utf-8")
+
+
 if __name__ == "__main__":
     try:
         print("this row lets D-3 start at", A.freeze_commit(Path(sys.argv[1]).read_text(encoding="utf-8"), sys.argv[2]))

@@ -104,7 +104,7 @@ def broke_off(starts: Path, trials: list) -> list:
     fault, out = {t["tid"]: t["fault"] for t in trials}, []
     for x in (json.loads(y) for y in starts.read_text(encoding="utf-8").splitlines() if y.strip()) if starts.is_file() else ():
         if x.get("what") == "closed" and x["cause"] not in ("complete", "planned"):
-            out.append(f"start {x['k']}, {x['tour']} {fault.get(x['tour'])}: {x['cause']}" if x.get("tour") else f"start {x['k']}, no tour open: {x['cause']}")
+            out.append(f"start {x.get('k', '?')}, {x['tour']} {fault.get(x['tour'], '(not in the list)')}: {x['cause']}" if x.get("tour") else f"start {x.get('k', '?')}, no tour open: {x['cause']}")
     return out
 
 

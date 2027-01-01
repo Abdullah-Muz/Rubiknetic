@@ -725,6 +725,23 @@ def test_every_start_that_broke_off_is_told(tmp_path):
     assert RD.broke_off(f, ts) == ["start 1, s28139 TF3: inside", "start 2, no tour open: not known"]    # also after the last tour
 
 
+def test_a_line_of_the_starts_with_a_gap_does_not_cost_the_reading(tmp_path):
+    """Told, never counted: what is only told must not break off a reading that the words above do not need it for (causes() never asked for the number)."""
+    f = tmp_path / "starts.jsonl"
+    f.write_text('{"what": "closed", "cause": "inside", "tour": "s1"}\n\n{"what": "closed", "cause": "outside: window"}\n{"what": "end"}\n')
+    assert RD.causes(f) == {"s1": ["inside"]} and RD.broke_off(f, [{"tid": "s28139", "fault": "TF3"}]) == ["start ?, s1 (not in the list): inside", "start ?, no tour open: outside: window"]
+    f.write_text("")
+    assert RD.causes(f) == {} and RD.broke_off(f, []) == []
+
+
+@pytest.mark.parametrize("limit, word", [("2h", "whole seconds only"), ("-5", "whole seconds only"), ("3600.5", "whole seconds only"), ("0", "3600 or more"), ("1800", "3600 or more"), ("7200", ""), ("", "")])
+def test_the_limit_for_a_silent_compiler_cannot_end_a_healthy_one(limit, word):
+    """Before, "2h" meant 2 looks, and 0 none: a healthy compiler was ended within minutes. Asked before everything else; here the script then stops because this is not its clone."""
+    e = {k: v for k, v in os.environ.items() if not k.startswith(("PR4_", "D3_"))}
+    r = subprocess.run(["bash", str(HERE / "compile_plans.sh"), "--approval", "P-0"], env={**e, "D3_SILENT_S": limit}, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 2 and ("D3_SILENT_S" in r.stderr and word in r.stderr if word else "REFUSED" in r.stderr and "D3_SILENT_S" not in r.stderr), r.stderr
+
+
 def test_known_differences_between_the_judges():
     """What is left after the repair of the second judge (2a50f194, cc6dd7b2): D3_READINGS_BEFORE_RUN.md, section 5. If one of these lines fails, a judge has been changed: change the page too."""
     def unseen(log):
@@ -1084,6 +1101,10 @@ def test_whole_way_the_plans(clone):
         os.killpg(p.pid, signal.SIGINT)                                                              # Ctrl-C still reaches the compiler, and the limit does not outlive it
         said += p.communicate(timeout=60)[0]
         assert p.returncode not in (0, 3) and "An interrupted run: remove" in said and "no sign" not in said, said
+        away()
+        t = datetime.datetime.now()
+        code, text = go(d, "compile_plans.sh", DRY_COMPILE="deaf", D3_SILENT_S="2", D3_SILENT_POLL_S="0.5")           # it would wait 90 s; killed after 10 more
+        assert code == 3 and "no sign of the compiler for 2 seconds" in text and (datetime.datetime.now() - t).total_seconds() < 80, text
         away()
         code, text = go(d, "compile_plans.sh", DRY_COMPILE="own_error")
         assert code == 3 and "AN ERROR OF OUR OWN" in text and "MemoryError()" in text and "fails the plan gate" not in text and left() == {"compiler_commit.txt"}, text
