@@ -34,7 +34,7 @@ No check was made weaker. No program of the path was changed.
 
 ## 2. The real fault: the guarded compiler could not start
 
-The compiler of G6 runs in a closed process that gets only the files of a list, each with its checksum (`results/g6_compiler_files_2026-12-25.json`). `c243e622` changed one of them, `d49_readonly.py`, and the list kept the old checksum. Since then every start ended with "is missing or not the pinned file". **It fails closed: nothing wrong could have been compiled, but nothing at all either.** Six files of tests said so: `compiler_start` (3), `compiler_reach` (1), `compile_one` (1), `compile_long` (1), `mujoco_tiny` (8); nobody had run them.
+The compiler of G6 runs in a closed process that gets only the files of a list, each with its checksum (`results/g6_compiler_files_2026-12-25.json`). `c243e622` changed one of them, `d49_readonly.py`, and the list kept the old checksum. Since then every start ended with "is missing or not the pinned file". **It fails closed: nothing wrong could have been compiled, but nothing at all either.** Five test files said so: `compiler_start` (3), `compiler_reach` (1), `compile_one` (1), `compile_long` (1), `mujoco_tiny` (8); nobody had run them.
 
 Repair: the new checksum in the list, as the test itself asks ("make its hash new, and look whether it loads other files"). Looked at: the change adds one path and one function, `aim_check()`, which loads G4's `aim_check.py` only when it is called; the compiler's programs do not call it. So no further file belongs on the list. All other checksums on it are right.
 
