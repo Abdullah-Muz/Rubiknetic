@@ -327,3 +327,65 @@ If instead a version is "added openly", this must be decided **before** the new 
 3. How often three carries in one grasp occur in made-up plans: their usual slides alone could pass 4 mm.
 
 **Is this the final version for `test_d59_loop.py`? Not yet** (`PROPOSAL`, before the tests of phase 2). V1 and V3 change the detector, the scorers and the record format, which that test runs through. They should be repaired first, or the run would have to be repeated.
+
+# Revision 10, and all tests but one (2026-12-24, `86640df6..dedadccf`)
+
+Same reviewer, nothing repaired. DEVELOPMENT; UNSCORED; NOT IN FORCE. `FACT` unless marked. This is phase 2.
+
+**In short:** V1 to V7 are closed. All tests except `tests/test_d59_loop.py` pass on this version. **It is good enough to be the final version for the one approved run of that file.**
+
+## V1 to V7
+
+| | State |
+|---|---|
+| V1 | closed: the whole way is measured first and needs no table |
+| V2 | accepted and written into the row. **My case was wrong as a case:** with the mean slides the cube is at 3.95 mm and passes. The finding holds only from the largest slides seen |
+| V3 | closed: `whole_mm`, `whole_deg` in the record and in the simulator's log; both scorers compare them and report a missed cube over the line |
+| V4 | closed: file and hash of the robot come from the executor, stand in the manifest and are compared by runner, verdict and re-scorer; five more programs and the cube's model are named |
+| V5 | closed: a lost cube, or a carry stopped by the loss rule, is a FAIL and is named |
+| V6 | closed: commit, versions and robot from the run's manifest, programs from git, hold and fault from the record; the "next ten" can be counted. Not tried by me on real records |
+| V7 | closed as a rule: two ways, chosen before the records are opened; without a passed test the table is not used in S7 |
+
+The new hash of the table (`25680295...`) is the one in the tool and on the page. The question for the user now names the other way, his earlier answer, and that 4 mm is not a tested limit.
+
+**What still rests on trust:** the executor says itself which robot it loads. That is a duty of W-6 and must be tested there.
+
+## Tests
+
+WSL, MuJoCo blocked, one process of mine at a time, at most 160 s each, about 0.2 GB. For a part of the time another test of the machine ran beside it; it was not mine. All on the code of `dedadccf`.
+
+| Files | Result |
+|---|---|
+| `tests/test_d59_revision9.py`, `test_review_revision8.py`, `test_review_revision9.py` | 24 passed |
+| `tests/test_d59_revision4.py` to `7.py`, `tests/test_d59_monitor.py`, `tests/test_d59_frozen_reader.py`, `test_review_attacks.py`, `_2`, `_3`, `test_review_revision4.py`, `test_review_revision5.py`: 239 cases | **230 passed, 3 strict expected failures (B1, C5 twice), 6 skipped (saved pictures not at hand), 0 failed** |
+
+The ten cases that `DESIGN_REVISION_10.md` names as not yet run (missing witness, order on the remote, a setting that got through, a remote that contradicts, N8, S4) are among them and passed.
+
+## The run of `tests/test_d59_loop.py`
+
+It loads: 113 cases collected in 2 s, with the command below. **It was not run.**
+
+Worktree `C:\dev\Rubiknetic_wt_d59_rev7`, at `dedadccf`, clean. In WSL:
+
+```
+cd /mnt/c/dev/Rubiknetic_wt_d59_rev7
+set -o pipefail
+PYTHONPATH=src OMP_NUM_THREADS=1 nice -n 15 /home/fwdev/.venvs/rubiknetic/bin/python -B -m pytest -p no:cacheprovider -o addopts= -v \
+  experiments/D59_g5_closed_loop/tests/test_d59_loop.py 2>&1 | tee ~/test_d59_loop_dedadccf.log
+```
+
+- Without `PYTHONPATH=src` it ends with an import error and no case is run. No `-x`: one failure must not hide the others.
+- **Time (`INFERENCE`):** 5 to 15 minutes. Whole made-up runs in the attack files take 2 to 15 s each. Allow 30 minutes. Memory: 0.2 GB in the other files; expect well under 1 GB.
+- **PASS:** 113 passed, none skipped.
+
+**What a failure would mean:** the file was not run on revisions 4 to 10, but was edited unseen in revision 5. First look which of three it is:
+
+1. **A test that describes the old rule or record form:** the test is wrong, no result of G5 is touched.
+2. **A scorer or the runner breaks its own rule** (a damaged run passes, the two scorers differ, a stopped run does not go on to the same records): a real error. No registered run before it is repaired.
+3. **An import error, no memory, a stop from outside:** no reading of the test.
+
+It says nothing about G4, the cameras or the physics: all tours in it are made up. The approval is for one run. After a failure a second run needs a new word of the user; single cases of the kind may be repeated only if that word covers them.
+
+## Still open before a registered run
+
+C5 and the line for S1; the two rows; the blind test; the counting rule for a restarted tour; W-6 with a real robot, real pictures and both slides in its log; the list "what is left" above.
