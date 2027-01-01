@@ -68,11 +68,9 @@ def ex():
 @pytest.fixture
 def started(tmp_path, fake_cfg):
     """As test_d53_executor.started: a throwaway 'G4 freeze' repository with the sign-off row P-900 and the approval
-    row P-950 quoting the list hash, its pin, the D49 D10 fixture list, the fake seq_tour with SYNTHETIC D42 fields."""
+    row P-950 quoting the list hash, its pin, the D49 D10 fixture list, the fake seq_tour (records of round 4, which hold the D42 fields)."""
     if shutil.which("git") is None:
         pytest.skip("git not on PATH")
-    cfg = tmp_path / "fake_seq_tour.json"
-    cfg.write_text(json.dumps({**json.loads(cfg.read_text()), "d42": True}))
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
     sha = GI.registered_list_sha256(doc)
@@ -260,6 +258,7 @@ def test_L3_ignored_stray_file_under_a_frozen_path_is_seen(tmp_path):
 
 # ---------------------------------------------------------------------------------------------- adapter / mapping
 def test_M2_records_without_the_d42_fields_do_not_pass(tmp_path, fake_cfg):
+    (tmp_path / "fake_seq_tour.json").write_text(json.dumps({"state_dir": str(tmp_path), "robot": "D10"}))     # as that robot wrote them; the replayed tours are of round 4 since f8d237d4
     d = tmp_path / "fx"
     doc, _ = F.d10_fixture_trials(d, DEV, 500000)
     doc2, info = X.load_g6_trials(doc, base=d)

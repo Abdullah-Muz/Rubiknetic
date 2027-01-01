@@ -118,8 +118,8 @@ def op(six, tmp_path, monkeypatch):
     for m, n, v in ((GO, "NEED", {"short": 2}), (GO, "SHORT_TURNS", (1, 10)), (GO, "PLANNED", {}), (RULE, "PLANNED_SOLVES", 2), (RULE, "MIN_OPS", 1),
                     (RULE, "allowed_failures", lambda n: 99), (X, "STAGE_R_SOLVES", 2), (RL.C, "decision_log_texts", lambda *a, **k: [("log", ROWS)]),
                     (RL, "gap_record", lambda g, trials: {"file": g.name, "sha256": "0" * 64, "words": {t["tid"]: "OK" for t in trials}}),
-                    (RL, "gap_problems", lambda *a: ([], [])),      # the plans of this walk are of D10, older than the stand gate and never measured; the question itself: test_d53_registration_gaps.py
-                    (RL, "rule_of", lambda stage: {"kind": "inverse_of_g4_draw", "offset": 500000, "length": 6, "step": 1000}),
+                    (RL, "gap_problems", lambda *a: ([], [])),      # the plans of this walk are six-move plans of round 4 under other names, not measured as such; the question itself: test_d53_registration_gaps.py
+                    (RL, "rule_of", lambda stage: {"kind": "inverse_of_g4_draw", "offset": 500000 + F.SHIFT, "length": 6, "step": 1000}),      # the replayed tours are of round 4 since f8d237d4
                     (RL.SA, "own_block_tags", lambda s: {RL.BLOCK_TAG}),
                     (RL.TL, "build", lambda *a, _b=RL.TL.build, **k: _b(*a, fixture=True, **k)), (PR, "run_failures", lambda out, doc: {}),
                     (GO, "registry_of_record", lambda: p.reg), (GO, "repo_git", lambda: p.git), (RSTART, "_git_default", lambda repo: p.git),
@@ -139,8 +139,6 @@ def op(six, tmp_path, monkeypatch):
         return real(*a, **{**k, "in_process": True, "check_git": False, "mem_available": lambda: p.mem, "find_workers": lambda o: [], "job": c.job,
                            "sleep": lambda s: c.t.__setitem__(0, c.t[0] + s), "clock": lambda: c.t[0]})
     monkeypatch.setattr(X, "execute", execute)
-    limits = V.C.thresholds_in_force                       # the replayed records are older than a setting that registered records must name
-    monkeypatch.setattr(V.C, "thresholds_in_force", lambda rec: limits({**rec, "scored": False}))
     # the replayed draws are development draws of the fixture kind: a registered list with them is refused, rightly; not the subject here
     monkeypatch.setattr(RN, "validate_trials", lambda doc, **k: check({**doc, "mode": "smoke", "trials": [{**t, "scored": False} for t in doc["trials"]]}, **k))
     return p
