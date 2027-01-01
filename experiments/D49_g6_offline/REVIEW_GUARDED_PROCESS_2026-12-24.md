@@ -124,3 +124,14 @@ The other direction happens: **W4.** An end from outside, for example by the sys
 **Tests:** my file 74 passed, 6 strict expected failures (W1 three, W2, W3, W4). The author's: 13 passed for the whole way, 64 of 65 for the guard; the long one with twelve readings was not run again.
 
 **Not checked:** the other tests of the branch, the real reader, a real memory pause.
+
+---
+
+# Last check: repairs of W1 to W4 (`2e53c2bb..0f461e54`), 2026-12-24
+
+Same reviewer, same limits, nothing repaired. UNSCORED; NOT IN FORCE; still not connected. **W1 to W4 are closed. I found nothing new that is medium or worse.** No further review of the guard until it is connected.
+
+- **W4.** `FACT`: a slow or hanging program gains no time. With the caller halted twice for 1.5 s, a program that only waits was ended after the limit of the caller's own running time, one that computes by its processor time. Many gaps below 1 s are counted. By reading: a program inside has no means of making the caller stand still.
+- **W1.** Enough for its purpose: a program that cannot be loaded, or that gives another plan than outside, is named before a start; as soon as the reader exists, made-up pictures are required. `INFERENCE`, low: the trial has 4 turns, so it does not show whether the limits are wide enough for a long solve, and the compiler is not part of it.
+
+**Tests:** my file 83 passed, no expected failure left (three cases are new). The author's tests of the whole way: 18 passed. `test_d49_guard.py` was not run again.
