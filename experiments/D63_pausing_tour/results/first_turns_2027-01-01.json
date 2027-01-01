@@ -1,0 +1,161 @@
+{
+ "round4": {
+  "plans": 10,
+  "first_operation": {
+   "b_receive": 7,
+   "carry": 2,
+   "turn": 1
+  },
+  "first_turn_is_a_half_turn": 5,
+  "faces_turned_at_once": {
+   "U on +x": 1
+  },
+  "same_faces_first_but_not_turned_at_once": 0,
+  "last_operation": {
+   "turn": 10
+  },
+  "half_turns_after": {
+   "a_receive": 27
+  },
+  "left_out_not_complete": 0
+ },
+ "scored": {
+  "plans": 30,
+  "first_operation": {
+   "b_receive": 20,
+   "carry": 4,
+   "half turn": 3,
+   "turn": 3
+  },
+  "first_turn_is_a_half_turn": 9,
+  "faces_turned_at_once": {
+   "U on +x": 6
+  },
+  "same_faces_first_but_not_turned_at_once": 0,
+  "last_operation": {
+   "turn": 30
+  },
+  "half_turns_after": {
+   "a_receive": 50,
+   "the start": 3
+  },
+  "left_out_not_complete": 0
+ },
+ "round3": {
+  "plans": 10,
+  "first_operation": {
+   "b_receive": 6,
+   "carry": 2,
+   "half turn": 1,
+   "turn": 1
+  },
+  "first_turn_is_a_half_turn": 6,
+  "faces_turned_at_once": {
+   "U on +x": 2
+  },
+  "same_faces_first_but_not_turned_at_once": 0,
+  "last_operation": {
+   "turn": 10
+  },
+  "half_turns_after": {
+   "a_receive": 19,
+   "the start": 1
+  },
+  "left_out_not_complete": 0
+ },
+ "round2": {
+  "plans": 12,
+  "first_operation": {
+   "b_receive": 6,
+   "carry": 3,
+   "turn": 3
+  },
+  "first_turn_is_a_half_turn": 3,
+  "faces_turned_at_once": {
+   "U on +x": 3
+  },
+  "same_faces_first_but_not_turned_at_once": 0,
+  "last_operation": {
+   "turn": 12
+  },
+  "half_turns_after": {
+   "a_receive": 27
+  },
+  "left_out_not_complete": 0
+ },
+ "pilot_d10": {
+  "plans": 6,
+  "first_operation": {
+   "b_receive": 4,
+   "carry": 1,
+   "half turn": 1
+  },
+  "first_turn_is_a_half_turn": 2,
+  "faces_turned_at_once": {
+   "U on +x": 1
+  },
+  "same_faces_first_but_not_turned_at_once": 0,
+  "last_operation": {
+   "turn": 6
+  },
+  "half_turns_after": {
+   "a_receive": 14,
+   "the start": 1
+  },
+  "left_out_not_complete": 0
+ },
+ "batch": {
+  "plans": 100,
+  "first_operation": {
+   "b_receive": 52,
+   "carry": 33,
+   "half turn": 3,
+   "turn": 12
+  },
+  "first_turn_is_a_half_turn": 30,
+  "faces_turned_at_once": {
+   "U on +x": 15
+  },
+  "same_faces_first_but_not_turned_at_once": 0,
+  "last_operation": {
+   "turn": 100
+  },
+  "half_turns_after": {
+   "a_receive": 181,
+   "the start": 3
+  },
+  "left_out_not_complete": 0
+ },
+ "together": {
+  "plans": 168,
+  "first_operation": {
+   "b_receive": 95,
+   "carry": 45,
+   "half turn": 8,
+   "turn": 20
+  },
+  "first_turn_is_a_half_turn": 55,
+  "faces_turned_at_once": {
+   "U on +x": 28
+  },
+  "same_faces_first_but_not_turned_at_once": 0,
+  "last_operation": {
+   "turn": 168
+  },
+  "half_turns_after": {
+   "a_receive": 318,
+   "the start": 8
+  },
+  "ways_round": {
+   "shortest": 6,
+   "the_shortest_ones": {
+    "chhchh": 38,
+    "hhcchh": 40
+   },
+   "into_the_start_grasp_by": {
+    "carry": 459,
+    "receive of arm A": 337
+   }
+  }
+ }
+}

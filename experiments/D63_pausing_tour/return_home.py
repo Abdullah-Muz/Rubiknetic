@@ -31,34 +31,49 @@ def same_state(a, b) -> bool:
     return tuple(a) == tuple(b)
 
 
+def begins_unaimed(steps: list) -> bool:
+    """Is the first turn a half turn without a receive of arm A directly before it in these steps?"""
+    n = next((n for n, s in enumerate(steps) if s["kind"] == "turn"), None)
+    return n is not None and str(steps[n]["move"]).endswith("2") and not (n and steps[n - 1]["kind"] == "handoff" and steps[n - 1]["edge"][3] == "A")
+
+
 class HomePlanner:
     def __init__(self, frozen: FrozenPlanner | None = None):
         self.f = frozen or FrozenPlanner()
         self.PL, self.GR = self.f._mod, self.f._mod.GR
         self.home = self.f._start
 
-    def plan(self, moves: list, home: bool = True, unrolled: bool = False) -> dict | None:
-        """Least cost over the allowed steps; ``home=False`` is G4's own goal (for the comparison)."""
+    def plan(self, moves: list, home: bool = True, unrolled: bool = False, aimed: bool = False) -> dict | None:
+        """Least cost over the allowed steps; ``home=False`` is G4's own goal (for the comparison).
+
+        ``aimed`` (M3, 2027-01-01; PROPOSAL, off as delivered, not decided and never run with the real graph): for a plan that comes out of a pause. If its first turn is a half turn, it must follow directly on
+        a receive of arm A that belongs to THIS plan, so that the hand can be turned for it. Every other plan is the one without the rule, step for step."""
+        got = self._search(moves, home, unrolled, False)
+        return self._search(moves, home, unrolled, True) if aimed and got and begins_unaimed(got["steps"]) else got
+
+    def _search(self, moves: list, home: bool, unrolled: bool, aimed: bool) -> dict | None:
         B, G, n = self.f._B, self.f._G, len(moves)
-        first = (self.home, 0, "y", 0)                            # planner state, turns made, arm B's pads, its roll in degrees
+        first = (self.home, 0, "y", 0) + ((False,) if aimed else ())      # planner state, turns made, arm B's pads, its roll in degrees; with the rule also: arm A has just received
         dist, prev, todo, k = {first: 0}, {}, [(0, 0, first)], 0
         while todo:
             c, _, node = heapq.heappop(todo)
             if c > dist[node]:
                 continue
-            s, i, pads, roll = node
+            s, i, pads, roll = node[:4]
             if i == n and (not home or (same_state(s, self.home) and not (unrolled and roll))):
                 steps = self.PL._steps(B, prev, node)
                 kinds = Counter(x["kind"] for x in steps)
                 return {"cost": (kinds["handoff"], kinds["reorient"]), "steps": steps}
             f, t = self.GR.turnable(B, G, s)
             nxt = []
-            if i < n and f == moves[i].face and (moves[i].quarter_turns != 2 or t["half_ok"]):
+            if i < n and f == moves[i].face and (moves[i].quarter_turns != 2 or t["half_ok"]) and not (aimed and i == 0 and moves[0].quarter_turns == 2 and not node[4]):
                 nxt.append((0, ("turn", (moves[i], t)), (s, i + 1, "y", 0)))
             for w, how, s2 in self.GR.neighbours(B, G, s):
                 axis = how[1]["recv_grasp"][-1] if how[0] == "handoff" and how[1]["receiver"] == "B" else pads
                 nxt.append((w, how, (s2, i, axis, roll + 90 * (axis != pads) if unrolled else 0)))
             for w, how, new in nxt:
+                if aimed:
+                    new += (new[1] == 0 and how[0] == "handoff" and how[1]["receiver"] == "A",)
                 if new[3] <= 180 and self.PL.edge_key(B, s, how, new[0]) in self.f.allowed and c + w < dist.get(new, 1 << 60):
                     dist[new], prev[new], k = c + w, (node, how), k + 1
                     heapq.heappush(todo, (c + w, k, new))
