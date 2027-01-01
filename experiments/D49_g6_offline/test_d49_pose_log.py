@@ -137,7 +137,8 @@ def make_tour(moves, seed=1, lie=None, fail_at=None, slip=None):
                 g = g.apply(parse("R")[0])
         end = read()
         rec = {"seed": s, "hold": hold, "plan": plan, "fault": None, "void": False, "carry_logs": {},
-               "online_rules": {k: 0 for k in STA.D42_ONLINE_RULE_KEYS}, "t0_observed_state": t0, "turn_logs": turns,
+               "aim": {f: {} for f in STA.AIM_FIELDS}, "turn_places": {},       # what the robot since round 4 writes, empty: the adapter asks for it since 079798a4
+               "online_rules": {**{k: 0 for k in STA.D42_ONLINE_RULE_KEYS}, "A7d_fingers": True, "aim": "made up"}, "t0_observed_state": t0, "turn_logs": turns,
                "final_observed_state": end}
         return rec, {"trace": {"tr": np.array(rows), "phases": np.array(["t0"])}, "signals": {"x": np.arange(3.0)}}
     return tour
