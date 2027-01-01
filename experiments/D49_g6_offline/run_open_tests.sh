@@ -3,7 +3,7 @@
 #   bash experiments/D49_g6_offline/run_open_tests.sh              all files, the affected ones first (WSL, any folder)
 #   bash experiments/D49_g6_offline/run_open_tests.sh rescore go   only files whose name holds one of these words
 # Log: ~/g6_open_tests/<commit>/ ; summary.txt has one line for each file. Started again on the same commit it goes on: files that ended with 0 are not repeated.
-# Ends with 0 if every file ended with 0, else 1; 9: too little free memory (start it again later). A file is given up after an hour (exit 124).
+# Ends with 0 if every file of this call ended with 0, else 1 (the last lines name the files of this commit that have not: words after the command leave files out); 9: too little free memory (start it again later). A file is given up after an hour (exit 124).
 # Never run here: the tests that start real camera processes, the review of the v3.1 code, and the one-window test (not cleared).
 set -u
 cd "$(dirname "$(readlink -f "$0")")/../.." || exit 2
@@ -44,8 +44,9 @@ G.call = guarded
 if __name__ == "__main__":
     sys.exit(pytest.main([*sys.argv[1:], "--deselect", f"experiments/D49_g6_offline/test_d49_compiler_start.py::{NOT}"]))
 P
-{ for x in $FIRST; do echo "experiments/D49_g6_offline/test_d49_$x.py"; done
-  ls experiments/D53_g6_s1_tools/test_d53_*.py experiments/D49_g6_offline/probes/test_*.py experiments/D53_g6_s1_tools/probes/test_*.py experiments/D49_g6_offline/test_d49_*.py; } | awk '!seen[$0]++' > "$LOG/files.txt"
+{ echo experiments/D53_g6_s1_tools/test_d53_whole_path.py                      # the walk through all commands first: it was broken from 2026-12-31 to 2027-01-01 and nobody had run it (D69, WHOLE_PATH_2027-01-01.md)
+  for x in $FIRST; do echo "experiments/D49_g6_offline/test_d49_$x.py"; done
+  ls experiments/D53_g6_s1_tools/test_d53_*.py experiments/D49_g6_offline/probes/test_*.py experiments/D53_g6_s1_tools/probes/test_*.py experiments/D49_g6_offline/review_tests/test_*.py experiments/D49_g6_offline/test_d49_*.py; } | awk '!seen[$0]++' > "$LOG/files.txt"
 BAD=0
 while read -r f; do
   n=$(basename "$f" .py)
@@ -58,5 +59,7 @@ while read -r f; do
   [ $r -eq 0 ] || BAD=1
   echo "$n exit $r | $(grep -aE '(passed|failed|skipped|error)' "$LOG/$n.log" | tail -1 | cut -c1-120) | $((SECONDS - t)) s" | tee -a "$LOG/summary.txt"
 done < "$LOG/files.txt"
+OPEN=$(while read -r f; do n=$(basename "$f" .py); case " $NEVER " in *" $n "*) continue;; esac; grep -q "^$n exit 0 " "$LOG/summary.txt" 2>/dev/null || echo "$n"; done < "$LOG/files.txt")
+[ -z "$OPEN" ] || echo "NOT ALL OF IT: on this commit $(echo "$OPEN" | wc -l) files have not ended with 0 (not run, or failed): $(echo $OPEN)" | tee -a "$LOG/summary.txt"
 echo "done; log: $LOG"
 exit $BAD
