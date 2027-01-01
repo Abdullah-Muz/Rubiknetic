@@ -36,6 +36,8 @@ A tour can fail for a reason that has nothing to do with its fault. So each gets
 | `INCOMPLETE` | none of the above, but a tour is missing |
 | `ALL FIVE PASSED` | |
 
+**Breaks are told, not counted** (added 2027-01-01, before any tour): `reading.py` names every start that broke off, with its cause, beside the tour and after the last word. No word, limit or exit code depends on it; whether one should is question 8.
+
 A finished tour is never flown again. The simulation gives the same numbers every time (`FACT`: D41, P-266), so a second try would prove nothing.
 
 ## 2. The five tours
@@ -75,15 +77,16 @@ Expected (`INFERENCE`): D-3 flies about 10 turns, 6 of them in TF1. At 1 of 54 a
 
 ## 4. Questions for the user
 
-**Answered by P-300: question 1, and question 6 as far as the two cases go. All others are open.** Questions 2, 3 and 7 can be answered with the start itself, which is asked for after the freeze: `LOG_ROW_DRAFT.md` has a question that names them.
+**Answered by P-300: question 1, and question 6 as far as the two cases go. Settled by the frozen text (`caa08d32`, P-312): questions 4 and 5. Open: 2, 3, 7 and, new on 2027-01-01, 8.** Questions 2, 3 and 7 can be answered with the start itself, which is asked for after the freeze: `LOG_ROW_DRAFT.md` has a question that names them.
 
 1. **What happens if one of these tours fails after the freeze?** ANSWERED, P-300 (5): the rule at the top of section 3.
 2. **Does the 5 mm rule hold for these five plans?** OPEN; P-300 does not speak of it. It does not follow from P-278: that rule is for scored plans, and its first half (a touching plan is replaced by the next one drawn, within a 5 % limit) cannot be used here, because D-3's five seeds are fixed (P-188) and no other draw is foreseen. For round 4 the user was asked, too (P-281). Until he has answered, the kit does the more careful thing by itself: it stops. `PROPOSAL`: as in round 4: if something touches, was not measured, cannot be reached or is below 5 mm, the work stops and the user decides; no plan is exchanged. A gap behind the operation at which the robot is to stop is named and marked, because it is flown only if the stop fails. **If he accepts named gaps,** that is a row of its own which names exactly this measurement and these plans (run card, "The rows").
 3. **Do round 4's rules for restarts hold?** OPEN; the rules of P-300 (6) are for the scored test and are stricter (one crash of our own program ends it). `PROPOSAL`: yes (six starts; not after two breaks in the same tour that did not clearly come from outside), without the seven days, because nothing is counted here.
-4. **The text of the pre-registration** (OPEN) still says that D-3 runs before the freeze (`PREREG_REV3_CANDIDATE.md` §0.15, §2 line 521, §9.1 line 1470, §10 item 11, §12 item 14) and has two places to fill in with its result (§0.15, §10 item 11). With P-290 they cannot be filled at the freeze. `PROPOSAL`: before the freeze all five places say "after the freeze", and the two say "flown after the freeze; the result stands in the decision log and in the report; it changes no rule".
-5. **The file watcher** (OPEN) that was to ride on these tours (which files a real worker opens; addendum R3-59) was never built. `PROPOSAL`: leave it out and say so; the test without a worker stays.
+4. **The text of the pre-registration** (SETTLED by the freeze: §0 item 15, §9, §10 item 11 say "after the freeze", as proposed; what follows is the old question) still says that D-3 runs before the freeze (`PREREG_REV3_CANDIDATE.md` §0.15, §2 line 521, §9.1 line 1470, §10 item 11, §12 item 14) and has two places to fill in with its result (§0.15, §10 item 11). With P-290 they cannot be filled at the freeze. `PROPOSAL`: before the freeze all five places say "after the freeze", and the two say "flown after the freeze; the result stands in the decision log and in the report; it changes no rule".
+5. **The file watcher** (SETTLED by the freeze: §2 says it was not built; what follows is the old question) that was to ride on these tours (which files a real worker opens; addendum R3-59) was never built. `PROPOSAL`: leave it out and say so; the test without a worker stays.
 6. **The judges' two differences that are left** (section 5): ANSWERED, P-300 (3) for case 1 (the tour fails) and P-300 (2) for case 2 (not passed). Both answers become program only when the freeze applies its patches.
 7. **How strict may the check of the code be?** OPEN. Decided is option B: only the paths that move the robot are compared, with round 4's launch (P-201 (1), P-210 (2)); P-290 has left that as it is. The kit checks more: no frozen path, no judge and no report program may differ from the freeze, and Python, MuJoCo, NumPy and SciPy must be round 4's versions. `PROPOSAL`: keep the stricter check. Option A was refused then because it would have stopped D-3 after the scoring fixes were merged; compared with the freeze itself, that cannot happen. It can only refuse more. If the user prefers option B alone, three lines of `frozen_check.py` go.
+8. **Is it enough that a break is told?** OPEN (2027-01-01, before any tour). If our own program breaks a tour off once and the next start flies it to a pass, the last word is `ALL FIVE PASSED`, although one such crash would end the scored test as not passed (P-300 (6)). `PROPOSAL`: with a cause "inside" or "not known" anywhere, the user is asked before the scored run, as with `NOT CLEARLY FROM OUTSIDE`. Until he has answered, the word stays, the breaks stand below it, and whoever reports says them in the same sentence.
 
 ## 5. Where the two judges are still known to differ
 

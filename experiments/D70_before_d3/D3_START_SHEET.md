@@ -8,28 +8,27 @@
 
 1. Step 13 has passed **in full** and its row, with the words `STEP 13: PASS` and `caa08d32`, is on GitHub's `main`. Look (Git Bash, in the main folder): `grep -E '^\| P-[0-9]+ \|' docs/DECISION_LOG.md | grep -F 'STEP 13: PASS' | grep -F caa08d32`. Nothing printed: stop.
 2. No other program of this project runs in WSL.
-3. Decide on the words "nothing at all" in the question (READINESS, finding 5). If they are changed: in `LOG_ROW_DRAFT.md`, question **and** row, kit tests, commit, push, before asking.
+3. **The repaired kit is on `main`** (branch `g4-before-d3`; READINESS, "Repaired afterwards"). Without it the row below is refused, because its words are the repaired ones, and the limits named in section 4 do not exist. The kit's tests run before the row is entered (READINESS, finding 10).
 
 ## 2. Question and row
 
 The question, word for word (`LOG_ROW_DRAFT.md`):
 
-> May I start the five practice tours with planned faults (D-3) in the Rubiknetic project, with the frozen program, on this laptop in a window of its own? It is about six hours of computing, up to ten beside other work. There is one tour for each of the five faults, so they show that nothing breaks, not how often the robot handles a fault, and they do not count for the final test. First I make the five plans. If in one of them something touches or comes closer than 5 mm, I stop and ask you, and no plan is exchanged. A tour that is interrupted is flown again, a finished one never; after six starts, or two breaks in the same tour that did not clearly come from outside, I stop. If a tour fails, the final test does not start; we find the cause, then you choose, as you have decided already. Before every start a program checks that nothing at all has changed since the freeze.
+> May I start the five practice tours with planned faults (D-3) in the Rubiknetic project, with the frozen program, on this laptop in a window of its own? It is about six hours of computing, up to ten beside other work. There is one tour for each of the five faults, so they show that nothing breaks, not how often the robot handles a fault, and they do not count for the final test. First I make the five plans. If in one of them something touches or comes closer than 5 mm, I stop and ask you, and no plan is exchanged. A tour that is interrupted is flown again, a finished one never; after six starts, or two breaks in the same tour that did not clearly come from outside, I stop. If a tour fails, the final test does not start; we find the cause, then you choose, as you have decided already. Before every start a program checks that nothing that flies or judges has changed since the freeze.
 
 **Plain yes:** yes, ok, okay, approved, go ahead, do it, start it, also two joined ("yes, go ahead"). Anything else, for example "yes you may" or "sure": ask again; never change what he said.
 
 **The row. It goes directly behind the row P-15, as the LAST row of the table; behind P-312 it is refused (READINESS, finding 1).** Letter by letter; replace only `P-NNN`, `<DATE>` (twice: question, decision) and `<ANSWER>`. No bold and no brackets in the last field.
 
 ```
-| P-NNN | **D-3 may be started:** all five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5), with their plans and gaps, at freeze commit `caa08d32bbc847d142f4116644d160e6597dde91`. Question, <DATE>: "May I start the five practice tours with planned faults (D-3) in the Rubiknetic project, with the frozen program, on this laptop in a window of its own? It is about six hours of computing, up to ten beside other work. There is one tour for each of the five faults, so they show that nothing breaks, not how often the robot handles a fault, and they do not count for the final test. First I make the five plans. If in one of them something touches or comes closer than 5 mm, I stop and ask you, and no plan is exchanged. A tour that is interrupted is flown again, a finished one never; after six starts, or two breaks in the same tour that did not clearly come from outside, I stop. If a tour fails, the final test does not start; we find the cause, then you choose, as you have decided already. Before every start a program checks that nothing at all has changed since the freeze." Answer: "<ANSWER>". With it questions 2, 3 and 7 of `experiments/E9_scored_g4/fault_smoke_d3/D3_READINGS_BEFORE_RUN.md` are answered as the question words them; what a failed tour means was decided before (P-300 (5)); the stricter check goes beyond P-201 (1). UNSCORED. NOT covered: a flight in spite of a named gap (a row of its own), the scored run | APPROVED by the user <DATE> |
+| P-NNN | **D-3 may be started:** all five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5), with their plans and gaps, at freeze commit `caa08d32bbc847d142f4116644d160e6597dde91`. Question, <DATE>: "May I start the five practice tours with planned faults (D-3) in the Rubiknetic project, with the frozen program, on this laptop in a window of its own? It is about six hours of computing, up to ten beside other work. There is one tour for each of the five faults, so they show that nothing breaks, not how often the robot handles a fault, and they do not count for the final test. First I make the five plans. If in one of them something touches or comes closer than 5 mm, I stop and ask you, and no plan is exchanged. A tour that is interrupted is flown again, a finished one never; after six starts, or two breaks in the same tour that did not clearly come from outside, I stop. If a tour fails, the final test does not start; we find the cause, then you choose, as you have decided already. Before every start a program checks that nothing that flies or judges has changed since the freeze." Answer: "<ANSWER>". With it questions 2, 3 and 7 of `experiments/E9_scored_g4/fault_smoke_d3/D3_READINGS_BEFORE_RUN.md` are answered as the question words them; what a failed tour means was decided before (P-300 (5)); the stricter check goes beyond P-201 (1). UNSCORED. NOT covered: a flight in spite of a named gap (a row of its own), the scored run | APPROVED by the user <DATE> |
 ```
 
-**Check before every push to `main`, from this row until the reading (step 7) is done** (also for rows about G5 and G6; any Python; it reads the log file as it lies there):
+**Check before every push to `main`, from this row until the reading (step 7) is done** (also for rows about G5 and G6; any Python, in the folder whose log is to be pushed):
 ```
-python -B C:\dev\Rubiknetic_wt_before_d3\experiments\D70_before_d3\test_rows_of_the_real_log.py C:\dev\Rubiknetic\docs\DECISION_LOG.md P-NNN
+python -B experiments/E9_scored_g4/fault_smoke_d3/approval.py start P-NNN --log docs/DECISION_LOG.md
 ```
-(It compares with the draft in its own copy. If the words of the draft are changed first, bring that commit into this branch, too.)
-It must say `this row lets D-3 start at caa08d32...`. Words that end the approval: D-3, planned fault, fault tours, practice tours, 28135/37/39/41/43, TF1 to TF5, `caa08d3`, the row's own number. A note about D-3 itself begins `**D-3, for information only:**` and has the status `RECORDED`.
+It must print the freeze commit, `caa08d32...`; with a gaps row add `--gaps-row P-MMM`. Words that end the approval: D-3, planned fault, fault tours, practice tours, 28135/37/39/41/43, TF1 to TF5, `caa08d3`, the row's own number. A note about D-3 itself begins `**D-3, for information only:**` and has the status `RECORDED`.
 
 ## 3. The steps
 
@@ -69,11 +68,11 @@ git push origin g4-d3-run
 | `this commit is not on GitHub yet` | push from the clone |
 | `another simulation ... is running` | wait for it; the lines below name it |
 | `changed since the freeze`, `since round 4 has flown`, `round 4 flew with` | not the frozen code or other versions. Do not repair; back to the coordinator |
-| `... exists; nothing is written over` in step 3 | the plans were broken off. In WSL, in the clone: `rm -r experiments/D28_g4_planner/results/compiled/smoke_d3; rm -f experiments/D28_g4_planner/results/compile_smoke_d3_k8x568.json experiments/E9_scored_g4/fault_smoke_d3/compiler_commit.txt experiments/E9_scored_g4/fault_smoke_d3/plan_check.json`, same line again. **Only if no five finished plans are there and nothing was committed.** The same draw gives the same plan |
-| step 3 silent for 45 min | a killed worker: Ctrl-C, then as above |
-| a plan cannot be made or fails the gate | look for `harness` in the summary: then it was our own error, tell it and make the plans again. Otherwise the user; no other draw |
+| `... exists; nothing is written over` in step 3 | the plans were broken off. In WSL, in the clone: `rm -rf experiments/D28_g4_planner/results/compiled/smoke_d3; rm -f experiments/D28_g4_planner/results/compile_smoke_d3_k8x568.json experiments/E9_scored_g4/fault_smoke_d3/compiler_commit.txt experiments/E9_scored_g4/fault_smoke_d3/plan_check.json`, same line again. **Only if no five finished plans are there and nothing was committed.** The same draw gives the same plan |
+| step 3 ends with `No plan is at fault` (exit 3) | the compiler gave no sign for an hour (its worker was killed), or `AN ERROR OF OUR OWN`. The line says what to remove; same line again; tell the user. Very busy laptop: `... -- env D3_SILENT_S=7200 bash experiments/...` |
+| `a plan fails the plan gate`, or a plan cannot be made | the user; no other draw |
 | `STOP, THE USER DECIDES` | commit and push the gaps, then the second question and row (`LOG_ROW_DRAFT.md`, 2), **also behind P-15 and behind the start row**; then `--gaps P-MMM` in every start |
-| `starts.py: ... JSONDecodeError` | a torn last line after a power cut (READINESS, finding 9) |
+| `starts.py: ... JSONDecodeError` | a torn last line after a power cut: the lines under "A torn line" in the run card, then the same line again; the report says so |
 | `INCOMPLETE` / `tour ... broke off twice` | no further start; step 7, then the user |
 
 **Power cut, closed window, Ctrl-C, low memory:** first the recorder again (same line), then the same line again. Finished tours stay; at most the flying tour is lost. Six starts in all. `measure_gaps.sh` goes on by itself. Low memory: it waits; close large programs.
@@ -84,7 +83,7 @@ Before the end nobody opens a record. `safe_stop=` is right for TF2 to TF5 and a
 
 | Last word | Then |
 |---|---|
-| `ALL FIVE PASSED` | **read the causes printed first (`logs/causes.txt`), too:** every "inside" or "not known" is told to the user, although the word is a pass. It shows that nothing breaks, not how often (one tour per fault; five of five fits a failure rate up to 45 %) |
+| `ALL FIVE PASSED` | **if `STARTS THAT BROKE OFF` stands below it, that is told in the same sentence,** above all "inside" and "not known": the word does not count them, and whether it should is open (question 8 of the readings page). It shows that nothing breaks, not how often (one tour per fault; five of five fits a failure rate up to 45 %) |
 | `NOT ALL PASSED` | **the scored run does not start.** We find the cause, the user chooses (P-300 (5)). No tour is flown again |
 | `THE USER DECIDES`, `NOT CLEARLY FROM OUTSIDE`, `INCOMPLETE` | the user is asked before the scored run (P-303 (1)) |
 

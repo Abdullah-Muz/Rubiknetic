@@ -4,6 +4,8 @@
 
 **In short: one finding blocks (1), one can lock a run that has begun (2); both are avoided by where and how rows are written, without touching a file. No finding needs a new freeze.**
 
+**Later the same day findings 1 to 9 and 13 were dealt with in the kit as far as it is not frozen: last section. The table below stays as it was found; its line numbers are those of `caa08d32`.**
+
 ## Findings
 
 | # | Weight | Finding | Where | How known | Smallest repair |
@@ -46,3 +48,21 @@ One first run of the kit's tests had 2 failures: my own limit on address space (
 - The real `make_clone.sh`, `compile_plans.sh` and `measure_gaps.sh` (they have never run on D-3's plans), a real tour, the real launchers. `INFERENCE` from the source: `gaps_aimed.py together` loads the same planner files as the measurement, so it should not refuse.
 - Step 13: still running when this was written (independence and regression finished with exit 0, groups G1 to G3 passed; REST not done).
 - Whether Windows restarts by itself for updates during the run.
+
+## Repaired afterwards (same day, by the same reader, asked for by the coordinator)
+
+**On this branch only, not on `main`. Only `fault_smoke_d3/` and this folder were changed.** Looked up first: none of their files stands in `FROZEN_PATHS` of E9 or E8, in E7's list, among the 45 controller entries, in `JUDGING` of `frozen_check.py`, or among the planner files of the gap result. No rule by which a tour is judged, no outcome word and no exit code of the reading has changed; `approval.py`, `frozen_check.py`, `run_smoke.sh`, `make_trials.py`, `ready.py` and `gaps_aimed.py` are untouched. **The kit's words in question and row are new, so the row must be made from this version of the draft, and this version must be on `main` before the row.**
+
+| Finding | What was done | Test that fails without it |
+|---|---|---|
+| 1, 3 | run card, "The rows": behind P-15, as the last rows; step 13's row first; the draft page says it, too. `approval.py` was not loosened | `test_rows_of_the_real_log.py` shows both places |
+| 2 | run card: the check before every push (`approval.py start P-NNN --log ...`), and that after the first start only rewording the other row helps. **Left:** `run_smoke.sh` still refuses a clone whose log alone has moved on; changing what counts as the same commit is not worth the risk now | `test_a_later_row_during_d3.py` shows the way out |
+| 4 | the reading names every start that broke off, with its cause, beside the tour and after the last word, also one after the last tour. **The word stays `ALL FIVE PASSED`, exit 0.** Whether an "inside" or "not known" should send the result to the user is **question 8** of the readings page, open | `test_every_start_that_broke_off_is_told`, `test_whole_way_with_breaks_to_five_passes` |
+| 5 | question and row: "that nothing that flies or judges has changed since the freeze"; the draft page says what that means | `test_the_question_promises_no_more_than_the_program_checks` |
+| 6, 7 | run card: the recorder's command with a folder of its own, and step 7 that ends it. **Left:** the kit does not demand a recorder; the scored launcher still takes any recorder (it is not frozen, but it belongs to the scored run and was not in this task) | text only |
+| 8 | `compile_plans.sh`: ended after one hour without a sign (looks are counted, not the clock, so a sleeping laptop is no silence; `D3_SILENT_S` changes it); an error of our own has its own message and exit 3, a plan that fails the gate keeps its message and exit 2. Nothing is removed by the program; it prints the line. `compile_batch.py` is untouched | `test_whole_way_the_plans`, with a made-up compiler (`stand_in/compile_here.py`): silent, own error, bad gate, good |
+| 9 | run card: the lines that keep a copy and cut the torn last line off. **Left:** `pilot_r4/starts.py` (round 4's program) | `test_whole_way_a_torn_line_after_a_power_cut` runs those very lines for all three files |
+| 13 | readings page: questions 4 and 5 settled by the frozen text | text only |
+| 10, 11, 12, 14 | left as they are: 10 is meant so; 11 and 12 belong to the scored run (start sheet, part B); 14 must not be touched now | |
+
+**Tests (RAN, own Linux clone, no simulation, no planner):** the kit before: 61 passed. The new tests on the old kit: 5 of 5 fail (4 new, 1 extended). The repaired kit: 65 passed, none skipped. This folder and `tools/test_run_logged.py`: 16 passed. Ctrl-C during the plans was tried, too: it still reaches the compiler. `frozen_check.py --freeze caa08d32...` at the commit of this change: exit 0. **Not tried:** the limit with the real compiler.
