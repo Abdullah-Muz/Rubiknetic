@@ -1,8 +1,9 @@
 # The carries that the table of the aiming counts as zero
 
 2026-12-31. UNSCORED, by reading only: no simulation, no planner. **No record of round 4 was opened, only its ten plans.** Nothing in the table or the robot is changed; that would need a new practice round and is the user's decision.
+**2027-01-01:** the three sentences that the second reading (`REVIEW_UNKNOWN_CARRIES_2026-12-31.md`) asked for are changed; no number of sections 2 and 3 is another. The program was run once more and gave the same.
 
-**In short:** they are not zero. Three kinds of carry turn the cube by 0.14 to 0.50 degrees in arm A's hand, almost the same each time. But little of it reaches the aiming: in round 4's plans no angle would change by more than 0.16 degrees, and most by 0.03 or less.
+**In short:** they are not zero. Three kinds of carry turn the cube by 0.14 to 0.50 degrees in arm A's hand, two of them almost the same each time. But little of it reaches the aiming: in round 4's plans no angle would change by more than 0.16 degrees, and most by 0.03 or less.
 
 ## 1. Do they really add nothing?
 
@@ -10,17 +11,17 @@
 
 What a carry adds to the crookedness, in degrees, in the hand's axes (one-layer tours of D10, round 2 and round 3: 3, 5 and 10 tours):
 
-| Kind (approach and pads' normal, before > after) | In the table | Cases (D10, round 2, round 3) | Across the pads | Pads' normal | Size of the mean across the approach |
-|---|---|---|---|---|---|
-| `+y+z > -z-y` | **no, zero** | 9 (0, 1, 8) | **+0.48**, spread 0.02 | +0.13, spread 0.04 | **0.50** |
-| `+x-y > -z+y` | **no, zero** | 10 (0, 1, 9) | **-0.19**, spread 0.02 | +0.01, spread 0.08 | **0.19** |
-| `+x+y > -z-y` | **no, zero** | 7 (0, 2, 5) | +0.01, spread 0.03 | **-0.14**, spread 0.08 | **0.14** |
-| `+y-z > +x-y` | no, zero | 1 (1, 0, 0) | +0.24 | +0.09 | 0.25, one case only |
-| `+x-y > -y-z` | no, zero | 1 (1, 0, 0) | -0.01 | -0.07 | 0.07, one case only |
-| `+y-z > -z+y` | -0.71, +0.01 | 16 (3, 2, 11) | -0.70, spread 0.03 | +0.01, spread 0.06 | 0.70 |
-| `+y+z > +x+y` | -0.24, -0.18 | 42 (4, 20, 18) | -0.22, spread 0.05 | -0.18, spread 0.07 | 0.29 |
+| Kind (approach and pads' normal, before > after) | In the table | Cases (D10, round 2, round 3) | Across the pads | Pads' normal | About the approach axis | Size of the mean across the approach |
+|---|---|---|---|---|---|---|
+| `+y+z > -z-y` | **no, zero** | 9 (0, 1, 8) | **+0.48**, spread 0.02 | +0.13, spread 0.04 | -0.08, spread 0.02 | **0.50** |
+| `+x-y > -z+y` | **no, zero** | 10 (0, 1, 9) | **-0.19**, spread 0.02 | +0.01, spread 0.08 | **-0.29**, spread 0.02 | **0.19** |
+| `+x+y > -z-y` | **no, zero** | 7 (0, 2, 5) | +0.01, spread 0.03 | **-0.14**, spread 0.08 | +0.05, spread 0.02 | **0.14** |
+| `+y-z > +x-y` | no, zero | 1 (1, 0, 0) | +0.24 | +0.09 | +0.04 | 0.25, one case only |
+| `+x-y > -y-z` | no, zero | 1 (1, 0, 0) | -0.01 | -0.07 | +0.22 | 0.07, one case only |
+| `+y-z > -z+y` | -0.71, +0.01 | 16 (3, 2, 11) | -0.70, spread 0.03 | +0.01, spread 0.06 | -0.09, spread 0.02 | 0.70 |
+| `+y+z > +x+y` | -0.24, -0.18 | 42 (4, 20, 18) | -0.22, spread 0.05 | -0.18, spread 0.07 | +0.01, spread 0.02 | 0.29 |
 
-"Spread": standard deviation from case to case. The two kinds that the table does know come out in round 3 as the table has them.
+"Spread": standard deviation from case to case. **The two kinds that the table does know come out close to it in round 3 alone** (the rows above hold all rounds, and 29 of their 58 cases are those the table was made from): `+y+z > +x+y` -0.20 and -0.18 (18 cases; table -0.24 and -0.18), `+y-z > -z+y` -0.70 and 0.00 (11 cases; table -0.71 and +0.01).
 
 ## 2. How far would round 4's angles change?
 
@@ -37,7 +38,7 @@ What a carry adds to the crookedness, in degrees, in the hand's axes (one-layer 
 
 The error of the means matters little: drawn within it, the largest change stays between 0.15 and 0.18 (95 %).
 
-**Why so little of 0.5 degrees arrives:** the next handoff pair keeps only a part (46 to 89 %, by direction), a quarter turn takes away about 60 % of what is left across the approach, and what falls on the approach axis is not aimed at.
+**Why so little of 0.5 degrees arrives:** the next handoff pair keeps only a part (46 to 89 %, by direction), a quarter turn takes away about 60 % of what is left across the approach, and what falls on the approach axis is not aimed at in that grip. **It can come back:** after the next pair arm A holds the cube from another side, and then that part lies across the approach. The largest case is one of these: in plan 528180 the 0.20 comes from the -0.29 about the approach axis, not from the -0.19 across the pads.
 
 ## 3. What follows for G4 (`INFERENCE`)
 
@@ -56,9 +57,9 @@ The error of the means matters little: drawn within it, the largest change stays
 
 The measured means help a little right after such a carry. **The larger part of the error, 0.3 to 0.45 degrees, comes from elsewhere** and stays. So filling these gaps would not noticeably raise the chance to pass.
 
-Control: given the true place of the cube, the table explains round 3's twists down to 0.42 of 0.88 degrees (root mean square).
+Control: given the true place of the cube, the table explains round 3's twists down to 0.42 of 0.88 degrees (root mean square). **Not so in the six half turns one pair after such a carry:** there 0.43 of 0.42 stay unexplained. Six turns with little twist prove no error of the slope, but it is not confirmed just where it is used here.
 
-## 4. Draft sentence for the limitations of G4's text (`PROPOSAL`, not in any text of G4)
+## 4. Draft sentence for the limitations of G4's text (`PROPOSAL` of 2026-12-31; replaced: G4's frozen text has a later one with the numbers of the 30 scored plans, limitation 33)
 
 > The table of the aiming knows two kinds of carry and counts every other kind as zero, because fewer than three cases had been seen when it was made, not because zero was measured. Records of D10, PR2 and PR3 show that three such kinds turn the cube by 0.14 to 0.50 degrees across arm A's approach. In the ten plans of round 4 this would have changed 17 of the 27 aiming angles, by at most 0.16 degrees (limit of an angle 1.0); by the table's own slope it leaves at most 0.24 degrees of twist in a half turn (limit 2.0). The table was not changed.
 
@@ -70,7 +71,8 @@ Control: given the true place of the cube, the table explains round 3's twists d
 - The two kinds with one case. They stand in the reckoning of section 2, but in none of round 4's plans.
 - Why the carries add these amounts, and whether speed or path matter.
 - **Long solves of G6:** more carries, but also more pairs between them; the long plans are not compiled and were not reckoned.
-- The part about the approach axis: the aiming leaves it out by rule.
+- The part about the approach axis: the aiming leaves it out by rule in the grip where it arises; where it comes back after a later pair, it is in the reckoning of section 2.
+- **Other plans.** "At most" holds for round 4's ten. By the reader's hand reckoning a half turn on side +x one pair after a carry `+x-y > -z+y` gives 0.24 degrees of place and about 0.29 of twist; none of the ten plans has that.
 - The means come from few tours, most cases from round 3. The check of round 3 with "all other tours" therefore uses round 3 itself, without the tour in question; only the column "D10 and round 2 only" is free of it, and it rests on one or two cases for each kind.
 - The program was written and read by the same hand; nobody has reviewed it.
 
