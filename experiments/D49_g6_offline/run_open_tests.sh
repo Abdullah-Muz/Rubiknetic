@@ -2,18 +2,20 @@
 # Runs G6's tests one file after the other, with a log and the exit code of each. UNSCORED. MuJoCo and the real planner are blocked: no simulation, no plan.
 #   bash experiments/D49_g6_offline/run_open_tests.sh              all files, the affected ones first (WSL, any folder)
 #   bash experiments/D49_g6_offline/run_open_tests.sh rescore go   only files whose name holds one of these words
-# Log: ~/g6_open_tests/<commit>/ ; summary.txt has one line for each file. Started again on the same commit it goes on: files that ended with 0 are not repeated.
-# Ends with 0 if every file of this call ended with 0, else 1 (the last lines name the files of this commit that have not: words after the command leave files out); 9: too little free memory (start it again later). A file is given up after an hour (exit 124).
+# Log: ~/g6_open_tests/<commit>/ ; summary.txt has one line for each file. Started again on the same commit it goes on: files that ended with 0 are not repeated. With changed files, or without a commit, nothing is taken over: each call begins anew.
+# Ends with 0 if every file of this call ended with 0 and no file that git knows is missing, else 1. A file in which no test ran, because all were skipped, does not count as good: "exit 0, BUT NO TEST RAN", and 1, unless it is one of the two in BLOCKED_WHOLE (the last lines name the files of this commit that have not: words after the command leave files out); 9: too little free memory (start it again later). A file is given up after an hour (exit 124).
 # Never run here: the tests that start real camera processes, the review of the v3.1 code, and the one-window test (not cleared).
 set -u
 cd "$(dirname "$(readlink -f "$0")")/../.." || exit 2
 PY=${G6_PYTHON:-$HOME/.venvs/rubiknetic/bin/python}
 NEVER="test_d49_camera_processes test_d49_review_v31_code test_d49_one_window"
+BLOCKED_WHOLE="test_d49_compiler_guard_data test_d49_compiler_guard_handover"      # every test in them asks the real planner, which is blocked here: they are named, and do not make the end a 1
 FIRST="aim_angles rescore verdict dry_verdict exec integrity camera_run planned_code go interruptions futility rerun rerun_no_record_b record_order planner_data pose_log adapter_contract
  camera_end review_planned_code review_go review_go2 review2_changes review2_g24_ivb review_g24_ivb v31_rules runner reasons recolour g4_reason_mapping docs_consistency prereg_draft_v31 d53_findings seeing"
 C=$(git.exe -C "$(wslpath -w .)" rev-parse --short=12 HEAD 2>/dev/null | tr -d '\r\n'); C=${C:-unknown}
 [ -z "$(git.exe -C "$(wslpath -w .)" status --porcelain 2>/dev/null)" ] || C="$C-changed"
 LOG=$HOME/g6_open_tests/$C; mkdir -p "$LOG" || exit 2
+case "$C" in unknown|*-changed) [ ! -f "$LOG/summary.txt" ] || mv "$LOG/summary.txt" "$LOG/summary_before_$(date +%s%N).txt";; esac      # its "exit 0" may be of other files
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=$PWD/src:$PWD/experiments/D49_g6_offline:$PWD/experiments/D53_g6_s1_tools
 ulimit -v 6000000
 cat > "$LOG/blocked.py" <<'P'
@@ -48,6 +50,10 @@ P
   for x in $FIRST; do echo "experiments/D49_g6_offline/test_d49_$x.py"; done
   ls experiments/D53_g6_s1_tools/test_d53_*.py experiments/D49_g6_offline/probes/test_*.py experiments/D53_g6_s1_tools/probes/test_*.py experiments/D49_g6_offline/review_tests/test_*.py experiments/D49_g6_offline/test_d49_*.py; } | awk '!seen[$0]++' > "$LOG/files.txt"
 BAD=0
+KNOWN=$(git.exe -C "$(wslpath -w .)" ls-files experiments/D49_g6_offline experiments/D53_g6_s1_tools 2>/dev/null | tr -d '\r' | grep -E '/test_(d49|d53)_[^/]*\.py$|/(probes|review_tests)/test_[^/]*\.py$')
+GONE=$(for f in $KNOWN; do [ -f "$f" ] || echo "$f"; done)
+[ -z "$GONE" ] || { echo "MISSING: git knows these test files, and they are not here: $(echo $GONE)" | tee -a "$LOG/summary.txt"; BAD=1; }
+[ -n "$KNOWN" ] || echo "git was not asked: a test file that is missing would not be noticed" | tee -a "$LOG/summary.txt"
 while read -r f; do
   n=$(basename "$f" .py)
   case " $NEVER " in *" $n "*) continue;; esac
@@ -56,8 +62,10 @@ while read -r f; do
   if [ "$(free -m | awk 'NR==2{print $7}')" -lt 5000 ]; then echo "stopped before $n: less than 5000 MB of memory free; start again later" | tee -a "$LOG/summary.txt"; exit 9; fi
   t=$SECONDS
   timeout -k 10 3600 nice -n 10 "$PY" -B "$LOG/blocked.py" -p no:cacheprovider -o addopts= -q --tb=short -rfEs "$f" > "$LOG/$n.log" 2>&1 < /dev/null; r=$?
-  [ $r -eq 0 ] || BAD=1
-  echo "$n exit $r | $(grep -aE '(passed|failed|skipped|error)' "$LOG/$n.log" | tail -1 | cut -c1-120) | $((SECONDS - t)) s" | tee -a "$LOG/summary.txt"
+  LAST=$(grep -aE '(passed|failed|skipped|error)' "$LOG/$n.log" | tail -1 | cut -c1-120)
+  [ $r -ne 0 ] || echo "$LAST" | grep -qE '[0-9]+ (passed|xfailed|xpassed)' || r="0, BUT NO TEST RAN"
+  case "$r $BLOCKED_WHOLE " in "0 "*) ;; "0, BUT"*" $n "*) LAST="$LAST, as expected: the planner is blocked";; *) BAD=1;; esac
+  echo "$n exit $r | $LAST | $((SECONDS - t)) s" | tee -a "$LOG/summary.txt"
 done < "$LOG/files.txt"
 OPEN=$(while read -r f; do n=$(basename "$f" .py); case " $NEVER " in *" $n "*) continue;; esac; grep -q "^$n exit 0 " "$LOG/summary.txt" 2>/dev/null || echo "$n"; done < "$LOG/files.txt")
 [ -z "$OPEN" ] || echo "NOT ALL OF IT: on this commit $(echo "$OPEN" | wc -l) files have not ended with 0 (not run, or failed): $(echo $OPEN)" | tee -a "$LOG/summary.txt"
