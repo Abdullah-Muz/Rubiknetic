@@ -24,7 +24,8 @@ STANDIN = """import json, sys
 cmd = sys.argv[1]
 if cmd == "list":
     print(json.dumps({"groups": {"G1": ["tests/test_scored_m7.py"], "G2": ["tests/test_scored_g2.py"],
-                                 "G3": ["tests/test_g3_a.py"], "REST": ["tests/test_x.py"]},
+                                 "G3": ["tests/test_g3_a.py"], "REST": ["tests/test_x.py"], "PLANS": ["tests/test_y.py"],
+                                 "OFFLINE": ["tests/test_z.py"]},
                       "env_reads": [], "unknown_env": {}, "partition_problems": [], "outside_testpaths": [],
                       "preconditions": json.load(open(__file__.replace("freeze_groups.py", "pre.json")))}))
 elif cmd == "collect":

@@ -270,6 +270,44 @@ FAILURE_REASON_TABLE = [
 ]
 FAILURE_REASON_SECTIONS = ("5.1", "5.2", "5.3", "5.4", "5.5", "8")   # FRP Q2: "first failing criterion id in the order
                                                                       # 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8"
+# Within a section (P-188 F-order a; Appendix A: "in the order the criteria appear in §5.x"): criterion ids in the order
+# of the §5.x text, as tools/verify_g4.py CRITERIA_ORDER (G4_REASON_MAPPING_PROPOSAL B; before it, the record's
+# failure-list order decided within a section). Ids of equal rank keep their list order; if any failing id is not in
+# the list (another gate's id, e.g. G6's "5.4 scramble"), list order decides within every section, as before; TF1's "5.5 S6 / ..." re-statements rank as "5.5 S6".
+CRITERION_ORDER = (
+    "5.1 harness", "5.1 numerical", "5.1 edit-audit", "5.1 model-audit", "5.1 magnets", "5.1 magnet-validity",
+    "5.1 t0-solved", "5.1 pre-t0", "5.1 start-contacts", "5.1 ops-recorded",
+    "5.2 oracle", "5.2 state", "5.2 turn-error", "5.2 drift", "5.2 penetration", "5.2 causality", "5.2 drive",
+    "5.2 rollback", "5.2 contacts", "5.2 core-slip", "5.2 core-rot", "5.2 guard", "5.2 fields",
+    "5.3 support", "5.3 contacts", "5.3 penetration", "5.3 retries", "5.3 A7d-drop", "5.3 handoff-pose",
+    "5.4 ops-completed", "5.4 safe-stop", "5.4 missed-detections", "5.4 sequence", "5.4 final-state",
+    "5.4 residual-end",
+    "5.5 fault-definition", "5.5 S1", "5.5 S2", "5.5 S3", "5.5 S4", "5.5 S5", "5.5 S6", "5.5 penetration",
+    "5.5 TF5-latency",
+    "8 thresholds",
+    "5.6 parse",
+)
+_CRITERION_RANK = {c: i for i, c in enumerate(CRITERION_ORDER)}
+# Reason of a clean tour that ended in an online SAFE_STOP (docs/G4_REASON_MAPPING_PROPOSAL.md, approved on condition by
+# P-202 (2); Appendix A; report only, never part of pass/fail). Such a tour fails "5.1 ops-recorded" first, which maps
+# to OTHER whatever caused the stop. For the REASON only, the failures that restate the stop are skipped and the first
+# remaining failing criterion (same section order) is mapped by FAILURE_REASON_TABLE; if nothing else fails, the stop
+# rule names the reason (STOP_REASON_TABLE, the rules of experiments/D49_g6_offline/g6_reasons.py M6a-M6f). The rule
+# applies only when a plain "5.4 safe-stop" failure (clean tours) shows a recorded safe_stop.reason; fault tours (5.5,
+# TF1's "5.5 S6 / 5.4 ..." re-statements) and the first failing criterion itself are unchanged. No criterion id and no
+# taxonomy label is added; the sub-label is a finer report-only name (as G6's).
+STOP_CONSEQUENCES = ("[5.1 ops-recorded] SAFE_STOP ", "[5.4 ops-completed]", "[5.4 safe-stop]", "[5.4 final-state]")
+STOP_REASON_TABLE = [                  # first '+'-component of safe_stop.reason -> reason, sub-label
+    [r"A7d: drop suspected", "HANDOFF_FAILURE", "a7d_drop"],
+    [r"A2/I1 failed.*", "HANDOFF_FAILURE", "a2i1_failed"],
+    [r"carry loss suspected", "HANDOFF_FAILURE", "carry_drop"],
+    [r"carry/transit start discontinuity", "HANDOFF_FAILURE", "start_guard"],
+    [r"jam_stop", "EXCESS_FORCE", "jam_stop"],
+    [r"R2", "HANDOFF_FAILURE", "r2"],
+]
+_SAFE_STOP_REASON = re.compile(r"""'reason': (?:'([^']*)'|"([^"]*)")""")
+_CARRY_PHASE_FAILURE = re.compile(r"phase (C1_park|C2_carry|C3_unpark)(#\d+)?:")
+_CONTACT_KEY = re.compile(r": ([a-z_]+) = ")
 
 TBD = {
     "N_FAULT_PER_TF": "fault block sizes n_TFk (draft §4: [pending: §9.2 Q6]; brief #11)",
@@ -730,8 +768,8 @@ def _a7d_c2c_failures(a: dict, cid: str, fingers: bool = False) -> list[str]:
     t_sep + A7D_HORIZON_S, or at the end of the release); t_decision and mean_N are the last window's."""
     k, res, ts, td = a.get("k"), a.get("result"), a.get("t_sep"), a.get("t_decision")
     ws = a.get("windows")
-    if res is None and ts is None:
-        return []                                          # no separation seen in the release: nothing decided
+    if res is None and ts is None:                         # user decision (Y3b): the release check never began, so nothing was
+        return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: arm A's parting was never seen, the release check decided nothing")]  # checked
     if not isinstance(ws, list) or not ws or not all(isinstance(w, dict) for w in ws):
         return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: C2c windows not recorded")]
     out = _a7d_fingers_failures(a, cid) if fingers else [
@@ -1787,6 +1825,12 @@ def carry_report(rec: dict, trace=None, phase_names=None) -> dict:
             cur.append(nm)
         else:
             cur = None
+    done = rec.get("ops_completed")
+    if isinstance(done, int) and not isinstance(done, bool) and isinstance(rec.get("ops"), list):
+        n_done = sum(1 for o in rec["ops"][:done] if str(o).split(":")[0] == "carry")
+        if len(groups) < n_done:                     # scored-run rehearsal SR-5: never "0 carries" for executed carries
+            out["problems"] = [f"the trace has {len(groups)} carry phase group(s) for {n_done} completed carry op(s)"]
+            return out
     pose = rec.get(POSE_FIELD) if isinstance(rec.get(POSE_FIELD), dict) else {}
     for n_c, phs in enumerate(groups, start=1):
         c1 = phs[0]
@@ -1938,25 +1982,77 @@ def _section_rank(cid: str) -> int:
 
 def first_failing_criterion(failures: list[str]) -> str | None:
     """P-187 #8 a / FRP Q2: the first failing criterion id in section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8;
-    within a section, the first in the record's failure list (for §5.2 the earliest failing turn)."""
+    within a section, in the order of the §5.x text (CRITERION_ORDER; P-188 F-order a); equal ranks in list order;
+    list order within a section if any failing id is not in CRITERION_ORDER (an id another gate adds)."""
     ids = [criterion_id(f) for f in failures]
-    return min(ids, key=_section_rank) if ids else None      # min() keeps the first of equal rank
+    known = all(c.split(" / ")[0] in _CRITERION_RANK for c in ids)
+    rank = lambda c: (_section_rank(c), _CRITERION_RANK[c.split(" / ")[0]] if known else 0)  # noqa: E731
+    return min(ids, key=rank) if ids else None      # min() keeps the first of equal rank
 
 
 def failure_reason(failures: list[str], table=None):
     """§7.1 (P-187 #8 a): the reason of a failing record from FAILURE_REASON_TABLE (or `table`): the first failing
     criterion id (first_failing_criterion) mapped by the first row, in registered order, whose regex fully matches it;
-    None if no row matches it or nothing failed. Report only. Raises ValueError while the table is undecided."""
+    for a clean tour that ended in an online SAFE_STOP, the first failing criterion after the stop's consequences, or the
+    stop rule (reason_detail; G4_REASON_MAPPING_PROPOSAL); None if no row matches it or nothing failed. Report only.
+    Raises ValueError while the table is undecided."""
+    d = reason_detail(failures, table)
+    return None if d is None else d["reason"]
+
+
+def stop_reason_of(failures: list[str]) -> str | None:
+    """safe_stop.reason of a clean tour that stopped online, read from its plain "5.4 safe-stop" failure (the record's
+    safe_stop dict as written by tour_clean); None if there is none or it shows no reason."""
+    for f in failures:
+        if f.startswith("[5.4 safe-stop]"):
+            m = _SAFE_STOP_REASON.search(f)
+            if m:
+                return m.group(1) if m.group(1) is not None else m.group(2)
+    return None
+
+
+def _sub_label(cid: str, failures: list[str]) -> str | None:
+    """Report-only finer name of the reason (G6 g6_reasons sub-labels; no taxonomy label is added)."""
+    same = [f for f in failures if criterion_id(f) == cid]
+    if cid == "5.3 support":
+        return "carry_drop" if any(_CARRY_PHASE_FAILURE.search(f) for f in same) else "support"
+    if cid.endswith("contacts"):
+        m = next((m for m in (_CONTACT_KEY.search(f) for f in same) if m), None)
+        return m.group(1) if m else "contacts"
+    return {"5.3 A7d-drop": "a7d_drop", "5.3 retries": "retries", "5.3 handoff-pose": "handoff_pose"}.get(cid)
+
+
+# Part D of the stopped-clean-tour reason (P-204 (3); docs/G4_REASON_MAPPING_PROPOSAL.md RM-5; report only): these stop
+# rules name the reason (STOP_REASON_TABLE) even when other failures remain, unless a 5.1 failure other than the stop's
+# own remains (it stays first, as for every stop rule); G6 g6_reasons.py M6e. An unregistered stop rule keeps the first
+# failing criterion of the whole list (OTHER for the stop's own "5.1 ops-recorded"), even when other failures remain;
+# G6 M6z. Placed here, below every criteria.py line that G6 cites (g4_reason_mode.CRITERIA_LINE_AFTER_P202_2).
+STOP_RULES_NAMED_FIRST = ("jam_stop",)
+
+
+def reason_detail(failures: list[str], table=None) -> dict | None:
+    """How the reason of a failing record is chosen (report only): {"reason", "criterion" (the id mapped, None for a
+    stop rule), "from", "stop_reason", "sub_label"}; None if nothing failed. Raises ValueError while the table is
+    undecided. The first failing criterion (first_failing_criterion) is not changed by the SAFE_STOP rule."""
     rows = FAILURE_REASON_TABLE if table is None else table
     if rows is None:
         raise ValueError("FAILURE_REASON_TABLE is undecided (brief #8)")
-    first = first_failing_criterion(failures)
-    if first is None:
+    if first_failing_criterion(failures) is None:
         return None
-    for pattern, reason in rows:
-        if re.fullmatch(pattern, first):
-            return reason
-    return None
+    stop = stop_reason_of(failures)
+    use, src = failures, "first failing criterion"
+    if stop is not None:
+        head = stop.split("+")[0]
+        row = next((r for r in STOP_REASON_TABLE if re.fullmatch(r[0], head)), None)
+        rest = [f for f in failures if not f.startswith(STOP_CONSEQUENCES)]
+        if row is not None and (not rest or (head in STOP_RULES_NAMED_FIRST
+                                             and first_failing_criterion(rest).split(" ", 1)[0] != "5.1")):
+            return {"reason": row[1], "criterion": None, "from": "stop rule", "stop_reason": stop, "sub_label": row[2]}
+        if row is not None:                 # registered: part A; unregistered: the whole list (part D, G6 M6z)
+            use, src = rest, "first failing criterion after the stop's consequences"
+    cid = first_failing_criterion(use)
+    reason = next((r for pattern, r in rows if re.fullmatch(pattern, cid)), None)
+    return {"reason": reason, "criterion": cid, "from": src, "stop_reason": stop, "sub_label": _sub_label(cid, use)}
 
 
 def block_of(entry: dict) -> str | None:
@@ -1999,7 +2095,11 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
                             e.get("carries"), e.get("aim_angles"), e.get("exp"))
         r["block"] = block_of(e)
         r["scored"] = e.get("scored", True)
-        if e.get("block") and record_block(rec) != e["block"]:       # pre-review B2: never judged as another kind
+        # §7.3 against §5.6: a program error after the first step is a failing record, not a broken run. The tour returned
+        # nothing, so the record has no fault field to compare; it is counted in its registered block and can never pass
+        # (5.1 harness). A record that does carry a fault field is compared as before (user decision, Y3a).
+        crashed = isinstance(rec.get("harness_exception"), str) and rec["harness_exception"] != "" and "fault" not in rec
+        if e.get("block") and record_block(rec) != e["block"] and not crashed:       # pre-review B2: never judged as another kind
             problems.append(f"record {tid}: registered block {e['block']} but the record's fault "
                             f"{rec.get('fault')!r} belongs to {record_block(rec)}")
         if STORED_PASS_RULE not in (None,) + STORED_PASS_RULES:
@@ -2055,7 +2155,10 @@ def aggregate(entries: list[dict], integrity_problems: list[str] | None = None, 
                                       for k, v in failed.items()}
             res["failure_reasons_note"] = ("report only (P-187 #8 a, FRP Q2): the first failing criterion id in "
                                            "section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8, mapped by "
-                                           "FAILURE_REASON_TABLE; never part of pass/fail")
+                                           "FAILURE_REASON_TABLE; never part of pass/fail; for a clean tour that "
+                                           "ended in a SAFE_STOP the first failing criterion after the stop's "
+                                           "consequences, or the stop rule (failure_reason_details)")
+            res["failure_reason_details"] = {k: reason_detail(v) for k, v in failed.items()}
     res["records"] = {k: {"block": r["block"], "kind": r["kind"], "pass": r["pass"], "n_failures": len(r["failures"])}
                       for k, r in results.items()}
     blocks: dict = {}

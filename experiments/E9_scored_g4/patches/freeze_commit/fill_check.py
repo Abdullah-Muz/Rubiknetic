@@ -12,11 +12,15 @@ on several wrong states.
      and no bracket-less "FILL: DECISION_LOG". There is no exception: the candidate's one RESULT marker (N-R3-7) is
      replaced at application by the run's result or by its "had not run at the freeze" text (candidate note);
   4. experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md is not its pre-freeze text (blob 020af592..., unchanged by series
-     S) and names round 3 ("PR3" and the PR3 seed "28163"): the candidate was copied over it (section 2.8);
+     S; since round 4 blob 2ead4d4f...) and names rounds 3 and 4 ("PR3", "28163", "PR4", "28173"): the candidate was
+     copied over it (section 2.8);
   5. every "P-<n>" in run.py, verdict.py and seed_search_ack.json (where L1-L6 are filled) is a row of
-     docs/DECISION_LOG.md (a line starting "| P-<n> |").
+     docs/DECISION_LOG.md (a line starting "| P-<n> |");
+  6. the report of plan_provenance.py (--provenance, required): it is in order (exit 0: every scored plan and every skipped
+     draw compiled again to the same file, all gaps measured again to the same values, in the same scene with the same shapes),
+     it is complete (not --only), and it was made for exactly the scored list that lies here.
 
-Usage: python -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py [--repo DIR]
+Usage: python -B experiments/E9_scored_g4/patches/freeze_commit/fill_check.py --provenance REPORT.json [--repo DIR]
 Exit codes: 0 nothing found, 1 problems listed, 2 unusable input (run.py, FROZEN_PATHS or the decision log unreadable).
 """
 from __future__ import annotations
@@ -24,6 +28,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -32,11 +37,13 @@ MARKERS = ("⟦", "FILL: DECISION_LOG")
 EXTRA = ("experiments/E9_scored_g4/seed_search_ack.json",)
 RUNNER = "experiments/E9_scored_g4/run.py"
 DRAFT = "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md"
-DRAFT_PRE_FREEZE_BLOBS = ("020af5923ca0e3813fdafd12050af1fa27a262c9",)   # main 49cac47 = after series S (S leaves it)
-DRAFT_MUST_NAME = ("PR3", "28163")
+DRAFT_PRE_FREEZE_BLOBS = ("020af5923ca0e3813fdafd12050af1fa27a262c9",   # main 49cac47 = after series S (S leaves it)
+                          "2ead4d4f9b0b6797c29d7b1df22a940833508b7d")   # main c1bdcc58; a test compares it with the tree
+DRAFT_MUST_NAME = ("PR3", "28163", "PR4", "28173")                       # the pilot of record is PR4 (P-288); PR3 stays recorded
 ROW_FILES = ("experiments/E9_scored_g4/run.py", "experiments/E9_scored_g4/verdict.py",
              "experiments/E9_scored_g4/seed_search_ack.json")
 DECISION_LOG = "docs/DECISION_LOG.md"
+SCORED_TRIALS = "experiments/E9_scored_g4/scored_trials.json"
 TEXT_SUFFIXES = {".py", ".md", ".json", ".txt", ".sh", ".toml", ".yaml", ".yml", ".cfg", ".ini"}
 
 
@@ -100,18 +107,37 @@ def problems(repo: Path) -> list[str]:
     return out
 
 
+def provenance_problems(repo: Path, report: Path) -> list[str]:
+    try:
+        rep = json.loads(report.read_text(encoding="utf-8"))
+        ok, only, sha, gaps = rep["ok"], rep["only"], rep["list"]["sha256"], rep["gaps"]["problems"]
+        n, n_match = len(rep["results"]), rep["n_match"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return [f"provenance report {report.name}: not a report of plan_provenance.py with its gap check ({type(e).__name__})"]
+    out = []
+    if ok is not True or gaps != [] or n != n_match or not n:
+        out.append(f"provenance report {report.name}: not in order (ok {ok!r}, {n_match} of {n} match, gap problems {len(gaps) if isinstance(gaps, list) else gaps!r})")
+    if only:
+        out.append(f"provenance report {report.name}: covers only {only}")
+    p = repo / SCORED_TRIALS
+    if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != sha:
+        out.append(f"provenance report {report.name}: was made for another scored list than {SCORED_TRIALS}")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[4])
+    ap.add_argument("--provenance", type=Path, required=True, help="what plan_provenance.py --out wrote for the scored list")
     a = ap.parse_args(argv)
     try:
-        found = problems(a.repo)
+        found = problems(a.repo) + provenance_problems(a.repo, a.provenance)
     except (OSError, ValueError, SyntaxError) as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2
     for x in found:
         print(x)
-    print(f"{len(found)} problem line(s) in the frozen paths, the ack file and the draft", file=sys.stderr)
+    print(f"{len(found)} problem line(s) in the frozen paths, the ack file, the draft and the provenance report", file=sys.stderr)
     return 1 if found else 0
 
 

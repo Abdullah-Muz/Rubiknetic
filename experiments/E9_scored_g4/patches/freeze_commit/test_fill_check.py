@@ -2,7 +2,9 @@
 the review of the freeze fixes (docs/REVIEW_FREEZE_FIXES_2026-12-22.md, g4-post-pr3-plan) each have a test."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -14,7 +16,7 @@ spec.loader.exec_module(FC)
 SCORED_LIST = "experiments/E9_scored_g4/scored_list.py"
 VERDICT = "experiments/E9_scored_g4/verdict.py"
 ACK = "experiments/E9_scored_g4/seed_search_ack.json"
-GOOD_DRAFT = "G4 pre-registration, revision 3; pilot of record PR3, seeds 28163-28172; the four-arm replay had not run.\n"
+GOOD_DRAFT = "G4 pre-registration, revision 3; pilot of record PR4, seeds 28173-28182, after PR3, seeds 28163-28172; the four-arm replay had not run.\n"
 
 
 def _repo(tmp_path, frozen="True", draft=GOOD_DRAFT, ack='[{"source": "P-202 (2) (E9A)"}]\n', extra_paths=()):
@@ -38,8 +40,13 @@ def _repo(tmp_path, frozen="True", draft=GOOD_DRAFT, ack='[{"source": "P-202 (2)
     return r
 
 
-def _run(r, capsys):
-    rc = FC.main(["--repo", str(r)])
+def _run(r, capsys, **over):
+    if FC.SCORED_TRIALS not in (r / FC.RUNNER).read_text(encoding="utf-8"):                             # else the test wants it missing
+        (r / FC.SCORED_TRIALS).write_text("{}")
+    sha = hashlib.sha256((r / FC.SCORED_TRIALS).read_bytes()).hexdigest() if (r / FC.SCORED_TRIALS).is_file() else "0" * 64
+    rep = {"ok": True, "only": None, "list": {"sha256": sha}, "gaps": {"problems": []}, "results": [{}] * 30, "n_match": 30, **over}
+    (r / "report.json").write_text(json.dumps(rep))
+    rc = FC.main(["--repo", str(r), "--provenance", str(r / "report.json")])
     return rc, capsys.readouterr().out.splitlines()
 
 
@@ -53,6 +60,16 @@ def test_a_row_that_does_not_exist_is_listed(tmp_path, capsys):
     (r / VERDICT).write_text('"""F2 (P-000, rehearsal placeholder)."""\n', encoding="utf-8")
     rc, out = _run(r, capsys)
     assert rc == 1 and out == [f"{VERDICT}:1: P-000 is not a row of docs/DECISION_LOG.md: \"\"\"F2 (P-000, rehearsal placeholder).\"\"\""]
+
+
+@pytest.mark.parametrize("over, why", [
+    ({"ok": False}, "not in order"), ({"gaps": {"problems": ["measured again, the gap result differs"]}}, "not in order"), ({"n_match": 29}, "not in order"),
+    ({"results": [], "n_match": 0}, "not in order"), ({"only": ["G4-1/s33000"]}, "covers only"), ({"list": {"sha256": "0" * 64}}, "another scored list"), ({"gaps": None}, "not a report")])
+def test_the_provenance_report_is_a_condition_of_the_freeze(tmp_path, capsys, over, why):
+    rc, out = _run(_repo(tmp_path), capsys, **over)
+    assert rc == 1 and len(out) == 1 and why in out[0], out
+    with pytest.raises(SystemExit):
+        FC.main(["--repo", str(tmp_path / "repo")])                                                   # not optional
 
 
 def test_frozen_false_is_listed(tmp_path, capsys):
@@ -79,6 +96,17 @@ def test_the_real_pre_freeze_blob_is_recognised_with_either_line_ending():
 def test_draft_without_round_3_is_listed(tmp_path, capsys):
     rc, out = _run(_repo(tmp_path, draft="revision 3, pilot of record PR2, seeds 28151-28162\n"), capsys)
     assert rc == 1 and any("does not name 'PR3'" in x for x in out) and any("'28163'" in x for x in out)
+    rc, out = _run(_repo(tmp_path / "b", draft="revision 3, pilot of record PR3, seeds 28163-28172\n"), capsys)
+    assert rc == 1 and any("does not name 'PR4'" in x for x in out) and any("'28173'" in x for x in out)
+
+
+def test_the_draft_of_this_tree_is_known_as_the_pre_freeze_text():
+    """On 2026-12-30 the list held an old text only: the draft had changed twice since (P-277, P-295), and a freeze with the
+    uncopied draft would not have been noticed by this check."""
+    root = Path(__file__).resolve().parents[4]
+    if "\nFROZEN = True" in (root / FC.RUNNER).read_text(encoding="utf-8"):
+        pytest.skip("this tree is frozen: the draft is the pre-registration now")
+    assert FC._blob((root / FC.DRAFT).read_text(encoding="utf-8")) in FC.DRAFT_PRE_FREEZE_BLOBS
 
 
 # question 4 (2): the ack file or the draft missing
@@ -121,6 +149,6 @@ def test_unlisted_file_is_not_read_and_unusable_inputs_are_refused(tmp_path, cap
     r = _repo(tmp_path)
     (r / "other.py").write_text("# ⟦FILL⟧ P-999\n", encoding="utf-8")
     assert _run(r, capsys) == (0, [])
-    assert FC.main(["--repo", str(tmp_path / "nowhere")]) == 2
+    assert FC.main(["--repo", str(tmp_path / "nowhere"), "--provenance", "x"]) == 2
     (r / FC.DECISION_LOG).unlink()
-    assert FC.main(["--repo", str(r)]) == 2
+    assert FC.main(["--repo", str(r), "--provenance", "x"]) == 2

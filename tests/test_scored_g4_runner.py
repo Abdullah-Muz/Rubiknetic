@@ -6,6 +6,7 @@ test values (no G4 seed is approved, draft §3.4).
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib
 import json
 import os
@@ -510,12 +511,35 @@ def test_static_closure_on_a_synthetic_tree(tmp_path):
     assert not _covered("src/pkgx/a.py", ["src/pkg"])
 
 
+def test_frozen_paths_after_series_s():
+    """Freeze commit FC3 (edit P16's name check in a freeze-test group; review of the freeze fixes 2026-12-22, question 2):
+    round 4 (P-277) brought five, the first below; series S three; the gap check (D64, P-239) five; the SHA-256 of the list (in order, joined by newlines)
+    pins it, so a swapped entry fails too."""
+    frozen = list(R.FROZEN_PATHS)
+    assert len(frozen) == 97 and len(set(frozen)) == 97
+    assert {"tools/verify_g4.py", "tools/verify_g1.py"} <= set(frozen)                     # the second judge (Y3d)
+    closure, problems, _ = static_closure(("tools/verify_g4.py",))
+    assert {p for p in closure if p.startswith("tools/")} == {"tools/verify_g4.py", "tools/verify_g1.py"}
+    assert all(_covered(p, frozen) for p in closure)                          # whatever else it loads is frozen, too; the two
+    assert sorted(problems) == [f"tools/{x}.py: main: sys.path entry not evaluable: sys.path.insert(0, str(repo / 'src'))"    # places the scan
+                                for x in ("verify_g1", "verify_g4")]            # cannot follow lead to the frozen package src/rubiknetic
+    assert {"experiments/E9_scored_g4/aim_check.py", *("experiments/D28_g4_planner/" + x for x in (
+        "aim.py", "aim_numbers.json", "aim_numbers.sha256", "turn_log.py"))} <= set(frozen)
+    assert {"experiments/E9_scored_g4/pilot_r2/check_plans.py", "experiments/E9_scored_g4/pilot_r2/make_trials.py",
+            "tests/test_g4_check_plans.py"} <= set(frozen)
+    assert {"experiments/D64_scored_plan_checks/" + x for x in (
+        "gap_check.py", "gap_measure.py", "plan_table.py", "test_d64_plan_checks.py", "results/scored_g4_gaps.json")} <= set(frozen)
+    assert hashlib.sha256("\n".join(frozen).encode()).hexdigest() == \
+        "a28ef8a63b51f1dd26215cb500287caa94f5df1720a0516050dac3810addda7d"
+
+
 def test_frozen_paths_exist_and_keep_the_provisional_note():
     """Every frozen path exists, except the registered scored list, which is written at the freeze (pre-review B4).
     Until then a scored start is refused (test_scored_start_needs_the_registered_list); a frozen path that does not
     exist matches nothing in `git diff` / `git status`, and an uncommitted list is refused by require_clean_commit."""
     assert set(R.WRITTEN_AT_FREEZE) <= set(R.FROZEN_PATHS)
-    assert R.WRITTEN_AT_FREEZE == (R.SCORED_TRIALS_FILE.relative_to(REPO).as_posix(),)
+    assert R.WRITTEN_AT_FREEZE == (R.SCORED_TRIALS_FILE.relative_to(REPO).as_posix(),
+                                   "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json")     # D64: gap result
     assert "experiments/E9_scored_g4/scored_list.py" in R.FROZEN_PATHS
     for p in R.FROZEN_PATHS:
         assert (REPO / p).exists() or p in R.WRITTEN_AT_FREEZE, p
@@ -1029,9 +1053,29 @@ def test_frozen_scored_main_refuses_nonempty_results(tmp_path, monkeypatch):
     assert e.value.code == 2 and "undecided:" not in str(e.value)    # P-187: every rule parameter decided
     assert any("R1 G4-1/tour_s1: seed 1 outside the scored block 33000-33999" in x for x in str(e.value).split("\n"))
     monkeypatch.setattr(R, "scored_list_problems", lambda doc, plan_root=None: [])
+    with pytest.raises(SystemExit, match="not what the pilot of record was flown with"):
+        R.main(["scored"])
+    monkeypatch.setattr(R, "pilot_differences", lambda *a: [])
     with pytest.raises(SystemExit, match="not empty") as e:
         R.main(["scored"])
     assert e.value.code == 2 and [p.name for p in out.iterdir()] == ["leftover.json"]
+
+
+def test_scored_start_is_flown_with_what_the_pilot_of_record_was_flown_with():
+    """PR4's committed manifest gives the registered values; any other version, shape, table or number of files is named."""
+    man = json.loads((E9 / "pilot_r4/run/results/MANIFEST.json").read_text(encoding="utf-8"))
+    env, arts, plans = man["environment"], man["artifacts"], {t["plan"] for t in man["trials"]}
+    assert len(plans) == 10 and len(arts) == 51 and R.pilot_differences(env, arts, plans) == []
+    for k in R.PILOT_ENVIRONMENT:
+        (p,) = R.pilot_differences({**env, k: "9.9"}, arts, plans)
+        assert p.startswith(f"{k} '9.9'")
+        assert R.pilot_differences({x: v for x, v in env.items() if x != k}, arts, plans)
+    shape = next(k for k in arts if k.startswith("third_party_cad/"))
+    table = next(k for k in arts if "/tables/" in k)
+    for other in ({**arts, shape: "0" * 64}, {**arts, table: "0" * 64}, {k: v for k, v in arts.items() if k != shape}, {**arts, "more.stl": "0" * 64}):
+        assert any("not the 41 files" in p for p in R.pilot_differences(env, other, plans))
+    src = (E9 / "run.py").read_text(encoding="utf-8").split("def _main(a) -> None:", 1)[1]
+    assert src.index("pilot_differences(env, arts") < src.index("n = execute(out, doc")                       # before the manifest is written
 
 
 def test_scored_start_needs_the_registered_list(tmp_path, monkeypatch):
@@ -1064,6 +1108,129 @@ def test_smoke_dir_may_not_be_the_scored_folder(tmp_path):
     tf.write_text("{}")
     with pytest.raises(SystemExit, match="scored folder"):
         R.main(["smoke", "--trials", str(tf), "--smoke-dir", str(R.OUT / "x")])
+
+
+@pytest.mark.parametrize("name, tail", [("LEDGER.txt", "cut"), ("LEDGER.txt", "no line end"), ("LEDGER.txt", "zeros"), ("STARTS.txt", "cut"), ("STARTS.txt", "no line end")])
+def test_a_power_cut_in_the_middle_of_a_line_is_resumed(tmp_path, name, tail):
+    """P-300, rule 6: an interruption from outside is always resumed. Only a torn piece behind the last line end is set aside, kept
+    and logged; a line that lacks only its line end is a line."""
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "run" / "results"
+    kw = dict(executor=make_exec(), arts=_arts(root, doc), check_git=False, log=lambda s: None, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
+    with pytest.raises(R.Interrupted):
+        R.execute(out, doc, "abc", ENV, "abc", stop_after=2, kill=lambda: None, **kw)
+    f = out / name
+    whole = f.read_bytes()
+    lines = whole.splitlines(keepends=True)
+    if name == "STARTS.txt":                                       # start 2 was writing its line when the power went
+        lines.append((json.dumps({**json.loads(lines[0]), "k": 2, "prev_starts_sha256": R._sha(whole), "present": [["SMOKE", "tour_s1"], ["SMOKE", "tour_s2"]]}, sort_keys=True) + "\n").encode())
+    piece = {"cut": lines[-1][:25], "no line end": lines[-1][:-1], "zeros": b"\x00" * 40}[tail]
+    f.write_bytes(b"".join(lines[:-1]) + piece)
+    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    with pytest.raises(R.Refusal):                                  # a refused resume changes nothing
+        R.execute(out, doc, "abc", {**ENV, "mujoco": "other"}, "abc", **kw)
+    assert before == {p: p.read_bytes() for p in out.rglob("*") if p.is_file()} and not (out.parent / "set_aside").exists()
+    assert R.execute(out, doc, "abc", ENV, "abc", **kw) == 1
+    if tail == "no line end":
+        starts = R.read_lines(out / R.STARTS)
+        assert [s["k"] for s in starts] == ([1, 2] if name == "LEDGER.txt" else [1, 2, 3]) and starts[-1]["set_aside"] == [{"file": name, "line_end_added": True}]
+        assert f.read_bytes().startswith(b"".join(lines)) and not (out.parent / "set_aside").exists() and _integrity(out, raw, root)[:2] == (None, [])
+        return
+    starts, (kept,) = R.read_lines(out / R.STARTS), (out.parent / "set_aside").iterdir()
+    assert [s["k"] for s in starts] == [1, 2] and kept.read_bytes() == piece
+    assert starts[1]["set_aside"] == [{"file": name, "bytes": len(piece), "sha256": R._sha(piece), "kept": f"set_aside/{kept.name}"}] and "set_aside" not in starts[0]
+    assert _integrity(out, raw, root)[:2] == (None, [])
+    assert len(R.read_lines(out / R.LEDGER)) == 3
+
+
+def _begun(tmp_path, n=3, after=2):
+    root, raw, doc = _setup(tmp_path, n=n)
+    out = tmp_path / "run" / "results"
+    kw = dict(arts=_arts(root, doc), check_git=False, log=lambda s: None, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
+    if after:
+        with pytest.raises(R.Interrupted):
+            R.execute(out, doc, "abc", ENV, "abc", stop_after=after, kill=lambda: None, executor=make_exec(), **kw)
+    return root, raw, doc, out, kw
+
+
+@pytest.mark.parametrize("what", ["deleted", "changed"])
+@pytest.mark.parametrize("line_end", [True, False])
+def test_a_missing_line_end_hides_nothing(tmp_path, what, line_end):
+    """The second reader's P1, P2: the last ledger line is whole, only its line end is gone. A finished tour is not flown again, a changed record is not accepted."""
+    root, raw, doc, out, kw = _begun(tmp_path)
+    led = out / R.LEDGER
+    last = json.loads(led.read_text().splitlines()[-1])
+    rec = R.record_path(out, (last["exp"], last["tid"]))
+    if what == "deleted":
+        for p in rec.parent.glob(f"*{last['tid']}*"):
+            p.unlink()
+    else:
+        rec.write_text(json.dumps({**json.loads(rec.read_text()), "made_up": 1}))
+    if not line_end:
+        led.write_bytes(led.read_bytes()[:-1])
+    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    with pytest.raises(R.Refusal):
+        R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw)
+    assert before == {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+
+def test_a_missing_line_end_gives_no_seventh_start(tmp_path):
+    """The second reader's P3."""
+    root, raw, doc, out, kw = _begun(tmp_path, after=0)
+
+    class Low(make_exec()):
+        @classmethod
+        def run_tour(cls, trial, scored_seeds):
+            cls.started = True
+            raise MemoryError("x")
+    for _ in range(6):
+        with pytest.raises(R.Interrupted):
+            R.execute(out, doc, "abc", ENV, "abc", executor=Low, **kw)
+    st = out / R.STARTS
+    for b in (st.read_bytes(), st.read_bytes()[:-1]):
+        st.write_bytes(b)
+        with pytest.raises(R.Refusal, match="start"):
+            R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw)
+        assert st.read_bytes() == b
+
+
+def test_a_second_power_cut_loses_no_trace(tmp_path, monkeypatch):
+    """The second reader's P4, P5: cut between the cutting and the new line of STARTS.txt; the next start names the piece, and both judges take it."""
+    root, raw, doc, out, kw = _begun(tmp_path)
+    led = out / R.LEDGER
+    led.write_bytes(led.read_bytes()[:-9])
+    real = R._append_line
+
+    def dies(p, o):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(R, "_append_line", dies)
+    with pytest.raises(KeyboardInterrupt):
+        R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw)
+    monkeypatch.setattr(R, "_append_line", real)
+    assert R.execute(out, doc, "abc", ENV, "abc", executor=make_exec(), **kw) == 1
+    (kept,) = (out.parent / "set_aside").iterdir()
+    assert [x["kept"] for x in R.read_lines(out / R.STARTS)[1]["set_aside"]] == [f"set_aside/{kept.name}"]
+    assert _integrity(out, raw, root)[:2] == (None, [])
+    tools = str(Path(__file__).resolve().parents[1] / "tools")
+    monkeypatch.syspath_prepend(tools)
+    import verify_g4
+    tf = tmp_path / "trials.json"
+    tf.write_text(json.dumps(raw))
+    assert verify_g4.check_run(root, out, tf, False)["invalid"] == [f"tour_s{i}: record moves None != registered sequence" for i in (1, 2, 3)]          # the made-up records name no moves
+
+
+@pytest.mark.parametrize("name", ["LEDGER.txt", "STARTS.txt"])
+def test_a_finished_line_that_does_not_parse_still_stops_the_resume(tmp_path, name):
+    root, raw, doc = _setup(tmp_path, n=3)
+    out = tmp_path / "run" / "results"
+    kw = dict(executor=make_exec(), arts=_arts(root, doc), check_git=False, log=lambda s: None, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
+    with pytest.raises(R.Interrupted):
+        R.execute(out, doc, "abc", ENV, "abc", stop_after=2, kill=lambda: None, **kw)
+    f = out / name
+    f.write_bytes(f.read_bytes()[:-9] + b"\n")
+    with pytest.raises(R.Refusal, match="does not parse"):
+        R.execute(out, doc, "abc", ENV, "abc", **kw)
+    assert not (out.parent / "set_aside").exists()
 
 
 def test_resume_refusals(tmp_path):
@@ -1434,12 +1601,13 @@ def test_integrity_scored_config_reasons_and_workers(tmp_path):
 
 
 def test_compute_line():
-    assert R.COMPUTE_CAP_H == 120.0                                   # P-187 #18 a: about 5 machine-days
+    assert R.COMPUTE_CAP_H == 120.0                                   # P-187 #18 a, amended before the freeze (cap row)
     line = R.compute_line(3600.0 * 10, 4, 120.0, None)
     assert line.startswith("COMPUTE compute used 10.0 h of the 120 h cap") and "D10 pilot not set" in line
     line = R.compute_line(3600.0 * 100, 30, 120.0, 21.0)
-    assert line.startswith("STOP-AND-REPORT compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
-    assert "not a target" in line
+    assert line.startswith("REPORT-AND-CONTINUE compute used 121.0 h of the 120 h cap: D10 pilot 21.0 h + 100.0 h in 30")
+    assert "not a target" in line and "never a per-tour result" in line and "continues to 30 tours" in line
+    assert "STOP" not in line and "stop the run" not in line and "unless" not in line and "P-300" in line       # rule 6: no exception
     assert R.compute_line(3600.0 * 99, 30, 120.0, 21.0).startswith("COMPUTE ")      # 120.0 h: not above the cap
 
 
@@ -1453,7 +1621,7 @@ def test_scored_start_logs_compute_against_the_cap(tmp_path, monkeypatch):
                          log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True, **kw)
     with pytest.raises(R.Interrupted):
         run(stop_after=1, kill=lambda: None)
-    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
+    comp = [x for x in logs if x.startswith(("COMPUTE", "REPORT-AND-CONTINUE"))]
     assert len(comp) == 2 and "in 0 records" in comp[0] and "in 1 records" in comp[1]
     assert all(x.startswith("COMPUTE ") for x in comp)
     rec_s = json.loads(R.record_path(out, ("G4-1", "tour_s1")).read_text())["wall_s"]
@@ -1461,9 +1629,9 @@ def test_scored_start_logs_compute_against_the_cap(tmp_path, monkeypatch):
     logs.clear()
     monkeypatch.setattr(R, "D10_COMPUTE_H", 119.0)
     assert run(compute_cap_h=119.0 + 1e-9) == 2                      # resume: the earlier record is counted
-    comp = [x for x in logs if x.startswith(("COMPUTE", "STOP-AND-REPORT"))]
+    comp = [x for x in logs if x.startswith(("COMPUTE", "REPORT-AND-CONTINUE"))]
     assert len(comp) == 3 and "D10 pilot 119.0 h" in comp[0] and "in 1 records" in comp[0]
-    assert comp[-1].startswith("STOP-AND-REPORT") and "in 3 records" in comp[-1]
+    assert comp[-1].startswith("REPORT-AND-CONTINUE") and "in 3 records" in comp[-1]
 
 
 def test_smoke_run_logs_no_compute_line(tmp_path):
@@ -1471,7 +1639,7 @@ def test_smoke_run_logs_no_compute_line(tmp_path):
     logs = []
     R.execute(tmp_path / "results", doc, "abc", ENV, "abc", executor=make_exec(), arts=_arts(root, doc),
               check_git=False, log=logs.append, mem_available=lambda: 64.0, find_workers=lambda o: [], in_process=True)
-    assert not any(x.startswith(("COMPUTE", "STOP-AND-REPORT")) for x in logs)
+    assert not any(x.startswith(("COMPUTE", "REPORT-AND-CONTINUE")) for x in logs)
 
 
 # ---- P-188 D-4 a: dirty frozen paths refuse every start; STARTS logs the porcelain --------------------------------------

@@ -110,6 +110,21 @@ def tool_repo(root: Path, dest: Path) -> Path:
     return dest
 
 
+def carries_03r(work: Path, patch: Path) -> bool:
+    """Every line that 03R adds is there and no line that only it removes: patches after it (B5) may have changed its surroundings."""
+    text, there = None, True
+    added, removed = set(), []
+    for ln in patch.read_text(encoding="utf-8").splitlines():
+        if ln.startswith("+++ b/"):
+            text = (work / ln[6:]).read_text(encoding="utf-8").splitlines()
+        elif text is not None and ln.startswith("+"):
+            added.add(ln[1:])
+            there &= ln[1:] in text
+        elif text is not None and ln.startswith("-") and not ln.startswith("---"):
+            removed.append((ln[1:], text))
+    return bool(added) and there and not any(x in t for x, t in removed if x not in added)
+
+
 def state_03r(root: Path, work: Path) -> tuple[str, str]:
     """('apply' | 'applied' | 'fail' | 'skip', reason) for root's 03R against the tool copies in `work`."""
     patch = root / PATCHES_REL / P03R.name
@@ -119,6 +134,8 @@ def state_03r(root: Path, work: Path) -> tuple[str, str]:
     rev = _git(work, "apply", "--check", "--reverse", str(patch), check=False)
     if rev.returncode == 0:
         return "applied", "03R is already applied in this tree's freeze tools (applies in reverse)"
+    if carries_03r(work, patch):
+        return "applied", "03R is in this tree's freeze tools, and they were changed further after it (B5: the fifth process)"
     listed = indices_listing_03r(root)
     if listed:
         return "fail", ("03R applies neither forward nor in reverse to this tree's freeze tools, but "
@@ -177,6 +194,14 @@ def test_state_apply_when_the_tools_match_the_patch(tmp_path):
 
 def test_state_applied_when_the_patch_reverses(tmp_path):
     assert state_03r(*_synthetic(tmp_path, applied=True, series_real=True))[0] == "applied"
+
+
+def test_state_applied_when_the_surroundings_changed_after_it(tmp_path):
+    root, work = _synthetic(tmp_path, applied=True, series_real=True)
+    (work / "tools" / "freeze_groups.py").write_text("a = 11\nb = 20\nc = 3\n")
+    assert state_03r(root, work)[0] == "applied"
+    (work / "tools" / "freeze_groups.py").write_text("a = 11\nb = 2\nb = 20\nc = 3\n")                  # the old line is still there too
+    assert state_03r(root, work)[0] == "fail"
 
 
 def test_state_fail_when_an_apply_order_table_lists_03r_and_the_tools_drifted(tmp_path):

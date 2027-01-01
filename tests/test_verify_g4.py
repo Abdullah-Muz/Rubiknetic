@@ -178,7 +178,8 @@ def test_committed_d10_records_judged(g4):
     assert j["pass"], j["failures"]
     assert len([h for h in j["info"]["handoff_pose"] if h["status"] == "PASS"]) == 14
     j = g4.judge_record(_rec("s28147"), _trial("s28147"), "smoke")
-    assert not j["pass"] and j["first"] == "5.1 ops-recorded" and j["reason"] == "OTHER"
+    assert not j["pass"] and j["first"] == "5.1 ops-recorded" and j["reason_first"] == "OTHER"
+    assert j["reason"] == "ROBOT_COLLISION" and j["reason_criterion"] == "5.3 contacts"     # P-202 (2) rule
     assert "5.3 contacts" in j["ids"] and any("C2_carry#2: robot_stand = 1" in m for _, m in j["failures"])
 
 
@@ -426,7 +427,7 @@ def test_synthetic_run_passes_then_tampering(g4, tmp_path, capsys):
 def test_changed_state_is_found_and_disagrees_with_criteria(g4, tmp_path, capsys):
     repo, out, tf = _build_run(tmp_path)
     claims = {"s28145": {"pass": True, "failures": [], "first_failing": None, "reason": None},
-              "s28147": {"pass": False, "first_failing": "5.1 ops-recorded", "reason": "OTHER",
+              "s28147": {"pass": False, "first_failing": "5.1 ops-recorded", "reason": "ROBOT_COLLISION",
                          "failures": ["[5.1 ops-recorded] x", "[5.3 contacts] x", "[5.3 A7d-drop] x",
                                       "[5.4 ops-completed] x", "[5.4 safe-stop] x", "[5.4 final-state] x"]}}
     cf = tmp_path / "crit.json"
@@ -668,5 +669,91 @@ def test_real_d10_rejudge(g4, capsys):
         assert f"  {tid} " in o and next(x for x in o.splitlines() if x.startswith(f"  {tid} ")).count("PASS") == 1
     for tid in ("s28147", "s28148", "s28149", "s28150"):
         assert "first 5.1 ops-recorded -> OTHER" in next(x for x in o.splitlines() if x.startswith(f"  {tid} "))
+    want = {"s28147": "5.3 contacts -> ROBOT_COLLISION", "s28148": "5.3 A7d-drop -> HANDOFF_FAILURE",
+            "s28149": "5.3 support -> HANDOFF_FAILURE", "s28150": "5.3 A7d-drop -> HANDOFF_FAILURE"}
+    for tid, w in want.items():                                  # P-202 (2): stopped clean tours name their cause
+        assert f"reason (stopped clean tour, P-202 (2)) {w}" in next(x for x in o.splitlines()
+                                                                    if x.startswith(f"  {tid} "))
     assert "kill-and-resume evidence: 2 starts; orphans moved to _interrupted/ and logged: 1; reconciled ledger " \
            "lines: 1" in o
+
+
+def test_stopped_clean_tour_reason_p202(g4):
+    """Appendix A as amended by P-202 (2) (docs/G4_REASON_MAPPING_PROPOSAL.md), the same rule as criteria.reason_detail."""
+    ss = {"op": 7, "reason": "A7d: drop suspected"}
+    F = g4.Fails()
+    for c, m in (("5.1 ops-recorded", f"SAFE_STOP {ss} in a clean tour (no fault rule allows it)"),
+                 ("5.3 A7d-drop", "x"), ("5.4 ops-completed", "x"), ("5.4 safe-stop", "x"), ("5.4 final-state", "x")):
+        F.add(c, m)
+    assert g4.stopped_tour_reason("clean", F, {"safe_stop": ss})[:2] == ("5.3 A7d-drop", "HANDOFF_FAILURE")
+    assert g4.stopped_tour_reason("TF1", F, {"safe_stop": ss}) is None                # fault tours unchanged
+    assert g4.stopped_tour_reason("clean", F, {"safe_stop": None}) is None
+    F.add("5.1 ops-recorded", "op 3 (turn t1) completed but its turn log is missing")   # not the stop's own: stays
+    assert g4.stopped_tour_reason("clean", F, {"safe_stop": ss})[:2] == ("5.1 ops-recorded", "OTHER")
+    for stop, want in (("jam_stop+R2", "EXCESS_FORCE"), ("R2", "HANDOFF_FAILURE"), ("carry loss suspected",
+                       "HANDOFF_FAILURE"), ("carry/transit start discontinuity", "HANDOFF_FAILURE"),
+                       ("A2/I1 failed (A empty)", "HANDOFF_FAILURE")):
+        G = g4.Fails()
+        G.add("5.1 ops-recorded", "SAFE_STOP {...} in a clean tour (no fault rule allows it)")
+        G.add("5.4 safe-stop", "x")
+        assert g4.stopped_tour_reason("clean", G, {"safe_stop": {"reason": stop}})[1:2] == (want,), stop
+    G = g4.Fails()
+    G.add("5.4 safe-stop", "x")
+    assert g4.stopped_tour_reason("clean", G, {"safe_stop": {"reason": "new rule"}}) is None   # unregistered: as before
+
+
+def test_stopped_clean_tour_reason_part_d(g4):
+    """Part D (P-204 (3), docs/G4_REASON_MAPPING_PROPOSAL.md RM-5), the same rule as criteria.reason_detail: a jam stop
+    names EXCESS_FORCE even when other failures remain (unless a 5.1 failure other than the stop's own remains); an
+    unregistered stop keeps the first failing criterion's reason (OTHER) even when other failures remain."""
+    def fails(stop_extra):
+        F = g4.Fails()
+        F.add("5.1 ops-recorded", "SAFE_STOP {...} in a clean tour (no fault rule allows it)")
+        for c in stop_extra:
+            F.add(c, "x")
+        for c in ("5.4 ops-completed", "5.4 safe-stop", "5.4 final-state"):
+            F.add(c, "x")
+        return F
+    for stop in ("jam_stop", "jam_stop+R2"):
+        for extra in (["5.3 A7d-drop"], ["5.2 core-rot", "5.3 contacts"], ["5.2 guard"]):
+            st = g4.stopped_tour_reason("clean", fails(extra), {"safe_stop": {"reason": stop}})
+            assert st[:2] == (None, "EXCESS_FORCE") and "jam_stop" in st[2], (stop, extra, st)
+        st = g4.stopped_tour_reason("clean", fails(["5.1 numerical", "5.2 guard"]), {"safe_stop": {"reason": stop}})
+        assert st[:2] == ("5.1 numerical", "SIM_NUMERICAL_ERROR"), st
+    for extra in (["5.3 A7d-drop"], ["5.2 guard", "5.3 contacts"]):
+        assert g4.stopped_tour_reason("clean", fails(extra), {"safe_stop": {"reason": "something new"}}) is None
+    assert g4.stopped_tour_reason("clean", fails(["5.3 A7d-drop"]), {"safe_stop": {"reason": "R2"}})[:2] == (
+        "5.3 A7d-drop", "HANDOFF_FAILURE")                                       # other registered rules: part A
+
+
+@need_d10
+def test_part_d_g6_stop_rule_cases_on_d10_s28148(g4):
+    """G6's ten stop-rule cases (experiments/D49_g6_offline/test_d49_reasons.py test_stop_rule_labels, g6-offline-tools
+    7fdc198): D10 s28148 with its safe_stop.reason replaced; G6's primary reason per case (g6_reasons.py M6a-M6f, M6z)."""
+    cases = (("A7d: drop suspected", "HANDOFF_FAILURE"), ("A2/I1 failed", "HANDOFF_FAILURE"),
+             ("A2/I1 failed (A separated)", "HANDOFF_FAILURE"), ("A2/I1 failed (A empty)", "HANDOFF_FAILURE"),
+             ("carry loss suspected", "HANDOFF_FAILURE"), ("carry/transit start discontinuity", "HANDOFF_FAILURE"),
+             ("jam_stop", "EXCESS_FORCE"), ("jam_stop+R2", "EXCESS_FORCE"), ("R2", "HANDOFF_FAILURE"),
+             ("something new", "OTHER"))
+    got = {}
+    for stop, _want in cases:
+        rec = _rec("s28148")
+        rec["safe_stop"]["reason"] = stop
+        j = g4.judge_record(rec, _trial("s28148"), "smoke")
+        got[stop] = (j["pass"], j["first"], j["reason"])
+    assert got == {stop: (False, "5.1 ops-recorded", want) for stop, want in cases}, got
+
+
+def test_p211_hold_scope_is_checked_independently_in_scored_runs(g4):
+    """scored_c1 readiness (2026-12-22): a scored manifest with a straddle trial was re-judged PASS (run level OK)
+    because the hold scope was left to scored_list.py; P-211 (a) makes c1 the scope of every scored trial."""
+    c1 = {"exp": "G4-1", "tid": "s33000", "hold": "c1"}
+    st = {"exp": "G4-1", "tid": "s33001", "hold": "straddle"}
+    assert g4.SCOPE_HOLDS == ("c1",)
+    assert g4.hold_scope_problems([c1, dict(c1, tid="s33002")], "scored") == []
+    [msg] = g4.hold_scope_problems([c1, st], "scored")
+    assert "P-211 (a)" in msg and "G4-1/s33001 hold 'straddle'" in msg and "s33000" not in msg
+    assert g4.hold_scope_problems([c1, st], "smoke") == []                  # smoke runs (PR2 had straddle): no rule
+    assert len(g4.hold_scope_problems([dict(st, tid=f"s{i}") for i in range(12)], "scored")[0].split(", ")) == 10
+    src = (REPO / "tools" / "verify_g4.py").read_text(encoding="utf-8")
+    assert "inv += hold_scope_problems(man.get(\"trials\") or [], man.get(\"mode\"))" in src

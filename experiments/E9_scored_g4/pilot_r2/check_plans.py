@@ -12,6 +12,10 @@ the gate does not run the code it checks). Per seed (draw = seed + 500000, plan 
      qA_start and a carry's first waypoint must equal A's posture; an A receive's last transit waypoint must equal its
      q_app; after an A receive A is at q_grasp unwound to q_app (whole turns on J1/J3/J5/J7), after a carry at its last
      waypoint
+  G6 recorded clearances meet the compiler's acceptance rules (scored-list §3.3 (2); readiness gap G2 option C):
+     every carry's chosen clear_m >= 10 mm (D26 tour_plan.CARRY_MIN_CLEAR), every A receive's and turn's chosen
+     transit score_m >= 15 mm (D26 transit.MIN_CLEAR; score_m, not clear_m, is the transit criterion), every B
+     receive's line check ok (constants copied, not imported)
 Also reported (not gates): handoffs, A->B handoffs (b_receive), E_z A->B handoffs (b_receive whose A grasp is n+z, i.e.
 A approaching from above; checked against D40's recorded A approach axis on all 34 D10 A->B rows), carries, turns,
 the D28 wall model (375 s per handoff or reorient + 470 s per turn; select_dev.py).
@@ -43,6 +47,27 @@ COVERAGE = REPO / "experiments" / "D28_g4_planner" / "results" / "coverage_coax_
 D10_PLANS = REPO / "experiments" / "D28_g4_planner" / "results" / "compiled" / "pilot_d10"
 WRAP_JOINTS = (0, 2, 4, 6)
 WALL_HANDOFF_S, WALL_TURN_S = 375, 470
+CARRY_MIN_CLEAR_M, TRANSIT_MIN_CLEAR_M = 0.010, 0.015   # G6: copies of tour_plan.CARRY_MIN_CLEAR, transit.MIN_CLEAR
+
+
+def clearance_problems(ops) -> list:
+    """G6: ops whose recorded chosen values fail the compiler's acceptance rules (op index, kind, value)."""
+    bad = []
+    for i, o in enumerate(ops):
+        pl = o.get("plan") or {}
+        c = pl.get("chosen")
+        if o["op"] == "carry":
+            v = (c or {}).get("clear_m")
+            if not isinstance(v, (int, float)) or v < CARRY_MIN_CLEAR_M:
+                bad.append({"op": i, "kind": "carry", "clear_m": v})
+        elif o["op"] in ("a_receive", "turn") and isinstance(c, dict) and "score_m" in c:
+            if not isinstance(c["score_m"], (int, float)) or c["score_m"] < TRANSIT_MIN_CLEAR_M:
+                bad.append({"op": i, "kind": o["op"], "score_m": c["score_m"]})
+        elif o["op"] == "a_receive":
+            bad.append({"op": i, "kind": "a_receive", "score_m": None})
+        elif o["op"] == "b_receive" and pl.get("ok") is not True:
+            bad.append({"op": i, "kind": "b_receive", "ok": pl.get("ok")})
+    return bad
 
 
 def _edge_key(e) -> tuple:
@@ -123,6 +148,9 @@ def check_plan(p: dict, draw: int, qA0, a, excl: dict) -> dict:
         fails.append(f"G4 wrap mismatch at A receives: {mism}")
     if viol:
         fails.append(f"G5 continuity violations: {viol}")
+    clr = clearance_problems(ops)
+    if clr:
+        fails.append(f"G6 recorded clearances below the compiler's rules: {clr}")
     ho = [o for o in ops if o["op"] in ("b_receive", "a_receive")]
     ab = [o for o in ops if o["op"] == "b_receive"]
     ez = [i for i, o in enumerate(ops) if o["op"] == "b_receive" and ":n+z:" in o.get("A_gid", "")]

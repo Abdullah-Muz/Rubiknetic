@@ -790,6 +790,6 @@ def test_rejudge_with_the_real_tools_on_the_d10_records(env):
     n_frozen = next(len(n.value.elts) for n in ast.parse((ROOT / "experiments/E9_scored_g4/run.py").read_text(
         encoding="utf-8")).body if isinstance(n, ast.Assign) and any(getattr(x, "id", None) == "FROZEN_PATHS"
                                                                        for x in n.targets))
-    assert n_frozen in (87, 90, 95), n_frozen
+    assert n_frozen in (87, 90, 95, 97), n_frozen
     assert any("frozen_paths (52)" in x and f"({n_frozen})" in x for x in rej["report_only"]), rej["report_only"]
     assert any("35 absent" in x or "absent here" in x for x in rej["report_only"]), rej["report_only"]

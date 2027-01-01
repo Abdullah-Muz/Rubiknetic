@@ -24,6 +24,9 @@
 #     folder with a MANIFEST is resumed only with --resume, which the user gives after reading the last start log
 #     (P-188 O-2; run.py resumes with the same command, at most MAX_STARTS = 6 starts); --resume without a MANIFEST,
 #     after a start that ended with exit 0, or with 6 starts already in STARTS.txt, is refused;
+#  7b. §7.3, rule 6 of P-300: before every start that follows another, verdict.py --may-resume reads the start logs, STARTS.txt and
+#     scored_logs/INTERRUPTIONS.txt (one function for the launcher and the verdict). It says no after an end by our own program, after a second one
+#     without a shown cause, after MAX_STARTS starts, and as long as the cause of an end is not written down; it prints the beginning of the line to write;
 #  8. not in the foreground of a terminal (stdin not a TTY; P-186 (5): the user's own terminal, no nohup/setsid).
 # Logs: experiments/E9_scored_g4/scored_logs/start<k>.log and HEAD_at_launch.txt (PROPOSAL; the runbook step 14 text
 # names scored_run_log.txt for the bare command).
@@ -121,6 +124,9 @@ OTHERS=$($PSCMD | RS_RE='seq_tour\.py|replay\.py|E9_scored_g4/run\.py|compile_ba
   awk -v me=$$ 'NR > 1 && $1 != me && $2 != me && $0 ~ ENVIRON["RS_RE"]')
 [ -z "$OTHERS" ] || die "another MuJoCo job or launcher is running (one job at a time, P-196):
 $OTHERS"
+# 4b the recorder: without its file an end from outside cannot be shown (§7.3), and a restart of the machine ends the recorder too
+$PSCMD | RS_RE='scored_run_recorder\.py' awk 'NR > 1 && $0 ~ ENVIRON["RS_RE"] { f = 1 } END { exit !f }' \
+  || die "the recorder is not running: start tools/scored_run_recorder.py in a second window first, before every start and resume (§7.3)"
 # 5 memory gate (P-200 (2)) and disk (P-189)
 MIN=$(cfg min_free_mem_gb) || die "cannot read config.min_free_mem_gb"
 awk -v m="$MIN" 'BEGIN { if (m !~ /^[0-9]+(\.[0-9]+)?$/) exit 1; if (m + 0 < 2.0) exit 1; if (m * 2 != int(m * 2)) exit 1 }' \
@@ -150,19 +156,26 @@ if [ -f "$RES/MANIFEST.json" ]; then
   LAST=$(ls "$L"/start*.log 2> /dev/null | sed 's/.*start\([0-9]*\)\.log/\1/' | sort -n | tail -1)
   [ -n "$LAST" ] && tail -1 "$L/start$LAST.log" | grep -qx "start$LAST exit 0" \
     && die "start $LAST ended with exit 0 (complete): nothing to resume"
-  [ "$NSTARTS" -lt "$MAX_STARTS" ] || die "$NSTARTS starts in $RES/STARTS.txt: MAX_STARTS = $MAX_STARTS reached (verdict.py --run-stopped, user)"
 else
   [ "$RESUME" = 1 ] && die "--resume given but $RES has no MANIFEST (nothing to resume)"
 fi
+if ls "$L"/start*.log > /dev/null 2>&1 || [ -f "$RES/STARTS.txt" ]; then
+  WHY=$($P -B "$D/verdict.py" "$RES" --may-resume 2>&1) || die "§7.3, rule 6 of P-300 ($L/INTERRUPTIONS.txt):
+$WHY"
+fi
 . tools/run_logged.sh || die "cannot read tools/run_logged.sh (the start invocation)"
 mkdir -p "$L"
-k=$(( $(ls "$L"/start*.log 2> /dev/null | wc -l) + 1 ))
+k=$(( $({ echo 0; ls "$L"/start*.log 2> /dev/null | sed 's/.*start\([0-9]*\)\.log/\1/'; sed -n 's/^start \([0-9]*\)$/\1/p' "$L/HEAD_at_launch.txt" 2> /dev/null; } | sort -n | tail -1) + 1 ))   # never a number twice
+AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 free -g 2> /dev/null
-{ echo "launch_utc $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "start $k"; echo "head $($G rev-parse HEAD)"; echo "freeze_commit $FC"
+{ echo "launch_utc $AT"; echo "start $k"; echo "head $($G rev-parse HEAD)"; echo "freeze_commit $FC"
   echo "resume $RESUME"; echo "min_free_mem_gb $MIN"; echo "mem_available_gb $AVAIL"; echo "starts_before $NSTARTS"
   echo "test_mode $TEST"; } | tee -a "$L/HEAD_at_launch.txt"
 
 # ---- one start -----------------------------------------------------------------------------------------------------
+echo "launch $k $AT boot $(cat /proc/sys/kernel/random/boot_id 2> /dev/null || echo unknown)" > "$L/start$k.log"      # number and time name this start for good
+sync "$L/start$k.log" "$L/HEAD_at_launch.txt" "$L"                        # on the disk before anything can break off
+export G4_LAUNCH="$k $AT"                                                  # run.py writes it into its line of STARTS.txt
 RC=0; run_logged "$L/start$k.log" $P -u "$RUNPY" scored || RC=$?
 echo "start$k exit $RC" | tee -a "$L/start$k.log"                          # 0 complete, 2 refused, 3 interrupted
 [ "$RK_INTERRUPTED" = 1 ] && { echo "interrupted (Ctrl-C) during start $k (exit $RC): stopped; read $L/start$k.log; any resume is the user's decision (--resume)"; exit 130; }

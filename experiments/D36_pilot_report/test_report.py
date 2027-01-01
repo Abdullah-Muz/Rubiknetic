@@ -660,26 +660,23 @@ def test_rca_trigger_labelled_p187(cli_regress, cli_fault):
         assert "pre-registered RCA trigger > 0.1 mm (P-187 N-R3-2 A" in RP.render_md(rep)
 
 
-def _branch_module(path: str, name: str):
-    """A module of branch g4-prereview-fixes (git show; executed as a separate module; nothing checked out)."""
-    try:
-        src = RP._git_ro("show", f"g4-prereview-fixes:{path}")
-    except Exception:  # noqa: BLE001
-        return None
+def _own_module(path: str, name: str):
+    """A module of this tree, executed as a separate module."""
     m = types.ModuleType(name)
     m.__file__ = str(REPO / path)
     sys.modules[name] = m
-    exec(compile(src, str(REPO / path), "exec"), m.__dict__)
+    exec(compile((REPO / path).read_text(encoding="utf-8"), str(REPO / path), "exec"), m.__dict__)
     return m
 
 
 @NEEDS_XML
-def test_criteria_carry_report_of_the_branch_agrees_with_d32(cli_regress):
-    """Forward compatibility: with the branch's criteria.carry_report (P-187 N-R3-2 A), section e's extra table is
-    filled, and its post-carry static drift equals D32's static_after_carry for the same carries."""
-    Cb = _branch_module("experiments/E9_scored_g4/criteria.py", "d36_criteria_branch")
-    if Cb is None or not hasattr(Cb, "carry_report"):
-        pytest.skip("branch g4-prereview-fixes criteria.carry_report not available")
+def test_criteria_carry_report_agrees_with_d32(cli_regress):
+    """With criteria.carry_report (P-187 N-R3-2 A) section e's extra table is filled, and its post-carry static drift equals
+    D32's static_after_carry for the same carries. Written for branch g4-prereview-fixes, which held that function first; its
+    commit 8cf86da has been in main for a long time and the branch is gone, so the test was skipped everywhere. Now it asks the
+    criteria of this tree, the ones the judge uses."""
+    Cb = _own_module("experiments/E9_scored_g4/criteria.py", "d36_criteria_own")
+    assert callable(getattr(Cb, "carry_report", None))
     ctx = RP.discover(P185 / "regress")
     rows = cli_regress["e_carry_slip"]["carries"]
     cc = RP.criteria_carry_report(RP.records(ctx), Cb, rows)

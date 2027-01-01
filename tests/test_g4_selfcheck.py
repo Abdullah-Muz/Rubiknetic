@@ -416,6 +416,139 @@ def test_smoke_rerun_worker_has_no_marker_and_the_parent_env_is_restored(tmp_pat
     assert os.environ[R.RUNNER_ENV] == "/some/other/run"
 
 
+# ---- a power cut while the re-runs are logged (P-300, rule 6), threads and python -O (§7.3) ---------------------------------
+KEY2, V = "SMOKE/tour_s2", S.V
+
+
+def _cut(d, how):
+    """Leaves the registered folder as a power cut would: ``how`` names the moment, always in the last attempt."""
+    log = d / V.SELFCHECK_LOG
+    b = log.read_bytes()
+    lines = b.splitlines(keepends=True)
+    if how == "in the result line":
+        log.write_bytes(b"".join(lines[:-1]) + lines[-1][:40])
+    elif how == "before the result line":
+        log.write_bytes(b"".join(lines[:-1]))
+    elif how == "in the result file":
+        log.write_bytes(b"".join(lines[:-1]))
+        f = next(d.glob("SELFCHECK_0001*.json"))
+        f.write_bytes(f.read_bytes()[:50])
+    elif how == "in the next start line":
+        (d / V.selfcheck_attempt_dir_name(2)).mkdir()
+        log.write_bytes(b + b'{"attempt": 2, "eve')
+    elif how == "before the next start line":
+        (d / V.selfcheck_attempt_dir_name(2)).mkdir()
+    elif how == "before the line end":
+        log.write_bytes(b[:-1])
+
+
+@pytest.mark.parametrize("how", ["in the result line", "before the result line", "in the result file", "in the next start line", "before the next start line", "before the line end"])
+@pytest.mark.parametrize("same", [True, False])
+def test_a_power_cut_is_resumed_and_no_result_is_lost(tmp_path, how, same):
+    out = _run(tmp_path)
+    first = _rerun(out, None) if same else _rerun(out, None, executor=OneBitExec)
+    assert first["identical"] is same
+    d, sha = V.selfcheck_dir(out), V.sha256_file(out / R.MANIFEST)
+    _cut(d, how)
+    cut = V.selfcheck_runs_findings(out, sha)
+    assert cut["folder_problems"] == [] and cut["broken_off"] and cut["aborted"] == []            # not INVALID: open until it is mended
+    before = _snapshot(d)
+    with pytest.raises(S.Refused, match="memory|free"):                                   # a refused attempt changes nothing
+        _rerun(out, None, key=S.parse_key(KEY2), mem_available=lambda: 0.1)
+    assert _snapshot(d) == before
+    second = _rerun(out, None, key=S.parse_key(KEY2))
+    got = V.selfcheck_runs_findings(out, sha)
+    assert got["folder_problems"] == [] and second["identical"]
+    lost = how == "in the result file"                                                    # the only one without a result: broken off, to be named and repeated
+    assert [(a["key"], a["identical"]) for a in got["attempts"]] == ([] if lost else [("/".join(KEY), same)]) + [(KEY2, True)]
+    assert [a["attempt"] for a in got["aborted"]] == ([1] if lost else [])
+    said = [x["set_aside"] for x in V.read_selfcheck_log(d)[0] if x.get("set_aside")]
+    kept = sorted(p.read_bytes() for p in (d.parent / "set_aside").iterdir()) if (d.parent / "set_aside").exists() else []
+    assert len(kept) == (how in ("in the result line", "in the next start line")) + lost
+    assert bool(said) == (how != "before the result line")
+    if not lost:
+        with pytest.raises(S.Refused, match="already has a result"):                     # it cannot be drawn again
+            _rerun(out, None)
+
+
+def test_a_broken_finished_line_is_still_refused(tmp_path):
+    out = _run(tmp_path)
+    _rerun(out, None)
+    log = V.selfcheck_dir(out) / V.SELFCHECK_LOG
+    log.write_bytes(log.read_bytes()[:-9] + b"\n")
+    before = _snapshot(log.parent)
+    with pytest.raises(S.Refused, match="does not reconcile"):
+        _rerun(out, None, key=S.parse_key(KEY2))
+    assert _snapshot(log.parent) == before
+
+
+def test_an_attempt_that_breaks_off_leaves_its_error(tmp_path):
+    out = _run(tmp_path)
+    d, sha = V.selfcheck_dir(out), V.sha256_file(out / R.MANIFEST)
+
+    class Low(DetExec):
+        @classmethod
+        def run_tour(cls, trial, scored_seeds):
+            cls.started = True
+            raise MemoryError("made up")
+    with pytest.raises(MemoryError):
+        _rerun(out, None, executor=Low)
+    x = V.read_selfcheck_log(d)[0][-1]
+    assert (x["event"], x["attempt"], x["error"]) == ("end", 1, "MemoryError: made up")
+    got = V.selfcheck_runs_findings(out, sha)
+    assert got["folder_problems"] == [] and got["broken_off"] == {} and got["aborted"][0]["error"] == x["error"]
+    assert _rerun(out, None)["identical"]
+
+
+def test_an_error_after_the_tour_stands_in_the_log_too(tmp_path, monkeypatch):
+    """N3 (second reading): the re-run breaks off while the arrays are compared."""
+    out = _run(tmp_path)
+
+    def bad(*a, **k):
+        raise KeyError("a bug of ours")
+    monkeypatch.setattr(S, "_compare_in_memory", bad)
+    with pytest.raises(KeyError):
+        _rerun(out, None)
+    d = V.selfcheck_dir(out)
+    x = V.read_selfcheck_log(d)[0][-1]
+    assert (x["event"], x["error"]) == ("end", "KeyError: 'a bug of ours'") and V.own_error(x["error"])
+
+
+def test_a_result_that_is_mended_keeps_its_word(tmp_path, capsys):
+    """N6, N7 (second reading): "not identical" and an error of our own survive the mending; a torn result is set aside and named."""
+    out = _run(tmp_path)
+    _rerun(out, None)
+    d, sha = V.selfcheck_dir(out), V.sha256_file(out / R.MANIFEST)
+    log, f = d / V.SELFCHECK_LOG, next(d.glob("SELFCHECK_0001*.json"))
+    lines, good = log.read_bytes().splitlines(keepends=True), json.loads(f.read_bytes())
+    for change, own in (({"identical": False}, 0), ({"identical": False, "harness_exception": True}, 1)):
+        f.write_bytes(json.dumps({**good, **change}).encode())
+        log.write_bytes(b"".join(lines[:-1]))
+        with pytest.raises(S.Refused, match="already has a result"):
+            _rerun(out, None)
+        assert "mended after a power cut" in capsys.readouterr().out
+        got = V.selfcheck_runs_findings(out, sha)
+        assert len(got["nonidentical"]) == 1 and len(got["own_errors"]) == own and got["folder_problems"] == []
+    f.write_bytes(f.read_bytes()[:-5])
+    log.write_bytes(b"".join(lines[:-1]))
+    assert _rerun(out, None)["attempt"] == 2
+    got = V.selfcheck_runs_findings(out, sha)
+    assert [a["attempt"] for a in got["aborted"]] == [1] and any(f.name in p.name for p in (d.parent / "set_aside").iterdir())
+
+
+def test_threads_are_pinned_and_optimised_python_is_refused(tmp_path, monkeypatch, capsys):
+    for v in R.THREAD_VARS:
+        monkeypatch.setenv(v, "7")
+    out = _run(tmp_path)
+    monkeypatch.setattr(S.R, "optimize_problems", lambda flags=None: ["python runs optimised"])
+    assert S.main(["rerun", str(out), "/".join(KEY)]) == 2 and "optimised" in capsys.readouterr().err
+    assert os.environ[R.THREAD_VARS[0]] == "7" and not V.selfcheck_dir(out).exists()
+    monkeypatch.setattr(S.R, "optimize_problems", lambda flags=None: [])
+    S.main(["compare", "--new", str(out), "--new-key", "/".join(KEY), "--ref", str(out), "--ref-key", "/".join(KEY)])
+    assert {os.environ[v] for v in R.THREAD_VARS} == {R.THREAD_PIN}
+    assert set(_rerun(out, None)["threads"].values()) == {R.THREAD_PIN}
+
+
 # ---- real simulation: skipped by design --------------------------------------------------------------------------------
 @pytest.mark.skipif(os.environ.get("G4_SELFCHECK_REAL_SIM") != "1",
                     reason="skipped by design: re-runs one real MuJoCo tour (about 3 h, seq_tour via run.run_job); "

@@ -597,8 +597,8 @@ cd /mnt/c/dev/Rubiknetic && free -g && bash tools/freeze_tests.sh --dry-run && b
 ## 14. Scored launch
 
 **Who:** **U** launches and watches. **Duration:** ~78 h serial for 20 clean + 10 fault tours + 2 re-runs (sheet step
-14), at most +6.4 h from the gate (brief §4), ≤ 6 starts; stop-and-report trigger ~5 machine-days for D10 plus scored
-(P-187 #18 a). **Authorised by:** the freeze row of step 13; P-186 (5) (foreground, own terminal); P-187 #15 a
+14), at most +6.4 h from the gate (brief §4), ≤ 6 starts; above 120 h for D10 plus scored the user is told the hours and the run
+continues, without an exception (P-300, rule 6). **Authorised by:** the freeze row of step 13; P-186 (5) (foreground, own terminal); P-187 #15 a
 (concurrency 1).
 
 ```bash

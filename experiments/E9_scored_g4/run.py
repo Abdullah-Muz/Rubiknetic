@@ -26,6 +26,10 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     manifest trials and array files without their record move to _interrupted/ (logged); records without a ledger
     line are reconciled; anything else that a verdict would count as INVALID stops the resume; every start logs the
     records present. At most MAX_STARTS starts (the first and 5 resumes; §7.3);
+  * a power cut in the middle of a line (P-300, rule 6: such an interruption is always resumed): a torn last line of STARTS.txt or
+    LEDGER.txt is copied to RESULTS/../set_aside/, cut off and named in the next STARTS line ("set_aside"); the tour it belonged to is
+    reconciled from its record. A last line that is whole and lacks only its line end is a line: it gets the line end and counts. A
+    finished line that does not parse stops the resume, as before;
   * void starts (§7.2) go through the configured void policy (P-183 D5: "fail", the only policy implemented);
   * the runner refuses to start (first start and every resume; exit 2, no start used) with less free memory
     (MemAvailable) than the config's min_free_mem_gb (§7.3; a required value with no default here: the trial
@@ -47,10 +51,11 @@ Run procedure (as G2 §6, with the G4 additions of draft §7):
     config's failure_reason_map must say so); every other record's reason is assigned by the verdict;
   * scored concurrency 1 (P-187 #15 a, P-183 D11): a scored list with config workers != 1, or a scored start asked
     to use more workers, is refused (exit 2); smoke runs may use more;
-  * compute cap (P-187 #18 a): a scored start logs the compute used (the D10 pilot's D10_COMPUTE_H plus the summed
-    wall_s of the run's records over all starts; a lower bound) against COMPUTE_CAP_H = 120 h at the start and after
-    each record; above the cap the line reads STOP-AND-REPORT: the operator stops the run and reports to the user
-    (a trigger, not a target; the runner does not stop itself);
+  * compute cap (P-187 #18 a, amended by P-300, rule 6): a scored start logs the compute used (the D10 pilot's
+    D10_COMPUTE_H plus the summed wall_s of the run's records over all starts; a lower bound) against
+    COMPUTE_CAP_H = 120 h at the start and after each record; above the cap the line reads REPORT-AND-CONTINUE: the
+    operator tells the user the hours used, never a per-tour result, and the run continues to 30 tours, without an exception
+    (P-300, rule 6; a machine-time trigger, not a target and never a result; the runner does not stop itself);
   * thread pins (§7.3, addendum R3-64): OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are set to 1 at the
     start of main(), before any import of numpy and before any worker is spawned (execute() sets them again for its
     spawned workers); the values are recorded in the manifest's environment ("threads", in ENV_COMPARED: a resume
@@ -104,11 +109,16 @@ SCORED_TRIALS_FILE = HERE / "scored_trials.json"     # the registered scored lis
 MANIFEST, STARTS, LEDGER, INTERRUPTED = "MANIFEST.json", "STARTS.txt", "LEDGER.txt", "_interrupted"
 ARRAY_NAMES = ("trace", "signals")                   # §7.1: the trace and signal .npz files of each record
 ENV_COMPARED = ("mujoco", "numpy", "scipy", "python", "cpu", "threads")
+# The scored run is flown with what the pilot of record (PR4, P-288) was flown with: its manifest's versions, and one checksum
+# over its files that git does not see (robot model, gripper calibration, meshes, magnet table, V3 check records; no plans).
+# A resume is compared with the run's own manifest; without this the FIRST scored start accepted any version and any shape.
+PILOT_ENVIRONMENT = {"mujoco": "4.0.1", "numpy": "2.5.4", "scipy": "1.18.1", "python": "3.12.3"}
+PILOT_SHAPES = {"number": 41, "sha256": "e6b290b7f9c7d95f00fcbac1c44bbc4183ccb22b909c1944dec65d1dbdc8e1e2"}
 THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")   # §7.3 (R3-64): pinned to THREAD_PIN
 THREAD_PIN = "1"
 CHAIN_KEYS = ("manifest_sha256", "prev_starts_sha256")   # §7.3 (R3-69): the STARTS hash chain of each STARTS line
 RUNNER_ENV = "E9_SCORED_G4_RESULTS"                  # marks this runner's workers (leftover-worker stop, §7.3)
-FROZEN = False                                       # set True only when the G4 pre-registration is frozen
+FROZEN = True                                       # set True only when the G4 pre-registration is frozen
 # PROVISIONAL (draft §2, §10 item 3): the exact list is set by frozen-path coverage tests (every loaded module and every
 # opened file frozen or a hashed artifact), as G2 §6. Module coverage is tested (tests/test_scored_g4_runner.py
 # test_frozen_paths_cover_the_scored_path_static_closure: a static ast scan of everything run.py, criteria.py,
@@ -131,7 +141,16 @@ FROZEN_PATHS = [
     "experiments/D28_g4_planner/compile.py",             # the compiler of the scored plans (§2, R3-58; the G-1 c stand
     "experiments/D28_g4_planner/planner.py",             # gate and the module it calls are added with its code, NB1)
     "experiments/E9_scored_g4/plan_provenance.py",       # freeze-time recompile of every scored / skipped draw (P-192 NR2 a)
+    "experiments/E9_scored_g4/pilot_r2/check_plans.py",  # independent plan gate at the freeze step (O-4 A, D-9)
+    "experiments/E9_scored_g4/pilot_r2/make_trials.py",  # imported by check_plans.py (parse_seeds, parse_replace)
+    "tests/test_g4_check_plans.py",                      # its G6 tests (E1C), frozen with it (R-30 A)
     "tests/test_g4_plan_provenance.py",                  # its tests (P-192)
+    "experiments/D64_scored_plan_checks/gap_check.py",   # real gaps of every scored plan (P-239); run by plan_provenance.py
+    "experiments/D64_scored_plan_checks/gap_measure.py", # imported by gap_check.py
+    "experiments/D64_scored_plan_checks/plan_table.py",  # imported by gap_check.py; the list of the plans
+    "experiments/D64_scored_plan_checks/test_d64_plan_checks.py",   # their tests
+    "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json",   # the gap result of the scored plans; written at
+                                                         # the freeze (WRITTEN_AT_FREEZE), named by the evidence of R10
     "experiments/D28_g4_planner/compile_batch.py",       # batch driver of the scored compile (allowed set, k / exclude-ranks)
     "experiments/D33_edge_precheck/precheck.py",         # stand_sweep / StandScene, called by the G-1 c carry stand gate
     "tests/test_d28_carry_stand_gate.py",                # tests of the G-1 c gate (P-188; D39 verification)
@@ -143,6 +162,7 @@ FROZEN_PATHS = [
     "experiments/D28_g4_planner/cmp_prefix.py",          # executed by tests/test_g4_selfcheck.py (prefix-rule copy check)
     "experiments/D32_carry_slip/carry_slip.py",          # loaded by tests/test_g4_criteria.py (carry cross-check)
     "experiments/D31_rl_qualification/ledger.py",        # loaded from source by carry_slip.py
+    "tools/verify_g4.py", "tools/verify_g1.py",          # the second judge, and the write guard it takes from G1's tool (user decision, Y3d)
     "experiments/E9_scored_g4/aim_check.py",             # P-277: the judge's own reckoning of the aiming angles (verdict.py)
     "experiments/E9_scored_g4/handoff_pose.py",          # D8 reference computation, cross-checked against criteria.py
     "experiments/E9_scored_g4/scored_list.py",           # rules of the registered scored list (pre-review B4)
@@ -202,7 +222,8 @@ FROZEN_PATHS = [
     "experiments/E8_scored_g2/trials.py",                # imported by residual_arm.py (G2 trial helpers)
     "src/rubiknetic/__init__.py", "src/rubiknetic/cube_physics", "src/rubiknetic/cube_logic",
 ]
-WRITTEN_AT_FREEZE = ("experiments/E9_scored_g4/scored_trials.json",)   # frozen paths that do not exist before the
+WRITTEN_AT_FREEZE = ("experiments/E9_scored_g4/scored_trials.json",
+                     "experiments/D64_scored_plan_checks/results/scored_g4_gaps.json")   # do not exist before the
                                                      # freeze; a scored start is refused while one is missing
 SCORED_LIST = HERE / "scored_list.py"                # loaded from source by scored_list_rules() (frozen path above)
 MAX_STARTS = 6                                       # §7.3: the first start and at most 5 resumes
@@ -223,10 +244,11 @@ RUNNER_FAILURES = ("harness_exception", "void_start")
 RUNNER_FAILURE_REASON = "OTHER"                      # P-187 #8 a: the reason the runner records for both (the config
                                                      # map must give it; the verdict's report-only table is criteria's)
 SCORED_WORKERS = 1                                   # P-187 #15 a (P-183 D11): scored tours run one at a time
-COMPUTE_CAP_H = 120.0                                # P-187 #18 a: about 5 machine-days for the D10 pilot plus scored G4
-                                                     # incl. resumes; a stop-and-report trigger, not a target
-D10_COMPUTE_H = None                                 # the D10 pilot's compute (h; its records' wall_s summed), counted
-                                                     # toward COMPUTE_CAP_H; set at the freeze (None: counted as 0, said)
+COMPUTE_CAP_H = 120.0                                # P-187 #18 a, amended by P-300, rule 6: wall time of the D10
+                                                     # pilot plus scored G4 incl. resumes; report and continue, not a target
+D10_COMPUTE_H = 8.95                                 # the D10 pilot's compute (h; its records' wall_s summed), counted
+                                                     # toward COMPUTE_CAP_H (D36 d10_pilot_final.md section c; O-5 A,
+                                                     # P-202 (2): no other G4 run is counted)
 STOP_POINTS = ("after_array_tmp", "after_array_link", "after_tmp", "after_link", "after_ledger")
 
 
@@ -602,8 +624,60 @@ def _append_line(path: Path, obj: dict) -> None:
         os.fsync(f.fileno())
 
 
+def whole_lines(b: bytes) -> tuple[bytes, bytes]:
+    """(the finished lines, a torn last one). A last line that is a whole JSON object lacks nothing but its line end and is finished (verdict.py
+    has the same function; a test compares them)."""
+    n = b.rfind(b"\n") + 1
+    try:
+        return (b + b"\n", b"") if b[n:] and isinstance(json.loads(b[n:]), dict) else (b[:n], b[n:])
+    except ValueError:
+        return b[:n], b[n:]
+
+
+def _bytes(path: Path) -> bytes:
+    return path.read_bytes() if path.exists() else b""
+
+
 def read_lines(path: Path) -> list[dict]:
-    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
+    """The finished lines; one that does not parse is a refusal."""
+    out = []
+    for i, x in enumerate(whole_lines(_bytes(path))[0].splitlines(), 1):
+        if x.strip():
+            try:
+                out.append(json.loads(x))
+            except ValueError as e:
+                raise Refusal(f"refusing: {path.name} line {i} is finished and does not parse; the run is INVALID (§7.4)") from e
+    return out
+
+
+def set_aside(out: Path, start_k: int) -> list[dict]:
+    """Mends the end of STARTS.txt and LEDGER.txt: a torn last line is copied to RESULTS/../set_aside/ and cut off, a whole one gets its line
+    end. Returns what the STARTS line says of it, with what an earlier start put there and could not name any more."""
+    d, said = out.parent / "set_aside", []
+    for name in (STARTS, LEDGER):
+        b = _bytes(out / name)
+        head, tail = whole_lines(b)
+        if tail:
+            d.mkdir(exist_ok=True)
+            with open(d / f"k{start_k}__{_sha(tail)[:12]}__{name}", "wb") as f:
+                f.write(tail)
+                f.flush()
+                os.fsync(f.fileno())
+            _fsync_dir(d)
+        if head != b:
+            with open(out / name, "r+b") as f:
+                f.truncate(min(len(head), len(b)))
+                f.seek(0, 2)
+                f.write(head[len(b):])
+                f.flush()
+                os.fsync(f.fileno())
+            if not tail:
+                said.append({"file": name, "line_end_added": True})
+    named = {x.get("kept") for s in read_lines(out / STARTS) for x in s.get("set_aside", [])}
+    for p in sorted(d.iterdir()) if d.is_dir() else []:
+        if p.name.endswith((STARTS, LEDGER)) and f"set_aside/{p.name}" not in named:
+            said.append({"file": p.name.split("__")[-1], "bytes": p.stat().st_size, "sha256": _sha(p.read_bytes()), "kept": f"set_aside/{p.name}"})
+    return said
 
 
 def starts_chain_problems(starts_bytes: bytes, manifest_bytes: bytes | None, mode: str) -> tuple[list[str], list[str]]:
@@ -738,6 +812,16 @@ def artifacts(executor=SeqTourExecutor, plan_hashes: dict | None = None) -> dict
     for p, h in (plan_hashes or {}).items():
         out[p] = h
     return out
+
+
+def pilot_differences(env: dict, arts: dict, plans) -> list[str]:
+    """What differs from the pilot of record: versions, and the files that git does not see (names and SHA-256s together)."""
+    probs = [f"{k} {env.get(k)!r}, the pilot of record had {v!r}" for k, v in PILOT_ENVIRONMENT.items() if env.get(k) != v]
+    own = sorted([k, h] for k, h in arts.items() if k not in plans)
+    if len(own) != PILOT_SHAPES["number"] or _sha(json.dumps(own, separators=(",", ":")).encode()) != PILOT_SHAPES["sha256"]:
+        probs.append(f"robot model, meshes, magnet table or check records ({len(own)} files) are not the "
+                     f"{PILOT_SHAPES['number']} files of the pilot of record; its manifest names them one by one")
+    return probs
 
 
 def manifest_body(doc: dict, commit: str, env: dict, arts: dict | None = None) -> dict:
@@ -1019,17 +1103,19 @@ def records_wall_s(out: Path, manifest: dict) -> tuple[float, int]:
 
 
 def compute_line(records_s: float, n_records: int, cap_h: float, d10_h: float | None) -> str:
-    """P-187 #18 a: one COMPUTE line, or a STOP-AND-REPORT line once the compute used exceeds the cap. The compute used
-    is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its starts. A tour lost to
-    an interruption has no record and is not counted (nor is the time between tours): a lower bound. The runner does
-    not stop itself: the line is the trigger for the operator to stop the run and report to the user."""
+    """P-187 #18 a as amended: one COMPUTE line, or a REPORT-AND-CONTINUE line once the compute used exceeds the cap.
+    The compute used is the D10 pilot's (D10_COMPUTE_H) plus the summed wall_s of this run's records over all its
+    starts. A tour lost to an interruption has no record and is not counted (nor is the time between tours): a lower
+    bound. The runner does not stop itself: the line is the trigger for the operator to tell the user the hours used,
+    never a per-tour result; the run continues to 30 tours, without an exception (P-300, rule 6)."""
     used = records_s / 3600.0 + (d10_h or 0.0)
     d10 = "D10 pilot not set (D10_COMPUTE_H; counted as 0)" if d10_h is None else f"D10 pilot {d10_h:.1f} h"
     msg = (f"compute used {used:.1f} h of the {cap_h:g} h cap: {d10} + {records_s / 3600.0:.1f} h in {n_records} "
            "records (wall_s; lost tours not counted)")
     if used > cap_h:
-        return (f"STOP-AND-REPORT {msg}. The cap is exceeded (P-187 #18 a, a stop-and-report trigger, not a target): "
-                "stop the run and report to the user before any further start")
+        return (f"REPORT-AND-CONTINUE {msg}. The cap is exceeded (P-187 #18 a as amended, a machine-time trigger, not a "
+                "target): tell the user the hours used, never a per-tour result; the run continues to 30 tours "
+                "(P-300, rule 6)")
     return f"COMPUTE {msg}"
 
 
@@ -1073,7 +1159,7 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
             raise Refusal(f"refusing first start: {out} is not empty and has no manifest")
         write_manifest(out, body)
         manifest = json.loads(man.read_text())
-        start_k, plan = 1, {"orphans": [], "reconciled": [], "problems": []}
+        start_k, plan, cut = 1, {"orphans": [], "reconciled": [], "problems": []}, []
     else:
         manifest = json.loads(man.read_text())
         starts = read_lines(out / STARTS)
@@ -1085,7 +1171,7 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
                   if not is_inflight_tmp(f, manifest)]
         probs += ledger_problems(out, manifest) + ledger_hash_problems(out)
         sp = out / STARTS
-        probs += starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), doc["mode"])[0]
+        probs += starts_chain_problems(whole_lines(_bytes(sp))[0], man.read_bytes(), doc["mode"])[0]
         if probs:
             raise Refusal("refusing resume:\n  " + "\n  ".join(probs))
         stopped = stop_workers(find_workers(out))                # before the plan: they may hold temporary files
@@ -1094,11 +1180,12 @@ def execute(out: Path, doc: dict, commit: str, env: dict, head: str, *, executor
         plan = plan_resume(out, manifest, start_k)
         if plan["problems"]:
             raise Refusal("refusing resume:\n  " + "\n  ".join(plan["problems"]))
+        cut = set_aside(out, start_k)
     present = sorted([t["exp"], t["tid"]] for t in manifest["trials"] if record_path(out, key_of(t)).exists())
     sp = out / STARTS
     _append_line(sp, {"k": start_k, "time": _now(), "head": head, "present": present,
                       "orphans": plan["orphans"], "reconciled": plan["reconciled"],
-                      "stopped_workers": stopped, "free_mem_gb": mem_available(),
+                      **({"set_aside": cut} if cut else {}), "launch": os.environ.get("G4_LAUNCH"), "stopped_workers": stopped, "free_mem_gb": mem_available(),
                       "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
                       "frozen_porcelain": porcelain, "threads": thread_env(),
                       "manifest_sha256": _sha(man.read_bytes()),                    # §7.3 (R3-69) hash chain
@@ -1356,6 +1443,10 @@ def _main(a) -> None:
         arts = artifacts(plan_hashes=doc["plan_hashes"])
     except Exception as e:  # noqa: BLE001  (e.g. the seq_tour patch not applied, a model file unreadable)
         raise Refusal(f"refusing: artifact SHA-256s cannot be computed: {type(e).__name__}: {e}") from e
+    if not smoke:
+        probs = pilot_differences(env, arts, set(doc["plan_hashes"]))
+        if probs:
+            raise Refusal("refusing scored start: not what the pilot of record was flown with:\n  " + "\n  ".join(probs))
     t0 = time.perf_counter()
     try:
         n = execute(out, doc, commit, env, head, arts=arts, stop_after=a.stop_after,

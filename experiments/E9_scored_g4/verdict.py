@@ -15,8 +15,9 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
      every judged trial passes (zero tolerance); NOT PASSED otherwise. A failing judged scored record while records are
      missing (review 1 NR1) is shown first in the report; its status follows criteria.FAILED_WHILE_INCOMPLETE_RULE
      (None: undecided, INCOMPLETE and listed as unresolved; "not_passed", P-192 NR1 a: NOT PASSED, final only once
-     the run has stopped: MAX_STARTS starts used, or --run-stopped compute_cap|abandoned; until then the pending
-     input "run_stopped" keeps it PROVISIONAL).
+     the run has stopped: MAX_STARTS starts used, or --run-stopped abandoned; until then the pending
+     input "run_stopped" keeps it PROVISIONAL). F2 (P-202 (2)): a scored INCOMPLETE with no failed
+     record becomes NOT PASSED when --run-stopped abandoned is given (stopped_incomplete).
   4. §5.6 / §7.6 (addendum R3-60, review 1 NB3): EVERY selfcheck.py rerun attempt in the registered folder
      RESULTS_DIR/../selfcheck_runs (selfcheck_dir; fixed by the results folder, not chosen by the operator) is read
      for this manifest. A non-identical result, or a folder that does not reconcile with its hash-chained log
@@ -29,6 +30,15 @@ Steps (as G2's analyze.py, E8_scored_g2/analyze.py, with G4's split into integri
      as STARTS.txt / LEDGER.txt are committed (§7.3), anchors it outside the folder.
   5. (scored) the registered list's rules are checked again (scored_list.py, pre-review B4): a broken rule makes the
      run INVALID; an undecided rule parameter keeps the verdict pending.
+  5b. (scored) PASS must be proven (P-300, rules 4 and 6). A scored run is PASS only if all of this holds; what is unknown makes it
+     INCOMPLETE ("not yet"), never PASS and never silently NOT PASSED:
+     - every start log, every line of STARTS.txt and every re-run ended well (log_end()), or one line in RESULTS_DIR/../scored_logs/
+       INTERRUPTIONS.txt says what ended it. The line names the log and its launch time, so that it can never stand for another start.
+       "inside" once, "not shown" twice, or a proof in the log that our own program broke off (a signal of its own, a Python error that
+       only our own code can raise), whatever the line says: NOT PASSED, final by itself, also over an INVALID;
+     - every tour lost in flight has an identical repeat (selfcheck.py rerun);
+     - the second judge, tools/verify_g4.py, asked here on the same files (second_judge()), says PASS and agrees on every tour.
+     --failed-by-rule states an end by rule 6 that no file shows.
   6. Every unresolved item is reported: criteria.py's TBD constants (criteria.unresolved()) and the inputs this driver
      settles (UNRESOLVED_INPUTS, each cleared only by the condition named in pending_inputs()). A verdict with any
      unresolved item is PROVISIONAL ("final": false); a smoke run is never a G4 verdict. "final" is true only for a
@@ -47,7 +57,7 @@ existing name is never overwritten, and there is no "latest" file that would be.
 Usage (WSL, repo root):
   python experiments/E9_scored_g4/verdict.py RESULTS_DIR --mode smoke --trials TRIALS_FILE
   python experiments/E9_scored_g4/verdict.py RESULTS_DIR --mode scored [--trials FILE] [--excluded N
-         --compile-failures N] [--selfcheck SELFCHECK.json ...] [--run-stopped compute_cap|abandoned]
+         --compile-failures N] [--selfcheck SELFCHECK.json ...] [--run-stopped abandoned]
          (--excluded/--compile-failures/--selfcheck: cross-checks only)
 Exit codes: 0 PASS, 1 NOT PASSED / INCOMPLETE, 4 INVALID / RERUN_REQUIRED.
 """
@@ -55,10 +65,14 @@ from __future__ import annotations
 
 import argparse
 import ast
+import builtins
 import hashlib
 import importlib
 import json
+import re
+import subprocess
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -80,7 +94,21 @@ SELFCHECK_MODE = "full"                             # §7.6: whole arrays bitwis
 # these; this module never imports selfcheck.py or run.py)
 SELFCHECK_DIRNAME = "selfcheck_runs"                # RESULTS_DIR/../selfcheck_runs, beside verdict_runs
 SELFCHECK_LOG = "SELFCHECK_RUNS.txt"
-SELFCHECK_EVENTS = ("start", "result")
+SELFCHECK_EVENTS = ("start", "result", "end")       # "end": the re-run broke off with a Python error, "error"
+
+# §7.3, rule 6 of P-300: how every start and every re-run ended. The launcher (run_scored.sh) writes the start logs there
+LOGS_DIRNAME = "scored_logs"                        # RESULTS_DIR/../scored_logs, beside selfcheck_runs
+INTERRUPTIONS = "INTERRUPTIONS.txt"                 # "start2.log 2027-01-31T12:00:00Z: outside | why, evidence"; written before a resume
+CAUSE_RE = re.compile(r"^(start\d+\.log|STARTS \d+|rerun \d+) (no time|\S+): (outside|inside|not shown) \| \S")
+LAUNCH_RE = re.compile(r"\Alaunch \d+ (\S+) ")     # the launcher's first line in a start log: number, time, boot id
+STARTED_RE = re.compile(r"^start (\d+): commit ", re.M)       # run.py's own line, printed after its line in STARTS.txt
+EXIT_RE = re.compile(r"^start\d+ exit (-?\d+)\s*\Z", re.M)    # the launcher's last line
+STOP_RE = re.compile(r"^INTERRUPTED after \S+ s: (.*)$", re.M)
+MEMWAIT = "low memory before tour "                 # no tour was in flight: a clean end
+LOAD_FAILED = "OSError: model load failed"          # run.run_job: three attempts to begin a tour failed; their errors stand behind it
+OWN_SIGNALS = {4: "illegal instruction", 5: "trap", 6: "abort", 7: "bus error", 8: "arithmetic error", 11: "segmentation fault", 31: "bad system call"}
+EITHER = ("KeyboardInterrupt", "BrokenProcessPool", "CalledProcessError", "TimeoutExpired", "EOFError", "UnpicklingError")      # with every MemoryError and OSError: the name does not tell whose fault it was
+NOT_SHOWN_ALLOWED = 1                               # per run, starts and re-runs together
 
 # Inputs this driver settles; reported as unresolved (never guessed) until the condition in pending_inputs() holds.
 # (The stored-pass clause, brief #7, and the failure-reason table, brief #8, are criteria.py constants decided by
@@ -101,11 +129,12 @@ UNRESOLVED_INPUTS = {
 # a judged scored record fails while a trial lacks a record (PASS is no longer reachable); whether the run has stopped is
 # not in the results folder unless the start cap is used up. So that NOT PASSED stays non-final (input "run_stopped")
 # until MAX_STARTS starts are used or the operator states the stop with --run-stopped (DISCREPANCIES D-4 of the rev3
-# candidate). The status itself never changes here; only "final" waits.
-RUN_STOP_REASONS = ("compute_cap", "abandoned")   # stated by the operator; the start cap is read from STARTS.txt
+# candidate). Here only "final" waits for that case; F2 (P-202 (2)) changes the status of a scored
+# INCOMPLETE with no failed record to NOT PASSED once --run-stopped is given.
+RUN_STOP_REASONS = ("abandoned",)   # stated by the operator; the start cap is read from STARTS.txt
 RUN_STOPPED_INPUT = ("run_stopped: P-192 NR1 a: NOT PASSED with judged scored record(s) failing while trial(s) lack a "
                      "record is final only once the run has stopped (start cap, compute cap or abandonment); cleared "
-                     "when MAX_STARTS starts are used or --run-stopped compute_cap|abandoned is given after the stop")
+                     "when MAX_STARTS starts are used or --run-stopped abandoned is given after the stop")
 
 
 def sha256_file(p: Path) -> str:
@@ -182,6 +211,16 @@ def selfcheck_result_name(attempt: int, key: str) -> str:
     return f"SELFCHECK_{attempt:04d}_{exp}_{tid}.json"
 
 
+def whole_lines(b: bytes) -> tuple[bytes, bytes]:
+    """(the finished lines, a torn last one). A last line that is a whole JSON object lacks nothing but its line end and is finished (run.py
+    has the same function; a test compares them)."""
+    n = b.rfind(b"\n") + 1
+    try:
+        return (b + b"\n", b"") if b[n:] and isinstance(json.loads(b[n:]), dict) else (b[:n], b[n:])
+    except ValueError:
+        return b[:n], b[n:]
+
+
 def _sha_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -194,12 +233,10 @@ def read_selfcheck_log(d: Path) -> tuple[list[dict], list[str]]:
     p = Path(d) / SELFCHECK_LOG
     if not p.is_file():
         return [], []
-    data = p.read_bytes()
+    data = whole_lines(p.read_bytes())[0]            # a torn last line: broken_off()
     probs, lines, starts, done = [], [], {}, set()
-    if data and not data.endswith(b"\n"):
-        probs.append(f"{SELFCHECK_LOG}: the last line is not terminated")
     pos = 0
-    for i, raw in enumerate(data.split(b"\n")[:-1] if data.endswith(b"\n") else data.split(b"\n")):
+    for i, raw in enumerate(data.split(b"\n")[:-1]):
         prev, pos = _sha_bytes(data[:pos]), pos + len(raw) + 1
         try:
             x = json.loads(raw)
@@ -219,7 +256,7 @@ def read_selfcheck_log(d: Path) -> tuple[list[dict], list[str]]:
             if att != len(starts) + 1:
                 probs.append(f"{SELFCHECK_LOG} line {i + 1}: start of attempt {att!r}, expected {len(starts) + 1}")
             starts[att] = x
-        elif ev == "result":
+        elif ev in ("result", "end"):
             s = starts.get(att)
             if s is None:
                 probs.append(f"{SELFCHECK_LOG} line {i + 1}: result of attempt {att!r} that was never started")
@@ -227,11 +264,35 @@ def read_selfcheck_log(d: Path) -> tuple[list[dict], list[str]]:
                 probs.append(f"{SELFCHECK_LOG} line {i + 1}: result of attempt {att} names another key or manifest "
                              "than its start")
             if att in done:
-                probs.append(f"{SELFCHECK_LOG} line {i + 1}: a second result of attempt {att!r}")
+                probs.append(f"{SELFCHECK_LOG} line {i + 1}: a second result or end of attempt {att!r}")
             done.add(att)
         else:
             probs.append(f"{SELFCHECK_LOG} line {i + 1}: event {ev!r} not in {SELFCHECK_EVENTS}")
     return lines, probs
+
+
+def broken_off(d: Path) -> dict:
+    """What a power cut can have left in the registered folder, read-only; empty when nothing is to be done: {"log": the last line is torn or
+    lacks its line end, "dir": the empty folder of an attempt without a start line, "result": (attempt, its start line, file), the result
+    of the last attempt that did not get its line}. selfcheck.py mends it before the next attempt (P-300, rule 6: always resumed)."""
+    p, out = Path(d) / SELFCHECK_LOG, {}
+    if not Path(d).is_dir():
+        return out
+    raw = p.read_bytes() if p.is_file() else b""
+    if whole_lines(raw)[0] != raw:
+        out["log"] = True
+    lines, probs = read_selfcheck_log(d)
+    if probs:                                        # a finished line is wrong: damage, not a power cut
+        return {}
+    starts = [x for x in lines if x.get("event") == "start"]
+    new = Path(d) / selfcheck_attempt_dir_name(len(starts) + 1)
+    if new.is_dir() and not any(new.iterdir()):
+        out["dir"] = new
+    if starts and isinstance(starts[-1].get("key"), str) and not any(x.get("event") != "start" and x.get("attempt") == len(starts) for x in lines):
+        f = Path(d) / selfcheck_result_name(len(starts), starts[-1]["key"])
+        if f.is_file():
+            out["result"] = (len(starts), starts[-1], f)
+    return out
 
 
 def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
@@ -241,12 +302,14 @@ def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
     file or folder the log does not name, a missing attempt folder), "nonidentical" (this manifest's non-identical
     results), "problems" (both: each makes the run INVALID, §5.6 / §7.6, P-188 X-2 b)}."""
     d = selfcheck_dir(results)
-    out = {"folder": str(d), "attempts": [], "aborted": [], "folder_problems": [], "nonidentical": [], "problems": []}
+    out = {"folder": str(d), "attempts": [], "aborted": [], "folder_problems": [], "nonidentical": [], "problems": [], "own_errors": [], "broken_off": broken_off(d)}
     if not d.is_dir():
         return out
     lines, probs = read_selfcheck_log(d)
     probs = [f"§7.6 selfcheck folder {d}: {p}" for p in probs]
-    allowed, results_of = {SELFCHECK_LOG}, {}
+    cut = out["broken_off"]                          # no damage: selfcheck.py mends it; until then rule6() keeps the verdict open
+    allowed, results_of = {SELFCHECK_LOG, *([cut["dir"].name] if "dir" in cut else []), *([cut["result"][2].name] if "result" in cut else [])}, {}
+    errors = {x.get("attempt"): x.get("error") for x in lines if x.get("event") == "end"}
     for x in lines:
         att, key = x.get("attempt"), x.get("key")
         if not isinstance(att, int) or isinstance(att, bool):
@@ -283,7 +346,7 @@ def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
             probs.append(f"§7.6 selfcheck folder {d}: result {name} does not match its log line ({bad})")
             continue
         results_of[att] = {"attempt": att, "key": key, "identical": x["identical"], "file": str(fp),
-                           "manifest_sha256": x.get("manifest_sha256")}
+                           "manifest_sha256": x.get("manifest_sha256"), "own_error": s.get("harness_exception") is True}
     for e in sorted(d.iterdir()):
         if e.name not in allowed:
             probs.append(f"§7.6 selfcheck folder {d}: {e.name} is not named by {SELFCHECK_LOG} (unlogged)")
@@ -292,12 +355,15 @@ def selfcheck_runs_findings(results: Path, manifest_sha: str | None) -> dict:
             continue
         r = results_of.get(x.get("attempt"))
         if r is None:
-            out["aborted"].append({"attempt": x.get("attempt"), "key": x.get("key"), "time": x.get("time")})
+            if "result" not in cut or cut["result"][0] != x.get("attempt"):
+                out["aborted"].append({"attempt": x.get("attempt"), "key": x.get("key"), "time": x.get("time"), "error": errors.get(x.get("attempt"))})
             continue
         out["attempts"].append({k: r[k] for k in ("attempt", "key", "identical", "file")})
         if not r["identical"]:
-            out["nonidentical"].append(f"§7.6 reproducibility re-run of {r['key']} (attempt {r['attempt']}) is not "
-                                       f"bitwise identical ({r['file']})")
+            msg = f"§7.6 reproducibility re-run of {r['key']} (attempt {r['attempt']}) is not bitwise identical ({r['file']})"
+            out["nonidentical"].append(msg)
+            if r["own_error"]:                       # not another result, but no result: our own program broke off
+                out["own_errors"].append((r["attempt"], x.get("time")))
     out["folder_problems"] = probs
     out["problems"] = probs + out["nonidentical"]
     return out
@@ -344,6 +410,135 @@ def _registered_doc(trials_file: Path | None, registered) -> dict | None:
             return None
         return doc if isinstance(doc, dict) else None
     return registered if isinstance(registered, dict) else None
+
+
+def own_error(msg: str) -> str | None:
+    """`msg` ("Name: text") if only our own code can raise this error; None if it can come from outside as well, or if no name can be read:
+    then the written cause decides. After three failed attempts to begin a tour the errors of the attempts are looked at."""
+    if msg.startswith(LOAD_FAILED):
+        try:
+            tries = ast.literal_eval(msg[msg.index("["):msg.rindex("]") + 1])
+        except (ValueError, SyntaxError):
+            return None
+        return next((e for x in tries if (e := own_error(str(x)))), None)
+    m = re.match(r"(?:[A-Za-z_]\w*\.)*([A-Za-z_]\w*)(?=:|$)", msg)
+    if not m or m[1] in EITHER or m[1].endswith("MemoryError"):
+        return None
+    kind = getattr(builtins, m[1], None)
+    return None if isinstance(kind, type) and issubclass(kind, OSError) else msg[:200]
+
+
+def log_end(text: str) -> tuple[bool, str | None]:
+    """(this start ended well, the proof that our own program broke it off), from its log. Well: exit 0; exit 3 after waiting for memory in vain;
+    exit 2 (refused) before the run's own line. Everything else, also a log that has no last line, needs a written cause."""
+    m, begun = EXIT_RE.search(text), bool(STARTED_RE.search(text))
+    code, stop = int(m[1]) if m else None, STOP_RE.findall(text)
+    if code is not None and code - 128 in OWN_SIGNALS or "Fatal Python error: " in text:
+        return False, OWN_SIGNALS.get((code or 0) - 128, "a fatal Python error")
+    if stop and code in (3, None):
+        return code == 3 and begun and stop[-1].startswith(MEMWAIT), own_error(stop[-1])
+    tbs = [m.end() for m in re.finditer(r"^Traceback \(most recent call last\):$", text, re.M) if not re.search(r"^Exception ignored [^\n]*\n\Z", text[:m.start()], re.M)]
+    if code in (1, None) and tbs:                    # an error that Python ignored while closing down ended nothing
+        last = [x for x in text[tbs[-1]:].splitlines() if x.strip() and not x[0].isspace()]        # the error stands first behind the indented frames
+        if last and (code == 1 or not re.search(r"^(RECORD|COMPUTE|REPORT-AND-CONTINUE|MEMWAIT|start \d+:) ", text[tbs[-1]:], re.M)):
+            return False, own_error(last[0])                                                     # else the run survived it
+    return code == 0 and begun or code == 2 and not begun, None
+
+
+def rule6(out: Path, starts: list, manifest: dict | None, runs: dict) -> dict:
+    """§7.3 (P-300, rule 6), read-only. {"failed": why the run is not passed, "unstated": ends without a written cause, "open": these and what else is
+    missing for a PASS, "events", "lost"}. What is not known to have ended well is named; nothing is passed over in silence."""
+    logs = Path(out).parent / LOGS_DIRNAME
+    f, said, seen, failed, unstated, todo, events, lost = logs / INTERRUPTIONS, {}, set(), [], [], [], [], []
+    for i, x in enumerate(f.read_text(encoding="utf-8-sig", errors="replace").splitlines() if f.is_file() else [], 1):
+        if m := CAUSE_RE.match(x.strip()):
+            said.setdefault((m[1], m[2]), []).append(m[3])
+        elif x.strip():
+            unstated.append(f"{INTERRUPTIONS} line {i} cannot be read; the form is 'start2.log TIME: outside | why, evidence'")
+
+    def cause(name, when, own=None):
+        when = when or "no time"
+        c = said.pop((name, when), [])
+        got = "inside" if own or "inside" in c else c[0] if len(set(c)) == 1 else None      # inside wins over every other word
+        events.append({"what": name, "time": when, "cause": got, "own_error": own})
+        if got is None:
+            unstated.append(f"{name} ({when}) is not known to have ended well, and {INTERRUPTIONS} " + (f"calls it {' and '.join(sorted(set(c)))}" if c else
+                            f"does not say what ended it. The line begins '{name} {when}: outside | ' or '... not shown | ' or '... inside | '; behind it the reason and its evidence"))
+        elif got == "inside":
+            failed.append(f"{name} ({when}): ended by our own program" + (f" ({own})" if own else ""))
+    order = [(t["exp"], t["tid"]) for t in (manifest or {}).get("trials", [])]
+    identical = {a["key"] for a in runs["attempts"] if a["identical"]}
+
+    def lost_in(name, i):                                                                      # i: the line of STARTS.txt after this end
+        there = {tuple(x) for x in starts[i].get("present", [])} if i < len(starts) else {q for q in order if I.rec_path(Path(out), q).exists()}
+        gone = next((q for q in order if q not in there), None)                              # one tour at a time, in this order
+        if gone and I.rec_path(Path(out), gone).exists():
+            key = f"{gone[0]}/{gone[1]}"
+            lost.append({"start": name, "key": key, "repeated": key in identical})
+            if key not in identical:
+                todo.append(f"{key} was lost in flight ({name}) and has no identical repeat (selfcheck.py rerun)")
+    texts = {int(m[1]): p.read_text(encoding="utf-8", errors="replace") for p in (logs.iterdir() if logs.is_dir() else []) if (m := re.fullmatch(r"start(\d+)\.log", p.name))}
+    head = logs / "HEAD_at_launch.txt"                                                        # the launcher's own list: a log that is gone is missed here
+    known = [int(x) for x in re.findall(r"^start (\d+)$", head.read_text(encoding="utf-8", errors="replace"), re.M)] if head.is_file() else []
+    line = {n: int(m[1]) for n, t in texts.items() if (m := STARTED_RE.search(t))}             # log -> its line of STARTS.txt; after a torn line two logs can have the same
+    for i, s in enumerate(starts, 1):                                                          # run.py names its launch (run_scored.sh, G4_LAUNCH): a log that lost its end is still paired
+        if (m := re.match(r"(\d+) (\S+)\Z", str(s.get("launch") or ""))) and (t := LAUNCH_RE.match(texts.get(int(m[1]), ""))) and t[1] == m[2]:
+            line.setdefault(int(m[1]), i)
+    for n in range(1, max([*texts, *known], default=0) + 1):
+        text, name = texts.get(n, ""), f"start{n}.log"
+        when = m[1] if (m := LAUNCH_RE.match(text)) else "no time"
+        well, own = log_end(text)
+        if well and not own:
+            seen.add((name, when))
+            continue
+        cause(name, when, own)
+        if n in line:
+            lost_in(name, line[n] if n == max(x for x in line if line[x] == line[n]) else line[n] - 1)
+    for k in range(1, len(starts) + 1):
+        if k not in line.values():
+            cause(f"STARTS {k}", starts[k - 1].get("time"))                                 # started without the launcher, or its log is gone
+            lost_in(f"STARTS {k}", k)
+    for a in runs["aborted"]:
+        cause(f"rerun {a['attempt']}", a["time"], own_error(a["error"]) if a.get("error") else None)
+    for n, when in runs["own_errors"]:
+        cause(f"rerun {n}", when, "a Python error in the re-run")
+    unstated += [f"{INTERRUPTIONS} names {n} {w}, which does not exist or ended well" for (n, w), c in said.items() if (n, w) not in seen or "inside" in c]
+    if runs.get("broken_off"):
+        todo.append("a power cut broke off the log of the re-runs: give the last selfcheck.py rerun once more, it mends the log and flies nothing twice")
+    unknown = [e["what"] for e in events if e["cause"] == "not shown"]
+    if len(unknown) > NOT_SHOWN_ALLOWED:
+        failed.append(f"{len(unknown)} interruptions without a shown cause ({', '.join(unknown)}); {NOT_SHOWN_ALLOWED} is allowed in a run")
+    return {"failed": failed, "unstated": unstated, "open": unstated + todo, "events": events, "lost": lost}
+
+
+def may_resume(out: Path) -> list[str]:
+    """Why the run may not be started again now (run_scored.sh asks before every start that follows another; read-only); [] if it may."""
+    out, mp = Path(out), Path(out) / I.MANIFEST
+    starts = I._lines(out / I.STARTS, "STARTS.txt", [])
+    r6 = rule6(out, starts, json.loads(mp.read_bytes()) if mp.is_file() else None, selfcheck_runs_findings(out, sha256_file(mp) if mp.is_file() else None))
+    return [f"{x}. The run is NOT PASSED (§7.3, rule 6 of P-300) and is never resumed: verdict.py" for x in r6["failed"]] + r6["unstated"] + (
+        [f"{len(starts)} starts in STARTS.txt: MAX_STARTS = {C.MAX_STARTS} reached"] if len(starts) >= C.MAX_STARTS else [])
+
+
+def second_judge(out: Path, trials_file: Path, judged: dict, repo: Path = REPO) -> dict:
+    """P-300, rule 4: tools/verify_g4.py --compare in a process of its own, on the files this verdict has just judged and against its judgements
+    (`judged`: tid -> pass, failures, first failing, reason). {"word", "exit", "differs", "said", "sha256": of every program and record list}."""
+    here = repo / "experiments/E9_scored_g4"
+    files = [*(here / f"{n}.py" for n in ("verdict", "criteria", "integrity", "scored_list", "aim_check")), repo / "tools/verify_g4.py", repo / "tools/verify_g1.py",
+             *(Path(out) / n for n in (I.MANIFEST, I.STARTS, I.LEDGER)), Path(trials_file)]
+
+    def sums():
+        return {p.name: sha256_file(p) for p in files}
+    before = sums()
+    with tempfile.TemporaryDirectory() as t:
+        (Path(t) / "criteria.json").write_text(json.dumps(judged), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-B", "-X", "utf8", str(repo / "tools/verify_g4.py"), "--repo", str(repo), "--results", str(out), "--trials", str(trials_file),
+                            "--compare", str(Path(t) / "criteria.json")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    word = re.search(r"^re-judged status: (PASS|NOT PASSED|INCOMPLETE|INVALID)", r.stdout, re.M)
+    end = [x for x in (r.stdout + r.stderr).splitlines() if x.startswith("G4 re-judge: ") or "DISAGREE" in x or "INVALID: " in x] or (r.stdout + r.stderr).splitlines()[-3:]
+    same = sums() == before
+    return {"word": word[1] if word and same else None, "exit": r.returncode, "differs": same and "disagreement(s) with criteria.py" in r.stdout,
+            "said": "; ".join(x.strip() for x in end[-6:])[:900] if same else "a program or a record changed while it was judging", "sha256": before}
 
 
 def pending_inputs(mode: str, rules: dict, reg_doc: dict | None, manifest: dict | None, sc_ok: list,
@@ -420,12 +615,18 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
             plan_root: Path = REPO, check_artifacts: bool = True, check_code: bool = True,
             frozen_paths: list | None = None, git=I._git, repo: Path = REPO, excluded: int | None = None,
             compile_failures: int | None = None, selfchecks: list[Path] | None = None,
-            list_rules: dict | None = None, run_stopped: str | None = None) -> dict:
+            list_rules: dict | None = None, run_stopped: str | None = None, failed_by_rule: str | None = None, second=None) -> dict:
     """`registered`: the registered list document (dict) or, for tests, its trial list; `list_rules`: scored_list
     rules (default: the registered ones, scored_list.current_rules()); `run_stopped`: the operator's statement that the
-    run has stopped and why (RUN_STOP_REASONS; P-192 NR1 a), recorded in the verdict; it changes only whether a NOT
-    PASSED reached with records missing can be final, never the status."""
+    run has stopped and why (RUN_STOP_REASONS; P-192 NR1 a), recorded in the verdict; it makes a NOT PASSED reached
+    with records missing final, and (F2, P-202 (2)) turns a scored INCOMPLETE with no failed record
+    into NOT PASSED (final once nothing else is pending), the missing records reported. `failed_by_rule`: an event for which §7.3 (P-300, rule 6) says
+    "not passed" and which no file shows, stated by the operator in words. That statement, or the same found by rule6(), gives NOT PASSED, final by
+    itself and over every other word; the causes of an INVALID stay listed. `second`: asks the second judge (second_judge(); the command line
+    always does); without its PASS and its agreement on every tour there is no PASS (P-300, rule 4)."""
     out = Path(out)
+    if failed_by_rule is not None and len(failed_by_rule.strip()) < 20:
+        raise ValueError("failed_by_rule: say in words what happened and which rule applies")
     if run_stopped is not None and run_stopped not in RUN_STOP_REASONS:
         raise ValueError(f"run_stopped {run_stopped!r} not in {RUN_STOP_REASONS}")
     rules = SL.current_rules() if list_rules is None else list_rules
@@ -462,6 +663,7 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     if mode == "scored" and reg_doc is not None:                 # pre-review B4: the rules, again at verdict time
         list_probs = [f"scored list: {p}" for p in SL.list_problems(reg_doc, plan_root, rules)]
     pending, counts = pending_inputs(mode, rules, reg_doc, manifest, sc_ok, sc_probs, excluded, compile_failures)
+    r6 = rule6(out, starts, manifest, runs) if mode == "scored" else {"failed": [], "unstated": [], "open": [], "events": [], "lost": []}
     agg = C.aggregate(entries(out, manifest, recs, mode, plan_root) if manifest else [],
                       integrity_problems=integ_probs + list_probs + sc_probs, n_starts=len(starts),
                       excluded=counts["excluded"], compile_failures=counts["compile_failures"], n_draws=n_draws)
@@ -494,12 +696,40 @@ def verdict(out: Path, mode: str = "scored", *, trials_file: Path | None = None,
     res["selfcheck"] = {"folder": runs["folder"], "attempts": sc_ok, "aborted": runs["aborted"],
                         "nonidentical": runs["nonidentical"], "folder_problems": runs["folder_problems"],
                         "cross_check": sc_notes, "registered": SL.rerun_keys(reg_doc)}
-    res["run_stopped"] = run_stopped
+    res["run_stopped"], res["failed_by_rule"] = run_stopped, failed_by_rule
     if res.get("failed_while_incomplete") and res["status"] == "NOT PASSED":     # P-192 NR1 a: final after a stop
         stopped = "start_cap" if len(starts) >= C.MAX_STARTS else run_stopped
         res["failed_while_incomplete"]["run_stopped"] = stopped
         if stopped is None:
             pending["run_stopped"] = RUN_STOPPED_INPUT
+    elif mode == "scored" and res["status"] == "INCOMPLETE" and run_stopped is not None:
+        # F2 (self-review 2026-12-18; P-202 (2)): a scored run stated stopped (abandoned;
+        # the 120 hours stop nothing, P-300, rule 6) with trials lacking a record and no failed record is NOT PASSED, final once nothing else is
+        # pending; it is never reported with a pass rate. The missing trials stay listed in "problems".
+        res["status"] = "NOT PASSED"
+        res["stopped_incomplete"] = {"run_stopped": run_stopped, "n_starts": len(starts),
+                                     "note": "F2: stopped before every trial had a record; NOT PASSED, missing listed"}
+    why = r6["failed"] + ([failed_by_rule] if failed_by_rule is not None else [])
+    res["rule6"], res["status_by_the_records"], two = r6, res["status"], None
+    if mode == "scored" and second is not None and "failed" in res:             # asked whatever the first judge says, so that both readings are reported
+        two = second(out, trials_file, {k.split("/", 1)[1]: {"pass": r["pass"], "failures": (v := res["failed"].get(k, [])), "first_failing": C.first_failing_criterion(v),
+                                                             "reason": C.failure_reason(v) if C.FAILURE_REASON_TABLE is not None else None} for k, r in res["records"].items()})
+    res["second_judge"] = two
+    if not why and res["status"] == "PASS" and run_stopped is not None:
+        raise ValueError("run_stopped: every trial has a record, so nothing was stopped. If rule 6 of §7.3 ends the run, say so with --failed-by-rule")
+    if why or res["status"] == "PASS" and two and (two["differs"] or two["word"] in ("NOT PASSED", "INVALID")):
+        res["status"], res["inputs_not_waited_for"], pending = "NOT PASSED", list(pending.values()), {}       # nothing that is still missing could change it
+    elif mode == "scored" and res["status"] in ("PASS", "INCOMPLETE"):
+        if r6["open"]:
+            pending["rule6"] = "§7.3, rule 6 of P-300: " + "; ".join(r6["open"])
+        if res["status"] == "PASS" and not (two and two["word"] == "PASS" and two["exit"] == 0):
+            pending["second_judge"] = "P-300, rule 4: no result of the second judge (tools/verify_g4.py --compare) that stands: " + (two["said"] if two else "not asked")
+    elif res["status"] == "INVALID" and any(whole_lines(p.read_bytes())[1] for p in (out / I.STARTS, out / I.LEDGER) if p.is_file()):
+        pending["torn"] = "the last line of STARTS.txt or LEDGER.txt is torn, as a power cut leaves it: resume once (run.py mends it), then judge again"
+    if mode == "scored" and res["status"] == "PASS" and (pending or res["unresolved"] or not res["runner_frozen"]):
+        res["status"] = "INCOMPLETE"                              # nothing is called PASS that is not proven
+    aside = out.parent / "set_aside"
+    res["set_aside"] = [{"file": p.name, "bytes": p.stat().st_size, "begins": p.read_bytes()[:160].decode("utf-8", "replace")} for p in sorted(aside.iterdir())] if aside.is_dir() else []
     res["unresolved_inputs"] = list(pending.values())
     res["final"] = bool(mode == "scored" and res["runner_frozen"] and not res["unresolved"]
                         and not res["unresolved_inputs"] and res["status"] in ("PASS", "NOT PASSED", "INVALID"))
@@ -529,6 +759,20 @@ def report(res: dict) -> str:
         if "run_stopped" in fwi:                     # P-192 NR1 a: final only once the run has stopped
             lines += [f"Run stopped: {fwi['run_stopped'] or 'not stated (the verdict stays PROVISIONAL until the start '
                                                             'cap is used or --run-stopped is given)'}."]
+    r6 = res.get("rule6") or {"failed": [], "open": [], "events": [], "lost": []}
+    if r6["failed"] or res.get("failed_by_rule"):
+        lines += ["", f"**NOT PASSED BY A RULE OF THE PRE-REGISTRATION (§7.3), whatever the records say (by the records alone: "
+                      f"{res['status_by_the_records']}):** " + "; ".join(r6["failed"] + ([res["failed_by_rule"]] if res.get("failed_by_rule") else []))]
+        lines += [f"- not waited for: {x}" for x in res.get("inputs_not_waited_for", [])]
+    elif res.get("status_by_the_records") == "PASS" and res["status"] == "INCOMPLETE":
+        lines += ["", "**NO PASS YET. The first judge passes every record; still open:** " + "; ".join([*res["unresolved_inputs"], *res["unresolved"], *([] if res["runner_frozen"] else ["run.py is not frozen"])])]
+    if two := res.get("second_judge"):
+        lines += ["", f"Second judge (tools/verify_g4.py --compare, exit {two['exit']}): **{two['word'] or 'no word'}**, " + ("DISAGREES with the first judge" if two["differs"] else "no disagreement") + f". {two['said']}"]
+        lines += [f"- judged: {n} {x}" for n, x in two["sha256"].items()]
+    if r6["events"] or r6["lost"]:
+        lines += ["", "Interruptions (§7.3):"] + [f"- {e['what']} ({e['time']}): {e['cause'] or 'NOT STATED'}" + (f" ({e['own_error']})" if e["own_error"] else "") for e in r6["events"]]
+        lines += [f"- lost in flight: {x['key']} ({x['start']}), repeated identically: {'yes' if x['repeated'] else 'NO'}" for x in r6["lost"]]
+    lines += [f"- set aside after a power cut: {x['file']}, {x['bytes']} bytes, begins {x['begins']!r}" for x in res.get("set_aside", [])]
     if res.get("problems"):
         lines += ["", "Problems:"] + [f"- {p}" for p in res["problems"] if isinstance(p, str)]
     sc = res.get("selfcheck")
@@ -608,16 +852,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--selfcheck", type=Path, nargs="*", default=[],
                     help="cross-check only: selfcheck.py rerun result files, matched against the registered folder "
                          "RESULTS_DIR/../selfcheck_runs, which the verdict reads in full (§7.6, R3-60)")
-    ap.add_argument("--run-stopped", choices=("compute_cap", "abandoned"),
+    ap.add_argument("--run-stopped", choices=RUN_STOP_REASONS,
                     help="the scored run has stopped (P-192 NR1 a): lets a NOT PASSED with missing records be final; "
                          "the start cap is read from STARTS.txt")
+    ap.add_argument("--failed-by-rule", metavar="TEXT",
+                    help="an event for which §7.3 (P-300, rule 6) says G4 is not passed and which no file shows: what happened and "
+                         "which rule. NOT PASSED, final by itself; can only make the verdict worse")
+    ap.add_argument("--may-resume", action="store_true", help="only this: may the run be started again (§7.3, rule 6 of P-300)? Exit 0 or 2; writes nothing")
     a = ap.parse_args(argv)
+    if a.may_resume:
+        why = may_resume(a.results)
+        print("\n".join(why) or "may be resumed")
+        return 2 if why else 0
     trials = a.trials or (SCORED_TRIALS_FILE if a.mode == "scored" else None)
     if trials is None:
         ap.error("--mode smoke needs --trials (the smoke trial list)")
-    res, text, md, js = run_and_keep(a.results, mode=a.mode, trials_file=trials, plan_root=a.plan_root,
-                                     excluded=a.excluded, compile_failures=a.compile_failures,
-                                     selfchecks=a.selfcheck, run_stopped=a.run_stopped)
+    try:
+        res, text, md, js = run_and_keep(a.results, mode=a.mode, trials_file=trials, plan_root=a.plan_root,
+                                         excluded=a.excluded, compile_failures=a.compile_failures,
+                                         selfchecks=a.selfcheck, run_stopped=a.run_stopped, failed_by_rule=a.failed_by_rule, second=second_judge)
+    except ValueError as e:
+        ap.error(str(e))
     print(text)
     print(f"\nkept: {md}\n      {js}")
     return EXIT.get(res["status"], 4)

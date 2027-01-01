@@ -288,7 +288,9 @@ def test_the_finished_rounds_keep_every_verdict_under_both_judges():
         assert (a["pass"], a["failures"]) == (b["pass"], b["failures"]), (name, p.stem)
         t = next(x for x in man["trials"] if x["tid"] == p.stem)
         a, b = V.judge_record(rec, t, "smoke", None, V.aim_of_trial(REPO, t)), oldV.judge_record(rec, t, "smoke", None)
-        assert a == b, (name, p.stem)
+        # P-202 (2): a clean tour that stopped names its cause; the first failing criterion and its reason stay as they were
+        assert a["reason_first"] == b["reason"] and {k: a[k] for k in b if k != "reason"} == {k: b[k] for k in b if k != "reason"}, (name, p.stem)
+        assert a["reason"] == b["reason"] or rec.get("safe_stop"), (name, p.stem)
 
 
 def as_round_4(tid: str = "s28163"):
