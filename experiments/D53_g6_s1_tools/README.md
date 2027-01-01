@@ -81,6 +81,14 @@ The four patches touch different files and apply in any order (checked alone and
 | 2 | `0001_g6_exec_wire_real_start.patch` | `g6_exec.main`: `--approval`; the "not wired" refusal replaced by `real_start.main_real_start` (after the unchanged `REAL_EXECUTION_ENABLED` refusal; no cited line moves) | with 0002, any time after the other worker's fixes (inert while `REAL_EXECUTION_ENABLED` is False) |
 | 3 | `0003_g6_rerun_wire_real_start.patch` | `g6_rerun.main run`: `--approval`; `real_start.rerun_real_start` when no refusal applies | with 0001 |
 | 4 | `0004_seed_registry_g6_dev_block.patch` | `seed_audit.REGISTRY` + 2 lines (one seed row; six draw rows from one generator line); `test_d49_seed_audit.py`: the SEED-1 `free` test drops the T-5 rows (that test is about branch hits) | after the G-7 decision only: then change status `reserved` → `approved-unused` and add the P-row to `source` |
+| - | `0005_g4_signoff_words_p303.patch` | the sign-off row of G4 with the words of P-303 in freeze pin, launcher and tests | **never; v2 takes its place, kept as history** |
+| 5 | `0005_v2_g4_signoff_words_p303.patch` (2027-01-01) | the same, and: the reviewer's case takes the row from D71 `SIGNOFF_ROW_R4.md` and asks that the row of 2026-12-24 is refused; three comments name the new source | **only after the user has agreed to `experiments/D71_g4_result_texts/SIGNOFF_ROW_R4.md`.** How: below |
+
+**Patch 0005 v2, before it is applied** (not applied; nobody but its author has read it):
+1. The user has agreed to `SIGNOFF_ROW_R4.md`, and the row of its section 1 is unchanged.
+2. Apply it alone, without v1: `git apply --check`, then `git apply`.
+3. Write the commit to which the user agreed into `AGREED_AT` (`test_d53_review_since_c171a31d.py`). Now it names `094010ac` (branch `g4-result-texts-review`), which the user has not seen yet. That commit must be in the repository where the tests run; otherwise these tests are skipped, and a skip is no pass.
+4. Run the tests named in `patches/APPLY_CHECK.txt`. Only then may the sign-off row be written. Without the patch G6 refuses a real sign-off; with it G6 refuses the old row. Nothing starts by itself in either case.
 
 Validated with the patches applied (`FACT`, §6): a WSL-git throwaway clone of `f555815` plus this folder and the two
 `src/rubiknetic/g6` modules, with 0001-0004 applied, runs the D53 suite (the two patched-CLI / registry tests then run

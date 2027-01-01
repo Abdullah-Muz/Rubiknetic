@@ -28,3 +28,21 @@ OK      0004_seed_registry_g6_dev_block.patch     NOT applied (waits for G-7); r
 OK      0005_g4_signoff_words_p303.patch          NOT applied. The sign-off row with the scope words of P-303, in the freeze pin, the launcher and the tests that quote the row; git apply --check passes.
         It waits for two things: (1) G4's own template of the row (experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md, section 2.10) still has the words of P-211; (2) the reviewer's case
         test_d53_review_since_c171a31d.py takes that row from commit acacdb5f and asks that it is accepted. Until then a row with the new words is refused (closed, nothing starts).
+
+2027-01-01, branch g6-patch-0005-v2 (from g6-robot-update 2bc50e9b), in a clone of its own (without recordings and large results):
+OK      0005_v2_g4_signoff_words_p303.patch       NOT applied. git apply --check passes on 2bc50e9b without offset; 10 files, those of v1 and the reviewer's case. Waits for the user's yes to SIGNOFF_ROW_R4.md (README section 2).
+        Frozen lists of G4 (caa08d32, 97 paths), G2 (26) and G1: none of the ten files is in them. g4_freeze.py and s1_compile.sh keep their number of lines.
+        Tests, one file after the other, MuJoCo and the planner blocked as in run_open_tests.sh (S: skipped because the planner is blocked):
+                                                unpatched               with v2
+          test_d49_s1_compile                   47 passed               47 passed
+          test_d53_freeze_pin                   17 passed               17 passed
+          test_d53_practice_camera_list         35 passed               35 passed
+          test_d53_registered_list              55 passed, 2 S          55 passed, 2 S
+          test_d53_review_since_c171a31d        28 passed, 78 S         29 passed, 78 S     (with v1: 1 failed, 27 passed, 78 S)
+          test_d53_executor                     32 passed               32 passed
+          test_d53_review_camera_repairs        17 passed, 8 xfailed    17 passed, 8 xfailed
+          test_review_d53_probes                1 FAILED, 12 passed     1 FAILED, 12 passed  (test_M2_records_without_the_d42_fields_do_not_pass)
+          test_d53_whole_path                   8 FAILED, 1 passed      8 FAILED, 1 passed
+        The failures are the same without the patch and are NOT repaired by it. test_d53_whole_path: (1) its stand-in for criteria.thresholds_in_force takes one argument, g6_verdict.py gives three;
+        (2) with that fitted (tried in the clone only) 6 fail, with and without v2 alike: the list builder refuses the draw rule of the replayed solves and names nothing else, so not the sign-off row.
+        So the whole path is at present not shown by a test, with or without this patch.
