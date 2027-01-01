@@ -1,10 +1,10 @@
 {
- "sha256": "557686170f0ecb1816e9437f53d8d0166bad0550fdd49e1ff1751f63e3109ddc",
+ "sha256": "2f1cd721b9c67cf50abc5421d9eec3dc275aa826ac94e6bd2683db41c60f619e",
  "body": {
   "kind": "G4 gap check, version 2",
   "what": "static geometry; no simulation step; plans unchanged",
-  "fingerprint": "2c2c931416bc4912af9a143cb2e704b1dc94a6f4d508d636bbf4f949502c39b9",
-  "commit": "d384f228a4c42f43b7232ad88ef96ced7a146540",
+  "fingerprint": "cff30195163e62647f1c8f25fd79e22cb8eb2425e6af68be6fc78d93b8380533",
+  "commit": "b0f283ff9f904b1f4781b7c52bd0628d9b3c02af",
   "table_sha256": "607f0820ce1b63858b27f9a0b945a5c135817a0405528e707c40c8cd7300cc0e",
   "settings": {
    "grip_depths": "both",
@@ -37,8 +37,8 @@
     "experiments/D18_two_arm_m7/two_arm.py": "a5a97c8a9f24f4a6247e6ac84bdf50ccaa9db4ef85d0a6998e1c5b3a8ad46d6c",
     "experiments/D22_face_reach/graph.py": "115de6128f8fa55540d53917f8441b386af2641e287f5745b9e7d00a0cdbf83a",
     "experiments/D22_face_reach/reach.py": "b7cfa1663eb09e9a8391b1ad1a195d7ee61d7f4f7b9d83dd871615df079d2fb1",
-    "experiments/D26_handoff_pilot/tour_plan.py": "bd87c87f16ef908f3c5b430353e87c174dd18f666b2f17575b260dd85fec103a",
-    "experiments/D26_handoff_pilot/transit.py": "bfe3224f6330f9f8165eee84e22bcb0a2bb5f58d6dd954b2dfc80132db8bf90e",
+    "experiments/D26_handoff_pilot/tour_plan.py": "16339c9c15c80ef15ef41fdfe78bd8d0637e94b8ce2854ce8bde4f9e6e37e857",
+    "experiments/D26_handoff_pilot/transit.py": "f4e09255d195495c841dac0d4e097d88282d635e0f475673d5824327a185cd5f",
     "experiments/D26_handoff_pilot/turn_plan.py": "bcd29687837b2b16b22c86a840045c9e9be08885d3e1ba98d8938e19a3278033",
     "experiments/D28_g4_planner/aim.py": "1a4afa512ecd6aa85a1e4f282eecb7d9363758bb02643cdc7a8248513c7c50ad",
     "experiments/D28_g4_planner/aim_numbers.json": "d2afdcefbd1aa87b43bf090e04410a6f6919b90ef1567384e8c60773df3ae051",
@@ -54,7 +54,7 @@
     "experiments/E1_scored/run.py": "4892daf3beaca26b3273c8f660ee4173671b60201c3f829af3a653e85548038a",
     "experiments/E4_scored_m4/run.py": "00bfc24186cb0132bd3ce86bc9a1e8eb1b62932a1b5801c3f23224435d6e638c",
     "experiments/E5_scored_m5/run.py": "00c93cc0dfcd8769819896217cab6c30be80216c842c940f38df77a27b5e5731",
-    "experiments/E7_scored_m7/run.py": "576e221cdfe0252633ded2407f2586bc68412106d443589fa9d747b82b1b9a0a",
+    "experiments/E7_scored_m7/run.py": "1636a3e15f8bedcd5962c54e237656f92ccc1b5ca9a4951a8ee46fbdcb5d4c6f",
     "experiments/P2_robot_model/build_model.py": "dac476f2507d4160a83f234830227f5e612bb79b5f73fc81e44091682f679d61",
     "src/rubiknetic/__init__.py": "4b337456ffa59083c069405c38f5372e4dc43d85aa2268774492c6f823580f7d",
     "src/rubiknetic/cube_logic/__init__.py": "37644f16f90d24a479b17aeb1bf427514f919bfa4f0aa89421c982e07f5226e2",
