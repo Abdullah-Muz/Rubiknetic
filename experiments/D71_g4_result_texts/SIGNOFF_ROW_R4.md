@@ -1,6 +1,6 @@
 # The sign-off row of G4, brought up to round 4
 
-**A template, not a sign-off.** Written 2027-01-01, before any scored tour had flown. `PROPOSAL`: it takes the place of the template in `experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` (2026-12-24) once the user agrees. Nothing in the decision log or in `docs/VALIDATION_PLAN.md` was changed.
+**A template, not a sign-off.** Written 2027-01-01, before any scored tour had flown. `PROPOSAL`: it takes the place of the template in `experiments/E9_scored_g4/patches/FREEZE_COMMIT_EDITS.md` (2026-12-24) once the user agrees. Nothing in the decision log or in `docs/VALIDATION_PLAN.md` was changed. Section 2 was changed and section 2a added after a reading by somebody else (`REPAIRS_D71.md`); the row of section 1 was not touched.
 
 ## 1. The row after a pass
 
@@ -27,8 +27,24 @@ Nothing else is added to the row. The two limits of the maker, the known failed 
 Names in `{{...}}` are those of `report_numbers.py`. The words "replaced", "error", "void" and "mistake" are avoided here: G6's programs print a warning when a row that names the sign-off holds one of them (`check_signoff_row.py` tries it).
 
 ```text
-| P-NNN+1 | **G4 sign-off record: the fields of docs/VALIDATION_PLAN.md for row P-NNN.** `gate_id` G4; `date` yyyy-mm-dd; `approver` the user; `test_evidence_paths` the results folder, its logs, verdicts and repeats, and the G4 report; `tolerances_and_trial_counts_pre_registered` experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md revision 3, frozen in `caa08d32` (P-312): 20 clean and 10 planned-fault tours, all had to be good at both judges; `PASS`, in simulation, with the scope of row P-NNN and the limitations of section 12 of the registration; `unresolved_risks`: simulation only; two limits of the maker are not kept: arm A's joint 2 goes to 120 degrees instead of 116, arm B's wrist is commanded at up to 565 degrees per second instead of 180 (flown: {{J2_FLOWN}}; {{WRIST_FLOWN}}); the same robot does not pass development tour 887114 (2.12 degrees of twist, limit 2.0; P-271, P-285); the turns of the scored clean tours were counted on 2026-12-24, before aiming was decided, and the count was used in the chances behind it (section 0, item 12); at an early release of a one-layer cube the drop check alone did not see the drop, the watch that follows it did; largest twist here {{TWIST_MAX}}; the clean tours still fit a failure rate of up to {{CLEAN_RATE_UPPER}}; drawn again {{REPLACED}}; lost {{LOST_TOURS}}; repeats {{REPEATS}}; exceptions {{EXCEPTIONS}}; `next_authorized_phase` to be chosen by the user | RECORDED yyyy-mm-dd |
+| P-NNN+1 | **G4 sign-off record: the fields of docs/VALIDATION_PLAN.md for row P-NNN.** `gate_id` G4; `date` yyyy-mm-dd; `approver` the user; `test_evidence_paths` the results folder, its logs, verdicts and repeats, and the G4 report; `tolerances_and_trial_counts_pre_registered` experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md revision 3, frozen in `caa08d32` (P-312): 20 clean and 10 planned-fault tours, all had to be good at both judges; `PASS` in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the limitations of section 12 of the registration; `unresolved_risks`: simulation only; two limits of the maker are not kept: arm A's joint 2 goes to 120 degrees instead of 116, arm B's wrist is commanded at up to 565 degrees per second instead of 180 (flown: {{J2_FLOWN}}; {{WRIST_FLOWN}}); the same robot does not pass development tour 887114 (2.12 degrees of twist, limit 2.0; P-271, P-285); the turns of the scored clean tours were counted on 2026-12-24, before aiming was decided, and the count was used in the chances behind it (section 0, item 12); at an early release of a one-layer cube the drop check alone did not see the drop, the watch that follows it did; largest twist here {{TWIST_MAX}}; the clean tours still fit a failure rate of up to {{CLEAN_RATE_UPPER}}; drawn again {{REPLACED}}; lost {{LOST_TOURS}}; repeats {{REPEATS}}; exceptions {{EXCEPTIONS}}; slide after a carry {{CAUSE_ANALYSIS}}; `next_authorized_phase` to be chosen by the user | RECORDED yyyy-mm-dd |
 ```
+
+## 2a. The same phrase in the other places
+
+Section 5.7 of the registration names them: every pass statement in one line carries the phrase. `docs/VALIDATION_PLAN.md`, behind the five boxes of G4 (in the form of the line for G2):
+
+```text
+**G4 PASSED in simulation (yyyy-mm-dd, user sign-off, P-NNN)** (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3), with the limitations of [the G4 report](<path>).
+```
+
+README and status files:
+
+```text
+G4 passed in simulation (c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check were added after PR3); report: <path>.
+```
+
+Both only after the row of section 1. The boxes of G4 are ticked by the user's yes, not by a program.
 
 ## 3. The row after any other outcome
 

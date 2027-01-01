@@ -70,7 +70,8 @@ class Made:
         tours = {k.split("/")[1]: x["pass"] is not (k.split("/")[1] in other) for k, x in (self.v.get("records") or {}).items()}
         word = word or self.v["status_by_the_records"]
         self.printed = self.tmp / "second.txt"
-        self.printed.write_text("".join(f"  {t} c1       clean {'PASS' if p else 'FAIL; first 5.2 core-slip'}\n" for t, p in tours.items()) + f"re-judged status: {word}; passes {sum(tours.values())}/{len(tours)}\n"
+        man = json.loads((self.out / "MANIFEST.json").read_bytes())
+        self.printed.write_text(f"mode: scored (manifest commit {man['commit']}); {len(man['trials'])} registered trials, {len(tours)} records, {self.v['n_starts']} start(s)\n" + "".join(f"  {t} c1       clean {'PASS' if p else 'FAIL; first 5.2 core-slip'}\n" for t, p in tours.items()) + f"re-judged status: {word}; passes {sum(tours.values())}/{len(tours)}\n"
                                 + f"comparison with crit.json (criteria.py, separate process): {len(tours) - len(other)} of {len(tours)} tours agree (pass, reason)\n"
                                 + "".join(f"  DISAGREE {t}: pass\n" for t in other) + f"exit {1 if other else code}\n")
 
@@ -114,12 +115,16 @@ def test_B_a_tour_failed(tmp_path, monkeypatch, capsys):
     assert code == 0 and "TEMPLATE: B" in text and x["CLEAN_GOOD"] == "2 of 3" and "G4-1/tour_s2 (clean): first 5.2 core-slip" in x["FAILED_TOURS"] and x["SLIP_MAX"] == "1.200 mm"
 
 
-@pytest.mark.parametrize("how", ["the verdict heard it", "only the saved printout"])
-def test_C_the_judges_differ_gives_no_common_number(tmp_path, monkeypatch, capsys, how):
+def heard(word, code, differs):
+    """What the verdict got when it asked the second judge itself (made up)."""
+    return {"second": lambda *a: {"word": word, "exit": code, "differs": differs, "said": "made up", "sha256": {}}}
+
+
+def test_C_the_judges_differ_gives_no_common_number(tmp_path, monkeypatch, capsys):
+    """Until 2027-01-01 also with a difference that only the saved printout knows; that is a contradiction now (M8, test_review_cases.py)."""
     m = good(tmp_path, monkeypatch)
-    heard = how.startswith("the verdict")
-    m.judge(**({"second": lambda *a: {"word": "NOT PASSED", "exit": 1, "differs": True, "said": "made up", "sha256": {}}} if heard else {}))
-    assert m.v["status"] == ("NOT PASSED" if heard else "PASS")
+    m.judge(**heard("NOT PASSED", 1, True))
+    assert m.v["status"] == "NOT PASSED"
     m.second("NOT PASSED", other=["tour_s2"])
     code, text, x = m.ask(capsys)
     assert code == 3 and "REFUSED (exit 3)" in text and "TEMPLATE: C" in text and "tour_s2" in x["JUDGES_DIFFER"]
@@ -161,7 +166,7 @@ def test_E1_our_own_program_crashed(tmp_path, monkeypatch, capsys):
 def test_E1_keeps_its_letter_when_the_judges_differ_too(tmp_path, monkeypatch, capsys):
     m = good(tmp_path, monkeypatch)
     T._log(m.out, 1, "start1 exit 139")
-    m.judge()
+    m.judge(**heard("NOT PASSED", 1, True))
     m.second("NOT PASSED", other=["tour_s2"])
     code, text, _ = m.ask(capsys)
     assert code == 3 and "TEMPLATE: E1" in text and "with the judges' block of template C" in text
@@ -283,12 +288,13 @@ def test_only_the_first_final_verdict_may_be_reported(tmp_path, monkeypatch, cap
     m.judge("VERDICT_2")
     m.second()
     code, _, x = m.ask(capsys)
-    assert code == 0 and x["VERDICT_FILES"] == "VERDICT_1.json: INCOMPLETE, not final; VERDICT_2.json: PASS, final"
+    assert code == 0 and x["VERDICT_FILES"] == "VERDICT_1.json: INCOMPLETE, not final (open inputs: 1); VERDICT_2.json: PASS, final (open inputs: 0)"
     m.judge("VERDICT_3")
     assert m.ask(capsys)[0] == 4                                                             # a later one
-    other = {**m.v, "status": "NOT PASSED"}
+    other = {**m.v, "status": "NOT PASSED", "run_stopped": "abandoned"}
     m.verdict.write_text(json.dumps(other, default=list))
-    assert m.ask(capsys)[0] == 4                                                             # two final words
+    code, text, x = m.ask(capsys)                                                            # two final words: reported as INVALID, to be reviewed (section 5.6; S9)
+    assert code == 0 and "TEMPLATE: D (invalid)" in text and "VERDICT_2.json: PASS" in x["PROBLEMS"] and "VERDICT_3.json: NOT PASSED (run stated as abandoned" in x["PROBLEMS"] and x["VERDICT"] == "INVALID, to be reviewed"
 
 
 def test_the_program_writes_nothing(tmp_path, monkeypatch, capsys):
@@ -333,7 +339,7 @@ def test_the_30_scored_plans_give_the_planned_numbers_of_the_registration():
 
 
 # ---- the page
-SECTIONS = {m[1]: m[2] for m in re.finditer(r"^## (A|B|C|D|E1|E2|N|F)\. .*?\n(.*?)(?=^## |\Z)", TEXT, re.M | re.S)}
+SECTIONS = {m[1]: m[2] for m in re.finditer(r"^## (A|AW|B|C|D|E1|E2|N|F)\. .*?\n(.*?)(?=^## |\Z)", TEXT, re.M | re.S)}
 COMMON = re.search(r"^## The fixed block\n(.*?)(?=^## )", TEXT, re.M | re.S)[1]
 
 

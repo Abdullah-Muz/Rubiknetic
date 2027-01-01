@@ -15,3 +15,6 @@ the row of SIGNOFF_ROW_R4.md: freeze pin (g4_freeze.signoff_problems): refuses; 
 the new row, with the record row behind it: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
 the new row with one word added: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
 the row for NOT PASSED: freeze pin (g4_freeze.signoff_problems): refuses; list builder (d53_common.signed_off): refuses; launcher (s1_compile.sh signoff_of): refuses
+
+## Asked again on the same day, after the record row had got the phrase written out (REPAIRS_D71.md, S12)
+The same two trees, the same five cases, the same fifteen answers in each.
