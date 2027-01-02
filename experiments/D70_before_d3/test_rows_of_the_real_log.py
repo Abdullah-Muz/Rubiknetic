@@ -4,6 +4,7 @@ The answers in here are made up; nothing in this file is an approval.
   python -B -m pytest -q -p no:cacheprovider experiments/D70_before_d3/test_rows_of_the_real_log.py
   python -B experiments/D70_before_d3/test_rows_of_the_real_log.py FILE P-NNN      does the log FILE, as it lies there, let D-3 start by this row? (run it before every push to main)"""
 import datetime
+import re
 import sys
 from pathlib import Path
 
@@ -16,8 +17,9 @@ STEP13 = "| P-9001 | **STEP 13: PASS at the freeze commit caa08d32.** Not approv
 
 
 def log_of_the_freeze():
-    """The log up to P-312 and what stands behind it, without rows that came later."""
-    x = (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8").splitlines()
+    """The log as it stood at the freeze: up to P-312, P-15, and what stands behind it. Real rows that came later (P-313 on, wherever they stand) are left out, or they would answer in place of the made-up ones."""
+    later = lambda y: (m := re.match(r"\| P-(\d+) \|", y)) and int(m[1]) > 312  # noqa: E731
+    x = [y for y in (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8").splitlines() if not later(y)]
     at = next(i for i, y in enumerate(x) if y.startswith("| P-312 |"))
     old = next(i for i, y in enumerate(x) if y.startswith("| P-15 |"))
     assert at < old
