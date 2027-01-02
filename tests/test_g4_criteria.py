@@ -170,7 +170,7 @@ def clean_record(seed: int = 33000, hold: str = "c1", r: int = 0) -> dict:
         "plan_meta": {"moves": " ".join(moves), "allowed": "x56", "seed": ds}, "moves": " ".join(moves), "ops": ops,
         "stop_mode": "robot signals (P-181 R1); oracle audit only", "fault": None,
         "online_rules": {"A2/I1": "dev3", "jam_stop": "two_arm FT_STOP / stall", "R2": [58.5, 2],
-                         "A7d": [0.15, 0.11], "retry_max_tour": 3, "A7d_fingers": True,
+                         "A7d": [0.15, 0.11], "retry_max_tour": 3, "A7d_fingers": True, "A7d_finger_horizon_s": 1.2,
                          "aim": C.AIM_NUMBERS_SHA256},
         "aim": {"angles_deg": AIMCHK.expected({"ops": plan_ops(ops)}),
                 "not_aimed": {t_: "no receive of arm A directly before it" for t_ in C.aim_places(ops)[1]}},
@@ -1852,6 +1852,7 @@ CHECKED = {
     "A7D_HORIZON_S": (SEQ["A7D_HORIZON_S"], "seq_tour.py (C2c; P-198)"),
     "A7D_C2C": ([SEQ["A7D_SLOPE_N_S"], SEQ["A7D_HORIZON_S"]], "seq_tour.py online_rules['A7d_c2c'] (P-198)"),
     "A7D_FINGERS": (SEQ["A7D_FINGERS"], "seq_tour.py (way 4; P-277)"),
+    "A7D_FINGER_HORIZON_S": (SEQ["A7D_FINGER_HORIZON_S"], "seq_tour.py (longer last look; P-319)"),
     "AIM_LIMIT_DEG": (AIM_SRC["LIMIT_DEG"], "D28 aim.py (P-277)"),
     "RETRY_MAX_TOUR": (SEQ["RETRY_MAX_TOUR"], "seq_tour.py"),
     "FAULT_OP_KIND": (SEQ["FAULTS"], "seq_tour.py"),
@@ -1929,6 +1930,7 @@ DOCUMENTED_ONLY = {
     "D42_STOP_STATES": "P-195 state labels of the D42 stops (test_d42_stop_reasons_and_labels_match_the_executor)",
     "D42_ONLINE_RULES": "seq_tour online_rules keys of D42 (test_d42_online_rules_match_the_executor)",
     "A7D_FINGERS_BEFORE": "P-277: the finished rounds D10, PR2, PR3 flew without way 4 and without aiming",
+    "A7D_FINGER_HORIZON_BEFORE": "P-319: the finished rounds D10, PR2, PR3, PR4 and the tours D3F flew with the 0.6 s limit alone",
     "AIM_NUMBERS_SHA256": "P-277: read from D28 aim_numbers.sha256, as the robot does (tests/test_g4_round4.py)",
     "ONLINE_RULES_KNOWN": "P-277: every setting that seq_tour records (test_online_rules_known_is_what_the_executor_writes)",
     "CARRY_RULE_WHY": "seq_tour.carry_loss_update's reason texts (test_d42_stop_reasons_and_labels_match_the_executor)",
@@ -2071,14 +2073,18 @@ def test_c2c_chains_pass_and_inconsistent_chains_fail():
     assert _c2c_8(_c2c_rec(drop1, "drop")) == []
     fs = [_c2c_win(t + 0.15 * i, -0.5, 5.0, "recheck") for i in range(4)]             # unresolved at 0.6 s
     assert _c2c_8(_c2c_rec(fs, "drop", failsafe=True)) == []
+    longer = [_c2c_win(t + 0.15 * i, -0.5, 5.0, "recheck") for i in range(8)]             # P-319: until 1.2 s with B's fingers in the band
+    assert _c2c_8(_c2c_rec(longer, "drop", failsafe=True)) == []
+    assert _c2c_8(_c2c_rec(longer[:-1] + [_c2c_win(t + 1.05, 0.9, 0.2, "ok")], "ok")) == []
     bad = [
         (_c2c_rec([dict(drop1[0], decision="recheck")], "drop", failsafe=True), "decision recheck"),  # wrong decision
         (_c2c_rec(ok2, "drop"), "result drop"),                                                     # result != last
         (_c2c_rec(fs, "drop"), "last window re-check"),                                             # no failsafe flag
         (_c2c_rec([_c2c_win(t, -0.64, 10.6, "recheck"), _c2c_win(t + 0.2, 0.4, 0.2, "ok")], "ok"), "starts at"),
         (_c2c_rec([_c2c_win(t, 0.4, 0.2, "ok"), _c2c_win(t + 0.15, 0.4, 0.2, "ok")], "ok"), "a later window"),
-        (_c2c_rec(fs + [_c2c_win(t + 0.6, -0.5, 5.0, "recheck"), _c2c_win(t + 0.75, -0.5, 5.0, "recheck")], "drop",
-                  failsafe=True), "horizon"),
+        (_c2c_rec([_c2c_win(t + 0.15 * i, -0.5, 5.0, "recheck") for i in range(10)], "drop", failsafe=True), "horizon"),
+        (_c2c_rec([dict(_c2c_win(t + 0.15 * i, -0.5, 5.0, "recheck"), apB_mm=60.0, apB_in_band=False) for i in range(5)],
+                  "drop", failsafe=True), "0.6 s horizon"),                                          # P-319: fingers not at a cube's width
     ]
     for rec, needle in bad:
         f = _c2c_8(rec)

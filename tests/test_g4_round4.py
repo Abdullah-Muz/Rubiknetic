@@ -77,8 +77,8 @@ def test_with_both_switches_off_the_program_is_round_3s():
     new, old = (D28 / "seq_tour.py").read_text(encoding="utf-8"), old_text("experiments/D28_g4_planner/seq_tour.py")
     lines, rest = new.splitlines(), iter(new.splitlines())
     assert all(any(x == y for y in rest) for x in old.splitlines())                 # no old line changed, moved or taken out
-    assert len(lines) - len(old.splitlines()) == 21                                 # 17 for the two changes, 4 for the log of the turns
-    tree, extra = Off().visit(ast.parse(new)), {"A7D_FINGERS = True", "AIM = True", "import aim as AM", "sys.path.append(str(Path(__file__).resolve().parent))", "aim = {}",
+    assert len(lines) - len(old.splitlines()) == 27                                 # 17 for the two changes, 4 for the log of the turns, 6 for the longer last look (P-319)
+    tree, extra = Off().visit(ast.parse(new)), {"A7D_FINGERS = True", "A7D_FINGER_HORIZON_S = 1.2", "AIM = True", "import aim as AM", "sys.path.append(str(Path(__file__).resolve().parent))", "aim = {}",
                                                    "import turn_log as TL", "turn_places = {}", "h.step = TL.with_log(h, arm, step_hooked, turn_places)"}
     for n in ast.walk(tree):
         if isinstance(getattr(n, "body", None), list):
@@ -293,15 +293,15 @@ def test_the_finished_rounds_keep_every_verdict_under_both_judges():
         assert a["reason"] == b["reason"] or rec.get("safe_stop"), (name, p.stem)
 
 
-def as_round_4(tid: str = "s28163"):
-    """A round 3 record as the new program would have written it, had the angles changed nothing."""
+def as_round_4(tid: str = "s28163", name: str = "PR5"):
+    """A round 3 record as the program would have written it, had the angles changed nothing. ``name`` PR4: before P-319, without the longer last look."""
     f = E9 / f"pilot_r3/run/results/PR3/{tid}.json"
     if not f.is_file():
         pytest.skip("round 3's records are not here")
     rec, man = json.loads(f.read_bytes()), json.loads((E9 / "pilot_r3/run/results/MANIFEST.json").read_bytes())
     t = next(x for x in man["trials"] if x["tid"] == tid)
-    rec["experiment"], t = "PR4", {**t, "exp": "PR4"}
-    rec["online_rules"].update(A7d_fingers=True, aim=AIM.NUMBERS_SHA256)
+    rec["experiment"], t = name, {**t, "exp": name}
+    rec["online_rules"].update(A7d_fingers=True, aim=AIM.NUMBERS_SHA256, **({} if name == "PR4" else {"A7d_finger_horizon_s": 1.2}))
     rec["aim"] = json.loads(json.dumps(AIM.angles(json.loads((REPO / t["plan"]).read_bytes())["ops"])[1]))
     for e in rec["A7d_log"] + [x for h in rec["handoff_logs"].values() for x in h.get("A7d", [])]:
         w = next((w for w in e.get("windows") or [] if w["decision"] != "recheck"), None)
@@ -317,6 +317,7 @@ def both(rec, t):
 
 ALTERED = {
     "way 4 not named": lambda r: r["online_rules"].pop("A7d_fingers"), "way 4 off": lambda r: r["online_rules"].update(A7d_fingers=False), "way 4 as a 1": lambda r: r["online_rules"].update(A7d_fingers=1),
+    "longer look not named": lambda r: r["online_rules"].pop("A7d_finger_horizon_s"), "another length": lambda r: r["online_rules"].update(A7d_finger_horizon_s=1.5), "length as true": lambda r: r["online_rules"].update(A7d_finger_horizon_s=True),
     "aiming not named": lambda r: r["online_rules"].pop("aim"), "other numbers": lambda r: r["online_rules"].update(aim="0" * 64), "aiming as true": lambda r: r["online_rules"].update(aim=True),
     "unknown setting": lambda r: r["online_rules"].update(aim_2=1), "no angles written down": lambda r: r.pop("aim"),
     "an angle taken out": lambda r: r["aim"]["angles_deg"].pop(next(iter(r["aim"]["angles_deg"]))), "a small change": lambda r: next(iter(r["aim"]["angles_deg"].values())).__setitem__(0, 0.0123),
@@ -330,6 +331,10 @@ def test_a_record_with_the_new_settings_passes_both_judges():
     rec, t = as_round_4()
     assert rec["aim"]["angles_deg"], "the tour has no half turn that is aimed at"
     assert both(rec, t) == (True, True)
+    rec, t = as_round_4(name="PR4")                                                  # round 4 itself flew without the longer last look
+    assert both(rec, t) == (True, True)
+    rec["online_rules"]["A7d_finger_horizon_s"] = 1.2
+    assert both(rec, t) == (False, False)
 
 
 @pytest.mark.parametrize("name", list(ALTERED))
@@ -348,19 +353,22 @@ def test_a_flight_of_round_3_in_the_list_of_round_4_is_refused(name):
     assert both(rec, t) == (False, False)
 
 
-def test_an_ok_after_the_horizon_is_refused():
-    rec, t = as_round_4()
+@pytest.mark.parametrize("name, allowed, width", [("PR4", 4, 55.2), ("PR5", 8, 55.2), ("PR5", 4, 60.0)])
+def test_an_ok_after_the_horizon_is_refused(name, allowed, width):
+    """0.60 s in round 4; since P-319 1.20 s, but only while B's fingers stand at a cube's width."""
+    rec, t = as_round_4(name=name)
+    held = width < 56.18
     for a in [rec["A7d_log"][0], *[x for h in rec["handoff_logs"].values() for x in h.get("A7d", []) if x["k"] == rec["A7d_log"][0]["k"]]]:
         w, ts = a["windows"][0], a["t_sep"]
 
         def looks(n):
-            a["windows"] = [{**w, "t0": ts + .15 * i, "t1": ts + .15 * (i + 1), "mean_N": 0.0 if i < n - 1 else 1.0, "slope_N_s": 0.0, "decision": "recheck" if i < n - 1 else "ok", "apB_mm": 55.2, "apB_in_band": True} for i in range(n)]
-            a.update(mean_N=1.0, slope_N_s=0.0, t_decision=a["windows"][-1]["t1"], fingers_waited=n - 1, present_rule={"result": "drop", "t": a["windows"][0]["t1"]})
-        looks(4)
-    assert both(rec, t) == (True, True)                                              # the last look may end at 0.60 s
+            a["windows"] = [{**w, "t0": ts + .15 * i, "t1": ts + .15 * (i + 1), "mean_N": (0.0 if held else -0.5) if i < n - 1 else 1.0, "slope_N_s": 0.0, "decision": "recheck" if i < n - 1 else "ok", "apB_mm": width, "apB_in_band": held} for i in range(n)]
+            a.update(mean_N=1.0, slope_N_s=0.0, t_decision=a["windows"][-1]["t1"], fingers_waited=n - 1 if held else 0, present_rule={"result": "drop", "t": a["windows"][0]["t1"]} if held else {"result": "ok", "t": a["windows"][-1]["t1"]})
+        looks(allowed)
+    assert both(rec, t) == (True, True)
     for a in [rec["A7d_log"][0], *[x for h in rec["handoff_logs"].values() for x in h.get("A7d", []) if x["k"] == rec["A7d_log"][0]["k"]]]:
         w, ts = a["windows"][0], a["t_sep"]
-        looks(5)
+        looks(allowed + 1)
     assert both(rec, t) == (False, False)
 
 

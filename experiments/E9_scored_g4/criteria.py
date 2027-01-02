@@ -163,12 +163,16 @@ A7D_C2C = [A7D_SLOPE_N_S, A7D_HORIZON_S]   # seq_tour online_rules["A7d_c2c"]
 # the finished rounds below flew the rule of P-198 and must not name it.
 A7D_FINGERS = True
 A7D_FINGERS_BEFORE = ("D10", "PR2", "PR3")
+# P-319 (D81): while B's fingers stand at a cube's width the robot may look until this long after t_sep. Every record names it
+# with exactly this value; the finished rounds below flew with A7D_HORIZON_S alone and must not name it.
+A7D_FINGER_HORIZON_S = 1.2
+A7D_FINGER_HORIZON_BEFORE = (*A7D_FINGERS_BEFORE, "PR4", "D3F")
 # P-277 (aiming, D62): every record names the fixed numbers its angles come from by exactly this SHA-256
 # (experiments/D28_g4_planner/aim_numbers.json, registered beside it in aim_numbers.sha256, both frozen); the finished
 # rounds above flew without angles.
 AIM_NUMBERS_SHA256 = (REPO / "experiments/D28_g4_planner/aim_numbers.sha256").read_text().split()[0]
 AIM_LIMIT_DEG = 1.0
-ONLINE_RULES_KNOWN = ("A2/I1", "jam_stop", "R2", "A7d", "A7d_c2c", "A7d_fingers", "aim", "retry_max_tour",
+ONLINE_RULES_KNOWN = ("A2/I1", "jam_stop", "R2", "A7d", "A7d_c2c", "A7d_fingers", "A7d_finger_horizon_s", "aim", "retry_max_tour",
                       "carry_loss", "start_guard_rad", "a_empty_mm")
 TF5_MAX_LATENCY_S = 0.2                # HD's 0.2 s; judged from the last-contact time (P-185 (2); §5.5 TF5-latency)
 TF5_CONTACT_N = 0.05                   # last contact: every fingertip force < 0.05 N ...
@@ -613,7 +617,7 @@ def thresholds_in_force(rec: dict, aim_angles: dict | None = None, exp: str | No
         unknown = sorted(str(k) for k in orl if k not in ONLINE_RULES_KNOWN)      # D65: a setting nobody registered
         if unknown:
             out.append(_f(cid, f"online_rules has unregistered entries {unknown}"))
-        out += _a7d_fingers_entry(exp, orl, cid)
+        out += _a7d_fingers_entry(exp, orl, cid) + _a7d_finger_horizon_entry(exp, orl, cid)
         out += _aim_failures(rec, orl, aim_angles, cid, exp)
     bands = {tuple(A2_BAND_APB_MM), tuple(A2_BAND_APA_MM)}
     for why in (online_decisions_missing(rec), a7d_entries_missing(rec)):     # §5.1 (R3-67): missing is never a pass
@@ -649,7 +653,8 @@ def thresholds_in_force(rec: dict, aim_angles: dict | None = None, exp: str | No
         if sep not in (A7D_SEP_MM, A7D_SEP_VERT_MM):
             out.append(_f(cid, f"A7d k={a.get('k')}: separation aperture {sep} not {A7D_SEP_MM}/{A7D_SEP_VERT_MM}"))
         if "windows" in a or isinstance(orl, dict) and "A7d_c2c" in orl:   # P-198 C2c decision chain
-            out += _a7d_c2c_failures(a, cid, isinstance(orl, dict) and orl.get("A7d_fingers") is True)
+            named = isinstance(orl, dict) and "A7d_finger_horizon_s" in orl
+            out += _a7d_c2c_failures(a, cid, isinstance(orl, dict) and orl.get("A7d_fingers") is True, named)
             continue
         if not _num(m) or (res == "drop") != (m < A7D_MIN_N):
             out.append(_f(cid, f"A7d k={a.get('k')}: result {res}, mean_N {m} vs {A7D_MIN_N}"))
@@ -726,7 +731,23 @@ def _a7d_fingers_entry(exp, orl: dict, cid: str) -> list[str]:
     return []
 
 
-def _a7d_fingers_failures(a: dict, cid: str) -> list[str]:
+def _a7d_finger_horizon_entry(exp, orl: dict, cid: str) -> list[str]:
+    """P-319: the longer last look as recorded; missing or any other value is a failure, except in the rounds flown before it."""
+    got = orl.get("A7d_finger_horizon_s", _MISSING)
+    if exp in A7D_FINGER_HORIZON_BEFORE:
+        return [] if got is _MISSING else [_f(cid, "online_rules[A7d_finger_horizon_s] in a round that was flown without it")]
+    if not _num(got) or got != A7D_FINGER_HORIZON_S:
+        return [_f(cid, f"online_rules[A7d_finger_horizon_s] = {'missing' if got is _MISSING else repr(got)} is not the registered {A7D_FINGER_HORIZON_S}")]
+    return []
+
+
+def a7d_last_look_s(width_mm, longer: bool) -> float:
+    """How long after t_sep a look may end and still be followed by another one (P-198; P-319 with `longer`)."""
+    at_cube = _num(width_mm) and A2_BAND_APB_MM[0] <= width_mm <= A2_BAND_APB_MM[1]
+    return A7D_FINGER_HORIZON_S if longer and at_cube else A7D_HORIZON_S
+
+
+def _a7d_fingers_failures(a: dict, cid: str, longer: bool = False) -> list[str]:
     """D65: what the release log says about the fingers, worked out again from load, slope and width of every look."""
     k, ws, out, waited, first = a.get("k"), a.get("windows"), [], 0, None
     lo, hi = A2_BAND_APB_MM
@@ -740,8 +761,9 @@ def _a7d_fingers_failures(a: dict, cid: str) -> list[str]:
         if first is None and old != "recheck":
             first = {"result": old, "t": w["t1"]}
         waited += old == "drop" and lo <= ap <= hi
-        if i < len(ws) - 1 and _num(a.get("t_sep")) and w["t1"] >= a["t_sep"] + A7D_HORIZON_S - 1e-9:
-            out.append(_f(cid, f"A7d k={k} window {i}: ends at the {A7D_HORIZON_S} s horizon, but another look follows"))
+        end = a7d_last_look_s(ap, longer)
+        if i < len(ws) - 1 and _num(a.get("t_sep")) and w["t1"] >= a["t_sep"] + end - 1e-9:
+            out.append(_f(cid, f"A7d k={k} window {i}: ends at the {end} s horizon, but another look follows"))
     if a.get("fingers_waited", 0) != waited or isinstance(a.get("fingers_waited"), bool):
         out.append(_f(cid, f"A7d k={k}: fingers_waited {a.get('fingers_waited')} but {waited} look(s) waited for the fingers"))
     if a.get("present_rule") != first:
@@ -761,7 +783,7 @@ def a7d_c2c_window_decision(mean_n: float, slope_n_s: float, width_mm: float | N
     return "drop"
 
 
-def _a7d_c2c_failures(a: dict, cid: str, fingers: bool = False) -> list[str]:
+def _a7d_c2c_failures(a: dict, cid: str, fingers: bool = False, longer: bool = False) -> list[str]:
     """§8 consistency of one C2c release decision (P-198; seq_tour `windows`): the first window starts at t_sep, windows
     are contiguous and A7D_WIN_S long; each window's decision follows its recorded mean and slope; every window before
     the last is a re-check; the result is the last window's decision, or drop by the fail-safe (re-check at or after
@@ -772,7 +794,7 @@ def _a7d_c2c_failures(a: dict, cid: str, fingers: bool = False) -> list[str]:
         return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: arm A's parting was never seen, the release check decided nothing")]  # checked
     if not isinstance(ws, list) or not ws or not all(isinstance(w, dict) for w in ws):
         return [_f(cid, f"NOT_CHECKABLE: A7d k={k}: C2c windows not recorded")]
-    out = _a7d_fingers_failures(a, cid) if fingers else [
+    out = _a7d_fingers_failures(a, cid, longer) if fingers else [
         _f(cid, f"A7d k={k}: {x} recorded, but the rule is not named in online_rules") for x in ("fingers_waited", "present_rule") if x in a]
     if not _num(ts) or not _num(ws[0].get("t0")) or abs(ws[0]["t0"] - ts) > SIM_DT_S:
         out.append(_f(cid, f"A7d k={k}: first window starts at {ws[0].get('t0')}, not t_sep {ts}"))
@@ -797,8 +819,9 @@ def _a7d_c2c_failures(a: dict, cid: str, fingers: bool = False) -> list[str]:
     elif res != last.get("decision") or a.get("failsafe"):
         out.append(_f(cid, f"A7d k={k}: result {res} but last window {last.get('decision')} "
                            f"(failsafe {a.get('failsafe')})"))
-    if _num(ts) and _num(last.get("t0")) and last["t0"] > ts + A7D_HORIZON_S + SIM_DT_S:
-        out.append(_f(cid, f"A7d k={k}: a window starts after the {A7D_HORIZON_S} s horizon"))
+    end = A7D_FINGER_HORIZON_S if fingers and longer else A7D_HORIZON_S
+    if _num(ts) and _num(last.get("t0")) and last["t0"] > ts + end + SIM_DT_S:
+        out.append(_f(cid, f"A7d k={k}: a window starts after the {end} s horizon"))
     if not _num(td) or not _num(last.get("t1")) or abs(td - last["t1"]) > SIM_DT_S:
         out.append(_f(cid, f"A7d k={k}: t_decision {td} != last window end {last.get('t1')}"))
     if a.get("mean_N") != last.get("mean_N"):

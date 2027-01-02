@@ -111,6 +111,7 @@ A7D_WIN_S, A7D_MIN_N = 0.15, 0.11                    # P-182: clean min 0.216 N 
 # separation point -> drop (fail-safe). Window start and threshold unchanged (P-182 basis).
 A7D_SLOPE_N_S, A7D_HORIZON_S = 2.5, 0.6
 A7D_FINGERS = True                                   # P-277 (way 4, D65): before a stop, ask B's own fingers; False = the rule of P-198
+A7D_FINGER_HORIZON_S = 1.2                           # P-319 (D81): last look while B's fingers stand at a cube's width; else A7D_HORIZON_S
 AIM = True                                           # P-277 (D62): arm A's hand is turned by a fixed small angle at the receive before a half turn
 
 
@@ -315,6 +316,7 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
     aim = {}                                         # number of the receive -> angle; from the plan and fixed numbers alone (aim.py)
     if A7D_FINGERS:
         rec["online_rules"]["A7d_fingers"] = True
+        rec["online_rules"]["A7d_finger_horizon_s"] = A7D_FINGER_HORIZON_S
     if AIM:
         aim, rec["aim"] = AM.angles(ops)
         rec["online_rules"]["aim"] = AM.NUMBERS_SHA256
@@ -370,6 +372,10 @@ def run(seed: int, hold: str, plan_path: str, stop_after: int = 10 ** 6) -> dict
                                          "A_ctrl": float(d.ctrl[arm.gA])})        # logged, not acted on
                     if dec == "recheck" and s["t"] >= a["t_sep"] + A7D_HORIZON_S - 1e-9:
                         dec, a["failsafe"] = "drop", True                  # unresolved at the horizon
+                    if A7D_FINGERS:                                      # P-319: arm A stands still until the release phase ends, so
+                        if "failsafe" in a and lo <= s["apB"] <= hi and s["t"] < a["t_sep"] + A7D_FINGER_HORIZON_S - 1e-9:
+                            dec = "recheck"                              # with B's fingers at a cube's width a later look delays no stop
+                            del a["failsafe"]
                     if dec == "recheck":
                         a["win_t0"], a["fz"], a["ts"] = s["t"], [], []
                     else:

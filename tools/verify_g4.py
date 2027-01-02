@@ -134,6 +134,8 @@ ONLINE_RULES = {"A2/I1": "dev3", "R2": [58.5, 2], "A7d": [0.15, 0.11], "retry_ma
 ONLINE_RULES_C2C = {"A7d_c2c": [2.5, 0.6]}                                                            # §8, P-198
 FINGERS_ENTRY, FINGERS_VALUE = "A7d_fingers", True     # P-277 (way 4): named by every record, except of the rounds
 FLOWN_WITHOUT_FINGERS = {"D10", "PR2", "PR3"}          # that were flown before it
+PATIENCE_ENTRY, PATIENCE_S = "A7d_finger_horizon_s", 1.2           # P-319: latest end of a look while B's width is in its band
+FLOWN_WITHOUT_PATIENCE = FLOWN_WITHOUT_FINGERS | {"PR4", "D3F"}    # rounds flown with the 0.6 s limit alone
 AIM_FILE = "experiments/D28_g4_planner/aim_numbers.json"   # P-277; its registered SHA-256 stands beside it
 AIM_SHA256 = (Path(__file__).resolve().parents[1] / AIM_FILE).with_suffix(".sha256").read_text().split()[0]
 FINGERS_BAND_MM = (54.68, 56.18)                       # B's grasp band (dev3)
@@ -1112,7 +1114,7 @@ def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None, ex
     c2c = "A7d_c2c" in orl
     if c2c and orl.get("A7d_c2c") != ONLINE_RULES_C2C["A7d_c2c"]:
         F.add(cid, f"online_rules['A7d_c2c'] = {orl.get('A7d_c2c')!r}, registered {ONLINE_RULES_C2C['A7d_c2c']!r}")
-    allowed = {*ONLINE_RULES, *ONLINE_RULES_C2C, *ONLINE_RULES_D42, *OTHER_ENTRIES, FINGERS_ENTRY, "aim"}
+    allowed = {*ONLINE_RULES, *ONLINE_RULES_C2C, *ONLINE_RULES_D42, *OTHER_ENTRIES, FINGERS_ENTRY, PATIENCE_ENTRY, "aim"}
     for k in orl:
         if k not in allowed:
             F.add(cid, f"online_rules[{k!r}] is not a registered setting")
@@ -1121,6 +1123,12 @@ def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None, ex
             F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] in a round flown without that rule")
     elif type(orl.get(FINGERS_ENTRY)) is not bool or orl[FINGERS_ENTRY] != FINGERS_VALUE:
         F.add(cid, f"online_rules[{FINGERS_ENTRY!r}] = {orl.get(FINGERS_ENTRY)!r}, registered {FINGERS_VALUE!r}")
+    patience = orl.get(PATIENCE_ENTRY)
+    if exp in FLOWN_WITHOUT_PATIENCE:
+        if PATIENCE_ENTRY in orl:
+            F.add(cid, f"online_rules[{PATIENCE_ENTRY!r}] in a round flown without that rule")
+    elif not _num(patience) or patience != PATIENCE_S:
+        F.add(cid, f"online_rules[{PATIENCE_ENTRY!r}] = {patience!r}, registered {PATIENCE_S!r}")
     check_aim(rec, orl, aim, F, exp)
     if not c2c and (mode == "scored" or rec.get("scored") is True):
         F.add(cid, "scored record without online_rules['A7d_c2c'] (NOT_CHECKABLE)")
@@ -1162,7 +1170,7 @@ def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None, ex
         if a.get("sep_mm") not in A7D_SEP_MM:
             F.add(cid, f"{w}: separation threshold {a.get('sep_mm')} mm not registered")
         if isinstance(a.get("windows"), list) and a["windows"]:
-            _check_c2c(a, w, F, orl.get(FINGERS_ENTRY) is True)
+            _check_c2c(a, w, F, orl.get(FINGERS_ENTRY) is True, PATIENCE_ENTRY in orl)
         elif c2c and a.get("windows") is None:
             F.add(cid, f"{w}: C2c record entry without windows (NOT_CHECKABLE)")
         else:
@@ -1185,10 +1193,11 @@ def check_thresholds(rec: dict, mode: str, F: Fails, aim: dict | None = None, ex
             F.add(cid, f"state_label {rec.get('state_label')!r} != safe_stop.state {ss.get('state')!r}")
 
 
-def _check_c2c(a: dict, w: str, F: Fails, fingers: bool = False) -> None:
+def _check_c2c(a: dict, w: str, F: Fails, fingers: bool = False, patient: bool = False) -> None:
     """§8 A7d (C2c, P-198): per closed 0.15 s window, mean >= 0.11 N -> ok; mean < -0.11 N or slope > 2.5 N/s ->
     re-check; otherwise drop; still unresolved 0.6 s after the separation (tested when a window closes), or when the
-    release ends, -> drop (fail-safe)."""
+    release ends, -> drop (fail-safe). `patient` (P-319): a look that ends with B's fingers at a cube's width may be
+    followed by another one until 1.2 s."""
     cid = "8 thresholds"
     t_sep = a.get("t_sep")
     derived = None
@@ -1202,6 +1211,7 @@ def _check_c2c(a: dict, w: str, F: Fails, fingers: bool = False) -> None:
             F.add(cid, f"{w}: window {n} incomplete (NOT_CHECKABLE)")
             return
         d = "ok" if m >= A7D_MIN_N else ("recheck" if (m < -A7D_MIN_N or s > A7D_SLOPE_N_S) else "drop")
+        limit = A7D_HORIZON_S
         if fingers:
             ap = x.get("apB_mm")
             if not _num(ap):
@@ -1210,12 +1220,14 @@ def _check_c2c(a: dict, w: str, F: Fails, fingers: bool = False) -> None:
             closed_on_cube = FINGERS_BAND_MM[0] <= ap <= FINGERS_BAND_MM[1]
             if x.get("apB_in_band") is not closed_on_cube:
                 F.add(cid, f"{w}: window {n} apB_in_band {x.get('apB_in_band')!r} with width {ap} mm")
+            if patient and closed_on_cube:
+                limit = PATIENCE_S
             if d != "recheck" and before is None:
                 before = (d, t1)
             if d == "drop" and closed_on_cube:
                 d, waits = "recheck", waits + 1
         if x.get("decision") not in (None, d) and not (d == "recheck" and x.get("decision") == "drop"
-                                                        and t1 - t_sep >= A7D_HORIZON_S - 1e-6):
+                                                        and t1 - t_sep >= limit - 1e-6):
             F.add(cid, f"{w}: window {n} decision {x.get('decision')!r}, the rule gives {d!r}")
         if abs((t1 - t0) - A7D_WIN_S) > 0.01:
             F.add(cid, f"{w}: window {n} spans {t1 - t0:.4f} s, not {A7D_WIN_S}")
@@ -1224,8 +1236,10 @@ def _check_c2c(a: dict, w: str, F: Fails, fingers: bool = False) -> None:
             if n != len(a["windows"]) - 1:
                 F.add(cid, f"{w}: windows continue after a final decision at window {n}")
             break
-        if t1 - t_sep >= A7D_HORIZON_S - 1e-6:
+        if t1 - t_sep >= limit - 1e-6:
             derived = "drop"
+            if patient and n != len(a["windows"]) - 1:
+                F.add(cid, f"{w}: windows continue after the last look allowed, window {n}")
             break
     if derived is None:
         derived = "drop"                              # still re-checking when the release ended: fail-safe
