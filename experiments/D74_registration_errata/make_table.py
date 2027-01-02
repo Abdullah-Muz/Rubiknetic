@@ -39,7 +39,7 @@ READ = [
     ("12 item 28", "about 23 % (0 to 53 %), 15 tours, one release makes most of it", "recompute_false_stop_out_2026-12-24.json (0.231; 0 to 0.531; 0.040 without that tour)", F),
     ("12 item 23", "2.9 degrees from the end stop in PR4, 2.2 in the rounds before", "REVIEW_TEXT_R4.md, which had worked out 2.88 and 2.24", F),
     ("2, 7.5, 7.6, 7.7, 11, 12 item 16", "line numbers in seq_tour.py and fresh_run.py (:72, :74, :128, :133, :135-137, :151-155, :164, :282-285, :367-376, :614-616; :39)", "the programs at the freeze commit: these lines hold something else now; what is said of the programs is right", N + " (place only)"),
-    ("3.3 (2)", "what the arms miss the places by: 0.95 and 1.7 mm", "no program that gave these numbers was found", C),
+    ("3.3 (2)", "what the arms miss the places by: 0.95 mm at aimed turns; 1.7 mm at others", "0.95: D64's README (read); 1.7: no source found", "0.95 " + F + "; 1.7 " + C),
     ("3.4", "590 hits of the seed search read by hand", "the record was not read again", C),
     ("7.8, 10", "counts of tests, test outcomes, times of old runs", "not run again; the outcome at the freeze commit: P-313", C),
     ("0 items 16, 17; 7.3", "D40, D41, D43, D44, D46: loads, windows, memory fits, replays", "single values only (see above); the rest was not worked out again", C),

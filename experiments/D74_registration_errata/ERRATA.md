@@ -1,6 +1,6 @@
 # Errata to the frozen G4 registration (`caa08d32`) and to the words shown to the user
 
-2027-01-01, before any planned-fault tour and before the scored run. UNSCORED. **Nothing frozen was changed.** Every sentence that was checked, with its source: `TABLE.md`.
+2027-01-01, before the scored run. UNSCORED. **Nothing frozen was changed.** Every sentence that was checked, with its source: `TABLE.md`.
 
 **In short.** No rule in the text is looser or stricter for a tour than what the two judges do: all limits of section 5 are the same in the text and in both programs (READ; four of them RAN). One rule about interruptions is stricter in the text than in the program (E1). Three margins are missing or named wrongly (E2 to E4).
 
@@ -27,7 +27,7 @@
 
 **E5. The planned early release (TF5): a stop came 0.175 s after the last contact, limit 0.2 s** (§12 item 7, §4 "Detection margins measured so far"; not in WORDS). Both places name +0.04 s (28143). D45, flown before the freeze, has +0.175 s: trial A06, one-layer grip, stopped by the watch. §0 item 17 says only "none ... too late". The same five one-layer trials hold one without a last contact (A11, P-295). Two scored tours are of this kind and both must pass.
 *Right:* "TF5: +0.175 s of +0.2 s (D45, A06), 88 % of the limit. How often a stop comes too late was not reckoned."
-`INFERENCE`: five trials that were set up on purpose give no rate. **The user has not been told this number.**
+`INFERENCE`: five trials that were set up on purpose give no rate. **The user has not been told this number.** Worked out on the same day in `experiments/D75_early_release_margin/README.md`: why it took 0.175 s, and what can be said about the chance.
 
 **E6. The place of the cube at the start is not among the limits** (§12). It is judged (§5.1, 3 mm): 2.19 mm in PR4, 2.85 mm in the worst of 181 recorded starts; about 5 % for one failure in 20 tours (D73).
 
@@ -51,4 +51,4 @@ Beside the registration: row P-207 says "no report section errors" for PR2. Its 
 
 ## Limits of this check
 
-Not worked out again: the 30 scored plans (counted before, not opened here), the values of D40, D41, D44 and D46, old test counts, the seed search, two numbers without a program (0.95 and 1.7 mm, §3.3). One reader, an AI assistant that had worked on D73 before; a second reader has not looked at this page.
+Not worked out again: the 30 scored plans (counted before, not opened here), the values of D40, D41, D44 and D46, old test counts, the seed search, one number without a source (1.7 mm, §3.3; the 0.95 mm beside it stands in D64's README). One reader, an AI assistant that had worked on D73 before; a second reader has not looked at this page.

@@ -2,6 +2,8 @@
 
 2027-01-01. **Nothing here is approved and nobody has been asked.** It needs the user's own yes, asked after D-3. Freeze commit `caa08d32bbc847d142f4116644d160e6597dde91`. Rules: `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` (**REG**), sections 5.6, 7.3 to 7.6; steps 16 and 17 of `../E9_scored_g4/patches/r4/FREEZE_PROCEDURE_R4.md`. RAN = tried, with stand-ins or in a clone; READ = from the text or the program.
 
+**Read beside it:** `../D74_registration_errata/ERRATA.md`, what is wrong in the frozen text (E1 to E15). Three of its points are rules for the hand and stand below where they are needed: **E1** (section 3), **E2** and **E3** (section 2, steps 7 to 10). No frozen file was changed for them.
+
 **Gaps, first:**
 1. **The launcher checks and then starts at once.** It has no "only look", and it asks for no row, no step 13 and no D-3 (READ). `scored_ready.py` in this folder is that look; it starts nothing (RAN in a clone).
 2. **Not on `main` yet, and nothing can be brought there during the run:** this folder, the repaired D-3 kit, D-3's records, and page and program for the result (`g4-result-texts-review2`, `4ea7eb1f`). The user has to approve that page **before** the first start; afterwards it would be written with the result in view.
@@ -52,7 +54,7 @@ It must end with `all in order; nothing was started`. It takes some minutes (git
 | 7 | **Every lost tour again, in the order they were lost,** then G4-1/s33000 and G4-1/s33001. If one of these two was lost, once is enough | `tools/check_lost_tour_reruns.py --results experiments/E9_scored_g4/results --logs experiments/E9_scored_g4/scored_logs` names them (`MISSING`); then the line below for each. Each must say `IDENTICAL`; about 2.3 hours for a clean tour |
 | 8 | `check_lost_tour_reruns.py` again | exit 0. `UNUSABLE` if a start broke off before its first line in `STARTS.txt`: then the tours are paired by hand, and `verdict.py` works them out by itself |
 | 9 | **Commit, before any verdict** (PowerShell, `C:\dev\Rubiknetic`) | `git add experiments/E9_scored_g4/results experiments/E9_scored_g4/scored_logs experiments/E9_scored_g4/selfcheck_runs` (and `experiments/E9_scored_g4/set_aside` if it is there), `git status --short`, `git commit -m "G4 scored run: records, logs, re-runs"`. The push can follow later |
-| 10 | **The verdict, once.** The first final one counts (REG 5.6). It asks the second judge itself | the line below; it is kept in `verdict_runs`, which is committed afterwards |
+| 10 | **The verdict, once, and never before steps 7 to 9 are done (E2); only after a crash of our own are there no re-runs (section 3).** If the judges disagree, the program gives a final NOT PASSED without waiting for the re-runs; a re-run that differs afterwards would give a second final word, INVALID. The first final one counts (REG 5.6). It asks the second judge itself. **If `verdict_runs` holds more than one file: compare them by hand (E3),** no program does it; the line below shows word and `final` of each. Same inputs and different words: the result goes to review as INVALID (REG 5.6) | the line below; it is kept in `verdict_runs`, which is committed afterwards |
 | 11 | The second judge's own printout, then the numbers and the letter of the report | the lines below |
 | 12 | Recorder off | `New-Item C:\dev\g4_scored_evidence\STOP` |
 
@@ -70,6 +72,7 @@ Steps 7, 10 and 11 (WSL, in `/mnt/c/dev/Rubiknetic`, a window of their own; reco
 P=/home/fwdev/.venvs/rubiknetic/bin/python; export PYTHONPATH=$PWD/src; E9=experiments/E9_scored_g4; W=$HOME/g4_scored_result; mkdir -p $W
 $P -B $E9/selfcheck.py rerun $E9/results G4-1/s33000 --as-runner-worker
 $P -B $E9/verdict.py $E9/results
+grep -HE '^ "(status|final)":' $E9/verdict_runs/VERDICT_*.json
 $P -B tools/g4_criteria_dump.py --results $E9/results > $W/crit.json
 $P -B tools/verify_g4.py --results $E9/results --trials $E9/scored_trials.json --compare $W/crit.json > $W/second.txt 2>&1
 $P -B experiments/D71_g4_result_texts/report_numbers.py --results $E9/results --trials $E9/scored_trials.json --verdict $E9/verdict_runs/VERDICT_<TIME>.json --second $W/second.txt --d3 experiments/D36_pilot_report/results/d3_fault_smoke_reading.json
@@ -79,6 +82,8 @@ If D-3 was not clear: `--d3-row P-NNN` as well, the row of section 4. If a cube 
 **Hours:** 49 for the 30 tours and 4.5 for the two fixed re-runs, **about 54** (`INFERENCE`: the 30 real plans times round 4's seconds per step); more beside other work, about 2 hours for every lost tour and as much again for its repeat.
 
 # 3. If something happens
+
+**E1: Ctrl-C, a closed window and a kill by a person are always written down as "not shown", never as "outside".** REG 7.3 says so, and the user approved it (P-303 (1)). The program would accept "outside" and let the run go on after a second one; it does not check this. Whoever writes the line must, and the second reader of the causes looks at it.
 
 **The launcher never goes on by itself. In this order:** (1) recorder on again, if it has ended; (2) the log with the line above, the recorder's file, `dmesg`, `/var/log/syslog`: say which were searched; (3) the class with its evidence as a file in `C:\dev\Rubiknetic_wt_scored_evidence\experiments\E9_scored_g4\scored_evidence`, commit, push. **The repository is public and the recorder names other programs in WSL: only the lines that are needed, other programs as "other";** (4) one line in `scored_logs/INTERRUPTIONS.txt` of the run's folder; its beginning is printed by the refused start and by `$P -B $E9/verdict.py $E9/results --may-resume`, which writes nothing; (5) the start line again with `--resume` at the end. (Without `--resume` if `results/MANIFEST.json` is not there yet.)
 
@@ -121,6 +126,9 @@ No program of the run asks for a row (READ: launcher, `run.py` and both judges d
 **Beside the question, in the same message:**
 - what came out of D-3, with every start that broke off; that one tour per fault shows that nothing breaks, not how often it works;
 - the chance: that no turn goes above its limit, about 1 in 2 by counting and 2 in 3 by an older reckoning; other faults come on top, so all in all about even at best (P-311). Today's robot still fails one tour that we know (887114, 2.12 instead of at most 2.0 degrees);
+- **that these chances count one danger only, the twist (errata E4).** With the drift of the other layers, whose margin in round 4 was the narrowest (0.974 of 1.0 degrees), at least one turn beyond a limit in the 20 tours without a fault: about 1 in 3 (4 to 68 % fits the records). A cube that lies too far off at the start adds about 5 % (E6; worst start so far 2.85 of 3.0 mm);
+- **the two tours in which arm A lets go too early (errata E5):** the paragraph "For the user" in `../D75_early_release_margin/README.md`, word for word. In short: six comparable drops, all stopped in time, one at 0.175 of 0.2 seconds, and only because the falling cube brushed a finger once more; no rate; almost none to 3 in 10 by the mechanism;
+- that the frozen text holds some wrong or missing sentences, found after the freeze (`../D74_registration_errata/ERRATA.md`). No limit, criterion, plan or program is touched. Whether one of them needs a new freeze is the user's decision; my proposal is no;
 - the 30 tours were planned and their turns counted before the robot was changed for the last time; nobody can show that this played no part (P-312);
 - "not passed" is the result of G4 and is published like a pass. A new attempt needs new rules, new seeds and a new freeze;
 - it is a simulation: two limits of the real arm are not kept (120 instead of 116 degrees, 565 instead of 180 degrees per second);
