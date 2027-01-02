@@ -84,11 +84,11 @@ def code_sha256() -> dict:
 
 
 def tree_status() -> list[str]:
-    """Changed tracked files anywhere; untracked files in ``src`` and this folder."""
+    """Changed tracked files anywhere; untracked files in ``src``, this folder and the two from which the robot's tour is made."""
     r = subprocess.run(["git", "--no-optional-locks", "-c", "core.filemode=false", "-c", "safe.directory=*", "-C", str(REPO), "status",
                         "--porcelain", "--untracked-files=all"], capture_output=True, text=True, check=True)
     return [x for x in r.stdout.splitlines() if x.strip() and
-            (not x.startswith("??") or x[3:].strip('"').startswith(("src/", "experiments/D59_g5_closed_loop/")))]
+            (not x.startswith("??") or x[3:].strip('"').startswith(("src/", "experiments/D59_g5_closed_loop/", "experiments/D63_pausing_tour/", "experiments/D28_g4_planner/")))]
 
 
 def free_gb() -> float:

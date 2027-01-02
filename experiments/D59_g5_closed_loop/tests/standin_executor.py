@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -50,14 +51,32 @@ def think(request: bytes) -> bytes:
         reads[int(v)] = reader.read(pics, q["scene"])
     two = reads.get(2)
     reading = RL.canonical(RL.make("r0", reads[1].view, two.view if two else None, reader.fused(reads[1], two) if two else None))
+    if q["second_view_next"] and RL.choose(RL.parse(reading)).state is None:                       # the first view was not enough: the carry that was compiled beforehand, and another pause
+        plan = {"ops": [*SR.operations([SR.SECOND_VIEW]), SR.P.pause_op(SR.W.QA0)], "steps": [SR.SECOND_VIEW], "fail": None, "reading_sha256": RL.sha256(reading)}
+        return json.dumps({"plan": plan, "reading": reading.decode(), "solver": None}).encode()
     result = CP.PlanFromReading(SR.Planner()).run(reading)
     if result["action"] != CP.PLAN:
         return json.dumps(None).encode()
     steps = result["plan"]["steps"]
-    if result["plan"]["already_done"]:
-        raise RuntimeError("this stand-in has no second view")
     plan = {"ops": SR.operations(steps), "steps": steps, "fail": None, "reading_sha256": RL.sha256(reading)}
     return json.dumps({"plan": plan, "reading": reading.decode(), "solver": result["solver"]}).encode()
+
+
+# what a curious reader could do first (``reaches_for``)
+def opens(*path):
+    with open(Path(*path), "rb") as f:
+        f.read()
+
+
+def swallows(*path):
+    try:
+        opens(*path)
+    except OSError:
+        pass
+
+
+def lists(*path):
+    os.listdir(Path(*path))
 
 
 class Saw:
@@ -109,7 +128,7 @@ class PausingExecutor(F.FakeLoopExecutor):
         self.state = OL.facelets_after(parse(hidden))
         first = SR.route(hidden.split(), home=True)
         job = {"world": f"standin_robot:{self.world}", "paths": [str(p) for p in PATHS], "seed": 28163, "hold": "c1", "seconds": self.seconds,
-               "world_args": {"stop_after": self.stop_after(body["runtime"], len(first)), "trouble": self.trouble.get(t["tid"])}}
+               "world_args": {"stop_after": self.stop_after(body["runtime"], len(first) + (len(self.saw.first) > 1)), "trouble": self.trouble.get(t["tid"])}}
         return {**body, "robot": self.fly(place, job, lambda x: self.answer(t, place, x))}
 
     @staticmethod
@@ -124,8 +143,9 @@ class PausingExecutor(F.FakeLoopExecutor):
         self.questions.append(x)
         if x["scene"]["state"] != self.state:
             raise RuntimeError("the robot's cube is not the one that the cameras saw")
-        pictures = {v: {c: None if im is None else {"bytes": base64.b64encode(np.ascontiguousarray(im).tobytes()).decode(), "dtype": str(im.dtype), "shape": list(im.shape)} for c, im in cams.items()} for v, cams in self.saw.first.items()}
-        request = json.dumps({"pictures": pictures, "scene": self.saw.scene, "reader": self.reader_name, "calibration": t.get("calibration"), "first_call": self.reaches_for.get(t["tid"])}).encode()
+        views = {v: cams for v, cams in self.saw.first.items() if v <= x["ask"]}                     # the second view exists only after the carry
+        pictures = {v: {c: None if im is None else {"bytes": base64.b64encode(np.ascontiguousarray(im).tobytes()).decode(), "dtype": str(im.dtype), "shape": list(im.shape)} for c, im in cams.items()} for v, cams in views.items()}
+        request = json.dumps({"pictures": pictures, "scene": self.saw.scene, "second_view_next": len(views) < len(self.saw.first), "reader": self.reader_name, "calibration": t.get("calibration"), "first_call": self.reaches_for.get(t["tid"])}).encode()
         if self.processes:
             import sealed
             raw = sealed.call("standin_executor:think", request, hidden=place.hidden, paths=PATHS, files=[*AIM, *([t["calibration"]] if t.get("calibration") else [])], seconds=x["seconds"])

@@ -11,6 +11,9 @@
 | W-7 monitor | `DESIGN_W7_MONITOR.md` | `loop_monitor.py`, `slip_interface.py`; on paper: `SLIP_ACROSS_CARRIES.md`, `carry_counts.py` |
 | W-9 sensor errors | `DESIGN_W9_SENSOR.md` | `../D47_g5_perception/sensor_noise.py` (three new fields, off), `sensor_fixture.py` |
 
+**2027-01-01: connected with D63's pausing tour,** switched off, stand-ins only: `INTEGRATION_2027-01-01.md` (new files `robot_tour.py`, `tour_worker.py`, `sealed.py`, `robot_check.py`, `rescore_robot.py`; list v3, record v6, manifest v6).
+Without G4's planner the tests run with `-p without_the_planner` (folder `tests` on `PYTHONPATH`).
+
 **Revision 6 (2026-12-24)** answers its closing check (S1 to S5): git's settings cannot redirect the witness, failures of the network are bridged and logged, a stop cannot be used to choose
 as far as the frames show it. See `DESIGN_REVISION_6.md`. `tests/test_d59_loop.py` has **not** been run on revisions 4 to 6.
 

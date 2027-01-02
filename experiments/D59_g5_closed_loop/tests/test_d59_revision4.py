@@ -186,7 +186,7 @@ def shape(stage="S8b"):
     rows = LT.rows(stage)
     c = lambda n: {"file": f"{n}.json", "sha256": hashlib.sha256(str(n).encode()).hexdigest()}  # noqa: E731
     return [{**t, "sensor": dict(HELD_OUT if t["setting"] == "sensor" else NOMINAL),
-             "calibration": c(t["replaces"] or t["tid"]) if t["setting"] == "camera_placement" else c("base")} for t in rows]
+             "calibration": c(t["replaces"] or t["tid"]) if t["setting"] == "camera_placement" else c("base"), "first_plan": c(f"plan-{t['tid']}")} for t in rows]
 
 
 def test_the_rules_for_a_registered_list():
@@ -205,7 +205,9 @@ def test_the_rules_for_a_registered_list():
         "one file with two hashes": (a, {"calibration": {"file": "base.json", "sha256": "0" * 64}}),
         "a second common calibration": (a, {"calibration": {"file": "x.json", "sha256": "0" * 64}}),
         "a rig with the common calibration": (p, {"calibration": shape()[a]["calibration"]}),
-        "two rigs with one calibration": (p, {"calibration": shape()[at("camera_placement", 1)]["calibration"]})}
+        "two rigs with one calibration": (p, {"calibration": shape()[at("camera_placement", 1)]["calibration"]}),
+        "no plan of the hidden part": (a, {"first_plan": None}), "a path as plan": (a, {"first_plan": {"file": "../x.json", "sha256": "0" * 64}}), "another tour's plan": (a, {"first_plan": shape()[p]["first_plan"]}),
+        "another tour's plan under another name": (a, {"first_plan": {**shape()[p]["first_plan"], "file": "x.json"}})}
     for name, (i, change) in cases.items():
         t = shape()
         t[i].update(change)
@@ -395,7 +397,7 @@ def test_the_witness(tmp_path, planner):
     w = W.path_of(reg)
     c = judge(doc, out, reg, planner, FF.FakeReader())
     assert c["status"] == "REPORTED" and c["verdict"]["witness"] == {"lines": 12, "missing": [], "late": [], "restarted": {}, "finished_twice": [], "stops": {}, "doubtful": [],
-                                                                              "network_failures": 0, "repaired": 0,
+                                                                              "network_failures": 0, "repaired": 0, "kept": [], "kept_without_a_line": [], "parts_not_saved": {},
                                                                               "from": "beside the registry"}      # the line comes before the record: a kill makes none late
     pushed = tmp_path / "pushed.jsonl"
     pushed.write_bytes(w.read_bytes())

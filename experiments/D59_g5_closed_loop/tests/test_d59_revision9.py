@@ -44,7 +44,7 @@ def checkout(tmp_path):
     for f in (*X.PROGRAMS.values(), *(p.relative_to(X.REPO).as_posix() for p in (X.REPO / X.CUBE).glob("*.py"))):
         (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / f).write_bytes((X.REPO / f).read_bytes())
-    said = dict(TABLE)
+    said = {**TABLE, "tour_git_blobs": json.loads((X.TABLE.parent / "slide_table_renewed.json").read_text())["tour_git_blobs"]}          # since 2026-12-31 the robot aims; only the renewed table names that program
     for k, f in (("robot_model_sha256", ".xml"), ("gripper_calibration_sha256", "_gripper_calibration.json")):
         p = tmp_path / (X.ROBOT + f)
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -54,6 +54,13 @@ def checkout(tmp_path):
     t.parent.mkdir(parents=True)
     t.write_text(json.dumps(said))
     return tmp_path, said, X.robot_file(tmp_path / (X.ROBOT + ".xml"))
+
+
+def test_the_table_in_use_refuses_the_robot_of_today():
+    """On purpose (P-308, P-309): the renewed table takes its place only when it has passed its blind test. Until then no registered run can start."""
+    now = X.settings_now(robot=ROBOT)["tour_git_blobs"]
+    assert now not in TABLE["tour_git_blobs"] and now in json.loads((X.TABLE.parent / "slide_table_renewed.json").read_text())["tour_git_blobs"]
+    assert any("another tour program" in x for x in RF.slide_problems(ROBOT))
 
 
 def both(root, said, robot):

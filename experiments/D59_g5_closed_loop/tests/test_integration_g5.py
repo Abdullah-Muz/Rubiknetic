@@ -247,6 +247,27 @@ def test_a_robots_record_that_contradicts_the_witness_or_the_tour_makes_the_run_
     assert c["status"] == "INVALID" and any("S7-C03" in x and words in x for x in c["verdict"]["problems"]), c["verdict"]["problems"]
 
 
+OTHERS = {
+    "another reading was logged": lambda t, r, other: r["runtime"]["readings"].__setitem__(0, other["runtime"]["readings"][0]),
+    "another planning result": lambda t, r, other: r["runtime"].update(plan=other["runtime"]["plan"]),
+    "other steps": lambda t, r, other: r["runtime"]["plan"]["plan"]["steps"].reverse(),
+    "one turn fewer commanded": lambda t, r, other: r["runtime"]["commanded"].pop(),
+    "another hidden part in the list": lambda t, r, other: t.update(hidden=" ".join(other["audit"]["hidden"])),
+    "another plan file in the list": lambda t, r, other: t["first_plan"].update(sha256="0" * 64),
+}
+
+
+@pytest.mark.parametrize("what", sorted(OTHERS))
+def test_both_judges_compare_the_robots_record_with_the_tours_own(whole, what):
+    run, _ = whole
+    copied = lambda x: json.loads(json.dumps(x))  # noqa: E731
+    import rescore_robot as RR
+    t, r, other = copied(next(t for t in run.doc["trials"] if t["tid"] == "S7-C03")), run.record("S7-C03"), run.record("S7-C04")
+    assert RC.look(t, r, run.out, True) == ([], []) and RR.look(t, r, run.out) == {"fits": True, "angles": True}
+    OTHERS[what](t, r, other)
+    assert RC.look(t, r, run.out, True)[0] != [] and RR.look(t, r, run.out)["fits"] is False
+
+
 def test_a_file_of_the_robot_that_is_not_the_named_one_makes_the_run_invalid(run):
     f = RT.beside(run.out, "tours") / "S7-C04" / RT.RECORD
     f.write_bytes(f.read_bytes() + b" ")
@@ -270,9 +291,23 @@ def test_an_unknown_reading_gives_no_plan_and_the_robot_stops(tmp_path, planner)
     run = Run(tmp_path, planner)
     stop_after(run, here(planner, eyes=F.FakeEyes(unknown_at={("S7-C01", 0)})), 1)
     rec = RT.robot_record(run.out, run.record("S7-C01"))
-    assert rec["pauses"][0]["outcome"] == P.NO_PLAN and rec["safe_stop"]["state"] == "KNOWN" and run.lines("pause")[0]["plan_sha256"] is None
+    assert [e["outcome"] for e in rec["pauses"]] == [P.PLAN, P.NO_PLAN] and rec["safe_stop"]["state"] == "KNOWN"                                    # the first view, the carry, the second view
+    assert [x["plan_sha256"] is None for x in run.lines("pause")] == [False, True]
     c = run.judge()
     assert c["differences"] == [] and c["verdict"]["tours"]["S7-C01"]["class"] == "not_completed" and c["verdict"]["counts"]["angles"] == [] and c["status"] == "INCOMPLETE", c
+
+
+@pytest.mark.parametrize("world", ["Quick", "Toy"])
+def test_a_second_view_gives_two_pauses_and_one_plan(tmp_path, planner, world):
+    """The first view is not enough: the whole cube is carried, the tour pauses again, and the plan begins in the grasp that arm A holds then."""
+    run = Run(tmp_path, planner)
+    stop_after(run, here(planner, world=world, eyes=F.FakeEyes(two_views={"S7-C01"})), 1)
+    rec = RT.robot_record(run.out, run.record("S7-C01"))
+    a, b = rec["pauses"]
+    assert [a["outcome"], b["outcome"]] == [P.PLAN, P.PLAN] and [s["kind"] for s in a["plan"]["steps"]] == ["reorient"] and a["reading_sha256"] != b["reading_sha256"] and rec["safe_stop"] is None
+    assert [x["number"] for x in run.lines("pause")] == [1, 2]
+    c = run.judge()
+    assert c["differences"] == [] and c["verdict"]["tours"]["S7-C01"]["class"] == "completed" and c["verdict"]["counts"]["angles"] == [], (c["differences"], c["verdict"]["counts"]["angles"])
 
 
 # ------------------------------------------------------------------------------------------------------------------------ duties 1 to 7: a tour that breaks
@@ -453,22 +488,6 @@ def test_the_worker_has_no_handler_of_its_own_for_sigterm():
 
 
 # ------------------------------------------------------------------------------------------------------------------------ duty 9: the hidden turns
-def opens(*path):
-    with open(Path(*path), "rb") as f:
-        f.read()
-
-
-def swallows(*path):
-    try:
-        opens(*path)
-    except OSError:
-        pass
-
-
-def lists(*path):
-    os.listdir(Path(*path))
-
-
 REACHES = {"the plan of the hidden part": ("opens", "run_plans", "S7-C01.plan.json"), "the robot's record of this tour": ("opens", "run_tours", "S7-C01", "plan.json"), "the trial list": ("opens", "run", IO.MANIFEST),
            "the frames with the true states beside them": ("opens", "run_frames", "S7-C01.frames"), "a broken try of the same tour": ("opens", "run_kept", "S7-C01_1", "record_so_far.json"),
            "the same, and says nothing": ("swallows", "run_kept", "S7-C01_1", "record_so_far.json"), "the names of the broken tries": ("lists", "run_kept"), "any other file": ("opens", "registry.jsonl")}
@@ -482,9 +501,9 @@ def test_reader_and_planner_cannot_open_the_hidden_turns(tmp_path, planner, what
         run.go(here(planner, trouble={"S7-C01": [after_the_pause(run), "memory"]}))
     assert (RT.beside(run.out, "kept") / "S7-C01_1/record_so_far.json").is_file()
     how, *path = REACHES[what]
-    stop_after(run, SE.PausingExecutor(planner, reaches_for={"S7-C01": [f"test_integration_g5:{how}", str(tmp_path), *path]}), 1)
+    stop_after(run, SE.PausingExecutor(planner, reaches_for={"S7-C01": [f"standin_executor:{how}", str(tmp_path), *path]}), 1)
     r = run.record("S7-C01")
-    assert r["void"] and "Opened" in r["void_reason"] and "REFUSED" in r["void_reason"], r["void_reason"]
+    assert r["void"] and r["void_reason"] == f"exception: Opened: REFUSED {'list' if how == 'lists' else 'read'} {tmp_path.joinpath(*path)}"                    # this refusal and no other
     assert r["kept"]["folder"] == "S7-C01_2"                                                         # the robot's tour was ended, and what it had done is there
 
 
@@ -493,7 +512,12 @@ def test_the_guard_wins_over_what_is_allowed(tmp_path):
     (tmp_path / "secret").mkdir()
     (tmp_path / "secret/turns.py").write_text("HIDDEN = 'U D'\n")
     (tmp_path / "ask.py").write_text("def ask(b):\n    import turns\n    return turns.HIDDEN.encode()\n")
+    (tmp_path / "look.py").write_text("def ask(b):\n    return open(b.decode(), 'rb').read()\n")
+    f = tmp_path / "secret/turns.py"
     assert sealed.call("ask:ask", b"", hidden=[], paths=[tmp_path, tmp_path / "secret"]) == b"U D"
+    assert sealed.call("look:ask", str(f).encode(), hidden=[], paths=[tmp_path], files=[f]) == f.read_bytes()
+    with pytest.raises(sealed.Opened):
+        sealed.call("look:ask", str(f).encode(), hidden=[tmp_path / "secret"], paths=[tmp_path], files=[f])
     with pytest.raises(sealed.Opened):
         sealed.call("ask:ask", b"", hidden=[tmp_path / "secret"], paths=[tmp_path, tmp_path / "secret"], files=[tmp_path / "secret/turns.py"])
 
@@ -556,7 +580,7 @@ def world(tmp_path, planner, monkeypatch):
     return RA.World(tmp_path, planner, monkeypatch)
 
 
-def test_registered_form_a_plan_is_on_the_remote_before_the_robot_goes_on(world, planner):
+def test_registered_form_a_plan_is_on_the_remote_before_the_robot_goes_on(world, monkeypatch):
     assert world.run() == 12
     c = world.judge()
     assert c["status"] == "REPORTED" and c["differences"] == [] and c["rescore"]["form"] == [], c
@@ -565,6 +589,13 @@ def test_registered_form_a_plan_is_on_the_remote_before_the_robot_goes_on(world,
     got = P2.Remote(world.form["witness"], P2.store_of(world.reg)).read()
     at = {json.loads(x)["kind"]: n for n, (_, _, b) in enumerate(got["versions"]) for x in b.splitlines()[len(got["versions"][n - 1][2].splitlines()) if n else 0:] if json.loads(x).get("tid") == "S7-C02"}
     assert at["begin"] < at["pause"] < at["record"]
+    import rescore_form as SF
+    attempt = json.loads(remote(world)[0])["attempt_id"]
+    assert P2.order(got["versions"], attempt) == [] and SF._witness(world.out, world.form["witness"]) == []
+    cut = [v for n, v in enumerate(got["versions"]) if n != at["pause"]]                                            # the same lines, but the plan came onto the remote only together with the record
+    assert P2.order(cut, attempt) == ["S7-C02: a plan that came out of a pause was not on the remote before its record was written"]
+    monkeypatch.setattr(SF, "_versions", lambda where: [(int(when), b) for _, when, b in cut])
+    assert SF._witness(world.out, world.form["witness"]) == ["S7-C02: a plan of its pauses was announced together with its record"]
 
 
 def remote(world) -> list[str]:
