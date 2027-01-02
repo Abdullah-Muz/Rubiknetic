@@ -6,6 +6,7 @@
 > - the 30 scored tours, their plans and distances (4.4.15); the freeze and every change that makes a pass more or less likely (4.4.16);
 > - what speaks against us, on one list (4.4.17); the places for the scored result, **open and marked `⟦G4 SCORED …⟧`** (4.4.18);
 > - a margin we had named wrongly: in PR4 the drift of the other layers came closer to its limit than the twist (4.4.13);
+> - the chance of a bad turn with both limits, twist and drift, and a second margin at the start of a tour (D73; 4.4.13, 4.4.16);
 > - these numbers are checked by a program against their sources (appendix F).
 >
 > **G4 is frozen, not scored and not passed** (P-312). Neither the planned-fault practice tours nor the scored run has flown. Sections 4.4.1 to 4.4.12 keep the state of their day: where they say that round 3 is the last round, that aiming is no part of G4 or that no pre-registration is in force, read 4.4.13 to 4.4.16.
@@ -1446,7 +1447,10 @@ The chance told to the user beforehand was about 8 in 10 by the best estimate an
 *Every turn of the four rounds, from the committed records; script `experiments/G7_techreport_checks/figures/make_figures.py`.*
 
 **The margins are narrow, and the narrowest is not the one we had named.** The largest twist, 1.78°, came in tour s28181, turn t18. **Closer still to its limit came the drift of the layers that should stay still: 0.974° of 1.0°,** in tour s28173, turn t14, a half turn that also twisted the cube by 1.71°. The row of the result (P-287) and the question to the user (P-288) name the twist only, and the frozen pre-registration (§12 item 7) calls it "the thinnest judged margin of all"; for round 4 that is not right. The value stood in the round's report all the time; it was noticed on 2027-01-01, after the freeze, when this section was written. It changes no verdict.
-In the rounds before, the largest drifts were 0.65° (D10), 1.39° (PR2, a failed tour) and 0.62° (PR3). The chances in 4.4.16 cover the twist only, not the drift.
+In the rounds before, the largest drifts were 0.65° (D10), 1.39° (PR2, a failed tour) and 0.62° (PR3). 
+**What drives the drift** (D73, `experiments/D73_drift_margin/`, branch `g4-drift-margin`, `c5a6530c`; `FACT` from the records). Over the 225 one-layer turns of the four rounds and the ten aiming tours it goes only loosely with the twist (correlation 0.46). The two largest drifts belong to the only two turns in which the cube rolled by more than 1° about the turn's own axis.
+**Aiming does not touch it:** in 40 half turns flown with and without the angle the mean square of the drift is 1.01 times as large with it (95 %: 0.86 to 1.20), while that of the twist fell by 41 %. No tour has failed by drift alone; one of round 2 failed by drift and twist in the same turn (s28151, two-layer grip).
+**A second margin that was not named** (D73): the place of the cube after the pick-up. In round 4 it was up to 2.19 mm off, 73 % of the limit of 3.0 mm; the worst of 181 recorded starts had 2.85 mm. None was beyond the limit; such a start would fail its tour.
 
 Over the 27 half turns, all aimed, the mean square of the twist is 0.73 deg², the same as in the ten aiming tours (0.73), and two of them were above 1.5°. The forecast behind the angles missed by a mean square of 0.36 deg² (0.31 in the aiming tours) and by 1.28° at most. The 33 quarter turns are not aimed; the largest twist among them was 1.26°.
 
@@ -1532,6 +1536,16 @@ It also lists seven changes that make a pass harder, among them the crash rule a
 
 **How likely is a pass?** (`INFERENCE`; pre-registration §6.) For one danger only, a turn above 2.0° in the scored run, the reckonings are: **about 2 in 3** that there is none (10 to 90 % range 0.34 to 0.97), from a fitted curve before round 4; **about 1 in 2** by counting, from 1 such turn in 54 aimed half turns. The chance to pass is lower, because other things can go wrong. The user was told "about even at best" (P-311).
 
+**With the drift** (`INFERENCE`; D73, `c5a6530c`; reckoned after the freeze, with the 32 half and 88 quarter turns of the 20 clean tours). Chance that at least one turn breaks a limit:
+
+| Limit | Best-fitting curve (95 % range) | Different curves | Counting, 54 aimed half turns |
+|---|---|---|---|
+| drift above 1.0° | 19 % (0 to 52) | 0.5 to 27 % | none seen |
+| twist above 2.0° | 23 % (3 to 65) | 13 to 49 % | 1 seen: 45 % |
+| **either of the two** | **33 % (4 to 68)** | 23 to 49 % | 1 seen: 45 % |
+
+So "about 1 in 3" stays, now for both dangers: round 4 speaks for a smaller twist, and the drift comes on top. The curve that fits the twist worst (lognormal; 94 % for the twist, 84 % for either) is left out of the third column there. A cube that lies too far off after the pick-up adds about 5 % for 20 tours, by the two curves that fit. False stops of the drop check and the ten fault tours are in none of these numbers.
+
 #### 4.4.17 What speaks against us (to be read with any result)
 
 Everything here is known before the scored run. None of it may be left out when a result is reported.
@@ -1546,7 +1560,8 @@ Everything here is known before the scored run. None of it may be left out when 
 8. **Passing 20 of 20 would not show high reliability:** it still fits a failure rate of up to 13.9 % per clean tour (one-sided 95 %).
 9. **A better rule for quarter turns was known before round 4 and not used,** because its gain rests on one turn (P-283).
 10. **One computer, one simulator, one measuring program.** Both judges read the same stored values; if the measuring is wrong, both are wrong together. No human expert has reviewed any of this; the second readers were AI assistants.
-11. **The drift came closer to its limit than the twist** in round 4 (0.974° of 1.0°, 4.4.13). No chance was reckoned for it, and the frozen text names the twist as the narrowest margin.
+11. **The drift came closer to its limit than the twist** in round 4 (0.974° of 1.0°, 4.4.13). The frozen text names the twist as the narrowest margin, and the chances told to the user before the freeze covered the twist only. Aiming does not make the drift smaller. With both limits the chance of at least one bad turn in the 20 clean tours is about 1 in 3; 4 to 68 % fits the records (4.4.16).
+12. **The start is a narrow place, too:** the worst of 181 recorded pick-ups left the cube 2.85 mm off its place, and the limit is 3.0 mm. No text named it before the freeze.
 
 The full list has 34 items: pre-registration §12.
 
@@ -1561,7 +1576,7 @@ Nothing below is filled before the run has ended and the verdict program has giv
 | ⟦G4 SCORED 3: the word⟧ | PASS, NOT PASSED or INVALID, from both judges, with the checksums | report of `verdict.py` |
 | ⟦G4 SCORED 4: tours⟧ | clean: … of 20; planned faults: … of 10; every failed tour by name, with its first failing criterion | the same |
 | ⟦G4 SCORED 5: interruptions⟧ | starts, tours lost and flown again, whether the repeats are identical; computing hours | `STARTS.txt`, the repeats |
-| ⟦G4 SCORED 6: margins⟧ | largest twist, drift, turn error, handoff move; how many turns above 1.5° | the records |
+| ⟦G4 SCORED 6: margins⟧ | largest twist, drift, turn error, handoff move and place of the cube at the start; how many turns above 1.5° | the records |
 | ⟦G4 SCORED 7: drop check⟧ | releases, looked at twice, false alarms; did the new part act; which rule stopped each fault tour, and was it the watch | the records |
 | ⟦G4 SCORED 8: limits of the maker⟧ | 120 instead of 116 degrees and up to 565 instead of 180 degrees per second, with the number of turns flown too fast | P-303; the records |
 | ⟦G4 SCORED 9: what it allows⟧ | the failure rate that still fits | the same |
@@ -1735,6 +1750,7 @@ there):
 - **PR4 (10 of 10) does not show that aiming or the new drop check helped:** nothing was flown without aiming beside it, and the new part of the check never acted (4.4.13);
 - **the drop check alone missed 5 of 5 early releases of a one-layer cube;** only the watch after it stopped them (P-294, 4.4.14). Trials in which arm B grips too short dropped no cube and say nothing;
 - **a pass rule was loosened after that result** (P-295), and the scored tours had been counted before aiming was decided (P-312, 4.4.17);
+- **two narrow margins were noticed only after the freeze** (D73): the drift, 0.974° of 1.0° in round 4, which aiming does not make smaller, and the place of the cube after the pick-up, 2.85 mm of 3.0 mm in the worst of 181 starts (4.4.13);
 - the first PR2 RCA's withdrawn correlation evidence;
 - the 2 h 20 min launcher stall;
 - the D36 carry-slip section that did not run (re-measured on development branch `g4-carry-path-fix` `72c9527`: 0
@@ -2207,6 +2223,7 @@ Output: `verify_rows_p276_p312_out_2027-01-01.md` in the same folder.
 | 4.4.15 | P-307, P-310, P-312 | the scored list, the 30 compiled plans, the gap results of the scored plans and of round 4; the records of the four rounds (longest tour) |
 | 4.4.16 | P-300, P-303, P-311, P-312 | the pre-registration, `run.py` (number of frozen paths, starts, hours), `post_pilot_check.py` (files that move the robot) and `git diff` against round 4 |
 | 4.4.17 | P-271, P-272, P-275, P-283, P-285, P-303, P-312 | the report of aiming, step 3 (`5d75ae6a`); the speed study (`515c8236`) and the risk page (`7af21f45`) of 2026-12-24; the plans |
+| 4.4.13, 4.4.16, 4.4.17 (drift, start) | none yet | the results of D73 (`c5a6530c`): `drift.json`, `margins.json` |
 | 4.5, 4.6 | P-301, P-308, P-309 | the decision log |
 
 Not checked by it: whether the measuring programs are right; the 0.2° of the aiming table's weakness, the 34 to 97 % range and the sentence on the laptop's sleep are read from their pages, not worked out again.

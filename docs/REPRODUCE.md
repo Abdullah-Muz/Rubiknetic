@@ -487,7 +487,7 @@ $PY -B $D/gap_check.py confirm --code $PWD --result $D/results/scored_g4_gaps.js
 # the numbers of the technical report against their sources (needs four more folders, a few MB)
 git sparse-checkout add '/experiments/*.md' /experiments/G7_techreport_checks/ /experiments/D45_drop_injection/ /experiments/D67_g4_round4/
 V=experiments/G7_techreport_checks
-python3 -I $V/verify_rows_p276_p312_2027-01-01.py docs/G7_TECH_REPORT_DRAFT.md . > /tmp/rows_new.md; echo $?
+python3 -I $V/verify_rows_p276_p312_2027-01-01.py docs/G7_TECH_REPORT_DRAFT.md . README.md > /tmp/rows_new.md; echo $?
 python3 -I $V/verify_rows_p229_p275_2026-12-27.py docs/G7_TECH_REPORT_DRAFT.md . README.md > /tmp/rows_old.md; echo $?
 ```
 

@@ -4,7 +4,7 @@ Plain Python, standard library only; no simulation; writes nothing but stdout. E
 row of the decision log or in the frozen pre-registration, builds the exact words and looks for them in one section of the report. At the end every
 number of 4.4.13 to 4.4.18 that no check covers is listed.
 
-Usage: python3 -I verify_rows_p276_p312_2027-01-01.py REPORT.md REPO > out.md
+Usage: python3 -I verify_rows_p276_p312_2027-01-01.py REPORT.md REPO [README.md] > out.md
   REPO   a checkout of the project that holds the report's state of main; older commits named below are read with "git show"
 Exit 0 = every check found its words and no number is left uncovered; 1 otherwise.
 """
@@ -442,6 +442,58 @@ words("4.4.18", "only if place 3 says PASS", "the table of open places")
 scope = ("(c1 one-layer receives only, narrowed after PR2; arm A aims by fixed angles from earlier simulation runs, not measured by a robot; aiming and a more patient drop check "
          "were added after PR3)")
 pre(scope, "2.3", scope)
+# ---------------------------------------------------------------- D73: drift and start
+D73 = "experiments/D73_drift_margin/results/"
+d73, m73 = json.loads(show("c5a6530c", D73 + "drift.json")), json.loads(show("c5a6530c", D73 + "margins.json"))["numbers"]
+s = "D73 (c5a6530c)"
+dv, an, st = d73["drivers, one layer"], d73["angle"]["both"], d73["place of the cube at the start"]
+words("4.4.13", f"Over the {dv['turns']} one-layer turns of the four rounds and the ten aiming tours it goes only loosely with the twist (correlation {f2(dv['twist']['correlation'])})", s)
+true("two turns rolled more than 1 degree, and they have the two largest drifts", [x["tour"] for x in dv["turns that rolled more than 1 degree"] + d73["drivers, two layers"]["turns that rolled more than 1 degree"]] == ["s28173", "s28151"]
+     and max(big["D10"], big["PR3"], sorted(m[3]["nontarget_drift_deg"] for m in M)[-2]) < dr[3]["nontarget_drift_deg"] < big["PR2"], s)
+words("4.4.13", "the cube rolled by more than 1° about the turn's own axis", s)
+t2 = an["mean square of the twist without, with"]
+words("4.4.13", f"in {an['pairs']} half turns flown with and without the angle the mean square of the drift is {f2(an['ratio with/without'])} times as large with it (95 %: {f2(an['ratio, range 95'][0])} to {f2(an['ratio, range 95'][1])}), while that of the twist fell by {100 * (1 - t2[1] / t2[0]):.0f} %", s)
+true("failed by drift: one tour, s28151, together with the twist", [x["tour"] for x in d73["failures"]["turns"] if "drift" in x["by"]] == ["s28151"] and all(x["by"] != "drift" for x in d73["failures"]["turns"]), s)
+off = max(r["t0"]["start"]["core_offset_from_nominal_mm"] for r in P4.values())
+SL = float(re.search(r"^T0_OFFSET_MAX_MM = ([\d.]+)", crit, re.M)[1])
+words("4.4.13", f"In round 4 it was up to {f2(off)} mm off, {100 * off / SL:.0f} % of the limit of {SL} mm; the worst of {st['starts']} recorded starts had {f2(st['largest, mm'][0])} mm", s + ", records of PR4")
+true("no recorded start was void; D73 has the same value for round 4", st["void"] == 0 and abs(m73["place of the cube at the start"]["rounds"]["PR4"]["value"] - off) < 0.001, s)
+words("4.4.17", f"the worst of {st['starts']} recorded pick-ups left the cube {f2(st['largest, mm'][0])} mm off its place, and the limit is {SL} mm", s)
+CH = d73["chance, today's robot (aimed half turns; all quarter turns with one layer)"]
+
+
+def both(w):
+    q = CH[w]["best curve chosen anew in every draw"]
+    return 100 * q["middle"], 100 * q["2.5 %"], 100 * q["97.5 %"]
+
+
+def spread(w, without=()):
+    v = [100 * c["at least one"] for n, c in CH[w]["curves"].items() if n not in without]
+    return (f"{min(v):.1f}" if min(v) < 1 else f"{min(v):.0f}") + f" to {max(v):.0f} %"
+
+
+cnt = f"1 seen: {100 * CH['either']['counting']['at least one']:.0f} %"
+true("counting: none above the drift's limit, one above the twist's", [CH[w]["counting"]["above the limit"]["half"] for w in ("drift", "twist", "either")] == [0, 1, 1] and CH["drift"]["counting"]["turns"]["half"] == 54, s)
+words("4.4.16", "with the 32 half and 88 quarter turns of the 20 clean tours", s)
+words("4.4.16", "| Limit | Best-fitting curve (95 % range) | Different curves | Counting, 54 aimed half turns |", s)
+for w, name, out_, c in (("drift", f"drift above {LD}°", (), "none seen"), ("twist", f"twist above {LR}°", ("lognormal",), cnt), ("either", "either of the two", ("lognormal",), cnt)):
+    z = both(w)
+    words("4.4.16", f"| {name} | {z[0]:.0f} % ({z[1]:.0f} to {z[2]:.0f}) | {spread(w, out_)} | {c} |", s)
+ln = [100 * CH[w]["curves"]["lognormal"]["at least one"] for w in ("twist", "either")]
+words("4.4.16", f"(lognormal; {ln[0]:.0f} % for the twist, {ln[1]:.0f} % for either)", s)
+words("4.4.16", 'So "about 1 in 3" stays', s)
+w5 = [100 * st["at least one in 20 tours"][n] for n in ("Weibull", "Rayleigh")]
+true(f"start: {w5[0]:.1f} and {w5[1]:.1f} % by the two curves that fit best", all(5 <= x < 6 for x in w5) and set(sorted((n for n in st["aic"] if st["aic"][n] is not None), key=lambda n: st["aic"][n])[:2]) == {"Weibull", "Rayleigh"}, s)
+words("4.4.16", "adds about 5 % for 20 tours, by the two curves that fit", s)
+z = both("either")
+words("4.4.17", f"the chance of at least one bad turn in the {len(clean)} clean tours is about 1 in 3; {z[1]:.0f} to {z[2]:.0f} % fits the records", s)
+words("6.4", f"2.85 mm of {SL} mm in the worst of {st['starts']} starts", s)
+if len(sys.argv) > 3:
+    with open(sys.argv[3], encoding="utf-8") as f:
+        SEC["README"] = norm(f.read())
+    words("README", f"Largest twist in a turn {f2(rot[3]['core_rot_deg'])}° (limit 2°); the drift of the other layers came closer still, {dr[3]['nontarget_drift_deg']:.3f}° (limit 1°), and the angle does not make it smaller (D73)", s)
+    words("README", f"the chance of at least one bad turn in the 20 tours is about 1 in 3 ({z[1]:.0f} to {z[2]:.0f} % fits the records; D73)", s)
+    words("README", f"{f2(st['largest, mm'][0])} mm of {SL} mm in the worst of {st['starts']} starts, about 5 % in 20 tours (D73)", s)
 # ---------------------------------------------------------------- G5, G6
 log("P-309", "old table, 47 of 47 carries, at most 0.235 mm and 0.178 degrees beside it", "4.5", "all 47 carries lay at most 0.235 mm and 0.178° beside the older table")
 log("P-301", "nobody has flown more than 11 pairs (a solve of 20 turns has about 30)", "4.6", "nobody has flown more than 11 pairs, while a solve of 20 turns has about 30")

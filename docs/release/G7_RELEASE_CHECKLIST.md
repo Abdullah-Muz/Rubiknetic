@@ -62,7 +62,7 @@ None of these has been answered. The recommendation is the writer's (`PROPOSAL`)
 | Licences and the puzzle's name | audit and drafts done | questions 1 to 3 | user |
 | Report with negative and uncertain results | draft up to P-312, places for the scored result marked | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
 
-**Not blocking, but to be said in the release:** nobody has rebuilt the robot model from scratch or repeated a simulation on another machine; the installation was not tried on a clean one; four replay files (199 MB) could go with the package (`../REPRODUCE.md` §7.3). Two limits of the robot's maker are not kept, and today's robot fails one known tour (technical report, 4.4.17).
+**Not blocking, but to be said in the release:** nobody has rebuilt the robot model from scratch or repeated a simulation on another machine; the installation was not tried on a clean one; four replay files (199 MB) could go with the package (`../REPRODUCE.md` §7.3). Two limits of the robot's maker are not kept, and today's robot fails one known tour (technical report, 4.4.17). Two narrow margins were noticed only after the freeze, the drift of the other layers and the cube's place at the start (D73); the chance of at least one turn beyond the limit of drift or twist in the 20 clean tours is about 1 in 3.
 
 ---
 
