@@ -42,5 +42,9 @@
  },
  "a practice round passes": 0.71,
  "a practice round and then the scored run, repaired": 0.37,
- "the scored run, once the practice round has passed": 0.52
+ "the scored run, once the practice round has passed": 0.52,
+ "D45 trial A06, read from signals_29899_A06.npz, s after the parting of arm A's fingers": {
+  "the program decides to stop": 0.3,
+  "the release ends and the next movement begins": 2.04
+ }
 }
