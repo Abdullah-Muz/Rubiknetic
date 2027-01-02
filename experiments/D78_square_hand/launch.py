@@ -16,6 +16,7 @@ import json
 import os
 import re
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -27,6 +28,9 @@ OUT = HERE / "out"
 LOG = CODE / "docs/DECISION_LOG.md"
 BRANCH = "g4-square-run"                                                                            # the run clone's branch (make_clone.sh)
 TOURS = Path("/mnt/c/dev/Rubiknetic_d3_run/experiments/E9_scored_g4/fault_smoke_d3/logs")      # the practice tours' own marks; only looked for, never opened
+sys.path.insert(0, str(HERE))
+import files as F  # noqa: E402
+
 PLAN = json.loads((HERE / "plan.json").read_bytes())
 PROGRAMS = ("plan.json", "moves.py", "files.py", "replay_square.py", "read.py", "launch.py", "py_blobs_pr4.tsv", "READING_RULES.md")
 TRIES, PULSE, ASLEEP = 3, 15.0, 300.0
@@ -115,6 +119,17 @@ def die_with(parent: int) -> None:
     ctypes.CDLL(None, use_errno=True).prctl(1, int(signal.SIGKILL), 0, 0, 0)
     if os.getppid() != parent:
         os._exit(4)
+
+
+def alone(out: Path = OUT) -> socket.socket | None:
+    """Only one launcher per folder: a name that the kernel takes back when the process ends, however it ends. Without it a second start would count the running flight as broken off."""
+    s = socket.socket(socket.AF_UNIX)
+    try:
+        s.bind(b"\0d78_square_hand_" + hashlib.sha256(str(Path(out).resolve()).encode()).hexdigest()[:16].encode())
+        return s
+    except OSError:
+        s.close()
+        return None
 
 
 class Launch:
@@ -214,7 +229,8 @@ class Launch:
         return code
 
     def read(self, why: str) -> int:
-        (self.out / "ENDED").write_text(f"{now()} {why}\n", encoding="utf-8")
+        if not (self.out / "ENDED").exists():                                                          # the first reason stays, also if the power went before the reading was done
+            F.write(self.out / "ENDED", f"{now()} {why}\n".encode())
         r = subprocess.run([sys.executable, "-B", str(HERE / "read.py"), "--out", str(self.out)], capture_output=True, text=True)
         print(r.stdout + r.stderr)
         return 0 if r.returncode == 0 else 7
@@ -295,10 +311,15 @@ def main() -> int:
     if a.check:
         return check(L.script)
     for why in (right_place(), approved(a.approval), None if a.programs == programs() else "--programs is not the checksum of the present files", "the work stopped with an error under these programs: " + (L.out / "BROKEN").read_text().strip() if (L.out / "BROKEN").exists() else None,
-                "it has ended and is read: " + str(L.out / "REPORT.json") if (L.out / "ENDED").exists() else None):
+                "it has ended and is read: " + str(L.out / "REPORT.json") if (L.out / "REPORT.json").exists() else None):
         if why:
             print(f"REFUSED: {why}")
             return 2
+    if not (only := alone(L.out)):                                                                    # kept until the end of this process
+        print("REFUSED: another window is already flying or reading this run")
+        return 2
+    if (L.out / "ENDED").exists():
+        return L.read("")                                                                               # broken off during the reading: read, nothing is flown
     if a.end:
         L.close()
         return L.read(f"given up by hand: {a.end}")

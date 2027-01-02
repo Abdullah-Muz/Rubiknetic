@@ -4,7 +4,7 @@ DEVELOPMENT; UNSCORED. **Never run.** Needs the user's yes as a row of its own (
 
 ## Before the start
 
-1. A second reader checks the programs and `READING_RULES.md`. No change after that; the checksum tells.
+1. A second reader checks the programs and `READING_RULES.md`. No change after that; the checksum tells. It is now **`88f0bb05875aab5c`**; `launch.py --check` prints the same in any folder. The branch with these files is merged into `main` first: row, clone script and clone all come from there.
 2. The row goes into `docs/DECISION_LOG.md` on `main`, with the checksum and the user's own words. From that commit the branch `g4-square-run` is pushed.
 3. The clone: `wsl -d Ubuntu-24.04 -- bash /mnt/c/dev/Rubiknetic/experiments/D78_square_hand/make_clone.sh` (15 to 20 minutes by the practice tours' card; not while another flight runs).
 4. In a **window of its own**, in the clone:
@@ -39,12 +39,14 @@ $PY -B launch.py --approval P-NNN --programs <checksum>         # the run; the s
 | 2 | refused, or not now | read the reason; same command later |
 | 3 | Ctrl-C or the window was closed | same command; the running flight begins again, at most 2.2 hours are lost |
 | 4 | killed from outside (memory?) | look at the memory; same command |
-| 5 | program error, or a turn not equal to its record | **stop.** No sealed file is opened. Report it. Repair in the open: new checksum, new look, new row |
-| 7 | something could not be saved | as 5 |
+| 5 | program error, or a turn not equal to its record | **stop.** No sealed file is opened. Report it. Repair in the open: new checksum, new look, new row, new clone under another name (`make_clone.sh TARGET`): the old one stays as it is and refuses |
+| 7 | something could not be saved | as 5. Broken off only while reading (`out/ENDED` is there, `REPORT.json` is not): same command, it reads and flies nothing |
+
+**After a power cut or a restart:** open the window again (the three lines above) and give the same command. A flight that was complete stays; the other begins again. One window only: a second one is refused.
 
 If the whole window is killed, the kernel ends the flight and its copy, too; the lost time is counted at the next start. After the third break of one flight the work pauses. To give up: `--end "why"`; then the word is NOT DECIDED unless both flights are complete.
 
 ## What the programs were tried with
 
-`FACT`, 2027-01-01, no simulation: 79 tests with stand-ins for arm and cube (real forks, files, kills, the cap of hours, every word, ties); `dry` and `load` of the first version (five turns) against round 4's own run folder: every input and program file is round 4's. `load` builds the real robot and cube up to the first step, which is blocked: the hand reckoned from arm B's joints is the plan's to 0.001 degrees, five degrees at the last joint are found as five, and the cube is turned as a whole about its centre.
+`FACT`, 2027-01-01, no simulation: 99 tests with stand-ins for arm and cube (real forks, files, kills, the cap of hours, every word, ties); `dry` and `load` of the first version (five turns) against round 4's own run folder: every input and program file is round 4's. `load` builds the real robot and cube up to the first step, which is blocked: the hand reckoned from arm B's joints is the plan's to 0.001 degrees, five degrees at the last joint are found as five, and the cube is turned as a whole about its centre.
 **Never tried:** a real flight, a real copy, the motion of the last joint in the simulation. The first copies come after 66 simulated seconds, about 15 minutes. The input check of the present version (what `dry` does) found every input of the seven turns in order, and the launcher's look for other programs found the practice tour that was flying. **`load` of the present version has not been run,** because of that tour; `launch.py --check` does it in the clone and must say that all is in order before the start.

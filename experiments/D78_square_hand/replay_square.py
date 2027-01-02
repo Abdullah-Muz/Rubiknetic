@@ -250,13 +250,13 @@ def lacks(folder: Path, name: str) -> list:
         return []
     m, out = r.get("move") or {}, []
     num = lambda x: isinstance(x, (int, float)) and np.isfinite(x)  # noqa: E731
-    out += [f"move: {k}" for k in ("nontarget_drift_deg", "core_rot_deg", "core_slip_mm", "turn_error_deg", "ft_tau_z_max_Nm", "pen_pad_mm") if not num(m.get(k))]
+    out += [f"move: {k}" for k in ("nontarget_drift_deg", "core_rot_deg", "core_slip_mm", "turn_error_deg", "ft_tau_z_max_Nm", "pen_pad_mm", "pen_cubie_mm", "rollback_rot_deg") if not num(m.get(k))]
     if r["copy"] in ("squared", "both") and not ("refused" in ((r.get("done") or {}).get("squared") or {})):
         out.append("what the last joint did")
     if r["copy"] in ("no_lean", "both") and not ((r.get("done") or {}).get("cube_by_hand") or {}).get("crooked_set_deg"):
         out.append("what was done to the cube")
     n = len(z.get("row_t", []))
-    out += [f"row_{k}" for k in ("q7", "rolling", "R_A", "R_B", "R_cube", "p_cube", "pieces") if len(z.get(f"row_{k}", [])) != n or not n or not np.isfinite(z[f"row_{k}"]).all()]
+    out += [f"row_{k}" for k in ("q7", "q7_told", "rolling", "R_A", "R_B", "R_cube", "p_cube", "pieces") if len(z.get(f"row_{k}", [])) != n or not n or not np.isfinite(z[f"row_{k}"]).all()]
     out += [f"sample_{k}" for k in ("t", "tau", "apB") if not len(z.get(f"sample_{k}", []))]
     return out + ([] if len(z.get("trace", [])) else ["trace"])
 

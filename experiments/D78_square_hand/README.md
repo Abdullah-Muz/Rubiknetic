@@ -1,14 +1,16 @@
 # D78: does it help if arm B squares its hand before it grips?
 
-2027-01-01. Preparation only: **nothing was simulated.** Repaired the same evening after an independent reading (`../D77_turn_rca/REVIEW_2027-01-01.md`). UNSCORED. Labels: `FACT`, `INFERENCE`, `PROPOSAL`.
+2027-01-01. Preparation only: **nothing was simulated.** Repaired the same evening after an independent reading (`../D77_turn_rca/REVIEW_2027-01-01.md`) and a closing one (end of `READING_RULES.md`; also: a second window is refused, and a power cut during the reading no longer blocks it). UNSCORED. Labels: `FACT`, `INFERENCE`, `PROPOSAL`.
 
 ## For the user
 
 > We wanted to be sure before asking you for computing time: does arm B really grip crooked, or is that only in our plans or in our way of measuring? It is real. The plans are right. The robot's program leaves one motion of the arm free, and friction stops the arm before it reaches the planned posture. We found the same crookedness in three separate ways.
 >
-> We also saw something new. On that same side arm B's elbow stands 6 to 8 cm away from where the plan has it, towards arm A. Our check of the gaps between the arms uses the planned posture. In the 200 turns of the four practice rounds nothing ever touched. But the gap we have on paper there is not the real one. It should be measured again before the scored test.
+> We also saw something new. On that same side arm B's elbow stands 6 to 8 cm away from where the plan has it, towards arm A and the middle. Our check of the gaps between the arms uses the planned posture. In the 200 turns of the four practice rounds nothing ever touched. But the gap we have on paper there is not the real one. It should be measured again before the scored test.
 >
 > The test: seven turns again, four bad ones and three good ones, each once as recorded, once with a short wait and once with the hand made straight. About 4.2 hours. **Changed since you were asked:** seven turns instead of five, because a cure must not spoil good turns; and the test no longer says anything about the leaning cube, because only one of the bad turns has one.
+>
+> Nothing else may be started on the laptop meanwhile; on a busy laptop it takes up to 7 hours, and at 9 it ends by itself. The test can also end without an answer. It changes nothing in the robot, and even a good answer says only that the cure is worth building: that would cost 45 to 67 hours more, and you would decide it separately.
 
 ## 1. Is the roll real? Yes, three ways
 
@@ -62,7 +64,7 @@
 | `launch.py`, `read.py` | one flight after another, hours, refusals; opens the sealed files once, at the end |
 | `roll_check.py`, `posture_from_torque.py`, `results/` | section 1 and 2 |
 | `rule_chances.py`, `results/rule_chances.json` | how often each word comes by chance; the twist line comes from here |
-| `test_d78.py` | 79 tests, no simulation |
+| `test_d78.py` | 99 tests, no simulation |
 
 **Difference to D77's sketch:** seven turns instead of five, three of them good; a copy that only waits, and squared is compared with it; no word about the lean; more twist or worse good turns are a word of their own (harm).
 

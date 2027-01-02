@@ -69,6 +69,7 @@ class Arm:
         self.d = NS(qpos=np.zeros(7), time=10.0, ctrl=np.zeros(1))
         self.zero, self.cmd, self.roll0, self.sim = off, 0.0, 0.0, NS(violations=[])
         self.cube = M.turn(deg([0.5, -0.1, lean])) @ np.eye(3)
+        self.rolled, self.held, self.more = 0.0, 180.0, {}                                # told roll of the move; where the robot's second stop holds it; values of the move that differ
         self.h = None
         self.step = self.real_step
 
@@ -101,10 +102,12 @@ class Arm:
         if self.fails == "bug" and abs(off) < 1:
             raise ValueError("drift 0.123")
         self.acc["rolling"] = True
-        self.step(self.secs(0.5))
-        self.acc["rolling"] = False
+        for k in range(1, 51):
+            self.rolled = deg(min(self.held if abs(off) < 1 else 180.0, 180 * (0.5 - 0.5 * np.cos(np.pi * np.clip((k - 5) / 40, 0, 1)))))                  # still at both ends: this roll is four times as fast as the real one
+            self.step(self.secs(0.01))
+        self.acc["rolling"], self.rolled = False, 0.0
         self.step(self.secs(0.1))
-        return {"obs": object(), "nontarget_drift_deg": 0.1 + 0.1 * abs(off) + 0.3 * abs(lean), "core_rot_deg": 0.5 + 0.1 * abs(off), "core_slip_mm": 0.1, "turn_error_deg": 0.05, "ft_tau_z_max_Nm": 0.4, "pen_pad_mm": 1.0, "jam_stop": None}
+        return {"obs": object(), "nontarget_drift_deg": 0.1 + 0.1 * abs(off) + 0.3 * abs(lean), "core_rot_deg": 0.5 + 0.1 * abs(off), "core_slip_mm": 0.1, "turn_error_deg": 0.05, "ft_tau_z_max_Nm": 0.4, "pen_pad_mm": 1.0, "jam_stop": None, "pen_cubie_mm": 0.1, "rollback_rot_deg": 0.01, "rollback_state_unchanged": True, **{f"{k}_max": 0 for k in RD.TOUCHES}, **(self.more if abs(off) < 1 else {})}
 
 
 class FakeHands:
@@ -116,7 +119,7 @@ class FakeHands:
 
     def state(self):
         a = self.arm
-        return {"t": a.d.time, "q7": a.d.qpos[6], "q7_told": a.cmd, "ctrl_gB": 0.0, "rolling": float(a.acc["rolling"]), "R_A": np.eye(3), "p_A": np.zeros(3), "R_B": a.hand(), "p_B": np.zeros(3), "R_cube": a.cube.copy(), "p_cube": np.zeros(3), "pieces": np.array([np.eye(3)] * 26)}
+        return {"t": a.d.time, "q7": a.d.qpos[6], "q7_told": a.cmd + a.rolled, "ctrl_gB": 0.0, "rolling": float(a.acc["rolling"]), "R_A": np.eye(3), "p_A": np.zeros(3), "R_B": a.hand(), "p_B": np.zeros(3), "R_cube": a.cube.copy(), "p_cube": np.zeros(3), "pieces": np.array([np.eye(3)] * 26)}
 
     def turn_cube(self, R):
         self.arm.cube = R
@@ -352,6 +355,47 @@ def test_a_missing_or_spoilt_file_has_a_word_and_the_lean_never_touches_it(tmp_p
     assert rep["word"] == word and "cannot be read" in json.dumps(rep)
 
 
+@pytest.mark.parametrize("arm,word,why", [
+    ({"held": 120.0}, "SQUARING DOES HARM", "the robot stopped the turn"), ({"held": 179.0}, "SQUARING DOES HARM", "the robot stopped the turn"),
+    ({"more": {"arm_arm_max": 1}}, "SQUARING DOES HARM", "a touch that is not allowed (arm_arm)"), ({"more": {"turn_error_deg": -2.1}}, "SQUARING DOES HARM", "the layer did not end"),
+    ({"more": {"pen_cubie_mm": 0.6}}, "SQUARING DOES HARM", "pressed into each other"), ({"more": {"rollback_state_unchanged": False}}, "SQUARING DOES HARM", "on its way back"),
+    ({"more": {"jam_stop": {"by": "ft"}}}, "SQUARING DOES HARM", "the robot stopped the turn"), ({}, "SQUARING HELPS", "")])
+def test_both_stops_of_the_robot_and_g4s_other_checks_are_harm(tmp_path, arm, word, why):
+    """The second stop only holds the roll: the move itself reports nothing. Before the closing reading such a turn could count as a help."""
+    for j, x in S.plan()["jobs"].items():
+        a = Arm()
+        a.__dict__.update(arm)                                                                                          # only a turn with a square hand is different: the stand-in asks
+        fly(tmp_path / j, x["tags"], arm=a, job=j)
+    (tmp_path / "ENDED").write_text("x")
+    assert read(tmp_path).returncode == 0
+    rep = json.loads((tmp_path / "REPORT.json").read_text())
+    assert rep["word"] == word and why in " ".join(rep["why"]) and (not why or len(rep["why"]) == 7 or "only waited" in rep["why"][0])
+
+
+def test_a_whole_half_turn_is_never_taken_for_a_stopped_one():
+    told = np.degrees([q for q, _, _ in M.profile(0.0, np.pi, 4000, 2.0)])                       # the move's own half cosine, two seconds for a half turn; a state every 40 steps
+    assert min(told[3999 - b] - told[a] for a in range(40) for b in range(40)) > 180 - RD.SHORT_DEG / 4
+
+
+def test_a_failed_check_counts_only_if_it_was_kept_while_waiting():
+    f = {"fails": ["a touch that is not allowed (arm_arm)"]}
+    both = {**WAITED, "s28178 t4": {**WAITED["s28178 t4"], **f}}
+    assert say(scaled(0.6, s28178_t4=f), both)["word"] == "SQUARING HELPS" and say(scaled(0.6, s28178_t4=f))["word"] == "SQUARING DOES HARM"
+    fine = {"turn_error_deg": 2.0, "pen_cubie_mm": 0.5, "rollback_rot_deg": 1.0, "rollback_state_unchanged": True, **{f"{k}_max": 0 for k in RD.TOUCHES}}
+    assert RD.fails(fine, {"pen_pad": 1.0, "arm_arm": 0}) == [] and RD.fails(fine, {"arm_arm": 1}) == ["a touch that is not allowed (arm_arm)"]
+
+
+def test_the_limits_are_g4s_own():
+    text = (HERE.parents[1] / "src/rubiknetic/cube_physics/scored.py").read_text(encoding="utf-8")
+    assert f'"turn_error_deg": {RD.G4_TURN_DEG},' in text and f'"penetration_mm": {RD.G4_PRESS_MM},' in text and f'"nontarget_drift_deg": {RD.LIMITS["drift"][0]},' in text
+
+
+@pytest.mark.parametrize("done,counts", [({"squared": {"refused": "the angle is too large"}}, False), ({"squared": {"refused": None, "left_deg": 0.6}}, False), ({"squared": {"refused": None, "left_deg": 0.4}}, True), ({}, True)])
+def test_a_hand_that_was_not_squared_does_not_count_even_if_the_turn_broke(done, counts):
+    v = RD.values({"failed": "NumericalFailure", "done": done, "copy": "squared"}, {})
+    assert v["counts"] is counts and ("broke" in v) is counts
+
+
 def test_the_pieces_before_the_turn_are_told_beside_the_core():
     one = np.array([np.eye(3)] * 26)
     core = M.turn(deg([0, 0, 1.0]))
@@ -433,6 +477,56 @@ def test_approval(tmp_path):
     for bad in (ROW.replace("APPROVED by the user 2027-01-02", "RECORDED"), ROW.replace("READING_RULES", "RULES"), ROW.replace("Copies.", "<date>"), ROW + ROW):
         f.write_text(bad)
         assert L.approved("P-900", f)
+
+
+def test_the_drafted_row_with_the_question_as_asked_passes(tmp_path):
+    page = (HERE / "LOG_ROW_DRAFT.md").read_text(encoding="utf-8")
+    asked = "May I run the 4.5-hour simulation test of the straightened hand on this laptop, after tonight's practice tours have been evaluated?"
+    row = next(x for x in page.splitlines() if x.startswith("| P-"))
+    assert f'"{asked}"' in page
+    for a, b in (("<number>", "900"), ("<date>", "2027-01-01"), ("<the question as asked>", asked), ("<the answer, word for word>", "Yes"), ("<what and when>", "seven turns instead of five, 2027-01-01"), ("<checksum>", L.programs()), ("<yyyy-mm-dd>", "2027-01-01")):
+        assert row.count(a) == 1, a
+        row = row.replace(a, b)
+    f = tmp_path / "log.md"
+    f.write_text(row + "\n")
+    assert L.approved("P-900", f) is None
+
+
+def test_the_card_names_the_checksum():
+    assert f"**`{L.programs()}`**" in (HERE / "RUN_CARD.md").read_text(encoding="utf-8")
+
+
+def start(monkeypatch, out, *more):
+    monkeypatch.setattr(L, "OUT", out)
+    monkeypatch.setattr(L, "right_place", lambda: None)
+    monkeypatch.setattr(L, "approved", lambda row: None)
+    monkeypatch.setattr(L, "not_now", lambda: "a stand-in says no")
+    monkeypatch.setattr(L.Launch.__init__, "__defaults__", (out, *L.Launch.__init__.__defaults__[1:]))
+    monkeypatch.setattr(L.alone, "__defaults__", (out,))
+    monkeypatch.setattr(sys, "argv", ["launch.py", "--approval", "P-900", "--programs", L.programs(), *more])
+    return L.main()
+
+
+def test_a_power_cut_during_the_reading_is_read_at_the_second_start(tmp_path, monkeypatch, capsys):
+    for j in S.plan()["jobs"]:
+        fly(tmp_path / j, S.plan()["jobs"][j]["tags"], job=j)
+    (tmp_path / "ENDED").write_text("first reason\n")
+    (tmp_path / "REPORT.json.part").write_text("{")
+    assert start(monkeypatch, tmp_path) == 0
+    rep = json.loads((tmp_path / "REPORT.json").read_text())
+    assert rep["word"] == "SQUARING HELPS" and rep["ended"] == "first reason" and not (tmp_path / "HOURS.jsonl").exists()
+    assert start(monkeypatch, tmp_path) == 2 and "it has ended and is read" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("more", [(), ("--end", "why")])
+def test_a_second_window_is_refused_and_counts_nothing(tmp_path, monkeypatch, capsys, more):
+    a = L.Launch(tmp_path)
+    a.note(job="s28173", begin=0)
+    first = L.alone(tmp_path)
+    assert first and start(monkeypatch, tmp_path, *more) == 2 and "another window" in capsys.readouterr().out
+    assert len(a.lines()) == 1 and not (tmp_path / "ENDED").exists()
+    first.close()
+    assert start(monkeypatch, tmp_path) == 2 and "stand-in says no" in capsys.readouterr().out and len(a.lines()) == 2
 
 
 def test_practice_tours_go_first(tmp_path):

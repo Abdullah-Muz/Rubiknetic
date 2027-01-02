@@ -23,11 +23,11 @@ The list is gone through from the top. **The first line that fits gives the word
 | | Word | When |
 |---|---|---|
 | 1 | **NOT DECIDED** | (a) a flight is missing, was not equal to its record, or the hours were used up: no sealed file is opened; or (b) flown, waited or squared is missing, cannot be read or does not count at one of the seven turns, or the turn broke in flown or waited; or (c) **waiting alone** changed the drift by more than 0.10 or the twist by more than 0.25 degrees (root mean square over the seven turns, waited against flown): then single turns change too much by themselves to read anything |
-| 2 | **SQUARING DOES HARM** | one of: a squared turn broke (the robot stopped it, or the simulation came apart); squaring pushed the cube by more than 0.1 degrees or 0.1 mm in arm A's hand; a squared turn is above a limit of G4 that it kept when it only waited, **and** is worse by more than 0.2 degrees of drift (limit 1.0) or 0.3 of twist (limit 2.0); the sum of the squared twist is more than 1.3 times as large; the three good turns drift more, by more than 0.1 degrees on average |
+| 2 | **SQUARING DOES HARM** | one of: a squared turn broke (the robot stopped it, by force or because arm B's fingers opened too far, or the simulation came apart); a squared turn fails another of G4's own checks that it kept when it only waited (the layer more than 2.0 degrees from its end, pieces pressed more than 0.5 mm into each other, a layer taken along on the way back, a touch that is not allowed); squaring pushed the cube by more than 0.1 degrees or 0.1 mm in arm A's hand; a squared turn is above a limit of G4 that it kept when it only waited, **and** is worse by more than 0.2 degrees of drift (limit 1.0) or 0.3 of twist (limit 2.0); the sum of the squared twist is more than 1.3 times as large; the three good turns drift more, by more than 0.1 degrees on average |
 | 3 | **SQUARING HELPS** | all of: the sum of the squared drift is at most 2/3; without s28173 t14 it is at most 0.8; at least three of the four bad turns drift less |
 | 4 | **SQUARING DOES NOT HELP** | everything else |
 
-**Does not count** (squared): the last joint was not turned (more than 10 degrees missing, the hand's axis more than 3 degrees off, or less than 5 degrees left to the joint's limit), or more than 0.5 degrees are left before the grip.
+**Does not count** (squared): the last joint was not turned (more than 10 degrees missing, the hand's axis more than 3 degrees off, or less than 5 degrees left to the joint's limit), or more than 0.5 degrees are left before the grip. This goes first, also if the turn broke afterwards: a hand that was not squared says nothing about squaring.
 **Ties:** a value exactly on a line keeps it. **No rounding** before the comparison. A copy that does not count is not flown again.
 **no_lean and both never touch the word,** also not if they are missing or cannot be read. Of the four bad turns only one has a cube that leans clearly against its turn (s28173 t14, 1.09 degrees); s28178 t10 has one, too (0.92), but is a good turn already. One turn cannot decide about the lean. Their numbers are reported, with this sentence. s28173 t2 hardly leans (0.03): what no_lean changes there against waited is what the edit itself does.
 
@@ -59,7 +59,7 @@ How much a copy changes for no reason is **not known**. Known is only: 40 pairs 
 
 ## A flown turn that is not equal to its record, a break, the end of the hours
 
-- **Not equal:** the program stops, no sealed file is opened, no word. It is reported as a program error.
+- **Not equal:** the program stops and no sealed file is opened. For the choice that is NOT DECIDED, line 1 (a); no report file is written. It is reported as a program error.
 - **Broken off from outside:** the flight begins again from its start; its old files are put aside unread. After the third break of one flight the work pauses.
 - **9.0 hours used up, or given up by hand:** NOT DECIDED if one of the two flights is missing.
 - The sealed files are opened once, by `read.py`, after everything has ended. Until then there are only names and times (`out/PROGRESS.txt`).
@@ -76,3 +76,5 @@ How much a copy changes for no reason is **not known**. Known is only: 40 pairs 
 ## What changed after the independent reading
 
 Seven turns instead of five (s28176 repeats s28173 t2; three good turns are new); the copy "waited"; no word about the lean; the twist line 1.3 with its reckoning instead of 1.05, and no line for a single turn's twist except at the limit; line 1 (c); harm as a word of its own; one list from the top, so that no case is open; what each word means for the choice.
+
+**After the closing reading** (same evening, nothing flown): the robot's second stop (fingers too far open) counts as a stop, the program had looked for the first only; G4's other checks count as harm, before that a squared turn in which the arms touched could have been called a help; a hand that was not squared does not count, also if the turn broke; "not equal" is NOT DECIDED in both places of this page. No number of the word changed.
