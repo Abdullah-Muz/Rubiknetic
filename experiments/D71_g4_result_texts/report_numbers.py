@@ -49,8 +49,8 @@ NAMES = {"A": "passed", "AW": "every tour passed, but no pass is claimed before 
 # given although the judges differ: both readings, and facts that no judge decides
 UNDISPUTED = {"VERDICT", "VERDICT_FINAL", "VERDICT_BY_RECORDS", "VERDICT_FILES", "SECOND_JUDGE", "FIRST_PASSES", "SECOND_PASSES", "JUDGES_DIFFER", "MISSING_TOURS", "PROBLEMS", "STILL_OPEN", "STOPS_CLEAN", "STOPS_FAULT", "J2_PLANNED",
               "J2_FLOWN", "WRIST_FLOWN", "REPLACED", "STARTS", "INTERRUPTIONS", "ENDED_BY", "RUN_STOPPED", "LOST_TOURS", "REPEATS", "REPEATS_BROKEN_OFF", "REPEATS_ASKED", "EXCEPTIONS", "FIRST_START", "LAST_RECORD", "COMPUTE_HOURS", "MEMORY_MAX",
-              "WAITED_FOR_MEMORY", "RUN_COMMIT", "MANIFEST_SHA", "FAILED_AT_BOTH", "FAILED_AT_ONE", "OTHER_REASON", "CAUSE_ANALYSIS", "RELEASES"}
-NEEDED_WHEN_DIFFER = ("CLEAN_GOOD", "FAULT_GOOD", "FAILED_TOURS")           # templates D, E1 and E2 name them; if the judges differ they are named as not given
+              "WAITED_FOR_MEMORY", "RUN_COMMIT", "MANIFEST_SHA", "FAILED_AT_BOTH", "FAILED_AT_ONE", "OTHER_REASON", "CAUSE_ANALYSIS", "RELEASES", "STORED_LARGEST"}
+NEEDED_WHEN_DIFFER = ("CLEAN_GOOD", "FAULT_GOOD", "FAILED_TOURS", "TWIST_MAX", "DRIFT_MAX", "START_OFFSET_MAX")           # templates D, E1 and E2 name them; if the judges differ they are named as not given
 CARRIES, TURN_MAX, HANDOFFS, SPEED_ = "carries (reported, N-R3-2 A)", "per_turn_max (G4-1)", "per_handoff (G4-1)", "throughput (G4-7, reported)"
 # what verdict.py writes into every scored verdict; if one is missing, it is named and nothing is read as "none"
 FIELDS = ("status", "final", "integrity", "manifest_sha256", "n_starts", "status_by_the_records", "records", "problems", "unresolved", "unresolved_inputs", "rule6", "selfcheck", "set_aside", "plans", "second_judge", "run_stopped",
@@ -553,6 +553,13 @@ def collect(a) -> tuple[str, str, list]:
     big, known = max((x for x, k, *_ in twist if k in clean), default=None), m.get("core_rot_deg")
     if m and (big is None) != (known is None) or None not in (big, known) and abs(big - known) > 1e-9:
         wrong(f"largest twist in the clean tours: {big} from the records, {known} in the verdict")
+    drift = [(tl["move"]["nontarget_drift_deg"], k, tag, tl.get("face")) for k, tag, tl in free if isinstance(tl["move"].get("nontarget_drift_deg"), (int, float))]
+    big, known = max((x for x, k, *_ in drift if k in clean), default=None), m.get("nontarget_drift_deg")
+    if m and (big is None) != (known is None) or None not in (big, known) and abs(big - known) > 1e-9:
+        wrong(f"largest drift of the other layers in the clean tours: {big} from the records, {known} in the verdict")
+    undrifted = f"; no value for {len(free) - len(drift)} turns" if len(free) > len(drift) else ""
+    offs = {k: ((recs[k][1].get("t0") or {}).get("start") or {}).get("core_offset_from_nominal_mm") for k in recs}
+    places, unplaced = [(x, k) for k, x in offs.items() if isinstance(x, (int, float))], [k for k, x in offs.items() if not isinstance(x, (int, float))]
     aimed = [x for x, k, tag, face in twist if str(face).endswith("2") and tag.lstrip("t") in ((recs[k][1].get("aim") or {}).get("angles_deg") or {})]
     unread = f"; no value for {len(free) - len(twist)} turns" if len(free) > len(twist) else ""
     pose, checks = h.get("pose_change") or {}, [x for k in recs for x in releases(recs[k][1]) if x.get("mode") != "watch"]
@@ -561,10 +568,16 @@ def collect(a) -> tuple[str, str, list]:
         return "not given: no value in the verdict" if x is None else f"{num(x)} {unit}"
     add("TURNS_FLOWN", f"{len(free)} without a fault of their own, {len(flown) - len(free)} with one", "records: turn_logs")
     add("TWIST_MAX", ("no turn flown" if not twist else "{:.3f} degrees ({} {} {})".format(*max(twist))) + unread, "records: turn_logs.move.core_rot_deg, turns without a fault of their own; clean tours compared with verdict: per_turn_max")
+    add("DRIFT_MAX", ("no turn flown" if not free else "not given: no record names it" if not drift else "{:.3f} degrees ({} {} {})".format(*max(drift))) + (undrifted if drift else ""),
+        "records: turn_logs.move.nontarget_drift_deg, turns without a fault of their own; clean tours compared with verdict: per_turn_max")
+    add("DRIFT_ABOVE", f"{sum(x[0] > 1.0 for x in drift)} of {len(drift)}{undrifted}", "the same, above 1.0 degree")
+    add("START_OFFSET_MAX", ("no tour flown" if not recs else "not given: no record names it" if not places else "{:.3f} mm ({})".format(*max(places))) + (f"; no value for {', '.join(unplaced)}" if places and unplaced else ""),
+        "records: t0.start.core_offset_from_nominal_mm, every tour; limit 3.0 mm (section 5.1), beyond it the start is void and the tour fails")
+    add("STORED_LARGEST", "; ".join(f"{w} {dict((n, x) for n, x, _ in vals)[n]}" for w, n in (("twist", "TWIST_MAX"), ("drift of the other layers", "DRIFT_MAX"), ("cube off its place at the start", "START_OFFSET_MAX"))),
+        "the three values above; no judge's word is in them")
     add("TWIST_ABOVE", f"{sum(x[0] > 2.0 for x in twist)} of {len(twist)}{unread}", "the same, above 2.0 degrees")
     add("AIMED_HALF_TURNS", f"{len(aimed)}, above 2.0 degrees: {sum(x > 2.0 for x in aimed)}" + (f", mean square {sum(x * x for x in aimed) / len(aimed):.2f} deg2" if aimed else ""), "records: aim.angles_deg, turn_logs")
     add("TURN_ERROR_MAX", measured(m.get("turn_error_deg"), "degrees"), "verdict: per_turn_max (G4-1), clean tours")
-    add("DRIFT_MAX", measured(m.get("nontarget_drift_deg"), "degrees"), "verdict: per_turn_max (G4-1), clean tours")
     add("SLIP_MAX", measured(m.get("core_slip_mm"), "mm"), "verdict: per_turn_max (G4-1), clean tours")
     add("HANDOFF_MAX", measured(pose.get("max_translation_mm"), "mm") + (f" and {measured(pose.get('max_rotation_deg'), 'degrees')} in {pose.get('n')} handoffs" if pose.get("max_translation_mm") is not None else ""),
         "verdict: per_handoff (G4-1).pose_change, clean tours")
@@ -635,7 +648,7 @@ def collect(a) -> tuple[str, str, list]:
 
 
 # what is worked out from the records: in an INVALID run it says which of them could not be used
-FROM_RECORDS = {"TURNS_FLOWN", "TWIST_MAX", "TWIST_ABOVE", "AIMED_HALF_TURNS", "RELEASES", "STOPS_CLEAN", "STOPS_FAULT", "TF5_TIMES", "J2_FLOWN", "WRIST_FLOWN", "EXCEPTIONS", "COMPUTE_HOURS", "LAST_RECORD", "MEMORY_MAX", "WAITED_FOR_MEMORY",
+FROM_RECORDS = {"TURNS_FLOWN", "DRIFT_MAX", "DRIFT_ABOVE", "START_OFFSET_MAX", "STORED_LARGEST", "TWIST_MAX", "TWIST_ABOVE", "AIMED_HALF_TURNS", "RELEASES", "STOPS_CLEAN", "STOPS_FAULT", "TF5_TIMES", "J2_FLOWN", "WRIST_FLOWN", "EXCEPTIONS", "COMPUTE_HOURS", "LAST_RECORD", "MEMORY_MAX", "WAITED_FOR_MEMORY",
                 "CLEAN_GOOD", "FAULT_GOOD", "FAILED_TOURS", "MISSING_TOURS"}
 
 

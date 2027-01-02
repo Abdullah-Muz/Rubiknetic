@@ -1,0 +1,1634 @@
+{
+ "what": "D73; UNSCORED; fields and method: drift.py, README.md",
+ "table": {
+  "D10, one layer": {
+   "all": {
+    "turns": 15,
+    "mean": 0.2785,
+    "mean square": 0.09826,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.6419,
+    "in": "s28145 t12",
+    "its twist": 1.817,
+    "largest twist": 1.817
+   },
+   "half": {
+    "turns": 8,
+    "mean": 0.2956,
+    "mean square": 0.1161,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.6419,
+    "in": "s28145 t12",
+    "its twist": 1.817,
+    "largest twist": 1.817
+   },
+   "quarter": {
+    "turns": 7,
+    "mean": 0.2589,
+    "mean square": 0.07786,
+    "above 0.5": 0,
+    "above 1.0": 0,
+    "largest": 0.4559,
+    "in": "s28145 t2",
+    "its twist": 0.4392,
+    "largest twist": 1.069
+   }
+  },
+  "D10, two layers": {
+   "all": {
+    "turns": 9,
+    "mean": 0.3115,
+    "mean square": 0.1231,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.646,
+    "in": "s28146 t8",
+    "its twist": 0.427,
+    "largest twist": 1.519
+   },
+   "half": {
+    "turns": 3,
+    "mean": 0.2288,
+    "mean square": 0.05667,
+    "above 0.5": 0,
+    "above 1.0": 0,
+    "largest": 0.2984,
+    "in": "s28146 t16",
+    "its twist": 1.519,
+    "largest twist": 1.519
+   },
+   "quarter": {
+    "turns": 6,
+    "mean": 0.3528,
+    "mean square": 0.1563,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.646,
+    "in": "s28146 t8",
+    "its twist": 0.427,
+    "largest twist": 0.8787
+   }
+  },
+  "PR2, one layer": {
+   "all": {
+    "turns": 30,
+    "mean": 0.2428,
+    "mean square": 0.07489,
+    "above 0.5": 3,
+    "above 1.0": 0,
+    "largest": 0.524,
+    "in": "s28160 t10",
+    "its twist": 0.6769,
+    "largest twist": 1.563
+   },
+   "half": {
+    "turns": 9,
+    "mean": 0.2427,
+    "mean square": 0.07166,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.5228,
+    "in": "s28156 t4",
+    "its twist": 1.444,
+    "largest twist": 1.563
+   },
+   "quarter": {
+    "turns": 21,
+    "mean": 0.2428,
+    "mean square": 0.07627,
+    "above 0.5": 2,
+    "above 1.0": 0,
+    "largest": 0.524,
+    "in": "s28160 t10",
+    "its twist": 0.6769,
+    "largest twist": 1.52
+   }
+  },
+  "PR2, two layers": {
+   "all": {
+    "turns": 26,
+    "mean": 0.3854,
+    "mean square": 0.2205,
+    "above 0.5": 5,
+    "above 1.0": 1,
+    "largest": 1.391,
+    "in": "s28151 t18",
+    "its twist": 2.195,
+    "largest twist": 2.263
+   },
+   "half": {
+    "turns": 11,
+    "mean": 0.5307,
+    "mean square": 0.3819,
+    "above 0.5": 4,
+    "above 1.0": 1,
+    "largest": 1.391,
+    "in": "s28151 t18",
+    "its twist": 2.195,
+    "largest twist": 2.263
+   },
+   "quarter": {
+    "turns": 15,
+    "mean": 0.2789,
+    "mean square": 0.102,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.6005,
+    "in": "s28155 t6",
+    "its twist": 1.085,
+    "largest twist": 2.155
+   }
+  },
+  "PR3, one layer": {
+   "all": {
+    "turns": 60,
+    "mean": 0.2079,
+    "mean square": 0.05692,
+    "above 0.5": 2,
+    "above 1.0": 0,
+    "largest": 0.6239,
+    "in": "s28169 t2",
+    "its twist": 1.318,
+    "largest twist": 1.751
+   },
+   "half": {
+    "turns": 20,
+    "mean": 0.2374,
+    "mean square": 0.07592,
+    "above 0.5": 2,
+    "above 1.0": 0,
+    "largest": 0.6239,
+    "in": "s28169 t2",
+    "its twist": 1.318,
+    "largest twist": 1.751
+   },
+   "quarter": {
+    "turns": 40,
+    "mean": 0.1932,
+    "mean square": 0.04742,
+    "above 0.5": 0,
+    "above 1.0": 0,
+    "largest": 0.4144,
+    "in": "s28163 t2",
+    "its twist": 1.077,
+    "largest twist": 1.077
+   }
+  },
+  "PR4, one layer": {
+   "all": {
+    "turns": 60,
+    "mean": 0.2583,
+    "mean square": 0.09298,
+    "above 0.5": 4,
+    "above 1.0": 0,
+    "largest": 0.9743,
+    "in": "s28173 t14",
+    "its twist": 1.708,
+    "largest twist": 1.776
+   },
+   "half": {
+    "turns": 27,
+    "mean": 0.3224,
+    "mean square": 0.1457,
+    "above 0.5": 4,
+    "above 1.0": 0,
+    "largest": 0.9743,
+    "in": "s28173 t14",
+    "its twist": 1.708,
+    "largest twist": 1.776
+   },
+   "quarter": {
+    "turns": 33,
+    "mean": 0.2059,
+    "mean square": 0.04982,
+    "above 0.5": 0,
+    "above 1.0": 0,
+    "largest": 0.4633,
+    "in": "s28176 t16",
+    "its twist": 0.88,
+    "largest twist": 1.264
+   }
+  },
+  "AIM3, one layer": {
+   "all": {
+    "turns": 60,
+    "mean": 0.2399,
+    "mean square": 0.07148,
+    "above 0.5": 3,
+    "above 1.0": 0,
+    "largest": 0.5651,
+    "in": "d887107 t2",
+    "its twist": 0.8566,
+    "largest twist": 2.116
+   },
+   "half": {
+    "turns": 27,
+    "mean": 0.2542,
+    "mean square": 0.08141,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.5651,
+    "in": "d887107 t2",
+    "its twist": 0.8566,
+    "largest twist": 2.116
+   },
+   "quarter": {
+    "turns": 33,
+    "mean": 0.2282,
+    "mean square": 0.06336,
+    "above 0.5": 2,
+    "above 1.0": 0,
+    "largest": 0.5387,
+    "in": "d887108 t2",
+    "its twist": 0.4529,
+    "largest twist": 1.494
+   }
+  },
+  "DEV, one layer": {
+   "all": {
+    "turns": 39,
+    "mean": 0.1962,
+    "mean square": 0.05924,
+    "above 0.5": 2,
+    "above 1.0": 0,
+    "largest": 0.8002,
+    "in": "faultpilot/tour_28143_c1_TF5 t2",
+    "its twist": 1.369,
+    "largest twist": 1.389
+   },
+   "half": {
+    "turns": 6,
+    "mean": 0.2589,
+    "mean square": 0.1267,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.8002,
+    "in": "faultpilot/tour_28143_c1_TF5 t2",
+    "its twist": 1.369,
+    "largest twist": 1.389
+   },
+   "quarter": {
+    "turns": 33,
+    "mean": 0.1848,
+    "mean square": 0.04699,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.6702,
+    "in": "turn_smoke/tour_29899_smokeL t2",
+    "its twist": 0.5827,
+    "largest twist": 0.8587
+   }
+  },
+  "DEV, two layers": {
+   "all": {
+    "turns": 30,
+    "mean": 0.311,
+    "mean square": 0.117,
+    "above 0.5": 3,
+    "above 1.0": 0,
+    "largest": 0.526,
+    "in": "c3/tour_28129_straddle t4",
+    "its twist": 1.975,
+    "largest twist": 1.975
+   },
+   "half": {
+    "turns": 5,
+    "mean": 0.3151,
+    "mean square": 0.1059,
+    "above 0.5": 0,
+    "above 1.0": 0,
+    "largest": 0.4374,
+    "in": "faultpilot/tour_28142_straddle_TF4 t4",
+    "its twist": 0.8308,
+    "largest twist": 1.713
+   },
+   "quarter": {
+    "turns": 25,
+    "mean": 0.3101,
+    "mean square": 0.1192,
+    "above 0.5": 3,
+    "above 1.0": 0,
+    "largest": 0.526,
+    "in": "c3/tour_28129_straddle t4",
+    "its twist": 1.975,
+    "largest twist": 1.975
+   }
+  },
+  "one layer, rounds and aiming tours": {
+   "half turn, aimed": {
+    "turns": 54,
+    "mean": 0.2883,
+    "mean square": 0.1136,
+    "above 0.5": 5,
+    "above 1.0": 0,
+    "largest": 0.9743,
+    "in": "s28173 t14",
+    "its twist": 1.708,
+    "largest twist": 2.116
+   },
+   "half turn, not aimed": {
+    "turns": 37,
+    "mean": 0.2513,
+    "mean square": 0.08358,
+    "above 0.5": 4,
+    "above 1.0": 0,
+    "largest": 0.6419,
+    "in": "s28145 t12",
+    "its twist": 1.817,
+    "largest twist": 1.817
+   },
+   "quarter turn": {
+    "turns": 134,
+    "mean": 0.2162,
+    "mean square": 0.05805,
+    "above 0.5": 4,
+    "above 1.0": 0,
+    "largest": 0.5387,
+    "in": "d887108 t2",
+    "its twist": 0.4529,
+    "largest twist": 1.52
+   },
+   "last before the turn: arm A took the cube": {
+    "turns": 198,
+    "mean": 0.2401,
+    "mean square": 0.0769,
+    "above 0.5": 12,
+    "above 1.0": 0,
+    "largest": 0.9743,
+    "in": "s28173 t14",
+    "its twist": 1.708,
+    "largest twist": 2.116
+   },
+   "last before the turn: a carry": {
+    "turns": 20,
+    "mean": 0.2718,
+    "mean square": 0.08322,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.5123,
+    "in": "s28156 t2",
+    "its twist": 1.293,
+    "largest twist": 1.52
+   },
+   "last before the turn: nothing, first step of the tour": {
+    "turns": 7,
+    "mean": 0.122,
+    "mean square": 0.01611,
+    "above 0.5": 0,
+    "above 1.0": 0,
+    "largest": 0.1986,
+    "in": "s28168 t0",
+    "its twist": 0.425,
+    "largest twist": 0.425
+   },
+   "arm B at +x": {
+    "turns": 90,
+    "mean": 0.1785,
+    "mean square": 0.04025,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.5123,
+    "in": "s28156 t2",
+    "its twist": 1.293,
+    "largest twist": 1.751
+   },
+   "arm B at +y": {
+    "turns": 75,
+    "mean": 0.246,
+    "mean square": 0.07588,
+    "above 0.5": 1,
+    "above 1.0": 0,
+    "largest": 0.9743,
+    "in": "s28173 t14",
+    "its twist": 1.708,
+    "largest twist": 2.116
+   },
+   "arm B at -y": {
+    "turns": 60,
+    "mean": 0.3219,
+    "mean square": 0.1282,
+    "above 0.5": 11,
+    "above 1.0": 0,
+    "largest": 0.6791,
+    "in": "s28178 t4",
+    "its twist": 0.3917,
+    "largest twist": 1.817
+   }
+  }
+ },
+ "failures": {
+  "turns": [
+   {
+    "set": "PR2",
+    "tour": "s28151",
+    "turn": "t18",
+    "face": "D2",
+    "hold": "straddle",
+    "drift": 1.391,
+    "twist": 2.195,
+    "by": "drift and twist"
+   },
+   {
+    "set": "PR2",
+    "tour": "s28153",
+    "turn": "t2",
+    "face": "R'",
+    "hold": "straddle",
+    "drift": 0.3886,
+    "twist": 2.155,
+    "by": "twist"
+   },
+   {
+    "set": "PR2",
+    "tour": "s28157",
+    "turn": "t8",
+    "face": "L2",
+    "hold": "straddle",
+    "drift": 0.4352,
+    "twist": 2.263,
+    "by": "twist"
+   },
+   {
+    "set": "AIM3",
+    "tour": "d887114",
+    "turn": "t16",
+    "face": "F2",
+    "hold": "c1",
+    "drift": 0.2857,
+    "twist": 2.116,
+    "by": "twist"
+   }
+  ],
+  "turns stopped by a guard or a planned fault": [
+   {
+    "set": "DEV",
+    "tour": "turn_dev1/tour_29889_straddle",
+    "turn": "t6",
+    "face": "D",
+    "hold": "straddle",
+    "drift": 1.572,
+    "twist": 1.323,
+    "by": "drift"
+   },
+   {
+    "set": "DEV",
+    "tour": "turn_dev1/tour_29890_straddle",
+    "turn": "t6",
+    "face": "D",
+    "hold": "straddle",
+    "drift": 1.734,
+    "twist": 1.567,
+    "by": "drift"
+   }
+  ]
+ },
+ "drivers, one layer": {
+  "turns": 225,
+  "twist": {
+   "correlation": 0.4573,
+   "by rank": 0.5276,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.4282,
+    "by rank": 0.5214
+   }
+  },
+  "roll (part of the twist about the turn's own axis)": {
+   "correlation": 0.4939,
+   "by rank": 0.4189,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.3796,
+    "by rank": 0.4111
+   }
+  },
+  "tilt (the rest)": {
+   "correlation": 0.3891,
+   "by rank": 0.4758,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.3906,
+    "by rank": 0.4709
+   }
+  },
+  "crooked pieces before the turn": {
+   "correlation": 0.3038,
+   "by rank": 0.3044,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.2986,
+    "by rank": 0.2976
+   }
+  },
+  "of the tenth with the largest drift, so many are in the tenth with the largest twist": [
+   6,
+   22
+  ],
+  "turns that rolled more than 1 degree": [
+   {
+    "tour": "s28173",
+    "turn": "t14",
+    "roll": 1.347,
+    "drift": 0.9743,
+    "twist": 1.708,
+    "hold": "c1"
+   }
+  ],
+  "turns with a drift above 0.5, by the side of arm B": {
+   "+x": [
+    1,
+    90
+   ],
+   "+y": [
+    1,
+    75
+   ],
+   "-y": [
+    11,
+    60
+   ]
+  }
+ },
+ "drivers, two layers": {
+  "turns": 35,
+  "twist": {
+   "correlation": 0.501,
+   "by rank": 0.4471,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.3736,
+    "by rank": 0.3998
+   }
+  },
+  "roll (part of the twist about the turn's own axis)": {
+   "correlation": 0.8359,
+   "by rank": 0.6328,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.6537,
+    "by rank": 0.5994
+   }
+  },
+  "tilt (the rest)": {
+   "correlation": 0.3097,
+   "by rank": 0.3961,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.3369,
+    "by rank": 0.3818
+   }
+  },
+  "crooked pieces before the turn": {
+   "correlation": 0.1712,
+   "by rank": 0.3546,
+   "without the turns that rolled more than 1 degree": {
+    "correlation": 0.3876,
+    "by rank": 0.4353
+   }
+  },
+  "of the tenth with the largest drift, so many are in the tenth with the largest twist": [
+   1,
+   3
+  ],
+  "turns that rolled more than 1 degree": [
+   {
+    "tour": "s28151",
+    "turn": "t18",
+    "roll": 1.81,
+    "drift": 1.391,
+    "twist": 2.195,
+    "hold": "straddle"
+   }
+  ],
+  "turns with a drift above 0.5, by the side of arm B": {
+   "+x": [
+    0,
+    18
+   ],
+   "+y": [
+    3,
+    11
+   ],
+   "-y": [
+    3,
+    6
+   ]
+  }
+ },
+ "angle": {
+  "ten aiming tours": {
+   "pairs": 27,
+   "mean square without, with": [
+    0.08552,
+    0.08141
+   ],
+   "ratio with/without": 0.952,
+   "ratio, range 95": [
+    0.7675,
+    1.218
+   ],
+   "smaller with the angle": 15,
+   "largest without, with": [
+    0.5311,
+    0.5651
+   ],
+   "the two drifts of a turn go together": {
+    "correlation": 0.7911,
+    "by rank": 0.7357
+   },
+   "change of the drift against change of the twist": {
+    "correlation": 0.3251,
+    "by rank": 0.2088
+   },
+   "mean square of the twist without, with": [
+    1.176,
+    0.7267
+   ]
+  },
+  "13 turns of PR3": {
+   "pairs": 13,
+   "mean square without, with": [
+    0.09177,
+    0.1039
+   ],
+   "ratio with/without": 1.132,
+   "ratio, range 95": [
+    0.9211,
+    1.535
+   ],
+   "smaller with the angle": 5,
+   "largest without, with": [
+    0.6239,
+    0.6863
+   ],
+   "the two drifts of a turn go together": {
+    "correlation": 0.8445,
+    "by rank": 0.7308
+   },
+   "change of the drift against change of the twist": {
+    "correlation": 0.5164,
+    "by rank": 0.5275
+   },
+   "mean square of the twist without, with": [
+    0.8397,
+    0.4279
+   ]
+  },
+  "both": {
+   "pairs": 40,
+   "mean square without, with": [
+    0.08755,
+    0.08873
+   ],
+   "ratio with/without": 1.013,
+   "ratio, range 95": [
+    0.8604,
+    1.202
+   ],
+   "smaller with the angle": 20,
+   "largest without, with": [
+    0.6239,
+    0.6863
+   ],
+   "the two drifts of a turn go together": {
+    "correlation": 0.809,
+    "by rank": 0.7255
+   },
+   "change of the drift against change of the twist": {
+    "correlation": 0.3942,
+    "by rank": 0.3598
+   },
+   "mean square of the twist without, with": [
+    1.067,
+    0.6296
+   ]
+  }
+ },
+ "cube set by hand": {
+  "mean square as flown, set straight": {
+   "drift": [
+    0.1504,
+    0.05667
+   ],
+   "twist": [
+    2.112,
+    0.6999
+   ]
+  },
+  "drift smaller when straight": [
+   5,
+   5
+  ],
+  "s28154 t4": {
+   "control": {
+    "drift": 0.3168,
+    "twist": 1.481
+   },
+   "half": {
+    "drift": 0.3531,
+    "twist": 1.281
+   },
+   "c5_sq": {
+    "drift": 0.1627,
+    "twist": 0.9941
+   },
+   "minus_half": {
+    "drift": 0.1342,
+    "twist": 0.64
+   },
+   "mirror": {
+    "drift": 0.0896,
+    "twist": 0.3095
+   }
+  },
+  "s28154 t6": {
+   "control": {
+    "drift": 0.2364,
+    "twist": 1.472
+   },
+   "half": {
+    "drift": 0.1333,
+    "twist": 1.337
+   },
+   "c5_sq": {
+    "drift": 0.09582,
+    "twist": 1.134
+   },
+   "minus_half": {
+    "drift": 0.1387,
+    "twist": 1.065
+   },
+   "mirror": {
+    "drift": 0.173,
+    "twist": 0.9894
+   }
+  },
+  "s28156 t2": {
+   "control": {
+    "drift": 0.5123,
+    "twist": 1.293
+   },
+   "half": {
+    "drift": 0.5101,
+    "twist": 0.9024
+   },
+   "c5_sq": {
+    "drift": 0.2066,
+    "twist": 0.5499
+   },
+   "minus_half": {
+    "drift": 0.3251,
+    "twist": 0.4902
+   },
+   "mirror": {
+    "drift": 0.1834,
+    "twist": 0.6579
+   }
+  },
+  "s28156 t4": {
+   "control": {
+    "drift": 0.5228,
+    "twist": 1.444
+   },
+   "half": {
+    "drift": 0.397,
+    "twist": 1.065
+   },
+   "c5_sq": {
+    "drift": 0.3816,
+    "twist": 0.6323
+   },
+   "minus_half": {
+    "drift": 0.355,
+    "twist": 0.1902
+   },
+   "mirror": {
+    "drift": 0.45,
+    "twist": 0.8263
+   }
+  },
+  "s28160 t8": {
+   "control": {
+    "drift": 0.2444,
+    "twist": 1.563
+   },
+   "half": {
+    "drift": 0.1936,
+    "twist": 1.109
+   },
+   "c5_sq": {
+    "drift": 0.2438,
+    "twist": 0.7239
+   },
+   "minus_half": {
+    "drift": 0.3054,
+    "twist": 0.6739
+   },
+   "mirror": {
+    "drift": 0.5392,
+    "twist": 0.981
+   }
+  }
+ },
+ "place of the cube at the start": {
+  "starts": 181,
+  "void": 0,
+  "largest, mm": [
+   2.854,
+   2.662,
+   2.569,
+   2.398,
+   2.334
+  ],
+  "aic": {
+   "Weibull": -100.4,
+   "Rayleigh": -102.4,
+   "gamma": -94.57,
+   "lognormal": -73.49,
+   "exponential tail": null
+  },
+  "at least one in 20 tours": {
+   "Weibull": 0.05323,
+   "Rayleigh": 0.05724,
+   "gamma": 0.1912,
+   "lognormal": 0.4725,
+   "exponential tail": 0.09162
+  },
+  "range 95": {
+   "Weibull": [
+    0.01234,
+    0.1219
+   ],
+   "Rayleigh": [
+    0.02372,
+    0.1151
+   ],
+   "gamma": [
+    0.09576,
+    0.3036
+   ],
+   "lognormal": [
+    0.3204,
+    0.602
+   ],
+   "exponential tail": [
+    0.03187,
+    0.1953
+   ]
+  },
+  "upper end by counting": 0.3348
+ },
+ "turns reckoned with": {
+  "half": 32,
+  "quarter": 88,
+  "source": "pre-registration section 0 item 12"
+ },
+ "chance, today's robot (aimed half turns; all quarter turns with one layer)": {
+  "drift": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.0006449,
+     "quarter turn": 8.443e-10,
+     "at least one": 0.02043,
+     "aic half": -46.68,
+     "aic quarter": -234.9,
+     "range 95": [
+      6.267e-07,
+      0.2377
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 0.00015,
+     "quarter turn": 3.299e-08,
+     "at least one": 0.004791,
+     "aic half": -47.21,
+     "aic quarter": -235.5,
+     "range 95": [
+      9.364e-05,
+      0.06257
+     ]
+    },
+    "gamma": {
+     "half turn": 0.0017,
+     "quarter turn": 6.451e-06,
+     "at least one": 0.05353,
+     "aic half": -50.95,
+     "aic quarter": -242.7,
+     "range 95": [
+      0.002425,
+      0.2713
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.008008,
+     "quarter turn": 0.0005799,
+     "at least one": 0.2653,
+     "aic half": -52.95,
+     "aic quarter": -239.9,
+     "range 95": [
+      0.0727,
+      0.5412
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.00458,
+     "quarter turn": 0.0001536,
+     "at least one": 0.1482,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.008217,
+      0.5209
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.1809,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.000484,
+    "10 %": 0.003083,
+    "middle": 0.1948,
+    "90 %": 0.4009,
+    "97.5 %": 0.5179
+   },
+   "counting": {
+    "above the limit": {
+     "half": 0,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 54,
+     "quarter": 134
+    },
+    "at least one": 0.0,
+    "range from the exact limits of the half turns alone": [
+     0.0,
+     0.8876
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  },
+  "twist": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.006883,
+     "quarter turn": 0.0002273,
+     "at least one": 0.2142,
+     "aic half": -20.66,
+     "aic quarter": -125.5,
+     "range 95": [
+      0.02328,
+      0.5491
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 0.004107,
+     "quarter turn": 0.0001079,
+     "at least one": 0.1317,
+     "aic half": -21.98,
+     "aic quarter": -126.9,
+     "range 95": [
+      0.02285,
+      0.4345
+     ]
+    },
+    "gamma": {
+     "half turn": 0.0137,
+     "quarter turn": 0.00271,
+     "at least one": 0.4934,
+     "aic half": -21.16,
+     "aic quarter": -120.3,
+     "range 95": [
+      0.2399,
+      0.737
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.03432,
+     "quarter turn": 0.01838,
+     "at least one": 0.9361,
+     "aic half": -16.96,
+     "aic quarter": -99.99,
+     "range 95": [
+      0.798,
+      0.9817
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.01358,
+     "quarter turn": 0.001255,
+     "at least one": 0.4219,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.1286,
+      0.7721
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.2562,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.02724,
+    "10 %": 0.05989,
+    "middle": 0.2257,
+    "90 %": 0.509,
+    "97.5 %": 0.646
+   },
+   "counting": {
+    "above the limit": {
+     "half": 1,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 54,
+     "quarter": 134
+    },
+    "at least one": 0.4502,
+    "range from the exact limits of the half turns alone": [
+     0.01489,
+     0.9643
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  },
+  "either": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.00824,
+     "quarter turn": 2.764e-05,
+     "at least one": 0.2345,
+     "aic half": -17.14,
+     "aic quarter": -141.3,
+     "range 95": [
+      0.01211,
+      0.5856
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 0.01134,
+     "quarter turn": 0.0002613,
+     "at least one": 0.3216,
+     "aic half": -18.8,
+     "aic quarter": -139.6,
+     "range 95": [
+      0.1118,
+      0.6258
+     ]
+    },
+    "gamma": {
+     "half turn": 0.01817,
+     "quarter turn": 0.0009323,
+     "at least one": 0.4877,
+     "aic half": -16.86,
+     "aic quarter": -143.3,
+     "range 95": [
+      0.1975,
+      0.7383
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.03931,
+     "quarter turn": 0.006186,
+     "at least one": 0.8395,
+     "aic half": -11.73,
+     "aic quarter": -138.0,
+     "range 95": [
+      0.6128,
+      0.936
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.01567,
+     "quarter turn": 0.001267,
+     "at least one": 0.4605,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.09196,
+      0.7893
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.3808,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.04316,
+    "10 %": 0.1175,
+    "middle": 0.331,
+    "90 %": 0.5674,
+    "97.5 %": 0.683
+   },
+   "counting": {
+    "above the limit": {
+     "half": 1,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 54,
+     "quarter": 134
+    },
+    "at least one": 0.4502,
+    "range from the exact limits of the half turns alone": [
+     0.01489,
+     0.9643
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  }
+ },
+ "chance, all half turns with one layer": {
+  "drift": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.0002408,
+     "quarter turn": 8.443e-10,
+     "at least one": 0.007678,
+     "aic half": -93.61,
+     "aic quarter": -234.9,
+     "range 95": [
+      7.934e-06,
+      0.08678
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 5.199e-05,
+     "quarter turn": 3.299e-08,
+     "at least one": 0.001665,
+     "aic half": -93.73,
+     "aic quarter": -235.5,
+     "range 95": [
+      7.383e-05,
+      0.01597
+     ]
+    },
+    "gamma": {
+     "half turn": 0.0007799,
+     "quarter turn": 6.451e-06,
+     "at least one": 0.02521,
+     "aic half": -102.5,
+     "aic quarter": -242.7,
+     "range 95": [
+      0.002014,
+      0.1193
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.004742,
+     "quarter turn": 0.0005799,
+     "at least one": 0.1838,
+     "aic half": -107.9,
+     "aic quarter": -239.9,
+     "range 95": [
+      0.06385,
+      0.3675
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.003636,
+     "quarter turn": 0.0001536,
+     "at least one": 0.122,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.01834,
+      0.3888
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.1423,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.006842,
+    "10 %": 0.04318,
+    "middle": 0.1349,
+    "90 %": 0.2523,
+    "97.5 %": 0.343
+   },
+   "counting": {
+    "above the limit": {
+     "half": 0,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 91,
+     "quarter": 134
+    },
+    "at least one": 0.0,
+    "range from the exact limits of the half turns alone": [
+     0.0,
+     0.7267
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  },
+  "twist": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.01338,
+     "quarter turn": 0.0002273,
+     "at least one": 0.3631,
+     "aic half": -22.89,
+     "aic quarter": -125.5,
+     "range 95": [
+      0.1354,
+      0.5841
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 0.007411,
+     "quarter turn": 0.0001079,
+     "at least one": 0.2193,
+     "aic half": -22.57,
+     "aic quarter": -126.9,
+     "range 95": [
+      0.07169,
+      0.4402
+     ]
+    },
+    "gamma": {
+     "half turn": 0.02308,
+     "quarter turn": 0.00271,
+     "at least one": 0.627,
+     "aic half": -22.13,
+     "aic quarter": -120.3,
+     "range 95": [
+      0.4003,
+      0.7998
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.04826,
+     "quarter turn": 0.01838,
+     "at least one": 0.9599,
+     "aic half": -14.04,
+     "aic quarter": -99.99,
+     "range 95": [
+      0.8693,
+      0.989
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.02516,
+     "quarter turn": 0.001255,
+     "at least one": 0.6039,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.298,
+      0.7765
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.3776,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.1021,
+    "10 %": 0.181,
+    "middle": 0.3723,
+    "90 %": 0.5607,
+    "97.5 %": 0.6324
+   },
+   "counting": {
+    "above the limit": {
+     "half": 1,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 91,
+     "quarter": 134
+    },
+    "at least one": 0.2978,
+    "range from the exact limits of the half turns alone": [
+     0.008863,
+     0.8606
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  },
+  "either": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.01141,
+     "quarter turn": 2.764e-05,
+     "at least one": 0.309,
+     "aic half": -25.17,
+     "aic quarter": -141.3,
+     "range 95": [
+      0.09495,
+      0.5425
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 0.01305,
+     "quarter turn": 0.0002613,
+     "at least one": 0.358,
+     "aic half": -27.04,
+     "aic quarter": -139.6,
+     "range 95": [
+      0.1758,
+      0.5703
+     ]
+    },
+    "gamma": {
+     "half turn": 0.0215,
+     "quarter turn": 0.0009323,
+     "at least one": 0.5404,
+     "aic half": -25.62,
+     "aic quarter": -143.3,
+     "range 95": [
+      0.3149,
+      0.7183
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.04086,
+     "quarter turn": 0.006186,
+     "at least one": 0.8476,
+     "aic half": -20.64,
+     "aic quarter": -138.0,
+     "range 95": [
+      0.6809,
+      0.9297
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.02312,
+     "quarter turn": 0.001267,
+     "at least one": 0.5768,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.2546,
+      0.738
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.4384,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.1577,
+    "10 %": 0.2452,
+    "middle": 0.4122,
+    "90 %": 0.5992,
+    "97.5 %": 0.7009
+   },
+   "counting": {
+    "above the limit": {
+     "half": 1,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 91,
+     "quarter": 134
+    },
+    "at least one": 0.2978,
+    "range from the exact limits of the half turns alone": [
+     0.008863,
+     0.8606
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  }
+ },
+ "chance, without the turn s28173 t14": {
+  "drift": {
+   "curves": {
+    "Weibull": {
+     "half turn": 4.196e-05,
+     "quarter turn": 8.443e-10,
+     "at least one": 0.001342,
+     "aic half": -57.37,
+     "aic quarter": -234.9,
+     "range 95": [
+      5.502e-07,
+      0.02261
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 3.626e-05,
+     "quarter turn": 3.299e-08,
+     "at least one": 0.001163,
+     "aic half": -59.37,
+     "aic quarter": -235.5,
+     "range 95": [
+      4.423e-05,
+      0.007068
+     ]
+    },
+    "gamma": {
+     "half turn": 0.0006313,
+     "quarter turn": 6.451e-06,
+     "at least one": 0.02056,
+     "aic half": -59.63,
+     "aic quarter": -242.7,
+     "range 95": [
+      0.002054,
+      0.07648
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.005091,
+     "quarter turn": 0.0005799,
+     "at least one": 0.1929,
+     "aic half": -59.59,
+     "aic quarter": -239.9,
+     "range 95": [
+      0.06445,
+      0.3616
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.001338,
+     "quarter turn": 0.0001536,
+     "at least one": 0.0548,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.006356,
+      0.2311
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.06477,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.0003533,
+    "10 %": 0.00126,
+    "middle": 0.06515,
+    "90 %": 0.2213,
+    "97.5 %": 0.2845
+   },
+   "counting": {
+    "above the limit": {
+     "half": 0,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 53,
+     "quarter": 134
+    },
+    "at least one": 0.0,
+    "range from the exact limits of the half turns alone": [
+     0.0,
+     0.8922
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  },
+  "twist": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.004702,
+     "quarter turn": 0.0002273,
+     "at least one": 0.157,
+     "aic half": -24.12,
+     "aic quarter": -125.5,
+     "range 95": [
+      0.01218,
+      0.4936
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 0.002951,
+     "quarter turn": 0.0001079,
+     "at least one": 0.09882,
+     "aic half": -25.69,
+     "aic quarter": -126.9,
+     "range 95": [
+      0.01519,
+      0.3742
+     ]
+    },
+    "gamma": {
+     "half turn": 0.01084,
+     "quarter turn": 0.00271,
+     "at least one": 0.4443,
+     "aic half": -24.53,
+     "aic quarter": -120.3,
+     "range 95": [
+      0.205,
+      0.7007
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.0302,
+     "quarter turn": 0.01838,
+     "at least one": 0.9267,
+     "aic half": -20.16,
+     "aic quarter": -99.99,
+     "range 95": [
+      0.7759,
+      0.9789
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.009634,
+     "quarter turn": 0.001255,
+     "at least one": 0.3431,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.08011,
+      0.7202
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.1974,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.01414,
+    "10 %": 0.0377,
+    "middle": 0.162,
+    "90 %": 0.4462,
+    "97.5 %": 0.6103
+   },
+   "counting": {
+    "above the limit": {
+     "half": 1,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 53,
+     "quarter": 134
+    },
+    "at least one": 0.4564,
+    "range from the exact limits of the half turns alone": [
+     0.01517,
+     0.9665
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  },
+  "either": {
+   "curves": {
+    "Weibull": {
+     "half turn": 0.004639,
+     "quarter turn": 2.764e-05,
+     "at least one": 0.1403,
+     "aic half": -22.0,
+     "aic quarter": -141.3,
+     "range 95": [
+      0.004877,
+      0.4618
+     ]
+    },
+    "Rayleigh": {
+     "half turn": 0.008462,
+     "quarter turn": 0.0002613,
+     "at least one": 0.2554,
+     "aic half": -23.18,
+     "aic quarter": -139.6,
+     "range 95": [
+      0.09317,
+      0.5202
+     ]
+    },
+    "gamma": {
+     "half turn": 0.01389,
+     "quarter turn": 0.0009323,
+     "at least one": 0.4112,
+     "aic half": -21.03,
+     "aic quarter": -143.3,
+     "range 95": [
+      0.1621,
+      0.6459
+     ]
+    },
+    "lognormal": {
+     "half turn": 0.03395,
+     "quarter turn": 0.006186,
+     "at least one": 0.8082,
+     "aic half": -15.42,
+     "aic quarter": -138.0,
+     "range 95": [
+      0.5685,
+      0.9151
+     ]
+    },
+    "exponential tail": {
+     "half turn": 0.008853,
+     "quarter turn": 0.001267,
+     "at least one": 0.3271,
+     "aic half": null,
+     "aic quarter": null,
+     "range 95": [
+      0.06718,
+      0.726
+     ]
+    }
+   },
+   "curves weighed by their fit": 0.2987,
+   "best curve chosen anew in every draw": {
+    "2.5 %": 0.01389,
+    "10 %": 0.06019,
+    "middle": 0.2404,
+    "90 %": 0.4784,
+    "97.5 %": 0.6172
+   },
+   "counting": {
+    "above the limit": {
+     "half": 1,
+     "quarter": 0
+    },
+    "turns": {
+     "half": 53,
+     "quarter": 134
+    },
+    "at least one": 0.4564,
+    "range from the exact limits of the half turns alone": [
+     0.01517,
+     0.9665
+    ],
+    "upper end for a quarter turn": 0.02715
+   }
+  }
+ }
+}
