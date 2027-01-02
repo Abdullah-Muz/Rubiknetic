@@ -79,7 +79,7 @@ def started(tmp_path, fake_cfg):
     pin.write_text(json.dumps(G4F.make_pin(r["git"], r["freeze"], "P-900")))
     log = (r["root"] / "docs" / "DECISION_LOG.md").read_text()
     prep = dict(repo=r["root"], enabled=True, pin_path=pin, git=r["git"], texts=[("log", log)], executor=ex(),
-                env_fn=lambda: dict(ENV), arts_fn=lambda executor, plan_hashes: dict(plan_hashes),
+                env_fn=lambda: dict(ENV), arts_fn=lambda executor, plan_hashes: {**U.ROUND_FILES, **plan_hashes},
                 disk_free_gb=lambda: 100.0, location=False)
     ekw = dict(in_process=True, check_git=False, code=CODE, mem_available=lambda: 10.0, find_workers=lambda o: [],
                load_retry_sleep_s=0.0, attempt_registry=tmp_path / "reg.jsonl")
