@@ -1,6 +1,6 @@
 # Numbers of rows P-276 to P-312 in the technical report
 
-**212 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
+**226 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
 
 | What | Section | Result | Source |
 |---|---|---|---|
@@ -207,9 +207,23 @@
 | start: 5.3 and 5.7 % by the two curves that fit best | - | OK | D73 (c5a6530c) |
 | adds next to nothing (an earlier "about 5 %" was wrong; 4.4.13) | 4.4.16 | OK | D73 start_correction.json |
 | the chance of at least one bad turn in the 20 clean tours is about 1 in 3; 4 to 68 % fits the records | 4.4.17 | OK | D73 (c5a6530c) |
+| In the trial with 0.175 s (A06) the program decided 0.30 s after arm A's fingers had parted, and the arms acted on it only 2.04 s after the parting | 4.4.14 | OK | D75 late_stop.json, D76 second_reading.json |
+| D75 and the second reading have the same moment of the decision | - | OK | D75, D76 |
+| without a last brush against a finger it would have been 0.215 s, too late | 4.4.14 | OK | D75 late_stop.json |
+| Two of the 30 scored tours let go too early on purpose | 4.4.14 | OK | trial list: two TF5 |
+| two tours of the list are of this kind | - | OK | scored_trials.json |
+| 0.175 s of 0.2 s in one of six comparable drops (4.4.14) | 4.4.17 | OK | D75 late_stop.json |
+| at least one turn beyond a limit 38 % in the 20 clean tours and 43 % with the turns of the fault tours (11 to 71 % fits) | 4.4.16 | OK | D76 second_reading.json |
+| About 4 in 10 is what is said now | 4.4.16 | OK | D76 second_reading.json |
+| 38 and 43 % are about 4 in 10 | - | OK | D76 second_reading.json |
+| A second reading has 38 %, and 43 % with the fault tours (4.4.16) | 4.4.17 | OK | D76 second_reading.json |
+| the best guess for a pass is a little above 1 in 3; fair ways to reckon give 1 in 4 to 1 in 2 | 4.4.16 | OK | D76 second_reading.json |
+| the rows behind it lie between 1 in 4 and 1 in 2: 0.28 to 0.48, middle 0.38 | - | OK | D76 second_reading.json |
 | Largest twist in a turn 1.78° (limit 2°); the drift of the other layers came closer still, 0.974° (limit 1°), and the angle does not make it smaller (D73) | README | OK | D73 (c5a6530c) |
 | the chance of at least one bad turn in the 20 tours is about 1 in 3 (4 to 68 % fits the records; D73) | README | OK | D73 (c5a6530c) |
 | up to 2.19 mm off in round 4 (limit 3.0 mm). An earlier line here gave 2.85 mm and about 5 % in 20 tours | README | OK | D73 (c5a6530c) |
+| a second reading has 38 %, and 43 % with the turns of the other ten tours | README | OK | D76 second_reading.json |
+| the best guess for a pass, all dangers together: a little above 1 in 3; fair ways to reckon give 1 in 4 to 1 in 2 (D76) | README | OK | D76 second_reading.json |
 | P-309 says: old table, 47 of 47 carries, at most 0.235 mm and 0.178 degrees beside it | - | OK | P-309 |
 | all 47 carries lay at most 0.235 mm and 0.178° beside the older table | 4.5 | OK | P-309 |
 | P-301 says: nobody has flown more than 11 pairs (a solve of 20 turns has about 30) | - | OK | P-301 |
@@ -321,4 +335,6 @@ none
 - `c5a6530c:experiments/D73_drift_margin/results/drift.json` f2201a4896d3c0e84f08a9e9a5d5ff96546f896d45c409325cfefa221db97daa
 - `c5a6530c:experiments/D73_drift_margin/results/margins.json` 282b1ad407173e5d4de6c581db69fdb98366cdcbc217e941ba23d2d85d3b9798
 - `experiments/D73_drift_margin/results/start_correction.json` 54d73798202adf255dbd3b1b64777cf8776f99329b758aa1188fa2296561bd93
-- the report itself: aa999218c36979804453602cca66e5ba7ef7efbfc6095f6955c78e957b69b5a4
+- `experiments/D75_early_release_margin/results/late_stop.json` 524d56181757258624c8ae9eef7405f42228f9cd2742ad6b207fa95261a93823
+- `experiments/D76_before_the_scored_choice/results/second_reading.json` 4837864ed350c8a753ea05f8283ca01bf51136526e8c6e9b4e00f288a98f0e6a
+- the report itself: de551361e2a82c81651e812945678b8e42d1f1b973ad5e626ddaf868aa2f0bc9
