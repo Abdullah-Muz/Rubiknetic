@@ -1,0 +1,46 @@
+{
+ "what": "numbers of D76's second reader; INFERENCE; UNSCORED",
+ "turns": {
+  "half turns, quarter turns": [
+   54,
+   134
+  ],
+  "at least one, 20 clean tours": 0.381,
+  "range 95 %": [
+   0.11,
+   0.71
+  ],
+  "at least one, with the turns of the planned-fault tours": 0.427
+ },
+ "chance to pass, without the eight other planned-fault tours": {
+  "arm A from above in both": {
+   "as it is": 0.39,
+   "with the repair": 0.48
+  },
+  "arm A from above in one": {
+   "as it is": 0.43,
+   "with the repair": 0.48
+  },
+  "arm A from above in none": {
+   "as it is": 0.48,
+   "with the repair": 0.48
+  }
+ },
+ "the same with all planned-fault tours": {
+  "arm A from above in both": {
+   "as it is": 0.28,
+   "with the repair": 0.34
+  },
+  "arm A from above in one": {
+   "as it is": 0.3,
+   "with the repair": 0.34
+  },
+  "arm A from above in none": {
+   "as it is": 0.34,
+   "with the repair": 0.34
+  }
+ },
+ "a practice round passes": 0.71,
+ "a practice round and then the scored run, repaired": 0.37,
+ "the scored run, once the practice round has passed": 0.52
+}

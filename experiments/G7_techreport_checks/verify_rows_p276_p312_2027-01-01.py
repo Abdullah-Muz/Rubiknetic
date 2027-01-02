@@ -498,12 +498,34 @@ true(f"start: {w5[0]:.1f} and {w5[1]:.1f} % by the two curves that fit best", al
 words("4.4.16", 'adds next to nothing (an earlier "about 5 %" was wrong; 4.4.13)', "D73 start_correction.json")
 z = both("either")
 words("4.4.17", f"the chance of at least one bad turn in the {len(clean)} clean tours is about 1 in 3; {z[1]:.0f} to {z[2]:.0f} % fits the records", s)
+# ---------------------------------------------------------------- D75, D76: the early release, the second reading, the chance to pass
+L6 = load("experiments/D75_early_release_margin/results/late_stop.json")
+a06, R2 = next(r for r in L6["rows"] if r["trial"] == "A06"), load("experiments/D76_before_the_scored_choice/results/second_reading.json")
+seen, tn = next(v for k, v in R2.items() if k.startswith("D45 trial A06")), R2["turns"]
+words("4.4.14", f"In the trial with {a06['after_s']} s (A06) the program decided {seen['the program decides to stop']:.2f} s after arm A's fingers had parted, and the arms acted on it only {seen['the release ends and the next movement begins']} s after the parting", "D75 late_stop.json, D76 second_reading.json")
+true("D75 and the second reading have the same moment of the decision", a06["stop_s"] == seen["the program decides to stop"], "D75, D76")
+words("4.4.14", f"without a last brush against a finger it would have been {a06['without the final touch']['after_s']} s, too late", "D75 late_stop.json")
+words("4.4.14", "Two of the 30 scored tours let go too early on purpose", "trial list: two TF5")
+true("two tours of the list are of this kind", sum(t.get("fault") == "TF5" for t in L["trials"]) == 2, "scored_trials.json")
+n6 = L6["chance"]["one-layer early releases, held from above"]
+words("4.4.17", f"{a06['after_s']} s of 0.2 s in one of {W[n6]} comparable drops (4.4.14)", "D75 late_stop.json")
+t20, t30, tr = 100 * tn["at least one, 20 clean tours"], 100 * tn["at least one, with the turns of the planned-fault tours"], [100 * x for x in tn["range 95 %"]]
+words("4.4.16", f"at least one turn beyond a limit {t20:.0f} % in the 20 clean tours and {t30:.0f} % with the turns of the fault tours ({tr[0]:.0f} to {tr[1]:.0f} % fits)", "D76 second_reading.json")
+words("4.4.16", "About 4 in 10 is what is said now", "D76 second_reading.json")
+true("38 and 43 % are about 4 in 10", 35 <= t20 <= t30 <= 45, "D76 second_reading.json")
+words("4.4.17", f"A second reading has {t20:.0f} %, and {t30:.0f} % with the fault tours (4.4.16)", "D76 second_reading.json")
+ps = [v["as it is"] for k, q in R2.items() if "planned-fault tours" in k and isinstance(q, dict) for v in q.values()]
+words("4.4.16", "the best guess for a pass is a little above 1 in 3; fair ways to reckon give 1 in 4 to 1 in 2", "D76 second_reading.json")
+true(f"the rows behind it lie between 1 in 4 and 1 in 2: {min(ps)} to {max(ps)}, middle {(min(ps) + max(ps)) / 2:.2f}", 0.25 <= min(ps) and max(ps) <= 0.5 and 1 / 3 < (min(ps) + max(ps)) / 2 < 0.4, "D76 second_reading.json")
 if len(sys.argv) > 3:
     with open(sys.argv[3], encoding="utf-8") as f:
         SEC["README"] = norm(f.read())
     words("README", f"Largest twist in a turn {f2(rot[3]['core_rot_deg'])}° (limit 2°); the drift of the other layers came closer still, {dr[3]['nontarget_drift_deg']:.3f}° (limit 1°), and the angle does not make it smaller (D73)", s)
     words("README", f"the chance of at least one bad turn in the 20 tours is about 1 in 3 ({z[1]:.0f} to {z[2]:.0f} % fits the records; D73)", s)
     words("README", f"up to {f2(off)} mm off in round 4 (limit {SL} mm). An earlier line here gave {f2(st['largest, mm'][0])} mm and about 5 % in 20 tours", s)
+if len(sys.argv) > 3:
+    words("README", f"a second reading has {t20:.0f} %, and {t30:.0f} % with the turns of the other ten tours", "D76 second_reading.json")
+    words("README", "the best guess for a pass, all dangers together: a little above 1 in 3; fair ways to reckon give 1 in 4 to 1 in 2 (D76)", "D76 second_reading.json")
 # ---------------------------------------------------------------- G5, G6
 log("P-309", "old table, 47 of 47 carries, at most 0.235 mm and 0.178 degrees beside it", "4.5", "all 47 carries lay at most 0.235 mm and 0.178° beside the older table")
 log("P-301", "nobody has flown more than 11 pairs (a solve of 20 turns has about 30)", "4.6", "nobody has flown more than 11 pairs, while a solve of 20 turns has about 30")
