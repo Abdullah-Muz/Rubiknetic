@@ -1,0 +1,3 @@
+out/trial/
+out/drops/*.npz
+out/drops/*.log
