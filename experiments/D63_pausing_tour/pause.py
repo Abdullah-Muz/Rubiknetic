@@ -215,7 +215,7 @@ class Pause:
             raise ValueError("a pause needs to know how a reading is read (state_from)")
         self.ask, self.state_of, self.globals_of, self.seconds, self.steps, self.state_from = ask, state_of, globals_of, seconds, list(steps), state_from
         self.fault, self.toy = dict(fault) if fault else None, toy_plans
-        self.log, self.refused, self.holder, self._in_a_row, self._first, self._fault_set = [], None, None, 0, None, False
+        self.log, self.refused, self.holder, self._in_a_row, self._at, self._first, self._fault_set = [], None, None, 0, None, None, False
         self.rec, self.h = None, None                        # the tour's record and wrapper, kept for the case that the tour ends in an error (keep.py)
 
     # ---- pieces -----------------------------------------------------------------------------------------------------------------------------------------
@@ -307,7 +307,7 @@ class Pause:
                  "state_sha256": hashlib.sha256(repr(sorted(before.items())).encode()).hexdigest()}
         self.log.append(entry)
         rec.setdefault("pauses", []).append(entry)
-        self._in_a_row += 1
+        self._in_a_row, self._at = self._in_a_row + 1 if i == self._at else 1, i                                  # in a row = at the same place, with no operation flown in between
         where, why = self._here([o for o in ops[:i] if o["op"] != "pause"])
         got, outcome, detail = (None, NOT_HERE, why) if why else (None, TOO_MANY, None) if self._in_a_row > MAX_IN_A_ROW else self._work(ticket)
         after = self._all(arm, h)
@@ -341,8 +341,6 @@ class Pause:
         if outcome in REASON:
             self.refused = REASON[outcome] + (f": {detail}" if detail else "")
             return False
-        if plan["ops"] and plan["ops"][0]["op"] != "pause":
-            self._in_a_row = 0
         self.steps += plan.get("steps") or []
         self._first = i if self._first is None else self._first
         if self.fault and not self._fault_set:
