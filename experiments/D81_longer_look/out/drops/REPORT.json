@@ -1,0 +1,2186 @@
+{
+ "word": "SAYS NOTHING",
+ "why": [
+  "0 lost cubes that today's rule stops"
+ ],
+ "rows": [
+  {
+   "flight": "S1",
+   "copy": "clean",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.044540789914146506,
+   "fell_mm": -0.328716952268604,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.161
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.161
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.26,
+    55.21,
+    55.28,
+    55.26,
+    55.23,
+    55.28,
+    55.25,
+    55.23
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "w56.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.2791530115539977,
+   "fell_mm": -0.3464410113936389,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.01
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.01
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.27,
+    56.28,
+    56.28,
+    56.28,
+    56.28,
+    56.28,
+    56.28,
+    56.28
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "w56.5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.38843194164753814,
+   "fell_mm": -0.23543500932426964,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.95
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.95
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.56,
+    56.55,
+    56.56,
+    56.56,
+    56.56,
+    56.56,
+    56.56,
+    56.56
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "w57.0",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": 1.42,
+   "moved_mm": 20.19860009943111,
+   "fell_mm": 19.0336675693627,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.849
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.849
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.89,
+    56.89,
+    56.9,
+    56.89,
+    56.89,
+    56.88,
+    56.86,
+    56.85
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "w57.5",
+   "label": "unclassified",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 20.772289346732922,
+   "fell_mm": 19.653857745665025,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.363
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.363
+    ]
+   },
+   "B_width_at_looks_mm": [
+    57.3,
+    57.32,
+    57.3,
+    57.25,
+    57.29,
+    57.28,
+    57.27,
+    57.28
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "f10",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.21321783378957673,
+   "fell_mm": -0.3047366463165835,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.09
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.09
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.9,
+    55.86,
+    55.94,
+    55.9,
+    55.87,
+    55.94,
+    55.91,
+    55.87
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "f5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.36507323791869034,
+   "fell_mm": -0.23913326502700283,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.945
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.945
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.39,
+    56.28,
+    56.32,
+    56.4,
+    56.32,
+    56.32,
+    56.38,
+    56.33
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "f2",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.8107587128724176,
+   "fell_mm": 0.017831030322379426,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.913
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.913
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.59,
+    56.68,
+    56.7,
+    56.63,
+    56.63,
+    56.7,
+    56.68,
+    56.63
+   ],
+   "error": null
+  },
+  {
+   "flight": "S1",
+   "copy": "f0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.8107587128724176,
+   "fell_mm": 0.017831030322379426,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.913
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.913
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.59,
+    56.68,
+    56.7,
+    56.63,
+    56.63,
+    56.7,
+    56.68,
+    56.63
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "clean",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.04526670911008522,
+   "fell_mm": -0.17523097287525102,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.017
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.017
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.07,
+    54.97,
+    55.05,
+    55.07,
+    54.97,
+    55.03,
+    55.08,
+    54.98
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "w56.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.3003709093987822,
+   "fell_mm": -0.3264024982547742,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.022
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.022
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.22,
+    56.21,
+    56.22,
+    56.21,
+    56.22,
+    56.22,
+    56.22,
+    56.22
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "w56.5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.5069101208289576,
+   "fell_mm": -0.08342326664684263,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.933
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.933
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.5,
+    56.49,
+    56.51,
+    56.5,
+    56.5,
+    56.5,
+    56.5,
+    56.5
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "w57.0",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": 0.43,
+   "moved_mm": 20.292194745547203,
+   "fell_mm": 19.43757602378421,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.552
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.552
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.85,
+    56.83,
+    56.83,
+    56.79,
+    56.8,
+    56.81,
+    56.8,
+    56.81
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "w57.5",
+   "label": "dropped",
+   "sub": "clear fall",
+   "lost_after_s": 0.37,
+   "moved_mm": 307.00631083749744,
+   "fell_mm": 270.63667636231975,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.239
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.239
+    ]
+   },
+   "B_width_at_looks_mm": [
+    57.28,
+    57.28,
+    57.28,
+    57.27,
+    57.27,
+    57.27,
+    57.27,
+    57.27
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "f10",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.2423532163549858,
+   "fell_mm": -0.31762349883007746,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.021
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.021
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.75,
+    55.65,
+    55.76,
+    55.77,
+    55.66,
+    55.74,
+    55.78,
+    55.67
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "f5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.2912830319486086,
+   "fell_mm": -0.24507858699812646,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.008
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     1.008
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.23,
+    56.1,
+    56.1,
+    56.23,
+    56.15,
+    56.06,
+    56.19,
+    56.2
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "f2",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.7461744321442219,
+   "fell_mm": 0.14024956168234848,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.952
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.952
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.38,
+    56.56,
+    56.58,
+    56.42,
+    56.42,
+    56.57,
+    56.55,
+    56.42
+   ],
+   "error": null
+  },
+  {
+   "flight": "S2",
+   "copy": "f0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.7461744321442219,
+   "fell_mm": 0.14024956168234848,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.952
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.952
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.38,
+    56.56,
+    56.58,
+    56.42,
+    56.42,
+    56.57,
+    56.55,
+    56.42
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "clean",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.05672431532785475,
+   "fell_mm": -0.19053171229066468,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.9
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.9
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.05,
+    54.94,
+    54.96,
+    55.05,
+    54.95,
+    54.95,
+    55.04,
+    54.97
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "w56.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.29776025176808085,
+   "fell_mm": -0.33810598689859583,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.941
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.941
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.22,
+    56.21,
+    56.22,
+    56.21,
+    56.21,
+    56.21,
+    56.21,
+    56.21
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "w56.5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.38418438362870017,
+   "fell_mm": -0.138846667348258,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.886
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.886
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.5,
+    56.49,
+    56.5,
+    56.49,
+    56.5,
+    56.49,
+    56.49,
+    56.49
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "w57.0",
+   "label": "unclassified",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 20.18290685591034,
+   "fell_mm": 19.61913081787936,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.46
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.46
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.85,
+    56.83,
+    56.75,
+    56.77,
+    56.79,
+    56.77,
+    56.78,
+    56.78
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "w57.5",
+   "label": "unclassified",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 30.54339863225771,
+   "fell_mm": 29.8269506040576,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.158
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.158
+    ]
+   },
+   "B_width_at_looks_mm": [
+    57.28,
+    57.27,
+    57.27,
+    57.28,
+    57.27,
+    57.27,
+    57.27,
+    57.27
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "f10",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.2371937911534505,
+   "fell_mm": -0.32750193686331697,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.93
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.93
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.77,
+    55.66,
+    55.72,
+    55.78,
+    55.67,
+    55.69,
+    55.79,
+    55.69
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "f5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.27781875812664963,
+   "fell_mm": -0.2363949392403808,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.863
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.863
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.26,
+    56.13,
+    56.09,
+    56.24,
+    56.21,
+    56.07,
+    56.17,
+    56.26
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "f2",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.9105735820267247,
+   "fell_mm": 0.39663691233232656,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.954
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.954
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.39,
+    56.56,
+    56.59,
+    56.41,
+    56.39,
+    56.58,
+    56.58,
+    56.38
+   ],
+   "error": null
+  },
+  {
+   "flight": "S3",
+   "copy": "f0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.9105735820267247,
+   "fell_mm": 0.39663691233232656,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.954
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.954
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.39,
+    56.56,
+    56.59,
+    56.41,
+    56.39,
+    56.58,
+    56.58,
+    56.38
+   ],
+   "error": null
+  },
+  {
+   "flight": "T1",
+   "copy": "clean",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.08001542709361137,
+   "fell_mm": -0.4032956203579019,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.772
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.772
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.26,
+    55.33,
+    55.25,
+    55.24,
+    55.31,
+    55.26,
+    55.24,
+    55.31
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "w56.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.2969807569544947,
+   "fell_mm": -0.6110796480565672,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.712
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.712
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.31,
+    56.31,
+    56.31,
+    56.32,
+    56.31,
+    56.31,
+    56.31,
+    56.31
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "w56.5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.3313529284570268,
+   "fell_mm": -0.5918921347159989,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.807
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.807
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "w57.0",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": 0.38,
+   "moved_mm": 0.5964496893310658,
+   "fell_mm": -0.15848431458442835,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.862
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.862
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.88,
+    56.88,
+    56.86,
+    56.85,
+    56.84,
+    56.84,
+    56.85,
+    56.85
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "w57.5",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": -0.025,
+   "moved_mm": 3.480298400954029,
+   "fell_mm": 1.58584836255532,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.82
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.82
+    ]
+   },
+   "B_width_at_looks_mm": [
+    57.34,
+    57.33,
+    57.32,
+    57.33,
+    57.33,
+    57.34,
+    57.35,
+    57.35
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "f10",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.19020962701935457,
+   "fell_mm": -0.5488240595468152,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.724
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.724
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.91,
+    55.97,
+    55.93,
+    55.92,
+    55.97,
+    55.93,
+    55.92,
+    55.96
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "f5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.266585113817999,
+   "fell_mm": -0.5870518292424576,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.816
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.816
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.32,
+    56.38,
+    56.38,
+    56.32,
+    56.35,
+    56.38,
+    56.33,
+    56.34
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "f2",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.5088045469271653,
+   "fell_mm": -0.6525750515594675,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.907
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.907
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.57,
+    56.72,
+    56.68,
+    56.55,
+    56.6,
+    56.7,
+    56.64,
+    56.56
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T1",
+   "copy": "f0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.5088045469271653,
+   "fell_mm": -0.6525750515594675,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.907
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.907
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.57,
+    56.72,
+    56.68,
+    56.55,
+    56.6,
+    56.7,
+    56.64,
+    56.56
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "clean",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.10699866877649669,
+   "fell_mm": -0.3254331987314618,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.834
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.834
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.29,
+    55.34,
+    55.28,
+    55.29,
+    55.34,
+    55.29,
+    55.29,
+    55.35
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "w56.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.26527435536784183,
+   "fell_mm": -0.49825192887498204,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.825
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.825
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.32,
+    56.33,
+    56.32,
+    56.33,
+    56.32,
+    56.33,
+    56.32,
+    56.32
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "w56.5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.3052216236732008,
+   "fell_mm": -0.5128951817465199,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.829
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.829
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57,
+    56.57
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "w57.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.3371663085122579,
+   "fell_mm": -0.476649662816353,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.823
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.823
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.89,
+    56.9,
+    56.89,
+    56.9,
+    56.9,
+    56.9,
+    56.9,
+    56.9
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "w57.5",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": -0.065,
+   "moved_mm": 2.3920003050817185,
+   "fell_mm": 1.0158853330725082,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.721
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.721
+    ]
+   },
+   "B_width_at_looks_mm": [
+    57.33,
+    57.33,
+    57.32,
+    57.34,
+    57.33,
+    57.34,
+    57.35,
+    57.34
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "f10",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.18180384600806057,
+   "fell_mm": -0.47456716999288995,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.823
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.823
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.98,
+    56.0,
+    55.94,
+    55.97,
+    56.0,
+    55.95,
+    55.97,
+    56.0
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "f5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.22817615602522165,
+   "fell_mm": -0.5137966153448414,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.841
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.841
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.32,
+    56.38,
+    56.35,
+    56.31,
+    56.37,
+    56.37,
+    56.32,
+    56.36
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "f2",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.26489919879290513,
+   "fell_mm": -0.48986777539999915,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.839
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.839
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.59,
+    56.75,
+    56.72,
+    56.57,
+    56.6,
+    56.73,
+    56.69,
+    56.58
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T2",
+   "copy": "f0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.26489919879290513,
+   "fell_mm": -0.48986777539999915,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.839
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.839
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.59,
+    56.75,
+    56.72,
+    56.57,
+    56.6,
+    56.73,
+    56.69,
+    56.58
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "clean",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.03398081574048408,
+   "fell_mm": -0.19775885724571118,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.84
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.84
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.27,
+    55.24,
+    55.27,
+    55.26,
+    55.24,
+    55.27,
+    55.26,
+    55.24
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "w56.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.23319127166579284,
+   "fell_mm": -0.3231327191500766,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.877
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.877
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.27,
+    56.26,
+    56.27,
+    56.26,
+    56.27,
+    56.26,
+    56.26,
+    56.27
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "w56.5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.13634034151465693,
+   "fell_mm": -0.15885997743192437,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.9
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.9
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.53,
+    56.51,
+    56.52,
+    56.52,
+    56.52,
+    56.52,
+    56.52,
+    56.52
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "w57.0",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": 0.75,
+   "moved_mm": 19.688605684139183,
+   "fell_mm": 19.318351500503596,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.766
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.766
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.87,
+    56.83,
+    56.85,
+    56.88,
+    56.88,
+    56.8,
+    56.81,
+    56.83
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "w57.5",
+   "label": "unclassified",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 30.676328172780636,
+   "fell_mm": 29.817460231816252,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.284
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.284
+    ]
+   },
+   "B_width_at_looks_mm": [
+    57.29,
+    57.27,
+    57.27,
+    57.28,
+    57.27,
+    57.27,
+    57.27,
+    57.27
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "f10",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.25768638211366907,
+   "fell_mm": -0.3234784024513382,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.872
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.872
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.91,
+    55.87,
+    55.92,
+    55.91,
+    55.88,
+    55.92,
+    55.91,
+    55.89
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "f5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.14557804380221664,
+   "fell_mm": -0.18316580756438938,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.914
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.914
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.36,
+    56.3,
+    56.22,
+    56.33,
+    56.32,
+    56.23,
+    56.3,
+    56.33
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "f2",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.4748742772931439,
+   "fell_mm": 0.06963313338775867,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.908
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.908
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.56,
+    56.67,
+    56.71,
+    56.6,
+    56.6,
+    56.69,
+    56.67,
+    56.6
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T3",
+   "copy": "f0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.4748742772931439,
+   "fell_mm": 0.06963313338775867,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.908
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.908
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.56,
+    56.67,
+    56.71,
+    56.6,
+    56.6,
+    56.69,
+    56.67,
+    56.6
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "clean",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.014167186998215701,
+   "fell_mm": -0.2524357269071409,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.967
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.967
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.24,
+    55.25,
+    55.24,
+    55.24,
+    55.25,
+    55.24,
+    55.24,
+    55.24
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "w56.0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.2930445322107455,
+   "fell_mm": -0.3810447026504904,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.946
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.946
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.24,
+    56.24,
+    56.24,
+    56.24,
+    56.24,
+    56.24,
+    56.24,
+    56.24
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "w56.5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.3824791579572824,
+   "fell_mm": -0.33393222365746267,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.907
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.907
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.51,
+    56.51,
+    56.5,
+    56.51,
+    56.5,
+    56.51,
+    56.51,
+    56.5
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "w57.0",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": -0.055,
+   "moved_mm": 0.4174137652284802,
+   "fell_mm": 0.02991880165709171,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.971
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.971
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.85,
+    56.84,
+    56.83,
+    56.84,
+    56.84,
+    56.84,
+    56.84,
+    56.84
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "w57.5",
+   "label": "partial_load",
+   "sub": "rests",
+   "lost_after_s": 0.005,
+   "moved_mm": 1.9641926739086863,
+   "fell_mm": 1.0329048969845434,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.965
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.965
+    ]
+   },
+   "B_width_at_looks_mm": [
+    57.34,
+    57.35,
+    57.33,
+    57.35,
+    57.34,
+    57.34,
+    57.34,
+    57.34
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "f10",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.2176088966942001,
+   "fell_mm": -0.3636269147914706,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.964
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.964
+    ]
+   },
+   "B_width_at_looks_mm": [
+    55.82,
+    55.83,
+    55.82,
+    55.82,
+    55.83,
+    55.82,
+    55.82,
+    55.83
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "f5",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.25809492740925216,
+   "fell_mm": -0.33303875762441537,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.932
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.932
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.19,
+    56.21,
+    56.2,
+    56.19,
+    56.2,
+    56.21,
+    56.19,
+    56.19
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "f2",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.35940986778044715,
+   "fell_mm": -0.25362752855784265,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.837
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.837
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.46,
+    56.63,
+    56.57,
+    56.42,
+    56.49,
+    56.62,
+    56.55,
+    56.43
+   ],
+   "error": null,
+   "robot": "ok"
+  },
+  {
+   "flight": "T4",
+   "copy": "f0",
+   "label": "held",
+   "sub": null,
+   "lost_after_s": null,
+   "moved_mm": 0.35940986778044715,
+   "fell_mm": -0.25362752855784265,
+   "old": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.837
+    ]
+   },
+   "new": {
+    "decision": "ok",
+    "after_s": 0.15,
+    "means_N": [
+     0.837
+    ]
+   },
+   "B_width_at_looks_mm": [
+    56.46,
+    56.63,
+    56.57,
+    56.42,
+    56.49,
+    56.62,
+    56.55,
+    56.43
+   ],
+   "error": null,
+   "robot": "ok"
+  }
+ ]
+}
