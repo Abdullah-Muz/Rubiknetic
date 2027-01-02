@@ -86,6 +86,22 @@ NON_GATE_ENV.update({
     "D64_CODE": "input: optional checkout with the robot's shapes for the D64 gap-check tests (default: this repository)",
     "KIT_CHECK_RC": "synthetic: exit code of the stub plan check inside pilot_r3 test_kit",
 })
+# G6's offline test files (experiments/D49_g6_offline, D53_g6_s1_tools; branch g6-integration). No group runs them (P-190); they have a script of their own,
+# run_open_tests.sh. Without these names `list` ends with 1 as soon as G6 is joined with main, and tests/test_freeze_groups.py fails.
+NON_GATE_ENV.update({
+    "RUBIKNETIC_REAL_PROCESSES": "switch of a G6 file that no group runs (real camera processes)",
+    "RUBIKNETIC_REAL_CRASH": "switch of a G6 file that no group runs (crashes a real small process)",
+    "G6_GUARD_G5_ROOT": "input: optional checkout of G5 for one G6 guard test",
+    "G6REV_DIR": "inside a generated worker (G6 review tests)",
+    "G6REV_TID": "inside a generated worker (G6 review tests)",
+    "G6REV_MODE": "inside a generated worker (G6 review tests)",
+    "D49_G6_RESULTS": "input: results folder inside a G6 test's own worker",
+    "P": "synthetic name in a made-up source text (G6 compiler reach test)",
+    "N": "synthetic name in a made-up source text (G6 compiler reach test)",
+    "OMP_NUM_THREADS": "read back inside a child process (G6 long plans test)",
+    "PATH": "handed on to a child process (G6 tests)",
+    "PYTHONPATH": "handed on to a child process (G6 tests)",
+})
 
 
 def test_files(repo: Path = REPO) -> list[str]:
