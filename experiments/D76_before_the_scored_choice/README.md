@@ -18,6 +18,8 @@
 
 ## The same at length
 
+**Added later the same evening, a reason to decide only after one more experiment:** `../D77_turn_rca/README.md` found that arm B grips crooked, a possible cause of the larger danger, and `../D78_square_hand/READING_RULES.md` prepares a test of a first cure (about 4.2 hours) and says what each result would mean for this choice; until it is read, "there is no tried cure" stays true.
+
 **What it is about.** Two of the 30 tours let the cube go too early on purpose, and the robot must notice it: its decision to stop may come at most 0.2 seconds after the last touch of a fingertip. We found a weak spot: if the cube slides off quickly, the program needs about 0.3 seconds from the opening of the fingers. One practice drop was in time by 0.025 seconds, with luck. The weak spot exists only if arm A holds the cube from above; then the cube falls on a finger of arm B. A small repair exists on paper: the second watch keeps the load of the last 0.15 seconds in mind instead of starting empty.
 
 **Way 1: start as it is.** About 54 hours of computing.

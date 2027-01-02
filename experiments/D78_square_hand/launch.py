@@ -54,7 +54,7 @@ def right_place(code: Path = CODE) -> str | None:
 
 
 def approved(row: str | None, log: Path = LOG) -> str | None:
-    """What is wrong with the row, or None. A checksum that the row names must be the one of the present files."""
+    """What is wrong with the row, or None. It must name the checksum of the present files, and no other."""
     if not re.fullmatch(r"P-\d+", row or ""):
         return "needs --approval P-NNN"
     lines = [x for x in log.read_text(encoding="utf-8").splitlines() if x.startswith(f"| {row} |")]
@@ -66,7 +66,9 @@ def approved(row: str | None, log: Path = LOG) -> str | None:
         return f"{row} has an unfilled <...> or says not approved"
     if not re.search(r"\| APPROVED by the user 20\d\d-\d\d-\d\d \|\s*$", lines[0]):
         return f"the status of {row} is not: APPROVED by the user yyyy-mm-dd"
-    if any(x != programs() for x in re.findall(r"(?<![0-9A-Za-z])[0-9a-f]{16}(?![0-9A-Za-z])", lines[0])):
+    if not (named := re.findall(r"(?<![0-9A-Za-z])[0-9a-f]{16}(?![0-9A-Za-z])", lines[0])):
+        return f"{row} names no checksum of the programs (launch.py --check prints it)"
+    if any(x != programs() for x in named):
         return f"{row} names another checksum than the present files have: they were changed after the approval"
     return None
 

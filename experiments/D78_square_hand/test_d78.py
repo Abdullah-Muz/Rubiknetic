@@ -389,10 +389,18 @@ def test_the_chances_on_the_page_are_the_reckoned_ones():
 # ---- the launcher ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def test_a_row_with_another_checksum_is_refused(tmp_path):
     f = tmp_path / "log.md"
-    f.write_text(ROW.replace("` |", f"`, programs {L.programs()}; commit {'a1' * 20} |", 1))
+    f.write_text(ROW.replace(" | APPROVED", f"; commit {'a1' * 20} | APPROVED"))
     assert L.approved("P-900", f) is None                                          # a commit's 40 signs are no checksum of 16
-    f.write_text(ROW.replace("` |", "`, programs 0123456789abcdef |", 1))
-    assert "another checksum" in L.approved("P-900", f)
+    for other in (ROW.replace(L.programs(), "0123456789abcdef"), ROW.replace(" | APPROVED", " and 0123456789abcdef | APPROVED")):
+        f.write_text(other)
+        assert "another checksum" in L.approved("P-900", f)
+
+
+@pytest.mark.parametrize("instead", ["", "<checksum>", "a1" * 20])
+def test_a_row_without_a_checksum_is_refused(tmp_path, instead):
+    f = tmp_path / "log.md"
+    f.write_text(ROW.replace(L.programs(), instead))
+    assert ("unfilled" if "<" in instead else "no checksum") in L.approved("P-900", f)
 
 
 def test_only_the_run_clone_flies(tmp_path):
@@ -415,7 +423,7 @@ def test_check_loads_no_mujoco_while_something_flies(tmp_path, capsys, busy, tri
     assert done == tried and ("NOT COMPLETE" in out) is bool(busy) and L.programs() in out
 
 
-ROW = "| P-900 | **Copies.** rules `experiments/D78_square_hand/READING_RULES.md` | APPROVED by the user 2027-01-02 |\n"
+ROW = f"| P-900 | **Copies.** rules `experiments/D78_square_hand/READING_RULES.md`, programs {L.programs()} | APPROVED by the user 2027-01-02 |\n"
 
 
 def test_approval(tmp_path):

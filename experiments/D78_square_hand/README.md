@@ -62,8 +62,8 @@
 | `launch.py`, `read.py` | one flight after another, hours, refusals; opens the sealed files once, at the end |
 | `roll_check.py`, `posture_from_torque.py`, `results/` | section 1 and 2 |
 | `rule_chances.py`, `results/rule_chances.json` | how often each word comes by chance; the twist line comes from here |
-| `test_d78.py` | 76 tests, no simulation |
+| `test_d78.py` | 79 tests, no simulation |
 
 **Difference to D77's sketch:** seven turns instead of five, three of them good; a copy that only waits, and squared is compared with it; no word about the lean; more twist or worse good turns are a word of their own (harm).
 
-**Tests.** 26 of the 39 first tests are unchanged. Adapted, because the rule or the plan changed: a flight with its copies and "not equal to the record" (the copy "waited"); every word, ties, more twist, one large turn, a stopped turn, reading once, a missing flight, the rules on the page (new words and lines); the practice tours go first (a missing folder now refuses); going on after a kill and counting lost time (two flights, other names). New: every missing or spoilt copy, exactly one word for 4,000 mixtures, waiting alone, limits, pieces before the turn, the chances on the page, the row's checksum, only the run clone flies, `--check` without MuJoCo while something flies, the hours.
+**Tests.** 26 of the 39 first tests are unchanged. Adapted, because the rule or the plan changed: a flight with its copies and "not equal to the record" (the copy "waited"); every word, ties, more twist, one large turn, a stopped turn, reading once, a missing flight, the rules on the page (new words and lines); the practice tours go first (a missing folder now refuses); going on after a kill and counting lost time (two flights, other names). New: every missing or spoilt copy, exactly one word for 4,000 mixtures, waiting alone, limits, pieces before the turn, the chances on the page, the row's checksum (a row without one is refused), only the run clone flies, `--check` without MuJoCo while something flies, the hours.

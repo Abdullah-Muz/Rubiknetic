@@ -74,6 +74,18 @@ def test_numbers_of_the_page():
     say(f"only {a['lean told in tours left out from the plan alone (share of the mean square; rms left)'][0]:.2f} of the lean can be foretold")
 
 
+def test_the_corrections_after_the_independent_reading():
+    c = json.loads((HERE / "results/review_check.json").read_bytes())
+    told = c["2 told in tours left out, +y: lean / lean only against the turn; then without s28173 t14"]
+    cube = c["3 hand against the CUBE and drift"]
+    assert told[:3] == [0.25, 0.32, 0.21] and [cube[k]["r"] for k in ("+y half", "-y half")] == [0.58, 0.82] and c["3 -y half turns: hand against the cube within first and later visits"][0]["r"] == 0.24
+    assert [round(cube[k]["degrees of drift per degree"], 2) for k in ("+y half", "-y half")] in ([0.13, 0.13], [0.14, 0.13])
+    for w in ("gives 0.25, without s28173 t14 0.21", "r 0.58 at +y, 0.82 at -y", "**about 100,**", "~~established for side +y~~", "~~**established for side +y only**~~ **likely, side +y only**", "the free swing of the elbow", "**the drift, not the twist**", "79 mm (reckoned)"):
+        assert w in PAGE, w
+    top = PAGE[PAGE.index("## For the user"):PAGE.index("**Corrected on the same evening**")]
+    assert "established" not in top and "Nothing of this is proven" in top
+
+
 def test_the_four_turns():
     for name, drift, twist in (("s28173 t14", 0.97, 1.71), ("s28151 t18", 1.39, 2.19), ("d887114 t16", 0.29, 2.12), ("s28181 t18", 0.36, 1.78)):
         f = R["the four turns"][name]
