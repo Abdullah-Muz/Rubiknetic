@@ -4,7 +4,7 @@ the D53 folder and src/rubiknetic/g6/{g4_freeze,seq_tour_adapter}.py copied in; 
 Runner script:
   | #!/bin/bash
   | set -e
-  | V=/mnt/c/Users/abdul/AppData/Local/Temp/claude/s/680424942973/scratchpad/d53/validate
+  | V=/mnt/c/Users/<user>/AppData/Local/Temp/claude/s/680424942973/scratchpad/d53/validate
   | cd "$V"
   | test "$(pwd)" = "$V"
   | test -f experiments/D53_g6_s1_tools/real_start.py

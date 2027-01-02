@@ -203,7 +203,7 @@ For preparation solves: **yes**, after (1) the bitwise pause test on a real tour
 
 ### Side effect of my tests: please read
 
-`FACT`: WSL writes a crash dump for every real crash signal to `C:\Users\abdul\AppData\Local\Temp\wsl-crashes`. The file name holds the time, the process number and the signal, and no administrator rights are needed. My tests made **six** of
+`FACT`: WSL writes a crash dump for every real crash signal to `C:\Users\<user>\AppData\Local\Temp\wsl-crashes`. The file name holds the time, the process number and the signal, and no administrator rights are needed. My tests made **six** of
 the ten files there (05:44:28Z to 05:45:46Z) and `INFERENCE`, by time, the three from 04:38Z to 04:42Z. The one at 04:58Z probably comes from the author's run of the same test.
 - **These are not crashes of PR3 or of other projects.** `docs/REVIEW_CRASH_RULES_2026-12-23.md` (branch `g4-post-pr3-plan`) calls such python crashes "other work"; at least part of them came from these tests.
 - `INFERENCE`: the folder seems to keep ten files, so my crashes may have pushed out older dumps. The oldest is now from 04:38Z. A dump from PR3's crash at 00:57Z, if there ever was one, would be gone; that none is there now proves nothing.
