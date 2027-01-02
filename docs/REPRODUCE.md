@@ -5,7 +5,7 @@ of magnet forces (§0.2). A release package with them is planned, not published.
 
 | You want to | Possible today? | What you need | Section |
 |---|---|---|---|
-| **Check the results from the records** (G1, G2, G3, pilots D10, PR2, PR3 and PR4) | **Yes.** Two things stay open without the 35 files: whether these files are the original ones, and the overall "integrity holds" of the G4 pilots, which reads INVALID | Python 3.12 and the locked packages; 150 MB of memory, 2.1 GB for G1. For G2, G3 and G4 a clone of 1.2 GB is enough (§0.1) | §0.3, §0.6 to §0.8 |
+| **Check the results from the records** (G1, G2, G3, pilots D10, PR2, PR3 and PR4) | **Yes.** Two things stay open without the 35 files: whether these files are the original ones, and the overall "integrity holds" of the G4 pilots, which reads INVALID | Python 3.12 and the locked packages; 150 MB of memory, 2.1 GB for G1. For G2, G3 and G4 a clone of 1.8 GB is enough (§0.1) | §0.3, §0.6 to §0.9 |
 | **Repeat a simulation of the cube alone** (G1) | In principle; not shown on a clean machine | the locked packages and the magnet table, rebuilt in about 8 min; equal physics is expected, equal bytes are not | §0.2, §5.3 |
 | **Repeat a simulation with the robot arms** (G2, G4) | **Not with the clone alone** | the magnet table and the robot model | §5.1, §5.2 |
 | **Rebuild the robot model** | In principle; **nobody has done it from scratch and compared the result** | two public UFACTORY sources at fixed versions, two packages outside the lock (trimesh, pycollada), two scripts of this repository | §1.4 |
@@ -35,6 +35,9 @@ clone of `main` `49cac47`. §7.1 has the results and the
 corrections made here.
 **Update (2027-01-01, G4 freeze):** G4's rules are frozen (P-312); the scored run has not been flown. §0.8 has the fourth
 pilot and what the freeze changed in the printed output of the four pilots.
+**Update (2027-01-01, second stranger check):** the steps without simulation for G1, G2, G3 and the four pilots were followed word for word in a new clone from GitHub.
+Three things did not work as written and are corrected here: the small clone of §0.1 lacked a file that G4's judges read since 2026-12-27, the detour of §0.6 through a folder outside the clone,
+and a folder missing for §0.7 and §0.8. New: §0.9, the frozen list of the scored tours and the number check of the technical report. **Not tried:** the creation of the environment (the project's existing one was used) and a second computer.
 
 **Labels** (as in `CLAUDE.md`):
 - `FACT`: read from a committed file or record, or measured on 2026-12-10 (sections 1-8) or 2026-12-19 (section 0) as
@@ -89,21 +92,25 @@ PY=~/.venvs/rubiknetic/bin/python
 the lock installs cleanly (RELEASE_READINESS §2.2 item 3).
 
 **Small clone, enough to check G2, G3 and G4** (`FACT`, tested 2026-12-24 at `main` `49cac47`): 0.7 GB instead of 4.9 GB
-(history 333 MB, files 365 MB), 1 minute. **Since PR3's records are on `main` (`876bc59e`): 1.2 GB, 2 minutes.** It needs git 2.25 or newer (tested with 2.43).
+(history 333 MB, files 365 MB), 1 minute. **Since PR4's records are there: 1.8 GB, 3 minutes (2027-01-01).** It needs git 2.25 or newer (tested with 2.43).
 
 ```bash
 git clone --filter=blob:none --no-checkout https://github.com/Abdullah-Muz/Rubiknetic.git ~/src/Rubiknetic && cd ~/src/Rubiknetic
 git sparse-checkout set --no-cone '/*.*' /tools/ /src/ /docs/ '/experiments/*/*.py' /experiments/E8_scored_g2/ \
     /experiments/G3_env/ /experiments/E9_scored_g4/ /experiments/D28_g4_planner/results/ /experiments/D32_carry_slip/ \
-    '/experiments/D8_alignment/results/d8_1b_checks*.json' /experiments/D42_carry_fixes/d10_rejudge.json /experiments/D50_verify_g4/
+    '/experiments/D8_alignment/results/d8_1b_checks*.json' /experiments/D42_carry_fixes/d10_rejudge.json /experiments/D50_verify_g4/ \
+    '/experiments/D28_g4_planner/aim_numbers.*' /experiments/D36_pilot_report/ /experiments/D64_scored_plan_checks/results/
 git checkout main
 ```
+
+The last line is new since 2027-01-01. **If `verify_g4.py` or `g4_criteria_dump.py` ends with "No such file or directory: … `aim_numbers.sha256`", your clone was made by an older version of this page:** both judges read that file
+since the robot aims (P-284). `git sparse-checkout add` with the three patterns of that line repairs it.
 
 - `verify_g2.py --no-artifacts`, `verify_g3.py`, `g4_criteria_dump.py` and `verify_g4.py --compare` (D10 and PR2, git checks
   on) end with exit 0 and print the same lines as in the full clone, apart from folder names and times. Nothing more was
   downloaded during the checks.
 - **Do not use `--depth 1`:** the checks compare with older commits, which such a clone does not have.
-- **For G1 as well** (then 1.8 GB in all, 1 more minute):
+- **For G1 as well** (0.9 GB more on disk, 1 more minute):
 
   ```bash
   git sparse-checkout add /experiments/E7_scored_m7/ /experiments/D15_rounded_edges/results/r3/E1-7/
@@ -268,7 +275,7 @@ skipped. The re-judged status itself (PASS / NOT PASSED / INCOMPLETE) does not s
 **Expected output on the D10 records (`FACT`, 2026-12-19, branch `g7-repro-guide` at `69a6bb0`, WSL, while the G4
 pilot ran).** `verify_g4.py --skip-git-check --compare <dump>`: exit 0, 2.6 s wall, 50 MB peak RSS; the dump itself
 exit 0. On an ordinary clone run it without `--skip-git-check`: 30 input files
-unchanged, 12 frozen paths changed since the pilot (reported only), exit 0 (2026-12-24). The output, abridged (the per-failure detail lines are omitted):
+unchanged, 13 frozen paths changed since the pilot (reported only), exit 0 (2027-01-01). Since the freeze each stopped tour also shows a second reason, "(stopped clean tour, P-202 (2))", and the run list has 97 paths instead of 82 (§0.8). The output, abridged (the per-failure detail lines are omitted):
 ```
 mode: smoke (manifest commit e3fa63bd6e673b7a10ad7506314fd49247cb27b7+smoke); 6 registered trials, 6 records, 2 start(s)
 kill-and-resume evidence: 2 starts; orphans moved to _interrupted/ and logged: 1; reconciled ledger lines: 1
@@ -360,22 +367,20 @@ Host: WSL Ubuntu-24.04, `PY=~/.venvs/rubiknetic/bin/python`, `OMP_NUM_THREADS=1`
 ```bash
 git clone https://github.com/Abdullah-Muz/Rubiknetic.git C && cd C          # 16.5 min here; 9,996 files, .git 2.0 GB
 R=$PWD/experiments/E9_scored_g4/pilot_r2
-# T = a folder OUTSIDE the clone holding tools/verify_g1.py, verify_g4.py, g4_criteria_dump.py (since 2026-12-20 they
-# are on main, so copy them from the clone's own tools/; pr2_verdict_ro.py needs verify_g1.py beside it),
-# and pr2_verdict_ro.py from experiments/D50_verify_g4/pr2_clean_clone/
-# (a) criteria.py per tour, and the run-level verdict code (verdict.verdict(); run_and_keep is not called)
-$PY -B $T/g4_criteria_dump.py --repo $PWD --results $R/run/results > /tmp/pr2_dump.json
-$PY -B $T/pr2_verdict_ro.py $PWD                  # verdict.verdict() defaults (artifact check on)
-$PY -B $T/pr2_verdict_ro.py $PWD --no-artifacts   # verdict.verdict(check_artifacts=False)
-#     shorter, without the folder T: $PY -B tools/g4_verdict_ro.py [--no-artifacts]  (same verdict code, runs in the clone)
+# (a) criteria.py per tour, and the run-level verdict code (verdict.verdict(); nothing is kept)
+$PY -B tools/g4_criteria_dump.py --results $R/run/results > /tmp/pr2_dump.json
+$PY -B tools/g4_verdict_ro.py                  # verdict.verdict() defaults (artifact check on)
+$PY -B tools/g4_verdict_ro.py --no-artifacts   # verdict.verdict(check_artifacts=False)
 # (b) independent re-judge (git check on: an ordinary clone)
-$PY -B $T/verify_g4.py --repo $PWD --results $R/run/results --trials $R/trials.json --compare /tmp/pr2_dump.json
+$PY -B tools/verify_g4.py --results $R/run/results --trials $R/trials.json --compare /tmp/pr2_dump.json
 # (c) D36 report: that branch is merged, so main's report.py now has section h (checked 2026-12-23, no worktree needed)
 $PY -B experiments/D36_pilot_report/report.py $R/run/results --logs $R/logs --trials $R/trials.json \
     --name pr2_pilot_final --out-dir experiments/D36_pilot_report/out_repro
 ```
 
-Results:
+*Changed on 2027-01-01:* this page used to copy the tools into a folder outside the clone. `verify_g4.py` no longer runs from there: it reads the checksum of the aiming numbers from the clone it lies in. Run it from the clone's own `tools/`.
+
+Results of 2026-12-20; on 2027-01-01 the same, except that s28153 now reads CONTACT_SLIP and 18 frozen paths have changed (§0.8):
 
 | check | result |
 |---|---|
@@ -433,31 +438,63 @@ $PY -B $T/experiments/D58_pr3_rca/check_pr3_readings.py --records $R/run/results
 | Check | Result on 2026-12-24 |
 |---|---|
 | (a) `g4_criteria_dump.py` | exit 0, 1 s, 40 MB; 10 of 10 pass; `cmp` prints nothing: byte-identical |
-| (b) `verify_g4.py --compare` | exit 0, 1.5 s, 57 MB. PASS 10/10; 10 of 10 tours agree; 45 input files tracked and unchanged; 0 frozen paths changed since the launch commit `49cac47f`; 16 of 51 artifacts hashed, 35 absent |
+| (b) `verify_g4.py --compare` | exit 0, 1.5 s, 57 MB. PASS 10/10; 10 of 10 tours agree; 45 input files tracked and unchanged; 0 frozen paths changed since the launch commit `49cac47f` (since the freeze 18, reported only, §0.8); 16 of 51 artifacts hashed, 35 absent |
 | (b) with `--require-artifacts` | exit 2, 35 of 51 artifacts absent (expected without the release package) |
 | (c) D36 report | exit 0, 12 s, 160 MB. The ten tour results and the **FAIL of the kill-and-resume check** are as in the committed report. The run-level status reads INVALID instead of PASS, because the 35 files are absent; no section e for the same reason |
 | (d) statements before PR3 | exit 0, 0.4 s. No failure event; P1, P2, P5, P6 held; P3 not tested; **P4 and P7 falsified.** Equal to the committed `pr3_pilot_final_v8_readings.json` (`g4-post-pr3-plan`, `4c450fbf`) except for folder names |
 
 - **What these commands do not say:** `verify_g4.py` and `criteria.py` judge the tours and know nothing of the exception. That PR3 passes *only* under V8 follows from (c), section h, together with P-222: under the rules in force at the crash the run would have failed.
 - **In a small clone the tables of (c) that pool PR3 with older runs are smaller,** because the older records are missing; the report does not warn. The rows for PR3 alone are right.
-- The 35 absent files are the ones of §0.2, with the same SHA-256 as for PR2: one release package serves all three pilots.
+- The 35 absent files are the ones of §0.2, with the same SHA-256 as for PR2 and PR4: one release package serves all four pilots.
 - That the files `PILOT_DONE` and the three start logs exist does not show when the run ended; see the end line in `start3.log`.
 
 ### 0.8 PR4, and the four pilots since the freeze (`FACT`, 2027-01-01; records only)
 
-The fourth pilot (PR4: ten tours, seeds 28173-28182, one-layer receives only) is an UNSCORED smoke run, never a G4 verdict. It passed 10 of 10 without an exception (P-287, P-288). Run in a new local clone at the freeze commit `caa08d32`; nothing was simulated.
+The fourth pilot (PR4: ten tours, seeds 28173-28182, one-layer receives only) is an UNSCORED smoke run, never a G4 verdict. It passed 10 of 10 without an exception (P-287, P-288). Run in a local clone at the freeze commit `caa08d32`, and again the same day in a new small clone from GitHub (§0.1); nothing was simulated. **The same robot fails the development tour 887114** (P-271, P-285); that tour is not among these records.
 
 ```bash
 R=$PWD/experiments/E9_scored_g4/pilot_r4
 $PY -B tools/g4_criteria_dump.py --results $R/run/results > /tmp/pr4_dump.json && cmp /tmp/pr4_dump.json experiments/D36_pilot_report/results/pr4_pilot_final_criteria_dump.json
 $PY -B tools/verify_g4.py --results $R/run/results --trials $R/trials.json --compare /tmp/pr4_dump.json
+# the reading by the round's own pass rule, the table of all turns, and the D36 report
+C=experiments/D36_pilot_report/results/pr4_pilot_final; T=$(mktemp -d)
+$PY -B $R/reading.py $C.json $R/trials.json ${C}_rejudge.json $T/reading.json && cmp $T/reading.json ${C}_reading.json
+$PY -B $R/turn_reading.py $R/run/results $R/trials.json --out $T/turns.json && cmp $T/turns.json ${C}_turns.json
+$PY -B experiments/D36_pilot_report/report.py $R/run/results --logs $R/logs --trials $R/trials.json --name pr4_check --out-dir experiments/D36_pilot_report/out_repro
 ```
 
-`cmp` prints nothing: byte-identical. `verify_g4.py`: exit 0, PASS 10/10, 10 of 10 tours agree; 45 input files tracked and unchanged; 16 of 51 artifacts hashed, 35 absent; 17 s, 59 MB. The D36 report was not run again.
+| Check | Result on 2027-01-01, small clone from GitHub |
+|---|---|
+| `criteria.py` per tour | `cmp` prints nothing: byte-identical |
+| `verify_g4.py --compare` | exit 0, PASS 10/10, 10 of 10 tours agree; 45 input files tracked and unchanged; 16 of 51 artifacts hashed, 35 absent; 1 s, 59 MB |
+| `reading.py` | "READING: PASS"; `cmp` prints nothing. It reads the two committed reports, not the records |
+| `turn_reading.py` | 27 aimed half turns; `cmp` prints nothing |
+| D36 report | exit 0, 12 s, 163 MB. Status, resources, turns and the round's own section are equal. The run-level status reads INVALID because the 35 files are absent; no section e for the same reason; tables that pool older rounds are smaller in a small clone, without a warning |
 
 **What the freeze changed in the output** (the same commands for D10, PR2 and PR3, same clone: exit 0, the same tours pass, both programs agree):
 - The frozen list has 97 paths; 13 (D10), 18 (PR2, PR3) and 16 (PR4) of a pilot's own list have changed since its launch. A pilot reports that and does not judge it.
 - A tour that stopped is now also given the cause behind the stop (P-202 (2)). So PR2's s28153 reads CONTACT_SLIP instead of OTHER, and the dump of PR2 is no longer byte-identical to the one of §0.6; only this word differs. PR3's dump is unchanged.
+
+### 0.9 The 30 scored tours and the number check of the report (`FACT`, 2027-01-01; nothing flown, nothing simulated)
+
+The scored run of G4 has not been flown. Its rules, the list of its 30 tours and the distances of their plans are public since before the run, so a reader can check later that nothing was exchanged.
+
+```bash
+D=experiments/D64_scored_plan_checks
+$PY -B experiments/E9_scored_g4/scored_list.py                       # the list against its rules
+$PY -B $D/gap_check.py confirm --code $PWD --result $D/results/scored_g4_gaps.json --list experiments/E9_scored_g4/scored_trials.json \
+    --pin ebe5449afab9fa8666f9ffb78af1149e3696cac8f432fd0e1b02efde121ed961      # checksum of the measuring programs, P-299
+# the numbers of the technical report against their sources (needs four more folders, a few MB)
+git sparse-checkout add '/experiments/*.md' /experiments/G7_techreport_checks/ /experiments/D45_drop_injection/ /experiments/D67_g4_round4/
+V=experiments/G7_techreport_checks
+python3 -I $V/verify_rows_p276_p312_2027-01-01.py docs/G7_TECH_REPORT_DRAFT.md . README.md > /tmp/rows_new.md; echo $?
+python3 -I $V/verify_rows_p229_p275_2026-12-27.py docs/G7_TECH_REPORT_DRAFT.md . README.md > /tmp/rows_old.md; echo $?
+```
+
+- `scored_list.py`: "undecided: none", "problems: none", exit 0. Without the folder `D64_scored_plan_checks/results/` it reports two problems (rule R11) and exit 1.
+- `gap_check.py confirm`: 30 plans, 0 touches, 0 not measured, 0 out of reach, exit 0. It compares stored distances with the plans and the list. **It measures nothing again:** that needs the robot model (35 files).
+- The two number checks end with 0 and "0 mismatches". They read older commits with `git show`; in a small clone git fetches those few files by itself, so a network connection is needed.
+- **Not possible from a clone:** to compile the plans again (the planner needs the robot model).
 
 ---
 
@@ -1044,7 +1081,7 @@ Repeated on 2026-12-24 in a new clone of `g7-repro-guide` (1.6 GB with the folde
 
 | Read by | Stated number | Repeated? |
 |---|---|---|
-| D35 `stand_clear.py`, `analyze.py`; D39 `check_gate.py` | **"rank 8: 0.9 to 1.2 mm on all 13 compiled paths"**, the reason for the 10 mm stand gate (P-188 G-1 c; G4 plan draft) | **the count yes:** 264 plans, 5,107 operations, 242 different motions, 13 rank-8 paths and 7 of edge 6, each with the same uses as in the committed table. `analyze.py` writes `edges.json` byte-identical. **The clearances no:** 0.865 to 1.226 mm (edge 6: 1.203 to 1.232) are read from the committed `stand_clear.json`; measuring them again needs MuJoCo and the robot model. The committed plans alone would have given 3 of the 13 paths |
+| D35 `stand_clear.py`, `analyze.py`; D39 `check_gate.py` | **"rank 8: 0.9 to 1.2 mm on all 13 compiled paths"**, the reason for the 10 mm stand gate (P-188 G-1 c; G4 plan draft) | **the count yes:** 264 plans, 5,107 operations, 242 different motions, 13 rank-8 paths and 7 of edge 6, each with the same uses as in the committed table. `analyze.py` writes `edges.json` byte-identical. **The clearances no:** 0.865 to 1.226 mm (edge 6: 1.203 to 1.232) are read from the committed `stand_clear.json` (P-239: the contact list behind them can miss near pairs; measured again in D10's plans, rank 8 has 0.6 mm); measuring them again needs MuJoCo and the robot model. The committed plans alone would have given 3 of the 13 paths |
 | D33 `precheck.py` | 109 plans, 553 carry paths | the counts yes; the clearances need MuJoCo |
 | D38 | 264 plans, 1,133 carries, 47 different inputs, 5 edges | the counts yes; "changes no carry that already passed" needs MuJoCo |
 | D45 `list_handoffs.py`, `select_trials.py` | the choice of the drop-test trials | **yes:** all five output files byte-identical (25 s, 81 MB), with the fixed path in both scripts replaced |

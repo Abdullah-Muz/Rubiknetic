@@ -1,0 +1,73 @@
+{
+ "what": "D73, second reckoning; UNSCORED",
+ "turns": {
+  "all": 225,
+  "aimed half": 54,
+  "other half": 37,
+  "quarter": 134
+ },
+ "ways": {
+  "drift": {
+   "each curve": {
+    "weibull": 0.02043,
+    "rayleigh": 0.004791,
+    "gamma": 0.05353,
+    "lognormal": 0.2653
+   },
+   "best-fitting curve": 0.2273,
+   "best curves (half, quarter)": [
+    "lognormal",
+    "gamma"
+   ],
+   "averaged over all Weibull shapes": 0.05047,
+   "seen above the limit": 0,
+   "best curve in every draw: middle, 95 % range": [
+    0.187,
+    0.0005652,
+    0.4966
+   ]
+  },
+  "twist": {
+   "each curve": {
+    "weibull": 0.2142,
+    "rayleigh": 0.1317,
+    "gamma": 0.4934,
+    "lognormal": 0.9361
+   },
+   "best-fitting curve": 0.1317,
+   "best curves (half, quarter)": [
+    "rayleigh",
+    "rayleigh"
+   ],
+   "averaged over all Weibull shapes": 0.288,
+   "seen above the limit": 1,
+   "best curve in every draw: middle, 95 % range": [
+    0.2132,
+    0.02738,
+    0.6519
+   ]
+  },
+  "either": {
+   "each curve": {
+    "weibull": 0.2345,
+    "rayleigh": 0.3216,
+    "gamma": 0.4877,
+    "lognormal": 0.8395
+   },
+   "best-fitting curve": 0.3605,
+   "best curves (half, quarter)": [
+    "rayleigh",
+    "gamma"
+   ],
+   "averaged over all Weibull shapes": 0.2989,
+   "seen above the limit": 1,
+   "apart, each limit with its best curve": 0.329,
+   "best curve in every draw: middle, 95 % range": [
+    0.3065,
+    0.05108,
+    0.6977
+   ]
+  }
+ },
+ "draws": 400
+}
