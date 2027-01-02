@@ -1,6 +1,6 @@
 # Numbers of rows P-276 to P-312 in the technical report
 
-**201 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
+**210 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
 
 | What | Section | Result | Source |
 |---|---|---|---|
@@ -28,6 +28,7 @@
 | / largest drift of the other layers / 0.974° / 1.0° / | 4.4.13 | OK | records of PR4, worked out again |
 | The largest twist, 1.78°, came in tour s28181, turn t18. Closer still to its limit came the drift of the layers that should stay still: 0.974° of 1.0°, in tour s28173, turn t14, a half turn that also twisted the cube by 1.71° | 4.4.13 | OK | records of PR4, worked out again |
 | the drift is nearer to its limit than the twist, and that turn is a half turn | - | OK | records of PR4, worked out again |
+| P-314 says: 0.974 of 1.0 degrees (s28173, turn t14 | - | OK | P-314 |
 | the pre-registration says: The thinnest judged margin of all is the twist of the core in a turn: 1.776° of 2.0° in PR4 | - | OK | pre-registration, revision 3 |
 | the largest drifts were 0.65° (D10), 1.39° (PR2, a failed tour) and 0.62° (PR3) | 4.4.13 | OK | records of D10, PR2, PR3 |
 | in round 4 (0.974° of 1.0°, 4.4.13) | 4.4.17 | OK | records of PR4, worked out again |
@@ -127,6 +128,13 @@
 | eleven changes in the table, numbered 1 to 11 | - | OK | the report |
 | the pre-registration lists eleven and seven | - | OK | pre-registration §0 item 12 |
 | The pre-registration lists eleven (§0 item 12) | 4.4.16 | OK | pre-registration §0 item 12 |
+| P-313 says: STEP 13: PASS, all three, at the freeze commit | - | OK | P-313 |
+| P-313 says: Both runs are the same in all 193,262 steps and all 7 decisions | - | OK | P-313 |
+| the same in all 193,262 steps and all 7 decisions | 4.4.16 | OK | P-313 |
+| P-313 says: 0 failed, 0 errors, 0 skipped | - | OK | P-313 |
+| the tests: none failed, 2,831 passed | 4.4.16 | OK | P-313 |
+| P-313 says: has quarter turns only, so arm A never aims in it | - | OK | P-313 |
+| this tour has quarter turns only, so arm A never aims in it | 4.4.16 | OK | P-313 |
 | the pre-registration says: (0.68; 10 to 90 % range 0.34 to 0.97; | - | OK | pre-registration, revision 3 |
 | about 2 in 3 that there is none (10 to 90 % range 0.34 to 0.97) | 4.4.16 | OK | pre-registration, revision 3 |
 | by counting: (53/54) to the power of 34 is 0.53, to the power of 38.4 0.49 | - | OK | reckoned |
@@ -165,7 +173,8 @@
 | The full list has 34 items | 4.4.17 | OK | pre-registration §12 |
 | G4 passed in simulation: 20 of 20 clean tours and 10 of 10 fault tours. A clean tour has six random moves. Every grip in a handoff holds one layer only; this was narrowed after the second practice round. The third practice round was called the last, and it passed; after it two things were added, and a fourth round was flown: arm A aims, and the drop check is more patient. Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. A real robot would have to measure these angles itself; that has not been shown. | 4.4.18 | OK | P-282, word for word |
 | the pre-registration has the same words | - | OK | pre-registration §5.7 |
-| ten open places, numbered 1 to 10 | - | OK | the report |
+| nine open places, numbered 2 to 10; place 1 is filled from P-313 | - | OK | the report |
+| / 1, filled: checks at the freeze commit / passed, all three (4.4.16) / P-313 / | 4.4.18 | OK | P-313 |
 | the pre-registration says: The five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5; all c1) | - | OK | pre-registration, revision 3 |
 | five tours, 28135, 28137, 28139, 28141 and 28143 | 4.4.18 | OK | pre-registration, revision 3 |
 | clean: … of 20; planned faults: … of 10 | 4.4.18 | OK | scored list |
@@ -212,7 +221,7 @@ none
 
 ## Files read (SHA-256)
 
-- `docs/DECISION_LOG.md` 84313dfb5f8cf8049d86bdad1b3930643177c4b67e757fe04d9c12aa53b2d3a8
+- `docs/DECISION_LOG.md` 15415c6c10bacaa1392e40fcb2e94f2cd328ea89365467fad48968b2e88ba3a8
 - `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` 5901e7ac8d4c3078f3be60831110d263effed13c802ff4559f8e50b8c0a9dd95
 - `experiments/D36_pilot_report/results/pr4_pilot_final.json` fa95fd67004206063424ad03042e506b0f796b37010e341279ed036075d97f30
 - `experiments/D36_pilot_report/results/pr4_pilot_final_turns.json` de9ae564ad4a31acc8ba31b0c5177f2f5485ca508ec3d5b4d350a80bda1a3207
@@ -309,4 +318,4 @@ none
 - `7af21f45:experiments/D61_g6_long_plans/CORE_ROTATION_RISK_2026-12-24.md` fa0589aec5455de48020eb6fe9872183ec15dc3cd09fd786a8294532a80d5c35
 - `c5a6530c:experiments/D73_drift_margin/results/drift.json` f2201a4896d3c0e84f08a9e9a5d5ff96546f896d45c409325cfefa221db97daa
 - `c5a6530c:experiments/D73_drift_margin/results/margins.json` 282b1ad407173e5d4de6c581db69fdb98366cdcbc217e941ba23d2d85d3b9798
-- the report itself: 9359151319dbc966a4ae0a00ba13e22669e6bed66e9f11ca152558d2b8d24388
+- the report itself: 1295a1019200c3645e51deb3d56cfe12472c48a618869647c2f8cdaf3414ec71

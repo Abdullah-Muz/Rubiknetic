@@ -1,6 +1,6 @@
 # Rubiknetic technical report (G7 skeleton): contact-driven Rubik's cube manipulation by two simulated arms
 
-> **Revision 2027-01-01 (rows P-276 to P-312; text only, no simulation).** New:
+> **Revision 2027-01-01 (rows P-276 to P-314; text only, no simulation).** New:
 > - a fourth pilot, PR4, with aiming and a more patient drop check: **10 of 10 new tours, no exception, unscored** (P-287; 4.4.13). **The same robot fails the development tour 887114** (P-271, P-285);
 > - the deliberate drops D45 and the rule changed after them (4.4.14);
 > - the 30 scored tours, their plans and distances (4.4.15); the freeze and every change that makes a pass more or less likely (4.4.16);
@@ -85,7 +85,7 @@
 > for this revision, recomputed from committed records (appendix B). This report is the project's public account; no
 > other write-up is used here.
 >
-> **Status (2027-01-01):** G4 is **frozen, not scored and not passed**. Round 4 (PR4) passed 10 of 10 with aiming and a more patient drop check, without an exception (P-287, P-288). The pre-registration is in force (P-312). Next come five practice tours with planned faults, then the scored run; each needs the user's yes.
+> **Status (2027-01-01):** G4 is **frozen, not scored and not passed**. Round 4 (PR4) passed 10 of 10 with aiming and a more patient drop check, without an exception (P-287, P-288). The pre-registration is in force (P-312). The three checks after the freeze passed (P-313). Next come five practice tours with planned faults, then the scored run; each needs the user's yes.
 >
 > **Status (2026-12-27, kept as written):**
 > - G4 is **not scored and not passed**. Round 2 (PR2) failed 7 of 10 (P-207). Round 3 (PR3: 10 fresh tours, c1 only,
@@ -1234,7 +1234,7 @@ exception would mislead. This report follows that.
 > neither the freeze nor the scored run. It is not a G4 pass, it says nothing about two-layer receives, and it does not explain PR2's
 > failures. The c1 restriction was chosen after PR2's results were seen, and PR3 is not pooled with PR2.
 
-#### 4.4.10 What is pending, in order (`FACT` from P-207 to P-312, `docs/DECISION_LOG.md`)
+#### 4.4.10 What is pending, in order (`FACT` from P-207 to P-314, `docs/DECISION_LOG.md`)
 
 1. ~~PR2 `PILOT_DONE`, its D36 report, the P-200 verdict.~~ Done: committed in `c1a0584`, FAIL recorded as P-207.
 2. ~~The RCA re-run on all tours and the scoring of T1-T7.~~ Done at `baeb035` on `g4-pr2-rca` (4.4.4).
@@ -1246,7 +1246,7 @@ exception would mislead. This report follows that.
    ~~Aiming, steps 1 and 2~~: **not decided** (P-245, P-256). ~~Step 3, ten new tours~~: **less twist in new tours**, 9 of 10 whole tours would have passed G4's own rules; the size of the gain is uncertain (G 0.03 to 0.64) (P-271, P-275, 4.4.12). ~~Another practice round with a changed robot program and a changed claim~~: PR4, **10 of 10** (P-277, P-281, P-287; 4.4.13).
 5. The replays (deferred until after PR3, P-209).
 6. ~~D45 stage 0~~ (P-294; 4.4.14); ~~the 30 scored plans and their distances~~ (P-307, P-310; 4.4.15); ~~revision 3 and the freeze~~ (P-312; 4.4.16).
-7. **Now pending, each with its own approval:** the checks at the freeze commit; five practice tours with planned faults (D-3), since P-290 after the freeze; the scored run; the G4 report and the sign-off (places left open: 4.4.18).
+7. ~~The checks at the freeze commit~~: passed, all three (P-313; 4.4.16). **Now pending, each with its own approval:** five practice tours with planned faults (D-3), since P-290 after the freeze; the scored run; the G4 report and the sign-off (places left open: 4.4.18).
 
 **Not done here:** no G4 claim; nothing under `pilot_r2/` or `pilot_r3/` written. PR3's files were read only after the run had ended.
 
@@ -1446,7 +1446,7 @@ The chance told to the user beforehand was about 8 in 10 by the best estimate an
 
 *Every turn of the four rounds, from the committed records; script `experiments/G7_techreport_checks/figures/make_figures.py`.*
 
-**The margins are narrow, and the narrowest is not the one we had named.** The largest twist, 1.78°, came in tour s28181, turn t18. **Closer still to its limit came the drift of the layers that should stay still: 0.974° of 1.0°,** in tour s28173, turn t14, a half turn that also twisted the cube by 1.71°. The row of the result (P-287) and the question to the user (P-288) name the twist only, and the frozen pre-registration (§12 item 7) calls it "the thinnest judged margin of all"; for round 4 that is not right. The value stood in the round's report all the time; it was noticed on 2027-01-01, after the freeze, when this section was written. It changes no verdict.
+**The margins are narrow, and the narrowest is not the one we had named.** The largest twist, 1.78°, came in tour s28181, turn t18. **Closer still to its limit came the drift of the layers that should stay still: 0.974° of 1.0°,** in tour s28173, turn t14, a half turn that also twisted the cube by 1.71°. The row of the result (P-287) and the question to the user (P-288) name the twist only, and the frozen pre-registration (§12 item 7) calls it "the thinnest judged margin of all"; for round 4 that is not right. The value stood in the round's report all the time; it was noticed on 2027-01-01, after the freeze, when this section was written, and is recorded in P-314. It changes no verdict.
 In the rounds before, the largest drifts were 0.65° (D10), 1.39° (PR2, a failed tour) and 0.62° (PR3). 
 **What drives the drift** (D73, `experiments/D73_drift_margin/`, branch `g4-drift-margin`, `c5a6530c`; `FACT` from the records). Over the 225 one-layer turns of the four rounds and the ten aiming tours it goes only loosely with the twist (correlation 0.46). The two largest drifts belong to the only two turns in which the cube rolled by more than 1° about the turn's own axis.
 **Aiming does not touch it:** in 40 half turns flown with and without the angle the mean square of the drift is 1.01 times as large with it (95 %: 0.86 to 1.20), while that of the twist fell by 41 %. No tour has failed by drift alone; one of round 2 failed by drift and twist in the same turn (s28151, two-layer grip).
@@ -1508,6 +1508,13 @@ The 30 tours were drawn by the registered seeds: 20 clean tours (33000 to 33019)
 #### 4.4.16 The freeze of 2027-01-01: what holds now, and what was changed on the way (`FACT`, P-300 to P-312)
 
 **G4's pre-registration, revision 3, is in force** (`experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md`; freeze commit `caa08d32`). Rules, limits, the robot's program, both judges, the 30 plans and their list can no longer be changed for this run: 97 paths. None of the 45 files that move the robot differs from round 4. **The scored run is not approved and has not flown.**
+
+**The checks at the freeze commit passed, all three** (`FACT`, P-313; `experiments/D72_g4_after_freeze/evidence/step13`):
+- a known tour was flown twice up to its second handoff, once with the true state of the cube spoiled in the record that only the judges read: the same in all 193,262 steps and all 7 decisions;
+- the same tour up to its fifth handoff is bit for bit its old record;
+- the tests: none failed, 2,831 passed.
+
+*What they do not show:* this tour has quarter turns only, so arm A never aims in it.
 
 **What a pass needs:**
 - all 30 tours pass: 20 clean ones and 10 with a planned fault. One failed tour means NOT PASSED;
@@ -1571,7 +1578,7 @@ Nothing below is filled before the run has ended and the verdict program has giv
 
 | Place | What goes in | From |
 |---|---|---|
-| ⟦G4 SCORED 1: checks at the freeze commit⟧ | did the tests and simulation checks at `caa08d32` pass; if not, a new freeze is needed (P-311) | decision log after P-312 |
+| 1, filled: checks at the freeze commit | **passed, all three** (4.4.16) | P-313 |
 | ⟦G4 SCORED 2: planned-fault practice tours⟧ | five tours, 28135, 28137, 28139, 28141 and 28143; passed or failed, each by its name | decision log; `experiments/E9_scored_g4/fault_smoke_d3/` |
 | ⟦G4 SCORED 3: the word⟧ | PASS, NOT PASSED or INVALID, from both judges, with the checksums | report of `verdict.py` |
 | ⟦G4 SCORED 4: tours⟧ | clean: … of 20; planned faults: … of 10; every failed tour by name, with its first failing criterion | the same |
@@ -2096,7 +2103,7 @@ would change one of these, and in which direction.
 | Section | Waits for |
 |---|---|
 | 4.4.4 (replays) | the replays of P-208 and P-209; the straight-cube test has taken the place of C5 (P-233, P-238; 4.4.11) |
-| 1, 4.4.18 (ten places `⟦G4 SCORED 1⟧` to `⟦G4 SCORED 10⟧`), 2.3, 3, 7 (G4) | the checks at the freeze commit, the practice tours with planned faults, the scored run, the G4 report and sign-off |
+| 1, 4.4.18 (nine places `⟦G4 SCORED 2⟧` to `⟦G4 SCORED 10⟧`), 2.3, 3, 7 (G4) | the practice tours with planned faults, the scored run, the G4 report and sign-off |
 | 2.4, 4.5 | G5 pre-registration, scored run, report |
 | 4.6, 7 (G6) | a G4 pass and freeze, then the G6 pre-registration in force, scored solves, report (P-215) |
 | 4.7, 8 (verifiers), 9 | the verify_g4 run on the scored G4 folder; verifiers for G5 and G6; decisions G7-4, G7-5, G7-9; the release decisions D1-D9 and the P-213 artifact release (licence audit: `docs/G7_LICENCE_AUDIT.md`) |
@@ -2211,7 +2218,7 @@ Output: `verify_rows_p229_p275_out_2026-12-27.md` in the same folder. Rows used:
 
 Not checked by it: whether the measuring programs are right, and the wording of what a result does not show.
 
-## Appendix F. Numbers of rows P-276 to P-312 (2027-01-01)
+## Appendix F. Numbers of rows P-276 to P-314 (2027-01-01)
 
 Checked by `experiments/G7_techreport_checks/verify_rows_p276_p312_2027-01-01.py` (standard library only; no simulation; writes nothing). It reads the committed files of the checkout and a few older ones with `git show`, works the values out again where the file allows it, looks for the exact words in this report, and lists every number of 4.4.13 to 4.4.18 that no check covers.
 Output: `verify_rows_p276_p312_out_2027-01-01.md` in the same folder.
@@ -2223,7 +2230,8 @@ Output: `verify_rows_p276_p312_out_2027-01-01.md` in the same folder.
 | 4.4.15 | P-307, P-310, P-312 | the scored list, the 30 compiled plans, the gap results of the scored plans and of round 4; the records of the four rounds (longest tour) |
 | 4.4.16 | P-300, P-303, P-311, P-312 | the pre-registration, `run.py` (number of frozen paths, starts, hours), `post_pilot_check.py` (files that move the robot) and `git diff` against round 4 |
 | 4.4.17 | P-271, P-272, P-275, P-283, P-285, P-303, P-312 | the report of aiming, step 3 (`5d75ae6a`); the speed study (`515c8236`) and the risk page (`7af21f45`) of 2026-12-24; the plans |
-| 4.4.13, 4.4.16, 4.4.17 (drift, start) | none yet | the results of D73 (`c5a6530c`): `drift.json`, `margins.json` |
+| 4.4.16 (checks after the freeze) | P-313 | the decision log |
+| 4.4.13, 4.4.16, 4.4.17 (drift, start) | P-314 | the results of D73 (`c5a6530c`): `drift.json`, `margins.json` |
 | 4.5, 4.6 | P-301, P-308, P-309 | the decision log |
 
 Not checked by it: whether the measuring programs are right; the 0.2° of the aiming table's weakness, the 34 to 97 % range and the sentence on the laptop's sleep are read from their pages, not worked out again.

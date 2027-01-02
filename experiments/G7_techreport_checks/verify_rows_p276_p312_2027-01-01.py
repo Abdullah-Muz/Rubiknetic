@@ -88,7 +88,7 @@ LOG = {m[1]: norm(line) for line in read("docs/DECISION_LOG.md").splitlines() if
 PRE = norm(read("experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md"))
 
 
-def log(row, needle, where, *ws):
+def log(row, needle, where=None, *ws):
     """The needle stands in the row, and the words stand in the report."""
     true(f"{row} says: {needle}", norm(needle) in LOG[row], row)
     for w in ws:
@@ -144,6 +144,7 @@ words("4.4.13", f"| largest drift of the other layers | {dr[3]['nontarget_drift_
 words("4.4.13", f"The largest twist, {f2(rot[3]['core_rot_deg'])}°, came in tour {rot[0]}, turn {rot[1]}. Closer still to its limit came the drift of the layers that should stay still: "
       f"{dr[3]['nontarget_drift_deg']:.3f}° of {LD}°, in tour {dr[0]}, turn {dr[1]}, a half turn that also twisted the cube by {f2(dr[3]['core_rot_deg'])}°", s)
 true("the drift is nearer to its limit than the twist, and that turn is a half turn", dr[3]["nontarget_drift_deg"] / LD > rot[3]["core_rot_deg"] / LR and dr[2].endswith("2"), s)
+log("P-314", "0.974 of 1.0 degrees** (s28173, turn t14".replace("**", ""))
 pre("The thinnest judged margin of all is the twist of the core in a turn: 1.776° of 2.0° in PR4", "4.4.13")
 big = {lab: max(v["move"]["nontarget_drift_deg"] for r in REC[lab].values() for v in r["turn_logs"].values()) for lab in ("D10", "PR2", "PR3")}
 words("4.4.13", f"the largest drifts were {f2(big['D10'])}° (D10), {f2(big['PR2'])}° (PR2, a failed tour) and {f2(big['PR3'])}° (PR3)", "records of D10, PR2, PR3")
@@ -356,6 +357,11 @@ j = PRE.index("What makes a pass harder:", i)
 k = PRE.index("Two more changes do not make this run harder", j)
 true("the pre-registration lists eleven and seven", " 11. in a planned-fault tour" in PRE[i:j] and " 12. " not in PRE[i:j] and " 7. the first scored start" in PRE[j:k] and " 8. " not in PRE[j:k], "pre-registration §0 item 12")
 words("4.4.16", "The pre-registration lists eleven (§0 item 12)", "pre-registration §0 item 12")
+log("P-313", "STEP 13: PASS, all three, at the freeze commit")
+log("P-313", "Both runs are the same in all 193,262 steps and all 7 decisions", "4.4.16", "the same in all 193,262 steps and all 7 decisions")
+n13 = [int(x.replace(",", "")) for x in re.search(r"G1 (\d+), G2 (\d+), G3 (\d+), REST ([\d,]+), PLANS (\d+), OFFLINE (\d+) passed", LOG["P-313"]).groups()]
+log("P-313", "0 failed, 0 errors, 0 skipped", "4.4.16", f"the tests: none failed, {sum(n13):,} passed")
+log("P-313", "has quarter turns only, so arm A never aims in it", "4.4.16", "this tour has quarter turns only, so arm A never aims in it")
 pre("(0.68; 10 to 90 % range 0.34 to 0.97;", "4.4.16", "about 2 in 3 that there is none (10 to 90 % range 0.34 to 0.97)")
 n54 = len(Q) + len(aimed)
 true(f"by counting: (53/54) to the power of 34 is {(53 / 54) ** 34:.2f}, to the power of 38.4 {(53 / 54) ** 38.4:.2f}", n54 == 54 and max(u["twist_deg"] for u in aimed) < LR, "reckoned")
@@ -430,7 +436,8 @@ approved = LOG["P-282"][i:LOG["P-282"].index(end, i) + len(end)]
 words("4.4.18", approved, "P-282, word for word")
 true("the pre-registration has the same words", approved in PRE, "pre-registration §5.7")
 open_part = text[text.index("#### 4.4.18 "):text.index("### 4.5 ")]
-true("ten open places, numbered 1 to 10", [int(x) for x in re.findall(r"⟦G4 SCORED (\d+):", open_part)] == list(range(1, 11)), "the report")
+true("nine open places, numbered 2 to 10; place 1 is filled from P-313", [int(x) for x in re.findall(r"⟦G4 SCORED (\d+):", open_part)] == list(range(2, 11)), "the report")
+words("4.4.18", "| 1, filled: checks at the freeze commit | passed, all three (4.4.16) | P-313 |", "P-313")
 left["4.4.18"] = re.sub(r"⟦G4 SCORED \d+:", "~", left["4.4.18"])
 pre("The five planned-fault tours (28135 TF1, 28137 TF2, 28139 TF3, 28141 TF4, 28143 TF5; all c1)", "4.4.18", "five tours, 28135, 28137, 28139, 28141 and 28143")
 words("4.4.18", f"clean: … of {len(clean)}; planned faults: … of {len(faults)}", "scored list")

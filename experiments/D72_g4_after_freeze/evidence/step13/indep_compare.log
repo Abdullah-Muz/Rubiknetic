@@ -1,0 +1,1 @@
+INDEP_COMPARE {"steps_clean": 193262, "steps_poison": 193262, "first_diff_step": null, "decisions_equal": true, "n_decisions": 7, "pass": true}

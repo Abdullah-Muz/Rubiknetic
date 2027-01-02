@@ -291,4 +291,4 @@ none
 - `de4a6f44:experiments/D47_g5_perception/results_step24_r6.json` c6b96f4a92a5303178c46c5eeef559b97c39e7ddb83117b32251a414297ce83b
 - `49c9146c:experiments/D64_scored_plan_checks/results/dev28_gaps_2026-12-27.md` f0b3ac1038bc2e3f15d0a76e968620ddacb7c162c5c373e4ae7f49e38b287dec
 - `49c9146c:experiments/D64_scored_plan_checks/results/dev28_gaps_2026-12-27.json.gz` eae9b230079cf8eab960efe4ee57654889122d398d9b16ff99caead3a1e80631
-- the report itself: 9359151319dbc966a4ae0a00ba13e22669e6bed66e9f11ca152558d2b8d24388
+- the report itself: 1295a1019200c3645e51deb3d56cfe12472c48a618869647c2f8cdaf3414ec71

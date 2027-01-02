@@ -1,0 +1,161 @@
+freeze tests  20270101T194459Z
+repository: /mnt/c/dev/Rubiknetic
+commit: caa08d32bbc847d142f4116644d160e6597dde91
+git status --porcelain (whole tree; read-only, may take minutes on /mnt/c):
+python: /home/fwdev/.venvs/rubiknetic/bin/python (3.12.3)
+environment gates (every process): G2_REQUIRE_SCENE=1 G3_SLOW=1 RUBIKNETIC_SLOW=1 RUBIKNETIC_VERIFY_G2=1 G4_SELFCHECK_REAL_SIM=1
+G4_SELFCHECK_RESULTS=experiments/E9_scored_g4/pilot_r4/run/results G4_SELFCHECK_KEY=PR4/s28173 (patch 03R: key from the ledger, P-200 (3))
+free memory: 13.9 GB
+group G1: 1 files
+    tests/test_scored_m7.py
+group G2: 1 files
+    tests/test_scored_g2.py
+group G3: 6 files
+    tests/test_g3_env.py
+    tests/test_g3_magnets.py
+    tests/test_g3_pilot_analysis.py
+    tests/test_g3_residual.py
+    tests/test_g3_screen.py
+    tests/test_g3_train.py
+group REST: 44 files
+    tests/test_cube_logic.py
+    tests/test_cube_logic_facelets.py
+    tests/test_cube_logic_solver.py
+    tests/test_d12.py
+    tests/test_d26_handoff.py
+    tests/test_d28_carry_stand_gate.py
+    tests/test_d28_compile_batch_allowed.py
+    tests/test_d28_seq_tour_static.py
+    tests/test_d42_carry_fixes.py
+    tests/test_d42_memory_fixes.py
+    tests/test_d45_review_readings.py
+    tests/test_d45_review_readings_2.py
+    tests/test_d45_review_switch.py
+    tests/test_d45_score_options.py
+    tests/test_edge_profile.py
+    tests/test_freeze_groups.py
+    tests/test_g4_check_plans.py
+    tests/test_g4_criteria.py
+    tests/test_g4_fault_analysis.py
+    tests/test_g4_frames.py
+    tests/test_g4_handoff_pose.py
+    tests/test_g4_judges_agree.py
+    tests/test_g4_opened_files.py
+    tests/test_g4_plan_provenance.py
+    tests/test_g4_real_scored_list.py
+    tests/test_g4_round4.py
+    tests/test_g4_scored_list.py
+    tests/test_g4_selfcheck.py
+    tests/test_g4_verdict.py
+    tests/test_m1_physics_smoke.py
+    tests/test_m2_harness.py
+    tests/test_magnets.py
+    tests/test_magnets_composite.py
+    tests/test_rl_ledger.py
+    tests/test_scored_g4_runner.py
+    tests/test_scored_harness.py
+    tests/test_scored_m4.py
+    tests/test_scored_m5.py
+    tests/test_scored_m6.py
+    tests/test_verify_g3.py
+    tests/test_verify_g4.py
+    tests/test_verify_tools.py
+    experiments/D36_pilot_report/test_pr2_progress.py
+    experiments/E9_scored_g4/test_fill_rev3_pilot.py
+group PLANS: 2 files
+    experiments/D64_scored_plan_checks/test_d64_plan_checks.py
+    experiments/E9_scored_g4/test_fill_scored_trials.py
+group OFFLINE: 3 files
+    experiments/D36_pilot_report/test_report.py
+    experiments/D36_pilot_report/test_pr2_report.py
+    tests/test_d45_inject.py
+env reads found in test files: D51_X_DIAGNOSTIC_IMPORT_OK, D64_CODE, G2_REQUIRE_SCENE, G3_RUN_DIR, G3_SLOW, G4_SELFCHECK_KEY, G4_SELFCHECK_REAL_SIM, G4_SELFCHECK_RESULTS, KIT_CALLS, KIT_CHECK_RC, RUBIKNETIC_SLOW, RUBIKNETIC_VERIFY_G2, X
+test files outside testpaths, not part of 'all tests' (P-190; listed, not run):
+    experiments/D13_rest_slip_mechanism/tests/test_d13.py
+    experiments/D14_noslip_rest_rehearsal/tests/test_d14.py
+    experiments/D14_noslip_rest_rehearsal/tests/test_d14s2.py
+    experiments/D14_noslip_rest_rehearsal/tests/test_d14s3.py
+    experiments/D15_rounded_edges/tests/test_d15_r1.py
+    experiments/D15_rounded_edges/tests/test_d15_r2.py
+    experiments/D15_rounded_edges/tests/test_d15_r3.py
+    experiments/D15_rounded_edges/tests/test_d15_r4.py
+    experiments/D28_g4_planner/logs/test_near.py
+    experiments/D50_tour_gif/test_make_tour_gif.py
+    experiments/D51_pr2_rca/option_tests/test_a2_check.py
+    experiments/D51_pr2_rca/probes/test_probes_t5t7_filler.py
+    experiments/D51_pr2_rca/test_analyse_replay_q4.py
+    experiments/D51_pr2_rca/test_check_predictions.py
+    experiments/D51_pr2_rca/test_check_predictions_t5_t7.py
+    experiments/D51_pr2_rca/test_fill_brief.py
+    experiments/D51_pr2_rca/test_replay_pr2_t2.py
+    experiments/D51_pr2_rca/test_run_offline.py
+    experiments/D51_pr2_rca/test_x_t18_variants.py
+    experiments/D52_receive_squaring/test_a2_match.py
+    experiments/D56_g4_round3/test_d56.py
+    experiments/D69_g6_after_round4/test_d69.py
+    experiments/E9_scored_g4/fault_smoke_d3/test_fault_smoke_d3.py
+    experiments/E9_scored_g4/patches/freeze_commit/test_fill_check.py
+    experiments/E9_scored_g4/patches/r4/test_prereg_text.py
+    experiments/E9_scored_g4/pilot_r3/test_kit.py
+    experiments/E9_scored_g4/pilot_r4/test_kit.py
+    experiments/E9_scored_g4/test_pr2_mem_threshold.py
+    experiments/E9_scored_g4/test_run_scored.py
+    experiments/E9_scored_g4/test_seed_search.py
+    experiments/ER9_anchored_core_layouts/tests/test_er9g_run.py
+    experiments/ER9_anchored_core_layouts/tests/test_er9g_static.py
+    experiments/ER9_anchored_core_layouts/tests/test_er9g_v3turn.py
+    experiments/ER9_anchored_core_layouts/tests/test_er9g_writeup.py
+    experiments/G3_env/deps_probe/test_asym_ac.py
+    experiments/G7_ablations/test_existing_evidence.py
+    experiments/P2_robot_model/test_model.py
+preconditions (a missing one makes tests skip or fail):
+    [ok] robot model (G2 scene tests; G2_REQUIRE_SCENE)
+    [ok] magnet near-field tables (test_scored_m7::test_counts, test_scored_m5)
+    [ok] rl group module gymnasium (G3 group)
+    [ok] rl group module stable_baselines3 (G3 group)
+    [ok] rl group module torch (G3 group)
+    [ok] selfcheck record /mnt/c/dev/Rubiknetic/experiments/E9_scored_g4/pilot_r4/run/results/PR4/s28173.json (G4_SELFCHECK_REAL_SIM)
+=== group G1: 1 files, start 2027-01-01T19:45:57Z
+  | ...................................                                      [100%]
+  | 35 passed in 369.14s (0:06:09)
+=== group G1: pytest exit 0, end 2027-01-01T19:52:38Z
+=== group G2: 1 files, start 2027-01-01T19:52:38Z
+  |   /mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  |     m = parent.compile()
+  | 
+  | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+  | 63 passed, 3 warnings in 184.22s (0:03:04)
+=== group G2: pytest exit 0, end 2027-01-01T19:56:01Z
+=== group G3: 6 files, start 2027-01-01T19:56:01Z
+  |   /mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  |     m = parent.compile()
+  | 
+  | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+  | 92 passed, 3 warnings in 2890.01s (0:48:10)
+=== group G3: pytest exit 0, end 2027-01-01T20:47:58Z
+=== group REST: 44 files, start 2027-01-01T20:47:58Z
+  |   /mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  |     m = parent.compile()
+  | 
+  | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+  | 2328 passed, 2 warnings in 9262.23s (2:34:22)
+=== group REST: pytest exit 0, end 2027-01-01T23:29:29Z
+=== group PLANS: 2 files, start 2027-01-01T23:29:29Z
+  | ........................................................................ [ 69%]
+  | ................................                                         [100%]
+  | 104 passed in 235.89s (0:03:55)
+=== group PLANS: pytest exit 0, end 2027-01-01T23:33:25Z
+=== group OFFLINE: 3 files, start 2027-01-01T23:33:25Z
+  | ........................................................................ [ 34%]
+  | ........................................................................ [ 68%]
+  | .................................................................        [100%]
+  | 209 passed in 158.00s (0:02:38)
+=== group OFFLINE: pytest exit 0, end 2027-01-01T23:36:04Z
+junit_G1: 35 passed, 0 failed, 0 errors, 0 skipped (35 tests)
+junit_G2: 63 passed, 0 failed, 0 errors, 0 skipped (63 tests)
+junit_G3: 92 passed, 0 failed, 0 errors, 0 skipped (92 tests)
+junit_REST: 2328 passed, 0 failed, 0 errors, 0 skipped (2328 tests)
+junit_PLANS: 104 passed, 0 failed, 0 errors, 0 skipped (104 tests)
+junit_OFFLINE: 209 passed, 0 failed, 0 errors, 0 skipped (209 tests)
+FREEZE TESTS: PASS (0 failed, 0 errors, 0 skipped in every group)
+FREEZE TESTS RESULT: PASS; log folder: /home/fwdev/g4_scored_prep/step13/freeze_tests

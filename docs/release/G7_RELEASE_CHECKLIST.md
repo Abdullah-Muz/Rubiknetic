@@ -6,7 +6,7 @@
 
 | # | Open item | Who | Waits for |
 |---|---|---|---|
-| 1 | Checks at the freeze commit, five practice tours with planned faults, the scored run of G4, its report and sign-off | user for each start; work for the rest | **G4** |
+| 1 | ~~Checks at the freeze commit~~ (passed, P-313); five practice tours with planned faults, the scored run of G4, its report and sign-off | user for each start; work for the rest | **G4** |
 | 2 | May the 35 missing files be published? (question 1) | **user decision** | the answer of UFACTORY, if asked |
 | 3 | The one pad measure taken from a drawing without a licence (question 2) | **user decision** | – |
 | 4 | Three short texts in `NOTICE` (question 3) | **user decision**, then work (minutes) | the creator's name on GrabCAD, which only a logged-in person can read |
@@ -14,13 +14,13 @@
 | 6 | Where the release goes, what it is called, who uploads (question 5) | **user decision** | – |
 | 7 | When: now, or after G4 (question 6) | **user decision** | – |
 | 8 | How the gate's point "compared with learning" is met (question 7) | **user decision** | – |
-| 9 | Fill the ten marked places `⟦G4 SCORED …⟧` of [the technical report](../G7_TECH_REPORT_DRAFT.md) (section 4.4.18) | work | **G4** |
+| 9 | Fill the nine marked places `⟦G4 SCORED …⟧` of [the technical report](../G7_TECH_REPORT_DRAFT.md) (section 4.4.18) | work | **G4** |
 | 10 | Package of the 35 files: build for real, try in a fresh clone (V1); then the install page, `CITATION.cff`, tag | work prepares, **user** publishes | items 2, 3, 6 |
 | 11 | Clean installation: make the environment from the lock file and run the guide on a second computer or a new system (G7-5) | work; **user** names the computer | item 10 for a simulation; nothing for the checks of the records |
 | 12 | A person reads the technical report; all reviews so far were made by AI assistants | **user** finds the person | – |
 | 13 | G5 and G6 | not started as gates | **G4** |
 
-**Done since the last state:** the guide was followed word for word in a new clone from GitHub for G1 to G4's fourth round; three stumbles found and repaired (`../REPRODUCE.md`, updates of 2027-01-01). The technical report goes up to P-312 and a program compares its new numbers with their sources. The `g7-*` branches are looked through (section 5).
+**Done since the last state:** the guide was followed word for word in a new clone from GitHub for G1 to G4's fourth round; three stumbles found and repaired (`../REPRODUCE.md`, updates of 2027-01-01). The technical report goes up to P-314 and a program compares its new numbers with their sources. The `g7-*` branches are looked through (section 5).
 
 ## Questions for the user
 
@@ -60,7 +60,7 @@ None of these has been answered. The recommendation is the writer's (`PROPOSAL`)
 | **Classical control compared with learning under equal conditions** | **there is no trained and evaluated policy.** G3 closed as neutral (P-166) | question 7 | user |
 | No graphics card needed; limits of speed reported | everything runs on the processor; numbers for G1 to G4's pilots are in the report | numbers for the scored run, G5 and G6; how several runs at once slow each other down (G7-7) | assistant, after those gates |
 | Licences and the puzzle's name | audit and drafts done | questions 1 to 3 | user |
-| Report with negative and uncertain results | draft up to P-312, places for the scored result marked | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
+| Report with negative and uncertain results | draft up to P-314, places for the scored result marked | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
 
 **Not blocking, but to be said in the release:** nobody has rebuilt the robot model from scratch or repeated a simulation on another machine; the installation was not tried on a clean one; four replay files (199 MB) could go with the package (`../REPRODUCE.md` §7.3). Two limits of the robot's maker are not kept, and today's robot fails one known tour (technical report, 4.4.17). Two narrow margins were noticed only after the freeze, the drift of the other layers and the cube's place at the start (D73); the chance of at least one turn beyond the limit of drift or twist in the 20 clean tours is about 1 in 3.
 
