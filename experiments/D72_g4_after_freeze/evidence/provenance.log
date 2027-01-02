@@ -1,0 +1,18 @@
+P-311: recheck of the 30 plans. Start Fri Jan  1 06:00:42 EST 2027
+looking for changed files (can take some minutes)
+commit 52df3ff8be38d272c33faa0a7b9950d57554d8ae
+35 of 35 files are there and correct.
+The robot simulations and the full input check (tools/verify_g2.py) have all their files.
+59275bdcec68accd0812a3507b4bf3ffd1381b8d35ca8d28850496639124a935  gap_check.py
+ace167e27877ab0b38344f874e6c5b0cc93fdd71b46d393db7173560272734c4  gap_measure.py
+b8865d1993e7b5e5b79ea5d2059cc571474040e6597deb2ac09907082c97353f  plan_table.py
+ebe5449afab9fa8666f9ffb78af1149e3696cac8f432fd0e1b02efde121ed961  all three
+cc990053f9c203e4286caedfed27dd4a9c48cf145dbd27823300c5a25535a27d  experiments/E9_scored_g4/scored_trials.json
+1b97864a1e1e77e3e561f85ffdf1e611ae827e42f382b78797db8664b915e1fd  experiments/D64_scored_plan_checks/results/scored_g4_gaps.json
+607f0820ce1b63858b27f9a0b945a5c135817a0405528e707c40c8cd7300cc0e  experiments/D64_scored_plan_checks/results/scored_g4_first_list.json
+RECHECK START Fri Jan  1 06:09:58 EST 2027. It prints nothing until it ends (about 7 hours).
+plan_provenance: 30/30 match; 0 problem(s); OK
+RECHECK END exit 0 Fri Jan  1 11:27:13 EST 2027
+-rw-r--r-- 1 fwdev fwdev 24060 Jan  1 11:27 /home/fwdev/g4_scored_prep/provenance_report.json
+94196cd88b116918245c90088168297ac0d3b80065748e091ef9277530d14aa5  /home/fwdev/g4_scored_prep/provenance_report.json
+WINDOW END Fri Jan  1 11:27:13 EST 2027

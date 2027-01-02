@@ -5,7 +5,7 @@ of magnet forces (§0.2). A release package with them is planned, not published.
 
 | You want to | Possible today? | What you need | Section |
 |---|---|---|---|
-| **Check the results from the records** (G1, G2, G3, pilots D10, PR2 and PR3) | **Yes.** Two things stay open without the 35 files: whether these files are the original ones, and the overall "integrity holds" of the G4 pilots, which reads INVALID | Python 3.12 and the locked packages; 150 MB of memory, 2.1 GB for G1. For G2, G3 and G4 a clone of 1.2 GB is enough (§0.1) | §0.3, §0.6, §0.7 |
+| **Check the results from the records** (G1, G2, G3, pilots D10, PR2, PR3 and PR4) | **Yes.** Two things stay open without the 35 files: whether these files are the original ones, and the overall "integrity holds" of the G4 pilots, which reads INVALID | Python 3.12 and the locked packages; 150 MB of memory, 2.1 GB for G1. For G2, G3 and G4 a clone of 1.2 GB is enough (§0.1) | §0.3, §0.6 to §0.8 |
 | **Repeat a simulation of the cube alone** (G1) | In principle; not shown on a clean machine | the locked packages and the magnet table, rebuilt in about 8 min; equal physics is expected, equal bytes are not | §0.2, §5.3 |
 | **Repeat a simulation with the robot arms** (G2, G4) | **Not with the clone alone** | the magnet table and the robot model | §5.1, §5.2 |
 | **Rebuild the robot model** | In principle; **nobody has done it from scratch and compared the result** | two public UFACTORY sources at fixed versions, two packages outside the lock (trimesh, pycollada), two scripts of this repository | §1.4 |
@@ -33,6 +33,8 @@ third-party notices, checklist, citation draft; nothing released). §0.7 covers 
 **Update (2026-12-24, stranger check):** every command of §0.3 and §0.6 that needs no simulation was run in a new public
 clone of `main` `49cac47`. §7.1 has the results and the
 corrections made here.
+**Update (2027-01-01, G4 freeze):** G4's rules are frozen (P-312); the scored run has not been flown. §0.8 has the fourth
+pilot and what the freeze changed in the printed output of the four pilots.
 
 **Labels** (as in `CLAUDE.md`):
 - `FACT`: read from a committed file or record, or measured on 2026-12-10 (sections 1-8) or 2026-12-19 (section 0) as
@@ -53,8 +55,8 @@ What it does:
   without simulation.
 - It re-counts the numbers behind G3's closure (B0 24/33, pilot 1 7/33 and 12/33, pilot 2 22/33, fixed/broken pairs,
   the P-155 Stop) from the committed G3 records, without simulation. G3 is closed neutral (P-166), not passed.
-- It re-judges G4 tour records with its own code (`tools/verify_g4.py`). The committed G4 runner records are the D10
-  pre-freeze pilot (6 smoke tours, P-193) and the PR2 pilot (10 smoke tours, P-207; §0.6): **unscored pilot records only; scored G4 not yet run.**
+- It re-judges G4 tour records with its own code (`tools/verify_g4.py`). The committed G4 runner records are those
+  of four pilots: D10 (6 smoke tours, P-193), PR2 (10, P-207; §0.6), PR3 (10, P-223; §0.7) and PR4 (10, P-287; §0.8): **unscored pilot records only; scored G4 not yet run.**
 - Nothing about G3-G6 here is a gate result.
 
 Checks behind this section (`FACT`, 2026-12-19, branch `g7-repro-guide` at `main` `da155ab`):
@@ -441,6 +443,22 @@ $PY -B $T/experiments/D58_pr3_rca/check_pr3_readings.py --records $R/run/results
 - The 35 absent files are the ones of §0.2, with the same SHA-256 as for PR2: one release package serves all three pilots.
 - That the files `PILOT_DONE` and the three start logs exist does not show when the run ended; see the end line in `start3.log`.
 
+### 0.8 PR4, and the four pilots since the freeze (`FACT`, 2027-01-01; records only)
+
+The fourth pilot (PR4: ten tours, seeds 28173-28182, one-layer receives only) is an UNSCORED smoke run, never a G4 verdict. It passed 10 of 10 without an exception (P-287, P-288). Run in a new local clone at the freeze commit `caa08d32`; nothing was simulated.
+
+```bash
+R=$PWD/experiments/E9_scored_g4/pilot_r4
+$PY -B tools/g4_criteria_dump.py --results $R/run/results > /tmp/pr4_dump.json && cmp /tmp/pr4_dump.json experiments/D36_pilot_report/results/pr4_pilot_final_criteria_dump.json
+$PY -B tools/verify_g4.py --results $R/run/results --trials $R/trials.json --compare /tmp/pr4_dump.json
+```
+
+`cmp` prints nothing: byte-identical. `verify_g4.py`: exit 0, PASS 10/10, 10 of 10 tours agree; 45 input files tracked and unchanged; 16 of 51 artifacts hashed, 35 absent; 17 s, 59 MB. The D36 report was not run again.
+
+**What the freeze changed in the output** (the same commands for D10, PR2 and PR3, same clone: exit 0, the same tours pass, both programs agree):
+- The frozen list has 97 paths; 13 (D10), 18 (PR2, PR3) and 16 (PR4) of a pilot's own list have changed since its launch. A pilot reports that and does not judge it.
+- A tour that stopped is now also given the cause behind the stop (P-202 (2)). So PR2's s28153 reads CONTACT_SLIP instead of OTHER, and the dump of PR2 is no longer byte-identical to the one of §0.6; only this word differs. PR3's dump is unchanged.
+
 ---
 
 ## 1. Environment
@@ -728,8 +746,8 @@ are under `experiments/G3_env/`.
 - G3's later B1c and stress-region numbers (P-162-P-166) are outside this tool.
 
 ### 4.4 G4 tour records: `tools/verify_g4.py` (added 2026-12-19; pilot records only; scored G4 not yet run)
-G4 has no verdict yet: the pre-registration is a draft not in force and the scored run has not started. The
-committed G4 runner records are the PR2 pilot (10 smoke tours, §0.6) and the D10 pre-freeze pilot (6 smoke tours 28145-28150 at `e3fa63b`, recorded as a
+G4 has no verdict yet: the pre-registration is in force since 2027-01-01 (P-312), the scored run has not started. The
+committed G4 runner records are the pilots PR2, PR3 and PR4 (10 smoke tours each, §0.6 to §0.8) and the D10 pre-freeze pilot (6 smoke tours 28145-28150 at `e3fa63b`, recorded as a
 negative feasibility result, P-193). `tools/verify_g4.py` is the records-only re-check that SR-7 of
 `docs/G4_SCORED_RUN_REHEARSAL_2026-12-19.md` (branch `g4-postpilot-prep`) found missing. Command, expected output and
 runtime: §0.3.
@@ -791,7 +809,7 @@ tour), Appendix A reason `OTHER`:
 - Not re-implemented: the P4 carry-loss rule's per-sample decisions (no record field holds the samples), the I1 witness
   decision (no threshold field), the reported-only carry displacement and RCA trigger, per-turn and per-handoff
   maxima, the §3.4 list rules (`scored_list.py`), and the §7.6 bitwise re-run (simulation).
-- Written from the revision-3 candidate, which is not in force; if the frozen text differs, the tool must be reviewed.
+- Written from the revision-3 candidate. It was brought in line with the final text before the freeze and is frozen with it, as the second judge (P-297, P-300 (4)).
 - Fault-tour checks have been exercised only on synthetic tampers and on development fault records that fail 5.1
   anyway; no runner fault record exists yet.
 - 35 of the 47 D10 manifest artifacts are git-ignored and absent from this worktree, so they were not hashed.
@@ -906,11 +924,11 @@ if __name__ == "__main__":
 | [`experiments/D31_rl_qualification/`](../experiments/D31_rl_qualification/README.md) | RL-qualification ledger over committed records (P-168 R-3) | `results/ledger_2026-12-10.json` | `python -B experiments/D31_rl_qualification/ledger.py --out OUT.json`. **Verified 2026-12-10** with `--out` in a scratch folder: identical to the committed JSON; 17 s, 64 MB. **On a public clone (2026-12-23) one entry differs:** the "edge-6 check" lists 1 carry instead of 6, because it reads compiled plans in the git-ignored `D28_g4_planner/results/compiled/batch*/`. The tool gives no warning. All rate rows are equal. |
 
 Two more places to look:
-- G4 scored work is a draft that is not in force (`experiments/E9_scored_g4/`). Its pilot folder `pilot_d10/` holds no
+- G4's scored test is frozen and not flown (`experiments/E9_scored_g4/`, P-312). Its pilot folders `pilot_*/` hold no
   gate result.
 - G3 was closed as a neutral comparison (P-166). Its records are under `experiments/G3_env/`.
   `tools/verify_g3.py` re-counts the closure numbers from them (§4.3).
-- `tools/verify_g4.py` re-judges G4 runner records (§4.4); the D10, PR2 and PR3 pilot records are committed.
+- `tools/verify_g4.py` re-judges G4 runner records (§4.4); the D10, PR2, PR3 and PR4 pilot records are committed.
 
 ---
 

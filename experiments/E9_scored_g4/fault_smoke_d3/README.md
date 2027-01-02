@@ -9,7 +9,8 @@
 | File | What |
 |---|---|
 | `RUN_CARD.md` | how it is started, step by step; the row that is needed |
-| `D3_READINGS_BEFORE_RUN.md` | how each result is read and what it means; which questions the user has answered (1 and 6, P-300) and which are open (2, 3, 4, 5, 7) |
+| `D3_READINGS_BEFORE_RUN.md` | how each result is read and what it means; which questions are answered (1 and 6, P-300; 4 and 5, the frozen text) and which are open (2, 3, 7, 8) |
+| `stand_in/compile_here.py` | made-up compiler for the dry run of `compile_plans.sh` (2027-01-01: limit for a silent compiler, own error told apart from the plan gate) |
 | `LOG_ROW_DRAFT.md` | the question to the user and the two rows, ready but for freeze commit, date and answer |
 | `approval.py` | the two rows that can let D-3 fly: the draft letter by letter, one of a short list of answers, and no later line about the same matter (a test tries every row of the log) |
 | `frozen_check.py` | nothing frozen, no judge and no report program differs from the freeze commit; nothing that moves the robot differs from round 4's launch commit; Python, MuJoCo, NumPy and SciPy are round 4's. **Stricter than decided** (P-201 (1): the robot's paths only): question 7 of the readings page |

@@ -6,7 +6,7 @@
 
 | What | State |
 |---|---|
-| A stranger can check our results | G1, G2, G3 and all three G4 pilots (D10, PR2, PR3) end as documented in a new public clone; same laptop, existing Python environment ([`../REPRODUCE.md`](../REPRODUCE.md) §0.7, §7.1) |
+| A stranger can check our results | G1, G2, G3 and the G4 pilots D10, PR2 and PR3 end as documented in a new public clone, PR4 in a local clone at the freeze; same laptop, existing Python environment ([`../REPRODUCE.md`](../REPRODUCE.md) §0.7, §0.8, §7.1) |
 | Small download | 1.2 GB for G2, G3 and G4 instead of more than 5 GB; tested; about 1.1 GB more with G1 (§0.1 there) |
 | Files that were missing without a reason | 255 compiled plans and 1,329 G3 records are committed; stated counts repeated from a clone (§7.3 there) |
 | Package tools for the 35 files | built and reviewed three times, last findings K1 to K7 repaired: 296 tests passed and dry run 35 of 35 on 2026-12-24. **Never run for real** |
@@ -16,7 +16,7 @@
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand was **not decided** on recorded turns (P-256) and gave less twist in ten new development tours; 9 of 10 whole tours would have passed G4's own rules (P-271; the size of the gain is uncertain, P-275). Whether it goes into G4 is the user's decision and is open. The final test with the present program is not being prepared now (P-257). The freeze and the scored run are open (U-R10) | user |
+| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand was **not decided** on recorded turns (P-256) and gave less twist in ten new development tours; 9 of 10 whole tours would have passed G4's own rules (P-271; the size of the gain is uncertain, P-275). With aiming and a more patient drop check round 4 passed 10 of 10 (P-287, unscored), and rules and robot program are frozen since 2027-01-01 (P-312). The planned-fault practice tours and the scored run have not been flown (U-R10) | user |
 | 2 | ~~The branches `g7-repro-guide` and `g7-stranger-test` are not on `main`.~~ Done with the merge that brought this page to `main`: plans, records, the corrected guide and the link in the README | – |
 | 3 | **Licence questions,** below | user |
 | 4 | **Channel, version name, notice text, trial of the package** (U-R1, U-R2, U-R6, U-R3) | user |
@@ -26,7 +26,7 @@
 
 | The gate asks for | Today | Still missing | Who |
 |---|---|---|---|
-| Before it: G4, G5 and G6 have an outcome ([phase plan](../../phases/PHASE_7_EVALUATION.md): "G6 integrated solver evaluated") | **G4:** three practice rounds, nothing scored, no sign-off. **G5 and G6:** development only, not started as gates; no solve was ever tried | the scored runs and the user's sign-off of each gate. If G7 is to be judged without G5 or G6, the plan must be changed first | user |
+| Before it: G4, G5 and G6 have an outcome ([phase plan](../../phases/PHASE_7_EVALUATION.md): "G6 integrated solver evaluated") | **G4:** four practice rounds, rules frozen (P-312), nothing scored, no sign-off. **G5 and G6:** development only, not started as gates; no solve was ever tried | the scored runs and the user's sign-off of each gate. If G7 is to be judged without G5 or G6, the plan must be changed first | user |
 | Locked versions, documented environment and hardware | lock file, guide (`../REPRODUCE.md` §0.1, §1); the automatic tests install from the lock | the two mesh tools for the robot model are outside the lock | assistant |
 | **Demonstration and commands tried from a clean environment** | the commands that check results ran in new public clones, on this laptop only. **No demonstration can run from a clone:** it needs the 35 files | the package, after the licence answer; then the demonstration, the checks and one simulation on a clean installation or a second computer (G7-5) | user for licence and computer, assistant for the rest |
 | **Classical control compared with learning under equal conditions** | **there is no trained and evaluated policy.** G3 closed as neutral (P-166), because no tested task left the improved classical controller enough failures to learn from | the user's decision how this point is met (**G7-1**): change the point to "compare where a skill qualifies, otherwise report the screening and the neutral result" (recommended there), train on a new task, or leave it open | user |
@@ -73,7 +73,7 @@ Steps that need the user's own accounts (tag push, release, upload, DOI) stay wi
 | U-R7 | **Archive format and name** | `rubiknetic-artifacts-<VERSION>.tar.gz`, made by the builder itself; another | as built, with its `.sha256` file | step 6 |
 | U-R8 | **`CITATION.cff`** (RELEASE_READINESS D9) | adopt `CITATION_DRAFT.cff` at the root in the tagging commit; edit; skip | adopt after filling title, version and date; remove the superseded `docs/CITATION_DRAFT.cff` | step 4 |
 | U-R9 | **Option B** (a reported artifact-skip mode) | `report.py` patch only (not a frozen path); also the `verdict.py` patch (G4 frozen; P-213: not approved) | at most the `report.py` patch; do **not** apply the `verdict.py` patch (it makes PR2 INVALID through `code_problems`; proposal §3 B) | none |
-| U-R10 | **What the release reports** | the pilots only (all unscored: D10 2/6; PR2 FAIL 7/10, P-207; PR3 10/10, PASS only under exception V8, accepted on these terms, P-223); or wait for scored G4 | wait for G4's outcome; decide before U-R2. If PR3 records are included, run the bundle dry run on PR3's manifest (step 3) and fill `../REPRODUCE.md` §0.7 | steps 3, 11 |
+| U-R10 | **What the release reports** | the pilots only (all unscored: D10 2/6; PR2 FAIL 7/10, P-207; PR3 10/10, PASS only under exception V8, accepted on these terms, P-223; PR4 10/10, P-287); or wait for scored G4 | wait for G4's outcome; decide before U-R2. If PR3 records are included, run the bundle dry run on PR3's manifest (step 3) and fill `../REPRODUCE.md` §0.7 | steps 3, 11 |
 | U-R11 | **Paper and acknowledgments** (P-213 (3)): GrabCAD creator's name (NOTICE gap L2), acknowledgment wording | – | not needed for the bundle (no GrabCAD material); needed before the paper cites the release | none for the bundle |
 | U-R12 | **Who publishes** | the user by hand; the assistant on explicit instruction with the account and repository named | the user | steps 9-12 |
 

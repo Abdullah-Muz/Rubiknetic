@@ -1,6 +1,6 @@
 # README update draft after the PR2 result (2026-12-20)
 
-> **Status note (2026-12-22, docs-status-sync):** superseded by `README_UPDATE_FINAL_2026-12-20.md` and then by the README on `main`. Its "second and last pre-freeze pilot" wording no longer holds: PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3.
+> **Status note (2026-12-22, docs-status-sync):** superseded by `README_UPDATE_FINAL_2026-12-20.md` and then by the README on `main`. Its "second and last pre-freeze pilot" wording no longer holds: PR2 failed 7/10 (P-207); P-209 raised the pre-freeze round cap to 3 and PR3 (10 fresh tours, c1 one-layer receives only, 10 of 10 to pass) is the final round (P-209 to P-212); the replays are deferred until after PR3. **Update 2027-01-01:** rounds 3 and 4 passed 10 of 10 (unscored; round 3 only under an exception; P-223, P-287), and G4's rules and robot program are frozen (P-312). The scored run has not been flown; G4 is not passed.
 
 > **DRAFT for the coordinator; not applied.** Exact replacement text for the sections of `main:README.md` (at
 > `ddeab60`, identical to `41e2d56` for this file) that mention the G4 round-2 pilot (PR2). Apply to `main` only after

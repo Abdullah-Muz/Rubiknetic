@@ -1,0 +1,166 @@
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+........................                                                 [100%]
+=============================== warnings summary ===============================
+tests/test_g4_criteria.py::test_real_records_run_without_exceptions
+  /mnt/c/dev/Rubiknetic/tests/test_g4_criteria.py:1986: UserWarning: G4 criteria on committed development records (UNSCORED; reported, not asserted):
+    faultpilot/tour_28135_c1_TF1.json: kind=TF1 pass=False failures=19 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 2, '[8 thresholds]': 2, '[5.5 S6]': 2, '[5.5 S6 / 5.3 handoff-pose]': 3, '[5.5 S6 / 5.4 ops-completed]': 2, '[5.5 S6 / 5.4 final-state]': 2, '[5.2 state]': 1}
+        [5.1 ops-recorded] stop_after = 3 cuts the plan (12 handoffs)
+        [5.1 ops-recorded] ops_completed 6 of 21 planned, no SAFE_STOP
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.5 S6] FAIL: ['later_turns_pass_5.2_raw']
+        [5.5 S6 / 5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.4 ops-completed] 6 of 21 planned operations
+        [5.5 S6 / 5.4 ops-completed] handoffs_completed 3 of 12 planned
+        [5.5 S6 / 5.4 final-state] observed moves ['U2', 'R'] do not form a 6-move sequence
+    faultpilot/tour_28136_straddle_TF1.json: kind=TF1 pass=False failures=22 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 2, '[8 thresholds]': 2, '[5.5 S6]': 1, '[5.5 S6 / 5.3 contacts]': 2, '[5.5 S6 / 5.3 handoff-pose]': 5, '[5.5 S6 / 5.4 ops-completed]': 2, '[5.5 S6 / 5.4 final-state]': 2, '[5.2 state]': 1}
+        [5.1 ops-recorded] stop_after = 5 cuts the plan (14 handoffs)
+        [5.1 ops-recorded] ops_completed 8 of 27 planned, no SAFE_STOP
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.5 S6] FAIL: ['no_judged_contact']
+        [5.5 S6 / 5.3 contacts] phase C2_carry: robot_stand = 1
+        [5.5 S6 / 5.3 contacts] phase C2_carry#2: robot_stand = 1
+        [5.5 S6 / 5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.3 handoff-pose] handoff 5 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.5 S6 / 5.4 ops-completed] 8 of 27 planned operations
+        [5.5 S6 / 5.4 ops-completed] handoffs_completed 5 of 14 planned
+        [5.5 S6 / 5.4 final-state] observed moves ['L2'] do not form a 6-move sequence
+    faultpilot/tour_28137_c1_TF2.json: kind=TF2 pass=False failures=13 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.2 state]': 1, '[5.3 handoff-pose]': 4}
+        [5.1 ops-recorded] stop_after = 7 cuts the plan (14 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    faultpilot/tour_28138_straddle_TF2.json: kind=TF2 pass=False failures=13 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.2 state]': 1, '[5.3 handoff-pose]': 4}
+        [5.1 ops-recorded] stop_after = 7 cuts the plan (14 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    faultpilot/tour_28139_c1_TF3.json: kind=TF3 pass=False failures=11 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.2 state]': 1, '[5.3 handoff-pose]': 2}
+        [5.1 ops-recorded] stop_after = 5 cuts the plan (10 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    faultpilot/tour_28140_straddle_TF3.json: kind=TF3 pass=False failures=16 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.2 state]': 1, '[5.3 contacts]': 1, '[5.3 handoff-pose]': 6}
+        [5.1 ops-recorded] stop_after = 9 cuts the plan (14 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 contacts] pre-fault phase C2_carry#2: robot_stand = 1
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 5 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 6 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    faultpilot/tour_28141_c1_TF4.json: kind=TF4 pass=False failures=13 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.2 state]': 1, '[5.3 handoff-pose]': 4}
+        [5.1 ops-recorded] stop_after = 7 cuts the plan (12 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    faultpilot/tour_28142_straddle_TF4.json: kind=TF4 pass=False failures=15 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.2 state]': 1, '[5.3 handoff-pose]': 6}
+        [5.1 ops-recorded] stop_after = 9 cuts the plan (14 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 5 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 6 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    faultpilot/tour_28143_c1_TF5.json: kind=TF5 pass=False failures=14 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.5 TF5-latency]': 1, '[5.5 S1]': 1, '[5.2 state]': 1, '[5.3 contacts]': 1, '[5.3 handoff-pose]': 2}
+        [5.1 ops-recorded] stop_after = 5 cuts the plan (14 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.5 TF5-latency] NOT_CHECKABLE: the tour was not stopped by a TF5 rule ['A7d', 'A2/I1 failed (A separated)'] (safe_stop {'k': 3, 'op': 5, 'reason': 'A2/I1 failed', 't': 
+        [5.5 S1] FAIL: ['rule_A7d_or_A2/I1_A_separated', 'A7d_result_drop_at_fault_handoff', 'no_retry_at_fault_handoff']
+        [5.3 contacts] pre-fault phase C2_carry: robot_stand = 1
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    faultpilot/tour_28144_straddle_TF5.json: kind=TF5 pass=False failures=11 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 1, '[8 thresholds]': 2, '[5.2 state]': 1, '[5.3 handoff-pose]': 2}
+        [5.1 ops-recorded] stop_after = 5 cuts the plan (14 handoffs)
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+    s4_regress/tour_28129_straddle.json: kind=clean pass=False failures=21 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 2, '[8 thresholds]': 2, '[5.2 state]': 3, '[5.3 handoff-pose]': 5, '[5.4 ops-completed]': 2, '[5.4 final-state]': 2}
+        [5.1 ops-recorded] stop_after = 5 cuts the plan (10 handoffs)
+        [5.1 ops-recorded] ops_completed 10 of 19 planned, no SAFE_STOP
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 5 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.4 ops-completed] 10 of 19 planned operations
+        [5.4 ops-completed] handoffs_completed 5 of 10 planned
+        [5.4 final-state] observed moves ['U', "R'", "B'"] do not form a 6-move sequence
+    s4_regress/tour_29899_c1.json: kind=clean pass=False failures=22 {'[5.1 numerical]': 1, '[5.1 model-audit]': 1, '[5.1 magnets]': 1, '[5.1 t0-solved]': 2, '[5.1 ops-recorded]': 2, '[8 thresholds]': 2, '[5.2 state]': 3, '[5.3 handoff-pose]': 5, '[5.4 ops-completed]': 2, '[5.4 sequence]': 1, '[5.4 final-state]': 2}
+        [5.1 ops-recorded] stop_after = 5 cuts the plan (10 handoffs)
+        [5.1 ops-recorded] ops_completed 9 of 17 planned, no SAFE_STOP
+        [8 thresholds] online_rules[A7d_fingers] = 'missing' is not the registered True
+        [8 thresholds] online_rules[aim] = 'missing' is not the registered SHA-256 of the fixed numbers
+        [5.3 handoff-pose] handoff 1 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 2 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 3 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 4 (receiver A, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.3 handoff-pose] handoff 5 (receiver B, None -> None): NOT_CHECKABLE: phase_end_core_pose not recorded
+        [5.4 ops-completed] 9 of 17 planned operations
+        [5.4 ops-completed] handoffs_completed 5 of 10 planned
+        [5.4 sequence] no sequence draw seed: random_scramble draw not recomputable
+        [5.4 final-state] observed moves ['U', 'L', 'R'] do not form a 6-move sequence
+    aggregate: status=NOT PASSED final=True blocks={'G4-2': {'n': 2, 'pass': 0}, 'G4-3': {'n': 2, 'pass': 0}, 'G4-4': {'n': 2, 'pass': 0}, 'G4-5': {'n': 2, 'pass': 0}, 'G4-6': {'n': 2, 'pass': 0}, 'G4-1': {'n': 2, 'pass': 0}}
+    warnings.warn("G4 criteria on committed development records (UNSCORED; reported, not asserted):\n  "
+
+tests/test_g4_frames.py::test_scene_frames_match_planner
+  /mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+    m = parent.compile()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2328 passed, 2 warnings in 9262.23s (2:34:22)

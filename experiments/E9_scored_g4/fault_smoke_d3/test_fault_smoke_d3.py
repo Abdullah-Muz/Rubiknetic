@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -347,6 +348,11 @@ def test_the_drafts_as_they_stand():
     assert A.freeze_commit(LOG + "\n" + GOOD, "P-9999", TODAY) == HASH
     A.gaps_accepted(GOOD + "\n" + gap_row(), "P-10000", "P-9999", "a" * 64, "b" * 64, 2, TODAY)
     refused(start.replace("P-NNN", "P-9999"))                                                          # not filled in
+
+
+def test_the_question_promises_no_more_than_the_program_checks():
+    """frozen_check.py compares what flies and what judges; the log, this kit and the launch helpers are not compared, and plans and gaps are new."""
+    assert "nothing at all" not in A.draft("P-NNN") and A.draft("P-NNN").count("Before every start a program checks that nothing that flies or judges has changed since the freeze.") == 1
 
 
 def test_a_start_row_is_the_draft_letter_by_letter():
@@ -712,6 +718,30 @@ def test_whatever_the_second_judge_calls_invalid_goes_to_the_user():
         assert RD.reading(ts, recs, dump, J, [x])["whole"] == "THE USER DECIDES", x
 
 
+def test_every_start_that_broke_off_is_told(tmp_path):
+    ts, f = [{"tid": "s28139", "fault": "TF3"}], tmp_path / "starts.jsonl"
+    assert RD.broke_off(f, ts) == []
+    f.write_text("\n".join(json.dumps(x) for x in ({"what": "begin", "k": 1}, {"what": "closed", "k": 1, "cause": "inside", "tour": "s28139"}, {"what": "closed", "k": 2, "cause": "not known", "tour": None}, {"what": "closed", "k": 3, "cause": "complete", "tour": None})), encoding="utf-8")
+    assert RD.broke_off(f, ts) == ["start 1, s28139 TF3: inside", "start 2, no tour open: not known"]    # also after the last tour
+
+
+def test_a_line_of_the_starts_with_a_gap_does_not_cost_the_reading(tmp_path):
+    """Told, never counted: what is only told must not break off a reading that the words above do not need it for (causes() never asked for the number)."""
+    f = tmp_path / "starts.jsonl"
+    f.write_text('{"what": "closed", "cause": "inside", "tour": "s1"}\n\n{"what": "closed", "cause": "outside: window"}\n{"what": "end"}\n')
+    assert RD.causes(f) == {"s1": ["inside"]} and RD.broke_off(f, [{"tid": "s28139", "fault": "TF3"}]) == ["start ?, s1 (not in the list): inside", "start ?, no tour open: outside: window"]
+    f.write_text("")
+    assert RD.causes(f) == {} and RD.broke_off(f, []) == []
+
+
+@pytest.mark.parametrize("limit, word", [("2h", "whole seconds only"), ("-5", "whole seconds only"), ("3600.5", "whole seconds only"), ("0", "3600 or more"), ("1800", "3600 or more"), ("7200", ""), ("", "")])
+def test_the_limit_for_a_silent_compiler_cannot_end_a_healthy_one(limit, word):
+    """Before, "2h" meant 2 looks, and 0 none: a healthy compiler was ended within minutes. Asked before everything else; here the script then stops because this is not its clone."""
+    e = {k: v for k, v in os.environ.items() if not k.startswith(("PR4_", "D3_"))}
+    r = subprocess.run(["bash", str(HERE / "compile_plans.sh"), "--approval", "P-0"], env={**e, "D3_SILENT_S": limit}, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 2 and ("D3_SILENT_S" in r.stderr and word in r.stderr if word else "REFUSED" in r.stderr and "D3_SILENT_S" not in r.stderr), r.stderr
+
+
 def test_known_differences_between_the_judges():
     """What is left after the repair of the second judge (2a50f194, cc6dd7b2): D3_READINGS_BEFORE_RUN.md, section 5. If one of these lines fails, a judge has been changed: change the page too."""
     def unseen(log):
@@ -1045,6 +1075,72 @@ def test_whole_way_gaps_a_closed_window_and_the_users_yes(clone):
 
 
 @way
+def test_whole_way_the_plans(clone):
+    """compile_plans.sh with a made-up compiler: good plans; a killed worker, for which the real compiler would wait for ever; an error of our own, which it ends with 0; a plan that fails the gate."""
+    d, good = clone, _git(clone, "rev-parse", "HEAD")
+    C, mine = "experiments/D28_g4_planner/results", ("compiler_commit.txt", "plan_check.json", "trials.json", "compile_provenance.json", "plan_summary.json")
+    left = lambda: {f for f in mine if (d / K / f).exists()}  # noqa: E731
+
+    def away():
+        shutil.rmtree(d / C / "compiled/smoke_d3", ignore_errors=True)
+        for f in (d / C / "compile_smoke_d3_k8x568.json", d / C / "compile_smoke_d3.log", *(d / K / f for f in (*mine, "gaps.json"))):
+            f.unlink(missing_ok=True)
+    try:
+        away()
+        save(d)
+        t = datetime.datetime.now()
+        code, text = go(d, "compile_plans.sh", DRY_COMPILE="silent", D3_SILENT_S="3", D3_SILENT_POLL_S="0.5")
+        assert code == 3 and "no sign of the compiler for 3 seconds" in text and "No plan is at fault" in text and "plan gate" not in text, text
+        assert (datetime.datetime.now() - t).total_seconds() < 120 and left() == {"compiler_commit.txt"}
+        assert "nothing is written over" in go(d, "compile_plans.sh", DRY_COMPILE="ok")[1]                # nothing is made on top of a half-made set
+        subprocess.run(["bash", "-c", re.search(r"(rm -rf [^,]+), then the same command", text)[1]], cwd=d, check=True)      # the way on that it prints
+        p = subprocess.Popen(["bash", f"{K}/compile_plans.sh", "--approval", ROW], cwd=d, env=env(d, DRY_COMPILE="silent"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
+        said = ""
+        while "waiting" not in said:
+            said += p.stdout.readline()
+        os.killpg(p.pid, signal.SIGINT)                                                              # Ctrl-C still reaches the compiler, and the limit does not outlive it
+        said += p.communicate(timeout=60)[0]
+        assert p.returncode not in (0, 3) and "An interrupted run: remove" in said and "no sign" not in said, said
+        away()
+        t = datetime.datetime.now()
+        code, text = go(d, "compile_plans.sh", DRY_COMPILE="deaf", D3_SILENT_S="2", D3_SILENT_POLL_S="0.5")           # it would wait 90 s; killed after 10 more
+        assert code == 3 and "no sign of the compiler for 2 seconds" in text and (datetime.datetime.now() - t).total_seconds() < 80, text
+        away()
+        code, text = go(d, "compile_plans.sh", DRY_COMPILE="own_error")
+        assert code == 3 and "AN ERROR OF OUR OWN" in text and "MemoryError()" in text and "fails the plan gate" not in text and left() == {"compiler_commit.txt"}, text
+        away()
+        code, text = go(d, "compile_plans.sh", DRY_COMPILE="bad_gate")
+        assert code == 2 and "a plan fails the plan gate: back to the user" in text and "OUR OWN" not in text, text
+        away()
+        code, text = go(d, "compile_plans.sh", DRY_COMPILE="ok", D3_SILENT_S="60", D3_SILENT_POLL_S="0.5")
+        assert code == 0 and "Next: commit and push" in text and left() == set(mine) and "launcher:" not in text, text
+    finally:
+        away()
+        _git(d, "reset", "-q", "--hard", good)
+        on_github(d)
+
+
+@way
+def test_whole_way_a_torn_line_after_a_power_cut(clone):
+    """The remedy of RUN_CARD.md, as it stands there: starts.py cannot read a torn last line, and the runner, which could mend it, is asked only after it."""
+    d = clone
+    lines = re.search(r"<!-- torn line -->\n```\n(.*?)```", (HERE / "RUN_CARD.md").read_text(encoding="utf-8"), re.S)[1]
+    for torn in ("run/results/LEDGER.txt", "run/results/STARTS.txt", "logs/starts.jsonl"):
+        fresh(d, {"1:28137": "killed"})
+        assert go(d)[0] == 3
+        j = d / K / "logs/starts.jsonl"
+        j.write_text(j.read_text().splitlines(keepends=True)[0])                                      # a power cut: the launcher wrote nothing about the end
+        with open(d / K / torn, "a") as f:
+            f.write('{"exp": "D3F", "tid": "s28')
+        code, text = go(d, PR4_BOOT="b2")
+        assert code == 2 and "JSONDecodeError" in text, text
+        subprocess.run(["bash", "-c", lines], cwd=d, check=True)
+        assert [x for x in (d / K / "logs").glob("torn_*") if x.read_text().endswith('"s28')], "the torn file is kept"
+        code, text = go(d, PR4_BOOT="b2")
+        assert code == 0 and "All five tours have ended" in text and '"cause": "outside: restart"' in j.read_text(), (torn, text)
+
+
+@way
 def test_whole_way_with_breaks_to_five_passes(clone):
     d = clone
     fresh(d, {"1:28137": "killed", "2:28139": "vanished", "3:28143": "touching"})
@@ -1068,6 +1164,10 @@ def test_whole_way_with_breaks_to_five_passes(clone):
     x = json.loads((out / "d3_fault_smoke_reading.json").read_bytes())["per_tour"]
     assert x["s28143"]["times"]["in_contact_at_end"] is True and all("not worked out" not in str(v["times"]) for v in x.values())
     assert x["s28139"]["breaks"] == ["inside"]
+    line = {x.split()[0]: x for x in text.splitlines() if re.match(r"  s281\d\d TF", x)}                 # a break is said beside its tour and in the last lines, though the word is a pass
+    assert "BROKE OFF BEFORE: inside" in line["s28139"] and "BROKE OFF BEFORE: outside: memory" in line["s28137"] and "BROKE OFF" not in line["s28135"], text
+    end = text[text.index("STARTS THAT BROKE OFF"):]
+    assert "start 1, s28137 TF2: outside: memory" in end and "start 2, s28139 TF3: inside" in end and text.index("STARTS THAT BROKE OFF") > text.index("  s28143 TF5"), text
     # the first judge breaks off: the comparison goes on, the reading does not
     w, e = d.parent, env(d)
     (w / "empty.json").write_text("")
