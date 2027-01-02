@@ -369,6 +369,22 @@ def test_array_comparison_is_bitwise_on_bytes_and_content():
     assert any("dtype" in m for m in RR.array_diffs(_npz(True, x), _npz(True, x.astype(np.float32)), "a"))
 
 
+def test_a_damaged_array_is_a_difference_or_not_comparable_and_never_the_end_of_the_comparison(tmp_path):
+    """Until 2027-01-01 a cut array file ended the comparison with an error of the zip format: no word on the repeat run, and no re-attempt could be judged."""
+    from test_d49_camera_run import DAMAGE, damaged
+    good = _npz(True, np.arange(600.0))
+    for how in DAMAGE:
+        bad = damaged(good, how)
+        assert RR.npz_content(bad)[0] is None, how
+        for a, b in ((good, bad), (bad, good)):
+            assert any("bytes differ" in x for x in RR.array_diffs(a, b, "a")), how
+        first = tmp_path / how
+        (first / "_interrupted").mkdir(parents=True)
+        (first / "_interrupted/t1.trace.npz").write_bytes(bad)
+        diffs, no = RR.leftover_diffs(tmp_path / "original", first, {"keys": [["E", "t1"]]})
+        assert diffs == [] and no == ["_interrupted/t1.trace.npz: cut array file (does not decode), not comparable"], how
+
+
 def test_leaf_diffs_distinguish_nan_negative_zero_and_ulps():
     assert RR.leaf_diffs({"a": [1.0, {"b": float("nan")}]}, {"a": [1.0, {"b": float("nan")}]}) == []
     assert RR.leaf_diffs({"a": 0.0}, {"a": -0.0}) != []

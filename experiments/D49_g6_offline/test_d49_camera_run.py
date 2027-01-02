@@ -370,16 +370,79 @@ def test_a_garbled_start_line_makes_a_run_with_the_restart_rule_invalid(cam):
     assert cam.verdict()["combined_status"] == "INVALID"
 
 
-@pytest.mark.parametrize("how", ["torn", "empty", "garbage"])
+def damaged(b: bytes, how: str) -> bytes:
+    """A recording after a crash or a bad disk. ``numpy`` ends with another kind of error for nearly each of them."""
+    import io
+    import zipfile
+    if how in ("bad header", "another method", "locked"):
+        with zipfile.ZipFile(io.BytesIO(b)) as z:
+            parts = {n: z.read(n) for n in z.namelist()}
+        if how == "bad header":                          # numpy reads the header with Python's own tokenizer
+            parts = {n: x[:10] + b"{'descr: " + x[19:] for n, x in parts.items()}
+        f = io.BytesIO()
+        with zipfile.ZipFile(f, "w") as z:
+            for n, x in parts.items():
+                z.writestr(n, x)
+        raw = bytearray(f.getvalue())
+        at = -1
+        while how != "bad header" and (at := raw.find(b"PK\x01\x02", at + 1)) >= 0:       # every entry of the table at the end
+            head = int.from_bytes(raw[at + 42:at + 46], "little")
+            if how == "another method":
+                raw[at + 10] = raw[head + 8] = 97
+            else:
+                raw[at + 8] |= 1
+                raw[head + 6] |= 1
+        return bytes(raw)
+    return {"torn": b[:len(b) // 2], "empty": b"", "garbage": b"x" * 100}[how]
+
+
+DAMAGE = ("torn", "empty", "garbage", "bad header", "another method", "locked")
+
+
+@pytest.mark.parametrize("name", [X.R4.STARTS, X.R4.LEDGER, GI.BEGUN])
+def test_a_line_that_is_no_text_makes_the_run_invalid_too(cam, name):
+    """Bytes that are no UTF-8, as a bad disk leaves them. G4's reader ends with an error there, and no verdict was given."""
+    cam.one()
+    assert cam.run() == 1
+    with open(cam.out / name, "ab") as f:
+        f.write(b"\xff\xfe\n")
+    v = cam.verdict()
+    assert v["combined_status"] == "INVALID" and any("does not parse" in str(p) for p in v["primary"]["integrity_problems"])
+    assert GI.book_lines(cam.out / name, name, probs := []) and len(probs) == 1
+
+
+@pytest.mark.parametrize("how", DAMAGE)
 def test_a_damaged_trace_file_makes_the_run_invalid_and_not_the_verdict_impossible(cam, how):
     """Until 2027-01-01 a torn or empty file ended the verdict with an error of the zip format."""
-    tid = cam.one()
+    tid, cam.ex = cam.one(), {"pose": True}               # with a pose log, as every real camera solve: without one nothing in the file is read
     assert cam.run() == 1
     f = cam.out / "G6fake" / f"{tid}.trace.npz"
     b = f.read_bytes()
-    f.write_bytes({"torn": b[:len(b) // 2], "empty": b"", "garbage": b"x" * 100}[how])
+    f.write_bytes(damaged(b, how))
     v = cam.verdict()
     assert v["combined_status"] == "INVALID" and any("trace" in str(p) for p in v["primary"]["integrity_problems"])
+
+
+def test_every_opening_of_a_recording_turns_damage_into_a_valueerror(tmp_path):
+    import ast
+    import io
+
+    import numpy as np
+    b = io.BytesIO()
+    np.savez_compressed(b, cubepose_t=np.arange(20.0), cubepose_state_sha256=np.array([f"{i:064x}" for i in range(20)]))
+    f, k = tmp_path / "E/t.trace.npz", ("E", "t")
+    f.parent.mkdir()
+    f.write_bytes(b.getvalue())
+    assert RS._pose_log(tmp_path, k)[0] == list(CR._pose_moments(tmp_path, k)["t"]) == list(range(20)) and len(RS._first_turn_at(tmp_path, k)[0]) == 2
+    for how in DAMAGE:
+        f.write_bytes(damaged(b.getvalue(), how))
+        for read in (CR._pose_moments, RS._pose_log, RS._first_turn_at):
+            with pytest.raises(ValueError):
+                read(tmp_path, k)
+    f.unlink()
+    assert CR._pose_moments(tmp_path, k) is RS._pose_log(tmp_path, k) is RS._first_turn_at(tmp_path, k) is None
+    tree = ast.parse(Path(RS.__file__).read_text(encoding="utf-8"))          # the second scorer opens recordings in one place only; the reading at the end (g6-end-reading, _last_pose) has to use it
+    assert [d.name for d in ast.walk(tree) if isinstance(d, ast.FunctionDef) for n in ast.walk(d) if isinstance(n, ast.Attribute) and n.attr == "load" and isinstance(n.value, ast.Name) and n.value.id == "np"] == ["_pose_log"]
 
 
 def test_a_reading_after_the_first_turn_is_found_in_the_pose_log(cam):

@@ -631,7 +631,7 @@ def run_verdict(out: Path, trials=None, plan_root: Path = REPO, *, code: dict | 
         res = {**res, "status": "INVALID",
                "problems": [p for p in (res["problems"] if res["status"] != "INCOMPLETE" else []) if p] + g29}
     manifest, recs = res["manifest"] or {}, res["records"]
-    n_starts = len(GI.I._lines(out / R4.STARTS, "STARTS.txt", []))
+    n_starts = len(GI.book_lines(out / R4.STARTS, "STARTS.txt", []))
     att = GI.attempts(GI.begun_lines(out))
     results, per, no_record, never = [], {}, [], []; pose = PR.run_failures(out, reg)  # noqa: E702  (N2)
     for t in manifest.get("trials") or []:

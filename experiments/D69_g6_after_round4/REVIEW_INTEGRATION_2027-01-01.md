@@ -1,0 +1,71 @@
+# G6's joined state, read by somebody else (2027-01-01)
+
+Read: `g6-integration` at `ddd5bfda`, `G6_STATE_2027-01-01.md` first. The reader is an AI assistant who wrote nothing of G6. UNSCORED. No simulation, no planner, no plan, neither run A nor run B. RAN = tried in a copy of my own, with MuJoCo and the planner blocked; READ = from the text or from git. Branch `g6-integration-review`.
+
+## Verdict
+
+**The joined state is sound.** Nothing was lost, run A counts, four of the five repairs are complete. The fifth was not, and two faults of the same kind lay beside it. The list of questions left out the ones that decide what a pass would mean.
+
+## 1. Faults, all repaired here with tests
+
+| | Found (`FACT`, RAN) | Now |
+|---|---|---|
+| **R1** | **The comparison with the repeat run ended with an error for every cut recording** (`g6_rerun.npz_content`). Its text says that a cut file is "not comparable"; of 6,310 damaged files 6,133 ended the program instead. No word on the repeat run, and no second try could have been judged | a difference, or "not comparable" |
+| **R2** | **The repair of the damaged recording was not complete in the first scorer.** 42 of the 6,310 files got through it (a broken header, an unknown packing, a "locked" entry) and left the whole run without a verdict. The second scorer caught all. The author's test could not show it: its solve had no pose log, so nothing inside the file was read | every kind is caught; the test flies with a pose log and knows six kinds of damage, three of them fail without the change |
+| R3 | Bytes that are no text at the end of `STARTS`, `LEDGER` or `BEGUN` ended the verdict. G4's frozen reader does that; the second scorer does not | "INVALID" (`book_lines`) |
+| R4 | The names `P`, `N`, `PATH` and nine others were known for the **whole** repository. Today they hide nothing: no test file outside G6 reads one of them. A later switch of G1 to G4 with such a name would not have been noticed (the freeze still fails for every skipped test, so the harm would have been small) | known only in files of G6's two folders, and only as long as no group runs them (`G6_ENV`); one test |
+
+**`_last_pose` (second scorer, reading at the end)** lies on `g6-end-reading` and not here, so it cannot be repaired here. Prepared: `_pose_log` is now the only function of the second scorer that opens a recording, and a test fails as soon as another one does. At the merge:
+
+```
+def _last_pose(out: Path, k: tuple):
+    """(time, state) of the last reading of the pose log, or None."""
+    log = _pose_log(out, k)
+    return (log[0][-1], log[1][-1]) if log and log[0] else None
+```
+
+RAN with the six kinds of damage: a `ValueError` each time, which both of its callers write down. The first scorer's reading at the end uses `_pose_moments` and is covered by R2.
+
+## 2. The five repairs
+
+Each one taken away, its test run (RAN): **every test fails, and for the right reason.**
+
+| Repair | Without it |
+|---|---|
+| run A | the hash of `d49_readonly.py`, or of the guard, is not that of run A; a compiler file that names `aim_check` is found |
+| torn line | the resumed run writes behind it; the test sees the changed files |
+| garbled start line, both kinds of list | G4's `Refusal` ends the verdict |
+| damaged recording, first and second scorer | errors of the zip format end the verdict |
+| the 12 names | `list` ends with 1 (RAN) |
+
+**Does run A honestly count? Yes.** Worked out from git alone, without G6's own test: of the 49 files on the compiler's list 48 are in `cd592e40` (the commit of run A) and here the same, and have the hash of the list; the 49th, `cube_logic/scramble.py`, is replaced on purpose by `g6_guard_no_generator.py`, the same too. List, guard, its inside, start file and `g6_compile.py`: byte for byte the same. `aim_check` is loaded by `g6_verdict.py` only, which is on no list and which no file of the list imports. Changed since is only the program around it (`g6_compile_one.py`), which does not run inside.
+*Small gap, not repaired:* before run B the program asks for the list and the inside (`run_a_problems`), not for the guard itself. Only the test asks for that.
+
+**Lines:** 35 cases (five kinds of damage in four files, with and without the restart rule). All give "INVALID" or, if only the line end is missing, the result; none ends the program any more.
+
+## 3. The joining
+
+| Looked at | Result |
+|---|---|
+| all merges of G6's branches and of `main` since December, made again by git alone | every one equal to the stored one, but for the one conflict that the page names (one sentence; both facts are kept) |
+| twelve branch heads, file by file | no file is missing but `docs/paper` (12 files, taken off the public repository on `main` on purpose) |
+| the reviews copied from `g4-decision-audit` | 24 files, all identical |
+| left out | `g6-end-reading` 4 commits, `g6-scaling-bench` 2, as the page says. `g6-d61-review` 94 by git's count, 92 on the page |
+
+*To be known:* `run_open_tests.sh` does not run the test programs that lie beside the copied reviews in `docs/`.
+
+## 4. Path and questions
+
+**Times:** compared with their sources (path page, draft section 6.1, G4's text line 897, start sheet of D-3): right, and guesses are called guesses. **Missing was the size of the whole:** 236 to 448 machine hours for the counted solves. It is on the page now.
+
+**The 14 questions** are understandable, and where a "yes" makes passing easier it mostly says so. Two objections were missing (9, 12); added. **Five questions were missing, now A to E on the page.** The one that would surprise most: the simulated cube is never mixed. It starts solved, stickers on a second model show the mixed one, and at the end the cube underneath lies mixed. The program forbids itself the words "solved a scrambled cube"; the page for the user did not say it. Next: one good solve of 30 is enough for the gate's points, while its text names 100 solves.
+
+**Open, as the page says:** the comparison of versions and robot files with G4's practice round (`real_start.prepare`) is missing (READ, right). I would do it before the machine checks.
+
+## 5. Tests
+
+@@T@@
+
+## 6. Not checked
+
+The planner's tests, the real processes of the cameras, `test_d49_review_v31_code`, everything with MuJoCo. Whether the two long plans can be made. G6's own numbers of chance (section 3 of `G6_AFTER_ROUND4.md`) were read, not worked out again. My repairs have been read by nobody else.

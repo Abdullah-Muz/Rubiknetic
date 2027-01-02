@@ -189,6 +189,25 @@ def registered_list_sha256(doc: dict) -> str:
     return _sha(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
 
 
+def book_lines(path: Path, label: str, probs: list[str]) -> list[dict]:
+    """G4's ``_lines``. Bytes that are no UTF-8 (a bad disk) are a line that does not parse, as in the second scorer; there they end the verdict with an error."""
+    try:
+        return I._lines(path, label, probs)
+    except UnicodeDecodeError:
+        out = []
+    for i, raw in enumerate(Path(path).read_bytes().splitlines(), 1):
+        try:
+            obj = json.loads(raw) if raw.strip() else None
+        except ValueError:
+            probs.append(f"{label} line {i} does not parse")
+            continue
+        if isinstance(obj, dict):
+            out.append(obj)
+        elif raw.strip():
+            probs.append(f"{label} line {i} is not an object")
+    return out
+
+
 def registry_path(root: Path = REPO) -> Path:
     return Path(root) / ATTEMPT_REGISTRY
 
@@ -694,8 +713,8 @@ def integrity(out: Path, registered: dict | None = None, plan_root: Path = REPO,
     except ValueError:
         return "INVALID", ["manifest does not parse or has no trial list"], {}, {}
     probs: list[str] = []
-    starts = I._lines(out / I.STARTS, "STARTS.txt", probs)
-    ledger = I._lines(out / I.LEDGER, "LEDGER.txt", probs)
+    starts = book_lines(out / I.STARTS, "STARTS.txt", probs)
+    ledger = book_lines(out / I.LEDGER, "LEDGER.txt", probs)
     # ---- manifest and registration
     mode = registered.get("mode") if isinstance(registered, dict) else manifest.get("mode")
     if manifest.get("gate") != "G6" or manifest.get("mode") != mode:
@@ -811,7 +830,7 @@ def extra_file_filter(probs: list[str]) -> list[str]:
 
 
 def begun_lines(out: Path, probs: list[str] | None = None) -> list[dict]:
-    return I._lines(Path(out) / BEGUN, BEGUN, probs if probs is not None else [])
+    return book_lines(Path(out) / BEGUN, BEGUN, probs if probs is not None else [])
 
 
 def begun_problems(out: Path, manifest: dict, starts: list[dict], begun: list[dict], recs: dict) -> list[str]:
@@ -869,7 +888,7 @@ def check_reproduced(out: Path, **kw) -> dict:
     frozen-path git status (G4 starts_tree_notes)."""
     s1, p1, m1, r1 = integrity(out, **kw)
     s2, p2, _m2, _r2 = integrity(out, **kw)
-    starts = I._lines(Path(out) / I.STARTS, "STARTS.txt", [])
+    starts = book_lines(Path(out) / I.STARTS, "STARTS.txt", [])
     notes = I.starts_tree_notes(starts)
     reg = kw.get("attempt_registry") or registry_path(kw.get("plan_root", REPO))
     att = attempt_report(out, kw.get("registered"), m1 or {}, starts, reg,       # IR-2: every attempt, stated

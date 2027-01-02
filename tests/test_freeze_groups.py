@@ -70,6 +70,18 @@ def test_every_env_read_in_tests_is_known_and_every_gate_is_used():
         FG.GATE_ENV)
 
 
+def test_the_names_of_g6_are_known_in_g6s_own_files_only():
+    """"P", "N" and "PATH" are too general for the whole repository: a gate of another test file with such a name must still be met."""
+    assert not set(FG.G6_ENV) & (set(FG.GATE_ENV) | set(FG.NON_GATE_ENV))
+    own = "experiments/D49_g6_offline/test_d49_exec.py"
+    for name in FG.G6_ENV:
+        assert FG.unknown_env({name: [f"{own}:1"]}) == {}
+        assert FG.unknown_env({name: [f"{own}:1", "tests/test_g4_verdict.py:7"]}) == {name: ["tests/test_g4_verdict.py:7"]}
+        assert FG.unknown_env({name: [f"{own}:1"]}, run={own}) == {name: [f"{own}:1"]}               # such a file in a group: its switches are gates there
+        assert FG.unknown_env({name: ["experiments/D49_g6_offline_2/test_x.py:1"]})
+    assert not [f for f in sum(FG.groups().values(), []) if f.startswith(FG.G6_FOLDERS)]
+
+
 def test_env_scan_pattern():
     p = "os."                                   # split, so the repository scan does not read these lines as env reads
     lines = (p + 'environ.get("A_1")', p + "environ['B']", p + 'getenv("C", "x")', p + 'environ [ "D" ]',

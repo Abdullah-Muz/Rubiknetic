@@ -256,7 +256,9 @@ def check_run(out: Path) -> dict:
         try:
             with np.load(ap, allow_pickle=False) as z:
                 res[key] = check_record(rec, {k: z[k] for k in z.files if k.startswith(PREFIX) or k == "tr"})
-        except (ValueError, TypeError, KeyError, IndexError, AttributeError, OSError) as e:      # malformed: never a pass
+        except MemoryError:
+            raise                                          # says nothing about the file
+        except Exception as e:  # noqa: BLE001  (malformed or damaged, whatever numpy makes of it: never a pass)
             res[key] = {"status": "NOT_CHECKABLE", "problems": [f"malformed log or record ({type(e).__name__}: {e})"]}
     return {"label": "UNSCORED: cube state recomputed from logged piece poses", "records": res,
             "all_agree": bool(res) and all(v["status"] == "AGREES" for v in res.values())}

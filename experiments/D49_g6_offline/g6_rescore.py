@@ -1387,8 +1387,9 @@ _KNOWN = r"(request|ask|logged)_[12]\.json|reading\.json|plan_result\.json|plan\
 _SHOT = r"picture_[12]_([1-9]|1[0-6])\.(png|txt)"
 
 
-def _first_turn_at(out: Path, k: tuple):
-    """(times, state hashes) of the pose log's readings up to the last one before the first turn; None without a pose log."""
+def _pose_log(out: Path, k: tuple):
+    """(times, state hashes) of all readings of the pose log; None without one. The ONLY place in this scorer that opens a recording: a damaged one is a ValueError, which the callers write down.
+    For the merge of g6-end-reading: its ``_last_pose`` takes the last reading from here (D69, REVIEW_INTEGRATION_2027-01-01.md)."""
     f = out / str(k[0]) / f"{k[1]}.trace.npz"
     if not f.is_file():
         return None
@@ -1401,6 +1402,15 @@ def _first_turn_at(out: Path, k: tuple):
         raise
     except Exception as e:  # noqa: BLE001  (numpy lets errors of the zip format through)
         raise ValueError(f"unreadable trace file: {type(e).__name__}") from None
+    return t, h
+
+
+def _first_turn_at(out: Path, k: tuple):
+    """(times, state hashes) of the pose log's readings up to the last one before the first turn; None without a pose log."""
+    log = _pose_log(out, k)
+    if log is None:
+        return None
+    t, h = log
     last = 2 + (len(t) - 2) % 3                          # start readings, then three for each turn, one at the end
     return t[:last], h[:last]
 

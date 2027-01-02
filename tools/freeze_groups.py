@@ -86,9 +86,11 @@ NON_GATE_ENV.update({
     "D64_CODE": "input: optional checkout with the robot's shapes for the D64 gap-check tests (default: this repository)",
     "KIT_CHECK_RC": "synthetic: exit code of the stub plan check inside pilot_r3 test_kit",
 })
-# G6's offline test files (experiments/D49_g6_offline, D53_g6_s1_tools; branch g6-integration). No group runs them (P-190); they have a script of their own,
-# run_open_tests.sh. Without these names `list` ends with 1 as soon as G6 is joined with main, and tests/test_freeze_groups.py fails.
-NON_GATE_ENV.update({
+# G6's offline test files (branch g6-integration). No group runs them (P-190); they have a script of their own, run_open_tests.sh. Without these names `list` ends with 1
+# as soon as G6 is joined with main, and tests/test_freeze_groups.py fails. They are known ONLY in files of these folders: "P", "N" or "PATH" in any other test file is
+# still an unknown name, and a file of these folders that comes into a group loses them (its switches would be gates there).
+G6_FOLDERS = ("experiments/D49_g6_offline/", "experiments/D53_g6_s1_tools/")
+G6_ENV = {
     "RUBIKNETIC_REAL_PROCESSES": "switch of a G6 file that no group runs (real camera processes)",
     "RUBIKNETIC_REAL_CRASH": "switch of a G6 file that no group runs (crashes a real small process)",
     "G6_GUARD_G5_ROOT": "input: optional checkout of G5 for one G6 guard test",
@@ -101,7 +103,7 @@ NON_GATE_ENV.update({
     "OMP_NUM_THREADS": "read back inside a child process (G6 long plans test)",
     "PATH": "handed on to a child process (G6 tests)",
     "PYTHONPATH": "handed on to a child process (G6 tests)",
-})
+}
 
 
 def test_files(repo: Path = REPO) -> list[str]:
@@ -155,8 +157,13 @@ def scan_env(repo: Path = REPO) -> dict[str, list[str]]:
     return found
 
 
-def unknown_env(found: dict[str, list[str]]) -> dict[str, list[str]]:
-    return {k: v for k, v in found.items() if k not in GATE_ENV and k not in NON_GATE_ENV}
+def unknown_env(found: dict[str, list[str]], run=()) -> dict[str, list[str]]:
+    """Names with the places where nobody knows them. ``run``: the files of the groups; a name of G6_ENV is known only in a G6 folder and in a file that no group runs."""
+    def known(name: str, place: str) -> bool:
+        f = place.rpartition(":")[0]
+        return name in GATE_ENV or name in NON_GATE_ENV or (name in G6_ENV and f.startswith(G6_FOLDERS) and f not in run)
+    left = {k: [p for p in v if not known(k, p)] for k, v in found.items()}
+    return {k: v for k, v in left.items() if v}
 
 
 def outside_testpaths(repo: Path = REPO) -> list[str]:
@@ -201,7 +208,7 @@ def listing(repo: Path = REPO) -> dict:
     gr = groups(repo)
     found = scan_env(repo)
     return {"groups": gr, "n_files": {g: len(f) for g, f in gr.items()}, "env": dict(GATE_ENV),
-            "env_reads": found, "unknown_env": unknown_env(found), "partition_problems": partition_problems(gr, repo),
+            "env_reads": found, "unknown_env": unknown_env(found, set(sum(gr.values(), []))), "partition_problems": partition_problems(gr, repo),
             "outside_testpaths": outside_testpaths(repo), "preconditions": preconditions(repo)}
 
 

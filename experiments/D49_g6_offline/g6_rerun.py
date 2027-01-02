@@ -591,7 +591,9 @@ def npz_content(data: bytes) -> tuple[dict | None, str | None]:
     try:
         with np.load(io.BytesIO(data), allow_pickle=False) as z:
             return {n: (z[n].dtype.str, list(z[n].shape), _sha(z[n].tobytes())) for n in z.files}, None
-    except (ValueError, OSError) as e:                 # object arrays need pickle: not decoded (bytes still compared)
+    except MemoryError:
+        raise                                          # says nothing about the file
+    except Exception as e:  # noqa: BLE001             object arrays need pickle: not decoded (bytes still compared). A cut file: errors of the zip format, of zlib, of Python's tokenizer
         return None, f"{type(e).__name__}: {e}"
 
 
@@ -859,7 +861,7 @@ def first_rerun_evidence(first_folder, sel: dict, lines: list[dict], attempt_id)
     f = Path(first_folder)
     ev = GI.events_of(lines, attempt_id)
     begun_f = GI.begun_lines(f) if f.is_dir() else []
-    ledger_f = GI.I._lines(f / R4.LEDGER, "LEDGER.txt", []) if f.is_dir() else []
+    ledger_f = GI.book_lines(f / R4.LEDGER, "LEDGER.txt", []) if f.is_dir() else []
     files = [p for p in f.rglob("*") if p.is_file()] if f.is_dir() else []
     per = {}
     for exp, tid in [tuple(x) for x in sel["keys"]]:
