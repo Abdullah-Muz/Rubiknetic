@@ -2,6 +2,10 @@
 
 2027-01-01. UNSCORED; records only, no simulation, no planner; the scored plans were not opened. Nothing frozen is changed. Labels: `FACT` counted from records, `INFERENCE` reckoned from them.
 
+**Correction, 2027-01-01, later the same day: the start is no second narrow place.** The 181 starts of section 4 include 23 development starts of D26 in which the cube had been set up to 2 mm off per axis on purpose; the scored run draws up to 1 mm. The two worst, 2.85 and 2.66 mm, are of that kind. With the registered range (`start_correction.py`): 148 starts, worst 2.57 mm; the 54 tours of random plans among them 2.19 mm. The offset follows almost exactly from the draw (along x 0.75 mm + 1.11 times the draw, scatter 0.21; along z the draw - 0.15); none of 400,000 made-up draws lies above 3.0 mm, and the worst corner with the worst scatter gives 2.86. **"About 5 %" and "about 1 in 20" below are wrong for the scored run; the danger is next to nothing.** The sentences stand as they were told to the user. Drift and twist are not touched.
+
+**Second reading, the same evening** (`../D75_early_release_margin/REVIEW_2027-01-01.md`): counts, largest values and the comparison with and without the angle came out the same from the raw records. Its own reckoning of a turn beyond one of the two limits has **38 % for the 20 clean tours and 43 % with the turns of the planned-fault tours** (11 to 71 % fits; `../D76_before_the_scored_choice/second_reading.py`); "about 1 in 3" below is the friendly end. **What is said to the user now: about 4 in 10.** Left open there: s28173 t14 was never flown without the angle, so nobody knows whether aiming made it better or worse. And it counts 158 usual starts where the correction above has 148: the ten aiming tours are missing there, with the same largest value.
+
 ## To be said to the user
 
 > In round 4 the narrowest margin was not the one I had named to you. I told you about the twist of the cube: 1.78 degrees, 2.0 are allowed. In the same round the layers that should stay still turned by 0.97 degrees in one turn, and there only 1.0 is allowed. That tour passed by less than three hundredths of a degree. The number stood in the round's report, and I did not see it before you confirmed the round and approved the freeze. No result changes: all ten tours passed, and no rule has to change.
@@ -132,6 +136,7 @@ The approved sentence for a pass (P-282) names no margin and stays right.
 | `extract.py` | makes `results/turns.json`: 404 recorded turns and 181 starts, with the SHA-256 of all source files. The raw records of the aiming tours are not in the repository (they lie in the checkout of `g4-repair-design`) |
 | `drift.py` | sections 1 to 3, writes `results/drift.json` (about one minute) |
 | `second_reckoning.py` | the second reckoning of section 3; needs the raw records of the aiming tours (`--aim-records`) |
+| `start_correction.py` | the correction above, writes `results/start_correction.json` |
 | `margins.py` | section 4, writes `results/margins.json`; uses the frozen judge's own limits and its own handoff reckoning |
 | `test_d73.py` | tests: curves against scipy, exact limits, counts, every number of this page's tables against the result files |
 

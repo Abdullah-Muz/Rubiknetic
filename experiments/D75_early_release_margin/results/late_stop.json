@@ -1,0 +1,271 @@
+{
+ "rows": [
+  {
+   "trial": "A03",
+   "grip": "one layer",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 2.705,
+   "left_s": 3.725,
+   "after_s": -1.02,
+   "first look, N": 0.413,
+   "late_if": [
+    0.015,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.035,
+   "arm B's opening at the first look, mm": 86.9
+  },
+  {
+   "trial": "A04",
+   "grip": "two layers",
+   "held from above": true,
+   "stopped by": "check",
+   "stop_s": 0.15,
+   "left_s": null,
+   "after_s": null,
+   "first look, N": 0.013,
+   "late_if": null,
+   "longest pause without touch before the stop, s": 0.0,
+   "arm B's opening at the first look, mm": 86.8
+  },
+  {
+   "trial": "A05",
+   "grip": "two layers",
+   "held from above": true,
+   "stopped by": "check",
+   "stop_s": 0.15,
+   "left_s": null,
+   "after_s": null,
+   "first look, N": -0.023,
+   "late_if": null,
+   "longest pause without touch before the stop, s": 0.0,
+   "arm B's opening at the first look, mm": 86.8
+  },
+  {
+   "trial": "A06",
+   "grip": "one layer",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 0.3,
+   "left_s": 0.125,
+   "after_s": 0.175,
+   "first look, N": 0.356,
+   "late_if": [
+    0.015,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.03,
+   "arm B's opening at the first look, mm": 86.9,
+   "without the final touch": {
+    "left_s": 0.085,
+    "after_s": 0.215,
+    "the touch lasted, s": 0.01,
+    "pause before it, s": 0.03
+   }
+  },
+  {
+   "trial": "A07",
+   "grip": "one layer",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 2.495,
+   "left_s": 2.44,
+   "after_s": 0.055,
+   "first look, N": 0.458,
+   "late_if": [
+    0.015,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.035,
+   "arm B's opening at the first look, mm": 86.9
+  },
+  {
+   "trial": "A08",
+   "grip": "two layers",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 0.41,
+   "left_s": 0.335,
+   "after_s": 0.075,
+   "first look, N": 1.018,
+   "late_if": [
+    0.065,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.04,
+   "arm B's opening at the first look, mm": 86.9
+  },
+  {
+   "trial": "A09",
+   "grip": "one layer",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 2.855,
+   "left_s": 2.845,
+   "after_s": 0.01,
+   "first look, N": 0.611,
+   "late_if": [
+    0.025,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.04,
+   "arm B's opening at the first look, mm": 86.9
+  },
+  {
+   "trial": "A10",
+   "grip": "two layers",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 0.305,
+   "left_s": null,
+   "after_s": null,
+   "first look, N": 0.729,
+   "late_if": [
+    0.095,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.03,
+   "arm B's opening at the first look, mm": 86.9
+  },
+  {
+   "trial": "A11",
+   "grip": "one layer",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 2.28,
+   "left_s": null,
+   "after_s": null,
+   "first look, N": 0.799,
+   "late_if": [
+    0.01,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.035,
+   "arm B's opening at the first look, mm": 86.9
+  },
+  {
+   "trial": "A12",
+   "grip": "two layers",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 2.585,
+   "left_s": 2.575,
+   "after_s": 0.01,
+   "first look, N": 0.939,
+   "late_if": [
+    0.065,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.04,
+   "arm B's opening at the first look, mm": 86.9
+  },
+  {
+   "trial": "28134",
+   "grip": "one layer",
+   "held from above": false,
+   "stopped by": "check",
+   "stop_s": 0.15,
+   "left_s": 1.895,
+   "after_s": -1.745,
+   "first look, N": -0.033,
+   "late_if": null,
+   "longest pause without touch before the stop, s": 0.0
+  },
+  {
+   "trial": "28143",
+   "grip": "one layer",
+   "held from above": true,
+   "stopped by": "watch",
+   "stop_s": 2.535,
+   "left_s": 2.495,
+   "after_s": 0.04,
+   "first look, N": 0.507,
+   "late_if": [
+    0.025,
+    0.095
+   ],
+   "longest pause without touch before the stop, s": 0.025
+  },
+  {
+   "trial": "28144",
+   "grip": "two layers",
+   "held from above": true,
+   "stopped by": "check",
+   "stop_s": 0.15,
+   "left_s": 0.2,
+   "after_s": -0.05,
+   "first look, N": -0.002,
+   "late_if": null,
+   "longest pause without touch before the stop, s": 0.07,
+   "without the final touch": {
+    "left_s": 0.11,
+    "after_s": 0.04,
+    "the touch lasted, s": 0.085,
+    "pause before it, s": 0.005
+   }
+  },
+  {
+   "trial": "29887",
+   "grip": "not recorded",
+   "held from above": false,
+   "stopped by": "check",
+   "stop_s": 0.15,
+   "left_s": 0.13,
+   "after_s": 0.02,
+   "first look, N": -0.008,
+   "late_if": null,
+   "longest pause without touch before the stop, s": 0.075,
+   "without the final touch": {
+    "left_s": 0.045,
+    "after_s": 0.105,
+    "the touch lasted, s": 0.05,
+    "pause before it, s": 0.035
+   }
+  },
+  {
+   "trial": "29873",
+   "grip": "one layer",
+   "held from above": false,
+   "stopped by": "check",
+   "stop_s": 0.15,
+   "left_s": 0.055,
+   "after_s": 0.095,
+   "first look, N": 0.013,
+   "late_if": null,
+   "longest pause without touch before the stop, s": 0.02,
+   "without the final touch": {
+    "left_s": 0.04,
+    "after_s": 0.11,
+    "the touch lasted, s": 0.005,
+    "pause before it, s": 0.01
+   }
+  },
+  {
+   "trial": "29874",
+   "grip": "one layer",
+   "held from above": false,
+   "stopped by": "check",
+   "stop_s": 0.15,
+   "left_s": 0.075,
+   "after_s": 0.075,
+   "first look, N": -0.028,
+   "late_if": null,
+   "longest pause without touch before the stop, s": 0.04,
+   "without the final touch": {
+    "left_s": 0.03,
+    "after_s": 0.12,
+    "the touch lasted, s": 0.005,
+    "pause before it, s": 0.04
+   }
+  }
+ ],
+ "chance": {
+  "one-layer early releases, held from above": 6,
+  "stopped too late": 0,
+  "slid off within the first look": 1,
+  "a rate of up to this still fits (one-sided 95 %)": 0.393,
+  "at least one of two tours, at that rate": 0.632,
+  "at least one of two tours, if quick slides come as often as seen and every one of them were late": 0.306
+ }
+}

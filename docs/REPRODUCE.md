@@ -484,8 +484,9 @@ D=experiments/D64_scored_plan_checks
 $PY -B experiments/E9_scored_g4/scored_list.py                       # the list against its rules
 $PY -B $D/gap_check.py confirm --code $PWD --result $D/results/scored_g4_gaps.json --list experiments/E9_scored_g4/scored_trials.json \
     --pin ebe5449afab9fa8666f9ffb78af1149e3696cac8f432fd0e1b02efde121ed961      # checksum of the measuring programs, P-299
-# the numbers of the technical report against their sources (needs four more folders, a few MB)
-git sparse-checkout add '/experiments/*.md' /experiments/G7_techreport_checks/ /experiments/D45_drop_injection/ /experiments/D67_g4_round4/
+# the numbers of the technical report against their sources (needs seven more folders, a few MB)
+git sparse-checkout add '/experiments/*.md' /experiments/G7_techreport_checks/ /experiments/D45_drop_injection/ /experiments/D67_g4_round4/ \
+    /experiments/D73_drift_margin/ /experiments/D75_early_release_margin/ /experiments/D76_before_the_scored_choice/
 V=experiments/G7_techreport_checks
 python3 -I $V/verify_rows_p276_p312_2027-01-01.py docs/G7_TECH_REPORT_DRAFT.md . README.md > /tmp/rows_new.md; echo $?
 python3 -I $V/verify_rows_p229_p275_2026-12-27.py docs/G7_TECH_REPORT_DRAFT.md . README.md > /tmp/rows_old.md; echo $?

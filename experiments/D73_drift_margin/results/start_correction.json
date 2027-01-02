@@ -1,0 +1,66 @@
+{
+ "starts of D73": 181,
+ "found here": 171,
+ "extended starts (up to 2 mm per axis)": {
+  "starts": 23,
+  "largest, mm": 2.854
+ },
+ "registered range (up to 1 mm per axis)": {
+  "starts": 148,
+  "largest, mm": 2.568,
+  "constant, mm": [
+   0.75,
+   0.04,
+   -0.15
+  ],
+  "slope along x and z": [
+   1.11,
+   1.0
+  ],
+  "scatter (sd), mm": [
+   0.214,
+   0.057,
+   0.017
+  ],
+  "made-up draws": 400000,
+  "of them above 3.0 mm": 0,
+  "largest of them, mm": 2.77,
+  "worst corner of the draw with the worst scatter of every axis, mm": 2.86
+ },
+ "of these, whole tours": {
+  "starts": 54,
+  "largest, mm": 2.186,
+  "constant, mm": [
+   0.73,
+   0.03,
+   -0.15
+  ],
+  "slope along x and z": [
+   1.09,
+   1.0
+  ],
+  "scatter (sd), mm": [
+   0.175,
+   0.046,
+   0.012
+  ],
+  "made-up draws": 400000,
+  "of them above 3.0 mm": 0,
+  "largest of them, mm": 2.52,
+  "worst corner of the draw with the worst scatter of every axis, mm": 2.58
+ },
+ "the three largest": {
+  "29856": [
+   2.85,
+   "extended"
+  ],
+  "29891": [
+   2.66,
+   "extended"
+  ],
+  "28113": [
+   2.57,
+   "registered range"
+  ]
+ }
+}

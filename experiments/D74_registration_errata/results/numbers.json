@@ -1,0 +1,632 @@
+{
+ "counts": {
+  "DOES NOT FIT": 11,
+  "fits": 76,
+  "MISSING": 2
+ },
+ "checks": [
+  {
+   "place": "12 item 7",
+   "sentence": "The thinnest judged margin of all is the twist of the core in a turn: 1.776° of 2.0° in PR4",
+   "result": "DOES NOT FIT",
+   "value": "nontarget_drift_deg 97.4 % of its limit (s28173 t14, 0.974); core_rot_deg 88.8 % of its limit (s28181 t18, 1.776); pen_cubie_mm 31.5 % of its limit (s28182 t10, 0.158); core_slip_mm 25.1 % of its limit (s28181 t18, 0.251); turn_error_deg 21.7 % of its limit (s28175 t18, 0.433); rollback_rot_deg 11.3 % of its limit (s28180 t18, 0.113)",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "12 item 7",
+   "sentence": "1.776° of 2.0° in PR4 (s28181, turn t18, L2)",
+   "result": "fits",
+   "value": "in the words",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "12 item 7",
+   "sentence": "next 1.708° (s28173, t14); PR3 had 1.751°, D10 1.817°",
+   "result": "fits",
+   "value": "in the words",
+   "source": "records"
+  },
+  {
+   "place": "12 item 7",
+   "sentence": "Handoff: 0.343 mm of 1 mm (PR2) and 0.731° of 2° (PR4) at most",
+   "result": "fits",
+   "value": "in the words",
+   "source": "D36 reports of the four rounds"
+  },
+  {
+   "place": "0 item 19",
+   "sentence": "the largest twist with one-layer grips was 1.817 degrees in D10, 1.751 in PR3 and 1.776 in PR4",
+   "result": "fits",
+   "value": "in the words",
+   "source": "records"
+  },
+  {
+   "place": "0 item 19",
+   "sentence": "a turn can twist the core by more than 2.0 degrees, and the drop check can stop a good tour by mistake",
+   "result": "DOES NOT FIT",
+   "value": "incomplete: the drift, 0.974 of 1.0 in s28173 t14, is not named",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "12",
+   "sentence": "(nothing is said of it)",
+   "result": "MISSING",
+   "value": "place of the cube at the start, judged by 5.1: 2.19 of 3.0 mm in PR4 (s28175), 2.57 mm in the worst of 148 recorded starts with the registered range",
+   "source": "PR4, ten records, D73 start_correction.json"
+  },
+  {
+   "place": "5.3",
+   "sentence": "max 0.239 mm / 0.73° (limits",
+   "result": "fits",
+   "value": "0.239 mm, 0.731 deg, {'PASS': 166, 'FAIL': 0, 'NOT_CHECKABLE': 0}",
+   "source": "D36 report PR4"
+  },
+  {
+   "place": "5.3",
+   "sentence": "PASS 166 / FAIL 0 / NOT_CHECKABLE 0",
+   "result": "fits",
+   "value": "0.239 mm, 0.731 deg, {'PASS': 166, 'FAIL': 0, 'NOT_CHECKABLE': 0}",
+   "source": "D36 report PR4"
+  },
+  {
+   "place": "5.3",
+   "sentence": "max 0.330 mm / 0.534°;",
+   "result": "fits",
+   "value": "0.330 mm, 0.534 deg, {'PASS': 60, 'FAIL': 0, 'NOT_CHECKABLE': 4}",
+   "source": "D36 report D10"
+  },
+  {
+   "place": "5.3",
+   "sentence": "60 judged handoffs PASS, 0 FAIL",
+   "result": "fits",
+   "value": "0.330 mm, 0.534 deg, {'PASS': 60, 'FAIL': 0, 'NOT_CHECKABLE': 4}",
+   "source": "D36 report D10"
+  },
+  {
+   "place": "5.3",
+   "sentence": "47 carries; per-carry displacement (D31 metric) 1.004-1.847 mm, end max 1.846 mm; holding-segment maximum 3.119 mm; post-carry static drift max 0.047 mm",
+   "result": "fits",
+   "value": "in the words",
+   "source": "carry values of verdict.py in the D36 report"
+  },
+  {
+   "place": "12 item 10",
+   "sentence": "up to 1.847 mm per carry, PR4, and 3.328 mm over one holding stretch, PR3",
+   "result": "DOES NOT FIT",
+   "value": "PR2 3.365, PR3 3.328, PR4 3.119 mm. PR2's own section on carries had broken off (10 errors, 0 carries); the verdict section of the same file holds its values",
+   "source": "carry values of verdict.py in the D36 reports"
+  },
+  {
+   "place": "5.4",
+   "sentence": "all other recorded segments 0.98-1.43 mm",
+   "result": "DOES NOT FIT",
+   "value": "true of the records D32 read on 2026-12-10; since then PR2 3.365, PR3 3.328, PR4 3.119 mm",
+   "source": "the same"
+  },
+  {
+   "place": "8",
+   "sentence": "A2/I1 retries 0 (in 0 tours); R2 fires 0 and jam_stop 0 over 60 turns; SAFE_STOP 0",
+   "result": "fits",
+   "value": "",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "8",
+   "sentence": "83 releases of arm A, 20 of them over the edge E_z; 2 looked at twice (s28176 handoff 13 and s28179 handoff 9, both E_z, both ok after 0.30 s)",
+   "result": "fits",
+   "value": "[('s28176', 13, 0.3), ('s28179', 9, 0.3)]",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "5.5",
+   "sentence": "It was seen in all 83 releases of round 4 and in every release of D45",
+   "result": "fits",
+   "value": "83",
+   "source": "PR4, ten records (D45 not worked out again)"
+  },
+  {
+   "place": "12 item 28",
+   "sentence": "in 59 of 82 releases of PR3 arm A still touched the cube",
+   "result": "fits",
+   "value": "59 of 82",
+   "source": "PR3, force of arm A's fingertips (trace) at the moment of the decision"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "in 7 of 208 one-layer releases only its second or third look was good enough",
+   "result": "fits",
+   "value": "7 of 208",
+   "source": "one-layer tours of PR2 and PR3, ten aiming tours"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "The check of P-198 had stopped none",
+   "result": "fits",
+   "value": "",
+   "source": "the same"
+  },
+  {
+   "place": "12 item 7",
+   "sentence": "(nothing is said of it)",
+   "result": "MISSING",
+   "value": "smallest load at which the drop check said ok: PR2 0.117, PR3 0.144, PR4 0.127 N; limit 0.11 N (8 names 0.216 N, from before the rounds)",
+   "source": "records"
+  },
+  {
+   "place": "12 item 14",
+   "sentence": "in none of the 30 tours of rounds 2 to 4 did the runner have to wait",
+   "result": "fits",
+   "value": "",
+   "source": "records"
+  },
+  {
+   "place": "12 item 16",
+   "sentence": "it armed in no clean record (D10: 33 A7d releases, D46: 7)",
+   "result": "fits",
+   "value": "33",
+   "source": "D10 records (D46 not opened)"
+  },
+  {
+   "place": "0 item 2",
+   "sentence": "2 of 6 tours passed (s28145, s28146)",
+   "result": "fits",
+   "value": "{'s28145': True, 's28146': True, 's28147': False, 's28148': False, 's28149': False, 's28150': False}",
+   "source": "D36 report D10"
+  },
+  {
+   "place": "0 item 2",
+   "sentence": "three A7d \"drop suspected\" at A→B handoffs (s28147 k13, s28148 k7, s28150 k5)",
+   "result": "fits",
+   "value": "{'s28147': 13, 's28148': 7, 's28150': 5}",
+   "source": "D10 records"
+  },
+  {
+   "place": "0 item 18",
+   "sentence": "s28151 and s28157 by a core rotation of 2.195 and 2.263 degrees in a turn (limit 2.0; s28151 also by a drift of 1.391, limit 1.0), s28153 by two refused grasps at a handoff, and one of its turns was above the limit, too (2.155)",
+   "result": "fits",
+   "value": "{'s28151': (2.195, 1.391), 's28153': (2.155, 0.389), 's28157': (2.263, 0.737)}",
+   "source": "PR2 records"
+  },
+  {
+   "place": "0 item 18",
+   "sentence": "With the one-layer grip 5 of 5 tours passed, with the two-layer grip 2 of 5",
+   "result": "fits",
+   "value": "{('straddle', False): 3, ('c1', True): 5, ('straddle', True): 2}",
+   "source": "D36 report PR2"
+  },
+  {
+   "place": "0 item 18",
+   "sentence": "Fisher one-sided p = 0.083",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "0 item 2",
+   "sentence": "both judges agree on all ten",
+   "result": "fits",
+   "value": "",
+   "source": "D36 report PR4"
+  },
+  {
+   "place": "12 item 29",
+   "sentence": "No tour of the four rounds had more than 33 operations or 20 handoffs",
+   "result": "fits",
+   "value": "in the words",
+   "source": "records"
+  },
+  {
+   "place": "12 item 26",
+   "sentence": "The finger pads sink into the cube by up to 2.0 mm (PR4: 2.009)",
+   "result": "fits",
+   "value": "in the words",
+   "source": "records of four rounds"
+  },
+  {
+   "place": "12 item 25",
+   "sentence": "done for the 140 turns of D10, PR2 and PR3",
+   "result": "fits",
+   "value": "in the words",
+   "source": "records"
+  },
+  {
+   "place": "12 item 34",
+   "sentence": "No tour of PR4 began like that; one in D10 (s28149) and one in PR3 (s28168) did, with a twist of 0.02 and 0.39 degrees",
+   "result": "DOES NOT FIT",
+   "value": "judged twist {'s28149': 0.14, 's28168': 0.43}; 0.02 and 0.39 are only the part across the hand's approach axis (D73: turns.json, w)",
+   "source": "records"
+  },
+  {
+   "place": "12 item 22",
+   "sentence": "In PR4 2 of 47 carries, in 2 of 10 tours (draws 528179 and 528180), go to 120.0 degrees at arm A's joint 2",
+   "result": "fits",
+   "value": "",
+   "source": "records and plans of PR4"
+  },
+  {
+   "place": "12 item 22",
+   "sentence": "in all four rounds 19 of 179 carries in 12 of 36 tours",
+   "result": "DOES NOT FIT",
+   "value": "that counts the plans; flown were 18 of 170 carries, in 11 tours (five tours broke off)",
+   "source": "records and plans of four rounds"
+  },
+  {
+   "place": "12 item 22",
+   "sentence": "Joint 4 stays inside it in every plan of the four rounds",
+   "result": "fits",
+   "value": "lowest -1.7 degrees, sheet -6",
+   "source": "arm A, carries and receives in the 36 plans"
+  },
+  {
+   "place": "12 item 15",
+   "sentence": "The robot of the scored run has been flown in PR4 only: 10 tours",
+   "result": "DOES NOT FIT",
+   "value": "also in proof run A (EQUAL): tour 887114, which fails by its twist of 2.12 degrees",
+   "source": "pilot_r4/proof_a/RESULT.json"
+  },
+  {
+   "place": "12 item 23",
+   "sentence": "In PR4 this concerns 34 of 60 turns (22, 7 and 5), in PR3 29 of 60",
+   "result": "fits",
+   "value": "in the words",
+   "source": "plans of PR3 and PR4"
+  },
+  {
+   "place": "12 item 23",
+   "sentence": "the commanded peak is 283, 424 or 565 degrees per second",
+   "result": "fits",
+   "value": "[282.7, 424.1, 565.5]",
+   "source": "half a cosine over one second"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "In PR4 arm A aimed at all 27 half turns; the largest twist of the core in any turn was 1.776 degrees of 2.0, and the mean square over the 27 half turns 0.73 deg²",
+   "result": "fits",
+   "value": "in the words",
+   "source": "pr4_pilot_final_turns.json"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "38 % less mean square of the twist against copies without the angle, which is a twist about 21 % smaller",
+   "result": "fits",
+   "value": "in the words",
+   "source": "5d75ae6a"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "in three of the ten tours and in 9 of the 27 half turns it was more; without the three turns that twisted most without the angle the 38 % are 22 %",
+   "result": "fits",
+   "value": "",
+   "source": "5d75ae6a"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "no half turn was brought from above the limit to below it",
+   "result": "fits",
+   "value": "",
+   "source": "5d75ae6a"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "So far 1 of 54 aimed half turns in new tours was above the limit",
+   "result": "fits",
+   "value": "",
+   "source": "5d75ae6a, PR4"
+  },
+  {
+   "place": "12 item 19",
+   "sentence": "d2afdcefbd1aa87b43bf090e04410a6f6919b90ef1567384e8c60773df3ae051",
+   "result": "fits",
+   "value": "in the words",
+   "source": "aim_numbers.json"
+  },
+  {
+   "place": "6, table",
+   "sentence": "25.9 % (30 %)",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "6, table",
+   "sentence": "13.9 % (15 %)",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "6, table",
+   "sentence": "9.5 % (10 %)",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "6",
+   "sentence": "0.74 at p = 1 %, 0.40 at 3 %, 0.21 at 5 %",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "0 item 2",
+   "sentence": "up to 31 % per tour (exact, two-sided 95 %)",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "0 item 17",
+   "sentence": "5 of 5 fits a miss rate of up to 45 %",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "6",
+   "sentence": "(53/54) to the power of 38.4 = 0.49",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "6",
+   "sentence": "(53/54) to the power of 34 = 0.53",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "6",
+   "sentence": "by simple counting about 1 in 4 (0.23, from 1 of 27)",
+   "result": "fits",
+   "value": "",
+   "source": "worked out"
+  },
+  {
+   "place": "6",
+   "sentence": "10 tours, measured wall 108-128 min per tour (19.7 h in all)",
+   "result": "fits",
+   "value": "in the words",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "6",
+   "sentence": "From the hours of PR4 (1.8 to 2.1 per whole tour) about 50 to 55 h",
+   "result": "DOES NOT FIT",
+   "value": "by the clock the ten tours took 23.7 h (2.4 per tour); wall_s has 19.7 h; the laptop slept at least twice (P-287)",
+   "source": "STARTS.txt, time of PILOT_DONE"
+  },
+  {
+   "place": "6",
+   "sentence": "1746-9320 s per tour, 8.95 h in total",
+   "result": "fits",
+   "value": "",
+   "source": "D10 records"
+  },
+  {
+   "place": "7.3",
+   "sentence": "727, 751 and 709 MB",
+   "result": "fits",
+   "value": "in the words",
+   "source": "records"
+  },
+  {
+   "place": "7.3",
+   "sentence": "P = 1138 MB / 1024 = 1.111 GB (s28146, the largest of the six records",
+   "result": "fits",
+   "value": "",
+   "source": "D10 records"
+  },
+  {
+   "place": "7.3",
+   "sentence": "D10's longest tour simulated 543.6 s (s28146, 16 handoffs judged)",
+   "result": "fits",
+   "value": "",
+   "source": "D10 records"
+  },
+  {
+   "place": "0 item 3",
+   "sentence": "need 17.26 handoffs and 5.22 reorients per sequence on average (max 24 and 9",
+   "result": "fits",
+   "value": "",
+   "source": "gate_cost.json"
+  },
+  {
+   "place": "3.1",
+   "sentence": "+2.69 handoffs, −0.66 reorients and +0.21 modelled h per draw, 732/1000 draws costlier",
+   "result": "fits",
+   "value": "{'n_both': 1000, 'handoffs_delta_mean': 2.69, 'reorients_delta_mean': -0.655, 'hours_delta_mean': 0.212, 'draws_costlier': 732}",
+   "source": "gate_cost.json"
+  },
+  {
+   "place": "3.1",
+   "sentence": "mean 14.57 handoffs and 5.87 reorients (max 18 and 10); with edges 5 and 6 kept the means are 13.39 and 5.19",
+   "result": "fits",
+   "value": "",
+   "source": "coverage_x56_533000.json"
+  },
+  {
+   "place": "0 item 4",
+   "sentence": "edge 5's core rotation in arm A's grip was 1.973° and 1.975°",
+   "result": "fits",
+   "value": "",
+   "source": "analyze_c3.json"
+  },
+  {
+   "place": "0 item 17 (d)",
+   "sentence": "None of the six stops whose time could be worked out was too late; for four (one with the one-layer grip) there was no last contact",
+   "result": "fits",
+   "value": "{'A03': -1.0199999999758802, 'A04': None, 'A05': None, 'A06': 0.1749999999958618, 'A07': 0.05500000000026262, 'A08': 0.07500000000035811, 'A09': 0.010000000000047748, 'A10': None, 'A11': None, 'A12': 0.010000000000047748}",
+   "source": "score_options.json"
+  },
+  {
+   "place": "12 item 7",
+   "sentence": "TF5 +0.04 s against +0.2 s in 28143",
+   "result": "DOES NOT FIT",
+   "value": "the latest stop of a one-layer drop in D45 came 0.175 s after the last contact (A06), limit 0.2 s; the text says 'none too late' and gives no number",
+   "source": "score_options.json"
+  },
+  {
+   "place": "4",
+   "sentence": "Detection margins measured so far",
+   "result": "DOES NOT FIT",
+   "value": "the latest stop of a one-layer drop in D45 came 0.175 s after the last contact (A06), limit 0.2 s; the text says 'none too late' and gives no number",
+   "source": "score_options.json"
+  },
+  {
+   "place": "12 item 8",
+   "sentence": "without it one of five one-layer and three of five two-layer drops there would have failed",
+   "result": "fits",
+   "value": "['A04', 'A05', 'A10', 'A11']",
+   "source": "score_options.json"
+  },
+  {
+   "place": "12 item 16",
+   "sentence": "the check passed 5 of 5 such drops, the watch stopped all five",
+   "result": "fits",
+   "value": "",
+   "source": "score_options.json"
+  },
+  {
+   "place": "12 item 7",
+   "sentence": "P4 0.588/0.618 mm on aperture, 0.554 N against 5 N, 3.255 mm against 10 mm on 100 held carries",
+   "result": "fits",
+   "value": "",
+   "source": "p4_offline.json"
+  },
+  {
+   "place": "8",
+   "sentence": "0/193 clean false positives, 5/6 recorded drops detected with unchanged latency, clean decisions 0.15 s (max 0.30 s)",
+   "result": "fits",
+   "value": "",
+   "source": "D43 results.json"
+  },
+  {
+   "place": "5.1",
+   "sentence": "3c records 0 steps without force, tilt 2.39° and 1.76°",
+   "result": "fits",
+   "value": "",
+   "source": "records of 3c"
+  },
+  {
+   "place": "5.4",
+   "sentence": "FACT: 3c 0.44° and 0.78°",
+   "result": "fits",
+   "value": "",
+   "source": "records of 3c"
+  },
+  {
+   "place": "5.4",
+   "sentence": "one development segment reached 2.71 mm (two consecutive carries, 28128)",
+   "result": "fits",
+   "value": "",
+   "source": "carry_slip_2026-12-10.json"
+  },
+  {
+   "place": "9.1",
+   "sentence": "the frozen list from 82 to 87, and with the freeze to 97",
+   "result": "fits",
+   "value": "[82, 87]",
+   "source": "manifests of PR3 and PR4, run.py"
+  },
+  {
+   "place": "2",
+   "sentence": "the 41 shape, table and check files are those of PR4's manifest (35 of them are not in the repository;",
+   "result": "fits",
+   "value": "(41, 35)",
+   "source": "manifest of PR4, git"
+  },
+  {
+   "place": "12 item 11",
+   "sentence": "the pilot of record's rows: t0/all (all recorded edges): 0/10",
+   "result": "fits",
+   "value": "25 of 25 rows found word for word",
+   "source": "ledger rows in the D36 report"
+  },
+  {
+   "place": "2",
+   "sentence": "run.py FROZEN_PATHS, 97 paths",
+   "result": "fits",
+   "value": "97",
+   "source": "run.py"
+  },
+  {
+   "place": "5.1, 5.2",
+   "sentence": "| Turn error | <= 2° |",
+   "result": "fits",
+   "value": "[2.0, 2.0]",
+   "source": "criteria.py, verify_g4.py"
+  },
+  {
+   "place": "5.1, 5.2",
+   "sentence": "| Non-target drift | <= 1° |",
+   "result": "fits",
+   "value": "[1.0, 1.0]",
+   "source": "criteria.py, verify_g4.py"
+  },
+  {
+   "place": "5.1, 5.2",
+   "sentence": "| Core rotation relative to arm A's gripper | <= 2.0°",
+   "result": "fits",
+   "value": "[2.0, 2.0]",
+   "source": "criteria.py, verify_g4.py"
+  },
+  {
+   "place": "5.1, 5.2",
+   "sentence": "t0 offset <= 3 mm",
+   "result": "fits",
+   "value": "[3.0, 3.0]",
+   "source": "criteria.py, verify_g4.py"
+  },
+  {
+   "place": "WORDS, in short",
+   "sentence": "Thin margin, few tours. The largest twist in round 4 was 1.78 degrees.",
+   "result": "DOES NOT FIT",
+   "value": "the twist is right, but the thinnest margin was the drift: 0.974 of 1.0 (s28173 t14)",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "WORDS, in short",
+   "sentence": "In new tours 1 of 54 aimed half turns was above the limit",
+   "result": "fits",
+   "value": "",
+   "source": "5d75ae6a, PR4"
+  },
+  {
+   "place": "WORDS, question 2",
+   "sentence": "In 2 of round 4's 10 tours arm A's second joint goes to 120 degrees",
+   "result": "fits",
+   "value": "",
+   "source": "plans of PR4"
+  },
+  {
+   "place": "WORDS, question 2",
+   "sentence": "in 34 of 60 turns arm B's wrist turns back faster than his 180 degrees per second, up to 565",
+   "result": "fits",
+   "value": "in the words",
+   "source": "plans of PR4"
+  },
+  {
+   "place": "WORDS, question 4",
+   "sentence": "Round 4 needed at most 0.7 GB",
+   "result": "fits",
+   "value": "0.69",
+   "source": "PR4, ten records"
+  },
+  {
+   "place": "WORDS, question 3",
+   "sentence": "round 4 needed two",
+   "result": "fits",
+   "value": "2",
+   "source": "STARTS.txt"
+  },
+  {
+   "place": "WORDS, part 5",
+   "sentence": "It was needed for 4 of the 10 cubes dropped in D45, one of the 5 with the one-layer grip",
+   "result": "fits",
+   "value": "['A04', 'A05', 'A10', 'A11']",
+   "source": "score_options.json"
+  }
+ ]
+}

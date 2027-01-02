@@ -1,0 +1,238 @@
+{
+ "drops": [
+  {
+   "trial": "A03",
+   "grip": "one layer",
+   "stopped by": "watch",
+   "last touch, s after the parting": 3.725,
+   "today": {
+    "stop_s": 2.705,
+    "after the last touch": -1.02
+   },
+   "memory": {
+    "stop_s": 2.705,
+    "after the last touch": -1.02
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.285,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "A04",
+   "grip": "two layers",
+   "stopped by": "check",
+   "last touch, s after the parting": null
+  },
+  {
+   "trial": "A05",
+   "grip": "two layers",
+   "stopped by": "check",
+   "last touch, s after the parting": null
+  },
+  {
+   "trial": "A06",
+   "grip": "one layer",
+   "stopped by": "watch",
+   "last touch, s after the parting": 0.125,
+   "today": {
+    "stop_s": 0.3,
+    "after the last touch": 0.175
+   },
+   "memory": {
+    "stop_s": 0.19,
+    "after the last touch": 0.065
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.285,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "A07",
+   "grip": "one layer",
+   "stopped by": "watch",
+   "last touch, s after the parting": 2.44,
+   "today": {
+    "stop_s": 2.495,
+    "after the last touch": 0.055
+   },
+   "memory": {
+    "stop_s": 2.495,
+    "after the last touch": 0.055
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.285,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "A08",
+   "grip": "two layers",
+   "stopped by": "watch",
+   "last touch, s after the parting": 0.335,
+   "today": {
+    "stop_s": 0.41,
+    "after the last touch": 0.075
+   },
+   "memory": {
+    "stop_s": 0.41,
+    "after the last touch": 0.075
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.235,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "A09",
+   "grip": "one layer",
+   "stopped by": "watch",
+   "last touch, s after the parting": 2.845,
+   "today": {
+    "stop_s": 2.855,
+    "after the last touch": 0.01
+   },
+   "memory": {
+    "stop_s": 2.855,
+    "after the last touch": 0.01
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.275,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "A10",
+   "grip": "two layers",
+   "stopped by": "watch",
+   "last touch, s after the parting": null,
+   "today": {
+    "stop_s": 0.305,
+    "after the last touch": null
+   },
+   "memory": {
+    "stop_s": 0.305,
+    "after the last touch": null
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.205,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "A11",
+   "grip": "one layer",
+   "stopped by": "watch",
+   "last touch, s after the parting": null,
+   "today": {
+    "stop_s": 2.28,
+    "after the last touch": null
+   },
+   "memory": {
+    "stop_s": 2.28,
+    "after the last touch": null
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.29,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "A12",
+   "grip": "two layers",
+   "stopped by": "watch",
+   "last touch, s after the parting": 2.575,
+   "today": {
+    "stop_s": 2.585,
+    "after the last touch": 0.01
+   },
+   "memory": {
+    "stop_s": 2.585,
+    "after the last touch": 0.01
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.235,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "28134",
+   "grip": "one layer",
+   "stopped by": "check",
+   "last touch, s after the parting": 1.895
+  },
+  {
+   "trial": "28143",
+   "grip": "one layer",
+   "stopped by": "watch",
+   "last touch, s after the parting": 2.495,
+   "today": {
+    "stop_s": 2.535,
+    "after the last touch": 0.04
+   },
+   "memory": {
+    "stop_s": 2.535,
+    "after the last touch": 0.04
+   },
+   "latest stop after the last touch, had the cube left for good at any time within the first look": {
+    "today": 0.275,
+    "memory": 0.15
+   }
+  },
+  {
+   "trial": "28144",
+   "grip": "two layers",
+   "stopped by": "check",
+   "last touch, s after the parting": 0.2
+  }
+ ],
+ "good releases": {
+  "D10": {
+   "of them looked at more than once": 0,
+   "good releases replayed": 30,
+   "would stop if armed, today's watch": 0,
+   "would stop if armed, with memory": 0,
+   "stopped by the check itself (false alarms of D10)": 3
+  },
+  "PR2": {
+   "of them looked at more than once": 3,
+   "good releases replayed": 74,
+   "would stop if armed, today's watch": 0,
+   "would stop if armed, with memory": 0
+  },
+  "PR3": {
+   "of them looked at more than once": 4,
+   "good releases replayed": 82,
+   "would stop if armed, today's watch": 0,
+   "would stop if armed, with memory": 0
+  },
+  "PR4": {
+   "of them looked at more than once": 2,
+   "good releases replayed": 83,
+   "would stop if armed, today's watch": 0,
+   "would stop if armed, with memory": 0
+  },
+  "development": {
+   "tours without a usable log or signal": 13,
+   "of them looked at more than once": 0,
+   "good releases replayed": 40,
+   "would stop if armed, today's watch": 0,
+   "would stop if armed, with memory": 0
+  },
+  "aiming tours": {
+   "of them looked at more than once": 3,
+   "good releases replayed": 86,
+   "would stop if armed, today's watch": 0,
+   "would stop if armed, with memory": 0
+  },
+  "all": {
+   "of them looked at more than once": 12,
+   "good releases replayed": 395,
+   "would stop if armed, today's watch": 0,
+   "would stop if armed, with memory": 0,
+   "stopped by the check itself (false alarms of D10)": 3,
+   "tours without a usable log or signal": 13
+  }
+ }
+}

@@ -102,8 +102,8 @@ def test_template_c_has_them_as_stored_values_only():
 
 
 @pytest.mark.parametrize("words", ["The narrowest margin of round 4 was not the one that the frozen text names.", "drifted by 0.974 degrees; the limit is 1.0", '"the thinnest judged margin of all", with 1.776 of 2.0 degrees', "after the freeze and before any scored tour",
-                                   "Aiming does not make the drift smaller", "The worst of 181 recorded starts was 2.85 mm off; beyond 3.0 mm a tour fails", "These chances covered the twist only.", "33 %; 4 to 68 % fits the records; by counting 45 %",
-                                   "For the drift alone 19 % (0 to 52 %), for the twist alone 23 % (3 to 65 %)", "about 5 % in 20 tours"])
+                                   "Aiming does not make the drift smaller", "In round 4 it was up to 2.19 mm off; beyond 3.0 mm a tour fails", "These chances covered the twist only.", "33 %; 4 to 68 % fits the records; by counting 45 %",
+                                   "For the drift alone 19 % (0 to 52 %), for the twist alone 23 % (3 to 65 %)", "A start that lies too far off adds next to nothing"])
 def test_the_fixed_block_names_both_margins(words):
     assert words in COMMON
 
@@ -116,7 +116,8 @@ def test_the_numbers_of_the_block_are_those_of_d73():
     for w, form in (("either", "{} %; {} to {} % fits"), ("drift", "drift alone {} % ({} to {} %)"), ("twist", "twist alone {} % ({} to {} %)")):
         b = c[w]["best curve chosen anew in every draw"]
         assert form.format(*(f"{100 * b[k]:.0f}" for k in ("middle", "2.5 %", "97.5 %"))) in COMMON
-    assert f"by counting {100 * c['either']['counting']['at least one']:.0f} %" in COMMON and f"worst of {start['starts']} recorded starts was {start['largest, mm'][0]:.2f} mm off" in COMMON
-    assert math.floor(100 * start["at least one in 20 tours"]["Weibull"]) == math.floor(100 * start["at least one in 20 tours"]["Rayleigh"]) == 5
+    assert f"by counting {100 * c['either']['counting']['at least one']:.0f} %" in COMMON
+    c_ = json.loads((REPO / "experiments/D73_drift_margin/results/start_correction.json").read_bytes())["registered range (up to 1 mm per axis)"]
+    assert c_["of them above 3.0 mm"] == 0 and c_["worst corner of the draw with the worst scatter of every axis, mm"] < 3.0 and start["void"] == 0      # the 5 % of drift.json counted another start range
     reg = (REPO / "experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md").read_text(encoding="utf-8")
     assert "The thinnest judged margin of all is the twist of the core in a turn: 1.776° of 2.0° in PR4" in reg

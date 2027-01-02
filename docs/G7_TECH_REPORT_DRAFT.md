@@ -7,6 +7,7 @@
 > - what speaks against us, on one list (4.4.17); the places for the scored result, **open and marked `⟦G4 SCORED …⟧`** (4.4.18);
 > - a margin we had named wrongly: in PR4 the drift of the other layers came closer to its limit than the twist (4.4.13);
 > - the chance of a bad turn with both limits, twist and drift, and a second margin at the start of a tour (D73; 4.4.13, 4.4.16);
+> - what the limit at a deliberate early release counts, a second reading of the chances, and a best guess for a pass (D75, D76; 4.4.14, 4.4.16);
 > - these numbers are checked by a program against their sources (appendix F).
 >
 > **G4 is frozen, not scored and not passed** (P-312). Neither the planned-fault practice tours nor the scored run has flown. Sections 4.4.1 to 4.4.12 keep the state of their day: where they say that round 3 is the last round, that aiming is no part of G4 or that no pre-registration is in force, read 4.4.13 to 4.4.16.
@@ -1450,7 +1451,7 @@ The chance told to the user beforehand was about 8 in 10 by the best estimate an
 In the rounds before, the largest drifts were 0.65° (D10), 1.39° (PR2, a failed tour) and 0.62° (PR3). 
 **What drives the drift** (D73, `experiments/D73_drift_margin/`, branch `g4-drift-margin`, `c5a6530c`; `FACT` from the records). Over the 225 one-layer turns of the four rounds and the ten aiming tours it goes only loosely with the twist (correlation 0.46). The two largest drifts belong to the only two turns in which the cube rolled by more than 1° about the turn's own axis.
 **Aiming does not touch it:** in 40 half turns flown with and without the angle the mean square of the drift is 1.01 times as large with it (95 %: 0.86 to 1.20), while that of the twist fell by 41 %. No tour has failed by drift alone; one of round 2 failed by drift and twist in the same turn (s28151, two-layer grip).
-**A second margin that was not named** (D73): the place of the cube after the pick-up. In round 4 it was up to 2.19 mm off, 73 % of the limit of 3.0 mm; the worst of 181 recorded starts had 2.85 mm. None was beyond the limit; such a start would fail its tour.
+**A second margin that was not named** (D73): the place of the cube after the pick-up. In round 4 it was up to 2.19 mm off, 73 % of the limit of 3.0 mm; the worst of 148 recorded starts with the range of the scored run had 2.57 mm. None was beyond the limit; such a start would fail its tour. An earlier version of this page named 2.85 mm; that start, and the next largest, had been set up to 2 mm off on purpose, while the scored run draws up to 1 mm. With its range no start above the limit is to be expected: even the worst corner of the draw with the largest scatter seen gives 2.86 mm (D73, correction).
 
 Over the 27 half turns, all aimed, the mean square of the twist is 0.73 deg², the same as in the ten aiming tours (0.73), and two of them were above 1.5°. The forecast behind the angles missed by a mean square of 0.36 deg² (0.31 in the aiming tours) and by 1.28° at most. The 33 quarter turns are not aimed; the largest twist among them was 1.26°.
 
@@ -1475,6 +1476,7 @@ The readings were written down before the first trial. A comparison run first re
 | arm B grips too short by 13 mm | 2 | the grasp check refused, arm A never opened | no release |
 
 - **In time?** The limit is 0.2 s after the last touch of a fingertip. For six of the ten drops the time is known: none was too late, the latest stop came 0.175 s after the last touch. **For the other four there is no time:** the robot had stopped, but the cube still touched arm B's finger when the recording ended. One of the four was a one-layer trial (A11).
+- **What these times count is the decision of the program, not the arms standing still.** In the trial with 0.175 s (A06) the program decided 0.30 s after arm A's fingers had parted, and the arms acted on it only 2.04 s after the parting, when the release was over. It was that late because the cube slid off quickly; without a last brush against a finger it would have been 0.215 s, too late. This can happen only if arm A holds the cube from above. Two of the 30 scored tours let go too early on purpose; which grip they have was not looked up, so that known test tours do not decide about a repair (`experiments/D75_early_release_margin/README.md`).
 - **Not shown:** how often a good tour is stopped by mistake; how reliably drops are found (5 of 5 still fits a miss rate of up to 45 %); drops while arm A aims, because both new switches of the robot were off in these trials.
 
 ![When the robot stopped after each of the ten deliberate drops. Six times are known, none beyond the limit; four have no time.](../experiments/G7_techreport_checks/figures/d45_stop_times.svg)
@@ -1551,7 +1553,9 @@ It also lists seven changes that make a pass harder, among them the crash rule a
 | twist above 2.0° | 23 % (3 to 65) | 13 to 49 % | 1 seen: 45 % |
 | **either of the two** | **33 % (4 to 68)** | 23 to 49 % | 1 seen: 45 % |
 
-So "about 1 in 3" stays, now for both dangers: round 4 speaks for a smaller twist, and the drift comes on top. The curve that fits the twist worst (lognormal; 94 % for the twist, 84 % for either) is left out of the third column there. A cube that lies too far off after the pick-up adds about 5 % for 20 tours, by the two curves that fit. False stops of the drop check and the ten fault tours are in none of these numbers.
+So "about 1 in 3" stays, now for both dangers: round 4 speaks for a smaller twist, and the drift comes on top. The curve that fits the twist worst (lognormal; 94 % for the twist, 84 % for either) is left out of the third column there. A cube that lies too far off after the pick-up adds next to nothing (an earlier "about 5 %" was wrong; 4.4.13). False stops of the drop check and the ten fault tours are in none of these numbers.
+
+**A second reading** (`INFERENCE`; `experiments/D76_before_the_scored_choice`) weighted the curves by their fit: at least one turn beyond a limit 38 % in the 20 clean tours and 43 % with the turns of the fault tours (11 to 71 % fits). **About 4 in 10 is what is said now.** With all dangers together, the early releases and the other planned faults included, the best guess for a pass is a little above 1 in 3; fair ways to reckon give 1 in 4 to 1 in 2. Not counted: a crash of our own program, which ends the test.
 
 #### 4.4.17 What speaks against us (to be read with any result)
 
@@ -1561,14 +1565,14 @@ Everything here is known before the scored run. None of it may be left out when 
 2. **Two limits of the maker are not kept.** Arm A's joint 2 goes to 120° instead of the 116° of the data sheet. Arm B's wrist is commanded to turn back at up to 565 degrees per second instead of 180. Keeping both had been approved and was never built in; the user decided to go on and to say so in every report (P-303). A real arm could not fly these tours as they are. In round 4 the fast way back concerns 34 of 60 turns; in the plans of the 20 clean scored tours 46 of 120, in 19 tours. Besides, both arms are controlled by joint torques; the real xArm takes only positions or speeds (P-134).
 3. **The scored tours were counted early.** On 2026-12-24 three offline studies planned the first draws of all 30 scored tours and counted the turns of the 20 clean ones: 32 half turns and 88 quarter turns. That was before aiming was decided, and the count was used in the chances behind that decision. The user was told so only on 2027-01-01, before the freeze (P-312). Whether aiming would have been added without the count cannot be shown. The angles themselves come from D10 and PR2, and no rule names a scored tour.
 4. **The gain of aiming is uncertain and easily overstated.** "38 % less" is the mean square of the twist. The twist itself was about 21 % smaller. Anything from 3 to 64 % of the mean square fits, the chance test was passed only just (0.043, limit 0.05), and the comparison was with copies from tours that were already aimed. Against the robot of rounds 2 and 3 it is about 23 % of the mean square, a twist about 12 % smaller. Neither is the true gain (P-275). No half turn was brought from above the limit to below it (P-272).
-5. **The drop check alone misses early releases.** It passed 5 of 5 one-layer drops of this kind; the watch after it stopped all five (4.4.14). The new, more patient part has never acted in a flown tour. The check can also stop a good tour by mistake, and one such stop fails the whole test. For the check before round 4 the chance of at least one in 20 clean tours was reckoned at about 23 % (0 to 53 %); for today's check it has not been reckoned from flown tours.
+5. **The drop check alone misses early releases.** It passed 5 of 5 one-layer drops of this kind; the watch after it stopped all five (4.4.14). The new, more patient part has never acted in a flown tour. If the cube slides off quickly, even the watch decides late: 0.175 s of 0.2 s in one of six comparable drops (4.4.14). The check can also stop a good tour by mistake, and one such stop fails the whole test. For the check before round 4 the chance of at least one in 20 clean tours was reckoned at about 23 % (0 to 53 %); for today's check it has not been reckoned from flown tours.
 6. **A rule was loosened after a result** (P-295), and ten other changes make a pass more likely (4.4.16).
 7. **The angles come from the simulation's truth.** A real robot would have to measure them itself; that has not been shown.
 8. **Passing 20 of 20 would not show high reliability:** it still fits a failure rate of up to 13.9 % per clean tour (one-sided 95 %).
 9. **A better rule for quarter turns was known before round 4 and not used,** because its gain rests on one turn (P-283).
 10. **One computer, one simulator, one measuring program.** Both judges read the same stored values; if the measuring is wrong, both are wrong together. No human expert has reviewed any of this; the second readers were AI assistants.
-11. **The drift came closer to its limit than the twist** in round 4 (0.974° of 1.0°, 4.4.13). The frozen text names the twist as the narrowest margin, and the chances told to the user before the freeze covered the twist only. Aiming does not make the drift smaller. With both limits the chance of at least one bad turn in the 20 clean tours is about 1 in 3; 4 to 68 % fits the records (4.4.16).
-12. **The start is a narrow place, too:** the worst of 181 recorded pick-ups left the cube 2.85 mm off its place, and the limit is 3.0 mm. No text named it before the freeze.
+11. **The drift came closer to its limit than the twist** in round 4 (0.974° of 1.0°, 4.4.13). The frozen text names the twist as the narrowest margin, and the chances told to the user before the freeze covered the twist only. Aiming does not make the drift smaller. With both limits the chance of at least one bad turn in the 20 clean tours is about 1 in 3; 4 to 68 % fits the records. A second reading has 38 %, and 43 % with the fault tours (4.4.16).
+12. **The start takes up most of its limit:** in round 4 the cube lay up to 2.19 mm off its place, and the limit is 3.0 mm. No text named it before the freeze. It is not a danger worth a number (4.4.13).
 
 The full list has 34 items: pre-registration §12.
 
@@ -1757,7 +1761,7 @@ there):
 - **PR4 (10 of 10) does not show that aiming or the new drop check helped:** nothing was flown without aiming beside it, and the new part of the check never acted (4.4.13);
 - **the drop check alone missed 5 of 5 early releases of a one-layer cube;** only the watch after it stopped them (P-294, 4.4.14). Trials in which arm B grips too short dropped no cube and say nothing;
 - **a pass rule was loosened after that result** (P-295), and the scored tours had been counted before aiming was decided (P-312, 4.4.17);
-- **two narrow margins were noticed only after the freeze** (D73): the drift, 0.974° of 1.0° in round 4, which aiming does not make smaller, and the place of the cube after the pick-up, 2.85 mm of 3.0 mm in the worst of 181 starts (4.4.13);
+- **a narrower margin than the one we had named was noticed only after the freeze** (D73): the drift, 0.974° of 1.0° in round 4, which aiming does not make smaller (4.4.13);
 - the first PR2 RCA's withdrawn correlation evidence;
 - the 2 h 20 min launcher stall;
 - the D36 carry-slip section that did not run (re-measured on development branch `g4-carry-path-fix` `72c9527`: 0
