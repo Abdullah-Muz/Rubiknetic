@@ -1,0 +1,11 @@
+{
+ "what": "D78: seven turns of practice round 4, each as flown and in two to four copies (DEVELOPMENT; UNSCORED)",
+ "jobs": {
+  "s28173": {"tags": {"t2": ["waited", "squared", "no_lean"], "t10": ["waited", "squared"], "t14": ["waited", "squared", "no_lean", "both"]}, "sim_s": 526},
+  "s28178": {"tags": {"t4": ["waited", "squared"], "t8": ["waited", "squared"], "t10": ["waited", "squared"], "t16": ["waited", "squared"]}, "sim_s": 583}
+ },
+ "good": ["s28173 t10", "s28178 t8", "s28178 t10"],
+ "largest": "s28173 t14",
+ "cap_h": 9.0,
+ "available_mb_at_least": 5000
+}

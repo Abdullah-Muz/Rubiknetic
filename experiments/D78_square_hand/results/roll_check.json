@@ -1,0 +1,187 @@
+{
+ "what": "D78 roll_check.py; degrees; rolled about the hand's own axis (arm A's axis points the other way, so the sign is the opposite of D77's b0)",
+ "1 plan": {
+  "turns": 112,
+  "largest roll of the planned hand against the planned grasp, approach place and grasp": [
+   1.8721449492886677e-06,
+   2.1658079297992572e-05
+  ],
+  "largest tilt of its axis": 4.7158919818970324e-05,
+  "largest miss of its place, mm": 0.0006504974466958499,
+  "planned grasp away from square (largest entry)": 0.0
+ },
+ "ways": {
+  "-y 0": 18,
+  "+y 1": 18
+ },
+ "3 law against records": [
+  {
+   "side": "-y",
+   "side visited last": null,
+   "turns": 27,
+   "40 mm before the grasp, measured": -0.62,
+   "reckoned": -0.47,
+   "at the grip, measured": -2.44,
+   "reckoned at the grip": -2.1,
+   "fingers in the roll, mm": 55.34,
+   "joints at the grip, reckoned": [
+    35.5,
+    48.1,
+    -0.4,
+    93.6,
+    -63.4,
+    113.8,
+    138.1
+   ],
+   "joints at the grip, plan": [
+    35.3,
+    48.4,
+    -0.0,
+    94.0,
+    -63.7,
+    114.4,
+    140.1
+   ]
+  },
+  {
+   "side": "-y",
+   "side visited last": "+y",
+   "turns": 27,
+   "40 mm before the grasp, measured": 1.09,
+   "reckoned": -0.99,
+   "at the grip, measured": -1.03,
+   "reckoned at the grip": -2.61,
+   "fingers in the roll, mm": 55.24,
+   "joints at the grip, reckoned": [
+    33.9,
+    48.0,
+    1.9,
+    93.6,
+    -64.4,
+    114.6,
+    138.1
+   ],
+   "joints at the grip, plan": [
+    35.3,
+    48.4,
+    -0.0,
+    94.0,
+    -63.7,
+    114.4,
+    140.1
+   ]
+  },
+  {
+   "side": "-y",
+   "side visited last": "-y",
+   "turns": 12,
+   "40 mm before the grasp, measured": 0.77,
+   "reckoned": 0.67,
+   "at the grip, measured": -1.23,
+   "reckoned at the grip": -1.14,
+   "fingers in the roll, mm": 55.23,
+   "joints at the grip, reckoned": [
+    38.8,
+    48.3,
+    -4.9,
+    93.6,
+    -61.1,
+    112.1,
+    138.1
+   ],
+   "joints at the grip, plan": [
+    35.3,
+    48.4,
+    -0.0,
+    94.0,
+    -63.7,
+    114.4,
+    140.1
+   ]
+  },
+  {
+   "side": "+y",
+   "side visited last": null,
+   "turns": 19,
+   "40 mm before the grasp, measured": 4.67,
+   "reckoned": 4.65,
+   "at the grip, measured": 6.14,
+   "reckoned at the grip": 6.08,
+   "fingers in the roll, mm": 55.92,
+   "joints at the grip, reckoned": [
+    -21.5,
+    49.7,
+    -19.5,
+    94.0,
+    73.4,
+    122.8,
+    42.5
+   ],
+   "joints at the grip, plan": [
+    -37.2,
+    48.4,
+    2.7,
+    93.9,
+    62.4,
+    113.2,
+    40.4
+   ]
+  },
+  {
+   "side": "+y",
+   "side visited last": "+y",
+   "turns": 28,
+   "40 mm before the grasp, measured": 5.4,
+   "reckoned": 4.25,
+   "at the grip, measured": 6.8,
+   "reckoned at the grip": 5.73,
+   "fingers in the roll, mm": 56.2,
+   "joints at the grip, reckoned": [
+    -23.3,
+    49.3,
+    -16.9,
+    94.0,
+    71.9,
+    121.5,
+    42.5
+   ],
+   "joints at the grip, plan": [
+    -37.2,
+    48.4,
+    2.7,
+    93.9,
+    62.4,
+    113.2,
+    40.4
+   ]
+  },
+  {
+   "side": "+y",
+   "side visited last": "-y",
+   "turns": 39,
+   "40 mm before the grasp, measured": 5.15,
+   "reckoned": 5.02,
+   "at the grip, measured": 6.57,
+   "reckoned at the grip": 6.43,
+   "fingers in the roll, mm": 56.27,
+   "joints at the grip, reckoned": [
+    -19.7,
+    50.2,
+    -22.2,
+    94.1,
+    74.8,
+    124.1,
+    42.5
+   ],
+   "joints at the grip, plan": [
+    -37.2,
+    48.4,
+    2.7,
+    93.9,
+    62.4,
+    113.2,
+    40.4
+   ]
+  }
+ ]
+}

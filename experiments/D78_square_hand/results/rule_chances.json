@@ -1,0 +1,273 @@
+{
+ "what": "share of each word, percent; 20000 draws each",
+ "turns": {
+  "s28173 t2": [
+   0.623,
+   0.683
+  ],
+  "s28173 t10": [
+   0.146,
+   0.887
+  ],
+  "s28173 t14": [
+   0.974,
+   1.708
+  ],
+  "s28178 t4": [
+   0.679,
+   0.392
+  ],
+  "s28178 t8": [
+   0.191,
+   1.178
+  ],
+  "s28178 t10": [
+   0.182,
+   0.891
+  ],
+  "s28178 t16": [
+   0.43,
+   0.471
+  ]
+ },
+ "words": {
+  "nothing changes": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 0.0,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 100.0
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 1.8,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 98.2
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.7,
+    "SQUARING DOES HARM": 6.8,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 92.6
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 73.0,
+    "SQUARING DOES HARM": 9.4,
+    "SQUARING HELPS": 0.1,
+    "SQUARING DOES NOT HELP": 17.5
+   }
+  },
+  "every drift 40 % smaller": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 0.0,
+    "SQUARING HELPS": 100.0,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 0.9,
+    "SQUARING HELPS": 99.1,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.6,
+    "SQUARING DOES HARM": 6.2,
+    "SQUARING HELPS": 93.2,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 73.2,
+    "SQUARING DOES HARM": 7.0,
+    "SQUARING HELPS": 19.7,
+    "SQUARING DOES NOT HELP": 0.1
+   }
+  },
+  "only the four bad drift 40 % less": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 0.0,
+    "SQUARING HELPS": 100.0,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 1.5,
+    "SQUARING HELPS": 98.5,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.7,
+    "SQUARING DOES HARM": 6.9,
+    "SQUARING HELPS": 92.5,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 73.0,
+    "SQUARING DOES HARM": 8.0,
+    "SQUARING HELPS": 18.7,
+    "SQUARING DOES NOT HELP": 0.2
+   }
+  },
+  "every drift 20 % smaller": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 0.0,
+    "SQUARING HELPS": 81.7,
+    "SQUARING DOES NOT HELP": 18.3
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 1.1,
+    "SQUARING HELPS": 61.6,
+    "SQUARING DOES NOT HELP": 37.3
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.6,
+    "SQUARING DOES HARM": 5.9,
+    "SQUARING HELPS": 59.0,
+    "SQUARING DOES NOT HELP": 34.5
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 72.7,
+    "SQUARING DOES HARM": 7.3,
+    "SQUARING HELPS": 10.3,
+    "SQUARING DOES NOT HELP": 9.6
+   }
+  },
+  "only s28173 t14 gets better (0.3)": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 0.0,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 100.0
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 1.5,
+    "SQUARING HELPS": 4.6,
+    "SQUARING DOES NOT HELP": 93.8
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.6,
+    "SQUARING DOES HARM": 6.8,
+    "SQUARING HELPS": 4.2,
+    "SQUARING DOES NOT HELP": 88.4
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 73.1,
+    "SQUARING DOES HARM": 8.1,
+    "SQUARING HELPS": 3.0,
+    "SQUARING DOES NOT HELP": 15.8
+   }
+  },
+  "every drift 40 % smaller, every twist 0.2 larger": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 94.6,
+    "SQUARING HELPS": 5.4,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 79.4,
+    "SQUARING HELPS": 20.6,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.6,
+    "SQUARING DOES HARM": 70.4,
+    "SQUARING HELPS": 29.0,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 72.9,
+    "SQUARING DOES HARM": 18.6,
+    "SQUARING HELPS": 8.5,
+    "SQUARING DOES NOT HELP": 0.0
+   }
+  },
+  "every drift 40 % smaller, every twist 0.3 larger": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 100.0,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 99.2,
+    "SQUARING HELPS": 0.8,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.6,
+    "SQUARING DOES HARM": 94.3,
+    "SQUARING HELPS": 5.1,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 73.1,
+    "SQUARING DOES HARM": 23.3,
+    "SQUARING HELPS": 3.6,
+    "SQUARING DOES NOT HELP": 0.0
+   }
+  },
+  "the three good turns drift 0.2 more": {
+   "drift 0.02, twist 0.05": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 100.0,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 0.0
+   },
+   "drift 0.05, twist 0.10": {
+    "NOT DECIDED": 0.0,
+    "SQUARING DOES HARM": 99.2,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 0.8
+   },
+   "drift 0.05, twist 0.15": {
+    "NOT DECIDED": 0.6,
+    "SQUARING DOES HARM": 98.8,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 0.6
+   },
+   "drift 0.09, twist 0.30": {
+    "NOT DECIDED": 73.2,
+    "SQUARING DOES HARM": 25.4,
+    "SQUARING HELPS": 0.0,
+    "SQUARING DOES NOT HELP": 1.3
+   }
+  }
+ },
+ "twist line, percent broken although no twist changes": {
+  "drift 0.02, twist 0.05": {
+   "1.05": 18.6,
+   "1.15": 0.5,
+   "1.25": 0.0,
+   "1.3": 0.0,
+   "1.4": 0.0
+  },
+  "drift 0.05, twist 0.10": {
+   "1.05": 32.8,
+   "1.15": 9.9,
+   "1.25": 2.0,
+   "1.3": 0.8,
+   "1.4": 0.1
+  },
+  "drift 0.05, twist 0.15": {
+   "1.05": 38.1,
+   "1.15": 19.4,
+   "1.25": 8.4,
+   "1.3": 5.3,
+   "1.4": 1.9
+  },
+  "drift 0.09, twist 0.30": {
+   "1.05": 43.5,
+   "1.15": 32.3,
+   "1.25": 23.4,
+   "1.3": 19.6,
+   "1.4": 13.8
+  }
+ }
+}

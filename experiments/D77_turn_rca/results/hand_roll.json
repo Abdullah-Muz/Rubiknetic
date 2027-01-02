@@ -1,0 +1,15 @@
+{
+ "what": "per side: [last joint, grasp minus approach place in the plan, degrees; hand rolled about its own axis against the plan if the last joint is left behind, degrees]; all plans of round 4",
+ "-y": [
+  [
+   2.11,
+   -2.17
+  ]
+ ],
+ "+y": [
+  [
+   -2.13,
+   2.18
+  ]
+ ]
+}
