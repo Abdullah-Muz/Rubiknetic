@@ -1,0 +1,106 @@
+{
+ "rule": "touching, not measured, not reached or below 5 mm: the work stops, the user decides; no plan is replaced",
+ "freeze": "caa08d32bbc847d142f4116644d160e6597dde91",
+ "programs": {
+  "gap_check.py": "59275bdcec68accd0812a3507b4bf3ffd1381b8d35ca8d28850496639124a935",
+  "gap_measure.py": "ace167e27877ab0b38344f874e6c5b0cc93fdd71b46d393db7173560272734c4",
+  "plan_table.py": "b8865d1993e7b5e5b79ea5d2059cc571474040e6597deb2ac09907082c97353f"
+ },
+ "measured_at_commit": "0d868fd428e6f190c4ffff6b0f86cc2c8da873dd",
+ "to_ask_about": [],
+ "plans": {
+  "528135": {
+   "plan_sha256": "e2b08a1b391e6cab42ccc762212f755d298cc262c8a49794cacf36eb5a497f98",
+   "fault": "TF1",
+   "fault_op": 7,
+   "with_the_angle": {
+    "4": 12.092
+   },
+   "paths_after_an_aimed_receive": 19,
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "to_ask_about": [],
+   "never_flown_if_the_robot_stops_as_planned": []
+  },
+  "528137": {
+   "plan_sha256": "72b4be5f979f6f04d50501bda3fd5e8dcb60ce7e98a3f1c3560d1018335033ff",
+   "fault": "TF2",
+   "fault_op": 1,
+   "with_the_angle": {
+    "2": 12.143,
+    "6": 12.043
+   },
+   "paths_after_an_aimed_receive": 39,
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "step 3, B's way to the turn: 14.439 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "to_ask_about": [],
+   "never_flown_if_the_robot_stops_as_planned": []
+  },
+  "528139": {
+   "plan_sha256": "40ed8f11be0534b27f0028c5271030599917a20b6b71251baac0363903653b52",
+   "fault": "TF3",
+   "fault_op": 8,
+   "with_the_angle": {
+    "2": 12.161,
+    "10": 13.945
+   },
+   "paths_after_an_aimed_receive": 36,
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "step 2, B's way to the turn: 14.46 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "to_ask_about": [],
+   "never_flown_if_the_robot_stops_as_planned": []
+  },
+  "528141": {
+   "plan_sha256": "600e9b8b0709c11966dacfdf071a63774e09b6bcb6957b5f94769be70d5c1498",
+   "fault": "TF4",
+   "fault_op": 9,
+   "with_the_angle": {
+    "2": 12.084,
+    "6": 12.133,
+    "8": 13.669,
+    "12": 12.175,
+    "14": 12.119,
+    "16": 13.545
+   },
+   "paths_after_an_aimed_receive": 102,
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "step 9, B's way to the turn: 14.563 mm",
+     "step 19, B's way to the turn: 14.475 mm",
+     "step 22, B's way to the turn: 14.509 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "to_ask_about": [],
+   "never_flown_if_the_robot_stops_as_planned": []
+  },
+  "528143": {
+   "plan_sha256": "27283a052d4b8c9af4e72f4c21c7aca9c7ff815d426fbbd19bbee1b589d5b3fa",
+   "fault": "TF5",
+   "fault_op": 7,
+   "with_the_angle": {
+    "8": 12.082,
+    "10": 12.129
+   },
+   "paths_after_an_aimed_receive": 39,
+   "named_but_no_reason_to_stop": {
+    "below_the_planners_own_limit": [
+     "step 15, B's way to the turn: 14.562 mm"
+    ],
+    "arm_Bs_open_fingertip_beside_the_cube_mm": 2.23
+   },
+   "to_ask_about": [],
+   "never_flown_if_the_robot_stops_as_planned": []
+  }
+ }
+}
