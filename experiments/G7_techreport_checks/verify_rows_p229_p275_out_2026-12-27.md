@@ -229,7 +229,7 @@
 | report: the fixed sentence stands there word for word | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
 | report: the tours that would have passed stand directly behind the word at all 8 places | - | OK | P-271 |
 | README: the fixed sentence stands there word for word | - | OK | report of step 3 (5d75ae6a), worked out again from its 27 pairs |
-| README: the tours that would have passed stand directly behind the word at all 3 places | - | OK | P-271 |
+| README: the tours that would have passed stand directly behind the word at all 1 places | - | OK | P-271 |
 | three setups, all PASS, all lines met, d3 refused all, none breaks the old camera lines | - | OK | result of R6 (de4a6f44) |
 | / place of the cube within 120 mm / 0.35 mm / 0.032 / 0.043 / 0.038 / | 6.6 new | OK | result of R6 (de4a6f44) |
 | / largest error of a camera's place (decides nothing) / – / 0.52 mm / 0.45 mm / 0.61 mm / | 6.6 new | OK | result of R6 (de4a6f44) |
@@ -291,4 +291,4 @@ none
 - `de4a6f44:experiments/D47_g5_perception/results_step24_r6.json` c6b96f4a92a5303178c46c5eeef559b97c39e7ddb83117b32251a414297ce83b
 - `49c9146c:experiments/D64_scored_plan_checks/results/dev28_gaps_2026-12-27.md` f0b3ac1038bc2e3f15d0a76e968620ddacb7c162c5c373e4ae7f49e38b287dec
 - `49c9146c:experiments/D64_scored_plan_checks/results/dev28_gaps_2026-12-27.json.gz` eae9b230079cf8eab960efe4ee57654889122d398d9b16ff99caead3a1e80631
-- the report itself: e3c56e2fe287babae1c0ebe5354a6959bf4d28beb05e92760f3fbabdb89fb27e
+- the report itself: 96bfc4f6ad6363eec282bc8af7a80e157e862554d737fe318e063c8589a1b0b0
