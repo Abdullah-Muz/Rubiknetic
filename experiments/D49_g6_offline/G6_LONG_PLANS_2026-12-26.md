@@ -1,6 +1,6 @@
 # G6: do plans for a whole cube compile at all? Two long made-up plans
 
-2026-12-26. UNSCORED; `PROPOSAL`. **Not run, not allowed.** Program: `g6_compile_long.py`. Read independently twice (`00312fa5`, `8a0f205d` on `g4-decision-audit`): ready at `1029538d`. Four small weaknesses are repaired since then; **these lines need one more short look** (section 8). Sections 1 to 5 were written before any run.
+2026-12-26. UNSCORED; `PROPOSAL`. **Not run, not allowed.** Program: `g6_compile_long.py`. Read independently twice (`00312fa5`, `8a0f205d` on `g4-decision-audit`): ready at `1029538d`. Four small weaknesses are repaired since then; these lines were read, too (section 8). Sections 1 to 5 were written before any run.
 
 ## 1. The question
 
@@ -138,6 +138,8 @@ Start-Process powershell.exe -ArgumentList '-NoExit','-Command','wsl -d Ubuntu-2
 It can be spread over several evenings: every finished step counts.
 
 ## 8. For the independent reader
+
+**Done (2026-12-26, `6ea2e0b8`, `docs/REVIEW_G6_WINDOW_AND_MEMORY_HALT.md`): ready from `679dfc3c`; `test_d49_one_window.py` may be used again.** Two small points may stay for these runs: a window that vanishes without a signal during the 10 minutes of waiting is not noticed, and the commit in the result is the one from before the waiting. What follows is the list that was read.
 
 **Read at `042e39d0` (`267d8fa6`): ready. Changed since then; only this needs a look**
 1. `g6_compile_one.py`: `REPORT`, `what_passes` (it took over three checks from `work`), `main`, `work`; `other_programs` can be given another list of processes, for tests.

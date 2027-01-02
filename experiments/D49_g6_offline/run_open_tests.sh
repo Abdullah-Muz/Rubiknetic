@@ -4,11 +4,11 @@
 #   bash experiments/D49_g6_offline/run_open_tests.sh rescore go   only files whose name holds one of these words
 # Log: ~/g6_open_tests/<commit>/ ; summary.txt has one line for each file. Started again on the same commit it goes on: files that ended with 0 are not repeated. With changed files, or without a commit, nothing is taken over: each call begins anew.
 # Ends with 0 if every file of this call ended with 0 and no file that git knows is missing, else 1. A file in which no test ran, because all were skipped, does not count as good: "exit 0, BUT NO TEST RAN", and 1, unless it is one of the two in BLOCKED_WHOLE (the last lines name the files of this commit that have not: words after the command leave files out); 9: too little free memory (start it again later). A file is given up after an hour (exit 124).
-# Never run here: the tests that start real camera processes, the review of the v3.1 code, and the one-window test (not cleared).
+# Never run here: the tests that start real camera processes and the review of the v3.1 code. The one-window test was cleared by its reader (6ea2e0b8, docs/REVIEW_G6_WINDOW_AND_MEMORY_HALT.md).
 set -u
 cd "$(dirname "$(readlink -f "$0")")/../.." || exit 2
 PY=${G6_PYTHON:-$HOME/.venvs/rubiknetic/bin/python}
-NEVER="test_d49_camera_processes test_d49_review_v31_code test_d49_one_window"
+NEVER="test_d49_camera_processes test_d49_review_v31_code"
 BLOCKED_WHOLE="test_d49_compiler_guard_data test_d49_compiler_guard_handover"      # every test in them asks the real planner, which is blocked here: they are named, and do not make the end a 1
 FIRST="aim_angles rescore verdict dry_verdict exec integrity camera_run planned_code go interruptions futility rerun rerun_no_record_b record_order planner_data pose_log adapter_contract
  camera_end review_planned_code review_go review_go2 review2_changes review2_g24_ivb review_g24_ivb v31_rules runner reasons recolour g4_reason_mapping docs_consistency prereg_draft_v31 d53_findings seeing"

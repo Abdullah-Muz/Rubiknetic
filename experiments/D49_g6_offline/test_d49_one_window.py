@@ -1,4 +1,4 @@
-"""One window only (review 8a0f205d, N1; how the programs see one another: test_d49_seeing.py): real small processes, stand-ins for the work. No process of this file has a name that another launcher looks for, so the file disturbs nobody; it stays barred until an independent reader has seen that (review 267d8fa6). Neither MuJoCo, planner, compiler nor simulation."""
+"""One window only (review 8a0f205d, N1; how the programs see one another: test_d49_seeing.py): real small processes, stand-ins for the work. No process of this file has a name that another launcher looks for, so the file disturbs nobody; an independent reader has seen that and lifted the bar (6ea2e0b8, docs/REVIEW_G6_WINDOW_AND_MEMORY_HALT.md). Neither MuJoCo, planner, compiler nor simulation."""
 from __future__ import annotations
 
 import sys

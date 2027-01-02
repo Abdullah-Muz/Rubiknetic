@@ -36,5 +36,5 @@
 
 ## Before either is asked
 
-- A short look at the lines changed since `042e39d0` (`G6_LONG_PLANS_2026-12-26.md`, section 8).
+- Done on 2026-12-26: the last look at the lines changed since `042e39d0` (`docs/REVIEW_G6_WINDOW_AND_MEMORY_HALT.md`: ready from `679dfc3c`).
 - **For the main session:** both programs refuse to begin if no processor was idle for 70 % of five seconds, or if less than 5,000 MB are free in WSL or in Windows. If one of the user's other programs takes the chosen processor later, the step only gets slower; its time limit counts that time too.

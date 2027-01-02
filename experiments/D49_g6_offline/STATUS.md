@@ -9,21 +9,22 @@
 - the builder of the registered lists with an independent check; the compile launcher for all other seeds (nothing was compiled)
 - one walk through all commands, from preparation to the last verdict (`README.md`, last section)
 
-**Today's robot (2026-12-31, branch `g6-robot-update`):** both scorers check the aiming angles from each solve's plan, the adapter refuses records of older robots, and the tests replay tours of round 4. Not reviewed yet, and part of the tests has not run on it yet.
+**Newest state (2027-01-01, branch `g6-integration`):** [the state page of 2027-01-01](../D69_g6_after_round4/G6_STATE_2027-01-01.md): all branches of G6 in one, joined with G4's freeze, every permitted test run.
+
+**Today's robot (since 2026-12-31):** both scorers check the aiming angles from each solve's plan, the adapter refuses records of older robots, and the tests replay tours of round 4. Read twice (`REVIEW_PROGRAMS_2026-12-31.md`, `REVIEW_WHOLE_PATH_2027-01-01.md` in D69).
 
 **Still missing**
 | What | Waits for |
 |---|---|
 | the second half of the camera route: the guarded separate process (built and reviewed, not connected; the one for the compiler is built, and the real compiler loaded in it on 2026-12-26 with the same numbers as outside and compiled one stored plan the same to the last digit: `G6_COMPILER_GUARD_2026-12-24.md`), the pausing tour, the reader, the planner for up to 20 turns, the compiler. The first half (lists without plans, order, binding, both checks, repeat run) is built: `G6_CAMERA_ROUTE_RUNNER_DESIGN.md`, section 6 | G5 |
-| the G4 scope words and thresholds in every verdict | the end of G4 (rounds 3 and 4 passed, P-223 and P-289; the words of the scored test are fixed, P-303; frozen or signed off is nothing yet) |
+| the G4 scope words and thresholds in every verdict | the end of G4 (rounds 3 and 4 passed, P-223 and P-289; the words of the scored test are fixed, P-303; frozen on 2027-01-01, P-312; not signed off) |
 | rows for G-32 (mark only) and G-9 (3 retries); the texts are in `V31_CODE_STATUS.md` | `main`, which must not change while round 3 runs |
 | every open decision, on one page: `G6_DECISIONS_FOR_USER_2026-12-24.md` (details of the registered lists: `G6_OPEN_CHOICES_LISTS_2026-12-24.md`) | the user |
 | the switch for restarts (`RESUME_ENABLED`) | a paused tour that gives the same result as one without a pause |
 | the other open decisions of draft §9 | the user |
 
 **Next steps, in this order** (one line each with who, how long and what blocks it: [`G6_PATH_TO_FIRST_SOLVE_2026-12-26.md`](G6_PATH_TO_FIRST_SOLVE_2026-12-26.md))
-1. G4: freeze, planned-fault tours, the scored run and the sign-off (the practice rounds are over; round 4 flew the changed robot, P-289). If G4 fails, G6 waits and its scope is decided again. **Before the G4 freeze** V3-12 must be recorded (G4's cube states are
-   labels; recommended: accept that with one sentence). The standing approval is enough for it.
+1. G4: planned-fault tours, the scored run and the sign-off (frozen on 2027-01-01, P-312). If G4 fails, G6 waits and its scope is decided again. V3-12 is recorded (G4's cube states are labels: P-305, limitation 18).
 2. Rows on `main` for the decisions taken so far (V3-1 to V3-20, G-32, G-9).
 3. Open: `test_d49_camera_processes.py` (real processes; first run P-229: one of six cases failed, repaired since). Its repeat was refused. Connect the six parts (`g6_camera_g5.py`) and finish the last items of `PLANNED`.
 4. Compile the twelve plans. Machine checks with seed 52010. Then the switch for restarts.

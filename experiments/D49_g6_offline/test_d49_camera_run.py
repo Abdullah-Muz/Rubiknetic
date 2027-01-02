@@ -361,6 +361,18 @@ def test_both_checks_find_every_change_of_a_start(cam, finished, what):
             f.write_bytes(b)
 
 
+@pytest.mark.parametrize("how", ["torn", "empty", "garbage"])
+def test_a_damaged_trace_file_makes_the_run_invalid_and_not_the_verdict_impossible(cam, how):
+    """Until 2027-01-01 a torn or empty file ended the verdict with an error of the zip format."""
+    tid = cam.one()
+    assert cam.run() == 1
+    f = cam.out / "G6fake" / f"{tid}.trace.npz"
+    b = f.read_bytes()
+    f.write_bytes({"torn": b[:len(b) // 2], "empty": b"", "garbage": b"x" * 100}[how])
+    v = cam.verdict()
+    assert v["combined_status"] == "INVALID" and any("trace" in str(p) for p in v["primary"]["integrity_problems"])
+
+
 def test_a_reading_after_the_first_turn_is_found_in_the_pose_log(cam):
     tid, cam.ex = cam.one(), {"pose": True}
     assert cam.run() == 1 and X.run_verdict(cam.out, cam.doc, cam.d, code=T.CODE, git=lambda *a: "", attempt_registry=cam.reg)["integrity_status"] is None

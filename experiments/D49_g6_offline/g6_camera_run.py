@@ -510,9 +510,15 @@ def _pose_moments(out: Path, k: tuple) -> dict | None:
     f = Path(out) / k[0] / f"{k[1]}.trace.npz"
     if not f.is_file():
         return None
+    import zipfile
+    import zlib
+
     import numpy as np
-    with np.load(f, allow_pickle=False) as z:
-        return {q: z[f"cubepose_{q}"] for q in ("t", "state_sha256")} if {"cubepose_t", "cubepose_state_sha256"} <= set(z.files) else None
+    try:
+        with np.load(f, allow_pickle=False) as z:
+            return {q: z[f"cubepose_{q}"] for q in ("t", "state_sha256")} if {"cubepose_t", "cubepose_state_sha256"} <= set(z.files) else None
+    except (zipfile.BadZipFile, EOFError, zlib.error) as e:      # a torn or empty file: the callers write a ValueError down; any other error would leave the whole run without a verdict
+        raise ValueError(f"{f.name} is damaged ({type(e).__name__})") from e
 
 
 # ---- reports ----------------------------------------------------------------------------------------------------------------------------

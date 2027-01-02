@@ -1392,10 +1392,15 @@ def _first_turn_at(out: Path, k: tuple):
     f = out / str(k[0]) / f"{k[1]}.trace.npz"
     if not f.is_file():
         return None
-    with np.load(f, allow_pickle=False) as z:
-        if "cubepose_t" not in z.files or "cubepose_state_sha256" not in z.files:
-            return None
-        t, h = [float(v) for v in z["cubepose_t"]], [str(s) for s in z["cubepose_state_sha256"]]
+    try:
+        with np.load(f, allow_pickle=False) as z:
+            if "cubepose_t" not in z.files or "cubepose_state_sha256" not in z.files:
+                return None
+            t, h = [float(v) for v in z["cubepose_t"]], [str(s) for s in z["cubepose_state_sha256"]]
+    except (OSError, ValueError):
+        raise
+    except Exception as e:  # noqa: BLE001  (numpy lets errors of the zip format through)
+        raise ValueError(f"unreadable trace file: {type(e).__name__}") from None
     last = 2 + (len(t) - 2) % 3                          # start readings, then three for each turn, one at the end
     return t[:last], h[:last]
 

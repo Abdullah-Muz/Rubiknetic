@@ -38,6 +38,8 @@ The compiler of G6 runs in a closed process that gets only the files of a list, 
 
 Repair: the new checksum in the list, as the test itself asks ("make its hash new, and look whether it loads other files"). Looked at: the change adds one path and one function, `aim_check()`, which loads G4's `aim_check.py` only when it is called; the compiler's programs do not call it. So no further file belongs on the list. All other checksums on it are right.
 
+**Undone again on the same day** (`g6-integration`, after the second reading): `aim_check()` now lives in `g6_verdict.py`, which the compiler never loads; `d49_readonly.py` and the list are byte for byte those of run A, so run A counts again. Two tests in `test_d49_compile_one.py` say so. What follows was true before that.
+
 **To be known before the next real start:** the list has another checksum of its own now than in the results of run A. A start stays a question for the user, as before.
 
 ## 3. Why nobody noticed
