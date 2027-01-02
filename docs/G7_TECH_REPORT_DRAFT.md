@@ -7,6 +7,7 @@
 > - what speaks against us, on one list (4.4.17); the places for the scored result, **open and marked `⟦G4 SCORED …⟧`** (4.4.18);
 > - a margin we had named wrongly: in PR4 the drift of the other layers came closer to its limit than the twist (4.4.13);
 > - the chance of a bad turn with both limits, twist and drift, and a second margin at the start of a tour (D73; 4.4.13, 4.4.16);
+> - what the limit at a deliberate early release counts, a second reading of the chances, and a best guess for a pass (D75, D76; 4.4.14, 4.4.16);
 > - these numbers are checked by a program against their sources (appendix F).
 >
 > **G4 is frozen, not scored and not passed** (P-312). Neither the planned-fault practice tours nor the scored run has flown. Sections 4.4.1 to 4.4.12 keep the state of their day: where they say that round 3 is the last round, that aiming is no part of G4 or that no pre-registration is in force, read 4.4.13 to 4.4.16.
