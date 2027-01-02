@@ -134,8 +134,7 @@ def test_f3_d53_modules_are_pinned_when_present(tmp_path):
 
 
 def test_f3_pin_list_is_disjoint_and_nothing_imports_the_d53_lane():
-    assert {"experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py"} <= \
-        set(GI.PIN_WHEN_PRESENT)
+    assert {f"experiments/D53_g6_s1_tools/{n}.py" for n in ("real_start", "d53_common", "practice_round")} <= set(GI.PIN_WHEN_PRESENT)
     assert not set(GI.PIN_WHEN_PRESENT) & set(GI.CODE_FILES)
     assert {"src/rubiknetic/g6/seq_tour_adapter.py", "src/rubiknetic/g6/g4_freeze.py"} <= set(GI.CODE_FILES)  # 0002
     assert GI.code_hashes().keys() == set(GI.pinned_code_files())

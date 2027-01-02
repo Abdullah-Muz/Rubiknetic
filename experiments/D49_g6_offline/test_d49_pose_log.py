@@ -362,6 +362,20 @@ def test_a_missing_or_incomplete_log_is_not_solved_only_where_the_list_asks_for_
     assert "NOT_CHECKABLE" in PR.run_failures(good, ON)[("G6", "x1")]
 
 
+def test_a_recording_that_was_written_damaged_is_not_solved_and_never_ends_the_verdict(tmp_path, run):
+    """The record names the damaged file with its true SHA-256, so the file is opened. Until 2027-01-01 five of these six kinds of damage ended the verdict with an error."""
+    import hashlib
+    from test_d49_camera_run import DAMAGE, damaged
+    r, a = run(make_tour(MOVES))
+    for how in DAMAGE:
+        d = folder(tmp_path / how, r, a) / "G6"
+        f, rec = d / "x1.trace.npz", json.loads((d / "x1.json").read_text(encoding="utf-8"))
+        f.write_bytes(damaged(f.read_bytes(), how))
+        rec["array_files"]["trace"]["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
+        (d / "x1.json").write_text(json.dumps(rec), encoding="utf-8")
+        assert PR.run_failures(d.parent, ON)[("G6", "x1")].startswith("pose log NOT_CHECKABLE: malformed log or record"), how
+
+
 def test_both_scorers_apply_the_same_failure_id():
     import g6_rescore as RS
     s = {"pass_in_scope": True, "failures": [], "failure_ids": [], "colour_solved": True}

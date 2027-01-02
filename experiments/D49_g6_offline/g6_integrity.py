@@ -895,7 +895,7 @@ def check_reproduced(out: Path, **kw) -> dict:
 # the set or a hash changed, and the verdict's code check reports a difference (a file that appears or disappears
 # after the start changes the set, so the run is INVALID). The list stays as it is at the freeze: moving it would change the
 # pinned code and void the preparation solves (review of 2026-12-24).
-PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py",
+PIN_WHEN_PRESENT = ("experiments/D53_g6_s1_tools/real_start.py", "experiments/D53_g6_s1_tools/d53_common.py", "experiments/D53_g6_s1_tools/practice_round.py",
                     "src/rubiknetic/g6/pose_log.py", "experiments/D49_g6_offline/g6_pose_rescore.py",
                     "experiments/D49_g6_offline/g6_camera_start.py", "experiments/D49_g6_offline/g6_camera_run.py", "experiments/D49_g6_offline/g6_camera_g5.py", *(f"experiments/D49_g6_offline/g6_guard{n}.py" for n in ("", "_child", "_probe", "_no_generator")), "experiments/D49_g6_offline/results/guard_made_up_readings_2026-12-24.json", "src/rubiknetic/cube_solve/__init__.py", "src/rubiknetic/cube_solve/facelets.py", "src/rubiknetic/cube_solve/solver.py", "src/rubiknetic/g6/reading_solver.py", "experiments/D49_g6_offline/g6_interruptions.py",
                     "experiments/D49_g6_offline/g6_go.py", "experiments/D49_g6_offline/g6_go_rule.py",

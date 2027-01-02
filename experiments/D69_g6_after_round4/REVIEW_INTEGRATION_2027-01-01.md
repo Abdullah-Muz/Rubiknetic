@@ -69,4 +69,26 @@ Trial merge with `main` (`a758e829`, `git merge-tree`): no conflict. No frozen, 
 
 ## 6. Not checked
 
-The planner's tests, the real processes of the cameras, `test_d49_review_v31_code`, everything with MuJoCo. Whether the two long plans can be made. G6's own numbers of chance (section 3 of `G6_AFTER_ROUND4.md`) were read, not worked out again. My repairs have been read by nobody else.
+The planner's tests, the real processes of the cameras, `test_d49_review_v31_code`, everything with MuJoCo. Whether the two long plans can be made. G6's own numbers of chance (section 3 of `G6_AFTER_ROUND4.md`) were read, not worked out again. My repairs have been read by nobody else (now they have: section 7).
+
+## 7. The repairs of this page, read by a third reader (the same evening)
+
+Branch `g6-integration-3`, from `6d5fb9a1`. An AI assistant who wrote none of it. No simulation, no planner.
+
+**Right and complete, but for two missing tests.** Each change was taken away alone and its test run (RAN):
+
+| Taken away | Result |
+|---|---|
+| R2, first scorer | 4 of 7 cases fail, with the errors that the page names (tokenizer, unknown packing, locked entry) |
+| the same catch in the second scorer | 6 of 7 fail |
+| R1, repeat run | fails with an error of the zip format |
+| R3, lines that are no text | all 3 fail; one fails if only the verdict's own count of starts is taken back |
+| **the third catch, in the pose check (`g6_pose_rescore.check_run`)** | **nothing failed.** The change is right; no test held it. One is added (`test_d49_pose_log`): a recording that was *written* damaged, so that its checksum fits |
+| **the same lines in the first repeat run's ledger (`g6_rerun.first_rerun_evidence`)** | **nothing failed** in `test_d49_rerun` (40 cases). Right, but held by no test; one is added |
+| R4, names known everywhere, or also in a group | `test_the_names_of_g6...` fails each time |
+
+**Damage of other kinds:** 3,872 files of my own (cut, bytes changed, the table at the end and its offsets changed, a piece missing in the middle). The repeat run's comparison never ends. In 52 of them both scorers' readers let an `OSError` ("invalid argument") through on purpose; **both callers catch it** and write the run down as INVALID, so no repair is needed.
+
+**The five questions A to E** are the right ones. A was checked in the programs: it is so (`seq_tour.audit_t0_fields`, G4's rule 5.1, `recolour.recolour_record`). Its text on the state page is written anew, with what the other ways would cost, and with a contradiction between two of our own wordings.
+
+**Closed:** the comparison with G4's practice round (section 4, "Open").

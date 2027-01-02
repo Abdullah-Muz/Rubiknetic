@@ -385,6 +385,15 @@ def test_a_damaged_array_is_a_difference_or_not_comparable_and_never_the_end_of_
         assert diffs == [] and no == ["_interrupted/t1.trace.npz: cut array file (does not decode), not comparable"], how
 
 
+def test_bytes_that_are_no_text_in_the_first_repeat_run_hide_no_sign_of_it(tmp_path):
+    """The signs that a solve had begun are still found beside a spoilt line; G4's own reader ends with an error there."""
+    line = json.dumps({"exp": "E", "tid": "t1", "start": 1}).encode() + b"\n"
+    for name in (GI.BEGUN, "LEDGER.txt"):
+        (tmp_path / name).write_bytes(line + b"\xff\xfe\n")
+    signs = RR.first_rerun_evidence(tmp_path, {"keys": [["E", "t1"]]}, [], None)["trials"]["t1"]["signs"]
+    assert signs == [f"{GI.BEGUN} line (start 1)", "LEDGER.txt line"]
+
+
 def test_leaf_diffs_distinguish_nan_negative_zero_and_ulps():
     assert RR.leaf_diffs({"a": [1.0, {"b": float("nan")}]}, {"a": [1.0, {"b": float("nan")}]}) == []
     assert RR.leaf_diffs({"a": 0.0}, {"a": -0.0}) != []
