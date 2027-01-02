@@ -276,8 +276,13 @@ off; every tour below is unscored.
   - the best guess for a pass, all dangers together: a little above 1 in 3; fair ways to reckon give 1 in 4 to 1 in 2 (D76);
     when the robot drops the cube on purpose, the decision to stop is judged, not the arms standing still;
   - the cube's place after the pick-up was up to 2.19 mm off in round 4 (limit 3.0 mm). An earlier line here gave 2.85 mm and about 5 % in 20 tours; that counted development starts with twice the range of the scored run (corrected in D73).
-- **Next, in this order (P-290):** the checks after the freeze (passed, P-313); five practice tours with planned
-  faults; the scored run. No tour of the last two has flown, and neither is approved to start.
+- **Five practice tours with planned faults, flown after the freeze: four passed, one failed (P-316, unscored).** In the failed
+  tour the robot handled the planned fault as it should. Much later the drop check stopped it although the cube was held
+  firmly: the force had not settled when the check's time limit ran out ([D80](experiments/D80_tf1_false_stop/FINDING.md)).
+  With today's check that is 1 false stop in 100 releases, and the scored test has about 166. So the best guess for a pass
+  above is too high for the robot as it is.
+- **Next:** by the owner's rule (P-300) the scored run does not start now. The cause is looked for, then the owner chooses
+  how to go on. An unscored test of a straighter grip of arm B is approved (P-317).
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
