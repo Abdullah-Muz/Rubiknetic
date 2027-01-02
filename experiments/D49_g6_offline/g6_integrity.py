@@ -189,25 +189,6 @@ def registered_list_sha256(doc: dict) -> str:
     return _sha(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
 
 
-def book_lines(path: Path, label: str, probs: list[str]) -> list[dict]:
-    """G4's ``_lines``. Bytes that are no UTF-8 (a bad disk) are a line that does not parse, as in the second scorer; there they end the verdict with an error."""
-    try:
-        return I._lines(path, label, probs)
-    except UnicodeDecodeError:
-        out = []
-    for i, raw in enumerate(Path(path).read_bytes().splitlines(), 1):
-        try:
-            obj = json.loads(raw) if raw.strip() else None
-        except ValueError:
-            probs.append(f"{label} line {i} does not parse")
-            continue
-        if isinstance(obj, dict):
-            out.append(obj)
-        elif raw.strip():
-            probs.append(f"{label} line {i} is not an object")
-    return out
-
-
 def registry_path(root: Path = REPO) -> Path:
     return Path(root) / ATTEMPT_REGISTRY
 
@@ -1079,3 +1060,22 @@ def camera_problems(out: Path, manifest: dict, starts: list[dict], begun: list[d
     reg = Path(attempt_registry) if attempt_registry is not None else registry_path(plan_root)
     aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
     return CR.problems(out, manifest, begun, recs, read_registry(reg), aid)
+
+
+def book_lines(path: Path, label: str, probs: list[str]) -> list[dict]:
+    """G4's ``_lines``. Bytes that are no UTF-8 (a bad disk) are a line that does not parse, as in the second scorer; there they end the verdict with an error."""
+    try:
+        return I._lines(path, label, probs)
+    except UnicodeDecodeError:
+        out = []
+    for i, raw in enumerate(Path(path).read_bytes().splitlines(), 1):
+        try:
+            obj = json.loads(raw) if raw.strip() else None
+        except ValueError:
+            probs.append(f"{label} line {i} does not parse")
+            continue
+        if isinstance(obj, dict):
+            out.append(obj)
+        elif raw.strip():
+            probs.append(f"{label} line {i} is not an object")
+    return out

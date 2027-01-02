@@ -64,7 +64,8 @@ Each one taken away, its test run (RAN): **every test fails, and for the right r
 
 ## 5. Tests
 
-@@T@@
+All open test files of G6 (91, and `test_d69.py`) with these repairs, file by file, in a copy without G6's git history: **1,892 passed, 0 failed, 226 skipped, 31 expected failures.** 46 of them are in `test_d69.py`. The other 1,846 are the page's 1,844, 8 new ones, and 6 fewer that were skipped here, probably because my copy has no history. On the first pass four files failed because a new function had moved cited line numbers in `g6_integrity.py`; it stands at the end of that file now, and those four, with the five files that use it most, were run again. `tests/test_freeze_groups.py`, not blocked: 10 passed.
+Trial merge with `main` (`a758e829`, `git merge-tree`): no conflict. No frozen, controller or scoring file of G4 is changed.
 
 ## 6. Not checked
 
