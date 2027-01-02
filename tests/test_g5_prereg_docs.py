@@ -391,4 +391,4 @@ def test_v3_the_plan_the_changes_and_the_questions_say_the_same_about_a_failed_s
     assert "simulator's true cube poses" in v3 and "simulation's true positions, not from cameras" in ask and "narrower" in ask
     for text in (v3, chg, ask):
         assert "BLIND_TEST_SLIDE_CHOICE_DRAFT.md" in text
-    assert "Nobody has chosen" in choice and "before the first scored tour of G4 flies" in choice
+    assert "The user has chosen way 1 (2026-12-31" in choice and "before the first scored tour of G4 flies" in choice

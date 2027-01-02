@@ -1,6 +1,6 @@
 # D59 and D63 together: judge and runner of G5 use the pausing tour (2027-01-01)
 
-DEVELOPMENT; UNSCORED; NOT IN FORCE; **switched off** (`pausing_source.ENABLED = False`; the world "real" of `tour_worker.py` is refused before MuJoCo is imported). Branch `g5-integration`. No simulation, **not G4's planner and not its compiler**, no picture. No frozen file, no controller file, no rule or threshold of the G5 draft was changed. Written by an AI assistant; read by nobody else yet. Labels: `FACT`, `INFERENCE`, `PROPOSAL`.
+DEVELOPMENT; UNSCORED; NOT IN FORCE; **switched off** (`pausing_source.ENABLED = False`; the world "real" of `tour_worker.py` is refused before MuJoCo is imported). Branch `g5-integration`. No simulation, **not G4's planner and not its compiler**, no picture. No frozen file, no controller file, no rule or threshold of the G5 draft was changed. Written by an AI assistant; read by another one on the same day (`REVIEW_INTEGRATION_2027-01-01.md`: seven faults, six repaired on `g5-integration-review`; where the two pages differ, the review counts). Labels: `FACT`, `INFERENCE`, `PROPOSAL`.
 
 ## 1. What is connected
 
@@ -76,8 +76,8 @@ Checked with `git merge-base --is-ancestor` and by file (`FACT`). "In": every co
 | `g5-d59-rev4`, `-rev5` | in, superseded by rev7 | ancestors of `dedadccf` |
 | `g5-d59-rev7` (`dedadccf`) | in | merged |
 | `g5-d59-review2` (`c76195b1`) | in up to `e596f539` (the reading of revision 10). **Left out on purpose:** six later commits; they are pages on G4's crooked cube, the pressing design and G6's gap check, nothing of G5 | file list of the six commits: `docs/` only |
-| `g5-slide-blind-test` (`0ca55ca9`) | in, unchanged, **not run**. Its two tables and programs have the hashes of P-309 | merged; section 4 |
-| `g5-perception-kickoff` (`dc15de8f`) | in | merged |
+| `g5-slide-blind-test` (`0ca55ca9`) | in, unchanged, **not run**. Its two tables and programs have the hashes of P-309; the folder `src/rubiknetic/perception` that P-309 pins as well differs here (comments in `slip.py`), **so the test is run from `0ca55ca9`, not from this branch** | merged; section 4 |
+| `g5-perception-kickoff` (`dc15de8f`) | in **since the review** | the first joining had taken it only up to `b38bea7d` (through `g5-v3-review`); the last five commits were missing |
 | `g5-v3-review` (`54691fc2`) | in | merged; contains the kickoff branch |
 | `g5-pausing-tour`, `-aim`, `-aim-review`, `-aim-closing`, `-aim-closing2` (`4fcefe7e`) | in | ancestors |
 | `g5-pausing-review` (`b89c9796`) | in; one page that no later branch had taken over | merged |
