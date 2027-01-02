@@ -1441,6 +1441,10 @@ The chance told to the user beforehand was about 8 in 10 by the best estimate an
 | smallest load on arm B at a look that said "ok" | 0.127 N | 0.11 N |
 | time | 19.7 h for ten tours, 108 to 128 min each | – |
 
+![Every turn of the four practice rounds: twist and drift against their limits. In round 4 the largest drift lies closer to its limit than the largest twist.](../experiments/G7_techreport_checks/figures/turns_against_limits.svg)
+
+*Every turn of the four rounds, from the committed records; script `experiments/G7_techreport_checks/figures/make_figures.py`.*
+
 **The margins are narrow, and the narrowest is not the one we had named.** The largest twist, 1.78°, came in tour s28181, turn t18. **Closer still to its limit came the drift of the layers that should stay still: 0.974° of 1.0°,** in tour s28173, turn t14, a half turn that also twisted the cube by 1.71°. The row of the result (P-287) and the question to the user (P-288) name the twist only, and the frozen pre-registration (§12 item 7) calls it "the thinnest judged margin of all"; for round 4 that is not right. The value stood in the round's report all the time; it was noticed on 2027-01-01, after the freeze, when this section was written. It changes no verdict.
 In the rounds before, the largest drifts were 0.65° (D10), 1.39° (PR2, a failed tour) and 0.62° (PR3). The chances in 4.4.16 cover the twist only, not the drift.
 
@@ -1468,6 +1472,10 @@ The readings were written down before the first trial. A comparison run first re
 
 - **In time?** The limit is 0.2 s after the last touch of a fingertip. For six of the ten drops the time is known: none was too late, the latest stop came 0.175 s after the last touch. **For the other four there is no time:** the robot had stopped, but the cube still touched arm B's finger when the recording ended. One of the four was a one-layer trial (A11).
 - **Not shown:** how often a good tour is stopped by mistake; how reliably drops are found (5 of 5 still fits a miss rate of up to 45 %); drops while arm A aims, because both new switches of the robot were off in these trials.
+
+![When the robot stopped after each of the ten deliberate drops. Six times are known, none beyond the limit; four have no time.](../experiments/G7_techreport_checks/figures/d45_stop_times.svg)
+
+*Same script; source `experiments/D45_drop_injection/results_stage0/score_options.json`.*
 
 **A rule was changed after this result** (P-295, P-296). By the old rule a planned early release that ends like A11 would have failed the scored test, although the robot had stopped. With one of five trials ending like this, both scored tours of this kind would have escaped it with a chance of 54 to 64 % (`INFERENCE`). The user decided: such a stop counts as in time when the cube still touches a finger at the end of the recording. **This makes a pass more likely, and it was decided after the result had been seen.** The exception asks for a whole recording, because a second reader found that a hole in the data could otherwise hide a late stop. It changes the reading of 4 of the 17 recorded tours of this kind, all four from D45. How long the cube may lie on the finger before the stop has no limit, before and after; the longest in D45 was 2.9 s.
 
