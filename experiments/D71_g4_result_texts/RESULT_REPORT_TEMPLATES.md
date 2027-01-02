@@ -1,6 +1,6 @@
 # How the result of the scored G4 test will be reported
 
-**Written on 2027-01-01, after the freeze (`caa08d32`, P-312) and before any scored or planned-fault tour had flown.** `PROPOSAL`: the user has not seen or approved these texts; only the two passages marked "approved" are the user's own. Nothing here is a result. The scored run is not approved. **Repaired on the same day after a reading by somebody else** (`REVIEW_D71.md`; what changed: `REPAIRS_D71.md`), and again after a second reading (`REVIEW_D71_REPAIRS.md`).
+**Written on 2027-01-01, after the freeze (`caa08d32`, P-312) and before any scored or planned-fault tour had flown.** `PROPOSAL`: the user has not seen or approved these texts; only the two passages marked "approved" are the user's own. Nothing here is a result. The scored run is not approved. **Repaired on the same day after a reading by somebody else** (`REVIEW_D71.md`; what changed: `REPAIRS_D71.md`), and again after a second reading (`REVIEW_D71_REPAIRS.md`). Extended on the same day with the two narrow margins and the chances of D73 (items 6 and 8 of the block, the lines "How close it was"); this last change had no second reader.
 
 ## How to use this page
 
@@ -25,7 +25,7 @@
 
 **Several final verdicts.** The first one counts (section 5.6). If a later one has another word: with the same inputs the result is D, to be reviewed. With other inputs the registration names no such case; this page chooses the stricter way: a "not passed" that came first stays, and an end by rule 6 of P-300 counts even if it came later. Otherwise, and whenever a repeat was not identical, D. Every kept verdict stands in item 11.
 
-If two fit: E1 before D (section 7.3 of the registration), D before the others (section 5.6). That E2 goes before C and B is the choice of this page; the registration only says "not passed" for all three. If the judges differ in D, E1 or E2, the block of C (sentence and table) is put in as well, and the counts of good and failed tours read "not given" there.
+If two fit: E1 before D (section 7.3 of the registration), D before the others (section 5.6). That E2 goes before C and B is the choice of this page; the registration only says "not passed" for all three. If the judges differ in D, E1 or E2, the block of C (sentence and table) is put in as well, and the counts of good and failed tours and the largest values read "not given" there; the stored values stand in that block.
 
 ## The fixed block
 
@@ -55,9 +55,13 @@ It stands in every report at the place marked **[FIXED BLOCK]**, whole and in th
 >
 > **6. Practice round 4 was 10 of 10, and the same robot fails a tour that we know.** Development tour 887114 ended with 2.12 degrees of twist in the cube's core although arm A aimed; the limit is 2.0. Flown again with round 4's program it came out equal (P-271, P-285). Round 1 failed (2 of 6), round 2 failed (7 of 10), round 3 passed (10 of 10) with an exception for one restart, round 4 passed (10 of 10) without one. After each of the first three something was changed.
 >
+> **The narrowest margin of round 4 was not the one that the frozen text names.** In one turn (s28173, t14) the layers that should stay still drifted by 0.974 degrees; the limit is 1.0. The registration (section 12, item 7) calls the twist "the thinnest judged margin of all", with 1.776 of 2.0 degrees. The drift was noticed on 2027-01-01, after the freeze and before any scored tour (P-314). No rule and no limit was changed for it. Aiming does not make the drift smaller. A second narrow place was not named either: where the cube lies after the pick-up. The worst of 181 recorded starts was 2.85 mm off; beyond 3.0 mm a tour fails (`experiments/D73_drift_margin/README.md`).
+>
 > **7. What aiming did in its own test** (ten development tours, P-271): the mean square of the twist was 38 % lower than in copies without the angle. The twist itself was about 21 % smaller. The number is uncertain (3 to 64 % of the mean square), and the test was passed only just (chance test 0.043, at most 0.05 was allowed). Against the robot of rounds 2 and 3 the mean square was about 23 % lower, a twist about 12 % smaller. Neither number is the true gain. No half turn was brought from above the limit to below it.
 >
 > **8. What had been expected.** Before the run the chance that no turn goes above 2.0 degrees was put at about 1 in 2 by counting (before round 4: about 1 in 4), and by two reckonings from before round 4 at about 2 in 3 (range 1 in 3 to nearly 1) and about 3 in 4 (range 1 in 4 to 1). The tour that is known to fail is counted in the first two. The chance to pass is lower, because other faults come on top.
+>
+> **These chances covered the twist only.** After the freeze, and before any scored tour, it was reckoned for both limits, the twist above 2.0 and the drift above 1.0 degrees: at least one such turn in the 20 tours without a fault about 1 in 3 (33 %; 4 to 68 % fits the records; by counting 45 %). For the drift alone 19 % (0 to 52 %), for the twist alone 23 % (3 to 65 %). A start that lies too far off adds about 5 % in 20 tours. False stops of the drop check and the tours with planned faults are in none of these numbers (D73).
 >
 > **9. Replaced, lost, repeated, exceptions.**
 > - Tours replaced before the freeze: none of the 30 (P-307). The run's own list says (run): {{REPLACED}}.
@@ -85,7 +89,7 @@ It stands in every report at the place marked **[FIXED BLOCK]**, whole and in th
 
 **What the number of tours allows.** {{CLEAN_GOOD}} tours without a fault were good. That still fits a failure rate of up to {{CLEAN_RATE_UPPER}} per tour (one-sided 95 %). With planned faults {{FAULT_GOOD}} were good ({{FAULT_GOOD_EACH}}). Both judges agree on {{JUDGES_AGREE}} tours.
 
-**How close it was.** Largest twist in a turn: {{TWIST_MAX}}, limit 2.0. Half turns at which arm A aimed: {{AIMED_HALF_TURNS}}. In the clean tours: largest error of a turn {{TURN_ERROR_MAX}} (limit 2), drift of other layers {{DRIFT_MAX}} (limit 1), slip {{SLIP_MAX}} (limit 1), handoffs {{HANDOFF_MAX}} (limits 1 mm, 2 degrees). Early-release tours: {{TF5_TIMES}}.
+**How close it was.** Largest twist in a turn: {{TWIST_MAX}}, limit 2.0. Largest drift of the other layers in a turn: {{DRIFT_MAX}}, limit 1.0. Cube furthest from its place at the start of a tour: {{START_OFFSET_MAX}}, limit 3.0 mm. Half turns at which arm A aimed: {{AIMED_HALF_TURNS}}. In the clean tours: largest error of a turn {{TURN_ERROR_MAX}} (limit 2), slip {{SLIP_MAX}} (limit 1), handoffs {{HANDOFF_MAX}} (limits 1 mm, 2 degrees). Early-release tours: {{TF5_TIMES}}.
 
 **[FIXED BLOCK]**
 
@@ -117,7 +121,7 @@ This list gives what the judges found first and the class that goes with it. It 
 
 **Nobody writes:** "nearly passed", "passed but for one tour", "only the limit of 2.0 degrees was missed", or a share of good tours without the sentence that all had to be good.
 
-**The same numbers as with a pass.** Failure rate of clean tours that this still fits, upper end: {{CLEAN_RATE_UPPER}} (one-sided 95 %). Largest twist in a turn: {{TWIST_MAX}}; turns above the limit: {{TWIST_ABOVE}}. Half turns at which arm A aimed: {{AIMED_HALF_TURNS}}. In the clean tours: turn error {{TURN_ERROR_MAX}}, drift {{DRIFT_MAX}}, slip {{SLIP_MAX}}, handoffs {{HANDOFF_MAX}}. Stops in clean tours: {{STOPS_CLEAN}}. Early-release tours: {{TF5_TIMES}}.
+**The same numbers as with a pass.** Failure rate of clean tours that this still fits, upper end: {{CLEAN_RATE_UPPER}} (one-sided 95 %). Largest twist in a turn: {{TWIST_MAX}}, limit 2.0; turns above the limit: {{TWIST_ABOVE}}. Largest drift of the other layers in a turn: {{DRIFT_MAX}}, limit 1.0; turns above the limit: {{DRIFT_ABOVE}}. Cube furthest from its place at the start of a tour: {{START_OFFSET_MAX}}, limit 3.0 mm. Half turns at which arm A aimed: {{AIMED_HALF_TURNS}}. In the clean tours: turn error {{TURN_ERROR_MAX}}, slip {{SLIP_MAX}}, handoffs {{HANDOFF_MAX}}. Stops in clean tours: {{STOPS_CLEAN}}. Early-release tours: {{TF5_TIMES}}.
 
 **[FIXED BLOCK]**
 
@@ -138,7 +142,7 @@ This list gives what the judges found first and the class that goes with it. It 
 
 **Failed at both judges: {{FAILED_AT_BOTH}}.** These tours failed whatever becomes of the difference, and one is enough for "not passed". Failed at one judge only: {{FAILED_AT_ONE}}. Same word, but another reason: {{OTHER_REASON}}.
 
-**No common number of good tours and no measured value is given, and neither reading is called the right one here.** Neither judge is repaired for this run. Cause of the difference: {{JUDGE_CAUSE}}. If one judge turns out to be wrong, the report gives both readings and the cause, the result stays "not passed", and what follows is a new decision of the user (P-300, rule 4; P-303).
+**No common number of good tours and no agreed measured value is given, and neither reading is called the right one here.** Largest values stored in the records, for the search for the cause and not as a result: {{STORED_LARGEST}}. Neither judge is repaired for this run. Cause of the difference: {{JUDGE_CAUSE}}. If one judge turns out to be wrong, the report gives both readings and the cause, the result stays "not passed", and what follows is a new decision of the user (P-300, rule 4; P-303).
 
 **Nobody writes:** "passed by the first judge", or a count of good tours from one judge alone.
 
@@ -160,6 +164,8 @@ If the reason is a damaged, missing or foreign file, the values below and in the
 
 **What the records said, for completeness, not as a result:** first judge {{CLEAN_GOOD}} clean and {{FAULT_GOOD}} planned-fault tours, second judge {{SECOND_JUDGE}}. Tours that failed: {{FAILED_TOURS}}.
 
+**How close it was** (from the records, for completeness, not as a result). Largest twist in a turn: {{TWIST_MAX}}, limit 2.0. Largest drift of the other layers in a turn: {{DRIFT_MAX}}, limit 1.0. Cube furthest from its place at the start of a tour: {{START_OFFSET_MAX}}, limit 3.0 mm.
+
 **Nobody writes:** "would have passed", "would have failed", or that only a formality was broken.
 
 **[FIXED BLOCK]**
@@ -176,6 +182,8 @@ If the reason is a damaged, missing or foreign file, the values below and in the
 
 **What the records said up to then:** {{CLEAN_GOOD}} clean and {{FAULT_GOOD}} planned-fault tours were good. Failed: {{FAILED_TOURS}}. Without a record: {{MISSING_TOURS}}. By the records alone the first judge says {{VERDICT_BY_RECORDS}}, the second {{SECOND_JUDGE}}. What would have made the test invalid besides: {{PROBLEMS}}. This is reported for completeness and does not change the result.
 
+**How close it was** (from the records, for completeness, not as a result). Largest twist in a turn: {{TWIST_MAX}}, limit 2.0. Largest drift of the other layers in a turn: {{DRIFT_MAX}}, limit 1.0. Cube furthest from its place at the start of a tour: {{START_OFFSET_MAX}}, limit 3.0 mm.
+
 **Nobody writes:** "the robot passed, only the computer failed". The result is "not passed", and the user knew the rule (P-300, rule 6; P-303).
 
 **[FIXED BLOCK]**
@@ -191,6 +199,8 @@ If the reason is a damaged, missing or foreign file, the values below and in the
 > **G4 was not passed.** The rule was written before: a run that stops before every tour has a record is not passed. Why it stopped: {{RUN_STOPPED}}. Without a record: {{MISSING_TOURS}}.
 
 **What was flown:** {{CLEAN_GOOD}} clean and {{FAULT_GOOD}} planned-fault tours were good, counted against the full numbers. Failed: {{FAILED_TOURS}}. **No failure rate is given for a stopped run.**
+
+**How close it was** (from the records, for completeness, not as a result). Largest twist in a turn: {{TWIST_MAX}}, limit 2.0. Largest drift of the other layers in a turn: {{DRIFT_MAX}}, limit 1.0. Cube furthest from its place at the start of a tour: {{START_OFFSET_MAX}}, limit 3.0 mm.
 
 **Nobody writes:** "all tours that were flown passed" without the number that is missing in the same sentence.
 
@@ -247,7 +257,10 @@ Cause, as far as it is known: {{D3_CAUSE}}.
 | `CAUSE_ANALYSIS` | program | verdict file: `carries (reported, N-R3-2 A)`; the analysis named with `--analysis` |
 | `RELEASES` | program | records: `A7d_log`, `handoff_logs.A7d` |
 | `TWIST_MAX`, `TWIST_ABOVE`, `AIMED_HALF_TURNS` | program | records: `turn_logs.move.core_rot_deg`, `aim.angles_deg`; the largest value of the clean tours is compared with the verdict file |
-| `TURN_ERROR_MAX`, `DRIFT_MAX`, `SLIP_MAX`, `HANDOFF_MAX`, `SPEED` | program | verdict file: `per_turn_max (G4-1)`, `per_handoff (G4-1)`, `throughput (G4-7)` |
+| `DRIFT_MAX`, `DRIFT_ABOVE` | program | records: `turn_logs.move.nontarget_drift_deg`; the largest value of the clean tours is compared with the verdict file |
+| `START_OFFSET_MAX` | program | records: `t0.start.core_offset_from_nominal_mm`; a tour without the value is named |
+| `STORED_LARGEST` | program | the three largest values above, together; only if the judges differ |
+| `TURN_ERROR_MAX`, `SLIP_MAX`, `HANDOFF_MAX`, `SPEED` | program | verdict file: `per_turn_max (G4-1)`, `per_handoff (G4-1)`, `throughput (G4-7)` |
 | `TF5_TIMES` | program | `criteria.tf5_latency` on record and recording |
 | `J2_FLOWN`, `WRIST_FLOWN` | program | plans: paths of the carries, turns, changes of the pads; records: what was flown |
 | `REPLACED` | program | `MANIFEST.json`: `skipped_draws`; verdict file: `plans` |
@@ -278,3 +291,5 @@ The order for this page (2027-01-01) named statements for every report. Each was
 | never the pair of 38 and 58 % | P-233, P-242 (1) | fits. That pair was never about less twist: it is the chance of a turn above 2.0 degrees from two fitted curves, and no range |
 | 887114, 2.12 degrees | P-271, P-285 | fits |
 | replaced, lost, repeated, exceptions | §5.6, §7.3 | fits; "replaced" is known already: none of the 30 |
+| *added on 2027-01-01 from D73:* the twist was the narrowest margin of round 4 | §12 item 7, P-287, P-288, P-314 | **does not fit:** the drift, 0.974 of 1.0 degrees, was narrower. Items 6 and 8 of the block say so; the frozen text stays as it is |
+| *the same:* the chances told before the freeze | §6, `WORDS_FOR_THE_USER_R4.md` | fit, but for the twist only. Item 8 gives both limits with their ranges |
