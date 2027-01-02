@@ -64,6 +64,23 @@ Turns reckoned with: 32 half and 88 quarter turns in the 20 clean tours, as the 
 - With all 91 one-layer half turns instead of the 54 aimed ones, either limit falls with 41 % (16 to 70).
 - Left out: the ten tours with planned faults, whose turns are judged, too. They raise every value a little. The three half turns without an angle are reckoned as if aimed.
 
+### The same reckoned a second time (`second_reckoning.py`, `results/second_reckoning.json`)
+
+A second program opens the raw records itself, sorts the turns by the records' own fields, fits with scipy's general optimiser and draws the tours with another generator. It shares no code and no intermediate file with `extract.py` and `drift.py`. **The same author wrote both,** so it checks the reckoning, not the choice of question and inputs.
+
+| | First | Second |
+|---|---|---|
+| turns: aimed half / other half / quarter | 54 / 37 / 134 | 54 / 37 / 134 |
+| every one of the four curves, for drift, twist and either | table above | the same within 0.1 points |
+| best curve chosen anew in every draw: drift | 19 % (0 to 52) | 19 % (0 to 50) |
+| the same: twist | 23 % (3 to 65) | 21 % (3 to 65) |
+| **the same: either** | **33 % (4 to 68)** | **31 % (5 to 70)** |
+| either, each limit with its own best curve, as if independent | not worked out | 33 % |
+| either, averaged over all Weibull shapes and sizes instead of one best | not worked out | 30 % |
+| drift, averaged in the same way | not worked out | 5 % |
+
+**Where they differ:** in the middle of the draws by 2 points, because 400 draws were made instead of 2,000 and with other random numbers. **What does not come out more certain:** the drift alone. Weibull gives 2 to 5 % however it is used, the best-fitting curve about 20 %. "About 1 in 3" for both limits together comes out by every way but the lognormal curve (84 %) and lies between 23 and 49 %.
+
 ## 4. Every other judged number (`FACT`; `results/margins.json`, 26 numbers)
 
 Share of the limit that the worst passing case used up. Everything not listed stays below 50 % in both rounds.
@@ -114,6 +131,7 @@ The approved sentence for a pass (P-282) names no margin and stays right.
 |---|---|
 | `extract.py` | makes `results/turns.json`: 404 recorded turns and 181 starts, with the SHA-256 of all source files. The raw records of the aiming tours are not in the repository (they lie in the checkout of `g4-repair-design`) |
 | `drift.py` | sections 1 to 3, writes `results/drift.json` (about one minute) |
+| `second_reckoning.py` | the second reckoning of section 3; needs the raw records of the aiming tours (`--aim-records`) |
 | `margins.py` | section 4, writes `results/margins.json`; uses the frozen judge's own limits and its own handoff reckoning |
 | `test_d73.py` | tests: curves against scipy, exact limits, counts, every number of this page's tables against the result files |
 

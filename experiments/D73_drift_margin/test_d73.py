@@ -72,7 +72,7 @@ def test_records_of_round_four_say_the_same():
 
 
 def test_scored_plans_are_not_read():
-    for f in ("extract.py", "drift.py", "margins.py"):
+    for f in ("extract.py", "drift.py", "margins.py", "second_reckoning.py"):
         s = (HERE / f).read_text(encoding="utf-8")
         assert "scored_trials" not in s and "compiled/scored" not in s
     assert not any("compiled/scored" in f or "seq_533" in f for f in json.loads((HERE / "results/turns.json").read_bytes())["files"])
@@ -144,6 +144,21 @@ def test_page_section_3():
     says(f"either limit falls with {100 * b['middle']:.0f} % ({100 * b['2.5 %']:.0f} to {100 * b['97.5 %']:.0f})")
     pre = (HERE.parents[0] / "PHASE_4_G4_PREREGISTRATION_DRAFT.md").read_text(encoding="utf-8")
     assert f"{D.HALF} half and {D.QUARTER} quarter turns in the 20 clean tours" in pre
+
+
+def test_second_reckoning_agrees():
+    two = json.loads((HERE / "results/second_reckoning.json").read_bytes())
+    assert two["turns"] == {"all": 225, "aimed half": 54, "other half": 37, "quarter": 134}
+    for w in ("drift", "twist", "either"):
+        for n, k in (("Weibull", "weibull"), ("Rayleigh", "rayleigh"), ("gamma", "gamma"), ("lognormal", "lognormal")):
+            assert NOW[w]["curves"][n]["at least one"] == pytest.approx(two["ways"][w]["each curve"][k], abs=0.001)
+    b = {w: [f"{100 * v:.0f}" for v in two["ways"][w]["best curve in every draw: middle, 95 % range"]] for w in two["ways"]}
+    says(*(f"{x[0]} % ({x[1]} to {x[2]})" for x in b.values()))
+    e = two["ways"]["either"]
+    says(f"as if independent | not worked out | {100 * e['apart, each limit with its best curve']:.0f} %", f"instead of one best | not worked out | {100 * e['averaged over all Weibull shapes']:.0f} %",
+         f"averaged in the same way | not worked out | {100 * two['ways']['drift']['averaged over all Weibull shapes']:.0f} %")
+    code = (HERE / "second_reckoning.py").read_text(encoding="utf-8")
+    assert "import drift" not in code and "turns.json" not in code
 
 
 def test_page_section_4():
