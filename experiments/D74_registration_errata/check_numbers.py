@@ -128,8 +128,8 @@ def main():
     fits("0 item 19", f"the largest twist with one-layer grips was {t10:.3f} degrees in D10, {t3:.3f} in PR3 and {tv:.3f} in PR4", "records")
     check("0 item 19", "a turn can twist the core by more than 2.0 degrees, and the drop check can stop a good tour by mistake", dv < 0.888, P4s, f"incomplete: the drift, {dv:.3f} of 1.0 in {drift[0]} {drift[1]}, is not named")
     off = max((r["t0"]["start"]["core_offset_from_nominal_mm"], t) for t, r in P4.items())
-    d73 = load("experiments/D73_drift_margin/results/drift.json")["place of the cube at the start"]
-    missing("12", f"place of the cube at the start, judged by 5.1: {off[0]:.2f} of 3.0 mm in PR4 ({off[1]}), {d73['largest, mm'][0]:.2f} mm in the worst of {d73['starts']} recorded starts", P4s + ", D73")
+    d73 = load("experiments/D73_drift_margin/results/start_correction.json")["registered range (up to 1 mm per axis)"]
+    missing("12", f"place of the cube at the start, judged by 5.1: {off[0]:.2f} of 3.0 mm in PR4 ({off[1]}), {d73['largest, mm']:.2f} mm in the worst of {d73['starts']} recorded starts with the registered range", P4s + ", D73 start_correction.json")
     # handoffs, carries
     for k, n, a1, a2 in (("PR4", 166, "max 0.239 mm / 0.73° (limits", "PASS 166 / FAIL 0 / NOT_CHECKABLE 0"), ("D10", 60, "max 0.330 mm / 0.534°;", "60 judged handoffs PASS, 0 FAIL")):
         m = mm[k]

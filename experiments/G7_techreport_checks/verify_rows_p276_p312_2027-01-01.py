@@ -461,11 +461,15 @@ words("4.4.13", "the cube rolled by more than 1° about the turn's own axis", s)
 t2 = an["mean square of the twist without, with"]
 words("4.4.13", f"in {an['pairs']} half turns flown with and without the angle the mean square of the drift is {f2(an['ratio with/without'])} times as large with it (95 %: {f2(an['ratio, range 95'][0])} to {f2(an['ratio, range 95'][1])}), while that of the twist fell by {100 * (1 - t2[1] / t2[0]):.0f} %", s)
 true("failed by drift: one tour, s28151, together with the twist", [x["tour"] for x in d73["failures"]["turns"] if "drift" in x["by"]] == ["s28151"] and all(x["by"] != "drift" for x in d73["failures"]["turns"]), s)
+SC = load("experiments/D73_drift_margin/results/start_correction.json")["registered range (up to 1 mm per axis)"]
 off = max(r["t0"]["start"]["core_offset_from_nominal_mm"] for r in P4.values())
 SL = float(re.search(r"^T0_OFFSET_MAX_MM = ([\d.]+)", crit, re.M)[1])
-words("4.4.13", f"In round 4 it was up to {f2(off)} mm off, {100 * off / SL:.0f} % of the limit of {SL} mm; the worst of {st['starts']} recorded starts had {f2(st['largest, mm'][0])} mm", s + ", records of PR4")
+words("4.4.13", f"In round 4 it was up to {f2(off)} mm off, {100 * off / SL:.0f} % of the limit of {SL} mm; the worst of {SC['starts']} recorded starts with the range of the scored run had {f2(SC['largest, mm'])} mm", "records of PR4, D73 start_correction.json")
+words("4.4.13", f"An earlier version of this page named {f2(st['largest, mm'][0])} mm; that start, and the next largest, had been set up to 2 mm off on purpose, while the scored run draws up to 1 mm", "D73 start_correction.json")
+words("4.4.13", f"the worst corner of the draw with the largest scatter seen gives {f2(SC['worst corner of the draw with the worst scatter of every axis, mm'])} mm", "D73 start_correction.json")
+true("none of the made-up draws is above the limit", SC["of them above 3.0 mm"] == 0, "D73 start_correction.json")
 true("no recorded start was void; D73 has the same value for round 4", st["void"] == 0 and abs(m73["place of the cube at the start"]["rounds"]["PR4"]["value"] - off) < 0.001, s)
-words("4.4.17", f"the worst of {st['starts']} recorded pick-ups left the cube {f2(st['largest, mm'][0])} mm off its place, and the limit is {SL} mm", s)
+words("4.4.17", f"in round 4 the cube lay up to {f2(off)} mm off its place, and the limit is {SL} mm", s)
 CH = d73["chance, today's robot (aimed half turns; all quarter turns with one layer)"]
 
 
@@ -491,16 +495,15 @@ words("4.4.16", f"(lognormal; {ln[0]:.0f} % for the twist, {ln[1]:.0f} % for eit
 words("4.4.16", 'So "about 1 in 3" stays', s)
 w5 = [100 * st["at least one in 20 tours"][n] for n in ("Weibull", "Rayleigh")]
 true(f"start: {w5[0]:.1f} and {w5[1]:.1f} % by the two curves that fit best", all(5 <= x < 6 for x in w5) and set(sorted((n for n in st["aic"] if st["aic"][n] is not None), key=lambda n: st["aic"][n])[:2]) == {"Weibull", "Rayleigh"}, s)
-words("4.4.16", "adds about 5 % for 20 tours, by the two curves that fit", s)
+words("4.4.16", 'adds next to nothing (an earlier "about 5 %" was wrong; 4.4.13)', "D73 start_correction.json")
 z = both("either")
 words("4.4.17", f"the chance of at least one bad turn in the {len(clean)} clean tours is about 1 in 3; {z[1]:.0f} to {z[2]:.0f} % fits the records", s)
-words("6.4", f"2.85 mm of {SL} mm in the worst of {st['starts']} starts", s)
 if len(sys.argv) > 3:
     with open(sys.argv[3], encoding="utf-8") as f:
         SEC["README"] = norm(f.read())
     words("README", f"Largest twist in a turn {f2(rot[3]['core_rot_deg'])}° (limit 2°); the drift of the other layers came closer still, {dr[3]['nontarget_drift_deg']:.3f}° (limit 1°), and the angle does not make it smaller (D73)", s)
     words("README", f"the chance of at least one bad turn in the 20 tours is about 1 in 3 ({z[1]:.0f} to {z[2]:.0f} % fits the records; D73)", s)
-    words("README", f"{f2(st['largest, mm'][0])} mm of {SL} mm in the worst of {st['starts']} starts, about 5 % in 20 tours (D73)", s)
+    words("README", f"up to {f2(off)} mm off in round 4 (limit {SL} mm). An earlier line here gave {f2(st['largest, mm'][0])} mm and about 5 % in 20 tours", s)
 # ---------------------------------------------------------------- G5, G6
 log("P-309", "old table, 47 of 47 carries, at most 0.235 mm and 0.178 degrees beside it", "4.5", "all 47 carries lay at most 0.235 mm and 0.178° beside the older table")
 log("P-301", "nobody has flown more than 11 pairs (a solve of 20 turns has about 30)", "4.6", "nobody has flown more than 11 pairs, while a solve of 20 turns has about 30")

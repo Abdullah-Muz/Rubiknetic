@@ -51,8 +51,8 @@
    "place": "12",
    "sentence": "(nothing is said of it)",
    "result": "MISSING",
-   "value": "place of the cube at the start, judged by 5.1: 2.19 of 3.0 mm in PR4 (s28175), 2.85 mm in the worst of 181 recorded starts",
-   "source": "PR4, ten records, D73"
+   "value": "place of the cube at the start, judged by 5.1: 2.19 of 3.0 mm in PR4 (s28175), 2.57 mm in the worst of 148 recorded starts with the registered range",
+   "source": "PR4, ten records, D73 start_correction.json"
   },
   {
    "place": "5.3",

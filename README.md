@@ -272,7 +272,7 @@ off; every tour below is unscored.
     added without it cannot be shown;
   - the chance that no turn goes above 2° is put at between about 1 in 2 and 3 in 4. One bad tour fails the test;
   - with the drift counted, too, the chance of at least one bad turn in the 20 tours is about 1 in 3 (4 to 68 % fits the records; D73);
-  - the cube's place after the pick-up is a narrow margin as well: 2.85 mm of 3.0 mm in the worst of 181 starts, about 5 % in 20 tours (D73).
+  - the cube's place after the pick-up was up to 2.19 mm off in round 4 (limit 3.0 mm). An earlier line here gave 2.85 mm and about 5 % in 20 tours; that counted development starts with twice the range of the scored run (corrected in D73).
 - **Next, in this order (P-290):** the checks after the freeze (passed, P-313); five practice tours with planned
   faults; the scored run. No tour of the last two has flown, and neither is approved to start.
 

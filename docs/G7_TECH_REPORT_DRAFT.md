@@ -1450,7 +1450,7 @@ The chance told to the user beforehand was about 8 in 10 by the best estimate an
 In the rounds before, the largest drifts were 0.65° (D10), 1.39° (PR2, a failed tour) and 0.62° (PR3). 
 **What drives the drift** (D73, `experiments/D73_drift_margin/`, branch `g4-drift-margin`, `c5a6530c`; `FACT` from the records). Over the 225 one-layer turns of the four rounds and the ten aiming tours it goes only loosely with the twist (correlation 0.46). The two largest drifts belong to the only two turns in which the cube rolled by more than 1° about the turn's own axis.
 **Aiming does not touch it:** in 40 half turns flown with and without the angle the mean square of the drift is 1.01 times as large with it (95 %: 0.86 to 1.20), while that of the twist fell by 41 %. No tour has failed by drift alone; one of round 2 failed by drift and twist in the same turn (s28151, two-layer grip).
-**A second margin that was not named** (D73): the place of the cube after the pick-up. In round 4 it was up to 2.19 mm off, 73 % of the limit of 3.0 mm; the worst of 181 recorded starts had 2.85 mm. None was beyond the limit; such a start would fail its tour.
+**A second margin that was not named** (D73): the place of the cube after the pick-up. In round 4 it was up to 2.19 mm off, 73 % of the limit of 3.0 mm; the worst of 148 recorded starts with the range of the scored run had 2.57 mm. None was beyond the limit; such a start would fail its tour. An earlier version of this page named 2.85 mm; that start, and the next largest, had been set up to 2 mm off on purpose, while the scored run draws up to 1 mm. With its range no start above the limit is to be expected: even the worst corner of the draw with the largest scatter seen gives 2.86 mm (D73, correction).
 
 Over the 27 half turns, all aimed, the mean square of the twist is 0.73 deg², the same as in the ten aiming tours (0.73), and two of them were above 1.5°. The forecast behind the angles missed by a mean square of 0.36 deg² (0.31 in the aiming tours) and by 1.28° at most. The 33 quarter turns are not aimed; the largest twist among them was 1.26°.
 
@@ -1551,7 +1551,7 @@ It also lists seven changes that make a pass harder, among them the crash rule a
 | twist above 2.0° | 23 % (3 to 65) | 13 to 49 % | 1 seen: 45 % |
 | **either of the two** | **33 % (4 to 68)** | 23 to 49 % | 1 seen: 45 % |
 
-So "about 1 in 3" stays, now for both dangers: round 4 speaks for a smaller twist, and the drift comes on top. The curve that fits the twist worst (lognormal; 94 % for the twist, 84 % for either) is left out of the third column there. A cube that lies too far off after the pick-up adds about 5 % for 20 tours, by the two curves that fit. False stops of the drop check and the ten fault tours are in none of these numbers.
+So "about 1 in 3" stays, now for both dangers: round 4 speaks for a smaller twist, and the drift comes on top. The curve that fits the twist worst (lognormal; 94 % for the twist, 84 % for either) is left out of the third column there. A cube that lies too far off after the pick-up adds next to nothing (an earlier "about 5 %" was wrong; 4.4.13). False stops of the drop check and the ten fault tours are in none of these numbers.
 
 #### 4.4.17 What speaks against us (to be read with any result)
 
@@ -1568,7 +1568,7 @@ Everything here is known before the scored run. None of it may be left out when 
 9. **A better rule for quarter turns was known before round 4 and not used,** because its gain rests on one turn (P-283).
 10. **One computer, one simulator, one measuring program.** Both judges read the same stored values; if the measuring is wrong, both are wrong together. No human expert has reviewed any of this; the second readers were AI assistants.
 11. **The drift came closer to its limit than the twist** in round 4 (0.974° of 1.0°, 4.4.13). The frozen text names the twist as the narrowest margin, and the chances told to the user before the freeze covered the twist only. Aiming does not make the drift smaller. With both limits the chance of at least one bad turn in the 20 clean tours is about 1 in 3; 4 to 68 % fits the records (4.4.16).
-12. **The start is a narrow place, too:** the worst of 181 recorded pick-ups left the cube 2.85 mm off its place, and the limit is 3.0 mm. No text named it before the freeze.
+12. **The start takes up most of its limit:** in round 4 the cube lay up to 2.19 mm off its place, and the limit is 3.0 mm. No text named it before the freeze. It is not a danger worth a number (4.4.13).
 
 The full list has 34 items: pre-registration §12.
 
@@ -1757,7 +1757,7 @@ there):
 - **PR4 (10 of 10) does not show that aiming or the new drop check helped:** nothing was flown without aiming beside it, and the new part of the check never acted (4.4.13);
 - **the drop check alone missed 5 of 5 early releases of a one-layer cube;** only the watch after it stopped them (P-294, 4.4.14). Trials in which arm B grips too short dropped no cube and say nothing;
 - **a pass rule was loosened after that result** (P-295), and the scored tours had been counted before aiming was decided (P-312, 4.4.17);
-- **two narrow margins were noticed only after the freeze** (D73): the drift, 0.974° of 1.0° in round 4, which aiming does not make smaller, and the place of the cube after the pick-up, 2.85 mm of 3.0 mm in the worst of 181 starts (4.4.13);
+- **a narrower margin than the one we had named was noticed only after the freeze** (D73): the drift, 0.974° of 1.0° in round 4, which aiming does not make smaller (4.4.13);
 - the first PR2 RCA's withdrawn correlation evidence;
 - the 2 h 20 min launcher stall;
 - the D36 carry-slip section that did not run (re-measured on development branch `g4-carry-path-fix` `72c9527`: 0

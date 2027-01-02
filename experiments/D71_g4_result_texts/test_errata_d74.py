@@ -14,7 +14,7 @@ SHEET = (EXP / "D70_before_d3/SCORED_START_SHEET.md").read_text(encoding="utf-8"
 
 
 @pytest.mark.parametrize("words", ["experiments/D74_registration_errata/ERRATA.md", "The frozen text was not changed", "trial A06) it was 0.175 seconds", "without that it would have been 0.215", "names 0.04 seconds as this margin",
-                                   "2.85 mm off; beyond 3.0 mm a tour fails", "between almost none and about 3 in 10", "do not rule out 6 in 10"])
+                                   "2.19 mm off; beyond 3.0 mm a tour fails", "between almost none and about 3 in 10", "do not rule out 6 in 10"])
 def test_the_fixed_block_names_errata_margin_and_start(words):
     assert words in COMMON
 

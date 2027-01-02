@@ -44,7 +44,7 @@ Text: `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` at `caa08d32` and `WORDS
 | 12 item 7 | Handoff: 0.343 mm of 1 mm (PR2) and 0.731° of 2° (PR4) at most |  | D36 reports of the four rounds | fits |
 | 0 item 19 | the largest twist with one-layer grips was 1.817 degrees in D10, 1.751 in PR3 and 1.776 in PR4 |  | records | fits |
 | 0 item 19 | a turn can twist the core by more than 2.0 degrees, and the drop check can stop a good tour by mistake | incomplete: the drift, 0.974 of 1.0 in s28173 t14, is not named | PR4, ten records | **does not fit** |
-| 12 | (nothing is said of it) | place of the cube at the start, judged by 5.1: 2.19 of 3.0 mm in PR4 (s28175), 2.85 mm in the worst of 181 recorded starts | PR4, ten records, D73 | **missing in the text** |
+| 12 | (nothing is said of it) | place of the cube at the start, judged by 5.1: 2.19 of 3.0 mm in PR4 (s28175), 2.57 mm in the worst of 148 recorded starts with the registered range | PR4, ten records, D73 start_correction.json | **missing in the text** |
 | 5.3 | max 0.239 mm / 0.73° (limits |  | D36 report PR4 | fits |
 | 5.3 | PASS 166 / FAIL 0 / NOT_CHECKABLE 0 |  | D36 report PR4 | fits |
 | 5.3 | max 0.330 mm / 0.534°; |  | D36 report D10 | fits |

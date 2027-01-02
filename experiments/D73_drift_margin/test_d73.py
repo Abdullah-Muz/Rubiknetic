@@ -181,3 +181,12 @@ def test_the_judges_have_the_limit():
     c = (HERE.parents[0] / "E9_scored_g4/criteria.py").read_text(encoding="utf-8")
     assert re.search(r"^NONTARGET_DRIFT_MAX_DEG = 1\.0", c, re.M) and "5.2 drift" in c
     assert "nontarget_drift_deg" in (HERE.parents[1] / "tools/verify_g4.py").read_text(encoding="utf-8")
+
+
+def test_the_correction_of_the_start():
+    """Starts with twice the range of the scored run had been counted; with the registered range nothing comes near 3 mm."""
+    c = json.loads((HERE / "results/start_correction.json").read_text(encoding="utf-8"))
+    r, text = c["registered range (up to 1 mm per axis)"], (HERE / "README.md").read_text(encoding="utf-8")
+    assert [x[1] for x in c["the three largest"].values()] == ["extended", "extended", "registered range"]
+    assert (c["extended starts (up to 2 mm per axis)"]["starts"], r["starts"], r["largest, mm"], r["of them above 3.0 mm"]) == (23, 148, 2.568, 0)
+    assert all(w in text for w in ("148 starts, worst 2.57 mm", "the worst corner with the worst scatter gives 2.86", "the danger is next to nothing"))

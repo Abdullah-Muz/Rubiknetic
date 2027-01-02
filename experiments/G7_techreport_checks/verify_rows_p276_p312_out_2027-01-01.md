@@ -1,6 +1,6 @@
 # Numbers of rows P-276 to P-312 in the technical report
 
-**210 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
+**212 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
 
 | What | Section | Result | Source |
 |---|---|---|---|
@@ -190,9 +190,12 @@
 | the cube rolled by more than 1° about the turn's own axis | 4.4.13 | OK | D73 (c5a6530c) |
 | in 40 half turns flown with and without the angle the mean square of the drift is 1.01 times as large with it (95 %: 0.86 to 1.20), while that of the twist fell by 41 % | 4.4.13 | OK | D73 (c5a6530c) |
 | failed by drift: one tour, s28151, together with the twist | - | OK | D73 (c5a6530c) |
-| In round 4 it was up to 2.19 mm off, 73 % of the limit of 3.0 mm; the worst of 181 recorded starts had 2.85 mm | 4.4.13 | OK | D73 (c5a6530c), records of PR4 |
+| In round 4 it was up to 2.19 mm off, 73 % of the limit of 3.0 mm; the worst of 148 recorded starts with the range of the scored run had 2.57 mm | 4.4.13 | OK | records of PR4, D73 start_correction.json |
+| An earlier version of this page named 2.85 mm; that start, and the next largest, had been set up to 2 mm off on purpose, while the scored run draws up to 1 mm | 4.4.13 | OK | D73 start_correction.json |
+| the worst corner of the draw with the largest scatter seen gives 2.86 mm | 4.4.13 | OK | D73 start_correction.json |
+| none of the made-up draws is above the limit | - | OK | D73 start_correction.json |
 | no recorded start was void; D73 has the same value for round 4 | - | OK | D73 (c5a6530c) |
-| the worst of 181 recorded pick-ups left the cube 2.85 mm off its place, and the limit is 3.0 mm | 4.4.17 | OK | D73 (c5a6530c) |
+| in round 4 the cube lay up to 2.19 mm off its place, and the limit is 3.0 mm | 4.4.17 | OK | D73 (c5a6530c) |
 | counting: none above the drift's limit, one above the twist's | - | OK | D73 (c5a6530c) |
 | with the 32 half and 88 quarter turns of the 20 clean tours | 4.4.16 | OK | D73 (c5a6530c) |
 | / Limit / Best-fitting curve (95 % range) / Different curves / Counting, 54 aimed half turns / | 4.4.16 | OK | D73 (c5a6530c) |
@@ -202,12 +205,11 @@
 | (lognormal; 94 % for the twist, 84 % for either) | 4.4.16 | OK | D73 (c5a6530c) |
 | So "about 1 in 3" stays | 4.4.16 | OK | D73 (c5a6530c) |
 | start: 5.3 and 5.7 % by the two curves that fit best | - | OK | D73 (c5a6530c) |
-| adds about 5 % for 20 tours, by the two curves that fit | 4.4.16 | OK | D73 (c5a6530c) |
+| adds next to nothing (an earlier "about 5 %" was wrong; 4.4.13) | 4.4.16 | OK | D73 start_correction.json |
 | the chance of at least one bad turn in the 20 clean tours is about 1 in 3; 4 to 68 % fits the records | 4.4.17 | OK | D73 (c5a6530c) |
-| 2.85 mm of 3.0 mm in the worst of 181 starts | 6.4 | OK | D73 (c5a6530c) |
 | Largest twist in a turn 1.78° (limit 2°); the drift of the other layers came closer still, 0.974° (limit 1°), and the angle does not make it smaller (D73) | README | OK | D73 (c5a6530c) |
 | the chance of at least one bad turn in the 20 tours is about 1 in 3 (4 to 68 % fits the records; D73) | README | OK | D73 (c5a6530c) |
-| 2.85 mm of 3.0 mm in the worst of 181 starts, about 5 % in 20 tours (D73) | README | OK | D73 (c5a6530c) |
+| up to 2.19 mm off in round 4 (limit 3.0 mm). An earlier line here gave 2.85 mm and about 5 % in 20 tours | README | OK | D73 (c5a6530c) |
 | P-309 says: old table, 47 of 47 carries, at most 0.235 mm and 0.178 degrees beside it | - | OK | P-309 |
 | all 47 carries lay at most 0.235 mm and 0.178° beside the older table | 4.5 | OK | P-309 |
 | P-301 says: nobody has flown more than 11 pairs (a solve of 20 turns has about 30) | - | OK | P-301 |
@@ -221,7 +223,7 @@ none
 
 ## Files read (SHA-256)
 
-- `docs/DECISION_LOG.md` 15415c6c10bacaa1392e40fcb2e94f2cd328ea89365467fad48968b2e88ba3a8
+- `docs/DECISION_LOG.md` 6df973f7d8c24da00f4140d4f7140cb7b59ac82559bac07ffdcd17ae6f68779b
 - `experiments/PHASE_4_G4_PREREGISTRATION_DRAFT.md` 5901e7ac8d4c3078f3be60831110d263effed13c802ff4559f8e50b8c0a9dd95
 - `experiments/D36_pilot_report/results/pr4_pilot_final.json` fa95fd67004206063424ad03042e506b0f796b37010e341279ed036075d97f30
 - `experiments/D36_pilot_report/results/pr4_pilot_final_turns.json` de9ae564ad4a31acc8ba31b0c5177f2f5485ca508ec3d5b4d350a80bda1a3207
@@ -318,4 +320,5 @@ none
 - `7af21f45:experiments/D61_g6_long_plans/CORE_ROTATION_RISK_2026-12-24.md` fa0589aec5455de48020eb6fe9872183ec15dc3cd09fd786a8294532a80d5c35
 - `c5a6530c:experiments/D73_drift_margin/results/drift.json` f2201a4896d3c0e84f08a9e9a5d5ff96546f896d45c409325cfefa221db97daa
 - `c5a6530c:experiments/D73_drift_margin/results/margins.json` 282b1ad407173e5d4de6c581db69fdb98366cdcbc217e941ba23d2d85d3b9798
-- the report itself: 1295a1019200c3645e51deb3d56cfe12472c48a618869647c2f8cdaf3414ec71
+- `experiments/D73_drift_margin/results/start_correction.json` 54d73798202adf255dbd3b1b64777cf8776f99329b758aa1188fa2296561bd93
+- the report itself: aa999218c36979804453602cca66e5ba7ef7efbfc6095f6955c78e957b69b5a4

@@ -29,7 +29,7 @@
 *Right:* "TF5: +0.175 s of +0.2 s (D45, A06), 88 % of the limit. How often a stop comes too late was not reckoned."
 `INFERENCE`: five trials that were set up on purpose give no rate. **The user has not been told this number.** Worked out on the same day in `experiments/D75_early_release_margin/README.md`: why it took 0.175 s, and what can be said about the chance.
 
-**E6. The place of the cube at the start is not among the limits** (§12). It is judged (§5.1, 3 mm): 2.19 mm in PR4, 2.85 mm in the worst of 181 recorded starts; about 5 % for one failure in 20 tours (D73).
+**E6. The place of the cube at the start is not among the limits** (§12). It is judged (§5.1, 3 mm): 2.19 mm in PR4. **Corrected on the same day:** this point first said "2.85 mm in the worst of 181 starts, about 5 % in 20 tours" (from D73), and the user was told so. Those starts include 23 with twice the range of the scored run. With the registered range (1 mm per axis) the worst was 2.57 mm of 148, and no start above 3.0 mm is to be expected (`experiments/D73_drift_margin/start_correction.py`). The point weighs little.
 
 **E7. The robot of the scored run has flown one more tour than "PR4 only"** (§12 item 15). Proof run A was flown with the same program: tour 887114, which fails (2.12 degrees). §12 item 19 says so; item 15 does not.
 
