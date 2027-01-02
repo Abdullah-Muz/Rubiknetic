@@ -1,50 +1,68 @@
 # G7 release checklist
 
-**State of 2026-12-24, the blockers brought up to 2026-12-27 (P-275). A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate. The gate asks for more: see "Still missing for the gate".
+**State of 2027-01-01, after the freeze of G4 (P-312). A draft: nothing is decided, tagged, built, uploaded or published.** This first part is the whole picture; the parts below are for the person who makes the release. A release is not the G7 gate. The gate asks for more: see "Still missing for the gate".
 
-**Ready**
+## Every open item and who has it
+
+| # | Open item | Who | Waits for |
+|---|---|---|---|
+| 1 | ~~Checks at the freeze commit~~ (passed, P-313); five practice tours with planned faults, the scored run of G4, its report and sign-off | user for each start; work for the rest | **G4** |
+| 2 | May the 35 missing files be published? (question 1) | **user decision** | the answer of UFACTORY, if asked |
+| 3 | The one pad measure taken from a drawing without a licence (question 2) | **user decision** | – |
+| 4 | Three short texts in `NOTICE` (question 3) | **user decision**, then work (minutes) | the creator's name on GrabCAD, which only a logged-in person can read |
+| 5 | A name in file paths and in the history (question 4) | **user decision** | – |
+| 6 | Where the release goes, what it is called, who uploads (question 5) | **user decision** | – |
+| 7 | When: now, or after G4 (question 6) | **user decision** | – |
+| 8 | How the gate's point "compared with learning" is met (question 7) | **user decision** | – |
+| 9 | Fill the nine marked places `⟦G4 SCORED …⟧` of [the technical report](../G7_TECH_REPORT_DRAFT.md) (section 4.4.18) | work | **G4** |
+| 10 | Package of the 35 files: build for real, try in a fresh clone (V1); then the install page, `CITATION.cff`, tag | work prepares, **user** publishes | items 2, 3, 6 |
+| 11 | Clean installation: make the environment from the lock file and run the guide on a second computer or a new system (G7-5) | work; **user** names the computer | item 10 for a simulation; nothing for the checks of the records |
+| 12 | A person reads the technical report; all reviews so far were made by AI assistants | **user** finds the person | – |
+| 13 | G5 and G6 | not started as gates | **G4** |
+
+**Done since the last state:** the guide was followed word for word in a new clone from GitHub for G1 to G4's fourth round; three stumbles found and repaired (`../REPRODUCE.md`, updates of 2027-01-01). The technical report goes up to P-314 and a program compares its new numbers with their sources. The `g7-*` branches are looked through (section 5).
+
+## Questions for the user
+
+None of these has been answered. The recommendation is the writer's (`PROPOSAL`).
+
+1. **May we publish the 35 files that are missing in the repository?** 34 are parts of the robot model, one is a table of our own. Without them nobody can repeat a robot simulation from the repository alone. 25 of the 34 come from a UFACTORY package. Its front page has a free licence (BSD-3-Clause), but one file inside says "TODO: License declaration".
+   *Recommendation:* ask UFACTORY first; [the question is written](QUESTION_TO_UFACTORY_DRAFT.md) and not posted. If no answer comes in four weeks, decide again. *Against it:* it costs time, and they may never answer.
+2. **May the robot model contain one length that was measured on a UFACTORY drawing?** The finger pads are 3 mm longer than in the free model. The drawing itself has no licence and is not published; the number is.
+   *Recommendation:* yes, with the sentence that the notice already has. *Against it:* nobody with legal training has looked at this.
+3. **May three short texts be added to the file `NOTICE`?** (a) where UFACTORY's full licence text stands, because our pictures show their robot; (b) a credit for the cube model on GrabCAD on which a few sizes were measured; (c) "not connected with Rubik's or UFACTORY", which stands only in the README today.
+   *Recommendation:* yes to all three, soon and apart from any release. For (b) somebody has to log in at GrabCAD and read the creator's name; until then the link alone. *Against it:* nothing serious; (a) is the only licence duty we do not meet fully today.
+4. **Shall the name of the Windows account be taken out of files?** It stands in 19 files of this public repository inside file paths (`C:\Users\…`), and in older versions. The name of the GitHub account and the author's name stand in every commit anyway.
+   *Recommendation:* replace it in today's files after G4's scored run, and leave the history as it is. None of the 19 files is frozen (checked on 2027-01-01). *Against it:* it hides little, because the history keeps it.
+5. **Where shall the release go, and who uploads it?** *Recommendation:* as a release of this GitHub repository, called `v0.1.0`, uploaded by the user. An archive with a permanent number (DOI, for example Zenodo) only if the paper needs one. *Against it:* GitHub pages can be changed or deleted later, an archive cannot.
+6. **Release now or after G4?** *Recommendation:* wait for the word of the scored run, whatever it is, and say it in the release. *Against it:* G1 and G2 are finished and could be released now, labelled "not a G7 pass".
+7. **How shall the gate's point "classical control compared with learning" be met?** There is no trained policy to compare: no tested task left the classical controller enough failures to learn from (P-166).
+   *Recommendation:* change the point to "compare where a skill qualifies, otherwise report the screening and the neutral result". This changes the validation plan, so it needs the user's own yes. *Against it:* a strict reader may say that the gate was made easier.
+
+## What is ready
 
 | What | State |
 |---|---|
-| A stranger can check our results | G1, G2, G3 and the G4 pilots D10, PR2 and PR3 end as documented in a new public clone, PR4 in a local clone at the freeze; same laptop, existing Python environment ([`../REPRODUCE.md`](../REPRODUCE.md) §0.7, §0.8, §7.1) |
-| Small download | 1.2 GB for G2, G3 and G4 instead of more than 5 GB; tested; about 1.1 GB more with G1 (§0.1 there) |
+| A stranger can check our results | G1, G2, G3 and the G4 pilots D10, PR2, PR3 and PR4 end as documented in a new public clone (2027-01-01); same laptop, existing Python environment ([`../REPRODUCE.md`](../REPRODUCE.md) §0.6 to §0.9) |
+| The scored tours are fixed in public before they fly | list, plans and distances; a reader can check them today without a simulation (§0.9 there) |
+| Small download | 1.8 GB for G2, G3 and G4 instead of more than 5 GB; about 0.9 GB more with G1 (§0.1 there) |
 | Files that were missing without a reason | 255 compiled plans and 1,329 G3 records are committed; stated counts repeated from a clone (§7.3 there) |
-| Package tools for the 35 files | built and reviewed three times, last findings K1 to K7 repaired: 296 tests passed and dry run 35 of 35 on 2026-12-24. **Never run for real** |
+| Package tools for the 35 files | built and reviewed three times, last findings K1 to K7 repaired: 296 tests passed and dry run 35 of 35 on 2026-12-24. **Never run for real.** The 35 checksums on its list equal those in round 4's run list, and they are exactly the files missing in a clone (compared on 2027-01-01) |
 | Notices, install page, citation file | drafts in this folder |
-
-**What still blocks a release**
-
-| # | Blocker | Who |
-|---|---|---|
-| 1 | **G4 has no outcome.** Round 3 is accepted as a passed practice round under exception V8 and committed (P-223); the straight-cube test is read (P-233, corrected in P-238) and aiming arm A's hand was **not decided** on recorded turns (P-256) and gave less twist in ten new development tours; 9 of 10 whole tours would have passed G4's own rules (P-271; the size of the gain is uncertain, P-275). With aiming and a more patient drop check round 4 passed 10 of 10 (P-287, unscored), and rules and robot program are frozen since 2027-01-01 (P-312). The planned-fault practice tours and the scored run have not been flown (U-R10) | user |
-| 2 | ~~The branches `g7-repro-guide` and `g7-stranger-test` are not on `main`.~~ Done with the merge that brought this page to `main`: plans, records, the corrected guide and the link in the README | – |
-| 3 | **Licence questions,** below | user |
-| 4 | **Channel, version name, notice text, trial of the package** (U-R1, U-R2, U-R6, U-R3) | user |
-| 5 | Then the work: the install page says "Released" instead of "Not available yet", package built, tried in a fresh clone (V1), tag, upload | assistant prepares, user publishes |
 
 **Still missing for the gate** (the six points of [`../VALIDATION_PLAN.md`](../VALIDATION_PLAN.md) §G7 and what comes before them; a release can be made earlier, labelled "not a G7 pass", if the user wants that: G7-3 in [`../G7_PLAN_DRAFT.md`](../G7_PLAN_DRAFT.md) §7)
 
 | The gate asks for | Today | Still missing | Who |
 |---|---|---|---|
-| Before it: G4, G5 and G6 have an outcome ([phase plan](../../phases/PHASE_7_EVALUATION.md): "G6 integrated solver evaluated") | **G4:** four practice rounds, rules frozen (P-312), nothing scored, no sign-off. **G5 and G6:** development only, not started as gates; no solve was ever tried | the scored runs and the user's sign-off of each gate. If G7 is to be judged without G5 or G6, the plan must be changed first | user |
+| Before it: G4, G5 and G6 have an outcome ([phase plan](../../phases/PHASE_7_EVALUATION.md): "G6 integrated solver evaluated") | **G4:** four practice rounds, rules and 30 plans frozen (P-312), nothing scored, no sign-off. **G5 and G6:** development only, not started as gates; no solve was ever tried | the scored runs and the user's sign-off of each gate. If G7 is to be judged without G5 or G6, the plan must be changed first | user |
 | Locked versions, documented environment and hardware | lock file, guide (`../REPRODUCE.md` §0.1, §1); the automatic tests install from the lock | the two mesh tools for the robot model are outside the lock | assistant |
 | **Demonstration and commands tried from a clean environment** | the commands that check results ran in new public clones, on this laptop only. **No demonstration can run from a clone:** it needs the 35 files | the package, after the licence answer; then the demonstration, the checks and one simulation on a clean installation or a second computer (G7-5) | user for licence and computer, assistant for the rest |
-| **Classical control compared with learning under equal conditions** | **there is no trained and evaluated policy.** G3 closed as neutral (P-166), because no tested task left the improved classical controller enough failures to learn from | the user's decision how this point is met (**G7-1**): change the point to "compare where a skill qualifies, otherwise report the screening and the neutral result" (recommended there), train on a new task, or leave it open | user |
-| No graphics card needed; limits of speed reported | everything runs on the processor; numbers for G1 to G4 are in the report | numbers for G5 and G6; how several runs at once slow each other down (G7-7) | assistant, after those gates |
-| Licences and the puzzle's name | audit and drafts done | the questions below | user |
-| Report with negative and uncertain results | draft up to P-275 | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
+| **Classical control compared with learning under equal conditions** | **there is no trained and evaluated policy.** G3 closed as neutral (P-166) | question 7 | user |
+| No graphics card needed; limits of speed reported | everything runs on the processor; numbers for G1 to G4's pilots are in the report | numbers for the scored run, G5 and G6; how several runs at once slow each other down (G7-7) | assistant, after those gates |
+| Licences and the puzzle's name | audit and drafts done | questions 1 to 3 | user |
+| Report with negative and uncertain results | draft up to P-314, places for the scored result marked | results of G4, G5 and G6; a reading by a person (all reviews so far were made by AI assistants) | assistant, then user |
 
-**Licence questions still open for the user**
-
-| Question | Recommendation |
-|---|---|
-| 25 of the 35 files come from a UFACTORY package whose licence entry says "TODO". Publish, or ask first? | ask first; [the question is drafted](QUESTION_TO_UFACTORY_DRAFT.md), not posted |
-| One length, +3 mm on the finger pads, was measured on a UFACTORY drawing without a licence. Ship the number? (U-R5) | yes, with the sentence that is in the notice |
-| Our robot pictures name UFACTORY's copyright, but not the full licence text (L1 of [the audit](../G7_LICENCE_AUDIT.md)) | point `NOTICE` to `THIRD_PARTY_NOTICES.md`, which holds the text |
-| GrabCAD credit for a few measured cube numbers (L2): the creator's name must be read while logged in | read it, then one line in `NOTICE` |
-| "Not connected with Rubik's or UFACTORY" stands only in the README (L4) | repeat it in `NOTICE` |
-
-**Not blocking, but to be said in the release:** nobody has rebuilt the robot model from scratch or repeated a simulation on another machine; the installation was not tried on a clean one; four replay files (199 MB) could go with the package (`../REPRODUCE.md` §7.3).
+**Not blocking, but to be said in the release:** nobody has rebuilt the robot model from scratch or repeated a simulation on another machine; the installation was not tried on a clean one; four replay files (199 MB) could go with the package (`../REPRODUCE.md` §7.3). Two limits of the robot's maker are not kept, and today's robot fails one known tour (technical report, 4.4.17). Two narrow margins were noticed only after the freeze, the drift of the other layers and the cube's place at the start (D73); the chance of at least one turn beyond the limit of drift or twist in the 20 clean tours is about 1 in 3.
 
 ---
 
@@ -56,7 +74,7 @@
 
 ## 1. Decisions the user must make
 
-Status today: none of U-R1 to U-R12 is decided. P-214 (2026-12-22) makes a recommendation the assistant states in
+In plain words: the questions above. Status today (2027-01-01): none of U-R1 to U-R12 is decided. P-214 (2026-12-22) makes a recommendation the assistant states in
 the session count as approved unless the user objects, once it is recorded in `docs/DECISION_LOG.md`; the
 recommendations below were written by a worker on this branch and have not been recorded, so none is in force.
 Steps that need the user's own accounts (tag push, release, upload, DOI) stay with the user under P-214 and
@@ -115,3 +133,16 @@ Each step names its evidence. Stop at the first failure and report it; never wor
 - The licence of the meshes in xarm_ros2 (`package.xml` says "TODO"; `ARTIFACT_BUNDLE_README.md` §2.5).
 - Whether the slim archive of `../REPRODUCE.md` §0.5 (RELEASE_READINESS D4 (b)) is also released; it is a separate
   decision and a separate asset.
+
+## 5. The `g7-*` branches (looked through on 2027-01-01)
+
+Compared file by file with the state after the freeze (`git merge-base`, `git cherry`, blob hashes); where a file differs, the one here was changed later, and the differences were not read line by line. **Nothing that is still right was missing but one sentence,** which is now in `../REPRODUCE.md` §7.3 (row D35). No branch may be deleted: pages on them are cited by name.
+
+| Branch, head | State | What is not on `main`, and why |
+|---|---|---|
+| `g7-integration` `b0fa0ac3` | on `main` (P-276) | – |
+| `g7-repro-guide` `529a798d` | on `main` | – |
+| `g7-package-review` `a11eca3e` | on `main` | – |
+| `g7-verify-fixes` `908c511e` | on `main` | – |
+| `g7-techreport-update` `a6e3c234` | its content is on `main` through `g7-integration`; superseded | the number check of 2026-12-26 (`verify_rows_p229_p267_2026-12-26.py` and its output), replaced by `verify_rows_p229_p275_2026-12-27.py` |
+| `g7-stranger-test` `f716ed50` | what still holds is on `main` through `g7-integration`; the rest is superseded | ten working pages and one draft patch with its builder, 2026-12-22 to 24: questions to the user that have been answered since (P-219 to P-312), merge rehearsals of merges that are done, limits that now stand in the pre-registration §12. Kept as history: the log, D45, D62 and the freeze texts cite some of them on this branch |

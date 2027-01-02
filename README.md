@@ -256,7 +256,8 @@ off; every tour below is unscored.
     is 12.9 mm, and the smallest gap of all is then 12.1 mm, arm to stand (geometry only; P-261, P-265, P-274, P-275).
 - **Fourth pilot (PR4): 10 of 10 tours passed, unscored (P-281, P-287).** Ten fresh tours of six random moves, one-layer
   receives only, with the angle and a more patient drop check on in every tour. No exception, no stop; both judges agree.
-  Largest twist in a turn 1.78° (limit 2°). Limits: ten tours still fit a failure rate of up to 31 % per tour (95 %); there
+  Largest twist in a turn 1.78° (limit 2°); the drift of the other layers came closer still, 0.974° (limit 1°),
+  and the angle does not make it smaller (D73). Limits: ten tours still fit a failure rate of up to 31 % per tour (95 %); there
   is no comparison without the angle; the new part of the drop check never had to act. The owner confirmed
   the pass (P-288). **The same robot fails one known development tour:** 887114 ends with 2.12° (P-271, P-285).
 - **Dropping the cube on purpose (P-294, unscored, without aiming):** the robot stopped at all ten dropped cubes. At an
@@ -269,7 +270,9 @@ off; every tour below is unscored.
   - the scored sequences were planned offline on 2026-12-24, before aiming was decided, and the turns of the 20 tours
     without a fault were counted. The count was used in the chances reckoned for aiming; whether aiming would have been
     added without it cannot be shown;
-  - the chance that no turn goes above 2° is put at between about 1 in 2 and 3 in 4. One bad tour fails the test.
+  - the chance that no turn goes above 2° is put at between about 1 in 2 and 3 in 4. One bad tour fails the test;
+  - with the drift counted, too, the chance of at least one bad turn in the 20 tours is about 1 in 3 (4 to 68 % fits the records; D73);
+  - the cube's place after the pick-up is a narrow margin as well: 2.85 mm of 3.0 mm in the worst of 181 starts, about 5 % in 20 tours (D73).
 - **Next, in this order (P-290):** the checks after the freeze (passed, P-313); five practice tours with planned
   faults; the scored run. No tour of the last two has flown, and neither is approved to start.
 

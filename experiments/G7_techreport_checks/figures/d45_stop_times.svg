@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 446" width="900" height="446" role="img" aria-labelledby="t d" font-family="system-ui, 'Segoe UI', Arial, sans-serif">
+<title id="t">When the robot stopped after ten deliberate drops</title>
+<desc id="d">A03: watch, -1.020 s; A06: watch, 0.175 s; A07: watch, 0.055 s; A09: watch, 0.010 s; A11: watch, no time; A04: check, no time; A05: check, no time; A08: watch, 0.075 s; A10: watch, no time; A12: watch, 0.010 s</desc>
+<rect width="900" height="446" fill="#ffffff"/>
+<text x="20.0" y="28.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">No stop came too late, but four of the ten have no time</text>
+<text x="20.0" y="48.0" font-size="13" fill="#666666" text-anchor="start" font-weight="normal">Ten deliberate early releases (D45, aiming off): when the robot stopped, counted from the last touch of a fingertip.</text>
+<circle cx="24.0" cy="68.0" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="34.0" y="72.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">one-layer grip</text>
+<path d="M136.0 63.0L141.0 68.0L136.0 73.0L131.0 68.0Z" fill="#eb6834" stroke="#ffffff" stroke-width="1"/>
+<text x="146.0" y="72.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">two-layer grip</text>
+<line x1="280.7" y1="104.0" x2="280.7" y2="374.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="280.7" y="390.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">−1</text>
+<line x1="357.5" y1="104.0" x2="357.5" y2="374.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="357.5" y="390.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">−0.75</text>
+<line x1="434.3" y1="104.0" x2="434.3" y2="374.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="434.3" y="390.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">−0.5</text>
+<line x1="511.1" y1="104.0" x2="511.1" y2="374.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="511.1" y="390.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">−0.25</text>
+<line x1="587.9" y1="104.0" x2="587.9" y2="374.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="587.9" y="390.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="649.3" y1="98.0" x2="649.3" y2="374.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="649.3" y="93.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="normal">limit 0.2</text>
+<text x="250.0" y="410.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Seconds after the last touch (left of 0: stopped before it)</text>
+<text x="20.0" y="121.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A03, one layer, stopped by the watch</text>
+<circle cx="274.6" cy="117.5" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="692.0" y="121.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">−1.020 s</text>
+<text x="20.0" y="148.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A06, one layer, stopped by the watch</text>
+<circle cx="641.6" cy="144.5" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="692.0" y="148.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">0.175 s</text>
+<text x="20.0" y="175.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A07, one layer, stopped by the watch</text>
+<circle cx="604.8" cy="171.5" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="692.0" y="175.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">0.055 s</text>
+<text x="20.0" y="202.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A09, one layer, stopped by the watch</text>
+<circle cx="590.9" cy="198.5" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1"/>
+<text x="692.0" y="202.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">0.010 s</text>
+<text x="20.0" y="229.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A11, one layer, stopped by the watch</text>
+<text x="692.0" y="229.5" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">no time: still touching at the end</text>
+<text x="20.0" y="256.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A04, two layers, stopped by the check</text>
+<text x="692.0" y="256.5" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">no time: still touching at the end</text>
+<text x="20.0" y="283.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A05, two layers, stopped by the check</text>
+<text x="692.0" y="283.5" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">no time: still touching at the end</text>
+<text x="20.0" y="310.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A08, two layers, stopped by the watch</text>
+<path d="M610.9 301.5L615.9 306.5L610.9 311.5L605.9 306.5Z" fill="#eb6834" stroke="#ffffff" stroke-width="1"/>
+<text x="692.0" y="310.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">0.075 s</text>
+<text x="20.0" y="337.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A10, two layers, stopped by the watch</text>
+<text x="692.0" y="337.5" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">no time: still touching at the end</text>
+<text x="20.0" y="364.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">A12, two layers, stopped by the watch</text>
+<path d="M590.9 355.5L595.9 360.5L590.9 365.5L585.9 360.5Z" fill="#eb6834" stroke="#ffffff" stroke-width="1"/>
+<text x="692.0" y="364.5" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">0.010 s</text>
+<text x="20.0" y="438.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">The drop check stopped none of the five one-layer drops; the watch after it did. Since P-295 a stop without a time counts as in time.</text>
+</svg>
