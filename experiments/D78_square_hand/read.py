@@ -16,14 +16,21 @@ sys.path.insert(0, str(HERE))
 import files as F  # noqa: E402
 import moves as M  # noqa: E402
 
-# READING_RULES.md, fixed before the run
-DRIFT_SHARE, TWIST_SHARE, FEWER_TURNS = 2 / 3, 1.05, 3        # sum of squares against the flown turns; at least so many of the five turns with less drift
-WORSE_DRIFT, WORSE_TWIST = 0.1, 0.3                           # degrees, no single turn may be worse by more
-LIMIT_DRIFT, LIMIT_TWIST = 1.0, 2.0                           # G4's own limits
-LEFT, DISTURBED_DEG, DISTURBED_MM = 0.5, 0.1, 0.1             # squared: what may be left, and how far squaring may move the cube
-LEAN_LEFT, TILT_CHANGED, PRESSED_MM, HELD_N = 0.2, 0.2, 1.0, 30.0      # no_lean
+PLAN = json.loads((HERE / "plan.json").read_bytes())
+TURNS = {f"{j} {t}": c for j, x in PLAN["jobs"].items() for t, c in x["tags"].items()}      # turn -> its copies
+GOOD, LARGEST = tuple(PLAN["good"]), PLAN["largest"]
+
+# READING_RULES.md, fixed before the run. Everything against the copy "waited"
+DRIFT_SHARE, WITHOUT_LARGEST, FEWER_TURNS = 2 / 3, 0.8, 3     # sum of the squared drift; the same without s28173 t14; so many of the four bad turns with less drift
+TWIST_SHARE, GOOD_DRIFT = 1.3, 0.1                            # sum of the squared twist; the good turns' mean drift may grow by so much, degrees
+LIMITS = {"drift": (1.0, 0.2), "twist": (2.0, 0.3)}           # G4's own limit, and by how much a turn must be worse for it to count as the copy's doing
+RESTLESS = {"drift": 0.10, "twist": 0.25}                       # waited against flown, root mean square over the seven turns: more than this, and waiting alone changes the turns too much to read anything
+MOVED_DEG, MOVED_MM, LEFT_DEG = 0.1, 0.1, 0.5                 # how far squaring may move the cube; how far the hand may still be off
 TIE = 1e-9
-COPIES = ("squared", "no_lean", "both")
+WORDS = {"NOT DECIDED": "It says nothing about repairing first or starting as it is: the choice stands as before this test, with D76's recommendation",
+         "SQUARING DOES HARM": "It speaks against putting this repair into the robot. Starting as it is stays as good or as bad as before; repairing first would need another idea",
+         "SQUARING HELPS": "There is now a first tried candidate against the larger danger. If the user wants to repair first, this is what to build: a new program, quarter turns tried, a new practice round, a new freeze (D76: 45 to 67 hours). It does not say by how much the chance of passing would rise, and starting as it is stays open",
+         "SQUARING DOES NOT HELP": "It speaks for starting as it is: there is still no tried cure for a turn that goes too far, and repairing first would not touch the larger danger"}
 
 
 def at_most(x: float, line: float) -> bool:
@@ -31,109 +38,127 @@ def at_most(x: float, line: float) -> bool:
     return x <= line + TIE
 
 
-def helps(flown: dict, copy: dict) -> tuple[bool, list]:
-    """(does this copy help?, every rule it breaks). Both: turn -> {drift, twist, broke}."""
-    no = []
-    s = lambda v, k: sum(v[t][k] ** 2 for t in flown)  # noqa: E731
-    lost = [t for t in flown if copy[t].get("broke")]
-    if lost:
-        return False, [f"{t}: {copy[t]['broke']}" for t in lost]
-    if not at_most(s(copy, "drift"), DRIFT_SHARE * s(flown, "drift")):
-        no.append("the sum of the squared drift is not a third smaller")
-    if sum(copy[t]["drift"] < flown[t]["drift"] - TIE for t in flown) < FEWER_TURNS:
-        no.append("fewer than three turns have less drift")
-    if not at_most(s(copy, "twist"), TWIST_SHARE * s(flown, "twist")):
-        no.append("the sum of the squared twist is more than 5 % larger")
-    for t in flown:
-        for k, worse, limit in (("drift", WORSE_DRIFT, LIMIT_DRIFT), ("twist", WORSE_TWIST, LIMIT_TWIST)):
-            if not at_most(copy[t][k], flown[t][k] + worse):
-                no.append(f"{t}: {k} worse by more than {worse:g}")
-            if not at_most(copy[t][k], limit) and at_most(flown[t][k], limit):
-                no.append(f"{t}: {k} now above the limit")
-    return not no, no
+def judge(waited: dict, squared: dict, good: tuple = GOOD, largest: str = LARGEST) -> dict:
+    """Both: turn -> {drift, twist, and after a turn that broke: broke; squared also: moved}. The harm and what is missing for a help, each in words."""
+    harm, lack = [], []
+    s = lambda v, k, T: sum(v[t][k] ** 2 for t in T)  # noqa: E731
+    harm += [f"{t}: {squared[t]['broke']}" for t in waited if squared[t].get("broke")]
+    if harm:
+        return {"harm": harm, "lack": ["a turn broke; the sums are not made"]}
+    bad = [t for t in waited if t not in good]
+    for t in waited:
+        d, mm = squared[t].get("moved", (0.0, 0.0))
+        if not at_most(d, MOVED_DEG) or not at_most(mm, MOVED_MM):
+            harm.append(f"{t}: squaring pushed the cube")
+        for k, (limit, worse) in LIMITS.items():
+            if not at_most(squared[t][k], limit) and at_most(waited[t][k], limit) and not at_most(squared[t][k], waited[t][k] + worse):
+                harm.append(f"{t}: {k} now above the limit of {limit:g}, and worse by more than {worse:g}")
+    if not at_most(s(squared, "twist", waited), TWIST_SHARE * s(waited, "twist", waited)):
+        harm.append("the sum of the squared twist is more than 30 % larger")
+    if not at_most(float(np.mean([squared[t]["drift"] - waited[t]["drift"] for t in good])), GOOD_DRIFT):
+        harm.append("the good turns drift more, by more than 0.1 degrees on average")
+    if not at_most(s(squared, "drift", waited), DRIFT_SHARE * s(waited, "drift", waited)):
+        lack.append("the sum of the squared drift is not a third smaller")
+    rest = [t for t in waited if t != largest]
+    if not at_most(s(squared, "drift", rest), WITHOUT_LARGEST * s(waited, "drift", rest)):
+        lack.append(f"without {largest} it is not a fifth smaller")
+    if sum(squared[t]["drift"] < waited[t]["drift"] - TIE for t in bad) < FEWER_TURNS:
+        lack.append("fewer than three of the four bad turns drift less")
+    return {"harm": harm, "lack": lack}
 
 
-def word(flown: dict, copies: dict) -> dict:
-    """``copies``: name -> turn -> values, or None where a copy is missing or does not count."""
-    out = {}
-    for c in COPIES:
-        lack = [t for t in flown if (copies.get(c) or {}).get(t) is None]
-        out[c] = {"read": not lack, "lacks": lack}
-        if not lack:
-            out[c]["helps"], out[c]["breaks"] = helps(flown, copies[c])
-    q, n, b = (out[c].get("helps") for c in COPIES)
-    if q is None:
-        w, m = "NOT DECIDED", "the copy with the squared hand cannot be read; nothing is said about the remedy"
-    elif q:
-        w, m = "THE ROLLED HAND IS A CAUSE", "squaring the hand is worth developing" + ("; taking the lean away helps, too" if n else "")
-    elif n:
-        w, m = "THE LEAN IS THE CAUSE", "squaring the hand alone is no remedy; the lean would have to be foretold or seen"
-    elif b:
-        w, m = "ONLY BOTH TOGETHER HELP", "squaring the hand alone is no remedy"
-    elif n is None or b is None:
-        w, m = "SQUARING IS NO REMEDY", "what the lean does cannot be read"
-    else:
-        w, m = "NEITHER", "no repair is proposed from this test"
-    return {"word": w, "means": m, "copies": out}
+def word(flown: dict, waited: dict, squared: dict, **k) -> dict:
+    """Turn -> values, or None where a copy is missing, cannot be read or does not count. Always exactly one word."""
+    gone = [f"{t} {n}" for n, v in (("flown", flown), ("waited", waited), ("squared", squared)) for t in waited if v.get(t) is None]
+    gone += [f"{t} {n}: {v['broke']}" for n, x in (("flown", flown), ("waited", waited)) for t, v in x.items() if v and v.get("broke")]
+    if gone:
+        return {"word": "NOT DECIDED", "why": gone}
+    alone = {x: float(np.sqrt(np.mean([(waited[t][x] - flown[t][x]) ** 2 for t in waited]))) for x in RESTLESS}
+    if (much := [f"waiting alone changed the {x} by {v:.3f} degrees (root mean square), more than {RESTLESS[x]:g}" for x, v in alone.items() if not at_most(v, RESTLESS[x])]):
+        return {"word": "NOT DECIDED", "why": much}
+    j = judge(waited, squared, **k)
+    return {"word": "SQUARING DOES HARM" if j["harm"] else "SQUARING DOES NOT HELP" if j["lack"] else "SQUARING HELPS", "why": j["harm"] or j["lack"], "the drift alone": "would help" if not j["lack"] else j["lack"]}
 
 
-def width(r: dict, z: dict, rolling) -> float | None:
+def width(z: dict, rolling) -> float | None:
     t = z["row_t"][rolling]
     s = (z["sample_t"] >= t[0]) & (z["sample_t"] <= t[-1])
     return float(np.median(z["sample_apB"][s])) if s.any() else None
 
 
 def layers(z: dict, a: int, b: int) -> dict:
-    """Turning about the turn's axis, between two stored states, of every piece that is not in the turned layer, seen from arm A's hand, degrees: the first look at single pieces."""
+    """The pieces that are not in the turned layer, one by one, about the turn's axis, seen from arm A's hand, degrees. ``stand before``: how they lie in the hand before the move, beside the core's own lean (records before D78 hold the core only);
+    ``turned``: between two stored states."""
     S = [np.einsum("ji,jk,nkl->nil", z["row_R_A"][q], z["row_R_cube"][q], z["row_pieces"][q]) for q in (a, b)]
-    turn = np.array([np.degrees(M.rotvec(y @ x.T))[2] if np.trace(y @ x.T) > 1 else np.nan for x, y in zip(*S)])        # the turned layer goes far: left out
-    return {"count": int(np.isfinite(turn).sum()), "mean": float(np.nanmean(turn)), "smallest": float(np.nanmin(turn)), "largest": float(np.nanmax(turn))}
+    stay = [n for n, (x, y) in enumerate(zip(*S)) if np.trace(y @ x.T) > 1]                # the turned layer goes far: left out
+    say = lambda v: {"count": len(v), **({"mean": float(np.mean(v)), "smallest": float(min(v)), "largest": float(max(v))} if v else {})}  # noqa: E731
+    return {"core stands before": float(M.crooked(z["row_R_A"][a], z["row_R_cube"][a])[2]), "stand before": say([float(M.crooked(np.eye(3), S[0][n])[2]) for n in stay]), "turned": say([float(np.degrees(M.rotvec(S[1][n] @ S[0][n].T))[2]) for n in stay])}
 
 
 def one(folder: Path, name: str) -> dict:
     """One sealed file as values, or why it does not count."""
     try:
         r, z = F.load(folder, name)
+        return values(r, z)
     except Exception as e:  # noqa: BLE001
         return {"counts": False, "why": f"cannot be read ({type(e).__name__})"}
+
+
+def values(r: dict, z: dict) -> dict:
     if r.get("failed"):
         return {"counts": True, "broke": "the simulation came apart"}
-    m, c = r["move"], r["copy"]
-    f, s = r["first"], r["start"]
+    m, c, f, s = r["move"], r["copy"], r["first"], r["start"]
     rolling = np.flatnonzero(z["row_rolling"] > 0)
-    if not len(rolling):
-        return {"counts": False, "why": "no state during the roll"}
-    i = rolling[0]
+    i = rolling[0]                                                                         # no state during the roll: IndexError, cannot be read
     before, start, grip, end = (M.crooked(a, b) for a, b in ((f["R_A"], f["R_cube"]), (s["R_A"], s["R_cube"]), (z["row_R_A"][i], z["row_R_cube"][i]), (z["row_R_A"][-1], z["row_R_cube"][-1])))
+    place = np.array(s["R_A"]).T @ (np.array(s["p_cube"]) - s["p_A"]) * 1e3
     tr = z["trace"]
     held = tr[(tr[:, 0] > s["t"] - 0.2) & (tr[:, 0] <= s["t"])] if s["t"] > f["t"] else tr[:5]
-    v = {"counts": True, "drift": m["nontarget_drift_deg"], "twist": m["core_rot_deg"], "slip_mm": m["core_slip_mm"], "torque_Nm": m["ft_tau_z_max_Nm"], "turn_error": m["turn_error_deg"], "pad_pressed_mm": m["pen_pad_mm"],
-         "fingers_B_mm": width(r, z, rolling), "hand_left_deg": {"before the grip": M.angle(s["R_B"], r["R_plan"])[0], "when the roll begins": M.angle(z["row_R_B"][i], r["R_plan"])[0]}, "crooked": {"before": before.tolist(), "when the move begins": start.tolist(), "gripped": grip.tolist(), "after": end.tolist()},
-         "finger_force_A_N": {"before": float(held[:, 3:5].sum(1).mean()) if len(held) else None, "smallest in the roll": float(tr[(tr[:, 0] >= z["row_t"][i]) & (tr[:, 0] <= z["row_t"][rolling[-1]])][:, 3:5].sum(1).min())}, "pieces": layers(z, max(0, np.searchsorted(z["row_t"], s["t"]) - 1), -1)}
+    num = {"drift": float(m["nontarget_drift_deg"]), "twist": float(m["core_rot_deg"])}
+    if not np.isfinite([*num.values(), *start, *place]).all():
+        return {"counts": False, "why": "a number is not finite"}
+    v = {"counts": True, **num, "slip_mm": m["core_slip_mm"], "torque_Nm": m["ft_tau_z_max_Nm"], "turn_error": m["turn_error_deg"], "pad_pressed_mm": m["pen_pad_mm"],
+         "fingers_B_mm": width(z, rolling), "hand_left_deg": {"before the grip": M.angle(s["R_B"], r["R_plan"])[0], "when the roll begins": M.angle(z["row_R_B"][i], r["R_plan"])[0]}, "crooked": {"before": before.tolist(), "when the move begins": start.tolist(), "gripped": grip.tolist(), "after": end.tolist()},
+         "cube_place_mm": place.tolist(), "finger_force_A_N": {"before": float(held[:, 3:5].sum(1).mean()) if len(held) else None, "smallest in the roll": float(tr[(tr[:, 0] >= z["row_t"][i]) & (tr[:, 0] <= z["row_t"][rolling[-1]])][:, 3:5].sum(1).min())}, "pieces": layers(z, max(0, np.searchsorted(z["row_t"], s["t"]) - 1), -1)}
     if m.get("jam_stop"):
         v["broke"] = "the robot stopped the turn"
-    why, done = [], r["done"]
+    done = r["done"]
     if c in ("squared", "both"):
-        q = done["squared"]
-        v["last_joint"] = q
-        ref = np.array((done.get("cube_by_hand") or {}).get("crooked_set_deg") or before)
-        v["squaring_moved_the_cube"] = {"deg": float(np.linalg.norm(start - ref)), "mm": float(np.linalg.norm(np.array(s["R_A"]).T @ (np.array(s["p_cube"]) - s["p_A"]) - np.array(f["R_A"]).T @ (np.array(f["p_cube"]) - f["p_A"])) * 1e3)}
+        q = v["last_joint"] = done["squared"]
         if q.get("refused"):
-            why.append(f"the last joint was not turned: {q['refused']}")
-        elif not at_most(abs(v["hand_left_deg"]["before the grip"]), LEFT):
-            why.append("the hand was not square")
-        if not at_most(v["squaring_moved_the_cube"]["deg"], DISTURBED_DEG) or not at_most(v["squaring_moved_the_cube"]["mm"], DISTURBED_MM):
-            why.append("squaring disturbed the cube")
+            v.update(counts=False, why=f"the last joint was not turned: {q['refused']}")
+        elif not at_most(abs(v["hand_left_deg"]["before the grip"]), LEFT_DEG):
+            v.update(counts=False, why="the hand was not square")
     if c in ("no_lean", "both"):
-        h = done["cube_by_hand"]
-        v["cube_by_hand"] = h
-        if not at_most(abs(start[2]), LEAN_LEFT) or not at_most(float(np.linalg.norm(start[:2] - before[:2])), TILT_CHANGED):
-            why.append("the cube did not stay as it was set")
-        if not at_most(h["pressed_after_mm"], PRESSED_MM):
-            why.append("the cube was pressed too far into the pads")
-        if v["finger_force_A_N"]["before"] is None or v["finger_force_A_N"]["before"] < HELD_N:
-            why.append("arm A did not hold the cube as before")
-    return v if not why else {**v, "counts": False, "why": "; ".join(why)}
+        v["cube_by_hand"] = done["cube_by_hand"]
+    return v
+
+
+def moved(w: dict, q: dict) -> tuple:
+    """How far squaring moved the cube in arm A's hand, against the copy that only waited: degrees, mm."""
+    d = lambda a, b: float(np.linalg.norm(np.subtract(a, b)))  # noqa: E731
+    return d(w["crooked"]["when the move begins"], q["crooked"]["when the move begins"]), d(w["cube_place_mm"], q["cube_place_mm"])
+
+
+def sums(all_: dict, copy: str, turns) -> dict:
+    v = [all_[t].get(copy) or {} for t in turns]
+    return {k: round(sum(x[k] ** 2 for x in v), 4) if all(k in x for x in v) else None for k in ("drift", "twist")}
+
+
+def report(all_: dict) -> dict:
+    """``all_``: turn -> copy -> values of ``one``."""
+    ok = lambda t, c: v if (v := all_[t][c])["counts"] else None  # noqa: E731
+    flown, waited, squared = ({t: ok(t, c) for t in all_} for c in ("flown", "waited", "squared"))
+    for t in all_:
+        if (w := waited[t]) and (q := squared[t]) and "crooked" in w and "crooked" in q:
+            q["moved"] = moved(w, q)
+    side = {"+y": ("s28173 t10", "s28173 t14", "s28178 t8", "s28178 t16"), "-y": ("s28173 t2", "s28178 t4", "s28178 t10")}
+    groups = {"all seven": tuple(all_), f"without {LARGEST}": tuple(t for t in all_ if t != LARGEST), "the four bad": tuple(t for t in all_ if t not in GOOD), "the three good": GOOD, **side}
+    change = {t: {k: round(w[k] - f[k], 3) for k in ("drift", "twist")} if "drift" in (f := all_[t]["flown"]) and "drift" in (w := all_[t]["waited"]) else None for t in all_}
+    w = word(flown, waited, squared)
+    return {**w, "what it means for the choice": WORDS[w["word"]], "sums of squares": {g: {c: sums(all_, c, T) for c in ("flown", "waited", "squared")} for g, T in groups.items()},
+            "what waiting alone changed (waited minus flown)": change,
+            "the lean, no word": {"why": "only one of the four bad turns has a cube that leans clearly against its turn; one turn cannot decide it. s28173 t2 hardly leans: what no_lean changes there is what the edit by hand does", **{t: {c: {k: v.get(k, v.get("why") or v.get("broke")) for k in ("drift", "twist")} for c, v in all_[t].items()} for t in all_ if "no_lean" in all_[t]}}, "turns": all_}
 
 
 def main() -> int:
@@ -147,28 +172,18 @@ def main() -> int:
     if (out / "REPORT.json").exists():
         print("REFUSED: REPORT.json exists; it is read once")
         return 2
-    jobs = json.loads((HERE / "plan.json").read_bytes())["jobs"]
-    flown, copies, lines, all_ = {}, {c: {} for c in COPIES}, [], {}
-    bad = [j for j in jobs if not (out / j / "main_line.json").is_file()]
-    if bad:
-        rep = {"word": "NOT DECIDED", "means": f"not flown to the end, or not equal to the record: {', '.join(bad)}. No sealed file was opened", "ended": ended.read_text(encoding="utf-8").strip()}
+    lines = []
+    if (gone := [j for j in PLAN["jobs"] if not (out / j / "main_line.json").is_file()]):
+        rep = {"word": "NOT DECIDED", "why": [f"not flown to the end, or not equal to the record: {', '.join(gone)}. No sealed file was opened"], "what it means for the choice": WORDS["NOT DECIDED"]}
     else:
-        for j, x in jobs.items():
-            for t in x["tags"]:
-                for c in ("flown", *COPIES):
-                    v = all_[f"{j} {t} {c}"] = one(out / j, f"SEALED_{t}__{c}")
-                    if c == "flown":
-                        flown[f"{j} {t}"] = v
-                    else:
-                        copies[c][f"{j} {t}"] = v if v["counts"] else None
-        w = word(flown, copies) if all(v["counts"] and "drift" in v for v in flown.values()) else {"word": "NOT DECIDED", "means": "a flown turn cannot be read"}
-        rep = {**w, "sums of squares": {c: {k: (round(sum(v[t][k] ** 2 for t in flown), 4) if all(v.get(t) and k in v[t] for t in flown) else None) for k in ("drift", "twist")} for c, v in (("flown", flown), *copies.items())},
-               "without s28173 t14": {c: {k: (round(sum(v[t][k] ** 2 for t in flown if t != "s28173 t14"), 4) if all(v.get(t) and k in v[t] for t in flown) else None) for k in ("drift", "twist")} for c, v in (("flown", flown), *copies.items())}, "turns": all_, "ended": ended.read_text(encoding="utf-8").strip()}
-        for k, v in all_.items():
-            lines.append(f"{k:24s} " + (f"drift {v['drift']:.3f}  twist {v['twist']:.3f}  hand left {v['hand_left_deg']['when the roll begins']:+.2f}  fingers {v['fingers_B_mm']:.2f}  torque {v['torque_Nm']:.2f}  slip {v['slip_mm']:.3f}" if "drift" in v else "") + ("" if v["counts"] else f"  DOES NOT COUNT: {v['why']}") + (f"  {v['broke']}" if v.get("broke") else ""))
-    rep["limits"] = "five turns picked because they were bad or are like those: no rate follows. In no_lean and both the cube was set by hand, a diagnosis only. UNSCORED"
+        rep = report({t: {c: one(out / t.split()[0], f"SEALED_{t.split()[1]}__{c}") for c in ("flown", *copies)} for t, copies in TURNS.items()})
+        for t, x in rep["turns"].items():
+            for c, v in x.items():
+                lines.append(f"{t + ' ' + c:20s} " + (f"drift {v['drift']:.3f}  twist {v['twist']:.3f}  hand off {v['hand_left_deg']['when the roll begins']:+.2f}  torque {v['torque_Nm']:.2f}  slip {v['slip_mm']:.3f}" if "drift" in v else "") + ("" if v["counts"] else f"  DOES NOT COUNT: {v['why']}") + (f"  {v['broke']}" if v.get("broke") else ""))
+    rep["ended"] = ended.read_text(encoding="utf-8").strip()
+    rep["limits"] = "seven picked turns, four bad and three good: no rate follows. In no_lean and both the cube was set by hand, a diagnosis only. UNSCORED"
     F.write(out / "REPORT.json", (json.dumps(F.plain(rep), indent=1) + "\n").encode())
-    print("\n".join([*lines, f"WORD: {rep['word']}", rep["means"]]))
+    print("\n".join([*lines, f"WORD: {rep['word']}", *map(str, rep["why"]), rep["what it means for the choice"]]))
     return 0
 
 

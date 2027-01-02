@@ -124,7 +124,11 @@ class FakeHands:
         return {"pressed_before_mm": 0.4, "pressed_after_mm": 0.5}
 
 
-def fly(folder, tags=("t2",), arm=None, same=True, after=True, job="s28176"):
+ALL = ["waited", "squared", "no_lean", "both"]
+
+
+def fly(folder, tags=("t2",), arm=None, same=True, after=True, job="s28173"):
+    tags = dict(tags) if isinstance(tags, dict) else {t: ALL for t in tags}
     arm = arm or Arm()
     h = NS(k=0, trace=[], phase="", mon=NS(samples={}), arm=arm)
     arm.h = h
@@ -136,7 +140,7 @@ def fly(folder, tags=("t2",), arm=None, same=True, after=True, job="s28176"):
         left.append(c)
         raise SystemExit(c)
     me = os.getpid()
-    d = S.Director(list(tags), list(S.plan()["copies"]), {t: {"R_grasp": PLAN_R.tolist()} for t in tags}, lambda h, t: {"same": same}, lambda h, t, o: {"same": after}, folder, {"job": job}, hands=FakeHands, leave=leave)
+    d = S.Director(tags, {t: {"R_grasp": PLAN_R.tolist()} for t in tags}, lambda h, t: {"same": same}, lambda h, t, o: {"same": after}, folder, {"job": job}, hands=FakeHands, leave=leave)
     d.h = h
     try:
         for t in ("t0", *tags, "t99"):
@@ -153,12 +157,12 @@ def test_a_flight_with_its_copies(tmp_path):
     d, arm, left = fly(tmp_path / "j", ("t2", "t14"))
     assert not left and d.passed == ["t2", "t14"]
     names = sorted(p.name for p in (tmp_path / "j").glob("SEALED*.json"))
-    assert names == sorted(f"SEALED_{t}__{c}.json" for t in ("t2", "t14") for c in ("flown", "squared", "no_lean", "both"))
-    v = {c: RD.one(tmp_path / "j", f"SEALED_t2__{c}") for c in ("flown", "squared", "no_lean", "both")}
+    assert names == sorted(f"SEALED_{t}__{c}.json" for t in ("t2", "t14") for c in ("flown", *ALL))
+    v = {c: RD.one(tmp_path / "j", f"SEALED_t2__{c}") for c in ("flown", *ALL)}
     assert all(x["counts"] for x in v.values()), v
     assert v["flown"]["hand_left_deg"]["when the roll begins"] == pytest.approx(6.5) and abs(v["squared"]["hand_left_deg"]["when the roll begins"]) < 1e-6
-    assert v["squared"]["last_joint"]["by_deg"] == pytest.approx(6.5) and v["squared"]["squaring_moved_the_cube"]["deg"] < 1e-9
-    assert [round(v[c]["drift"], 6) for c in ("flown", "squared", "no_lean", "both")] == [1.05, 0.4, 0.75, 0.1]
+    assert v["squared"]["last_joint"]["by_deg"] == pytest.approx(6.5) and RD.moved(v["waited"], v["squared"]) == (0.0, 0.0)
+    assert [round(v[c]["drift"], 6) for c in ("flown", *ALL)] == [1.05, 1.05, 0.4, 0.75, 0.1]
     assert v["no_lean"]["crooked"]["when the move begins"][2] == pytest.approx(0, abs=1e-9) and "DIAGNOSTIC_STATE_EDIT" in v["no_lean"]["cube_by_hand"]["disclosure"]
     assert arm.zero == -6.5 and arm.cmd == 0.0 and not arm.sim.violations and arm.step == arm.real_step                 # the main line knows nothing of the copies
 
@@ -171,7 +175,7 @@ def test_the_main_line_takes_exactly_the_steps_of_the_tour(tmp_path):
     assert [r[0] for r in arm.h.trace][-len(a.h.trace):] != [] and arm.h.k == 2 * a.h.k                                   # t0 and t2, nothing in between
 
 
-@pytest.mark.parametrize("same,after,copies", [(False, True, 0), (True, False, 3)])
+@pytest.mark.parametrize("same,after,copies", [(False, True, 0), (True, False, 4)])
 def test_not_equal_to_the_record_stops_everything(tmp_path, capfd, same, after, copies):
     _, _, left = fly(tmp_path / "j", same=same, after=after)
     assert left == [S.BROKEN] and len(list((tmp_path / "j").glob("SEALED*.json"))) == copies and not (tmp_path / "j/main_line.json").exists()
@@ -215,49 +219,103 @@ def test_order_and_numbers_against_the_record():
 
 
 # ---- the word --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-T5 = ["a", "b", "c", "d", "e"]
-FLOWN = {t: {"drift": d, "twist": w} for t, d, w in zip(T5, (0.61, 0.68, 0.43, 0.62, 0.97), (0.56, 0.39, 0.47, 0.68, 1.71))}
+W7 = {"s28173 t2": (0.62, 0.68), "s28173 t10": (0.15, 0.89), "s28173 t14": (0.97, 1.71), "s28178 t4": (0.68, 0.39), "s28178 t8": (0.19, 1.18), "s28178 t10": (0.18, 0.89), "s28178 t16": (0.43, 0.47)}
+WAITED = {t: {"drift": d, "twist": w} for t, (d, w) in W7.items()}
+BIG = "s28173 t14"
 
 
 def scaled(f, g=1.0, **other):
-    return {t: {"drift": v["drift"] * f, "twist": v["twist"] * g, **other.get(t, {})} for t, v in FLOWN.items()}
+    """Every turn's drift x f and twist x g; ``other``: s28173_t14={...}."""
+    return {t: {"drift": v["drift"] * f, "twist": v["twist"] * g, **other.get(t.replace(" ", "_"), {})} for t, v in WAITED.items()}
 
 
-def say(q, n=None, b=None):
-    return RD.word(FLOWN, {"squared": q, "no_lean": n, "both": b})["word"]
+def say(squared, waited=WAITED, flown=WAITED):
+    return RD.word(flown, waited, squared)
+
+
+def test_the_turns_are_the_chosen_ones():
+    assert list(RD.TURNS) == list(W7) and RD.GOOD == ("s28173 t10", "s28178 t8", "s28178 t10") and RD.LARGEST == BIG
+    assert all(c[:2] == ["waited", "squared"] for c in RD.TURNS.values()) and sum(map(len, RD.TURNS.values())) == 17
+    T = {f"{t['tour']} {t['tag']}": t for t in json.loads((HERE.parent / "D77_turn_rca/results/turns.json").read_bytes())["turns"]}
+    for n, (d, w) in W7.items():
+        assert (round(T[n]["drift"], 2), round(T[n]["twist"], 2)) == (d, w) and T[n]["face"].endswith("2") and T[n]["side"] != "+x"
+        assert (d > 0.4) is (n not in RD.GOOD)
 
 
 def test_every_word():
-    good, same = scaled(0.5), scaled(1.0)
-    assert say(good, same, good) == "THE ROLLED HAND IS A CAUSE" == say(good)
-    assert say(same, good, good) == "THE LEAN IS THE CAUSE" and say(same, same, good) == "ONLY BOTH TOGETHER HELP" and say(same, same, same) == "NEITHER"
-    assert say(None, good, good) == "NOT DECIDED" == say({**good, "c": None}, good, good) and say(same, None, same) == "SQUARING IS NO REMEDY"
+    assert say(scaled(0.6))["word"] == "SQUARING HELPS" and say(scaled(1.0))["word"] == "SQUARING DOES NOT HELP" and say(scaled(0.6, 1.2))["word"] == "SQUARING DOES HARM"
+    assert say({**scaled(0.6), "s28178 t8": None})["word"] == "NOT DECIDED"
+    assert set(RD.WORDS) == {"SQUARING HELPS", "SQUARING DOES NOT HELP", "SQUARING DOES HARM", "NOT DECIDED"}
+
+
+@pytest.mark.parametrize("which", ["flown", "waited", "squared"])
+@pytest.mark.parametrize("turn", list(W7))
+def test_any_missing_copy_is_not_decided_even_beside_harm(which, turn):
+    k = {"flown": WAITED, "waited": WAITED, "squared": scaled(0.6, s28173_t2={"broke": "the robot stopped the turn"})}
+    k[which] = {**k[which], turn: None}
+    r = say(k["squared"], k["waited"], k["flown"])
+    assert r["word"] == "NOT DECIDED" and f"{turn} {which}" in r["why"]
+
+
+def test_a_turn_that_breaks_while_it_only_waits_decides_nothing_and_squared_is_harm():
+    b = {"broke": "the robot stopped the turn"}
+    assert say(scaled(0.6), {**WAITED, "s28178 t4": {**WAITED["s28178 t4"], **b}})["word"] == "NOT DECIDED"
+    r = say({**scaled(0.6), "s28178 t4": {"counts": True, "broke": "the simulation came apart"}})
+    assert r["word"] == "SQUARING DOES HARM" and r["why"] == ["s28178 t4: the simulation came apart"]
+
+
+def test_waiting_alone_must_change_little():
+    w = lambda d, t: {n: {"drift": v["drift"] + d, "twist": v["twist"] + t} for n, v in WAITED.items()}  # noqa: E731
+    for d, t, word in ((0.1, 0.25, "SQUARING DOES NOT HELP"), (0.101, 0, "NOT DECIDED"), (-0.101, 0, "NOT DECIDED"), (0, 0.251, "NOT DECIDED")):
+        assert say(w(d, t), w(d, t))["word"] == word, (d, t)
 
 
 def test_ties_keep_the_rule_and_a_hair_more_breaks_it():
+    hair = 1 + 1e-6
     f = np.sqrt(2 / 3)
-    assert RD.helps(FLOWN, scaled(f))[0] and not RD.helps(FLOWN, scaled(f * (1 + 1e-6)))[0]
-    assert RD.helps(FLOWN, scaled(0.5, np.sqrt(1.05)))[0] and not RD.helps(FLOWN, scaled(0.5, np.sqrt(1.05) * (1 + 1e-6)))[0]
-    assert RD.helps(FLOWN, scaled(0.5, c={"drift": 0.53}))[0] and not RD.helps(FLOWN, scaled(0.5, c={"drift": 0.5301}))[0]
+    assert say(scaled(f))["word"] == "SQUARING HELPS" and say(scaled(f * hair))["why"] == ["the sum of the squared drift is not a third smaller"]
+    g = np.sqrt(1.3)
+    small = {t: {"drift": v["drift"] * 0.5, "twist": v["twist"] * 0.5} for t, v in WAITED.items()}                          # far from the limits
+    rule = lambda k: RD.judge(small, {t: {"drift": v["drift"] * 0.5, "twist": v["twist"] * k} for t, v in small.items()})["harm"]  # noqa: E731
+    assert rule(g) == [] and rule(g * hair) == ["the sum of the squared twist is more than 30 % larger"]
+    for d, harm in ((0.1, []), (0.1001, ["the good turns drift more, by more than 0.1 degrees on average"])):
+        assert RD.judge(WAITED, {t: {**v, "drift": v["drift"] + d * (t in RD.GOOD)} for t, v in WAITED.items()})["harm"] == harm
+    for m, n in (((0.1, 0.1), 0), ((0.1001, 0), 1), ((0, 0.1001), 1)):
+        assert len(RD.judge(WAITED, scaled(0.6, s28178_t4={"moved": m}))["harm"]) == n
 
 
-def test_less_drift_with_more_twist_is_no_remedy():
-    ok, why = RD.helps(FLOWN, scaled(0.4, 1.3))
-    assert not ok and any("twist" in w for w in why)
-    ok, why = RD.helps(FLOWN, scaled(0.4, b={"twist": 0.70}))
-    assert not ok and "b: twist worse by more than 0.3" in why
-    ok, why = RD.helps(FLOWN, scaled(0.4, 0.5, e={"twist": 2.0001, "drift": 0.1}))
-    assert not ok and "e: twist now above the limit" in why
+def test_a_limit_counts_only_if_the_turn_is_clearly_worse():
+    for k, v, harm in (("drift", 1.0, 0), ("drift", 1.16, 0), ("drift", 1.18, 1), ("twist", 2.0, 0), ("twist", 2.009, 0), ("twist", 2.02, 1)):
+        assert len(RD.judge(WAITED, scaled(0.6, s28173_t14={k: v}))["harm"]) == harm, (k, v)
+    over = {**WAITED, BIG: {"drift": 1.1, "twist": 2.1}}
+    assert RD.judge(over, {**scaled(0.6), BIG: {"drift": 1.05, "twist": 2.45}})["harm"] == []                               # above it already while it only waited
+
+
+def test_less_drift_with_more_twist_is_harm_and_says_that_the_drift_helped():
+    r = say({t: {"drift": v["drift"] * 0.5, "twist": v["twist"] + 0.3} for t, v in WAITED.items()})
+    assert r["word"] == "SQUARING DOES HARM" and any("twist" in w for w in r["why"]) and r["the drift alone"] == "would help"
 
 
 def test_one_large_turn_alone_does_not_make_the_word():
-    c = scaled(1.0, e={"drift": 0.0})
-    assert sum(v["drift"] ** 2 for v in c.values()) < 2 / 3 * sum(v["drift"] ** 2 for v in FLOWN.values())
-    assert RD.helps(FLOWN, c) == (False, ["fewer than three turns have less drift"])
+    r = say(scaled(1.0, s28173_t14={"drift": 0.0}))
+    assert r["word"] == "SQUARING DOES NOT HELP" and r["why"] == ["without s28173 t14 it is not a fifth smaller", "fewer than three of the four bad turns drift less"]
 
 
-def test_a_stopped_or_broken_turn_does_not_help():
-    assert RD.helps(FLOWN, scaled(0.3, c={"broke": "the robot stopped the turn"})) == (False, ["c: the robot stopped the turn"])
+def test_exactly_one_word_whatever_comes():
+    """Every mixture of missing, broken, pushed, better and worse copies has one of the four words, and the reason is never empty except for a help."""
+    rng = np.random.default_rng(7)
+    seen = set()
+    for _ in range(4000):
+        def turn(t, wild):
+            x = rng.random()
+            if x < 0.01:
+                return None
+            v = {"drift": abs(WAITED[t]["drift"] * (rng.choice([0.5, 1, 1.4]) if wild else 1) + rng.normal(0, 0.04)), "twist": abs(WAITED[t]["twist"] + rng.normal(0, 0.1))}
+            return {**v, "broke": "x"} if x < 0.02 else {**v, "moved": (0.0, rng.choice([0.0, 0.0, 0.0, 0.2]))} if wild else v
+        r = RD.word(WAITED, {t: turn(t, False) for t in WAITED}, {t: turn(t, rng.random() < 0.7) for t in WAITED})
+        assert r["word"] in RD.WORDS and (r["why"] or r["word"] == "SQUARING HELPS")
+        seen.add(r["word"])
+    assert seen >= {"NOT DECIDED", "SQUARING DOES HARM", "SQUARING DOES NOT HELP"}
 
 
 def whole(tmp, **kw):
@@ -265,29 +323,98 @@ def whole(tmp, **kw):
         fly(tmp / j, x["tags"], job=j, **kw)
 
 
+def read(tmp):
+    return subprocess.run([sys.executable, "-B", str(HERE / "read.py"), "--out", str(tmp)], capture_output=True, text=True)
+
+
 def test_reading_waits_and_reads_once(tmp_path):
-    run = lambda: subprocess.run([sys.executable, "-B", str(HERE / "read.py"), "--out", str(tmp_path)], capture_output=True, text=True)  # noqa: E731
     whole(tmp_path)
-    r = run()
+    r = read(tmp_path)
     assert r.returncode == 2 and "stay closed" in r.stdout and not (tmp_path / "REPORT.json").exists()
     (tmp_path / "ENDED").write_text("x")
-    r = run()
+    r = read(tmp_path)
     rep = json.loads((tmp_path / "REPORT.json").read_text())
     assert r.returncode == 0, r.stderr
-    assert rep["word"] == "THE ROLLED HAND IS A CAUSE" and len(rep["turns"]) == 20 and run().returncode == 2
+    assert rep["word"] == "SQUARING HELPS" and sum(map(len, rep["turns"].values())) == 24 and read(tmp_path).returncode == 2
+    assert rep["what it means for the choice"] == RD.WORDS["SQUARING HELPS"] and rep["the lean, no word"]["s28173 t14"]["both"]["drift"] == pytest.approx(0.1)
+    assert rep["sums of squares"]["the three good"]["squared"]["drift"] == pytest.approx(3 * 0.16) and rep["what waiting alone changed (waited minus flown)"]["s28178 t8"] == {"drift": 0.0, "twist": 0.0}
+
+
+@pytest.mark.parametrize("name,word", [("s28173/SEALED_t14__no_lean", "SQUARING HELPS"), ("s28173/SEALED_t14__both", "SQUARING HELPS"), ("s28178/SEALED_t8__squared", "NOT DECIDED"), ("s28178/SEALED_t8__waited", "NOT DECIDED"), ("s28173/SEALED_t2__flown", "NOT DECIDED")])
+def test_a_missing_or_spoilt_file_has_a_word_and_the_lean_never_touches_it(tmp_path, name, word):
+    whole(tmp_path)
+    (tmp_path / "ENDED").write_text("x")
+    p = tmp_path / f"{name}.json"
+    p.write_text(p.read_text()[:400])
+    r = read(tmp_path)
+    assert r.returncode == 0, r.stderr
+    rep = json.loads((tmp_path / "REPORT.json").read_text())
+    assert rep["word"] == word and "cannot be read" in json.dumps(rep)
+
+
+def test_the_pieces_before_the_turn_are_told_beside_the_core():
+    one = np.array([np.eye(3)] * 26)
+    core = M.turn(deg([0, 0, 1.0]))
+    straight = np.array([core.T @ np.eye(3)] * 26)                                                                       # the core leans by 1, the pieces lie straight in the hand
+    after = np.array([rz(180) @ p for p in straight[:8]] + list(straight[8:]))
+    z = {"row_R_A": np.array([np.eye(3)] * 2), "row_R_cube": np.array([core, core]), "row_pieces": np.array([straight, after])}
+    p = RD.layers(z, 0, 1)
+    assert p["core stands before"] == pytest.approx(1.0) and p["stand before"]["count"] == 18 and abs(p["stand before"]["largest"]) < 1e-9
+    z["row_pieces"] = np.array([one, one])                                                                               # the cube leans as a whole
+    assert RD.layers(z, 0, 1)["stand before"]["smallest"] == pytest.approx(1.0)
 
 
 def test_reading_opens_nothing_if_a_flight_is_missing(tmp_path):
-    fly(tmp_path / "s28176")
+    fly(tmp_path / "s28173")
     (tmp_path / "ENDED").write_text("x")
-    for p in (tmp_path / "s28176").glob("SEALED*"):
+    for p in (tmp_path / "s28173").glob("SEALED*"):
         p.chmod(0)
-    subprocess.run([sys.executable, "-B", str(HERE / "read.py"), "--out", str(tmp_path)], check=True)
+    assert read(tmp_path).returncode == 0
     rep = json.loads((tmp_path / "REPORT.json").read_text())
-    assert rep["word"] == "NOT DECIDED" and "turns" not in rep
+    assert rep["word"] == "NOT DECIDED" and "turns" not in rep and "s28178" in rep["why"][0]
+
+
+def test_the_chances_on_the_page_are_the_reckoned_ones():
+    o = json.loads((HERE / "results/rule_chances.json").read_bytes())
+    assert {n: [round(v["drift"], 2), round(v["twist"], 2)] for n, v in WAITED.items()} == {n: [round(a, 2), round(b, 2)] for n, (a, b) in o["turns"].items()}
+    page = (HERE / "READING_RULES.md").read_text(encoding="utf-8")
+    order = ("NOT DECIDED", "SQUARING DOES HARM", "SQUARING HELPS", "SQUARING DOES NOT HELP")
+    for noise, short in (("drift 0.02, twist 0.05", "0.02, 0.05"), ("drift 0.05, twist 0.10", "0.05, 0.10"), ("drift 0.05, twist 0.15", "0.05, 0.15"), ("drift 0.09, twist 0.30", "0.09, 0.30")):
+        cells = [" / ".join(f"{o['words'][c][noise][w]:.0f}" for w in order) for c in ("nothing changes", "every drift 40 % smaller", "only s28173 t14 gets better (0.3)", "every drift 40 % smaller, every twist 0.3 larger")]
+        assert f"| {short} | " + " | ".join(cells) + " |" in page, cells
+    line = o["twist line, percent broken although no twist changes"]
+    assert [round(x["1.05"]) for x in line.values()][0] == 19 and max(x["1.05"] for x in line.values()) < 44 and [round(x["1.3"]) for x in list(line.values())[:3]] == [0, 1, 5]
 
 
 # ---- the launcher ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def test_a_row_with_another_checksum_is_refused(tmp_path):
+    f = tmp_path / "log.md"
+    f.write_text(ROW.replace("` |", f"`, programs {L.programs()}; commit {'a1' * 20} |", 1))
+    assert L.approved("P-900", f) is None                                          # a commit's 40 signs are no checksum of 16
+    f.write_text(ROW.replace("` |", "`, programs 0123456789abcdef |", 1))
+    assert "another checksum" in L.approved("P-900", f)
+
+
+def test_only_the_run_clone_flies(tmp_path):
+    assert "not the run clone" in L.right_place(tmp_path)
+    (tmp_path / ".git").write_text("gitdir: elsewhere")
+    assert L.right_place(tmp_path)
+    (tmp_path / ".git").unlink()
+    (tmp_path / ".git").mkdir()
+    for head, ok in (("ref: refs/heads/main", False), (f"ref: refs/heads/{L.BRANCH}", True)):
+        (tmp_path / ".git/HEAD").write_text(head + "\n")
+        assert (L.right_place(tmp_path) is None) is ok
+    assert f"--branch {L.BRANCH} " in (HERE / "make_clone.sh").read_text()
+
+
+@pytest.mark.parametrize("busy,tried,code", [(None, ["dry", "load"], 0), ("another program of this project is running: 77 run.py", ["dry"], 2)])
+def test_check_loads_no_mujoco_while_something_flies(tmp_path, capsys, busy, tried, code):
+    done = []
+    assert L.check(Path("x.py"), tmp_path, lambda: busy, lambda: busy, lambda cmd, **_: done.append(cmd[3]) or NS(stdout="", stderr="", returncode=0)) == code
+    out = capsys.readouterr().out
+    assert done == tried and ("NOT COMPLETE" in out) is bool(busy) and L.programs() in out
+
+
 ROW = "| P-900 | **Copies.** rules `experiments/D78_square_hand/READING_RULES.md` | APPROVED by the user 2027-01-02 |\n"
 
 
@@ -302,7 +429,7 @@ def test_approval(tmp_path):
 
 def test_practice_tours_go_first(tmp_path):
     logs = tmp_path / "kit/logs"
-    assert L.tours_open(logs) is None
+    assert "not there" in L.tours_open(logs)
     logs.parent.mkdir()
     assert "not ended" in L.tours_open(logs)
     logs.mkdir()
@@ -327,12 +454,12 @@ def stand_in(tmp_path, body):
 def test_launcher_goes_through_and_goes_on_after_a_kill(tmp_path):
     a = stand_in(tmp_path, "if n == 1: os.kill(os.getpid(), 9)")
     a.out.mkdir()
-    assert a.go() == 4 and a.finished("s28176") and not a.finished("s28173")
-    assert a.go() == 0 and [(a.out / f"tries_{i}").read_text() for i in range(4)] == ["s28176", "s28173", "s28173", "s28178"]
+    assert a.go() == 4 and a.finished("s28173") and not a.finished("s28178")
+    assert a.go() == 0 and [(a.out / f"tries_{i}").read_text() for i in range(3)] == ["s28173", "s28178", "s28178"]
     rep = json.loads((a.out / "REPORT.json").read_text())
-    assert rep["word"] == "NOT DECIDED" and "flown turn" in rep["means"]                                                 # the stand-in writes no sealed file
+    assert rep["word"] == "NOT DECIDED" and "s28173 t2 flown" in rep["why"]                                                 # the stand-in writes no sealed file
     text = (a.out / "PROGRESS.txt").read_text()
-    assert text.count("start") == 4 and "drift" not in text and "twist" not in text
+    assert text.count("start") == 3 and "drift" not in text and "twist" not in text
 
 
 def test_launcher_stops_at_an_error_and_reads_nothing(tmp_path):
@@ -351,8 +478,8 @@ def test_launcher_pauses_after_three_breaks_and_waits_for_others(tmp_path):
 def test_launcher_counts_lost_time_and_ends_at_the_cap(tmp_path, monkeypatch):
     a = stand_in(tmp_path, "time.sleep(60)")
     a.out.mkdir()
-    a.note(job="s28176", begin=0)
-    (a.out / "s28176.alive").write_text("7200")
+    a.note(job="s28173", begin=0)
+    (a.out / "s28173.alive").write_text("7200")
     a.close()
     assert a.used() == pytest.approx(2.0, abs=0.01)
     monkeypatch.setitem(L.PLAN, "cap_h", a.used() + 0.5 / 3600)
@@ -386,6 +513,13 @@ def test_the_roll_is_not_in_the_plan_and_shows_three_ways():
 
 def test_the_rules_on_the_page_are_those_of_the_program():
     page = (HERE / "READING_RULES.md").read_text(encoding="utf-8")
-    for w in ("THE ROLLED HAND IS A CAUSE", "THE LEAN IS THE CAUSE", "ONLY BOTH TOGETHER HELP", "NEITHER", "SQUARING IS NO REMEDY", "NOT DECIDED", "at most 2/3", "at most 1.05 times", "more than 0.1 degrees more drift or more than 0.3 degrees more twist", "9.0 hours"):
+    for w in (*RD.WORDS, "at most 2/3", "at most 0.8", "at least three of the four bad turns", "more than 1.3 times as large", "more than 0.10 or the twist by more than 0.25", "worse by more than 0.2 degrees of drift (limit 1.0) or 0.3 of twist (limit 2.0)", "more than 0.1 degrees or 0.1 mm", "more than 0.1 degrees on average", "more than 0.5 degrees are left", "9.0 hours", *(f"{t}" for t in ("s28173 t2, s28173 t14, s28178 t4, s28178 t16", "s28173 t10, s28178 t8, s28178 t10"))):
         assert w in page, w
-    assert (RD.DRIFT_SHARE, RD.TWIST_SHARE, RD.FEWER_TURNS, RD.WORSE_DRIFT, RD.WORSE_TWIST, S.plan()["cap_h"]) == (2 / 3, 1.05, 3, 0.1, 0.3, 9.0)
+    assert (RD.DRIFT_SHARE, RD.WITHOUT_LARGEST, RD.FEWER_TURNS, RD.TWIST_SHARE, RD.GOOD_DRIFT, RD.LIMITS, RD.RESTLESS, RD.MOVED_DEG, RD.MOVED_MM, RD.LEFT_DEG, S.plan()["cap_h"]) == (2 / 3, 0.8, 3, 1.3, 0.1, {"drift": (1.0, 0.2), "twist": (2.0, 0.3)}, {"drift": 0.10, "twist": 0.25}, 0.1, 0.1, 0.5, 9.0)
+    for old in ("THE LEAN IS THE CAUSE", "ONLY BOTH TOGETHER", "NEITHER"):
+        assert old not in page and old not in (HERE / "read.py").read_text(encoding="utf-8")
+
+
+def test_the_hours_on_the_card():
+    sim = sum(x["sim_s"] for x in S.plan()["jobs"].values())
+    assert sim == 1109 and round(sim * 13.5 / 3600, 1) == 4.2 and "1,109 | **4.2**" in (HERE / "RUN_CARD.md").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
-"""D78: starts the three flights one after another, counts the hours, shows no value (DEVELOPMENT; UNSCORED; prepared, never run).
+"""D78: starts the two flights one after another, counts the hours, shows no value (DEVELOPMENT; UNSCORED; prepared, never run).
 
-  python -B launch.py --check                                         every check; nothing is started or written
+  python -B launch.py --check                                         every check; no flight, nothing is written; the robot model is loaded only if nothing else is flying
   python -B launch.py --approval P-NNN --programs SUM                 the run; after a break the same command goes on
   python -B launch.py --approval P-NNN --programs SUM --end "why"     given up by hand: what is there is closed, then read
 SUM: checksum of the program files and the rules; --check prints it. Built after D62's aim3_launch.py and press_launch.py.
@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 CODE = HERE.parents[1]
 OUT = HERE / "out"
 LOG = CODE / "docs/DECISION_LOG.md"
+BRANCH = "g4-square-run"                                                                            # the run clone's branch (make_clone.sh)
 TOURS = Path("/mnt/c/dev/Rubiknetic_d3_run/experiments/E9_scored_g4/fault_smoke_d3/logs")      # the practice tours' own marks; only looked for, never opened
 PLAN = json.loads((HERE / "plan.json").read_bytes())
 PROGRAMS = ("plan.json", "moves.py", "files.py", "replay_square.py", "read.py", "launch.py", "py_blobs_pr4.tsv", "READING_RULES.md")
@@ -43,8 +44,17 @@ def now() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def right_place(code: Path = CODE) -> str | None:
+    """Only the run clone flies: a folder with a .git of its own, on the run branch."""
+    try:
+        head = (code / ".git/HEAD").read_text(encoding="utf-8").strip()
+    except OSError:
+        head = ""
+    return None if head == f"ref: refs/heads/{BRANCH}" else f"{code} is not the run clone (branch {BRANCH}, make_clone.sh)"
+
+
 def approved(row: str | None, log: Path = LOG) -> str | None:
-    """What is wrong with the row, or None."""
+    """What is wrong with the row, or None. A checksum that the row names must be the one of the present files."""
     if not re.fullmatch(r"P-\d+", row or ""):
         return "needs --approval P-NNN"
     lines = [x for x in log.read_text(encoding="utf-8").splitlines() if x.startswith(f"| {row} |")]
@@ -56,6 +66,8 @@ def approved(row: str | None, log: Path = LOG) -> str | None:
         return f"{row} has an unfilled <...> or says not approved"
     if not re.search(r"\| APPROVED by the user 20\d\d-\d\d-\d\d \|\s*$", lines[0]):
         return f"the status of {row} is not: APPROVED by the user yyyy-mm-dd"
+    if any(x != programs() for x in re.findall(r"(?<![0-9A-Za-z])[0-9a-f]{16}(?![0-9A-Za-z])", lines[0])):
+        return f"{row} names another checksum than the present files have: they were changed after the approval"
     return None
 
 
@@ -85,8 +97,10 @@ def others(proc: Path = Path("/proc"), me: int | None = None) -> list:
 
 
 def tours_open(logs: Path = TOURS) -> str | None:
-    """The practice tours go first. Their folder is there, but no mark that they have ended: not now."""
-    if logs.parent.exists() and not any((logs / m).exists() for m in ("PILOT_DONE", "PILOT_INCOMPLETE")):
+    """The practice tours go first. No mark that they have ended: not now. Without their folder nobody can tell: not now either."""
+    if not logs.parent.exists():
+        return f"the folder of the practice tours is not there, so nobody can tell whether they have ended: {logs.parent}"
+    if not any((logs / m).exists() for m in ("PILOT_DONE", "PILOT_INCOMPLETE")):
         return "the practice tours have not ended"
     return None
 
@@ -233,17 +247,36 @@ class Launch:
                 (self.out / "BROKEN").write_text(f"{job}: {c}\n", encoding="utf-8")
                 print(f"STOP: {job} ended with {c}; see {job}.log. Nothing further is started, and no sealed file is opened. Report it")
                 return c if c in (2, 5, 7) else 5
-        return self.read("all three flights are complete")
+        return self.read("both flights are complete")
 
     def stop(self, *_):
         raise KeyboardInterrupt
 
 
-def not_now() -> str | None:
+def flying() -> str | None:
     if (w := tours_open()):
         return w
-    if (o := others()):
-        return "another program of this project is running: " + "; ".join(o)
+    return "another program of this project is running: " + "; ".join(o) if (o := others()) else None
+
+
+def check(script: Path, code: Path = CODE, flying=flying, not_now=None, run=subprocess.run) -> int:
+    """Every check. MuJoCo ("load") only if nothing else is flying."""
+    print(f"programs: {programs()}")
+    bad, busy = [], flying()
+    for what in ("dry",) if busy else ("dry", "load"):
+        r = run([sys.executable, "-B", str(script), what, "--code", str(code)], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(code / "src"), "OMP_NUM_THREADS": "1"})
+        print((r.stdout + r.stderr[-800:]).strip())
+        bad += [what] if r.returncode else []
+    for w in (right_place(code), (not_now or globals()["not_now"])()):
+        if w:
+            print(f"not now: {w}")
+    print("CHECK: " + ("NOT in order" if bad else "NOT COMPLETE: the robot model was not loaded, because of the line above; the same command later" if busy else "the programs and inputs are in order; nothing was started"))
+    return 2 if bad or busy else 0
+
+
+def not_now() -> str | None:
+    if (w := flying()):
+        return w
     if (mb := free_mb()) < PLAN["available_mb_at_least"]:
         return f"only {mb} MB are free, {PLAN['available_mb_at_least']} are needed"
     return None
@@ -256,18 +289,10 @@ def main() -> int:
     ap.add_argument("--programs")
     ap.add_argument("--end")
     a = ap.parse_args()
-    L, bad = Launch(), []
+    L = Launch()
     if a.check:
-        print(f"programs: {programs()}")
-        for what in ("dry", "load"):
-            r = subprocess.run([sys.executable, "-B", str(L.script), what, "--code", str(CODE)], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(CODE / "src"), "OMP_NUM_THREADS": "1"})
-            print((r.stdout + r.stderr[-800:]).strip())
-            bad += [what] if r.returncode else []
-        if (w := not_now()):
-            print(f"not now: {w}")
-        print("CHECK: " + ("the programs and inputs are in order; nothing was started" if not bad else "NOT in order"))
-        return 2 if bad else 0
-    for why in (approved(a.approval), None if a.programs == programs() else "--programs is not the checksum of the present files", "the work stopped with an error under these programs: " + (L.out / "BROKEN").read_text().strip() if (L.out / "BROKEN").exists() else None,
+        return check(L.script)
+    for why in (right_place(), approved(a.approval), None if a.programs == programs() else "--programs is not the checksum of the present files", "the work stopped with an error under these programs: " + (L.out / "BROKEN").read_text().strip() if (L.out / "BROKEN").exists() else None,
                 "it has ended and is read: " + str(L.out / "REPORT.json") if (L.out / "ENDED").exists() else None):
         if why:
             print(f"REFUSED: {why}")

@@ -1,4 +1,4 @@
-"""D78: one recorded tour of practice round 4 flown again up to its chosen turns; at each of them three copies branch off before arm B closes (DEVELOPMENT; UNSCORED; prepared 2027-01-01, never run).
+"""D78: one recorded tour of practice round 4 flown again up to its chosen turns; at each of them two to four copies (plan.json) branch off before arm B closes (DEVELOPMENT; UNSCORED; prepared 2027-01-01, never run).
 
   python -B replay_square.py run  --job s28173 --code CODE --out DIR      started by launch.py only
   python -B replay_square.py dry  --code CODE                             every input, without MuJoCo
@@ -7,10 +7,11 @@
 The tour program is the frozen seq_tour.py of CODE, loaded as it is; no file of it is changed or copied. In this process two functions get a shell around them: Handoff.__init__ (keeps the object) and the arm's move (the branch point: arm B is at the
 grasp, its fingers are open). Main line = the turn as flown. It must equal its record bit for bit before the copies and again after the turn; otherwise nothing further is simulated and the sealed files stay closed.
 Copies (os.fork, one after another; each ends after its turn):
+  waited    nothing but 1.3 s of waiting. The other copies are compared with it, not with the record
   squared   arm B turns its last joint until its hand stands as the plan has it: from its own joint angles, nothing else (moves.py)
   no_lean   the simulated cube is turned BY HAND about its centre until it no longer leans about the turn's axis. A diagnosis only, never part of an evaluation
   both      first no_lean, then squared
-All three are 1.3 s longer than the record before the grip. The drift and the twist are what the robot's own move() measures, from after these 1.3 s on.
+All copies are 1.3 s longer than the record before the grip. The drift and the twist are what the robot's own move() measures, from after these 1.3 s on.
 Files named SEALED hold the values; only read.py opens them, after everything has ended. This program prints names and times.
 Exit codes: 0 done; 2 refused; 4 a copy was killed from outside; 5 program error, or not equal to the record; 7 a file could not be saved.
 """
@@ -131,7 +132,7 @@ def square(arm, hands, R_plan, half: int) -> dict:
     why = M.refused(by, axis, float(np.degrees(arm.d.qpos[arm.qB[6]])), roll)
     log = {"by_deg": by, "axis_off_deg": axis, "q7_before_deg": float(np.degrees(arm.d.qpos[arm.qB[6]])), "roll_to_come_deg": roll, "refused": why}
     if why:
-        arm.step(arm.secs(M.SQUARE_S + M.REST_S))
+        arm.step(arm.secs(M.SQUARE_S) + arm.secs(M.REST_S))
         return log
     n = arm.secs(M.SQUARE_S)
     for q in M.profile(arm.roll_cmd(), float(np.radians(by)), n, n * arm.m.opt.timestep):
@@ -147,8 +148,8 @@ def square(arm, hands, R_plan, half: int) -> dict:
 class Director:
     """Stands around the arm's move."""
 
-    def __init__(self, tags: list, copies: list, plans: dict, before, after, folder: Path, about: dict, hands=Hands, fork=os.fork, leave=os._exit):
-        self.tags, self.copies, self.plans, self.before, self.after, self.folder, self.about, self.hands, self.fork, self.leave = tags, copies, plans, before, after, folder, about, hands, fork, leave
+    def __init__(self, tags: dict, plans: dict, before, after, folder: Path, about: dict, hands=Hands, fork=os.fork, leave=os._exit):
+        self.tags, self.plans, self.before, self.after, self.folder, self.about, self.hands, self.fork, self.leave = tags, plans, before, after, folder, about, hands, fork, leave
         self.role, self.h, self.passed = "main", None, []
 
     def move(self, original, arm, mv):
@@ -158,7 +159,7 @@ class Director:
         if not (b := self.before(self.h, tag))["same"]:
             print(f"main line {tag}: NOT equal to its record before the turn", flush=True)
             self.leave(BROKEN)
-        for copy in self.copies:
+        for copy in self.tags[tag]:
             sys.stdout.flush()
             sys.stderr.flush()
             me = os.getpid()
@@ -174,7 +175,7 @@ class Director:
             print(f"copy {tag} {copy}: complete", flush=True)
         out = self.fly(original, arm, mv, tag, "flown", b)
         self.passed.append(tag)
-        if self.passed == self.tags:
+        if self.passed == list(self.tags):
             raise StopTour
         return out
 
@@ -198,9 +199,8 @@ class Director:
             if copy in ("no_lean", "both"):
                 R_new = M.without_lean(first["R_A"], first["R_cube"])
                 done["cube_by_hand"] = {"disclosure": BY_HAND, "crooked_before_deg": M.crooked(first["R_A"], first["R_cube"]), "crooked_set_deg": M.crooked(first["R_A"], R_new), **hands.turn_cube(R_new)}
-            if copy == "no_lean":
-                step_all = arm.secs(M.SQUARE_S + M.REST_S)
-                arm.step(step_all)
+            if copy in ("waited", "no_lean"):
+                arm.step(arm.secs(M.SQUARE_S) + arm.secs(M.REST_S))                        # as many steps as squaring takes
             if copy in ("squared", "both"):
                 done["squared"] = square(arm, hands, R_plan, mv.quarter_turns)
             start, touched = hands.state(), {k: v for k, v in arm.acc.items() if k in ("pen_pad", "robot_cube_nonpad", "arm_arm", "robot_table", "robot_stand")}
@@ -319,7 +319,7 @@ def run(a) -> int:
     def after(h, tag, out) -> dict:
         c, other = before(h, tag), moves_equal(out, record["turn_logs"][tag]["move"])
         return {**c, "same": c["same"] and not other, "other": other}
-    d = Director(j["tags"], plan()["copies"], chosen(json.loads((code / t["plan"]).read_bytes())["ops"], record["turn_logs"]), before, after, folder, {"job": a.job, "unscored": True, "plan_sha256": record["plan_sha256"]})
+    d = Director(j["tags"], chosen(json.loads((code / t["plan"]).read_bytes())["ops"], record["turn_logs"]), before, after, folder, {"job": a.job, "unscored": True, "plan_sha256": record["plan_sha256"]})
     original, init = st.FR.FreshArm.move, st.HO.Handoff.__init__
 
     def keep(self, *x, **y):
@@ -376,7 +376,7 @@ def inputs(code: Path) -> list:
             bad.append(f"{job}: wrong tour or plan")
         c = chosen(json.loads((code / t["plan"]).read_bytes())["ops"], r["turn_logs"])
         bad += [f"{job} {g}: not a half turn at a side, or not in this order" for g in j["tags"] if g not in c or c[g]["side"] == "+x" or not c[g]["move"].endswith("2") or c[g]["move"] != r["turn_logs"][g]["face"]]
-        if [g for g in r["turn_logs"] if g in j["tags"]] != j["tags"]:
+        if [g for g in r["turn_logs"] if g in j["tags"]] != list(j["tags"]):
             bad.append(f"{job}: order of the turns")
     return bad
 
