@@ -1,0 +1,50 @@
+{
+ "what": "D79 gaps.py --mirror; smallest gap arm to arm in mm on the planned ways to the side, elbow swung by -1 and +1 times the recorded swing at the grip, all along; neither was flown like this; UNSCORED",
+ "turns": [
+  {
+   "tour": "s28173",
+   "tag": "t2",
+   "side": "-y",
+   "arm to arm": {
+    "-1.0": 40.658,
+    "1.0": 40.572
+   }
+  },
+  {
+   "tour": "s28173",
+   "tag": "t8",
+   "side": "-y",
+   "arm to arm": {
+    "-1.0": 42.073,
+    "1.0": 42.231
+   }
+  },
+  {
+   "tour": "s28173",
+   "tag": "t10",
+   "side": "+y",
+   "arm to arm": {
+    "-1.0": 9.537,
+    "1.0": 41.866
+   }
+  },
+  {
+   "tour": "s28173",
+   "tag": "t14",
+   "side": "+y",
+   "arm to arm": {
+    "-1.0": 7.346,
+    "1.0": 42.736
+   }
+  },
+  {
+   "tour": "s28173",
+   "tag": "t16",
+   "side": "+y",
+   "arm to arm": {
+    "-1.0": 22.679,
+    "1.0": 41.608
+   }
+  }
+ ]
+}

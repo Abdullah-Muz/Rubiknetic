@@ -1,0 +1,1110 @@
+{
+ "what": "D79 gaps_waiting.py; smallest gap in mm per kind of path, over ten plans; UNSCORED",
+ "first joint of arm B, deg (None: as planned)": [
+  null,
+  -2.5,
+  23.7
+ ],
+ "tours": [
+  "s28173",
+  "s28174",
+  "s28175",
+  "s28176",
+  "s28177",
+  "s28178",
+  "s28179",
+  "s28180",
+  "s28181",
+  "s28182"
+ ],
+ "paths": {
+  "B's line to its grasp": {
+   "as planned": {
+    "arm_arm": [
+     12.413,
+     "s28178 op 7"
+    ],
+    "robot_cube": [
+     11.531,
+     "s28178 op 7"
+    ],
+    "self_B": [
+     14.912,
+     "s28178 op 7"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     19.477,
+     "s28173 op 6"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     12.407,
+     "s28178 op 7"
+    ],
+    "robot_cube": [
+     11.334,
+     "s28178 op 7"
+    ],
+    "self_B": [
+     14.857,
+     "s28178 op 7"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     19.249,
+     "s28173 op 6"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     12.508,
+     "s28178 op 7"
+    ],
+    "robot_cube": [
+     10.095,
+     "s28178 op 7"
+    ],
+    "self_B": [
+     15.132,
+     "s28178 op 7"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     18.897,
+     "s28173 op 6"
+    ]
+   }
+  },
+  "hand-over: one hand closes, the other opens": {
+   "as planned": {
+    "arm_arm": [
+     12.413,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     27.317,
+     "s28178 op 7"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.042,
+     "s28178 op 11"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     11.859,
+     "s28180 op 10"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     27.304,
+     "s28178 op 7"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.042,
+     "s28178 op 11"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     9.884,
+     "s28180 op 10"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     27.322,
+     "s28178 op 7"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.042,
+     "s28178 op 11"
+    ]
+   }
+  },
+  "A leaves its old grasp": {
+   "as planned": {
+    "arm_arm": [
+     22.475,
+     "s28178 op 24"
+    ],
+    "robot_cube": [
+     29.278,
+     "s28173 op 1"
+    ],
+    "self_B": [
+     27.317,
+     "s28178 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.075,
+     "s28173 op 4"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     22.345,
+     "s28178 op 24"
+    ],
+    "robot_cube": [
+     29.138,
+     "s28173 op 7"
+    ],
+    "self_B": [
+     27.304,
+     "s28178 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.075,
+     "s28173 op 4"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     22.077,
+     "s28178 op 24"
+    ],
+    "robot_cube": [
+     28.852,
+     "s28173 op 7"
+    ],
+    "self_B": [
+     27.322,
+     "s28178 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.075,
+     "s28173 op 4"
+    ]
+   }
+  },
+  "transit": {
+   "as planned": {
+    "arm_arm": [
+     18.72,
+     "s28173 op 23"
+    ],
+    "robot_cube": [
+     17.808,
+     "s28173 op 4"
+    ],
+    "self_B": [
+     28.053,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     27.125,
+     "s28173 op 7"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     17.521,
+     "s28173 op 23"
+    ],
+    "robot_cube": [
+     17.808,
+     "s28173 op 4"
+    ],
+    "self_B": [
+     28.047,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.762,
+     "s28173 op 7"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     14.76,
+     "s28173 op 23"
+    ],
+    "robot_cube": [
+     17.808,
+     "s28173 op 4"
+    ],
+    "self_B": [
+     28.057,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.145,
+     "s28173 op 7"
+    ]
+   }
+  },
+  "A goes to its turned grasp": {
+   "as planned": {
+    "arm_arm": [
+     22.755,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     13.548,
+     "s28180 op 17"
+    ],
+    "self_B": [
+     28.053,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.042,
+     "s28178 op 11"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     22.7,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     13.548,
+     "s28180 op 17"
+    ],
+    "self_B": [
+     28.047,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.042,
+     "s28178 op 11"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     22.647,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     13.548,
+     "s28180 op 17"
+    ],
+    "self_B": [
+     28.057,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.042,
+     "s28178 op 11"
+    ]
+   }
+  },
+  "B leaves after A took the cube": {
+   "as planned": {
+    "arm_arm": [
+     12.413,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     15.786,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     19.477,
+     "s28173 op 7"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     12.407,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     15.676,
+     "s28173 op 7"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     19.249,
+     "s28173 op 7"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     12.508,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     15.934,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     18.897,
+     "s28173 op 7"
+    ]
+   }
+  },
+  "arm A turns back with the cube": {
+   "as planned": {
+    "arm_arm": [
+     40.101,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     15.728,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.042,
+     "s28178 op 11"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     39.883,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     15.676,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.042,
+     "s28178 op 11"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     39.936,
+     "s28178 op 5"
+    ],
+    "robot_cube": [
+     14.439,
+     "s28178 op 5"
+    ],
+    "self_B": [
+     15.934,
+     "s28173 op 1"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.042,
+     "s28178 op 11"
+    ]
+   }
+  },
+  "B centres the cube": {
+   "as planned": {
+    "arm_arm": [
+     28.715,
+     "s28178 op 8"
+    ],
+    "robot_cube": [
+     22.651,
+     "s28178 op 24"
+    ],
+    "self_B": [
+     27.317,
+     "s28178 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     28.923,
+     "s28173 op 4"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     28.064,
+     "s28178 op 8"
+    ],
+    "robot_cube": [
+     22.651,
+     "s28178 op 24"
+    ],
+    "self_B": [
+     27.304,
+     "s28178 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     28.923,
+     "s28173 op 4"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     26.621,
+     "s28178 op 8"
+    ],
+    "robot_cube": [
+     22.651,
+     "s28178 op 24"
+    ],
+    "self_B": [
+     27.322,
+     "s28178 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     28.923,
+     "s28173 op 4"
+    ]
+   }
+  },
+  "A goes to its new grasp": {
+   "as planned": {
+    "arm_arm": [
+     23.422,
+     "s28173 op 4"
+    ],
+    "robot_cube": [
+     29.278,
+     "s28173 op 4"
+    ],
+    "self_B": [
+     28.053,
+     "s28173 op 4"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.075,
+     "s28173 op 4"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     23.37,
+     "s28173 op 9"
+    ],
+    "robot_cube": [
+     29.138,
+     "s28173 op 7"
+    ],
+    "self_B": [
+     28.047,
+     "s28173 op 4"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.075,
+     "s28173 op 4"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     23.303,
+     "s28173 op 4"
+    ],
+    "robot_cube": [
+     28.852,
+     "s28173 op 7"
+    ],
+    "self_B": [
+     28.057,
+     "s28173 op 4"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     12.075,
+     "s28173 op 4"
+    ]
+   }
+  },
+  "B goes up before the carry": {
+   "as planned": {
+    "arm_arm": [
+     41.426,
+     "s28181 op 21"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 19"
+    ],
+    "self_B": [
+     15.651,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.042,
+     "s28178 op 13"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     41.137,
+     "s28181 op 21"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 19"
+    ],
+    "self_B": [
+     15.53,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.042,
+     "s28178 op 13"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     40.808,
+     "s28181 op 21"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 19"
+    ],
+    "self_B": [
+     15.849,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     26.042,
+     "s28178 op 13"
+    ]
+   }
+  },
+  "carry": {
+   "as planned": {
+    "arm_arm": [
+     32.157,
+     "s28179 op 16"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 19"
+    ],
+    "self_B": [
+     23.668,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     22.792,
+     "s28173 op 5"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     31.711,
+     "s28179 op 16"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 19"
+    ],
+    "self_B": [
+     23.668,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     22.792,
+     "s28173 op 5"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     29.043,
+     "s28179 op 16"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 19"
+    ],
+    "self_B": [
+     23.473,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     22.792,
+     "s28173 op 5"
+    ]
+   }
+  },
+  "B comes down after the carry": {
+   "as planned": {
+    "arm_arm": [
+     33.694,
+     "s28173 op 14"
+    ],
+    "robot_cube": [
+     14.686,
+     "s28173 op 5"
+    ],
+    "self_B": [
+     15.651,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.396,
+     "s28173 op 21"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     33.121,
+     "s28173 op 14"
+    ],
+    "robot_cube": [
+     14.686,
+     "s28173 op 5"
+    ],
+    "self_B": [
+     15.53,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.396,
+     "s28173 op 21"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     29.807,
+     "s28173 op 14"
+    ],
+    "robot_cube": [
+     14.686,
+     "s28173 op 5"
+    ],
+    "self_B": [
+     15.849,
+     "s28180 op 19"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.396,
+     "s28173 op 21"
+    ]
+   }
+  },
+  "B's hand rolls back": {
+   "as planned": {
+    "arm_arm": [
+     60.0,
+     null
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 18"
+    ],
+    "self_B": [
+     15.728,
+     "s28173 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.171,
+     "s28178 op 22"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     60.0,
+     null
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 18"
+    ],
+    "self_B": [
+     15.676,
+     "s28173 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.171,
+     "s28178 op 22"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     60.0,
+     null
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 18"
+    ],
+    "self_B": [
+     15.934,
+     "s28173 op 8"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.171,
+     "s28178 op 22"
+    ]
+   }
+  },
+  "B's line to the turn": {
+   "as planned": {
+    "arm_arm": [
+     22.513,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     14.018,
+     "s28173 op 17"
+    ],
+    "self_B": [
+     15.728,
+     "s28173 op 17"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.171,
+     "s28178 op 22"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     22.301,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     13.458,
+     "s28173 op 17"
+    ],
+    "self_B": [
+     15.676,
+     "s28173 op 17"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.171,
+     "s28178 op 22"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     22.469,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     13.61,
+     "s28180 op 18"
+    ],
+    "self_B": [
+     15.934,
+     "s28173 op 17"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     44.171,
+     "s28178 op 22"
+    ]
+   }
+  },
+  "turn": {
+   "as planned": {
+    "arm_arm": [
+     12.347,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 18"
+    ],
+    "self_B": [
+     28.034,
+     "s28180 op 18"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     24.908,
+     "s28173 op 17"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     12.347,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 18"
+    ],
+    "self_B": [
+     28.039,
+     "s28180 op 18"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     24.908,
+     "s28173 op 17"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     12.351,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     14.503,
+     "s28180 op 18"
+    ],
+    "self_B": [
+     28.049,
+     "s28180 op 18"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     24.904,
+     "s28173 op 17"
+    ]
+   }
+  },
+  "B's open hand rolls back after the turn": {
+   "as planned": {
+    "arm_arm": [
+     21.24,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     2.23,
+     "s28173 op 17"
+    ],
+    "self_B": [
+     28.034,
+     "s28180 op 18"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     18.5,
+     "s28173 op 17"
+    ]
+   },
+   "-2.5": {
+    "arm_arm": [
+     21.249,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     2.256,
+     "s28173 op 17"
+    ],
+    "self_B": [
+     28.039,
+     "s28180 op 18"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     18.516,
+     "s28173 op 17"
+    ]
+   },
+   "23.7": {
+    "arm_arm": [
+     21.243,
+     "s28180 op 18"
+    ],
+    "robot_cube": [
+     2.244,
+     "s28173 op 17"
+    ],
+    "self_B": [
+     28.049,
+     "s28180 op 18"
+    ],
+    "robot_table": [
+     60.0,
+     null
+    ],
+    "robot_stand": [
+     18.508,
+     "s28173 op 17"
+    ]
+   }
+  }
+ }
+}
