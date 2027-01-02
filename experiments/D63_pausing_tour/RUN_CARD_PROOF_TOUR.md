@@ -18,11 +18,11 @@ Is a G4 tour with a pause before every operation (but one kind, below) the same 
 >
 > For the camera tours the robot has to stand still in the middle of a tour, while the pictures are taken and the next movements are planned. G4's robot program cannot pause. We made a version that can, and so far it has only run on a toy without physics.
 >
-> **What is flown:** one simulated tour of practice round 4 that is already stored, with 26 movements. This time the program stops 25 times and then goes on. At the end every number is compared with the stored tour, down to the last digit.
+> **What is flown:** one simulated tour of practice round 4 that is already stored, with 26 movements. This time the program stops 25 times and then goes on. At the end all stored positions, forces and signals are compared with the first flight, down to the last digit.
 >
 > **How long:** a start test of 2 to 3 minutes, then the tour, about 1.8 to 2.4 hours (it took 1.8 hours in round 4). If the two differ, I may have to fly G4's own version of the same tour once more, about 2 hours, to see whether our program or the laptop is the cause. I would ask you first.
 >
-> **If all numbers are equal:** a pause changes nothing, and we may say "the G4 robot program with a pause". **If they differ, or something moves during a pause:** no camera tour can start until the cause is found. It changes nothing for G4: no file of G4 is touched, and no result of G4 depends on it.
+> **If all of them are equal:** a pause changes nothing, and we may say "the G4 robot program with a pause". **If they differ, or something moves during a pause:** no camera tour can start until the cause is found. It changes nothing for G4: no file of G4 is touched, and no result of G4 depends on it.
 >
 > **What it does not show:** that the cameras read the cube rightly, that a plan made from pictures works, or how often a tour succeeds. In the pauses nothing is done this time; a second tour with real pictures and planning follows later, 3 to 4 hours, with a question of its own. It is one tour, no statistics, and it counts for nothing.
 >

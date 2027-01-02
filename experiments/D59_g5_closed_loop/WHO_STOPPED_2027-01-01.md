@@ -38,4 +38,13 @@ R1 was my mistake: five commits of `g5-perception-kickoff` were missing and my p
 
 ## 4. Tests
 
-@@T@@
+**The whole offline set of D59 and D63 once, from start to end** (commit `2f8305b2`; Linux copy, `nice -n 19`, MuJoCo blocked, stand-in planner, in pieces under nine minutes; the practice tours of G4 were flying beside it): 29 files, **729 passed, 2 failed, 6 skipped, 2 expected failures** (C5).
+
+| Failed | Why | Now |
+|---|---|---|
+| `test_d59_monitor.py`, one case of `test_monitors_in_a_made_up_s8b_run` | it counts at which operation of a **real** plan a slip is seen; the stand-in planner makes other plans. The same before any of these changes | needs the real planner |
+| `test_blind_slide_tours.py`, one case | it stood on the tour program before aiming, as seven tests of revision 9 did; the branch has today's program since the joining. Nobody had run this file after the joining | the test takes the renewed table's list of programs. The tool and both tables are unchanged. The file run again: 43 passed |
+
+**Not run:** `test_d63_fit.py`, `test_d63_return_home.py`, `test_review_d63_2.py`, `test_d59_offline_planner.py`, `test_d59_offline_run.py` (G4's planner, not approved) and `test_d59_loop.py` (its approved run is used up; a repeat may not run beside another run of the project, and one was flying).
+
+**W-6 itself:** `test_who_stopped.py`, 26. Each comparison taken away makes at least one of them fail; for the last look's decision that holds since its case changes nothing else. Trial merge with `main` (`a758e829`): no conflict, no frozen, controller or record file touched.

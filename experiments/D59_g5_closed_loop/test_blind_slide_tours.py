@@ -392,7 +392,8 @@ def test_robot_and_programs_come_from_the_runs_manifest_and_commit(tmp_path):
     git("commit", "-qm", "as round 3")
     robot = {f"{X.ROBOT}.xml": TABLE["robot_model_sha256"], f"{X.ROBOT}_gripper_calibration.json": TABLE["gripper_calibration_sha256"]}
     man = {"commit": git("rev-parse", "HEAD"), "artifacts": {**robot, "experiments/other.json": "0"}, "environment": {"mujoco": TABLE["mujoco_version"]}}
-    say = lambda **k: X.problems(TABLE, B.settings_of_run({**man, **k}, tmp_path))  # noqa: E731
+    table = {**TABLE, "tour_git_blobs": json.loads((X.TABLE.parent / "slide_table_renewed.json").read_text())["tour_git_blobs"]}      # the branch has the robot that aims since the joining; only the renewed table names its program
+    say = lambda **k: X.problems(table, B.settings_of_run({**man, **k}, tmp_path))  # noqa: E731
     assert say() == []
     assert len(say(artifacts={**robot, f"{X.ROBOT}.xml": "0" * 64})) == 1 and len(say(environment={"mujoco": "3.0"})) == 1
     assert say(artifacts={f"/elsewhere/{Path(k).name}": v for k, v in robot.items()})            # full paths (a linked folder): refused, not guessed
