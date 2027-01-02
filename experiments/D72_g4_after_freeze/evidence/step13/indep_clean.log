@@ -1,0 +1,5 @@
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+INDEP_DONE {"mode": "clean", "steps": 193262, "harness_error": null, "wall_s": 1820.2646748129046, "safe_stop": null, "handoffs_completed": 2, "state_matches_expected": true, "missed_detections": []}

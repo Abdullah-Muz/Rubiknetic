@@ -232,6 +232,7 @@ def drafts() -> dict:
 
 def log_with(row: str, gate: str, start: str = "") -> str:
     lines = (REPO / "docs/DECISION_LOG.md").read_text(encoding="utf-8").splitlines()
+    lines = [x for x in lines if not ((m := re.match(r"\| P-(\d+) \|", x)) and int(m[1]) > 312)]      # the log as it was at the freeze: the real P-313 came on 2027-01-01, later rows after it
     at = next(i for i, x in enumerate(lines) if x.startswith("| P-312 |"))
     lines.insert(at + 1, row)
     g = next(i for i, x in enumerate(lines) if x.startswith("| G4 Bimanual autonomy |"))

@@ -1,0 +1,10 @@
+...............................................................          [100%]
+=============================== warnings summary ===============================
+tests/test_scored_g2.py::test_phase_flag_and_magnets_in_the_real_scene
+tests/test_scored_g2.py::test_controllers_ignore_cube_state
+tests/test_scored_g2.py::test_roll_commands_ignore_cube_state
+  /mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+    m = parent.compile()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+63 passed, 3 warnings in 184.22s (0:03:04)

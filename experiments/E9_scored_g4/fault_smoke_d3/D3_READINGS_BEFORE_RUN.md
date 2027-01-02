@@ -1,6 +1,6 @@
 # D-3, the five planned-fault tours: how each result will be read
 
-**Written 2026-12-30, before any plan or tour of D-3 exists.** UNSCORED; never a G4 verdict. Neither the freeze nor D-3 is approved. `reading.py` applies this page; it decides nothing. Labels: `FACT` with its source, `INFERENCE`, `PROPOSAL`. Everything called a rule here is the gate's own rule as it is on `main` (`48e2fe0d`), or an answer of the user with its row; this page adds no limit. **Brought in line with P-300 on 2026-12-30** (the user's six rules for the scored test; it allows neither the freeze nor D-3).
+**Written 2026-12-30, before any plan or tour of D-3 exists.** UNSCORED; never a G4 verdict. On that day neither the freeze nor D-3 was approved; the freeze came on 2027-01-01 (P-312), D-3 needs its own yes. `reading.py` applies this page; it decides nothing. Labels: `FACT` with its source, `INFERENCE`, `PROPOSAL`. Everything called a rule here is the gate's own rule as it is on `main` (`48e2fe0d`), or an answer of the user with its row; this page adds no limit. **Brought in line with P-300 on 2026-12-30** (the user's six rules for the scored test; it allows neither the freeze nor D-3).
 
 ## 1. Two answers for every tour
 

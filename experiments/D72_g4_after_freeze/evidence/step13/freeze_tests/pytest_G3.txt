@@ -1,0 +1,11 @@
+........................................................................ [ 78%]
+....................                                                     [100%]
+=============================== warnings summary ===============================
+tests/test_g3_magnets.py::test_random_poses_bit_identical_on_two_arm_model
+tests/test_g3_magnets.py::test_g3twoarm_fast_wiring_counter_and_state
+tests/test_g3_residual.py::test_zero_residual_setpoints_bit_identical
+  /mnt/c/dev/Rubiknetic/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+    m = parent.compile()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+92 passed, 3 warnings in 2890.01s (0:48:10)

@@ -21,8 +21,8 @@ It must end with `all in order; nothing was started`. It takes some minutes (git
 | # | Condition | Shown by |
 |---|---|---|
 | 1 | Step 13 passed in full, row on `main` | `step 13`. By hand, Git Bash: `grep -E '^\| P-[0-9]+ \|' docs/DECISION_LOG.md \| grep -F 'STEP 13: PASS' \| grep -F caa08d32` |
-| 2 | D-3: `ALL FIVE PASSED`; its records are merged, its result is a row; every start that broke off was told to the user. With any other word: the user has decided, and his row names the word. **After `NOT ALL PASSED` the run does not start; the cause is found first, then the user chooses** (P-300 (5)) | `D-3`; `experiments/D36_pilot_report/results/d3_fault_smoke_reading.json` |
-| 3 | The user's yes to **this** run | `the user's yes` (form only; whether he was asked no program sees) |
+| 2 | D-3: `ALL FIVE PASSED`; its records are merged, its result is a row; every start that broke off was told to the user. With any other word: the user has decided, and their row names the word. **After `NOT ALL PASSED` the run does not start; the cause is found first, then the user chooses** (P-300 (5)) | `D-3`; `experiments/D36_pilot_report/results/d3_fault_smoke_reading.json` |
+| 3 | The user's yes to **this** run | `the user's yes` (form only; whether the user was asked no program sees) |
 | 4 | P-309 is in the history, branch `g5-slide-blind-test` still at `0ca55ca9` | `G5's slide test` |
 | 5 | The page for the result is approved and on `main` | `texts for the result` (only that it is there) |
 | 6 | `C:\dev\Rubiknetic` is on `main` and equal to GitHub, no changed file | `folder`, `equal to GitHub`, `no changed file` |
@@ -125,7 +125,7 @@ No program of the run asks for a row (READ: launcher, `run.py` and both judges d
 - "not passed" is the result of G4 and is published like a pass. A new attempt needs new rules, new seeds and a new freeze;
 - it is a simulation: two limits of the real arm are not kept (120 instead of 116 degrees, 565 instead of 180 degrees per second);
 - for about 54 hours, more if something breaks off, nobody works in the main folder and no other simulation runs; the laptop may be used lightly and may sleep, both windows stay open;
-- he can stop at any time; that counts as not passed;
+- the user can stop at any time; that counts as not passed;
 - records, logs and verdict (about 0.7 GB) go to the public repository.
 
 **The question** (`PROPOSAL`):

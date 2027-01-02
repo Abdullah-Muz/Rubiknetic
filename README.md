@@ -270,7 +270,7 @@ off; every tour below is unscored.
     without a fault were counted. The count was used in the chances reckoned for aiming; whether aiming would have been
     added without it cannot be shown;
   - the chance that no turn goes above 2° is put at between about 1 in 2 and 3 in 4. One bad tour fails the test.
-- **Next, in this order (P-290):** the checks after the freeze, which are not finished; five practice tours with planned
+- **Next, in this order (P-290):** the checks after the freeze (passed, P-313); five practice tours with planned
   faults; the scored run. No tour of the last two has flown, and neither is approved to start.
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a

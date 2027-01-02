@@ -1,6 +1,6 @@
 # Rubiknetic — Validation & Acceptance Plan
 
-**Status (2026-12-22, from the `DECISION_LOG.md` gate table and rows cited; not a sign-off):** G1 PASSED for M7 (P-95) and G2 PASSED for M7 (P-144), signed off below; G3 closed as a neutral comparison (P-166), not a checklist pass; G4 authorised for design and unscored pilots (P-168), pre-freeze pilots D10 and PR2 failed (P-193, P-207), third and final pilot PR3 approved (P-209 to P-212), no scored run; G5, G6, G7 not started. Unchecked boxes below are NOT RUN.  
+**Status (2027-01-01, from the `DECISION_LOG.md` gate table and rows cited; not a sign-off):** G1 PASSED for M7 (P-95) and G2 PASSED for M7 (P-144), signed off below; G3 closed as a neutral comparison (P-166), not a checklist pass; G4 in progress and NOT passed: practice rounds D10 and PR2 failed (P-193, P-207), PR3 passed under an exception (P-223), round 4 passed 10 of 10 (P-287, unscored), rules and robot program frozen (P-312), checks after the freeze passed (P-313), no scored run; G5, G6, G7 not started. Unchecked boxes below are NOT RUN.  
 **Authority:** `../RUBIKNETIC_MASTER_SPEC.md`.
 
 ## General standard
