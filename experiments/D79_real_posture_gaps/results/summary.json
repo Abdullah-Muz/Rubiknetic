@@ -1,0 +1,463 @@
+{
+ "what": "D79: smallest gaps in mm over all side turns of round 4; UNSCORED",
+ "turns": {
+  "+y": 23,
+  "-y": 15
+ },
+ "table": {
+  "+y way there": {
+   "arm_arm": {
+    "planned": 40.509,
+    "real": 37.374,
+    "at": [
+     10,
+     "s28180 t18"
+    ],
+    "real, as reckoned": 37.397
+   },
+   "robot_cube": {
+    "planned": 14.686,
+    "real": 14.686,
+    "at": [
+     -10,
+     "s28173 t16"
+    ],
+    "real, as reckoned": 14.686
+   },
+   "self_B": {
+    "planned": 15.603,
+    "real": 15.426,
+    "at": [
+     -10,
+     "s28174 t6"
+    ],
+    "real, as reckoned": 15.472
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     -10,
+     "s28173 t10"
+    ],
+    "real, as reckoned": 60.0
+   },
+   "robot_stand": {
+    "planned": 26.075,
+    "real": 26.075,
+    "at": [
+     -10,
+     "s28173 t10"
+    ],
+    "real, as reckoned": 26.075
+   }
+  },
+  "+y way back": {
+   "arm_arm": {
+    "planned": 37.989,
+    "real": 34.369,
+    "at": [
+     10,
+     "s28174 t10"
+    ],
+    "real, as reckoned": 34.665
+   },
+   "robot_cube": {
+    "planned": 14.013,
+    "real": 10.896,
+    "at": [
+     10,
+     "s28180 t18"
+    ],
+    "real, as reckoned": 11.121
+   },
+   "self_B": {
+    "planned": 15.603,
+    "real": 16.515,
+    "at": [
+     10,
+     "s28173 t10"
+    ],
+    "real, as reckoned": 16.525
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     -10,
+     "s28173 t10"
+    ],
+    "real, as reckoned": 60.0
+   },
+   "robot_stand": {
+    "planned": 26.075,
+    "real": 26.075,
+    "at": [
+     -10,
+     "s28173 t10"
+    ],
+    "real, as reckoned": 26.075
+   }
+  },
+  "+y last 40 mm": {
+   "arm_arm": {
+    "planned": 37.989,
+    "real": 34.683,
+    "at": [
+     1.0,
+     "s28174 t10"
+    ]
+   },
+   "robot_cube": {
+    "planned": 14.013,
+    "real": 11.619,
+    "at": [
+     1.0,
+     "s28174 t10"
+    ]
+   },
+   "self_B": {
+    "planned": 38.453,
+    "real": 34.722,
+    "at": [
+     1.0,
+     "s28177 t10"
+    ]
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     1.0,
+     "s28173 t10"
+    ]
+   },
+   "robot_stand": {
+    "planned": 26.075,
+    "real": 26.075,
+    "at": [
+     1.0,
+     "s28173 t10"
+    ]
+   }
+  },
+  "+y turn": {
+   "arm_arm": {
+    "planned": 12.95,
+    "real": 12.95,
+    "at": [
+     0.85,
+     "s28173 t10"
+    ]
+   },
+   "robot_cube": {
+    "planned": 14.686,
+    "real": 14.686,
+    "at": [
+     0.85,
+     "s28173 t16"
+    ]
+   },
+   "self_B": {
+    "planned": 33.023,
+    "real": 26.381,
+    "at": [
+     1.15,
+     "s28174 t10"
+    ]
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     0.85,
+     "s28173 t10"
+    ]
+   },
+   "robot_stand": {
+    "planned": 23.76,
+    "real": 23.763,
+    "at": [
+     1.15,
+     "s28174 t10"
+    ]
+   }
+  },
+  "+y open hand rolls back": {
+   "arm_arm": {
+    "planned": 21.814,
+    "real": 21.814,
+    "at": [
+     0.85,
+     "s28173 t14"
+    ]
+   },
+   "robot_cube": {
+    "planned": 2.23,
+    "real": 2.232,
+    "at": [
+     0.85,
+     "s28175 t6"
+    ]
+   },
+   "self_B": {
+    "planned": 33.023,
+    "real": 26.381,
+    "at": [
+     1.15,
+     "s28174 t10"
+    ]
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     0.85,
+     "s28173 t10"
+    ]
+   },
+   "robot_stand": {
+    "planned": 10.671,
+    "real": 10.673,
+    "at": [
+     0.85,
+     "s28175 t6"
+    ]
+   }
+  },
+  "-y way there": {
+   "arm_arm": {
+    "planned": 40.029,
+    "real": 37.474,
+    "at": [
+     -10,
+     "s28179 t14"
+    ],
+    "real, as reckoned": 37.628
+   },
+   "robot_cube": {
+    "planned": 14.686,
+    "real": 14.686,
+    "at": [
+     -10,
+     "s28182 t2"
+    ],
+    "real, as reckoned": 14.686
+   },
+   "self_B": {
+    "planned": 15.603,
+    "real": 15.419,
+    "at": [
+     -10,
+     "s28173 t2"
+    ],
+    "real, as reckoned": 15.495
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     -10,
+     "s28173 t2"
+    ],
+    "real, as reckoned": 60.0
+   },
+   "robot_stand": {
+    "planned": 26.075,
+    "real": 26.075,
+    "at": [
+     -10,
+     "s28173 t2"
+    ],
+    "real, as reckoned": 26.075
+   }
+  },
+  "-y way back": {
+   "arm_arm": {
+    "planned": 37.989,
+    "real": 35.954,
+    "at": [
+     -10,
+     "s28178 t4"
+    ],
+    "real, as reckoned": 36.536
+   },
+   "robot_cube": {
+    "planned": 14.013,
+    "real": 11.422,
+    "at": [
+     -10,
+     "s28178 t4"
+    ],
+    "real, as reckoned": 11.742
+   },
+   "self_B": {
+    "planned": 15.603,
+    "real": 16.765,
+    "at": [
+     -5,
+     "s28182 t2"
+    ],
+    "real, as reckoned": 16.811
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     -10,
+     "s28173 t2"
+    ],
+    "real, as reckoned": 60.0
+   },
+   "robot_stand": {
+    "planned": 26.075,
+    "real": 26.075,
+    "at": [
+     -10,
+     "s28173 t2"
+    ],
+    "real, as reckoned": 26.075
+   }
+  },
+  "-y last 40 mm": {
+   "arm_arm": {
+    "planned": 37.989,
+    "real": 36.536,
+    "at": [
+     1.0,
+     "s28178 t4"
+    ]
+   },
+   "robot_cube": {
+    "planned": 14.013,
+    "real": 13.001,
+    "at": [
+     1.0,
+     "s28178 t4"
+    ]
+   },
+   "self_B": {
+    "planned": 38.465,
+    "real": 38.424,
+    "at": [
+     1.0,
+     "s28178 t4"
+    ]
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     1.0,
+     "s28173 t2"
+    ]
+   },
+   "robot_stand": {
+    "planned": 26.075,
+    "real": 26.075,
+    "at": [
+     1.0,
+     "s28173 t2"
+    ]
+   }
+  },
+  "-y turn": {
+   "arm_arm": {
+    "planned": 12.95,
+    "real": 12.95,
+    "at": [
+     0.85,
+     "s28173 t2"
+    ]
+   },
+   "robot_cube": {
+    "planned": 14.686,
+    "real": 14.686,
+    "at": [
+     0.85,
+     "s28182 t2"
+    ]
+   },
+   "self_B": {
+    "planned": 32.775,
+    "real": 32.467,
+    "at": [
+     1.15,
+     "s28178 t4"
+    ]
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     0.85,
+     "s28173 t2"
+    ]
+   },
+   "robot_stand": {
+    "planned": 23.76,
+    "real": 23.754,
+    "at": [
+     0.85,
+     "s28173 t8"
+    ]
+   }
+  },
+  "-y open hand rolls back": {
+   "arm_arm": {
+    "planned": 21.814,
+    "real": 21.814,
+    "at": [
+     1.15,
+     "s28181 t16"
+    ]
+   },
+   "robot_cube": {
+    "planned": 2.23,
+    "real": 2.233,
+    "at": [
+     1.15,
+     "s28182 t14"
+    ]
+   },
+   "self_B": {
+    "planned": 32.775,
+    "real": 32.403,
+    "at": [
+     1.15,
+     "s28178 t4"
+    ]
+   },
+   "robot_table": {
+    "planned": 60.0,
+    "real": 60.0,
+    "at": [
+     0.85,
+     "s28173 t2"
+    ]
+   },
+   "robot_stand": {
+    "planned": 10.671,
+    "real": 10.675,
+    "at": [
+     1.15,
+     "s28181 t16"
+    ]
+   }
+  }
+ },
+ "elbow off the plan on the ways, mm, largest": {
+  "+y": 97.4,
+  "-y": 43.0
+ },
+ "reckoned way against the recorded end, elbow, mm, largest": {
+  "way there": 19.9,
+  "way back": 4.5
+ },
+ "smallest gap of arm to arm": [
+  12.95,
+  "s28173 t10",
+  "turn"
+ ],
+ "number of ways": 76
+}

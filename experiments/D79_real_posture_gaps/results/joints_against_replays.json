@@ -1,0 +1,114 @@
+{
+ "what": "D79: arm B's joints, degrees, stored in D41's replays and reckoned; UNSCORED",
+ "s28148 H3_7": {
+  "hold": "straddle",
+  "side visits before": [
+   "-y",
+   "+y"
+  ],
+  "stored joints 1 to 6": [
+   19.8,
+   -5.7,
+   -20.5,
+   10.5,
+   179.8,
+   74.2
+  ],
+  "reckoned": [
+   5.1,
+   -4.8,
+   -5.5,
+   10.4,
+   179.3,
+   75.1
+  ]
+ },
+ "s28150 H3_5": {
+  "hold": "straddle",
+  "side visits before": [
+   "+y"
+  ],
+  "stored joints 1 to 6": [
+   19.8,
+   -5.7,
+   -20.5,
+   10.5,
+   179.8,
+   74.2
+  ],
+  "reckoned": [
+   4.8,
+   -4.8,
+   -5.3,
+   10.4,
+   179.3,
+   75.1
+  ]
+ },
+ "s28147 H3_5": {
+  "hold": "c1",
+  "side visits before": [
+   "+y",
+   "+y"
+  ],
+  "stored joints 1 to 6": [
+   20.4,
+   -7.8,
+   -21.5,
+   8.3,
+   179.4,
+   74.3
+  ],
+  "reckoned": [
+   6.3,
+   -6.8,
+   -7.0,
+   8.4,
+   178.8,
+   74.9
+  ]
+ },
+ "s28149 C1_park#3": {
+  "hold": "c1",
+  "side visits before": [
+   "-y",
+   "+y"
+  ],
+  "stored joints 1 to 6": [
+   18.5,
+   -16.6,
+   -21.2,
+   0.4,
+   179.2,
+   73.8
+  ],
+  "reckoned": [
+   6.3,
+   -16.1,
+   -7.8,
+   -0.1,
+   178.8,
+   74.9
+  ]
+ },
+ "s28150 H3_1": {
+  "hold": "straddle",
+  "side visits before": [],
+  "stored joints 1 to 6": [
+   13.4,
+   -5.7,
+   -13.7,
+   10.4,
+   180.0,
+   73.7
+  ],
+  "reckoned": [
+   13.4,
+   -5.7,
+   -14.2,
+   10.7,
+   179.2,
+   73.4
+  ]
+ }
+}
