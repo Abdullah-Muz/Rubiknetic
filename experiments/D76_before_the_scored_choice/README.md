@@ -8,7 +8,7 @@
 
 **Way 1: start as it is.** About 54 hours of computing.
 - For it: everything is ready and frozen. The repair would touch two tours of 30; the larger danger, a turn that goes too far, stays as it is either way. We would know the result in a few days.
-- Against it: we would start with a weakness that we know. My best guess for a pass is **about 4 in 10**; anything from about 1 in 7 to 2 in 3 is easily possible. If it fails, the result is "not passed" and is published. A new attempt needs new seeds, new plans and a new freeze, about 75 to 80 hours more, and more if the robot is changed then.
+- Against it: we would start with a weakness that we know. My best guess for a pass is **about 4 in 10**; anything from about 1 in 7 to 2 in 3 is easily possible. That counts on the other eight tours with planned faults going well; the records say very little about them. If it fails, the result is "not passed" and is published. A new attempt needs new seeds, new plans and a new freeze, about 75 to 80 hours more, and more if the robot is changed then.
 
 **Way 2: repair first.** By our own rule a change of the robot's program needs a new practice round and a new freeze: about 45 to 70 hours of computing before the scored test can start, and several days (round 4 and its freeze took five).
 - For it: the weak spot is gone on all stored drops, without one false stop in 395 good handoffs. The guess for a pass rises **from about 4 to about 5 in 10**.
@@ -16,7 +16,7 @@
 
 **A middle way, if you want it:** repair, test it on new early drops, freeze again, but fly no whole practice round, because the changed lines run only when the cube is let go too early on purpose. About 25 hours. Only you could allow this exception to the rule of 2026-12-20. Strongest objection: we would be bending our own rule in our own favour.
 
-**My recommendation: way 1,** if all five practice tours are good. I am fairly sure, not very: about 2 to 1. The repair helps against the smaller danger and costs about as much as the test itself. If the test fails, the repair goes into the next attempt at no extra round.
+**My recommendation: way 1,** if all five practice tours are good. I am fairly sure, not very: about 2 to 1. The repair helps against the smaller danger and costs about as much as the test itself. If the test fails and the robot has to change anyway, the repair goes along in the same new round; if it fails for this very reason, we pay then what we save now.
 
 **I would recommend otherwise** if tonight's early-release tour stops too late or close to it (later than 0.15 seconds after the last touch), or if passing at the first try matters more to you than a week and a cleaner record.
 
