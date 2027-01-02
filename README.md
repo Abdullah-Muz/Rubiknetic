@@ -64,7 +64,7 @@ The final system aims to infer cube state from **simulated cameras**, execute it
 | **1 — Cube physics** | Mechanically credible cubie simulation | Verified one-turn and cross-axis consecutive turns driven by external physical torque | **Passed for M7** (2026-11-26), with stated limitations |
 | **2 — Robot integration** | Two xArm7s, grippers, classical controllers | Contact-driven face turn with one arm stabilizing and the other turning | **Passed for M7** (2026-11-28): 128/128 scored trials, with stated limitations |
 | **3 — Reinforcement learning** | Residual Cartesian RL for manipulation | Reproducible learned-vs-classical benchmark; negative results accepted | **Closed as a neutral comparison** (2026-12-02): no scored RL-vs-classical result; not a pass of the G3 checklist; RL carried into later phases by a measurement rule |
-| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress, not passed** (since 2026-12-02). Four unscored practice rounds of whole tours: 2 of 6 passed (P-193); 7 of 10 (P-207); 10 of 10, only under an exception decided after the launch (P-222 to P-224); 10 of 10 without an exception (P-287). After each of the first three something was changed. Rules and robot program frozen on 2027-01-01 (P-312). Neither the practice tours with planned faults nor the scored run has flown. Limits and next steps: [Current status](#current-status-2027-01-01) |
+| **4 — Bimanual autonomy** | Task/motion planning, regrasp and handoff | Legal, coordinated multi-turn sequences and state continuity | **In progress, not passed** (since 2026-12-02). Four unscored practice rounds of whole tours: 2 of 6 passed (P-193); 7 of 10 (P-207); 10 of 10, only under an exception decided after the launch (P-222 to P-224); 10 of 10 without an exception (P-287). After each of the first three something was changed. Rules and robot program frozen on 2027-01-01 (P-312). Of five practice tours with planned faults flown after the freeze, four passed and one failed by a false drop alarm (P-316). The scored run has not flown; a repair comes first (P-319). Limits and next steps: [Current status](#current-status-2027-01-01) |
 | **5 — Perception and recovery** | Cameras, cube-state estimation, feedback | Vision-derived pose/state and independently tested error detection | Not started as a gate (unscored development on branches: a cube-state reader, one camera calibration test failed, one passed once, and a small trial with three moved camera setups passed three of three, no rate; draft pre-registration) |
 | **6 — Complete solving** | Integrated cube solver and physical actions | Documented complete solves on valid unseen scrambles | Not started (offline judging and planning tools on a development branch; no solve run) |
 | **7 — Evaluation and release** | Robustness studies, ablations, reproducibility | Technical report, benchmarks, failures, runnable documented release | Not started |
@@ -281,8 +281,11 @@ off; every tour below is unscored.
   firmly: the force had not settled when the check's time limit ran out ([D80](experiments/D80_tf1_false_stop/FINDING.md)).
   With today's check that is 1 false stop in 100 releases, and the scored test has about 166. So the best guess for a pass
   above is too high for the robot as it is.
-- **Next:** by the owner's rule (P-300) the scored run does not start now. The cause is looked for, then the owner chooses
-  how to go on. An unscored test of a straighter grip of arm B is approved (P-317).
+- **Next:** the scored run does not start with this program; the owner chose to repair first (P-319). A longer drop check is
+  written on a development branch. Tried on deliberate drops, it was never needed there, so those say nothing about it; they
+  did show that the check, old or new, misses a cube that lies in a hand without being pressed (P-320). A first test of a
+  straighter grip of arm B was not decided (P-318), a second one is under way. A repaired robot needs a new practice round
+  and a new freeze, which are not approved yet.
 
 **Phase 5 — perception:** not started as a gate. Two unscored preparatory studies exist (a
 [camera placement study](experiments/D21_camera_placement/README.md) and a
