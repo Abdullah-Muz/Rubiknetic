@@ -99,6 +99,15 @@ def causes(starts: Path) -> dict:
     return out
 
 
+def broke_off(starts: Path, trials: list) -> list:
+    """One sentence for EVERY start that broke off, also if its tour was flown to a pass later or if no tour was open any more. Told, never counted: the last word and the exit code do not depend on it."""
+    fault, out = {t["tid"]: t["fault"] for t in trials}, []
+    for x in (json.loads(y) for y in starts.read_text(encoding="utf-8").splitlines() if y.strip()) if starts.is_file() else ():
+        if x.get("what") == "closed" and x["cause"] not in ("complete", "planned"):
+            out.append(f"start {x.get('k', '?')}, {x['tour']} {fault.get(x['tour'], '(not in the list)')}: {x['cause']}" if x.get("tour") else f"start {x.get('k', '?')}, no tour open: {x['cause']}")
+    return out
+
+
 def second_judge(results: Path, trials_file: Path, trials: list, recs: dict) -> tuple[list, dict]:
     """verify_g4.py's whole list of INVALID causes and its failures per tour, from its functions: the printout is cut."""
     sys.path[:0] = [str(REPO / "tools"), str(REPO / "src")]
@@ -147,11 +156,15 @@ def main(a: list) -> int:
                 r["per_tour"][t["tid"]]["times"] = timings(results, t, recs[t["tid"]])
             except Exception as e:  # noqa: BLE001 -- a report only; the words above stand without it
                 r["per_tour"][t["tid"]]["times"] = f"not worked out: {type(e).__name__}: {e}"
+    r["starts_that_broke_off"] = broke_off(Path(a[4]), trials)
     with open(a[5], "x", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(r, indent=1, default=float) + "\n")
     print(f"READING: {r['whole']} (judges: {r['judges']})" + "".join(f"\n  also {k}: {', '.join(v)}" for k, v in r["also"].items()) + "".join(f"\n  does not hold together: {x}" for x in r["files_do_not_hold_together"][:10]))
     for tid, x in r["per_tour"].items():
-        print(f"  {tid} {x['fault']}: tour {x['tour']}; reaction {x['reaction']}" + "".join(f"; {x[k]}" for k in ("why", "must_be_said") if x.get(k)) + (f"; failing {x['failing']}" if x.get("failing") else ""))
+        print(f"  {tid} {x['fault']}: tour {x['tour']}; reaction {x['reaction']}" + "".join(f"; {x[k]}" for k in ("why", "must_be_said") if x.get(k)) + (f"; failing {x['failing']}" if x.get("failing") else "")
+              + (f"; BROKE OFF BEFORE: {', '.join(x['breaks'])}" if x["breaks"] and tid in recs else ""))
+    if r["starts_that_broke_off"]:
+        print("STARTS THAT BROKE OFF (told to the user with the result; the word above does not count them):" + "".join(f"\n  {x}" for x in r["starts_that_broke_off"]))
     return {"ALL FIVE PASSED": 0, "NOT ALL PASSED": 1, "INCOMPLETE": 4, "NOT CLEARLY FROM OUTSIDE": 6}.get(r["whole"], 5)
 
 
