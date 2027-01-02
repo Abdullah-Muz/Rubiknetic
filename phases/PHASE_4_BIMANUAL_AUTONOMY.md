@@ -1,6 +1,6 @@
 # Phase 4 — Bimanual Task & Motion Planning
 
-**Status:** G4 AUTHORISED for design and unscored pilots (P-168); pre-freeze pilots D10 2/6 (P-193) and PR2 7/10 (P-207) failed; third and final pilot PR3 (c1 receives only) approved (P-209 to P-212); pre-registration not in force; no scored run (2026-12-22)  
+**Status:** G4 IN PROGRESS, NOT PASSED (2027-01-01). Unscored practice rounds: D10 2/6 (P-193), PR2 7/10 (P-207), PR3 10/10 only under an exception (P-223), PR4 10/10 (P-287). Pre-registration and robot program frozen in `caa08d32` (P-312). Neither the planned-fault practice tours nor the scored run has flown  
 **Gate:** G4 in `../docs/VALIDATION_PLAN.md`  
 **Prerequisites:** G2 physical manipulation passed; G3 RL experiment evaluated (RL can be neutral or negative; hierarchy may choose classical skill where better).
 
