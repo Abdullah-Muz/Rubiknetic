@@ -445,7 +445,7 @@ $PY -B $T/experiments/D58_pr3_rca/check_pr3_readings.py --records $R/run/results
 
 - **What these commands do not say:** `verify_g4.py` and `criteria.py` judge the tours and know nothing of the exception. That PR3 passes *only* under V8 follows from (c), section h, together with P-222: under the rules in force at the crash the run would have failed.
 - **In a small clone the tables of (c) that pool PR3 with older runs are smaller,** because the older records are missing; the report does not warn. The rows for PR3 alone are right.
-- The 35 absent files are the ones of §0.2, with the same SHA-256 as for PR2: one release package serves all three pilots.
+- The 35 absent files are the ones of §0.2, with the same SHA-256 as for PR2 and PR4: one release package serves all four pilots.
 - That the files `PILOT_DONE` and the three start logs exist does not show when the run ended; see the end line in `start3.log`.
 
 ### 0.8 PR4, and the four pilots since the freeze (`FACT`, 2027-01-01; records only)
