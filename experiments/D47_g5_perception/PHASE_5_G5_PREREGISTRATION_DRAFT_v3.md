@@ -4,7 +4,7 @@
 Written 2026-12-31 on `g5-perception-kickoff` from `09a52729`. UNSCORED. No picture, simulation or plan was made for it. No stage of G5 has run; the gate table says **NOT STARTED**.
 
 - v2.1 and all older drafts are kept unchanged. v3 replaces v2.1 only when it is in force. The history of the changes up to v2.1 stands in v2.1.
-- Read a second time on 2026-12-31 (`REVIEW_V3_2026-12-31.md`, `6c3eeb7f`, `g5-v3-review`): may stand as a draft. Its points are worked in here; the answers stand in `PHASE_5_G5_V3_CHANGES.md` section 5.
+- Read a second time on 2026-12-31 (`REVIEW_V3_2026-12-31.md`, `6c3eeb7f`, `g5-v3-review`): may stand as a draft. Its points and those of the reader's second look (`21727063`) are worked in here; the answers stand in `PHASE_5_G5_V3_CHANGES.md` section 5.
 - **What changed, old words beside new words, and whether it makes passing easier:** `PHASE_5_G5_V3_CHANGES.md`.
 - **Questions for the user:** `PHASE_5_G5_V3_QUESTIONS.md` (Q1 to Q6). **Programs and tests that do not fit v3:** `PHASE_5_G5_V3_PROGRAMS.md`.
 - **⟦OPEN On, Qm⟧** = a rule that is not decided; question m asks for it. **⟦OPEN On⟧** without a question = stays open, §9.2 says until when. The words beside such a mark are the `PROPOSAL` that the question recommends, not a decision.
@@ -280,7 +280,10 @@ One S8b tour (six face turns, as a G4 tour):
      a development trial comes first (W-21).
   2. At least a third of the slip pairs lie before and after a carry; of these at least 38 of 40 harmful ones are flagged and 0 of 40 allowed ones.
   3. A clean tour is not "completed" (H8) if the simulator's log shows a harmful slip that the check at that moment did not flag, or if a needed slip check could not be measured.
-  4. If the hand moved by more than 5 mm or 2° other than by a carry of the table, the answer is UNKNOWN.
+  4. If the hand moved by more than 5 mm or 2° other than by a carry of the table, or if the measurement of point 1 was missed or not made for the calibration in use, the answer is UNKNOWN. **For S8b this means:** a clean tour with such a moved
+     camera setup cannot be completed if it holds a carry, because a needed check has no measurement (point 3). That is strict, and it is meant.
+  5. Points 1 and 2 hold only if the table of usual slides may be used (Q5 answered with yes and the blind test passed). Otherwise no slip pair lies across a carry, the first look after a carry sets a new reference and is not a needed check, and
+     the claim says: "slip while the cube is turned over was not tested". This is easier than Q6 and narrower in the claim; **the user is told before it is used.** ⟦OPEN O-9, Q6⟧
 - **The limits stay as they are if the estimator misses them.** Then H10 fails.
 
 ### 2.5 Colour interface (one rule for G5 and G6)
