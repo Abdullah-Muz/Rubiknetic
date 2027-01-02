@@ -1,0 +1,1990 @@
+{
+ "turns": {
+  "all": 260,
+  "one layer": 225,
+  "tours": 38
+ },
+ "tests": {
+  "H1 lean against the turn, all sides": {
+   "drift": {
+    "r": 0.068,
+    "p": 0.5513724313784311,
+    "r_old": -0.101,
+    "r_new": 0.117,
+    "slope": 0.0156,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": 0.285,
+    "p": 0.00014999250037498125,
+    "r_old": 0.141,
+    "r_new": 0.338,
+    "slope": 0.206,
+    "n": 225,
+    "p x tests": 0.0099
+   }
+  },
+  "H1 lean against the turn, side +y": {
+   "drift": {
+    "r": 0.53,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.317,
+    "r_new": 0.594,
+    "slope": 0.1072,
+    "n": 75,
+    "p x tests": 0.0033
+   },
+   "twist": {
+    "r": 0.471,
+    "p": 0.00014999250037498125,
+    "r_old": 0.56,
+    "r_new": 0.443,
+    "slope": 0.2938,
+    "n": 75,
+    "p x tests": 0.0099
+   }
+  },
+  "H1 lean against the turn, side -y": {
+   "drift": {
+    "r": -0.356,
+    "p": 0.014099295035248238,
+    "r_old": -0.403,
+    "r_new": -0.341,
+    "slope": -0.0839,
+    "n": 60,
+    "p x tests": 0.9306
+   },
+   "twist": {
+    "r": 0.157,
+    "p": 0.3902804859757012,
+    "r_old": -0.454,
+    "r_new": 0.384,
+    "slope": 0.095,
+    "n": 60,
+    "p x tests": 1.0
+   }
+  },
+  "H1 lean against the turn, side +x": {
+   "drift": {
+    "r": -0.068,
+    "p": 0.6451177441127943,
+    "r_old": -0.219,
+    "r_new": -0.034,
+    "slope": -0.0197,
+    "n": 90,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": 0.184,
+    "p": 0.04919754012299385,
+    "r_old": 0.337,
+    "r_new": 0.14,
+    "slope": 0.2098,
+    "n": 90,
+    "p x tests": 1.0
+   }
+  },
+  "H1 size of the roll in the turn": {
+   "drift": {
+    "r": 0.466,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.318,
+    "r_new": 0.498,
+    "slope": 0.411,
+    "n": 225,
+    "p x tests": 0.0033
+   },
+   "twist": {
+    "r": 0.325,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.284,
+    "r_new": 0.343,
+    "slope": 0.8973,
+    "n": 225,
+    "p x tests": 0.0033
+   }
+  },
+  "H2 pieces out of line before": {
+   "drift": {
+    "r": 0.3,
+    "p": 0.00014999250037498125,
+    "r_old": 0.412,
+    "r_new": 0.266,
+    "slope": 0.2384,
+    "n": 225,
+    "p x tests": 0.0099
+   },
+   "twist": {
+    "r": 0.105,
+    "p": 0.19979001049947503,
+    "r_old": 0.223,
+    "r_new": 0.061,
+    "slope": 0.2624,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H2 crookedness across the turn axis": {
+   "drift": {
+    "r": 0.229,
+    "p": 0.00024998750062496874,
+    "r_old": 0.335,
+    "r_new": 0.199,
+    "slope": 0.0888,
+    "n": 225,
+    "p x tests": 0.0165
+   },
+   "twist": {
+    "r": 0.514,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.545,
+    "r_new": 0.504,
+    "slope": 0.6242,
+    "n": 225,
+    "p x tests": 0.0033
+   }
+  },
+  "H3 arm B rolled against arm A (size)": {
+   "drift": {
+    "r": 0.218,
+    "p": 0.0008999550022498875,
+    "r_old": 0.131,
+    "r_new": 0.244,
+    "slope": 0.0535,
+    "n": 225,
+    "p x tests": 0.0594
+   },
+   "twist": {
+    "r": -0.177,
+    "p": 0.002049897505124744,
+    "r_old": -0.142,
+    "r_new": -0.19,
+    "slope": -0.1359,
+    "n": 225,
+    "p x tests": 0.1353
+   }
+  },
+  "H3 arm B rolled, side -y": {
+   "drift": {
+    "r": 0.544,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.171,
+    "r_new": 0.678,
+    "slope": 0.1178,
+    "n": 60,
+    "p x tests": 0.0033
+   },
+   "twist": {
+    "r": -0.221,
+    "p": 0.03569821508924554,
+    "r_old": 0.002,
+    "r_new": -0.308,
+    "slope": -0.1226,
+    "n": 60,
+    "p x tests": 1.0
+   }
+  },
+  "H3 arm B rolled, side +y": {
+   "drift": {
+    "r": -0.061,
+    "p": 0.5229738513074347,
+    "r_old": -0.28,
+    "r_new": -0.017,
+    "slope": -0.0289,
+    "n": 75,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": -0.09,
+    "p": 0.375931203439828,
+    "r_old": -0.128,
+    "r_new": -0.08,
+    "slope": -0.1313,
+    "n": 75,
+    "p x tests": 1.0
+   }
+  },
+  "H5 arm A finger force before": {
+   "drift": {
+    "r": -0.061,
+    "p": 0.49557522123893805,
+    "r_old": -0.132,
+    "r_new": -0.041,
+    "slope": -0.1193,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": -0.161,
+    "p": 0.023548822558872057,
+    "r_old": -0.005,
+    "r_new": -0.217,
+    "slope": -0.9836,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H5 arm A smallest finger force": {
+   "drift": {
+    "r": 0.11,
+    "p": 0.215939203039848,
+    "r_old": 0.061,
+    "r_new": 0.123,
+    "slope": 0.0164,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": -0.034,
+    "p": 0.5589720513974301,
+    "r_old": 0.034,
+    "r_new": -0.058,
+    "slope": -0.0159,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H5 arm A opening changed": {
+   "drift": {
+    "r": -0.112,
+    "p": 0.47077646117694116,
+    "r_old": -0.029,
+    "r_new": -0.131,
+    "slope": -0.3886,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": -0.08,
+    "p": 0.2634368281585921,
+    "r_old": 0.262,
+    "r_new": -0.181,
+    "slope": -0.8724,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H5 slip": {
+   "drift": {
+    "r": 0.322,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.474,
+    "r_new": 0.279,
+    "slope": 0.6105,
+    "n": 225,
+    "p x tests": 0.0033
+   },
+   "twist": {
+    "r": 0.574,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.525,
+    "r_new": 0.593,
+    "slope": 3.4084,
+    "n": 225,
+    "p x tests": 0.0033
+   }
+  },
+  "H6 grasp place off": {
+   "drift": {
+    "r": 0.121,
+    "p": 0.09979501024948753,
+    "r_old": -0.13,
+    "r_new": 0.173,
+    "slope": 0.0502,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": -0.018,
+    "p": 0.7854107294635269,
+    "r_old": -0.134,
+    "r_new": 0.011,
+    "slope": -0.023,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H6 side force at arm B's wrist": {
+   "drift": {
+    "r": 0.051,
+    "p": 0.3768811559422029,
+    "r_old": -0.151,
+    "r_new": 0.104,
+    "slope": 0.0049,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": 0.013,
+    "p": 0.8410079496025199,
+    "r_old": 0.194,
+    "r_new": -0.047,
+    "slope": 0.0037,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H6 bending torque at arm B's wrist": {
+   "drift": {
+    "r": -0.106,
+    "p": 0.07054647267636618,
+    "r_old": -0.225,
+    "r_new": -0.077,
+    "slope": -0.0466,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": -0.13,
+    "p": 0.03944802759862007,
+    "r_old": -0.193,
+    "r_new": -0.113,
+    "slope": -0.1802,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H6 torque about the tool": {
+   "drift": {
+    "r": 0.39,
+    "p": 9.99950002499875e-05,
+    "r_old": 0.271,
+    "r_new": 0.425,
+    "slope": 0.8377,
+    "n": 225,
+    "p x tests": 0.0066
+   },
+   "twist": {
+    "r": 0.147,
+    "p": 0.0255987200639968,
+    "r_old": 0.189,
+    "r_new": 0.132,
+    "slope": 0.9892,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H6 pad pressed in": {
+   "drift": {
+    "r": 0.346,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.24,
+    "r_new": 0.374,
+    "slope": 0.2772,
+    "n": 225,
+    "p x tests": 0.0033
+   },
+   "twist": {
+    "r": 0.258,
+    "p": 0.00044997750112494374,
+    "r_old": 0.364,
+    "r_new": 0.224,
+    "slope": 0.6484,
+    "n": 225,
+    "p x tests": 0.0297
+   }
+  },
+  "H7 after a carry": {
+   "drift": {
+    "r": 0.285,
+    "p": 4.999750012499375e-05,
+    "r_old": 0.302,
+    "r_new": 0.281,
+    "slope": 0.1358,
+    "n": 225,
+    "p x tests": 0.0033
+   },
+   "twist": {
+    "r": 0.252,
+    "p": 9.99950002499875e-05,
+    "r_old": 0.425,
+    "r_new": 0.199,
+    "slope": 0.3759,
+    "n": 225,
+    "p x tests": 0.0066
+   }
+  },
+  "H7 late in the tour": {
+   "drift": {
+    "r": -0.046,
+    "p": 0.39323033848307587,
+    "r_old": -0.03,
+    "r_new": -0.05,
+    "slope": -0.0032,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": 0.232,
+    "p": 0.0014499275036248187,
+    "r_old": 0.202,
+    "r_new": 0.243,
+    "slope": 0.0507,
+    "n": 225,
+    "p x tests": 0.0957
+   }
+  },
+  "H7 aimed": {
+   "drift": {
+    "r": 0.054,
+    "p": 0.4045297735113244,
+    "r_old": 0.104,
+    "r_new": 0.038,
+    "slope": 0.0204,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": -0.101,
+    "p": 0.1607419629018549,
+    "r_old": -0.177,
+    "r_new": -0.07,
+    "slope": -0.119,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  },
+  "H8 largest jump of the torque": {
+   "drift": {
+    "r": 0.168,
+    "p": 0.45487725613719315,
+    "r_old": 0.058,
+    "r_new": 0.193,
+    "slope": 0.3119,
+    "n": 225,
+    "p x tests": 1.0
+   },
+   "twist": {
+    "r": 0.06,
+    "p": 0.5761711914404279,
+    "r_old": 0.045,
+    "r_new": 0.066,
+    "slope": 0.3514,
+    "n": 225,
+    "p x tests": 1.0
+   }
+  }
+ },
+ "H9": {
+  "drift, half": {
+   "mean square +x": 0.0363,
+   "elsewhere": 0.1303,
+   "n": [
+    28,
+    63
+   ],
+   "p one-sided": 0.001799640071985603
+  },
+  "drift, quarter": {
+   "mean square +x": 0.042,
+   "elsewhere": 0.0718,
+   "n": [
+    62,
+    72
+   ],
+   "p one-sided": 0.011197760447910418
+  },
+  "twist, half": {
+   "mean square +x": 0.5669,
+   "elsewhere": 0.926,
+   "n": [
+    28,
+    63
+   ],
+   "p one-sided": 0.10917816436712657
+  },
+  "twist, quarter": {
+   "mean square +x": 0.4705,
+   "elsewhere": 0.4099,
+   "n": [
+    62,
+    72
+   ],
+   "p one-sided": 0.7806438712257548
+  }
+ },
+ "number of tests": 66,
+ "roll in the turn": {
+  "+x quarter": {
+   "turns": 62,
+   "with the turn": 58,
+   "mean": 0.051,
+   "slope on the lean": 0.107,
+   "at no lean": 0.042,
+   "drift leaning > 0.3 against": 0.227,
+   "drift leaning > 0.3 with": 0.339,
+   "drift rms": 0.205,
+   "twist rms": 0.686,
+   "arm B rolled": [
+    0.8,
+    -0.83,
+    1.99
+   ],
+   "torque about the tool": 0.138,
+   "arm B opening in the roll": 55.2
+  },
+  "+x half": {
+   "turns": 28,
+   "with the turn": 28,
+   "mean": 0.099,
+   "slope on the lean": 0.048,
+   "at no lean": 0.097,
+   "drift leaning > 0.3 against": 0.215,
+   "drift leaning > 0.3 with": 0.174,
+   "drift rms": 0.19,
+   "twist rms": 0.753,
+   "arm B rolled": [
+    0.96,
+    0.2,
+    1.67
+   ],
+   "torque about the tool": 0.141,
+   "arm B opening in the roll": 55.23
+  },
+  "+y quarter": {
+   "turns": 34,
+   "with the turn": 29,
+   "mean": 0.124,
+   "slope on the lean": 0.188,
+   "at no lean": 0.166,
+   "drift leaning > 0.3 against": 0.26,
+   "drift leaning > 0.3 with": 0.193,
+   "drift rms": 0.235,
+   "twist rms": 0.468,
+   "arm B rolled": [
+    -6.58,
+    -6.94,
+    -6.05
+   ],
+   "torque about the tool": 0.418,
+   "arm B opening in the roll": 56.19
+  },
+  "+y half": {
+   "turns": 41,
+   "with the turn": 37,
+   "mean": 0.252,
+   "slope on the lean": 0.39,
+   "at no lean": 0.365,
+   "drift leaning > 0.3 against": 0.408,
+   "drift leaning > 0.3 with": 0.199,
+   "drift rms": 0.305,
+   "twist rms": 0.936,
+   "arm B rolled": [
+    -6.57,
+    -7.06,
+    -6.08
+   ],
+   "torque about the tool": 0.474,
+   "arm B opening in the roll": 56.17
+  },
+  "-y quarter": {
+   "turns": 38,
+   "with the turn": 34,
+   "mean": 0.092,
+   "slope on the lean": 0.148,
+   "at no lean": 0.072,
+   "drift leaning > 0.3 against": 0.243,
+   "drift leaning > 0.3 with": 0.277,
+   "drift rms": 0.295,
+   "twist rms": 0.762,
+   "arm B rolled": [
+    1.47,
+    0.6,
+    2.38
+   ],
+   "torque about the tool": 0.178,
+   "arm B opening in the roll": 55.26
+  },
+  "-y half": {
+   "turns": 22,
+   "with the turn": 21,
+   "mean": 0.161,
+   "slope on the lean": 0.131,
+   "at no lean": 0.157,
+   "drift leaning > 0.3 against": 0.224,
+   "drift leaning > 0.3 with": 0.537,
+   "drift rms": 0.447,
+   "twist rms": 1.01,
+   "arm B rolled": [
+    1.9,
+    0.74,
+    2.78
+   ],
+   "torque about the tool": 0.196,
+   "arm B opening in the roll": 55.32
+  }
+ },
+ "-y half turns, first visit and later": {
+  "first": {
+   "turns": 12,
+   "arm B rolled": 2.55,
+   "drift": 0.528,
+   "largest": 0.679,
+   "above 0.5": 7,
+   "twist": 0.816,
+   "lean against": -0.204,
+   "number in the tour": 1.8
+  },
+  "later": {
+   "turns": 10,
+   "arm B rolled": 1.12,
+   "drift": 0.265,
+   "largest": 0.642,
+   "above 0.5": 1,
+   "twist": 1.005,
+   "lean against": 0.317,
+   "number in the tour": 4.7
+  }
+ },
+ "-y half turns, both at once": {
+  "first visit": [
+   0.192,
+   0.052
+  ],
+  "lean against, per degree": [
+   -0.135,
+   0.043
+  ]
+ },
+ "arm B rolled, by visit": {
+  "+y first": [
+   19,
+   -6.14,
+   -6.32,
+   -6.05
+  ],
+  "+y later": [
+   67,
+   -6.67,
+   -7.06,
+   -6.35
+  ],
+  "-y first": [
+   27,
+   2.44,
+   2.26,
+   2.78
+  ],
+  "-y later": [
+   39,
+   1.09,
+   0.6,
+   1.32
+  ]
+ },
+ "arm B rolled, added in the last 40 mm": {
+  "+x": [
+   2.78,
+   1.23,
+   4.34
+  ],
+  "+y": [
+   -1.43,
+   -1.7,
+   -1.18
+  ],
+  "-y": [
+   1.98,
+   1.68,
+   2.49
+  ]
+ },
+ "drift told in tours left out": {
+  "side and kind": 0.216,
+  "+ lean per side": 0.295,
+  "+ first visit per side": 0.347,
+  "+ pieces out of line before": 0.408,
+  "the roll itself (known only afterwards)": 0.37
+ },
+ "when, round 4 (share of the whole roll about the turn axis and of the whole tilt across it, mean over turns)": {
+  "+x half": {
+   "gripped": [
+    0.018,
+    0.167
+   ],
+   "rolled 22.5": [
+    0.067,
+    0.163
+   ],
+   "rolled 45": [
+    0.079,
+    0.213
+   ],
+   "rolled 90": [
+    0.101,
+    0.388
+   ],
+   "rolled 135": [
+    0.111,
+    0.544
+   ],
+   "rolled 180": [
+    0.118,
+    0.621
+   ],
+   "before opening": [
+    0.118,
+    0.62
+   ]
+  },
+  "+y half": {
+   "gripped": [
+    0.02,
+    0.43
+   ],
+   "rolled 22.5": [
+    0.152,
+    0.398
+   ],
+   "rolled 45": [
+    0.177,
+    0.437
+   ],
+   "rolled 90": [
+    0.194,
+    0.511
+   ],
+   "rolled 135": [
+    0.276,
+    0.554
+   ],
+   "rolled 180": [
+    0.296,
+    0.791
+   ],
+   "before opening": [
+    0.297,
+    0.792
+   ]
+  },
+  "-y half": {
+   "gripped": [
+    0.024,
+    0.199
+   ],
+   "rolled 22.5": [
+    0.084,
+    0.151
+   ],
+   "rolled 45": [
+    0.132,
+    0.197
+   ],
+   "rolled 90": [
+    0.174,
+    0.444
+   ],
+   "rolled 135": [
+    0.192,
+    0.534
+   ],
+   "rolled 180": [
+    0.204,
+    0.652
+   ],
+   "before opening": [
+    0.205,
+    0.651
+   ]
+  }
+ },
+ "swinging axis, round 4's log": {
+  "22.5": {
+   "turns": 60,
+   "direction": 103.5,
+   "swing says": 101.3,
+   "share followed": 0.61,
+   "explained, free": 0.88,
+   "explained, swing": 0.88
+  },
+  "45": {
+   "turns": 60,
+   "direction": 112.4,
+   "swing says": 112.5,
+   "share followed": 0.55,
+   "explained, free": 0.87,
+   "explained, swing": 0.87
+  },
+  "67.5": {
+   "turns": 60,
+   "direction": 119.8,
+   "swing says": 123.7,
+   "share followed": 0.51,
+   "explained, free": 0.83,
+   "explained, swing": 0.83
+  },
+  "90": {
+   "turns": 60,
+   "direction": 127.5,
+   "swing says": 135.0,
+   "share followed": 0.5,
+   "explained, free": 0.83,
+   "explained, swing": 0.81
+  },
+  "112.5": {
+   "turns": 27,
+   "direction": 130.9,
+   "swing says": 146.2,
+   "share followed": 0.48,
+   "explained, free": 0.87,
+   "explained, swing": 0.81
+  },
+  "135": {
+   "turns": 27,
+   "direction": 140.0,
+   "swing says": 157.5,
+   "share followed": 0.51,
+   "explained, free": 0.92,
+   "explained, swing": 0.84
+  },
+  "157.5": {
+   "turns": 27,
+   "direction": 148.4,
+   "swing says": 168.8,
+   "share followed": 0.57,
+   "explained, free": 0.95,
+   "explained, swing": 0.84
+  },
+  "180": {
+   "turns": 27,
+   "direction": 156.1,
+   "swing says": 180.0,
+   "share followed": 0.68,
+   "explained, free": 0.95,
+   "explained, swing": 0.8
+  }
+ },
+ "leaning more than 0.75 against the turn": [
+  [
+   "PR2",
+   "s28151",
+   "straddle",
+   "t18",
+   "D2",
+   "+y",
+   1.55,
+   1.81,
+   1.39,
+   2.19
+  ],
+  [
+   "PR3",
+   "s28165",
+   "c1",
+   "t18",
+   "R",
+   "-y",
+   1.36,
+   0.38,
+   0.23,
+   0.96
+  ],
+  [
+   "AIM3",
+   "d887115",
+   "c1",
+   "t14",
+   "B",
+   "-y",
+   1.33,
+   0.44,
+   0.25,
+   1.49
+  ],
+  [
+   "PR2",
+   "s28151",
+   "straddle",
+   "t20",
+   "B2",
+   "-y",
+   1.2,
+   0.52,
+   0.67,
+   0.84
+  ],
+  [
+   "PR2",
+   "s28160",
+   "c1",
+   "t14",
+   "D",
+   "-y",
+   1.14,
+   0.31,
+   0.5,
+   1.04
+  ],
+  [
+   "AIM3",
+   "d887107",
+   "c1",
+   "t14",
+   "D2",
+   "-y",
+   1.09,
+   0.3,
+   0.25,
+   0.79
+  ],
+  [
+   "PR4",
+   "s28173",
+   "c1",
+   "t14",
+   "R2",
+   "+y",
+   1.09,
+   1.35,
+   0.97,
+   1.71
+  ],
+  [
+   "PR3",
+   "s28166",
+   "c1",
+   "t16",
+   "D2",
+   "-y",
+   1.02,
+   0.24,
+   0.21,
+   1.37
+  ],
+  [
+   "AIM3",
+   "d887108",
+   "c1",
+   "t6",
+   "F",
+   "-y",
+   0.93,
+   0.13,
+   0.21,
+   0.39
+  ],
+  [
+   "PR4",
+   "s28176",
+   "c1",
+   "t10",
+   "D",
+   "-y",
+   0.93,
+   0.09,
+   0.15,
+   0.23
+  ],
+  [
+   "PR4",
+   "s28178",
+   "c1",
+   "t10",
+   "B2",
+   "-y",
+   0.92,
+   0.25,
+   0.18,
+   0.89
+  ],
+  [
+   "PR2",
+   "s28154",
+   "c1",
+   "t8",
+   "U",
+   "-y",
+   0.92,
+   0.18,
+   0.2,
+   0.61
+  ],
+  [
+   "PR4",
+   "s28181",
+   "c1",
+   "t6",
+   "D'",
+   "+x",
+   0.91,
+   0.29,
+   0.22,
+   0.54
+  ],
+  [
+   "D10",
+   "s28145",
+   "c1",
+   "t6",
+   "F2",
+   "-y",
+   0.91,
+   0.15,
+   0.11,
+   0.32
+  ],
+  [
+   "PR3",
+   "s28168",
+   "c1",
+   "t20",
+   "B'",
+   "+x",
+   0.84,
+   0.07,
+   0.12,
+   0.29
+  ],
+  [
+   "AIM3",
+   "d887116",
+   "c1",
+   "t18",
+   "L'",
+   "+x",
+   0.83,
+   0.16,
+   0.3,
+   0.98
+  ],
+  [
+   "PR2",
+   "s28155",
+   "straddle",
+   "t6",
+   "D",
+   "-y",
+   0.78,
+   0.39,
+   0.6,
+   1.09
+  ],
+  [
+   "D10",
+   "s28145",
+   "c1",
+   "t14",
+   "D",
+   "+y",
+   0.77,
+   0.5,
+   0.37,
+   1.04
+  ],
+  [
+   "AIM3",
+   "d887117",
+   "c1",
+   "t16",
+   "D'",
+   "-y",
+   0.76,
+   0.22,
+   0.39,
+   1.11
+  ]
+ ],
+ "afterwards": {
+  "+y: lean and drift without s28173 t14": {
+   "r": 0.492,
+   "p": 4.999750012499375e-05,
+   "r_old": 0.308,
+   "r_new": 0.56,
+   "slope": 0.0759,
+   "n": 74
+  },
+  "two-layer turns, +y: lean and drift": {
+   "r": 0.873,
+   "p": 0.09309534523273837,
+   "r_old": 0.873,
+   "r_new": 0.0,
+   "slope": 0.3081,
+   "n": 11
+  },
+  "two-layer turns, -y: first visit and drift": {
+   "r": -0.917,
+   "p": 0.12369381530923454,
+   "r_old": -0.917,
+   "r_new": 0.0,
+   "slope": -0.1526,
+   "n": 6
+  },
+  "-y: first visit and drift": {
+   "r": 0.513,
+   "p": 0.00024998750062496874,
+   "r_old": 0.08,
+   "r_new": 0.675,
+   "slope": 0.1528,
+   "n": 60
+  },
+  "-y: arm B's roll and drift among first visits only": {
+   "r": 0.183,
+   "p": 0.5557222138893055,
+   "r_old": 0.671,
+   "r_new": -0.091,
+   "slope": 0.1436,
+   "n": 24
+  },
+  "+y: first visit and drift": {
+   "r": -0.114,
+   "p": 0.27088645567721614,
+   "r_old": 0.236,
+   "r_new": -0.171,
+   "slope": -0.0359,
+   "n": 75
+  },
+  "+x: after a carry and drift": {
+   "r": 0.576,
+   "p": 4.999750012499375e-05,
+   "r_old": 0.626,
+   "r_new": 0.564,
+   "slope": 0.1358,
+   "n": 90
+  },
+  "+x: after a carry and pieces out of line before": {
+   "r": 0.365,
+   "p": 0.00024998750062496874,
+   "r_old": 0.713,
+   "r_new": 0.277,
+   "slope": 0.1293,
+   "n": 90
+  },
+  "+x: after a carry and twist": {
+   "r": 0.407,
+   "p": 0.00014999250037498125,
+   "r_old": 0.647,
+   "r_new": 0.329,
+   "slope": 0.3759,
+   "n": 90
+  },
+  "side +x better, drift, half turns, old tours": {
+   "mean square +x": 0.0299,
+   "elsewhere": 0.1119,
+   "n": [
+    4,
+    13
+   ],
+   "p one-sided": 0.2533493301339732
+  },
+  "side +x better, drift, half turns, new tours": {
+   "mean square +x": 0.0374,
+   "elsewhere": 0.1351,
+   "n": [
+    24,
+    50
+   ],
+   "p one-sided": 0.005598880223955209
+  },
+  "side +x better, drift, half turns, without first visits to -y": {
+   "mean square +x": 0.0363,
+   "elsewhere": 0.0929,
+   "n": [
+    28,
+    51
+   ],
+   "p one-sided": 0.05698860227954409
+  },
+  "side +x better, drift, half turns, without the two causes": {
+   "mean square +x": 0.0363,
+   "elsewhere": 0.0702,
+   "n": [
+    28,
+    43
+   ],
+   "p one-sided": 0.244751049790042
+  },
+  "H10, +x: lean left by the turn before and lean now": {
+   "r": 0.423,
+   "p": 0.0010499475026248687,
+   "r_old": 0.929,
+   "r_new": 0.343,
+   "slope": 0.3042,
+   "n": 53
+  },
+  "H10, +y: lean left by the turn before and lean now": {
+   "r": 0.763,
+   "p": 4.999750012499375e-05,
+   "r_old": 0.795,
+   "r_new": 0.753,
+   "slope": 1.0278,
+   "n": 70
+  },
+  "H10, -y: lean left by the turn before and lean now": {
+   "r": 0.864,
+   "p": 4.999750012499375e-05,
+   "r_old": 0.945,
+   "r_new": 0.841,
+   "slope": 1.1101,
+   "n": 45
+  },
+  "lean told in tours left out, +y and -y: fixed per side / and the lean left by the turn before": [
+   0.072,
+   0.674
+  ],
+  "lean against the turn, +y and -y, degrees rms: now, if the told part were taken away": [
+   0.68,
+   0.38
+  ],
+  "told in tours left out, +y, kind of turn": -0.007,
+  "told in tours left out, +y, with the lean (half and quarter turns apart)": 0.251,
+  "told in tours left out, +y, lean only where it is against the turn": 0.317,
+  "told in tours left out, -y, kind of turn": 0.126,
+  "told in tours left out, -y, with the first visit": 0.394,
+  "swinging axis with the angles swapped among like turns, explained at 90 and 180 degrees (mean, largest of 200)": [
+   [
+    0.03,
+    0.08
+   ],
+   [
+    0.2,
+    0.37
+   ]
+  ],
+  "lean told in tours left out from the plan alone (share of the mean square; rms left)": [
+   0.24,
+   0.59
+  ],
+  "further tests": 16
+ },
+ "the four turns": {
+  "s28173 t14": {
+   "face, side, layers, before": [
+    "R2",
+    "+y",
+    1,
+    "a_receive"
+   ],
+   "drift, twist": [
+    0.974,
+    1.708
+   ],
+   "cube before": [
+    -0.5214,
+    -0.126,
+    1.0875
+   ],
+   "cube after": [
+    -0.0502,
+    -1.0581,
+    -0.2645
+   ],
+   "moved across, about the turn axis": [
+    1.04,
+    -1.35
+   ],
+   "lean": 1.09,
+   "rank of the lean among like turns": [
+    2,
+    47
+   ],
+   "arm B against arm A before": [
+    -0.4822,
+    -0.6358,
+    -6.4676
+   ],
+   "torque about the tool": 0.601,
+   "arm A force before, smallest": [
+    39.7,
+    34.3
+   ],
+   "where the lean came from": [
+    [
+     "TURN_t12",
+     "A",
+     -0.253,
+     -0.9882,
+     0.0957
+    ],
+    [
+     "H4_13",
+     "B",
+     0.8534,
+     -1.304,
+     0.7557
+    ],
+    [
+     "H4_13",
+     "A",
+     -0.2869,
+     -1.0992,
+     0.4615
+    ],
+    [
+     "H6_13",
+     "B",
+     0.8544,
+     -1.2936,
+     0.7189
+    ],
+    [
+     "R4_14",
+     "B",
+     0.752,
+     -1.1186,
+     0.6228
+    ],
+    [
+     "R4_14",
+     "A",
+     -0.5474,
+     -0.2596,
+     1.1194
+    ],
+    [
+     "R6_14",
+     "A",
+     -0.539,
+     -0.2478,
+     1.1159
+    ],
+    [
+     "TA_t14",
+     "B",
+     -0.476,
+     0.0255,
+     -7.5573
+    ],
+    [
+     "TA_t14",
+     "A",
+     -0.5214,
+     -0.126,
+     1.0875
+    ]
+   ]
+  },
+  "s28151 t18": {
+   "face, side, layers, before": [
+    "D2",
+    "+y",
+    2,
+    "a_receive"
+   ],
+   "drift, twist": [
+    1.391,
+    2.195
+   ],
+   "cube before": [
+    -0.0675,
+    -0.2909,
+    1.5486
+   ],
+   "cube after": [
+    -0.0629,
+    -1.5311,
+    -0.2623
+   ],
+   "moved across, about the turn axis": [
+    1.24,
+    -1.81
+   ],
+   "lean": 1.55,
+   "rank of the lean among like turns": [
+    1,
+    47
+   ],
+   "arm B against arm A before": [
+    -0.4843,
+    -0.5718,
+    -6.421
+   ],
+   "torque about the tool": 0.604,
+   "arm A force before, smallest": [
+    39.6,
+    35.0
+   ],
+   "where the lean came from": [
+    [
+     "TURN_t12",
+     "A",
+     0.3953,
+     -0.6956,
+     -0.0804
+    ],
+    [
+     "H4_13",
+     "B",
+     0.5745,
+     0.0602,
+     1.4219
+    ],
+    [
+     "H4_13",
+     "A",
+     0.0835,
+     -0.6901,
+     -0.1663
+    ],
+    [
+     "H6_13",
+     "B",
+     0.575,
+     0.061,
+     1.4226
+    ],
+    [
+     "R4_14",
+     "B",
+     0.9117,
+     0.2275,
+     1.2309
+    ],
+    [
+     "R4_14",
+     "A",
+     0.0973,
+     1.4194,
+     -0.0425
+    ],
+    [
+     "R6_14",
+     "A",
+     0.1059,
+     1.4166,
+     -0.0437
+    ],
+    [
+     "C2_carry#5",
+     "A",
+     -0.5879,
+     1.3991,
+     -0.1744
+    ],
+    [
+     "H4_15",
+     "B",
+     -1.6706,
+     0.5441,
+     0.7982
+    ],
+    [
+     "H4_15",
+     "A",
+     -0.2705,
+     1.5554,
+     -0.2791
+    ],
+    [
+     "H6_15",
+     "B",
+     -1.6672,
+     0.5407,
+     0.7969
+    ],
+    [
+     "R4_16",
+     "B",
+     -1.5069,
+     0.5087,
+     0.8371
+    ],
+    [
+     "R4_16",
+     "A",
+     0.0663,
+     -1.3708,
+     0.111
+    ],
+    [
+     "R6_16",
+     "A",
+     0.0674,
+     -1.387,
+     0.1141
+    ],
+    [
+     "H4_17",
+     "B",
+     0.3431,
+     1.5371,
+     1.106
+    ],
+    [
+     "H4_17",
+     "A",
+     0.0193,
+     -1.7302,
+     0.1377
+    ],
+    [
+     "H6_17",
+     "B",
+     0.3433,
+     1.5375,
+     1.1064
+    ],
+    [
+     "R4_18",
+     "B",
+     0.3703,
+     1.418,
+     0.991
+    ],
+    [
+     "R4_18",
+     "A",
+     -0.0578,
+     -0.3831,
+     1.5776
+    ],
+    [
+     "R6_18",
+     "A",
+     -0.0416,
+     -0.3729,
+     1.5758
+    ],
+    [
+     "TA_t18",
+     "B",
+     -0.2709,
+     -0.441,
+     -7.9687
+    ],
+    [
+     "TA_t18",
+     "A",
+     -0.0675,
+     -0.2909,
+     1.5486
+    ]
+   ]
+  },
+  "d887114 t16": {
+   "face, side, layers, before": [
+    "F2",
+    "+y",
+    1,
+    "a_receive"
+   ],
+   "drift, twist": [
+    0.286,
+    2.116
+   ],
+   "cube before": [
+    -0.3031,
+    0.6065,
+    0.2245
+   ],
+   "cube after": [
+    0.2777,
+    -1.3914,
+    -0.1592
+   ],
+   "moved across, about the turn axis": [
+    2.08,
+    -0.38
+   ],
+   "lean": 0.22,
+   "rank of the lean among like turns": [
+    12,
+    47
+   ],
+   "arm B against arm A before": [
+    -0.5052,
+    -0.6203,
+    -6.6085
+   ],
+   "torque about the tool": 0.513,
+   "arm A force before, smallest": [
+    39.9,
+    35.6
+   ],
+   "where the lean came from": [
+    [
+     "TURN_t14",
+     "A",
+     0.2664,
+     1.3404,
+     -0.1476
+    ],
+    [
+     "H4_15",
+     "B",
+     -1.2163,
+     -0.4439,
+     0.2548
+    ],
+    [
+     "H4_15",
+     "A",
+     0.3127,
+     1.15,
+     -0.2942
+    ],
+    [
+     "H6_15",
+     "B",
+     -1.2163,
+     -0.4437,
+     0.2537
+    ],
+    [
+     "R4_16",
+     "B",
+     -1.2004,
+     -0.2945,
+     0.1742
+    ],
+    [
+     "R4_16",
+     "A",
+     -0.3206,
+     0.5723,
+     0.2359
+    ],
+    [
+     "R6_16",
+     "A",
+     -0.3037,
+     0.5871,
+     0.2291
+    ],
+    [
+     "TA_t16",
+     "B",
+     -1.2076,
+     -0.1686,
+     -6.8372
+    ],
+    [
+     "TA_t16",
+     "A",
+     -0.3031,
+     0.6065,
+     0.2245
+    ]
+   ]
+  },
+  "s28181 t18": {
+   "face, side, layers, before": [
+    "L2",
+    "+y",
+    1,
+    "a_receive"
+   ],
+   "drift, twist": [
+    0.356,
+    1.776
+   ],
+   "cube before": [
+    -0.5415,
+    0.5379,
+    0.3376
+   ],
+   "cube after": [
+    0.2041,
+    -0.9683,
+    -0.2378
+   ],
+   "moved across, about the turn axis": [
+    1.68,
+    -0.58
+   ],
+   "lean": 0.34,
+   "rank of the lean among like turns": [
+    8,
+    47
+   ],
+   "arm B against arm A before": [
+    -0.4852,
+    -0.6398,
+    -6.6438
+   ],
+   "torque about the tool": 0.438,
+   "arm A force before, smallest": [
+    39.8,
+    35.6
+   ],
+   "where the lean came from": [
+    [
+     "TURN_t16",
+     "A",
+     0.3506,
+     0.8251,
+     -0.2518
+    ],
+    [
+     "H4_17",
+     "B",
+     -1.0694,
+     -0.5878,
+     0.291
+    ],
+    [
+     "H4_17",
+     "A",
+     0.4234,
+     0.8472,
+     -0.3563
+    ],
+    [
+     "H6_17",
+     "B",
+     -1.0693,
+     -0.5876,
+     0.2908
+    ],
+    [
+     "R4_18",
+     "B",
+     -1.0901,
+     -0.3993,
+     0.2008
+    ],
+    [
+     "R4_18",
+     "A",
+     -0.5574,
+     0.5472,
+     0.3268
+    ],
+    [
+     "R6_18",
+     "A",
+     -0.5444,
+     0.5426,
+     0.3276
+    ],
+    [
+     "TA_t18",
+     "B",
+     -1.1443,
+     0.0851,
+     -6.9866
+    ],
+    [
+     "TA_t18",
+     "A",
+     -0.5415,
+     0.5379,
+     0.3376
+    ]
+   ]
+  }
+ },
+ "largest twists, one layer": [
+  [
+   "d887114",
+   "t16",
+   "+y",
+   "F2",
+   2.12
+  ],
+  [
+   "s28145",
+   "t12",
+   "-y",
+   "U2",
+   1.82
+  ],
+  [
+   "s28181",
+   "t18",
+   "+y",
+   "L2",
+   1.78
+  ],
+  [
+   "s28169",
+   "t18",
+   "+x",
+   "R2",
+   1.75
+  ],
+  [
+   "s28173",
+   "t14",
+   "+y",
+   "R2",
+   1.71
+  ],
+  [
+   "d887115",
+   "t16",
+   "+y",
+   "F2",
+   1.6
+  ],
+  [
+   "s28160",
+   "t8",
+   "+x",
+   "R2",
+   1.56
+  ],
+  [
+   "s28156",
+   "t10",
+   "+x",
+   "R'",
+   1.52
+  ],
+  [
+   "d887115",
+   "t14",
+   "-y",
+   "B",
+   1.49
+  ],
+  [
+   "s28154",
+   "t4",
+   "-y",
+   "R2",
+   1.48
+  ],
+  [
+   "s28154",
+   "t6",
+   "+y",
+   "L2",
+   1.47
+  ],
+  [
+   "s28156",
+   "t4",
+   "-y",
+   "F2",
+   1.44
+  ]
+ ],
+ "drift above 0.5, one layer": [
+  [
+   "s28173",
+   "t14",
+   "+y",
+   "R2",
+   0.97,
+   "",
+   1.09,
+   "a_receive"
+  ],
+  [
+   "s28178",
+   "t4",
+   "-y",
+   "R2",
+   0.68,
+   "first visit",
+   -0.61,
+   "a_receive"
+  ],
+  [
+   "s28145",
+   "t12",
+   "-y",
+   "U2",
+   0.64,
+   "",
+   -1.07,
+   "a_receive"
+  ],
+  [
+   "s28169",
+   "t2",
+   "-y",
+   "L2",
+   0.62,
+   "first visit",
+   -0.35,
+   "a_receive"
+  ],
+  [
+   "s28173",
+   "t2",
+   "-y",
+   "L2",
+   0.62,
+   "first visit",
+   0.03,
+   "a_receive"
+  ],
+  [
+   "s28176",
+   "t2",
+   "-y",
+   "L2",
+   0.61,
+   "first visit",
+   -0.19,
+   "a_receive"
+  ],
+  [
+   "s28164",
+   "t6",
+   "-y",
+   "L2",
+   0.59,
+   "first visit",
+   -0.43,
+   "a_receive"
+  ],
+  [
+   "d887107",
+   "t2",
+   "-y",
+   "L2",
+   0.57,
+   "first visit",
+   -0.17,
+   "a_receive"
+  ],
+  [
+   "d887108",
+   "t2",
+   "-y",
+   "L",
+   0.54,
+   "first visit",
+   -0.02,
+   "a_receive"
+  ],
+  [
+   "s28160",
+   "t10",
+   "-y",
+   "F",
+   0.52,
+   "",
+   -0.69,
+   "a_receive"
+  ],
+  [
+   "s28156",
+   "t4",
+   "-y",
+   "F2",
+   0.52,
+   "first visit",
+   0.11,
+   "a_receive"
+  ],
+  [
+   "s28156",
+   "t2",
+   "+x",
+   "R'",
+   0.51,
+   "",
+   -0.33,
+   "carry"
+  ],
+  [
+   "d887101",
+   "t8",
+   "-y",
+   "B",
+   0.5,
+   "",
+   0.01,
+   "a_receive"
+  ]
+ ],
+ "before": {
+  "a_receive": 198,
+  "start": 7,
+  "carry": 20
+ }
+}
