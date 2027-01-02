@@ -15,6 +15,7 @@ parts:
   conditions  sensor setting, noise keys and time of every frame, calibration file, the simulator's slip, against the registered row of the list
   registered  pinned reader, executor, code and the witness on the remote branch (``rescore_form``, the second file of this scorer)
   audit     injection, catches, completion and wrong readings, from the raw records only
+  robot     the robot's own record: its files, turns, reading, and the angles of arm A (``rescore_robot``, the third file of this scorer)
   reserve   which replacement tours had to exist
 
 Not covered here (primary verdict only): hash chains of the run folder, attempt registry, byte-equality of the robot plan. Verdict and re-scorer come from the
@@ -32,6 +33,8 @@ from pathlib import Path
 import numpy as np
 
 from rubiknetic.cube_logic import ALL_MOVES, CubieCube, parse
+
+from rescore_robot import look as robots_record
 
 CORNERS = (("URF", 8, 9, 20), ("UFL", 6, 18, 38), ("ULB", 0, 36, 47), ("UBR", 2, 45, 11), ("DFR", 29, 26, 15), ("DLF", 27, 44, 24),
            ("DBL", 33, 53, 42), ("DRB", 35, 17, 51))
@@ -519,7 +522,7 @@ def own_reader(t: dict, folder: Path, reader):
 
 def score(t: dict, r: dict, path: Path, reader) -> dict:
     if r["void"]:
-        return {"class": "void", "injected": None, "wrong_known": 0, "plan_ok": True, "record_ok": True, "rules_ok": True, "hidden_slip": 0, "old_pictures": 0, "doubtful": False}
+        return {"class": "void", "injected": None, "wrong_known": 0, "plan_ok": True, "record_ok": True, "rules_ok": True, "angles_ok": True, "hidden_slip": 0, "old_pictures": 0, "doubtful": False}
     rt, au = r["runtime"], r["audit"]
     inj = was_injected(t["fault"], r)
     wrong = sum(1 for k, d in enumerate(rt["readings"]) for v in (d["view1"], d["view2"], d["fused"])
@@ -548,7 +551,8 @@ def score(t: dict, r: dict, path: Path, reader) -> dict:
     notes: dict = {}
     mine = own_reader(t, path.parent.with_name(path.parent.name.removesuffix("_frames") + "_calibrations"), reader)
     agree, old = frames_agree(r, path, mine, t, notes) if mine is not None else (False, [])
-    rec, rules = agree and record_ok(r, old), rules_kept(r, old)
+    robot = robots_record(t, r, path.parent.with_name(path.parent.name.removesuffix("_frames")))
+    rec, rules = agree and record_ok(r, old) and robot["fits"], rules_kept(r, old)
     hand = holds(rt)
     unmeasured = any(k and hand[k] is not None and hand[k] == hand[k - 1] and p["slip"] not in ("OK", "SLIP") for k, p in enumerate(rt["points"]))
     hurt = [k for k, (p, s, w) in enumerate(zip(rt["points"], notes.get("truth") or [], notes.get("far") or [])) if k and hand[k] is not None and hand[k] == hand[k - 1] and s
@@ -559,10 +563,10 @@ def score(t: dict, r: dict, path: Path, reader) -> dict:
     home = to_cube(au["states"][-1])
     finished = bool(ended and rt["end"]["final_label"] == "CONFIRMED" and home is not None and home.is_solved() and au["final_solved"]
                     and au["g4_clean_ok"] and rt["points"][-1]["kind"] == "final")
-    out = {"injected": None, "wrong_known": wrong, "plan_ok": ok, "record_ok": rec, "rules_ok": rules, "tells": tells_hidden_turns(r), "other_fault": inj is None,
-           "hidden_slip": len(hurt), "old_pictures": stood, "doubtful": bool(rec and rules and finished and t["fault"] is None and (unmeasured or hurt))}
+    out = {"injected": None, "wrong_known": wrong, "plan_ok": ok, "record_ok": rec, "rules_ok": rules, "angles_ok": robot["angles"], "tells": tells_hidden_turns(r), "other_fault": inj is None,
+           "hidden_slip": len(hurt), "old_pictures": stood, "doubtful": bool(rec and rules and robot["angles"] and finished and t["fault"] is None and (unmeasured or hurt))}
     if t["fault"] is None:
-        return {**out, "class": "completed" if rec and rules and finished and not (out["doubtful"] and SLIP_COSTS_COMPLETION) else "not_completed"}
+        return {**out, "class": "completed" if rec and rules and robot["angles"] and finished and not (out["doubtful"] and SLIP_COSTS_COMPLETION) else "not_completed"}
     out["injected"] = bool(inj)
     if not inj:
         return {**out, "class": "not_injected" if rt["end"]["how"] == "PLAN_END" else "stopped_before_injection"}
@@ -579,7 +583,7 @@ def score(t: dict, r: dict, path: Path, reader) -> dict:
         gone = set(au["injection"]["measures"].get("cameras") or [])
         if all(sum(1 for cam, x in d["view1"]["cameras"].items() if x and x["samples"] and cam not in gone) > 1 for d in rt["readings"][k0:]):
             cls = "tolerated"
-    return {**out, "class": cls if rec and rules else "missed"}
+    return {**out, "class": cls if rec and rules and robot["angles"] else "missed"}
 
 
 def starts_in_hand(plan: dict, reading: dict) -> bool:

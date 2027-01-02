@@ -146,6 +146,29 @@ def _shows_nothing(start: bytes, late: bool) -> bool:
             return False
 
 
+def _pauses_told(folder: Path, tid: str, lines: list) -> bool:
+    """The pauses in the robot's record against the announced ones. Those that asked nobody have no line; those that failed or ran out of time may have one."""
+    p = folder.parent / (folder.name + "_tours") / tid / "record.json"
+    if not p.is_file():
+        return False
+    rest = {n: (a, b) for n, a, b in lines}
+    for e in json.loads(p.read_bytes())["pauses"]:
+        said = rest.pop(e["n"], None)
+        if e["outcome"] in ("PLAN", "PICTURES_ONLY", "MISFIT", "NO_PLAN"):
+            if said != (e.get("plan_sha256"), e.get("reading_sha256")):
+                return False
+        elif e["outcome"] in ("NOT_HERE", "TOO_MANY") and said is not None:
+            return False
+    return not rest
+
+
+def _leavings(place: Path, told: dict) -> list[str]:
+    """What broken tours left, against the announced lines."""
+    there = {d.name: {f.name: _sha(f.read_bytes()) for f in d.iterdir() if not f.name.endswith(".incomplete")} for d in place.iterdir()} if place.is_dir() else {}
+    told = {n: files for n, files in told.items() if n is not None}
+    return [f"{n}: what a broken tour left is not what was announced" for n in sorted(set(there) | set(told)) if there.get(n) != told.get(n)]
+
+
 def _clock(text: str) -> int:
     return calendar.timegm(time.strptime(text, "%Y-%m-%dT%H:%M:%SZ"))
 
@@ -156,7 +179,7 @@ def _witness(folder: Path, where: dict) -> list[str]:
     attempt = json.loads((folder / "STARTS.txt").read_text().splitlines()[0])["attempt_id"] if (folder / "STARTS.txt").exists() else None
     if attempt is None:
         return ["the run has no start"]
-    old, clock, first, told, broken, closed = b"", 0, {}, {}, {}, set()
+    old, clock, first, told, broken, closed, asked, left = b"", 0, {}, {}, {}, set(), {}, {}
     for n, (when, now) in enumerate(versions):
         if now[:len(old)] != old or when < clock - SLACK_S:
             return ["the branch does not only grow"]
@@ -172,12 +195,18 @@ def _witness(folder: Path, where: dict) -> list[str]:
                 return ["a commit is older than a line in it"]
             if x["kind"] == "begin":
                 first[x["tid"], x["start"]] = (n, when)
+            if x["kind"] == "pause":                   # a plan that came out of a pause, announced before the robot went on
+                asked.setdefault((x["tid"], x["start"]), []).append((n, x["number"], x["plan_sha256"], x["reading_sha256"]))
+            if x.get("kept"):
+                left[x["kept"]["folder"]] = x["kept"]["files"]
             if x["kind"] == "stopped":
                 broken[x["tid"], x["start"]] = (x["frames_bytes"], x["frames_sha256"], x["late"])
             if x["kind"] == "record":
                 closed.add((x["tid"], x["start"]))
                 b = first.get((x["tid"], x["start"]))
                 told.setdefault(x["tid"], []).append((x["record_sha256"], x["result_sha256"], not x["late"] and b is not None and b[0] < n and b[1] <= _clock(x["time"]) + SLACK_S))
+                if any(a[0] == n for a in asked.get((x["tid"], x["start"]), [])):
+                    return [f"{x['tid']}: a plan of its pauses was announced together with its record"]
         old, clock = now, max(clock, when)
     out, files = [], {p.stem: p for p in folder.glob("*/*.json") if p.parent.name in ("clean", "fault", "reserve")}
     for tid, p in sorted(files.items()):
@@ -194,4 +223,7 @@ def _witness(folder: Path, where: dict) -> list[str]:
             out.append(f"{tid} was not announced in time")
         elif lines[-1][0] != whole or len({x[1] for x in lines}) > 1:
             out.append(f"{tid} is not the record that was announced")
+        if not r["void"] and not _pauses_told(folder, tid, sorted(a[1:] for a in asked.get((tid, r["start"]), []))):
+            out.append(f"{tid}: a plan that came out of a pause is not the one that was announced before the robot went on")
+    out += _leavings(folder.parent / (folder.name + "_kept"), left)
     return out + [f"{tid} was announced and is gone" for tid in sorted(told)]

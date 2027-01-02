@@ -6,7 +6,7 @@ The working tree and the branches of the project are never touched.
   read()       asks the REMOTE for its head (``git ls-remote``), fetches it, and returns the file as it stands there, with every earlier version and
                the time of its commit. A branch that was rewritten since the last look is refused (the fetch is not forced)
   publish(b)   one commit with the new file, pushed without force; then ``read()`` again: only what the remote shows counts
-  order(...)   from the versions: did every version only append; was a tour's beginning on the remote before its record was written; are the times possible
+  order(...)   from the versions: did every version only append; was a tour's beginning on the remote before its record was written, and every plan that came out of a pause; are the times possible
 
 Git's own settings cannot send the pinned address elsewhere (S1): git gets a fixed environment of its own, without the settings of the user and of the system; the settings of the
 bare folder are written anew before every command; and before each look or push git is asked which settings it uses and which address it would really call. Credentials come
@@ -148,7 +148,7 @@ def seconds(text: str) -> float:
 
 def order(versions: list[tuple], attempt_id: str) -> list[str]:
     """Problems with the way in which the file grew on the remote."""
-    out, before, last, begin, kill = [], b"", 0.0, {}, set()
+    out, before, last, begin, kill, pauses, silent = [], b"", 0.0, {}, set(), {}, set()
     for c, t, b in versions:
         if not b.startswith(before):
             return [f"witness commit {c[:10]} does not only append"]
@@ -161,9 +161,14 @@ def order(versions: list[tuple], attempt_id: str) -> list[str]:
                 out.append(f"witness commit {c[:10]} is older than a line in it")
             if x["kind"] == "begin":
                 begin[x["tid"], x["start"]] = (c, t)
+            elif x["kind"] == "pause":
+                pauses[x["tid"], x["start"]] = c
             elif x["kind"] == "record" and not x["late"]:
+                if pauses.get((x["tid"], x["start"])) == c:
+                    silent.add(x["tid"])
                 was = begin.get((x["tid"], x["start"]))
                 if was is None or was[0] == c or was[1] > seconds(x["time"]) + SKEW_S:
                     kill.add(x["tid"])
         before, last = b, max(last, t)
-    return out + [f"{tid}: its beginning was not on the remote before its record was written" for tid in sorted(kill)]
+    return out + [f"{tid}: its beginning was not on the remote before its record was written" for tid in sorted(kill)] + [
+        f"{tid}: a plan that came out of a pause was not on the remote before its record was written" for tid in sorted(silent)]

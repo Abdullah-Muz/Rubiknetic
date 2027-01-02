@@ -27,6 +27,9 @@ runtime   what the camera software, monitor, solver and planner had and decided
 
 frames    written by the runner: file, SHA-256 and size of the frames that the simulation side saved for this tour (``frame_store``)
 
+robot     written by the runner (v6): null for made-up tours without a robot, otherwise {files: {name: SHA-256}} of what the robot's program left in ``<run>_tours/<tid>`` (``robot_tour.py``)
+kept      written by the runner (v6): null, or what a tour that broke had done so far: {folder in ``<run>_kept``, files: {name: SHA-256}, not_saved: {name: reason}}. Only in a VOID record
+
 audit     simulator truth, written by the part that nothing at runtime can read
   hidden         the hidden turns as executed
   states         54 letters per check point (after a partial turn: the nearest full state)
@@ -42,7 +45,7 @@ from __future__ import annotations
 import expected_slide as X
 import reading_log as RL
 
-RECORD_SCHEMA = "d59-g5-loop-record-v5"          # v5: the whole slide beside the slip (review V3)
+RECORD_SCHEMA = "d59-g5-loop-record-v6"          # v6: the robot's own record and what a broken tour leaves (D63, 2027-01-01)
 RUNTIME = ("inputs", "calibration", "readings", "points", "plan", "commanded", "robot_stop", "end")
 AUDIT = ("hidden", "states", "layer_off_deg", "injection", "final_solved", "g4_clean_ok")
 POINT = ("k", "sim_time", "kind", "step", "expected", "evidence", "slip", "slip_mm", "slip_deg", "whole_mm", "whole_deg", "decision", "state", "named")

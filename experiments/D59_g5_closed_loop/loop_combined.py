@@ -18,7 +18,7 @@ def compare(v: dict, s: dict) -> list[str]:
         a, b = v["tours"][i], s["tours"][i]
         for name, x, y in (("class", a["class"], b["class"]), ("injected", a["injected"], b["injected"]),
                            ("wrong KNOWN readings", len(a["wrong_known"]), b["wrong_known"]), ("planning", not a["planning"], b["plan_ok"]),
-                           ("record", not a["record"], b["record_ok"]), ("monitor", not a["monitor"], b["rules_ok"]),
+                           ("record", not a["record"], b["record_ok"]), ("monitor", not a["monitor"], b["rules_ok"]), ("angles of the robot", not a["angles"], b["angles_ok"]),
                            ("harmful slips without a flag", len(a["hidden_slip"]), b["hidden_slip"]),
                            ("completed with a doubt", bool(a["completed_but"]), b["doubtful"]),
                            ("old pictures", len(a["old_pictures"]), b["old_pictures"])):

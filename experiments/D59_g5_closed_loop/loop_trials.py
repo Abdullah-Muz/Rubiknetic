@@ -12,6 +12,7 @@ after the G4 sign-off (plan section 3.4), so REGISTERED lists are refused here a
 Every trial also names its conditions (revision 4), so that a scorer can compare them with what was recorded:
   sensor       {level, wb_error [r, g, b], corner_darkening, dark_offset_dn}, all four always written out; null only for made-up data
   calibration  {file, sha256} of the S1 calibration of the rig of this tour; null only for made-up data
+  first_plan   {file, sha256} of the compiled plan of the hidden part (2027-01-01, D63 section 2: the judge compares the plan file with the registered list); null only for made-up data
 ``condition_problems`` holds the plan's rules for registered lists: noise level nominal everywhere; the sensor group inside section 3.3's ranges, red and blue in opposite
 directions (decided 2026-12-23), all other tours with the level's own values; one common calibration, and for each rig of the camera-placement group one of its own.
 """
@@ -23,11 +24,11 @@ import offline_list as OL
 import reading_log as RL
 from frame_store import SENSOR_SETTING, setting_of
 
-LIST_SCHEMA = "d59-g5-loop-list-v2"
+LIST_SCHEMA = "d59-g5-loop-list-v3"          # v3: the plan of the hidden part
 FAULTS = tuple(f"CF{k}" for k in range(1, 9))
 SETTINGS = ("scene_appearance", "camera_placement", "sensor")
 SHAPE = {"S7": {"clean": 4, "repeats": 1, "reserve": False}, "S8b": {"clean": 12, "repeats": 3, "reserve": True}}
-FIELDS = ("tid", "cell", "fault", "setting", "replaces", "hidden", "seed", "sensor", "calibration")
+FIELDS = ("tid", "cell", "fault", "setting", "replaces", "hidden", "seed", "sensor", "calibration", "first_plan")
 CONFIG = {"max_starts": 6, "min_free_mem_gb": 4.0}
 
 
@@ -55,7 +56,7 @@ def build(stage: str, data: str, hidden: list[str], conditions: dict | None = No
     base = rows(stage)
     if len(hidden) != len(base):
         raise ValueError(f"{stage} needs {len(base)} hidden sequences, got {len(hidden)}")
-    trials = [{**t, "hidden": to_string(parse(h)), "seed": None, "sensor": None, "calibration": None, **(conditions or {}).get(t["tid"], {})}
+    trials = [{**t, "hidden": to_string(parse(h)), "seed": None, "sensor": None, "calibration": None, "first_plan": None, **(conditions or {}).get(t["tid"], {})}
               for t, h in zip(base, hidden)]
     doc = {"schema": LIST_SCHEMA, "stage": stage, "data": data, "config": dict(CONFIG), "trials": trials}
     probs = problems(doc)
@@ -111,10 +112,23 @@ def _held_out(s: dict) -> bool:
     return g == 0 and r * b < 0 and all(0.10 <= abs(x) <= 0.15 for x in (r, b)) and 0.20 <= s["corner_darkening"] <= 0.30 and s["dark_offset_dn"] == 5.0
 
 
+def _file_ok(c) -> bool:
+    return isinstance(c, dict) and set(c) == {"file", "sha256"} and isinstance(c["file"], str) and c["file"] == c["file"].replace("\\", "/").split("/")[-1] and \
+        c["file"] not in ("", ".", "..") and isinstance(c["sha256"], str) and len(c["sha256"]) == 64 and not set(c["sha256"]) - set("0123456789abcdef")
+
+
 def condition_problems(trials: list[dict], registered: bool) -> list[str]:
-    out, files = [], {}
+    out, files, plans = [], {}, {}
     for t in trials:
-        s, c = t["sensor"], t["calibration"]
+        s, c, p = t["sensor"], t["calibration"], t["first_plan"]
+        if p is None and registered:
+            out.append(f"{t['tid']}: no plan of the hidden part")
+        elif p is not None and not _file_ok(p):
+            out.append(f"{t['tid']}: the plan of the hidden part needs a file name and a SHA-256")
+        elif p is not None and (p["file"] in plans or p["sha256"] in plans.values()):
+            out.append(f"{t['tid']}: its plan of the hidden part is named for another tour as well")
+        elif p is not None:
+            plans[p["file"]] = p["sha256"]
         if s is None and registered:
             out.append(f"{t['tid']}: no sensor setting")
         elif s is not None and not _sensor_ok(s):
@@ -127,8 +141,7 @@ def condition_problems(trials: list[dict], registered: bool) -> list[str]:
             if registered:
                 out.append(f"{t['tid']}: no calibration")
             continue
-        if not isinstance(c, dict) or set(c) != {"file", "sha256"} or not isinstance(c["file"], str) or c["file"] != c["file"].replace("\\", "/").split("/")[-1] or \
-                c["file"] in ("", ".", "..") or not isinstance(c["sha256"], str) or len(c["sha256"]) != 64 or set(c["sha256"]) - set("0123456789abcdef"):
+        if not _file_ok(c):
             out.append(f"{t['tid']}: calibration needs a file name and a SHA-256")
         elif files.setdefault(c["file"], c["sha256"]) != c["sha256"]:
             out.append(f"{t['tid']}: {c['file']} is named with two different hashes")
@@ -143,6 +156,11 @@ def condition_problems(trials: list[dict], registered: bool) -> list[str]:
 def calibrations(doc: dict) -> dict:
     """{file: SHA-256} of all calibrations that the list names."""
     return {t["calibration"]["file"]: t["calibration"]["sha256"] for t in doc["trials"] if t["calibration"]}
+
+
+def first_plans(doc: dict) -> dict:
+    """{file: SHA-256} of the plans of the hidden parts that the list names."""
+    return {t["first_plan"]["file"]: t["first_plan"]["sha256"] for t in doc["trials"] if t["first_plan"]}
 
 
 def sha256(doc: dict) -> str:

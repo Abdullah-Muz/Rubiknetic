@@ -3,11 +3,13 @@
 One JSON line per event in ``<registry>_witness.jsonl`` beside the attempt registry. Every line has the attempt, its time, and the SHA-256 of all bytes before it.
 
   start    a start of the runner: number, SHA-256 of the manifest and of the isolation report
+  pause    a pause of the robot's tour has its answer: number, SHA-256 of the plan (null: none) and of the reading. Written BEFORE the tour goes on (D63, 2027-01-01), so a plan that is changed afterwards
+           together with its hash in the record is seen
   begin    a tour begins. Written BEFORE the tour, so that a tour which is stopped by hand leaves a line
   record   a tour is finished. Written BEFORE the record itself, so that no kill can leave a record without its line. ``record_sha256``: the whole
-           content of the record; ``result_sha256``: the same without the number and the time of the start
+           content of the record; ``result_sha256``: the same without the number and the time of the start. ``kept``: what a broken (void) tour left, or null (``robot_tour.short``)
   stopped  the tour ended without a record: reason, and what had been seen of it (checks, length and SHA-256 of the frames so far). After a kill the next start writes the
-           line from the frames that are still there (``late``)
+           line from the frames that are still there (``late``). ``kept`` as above
   network  one failed try to reach the remote: its number and the reason
   repair   half a line, left by a kill, was cut off at a start (its SHA-256 and length)
 ``late``: true if a later start had to add the line. A late line proves nothing about its record.
@@ -32,8 +34,11 @@ from pathlib import Path
 
 from rubiknetic.g5_scoring import runio as IO
 
-KINDS = {"start": {"k", "manifest_sha256", "isolation_sha256"}, "begin": {"tid", "start"}, "record": {"tid", "start", "record_sha256", "result_sha256"},
-         "stopped": {"tid", "start", "reason", "checks", "frames_bytes", "frames_sha256"}, "network": {"number", "reason"}, "repair": {"cut_bytes", "cut_sha256"}}
+import robot_tour as RT
+
+KINDS = {"start": {"k", "manifest_sha256", "isolation_sha256"}, "begin": {"tid", "start"}, "record": {"tid", "start", "record_sha256", "result_sha256", "kept"},
+         "pause": {"tid", "start", "number", "plan_sha256", "reading_sha256"},
+         "stopped": {"tid", "start", "reason", "checks", "frames_bytes", "frames_sha256", "kept"}, "network": {"number", "reason"}, "repair": {"cut_bytes", "cut_sha256"}}
 COMMON = {"kind", "attempt_id", "time", "late", "prev_sha256"}
 
 
@@ -69,7 +74,7 @@ def write(registry: Path, kind: str, attempt_id: str, late: bool = False, **fiel
 def add(registry: Path, attempt_id: str, tid: str, record, start: int, late: bool = False) -> None:
     """The line of a finished tour; ``record``: its content or its file."""
     r = _content(record)
-    write(registry, "record", attempt_id, late, tid=tid, start=start, record_sha256=content_sha256(r), result_sha256=content_sha256(r, ("start", "time")))
+    write(registry, "record", attempt_id, late, tid=tid, start=start, record_sha256=content_sha256(r), result_sha256=content_sha256(r, ("start", "time", "kept")), kept=r.get("kept"))
 
 
 def repair(registry: Path, attempt_id: str) -> bool:
@@ -131,14 +136,14 @@ def pictures_in(raw: bytes) -> int:
     return n
 
 
-def stop(registry: Path, attempt_id: str, tid: str, start: int, reason: str, frames: Path | None, late: bool = False) -> None:
+def stop(registry: Path, attempt_id: str, tid: str, start: int, reason: str, frames: Path | None, late: bool = False, kept: dict | None = None) -> None:
     """``frames``: the file as it is now; None: the tour had not begun to look. A file without a single whole picture says nothing about what was seen, so it is entered
     like a file that is gone (T2)."""
     raw = b"" if frames is None else frames.read_bytes() if frames.exists() else None
     if frames is not None and raw is not None and pictures_in(raw) == 0:
         raw = None
     n = None if raw is None else raw.count(b'"entry": "scene"')
-    write(registry, "stopped", attempt_id, late, tid=tid, start=start, reason=reason, checks=n, frames_bytes=None if raw is None else len(raw), frames_sha256=None if raw is None else _sha(raw))
+    write(registry, "stopped", attempt_id, late, tid=tid, start=start, reason=reason, checks=n, frames_bytes=None if raw is None else len(raw), frames_sha256=None if raw is None else _sha(raw), kept=kept)
 
 
 def seen_before(rows: list[dict], begun: set, out: Path | None) -> tuple[dict, list[str], list[str]]:
@@ -169,9 +174,17 @@ def seen_before(rows: list[dict], begun: set, out: Path | None) -> tuple[dict, l
     return stops, doubt, probs
 
 
-def refusals(registry: Path, attempt_id: str, records: dict) -> list[str]:
-    """What forbids a further start: a broken file, or a record that is not the witnessed one."""
-    probs = read(path_of(registry), attempt_id)[1]
+def open_tours(rows: list[dict], out: Path) -> set:
+    """Names of tours that were begun and of which no line says how they ended."""
+    ended = {(x["tid"], x["start"]) for x in [*of(rows, "record"), *of(rows, "stopped")]}
+    return {b["tid"] for b in [*of(rows, "begin"), *IO.read_lines(Path(out) / IO.BEGUN)] if (b["tid"], b["start"]) not in ended}
+
+
+def refusals(registry: Path, attempt_id: str, records: dict, out: Path | None = None) -> list[str]:
+    """What forbids a further start: a broken file, a record that is not the witnessed one, or a folder of a broken tour that is not as the witness says."""
+    rows, probs = read(path_of(registry), attempt_id)
+    if not probs and out is not None:
+        probs = RT.kept_problems(out, rows, open_tours(rows, out))[0]
     return probs or [p for p in compare(path_of(registry), attempt_id, records)[0] if "the one that was witnessed" in p]
 
 
@@ -187,9 +200,11 @@ def catch_up(registry: Path, attempt_id: str, out: Path, records: dict, k: int) 
         if (b["tid"], b["start"]) not in known:
             write(registry, "begin", attempt_id, late=True, tid=b["tid"], start=b["start"])
     ended = {(x["tid"], x["start"]) for x in [*of(rows, "record"), *of(rows, "stopped")]}
+    left = {b["tid"]: b["start"] for b in IO.read_lines(Path(out) / IO.BEGUN) if (b["tid"], b["start"]) not in ended}              # {tour without an end: its last start}
     for b in IO.read_lines(Path(out) / IO.BEGUN):
         if (b["tid"], b["start"]) not in ended and b["tid"] not in records:
-            stop(registry, attempt_id, b["tid"], b["start"], "no word: killed, or the power failed", frames_of(out, b["tid"]), late=True)
+            stop(registry, attempt_id, b["tid"], b["start"], "no word: killed, or the power failed", frames_of(out, b["tid"]), late=True,
+                 kept=RT.unnamed(out, rows, b["tid"]) if left[b["tid"]] == b["start"] else None)
     known = {x["tid"] for x in of(rows, "record")}
     for tid, p in records.items():
         if tid not in known:
@@ -218,6 +233,20 @@ def compare(p, attempt_id: str, records: dict, out: Path | None = None) -> tuple
         n = len(IO.read_lines(Path(out) / IO.STARTS))
         if sorted(starts) != list(range(1, n + 1)) or len(of(rows, "start")) != n or any(x["manifest_sha256"] != man for x in starts.values()):
             probs.append("the starts in the witness are not those of the run folder")
+    waiting: list = []
+    if out is not None:
+        more, waiting = RT.kept_problems(out, rows, open_tours(rows, out))
+        probs += more
+        lines: dict = {}
+        for x in of(rows, "pause"):
+            lines.setdefault((x["tid"], x["start"]), []).append(x)
+        for tid, p in records.items():
+            r = _content(p)
+            if rows and not r.get("void"):
+                try:
+                    probs += RT.pause_problems(tid, RT.robot_record(out, r), lines.get((tid, r.get("start")), []))
+                except ValueError as e:
+                    probs.append(f"{tid}: {e}")
     times: dict[str, int] = {}
     for tid, _ in begun:
         times[tid] = times.get(tid, 0) + 1
@@ -225,4 +254,5 @@ def compare(p, attempt_id: str, records: dict, out: Path | None = None) -> tuple
     probs += more
     return probs, {"lines": len(done), "missing": sorted(set(records) - set(done)), "late": sorted(t for t, x in done.items() if x[-1]["late"]),
                    "restarted": {t: n for t, n in sorted(times.items()) if n > 1}, "finished_twice": sorted(t for t, x in done.items() if len(x) > 1),
-                   "stops": stops, "doubtful": doubt, "network_failures": len(of(rows, "network")), "repaired": len(of(rows, "repair"))}
+                   "stops": stops, "doubtful": doubt, "network_failures": len(of(rows, "network")), "repaired": len(of(rows, "repair")),
+                   "kept": sorted(RT.named(rows)), "kept_without_a_line": waiting, "parts_not_saved": {n: k["not_saved"] for n, k in sorted(RT.named(rows).items()) if k["not_saved"]}}

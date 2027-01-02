@@ -2,7 +2,7 @@
 DESIGN_REVISION_2.md to DESIGN_REVISION_6.md.
 
 ``judge(out, doc, registry, isolation=...)`` reads a run folder of ``loop_runner``. Every record is checked against the list, the
-ledger and the record format; every plan is computed again from the logged reading (``camera_planner``) and compared.
+ledger and the record format, and since 2027-01-01 with the robot's own record (``robot_check.py``: D63's pausing tour; a tour without a passed check of the angles is not judged good); every plan is computed again from the logged reading (``camera_planner``) and compared.
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ import offline_list as OL
 import pushed as P
 import reading_log as RL
 import registered_form as RF
+import robot_check as RC
 from injection_rule import CF3_MIN_DEG, finding
 from record_rules import audit, slip_unmeasured
 from reread import reread
@@ -51,6 +52,9 @@ def integrity(out: Path, doc: dict, registry: Path, code: dict | None) -> list[s
         probs.append("the code differs from the code of the run")
     if m.get("calibrations") != LT.calibrations(doc):
         probs.append("the manifest names other calibrations than the list")
+    if m.get("first_plans") != LT.first_plans(doc):
+        probs.append("the manifest names other plans of the hidden parts than the list")
+    probs += R.calibration_problems(R.RT.beside(out, "plans"), LT.first_plans(doc), R.PLAN_OF)
     probs += R.calibration_problems(R.calibrations_dir(out), LT.calibrations(doc))
     for n in (IO.STARTS, IO.BEGUN, IO.LEDGER):
         probs += IO.chain_problems(out / n, man.read_bytes())
@@ -80,6 +84,8 @@ def integrity(out: Path, doc: dict, registry: Path, code: dict | None) -> list[s
             if r.get("void") is not True:
                 probs.append(f"{t['tid']}: void flag")
             continue
+        if r.get("kept"):
+            probs.append(f"{t['tid']}: a tour that broke, but its record is not void")
         fp = LR.problems({"runtime": r.get("runtime"), "audit": r.get("audit")})
         probs += [f"{t['tid']}: {x}" for x in fp]
         if fp:
@@ -199,10 +205,10 @@ def old_pictures(r: dict, stale: list) -> list[str]:
     return [f"{k}/{cam}" for k, s in enumerate(stale) for _, cam in sorted(s) if not (cam in ice and k >= i["before_point"])]
 
 
-def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
-    """What happened in one tour. ``again``: the result of ``reread``."""
+def outcome(t: dict, r: dict, planner, again: dict | None = None, robot: tuple | None = None) -> dict:
+    """What happened in one tour. ``again``: the result of ``reread``; ``robot``: that of ``robot_check.look``."""
     res = {"cell": t["cell"], "fault": t["fault"], "setting": t["setting"], "void": r["void"], "wrong_known": [], "class": "void",
-           "injected": None, "named": None, "planning": [], "record": [], "monitor": [], "slip_unmeasured": [],
+           "injected": None, "named": None, "planning": [], "record": [], "angles": [], "monitor": [], "slip_unmeasured": [],
            "hidden_slip": [], "slip_error": None, "old_pictures": [],
            "first_channel": None, "completed_but": []}
     if r["void"]:
@@ -214,14 +220,15 @@ def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
                           and (au["layer_off_deg"][k] >= CF3_MIN_DEG or d[v]["state"] != au["states"][k])]
     again = again or {"problems": ["the frames were not read again"], "stale": []}
     record, res["monitor"] = audit(r, again["stale"])
-    res["record"] = [*again["problems"], *record]
+    fits, res["angles"] = robot or (["the robot's record was not looked at"], [RC.NONE])
+    res["record"] = [*again["problems"], *record, *fits]
     res["slip_unmeasured"] = slip_unmeasured(rt)
     truth = again.get("truth") or []
     res["hidden_slip"], res["slip_error"], res["old_pictures"] = hidden_slips(rt, truth, again.get("whole")), slip_error(rt, truth), old_pictures(r, again["stale"])
     res["planning"] = planning_problems(rt, planner)
     res["first_channel"] = rt["end"]["channel"]
     if t["cell"] == "clean":
-        done = not (res["record"] or res["monitor"]) and _finished(rt, au)           # either of them ends the run as INVALID or FAIL anyway
+        done = not (res["record"] or res["monitor"] or res["angles"]) and _finished(rt, au)           # the first two end the run as INVALID or FAIL anyway
         doubts = [w for w, x in (("slip not measured", res["slip_unmeasured"]), ("harmful slip without a flag", res["hidden_slip"])) if x]
         res["completed_but"] = doubts if done else []
         res["class"] = "completed" if done and not (doubts and SLIP_COSTS_COMPLETION) else "not_completed"
@@ -235,8 +242,8 @@ def outcome(t: dict, r: dict, planner, again: dict | None = None) -> dict:
     camera = stop is not None and stop["k"] >= k0 and (stop["named"] is not None or stop["state"] == "UNKNOWN")
     robot = rt["robot_stop"] is not None and rt["robot_stop"]["before_point"] >= k0
     res["named"] = stop["named"] if camera else None
-    if res["record"] or res["monitor"]:
-        res["class"], res["named"] = "missed", None                       # neither proves a catch
+    if res["record"] or res["monitor"] or res["angles"]:
+        res["class"], res["named"] = "missed", None                       # none of them proves a catch
     elif camera:
         res["class"] = "caught_named" if stop["named"] is not None else "caught_unknown"
     elif robot and t["fault"] not in CAMERA_FAULTS:
@@ -276,6 +283,7 @@ def summary(doc: dict, results: dict) -> dict:
            "old_pictures": {i: r["old_pictures"] for i, r in sorted(results.items()) if r["old_pictures"]},
            "record": sorted(f"{i}: {p}" for i, r in results.items() for p in r["record"]),
            "planning": sorted(f"{i}: {p}" for i, r in results.items() for p in r["planning"]),
+           "angles": sorted(f"{i}: {p}" for i, r in results.items() for p in r["angles"]),
            "false_stops_before_injection": sorted(i for i, r in results.items() if r["class"] == "stopped_before_injection"), "faults": {}}
     for f in LT.FAULTS:
         rows = [r for r in results.values() if r["fault"] == f]
@@ -381,13 +389,15 @@ def judge(out: Path, doc: dict, registry: Path, *, isolation=None, code: dict | 
         v["problems"] = ["the list names calibrations, but the reader has one fixed calibration (FrozenReaders is needed)"]
         return v
     again = {i: reread(r, R.frames_path(out, i), reader_for(reader, out, row[i]), row[i]) for i, r in recs.items() if r is not None and not r["void"]}
-    v["tours"] = {i: outcome(next(t for t in doc["trials"] if t["tid"] == i), r, planner, again.get(i))
+    v["tours"] = {i: outcome(next(t for t in doc["trials"] if t["tid"] == i), r, planner, again.get(i), RC.look(row[i], r, out, registered) if not r["void"] else None)
                   for i, r in recs.items() if r is not None}
     extra = sorted({p.stem for p in R.frames_dir(out).glob("*.frames")} - set(v["tours"])) if R.frames_dir(out).is_dir() else []
     v["problems"] = [f"{i}: {p}" for i, r in v["tours"].items() for p in r["record"]] + [f"{i}: frames without a record" for i in extra]
     c = v["counts"] = summary(doc, v["tours"])
     c["slip_measured"] = {i: f"{sum(p['slip'] in ('OK', 'SLIP') for p in r['runtime']['points'])} of {len(r['runtime']['points'])}"
                           for i, r in recs.items() if r is not None and not r["void"]}
+    c["no_robot"] = sorted(i for i, r in recs.items() if r is not None and not r["void"] and not r.get("robot"))
+    c["kept_of_broken_tours"] = {i: r["kept"] for i, r in sorted(recs.items()) if r is not None and r.get("kept")}
     begun = Counter(b.get("tid") for b in IO.read_lines(out / IO.BEGUN))
     c["begun_more_than_once"] = {i: n for i, n in sorted(begun.items()) if n > 1}
     c["suspect_checks"] = {i: k for i, r in recs.items() if r is not None and not r["void"]
