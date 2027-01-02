@@ -1,6 +1,6 @@
 # Numbers of rows P-276 to P-312 in the technical report
 
-**175 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
+**178 checks, 0 mismatches; 0 numbers of 4.4.13 to 4.4.18 not covered.**
 
 | What | Section | Result | Source |
 |---|---|---|---|
@@ -158,6 +158,9 @@
 | P-272 says: brought no counted half turn from above the limit to below it | - | OK | P-272 |
 | P-283 says: nearly all its gain comes from one single turn | - | OK | P-283 |
 | Passing 20 of 20 would not show high reliability: it still fits a failure rate of up to 13.9 % per clean tour (one-sided 95 %) | 4.4.17 | OK | exact limit for 0 of 20 |
+| the pre-registration says: the chance of at least one false stop in 20 clean tours was reckoned at about 23 % (0 to 53 %; | - | OK | pre-registration, revision 3 |
+| the chance of at least one in 20 clean tours was reckoned at about 23 % (0 to 53 %) | 4.4.17 | OK | pre-registration, revision 3 |
+| the pre-registration says: The real xArm accepts only positions or speeds (P-134) | - | OK | pre-registration, revision 3 |
 | the pre-registration's list of limits ends with 34 | - | OK | pre-registration §12 |
 | The full list has 34 items | 4.4.17 | OK | pre-registration §12 |
 | G4 passed in simulation: 20 of 20 clean tours and 10 of 10 fault tours. A clean tour has six random moves. Every grip in a handoff holds one layer only; this was narrowed after the second practice round. The third practice round was called the last, and it passed; after it two things were added, and a fourth round was flown: arm A aims, and the drop check is more patient. Arm A receives the cube with a small angle worked out beforehand. The angle comes from fixed numbers that were taken from the simulation's true cube pose in earlier runs (D10, PR2), not measured by a robot; it is meant to make the twist during a half turn smaller, it does not make the cube lie straighter. A real robot would have to measure these angles itself; that has not been shown. | 4.4.18 | OK | P-282, word for word |
@@ -281,4 +284,4 @@ none
 - `tools/post_pilot_check.py` 2b9a190fe5714455f4514c8451cb031476c05f14caf897bc929fad478bd480cd
 - `515c8236:experiments/D61_g6_long_plans/results/joint_speed_study_2026-12-24.json` 05937e10027d66d8f10b1db10a6e7960bb6361ed4cc8616e43a72626e120af9e
 - `7af21f45:experiments/D61_g6_long_plans/CORE_ROTATION_RISK_2026-12-24.md` fa0589aec5455de48020eb6fe9872183ec15dc3cd09fd786a8294532a80d5c35
-- the report itself: 96bfc4f6ad6363eec282bc8af7a80e157e862554d737fe318e063c8589a1b0b0
+- the report itself: 1e7e1174154c021abcbb91dc9be2be799b0431dd9993ca3ea23b8180fde57561

@@ -256,7 +256,7 @@ off; every tour below is unscored.
     is 12.9 mm, and the smallest gap of all is then 12.1 mm, arm to stand (geometry only; P-261, P-265, P-274, P-275).
 - **Fourth pilot (PR4): 10 of 10 tours passed, unscored (P-281, P-287).** Ten fresh tours of six random moves, one-layer
   receives only, with the angle and a more patient drop check on in every tour. No exception, no stop; both judges agree.
-  Largest twist in a turn 1.78° (limit 2°). Limits: ten tours still fit a failure rate of up to 31 % per tour (95 %); there
+  Largest twist in a turn 1.78° (limit 2°); the drift of the other layers came closer still, 0.974° (limit 1°). Limits: ten tours still fit a failure rate of up to 31 % per tour (95 %); there
   is no comparison without the angle; the new part of the drop check never had to act. The owner confirmed
   the pass (P-288). **The same robot fails one known development tour:** 887114 ends with 2.12° (P-271, P-285).
 - **Dropping the cube on purpose (P-294, unscored, without aiming):** the robot stopped at all ten dropped cubes. At an

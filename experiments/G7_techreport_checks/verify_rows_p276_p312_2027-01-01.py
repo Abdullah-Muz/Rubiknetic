@@ -418,6 +418,8 @@ log("P-275", "neither number is the true gain", "4.4.17")
 log("P-272", "brought no counted half turn from above the limit to below it", "4.4.17")
 log("P-283", "nearly all its gain comes from one single turn", "4.4.17")
 words("4.4.17", f"Passing 20 of 20 would not show high reliability: it still fits a failure rate of up to {100 * (1 - 0.05 ** 0.05):.1f} % per clean tour (one-sided 95 %)", "exact limit for 0 of 20")
+pre("the chance of at least one false stop in 20 clean tours was reckoned at about 23 % (0 to 53 %;", "4.4.17", "the chance of at least one in 20 clean tours was reckoned at about 23 % (0 to 53 %)")
+pre("The real xArm accepts only positions or speeds (P-134)", "4.4.17")
 items = PRE[PRE.index("## 12. Limitations"):PRE.index("## Appendix A. Failure-reason")]
 true("the pre-registration's list of limits ends with 34", " 34. " in items and " 35. " not in items, "pre-registration §12")
 words("4.4.17", "The full list has 34 items", "pre-registration §12")
