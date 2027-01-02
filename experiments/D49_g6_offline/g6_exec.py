@@ -1109,7 +1109,10 @@ def _begun_and_records(out: Path, doc: dict) -> tuple[list[dict], set]:
 
 
 def _run_attempt_id(out: Path):
-    starts = R4.read_lines(Path(out) / R4.STARTS)
+    try:
+        starts = R4.read_lines(Path(out) / R4.STARTS)
+    except Refusal as e:                              # G4's reader since its freeze; a ValueError, as before, so that the verdict says INVALID and does not end
+        raise ValueError(str(e)) from None
     return (starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None), len(starts)
 
 

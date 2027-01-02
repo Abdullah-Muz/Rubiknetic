@@ -361,6 +361,15 @@ def test_both_checks_find_every_change_of_a_start(cam, finished, what):
             f.write_bytes(b)
 
 
+def test_a_garbled_start_line_makes_a_run_with_the_restart_rule_invalid(cam):
+    """The same with a list without the rule: test_d49_exec.py. Since G4's freeze its reader refuses such a line, and that ended the verdict."""
+    cam.one()
+    assert cam.run() == 1 and X.IN.required(cam.doc)
+    with open(cam.out / X.R4.STARTS, "ab") as f:
+        f.write(b"not json\n")
+    assert cam.verdict()["combined_status"] == "INVALID"
+
+
 @pytest.mark.parametrize("how", ["torn", "empty", "garbage"])
 def test_a_damaged_trace_file_makes_the_run_invalid_and_not_the_verdict_impossible(cam, how):
     """Until 2027-01-01 a torn or empty file ended the verdict with an error of the zip format."""
