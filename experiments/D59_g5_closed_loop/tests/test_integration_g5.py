@@ -530,7 +530,7 @@ def test_reader_and_planner_cannot_open_the_hidden_turns(tmp_path, planner, what
     how, *path = REACHES[what]
     stop_after(run, SE.PausingExecutor(planner, reaches_for={"S7-C01": [f"standin_executor:{how}", str(tmp_path), *path]}), 1)
     r = run.record("S7-C01")
-    assert r["void"] and r["void_reason"] == f"exception: Opened: REFUSED {'list' if how == 'lists' else 'read'} {tmp_path.joinpath(*path)}"                    # this refusal and no other
+    assert r["void"] and r["void_reason"] == f"exception: Opened: REFUSED {'list' if how == 'lists' else 'read'} {path[-1]}"                                    # this refusal and no other; the path itself is nobody's business
     assert r["kept"]["folder"] == "S7-C01_2"                                                         # the robot's tour was ended, and what it had done is there
 
 

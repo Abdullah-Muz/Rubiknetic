@@ -126,10 +126,17 @@ class PausingExecutor(F.FakeLoopExecutor):
         place, self.place = self.place, None
         body = super().run_tour(t, hidden)
         self.state = OL.facelets_after(parse(hidden))
+        self.ended_at_the_start = body["runtime"]["points"][-1]["kind"] == "start"
         first = SR.route(hidden.split(), home=True)
         job = {"world": f"standin_robot:{self.world}", "paths": [str(p) for p in PATHS], "seed": 28163 if t["seed"] is None else t["seed"], "hold": "c1", "seconds": self.seconds,
-               "world_args": {"stop_after": self.stop_after(body["runtime"], len(first) + (len(self.saw.first) > 1)), "trouble": self.trouble.get(t["tid"])}}
+               "world_args": {"stop_after": self.stop_after(body["runtime"], len(first) + (len(self.saw.first) > 1)), "trouble": self.trouble.get(t["tid"]), **self.stopped_by(body["runtime"])}}
         return {**body, "robot": self.fly(place, job, lambda x: self.answer(t, place, x))}
+
+    @staticmethod
+    def stopped_by(rt: dict) -> dict:
+        """What the real executor has to hand to the robot: whose stop it is. The robot's own signal goes first."""
+        own = {code: text for text, code in reversed(RT.SIGNALS.items())}
+        return {"stop_reason": own[rt["robot_stop"]["reason"]] if rt["robot_stop"] else RT.CAMERA_STOP, "stop_state": "UNKNOWN" if rt["robot_stop"] else rt["points"][-1]["state"]}
 
     @staticmethod
     def stop_after(rt: dict, n: int) -> int | None:
@@ -143,6 +150,8 @@ class PausingExecutor(F.FakeLoopExecutor):
         self.questions.append(x)
         if x["scene"]["state"] != self.state:
             raise RuntimeError("the robot's cube is not the one that the cameras saw")
+        if self.ended_at_the_start and x["ask"] >= len(self.saw.first):                              # the monitor said so at the first look, plan or not
+            return None
         views = {v: cams for v, cams in self.saw.first.items() if v <= x["ask"]}                     # the second view exists only after the carry
         pictures = {v: {c: None if im is None else {"bytes": base64.b64encode(np.ascontiguousarray(im).tobytes()).decode(), "dtype": str(im.dtype), "shape": list(im.shape)} for c, im in cams.items()} for v, cams in views.items()}
         request = json.dumps({"pictures": pictures, "scene": self.saw.scene, "second_view_next": len(views) < len(self.saw.first), "reader": self.reader_name, "calibration": t.get("calibration"), "first_call": self.reaches_for.get(t["tid"])}).encode()

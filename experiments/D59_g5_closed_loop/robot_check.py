@@ -3,7 +3,7 @@
 ``look(t, r, out)`` -> (record, angles), two lists of sentences:
 
 record   the robot's record and G5's own record of the same tour contradict each other, or a file is not the one that is named. The run is INVALID, as for every record that cannot be what it claims to be:
-         program of the tour; plan file against the registered list; hidden turns; the reading, the solver's turns and the steps behind the plan that was flown; turns flown against turns commanded; how it ended
+         program of the tour; plan file against the registered list; hidden turns; the reading, the solver's turns and the steps behind the plan that was flown; turns flown against turns commanded; how it ended, and **which channel stopped it, for which reason**
 angles   what D63's ``paused_aim_check.problems`` says: angles of arm A, order of the plan parts, pauses without an entry. **A tour with such a sentence is not judged good**: a clean one is not completed (plan
          v3 section 2.3 (5): G4's criteria for a clean tour, and the angles are one of them), a tour with a fault proves no catch (PROPOSAL, as for a record or monitor that is not in order)
 
@@ -66,8 +66,9 @@ def against(t: dict, r: dict, rec: dict, raw: bytes) -> list[str]:
     flown = [x["face"] for x in rec["turn_logs"].values()]
     if flown != (first + rt["commanded"])[:len(flown)] or len(flown) != len(first) + len(rt["commanded"]):
         out.append(f"the robot flew {' '.join(flown)}; hidden and commanded are {' '.join(first + rt['commanded'])}")
-    if rt["end"]["how"] == "PLAN_END" and (rec["safe_stop"] is not None or not plans):
-        out.append("the tour is said to have reached the end of its plan, but the robot stopped or never got one")
+    out += RT.stop_problems(rt, rec)
+    if rt["end"]["how"] == "PLAN_END" and not plans:
+        out.append("the tour is said to have reached the end of its plan, but the robot never got one")
     if rt["end"]["how"] == "SAFE_STOP" and rec["safe_stop"] is None and (rt["end"]["channel"] == "robot" or rt["points"][-1]["kind"] != "final"):      # at the last look of all the robot has nothing left to stop
         out.append("the tour is said to have been stopped, but the robot flew on to the end of its list")
     return out

@@ -130,6 +130,14 @@ def robot_problems(robot, flies: bool) -> list[str]:
     return [] if ok else ["the robot's part is not in the agreed form"]
 
 
+def stop_problems(out: Path, tid: str, robot: dict, rt: dict) -> list[str]:
+    """Seen here and not only by the judges, days later: a tour whose own robot says that somebody else stopped it is void."""
+    try:
+        return RT.stop_problems(rt, RT.robot_record(out, {"tid": tid, "robot": robot}))
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as e:
+        return [f"the robot's record does not say how it ended ({type(e).__name__})"]
+
+
 def open_store(out: Path, t: dict, start: int) -> FrameStore:
     p = frames_path(out, t["tid"])
     if p.exists():
@@ -301,6 +309,8 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
                                         str(calibrations_dir(out) / t["calibration"]["file"]) if t["calibration"] else None}, t["hidden"])
             robot = body_t.pop("robot", None) if isinstance(body_t, dict) else None
             fp = LR.problems(body_t) + robot_problems(robot, hasattr(executor, "open_tour"))
+            if robot is not None and not fp:
+                fp = stop_problems(out, t["tid"], robot, body_t["runtime"])
             if fp:
                 void = "record format: " + "; ".join(fp[:3])
         except (MemoryError, OSError, KeyboardInterrupt, SystemExit, Interrupted) as e:
@@ -313,7 +323,7 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
             if isinstance(e, RT.Broken) and e.interruption:
                 W.stop(registry, attempt, t["tid"], k, e.why, frames_path(out, t["tid"]), kept=kept)
                 raise Interrupted(f"{t['tid']}: {e.why}") from e
-            void = f"exception: {type(e).__name__}: {e}"[:300]
+            void = RT.no_paths(f"exception: {type(e).__name__}: {e}")[:300]
         finally:
             frames = store.close()
         rec = {"schema": LR.RECORD_SCHEMA, **{f: t[f] for f in LT.FIELDS}, "start": k, "time": IO.now(), "void": void is not None,

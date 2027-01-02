@@ -12,15 +12,36 @@ Is a G4 tour with a pause before every operation (but one kind, below) the same 
 
 ## The question for the user (exact words)
 
-> **May the proof tour of the pausing tour run on your laptop?** It is one simulated tour of about 2 hours, after a start test of two to three minutes. It repeats a tour of round 4 that is already stored, this time with 25 pauses, and compares the two bit for bit. That shows whether our tour program with pauses is really the same program as without them. G5 and G6 need that program.
+**Worded anew on 2027-01-01, after G4's freeze (P-312). Not asked, no answer exists.** The older words spoke of the time before the freeze and of a second way for G4; they do not hold any more. Facts behind the words: below.
+
+> **May the proof tour for the camera part run on your laptop, after the 30 scored tours of G4 are flown and judged?**
 >
-> It counts for nothing: it is no result, and it changes no file of G4. It may run before G4 is frozen, and beside your other project (that needs an exception, because the rule says that none of our long runs starts beside it). None of our other simulations runs meanwhile. If you choose way II for G4 later, it has to be repeated on the changed tour.
+> For the camera tours the robot has to stand still in the middle of a tour, while the pictures are taken and the next movements are planned. G4's robot program cannot pause. We made a version that can, and so far it has only run on a toy without physics.
 >
-> **My recommendation:** yes. **If you say no or nothing:** G5's tours with pauses cannot start, and the claim "the G4 controller with a pause" stays unproven.
+> **What is flown:** one simulated tour of practice round 4 that is already stored, with 26 movements. This time the program stops 25 times and then goes on. At the end every number is compared with the stored tour, down to the last digit.
+>
+> **How long:** a start test of 2 to 3 minutes, then the tour, about 1.8 to 2.4 hours (it took 1.8 hours in round 4). If the two differ, I may have to fly G4's own version of the same tour once more, about 2 hours, to see whether our program or the laptop is the cause. I would ask you first.
+>
+> **If all numbers are equal:** a pause changes nothing, and we may say "the G4 robot program with a pause". **If they differ, or something moves during a pause:** no camera tour can start until the cause is found. It changes nothing for G4: no file of G4 is touched, and no result of G4 depends on it.
+>
+> **What it does not show:** that the cameras read the cube rightly, that a plan made from pictures works, or how often a tour succeeds. In the pauses nothing is done this time; a second tour with real pictures and planning follows later, 3 to 4 hours, with a question of its own. It is one tour, no statistics, and it counts for nothing.
+>
+> **My recommendation:** yes. It is the cheapest way to find out whether the camera tours are possible with today's robot. **Against it:** two hours of the laptop for something that only the camera part and the whole solves need. If G4's scored run does not pass and the robot is changed, it has to be flown again. That is why I would wait for G4's result. **If you say no or nothing:** the camera tours and the whole solves wait.
+
+**Where the numbers come from**
+
+| | |
+|---|---|
+| stored tour | `FACT`: s28176 of round 4, 26 operations, finished, `wall_s` 6,461 s = 1.79 hours (its record) |
+| 1.8 to 2.4 hours; 2 to 3 minutes | `INFERENCE`, section "Time and memory" below; not measured |
+| 25 stops | 26 operations, a pause before each and one at the end, less the two between an aimed receive and its half turn |
+| the second tour, 3 to 4 hours | guess, `DESIGN.md` section 6, package 9 |
+| G4's program is the one that is compared | `FACT`: `seq_tour.py`, `aim.py`, its numbers and `turn_log.py` are the same git blobs on the frozen `main` and in this version (`AIMING_2026-12-31.md`, point 5) |
+| why after the scored run | no run of ours beside a scored run of G4 (plan v3, section 3.1); and `PROPOSAL`: a robot that is changed makes the proof worthless |
 
 **The row for the decision log.** Only the user's yes fills it. Words in `<...>` are open; the program refuses the row while one is left, and it reads the row in the main tree only.
 
-`| P-NNN | **The proof tour of the pausing version may run (DEVELOPMENT; UNSCORED)** (user, <yyyy-mm-dd>: "<user's words>") `experiments/D63_pausing_tour/proof_tour.py`, version `d44807aa8e54`: first the start test of two to three minutes, repeated if something has to be corrected, then once the stored tour s28176 of round 4 with 25 pauses, as fixed in `RUN_CARD_PROOF_TOUR.md`. No result that counts, no file of G4 changed. It may run before G4's freeze and beside the user's other project: exception to P-201 (3) for this run only. No other MuJoCo job of this project runs meanwhile. | **APPROVED (USER DECISION <yyyy-mm-dd>)** |`
+`| P-NNN | **The proof tour of the pausing version may run (DEVELOPMENT; UNSCORED)** (user, <yyyy-mm-dd>: "<user's words>") `experiments/D63_pausing_tour/proof_tour.py`, version `d44807aa8e54`, commit `<commit>`: first the start test of two to three minutes, repeated if something has to be corrected, then once the stored tour s28176 of round 4 with 25 pauses, as fixed in `RUN_CARD_PROOF_TOUR.md`. No result that counts, no file of G4 changed. Only after G4's scored run has ended and is judged; no other MuJoCo job of this project runs meanwhile. | **APPROVED (USER DECISION <yyyy-mm-dd>)** |`
 
 The version is the hash of the tour's text. If G4's file or one of the edits changes, the row no longer fits and a new yes is needed.
 
@@ -29,7 +50,7 @@ The version is the hash of the tour's text. If G4's file or one of the edits cha
 ## Before it may start
 
 1. The user's yes: the row above, in the main tree's decision log.
-2. The repairs after the second look (`REVIEW_2026-12-24.md`) ~~read once by somebody else~~ were part of the second reading of 2026-12-31 (`pause.py`, `pausing_source.py`, `proof_tour.py`); those of 2027-01-01 still have to be, and the three test files that use the planner have to run once (`REPAIRS_2027-01-01.md`, section 5). Then `ENABLED = True` in a commit of its own.
+2. The repairs after the second look (`REVIEW_2026-12-24.md`) ~~read once by somebody else~~ were part of the second reading of 2026-12-31 (`pause.py`, `pausing_source.py`, `proof_tour.py`); those of 2027-01-01 were read by others the same day, but for the last ones in `keep.py` (C10, C11) and `pause.py` (pauses for pictures), which the reader of the joined state has seen and tried. The three test files that use the planner still have to run once (`REPAIRS_2027-01-01.md`, section 5); they need the user's yes. From the newest commit that holds all repairs; the row names it. Then `ENABLED = True` in a commit of its own.
 3. **The files that git does not hold, in the checkout that is used.** The program compares all 41 with round 4's list (`experiments/E9_scored_g4/pilot_r4/run/results/MANIFEST.json`, SHA-256 `1c2813fa509df5f044e4c0cff6290b9e21b62071b2fb4b6c264ce70f4bc6f0d3`) and refuses if one is missing or different:
 
 | File | SHA-256 |
@@ -43,7 +64,7 @@ The version is the hash of the tour's text. If G4's file or one of the edits cha
    `FACT`: this worktree does not have the first four rows today. They are copied once from the main tree (203 MB; ignored by git; the robot files are private and never go into the repository):
 
 ```
-cd /mnt/c/dev/Rubiknetic_wt_pausing_aim
+cd /mnt/c/dev/Rubiknetic_wt_g5_integration2
 cp -r /mnt/c/dev/Rubiknetic/third_party_cad .
 mkdir -p experiments/D8_alignment/results/tables
 cp /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables/*.npz experiments/D8_alignment/results/tables/
@@ -57,9 +78,9 @@ cp /mnt/c/dev/Rubiknetic/experiments/D8_alignment/results/tables/*.npz experimen
 In the Linux part. **First look; nothing is started:**
 
 ```
-cd /mnt/c/dev/Rubiknetic_wt_pausing_aim
+cd /mnt/c/dev/Rubiknetic_wt_g5_integration2
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-R=/mnt/c/dev/Rubiknetic_wt_pausing_aim/experiments
+R=/mnt/c/dev/Rubiknetic_wt_g5_integration2/experiments
 RUN="nice -n 10 /home/fwdev/.venvs/rubiknetic/bin/python -B -u experiments/D63_pausing_tour/proof_tour.py --record $R/E9_scored_g4/pilot_r4/run/results/PR4/s28176.json --plan $R/D28_g4_planner/results/compiled/pilot_r4/seq_528176.json"
 $RUN
 ```

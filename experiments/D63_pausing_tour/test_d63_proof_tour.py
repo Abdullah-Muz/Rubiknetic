@@ -32,7 +32,7 @@ KINDS = "tbactybat"
 def filled(**k) -> str:
     """The row of the run card as it would stand in the log after a yes."""
     (row,) = re.findall(r"^`(\| P-NNN \| \*\*The proof tour.*\|)`$", CARD, re.M)
-    for a, b in {"P-NNN": "P-901", "<yyyy-mm-dd>": "2027-01-02", "<user's words>": "yes, let it run", **k}.items():
+    for a, b in {"P-NNN": "P-901", "<yyyy-mm-dd>": "2027-01-02", "<user's words>": "yes, let it run", "<commit>": "0123abcd", **k}.items():
         row = row.replace(a, b)
     return row
 

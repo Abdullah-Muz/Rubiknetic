@@ -154,7 +154,7 @@ class Toy:
 
 
 class Quick(Toy):
-    """``job["world_args"]``: {"stop_after": number of operations after which the camera's monitor ends the tour, or null; "trouble": [operation, what]}: what happens when that operation begins."""
+    """``job["world_args"]``: {"stop_after": number of operations after which the tour is ended, or null, "stop_reason" and "stop_state": by whom; "trouble": [operation, what]}: what happens when that operation begins."""
 
     def __init__(self, job: dict):
         super().__init__(job)
@@ -187,7 +187,6 @@ class Quick(Toy):
                 rec["aim"] = AM.angles(real())[1]
                 continue
             if i == end:
-                rec["safe_stop"] = {"k": k, "op": i, "reason": "the camera's monitor", "t": float(arm.d.time), "state": "UNKNOWN", "holder": "A"}
                 break
             if i == trouble[0]:
                 TROUBLE[trouble[1]](self.job)
@@ -200,6 +199,8 @@ class Quick(Toy):
                 arm.ro.cube, more = arm.ro.cube.apply(parse(o["move"])[0]), more + 1
             i += 1
             rec["ops_completed"] = i
+        if i == end and rec["safe_stop"] is None:            # also behind the last operation
+            rec["safe_stop"] = {"k": k, "op": i, "reason": self.more["stop_reason"], "t": float(arm.d.time), "state": self.more["stop_state"], "holder": "A"}
         return rec, {"trace": {"tr": np.array(h.trace)}, "signals": mon.export()}
 
 

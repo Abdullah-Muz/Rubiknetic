@@ -3,7 +3,7 @@
 Same questions as ``robot_check`` and D63's ``paused_aim_check``, written again; it imports neither them nor any other scorer. **The angles are worked out with the other one of G4's two programs:** the verdict asks the judge's
 ``aim_check.py``, this file the robot's own ``aim.py`` (frozen, loaded by its path). What both share is the table of fixed numbers, which is what G4 registered.
 
-``look(t, r, folder)`` -> {"fits": bool, "angles": bool}. ``fits``: files, plan, hidden turns, reading, turns and end belong to this tour. ``angles``: every receive was flown with the angle that the whole list asks for, and the
+``look(t, r, folder)`` -> {"fits": bool, "angles": bool}. ``fits``: files, plan, hidden turns, reading, turns and end (who stopped it, and why) belong to this tour. ``angles``: every receive was flown with the angle that the whole list asks for, and the
 parts of the plan follow on each other.
 """
 from __future__ import annotations
@@ -16,6 +16,21 @@ from pathlib import Path
 
 EXPERIMENTS = Path(__file__).resolve().parents[1]
 START = "COAX-p97:n-x:y+y"
+
+
+def _who(reason: str, asked: bool) -> tuple:
+    """(who ended the tour, what the tour's own record must call it), from the robot's word. Written again from G4's list of stop rules and from the pause's texts. ``asked``: the camera's last look asked for a stop."""
+    if reason == "the camera's monitor":
+        return "camera", None
+    begins = (("A7d", "drop"), ("A2/I1 failed", "handoff_failed"), ("carry loss", "carry_loss"), ("carry/transit start", "start_discontinuity"), ("jam_stop", "jam"), ("R2", "other"))
+    for head, name in begins:
+        if reason.startswith(head):
+            return "robot", name
+    if reason.startswith("no plan after the pause") and asked:
+        return "camera", None
+    if reason.startswith(("no plan after the pause", "the plan does not fit", "the work in the pause", "the pause took longer", "too many pauses", "no pause is allowed")):
+        return "robot", "other"
+    return "nobody", None
 
 
 @lru_cache(maxsize=1)
@@ -88,6 +103,11 @@ def _look(t: dict, r: dict, folder: Path) -> dict:
         fits &= e["reading_sha256"] == _sha(log) and p.get("turns") == moves(e["plan"]["ops"]) == (e["solver"] or {}).get("solution", "").split() and p.get("steps") == e["plan"]["steps"]
     if rt["end"]["how"] == "PLAN_END":
         fits &= rec["safe_stop"] is None and bool(given)
+    elif rec["safe_stop"] is not None:
+        why, look = rec["safe_stop"]["reason"], rt["points"][-1]
+        who, name = _who(why, look["decision"] == "SAFE_STOP")
+        fits &= who == rt["end"]["channel"] and name == (rt["robot_stop"] or {"reason": None})["reason"] and (who == "robot" or look["decision"] == "SAFE_STOP") \
+            and (why != "the camera's monitor" or look["state"] == rec["safe_stop"]["state"])
     ended = done == len(known) and len(known) == len(whole) if rec["safe_stop"] is None else rec["safe_stop"]["op"] == done
     words = [o["op"] + (":" + o["move"] if o["op"] == "turn" else "") for o in whole]
     inside = [moves(whole[:done]), moves(whole[:done + 1])]

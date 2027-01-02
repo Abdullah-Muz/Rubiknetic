@@ -11,6 +11,7 @@ Folders BESIDE the run folder (inside it a file that is not in the ledger is a f
 ``Place``     what the runner gives to the executor for one tour
 ``fly``       one tour in its own process. Gives {"files": {name: SHA-256}}, or raises ``Broken``
 ``kept_problems``   the folders in <run>_kept against the witness
+``stop_problems``   who stopped the robot, by its own record, against what the tour says
 """
 from __future__ import annotations
 
@@ -51,7 +52,8 @@ def canonical(plan: dict) -> bytes:
 
 def no_paths(text: str) -> str:
     """The text with every path cut down to its last name: the witness is published, and a path says where somebody's files lie."""
-    text = re.sub(r"'(?:[A-Za-z]:)?[/\\\\][^']*'", lambda m: "'" + re.split(r"[/\\\\]", m[0].strip("'"))[-1] + "'", text)
+    for q in "'\"":                                         # Python puts a path with an apostrophe into double quotes
+        text = re.sub(rf"{q}(?:[A-Za-z]:)?[/\\\\][^{q}]*{q}", lambda m: q + re.split(r"[/\\\\]", m[0].strip(q))[-1] + q, text)  # noqa: B023
     return re.sub(r"(?:[A-Za-z]:)?(?:[/\\\\]+[^\s'\":;,()\[\]/\\\\]+){2,}/?", lambda m: re.split(r"[/\\\\]+", m[0].rstrip("/"))[-1], text)
 
 
@@ -116,6 +118,51 @@ class Broken(Exception):
         why = no_paths(why)
         super().__init__(why)
         self.why, self.interruption, self.kept = why, interruption, kept
+
+
+# ---- who stopped the robot ------------------------------------------------------------------------------------------------------------------------------
+CAMERA_STOP = "the camera's monitor"                         # the executor (W-6) writes exactly this as the reason when the monitor ends the tour, and the monitor's word KNOWN / UNKNOWN as the state
+#: G4's own rules, word for word as ``seq_tour.py`` writes them (a test reads them there) -> code of ``loop_records.ROBOT_STOPS``. Two rules after one turn stand together ("jam_stop+R2"): the first one counts
+SIGNALS = {"A7d: drop suspected": "drop", "A2/I1 failed": "handoff_failed", "A2/I1 failed (A separated)": "handoff_failed", "A2/I1 failed (A empty)": "handoff_failed", "carry loss suspected": "carry_loss",
+           "carry/transit start discontinuity": "start_discontinuity", "jam_stop": "jam", "jam_stop+R2": "jam", "R2": "other"}
+NO_PLAN_STOP = "no plan after the pause"                     # D63 ``pause.REASON``; the others: the pause itself refused to go on, no camera and no robot's signal
+PAUSE_STOPS = ("the plan does not fit the tour", "the work in the pause failed", "the pause took longer than its limit", "too many pauses without an operation between them", "no pause is allowed here")
+
+
+def who_stopped(reason, camera_said_stop: bool) -> tuple[str | None, str | None]:
+    """(channel, code) of a stop in the robot's own record; (None, None) if nobody knows the reason. ``camera_said_stop``: the decision at the tour's last look. If the pause
+    gave no plan after that, the camera ended the tour at its start; otherwise a plan was missing for another reason (no time, not compiled), and that was no camera."""
+    if reason == CAMERA_STOP:
+        return "camera", "monitor"
+    if reason in SIGNALS:
+        return "robot", SIGNALS[reason]
+    head = reason.partition(": ")[0] if isinstance(reason, str) else None
+    if head == NO_PLAN_STOP:
+        return ("camera", "no plan") if camera_said_stop else ("robot", "other")
+    return ("robot", "other") if head in PAUSE_STOPS else (None, None)
+
+
+def stop_problems(rt: dict, rec: dict) -> list[str]:
+    """If the robot stopped: was it the channel that the tour names, for the reason that it names? If both stop at the same look, the robot's own signal counts as the first (plan v3 section 4.2; ``consistency``
+    of the verdict): then the robot's record has the robot's reason."""
+    s, how = rec["safe_stop"], rt["end"]["how"]
+    if s is None:
+        return []
+    if how != "SAFE_STOP":
+        return ["the tour is said to have reached the end of its plan, but the robot stopped"]
+    last, other, out = rt["points"][-1], rt["robot_stop"], []
+    channel, code = who_stopped(s["reason"], last["decision"] == "SAFE_STOP")
+    if channel is None:
+        return [f"the robot stopped for a reason that nobody knows: {str(s['reason'])[:80]}"]
+    if rt["end"]["channel"] != channel:
+        out.append(f"the tour says that the {rt['end']['channel']} stopped it; by the robot's own record it was the {channel} ({str(s['reason'])[:80]})")
+    if (other or {}).get("reason") != (code if channel == "robot" else None):
+        out.append(f"the robot's own stop is {code if channel == 'robot' else 'none'}, the tour names {(other or {}).get('reason', 'none')}")
+    if channel == "camera" and last["decision"] != "SAFE_STOP":
+        out.append("the robot was stopped by the camera's monitor, but the last look did not ask for it")
+    if code == "monitor" and s["state"] != last["state"]:
+        out.append(f"the monitor called the state {last['state']}, the robot's record says {s['state']}")
+    return out
 
 
 # ---- what a broken tour leaves -----------------------------------------------------------------------------------------------------------------------------

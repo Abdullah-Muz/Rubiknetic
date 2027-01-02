@@ -79,9 +79,17 @@ def test_no_path_of_anybody_stands_in_the_witness(tmp_path, planner, monkeypatch
 
 
 @pytest.mark.parametrize("text, short", [("OSError: [Errno 28] No space left: '/home/some body/run_tours/x/record.json'", "OSError: [Errno 28] No space left: 'record.json'"), ("could not lock config file /home/a/b.git/config: File exists", "could not lock config file config: File exists"),
-                                         ("bad C:\\Users\\a\\x.json here", "bad x.json here"), ("no route to host", "no route to host"), ("3 of 4 / 5", "3 of 4 / 5")])
+                                         ("bad C:\\Users\\a\\x.json here", "bad x.json here"), ("No such file: \"/home/some body's/x y.json\"", 'No such file: "x y.json"'), ("no route to host", "no route to host"), ("3 of 4 / 5", "3 of 4 / 5")])
 def test_what_a_text_keeps_of_a_path(text, short):
     assert RT.no_paths(text) == short
+
+
+def test_no_line_of_the_witness_takes_over_a_path(tmp_path):
+    """Lines that do not come from a broken tour too, for example a failure of the network."""
+    import witness as W
+    W.write(tmp_path / "r.jsonl", "network", "a", number=1, reason="git push: could not read /home/some/body/witness.git")
+    (line,) = W.path_of(tmp_path / "r.jsonl").read_text().splitlines()
+    assert json.loads(line)["reason"] == "git push: could not read witness.git"
 
 
 def test_a_start_waits_for_the_worker_that_a_dead_runner_has_left(tmp_path, planner):  # noqa: F811
