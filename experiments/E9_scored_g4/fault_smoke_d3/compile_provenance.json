@@ -1,0 +1,85 @@
+{
+ "note": "P-188 D-3 smoke plans; R10 format (P-192 NR2); record only, R10 binds scored lists",
+ "entries": {
+  "D3F/s28135": {
+   "compiler_commit": "f0bbad11f2c65921f428917b83868ef0cffa7ca3",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 P-188 D-3 fault smoke plans, c1; settings of rounds 3 and 4: run + greedy ranks 1-4,7; 10 mm carry stand gate; continuity 0.2 rad"
+   }
+  },
+  "D3F/s28137": {
+   "compiler_commit": "f0bbad11f2c65921f428917b83868ef0cffa7ca3",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 P-188 D-3 fault smoke plans, c1; settings of rounds 3 and 4: run + greedy ranks 1-4,7; 10 mm carry stand gate; continuity 0.2 rad"
+   }
+  },
+  "D3F/s28139": {
+   "compiler_commit": "f0bbad11f2c65921f428917b83868ef0cffa7ca3",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 P-188 D-3 fault smoke plans, c1; settings of rounds 3 and 4: run + greedy ranks 1-4,7; 10 mm carry stand gate; continuity 0.2 rad"
+   }
+  },
+  "D3F/s28141": {
+   "compiler_commit": "f0bbad11f2c65921f428917b83868ef0cffa7ca3",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 P-188 D-3 fault smoke plans, c1; settings of rounds 3 and 4: run + greedy ranks 1-4,7; 10 mm carry stand gate; continuity 0.2 rad"
+   }
+  },
+  "D3F/s28143": {
+   "compiler_commit": "f0bbad11f2c65921f428917b83868ef0cffa7ca3",
+   "allowed_set": "P-184(1) k8 minus ranks 5,6,8; carry stand gate 10 mm (P-188 G-1 c)",
+   "args": {
+    "k": 8,
+    "exclude_ranks": [
+     5,
+     6,
+     8
+    ],
+    "length": 6,
+    "carry_stand_gate_mm": 10.0,
+    "allowed_tag": "k8-x568-sg10",
+    "note": "G4 P-188 D-3 fault smoke plans, c1; settings of rounds 3 and 4: run + greedy ranks 1-4,7; 10 mm carry stand gate; continuity 0.2 rad"
+   }
+  }
+ }
+}
