@@ -1,0 +1,21 @@
+PR3: 82 releases, 73 with strain; median -1.11 N, strongest -4.35 N
+PR4: 83 releases, 68 with strain; median -0.99 N, strongest -4.41 N
+D3: 17 releases, 16 with strain; median -0.77 N, strongest -6.08 N
+strongest eight:
+  {'set': 'D3', 'tour': 's28135', 'k': 15, 'check': 'drop', 'strain_N': -6.08, 'settled_N': 0.89, 'first_enough_s': 0.75}
+  {'set': 'PR4', 'tour': 's28179', 'k': 11, 'check': 'ok', 'strain_N': -4.41, 'settled_N': 0.88, 'first_enough_s': 0.15}
+  {'set': 'PR3', 'tour': 's28170', 'k': 7, 'check': 'ok', 'strain_N': -4.35, 'settled_N': 0.87, 'first_enough_s': 0.15}
+  {'set': 'PR4', 'tour': 's28180', 'k': 13, 'check': 'ok', 'strain_N': -3.98, 'settled_N': 0.9, 'first_enough_s': 0.15}
+  {'set': 'PR3', 'tour': 's28166', 'k': 7, 'check': 'ok', 'strain_N': -3.89, 'settled_N': 0.89, 'first_enough_s': 0.15}
+  {'set': 'PR3', 'tour': 's28170', 'k': 5, 'check': 'ok', 'strain_N': -3.32, 'settled_N': 0.88, 'first_enough_s': 0.15}
+  {'set': 'PR3', 'tour': 's28167', 'k': 11, 'check': 'ok', 'strain_N': -3.24, 'settled_N': 0.88, 'first_enough_s': 0.15}
+  {'set': 'PR3', 'tour': 's28170', 'k': 13, 'check': 'ok', 'strain_N': -2.82, 'settled_N': 0.88, 'first_enough_s': 0.15}
+needed more than one look:
+  {'set': 'PR3', 'tour': 's28166', 'k': 5, 'check': 'ok', 'strain_N': -2.53, 'settled_N': 0.91, 'first_enough_s': 0.3}
+  {'set': 'PR3', 'tour': 's28166', 'k': 13, 'check': 'ok', 'strain_N': -1.13, 'settled_N': 0.88, 'first_enough_s': 0.3}
+  {'set': 'PR3', 'tour': 's28169', 'k': 17, 'check': 'ok', 'strain_N': -2.17, 'settled_N': 0.86, 'first_enough_s': 0.3}
+  {'set': 'PR3', 'tour': 's28172', 'k': 15, 'check': 'ok', 'strain_N': -2.4, 'settled_N': 0.87, 'first_enough_s': 0.3}
+  {'set': 'PR4', 'tour': 's28176', 'k': 13, 'check': 'ok', 'strain_N': -2.2, 'settled_N': 0.88, 'first_enough_s': 0.3}
+  {'set': 'PR4', 'tour': 's28179', 'k': 9, 'check': 'ok', 'strain_N': -2.24, 'settled_N': 0.89, 'first_enough_s': 0.3}
+  {'set': 'D3', 'tour': 's28135', 'k': 13, 'check': 'ok', 'strain_N': -2.54, 'settled_N': 0.9, 'first_enough_s': 0.6}
+  {'set': 'D3', 'tour': 's28135', 'k': 15, 'check': 'drop', 'strain_N': -6.08, 'settled_N': 0.89, 'first_enough_s': 0.75}

@@ -1,5 +1,7 @@
 # D76: start the scored test as it is, or repair first?
 
+> **Added 2027-01-02, overtaken by events:** one of the five practice tours failed by a false alarm of the drop check (P-316, `../D80_tf1_false_stop/FINDING.md`). Way 1 below was recommended only "if all five practice tours are good"; that is not so, and its chance of a little above 1 in 3 had not counted this danger. The rest of the page is left as it was.
+
 2027-01-01. `PROPOSAL`, UNSCORED. From stored records only: nothing was flown, nothing in the robot changed, no scored plan opened. **The user has not been asked and has not answered.** **Corrected on the same evening** after an independent reading (`../D75_early_release_margin/REVIEW_2027-01-01.md`); what changed stands in section e. The five practice tours with planned faults were not finished when this was written.
 
 ## For the user (the one statement; every other page quotes it or points here)
