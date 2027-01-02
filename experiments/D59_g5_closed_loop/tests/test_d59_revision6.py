@@ -81,14 +81,14 @@ def test_the_network_is_tried_a_fixed_number_of_times(tmp_path, planner, monkeyp
 
     def publish(self, b):
         n[0] += 1
-        if n[0] > 3:                                                     # start, begin and record of C01 are there
+        if n[0] > 4:                                                     # start, begin, pause (since 2027-01-01) and record of C01 are there
             raise P.RemoteError("made up: no route")
         return real(self, b)
     monkeypatch.setattr(P.Remote, "publish", publish)
     ex = w.executor()
     with pytest.raises(R.Interrupted, match="no route"):
         w.run(ex)
-    assert waits == [7.0] * (P.TRIES - 1) and n[0] == 3 + P.TRIES and ex.calls == ["S7-C01"]
+    assert waits == [7.0] * (P.TRIES - 1) and n[0] == 4 + P.TRIES and ex.calls == ["S7-C01"]
     rows = [json.loads(x) for x in W.path_of(w.reg).read_text().splitlines()]
     assert [x["number"] for x in rows if x["kind"] == "network"] == list(range(1, P.TRIES + 1)) and "no route" in rows[-2]["reason"]
     assert rows[-1]["kind"] == "stopped" and (rows[-1]["reason"], rows[-1]["checks"], rows[-1]["frames_bytes"]) == ("network, before the tour began", 0, 0)

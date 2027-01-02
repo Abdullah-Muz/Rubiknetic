@@ -48,13 +48,13 @@ def planner():
 class Run:
     """An S7 list (4 clean tours, 8 with a fault) with the plans of its hidden parts."""
 
-    def __init__(self, tmp: Path, planner, sequences=None):
+    def __init__(self, tmp: Path, planner, stage="S7"):
         self.tmp, self.planner, self.out, self.reg = tmp, planner, tmp / "run", tmp / "registry.jsonl"
-        self.doc = LT.build("S7", OL.MADE_UP, sequences or OL.written_sequences(12))
+        self.doc = LT.build(stage, OL.MADE_UP, OL.written_sequences(len(LT.rows(stage))))
         firsts = SE.plans(tmp / "plans", self.doc["trials"])
         for t in self.doc["trials"]:
             t["first_plan"] = firsts[t["tid"]]
-        A.declare_attempt(self.reg, LT.sha256(self.doc), "smoke", "S7", self.out, "t")
+        A.declare_attempt(self.reg, LT.sha256(self.doc), "smoke", stage, self.out, "t")
 
     @classmethod
     def again(cls, tmp: Path):
@@ -70,8 +70,8 @@ class Run:
     def go(self, ex, **kw):
         return R.execute(self.out, self.doc, ex, self.reg, **{"commit": "c", "tree": lambda: [], "memory": lambda: 64.0, "code": CODE, "plans": self.tmp / "plans", **kw})
 
-    def judge(self):
-        return LC.combined(self.out, self.doc, self.reg, isolation=None, code=CODE, planner=self.planner, reader=FF.FakeReader())
+    def judge(self, isolation=None):
+        return LC.combined(self.out, self.doc, self.reg, isolation=isolation, code=CODE, planner=self.planner, reader=FF.FakeReader())
 
     def record(self, tid):
         return json.loads(next(self.out.glob(f"*/{tid}.json")).read_bytes())
@@ -171,8 +171,35 @@ def first_angle(rec):
     return next(iter(rec["aim"]["angles_deg"].values()))
 
 
-def with_angles(run, cell):
-    return next(t["tid"] for t in run.doc["trials"] if t["cell"] == cell and RT.robot_record(run.out, run.record(t["tid"]))["aim"]["angles_deg"])
+def with_angles(run, cell, but=()):
+    return next(t["tid"] for t in run.doc["trials"] if t["cell"] == cell and t["tid"] not in but and RT.robot_record(run.out, run.record(t["tid"]))["aim"]["angles_deg"])
+
+
+def test_the_last_stage_with_a_replaced_tour_and_what_one_wrong_angle_costs_there(tmp_path, planner):
+    """S8b: 12 clean tours, 24 with a fault, one fault that was not injected and its replacement with a hidden part of its own."""
+    run = Run(tmp_path, planner, "S8b")
+    assert run.go(here(planner, not_injected={"S8b-CF2-1"})) == 37
+    iso = {"commit": "c", "tests": {k: True for k in LC.V.ISOLATION_TESTS}}
+    c = run.judge(iso)
+    assert c["status"] == "LINES_PASS_NOT_A_RESULT" and c["differences"] == [] and c["verdict"]["tours"]["S8b-CF2-1R"]["class"].startswith("caught"), (c["verdict"]["problems"], c["differences"])
+    change(run, with_angles(run, "clean"), WRONG["an angle"])
+    c = run.judge(iso)
+    assert c["differences"] == [] and c["verdict"]["counts"]["completed"] == 11 and c["verdict"]["lines"]["H8"] == "PASS"                # as any other clean tour that is not completed
+    change(run, "S8b-CF2-1", lambda rec: rec["aim"].update(note="x"))
+    c = run.judge(iso)
+    assert c["verdict"]["tours"]["S8b-CF2-1"]["class"] == "not_injected" and c["verdict"]["lines"]["H4"] == "PASS"                       # its fault never happened: it proves nothing either way
+    change(run, with_angles(run, "fault", but=["S8b-CF2-1"]), WRONG["an angle"])
+    c = run.judge(iso)
+    assert c["status"] == "FAIL" and c["differences"] == [] and [k for k, x in c["verdict"]["lines"].items() if x == "FAIL"] == ["H4"]
+
+
+def test_the_second_judge_shares_no_program_with_the_first():
+    import ast
+
+    import rescore_robot as RR
+    src = Path(RR.__file__).read_text(encoding="utf-8")
+    names = {a.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ImportFrom)}
+    assert names == {"__future__", "hashlib", "importlib.util", "json", "functools", "pathlib"} and src.count("spec_from_file_location") == 1 and '"D28_g4_planner/aim.py"' in src
 
 
 WRONG = {
@@ -596,6 +623,31 @@ def test_registered_form_a_plan_is_on_the_remote_before_the_robot_goes_on(world,
     assert P2.order(cut, attempt) == ["S7-C02: a plan that came out of a pause was not on the remote before its record was written"]
     monkeypatch.setattr(SF, "_versions", lambda where: [(int(when), b) for _, when, b in cut])
     assert SF._witness(world.out, world.form["witness"]) == ["S7-C02: a plan of its pauses was announced together with its record"]
+
+
+def test_registered_form_the_remote_is_away_while_the_robot_waits(world, monkeypatch):
+    """The tour is ended, what it had done is kept and named, and the next start flies it again. INCOMPLETE at the end, because the stand-in has played all of its frames before the robot flies: to the
+    witness the tour had been seen to its end, and what such a tour counts is not decided (DESIGN_REVISION_6.md, section 3)."""
+    real, n = P2.Remote.publish, [0]
+
+    def publish(self, b):
+        n[0] += 1
+        if n[0] > 2:                                                     # start and begin of C01 are there; the pause is not
+            raise P2.RemoteError("made up: no route")
+        return real(self, b)
+    monkeypatch.setattr(P2.Remote, "publish", publish)
+    ex = world.executor(fly=RT.fly, processes=False)
+    with pytest.raises(R.Interrupted, match="no route"):
+        world.run(ex)
+    (line,) = [json.loads(x) for x in W.path_of(world.reg).read_text().splitlines() if '"stopped"' in x]
+    assert line["tid"] == "S7-C01" and line["kept"]["folder"] == "S7-C01_1" and set(line["kept"]["files"]) == PARTS and not line["late"]
+    monkeypatch.setattr(P2.Remote, "publish", real)
+    world.run()
+    c = world.judge()
+    (why,) = c["verdict"]["problems"]
+    assert c["status"] == "INCOMPLETE" and "seen to the end" in why and c["differences"] == [] and c["verdict"]["witness"]["restarted"] == {"S7-C01": 2}, (why, c["differences"])
+    assert c["verdict"]["tours"]["S7-C01"]["class"] == "completed"
+    assert c["verdict"]["witness"]["kept"] == ["S7-C01_1"]
 
 
 def remote(world) -> list[str]:

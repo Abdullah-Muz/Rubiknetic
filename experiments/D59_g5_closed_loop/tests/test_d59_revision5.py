@@ -64,7 +64,7 @@ def test_a_registered_run_is_reported_with_the_commit_of_its_witness(world):
     assert v["counts"]["completed"] == 4 and v["lines"]["H5"] == "PASS" and c["rescore"]["form"] == []
     x = v["witness"]
     head = subprocess.run(["git", "--git-dir", str(w.url), "rev-parse", "g5-witness"], capture_output=True, text=True, check=True).stdout.strip()
-    assert x["from"] == "remote" and x["commit"] == head and x["commits"] == 1 + 2 * 12 and x["lines"] == 12 and x["missing"] == x["late"] == []
+    assert x["from"] == "remote" and x["commit"] == head and x["commits"] == 1 + 2 * 12 + 13 and x["lines"] == 12 and x["missing"] == x["late"] == []
 
 
 def test_only_the_pinned_parts_can_judge(world, planner):

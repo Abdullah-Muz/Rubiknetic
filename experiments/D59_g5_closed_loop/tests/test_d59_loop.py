@@ -743,7 +743,7 @@ def test_rescorer_imports_no_other_scoring_module():
             n.module for n in ast.walk(t) if isinstance(n, ast.ImportFrom)}
     src = Path(RS.__file__).read_text(encoding="utf-8")
     ok = {"__future__", "json", "functools", "pathlib", "rubiknetic.cube_logic", "hashlib", "sys", "zlib", "numpy",
-          "frozen_reader", "sensor_noise", "rescore_form"}                                        # the reader and the sensor model are what is judged
+          "frozen_reader", "sensor_noise", "rescore_form", "rescore_robot"}                       # the reader and the sensor model are what is judged
     assert imports(src) <= ok and "importlib" not in src and "__import__" not in src
     assert not imports(src + "\nimport loop_verdict\n") <= ok
 
