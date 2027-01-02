@@ -13,6 +13,8 @@ from pathlib import Path
 
 import d53_common as C
 
+import practice_round as PR
+
 from rubiknetic.g6 import g4_freeze as G4F
 
 D10_RECORDS = C.REPO / "experiments" / "E9_scored_g4" / "pilot_d10" / "run" / "results" / "D10"
@@ -24,6 +26,11 @@ FROZEN_PATHS = [
     "pkg",
 ]
 '''
+# the made-up practice round of that repository: its versions and its two robot files
+ROUND_ENV = {"mujoco": "fake", "numpy": "fake", "scipy": "fake", "python": "fake"}
+ROUND_FILES = {"robot/model.xml": "1" * 64, "robot/table.npz": "2" * 64}
+RUN_SRC += f"PILOT_ENVIRONMENT = {ROUND_ENV!r}\nPILOT_SHAPES = {PR.checksum(ROUND_FILES)!r}\n"
+ROUND_MANIFEST = {"environment": {**ROUND_ENV, "cpu": "another one"}, "artifacts": {**ROUND_FILES, "plans/a.json": "3" * 64}, "trials": [{"plan": "plans/a.json"}]}
 
 
 def git(root, *args, check=True) -> str:
@@ -49,6 +56,7 @@ def freeze_repo(root: Path, extra_log_rows: str = "") -> dict:
     root.mkdir(parents=True, exist_ok=True)
     git(root, "init", "-q", "-b", "main")
     write(root, G4F.RUN_REL, RUN_SRC)
+    write(root, PR.MANIFEST, json.dumps(ROUND_MANIFEST))
     write(root, "a/x.py", "X = 1\n")
     write(root, "pkg/m.py", "M = 1\n")
     write(root, "other.txt", "not frozen\n")

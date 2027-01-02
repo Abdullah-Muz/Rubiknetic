@@ -248,7 +248,7 @@ def started(tmp_path, fake_cfg):
     pin.write_text(json.dumps(G4F.make_pin(r["git"], r["freeze"], "P-900")))
     texts = [("log", (r["root"] / "docs" / "DECISION_LOG.md").read_text())]
     prep = dict(repo=r["root"], enabled=True, pin_path=pin, git=r["git"], texts=texts, executor=ex(),
-                env_fn=lambda: dict(ENV), arts_fn=lambda executor, plan_hashes: dict(plan_hashes),
+                env_fn=lambda: dict(ENV), arts_fn=lambda executor, plan_hashes: {**U.ROUND_FILES, **plan_hashes},
                 disk_free_gb=lambda: 100.0, location=False)
     ekw = dict(in_process=True, check_git=False, code=CODE, mem_available=lambda: 10.0, find_workers=lambda o: [],
                load_retry_sleep_s=0.0)
@@ -348,6 +348,37 @@ def test_real_start_artifact_failure_is_a_refusal(tmp_path, started):
     doc, info = X.load_g6_trials(s["doc"], base=s["d"])
     with pytest.raises(X.Refusal, match="artifact SHA-256s cannot be computed"):
         RS.prepare(tmp_path / "run", doc, "P-950", **{**s["prep"], "arts_fn": boom})
+
+
+@pytest.mark.parametrize("env,files,needle", [
+    ({"numpy": "9.9"}, {}, "numpy is 9.9 here, G4's practice round 4 flew with fake"),
+    ({"mujoco": None}, {}, "mujoco is None here"),
+    ({}, {"robot/model.xml": "9" * 64}, "robot file is not the one of G4's practice round 4: robot/model.xml"),
+    ({}, {"robot/table.npz": None}, "robot file of G4's practice round 4 is missing: robot/table.npz"),
+    ({}, {"robot/new.stl": "4" * 64}, "robot file that G4's practice round 4 did not have: robot/new.stl"),
+])
+def test_real_start_refuses_another_robot_than_the_practice_round_flew(tmp_path, started, fake_cfg, env, files, needle):
+    """At a first start, at a resume and at the re-run; nothing is written."""
+    s = started
+    doc, info = X.load_g6_trials(s["doc"], base=s["d"])
+    kw = dict(log=lambda m: None, execute_kw=s["ekw"])
+    other = {**s["prep"], "env_fn": lambda: {**ENV, **env}, "arts_fn": lambda executor, plan_hashes: {k: v for k, v in {**U.ROUND_FILES, **files, **plan_hashes}.items() if v}}
+    with pytest.raises(X.Refusal) as e:
+        RS.main_real_start(_args(tmp_path / "run"), doc, info, **kw, **other)
+    assert needle in str(e.value) and not (tmp_path / "run").exists() and not s["ekw"].get("attempt_registry", tmp_path / "none").exists()
+    out = tmp_path / "half"
+    fake_cfg({str(DEV["s28147"]): "memory_error_once"})                          # interrupts the start once
+    assert RS.main_real_start(_args(out), doc, info, **kw, **s["prep"]) == X.EXIT_INTERRUPTED
+    before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    with pytest.raises(X.Refusal, match="practice round"):
+        RS.main_real_start(_args(out), doc, info, **kw, **other)
+    assert {p: p.read_bytes() for p in out.rglob("*") if p.is_file()} == before
+    assert RS.main_real_start(_args(out), doc, info, **kw, **s["prep"]) == 0
+    (tmp_path / "trials.json").write_text(json.dumps(s["doc"]))
+    a = argparse.Namespace(out=out, rerun_out=tmp_path / "r10", trials=tmp_path / "trials.json", base=s["d"], approval="P-950")
+    with pytest.raises(X.Refusal, match="practice round"):
+        RS.rerun_real_start(a, log=lambda m: None, execute_kw={**s["ekw"], "attempt_registry": tmp_path / "reg.jsonl"}, **other)
+    assert not (tmp_path / "r10").exists()
 
 
 def test_rerun_real_start_reruns_the_selected_trial(tmp_path, started):

@@ -23,6 +23,8 @@ A real start (first or resume) is refused (``Refusal``, exit 2, nothing written)
      the same pin and the same list hash (review D53-M3);
   S5 G4's own location / disk checks (no OneDrive folder, rubiknetic from this checkout, free disk);
   S6 the artifact SHA-256s can be computed (G4 ``artifacts`` with the real adapter, in a spawned process);
+  S7 the versions of Python, MuJoCo, NumPy and SciPy and the robot files that git does not see are those of the practice round that the G4 freeze
+     names (``practice_round.py``; at every start, also a resume and a re-run);
 then ``g6_exec.execute`` runs with the real adapter ``rubiknetic.g6.seq_tour_adapter.SeqTourG6Executor`` (G4 frozen
 ``experiments/D28_g4_planner``), commit = HEAD (+ "+smoke" for smoke lists, as G4), and every check of ``execute``
 itself (dirty frozen tree, memory, compute cap, attempt registry, ...). Exit: 0 complete, 2 refused, 3 interrupted
@@ -43,6 +45,7 @@ from pathlib import Path
 import d53_common as C  # noqa: E402  (puts D49 on sys.path)
 import g6_exec as GX  # noqa: E402
 import g6_integrity as GI  # noqa: E402
+import practice_round as PRACTICE  # noqa: E402
 
 from rubiknetic.g6 import g4_freeze as G4F  # noqa: E402
 from rubiknetic.g6 import seq_tour_adapter as STA  # noqa: E402
@@ -176,7 +179,7 @@ def prepare(out: Path, doc: dict, approval: str, *, repo: Path = C.REPO, enabled
             pin_path: Path | None = None, git=None, texts=None, executor=None, env_fn=None, arts_fn=None,
             disk_free_gb=None, location: bool = True, approved_list_sha256: str | None = None,
             original_run: Path | None = None) -> dict:
-    """S1-S6. Returns {commit, head, env, arts, executor}; raises Refusal. ``approved_list_sha256``: the list hash the
+    """S1-S7. Returns {commit, head, env, arts, executor}; raises Refusal. ``approved_list_sha256``: the list hash the
     approval must quote (default: ``doc``'s own); ``original_run``: the R10 re-run's original run folder. Every other
     argument after ``approval`` is for tests (defaults: the real ones)."""
     enabled = GX.REAL_EXECUTION_ENABLED if enabled is None else enabled
@@ -219,6 +222,8 @@ def prepare(out: Path, doc: dict, approval: str, *, repo: Path = C.REPO, enabled
         arts = (arts_fn or R4.artifacts)(executor=executor, plan_hashes=doc["plan_hashes"])
     except Exception as e:  # noqa: BLE001  (seq_tour interface missing, a model file unreadable, ...)
         raise Refusal(f"refusing a real G6 start: artifact SHA-256s cannot be computed: {type(e).__name__}: {e}") from e
+    if (probs := PRACTICE.problems(git, pin["commit"], env, arts, doc["plan_hashes"])):
+        raise Refusal("refusing a real G6 start: " + "; ".join(probs))
     return {"commit": commit, "head": head, "env": env, "arts": arts, "executor": executor}
 
 
@@ -292,7 +297,7 @@ def main_real_start(a, doc: dict, info: dict, *, log=None, execute_kw: dict | No
 
 def rerun_real_start(a, *, log=None, execute_kw: dict | None = None, **prep_kw) -> int:
     """Called by the patched ``g6_rerun.main`` ``run`` (R10 re-run, step 2.7 of S1_PILOT_PLAN.md): the same gates
-    S1-S6 as a start, with the approval quoting the ORIGINAL list's registered SHA-256 and the original run's
+    S1-S7 as a start, with the approval quoting the ORIGINAL list's registered SHA-256 and the original run's
     manifest recording the same pin and list (review D53-M3), then ``g6_rerun.run_rerun`` with the real adapter."""
     import g6_rerun as GR
     log = log or (lambda s: print(s, flush=True))
