@@ -26,6 +26,8 @@ import paused_aim_check as PC  # noqa: E402
 
 NONE = "the robot's own record is missing: angles and order of the plans cannot be checked"
 
+HOLD = "c1"                                                  # one-layer receives (P-211, plan v3 section 1)
+
 
 @lru_cache(maxsize=1)
 def program() -> dict:
@@ -43,6 +45,10 @@ def against(t: dict, r: dict, rec: dict, raw: bytes) -> list[str]:
         out.append("the robot's record names another program than the pausing tour of today")
     if t["first_plan"] is not None and RT.sha(raw) != t["first_plan"]["sha256"]:
         out.append("the plan of the hidden part is not the one of the registered list")
+    if t["seed"] is not None and rec["seed"] != t["seed"]:
+        out.append(f"the robot flew with seed {rec['seed']}, the list names {t['seed']}")
+    if rec["hold"] != HOLD:
+        out.append(f"the robot flew with the grip {rec['hold']}, G5 has {HOLD} only")
     first = turns(json.loads(raw)["ops"])
     if first != t["hidden"].split() or r["audit"]["hidden"] != first:
         out.append(f"the plan of the hidden part turns {' '.join(first)}, the list says {t['hidden']}")
@@ -62,6 +68,8 @@ def against(t: dict, r: dict, rec: dict, raw: bytes) -> list[str]:
         out.append(f"the robot flew {' '.join(flown)}; hidden and commanded are {' '.join(first + rt['commanded'])}")
     if rt["end"]["how"] == "PLAN_END" and (rec["safe_stop"] is not None or not plans):
         out.append("the tour is said to have reached the end of its plan, but the robot stopped or never got one")
+    if rt["end"]["how"] == "SAFE_STOP" and rec["safe_stop"] is None and (rt["end"]["channel"] == "robot" or rt["points"][-1]["kind"] != "final"):      # at the last look of all the robot has nothing left to stop
+        out.append("the tour is said to have been stopped, but the robot flew on to the end of its list")
     return out
 
 

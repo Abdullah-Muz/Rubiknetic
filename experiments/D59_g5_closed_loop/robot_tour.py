@@ -49,6 +49,36 @@ def canonical(plan: dict) -> bytes:
     return json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
+def no_paths(text: str) -> str:
+    """The text with every path cut down to its last name: the witness is published, and a path says where somebody's files lie."""
+    text = re.sub(r"'(?:[A-Za-z]:)?[/\\\\][^']*'", lambda m: "'" + re.split(r"[/\\\\]", m[0].strip("'"))[-1] + "'", text)
+    return re.sub(r"(?:[A-Za-z]:)?(?:[/\\\\]+[^\s'\":;,()\[\]/\\\\]+){2,}/?", lambda m: re.split(r"[/\\\\]+", m[0].rstrip("/"))[-1], text)
+
+
+def lock(out: Path):
+    """Held by the process of a tour as long as it lives (``tour_worker.py``); None if another one holds it. Keep what comes back: closing it lets go."""
+    import fcntl
+    f = open(beside(out, "tour.lock"), "ab")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except BlockingIOError:
+        f.close()
+        return None
+
+
+def nobody_flies(out: Path, seconds: float | None = None) -> bool:
+    """Has every tour of this run ended? After the death of a runner its worker still saves for some seconds what it had done; a start in that time would name half a folder in the witness, and the run would
+    be INVALID for ever. Waits for it, but not longer than ``seconds``."""
+    until = time.monotonic() + (WAIT_BEFORE_KILL_S if seconds is None else seconds)
+    while (f := lock(out)) is None:
+        if time.monotonic() > until:
+            return False
+        time.sleep(0.1)
+    f.close()
+    return True
+
+
 def write_new(p: Path, b: bytes) -> None:
     with open(p, "xb") as f:
         f.write(b)
@@ -83,6 +113,7 @@ class Broken(Exception):
     """The tour ended without a result. ``interruption``: it may be flown again (no memory, no disk, ended from outside); otherwise it is void. ``kept``: see ``found``, or None."""
 
     def __init__(self, why: str, interruption: bool, kept: dict | None):
+        why = no_paths(why)
         super().__init__(why)
         self.why, self.interruption, self.kept = why, interruption, kept
 
@@ -92,7 +123,7 @@ def short(kept: dict | None) -> dict | None:
     """D63's ``error.kept`` for record and witness: the folder's name only (a path says where somebody's files lie), files with SHA-256, and what could not be saved."""
     if not kept:
         return None
-    return {"folder": Path(kept["folder"]).name if kept.get("folder") else None, "files": dict(kept.get("files") or {}), "not_saved": dict(kept.get("not_saved") or {})}
+    return {"folder": Path(kept["folder"]).name if kept.get("folder") else None, "files": dict(kept.get("files") or {}), "not_saved": {n: no_paths(str(x)) for n, x in (kept.get("not_saved") or {}).items()}}
 
 
 def found(folder: Path) -> dict:
@@ -226,7 +257,7 @@ def fly(place: Place, job: dict, answer, log=lambda s: None) -> dict:
     place.tour.mkdir(parents=True)
     write_new(place.tour / PLAN, plan)
     before = set(folders(place.run))
-    full = {**job, "tid": place.tid, "run": str(place.run), "kept": str(place.kept), "tour": str(place.tour), "plan_path": str(place.tour / PLAN)}
+    full = {**job, "tid": place.tid, "run": str(place.run), "kept": str(place.kept), "tour": str(place.tour), "plan_path": str(place.tour / PLAN), "runner": os.getpid()}
     p = subprocess.Popen([sys.executable, "-B", str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, start_new_session=True)      # its own session: Ctrl-C reaches this process only
     told, number = None, 0
 

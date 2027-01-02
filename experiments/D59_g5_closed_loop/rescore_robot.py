@@ -79,6 +79,9 @@ def _look(t: dict, r: dict, folder: Path) -> dict:
     done = rec["ops_completed"]
     fits = rec["plan_sha256"] == _sha(raw["plan.json"]) and (t["first_plan"] is None or t["first_plan"]["sha256"] == rec["plan_sha256"]) and moves(first["ops"]) == hidden == r["audit"]["hidden"] \
         and flown == hidden + rt["commanded"] and rec["program"]["name"] == "seq_tour_pausing" and len(given) < 2
+    fits = fits and rec["hold"] == "c1" and rec["seed"] == (rec["seed"] if t["seed"] is None else t["seed"])
+    if rt["end"]["how"] == "SAFE_STOP" and rec["safe_stop"] is None:
+        fits = fits and rt["end"]["channel"] != "robot" and rt["points"][-1]["kind"] == "final"
     if given:
         e, p = given[0], (rt["plan"] or {}).get("plan") or {}
         log = json.dumps(rt["readings"][0], sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode() + b"\n"

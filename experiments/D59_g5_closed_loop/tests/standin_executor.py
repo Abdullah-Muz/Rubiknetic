@@ -127,7 +127,7 @@ class PausingExecutor(F.FakeLoopExecutor):
         body = super().run_tour(t, hidden)
         self.state = OL.facelets_after(parse(hidden))
         first = SR.route(hidden.split(), home=True)
-        job = {"world": f"standin_robot:{self.world}", "paths": [str(p) for p in PATHS], "seed": 28163, "hold": "c1", "seconds": self.seconds,
+        job = {"world": f"standin_robot:{self.world}", "paths": [str(p) for p in PATHS], "seed": 28163 if t["seed"] is None else t["seed"], "hold": "c1", "seconds": self.seconds,
                "world_args": {"stop_after": self.stop_after(body["runtime"], len(first) + (len(self.saw.first) > 1)), "trouble": self.trouble.get(t["tid"])}}
         return {**body, "robot": self.fly(place, job, lambda x: self.answer(t, place, x))}
 

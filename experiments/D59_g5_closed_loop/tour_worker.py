@@ -119,8 +119,14 @@ def main() -> int:
         line = sys.stdin.buffer.readline()
         return json.loads(line) if line else None
     job = receive()
+    if job is None or os.getppid() != job["runner"]:         # the runner was gone before this process could ask to be told of it
+        return 4
+    import robot_tour
+    held = robot_tour.lock(Path(job["run"]))                 # until this process ends; the next start waits for it
     t = time.monotonic()
     try:
+        if held is None:
+            raise OSError("another tour of this run has not ended yet")
         x = fly(job, send, receive)
     except Exception as e:  # noqa: BLE001
         x = {"broken": f"{type(e).__name__}: {e}"[:300], "interruption": isinstance(e, (MemoryError, OSError)), "kept": None}

@@ -7,12 +7,15 @@ Plan v3 section 7.1; D63 duty 9: what a broken tour leaves holds the whole first
 The process may read: the Python installation, ``src/rubiknetic``, program files (``.py``) of this folder and of ``paths``, and ``files``. **Nothing else**, and nothing under ``hidden``, whatever else would allow it. It may not
 write, start a process or open a connection. A refused access is counted even if the function swallows the error: then ``Opened`` is raised here and no answer is believed. The environment is emptied.
 
-Limits, as in ``plan_worker.py`` (``FACT``): the guard sees Python's own accesses only, not a C library that opens files itself, and does not hide that a file exists. It is a guard against mistakes, not against hostile code.
+Limits, as in ``plan_worker.py`` (``FACT``): the guard sees Python's own accesses only, not a C library that opens files itself, and does not hide that a file exists, **nor its size and time** (``os.stat`` tells Python nothing that could be refused; the size of a plan file differs from scramble to scramble).
+It is a guard against mistakes, not against hostile code.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import os
+import signal
 import subprocess
 import sys
 
@@ -20,7 +23,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 REFUSED = 5
 EVENTS = ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "socket.connect", "socket.bind", "os.link", "os.symlink", "os.rename", "os.remove", "os.rmdir",
-          "os.mkdir", "shutil.", "urllib.", "ftplib.", "http.")
+          "os.mkdir", "shutil.", "urllib.", "ftplib.", "http.",
+          "os.truncate", "os.chmod", "os.chown", "os.utime", "os.setxattr", "os.removexattr", "os.kill", "signal.pthread_kill", "socket.send", "socket.get", "sqlite3.connect")      # review of 2027-01-01: these got through
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
 
 
@@ -91,6 +95,10 @@ def call(what: str, request: bytes, *, hidden, paths=(), files=(), seconds: floa
 def main() -> int:
     sys.modules["mujoco"] = None
     sys.dont_write_bytecode = True
+    try:                                                     # a planner that nobody waits for any more must not go on beside the next start
+        ctypes.CDLL(None).prctl(1, signal.SIGKILL)           # PR_SET_PDEATHSIG
+    except (OSError, AttributeError):
+        pass
     job, _, request = sys.stdin.buffer.read().partition(b"\n")
     job = json.loads(job)
     out = os.fdopen(os.dup(1), "wb")

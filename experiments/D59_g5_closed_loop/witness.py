@@ -63,6 +63,8 @@ def _content(record) -> dict:
 def write(registry: Path, kind: str, attempt_id: str, late: bool = False, **fields) -> None:
     if set(fields) != KINDS[kind]:
         raise ValueError(f"witness line {kind}: {sorted(fields)}")
+    if isinstance(fields.get("reason"), str):
+        fields["reason"] = RT.no_paths(fields["reason"])
     p = path_of(registry)
     line = {"kind": kind, "attempt_id": attempt_id, "time": IO.now(), "late": late, "prev_sha256": _sha(p.read_bytes() if p.exists() else b""), **fields}
     with open(p, "ab") as f:

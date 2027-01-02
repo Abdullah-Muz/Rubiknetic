@@ -251,6 +251,8 @@ def execute(out: Path, doc: dict, executor, registry: Path, *, commit: str, cali
         k = len(starts) + 1
         if k > doc["config"]["max_starts"]:
             raise Refusal(f"{len(starts)} starts used")
+        if not RT.nobody_flies(out):
+            raise Refusal("the tour of an earlier start has not ended yet; try again in a minute")
         probs = [f"{f} differs from the manifest" for f in body if f != "commit" and old.get(f) != body[f]]
         for n in (IO.STARTS, IO.BEGUN, IO.LEDGER):
             probs += IO.chain_problems(out / n, man.read_bytes())
