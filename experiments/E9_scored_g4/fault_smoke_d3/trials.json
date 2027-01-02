@@ -1,0 +1,103 @@
+{
+ "mode": "smoke",
+ "config": {
+  "min_free_mem_gb": 2.0,
+  "min_free_disk_gb": 5.0,
+  "void_policy": "fail",
+  "failure_reason_map": {
+   "harness_exception": "OTHER",
+   "void_start": "OTHER"
+  },
+  "seed_ranges": [
+   [
+    28135,
+    28135
+   ],
+   [
+    28137,
+    28137
+   ],
+   [
+    28139,
+    28139
+   ],
+   [
+    28141,
+    28141
+   ],
+   [
+    28143,
+    28143
+   ]
+  ],
+  "workers": 1
+ },
+ "skipped_draws": [],
+ "trials": [
+  {
+   "exp": "D3F",
+   "tid": "s28135",
+   "seed": 28135,
+   "hold": "c1",
+   "sequence": "B2 U' R' U' F' U",
+   "plan": "experiments/D28_g4_planner/results/compiled/smoke_d3/seq_528135.json",
+   "fault": "TF1",
+   "fault_op": 7,
+   "scored": false,
+   "draw_seed": 528135,
+   "r": 0
+  },
+  {
+   "exp": "D3F",
+   "tid": "s28137",
+   "seed": 28137,
+   "hold": "c1",
+   "sequence": "U' L2 B2 R U L'",
+   "plan": "experiments/D28_g4_planner/results/compiled/smoke_d3/seq_528137.json",
+   "fault": "TF2",
+   "fault_op": 1,
+   "scored": false,
+   "draw_seed": 528137,
+   "r": 0
+  },
+  {
+   "exp": "D3F",
+   "tid": "s28139",
+   "seed": 28139,
+   "hold": "c1",
+   "sequence": "L2 D U2 B U L",
+   "plan": "experiments/D28_g4_planner/results/compiled/smoke_d3/seq_528139.json",
+   "fault": "TF3",
+   "fault_op": 8,
+   "scored": false,
+   "draw_seed": 528139,
+   "r": 0
+  },
+  {
+   "exp": "D3F",
+   "tid": "s28141",
+   "seed": 28141,
+   "hold": "c1",
+   "sequence": "R2 U2 F2 U2 D2 R2",
+   "plan": "experiments/D28_g4_planner/results/compiled/smoke_d3/seq_528141.json",
+   "fault": "TF4",
+   "fault_op": 9,
+   "scored": false,
+   "draw_seed": 528141,
+   "r": 0
+  },
+  {
+   "exp": "D3F",
+   "tid": "s28143",
+   "seed": 28143,
+   "hold": "c1",
+   "sequence": "D B2 D2 F' L R'",
+   "plan": "experiments/D28_g4_planner/results/compiled/smoke_d3/seq_528143.json",
+   "fault": "TF5",
+   "fault_op": 7,
+   "scored": false,
+   "draw_seed": 528143,
+   "r": 0
+  }
+ ]
+}

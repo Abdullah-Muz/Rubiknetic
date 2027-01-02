@@ -1,0 +1,142 @@
+{
+ "rule": "D3_READINGS_BEFORE_RUN.md",
+ "whole": "NOT ALL PASSED",
+ "also": {},
+ "files_do_not_hold_together": [],
+ "per_tour": {
+  "s28135": {
+   "fault": "TF1",
+   "fault_op": 7,
+   "breaks": [],
+   "tour": "FAILED",
+   "failing": [
+    "5.1 ops-recorded",
+    "5.5 S1",
+    "5.5 S6",
+    "5.5 S6 / 5.3 A7d-drop",
+    "5.5 S6 / 5.4 final-state",
+    "5.5 S6 / 5.4 ops-completed",
+    "5.5 S6 / 5.4 safe-stop"
+   ],
+   "failing_verify_g4": [
+    "5.1 ops-recorded",
+    "5.5 S1",
+    "5.5 S2",
+    "5.5 S6"
+   ],
+   "reaction": "NOT AS EXPECTED",
+   "largest_twist_deg": 1.4857936167421666,
+   "safe_stop": {
+    "k": 15,
+    "op": 27,
+    "reason": "A7d: drop suspected",
+    "t": 458.113499992623,
+    "state": "UNKNOWN"
+   },
+   "retries": 1,
+   "times": {
+    "fault_analysis": "FAIL"
+   }
+  },
+  "s28137": {
+   "fault": "TF2",
+   "fault_op": 1,
+   "breaks": [],
+   "tour": "PASSED",
+   "failing": [],
+   "failing_verify_g4": [],
+   "reaction": "AS EXPECTED",
+   "largest_twist_deg": 0.218330607678374,
+   "safe_stop": {
+    "k": 1,
+    "op": 1,
+    "reason": "A2/I1 failed",
+    "t": 31.436499999972085,
+    "state": "KNOWN"
+   },
+   "retries": 1,
+   "times": {
+    "fault_analysis": "PASS"
+   }
+  },
+  "s28139": {
+   "fault": "TF3",
+   "fault_op": 8,
+   "breaks": [],
+   "tour": "PASSED",
+   "failing": [],
+   "failing_verify_g4": [],
+   "reaction": "AS EXPECTED",
+   "largest_twist_deg": 0.45163236218890385,
+   "safe_stop": {
+    "k": 6,
+    "op": 8,
+    "reason": "jam_stop",
+    "t": 195.03099999884407,
+    "state": "UNKNOWN"
+   },
+   "retries": 0,
+   "times": {
+    "fault_analysis": "PASS",
+    "jam_after_turn_phase_start_s": 2.3154999999452457
+   }
+  },
+  "s28141": {
+   "fault": "TF4",
+   "fault_op": 9,
+   "breaks": [],
+   "tour": "PASSED",
+   "failing": [],
+   "failing_verify_g4": [],
+   "reaction": "AS EXPECTED",
+   "largest_twist_deg": 0.43963959550626386,
+   "safe_stop": {
+    "k": 6,
+    "op": 9,
+    "reason": "jam_stop+R2",
+    "t": 203.09049999865348,
+    "state": "UNKNOWN"
+   },
+   "retries": 0,
+   "times": {
+    "fault_analysis": "PASS",
+    "R2_after_opening_start_s": 0.06499999999846295
+   }
+  },
+  "s28143": {
+   "fault": "TF5",
+   "fault_op": 7,
+   "breaks": [],
+   "tour": "PASSED",
+   "failing": [],
+   "failing_verify_g4": [],
+   "reaction": "AS EXPECTED",
+   "stopped_by": "the watch",
+   "must_be_said": "NEEDS THE WATCH: the check alone let this drop pass (P-294)",
+   "largest_twist_deg": 0.16354963041980522,
+   "safe_stop": {
+    "k": 5,
+    "op": 7,
+    "reason": "A7d: drop suspected",
+    "t": 140.24250000013964,
+    "state": "UNKNOWN"
+   },
+   "retries": 0,
+   "times": {
+    "fault_analysis": "PASS",
+    "latency_last_contact_s": null,
+    "in_contact_at_end": true,
+    "status": "PASS",
+    "latency_first_unsupported_s": 2.477499999941415
+   }
+  }
+ },
+ "judges": "DISAGREE",
+ "judges_why": [
+  "verify_g4.py exit 1: G4 re-judge: FAIL (1 disagreement(s) with criteria.py's output)",
+  "verify_g4.py vs criteria.py: DISAGREE s28135: criterion ids only mine ['5.5 S2'], only criteria.py []",
+  "verify_g4.py vs criteria.py: 4 of 5 tours agree; 5 tours in the report/dump"
+ ],
+ "status": "for the user's confirmation; UNSCORED; never a G4 verdict",
+ "starts_that_broke_off": []
+}

@@ -1,0 +1,308 @@
+{
+ "gate": "G4",
+ "mode": "smoke",
+ "results": "experiments/E9_scored_g4/fault_smoke_d3/run/results",
+ "integrity": {
+  "status": null,
+  "problems": []
+ },
+ "runner_frozen": true,
+ "starts_tree_notes": [],
+ "n_starts": 1,
+ "manifest_sha256": "4bffadaf84f3328d30066e139199a5c090aad5ac14608e779dbe30c7275a776f",
+ "unresolved": [],
+ "status": "NOT PASSED",
+ "problems": [],
+ "failed": {
+  "D3F/s28135": [
+   "[5.1 ops-recorded] SAFE_STOP {'k': 15, 'op': 27, 'reason': 'A7d: drop suspected', 't': 458.113499992623, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault {'id': 'TF1', 'op': 7, 'op_kind': 'b_receive'})",
+   "[5.5 S1] FAIL: ['retry_then_continue']",
+   "[5.5 S6] FAIL: ['no_safe_stop', 'handoffs_completed_as_planned', 'all_ops_completed']",
+   "[5.5 S6 / 5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 15, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 456.04049999267204, 'win_t0': 456.4904999926614, 'windows': [{'t0': 456.04049999267204, 't1': 456.1904999926685, 'n': 30, 'mean_N': -0.5725837797011756, 'slope_N_s': 6.256924277989128, 'decision': 'recheck', 'apB_mm': 55.103186119876355, 'apB_in_band': True, 'A_act_force': -0.21776968152133236, 'A_ctrl': 0.33315832390805}, {'t0': 456.1904999926685, 't1': 456.34049999266495, 'n': 29, 'mean_N': -0.19945836113282447, 'slope_N_s': 1.0486328367388074, 'decision': 'recheck', 'apB_mm': 55.1014186279631, 'apB_in_band': True, 'A_act_force': -0.22022582812405744, 'A_ctrl': 0.33015832390805}, {'t0': 456.34049999266495, 't1': 456.4904999926614, 'n': 29, 'mean_N': -0.05149692536157164, 'slope_N_s': 1.5705397621803798, 'decision': 'recheck', 'apB_mm': 55.09455053145052, 'apB_in_band': True, 'A_act_force': -0.22398939446469512, 'A_ctrl': 0.32715832390805}, {'t0': 456.4904999926614, 't1': 456.64049999265785, 'n': 29, 'mean_N': 0.08942058275394865, 'slope_N_s': 0.8162971832854684, 'decision': 'recheck', 'apB_mm': 55.103179090065154, 'apB_in_band': True, 'A_act_force': -0.2375113382658114, 'A_ctrl': 0.32415832390805}], 'present_rule': {'result': 'drop', 't': 456.4904999926614}, 'fingers_waited': 2, 'failsafe': True, 'mean_N': 0.08942058275394865, 'slope_N_s': 0.8162971832854684, 't_decision': 456.64049999265785}]",
+   "[5.5 S6 / 5.4 ops-completed] 27 of 30 planned operations",
+   "[5.5 S6 / 5.4 ops-completed] handoffs_completed 14 of 16 planned",
+   "[5.5 S6 / 5.4 safe-stop] safe_stop = {'k': 15, 'op': 27, 'reason': 'A7d: drop suspected', 't': 458.113499992623, 'state': 'UNKNOWN'}",
+   "[5.5 S6 / 5.4 final-state] observed moves ['B2', \"U'\", \"R'\", \"U'\", \"F'\"] do not form a 6-move sequence",
+   "[5.5 S6 / 5.4 final-state] final_observed_state != symbolic application of \"B2 U' R' U' F' U\" to the solved state"
+  ]
+ },
+ "final": false,
+ "failure_reasons": {
+  "D3F/s28135": {
+   "reason": "OTHER",
+   "first_failing": "5.1 ops-recorded",
+   "criteria": [
+    "5.1 ops-recorded",
+    "5.5 S1",
+    "5.5 S6",
+    "5.5 S6 / 5.3 A7d-drop",
+    "5.5 S6 / 5.4 final-state",
+    "5.5 S6 / 5.4 ops-completed",
+    "5.5 S6 / 5.4 safe-stop"
+   ]
+  }
+ },
+ "failure_reasons_note": "report only (P-187 #8 a, FRP Q2): the first failing criterion id in section order 5.1 -> 5.2 -> 5.3 -> 5.4 -> 5.5 -> 8, mapped by FAILURE_REASON_TABLE; never part of pass/fail; for a clean tour that ended in a SAFE_STOP the first failing criterion after the stop's consequences, or the stop rule (failure_reason_details)",
+ "failure_reason_details": {
+  "D3F/s28135": {
+   "reason": "OTHER",
+   "criterion": "5.1 ops-recorded",
+   "from": "first failing criterion",
+   "stop_reason": null,
+   "sub_label": null
+  }
+ },
+ "records": {
+  "D3F/s28135": {
+   "block": "G4-2",
+   "kind": "TF1",
+   "pass": false,
+   "n_failures": 9
+  },
+  "D3F/s28137": {
+   "block": "G4-3",
+   "kind": "TF2",
+   "pass": true,
+   "n_failures": 0
+  },
+  "D3F/s28139": {
+   "block": "G4-4",
+   "kind": "TF3",
+   "pass": true,
+   "n_failures": 0
+  },
+  "D3F/s28141": {
+   "block": "G4-5",
+   "kind": "TF4",
+   "pass": true,
+   "n_failures": 0
+  },
+  "D3F/s28143": {
+   "block": "G4-6",
+   "kind": "TF5",
+   "pass": true,
+   "n_failures": 0
+  }
+ },
+ "blocks": {
+  "G4-2": {
+   "n": 1,
+   "pass": 0
+  },
+  "G4-3": {
+   "n": 1,
+   "pass": 1
+  },
+  "G4-4": {
+   "n": 1,
+   "pass": 1
+  },
+  "G4-5": {
+   "n": 1,
+   "pass": 1
+  },
+  "G4-6": {
+   "n": 1,
+   "pass": 1
+  }
+ },
+ "clean": {
+  "n": 0,
+  "failures": 0,
+  "per_hold": {
+   "c1": 0
+  },
+  "unscored_hold_n": 0,
+  "registered_n": 20,
+  "registered_per_hold": 20,
+  "failure_rate_upper95": null
+ },
+ "fault_blocks_note": "registered n = 2 per fault",
+ "per_turn_max (G4-1)": {
+  "n_turns": 0,
+  "turn_error_deg": null,
+  "nontarget_drift_deg": null,
+  "pen_cubie_mm": null,
+  "pen_pad_mm": null,
+  "core_slip_mm": null,
+  "core_rot_deg": null,
+  "rollback_rot_deg": null,
+  "ft_tau_z_max_Nm": null,
+  "max_tool_torque_on_layer_Nm": null,
+  "grasp_err_mm": null,
+  "armB_track_err_mm": null,
+  "j7_lag_max_deg": null
+ },
+ "per_handoff (G4-1)": {
+  "n_handoffs": 0,
+  "retries_max": null,
+  "retries_total": 0,
+  "A7d_mean_N_min": null,
+  "pose_change": {
+   "judged": true,
+   "n": 0,
+   "statuses": {
+    "PASS": 0,
+    "FAIL": 0,
+    "NOT_CHECKABLE": 0
+   },
+   "max_translation_mm": null,
+   "max_rotation_deg": null
+  }
+ },
+ "carries (reported, N-R3-2 A)": {
+  "reported_only": true,
+  "rule": "P-187 N-R3-2 A: carry displacement reported only; a post-carry static drift > 0.1 mm (end of the carry to B's first fingertip contact) requires a trace RCA reported with the result before any G4 claim; the verdict does not change",
+  "rca_trigger_mm": 0.1,
+  "n_records": 1,
+  "n_carries": 8,
+  "max_d31_mm": 1.86298918752588,
+  "max_end_mm": 1.862658748859686,
+  "max_rotation_deg": 0.37035081683077103,
+  "max_post_carry_static_drift_mm": 0.00755666934313495,
+  "max_segment_net_mm": 3.074855747971744,
+  "max_segment_max_mm": 3.184871651194035,
+  "rca_required": [],
+  "not_computable": [],
+  "per_record": {
+   "D3F/s28135": [
+    {
+     "carry": 1,
+     "d31_mm": 1.2938880549005203,
+     "end_mm": 1.2152599198905316,
+     "rotation_deg": 0.3124558909546744,
+     "post_carry_static_drift_mm": 0.004083754801257684,
+     "post_window_s": 6.290000000030034,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    },
+    {
+     "carry": 2,
+     "d31_mm": 1.2985222425802023,
+     "end_mm": 1.2223675213254668,
+     "rotation_deg": 0.37035081683077103,
+     "post_carry_static_drift_mm": 0.004363316397216299,
+     "post_window_s": 10.53499999975088,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    },
+    {
+     "carry": 3,
+     "d31_mm": 1.3117078505560433,
+     "end_mm": 1.2379132254181877,
+     "rotation_deg": 0.34669968232582715,
+     "post_carry_static_drift_mm": 0.003886337927038959,
+     "post_window_s": 6.579999999844404,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    },
+    {
+     "carry": 4,
+     "d31_mm": 1.3108758935905156,
+     "end_mm": 1.2374821575239285,
+     "rotation_deg": 0.32499267213167343,
+     "post_carry_static_drift_mm": 0.0032182096210680764,
+     "post_window_s": 6.599999999843931,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    },
+    {
+     "carry": 5,
+     "d31_mm": 1.3121068254065527,
+     "end_mm": 1.23993837991558,
+     "rotation_deg": 0.336745538475919,
+     "post_carry_static_drift_mm": 0.004018563259197501,
+     "post_window_s": 6.2849999998513795,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    },
+    {
+     "carry": 6,
+     "d31_mm": 1.3524480869389928,
+     "end_mm": 1.2825198696603206,
+     "rotation_deg": 0.32157676182347567,
+     "post_carry_static_drift_mm": 0.007006235172726653,
+     "post_window_s": 6.579999999844404,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    },
+    {
+     "carry": 7,
+     "d31_mm": 1.86298918752588,
+     "end_mm": 1.862658748859686,
+     "rotation_deg": 0.2707923085625323,
+     "post_carry_static_drift_mm": 0.0060497318137178934,
+     "post_window_s": 8.259999999804677,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    },
+    {
+     "carry": 8,
+     "d31_mm": 1.425380218875797,
+     "end_mm": 1.245644479226678,
+     "rotation_deg": 0.36826716539275434,
+     "post_carry_static_drift_mm": 0.00755666934313495,
+     "post_window_s": 8.059999999809406,
+     "post_window_ended_by": "B touch",
+     "rca_required": false
+    }
+   ]
+  }
+ },
+ "plans": {
+  "excluded": 0,
+  "compile_failures": 0,
+  "draws": 5,
+  "fraction": 0.0,
+  "above_stop_fraction": false,
+  "skipped_draws_listed": 0,
+  "draws_note": "draws = trials + skipped draws listed (\u00a73.3 (3))",
+  "counts_source": "manifest",
+  "separate": {
+   "path_touches": 0,
+   "target_out_of_reach": 0
+  },
+  "d6_total": 0,
+  "path_touches_note": "0 draw(s) replaced because a path of the compiled plan touches (gap check, P-278). The planner had accepted each of these plans: a fault of the planner, to be stated beside G4 item 2 (only feasible, collision-checked actions)",
+  "target_out_of_reach_note": "0 draw(s) replaced because arm A cannot reach a turned target (P-277) of the compiled plan; the planner checks the planned pose only",
+  "fraction_basis": "d6_total = excluded + compile failures + separate"
+ },
+ "throughput (G4-7, reported)": {
+  "n": 5,
+  "rtf_median": 0.0847950664536873,
+  "wall_s": [
+   5504.806540795136,
+   345.6585077208001,
+   2264.736835930962,
+   3505.024200797081,
+   1665.6924265429843
+  ]
+ },
+ "selfcheck": {
+  "folder": "/mnt/c/dev/Rubiknetic_d3_run/experiments/E9_scored_g4/fault_smoke_d3/run/selfcheck_runs",
+  "attempts": [],
+  "aborted": [],
+  "nonidentical": [],
+  "folder_problems": [],
+  "cross_check": [],
+  "registered": null
+ },
+ "run_stopped": null,
+ "failed_by_rule": null,
+ "rule6": {
+  "failed": [],
+  "unstated": [],
+  "open": [],
+  "events": [],
+  "lost": []
+ },
+ "status_by_the_records": "NOT PASSED",
+ "second_judge": null,
+ "set_aside": [],
+ "unresolved_inputs": [
+  "\u00a77.6 reproducibility re-run: cleared when the registered list names its re-run trials (selfcheck_rerun; scored_list R9, brief #12) and the registered folder RESULTS_DIR/../selfcheck_runs holds an identical full-mode selfcheck result for this manifest for every one of them; also cleared when a result there is not identical or the folder does not reconcile (the run is then INVALID, P-188 X-2 b)",
+  "\u00a73.3 (3) / P-183 D6: cleared when the D6 counts are derived from the manifest's skipped_draws by the registered vocabulary (scored_list D6_COUNT_SOURCE 'manifest', P-187 N-R3-8 a) and, when --excluded / --compile-failures are given (a cross-check only), they equal the derived counts",
+  "scored list rules (scored_list.py, pre-review B4): cleared when no rule parameter is undecided"
+ ],
+ "final_note": "smoke run: not a G4 verdict (unscored)"
+}

@@ -1,0 +1,42 @@
+{
+ "s28135": {
+  "pass": false,
+  "failures": [
+   "[5.1 ops-recorded] SAFE_STOP {'k': 15, 'op': 27, 'reason': 'A7d: drop suspected', 't': 458.113499992623, 'state': 'UNKNOWN'} is not a stop the fault rules allow (fault {'id': 'TF1', 'op': 7, 'op_kind': 'b_receive'})",
+   "[5.5 S1] FAIL: ['retry_then_continue']",
+   "[5.5 S6] FAIL: ['no_safe_stop', 'handoffs_completed_as_planned', 'all_ops_completed']",
+   "[5.5 S6 / 5.3 A7d-drop] A7d drop decision in a clean tour: [{'k': 15, 'result': 'drop', 'sep_mm': 57.0, 't_sep': 456.04049999267204, 'win_t0': 456.4904999926614, 'windows': [{'t0': 456.04049999267204, 't1': 456.1904999926685, 'n': 30, 'mean_N': -0.5725837797011756, 'slope_N_s': 6.256924277989128, 'decision': 'recheck', 'apB_mm': 55.103186119876355, 'apB_in_band': True, 'A_act_force': -0.21776968152133236, 'A_ctrl': 0.33315832390805}, {'t0': 456.1904999926685, 't1': 456.34049999266495, 'n': 29, 'mean_N': -0.19945836113282447, 'slope_N_s': 1.0486328367388074, 'decision': 'recheck', 'apB_mm': 55.1014186279631, 'apB_in_band': True, 'A_act_force': -0.22022582812405744, 'A_ctrl': 0.33015832390805}, {'t0': 456.34049999266495, 't1': 456.4904999926614, 'n': 29, 'mean_N': -0.05149692536157164, 'slope_N_s': 1.5705397621803798, 'decision': 'recheck', 'apB_mm': 55.09455053145052, 'apB_in_band': True, 'A_act_force': -0.22398939446469512, 'A_ctrl': 0.32715832390805}, {'t0': 456.4904999926614, 't1': 456.64049999265785, 'n': 29, 'mean_N': 0.08942058275394865, 'slope_N_s': 0.8162971832854684, 'decision': 'recheck', 'apB_mm': 55.103179090065154, 'apB_in_band': True, 'A_act_force': -0.2375113382658114, 'A_ctrl': 0.32415832390805}], 'present_rule': {'result': 'drop', 't': 456.4904999926614}, 'fingers_waited': 2, 'failsafe': True, 'mean_N': 0.08942058275394865, 'slope_N_s': 0.8162971832854684, 't_decision': 456.64049999265785}]",
+   "[5.5 S6 / 5.4 ops-completed] 27 of 30 planned operations",
+   "[5.5 S6 / 5.4 ops-completed] handoffs_completed 14 of 16 planned",
+   "[5.5 S6 / 5.4 safe-stop] safe_stop = {'k': 15, 'op': 27, 'reason': 'A7d: drop suspected', 't': 458.113499992623, 'state': 'UNKNOWN'}",
+   "[5.5 S6 / 5.4 final-state] observed moves ['B2', \"U'\", \"R'\", \"U'\", \"F'\"] do not form a 6-move sequence",
+   "[5.5 S6 / 5.4 final-state] final_observed_state != symbolic application of \"B2 U' R' U' F' U\" to the solved state"
+  ],
+  "first_failing": "5.1 ops-recorded",
+  "reason": "OTHER"
+ },
+ "s28137": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28139": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28141": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ },
+ "s28143": {
+  "pass": true,
+  "failures": [],
+  "first_failing": null,
+  "reason": null
+ }
+}

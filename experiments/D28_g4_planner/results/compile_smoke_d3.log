@@ -1,0 +1,7 @@
+0 B2 U' R' U' F' U ok  (16, 8) 686.1
+1 U' L2 B2 R U L' ok  (16, 6) 586.8
+2 L2 D U2 B U L ok  (18, 5) 821.2
+3 R2 U2 F2 U2 D2 R2 ok  (16, 5) 671.1
+4 D B2 D2 F' L R' ok  (20, 6) 845.3
+COMPILED_OK 5 / 5 {} 3616.9 s
+compile exit 0

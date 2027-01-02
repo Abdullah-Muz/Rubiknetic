@@ -1,0 +1,28 @@
+start 1: commit 431a564165307d44b244b38208308e1b9efd048d+smoke; 5 of 5 trials to run; orphans moved 0; ledger lines reconciled 0; workers stopped 0
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_d3_run/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D3F/s28135 void=False safe_stop={'k': 15, 'op': 27, 'reason': 'A7d: drop suspected', 't': 458.113499992623, 'state': 'UNKNOWN'} exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_d3_run/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D3F/s28137 void=False safe_stop={'k': 1, 'op': 1, 'reason': 'A2/I1 failed', 't': 31.436499999972085, 'state': 'KNOWN'} exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_d3_run/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D3F/s28139 void=False safe_stop={'k': 6, 'op': 8, 'reason': 'jam_stop', 't': 195.03099999884407, 'state': 'UNKNOWN'} exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_d3_run/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D3F/s28141 void=False safe_stop={'k': 6, 'op': 9, 'reason': 'jam_stop+R2', 't': 203.09049999865348, 'state': 'UNKNOWN'} exception=False
+WARNING: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+
+/mnt/c/dev/Rubiknetic_d3_run/experiments/D18_two_arm_m7/two_arm.py:356: UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.
+  m = parent.compile()
+RECORD D3F/s28143 void=False safe_stop={'k': 5, 'op': 7, 'reason': 'A7d: drop suspected', 't': 140.24250000013964, 'state': 'UNKNOWN'} exception=False
+complete: 5 records written this start in 13309 s
+start1 exit 0
