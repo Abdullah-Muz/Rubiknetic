@@ -1,0 +1,700 @@
+{
+ "what": "D73; share of the limit used up, per cent, largest in the tours that passed; UNSCORED",
+ "tours": {
+  "D10": [
+   "s28145",
+   "s28146"
+  ],
+  "PR2": [
+   "s28152",
+   "s28154",
+   "s28155",
+   "s28156",
+   "s28158",
+   "s28159",
+   "s28160"
+  ],
+  "PR3": [
+   "s28163",
+   "s28164",
+   "s28165",
+   "s28166",
+   "s28167",
+   "s28168",
+   "s28169",
+   "s28170",
+   "s28171",
+   "s28172"
+  ],
+  "PR4": [
+   "s28173",
+   "s28174",
+   "s28175",
+   "s28176",
+   "s28177",
+   "s28178",
+   "s28179",
+   "s28180",
+   "s28181",
+   "s28182"
+  ]
+ },
+ "numbers": {
+  "drift of the layers that should stay still": {
+   "limit": "1.0 deg",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 64.6,
+     "value": 0.646,
+     "where": "s28146 t8"
+    },
+    "PR2": {
+     "share": 60.1,
+     "value": 0.6005,
+     "where": "s28155 t6"
+    },
+    "PR3": {
+     "share": 62.4,
+     "value": 0.6239,
+     "where": "s28169 t2"
+    },
+    "PR4": {
+     "share": 97.4,
+     "value": 0.9743,
+     "where": "s28173 t14"
+    }
+   }
+  },
+  "twist of the cube in arm A's hand": {
+   "limit": "2.0 deg",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 90.8,
+     "value": 1.817,
+     "where": "s28145 t12"
+    },
+    "PR2": {
+     "share": 83.7,
+     "value": 1.674,
+     "where": "s28155 t8"
+    },
+    "PR3": {
+     "share": 87.6,
+     "value": 1.751,
+     "where": "s28169 t18"
+    },
+    "PR4": {
+     "share": 88.8,
+     "value": 1.776,
+     "where": "s28181 t18"
+    }
+   }
+  },
+  "drop check: load at the look that said ok": {
+   "limit": "at least 0.11 N",
+   "kind": "online",
+   "rounds": {
+    "D10": {
+     "share": 40.6,
+     "value": 0.2707,
+     "where": "s28146 handoff 11"
+    },
+    "PR2": {
+     "share": 93.9,
+     "value": 0.1171,
+     "where": "s28159 handoff 13"
+    },
+    "PR3": {
+     "share": 76.3,
+     "value": 0.1442,
+     "where": "s28165 handoff 17"
+    },
+    "PR4": {
+     "share": 86.9,
+     "value": 0.1265,
+     "where": "s28174 handoff 11"
+    }
+   }
+  },
+  "place of the cube at the start": {
+   "limit": "3.0 mm",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 56.2,
+     "value": 1.687,
+     "where": "s28146 start"
+    },
+    "PR2": {
+     "share": 55.7,
+     "value": 1.67,
+     "where": "s28159 start"
+    },
+    "PR3": {
+     "share": 49.9,
+     "value": 1.497,
+     "where": "s28167 start"
+    },
+    "PR4": {
+     "share": 72.9,
+     "value": 2.186,
+     "where": "s28175 start"
+    }
+   }
+  },
+  "width of arm B's grip": {
+   "limit": "54.68 to 56.18 mm",
+   "kind": "online",
+   "rounds": {
+    "D10": {
+     "share": 60.8,
+     "value": 55.89,
+     "where": "s28146 H2_1"
+    },
+    "PR2": {
+     "share": 87.8,
+     "value": 56.09,
+     "where": "s28159 H2_3"
+    },
+    "PR3": {
+     "share": 61.5,
+     "value": 54.97,
+     "where": "s28170 H2_9"
+    },
+    "PR4": {
+     "share": 58.8,
+     "value": 54.99,
+     "where": "s28173 H2_7"
+    }
+   }
+  },
+  "jam guard: torque at arm B's wrist": {
+   "limit": "1.0 Nm",
+   "kind": "online",
+   "rounds": {
+    "D10": {
+     "share": 53.3,
+     "value": 0.5334,
+     "where": "s28146 t16"
+    },
+    "PR2": {
+     "share": 51.2,
+     "value": 0.5117,
+     "where": "s28154 t16"
+    },
+    "PR3": {
+     "share": 54.7,
+     "value": 0.5475,
+     "where": "s28166 t10"
+    },
+    "PR4": {
+     "share": 60.1,
+     "value": 0.6012,
+     "where": "s28173 t14"
+    }
+   }
+  },
+  "drop check: time until the decision": {
+   "limit": "0.6 s",
+   "kind": "online",
+   "rounds": {
+    "D10": {
+     "share": 25.0,
+     "value": 0.15,
+     "where": "s28145 handoff 3"
+    },
+    "PR2": {
+     "share": 50.0,
+     "value": 0.3,
+     "where": "s28155 handoff 11"
+    },
+    "PR3": {
+     "share": 50.0,
+     "value": 0.3,
+     "where": "s28166 handoff 5"
+    },
+    "PR4": {
+     "share": 50.0,
+     "value": 0.3,
+     "where": "s28176 handoff 13"
+    }
+   }
+  },
+  "arm B's hand opening in a turn (above a cube's width, 55.43 mm)": {
+   "limit": "58.5 mm",
+   "kind": "online",
+   "rounds": {
+    "D10": {
+     "share": 46.8,
+     "value": 56.87,
+     "where": "s28146 t8"
+    },
+    "PR2": {
+     "share": 43.9,
+     "value": 56.78,
+     "where": "s28155 t8"
+    },
+    "PR3": {
+     "share": 45.0,
+     "value": 56.81,
+     "where": "s28170 t10"
+    },
+    "PR4": {
+     "share": 49.5,
+     "value": 56.95,
+     "where": "s28173 t14"
+    }
+   }
+  },
+  "tilt of the magnets": {
+   "limit": "5 deg",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 44.6,
+     "value": 2.228,
+     "where": "s28145 tour"
+    },
+    "PR2": {
+     "share": 50.1,
+     "value": 2.506,
+     "where": "s28156 tour"
+    },
+    "PR3": {
+     "share": 45.8,
+     "value": 2.288,
+     "where": "s28164 tour"
+    },
+    "PR4": {
+     "share": 47.1,
+     "value": 2.355,
+     "where": "s28181 tour"
+    }
+   }
+  },
+  "turn of the cube in a handoff": {
+   "limit": "2.0 deg",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 26.7,
+     "value": 0.5344,
+     "where": "s28145 handoff 3"
+    },
+    "PR2": {
+     "share": 29.8,
+     "value": 0.5965,
+     "where": "s28154 handoff 8"
+    },
+    "PR3": {
+     "share": 34.4,
+     "value": 0.6873,
+     "where": "s28168 handoff 11"
+    },
+    "PR4": {
+     "share": 36.5,
+     "value": 0.731,
+     "where": "s28175 handoff 5"
+    }
+   }
+  },
+  "slip of the cube in a turn": {
+   "limit": "1.0 mm",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 27.4,
+     "value": 0.2738,
+     "where": "s28145 t10"
+    },
+    "PR2": {
+     "share": 36.5,
+     "value": 0.3654,
+     "where": "s28155 t10"
+    },
+    "PR3": {
+     "share": 36.3,
+     "value": 0.3628,
+     "where": "s28169 t18"
+    },
+    "PR4": {
+     "share": 25.1,
+     "value": 0.2512,
+     "where": "s28181 t18"
+    }
+   }
+  },
+  "pieces pressed into each other in a turn": {
+   "limit": "0.5 mm",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 32.8,
+     "value": 0.1642,
+     "where": "s28146 t16"
+    },
+    "PR2": {
+     "share": 35.8,
+     "value": 0.179,
+     "where": "s28152 t4"
+    },
+    "PR3": {
+     "share": 33.3,
+     "value": 0.1666,
+     "where": "s28165 t20"
+    },
+    "PR4": {
+     "share": 31.5,
+     "value": 0.1577,
+     "where": "s28182 t10"
+    }
+   }
+  },
+  "pieces pressed into each other, any step": {
+   "limit": "0.5 mm",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 32.8,
+     "value": 0.1642,
+     "where": "s28146 TURN_t16"
+    },
+    "PR2": {
+     "share": 35.8,
+     "value": 0.179,
+     "where": "s28152 TURN_t4"
+    },
+    "PR3": {
+     "share": 33.3,
+     "value": 0.1666,
+     "where": "s28165 TURN_t20"
+    },
+    "PR4": {
+     "share": 31.5,
+     "value": 0.1577,
+     "where": "s28182 TURN_t10"
+    }
+   }
+  },
+  "carry guard: arm B off its place": {
+   "limit": "10 mm",
+   "kind": "online",
+   "rounds": {
+    "PR2": {
+     "share": 31.1,
+     "value": 3.107,
+     "where": "s28158 C2_carry#5"
+    },
+    "PR3": {
+     "share": 31.4,
+     "value": 3.137,
+     "where": "s28168 C2_carry#7"
+    },
+    "PR4": {
+     "share": 30.0,
+     "value": 3.002,
+     "where": "s28174 C2_carry#4"
+    }
+   }
+  },
+  "crooked pieces at the end": {
+   "limit": "4.0 deg",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 21.2,
+     "value": 0.847,
+     "where": "s28145 end"
+    },
+    "PR2": {
+     "share": 29.2,
+     "value": 1.168,
+     "where": "s28159 end"
+    },
+    "PR3": {
+     "share": 28.7,
+     "value": 1.147,
+     "where": "s28166 end"
+    },
+    "PR4": {
+     "share": 28.7,
+     "value": 1.148,
+     "where": "s28181 end"
+    }
+   }
+  },
+  "shift of the cube in a handoff": {
+   "limit": "1.0 mm",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 33.0,
+     "value": 0.3296,
+     "where": "s28146 handoff 8"
+    },
+    "PR2": {
+     "share": 32.0,
+     "value": 0.3202,
+     "where": "s28155 handoff 10"
+    },
+    "PR3": {
+     "share": 18.3,
+     "value": 0.1831,
+     "where": "s28171 handoff 1"
+    },
+    "PR4": {
+     "share": 23.9,
+     "value": 0.2387,
+     "where": "s28178 handoff 1"
+    }
+   }
+  },
+  "carry guard: width of arm A's grip": {
+   "limit": "55.01 to 56.51 mm",
+   "kind": "online",
+   "rounds": {
+    "PR2": {
+     "share": 19.5,
+     "value": 55.61,
+     "where": "s28154 C2_carry"
+    },
+    "PR3": {
+     "share": 16.8,
+     "value": 55.63,
+     "where": "s28164 C2_carry"
+    },
+    "PR4": {
+     "share": 22.9,
+     "value": 55.59,
+     "where": "s28178 C2_carry"
+    }
+   }
+  },
+  "angle error of a turn": {
+   "limit": "2.0 deg",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 9.5,
+     "value": 0.1896,
+     "where": "s28145 t12"
+    },
+    "PR2": {
+     "share": 17.7,
+     "value": 0.3543,
+     "where": "s28155 t4"
+    },
+    "PR3": {
+     "share": 20.3,
+     "value": 0.4062,
+     "where": "s28166 t10"
+    },
+    "PR4": {
+     "share": 21.7,
+     "value": 0.4334,
+     "where": "s28175 t18"
+    }
+   }
+  },
+  "pieces pressed into each other at the start": {
+   "limit": "0.5 mm",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 12.5,
+     "value": 0.06241,
+     "where": "s28146 start"
+    },
+    "PR2": {
+     "share": 12.8,
+     "value": 0.06379,
+     "where": "s28154 start"
+    },
+    "PR3": {
+     "share": 16.0,
+     "value": 0.08005,
+     "where": "s28172 start"
+    },
+    "PR4": {
+     "share": 13.6,
+     "value": 0.06807,
+     "where": "s28174 start"
+    }
+   }
+  },
+  "turning back while arm B's hand rolls back": {
+   "limit": "1.0 deg",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 3.3,
+     "value": 0.03305,
+     "where": "s28146 t10"
+    },
+    "PR2": {
+     "share": 6.4,
+     "value": 0.06399,
+     "where": "s28156 t8"
+    },
+    "PR3": {
+     "share": 5.8,
+     "value": 0.05812,
+     "where": "s28170 t10"
+    },
+    "PR4": {
+     "share": 11.3,
+     "value": 0.1134,
+     "where": "s28180 t18"
+    }
+   }
+  },
+  "carry guard: force at arm B": {
+   "limit": "5 N",
+   "kind": "online",
+   "rounds": {
+    "PR2": {
+     "share": 10.6,
+     "value": 0.5306,
+     "where": "s28152 C2_carry#2"
+    },
+    "PR3": {
+     "share": 11.3,
+     "value": 0.5666,
+     "where": "s28171 C2_carry#3"
+    },
+    "PR4": {
+     "share": 10.7,
+     "value": 0.5364,
+     "where": "s28182 C2_carry#2"
+    }
+   }
+  },
+  "shift when the stand lets go, at the start": {
+   "limit": "1.0 mm",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 8.8,
+     "value": 0.08816,
+     "where": "s28146 start"
+    },
+    "PR2": {
+     "share": 11.8,
+     "value": 0.1177,
+     "where": "s28152 start"
+    },
+    "PR3": {
+     "share": 11.1,
+     "value": 0.1109,
+     "where": "s28168 start"
+    },
+    "PR4": {
+     "share": 10.2,
+     "value": 0.1016,
+     "where": "s28180 start"
+    }
+   }
+  },
+  "start guard: jump of a joint": {
+   "limit": "0.2 rad",
+   "kind": "online",
+   "rounds": {
+    "PR2": {
+     "share": 4.6,
+     "value": 0.009197,
+     "where": "s28152 step 19"
+    },
+    "PR3": {
+     "share": 4.8,
+     "value": 0.009615,
+     "where": "s28170 step 10"
+    },
+    "PR4": {
+     "share": 6.2,
+     "value": 0.01242,
+     "where": "s28179 step 16"
+    }
+   }
+  },
+  "sign of touch at arm B's grip": {
+   "limit": "at least 0.3 N",
+   "kind": "online",
+   "rounds": {
+    "D10": {
+     "share": 5.9,
+     "value": 5.055,
+     "where": "s28146 H2_5"
+    },
+    "PR2": {
+     "share": 6.3,
+     "value": 4.738,
+     "where": "s28159 H2_1"
+    },
+    "PR3": {
+     "share": 6.1,
+     "value": 4.928,
+     "where": "s28165 H2_17"
+    },
+    "PR4": {
+     "share": 6.0,
+     "value": 4.99,
+     "where": "s28177 H2_15"
+    }
+   }
+  },
+  "jam guard: lag of arm B's last joint": {
+   "limit": "2.0 deg",
+   "kind": "online",
+   "rounds": {
+    "D10": {
+     "share": 3.6,
+     "value": 0.0716,
+     "where": "s28146 t12"
+    },
+    "PR2": {
+     "share": 3.6,
+     "value": 0.07151,
+     "where": "s28159 t10"
+    },
+    "PR3": {
+     "share": 3.6,
+     "value": 0.07156,
+     "where": "s28165 t18"
+    },
+    "PR4": {
+     "share": 3.6,
+     "value": 0.07136,
+     "where": "s28174 t16"
+    }
+   }
+  },
+  "second tries in a tour": {
+   "limit": "3",
+   "kind": "judged",
+   "rounds": {
+    "D10": {
+     "share": 0.0,
+     "value": 0.0,
+     "where": "s28145 tour"
+    },
+    "PR2": {
+     "share": 0.0,
+     "value": 0.0,
+     "where": "s28152 tour"
+    },
+    "PR3": {
+     "share": 0.0,
+     "value": 0.0,
+     "where": "s28163 tour"
+    },
+    "PR4": {
+     "share": 0.0,
+     "value": 0.0,
+     "where": "s28173 tour"
+    }
+   }
+  }
+ }
+}
