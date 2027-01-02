@@ -496,7 +496,7 @@ Written 2026-12-22 (twenty-second D49 session) on branch `g6-offline-tools` (wor
 
 - **Question:** how many starts may a G6 run use?
 - **Options:** 6 as G4; other.
-- **Recommendation:** **6, as G4** (`run.py:208`; `g6_integrity.py:101`).
+- **Recommendation:** **6, as G4** (`run.py:229`; `g6_integrity.py:101`).
 - **Rationale:** the G4 precedent; after the last start never-started trials count as failures (G-27), so the cap
   cannot hide failures.
 - **Draft change (v2.1):** §7.3 relabelled (V2.1-1).

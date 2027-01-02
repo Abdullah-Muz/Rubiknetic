@@ -333,7 +333,7 @@ def original_attempt_id(out) -> str | None:
     """The original run's attempt id (its STARTS line 1), or None."""
     try:
         starts = R4.read_lines(Path(out) / R4.STARTS)
-    except (OSError, ValueError):
+    except (OSError, ValueError, Refusal):
         return None
     return starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
 
@@ -376,7 +376,7 @@ def original_record_problems(out, registry=None, lines: list[dict] | None = None
     try:
         manifest = json.loads(man.read_text(encoding="utf-8"))
         ledger = R4.read_lines(out / R4.LEDGER)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, Refusal) as e:
         return [f"original bookkeeping unreadable ({type(e).__name__}): manifest / LEDGER"]
     sp = out / R4.STARTS
     probs = list(R4.starts_chain_problems(sp.read_bytes() if sp.exists() else b"", man.read_bytes(), "scored")[0])
@@ -437,7 +437,7 @@ def selection_record(sel: dict, rule: str, stopped: str | None, out) -> dict:
     """Review F1 part 2: what the R10 declaration line records about its selection, before the re-run starts."""
     try:
         n_starts = len(R4.read_lines(Path(out) / R4.STARTS))
-    except (OSError, ValueError):
+    except (OSError, ValueError, Refusal):
         n_starts = None
     return {"no_record_rule": rule, "keys": [list(x) for x in sel["keys"]], "tids": list(sel["tids"]),
             "skipped_no_record": sel.get("skipped_no_record") or {}, "substitutions": sel.get("substitutions") or [],

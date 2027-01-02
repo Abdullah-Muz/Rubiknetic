@@ -155,6 +155,35 @@ def test_kill_resume_and_verdict(dev_fixture, tmp_path):
     assert _run(out, d, doc, ex) == 0
 
 
+def test_nothing_is_written_behind_a_torn_line(dev_fixture, tmp_path):
+    """Found when G6 was joined with G4's freeze (2027-01-01): G4's reader now passes over a torn last line, and G6 wrote its next line behind it."""
+    d, doc, src = dev_fixture
+    out, ex = tmp_path / "results", F.FakeExecutor(src, state_dir=tmp_path)
+    with pytest.raises(Killed):                                     # the 2nd record is there, its ledger line is not
+        _run(out, d, doc, ex, stop_after=2, stop_point="after_link", kill=_kill)
+    line = (out / R4.LEDGER).read_bytes()
+    for name, tail in ((R4.LEDGER, line[:40]), (R4.LEDGER, line.rstrip()), (R4.STARTS, b'{"k": 2, "ti'), (X.GI.BEGUN, b'{"exp"')):       # line.rstrip(): whole, only its end is missing
+        good = (out / name).read_bytes()
+        (out / name).write_bytes(good + tail)
+        before = {f: f.read_bytes() for f in out.rglob("*") if f.is_file()}
+        with pytest.raises(X.Refusal, match=f"{name} does not end with a whole line|does not parse|not a JSON"):
+            _run(out, d, doc, ex)
+        assert {f: f.read_bytes() for f in out.rglob("*") if f.is_file()} == before, name
+        (out / name).write_bytes(good)
+    assert _run(out, d, doc, ex) == 4                               # without the torn line it goes on
+    assert [p for p in _verdict(out, d, doc)["integrity_problems"] if "repeat attempt" not in p] == []      # the list was flown by another test of this file, too
+
+
+def test_a_garbled_start_line_gives_an_invalid_verdict_and_no_refusal(dev_fixture, tmp_path):
+    d, doc, src = dev_fixture
+    out = tmp_path / "results"
+    _run(out, d, doc, F.FakeExecutor(src, state_dir=tmp_path))
+    with open(out / R4.STARTS, "ab") as f:
+        f.write(b"not json\n")
+    v = _verdict(out, d, doc)
+    assert v["aggregate"]["status"] == "INVALID" and any("STARTS" in str(p) for p in v["integrity_problems"])
+
+
 def test_void_start_fails_the_trial(dev_fixture, tmp_path):
     d, doc, src = dev_fixture
     one = {**doc, "trials": doc["trials"][:1]}

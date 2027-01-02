@@ -407,7 +407,7 @@ def execute(out: Path, doc: dict, info: dict, commit: str, env: dict, head: str,
         starts = R4.read_lines(out / R4.STARTS)
         if len(starts) >= MAX_STARTS:
             raise Refusal(f"refusing resume: {len(starts)} starts used (the first and {MAX_STARTS - 1} resumes)")
-        probs = resume_problems(manifest, body, head, check_git) + resume_rule_problems(out, doc, reg_path, starts)
+        probs = resume_problems(manifest, body, head, check_git) + resume_rule_problems(out, doc, reg_path, starts) + cut_line_problems(out)
         probs += [f"file that would make the run INVALID: {f}" for f in R4.foreign_files(out, starts, manifest)
                   if not R4.is_inflight_tmp(f, manifest) and f != GI.BEGUN]
         probs += R4.ledger_problems(out, manifest) + R4.ledger_hash_problems(out) + stop_problems(out, reg_path)
@@ -1012,6 +1012,14 @@ def stop_problems(out: Path, reg_path: Path) -> list[str]:
     return [f"refusing resume: {p}" for p in probs + GI.stop_resume_problems(lines, aid)]
 
 
+def cut_line_problems(out: Path) -> list[str]:
+    """Since its freeze G4's ``read_lines`` passes over a torn last line, and G4's runner cuts it off before it writes on (``set_aside``; P-300, rule 6).
+    G6 has not taken that rule over (D69, G6_AFTER_ROUND4.md, section 6, no. 3: a question to the user). Without this check a resume would read on and
+    write its next line behind the torn one: one finished line that nobody can read, and the run INVALID for good. Refused: nothing is written."""
+    return [f"{n} does not end with a whole line (a crash while it was written?): nothing is written behind it"
+            for n in (R4.STARTS, R4.LEDGER, GI.BEGUN) if (f := Path(out) / n).exists() and (b := f.read_bytes()) and not b.endswith(b"\n")]
+
+
 def log_unlogged_records(out: Path, reg_path: Path, attempt_id, log_events: bool, start_k: int) -> list[dict]:
     """REVIEW2 C1: at a resume, after the LEDGER is reconciled, every record of this run that has a LEDGER line and no
     record line in the attempt registry (a crash between the LEDGER line and the registry line, or a record reconciled
@@ -1039,7 +1047,7 @@ def effective_stop(out: Path, run_stopped: str | None, attempt_registry=None, pl
     ``run_stopped`` argument is used only when none is recorded, and one that contradicts the record is refused."""
     try:
         starts = R4.read_lines(Path(out) / R4.STARTS)
-    except (OSError, ValueError):
+    except (OSError, ValueError, Refusal):           # Refusal: G4's reader since its freeze, for a finished line that does not parse; the integrity step says INVALID
         return run_stopped, None
     aid = starts[0].get("attempt_id") if starts and isinstance(starts[0], dict) else None
     reg = Path(attempt_registry) if attempt_registry is not None else GI.registry_path(plan_root)

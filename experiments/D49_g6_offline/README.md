@@ -775,7 +775,7 @@ file:line, checked by a test that the cited line still holds the named token):
 | Rule | Condition (record field) | G6 primary reason / sub-label | Source (read-only) |
 |---|---|---|---|
 | M0 | no record (BEGUN.txt / registered) | OTHER / no_record, not_started | `g6_verdict.NO_RECORD_REASON` |
-| M1 | `harness_exception` / `harness_error` / `aborted` | OTHER / harness | `run.py:547`, `criteria.py:414` |
+| M1 | `harness_exception` / `harness_error` / `aborted` | OTHER / harness | `run.py:569`, `criteria.py:414` |
 | M2 | `fault` not None | OTHER / fault_in_g6_record | `g6_verdict.evaluate_solve` |
 | M3 | `void` | OTHER / void_start | `criteria.py:477` |
 | M4 | `numerical_failures` non-empty | SIM_NUMERICAL_ERROR / numerical | `criteria.py:250` |

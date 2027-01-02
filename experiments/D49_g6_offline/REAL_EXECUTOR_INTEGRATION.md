@@ -16,13 +16,13 @@ Code behind this document: `g6_adapter_contract.py` (the field table and `contra
 
 | Step | G4 (`run.py`, main) | Lines |
 |---|---|---|
-| Adapter | `SeqTourExecutor`: imports `seq_tour` from `experiments/D28_g4_planner` in the worker only. It checks that the P-185 interface (`reset_phase`, `simulation_started`, `scored_tour`, `RUNNER_ENV`) exists and that `seq_tour.RUNNER_ENV == run.RUNNER_ENV` | run.py 452-510 |
+| Adapter | `SeqTourExecutor`: imports `seq_tour` from `experiments/D28_g4_planner` in the worker only. It checks that the P-185 interface (`reset_phase`, `simulation_started`, `scored_tour`, `RUNNER_ENV`) exists and that `seq_tour.RUNNER_ENV == run.RUNNER_ENV` | run.py 474-532 |
 | Entry point | `seq_tour.scored_tour(seed, hold, plan_path, fault, fault_op, scored_seeds)`. It runs `run(seed, hold, plan_path)` with the default `stop_after` (the whole plan) and returns `(record, arrays)` without writing any file | seq_tour.py 1272-1290 |
 | Seed guard | `run` asserts `seed` is in `SEEDS_OK = ((29875, 29899), (28100, 28199))` or in `SCORED_SEEDS`. `scored_seeds` widens the guard only when `RUNNER_ENV = "E9_SCORED_G4_RESULTS"` is set in the worker's environment | seq_tour.py 93-95, 284, 1280-1285 |
 | Retry budget | `RETRY_MAX_TOUR = 3` (module constant; recorded in `online_rules.retry_max_tour`) | seq_tour.py 126, 312 |
 | Record | One dict built by `run` (fields: §3). `split_arrays` pops `_trace` / `_signals` into `{"trace": {"tr", "phases"}, "signals": {...}}` | seq_tour.py 298-325, 1131-1237, 1252-1261 |
-| Worker | `run_job`: up to `LOAD_ATTEMPTS = 3` tries for load errors (before the first control step). After that step, MemoryError and OSError are interruptions and any other exception becomes `exception_record`. The record goes through a JSON round trip, then `metadata()` and the host fields are added | run.py 538-595 |
-| Files | Parent only: arrays, then the record (`array_files` with SHA-256), then one LEDGER line. Each file is written as a temporary file, fsynced, then `os.link`ed | run.py 690-716 |
+| Worker | `run_job`: up to `LOAD_ATTEMPTS = 3` tries for load errors (before the first control step). After that step, MemoryError and OSError are interruptions and any other exception becomes `exception_record`. The record goes through a JSON round trip, then `metadata()` and the host fields are added | run.py 574-617 |
+| Files | Parent only: arrays, then the record (`array_files` with SHA-256), then one LEDGER line. Each file is written as a temporary file, fsynced, then `os.link`ed | run.py 764-790 |
 
 Order inside the record (`FACT`, seq_tour.py 504-521, 1192-1226): `phases[name]` is set when a phase ends, and
 `poses` / `pose_t` (which become `phase_end_core_pose`) are set in the same call. `logs[k]` (`handoff_logs`) and

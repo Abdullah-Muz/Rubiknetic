@@ -110,11 +110,11 @@ STOP_CASE_G4_REASON = {
 # against the patched copy, token by token, in test_d49_g4_reason_mapping.py). Any OTHER edit of criteria.py at the G4
 # freeze moves lines again: the citation tests then fail and the citations are re-pinned (intended).
 CRITERIA_UNCHANGED_BELOW = 273
-CRITERIA_LINE_AFTER_P202_2 = {414: 452, 477: 515, 507: 545, 566: 604, 854: 892, 881: 919, 1089: 1127, 1946: 1987}
-# Part D inserts its lines after _sub_label (line 2018 of the A + B file), below every
-# cited line (the highest is 1987), so a citation has the same line under A + B + D as under A + B (checked on the
-# patched copy in test_d49_g4_reason_mapping.py).
-CRITERIA_PART_D_INSERTED_AFTER = 2018
+CRITERIA_LINE_AFTER_P202_2 = {414: 452, 477: 515, 507: 545, 566: 604, 854: 892, 881: 919, 1089: 1127, 1946: 1993}
+# The last one was 1987 until G4's freeze (caa08d32): the freeze added six lines in carry_report, above it.
+# Part D inserts its lines after _sub_label (line 2024 of the frozen file), below every
+# cited line (the highest is 1993), so a citation has the same line under A + B + D as under A + B.
+CRITERIA_PART_D_INSERTED_AFTER = 2024
 
 
 class MappingUnknown(RuntimeError):

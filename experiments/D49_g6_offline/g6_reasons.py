@@ -35,7 +35,7 @@ RULES = (
     ("M0", "trial begun (BEGUN.txt) or registered but no record", "OTHER", "no_record / not_started",
      "(no record; BEGUN.txt)", [("experiments/D49_g6_offline/g6_verdict.py", 0, "NO_RECORD_REASON")]),
     ("M1", "harness_exception / harness_error / aborted set", "OTHER", "harness",
-     "harness_exception, harness_error, aborted", [(RUN, 547, "harness_exception"), (CRITERIA, 414, "harness_exception")]),
+     "harness_exception, harness_error, aborted", [(RUN, 569, "harness_exception"), (CRITERIA, 414, "harness_exception")]),
     ("M9", "camera route: the start failed (no reading, impossible state, no solution, no plan)", "OTHER", "start failed", "start_failed",
      [("experiments/D49_g6_offline/g6_verdict.py", 0, "def start_failure")]),
     ("M2", "fault is not None in a G6 record", "OTHER", "fault_in_g6_record", "fault",

@@ -353,7 +353,7 @@ def test_P6_original_ended_counts_lines_only(tmp_path):
     (tmp_path / R4.STARTS).write_text("{}\n" * X.MAX_STARTS)
     assert RR.select_for_rerun(doc, tmp_path, rule=B, require_ended=True)["substitutions"]
     (tmp_path / R4.STARTS).write_text("not json\n")
-    with pytest.raises(ValueError):                         # a garbled STARTS: JSONDecodeError, not a Refusal
+    with pytest.raises(X.Refusal, match="does not parse"):  # a garbled STARTS: since G4's freeze its reader refuses (a JSONDecodeError before)
         RR.select_for_rerun(doc, tmp_path, rule=B, require_ended=True)
 
 

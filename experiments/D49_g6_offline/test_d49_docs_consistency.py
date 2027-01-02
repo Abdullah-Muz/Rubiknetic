@@ -164,8 +164,8 @@ ANCHORS: dict[str, str] = {
     "criteria.py:264": "HANDOFF_FAILURE", "criteria.py:414": "harness_exception", "criteria.py:477": "void",
     "criteria.py:507": "def _ops_recorded", "criteria.py:566": "retry_max_tour", "criteria.py:854-881": "carry_logs",
     "criteria.py:1089": "unsupported_steps", "criteria.py:1946": "def failure_reason",
-    "run.py:208": "MAX_STARTS", "run.py:452-510": "class SeqTourExecutor", "run.py:538-595": "def run_job",
-    "run.py:547": "harness_exception", "run.py:690-716": "def write_trial_files",
+    "run.py:229": "MAX_STARTS", "run.py:474-532": "class SeqTourExecutor", "run.py:574-617": "def run_job",
+    "run.py:569": "harness_exception", "run.py:764-790": "def write_trial_files",
     "compile.py:650": "MAX_EXPANSIONS", "compile.py:653-660": "def plan_for",
     "compile_batch.py:62-65": "random_scramble(L, seed)", "solver.py:357": "def solve",
 }
