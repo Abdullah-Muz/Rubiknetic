@@ -1,0 +1,4 @@
+out/**/SEALED_*
+out/*.log
+out/*.alive
+out/MUJOCO_LOG.TXT

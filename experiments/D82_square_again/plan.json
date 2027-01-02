@@ -1,0 +1,118 @@
+{
+ "what": "D82: every half turn at a side in round 4's tours that have at least two of them not used in D78, and the quarter turns at a side before the last of them (DEVELOPMENT; UNSCORED)",
+ "rule": "tours of practice round 4 with at least two half turns at +y or -y that D78 did not use; no look at drift or twist",
+ "jobs": {
+  "s28177": {
+   "tags": {
+    "t2": {
+     "side": "-y",
+     "move": "L2",
+     "half": true
+    },
+    "t6": {
+     "side": "+y",
+     "move": "B2",
+     "half": true
+    },
+    "t10": {
+     "side": "+y",
+     "move": "R2",
+     "half": true
+    }
+   }
+  },
+  "s28179": {
+   "tags": {
+    "t8": {
+     "side": "+y",
+     "move": "L2",
+     "half": true
+    },
+    "t14": {
+     "side": "-y",
+     "move": "U2",
+     "half": true
+    }
+   }
+  },
+  "s28180": {
+   "tags": {
+    "t8": {
+     "side": "-y",
+     "move": "R2",
+     "half": true
+    },
+    "t10": {
+     "side": "+y",
+     "move": "L",
+     "half": false
+    },
+    "t16": {
+     "side": "-y",
+     "move": "U2",
+     "half": true
+    },
+    "t18": {
+     "side": "+y",
+     "move": "D2",
+     "half": true
+    }
+   }
+  },
+  "s28181": {
+   "tags": {
+    "t12": {
+     "side": "+y",
+     "move": "U2",
+     "half": true
+    },
+    "t16": {
+     "side": "-y",
+     "move": "R'",
+     "half": false
+    },
+    "t18": {
+     "side": "+y",
+     "move": "L2",
+     "half": true
+    }
+   }
+  },
+  "s28182": {
+   "tags": {
+    "t2": {
+     "side": "-y",
+     "move": "L",
+     "half": false
+    },
+    "t8": {
+     "side": "+y",
+     "move": "U",
+     "half": false
+    },
+    "t10": {
+     "side": "+y",
+     "move": "R2",
+     "half": true
+    },
+    "t14": {
+     "side": "-y",
+     "move": "B'",
+     "half": false
+    },
+    "t16": {
+     "side": "+y",
+     "move": "F2",
+     "half": true
+    }
+   }
+  }
+ },
+ "extra_wait_s": [
+  0.0,
+  0.2,
+  0.4
+ ],
+ "cap_h": 18.0,
+ "available_mb_at_least": 4000
+}

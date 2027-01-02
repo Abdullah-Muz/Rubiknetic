@@ -1,0 +1,15 @@
+chance of one copy 0.05 / 0.15: nothing changes {'NOT SHOWN': 99.9, 'SQUARING DOES HARM': 0.1}
+chance of one copy 0.05 / 0.15: every drift 40 % smaller {'SQUARING DOES HARM': 0.2, 'SQUARING HELPS': 99.8}
+chance of one copy 0.05 / 0.15: +y: drift to 0.12, -y unchanged {'SQUARING DOES HARM': 0.4, 'SQUARING HELPS': 96.3, 'SQUARING HELPS AT +Y': 3.3}
+chance of one copy 0.05 / 0.15: +y: drift half, -y unchanged {'SQUARING HELPS': 89.9, 'SQUARING HELPS AT +Y': 10.1}
+chance of one copy 0.05 / 0.15: drift 40 % smaller, twist +0.3 {'SQUARING DOES HARM': 100.0}
+chance of one copy 0.08 / 0.2: nothing changes {'NOT SHOWN': 97.0, 'SQUARING DOES HARM': 2.3, 'SQUARING HELPS AT +Y': 0.7}
+chance of one copy 0.08 / 0.2: every drift 40 % smaller {'SQUARING DOES HARM': 1.4, 'SQUARING HELPS': 98.6}
+chance of one copy 0.08 / 0.2: +y: drift to 0.12, -y unchanged {'NOT SHOWN': 0.8, 'SQUARING DOES HARM': 1.8, 'SQUARING HELPS': 84.8, 'SQUARING HELPS AT +Y': 12.6}
+chance of one copy 0.08 / 0.2: +y: drift half, -y unchanged {'NOT SHOWN': 0.3, 'SQUARING DOES HARM': 1.4, 'SQUARING HELPS': 71.8, 'SQUARING HELPS AT +Y': 26.5}
+chance of one copy 0.08 / 0.2: drift 40 % smaller, twist +0.3 {'SQUARING DOES HARM': 100.0}
+chance of one copy 0.12 / 0.3: nothing changes {'NOT SHOWN': 89.3, 'SQUARING DOES HARM': 9.8, 'SQUARING HELPS': 0.1, 'SQUARING HELPS AT +Y': 0.8}
+chance of one copy 0.12 / 0.3: every drift 40 % smaller {'NOT SHOWN': 2.0, 'SQUARING DOES HARM': 10.2, 'SQUARING HELPS': 87.7, 'SQUARING HELPS AT +Y': 0.1}
+chance of one copy 0.12 / 0.3: +y: drift to 0.12, -y unchanged {'NOT SHOWN': 8.3, 'SQUARING DOES HARM': 9.5, 'SQUARING HELPS': 57.1, 'SQUARING HELPS AT +Y': 25.1}
+chance of one copy 0.12 / 0.3: +y: drift half, -y unchanged {'NOT SHOWN': 11.3, 'SQUARING DOES HARM': 10.2, 'SQUARING HELPS': 50.0, 'SQUARING HELPS AT +Y': 28.5}
+chance of one copy 0.12 / 0.3: drift 40 % smaller, twist +0.3 {'SQUARING DOES HARM': 99.8, 'SQUARING HELPS': 0.2}
