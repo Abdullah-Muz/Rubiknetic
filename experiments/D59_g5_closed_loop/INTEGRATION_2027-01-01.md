@@ -51,7 +51,20 @@ Tests: `tests/test_integration_g5.py`. "Taken away": the duty was removed from t
 
 ## 4. Tests
 
-@@TESTS@@
+RAN in a clone of my own under WSL, `nice -n 19`, MuJoCo blocked, one test run at a time (a run starts up to two processes of its own, which wait for each other). **With the stand-in planner** (`-p without_the_planner`).
+
+| Files | Result |
+|---|---|
+| `tests/test_integration_g5.py` (65) with `tests/test_d59_revision4.py`, `7`, `9` (81) | 146 passed |
+| `tests/test_d59_revision5.py`, `6` | 42 passed (two of them after their count of witness lines was corrected: the pauses came in) |
+| seven review files, `test_d59_monitor.py`, `test_d59_sensor.py`, `test_d59_frozen_reader.py` | 144 passed, 6 skipped (saved pictures not at hand), 2 expected failures (C5), **1 failed: the stand-in's fault, not the program's.** `test_monitors_in_a_made_up_s8b_run[d54]` counts at which operation of a real plan a slip is seen; it fails in the same way on `ec04f7a1`, before these changes. It has to run with the real planner |
+| D63: all but the three planner files | 305 passed (300 before, 5 new) |
+| D47: plan pages, seeds, slip, isolation | the seeds, the plan's pages and the slip test 53, isolation 50, all passed |
+| D63's comparison with G4's `criteria.py`, with the frozen file of `main` | 12 passed |
+
+**Every duty taken away once:** 31 changes, one at a time, each of which removes one duty or one comparison; all 31 make the test named above fail. On the first try two did not: the tests of the sealed process had been refused for another reason than the one they were about (an import of their own), so they would have passed without the guard. They now ask for the exact refusal. One more change (the ticket of a late answer) makes nothing fail, because a tour whose pause ran out of time never asks again.
+
+**Not run:** `test_d63_fit.py`, `test_d63_return_home.py`, `test_review_d63_2.py` and the planner tests of D59 (`test_d59_offline_*.py`): the planner. `test_d59_loop.py`: its one approved run is used up (P-220, P-236); a repeat needs a written reason. **Here it is:** the formats of list, record and manifest have changed. Read against all changes, one line had to be changed (the re-scorer's list of allowed imports); I expect it to pass (`INFERENCE`). `test_blind_slide_tours.py`: nothing of it changed; its tables and programs have the hashes of P-309.
 
 ## 5. Which branch is where
 
@@ -71,6 +84,8 @@ Checked with `git merge-base --is-ancestor` and by file (`FACT`). "In": every co
 | `g5-plan-from-camera` (`25e26a93`) | in up to `e9c6f253`. **Left out:** two commits on G4's straight-cube test. Its reading has been on `main` since P-276 | file list: `D62_g4_repairs` only |
 
 No file was changed on two of these sides, but for `NOTICE`, which git put together by itself. Nothing of G5 is missing.
+
+**Trial merge with `main`** (`git merge-tree`, `f0bbad11` of the same evening; nothing was merged): no conflict. No file of `main` is deleted; one is modified (`NOTICE`, lines added). No path of the frozen lists of E7 (with E1, E4 and E5, which it uses), E8 and E9, none of the 45 controller paths of `tools/post_pilot_check.py`, and neither log nor validation plan nor specification is touched (`FACT`). The pins of the pausing tour are the frozen files.
 
 ## 6. Limits
 

@@ -419,7 +419,7 @@ def test_a_carry_without_slip_is_no_slip(cal):
 
 
 # -------------------------------------------------------------------------------------------------- guard of the renders
-@hole("B1: open here. The file belongs to D47 step 18 on g5-perception-kickoff")
+# B1: closed since 2027-01-01, when D47's branch came in (g5-integration); before, an expected failure here
 def test_the_render_guard_does_not_trust_the_end_marker():
     """P-188 O-2: PILOT_DONE is written whatever the exit code. The pilot is over when its report says COMPLETE."""
     src = (D47 / "step18_render_plan.py").read_text(encoding="utf-8")

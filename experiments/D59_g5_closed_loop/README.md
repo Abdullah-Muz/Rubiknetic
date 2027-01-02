@@ -106,7 +106,7 @@ Times are from a loaded machine, one thread. The robot mask is not in them.
 
 | Attack | Why it is open |
 |---|---|
-| B1 (1 case) | The render guard is a file of D47 step 18, on branch `g5-perception-kickoff` |
+| ~~B1 (1 case)~~ | closed on 2027-01-01: the guard of D47 step 18 came in with its branch |
 
 C4 was closed on 2026-12-24. **C5 (2 cases) is open:** it needs a stricter S1 line for carries (`SLIP_ACROSS_CARRIES.md`, section 9). `test_review_attacks_2.py` (closure check): all 7 closed.
 
